@@ -28,14 +28,14 @@ Orden: la primitiva sola contra una tabla sintética; después las dos colas cas
 ## Tasks
 
 ### TASK-001 — Primitiva de cola probada contra una tabla sintética
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-002, REQ-003
 - **Verification:** prueba owned-db con concurrencia real: dos consumidores no toman el mismo trabajo; un *lease* vencido se recupera; identificadores inválidos se rechazan
 - **Acceptance:** La primitiva existe y no la usa todavía ninguna cola.
-- **Scope:** ["apps/api/src/platform/database/"]
-- **Evidence:** none
+- **Scope:** ["apps/api/src/platform/database/job-queue.ts","apps/api/src/platform/database/job-queue.test.mjs","tests/job-queue-database.test.mjs","scripts/ci-suites.mjs","scripts/complete-suite-inventory.json","scripts/complete-suite-routes.json"]
+- **Evidence:** {"command":"node --test job-queue, job-queue-database; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 357f561","result":"RED: el módulo no existía; GREEN: job-queue 2/2, job-queue-database 1/1, que falla si se quita SKIP LOCKED o se invierte el orden de recuperación; fast 3307/3307, owned-db 973/973, wrappers 19/19","candidate":"sha256:5b3001e0e234e13638ff053d39d5cd5fdae86f3f0ff4eeb3479c7f7269306e47 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-002 — Generación de actividades y extracción curricular

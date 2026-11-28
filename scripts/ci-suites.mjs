@@ -40,6 +40,7 @@ export const suites = {
     'apps/api/src/modules/foxy/turns/infrastructure/tests/foxy-turn-stream.test.mjs',
     'apps/api/src/platform/ai/text-client.test.mjs',
     'apps/api/src/platform/http/json-response.test.mjs',
+    'apps/api/src/platform/database/job-queue.test.mjs',
     'tests/backend-academic-runtime.test.mjs',
     'apps/api/src/modules/study/generation/application/tests/generation-transaction-phases.test.mjs',
     'apps/api/src/modules/foxy/resources/infrastructure/tests/foxy-resource-editorial-policy.test.mjs',
@@ -176,6 +177,7 @@ export const suites = {
     'tests/audit-wall-http-database.test.mjs',
     'tests/classroom-body-api-database.test.mjs',
     'tests/classroom-attempt-api-database.test.mjs',
+    'tests/job-queue-database.test.mjs',
   ],
 };
 

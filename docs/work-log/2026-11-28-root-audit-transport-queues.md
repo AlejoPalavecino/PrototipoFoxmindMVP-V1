@@ -113,10 +113,30 @@ Suites integradas del corte 5b, sobre `main` `5f90137`: `fast` 3305/3305, `owned
 
 Los 5 cortes están en `main`. Todos los hosts escriben respuestas con `platform/http/json-response.ts`, salvo los lectores de cuerpo, que quedan por host como excepción documentada (corte 3); unificarlos cambiaría respuestas 400/413 visibles y queda como decisión del usuario. `foxyRoute` bajó de complejidad 100 a 11 como máximo. El primer paso que sigue es TASK-001 de [D4](../../odd/tasks/audit-job-queues.md), ya autorizado: la primitiva de cola probada contra una tabla sintética.
 
+## D4, corte 1 (TASK-001): primitiva de cola
+
+[job-queue](../../apps/api/src/platform/database/job-queue.ts) reúne los tres pasos que repiten las colas. Admisión, prioridad entre colas, liquidación de presupuesto y estados finales quedan en cada cola. Todavía no la usa ninguna.
+
+- `jobQueueTable` valida y completa una vez la descripción de la tabla: nombres con forma de identificador y estados en mayúsculas (REQ-003), con los valores por defecto que comparten las colas actuales.
+- `claimNextJob` toma el trabajo elegible más antiguo con `FOR UPDATE SKIP LOCKED` y lo pasa a `RUNNING` con un *lease* nuevo. Acepta una condición extra escrita como constante del código, con sus propios parámetros.
+- `currentLease` verifica, antes de escribir, que el *lease* sigue vigente y en manos de quien escribe.
+- `extendLease` alarga un *lease* vigente.
+- `expiredLeases` toma los *leases* vencidos para recuperarlos, primero el que venció antes.
+- Usa el reloj de la base, sin migraciones ni tablas propias (REQ-001).
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `job-queue` (nueva, fast): nombres y estados inválidos, *leases* y lotes no positivos rechazados antes de tocar SQL | el módulo no existía | 2/2 |
+| `job-queue-database` (nueva, owned-db): tabla sintética en una base propia, con dos transacciones concurrentes que nunca toman el mismo trabajo, orden, disponibilidad futura, condición extra, verificación y extensión del *lease*, vencimiento y recuperación concurrente | el módulo no existía | 1/1 |
+
+Se comprobó que detecta errores cambiando el código a propósito: sin `SKIP LOCKED` en el reclamo, el segundo consumidor queda bloqueado y la prueba falla; con el orden de recuperación invertido, también falla.
+
+Suites integradas del corte 1 de D4, sobre `main` `357f561`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
+
 ## Pendientes del usuario
 
 - Borrar o no la rama `ccr-9af7730d-b67ekz` del remoto, que contiene los mismos commits que `main`. Se preguntó dos veces sin respuesta; queda sin tocar.
 
 ## Primer paso pendiente
 
-TASK-001 de D4: la primitiva de cola, probada contra una tabla sintética en owned-db, sin que la use todavía ninguna cola.
+TASK-002 de D4: generación de actividades y extracción curricular sobre la primitiva, con sus pruebas actuales sin cambios.

@@ -1,0 +1,126 @@
+import { randomUUID } from 'node:crypto';
+import type { SqlTransaction } from '../../../../../src/core/contracts/sql.ts';
+
+/**
+ * Shared primitive of the durable job queues (D4). It owns the three steps every queue repeats: claim the next
+ * job with `FOR UPDATE SKIP LOCKED` and give it a lease, check that a lease is still current before a write, and
+ * take expired leases for recovery. Everything else (admission, priority between queues, budget settlement,
+ * final states) stays in each queue. Times come from the database clock. Works over the existing tables: no
+ * migration, no schema of its own.
+ *
+ * Table and column names, and the `where`/`columns` fragments, must be constants written in code: they are
+ * interpolated into SQL. Names are checked against an identifier pattern; values always travel as parameters.
+ */
+export interface JobQueueTable {
+  readonly table: string;
+  readonly id?: string;
+  readonly state?: string;
+  readonly queued?: string;
+  readonly running?: string;
+  /** Column holding the earliest time a queued job may run; null when the queue has none. */
+  readonly availableAt?: string | null;
+  readonly leaseNonce?: string;
+  readonly leaseUntil?: string;
+  readonly updatedAt?: string;
+  /** Claim order, oldest first. */
+  readonly order?: readonly string[];
+}
+
+interface ResolvedTable {
+  table: string; id: string; state: string; queued: string; running: string; availableAt: string | null;
+  leaseNonce: string; leaseUntil: string; updatedAt: string; order: readonly string[];
+}
+
+const identifier = /^[a-z_][a-z0-9_]{0,62}$/u;
+const stateValue = /^[A-Z][A-Z0-9_]{0,62}$/u;
+function name(value: string, label: string): string {
+  if (!identifier.test(value)) throw new TypeError(`Invalid job queue ${label}: ${value}`);
+  return value;
+}
+
+/** Validates and completes a table description once, so queues can keep it as a module constant. */
+export function jobQueueTable(input: JobQueueTable): Readonly<ResolvedTable> {
+  const queued = input.queued ?? 'QUEUED', running = input.running ?? 'RUNNING';
+  for (const [label, value] of [['queued state', queued], ['running state', running]] as const)
+    if (!stateValue.test(value)) throw new TypeError(`Invalid job queue ${label}: ${value}`);
+  const order = input.order ?? ['created_at', 'id'];
+  if (!order.length) throw new TypeError('Invalid job queue order: empty');
+  return Object.freeze({
+    table: name(input.table, 'table'), id: name(input.id ?? 'id', 'id column'), state: name(input.state ?? 'state', 'state column'),
+    queued, running, availableAt: input.availableAt === null ? null : name(input.availableAt ?? 'next_attempt_at', 'availability column'),
+    leaseNonce: name(input.leaseNonce ?? 'lease_nonce', 'lease nonce column'), leaseUntil: name(input.leaseUntil ?? 'lease_until', 'lease column'),
+    updatedAt: name(input.updatedAt ?? 'updated_at', 'update column'), order: Object.freeze(order.map(column => name(column, 'order column'))),
+  });
+}
+
+export interface ClaimOptions {
+  /** Lease length from the database clock, in milliseconds. */
+  readonly leaseMs: number;
+  /** Extra eligibility, as SQL over alias `q` (a code constant); its parameters start at $1. */
+  readonly where?: string;
+  readonly params?: readonly unknown[];
+}
+
+function leaseMs(value: number): number {
+  if (!Number.isSafeInteger(value) || value <= 0) throw new TypeError(`Invalid job lease: ${value}`);
+  return value;
+}
+
+/**
+ * Picks the oldest eligible queued job, skipping rows other workers hold, and moves it to the running state with
+ * a fresh lease nonce. Returns null when nothing is eligible. Runs inside the caller's transaction.
+ */
+export async function claimNextJob<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, options: ClaimOptions): Promise<T | null> {
+  const lease = leaseMs(options.leaseMs), t = table;
+  const conditions = [`q.${t.state}='${t.queued}'`];
+  if (t.availableAt) conditions.push(`q.${t.availableAt}<=clock_timestamp()`);
+  if (options.where) conditions.push(`(${options.where})`);
+  const [next] = await tx.query<Record<string, unknown>>(`SELECT q.${t.id} AS id FROM ${t.table} q WHERE ${conditions.join(' AND ')}
+    ORDER BY ${t.order.map(column => `q.${column}`).join(',')} LIMIT 1 FOR UPDATE SKIP LOCKED`, ...(options.params ?? []));
+  if (!next) return null;
+  const [row] = await tx.query<T>(`UPDATE ${t.table} SET ${t.state}='${t.running}',${t.leaseNonce}=$2::uuid,
+    ${t.leaseUntil}=clock_timestamp()+$3::bigint*interval '1 millisecond',${t.updatedAt}=clock_timestamp()
+    WHERE ${t.id}=$1 RETURNING *`, next.id, randomUUID(), lease);
+  return row ?? null;
+}
+
+export interface LeaseOptions {
+  /** Lock the row for the rest of the transaction (default), as a write after the check needs. */
+  readonly lock?: boolean;
+  /** Extra selected expressions (code constants), with parameters that start after the id and nonce ($3...). */
+  readonly columns?: string;
+  readonly params?: readonly unknown[];
+}
+
+/**
+ * Returns the job only while `nonce` still holds an unexpired lease on it; otherwise null. A worker calls it
+ * before every write, so a job whose lease expired and was recovered is never written by its old holder.
+ */
+export async function currentLease<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string,
+  options: LeaseOptions = {}): Promise<T | null> {
+  const t = table;
+  const [row] = await tx.query<T>(`SELECT *${options.columns ? `,${options.columns}` : ''} FROM ${t.table}
+    WHERE ${t.id}=$1 AND ${t.leaseNonce}=$2::uuid AND ${t.state}='${t.running}' AND ${t.leaseUntil}>clock_timestamp()
+    ${options.lock === false ? '' : 'FOR UPDATE'}`, id, nonce, ...(options.params ?? []));
+  return row ?? null;
+}
+
+/** Moves the expiry of a current lease; false when the lease is no longer held. */
+export async function extendLease(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string, ms: number): Promise<boolean> {
+  const t = table;
+  const rows = await tx.query(`UPDATE ${t.table} SET ${t.leaseUntil}=clock_timestamp()+$3::bigint*interval '1 millisecond',
+    ${t.updatedAt}=clock_timestamp() WHERE ${t.id}=$1 AND ${t.leaseNonce}=$2::uuid AND ${t.state}='${t.running}'
+    AND ${t.leaseUntil}>clock_timestamp() RETURNING ${t.id}`, id, nonce, leaseMs(ms));
+  return rows.length === 1;
+}
+
+/**
+ * Locks up to `limit` running jobs whose lease expired, oldest expiry first, skipping rows other workers hold.
+ * The queue decides what each becomes (requeue, fail, settle a budget) and clears the lease itself.
+ */
+export async function expiredLeases<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, limit: number, columns = '*'): Promise<T[]> {
+  if (!Number.isSafeInteger(limit) || limit <= 0) throw new TypeError(`Invalid job recovery batch: ${limit}`);
+  const t = table;
+  return tx.query<T>(`SELECT ${columns} FROM ${t.table} WHERE ${t.state}='${t.running}' AND ${t.leaseUntil}<=clock_timestamp()
+    ORDER BY ${t.leaseUntil},${t.id} LIMIT $1 FOR UPDATE SKIP LOCKED`, limit);
+}
