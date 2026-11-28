@@ -12,6 +12,10 @@ import { bounded, usageFromAiFailure } from '../../../../../platform/ai/executio
 import { recordObservedCost } from '../../../../../platform/ai/observed-cost.ts';
 import { configurationForJob } from '../../../../../platform/ai/execution-snapshot.ts';
 import { studentSnapshot, sameReferences, type StudentProgress, type StudentSnapshot } from './snapshot.ts';
+import { currentLease, expiredLeases, jobQueueTable } from '../../../../../platform/database/job-queue.ts';
+
+// Recovery and the lease check use the shared primitive; reports are created by an upsert, not claimed (D4).
+const studentReports = jobQueueTable({ table: 'student_ai_reports' });
 
 type ProviderInput = { evidence: StudentAiEvidence; signal: AbortSignal };
 export interface StudentAiProvider {
@@ -54,8 +58,7 @@ export class StudentAiWorker {
   }
   private async recover(): Promise<void> {
     await this.transaction(async tx => {
-      const expired = await tx.query<Job>(`SELECT * FROM student_ai_reports WHERE state='RUNNING'
-        AND lease_until<=clock_timestamp() ORDER BY lease_until LIMIT 50 FOR UPDATE SKIP LOCKED`);
+      const expired = await expiredLeases<Job>(tx, studentReports, 50);
       for (const job of expired) {
         await settle(tx, job, this.configuration(job), undefined, 'student_ai_reports');
         await tx.query(`UPDATE student_ai_reports SET state='FAILED',error_code=CASE WHEN dispatch_started_at IS NULL
@@ -122,8 +125,7 @@ export class StudentAiWorker {
       WHERE c.id=$1::uuid AND c.teacher_id=$2::uuid AND c.archived_at IS NULL AND e.id=$3::uuid
       AND e.student_id=$4::uuid FOR UPDATE OF c`, job.classroom_id, job.owner_id, job.enrollment_id, job.student_id);
     if (!member) return false;
-    const [lease] = await tx.query<{ reference_map: unknown }>(`SELECT reference_map FROM student_ai_reports WHERE id=$1::uuid AND lease_nonce=$2::uuid
-      AND state='RUNNING' AND lease_until>clock_timestamp() FOR UPDATE`, job.id, job.lease_nonce);
+    const lease = await currentLease<{ reference_map: unknown }>(tx, studentReports, job.id, job.lease_nonce);
     if (!lease) return false;
     const current = await this.snapshot(tx, job);
     return !!current && current.hash === job.evidence_hash && sameReferences(current, lease.reference_map)

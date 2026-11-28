@@ -12,8 +12,11 @@ import { reserveAiTextBudget, settleAiTextBudget, tokenCost } from '../../../../
 import { createTeacherWritingProvider, type TeacherWritingProvider } from './teacher-writing-provider.ts';
 import { writingMember, writingSnapshot } from './teacher-writing-repository.ts';
 import type { WritingJob, WritingSnapshot } from '../application/teacher-writing-ports.ts';
+import { currentLease, expiredLeases, jobQueueTable } from '../../../../platform/database/job-queue.ts';
 
 const table = 'teacher_writing_reports';
+// Recovery and the lease check use the shared primitive; the claim keeps its snapshot check between select and update (D4).
+const writingReports = jobQueueTable({ table });
 const noCursor = '00000000-0000-0000-0000-000000000000';
 
 export class TeacherWritingWorker {
@@ -57,8 +60,7 @@ export class TeacherWritingWorker {
     this.nextCleanup = Date.now() + 30_000;
     const configuration = this.configuration;
     await this.transaction(async tx => {
-      const expired = configuration ? await tx.query<WritingJob>(`SELECT * FROM teacher_writing_reports
-        WHERE state='RUNNING' AND lease_until<=clock_timestamp() ORDER BY lease_until LIMIT 10 FOR UPDATE SKIP LOCKED`) : [];
+      const expired = configuration ? await expiredLeases<WritingJob>(tx, writingReports, 10) : [];
       for (const row of expired) {
         await settleAiTextBudget(tx, row, configurationForJob(configuration!, row.execution_profile, 'analysis'), undefined, table);
         await tx.query(`UPDATE teacher_writing_reports SET state='FAILED', lease_nonce=NULL,lease_until=NULL,
@@ -109,9 +111,7 @@ export class TeacherWritingWorker {
 
   private async current(tx: SqlTransaction, job: WritingJob) {
     if (!await this.snapshot(tx, job)) return false;
-    const [lease] = await tx.query(`SELECT id FROM teacher_writing_reports WHERE id=$1::uuid AND lease_nonce=$2::uuid
-      AND state='RUNNING' AND lease_until>clock_timestamp() FOR UPDATE`, job.id, job.lease_nonce);
-    return !!lease;
+    return !!await currentLease(tx, writingReports, job.id, job.lease_nonce);
   }
 
   private async execute(job: WritingJob, snapshot: WritingSnapshot, configuration: AiConfiguration) {

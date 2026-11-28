@@ -148,10 +148,29 @@ Suites integradas del corte 1 de D4, sobre `main` `357f561`: `fast` 3307/3307, `
 
 Suites integradas del corte 2 de D4, sobre `main` `d05e932`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
 
+## D4, corte 3 (TASK-003): calificación, análisis del alumno y escritura docente, con alcance acotado
+
+Al leer estos tres trabajadores apareció una diferencia de forma con las colas del corte 2, así que no se migra todo:
+
+- Los reclamos de IA de calificación y de escritura docente no usan `SKIP LOCKED`. Se serializan con el bloqueo de admisión. Entre la elección y el `UPDATE` condicional hacen comprobaciones intermedias: uniones con aulas, usuarios e intentos, y la instantánea del trabajo. Pasarlos por `claimNextJob` cambiaría su semántica de bloqueo (REQ-004), así que quedan como están.
+- El análisis del alumno no reclama de una cola: crea o reactiva el trabajo con un `INSERT ... ON CONFLICT`.
+- La verificación de calificación (`current`) lleva uniones. Las verificaciones finales de los tres ignoran a propósito que el *lease* esté vencido. Ninguna coincide con `currentLease`, y quedan como están.
+
+Lo que sí se migra:
+
+- **Recuperación de los tres**, con `expiredLeases`. Diferencia: el orden pasa de `lease_until` a `lease_until,id`, que sólo desempata vencimientos iguales.
+- **Verificación del *lease*** en el análisis del alumno y en la escritura docente, con `currentLease`.
+
+| Prueba | Resultado |
+| --- | --- |
+| las 21 pruebas que tocan estos trabajadores (`grading-ai-*`, `student-ai-integration`, `teacher-writing-backend-db`, la admisión compartida de Foxy, entre otras) | en verde, sin cambios de expectativa |
+
+Suites integradas del corte 3 de D4, sobre `main` `6ca93fc`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
+
 ## Pendientes del usuario
 
 - Borrar o no la rama `ccr-9af7730d-b67ekz` del remoto, que contiene los mismos commits que `main`. Se preguntó dos veces sin respuesta; queda sin tocar.
 
 ## Primer paso pendiente
 
-TASK-003 de D4: IA de calificación, análisis del alumno y escritura docente sobre la primitiva, con sus pruebas actuales sin cambios.
+TASK-004 de D4: invitaciones y adjuntos sobre la primitiva donde coincidan exactamente, con sus pruebas actuales sin cambios.

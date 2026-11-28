@@ -50,14 +50,14 @@ Orden: la primitiva sola contra una tabla sintética; después las dos colas cas
 - **Blocker:** none
 
 ### TASK-003 — IA de calificación, análisis del alumno y escritura docente
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-004
 - **Verification:** pruebas actuales de los tres trabajadores sin cambios
-- **Acceptance:** Los tres usan la primitiva.
-- **Scope:** ["apps/api/src/modules/grading/"]
-- **Evidence:** none
+- **Acceptance:** Los tres usan la primitiva donde coincide exactamente: recuperación en los tres y verificación del *lease* en análisis del alumno y escritura docente. Los reclamos sin `SKIP LOCKED`, el upsert del análisis y las verificaciones con uniones o sin vencimiento quedan propios, por REQ-004 (detalle en el registro).
+- **Scope:** ["apps/api/src/modules/grading/assistance/infrastructure/grading-ai/sql-queue.ts","apps/api/src/modules/grading/student-analysis/infrastructure/student-ai/worker.ts","apps/api/src/modules/grading/student-analysis/infrastructure/teacher-writing-worker.ts"]
+- **Evidence:** {"command":"21 pruebas de los tres trabajadores; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 6ca93fc","result":"recuperación y verificación del lease migradas donde coinciden; reclamos, upsert y verificaciones distintas quedan propios; pruebas sin cambios de expectativa; fast 3307/3307, owned-db 973/973, wrappers 19/19","candidate":"sha256:f0199798f2d9f20163471b27b110dc86e5a7c3cc2325dbdef719d325dcd81618 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-004 — Invitaciones y adjuntos
