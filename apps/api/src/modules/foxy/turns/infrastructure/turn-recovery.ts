@@ -1,6 +1,10 @@
 import { lockAiAdmission, tryLockAiBudget } from '../../../../platform/ai/admission.ts';
 import { settleAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import { expiredLeases, jobQueueTable } from '../../../../platform/database/job-queue.ts';
+
+// Lease-expiry recovery uses the shared primitive; the claim keeps its joined eligibility and age limit (D4).
+const foxyTurns = jobQueueTable({ table: 'foxy_turns' });
 
 export type FoxyTurnReservation = { id: string; owner_id: string; dispatch_count: number; dispatch_started_at: Date | null;
   reserved_microusd: bigint; usage_day: Date | null; input_usd_per_million: number | null; output_usd_per_million: number | null };
@@ -30,9 +34,8 @@ export async function settleUnobservedFoxyTurn(tx: SqlTransaction, row: FoxyTurn
     userCancelled ? amount : null);
 }
 export async function recoverFoxyExpired(tx: SqlTransaction): Promise<number> {
-  const rows = await tx.query<FoxyTurnReservation>(`SELECT id,owner_id,dispatch_count,dispatch_started_at,reserved_microusd,usage_day,
-    input_usd_per_million,output_usd_per_million FROM foxy_turns WHERE state='RUNNING'
-    AND lease_until<=clock_timestamp() ORDER BY lease_until,id LIMIT 50 FOR UPDATE SKIP LOCKED`);
+  const rows = await expiredLeases<FoxyTurnReservation>(tx, foxyTurns, 50,
+    'id,owner_id,dispatch_count,dispatch_started_at,reserved_microusd,usage_day,input_usd_per_million,output_usd_per_million');
   let recovered = 0;
   for (const row of rows) {
     // Busy owners are retried on the next pass instead of making the sweep wait (B3).

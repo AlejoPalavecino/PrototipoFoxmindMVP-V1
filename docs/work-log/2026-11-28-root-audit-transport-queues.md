@@ -167,10 +167,29 @@ Lo que sí se migra:
 
 Suites integradas del corte 3 de D4, sobre `main` `6ca93fc`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
 
+## D4, cortes 4 y 5 (TASK-004 y TASK-005): cierre con lo que encaja
+
+Al leer las cuatro colas restantes, sólo una pieza tenía la forma de la primitiva. El usuario eligió cerrar D4 con lo que encaja, sin forzar el resto:
+
+- **Turnos de Foxy, recuperación:** `recoverFoxyExpired` toma los vencidos con `expiredLeases`, con el mismo orden (`lease_until,id`) y las mismas columnas. La liquidación con bloqueo por dueño (B3) no cambia. El reclamo de turnos queda propio: une conversaciones y usuarios, tiene límite de antigüedad y bloquea sólo la fila del turno (`FOR UPDATE OF t`).
+- **Invitaciones y correo:** usan `background_jobs`, con otras columnas (`status`, `available_at`, `claimed_until`, `claim_token`) y otro reclamo: pendiente o en curso vencido. Invitaciones retoma un trabajo por su id y correo reclama con Prisma en una sola sentencia. Quedan propios.
+- **Adjuntos de chat:** es una limpieza por lotes con `cleanup_claimed_at`, sin *lease* ni nonce. Queda propia.
+- La purga de identidad, la retención y el avance de repasos ya estaban fuera de alcance.
+
+| Prueba | Resultado |
+| --- | --- |
+| los 55 archivos de prueba que tocan los turnos de Foxy y su recuperación | en verde, sin cambios de expectativa |
+
+Suites integradas del cierre de D4, sobre `main` `832c18c`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
+
+## D4 cerrado
+
+La primitiva está en `main` y la usan las dos colas de generación (reclamo, verificación y recuperación), la recuperación y la verificación de calificación, análisis del alumno y escritura docente, y la recuperación de turnos de Foxy. Lo demás conserva su forma propia, con el motivo documentado en cada corte. No hubo migraciones ni cambios de datos.
+
 ## Pendientes del usuario
 
 - Borrar o no la rama `ccr-9af7730d-b67ekz` del remoto, que contiene los mismos commits que `main`. Se preguntó dos veces sin respuesta; queda sin tocar.
 
 ## Primer paso pendiente
 
-TASK-004 de D4: invitaciones y adjuntos sobre la primitiva donde coincidan exactamente, con sus pruebas actuales sin cambios.
+D3 y D4 están cerrados. Lo que sigue de la auditoría necesita que el usuario elija bloque: S14 (`__Host-`), los restos de S7 y S8, D9, la unificación de los lectores de cuerpo, y la deuda sin tablero (D1, D5 a D8, D10 a D12, D14, B4, B5, B7 a B10).

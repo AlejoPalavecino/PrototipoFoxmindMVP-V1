@@ -61,23 +61,23 @@ Orden: la primitiva sola contra una tabla sintética; después las dos colas cas
 - **Blocker:** none
 
 ### TASK-004 — Invitaciones y adjuntos
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-004
 - **Verification:** pruebas actuales sin cambios
-- **Acceptance:** Las dos colas usan la primitiva.
+- **Acceptance:** No aplica la primitiva: invitaciones usa `background_jobs` (retoma por id, con `status`/`available_at`/`claimed_until`) y adjuntos es una limpieza por lotes sin *lease*. Quedan propias por REQ-004; el usuario eligió cerrar D4 con lo que encaja.
 - **Scope:** ["apps/api/src/modules/classrooms/invitations/infrastructure/delivery.ts", "apps/api/src/modules/files/custody/infrastructure/chat-attachment-service.ts"]
-- **Evidence:** none
+- **Evidence:** {"command":"55 archivos de prueba de turnos de Foxy; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 832c18c","result":"fast 3307/3307, owned-db 973/973, wrappers 19/19","candidate":"sha256:23ad90f491b6b6f731519b85e48426538c10a5eed50612849c971073202ccd57 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-005 — Correo y turnos de Foxy
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-004
 - **Verification:** pruebas actuales sin cambios, incluidas `wrappers` (correo e identidad) y la liquidación de presupuesto de Foxy
-- **Acceptance:** Las dos colas usan la primitiva; la recuperación de turnos queda documentada (dentro o fuera).
+- **Acceptance:** Turnos de Foxy recuperan con `expiredLeases`; su reclamo (uniones, límite de antigüedad, `FOR UPDATE OF t`) y el correo (`background_jobs` reclamado con Prisma) quedan propios por REQ-004.
 - **Scope:** ["apps/api/src/modules/identity/mail-delivery/", "apps/api/src/modules/foxy/turns/infrastructure/"]
-- **Evidence:** none
+- **Evidence:** {"command":"55 archivos de prueba de turnos de Foxy; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 832c18c","result":"fast 3307/3307, owned-db 973/973, wrappers 19/19","candidate":"sha256:23ad90f491b6b6f731519b85e48426538c10a5eed50612849c971073202ccd57 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
