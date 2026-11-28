@@ -133,10 +133,25 @@ Se comprobó que detecta errores cambiando el código a propósito: sin `SKIP LO
 
 Suites integradas del corte 1 de D4, sobre `main` `357f561`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
 
+## D4, corte 2 (TASK-002): generación de actividades y extracción curricular
+
+- Las dos colas reclaman con `claimNextJob` y verifican el *lease* con `currentLease`. La recuperación compartida (`platform/ai/generation-recovery.ts`) toma los vencidos con `expiredLeases`. Se conservan la admisión (bloqueo y concurrencia máxima), la cesión ante los trabajos más viejos de la otra cola (condición extra) y la liquidación de presupuesto y los estados finales de la recuperación.
+- La primitiva suma dos cosas que estas colas necesitan:
+  - el *lease* puede calcularse desde el trabajo elegido, porque su plazo sale del perfil de ejecución de cada trabajo;
+  - `currentLease` y `extendLease` aceptan un nonce nulo y lo pasan al SQL como antes, así que no coincide con ninguna fila.
+- Sin migraciones ni cambios de datos (REQ-001).
+
+| Prueba | Resultado |
+| --- | --- |
+| `job-queue` y `job-queue-database`, con los casos nuevos (*lease* según el candidato, validado antes del UPDATE; nonce nulo) | 2/2 y 1/1 |
+| las 21 pruebas que tocan estas colas y su recuperación: `classroom-ai-jobs`, `activity-ai-lifecycle`, `ai-execution-policy-database`, `classroom-ai-states` y la admisión compartida de Foxy, entre otras | en verde, sin cambios de expectativa |
+
+Suites integradas del corte 2 de D4, sobre `main` `d05e932`: `fast` 3307/3307, `owned-db` 973/973 y `wrappers` 19/19.
+
 ## Pendientes del usuario
 
 - Borrar o no la rama `ccr-9af7730d-b67ekz` del remoto, que contiene los mismos commits que `main`. Se preguntó dos veces sin respuesta; queda sin tocar.
 
 ## Primer paso pendiente
 
-TASK-002 de D4: generación de actividades y extracción curricular sobre la primitiva, con sus pruebas actuales sin cambios.
+TASK-003 de D4: IA de calificación, análisis del alumno y escritura docente sobre la primitiva, con sus pruebas actuales sin cambios.

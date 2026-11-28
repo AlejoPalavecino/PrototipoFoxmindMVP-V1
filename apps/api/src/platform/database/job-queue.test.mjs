@@ -21,4 +21,9 @@ test('leases and recovery batches must be positive integers before any SQL runs'
     await assert.rejects(extendLease(tx, table, 'id', 'nonce', leaseMs), TypeError);
   }
   for (const limit of [0, 2.5]) await assert.rejects(expiredLeases(tx, table, limit), TypeError);
+  // A lease computed from the candidate is validated too, before the update runs.
+  const queries = [];
+  const picking = { query: async sql => { queries.push(sql); return [{ id: 'job' }]; } };
+  await assert.rejects(claimNextJob(picking, table, { leaseMs: () => 0 }), TypeError);
+  assert.equal(queries.length, 1);
 });

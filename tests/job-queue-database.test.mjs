@@ -47,13 +47,18 @@ test('the queue primitive claims, fences, extends and recovers jobs on a real da
     // Extra eligibility with its own parameters; a job not yet available is never claimed.
     const others = await inTransaction(pool, tx => claimNextJob(tx, table, { leaseMs: 60_000, where: 'q.owner=$1', params: ['other'] }));
     assert.equal(others.id, ids[2]);
-    const last = await inTransaction(pool, tx => claimNextJob(tx, table, { leaseMs: 60_000 }));
-    assert.equal(last.id, ids[3]);
+    // The lease can follow the chosen row (as the AI queues do with each job's deadline).
+    const seen = [];
+    const last = await inTransaction(pool, tx => claimNextJob(tx, table, { leaseMs: row => { seen.push(row.id); return 90_000; } }));
+    assert.equal(last.id, ids[3]); assert.deepEqual(seen, [ids[3]]);
+    const [{ seconds }] = (await pool.query(`SELECT round(extract(epoch FROM lease_until-updated_at))::int AS seconds FROM synthetic_jobs WHERE id=$1`, [last.id])).rows;
+    assert.equal(seconds, 90);
     assert.equal(await inTransaction(pool, tx => claimNextJob(tx, table, { leaseMs: 60_000 })), null);
 
     // The lease fences writes: only its holder, only while running and unexpired.
     assert.equal((await inTransaction(pool, tx => currentLease(tx, table, first.id, first.lease_nonce))).id, first.id);
     assert.equal(await inTransaction(pool, tx => currentLease(tx, table, first.id, randomUUID())), null);
+    assert.equal(await inTransaction(pool, tx => currentLease(tx, table, first.id, null)), null);
     const extra = await inTransaction(pool, tx => currentLease(tx, table, first.id, first.lease_nonce,
       { lock: false, columns: "$3::text AS marker", params: ['seen'] }));
     assert.equal(extra.marker, 'seen');

@@ -39,14 +39,14 @@ Orden: la primitiva sola contra una tabla sintética; después las dos colas cas
 - **Blocker:** none
 
 ### TASK-002 — Generación de actividades y extracción curricular
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-004
 - **Verification:** pruebas actuales de ambas colas sin cambios
 - **Acceptance:** Las dos colas usan la primitiva.
-- **Scope:** ["apps/api/src/modules/activities/generation/infrastructure/activity-ai/queue.ts", "apps/api/src/modules/curriculum/generation/infrastructure/ai/queue.ts"]
-- **Evidence:** none
+- **Scope:** ["apps/api/src/modules/activities/generation/infrastructure/activity-ai/queue.ts", "apps/api/src/modules/curriculum/generation/infrastructure/ai/queue.ts", "apps/api/src/platform/ai/generation-recovery.ts", "apps/api/src/platform/database/job-queue.ts", "apps/api/src/platform/database/job-queue.test.mjs", "tests/job-queue-database.test.mjs"]
+- **Evidence:** {"command":"21 pruebas de estas colas y su recuperación, job-queue y job-queue-database; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main d05e932","result":"pruebas de las colas en verde sin cambios de expectativa; la primitiva suma lease según el candidato y nonce nulo; fast 3307/3307, owned-db 973/973, wrappers 19/19","candidate":"sha256:788994dd65c2451283bb05f17fcc015fcd2e2e85a0fac86db7ff9f049e27a980 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-003 — IA de calificación, análisis del alumno y escritura docente

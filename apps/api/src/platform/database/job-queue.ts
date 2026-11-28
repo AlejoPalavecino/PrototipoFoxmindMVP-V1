@@ -53,9 +53,9 @@ export function jobQueueTable(input: JobQueueTable): Readonly<ResolvedTable> {
   });
 }
 
-export interface ClaimOptions {
-  /** Lease length from the database clock, in milliseconds. */
-  readonly leaseMs: number;
+export interface ClaimOptions<T> {
+  /** Lease length from the database clock, in milliseconds; a function receives the chosen row before the claim. */
+  readonly leaseMs: number | ((candidate: T) => number);
   /** Extra eligibility, as SQL over alias `q` (a code constant); its parameters start at $1. */
   readonly where?: string;
   readonly params?: readonly unknown[];
@@ -70,17 +70,19 @@ function leaseMs(value: number): number {
  * Picks the oldest eligible queued job, skipping rows other workers hold, and moves it to the running state with
  * a fresh lease nonce. Returns null when nothing is eligible. Runs inside the caller's transaction.
  */
-export async function claimNextJob<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, options: ClaimOptions): Promise<T | null> {
-  const lease = leaseMs(options.leaseMs), t = table;
+export async function claimNextJob<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, options: ClaimOptions<T>): Promise<T | null> {
+  const t = table;
+  if (typeof options.leaseMs === 'number') leaseMs(options.leaseMs);
   const conditions = [`q.${t.state}='${t.queued}'`];
   if (t.availableAt) conditions.push(`q.${t.availableAt}<=clock_timestamp()`);
   if (options.where) conditions.push(`(${options.where})`);
-  const [next] = await tx.query<Record<string, unknown>>(`SELECT q.${t.id} AS id FROM ${t.table} q WHERE ${conditions.join(' AND ')}
+  const [next] = await tx.query<T>(`SELECT q.* FROM ${t.table} q WHERE ${conditions.join(' AND ')}
     ORDER BY ${t.order.map(column => `q.${column}`).join(',')} LIMIT 1 FOR UPDATE SKIP LOCKED`, ...(options.params ?? []));
   if (!next) return null;
+  const lease = leaseMs(typeof options.leaseMs === 'number' ? options.leaseMs : options.leaseMs(next));
   const [row] = await tx.query<T>(`UPDATE ${t.table} SET ${t.state}='${t.running}',${t.leaseNonce}=$2::uuid,
     ${t.leaseUntil}=clock_timestamp()+$3::bigint*interval '1 millisecond',${t.updatedAt}=clock_timestamp()
-    WHERE ${t.id}=$1 RETURNING *`, next.id, randomUUID(), lease);
+    WHERE ${t.id}=$1 RETURNING *`, (next as Record<string, unknown>)[t.id], randomUUID(), lease);
   return row ?? null;
 }
 
@@ -93,10 +95,10 @@ export interface LeaseOptions {
 }
 
 /**
- * Returns the job only while `nonce` still holds an unexpired lease on it; otherwise null. A worker calls it
+ * Returns the job only while `nonce` still holds an unexpired lease on it; otherwise null (always null for a null nonce). A worker calls it
  * before every write, so a job whose lease expired and was recovered is never written by its old holder.
  */
-export async function currentLease<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string,
+export async function currentLease<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string | null,
   options: LeaseOptions = {}): Promise<T | null> {
   const t = table;
   const [row] = await tx.query<T>(`SELECT *${options.columns ? `,${options.columns}` : ''} FROM ${t.table}
@@ -106,7 +108,7 @@ export async function currentLease<T>(tx: SqlTransaction, table: Readonly<Resolv
 }
 
 /** Moves the expiry of a current lease; false when the lease is no longer held. */
-export async function extendLease(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string, ms: number): Promise<boolean> {
+export async function extendLease(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string | null, ms: number): Promise<boolean> {
   const t = table;
   const rows = await tx.query(`UPDATE ${t.table} SET ${t.leaseUntil}=clock_timestamp()+$3::bigint*interval '1 millisecond',
     ${t.updatedAt}=clock_timestamp() WHERE ${t.id}=$1 AND ${t.leaseNonce}=$2::uuid AND ${t.state}='${t.running}'
