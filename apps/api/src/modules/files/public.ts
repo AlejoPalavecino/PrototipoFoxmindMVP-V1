@@ -13,3 +13,4 @@ export { validateUploadIntent, assertFileUsable, mayClaimAbandonedUpload, FilePo
   type UploadIntent, type FileSafety, type CleanupCandidate, type FilePurpose } from './domain/policy.ts';
 export type { FileReadPort } from './downloads/public.ts';
 export type { FileHttpPort } from './uploads/public.ts';
+export type { FoxyPrivateAssetLease, FoxyPrivateAssetMetadata, FoxyPrivateAssetProof, FoxyPublicationLease, FoxyPrivateAssetAuthorityPort, FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from './custody/public.ts';

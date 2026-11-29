@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetLease } from '../../../foxy/public.ts';
+import type { FoxyPrivateAssetLease } from '../application/foxy-authority-ports.ts';
 
 type Options = { renew: (lease: FoxyPrivateAssetLease) => Promise<boolean>; authority: { close(capability: object): void };
   timing?: { renewIntervalMs: number; deadlineMs: number } };

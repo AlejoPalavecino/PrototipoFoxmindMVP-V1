@@ -3,7 +3,7 @@ import { lockAiAdmission, lockAiBudget } from '../../../../platform/ai/admission
 import { isDeepStrictEqual } from 'node:util';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingFile, FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
-import type { FoxyPrivateAssetAuthorityPort } from '../../application/authority-ports.ts';
+import type { FoxyPrivateAssetAuthorityPort } from '../../../files/public.ts';
 import type { FoxyVisualLease, VisualScope } from './visual-worker-types.ts';
 import { checkVisualClaim } from './visual-claim-check.ts';
 type State = { lease: FoxyVisualLease; snapshot: FoxyGroundingSnapshot; signal: AbortSignal; closed: boolean; assetScope: { capability: object } };

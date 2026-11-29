@@ -7,7 +7,7 @@ import { requireReady } from '../../domain/readiness.ts';
 import { FileError } from '../../domain/errors.ts';
 import { targetOf } from './store.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
-import type { FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from '../../../foxy/public.ts';
+import type { FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from '../application/foxy-authority-ports.ts';
 
 type Authority = FoxyPublicationAuthorityPort;
 type Claim = Awaited<ReturnType<Authority['authorize']>>;

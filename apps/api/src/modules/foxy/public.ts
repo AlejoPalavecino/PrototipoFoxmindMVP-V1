@@ -9,6 +9,5 @@ export { createFoxyResourceService } from './resources/public.ts';
 export { createFoxyTurnService } from './turns/public.ts';
 export type { FoxyActor, FoxyUnitOfWork, FoxyConversationRepositoryPort, FoxyTurnRepositoryPort, FoxyResourceRepositoryPort, FoxyPublicationRepositoryPort, FoxyPublicationConfirmationRepositoryPort, FoxyPrivateAssetReadRepositoryPort, FoxyPrivateAssetDiscardRepositoryPort, FoxyCreationRepositoryPort, FoxyPublicationManagementRepositoryPort, FoxyVisualPublicationRepositoryPort } from './application/ports.ts';
 export type { FoxyTurnLease, FoxyTextBudgetConfiguration } from './turns/public.ts';
-export type { FoxyPrivateAssetLease, FoxyPrivateAssetMetadata, FoxyPrivateAssetProof, FoxyPublicationLease, FoxyPrivateAssetAuthorityPort, FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from './application/authority-ports.ts';
 export { createFoxyVisualService } from './visuals/public.ts';
 export type { FoxyVisualRepositoryPort } from './application/ports.ts';

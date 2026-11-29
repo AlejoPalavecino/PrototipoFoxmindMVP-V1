@@ -1,5 +1,5 @@
 import type { FoxyDocumentReader, AuthorizeDocument, FoxyPrivateAssetFiles, RenewPrivateAsset, FoxyPublicationFiles, FoxyPublicationRasterSource } from '../../files/public.ts';
-import type { FoxyPrivateAssetAuthorityPort, FoxyPublicationAuthorityPort } from './authority-ports.ts';
+import type { FoxyPrivateAssetAuthorityPort, FoxyPublicationAuthorityPort } from '../../files/public.ts';
 import type { MaterialPublisherPort } from '../../materials/public.ts';
 import type { SqlTransaction } from '../../../../../../src/core/contracts/sql.ts';
 import type { ChatAttachmentSource, FoxyParsedDocument } from '../../../../../../src/core/domain/foxy/grounding.ts';

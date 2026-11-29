@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { parseFoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { type FoxyAspectRatio, type FoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual.ts';
-import type { FoxyPrivateAssetAuthorityPort } from '../../../foxy/public.ts';
+import type { FoxyPrivateAssetAuthorityPort } from '../application/foxy-authority-ports.ts';
 import type { FileService } from './service.ts';
 import type { PrivateImageFacts as Facts, PrivateImageInspector, FoxyPrivateAssetPayload as Payload, FoxyPrivateAssetFiles, RenewPrivateAsset } from '../application/reader-contracts.ts';
 import { FileError } from '../../domain/errors.ts';
 import { createFoxyAssetCustodyLifecycle } from './foxy-private-asset-files-lifecycle.ts';
-import type { FoxyPrivateAssetLease } from '../../../foxy/public.ts';
+import type { FoxyPrivateAssetLease } from '../application/foxy-authority-ports.ts';
 
 type Authority = FoxyPrivateAssetAuthorityPort;
 type Grant = Awaited<ReturnType<Authority['authorize']>>;

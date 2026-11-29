@@ -1,7 +1,12 @@
-import type { FoxyVisualKind, FoxyAspectRatio, FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.ts';
-import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../src/core/domain/foxy/asset.ts';
-import type { FoxyPublicationArtifact } from '../../../../../../src/core/domain/foxy/resource.ts';
-import type { SqlTransaction } from '../../../../../../src/core/contracts/sql.ts';
+/**
+ * Authority ports that files custody calls back into while it stores Foxy's private assets and publication files.
+ * Foxy implements them; files owns them because it is the consumer, so the dependency runs one way (foxy -> files).
+ * They lived in foxy/application until D11 of the 2026-11-26 audit, which made foxy and files import each other.
+ */
+import type { FoxyVisualKind, FoxyAspectRatio, FoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual.ts';
+import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../src/core/domain/foxy/asset.ts';
+import type { FoxyPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';
+import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export type FoxyPrivateAssetLease = {
     assetId: string;
     ownerId: string;

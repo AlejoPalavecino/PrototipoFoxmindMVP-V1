@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, posix, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import { cycleEdges } from './boundary-cycles.mjs';
+import { cycleEdges, moduleCycleEdges } from './boundary-cycles.mjs';
 import { legacyEdges } from './boundary-legacy-edges.mjs';
 import { migrationBoundary } from './migration-boundaries.mjs';
 
@@ -220,6 +220,9 @@ export function inspectBoundaries(root) {
     if (kind) findings.push([kind, key]);
   }
   for (const [edge, kind] of cycleEdges([...edges.values()].filter(edge => files.has(edge.target)))) {
+    findings.push([kind, edgeKey(edge)]);
+  }
+  for (const [edge, kind] of moduleCycleEdges([...edges.values()].filter(edge => files.has(edge.target)))) {
     findings.push([kind, edgeKey(edge)]);
   }
   return findings.map(([kind, key]) => kind + ': ' + key).sort();

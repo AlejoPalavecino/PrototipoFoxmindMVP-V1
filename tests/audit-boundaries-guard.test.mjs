@@ -419,3 +419,24 @@ test('test-only Node dependencies stay executable without becoming production im
     'apps/api/src/modules/files/application/run.test.ts':"import fs from 'node:fs';",
   },root=>assert.ok(checkBoundaries(root).some(x=>x.startsWith('production test dependency'))));
 });
+
+test('two backend modules that import each other through their public contracts are a module cycle (D11)', async () => {
+  const contract = name => `export type ${name}Port = { id: string };\n`;
+  const files = {
+    'apps/api/src/modules/alpha/application/ports.ts': contract('Alpha'),
+    'apps/api/src/modules/alpha/public.ts': "export type { AlphaPort } from './application/ports.ts';\n",
+    'apps/api/src/modules/beta/application/ports.ts': contract('Beta'),
+    'apps/api/src/modules/beta/public.ts': "export type { BetaPort } from './application/ports.ts';\n",
+    'apps/api/src/modules/alpha/application/use.ts': "import type { BetaPort } from '../../beta/public.ts';\nexport type UsesBeta = BetaPort;\n",
+  };
+  await fixture(files, root => {
+    assert.ok(!checkBoundaries(root).some(v => v.includes('module cycle')), 'one direction is allowed');
+  });
+  await fixture({ ...files,
+    'apps/api/src/modules/beta/application/use.ts': "import type { AlphaPort } from '../../alpha/public.ts';\nexport type UsesAlpha = AlphaPort;\n" }, root => {
+    const cycles = checkBoundaries(root).filter(v => v.includes('module cycle'));
+    assert.equal(cycles.length, 2, cycles.join('\n'));
+    assert.ok(cycles.every(v => !v.includes('cross-module private API')));
+  });
+});
+

@@ -34,3 +34,30 @@ export function cycleEdges(edges) {
   }
   return [...classified].map(([edge, kind]) => [edge, `${kind} cycle`]);
 }
+
+// D11: two backend modules that import each other through their public contracts form no file cycle, so the
+// file-level check misses them. Report every cross-module edge whose target module reaches the source module.
+const moduleName = path => /^apps\/api\/src\/modules\/([^/]+)\//.exec(path)?.[1];
+export function moduleCycleEdges(edges) {
+  const graph = new Map(), crossing = [];
+  for (const edge of edges) {
+    if (/\.test\.[cm]?tsx?$/.test(edge.file)) continue;
+    const from = moduleName(edge.file), to = moduleName(edge.target ?? '');
+    if (!from || !to || from === to) continue;
+    if (!graph.has(from)) graph.set(from, new Set());
+    graph.get(from).add(to);
+    crossing.push([edge, from, to]);
+  }
+  const reaches = (start, goal) => {
+    const seen = new Set(), pending = [start];
+    while (pending.length) {
+      const next = pending.pop();
+      if (next === goal) return true;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      pending.push(...(graph.get(next) ?? []));
+    }
+    return false;
+  };
+  return crossing.filter(([, from, to]) => reaches(to, from)).map(([edge]) => [edge, 'module cycle']);
+}
