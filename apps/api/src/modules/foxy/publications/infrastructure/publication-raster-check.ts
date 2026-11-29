@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 import { isDeepStrictEqual } from 'node:util';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export async function validRasterSource(tx: SqlTransaction, owner: string, assetId: string, snapshot: unknown, assets: FoxyPrivateAssetReadRepositoryPort): Promise<boolean> {

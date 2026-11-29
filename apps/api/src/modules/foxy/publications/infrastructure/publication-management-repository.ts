@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 import { inspectFoxyPublicationManagement } from './publication-management-inspect.ts';
 import { lockFoxyManagementScopes } from './publication-management-scopes.ts';
 import { createHash, randomUUID } from 'node:crypto';

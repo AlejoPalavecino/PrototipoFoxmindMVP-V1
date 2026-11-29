@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyPublicationLease } from './publication-queue.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';

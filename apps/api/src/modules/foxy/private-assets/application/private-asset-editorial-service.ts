@@ -1,5 +1,6 @@
 import { assetUuid, parseEditFoxyPrivateAsset } from '../../../../../../../src/core/domain/foxy/asset-validation.ts';
-import type { FoxyUnitOfWork, FoxyPrivateAssetEditorialRepositoryPort, FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyPrivateAssetEditorialRepositoryPort, FoxyPrivateAssetReadRepositoryPort } from './ports.ts';
 export function createFoxyPrivateAssetEditorialService(options: { uow: FoxyUnitOfWork; assets: FoxyPrivateAssetEditorialRepositoryPort; reads: FoxyPrivateAssetReadRepositoryPort }) {
   return { async edit(request: unknown, assetId: string, input: unknown) {
     const id = assetUuid(assetId), command = parseEditFoxyPrivateAsset(input);

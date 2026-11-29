@@ -1,5 +1,6 @@
 import { assertResourceIdentifiers, resourceEditCommand } from './editorial-policy.ts';
-import type { FoxyResourceRepositoryPort, FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyResourceRepositoryPort } from './ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
 
 export function createFoxyResourceService(options: {
   uow: FoxyUnitOfWork;

@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { checkBoundaries } from '../scripts/check-boundaries.mjs';
+import { readFile } from 'node:fs/promises';
 import { legacyEdges } from '../scripts/boundary-legacy-edges.mjs';
 
 async function fixture(files, inspect) {
@@ -440,3 +441,13 @@ test('two backend modules that import each other through their public contracts 
   });
 });
 
+
+test('Foxy shared application ports keep only the module kernel; capability ports live with their capability (D12)', async () => {
+  const shared = await readFile('apps/api/src/modules/foxy/application/ports.ts', 'utf8');
+  const exported = [...shared.matchAll(/^export (?:interface|type) (\w+)/gmu)].map(match => match[1]).sort();
+  assert.deepEqual(exported, ['FoxyActor', 'FoxyDigest', 'FoxyUnitOfWork']);
+  // The authority ports belong to files, their consumer, so foxy and files no longer import each other (D11).
+  const files = await readFile('apps/api/src/modules/files/public.ts', 'utf8');
+  assert.match(files, /FoxyPublicationAuthorityPort/u);
+  assert.equal(checkBoundaries(process.cwd()).filter(v => v.includes('module cycle')).length, 0);
+});

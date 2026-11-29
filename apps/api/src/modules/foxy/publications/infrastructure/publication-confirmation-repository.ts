@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 import { createHash } from 'node:crypto';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 import { parseConfirmFoxyPublication } from '../../../../../../../src/core/domain/foxy/resource-validation.ts';

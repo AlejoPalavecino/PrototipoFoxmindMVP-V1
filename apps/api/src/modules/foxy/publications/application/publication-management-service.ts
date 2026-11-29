@@ -1,4 +1,5 @@
-import type { FoxyUnitOfWork, FoxyPublicationManagementRepositoryPort } from '../../application/ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyPublicationManagementRepositoryPort } from './ports.ts';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 import { parseRetryFoxyPublication, parseDiscardFoxyPublication } from '../../../../../../../src/core/domain/foxy/resource-validation.ts';
 import { type FoxyPublicationManagement } from '../../../../../../../src/core/domain/foxy/resource.ts';

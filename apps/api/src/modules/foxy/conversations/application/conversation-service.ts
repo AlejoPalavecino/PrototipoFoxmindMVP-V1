@@ -1,4 +1,5 @@
-import type { FoxyConversation, FoxyConversationRepositoryPort, FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyConversation, FoxyConversationRepositoryPort } from './ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { catalogFilters } from '../../domain/catalog-input.ts';
 import { parseCreateFoxyConversation } from '../../../../../../../src/core/domain/foxy/validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';

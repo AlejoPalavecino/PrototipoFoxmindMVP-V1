@@ -1,6 +1,6 @@
 import { parseEditFoxyResource, parseFoxyAnswer } from '../../../../../../../src/core/domain/foxy/resource-validation.ts';
 import { type EditFoxyResource } from '../../../../../../../src/core/domain/foxy/resource.ts';
-import type { FoxyResourceRepositoryPort } from '../../application/ports.ts';
+import type { FoxyResourceRepositoryPort } from './ports.ts';
 
 type Resource = NonNullable<Awaited<ReturnType<FoxyResourceRepositoryPort['get']>>>;
 type PriorEdit = { input_hash: string; result: Resource };

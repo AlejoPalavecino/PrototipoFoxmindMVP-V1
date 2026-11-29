@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { assetUuid } from '../../../../../../../src/core/domain/foxy/asset-validation.ts';
 import type { FoxyUnitOfWork } from '../../application/ports.ts';
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../application/ports.ts';
 const fail = (code: string): never => { throw Object.assign(new Error(code), { code }); };
 export function createFoxyPrivateAssetReader(options: { uow: FoxyUnitOfWork; assets: FoxyPrivateAssetReadRepositoryPort; storage: { get(key: string, maxBytes: number): Promise<Uint8Array> } }) {
   return { async readFile(request: unknown, assetId: string, mode: 'preview' | 'download', signal: AbortSignal) {

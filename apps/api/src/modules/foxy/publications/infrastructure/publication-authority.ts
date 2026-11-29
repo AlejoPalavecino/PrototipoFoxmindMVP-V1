@@ -1,4 +1,4 @@
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 import { isDeepStrictEqual } from 'node:util';
 import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../src/core/domain/foxy/asset.ts';
 import type { FoxyRasterPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { assetUuid } from '../../../../../../../src/core/domain/foxy/asset-validation.ts';
 import { type PrepareFoxyVisualPublication, type FoxyVisualPublicationSummary } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
-import type { FoxyPrivateAssetReadRepositoryPort } from '../../application/ports.ts';
+import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
 type Row = { id: string; source_asset_id: string; source_asset_revision: bigint; source_editorial_revision: bigint | null; classroom_id: string; unit_id: string|null; topic_id: string|null; title: string; state: FoxyVisualPublicationSummary['state']; revision: bigint; input_hash: string };
 const fail = (code: string): never => { throw Object.assign(new Error(code),{code}); };
 function view(row: Row): FoxyVisualPublicationSummary { return { id:row.id,sourceKind:'VISUAL',assetId:row.source_asset_id,assetRevision:String(row.source_asset_revision),editorialRevision:String(row.source_editorial_revision ?? 0),classroomId:row.classroom_id,unitId:row.unit_id,topicId:row.topic_id,title:row.title,state:row.state,revision:String(row.revision) }; }

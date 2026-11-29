@@ -1,4 +1,6 @@
-import type { FoxyConversationRepositoryPort, FoxyTurnRepositoryPort, FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyConversationRepositoryPort } from '../../conversations/public.ts';
+import type { FoxyTurnRepositoryPort } from './ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { parseSendFoxyMessage } from '../../../../../../../src/core/domain/foxy/validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';
 import { type SendFoxyMessage } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';

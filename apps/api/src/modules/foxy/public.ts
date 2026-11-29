@@ -7,7 +7,12 @@ export { createFoxyPublicationManagementService } from './publications/public.ts
 export { createFoxyPublicationService } from './publications/public.ts';
 export { createFoxyResourceService } from './resources/public.ts';
 export { createFoxyTurnService } from './turns/public.ts';
-export type { FoxyActor, FoxyUnitOfWork, FoxyConversationRepositoryPort, FoxyTurnRepositoryPort, FoxyResourceRepositoryPort, FoxyPublicationRepositoryPort, FoxyPublicationConfirmationRepositoryPort, FoxyPrivateAssetReadRepositoryPort, FoxyPrivateAssetDiscardRepositoryPort, FoxyCreationRepositoryPort, FoxyPublicationManagementRepositoryPort, FoxyVisualPublicationRepositoryPort } from './application/ports.ts';
+export type { FoxyActor, FoxyUnitOfWork } from './application/ports.ts';
+export type { FoxyConversationRepositoryPort } from './conversations/public.ts';
+export type { FoxyTurnRepositoryPort } from './turns/public.ts';
+export type { FoxyResourceRepositoryPort, FoxyCreationRepositoryPort } from './resources/public.ts';
+export type { FoxyPublicationRepositoryPort, FoxyPublicationConfirmationRepositoryPort, FoxyPublicationManagementRepositoryPort, FoxyVisualPublicationRepositoryPort } from './publications/public.ts';
+export type { FoxyPrivateAssetReadRepositoryPort, FoxyPrivateAssetDiscardRepositoryPort } from './private-assets/public.ts';
 export type { FoxyTurnLease, FoxyTextBudgetConfiguration } from './turns/public.ts';
 export { createFoxyVisualService } from './visuals/public.ts';
-export type { FoxyVisualRepositoryPort } from './application/ports.ts';
+export type { FoxyVisualRepositoryPort } from './visuals/public.ts';

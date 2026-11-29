@@ -1,6 +1,8 @@
 import { parseStartFoxyVisual } from '../../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';
-import type { FoxyUnitOfWork, FoxyConversationRepositoryPort, FoxyVisualRepositoryPort } from '../../application/ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyConversationRepositoryPort } from '../../conversations/public.ts';
+import type { FoxyVisualRepositoryPort } from './ports.ts';
 import type { FoxyContext, FoxySelection } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingSnapshot, ChatAttachmentSource } from '../../../../../../../src/core/domain/foxy/grounding.ts';

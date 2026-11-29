@@ -40,3 +40,23 @@ Suites de D11 sobre `main` `c50533d` más el candidato `sha256:b0cbffe457368181c
 | `fast` | 3311/3311 |
 | `owned-db` | 976/976 |
 | `wrappers` | 19/19 |
+
+## Comprobaciones de D12
+
+- Los scripts de separación y reescritura se volvieron a correr sobre `main` `3735afc`: dieron el mismo reparto de símbolos que la primera vez.
+- `tsc` y `lint:boundaries` en verde, sin excepciones congeladas.
+- `audit-boundaries-guard` suma una prueba (30/30): el archivo compartido exporta sólo `FoxyActor`, `FoxyDigest` y `FoxyUnitOfWork`, los puertos de autoridad siguen en `files` y no hay ciclos entre módulos.
+
+Suites sobre `main` `3735afc` más el candidato `sha256:1b84113f08638b1232f131731b0bb1596aea76cd183a07fe5b8298b05568ee61`:
+
+| Suite | Resultado |
+| --- | --- |
+| `fast` | 3312/3312 |
+| `owned-db` | 976/976 |
+| `wrappers` | 19/19 |
+
+## Estado
+
+- D11 y D12 quedan implementados, verificados localmente y publicados en `main`. Sin despliegue.
+- Primer paso al retomar: no queda nada abierto en este tablero.
+- Siguen pendientes de la auditoría: D9, la unificación de los lectores de cuerpo de D3 y la deuda sin tablero (D1, D5 a D8, D10, D14, B4, B5 y B7 a B10).

@@ -37,12 +37,12 @@ Base `main` en `c50533d`. Un commit por corte.
 - **Blocker:** none
 
 ### TASK-002 — Puertos de Foxy por capacidad
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-002, REQ-003
 - **Verification:** tests/audit-boundaries-guard.test.mjs, tsc y npm run lint:boundaries
 - **Acceptance:** El archivo compartido exporta sólo `FoxyActor`, `FoxyDigest` y `FoxyUnitOfWork`. Los seis archivos de puertos por capacidad compilan, y los límites pasan sin excepciones.
 - **Scope:** ["apps/api/src/modules/foxy/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/audit-boundaries-guard.test.mjs, tsc, npm run lint:boundaries; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 3735afc", "result": "el archivo compartido exporta sólo el núcleo; guard 30/30; fast 3312/3312, owned-db 976/976, wrappers 19/19", "candidate": "sha256:1b84113f08638b1232f131731b0bb1596aea76cd183a07fe5b8298b05568ee61 (git diff --binary HEAD -- apps tests scripts src, con los archivos nuevos)"}
 - **Blocker:** none

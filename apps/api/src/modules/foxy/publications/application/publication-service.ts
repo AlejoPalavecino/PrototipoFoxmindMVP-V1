@@ -1,4 +1,5 @@
-import type { FoxyUnitOfWork, FoxyPublicationRepositoryPort, FoxyPublicationConfirmationRepositoryPort, FoxyVisualPublicationRepositoryPort } from '../../application/ports.ts';
+import type { FoxyUnitOfWork } from '../../application/ports.ts';
+import type { FoxyPublicationRepositoryPort, FoxyPublicationConfirmationRepositoryPort, FoxyVisualPublicationRepositoryPort } from './ports.ts';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 import { parsePrepareFoxyPublication, parsePrepareFoxyVisualPublication, parseConfirmFoxyPublication } from '../../../../../../../src/core/domain/foxy/resource-validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';
