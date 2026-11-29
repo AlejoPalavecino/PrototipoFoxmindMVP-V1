@@ -986,6 +986,7 @@ model ClassroomAiRequest {
   operation String
   input_hash String
   extraction_id String @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
   owner User @relation(fields: [owner_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   extraction ClassroomCurriculumExtraction @relation(fields: [extraction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
@@ -1145,6 +1146,7 @@ model ActivityAiRequest {
   operation String
   input_hash String
   generation_id String @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
   owner User @relation("ActivityRequest_owner", fields: [owner_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   generation ActivityAiGeneration @relation(fields: [generation_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 

@@ -33,6 +33,25 @@ test('PostgreSQL: retention purges only rows past their period, in bounded batch
     await add('keep', `INSERT INTO study_ai_dispatches(id,owner_id,request_id,state,lease_until,created_at) VALUES($1::uuid,$2,gen_random_uuid(),'RUNNING',now()+interval '1 minute',${old})`, user);
     await add('purge', `INSERT INTO background_jobs(id,updated_at,type,payload,status,completed_at) VALUES($1::uuid,now(),'synthetic','{}','COMPLETED',${old})`);
     await add('keep', `INSERT INTO background_jobs(id,updated_at,type,payload,status) VALUES($1::uuid,now(),'synthetic','{}','PENDING')`);
+    // Idempotency of curriculum extractions and activity generations after 90 days (second slice). Only the request
+    // row matters here, so the parent extraction/generation is not built: foreign-key triggers are off for the insert.
+    const client = await pool.connect();
+    try {
+      await client.query(`SET session_replication_role = replica`);
+      for (const [table, column, operation] of [['classroom_ai_requests', 'extraction_id', 'retry'], ['activity_ai_requests', 'generation_id', 'start']]) {
+        for (const [bucket, age] of [['purge', old], ['keep', recent]]) {
+          const id = randomUUID(); ids[bucket].push(id);
+          await client.query(`INSERT INTO ${table}(owner_id,request_id,operation,input_hash,${column},created_at)
+            VALUES($1,$2,$3,'hash',gen_random_uuid(),${age})`, [user, id, operation]);
+        }
+      }
+      // Immutable receipts (their triggers reject DELETE) older than 90 days must not break the purge: before the
+      // fix the rule over them raised on every pass, so the rules after it never ran.
+      await client.query(`INSERT INTO foxy_publication_command_requests(owner_id,request_id,publication_id,action,input_hash,publication_revision,created_at)
+        VALUES($1,gen_random_uuid(),gen_random_uuid(),'RETRY',repeat('a',64),1,${old})`, [user]);
+      await client.query(`INSERT INTO foxy_private_asset_commands(owner_id,request_id,asset_id,action,input_hash,asset_revision,created_at)
+        VALUES($1,gen_random_uuid(),gen_random_uuid(),'DISCARD',repeat('a',64),1,${old})`, [user]);
+    } finally { await client.query(`RESET session_replication_role`); client.release(); }
     // Daily AI counters after 13 months.
     await query(`INSERT INTO ai_usage_daily(day,scope,capability) VALUES(current_date - interval '14 months','global','study-plan-v1'),
       (current_date - interval '11 months','global','study-plan-v1')`);
@@ -46,11 +65,15 @@ test('PostgreSQL: retention purges only rows past their period, in bounded batch
     assert.deepEqual(new Set(Object.keys(totals)), new Set(retentionRules.map(rule => rule.table)));
     const present = async id => (await query(`SELECT 1 FROM sessions WHERE id=$1 UNION ALL SELECT 1 FROM account_tokens WHERE id=$1
       UNION ALL SELECT 1 FROM notifications WHERE id=$1 UNION ALL SELECT 1 FROM study_ai_dispatches WHERE id=$1
-      UNION ALL SELECT 1 FROM background_jobs WHERE id=$1`, id)).length > 0;
+      UNION ALL SELECT 1 FROM background_jobs WHERE id=$1 UNION ALL SELECT 1 FROM classroom_ai_requests WHERE request_id=$1
+      UNION ALL SELECT 1 FROM activity_ai_requests WHERE request_id=$1`, id)).length > 0;
     for (const id of ids.purge) assert.equal(await present(id), false, `purged ${id}`);
     for (const id of ids.keep) assert.equal(await present(id), true, `kept ${id}`);
     const days = (await query(`SELECT count(*)::int AS n FROM ai_usage_daily`))[0].n;
     assert.equal(days, 1, 'only the counter older than 13 months is purged');
     assert.equal(totals.sessions, 2);
+    const receipts = (await query(`SELECT (SELECT count(*) FROM foxy_publication_command_requests)::int
+      + (SELECT count(*) FROM foxy_private_asset_commands)::int AS n`))[0].n;
+    assert.equal(receipts, 2, 'immutable receipts are kept, not retried');
   });
 });

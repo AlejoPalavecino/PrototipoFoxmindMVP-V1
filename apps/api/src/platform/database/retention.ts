@@ -1,5 +1,5 @@
 /**
- * Data retention, first slice of S8 (decided 2026-11-26). Each rule removes rows that no longer do anything:
+ * Data retention of S8 (first slice decided 2026-11-26; extraction and activity idempotency added 2026-11-29). Each rule removes rows that no longer do anything:
  * nothing references these tables by foreign key, and rows still in force (live sessions, unread notifications,
  * running work) never match. Conversations, academic history and account deletion are outside this slice.
  * See docs/engineering/data-model.md#retención-y-códigos-de-aula.
@@ -17,8 +17,10 @@ export const retentionRules: readonly RetentionRule[] = Object.freeze([
   { table: 'study_ai_dispatches', expired: `state IN ('DONE','FAILED') AND created_at < clock_timestamp() - interval '90 days'` },
   { table: 'background_jobs', expired: `status IN ('COMPLETED','FAILED')
     AND coalesce(completed_at,updated_at) < clock_timestamp() - interval '90 days'` },
+  // foxy_publication_command_requests and foxy_private_asset_commands are left out: their triggers reject any
+  // DELETE (immutable receipts), so a rule over them would fail every pass once a row aged past 90 days.
   ...['foxy_conversation_requests', 'foxy_resource_requests', 'foxy_publication_confirm_requests',
-    'foxy_publication_command_requests', 'foxy_private_asset_commands']
+    'classroom_ai_requests', 'activity_ai_requests']
     .map(table => ({ table, expired: `created_at < clock_timestamp() - interval '90 days'` })),
   // Daily AI counters after 13 months, like the monthly billing trail.
   { table: 'ai_usage_daily', expired: `day < (clock_timestamp() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date - interval '13 months'` },
