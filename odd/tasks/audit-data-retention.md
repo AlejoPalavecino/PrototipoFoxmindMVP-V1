@@ -23,7 +23,7 @@ Base `main` en `82d6966`. Un commit por corte.
 
 B va primero: es una migración aditiva (`ADD COLUMN ... DEFAULT now()`, sin reescritura) y dos reglas más en `retentionRules`. Las filas que ya existen toman la fecha de la migración, así que se borran 90 días después de aplicarla.
 
-A se diseña al empezar su corte, después de leer el grafo de dependencias de `foxy_conversations` (turnos, recursos, publicaciones, materiales, visuales, adjuntos) y la custodia de archivos.
+A: la elegibilidad completa va en la consulta de candidatos, con una transacción por conversación. Lo que no se puede borrar (publicación, visual, turno activo, adjunto con bytes) excluye la conversación entera. El detalle está en el registro.
 
 ## Tasks
 
@@ -39,12 +39,12 @@ A se diseña al empezar su corte, después de leer el grafo de dependencias de `
 - **Blocker:** none
 
 ### TASK-002 — Purga de conversaciones de Foxy borradas
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-002, REQ-003, REQ-004
-- **Verification:** prueba owned-db: conversación borrada vieja purgada, una reciente y una vigente intactas, una con material publicado conservada
-- **Acceptance:** Se define al diseñar el corte.
-- **Scope:** []
-- **Evidence:** pending
+- **Verification:** tests/foxy-conversation-retention-database.test.mjs (base propia, con claves foráneas y disparadores reales) y runtime-lifecycle.test.mjs
+- **Acceptance:** Se purga la conversación borrada hace 40 días con turnos, recursos, pedidos, vínculos y lápidas de adjuntos vaciados. Se conservan enteras la borrada hace 5 días, la viva, la del turno en cola, la que tiene una publicación, la que tiene una visual y la del adjunto con bytes. Un adjunto llevado a una conversación viva conserva ese vínculo. Una conversación que falla no frena la pasada. Las tablas alcanzables por clave foránea coinciden con la lista revisada. Una parte de la purga periódica que falla no frena a las demás.
+- **Scope:** ["apps/api/src/modules/foxy/conversations/infrastructure/conversation-retention.ts", "apps/api/src/bootstrap/identity-controls-purge.ts", "apps/api/src/bootstrap/identity-runtime.ts", "apps/api/src/modules/identity/accounts/application/runtime-lifecycle.test.mjs", "tests/foxy-conversation-retention-database.test.mjs", "scripts/ci-suites.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/engineering/data-model.md"]
+- **Evidence:** {"command": "tests/foxy-conversation-retention-database.test.mjs, runtime-lifecycle.test.mjs y 4 mutaciones; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 3ada0d3", "result": "RED: modulo inexistente; purga de main sin aislamiento; las 4 mutaciones fallan; GREEN: 1/1 y 8/8; fast 3310/3310, owned-db 974/974, wrappers 19/19", "candidate": "sha256:69480f1cea3d08c07f1c3a8f4d15f2d4077e8303edd6e9076c1a7ad2aa8a9dc8 (git diff --binary HEAD -- apps tests scripts src, con los archivos nuevos)"}
 - **Blocker:** none

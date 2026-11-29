@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { IdentityRuntime as ApplicationRuntime, type IdentityRuntimePorts } from '../modules/identity/accounts/application/runtime.ts';
 import { IdentityMailLifecycle } from './identity-mail-lifecycle.ts';
 import { IdentityControlsPurge } from './identity-controls-purge.ts';
+import { purgeDeletedFoxyConversations } from '../modules/foxy/conversations/infrastructure/conversation-retention.ts';
 import { createIdentityStoreAdapter } from '../modules/identity/accounts/infrastructure/store-adapter.ts';
 import type { IdentityStore } from '../modules/identity/accounts/infrastructure/persistence.ts';
 import type { IdentityRuntimeConfiguration } from './identity-configuration.ts';
@@ -26,7 +27,11 @@ export class IdentityRuntime extends ApplicationRuntime {
       },
     }, ports);
     this.mail = new IdentityMailLifecycle(configuration, store);
-    this.purge = new IdentityControlsPurge(store, configuration.security);
+    const transaction = <T>(work: (tx: { query<R>(sql: string, ...values: unknown[]): Promise<R[]> }) => Promise<T>) =>
+      store.database.$transaction(raw => work({ query: <R>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<R[]>(sql, ...values) }),
+        { maxWait: 1500, timeout: 10000 });
+    this.purge = new IdentityControlsPurge(store, configuration.security,
+      { steps: [limit => purgeDeletedFoxyConversations(transaction, limit)] });
   }
   onApplicationBootstrap(): void { this.mail.start(); this.purge.start(); }
   stopMail(): Promise<void> { return this.mail.stop(); }

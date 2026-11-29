@@ -95,6 +95,21 @@ test('the periodic purge also runs data retention in bounded passes after the co
   assert.deepEqual(events, ['controls', 'retention:1000', 'retention:1000', 'retention:1000'], 'drains full batches, stops at a short one');
 });
 
+test('a failing retention part never keeps the others from running; extra steps drain in bounded passes (S8)', async t => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { IdentityControlsPurge } = loadTsModule('apps/api/src/bootstrap/identity-controls-purge.ts');
+  const events = [];
+  let foxy = 0;
+  const purge = new IdentityControlsPurge({
+    purgeExpiredControls: async () => { events.push('controls'); throw new Error('synthetic'); },
+    purgeRetainedRows: async () => { events.push('retention'); throw new Error('synthetic'); } },
+  { rateLimits: {} }, { intervalMs: 1000, steps: [
+    async () => { events.push('failing-step'); throw new Error('synthetic'); },
+    async limit => { events.push(`foxy:${limit}`); return ++foxy < 3 ? limit : 0; }] });
+  purge.start(); t.mock.timers.tick(1000); await settle(); await purge.stop();
+  assert.deepEqual(events, ['controls', 'retention', 'failing-step', 'foxy:50', 'foxy:50', 'foxy:50']);
+});
+
 test('runtime host preserves public lifecycle entry points and delegates them to its mail lifecycle', async () => {
   const events = [];
   class MailLifecycle {

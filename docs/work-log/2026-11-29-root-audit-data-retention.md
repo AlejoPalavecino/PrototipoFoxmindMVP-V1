@@ -57,3 +57,75 @@ Otras comprobaciones:
 - Antes de lanzar las pruebas hubo que reiniciar Docker y volver a bajar las imágenes.
 
 Commit y push a `main` autorizados. El hash se comprueba en Git.
+
+## Corte A (TASK-002): conversaciones de Foxy borradas
+
+### Qué se leyó antes de diseñar
+
+- **Dependencias.** El catálogo `pg_constraint` de una base migrada da 11 tablas con un camino de claves foráneas hasta `foxy_conversations`. Los materiales del aula no están entre ellas: es la publicación la que apunta al material, no al revés. `chat_attachments.conversation_id` no es una clave foránea.
+- **Disparadores.**
+  - Visuales, trabajos visuales y los dos recibos inmutables rechazan `DELETE`.
+  - Además, no existe ningún proceso que borre los bytes de una visual descartada.
+- **Quién más lee los turnos.**
+  - Los presupuestos de IA leen un turno por id o los que están `RUNNING`.
+  - El rastro de facturación vive en `ai_monthly_*` y `ai_usage_daily`, que no se tocan.
+  - La consulta de métricas mira sólo las dos últimas semanas.
+  - Purgar turnos terminados de conversaciones borradas hace más de 30 días no cambia ningún total.
+- **Adjuntos.** La limpieza de adjuntos ya vacía los bytes de un adjunto sin carpeta en cuanto no queda ningún vínculo vigente con una conversación viva. Borrar los vínculos de una conversación borrada no cambia esa condición.
+
+### Qué cambió
+
+- [conversation-retention](../../apps/api/src/modules/foxy/conversations/infrastructure/conversation-retention.ts) purga una conversación borrada hace más de 30 días. Borra turnos, recursos y sus pedidos, pedidos de la conversación, vínculos de adjuntos y las lápidas de adjuntos vaciados que nada más apunta. Una copia en carpeta de Estudio conserva su fila. La conversación se borra al final.
+- Toda la elegibilidad está en la consulta de candidatos, con `FOR UPDATE OF c SKIP LOCKED`. Lo que no se puede borrar excluye la conversación entera:
+  - una publicación de uno de sus recursos, en cualquier estado;
+  - una visual o un trabajo visual;
+  - un turno `QUEUED` o `RUNNING`;
+  - un adjunto propio cuyos bytes la limpieza todavía no borró.
+
+  Un adjunto llevado a una conversación viva no la bloquea: se borra el vínculo viejo y el adjunto queda con el vínculo vivo.
+- Cada conversación se purga en su propia transacción. Una que falla se salta por el resto de la pasada y se reintenta en la siguiente.
+- [Purga periódica](../../apps/api/src/bootstrap/identity-controls-purge.ts):
+  - acepta pasos adicionales, que se arman en `identity-runtime`, porque `platform/database` no puede importar Foxy;
+  - los controles, las reglas y cada paso fallan por separado: antes, una excepción en los controles cortaba también la retención;
+  - el paso de Foxy corre en lotes de 50 conversaciones, hasta cinco por pasada.
+- Prueba nueva registrada en `ci-suites`, el inventario y las rutas: 774 pruebas en 23 rutas.
+- Guía del [modelo de datos](../engineering/data-model.md#retención-y-códigos-de-aula).
+
+### Comprobaciones
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `foxy-conversation-retention-database` (nueva, base propia). Las filas a purgar se insertan con claves foráneas y disparadores reales. Se purga sólo la conversación vieja con turnos, recurso, pedidos y adjunto vaciado. Se conservan la borrada hace 5 días, la viva, la del turno en cola, la publicada, la que tiene una visual y la del adjunto con bytes. El adjunto llevado conserva su vínculo vivo. Un primer intento que falla no se reintenta en la misma pasada. La pasada buena usa exactamente dos transacciones. El conjunto de tablas alcanzables por clave foránea coincide con la lista revisada | módulo inexistente | 1/1 |
+| mutaciones: anular por separado la exclusión de publicación, de visual, de turno activo y de adjunto con bytes (`WHERE false AND`, SQL válido) | las cuatro fallan | — |
+| `runtime-lifecycle`: con controles, reglas y un paso que fallan, el paso siguiente corre igual y se drena en lotes de 50 | con la purga de `main`: falla | 8/8 |
+
+La primera tanda de mutaciones dejaba un paréntesis sin cerrar y fallaba por sintaxis; se descartó y se repitió con SQL válido.
+
+### Límite
+
+Una conversación borrada que publicó algo, o que tiene visuales, conserva sus turnos indefinidamente. Es menos de lo que se aprobó en A.
+
+- **Publicaciones:** para purgar esas conversaciones, la publicación tendría que poder sobrevivir sin su recurso de origen. Hoy `foxy_publications_source_check` exige `resource_id` en las de texto, así que haría falta una migración y una decisión.
+- **Visuales:** haría falta un proceso que borre sus bytes y un cambio en sus disparadores.
+
+### Suites del corte A
+
+Se corrieron con Node 24.22.3 sobre `main` `3ada0d3` más el candidato `sha256:69480f1cea3d08c07f1c3a8f4d15f2d4077e8303edd6e9076c1a7ad2aa8a9dc8`, que incluye los dos archivos nuevos (`git add -N`):
+
+| Suite | Resultado |
+| --- | --- |
+| `fast` | 3310/3310 |
+| `owned-db` | 974/974 |
+| `wrappers` | 19/19 |
+
+`docs:check`, `lint:boundaries` y `run-complete-suite --check` en verde. Commit y push a `main` autorizados; el hash se comprueba en Git.
+
+## Estado y pendientes
+
+- A y B quedan implementados, verificados localmente y publicados en `main`. Sin despliegue.
+- **Para decidir el usuario:**
+  - si los recibos inmutables de Foxy se purgan, lo que obliga a cambiar sus disparadores;
+  - si las conversaciones borradas con publicaciones o visuales también se purgan, lo que requiere una migración, un proceso que borre los bytes de las visuales y un cambio en sus disparadores;
+  - el borrado de cuenta (C);
+  - los pasos pendientes de S7.
+- Primer paso al retomar: no queda nada abierto en este tablero.
