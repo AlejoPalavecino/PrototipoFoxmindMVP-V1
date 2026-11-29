@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { IdentityHttpError } from '../.build/api/apps/api/src/modules/identity/domain/errors.js';
-import { admitRequest, assertWriteGuard } from '../.build/api/apps/api/src/bootstrap/http-admission.js';
+import { admitRequest, assertWriteGuard, identifyRequest } from '../.build/api/apps/api/src/bootstrap/http-admission.js';
 
 const verifier = randomBytes(32).toString('base64url');
 function runtime(options = {}) {
@@ -43,4 +43,19 @@ test('no host reaches the identity store directly', async () => {
     const source = await readFile(`${dir}/${name}`, 'utf8');
     assert.doesNotMatch(source, /\b(?:runtime|identity)\.store\b/, name);
   }
+});
+
+test('S14 with Secure cookies only __Host-foxmind_session authenticates; an unprefixed one is a planted cookie', async () => {
+  const secure = runtime(), seen = [];
+  secure.configuration.security.secureCookies = true;
+  secure.authenticateVerifier = async raw => { seen.push(raw); return { verifier: raw, sessionId: 's', user: { id: 'u' } }; };
+  const planted = await identifyRequest(secure, request('GET'), response());
+  assert.equal(planted.context, null); assert.deepEqual(seen, []);
+  const prefixed = await identifyRequest(secure, { method: 'GET', headers: { cookie: `foxmind_session=other; __Host-foxmind_session=${verifier}` }, socket: {} }, response());
+  assert.equal(prefixed.context.verifier, verifier); assert.deepEqual(seen, [verifier]);
+  // Two prefixed values are ambiguous: none is trusted and the session is cleared under the prefixed name.
+  const res = response();
+  const twice = await identifyRequest(secure, { method: 'GET', headers: { cookie: `__Host-foxmind_session=${verifier}; __Host-foxmind_session=${verifier}` }, socket: {} }, res);
+  assert.equal(twice.context, null);
+  assert.match(res.headers.get('set-cookie'), /^__Host-foxmind_session=; Path=\/; HttpOnly; SameSite=Lax; Secure; Max-Age=0$/u);
 });

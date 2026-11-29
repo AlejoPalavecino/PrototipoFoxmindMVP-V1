@@ -52,7 +52,7 @@ async function fixture(run) {
   // Same owner-scoped in-memory repository/UoW convention as agenda-events.test.mjs.
   // Only ports are faked: request serialization, admission and validators remain production code.
   const uow = { async run(request, _write, operation) {
-    const actor = await runtime.store.authenticate(readSessionCookie(request.headers.cookie).verifier);
+    const actor = await runtime.store.authenticate(readSessionCookie(request.headers.cookie, security).verifier);
     const get = id => {
       const event = rows.get(id);
       return event?.owner === actor.user.id ? structuredClone(event.value) : null;

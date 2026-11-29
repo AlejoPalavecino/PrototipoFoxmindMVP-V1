@@ -14,7 +14,7 @@ export function installAiQuotaTransport(app: Pick<INestApplication, 'use'>, runt
     read(request, sessionId, previous) {
       return database.$transaction(async raw => {
         const tx = { query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) };
-        const { verifier } = readSessionCookie(request.headers.cookie);
+        const { verifier } = readSessionCookie(request.headers.cookie, runtime.configuration.security);
         const context = verifier ? await authenticateSession(tx, verifier) : null;
         if (!context || context.sessionId !== sessionId) throw new IdentityHttpError('AUTH_REQUIRED');
         if (!context.user.email_verified_at) throw new IdentityHttpError('EMAIL_VERIFICATION_REQUIRED');

@@ -76,7 +76,8 @@ export function upstreamHeaders(request: IncomingMessage, names: readonly string
   return { ...headers, ...clientAddressHeaders(request) };
 }
 
-const SESSION_CLEAR = /^foxmind_session=; Path=\/; HttpOnly; SameSite=Lax(?:; Secure)?; Max-Age=0$/u;
+// The API names the session `__Host-foxmind_session` with Secure cookies and `foxmind_session` on local HTTP (S14).
+const SESSION_CLEAR = /^(?:__Host-foxmind_session=; Path=\/; HttpOnly; SameSite=Lax; Secure|foxmind_session=; Path=\/; HttpOnly; SameSite=Lax(?:; Secure)?); Max-Age=0$/u;
 /**
  * Identity may set any session cookie; every other proxy only relays the exact session clear, so an
  * API route outside identity can never plant a cookie in the browser.

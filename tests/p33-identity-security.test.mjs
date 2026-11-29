@@ -178,6 +178,10 @@ test('S2 cookie scopes/clearing and exact-origin guard preserve policy', () => {
   assert.ok(!api.clearSessionCookie(local).includes('Secure'));
   assert.ok(api.sessionCookie(secure, token, 10000 + 86400000, 10000).includes('Max-Age=43200'));
   assert.throws(() => api.sessionCookie(secure, token, 10000, 10000), safeError('SESSION_INVALID'));
+  // S14: Secure cookies carry the __Host- prefix (Secure, Path=/, no Domain); local HTTP keeps the bare name.
+  assert.ok(cookie.startsWith('__Host-foxmind_session=') && clear.startsWith('__Host-foxmind_session=; '));
+  assert.ok(api.sessionCookie(local, token, 13000, 10000).startsWith('foxmind_session='));
+  assert.ok(api.clearSessionCookie(local).startsWith('foxmind_session=; '));
   secure.assertOrigin(secure.origin);
   for (const origin of [undefined, 'null', secure.origin + '/', 'https://other.example.test']) {
     assert.throws(() => secure.assertOrigin(origin), safeError('ORIGIN_NOT_ALLOWED'));

@@ -57,7 +57,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0. Clear an invalid/expired cookie.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0. Clear an invalid/expired cookie.",
                 "required": false
               }
             },
@@ -405,7 +405,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
                 "required": true
               }
             },
@@ -575,7 +575,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
                 "required": true
               }
             }
@@ -835,7 +835,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0. Rotate only an already-authenticated same-user session, preserving its absolute deadline.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0. Rotate only an already-authenticated same-user session, preserving its absolute deadline.",
                 "required": false
               }
             },
@@ -1114,7 +1114,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
                 "required": true
               }
             }
@@ -1452,7 +1452,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "description": "foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure outside explicit local loopback HTTP. Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
                 "required": true
               }
             }
@@ -2232,8 +2232,8 @@
       "SessionCookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "foxmind_session",
-        "description": "Opaque stateful session, hash stored on server; no JWT/bearer/refresh flow. Idle1800s,absolute43200s."
+        "name": "__Host-foxmind_session",
+        "description": "Opaque stateful session, hash stored on server; no JWT/bearer/refresh flow. Idle1800s,absolute43200s. Named foxmind_session only on explicit local loopback HTTP, where Secure (required by the __Host- prefix) is off; with Secure an unprefixed cookie is ignored."
       },
       "CsrfHeader": {
         "type": "apiKey",

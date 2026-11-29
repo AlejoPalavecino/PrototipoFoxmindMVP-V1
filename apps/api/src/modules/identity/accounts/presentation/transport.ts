@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
-import { clearSessionCookie, sessionCookie } from './session-cookies.ts';
+import { clearSessionCookie, sessionCookie, sessionCookieName } from './session-cookies.ts';
+import type { IdentitySecurityConfiguration } from '../application/ports.ts';
 import { parseVerifier } from '../../domain/verifier-format.ts';
 import { validateBodyShape } from '../../domain/security/inputs.ts';
 import { IDENTITY_POLICY } from '../../domain/session-policy.ts';
@@ -12,11 +13,14 @@ import { sendJson } from '../../../../platform/http/json-response.ts';
 const implemented = new Set(['GET /auth/session', 'GET /auth/csrf', 'POST /auth/login', 'POST /auth/logout', 'POST /auth/register', 'GET /account', 'PATCH /account',
   'POST /auth/email-verification/confirm', 'POST /auth/email-verification/resend',
   'POST /auth/password-recovery/request', 'POST /auth/password-recovery/confirm', 'POST /account/password']);
-export function readSessionCookie(header: string | undefined): { present: boolean; verifier: string | null } {
-  const values = (header ?? '').split(';').map(part => part.trim()).filter(part => part.startsWith('foxmind_session='));
+/** Reads only the session cookie name of this configuration: with Secure cookies an unprefixed one is ignored. */
+export function readSessionCookie(header: string | undefined, config: Pick<IdentitySecurityConfiguration, 'secureCookies'>):
+  { present: boolean; verifier: string | null } {
+  const prefix = `${sessionCookieName(config)}=`;
+  const values = (header ?? '').split(';').map(part => part.trim()).filter(part => part.startsWith(prefix));
   if (!values.length) return { present: false, verifier: null };
   if (values.length !== 1) return { present: true, verifier: null };
-  try { return { present: true, verifier: parseVerifier(values[0].slice('foxmind_session='.length)) }; }
+  try { return { present: true, verifier: parseVerifier(values[0].slice(prefix.length)) }; }
   catch { return { present: true, verifier: null }; }
 }
 /** Read actual bytes with a bounded buffer; do not trust Content-Length or destroy the response socket on overflow. */
@@ -59,7 +63,7 @@ export function installIdentityTransport(app: INestApplication, runtime: Identit
     response.setHeader('X-Request-Id', requestId);
     void (async () => {
       const config = runtime.configuration.security;
-      const cookie = readSessionCookie(request.headers.cookie);
+      const cookie = readSessionCookie(request.headers.cookie, config);
       const context = cookie.verifier ? await runtime.authenticateVerifier(cookie.verifier) : null;
       if (cookie.present && !context) response.setHeader('Set-Cookie', clearSessionCookie(config));
       const ip = config.clientAddress(request);

@@ -50,7 +50,7 @@ function rejectAdmission(response: ServerResponse, error: unknown): never {
 /** Cookie, authentication, invalid-cookie clearing and client address, without charging any budget. */
 export async function identifyRequest(runtime: IdentityRuntime, request: IncomingMessage, response: ServerResponse) {
   const security = runtime.configuration.security;
-  const cookie = readSessionCookie(request.headers.cookie);
+  const cookie = readSessionCookie(request.headers.cookie, security);
   const context = cookie.verifier ? await runtime.authenticateVerifier(cookie.verifier) : null;
   if (cookie.present && !context && !response.headersSent) response.setHeader('Set-Cookie', clearSessionCookie(security));
   const ip = security.clientAddress(request);
@@ -82,7 +82,7 @@ export async function admitRequest(runtime: IdentityRuntime, request: IncomingMe
 /** The same checks repeated inside the caller's transaction, under its locks; charges no budget. */
 export async function authenticateInTransaction(security: IdentitySecurityConfiguration, tx: SqlTransaction, input: unknown,
   write: boolean, options: Omit<AdmissionOptions, 'write' | 'session'> = {}): Promise<string> {
-  const request = input as IncomingMessage, cookie = readSessionCookie(request.headers.cookie);
+  const request = input as IncomingMessage, cookie = readSessionCookie(request.headers.cookie, security);
   const context = checkContext(cookie.verifier ? await authenticateSession(tx, cookie.verifier) : null, options)!;
   assertWriteGuard(security, request, context.verifier, write);
   return context.user.id;

@@ -22,7 +22,7 @@ export function createIdentityFileAccess(security: IdentityConfiguration, author
   return createFileAccess({
     async authenticate(tx, input) {
       const request = input as IncomingMessage;
-      const cookie = readSessionCookie(request.headers.cookie);
+      const cookie = readSessionCookie(request.headers.cookie, security);
       const context = cookie.verifier ? await authenticateSession(tx, cookie.verifier) : null;
       if (!context) throw new FileIdentityError(new IdentityHttpError('AUTH_REQUIRED'));
       // Email verification is enforced by the custody store under its own lock.

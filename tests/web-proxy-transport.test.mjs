@@ -53,6 +53,24 @@ test('only the exact session clear crosses non-identity proxies; other API cooki
   });
 });
 
+test('S14 the secure __Host- session clear crosses too, but never without Secure or with another scope', async () => {
+  const { proxyAgendaRequest } = load('agenda-proxy.ts');
+  const secureClear = '__Host-foxmind_session=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0';
+  for (const [sent, relayed] of [[secureClear, [secureClear]],
+    ['__Host-foxmind_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0', []],
+    ['__Host-foxmind_session=; Path=/; Domain=example.test; HttpOnly; SameSite=Lax; Secure; Max-Age=0', []],
+    ['__Host-foxmind_session=planted; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0', []]]) {
+    await through(proxyAgendaRequest, (req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': [sent] });
+      res.end(JSON.stringify({ items: [] }));
+    }, async web => {
+      const response = await fetch(web.origin + '/api/v1/agenda/upcoming');
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.headers.getSetCookie(), relayed, sent);
+    });
+  }
+});
+
 test('a rejected body is discarded within a budget before answering, and an oversized one aborts', async () => {
   const { proxyAgendaRequest } = load('agenda-proxy.ts');
   let reached = 0;
