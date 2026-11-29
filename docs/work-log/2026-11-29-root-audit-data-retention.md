@@ -120,6 +120,17 @@ Se corrieron con Node 24.22.3 sobre `main` `3ada0d3` más el candidato `sha256:6
 
 `docs:check`, `lint:boundaries` y `run-complete-suite --check` en verde. Commit y push a `main` autorizados; el hash se comprueba en Git.
 
+## Comprobaciones posteriores a la publicación de A
+
+- **Por el controlador de producción.** La prueba de A usa `pg`, pero en producción la purga corre a través de Prisma (`$transaction` y `$queryRawUnsafe`), y en cada pasada manda un arreglo vacío como `uuid[]`. Se corrió desde el scratchpad, sin agregar pruebas, contra una base migrada propia, con la misma función de transacción que arma `identity-runtime`:
+  - `SELECT $1::uuid[]` con `[]` devuelve `{}`;
+  - una pasada sin nada elegible da 0;
+  - una conversación borrada hace 40 días sin adjuntos se purga (1).
+
+  El primer intento falló porque el script no le pasaba a `PrismaService` la cadena de conexión: era un error del script, no del código.
+- **Lectores del turno por nombre de cola.** `ai_monthly_reservations` y `ai_monthly_budget_movements` guardan `(namespace, job_id)` y sólo se referencian entre sí. Ni el vencimiento de reservas ni la migración de integridad vuelven a la fila del trabajo. Purgar turnos no cambia el libro mensual.
+- **Orden de despliegue.** Las reglas de B necesitan la migración 202611290001. Las reglas corren en secuencia: sobre una base sin migrar, la regla de `classroom_ai_requests` falla en silencio y las siguientes no corren. Si se despliega, primero va la migración.
+
 ## Estado y pendientes
 
 - A y B quedan implementados, verificados localmente y publicados en `main`. Sin despliegue.
@@ -128,4 +139,5 @@ Se corrieron con Node 24.22.3 sobre `main` `3ada0d3` más el candidato `sha256:6
   - si las conversaciones borradas con publicaciones o visuales también se purgan, lo que requiere una migración, un proceso que borre los bytes de las visuales y un cambio en sus disparadores;
   - el borrado de cuenta (C);
   - los pasos pendientes de S7.
+- Propuesta para que no se repita el fallo de los recibos: verificar en `data-retention-database`, contra `pg_trigger`, que ninguna tabla de la retención tenga un disparador sobre `DELETE`, o aislar cada regla en `purgeRetainedRows`. No está implementado; lo decide el usuario.
 - Primer paso al retomar: no queda nada abierto en este tablero.
