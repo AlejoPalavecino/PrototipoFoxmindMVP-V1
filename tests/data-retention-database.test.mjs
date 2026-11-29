@@ -77,3 +77,31 @@ test('PostgreSQL: retention purges only rows past their period, in bounded batch
     assert.equal(receipts, 2, 'immutable receipts are kept, not retried');
   });
 });
+
+test('one failing retention rule never keeps the rules after it from running', async () => {
+  const seen = [];
+  const failing = retentionRules[0].table;
+  const result = await purgeRetainedRows(async sql => {
+    const table = /^DELETE FROM (\w+)/u.exec(sql)[1];
+    seen.push(table);
+    if (table === failing) throw new Error('synthetic');
+    return [1];
+  }, 10);
+  assert.deepEqual(seen, retentionRules.map(rule => rule.table));
+  assert.equal(result[failing], 0);
+  assert.ok(retentionRules.slice(1).every(rule => result[rule.table] === 1));
+});
+
+test('PostgreSQL: no retention table has a trigger or rule on DELETE that would stall the purge', { timeout: 120000 }, async () => {
+  await withAgendaDatabase(async ({ pool }) => {
+    const tables = retentionRules.map(rule => rule.table);
+    const { rows } = await pool.query(`SELECT c.relname AS table, t.tgname AS name FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+      WHERE NOT t.tgisinternal AND (t.tgtype & 8) <> 0 AND c.relname = ANY($1::text[])
+      UNION ALL SELECT tablename, rulename FROM pg_rules WHERE tablename = ANY($1::text[]) AND definition ILIKE '%ON DELETE%'`, [tables]);
+    assert.deepEqual(rows, []);
+    // The check must be able to see one: the immutable Foxy receipts have exactly such a trigger.
+    const { rows: receipts } = await pool.query(`SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+      WHERE NOT t.tgisinternal AND (t.tgtype & 8) <> 0 AND c.relname='foxy_publication_command_requests'`);
+    assert.equal(receipts.length, 1);
+  });
+});

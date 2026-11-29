@@ -65,6 +65,16 @@ El 2026-11-29 el usuario autorizó commit y push a main de S14 de la auditoría:
 
 El 2026-11-29 el usuario eligió, de los restos de S7 y S8 de la auditoría, implementar A (purga a 30 días de las conversaciones de Foxy borradas, sin tocar lo publicado en aulas) y B (migración que agrega `created_at` a `classroom_ai_requests` y `activity_ai_requests`, con retención de 90 días), y autorizó commit y push a main corte por corte con fast, owned-db y wrappers en verde. El tablero es odd/tasks/audit-data-retention.md y el registro, docs/work-log/2026-11-29-root-audit-data-retention.md. El borrado de cuenta (C) y los pasos pendientes de S7 quedan sin autorizar. No concede despliegue ni operar sobre el entorno local del usuario.
 
+El 2026-11-29 el usuario decidió el resto de S7 y S8:
+- aislar cada regla de retención y verificar en el catálogo que ninguna tabla de la retención tenga un disparador que rechace borrados;
+- conservar los recibos inmutables de Foxy;
+- dejar como están las conversaciones de Foxy borradas que tienen publicaciones o visuales;
+- escribir la especificación del borrado de cuenta (C), sin implementarla hasta que la apruebe;
+- en S7, el usuario corre `rehash-classroom-codes --apply` en su entorno, y sólo después de que lo confirme se quita la lectura por SHA-256; no se regeneran los códigos de 6 dígitos;
+- como deuda siguiente, eligió D11 y D12.
+
+Autorizó commit y push a main corte por corte, con fast, owned-db y wrappers en verde. Los registros son docs/work-log/2026-11-29-root-audit-data-retention.md y el de D11/D12. No concede despliegue ni operar sobre el entorno local del usuario.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

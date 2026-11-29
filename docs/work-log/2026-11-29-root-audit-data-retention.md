@@ -141,3 +141,30 @@ Se corrieron con Node 24.22.3 sobre `main` `3ada0d3` más el candidato `sha256:6
   - los pasos pendientes de S7.
 - Propuesta para que no se repita el fallo de los recibos: verificar en `data-retention-database`, contra `pg_trigger`, que ninguna tabla de la retención tenga un disparador sobre `DELETE`, o aislar cada regla en `purgeRetainedRows`. No está implementado; lo decide el usuario.
 - Primer paso al retomar: no queda nada abierto en este tablero.
+
+## Decisiones del usuario del 2026-11-29 y TASK-003
+
+El usuario eligió:
+
+- aislar cada regla y sumar el chequeo del catálogo;
+- conservar los recibos inmutables;
+- dejar como están las conversaciones con publicaciones o visuales;
+- escribir la especificación del borrado de cuenta antes de programarlo (TASK-004);
+- en S7, que el usuario corre el recálculo en su entorno y recién después se quita la lectura por SHA-256, sin regenerar los códigos de 6 dígitos;
+- como deuda siguiente, D11 y D12.
+
+Autorizó commit y push corte por corte.
+
+### TASK-003
+
+- [Retención](../../apps/api/src/platform/database/retention.ts): cada regla corre dentro de su propio `try`. Una que falla cuenta 0 en esa pasada y se reintenta en la siguiente, y las demás siguen.
+- `data-retention-database` suma dos pruebas:
+  - una regla que falla no impide las siguientes (sin base);
+  - en una base migrada, ninguna tabla de `retentionRules` tiene un disparador o una regla sobre `DELETE`. El mismo chequeo encuentra el disparador de `foxy_publication_command_requests`, para demostrar que puede ver uno.
+
+| Prueba | RED (retención de `main`) | GREEN |
+| --- | --- | --- |
+| una regla que falla no impide las siguientes | falla | 3/3 en el archivo |
+| ninguna tabla de la retención rechaza `DELETE` | pasa también: los recibos ya habían salido de la retención en el corte B; queda como red de seguridad | |
+
+Suites de TASK-003 sobre `main` `7ab0c94` más el candidato `sha256:34c2513c4850b6279d673edeb6c25b558be62153016bebfe76d1ee962e989f10`: `fast` 3310/3310, `owned-db` 976/976 y `wrappers` 19/19. Hubo que reiniciar Docker otra vez.

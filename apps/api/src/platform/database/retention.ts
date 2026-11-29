@@ -28,14 +28,21 @@ export const retentionRules: readonly RetentionRule[] = Object.freeze([
 
 type Query = (sql: string, ...values: unknown[]) => Promise<unknown[]>;
 
-/** Deletes at most `limit` rows per table, skipping rows another transaction holds. Returns the count per table. */
+/**
+ * Deletes at most `limit` rows per table, skipping rows another transaction holds. Returns the count per table.
+ * Each rule fails on its own (counted as 0 and retried next pass), so one table that cannot be purged never keeps
+ * the rules after it from running. tests/data-retention-database.test.mjs also checks that no rule table has a
+ * trigger or rule on DELETE, which is how the Foxy receipts once stalled the whole purge.
+ */
 export async function purgeRetainedRows(query: Query, limit: number): Promise<Record<string, number>> {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('INVALID_RETENTION_LIMIT');
   const result: Record<string, number> = {};
   for (const rule of retentionRules) {
-    const rows = await query(`DELETE FROM ${rule.table} WHERE ctid IN (SELECT ctid FROM ${rule.table}
-      WHERE ${rule.expired} LIMIT $1::int FOR UPDATE SKIP LOCKED) RETURNING 1`, limit);
-    result[rule.table] = rows.length;
+    try {
+      const rows = await query(`DELETE FROM ${rule.table} WHERE ctid IN (SELECT ctid FROM ${rule.table}
+        WHERE ${rule.expired} LIMIT $1::int FOR UPDATE SKIP LOCKED) RETURNING 1`, limit);
+      result[rule.table] = rows.length;
+    } catch { result[rule.table] = 0; }
   }
   return result;
 }

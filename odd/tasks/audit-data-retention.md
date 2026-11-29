@@ -48,3 +48,25 @@ A: la elegibilidad completa va en la consulta de candidatos, con una transacció
 - **Scope:** ["apps/api/src/modules/foxy/conversations/infrastructure/conversation-retention.ts", "apps/api/src/bootstrap/identity-controls-purge.ts", "apps/api/src/bootstrap/identity-runtime.ts", "apps/api/src/modules/identity/accounts/application/runtime-lifecycle.test.mjs", "tests/foxy-conversation-retention-database.test.mjs", "scripts/ci-suites.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/engineering/data-model.md"]
 - **Evidence:** {"command": "tests/foxy-conversation-retention-database.test.mjs, runtime-lifecycle.test.mjs y 4 mutaciones; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 3ada0d3", "result": "RED: modulo inexistente; purga de main sin aislamiento; las 4 mutaciones fallan; GREEN: 1/1 y 8/8; fast 3310/3310, owned-db 974/974, wrappers 19/19", "candidate": "sha256:69480f1cea3d08c07f1c3a8f4d15f2d4077e8303edd6e9076c1a7ad2aa8a9dc8 (git diff --binary HEAD -- apps tests scripts src, con los archivos nuevos)"}
 - **Blocker:** none
+
+### TASK-003 — Cada regla de retención falla por separado y ninguna tabla de la retención rechaza borrados
+- **State:** DONE
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/data-retention-database.test.mjs: una regla que falla no impide las siguientes; el catálogo `pg_trigger` no tiene disparadores sobre `DELETE` en ninguna tabla de `retentionRules`
+- **Acceptance:** Decidido por el usuario el 2026-11-29. Los recibos inmutables de Foxy se conservan; las conversaciones con publicaciones o visuales quedan como están.
+- **Scope:** ["apps/api/src/platform/database/retention.ts", "tests/data-retention-database.test.mjs"]
+- **Evidence:** {"command": "tests/data-retention-database.test.mjs; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 7ab0c94", "result": "RED: con la retención de main una regla que falla corta las siguientes; GREEN: 3/3; el chequeo del catálogo ve el disparador de los recibos; fast 3310/3310, owned-db 976/976, wrappers 19/19", "candidate": "sha256:34c2513c4850b6279d673edeb6c25b558be62153016bebfe76d1ee962e989f10 (git diff --binary HEAD -- apps tests scripts src)"}
+- **Blocker:** none
+
+### TASK-004 — Especificación del borrado de cuenta
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** revisión del usuario
+- **Acceptance:** Documento con qué se borra, qué se anonimiza y qué se conserva, tabla por tabla. Sin código hasta que el usuario lo apruebe.
+- **Scope:** ["docs/engineering/identity/account-deletion.md"]
+- **Evidence:** pending
+- **Blocker:** none
