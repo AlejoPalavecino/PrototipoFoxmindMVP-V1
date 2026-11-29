@@ -168,3 +168,14 @@ Autorizó commit y push corte por corte.
 | ninguna tabla de la retención rechaza `DELETE` | pasa también: los recibos ya habían salido de la retención en el corte B; queda como red de seguridad | |
 
 Suites de TASK-003 sobre `main` `7ab0c94` más el candidato `sha256:34c2513c4850b6279d673edeb6c25b558be62153016bebfe76d1ee962e989f10`: `fast` 3310/3310, `owned-db` 976/976 y `wrappers` 19/19. Hubo que reiniciar Docker otra vez.
+
+### TASK-004: especificación del borrado de cuenta
+
+- Se publicó la [especificación propuesta](../engineering/identity/account-deletion.md), con el inventario tomado del catálogo de una base migrada propia (claves foráneas hacia `users` y columnas con datos personales).
+- La guía de identidad la enlaza.
+- No hay código: TASK-004 queda bloqueada hasta que el usuario conteste las cinco preguntas:
+  1. plazo de gracia;
+  2. docente con aulas;
+  3. historia académica;
+  4. muro;
+  5. revisión legal.

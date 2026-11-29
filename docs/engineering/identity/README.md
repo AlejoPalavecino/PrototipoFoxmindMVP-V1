@@ -56,3 +56,5 @@ Los navegadores llegan a la API sólo a través de los proxies de Next. Sin más
 - Las direcciones IPv6 se reducen a su red /64 antes de firmarlas, porque un mismo equipo suele controlar todo el prefijo.
 - La API sigue rechazando `AUTH_TRUSTED_PROXY_CIDRS`: sólo la web habla con ella y lo hace mediante la dirección firmada desde loopback.
 - Los tamaños de cupo no cambian.
+
+El borrado de cuenta no existe todavía. Hay una [especificación propuesta](account-deletion.md) que espera aprobación.
