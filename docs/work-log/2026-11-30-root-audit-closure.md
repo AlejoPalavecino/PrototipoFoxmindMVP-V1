@@ -244,3 +244,20 @@ Se midieron con el AST las 190 interpolaciones en plantillas de consultas de `ap
 | 17 pruebas que usan estos ayudantes o la cola, sin base | — | en verde |
 
 Suites de TASK-005 sobre `main` `ce7c9d0` más el candidato `sha256:bf3eb29abc37e73625c444b11873c4f59d11649b5115a2ac0081140a7944be2a`: `fast` 3318/3318, `owned-db` 979/979 y `wrappers` 20/20.
+
+## TASK-006: B8, B9 y B10
+
+- **[migration-rules](../../tests/migration-rules.test.mjs)**, sin base:
+  - las migraciones aplicadas conservan su nombre;
+  - los cuatro prefijos repetidos de la historia son una lista congelada y exacta;
+  - desde `202611300001`: prefijo único, `snake_case`, y `CHECK` agregados con `NOT VALID` y validados.
+  - Una segunda prueba comprueba que las reglas rechazan cada caso.
+- **[partial-unique-indexes-database](../../tests/partial-unique-indexes-database.test.mjs):** los ocho índices únicos parciales de una base migrada coinciden con la lista revisada, y `schema.prisma` los nombra en un comentario.
+- **`CONCURRENTLY`:** Prisma migra dentro de transacciones, así que queda documentado como práctica en la guía del modelo de datos y no como regla automática.
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `migration-rules` | no existía | 2/2 |
+| `partial-unique-indexes-database` | no existía | 2/2 |
+
+Suites de TASK-006 sobre `main` `079814e` más el candidato `sha256:1060b2e9f1e944498ac35bf3c6b1f63e9554d32dde12f3da6a353f57ff42c82b`: `fast` 3320/3320, `owned-db` 981/981 y `wrappers` 20/20.

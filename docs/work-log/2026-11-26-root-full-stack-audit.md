@@ -60,9 +60,9 @@ La calificación asistida por IA sólo propone: aplicarla y publicarla son accio
 | B5 | Media | Sólo identidad usa Prisma Client. El resto es SQL crudo con tipos declarados a mano: renombrar una columna no rompe el compilador. | `apps/api/src/modules/` | Confirmado |
 | B6 | Media | Unas 65 FKs no tienen un índice que empiece por su columna, entre ellas varias de `notifications`, `foxy_conversations(classroom_id)` y `grading_ai_jobs`. | `prisma/schema.prisma` | Plausible; lista heurística sin `EXPLAIN` |
 | B7 | Media | `$queryRawUnsafe` es el primitivo general y hay unas 50 interpolaciones de texto. Hoy son constantes; la seguridad depende de una convención. | `apps/api/src/modules/` | Corregido el 2026-11-30: verificador basado en tipos ([cierre](2026-11-30-root-audit-closure.md)) |
-| B8 | Baja | Índices parciales únicos existen sólo en SQL y Prisma no los conoce. | `prisma/migrations/` | Plausible |
-| B9 | Baja | Cuatro prefijos de migración duplicados y huecos de numeración. El orden es determinista por el nombre completo. | `prisma/migrations/` | Confirmado en nombres |
-| B10 | Baja | Unos 30 `DROP CONSTRAINT … ADD CHECK` sin `NOT VALID` y sin índices `CONCURRENTLY`. | `prisma/migrations/` | Confirmado |
+| B8 | Baja | Índices parciales únicos existen sólo en SQL y Prisma no los conoce. | `prisma/migrations/` | Corregido el 2026-11-30: lista revisada con prueba ([cierre](2026-11-30-root-audit-closure.md)) |
+| B9 | Baja | Cuatro prefijos de migración duplicados y huecos de numeración. El orden es determinista por el nombre completo. | `prisma/migrations/` | Congelado y regla para nuevas el 2026-11-30 ([cierre](2026-11-30-root-audit-closure.md)) |
+| B10 | Baja | Unos 30 `DROP CONSTRAINT … ADD CHECK` sin `NOT VALID` y sin índices `CONCURRENTLY`. | `prisma/migrations/` | Regla para migraciones nuevas el 2026-11-30 ([cierre](2026-11-30-root-audit-closure.md)) |
 | B11 | Baja | El cupo diario corta en UTC y el mensual en hora de Buenos Aires; cinco formas distintas de borrado lógico; enums mezclados con textos con `CHECK`. | `apps/api/src/platform/ai/text-budget.ts:40`, `monthly-budget.ts:25` | Confirmado |
 | B12 | Baja | La imagen de Postgres no está fijada por digest y no hay backups ni restauración probada en el repo. | `compose.yaml:4` | Confirmado por ausencia |
 

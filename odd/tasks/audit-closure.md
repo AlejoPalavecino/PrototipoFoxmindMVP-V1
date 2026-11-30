@@ -140,14 +140,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-006 — B8, B9 y B10: índices parciales y reglas para migraciones nuevas
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-004, REQ-005
 - **Verification:** prueba con base propia de índices parciales; prueba de las migraciones nuevas
 - **Acceptance:** Lista revisada de índices únicos parciales; las migraciones nuevas tienen prefijo único y CHECK con NOT VALID. Se documenta en la guía de base de datos.
 - **Scope:** ["tests/", "docs/engineering/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/migration-rules.test.mjs, tests/partial-unique-indexes-database.test.mjs; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 079814e", "result": "GREEN 2/2 y 2/2; fast 3320/3320, owned-db 981/981, wrappers 20/20", "candidate": "sha256:1060b2e9f1e944498ac35bf3c6b1f63e9554d32dde12f3da6a353f57ff42c82b (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-007 — B4: aula vinculada como columna con clave foránea

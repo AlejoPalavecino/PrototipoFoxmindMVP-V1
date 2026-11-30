@@ -189,3 +189,13 @@ Los fragmentos se arman de cuatro formas:
 - con `sqlFragment`, que el verificador sólo acepta con un argumento estático.
 
 Los valores van siempre como parámetros.
+
+### Migraciones nuevas e índices parciales (B8, B9 y B10)
+
+- **Nombres:** las migraciones aplicadas no se renombran, porque Prisma las identifica por el nombre de la carpeta y renombrarlas rompería toda base existente. Los cuatro prefijos repetidos anteriores quedan en una lista congelada.
+- **Desde `202611300001`**, la [prueba de reglas](../../tests/migration-rules.test.mjs) exige:
+  - un prefijo único;
+  - un nombre en `snake_case`;
+  - que todo `CHECK` nuevo se agregue con `NOT VALID` y se valide con `VALIDATE CONSTRAINT`, en la misma migración o en una posterior.
+- **Índices:** Prisma corre cada migración en una transacción, así que `CREATE INDEX CONCURRENTLY` no está disponible. Un índice nuevo sobre una tabla grande se agrega en una ventana de poca escritura, o con un script fuera de Prisma, y se anota en su migración.
+- **Índices únicos parciales:** Prisma no los modela. Están en una [lista revisada](../../tests/partial-unique-indexes-database.test.mjs) que compara una base migrada, y `schema.prisma` la nombra.
