@@ -1,6 +1,6 @@
 # Borrado de cuenta: especificación propuesta
 
-**Estado:** propuesta del 2026-11-29 para que el usuario la apruebe (C de los restos de S8 de la [auditoría](../../work-log/2026-11-26-root-full-stack-audit.md)). No está implementada y nada de lo que sigue es comportamiento vigente. Las preguntas que decide el usuario están al final; cada una trae una recomendación.
+**Estado:** aprobada por el usuario el 2026-11-30 (C de los restos de S8 de la [auditoría](../../work-log/2026-11-26-root-full-stack-audit.md)). Se implementa detrás de una bandera apagada hasta una revisión legal. Mientras el [tablero de cierre](../../../odd/tasks/audit-closure.md) no marque TASK-001 a TASK-003 como hechas, nada de lo que sigue es comportamiento vigente.
 
 ## Por qué no alcanza con borrar la fila
 
@@ -39,7 +39,25 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
 3. Un trabajo por lotes, como la purga periódica, borra el espacio personal y sus archivos y anonimiza el resto. Es idempotente y reanudable.
 4. Se envía un correo de confirmación al correo original antes de anonimizarlo. Es el único uso del correo después del pedido.
 
-## Preguntas para el usuario
+## Decisiones del usuario (2026-11-30)
+
+- **Gracia:** 14 días. La cuenta queda bloqueada y se puede cancelar desde el enlace del correo.
+- **Docente:**
+  - se rechaza el pedido si tiene aulas activas con alumnos;
+  - sus aulas activas vacías se archivan solas al confirmar;
+  - si cancela, quedan archivadas y las puede reactivar.
+- **Alumno:**
+  - su historia académica se conserva anonimizada;
+  - al vencer la gracia, su pertenencia a las aulas termina por el camino normal de salida, así que deja de aparecer en listas, conteos y destinatarios.
+- **Muro:** se conserva el texto, con el autor «Cuenta eliminada».
+- **Foxy:**
+  - las conversaciones se purgan;
+  - las que sostienen material publicado se vacían: mensajes, respuestas y adjuntos;
+  - de esas quedan sólo las filas mínimas, y el aula conserva su propia copia del material.
+- **Visuales privadas:** se descartan, y un limpiador nuevo borra sus archivos. También sirve para las descartadas fuera del borrado.
+- **Revisión legal:** antes de encender la bandera.
+
+## Preguntas que tenía la propuesta (ya contestadas)
 
 1. **¿Borrado inmediato o con plazo de gracia?** Recomiendo **14 días de gracia**: la cuenta queda bloqueada y la persona puede cancelar desde el enlace del correo. Pasado ese plazo corre el paso 3. Inmediato es más simple, pero un error no tiene vuelta atrás.
 2. **Docente con aulas propias.** No existe transferir un aula. Recomiendo **exigir que las archive antes**: si hay aulas activas con alumnos, el pedido se rechaza con un mensaje que lo explica. Las aulas archivadas quedan, con el docente anonimizado. La alternativa, borrar las aulas, se lleva consigo la historia académica de los alumnos.

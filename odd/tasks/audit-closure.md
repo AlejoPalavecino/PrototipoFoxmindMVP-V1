@@ -35,12 +35,12 @@ No concede:
   - la historia académica se conserva anonimizada;
   - el muro conserva el texto con el autor «Cuenta eliminada»;
   - con la bandera apagada, la API responde 404 y la web no muestra la opción.
-- **REQ-002 (S7):** los códigos de aula se buscan sólo por HMAC (`h1:`). Ya no hay lectura ni comparación por SHA-256 sin clave.
+- **REQ-002 (S7):** los códigos de aula se buscan sólo por HMAC (`h1:`). Se conserva la comparación con los SHA-256 de códigos revocados al generar uno nuevo, para no reemitir un código revocado, y el script de recálculo sigue disponible para bases con códigos vigentes sin recalcular.
 - **REQ-003 (B7):** todo nombre interpolado en SQL pasa por un único helper que valida identificadores, y una regla rechaza cualquier otra interpolación de texto en SQL.
 - **REQ-004 (B8):** una prueba compara los índices únicos parciales de una base migrada con una lista revisada.
 - **REQ-005 (B9, B10):** las migraciones aplicadas no se renombran. Una prueba exige que toda migración nueva tenga prefijo único y que agregue sus `CHECK` con `NOT VALID` y una validación aparte.
 - **REQ-006 (B4):** `study_folders.linked_classroom_id` es una columna con clave foránea, completada desde el JSON, y el disparador la usa.
-- **REQ-007 (B5, D5):** un script genera los tipos de fila de cada tabla desde una base migrada, y una prueba falla si quedaron viejos. Los repositorios usan esos tipos, e identidad deja Prisma Client por el mismo estilo de SQL.
+- **REQ-007 (B5, D5):** un script genera los tipos de fila de cada tabla desde una base migrada, y una prueba falla si quedaron viejos. Los repositorios usan esos tipos, e identidad deja Prisma Client por el mismo estilo de SQL. Los tipos sólo cubren el uso de columnas en TypeScript. Para el texto SQL, una prueba prepara (`PREPARE`) contra una base migrada todas las consultas fijas extraídas del código. Las consultas armadas con fragmentos quedan cubiertas por sus pruebas con base.
 - **REQ-008 (D1):** la regla de acceso docente o alumno a un aula vive en fragmentos SQL de `classrooms/public.ts`, y una regla impide escribirla a mano en otros módulos.
 - **REQ-009 (D3, D9, D6, D14):**
   - un solo lector de cuerpo JSON acotado en `platform/http`;
@@ -50,11 +50,31 @@ No concede:
 - **REQ-010 (D7):** la capa de aplicación recibe un `RequestContext` tipado, no `request: unknown`, y no hay `WeakMap` sobre el pedido.
 - **REQ-011 (D8):** se parten `runStudy` y `foxyRoute`, y la máquina de estados de la carpeta queda en un solo lugar. Ninguna función nueva supera complejidad 30; la línea base queda congelada.
 - **REQ-012 (D10):** las pruebas importan código fuente, no el build. Las pruebas de un módulo sólo importan ese módulo o contratos públicos, con línea base congelada.
-- **REQ-013:** cada corte deja las pruebas actuales en verde, sin cambiar sus expectativas salvo donde el requisito cambia el comportamiento, y lo dice en su evidencia.
+- **REQ-013:** cada corte deja las pruebas actuales en verde, sin cambiar sus expectativas salvo donde el requisito cambia el comportamiento, y lo dice en su evidencia. D5 y D7 cambian la forma de los puertos, así que sus dobles de prueba cambian con ellos; las expectativas de comportamiento, no.
+- **REQ-014 (visuales):** un limpiador borra los archivos de las visuales descartadas, fuera de transacción, con su *lease* y su reintento.
 
 ## Diseno
 
 Orden elegido por el usuario: primero el riesgo. Cada tarea es al menos un commit. Las grandes (B5/D5, D1 y D7) se publican por módulo.
+
+Correcciones de la revisión previa al primer corte:
+
+- **Borrado de cuenta:**
+  - nada de almacenamiento de objetos dentro de una transacción (B1): los bytes los borran los limpiadores existentes;
+  - fases cortas e idempotentes, porque el controlador tiene `statement_timeout` de 1 s y 5 conexiones;
+  - la elegibilidad va en la consulta de candidatos, con una cuenta por transacción, y se saltea la que falla;
+  - la prueba con base propia también pasa por el camino de Prisma;
+  - el SQL nuevo se escribe en SQL plano;
+  - el token de cancelación no se borra con los demás tokens, y `TokenPurpose` es un enum que hay que migrar;
+  - inicio de sesión, recuperación, verificación, reenvío y registro sobre una cuenta pendiente se revisan sin abrir un oráculo de enumeración;
+  - los datos personales copiados dentro de JSON guardado (entradas de IA, avisos, correos, recibos de invitación) se inventarían antes de anonimizar.
+- **B7 y D1:** la forma permitida de los fragmentos constantes (`${eligible}`) se define junto con los fragmentos de acceso de aula.
+- **B4:**
+  - una sola fuente de verdad, no doble escritura;
+  - un backfill tolerante a valores huérfanos o mal formados;
+  - una prueba que aplica la migración sobre filas existentes.
+- **D7:** la unidad de trabajo sigue autenticando dentro de la transacción; `RequestContext` no sube la autenticación a la presentación.
+- **D10:** el registro de pruebas mapea `.ts` sólo a `.build/api`, así que cada una de las 16 pruebas se revisa por separado; `p33-identity-security` usa `.build/p33-security`.
 
 ## Tasks
 
@@ -73,9 +93,15 @@ Orden elegido por el usuario: primero el riesgo. Cada tarea es al menos un commi
 - **State:** TODO
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
-- **Requirements:** REQ-001, REQ-013
+- **Requirements:** REQ-001, REQ-013, REQ-014
 - **Verification:** prueba con base propia, tabla por tabla según la especificación; idempotente y reanudable
-- **Acceptance:** Paso de la purga periódica, con una transacción por cuenta. Espacio personal y archivos borrados. Historia académica y muro anonimizados. Facturación conservada.
+- **Acceptance:** Paso de la purga periódica, con una transacción por cuenta.
+  - Espacio personal borrado: los archivos, por los limpiadores.
+  - Foxy con publicaciones, vaciada.
+  - Pertenencias terminadas por la salida normal.
+  - Historia académica y muro anonimizados.
+  - Facturación conservada.
+  - Incluye el limpiador de visuales descartadas (REQ-014).
 - **Scope:** ["apps/api/src/modules/identity/", "apps/api/src/bootstrap/", "tests/"]
 - **Evidence:** pending
 - **Blocker:** none
@@ -97,7 +123,7 @@ Orden elegido por el usuario: primero el riesgo. Cada tarea es al menos un commi
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** prueba de códigos con base propia: un digest SHA-256 viejo ya no se encuentra
-- **Acceptance:** Sin lectura ni comparación por SHA-256. El script de recálculo queda documentado como histórico o se retira.
+- **Acceptance:** Sin búsqueda por SHA-256 en la vista previa ni en la inscripción. Se conserva la comparación con revocados al generar, y el script de recálculo.
 - **Scope:** ["apps/api/src/modules/classrooms/memberships/", "apps/api/src/platform/crypto/", "scripts/rehash-classroom-codes.mjs"]
 - **Evidence:** pending
 - **Blocker:** none
@@ -130,7 +156,7 @@ Orden elegido por el usuario: primero el riesgo. Cada tarea es al menos un commi
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** prueba con base propia: el valor se completa desde el JSON, la clave foránea rechaza un aula inexistente y el disparador usa la columna
-- **Acceptance:** Migración aditiva con backfill; el código escribe la columna y el JSON en la misma operación.
+- **Acceptance:** Migración aditiva con backfill tolerante y la columna como única fuente de verdad. La prueba aplica la migración sobre filas existentes.
 - **Scope:** ["prisma/", "apps/api/src/modules/study/"]
 - **Evidence:** pending
 - **Blocker:** none

@@ -97,6 +97,12 @@ El 2026-11-30 el usuario decidió todo lo que quedaba de la auditoría y autoriz
 
 El tablero es odd/tasks/audit-closure.md y el registro, docs/work-log/2026-11-30-root-audit-closure.md. Las migraciones llegan al entorno local del usuario sólo cuando él corre `local:up`. No concede despliegue ni activar el borrado de cuenta.
 
+Ese mismo día, el 2026-11-30, completó el borrado de cuenta y los tipos generados:
+- se vacía el contenido de las conversaciones de Foxy que sostienen material publicado;
+- se crea un limpiador de los archivos de visuales descartadas;
+- las aulas activas vacías se archivan al pedir el borrado;
+- además de los tipos generados, se verifica el SQL fijo con `PREPARE` contra una base migrada.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.
