@@ -51,4 +51,5 @@ export const migrationInventory = Object.freeze([
   '202611260002_foreign_key_indexes',
   '202611290001_ai_request_created_at',
   '202611300001_account_deletion',
+  '202611300002_study_linked_classroom',
 ]);

@@ -199,3 +199,14 @@ Los valores van siempre como parámetros.
   - que todo `CHECK` nuevo se agregue con `NOT VALID` y se valide con `VALIDATE CONSTRAINT`, en la misma migración o en una posterior.
 - **Índices:** Prisma corre cada migración en una transacción, así que `CREATE INDEX CONCURRENTLY` no está disponible. Un índice nuevo sobre una tabla grande se agrega en una ventana de poca escritura, o con un script fuera de Prisma, y se anota en su migración.
 - **Índices únicos parciales:** Prisma no los modela. Están en una [lista revisada](../../tests/partial-unique-indexes-database.test.mjs) que compara una base migrada, y `schema.prisma` la nombra.
+
+### Aula vinculada de una carpeta de Estudio (B4)
+
+`study_folders.linked_classroom_id` es una columna con clave foránea a `classrooms` e índice propio, declarados también en `schema.prisma`. El dominio de Estudio sigue escribiendo `state.fields.linkedClassroomId`, y un disparador `BEFORE` deriva la columna en la misma sentencia, así que no pueden desalinearse.
+
+- Una escritura directa a la columna se pisa con lo que dice el documento.
+- Un valor mal formado se rechaza con `23514`, y un aula inexistente con `23503`.
+- Los lectores SQL leen la columna: la verificación de estrategias compartidas, su revocación al cambiar la carpeta y las fuentes de archivos de Estudio.
+- La [migración](../../prisma/migrations/202611300002_study_linked_classroom/migration.sql) deja en `null` los vínculos mal formados o a aulas inexistentes antes de llenar la columna. Si no lo hiciera, la clave foránea haría fallar cualquier actualización posterior de esas carpetas.
+
+El resto del estado sigue siendo un documento JSON que se reescribe entero. Normalizarlo fue la opción que el usuario no eligió.

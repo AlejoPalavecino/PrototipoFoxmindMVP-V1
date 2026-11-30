@@ -3,8 +3,7 @@ import type { StudyQuery } from '../../application/contracts.ts';
 import type { SharedStudyStrategyRepository, StrategyFolder } from '../application/service.ts';
 
 const visibleStrategies = `FROM study_shared_strategies s
-  JOIN study_folders f ON f.id=s.folder_id AND f.status='ACTIVE'
-    AND lower(f.state #>> '{fields,linkedClassroomId}')=s.classroom_id::text
+  JOIN study_folders f ON f.id=s.folder_id AND f.status='ACTIVE' AND f.linked_classroom_id=s.classroom_id
   JOIN classrooms c ON c.id=s.classroom_id AND c.archived_at IS NULL
   JOIN membership_periods p ON p.id=s.membership_period_id AND p.classroom_id=c.id AND p.ended_at IS NULL
   JOIN enrollments e ON e.id=p.enrollment_id AND e.classroom_id=c.id AND e.student_id=f.owner_id`;
@@ -12,7 +11,7 @@ const visibleStrategies = `FROM study_shared_strategies s
 export const sharedStudyStrategyRepository: SharedStudyStrategyRepository = {
   async folder(tx, folderId, owner, write) {
     const [folder] = await tx.query<StrategyFolder>(`
-      SELECT status, state #>> '{fields,linkedClassroomId}' AS "linkedClassroomId"
+      SELECT status, linked_classroom_id::text AS "linkedClassroomId"
       FROM study_folders WHERE id=$1::uuid AND owner_id=$2::uuid AND status<>'DELETED'
       ${write ? 'FOR UPDATE' : ''}`, folderId, owner);
     return folder;

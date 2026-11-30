@@ -44,7 +44,7 @@ export function createStudyFileIntegration(files:FileService,options:Pick<StudyF
         return { text: parsed.document.kind === 'text' ? parsed.document.text : '', document: parsed.document };
       }};
     }
-    const [folder]=await tx.query<{status:string;classroom_id:string|null}>(`SELECT status,state->'fields'->>'linkedClassroomId' AS classroom_id FROM study_folders WHERE id=$1::uuid AND owner_id=$2::uuid`,source.folderId,source.ownerId);
+    const [folder]=await tx.query<{status:string;classroom_id:string|null}>(`SELECT status,linked_classroom_id::text AS classroom_id FROM study_folders WHERE id=$1::uuid AND owner_id=$2::uuid`,source.folderId,source.ownerId);
     if(!folder||folder.status==='DELETED')return studyFileError('FORBIDDEN');
     let row:{storage_key:string;extension:string;size_bytes:bigint;digest:string|null;phase?:string;validated_digest:string|null;scanned_digest:string|null}|undefined;
     if(source.origin==='OWN') {

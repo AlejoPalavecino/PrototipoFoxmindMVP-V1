@@ -261,3 +261,25 @@ Suites de TASK-005 sobre `main` `ce7c9d0` más el candidato `sha256:bf3eb29abc37
 | `partial-unique-indexes-database` | no existía | 2/2 |
 
 Suites de TASK-006 sobre `main` `079814e` más el candidato `sha256:1060b2e9f1e944498ac35bf3c6b1f63e9554d32dde12f3da6a353f57ff42c82b`: `fast` 3320/3320, `owned-db` 981/981 y `wrappers` 20/20.
+
+## TASK-007: B4, aula vinculada como columna
+
+- **Fuente de verdad:** el dominio de Estudio escribe el documento, y un disparador `BEFORE INSERT OR UPDATE OF state, linked_classroom_id` deriva la columna en la misma sentencia. No hay doble escritura desde el código ni forma de que diverjan. La clave foránea exige que el aula exista.
+- **Migración [202611300002](../../prisma/migrations/202611300002_study_linked_classroom/migration.sql):**
+  - agrega la columna;
+  - deja en `null` dentro del documento los vínculos mal formados o huérfanos (comparando como texto, sin un *cast* que pueda fallar);
+  - llena la columna;
+  - agrega la clave foránea con `NOT VALID` y `VALIDATE`, y un índice parcial;
+  - reemplaza la verificación de estrategias y su disparador de revocación para que usen la columna.
+- **Lectores SQL:** el repositorio de estrategias y la integración de archivos de Estudio leen la columna.
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `study-linked-classroom-database` (nueva). Sobre filas escritas con el esquema anterior: el vínculo válido (en mayúsculas) se conserva; el huérfano y el mal formado se limpian; el borrador sin campos no se toca. Después: la columna sigue al documento, una escritura directa se pisa, un aula inexistente da `23503` y un valor mal formado `23514` | sin columna | 1/1 |
+| estrategias compartidas, inventario y reglas de migraciones, archivos de Estudio | — | en verde |
+
+La primera corrida de TASK-007 falló en `owned-db` (`foxy-publication-repository`) y en `wrappers` (`wrapper-database`), por el mismo motivo: la comparación de deriva de Prisma veía la clave foránea nueva en la base y no en `schema.prisma`. Se declaró la relación (`StudyFolderLinkedClassroom`, con `map: "study_folders_linked_classroom_fkey"`) y su contraparte en `Classroom`. La prueba de deriva dio 9/9 y se relanzaron las tres suites.
+
+La segunda corrida falló en `owned-db` por `foreign-key-indexes-database` (B6): esa prueba sólo cuenta índices no parciales, y la clave foránea nueva se consulta y la recorren los borrados de aulas. El índice pasó a ser completo y se declaró con `@@index` en `schema.prisma`, para que la comparación de deriva no lo marque. Las tres pruebas afectadas dan verde y se relanzaron las suites.
+
+Suites de TASK-007 sobre `main` `4bdb760` más el candidato `sha256:73553328d33d73056373543c3c693ca803637bb44297642f020381dd626aea43`, que desde esta tarea incluye `prisma/`: `fast` 3320/3320, `owned-db` 982/982 y `wrappers` 20/20.

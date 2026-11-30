@@ -256,6 +256,7 @@ model ClassroomDraft {
 }
 
 model Classroom {
+  linked_study_folders StudyFolder[] @relation("StudyFolderLinkedClassroom")
   teacher_writing_reports TeacherWritingReport[]
   shared_study_strategies StudySharedStrategy[]
   foxy_publications FoxyPublication[]
@@ -1553,6 +1554,9 @@ model StudyFolder {
   images StudyImageAsset[]
   review_sessions StudyReviewSession[]
   id String @id @default(uuid()) @db.Uuid
+  /// Derived from state.fields.linkedClassroomId by a trigger in the same statement (B4); read it, never write it.
+  linked_classroom_id String? @db.Uuid
+  linked_classroom Classroom? @relation("StudyFolderLinkedClassroom", fields: [linked_classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "study_folders_linked_classroom_fkey")
   owner_id String @db.Uuid
   status String @default("DRAFT")
   revision BigInt @default(1)
@@ -1561,6 +1565,7 @@ model StudyFolder {
   updated_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   owner User @relation(fields:[owner_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
   @@index([owner_id,status,updated_at], map: "study_folders_owner_status_updated")
+  @@index([linked_classroom_id], map: "study_folders_linked_classroom_idx")
   @@map("study_folders")
 }
 

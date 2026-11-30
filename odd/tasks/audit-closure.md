@@ -151,14 +151,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-007 — B4: aula vinculada como columna con clave foránea
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** prueba con base propia: el valor se completa desde el JSON, la clave foránea rechaza un aula inexistente y el disparador usa la columna
-- **Acceptance:** Migración aditiva con backfill tolerante y la columna como única fuente de verdad. La prueba aplica la migración sobre filas existentes.
+- **Acceptance:** Migración aditiva con backfill tolerante. La columna se deriva del documento en la misma sentencia, con clave foránea e índice declarados en Prisma. La prueba aplica la migración sobre filas existentes.
 - **Scope:** ["prisma/", "apps/api/src/modules/study/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/study-linked-classroom-database.test.mjs, foreign-key-indexes-database, deriva de Prisma; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 4bdb760", "result": "GREEN 1/1; dos corridas fallaron (deriva de la FK no declarada en Prisma; indice parcial que B6 no cuenta) y se corrigieron; fast 3320/3320, owned-db 982/982, wrappers 20/20", "candidate": "sha256:73553328d33d73056373543c3c693ca803637bb44297642f020381dd626aea43 (git diff --binary HEAD -- apps tests scripts src prisma)"}
 - **Blocker:** none
 
 ### TASK-008 — B5 y D5: tipos de fila generados e identidad sin Prisma Client

@@ -286,6 +286,7 @@
     "tests/agenda-proxy.test.mjs",
     "tests/partial-unique-indexes-database.test.mjs",
     "tests/sql-interpolation-guard.test.mjs",
+    "tests/study-linked-classroom-database.test.mjs",
     "tests/web-proxy-transport.test.mjs",
     "tests/http-admission.test.mjs",
     "tests/classroom-query-forwarding.test.mjs",
