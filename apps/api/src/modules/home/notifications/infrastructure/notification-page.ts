@@ -5,6 +5,7 @@ import { gradeNotificationSelection } from './grade-notifications.ts';
 import { notificationProjections, projectedAgendaNotices, type AgendaNoticeSource } from './notification-projections.ts';
 import { isProjectedNotificationId, NOTIFICATION_KINDS } from '../../../../../../../src/core/domain/home/notifications.ts';
 import type { ClassroomNotification, InboxNotification, NotificationKind, NotificationPageQuery } from '../../../../../../../src/core/domain/home/notifications.ts';
+import { sql, sqlJoin, type SqlFragment } from '../../../../platform/database/sql.ts';
 
 interface Cursor { v: 2; actor: string; unread: boolean; kind: NotificationKind; timestamp: string; id: string }
 const purpose = 'notification-cursor-v1:';
@@ -17,32 +18,32 @@ function read(key: Buffer, token: string, actor: string, unread: boolean, kind: 
     return value;
   } catch { return fail('INVALID_INPUT'); }
 }
-function liveSelections(wallSelection: string) {
+function liveSelections(wallSelection: SqlFragment) {
   return [wallSelection, academicNotificationSelection, gradeNotificationSelection];
 }
 /** The original collection endpoint keeps its classroom-only contract. */
-export async function legacyNotifications(tx: Transaction, actor: string, wallSelection: string) {
-  const source = liveSelections(wallSelection).map(selection =>
-    `SELECT to_jsonb(v) AS item,v.id,v."createdAt" FROM (${selection}) v`).join(' UNION ALL ');
+export async function legacyNotifications(tx: Transaction, actor: string, wallSelection: SqlFragment) {
+  const source = sqlJoin(liveSelections(wallSelection).map(selection =>
+    sql`SELECT to_jsonb(v) AS item,v.id,v."createdAt" FROM (${selection}) v`), ' UNION ALL ');
   const rows = await tx.query<{ item: ClassroomNotification }>(`SELECT item FROM (${source}) visible
     ORDER BY "createdAt" DESC,id ASC LIMIT 50`, actor);
   return rows.map(row => row.item);
 }
 
-export async function notificationPage(tx: Transaction, key: Buffer, actor: string, wallSelection: string, query: NotificationPageQuery = {}, listAgendaNotices?: AgendaNoticeSource) {
+export async function notificationPage(tx: Transaction, key: Buffer, actor: string, wallSelection: SqlFragment, query: NotificationPageQuery = {}, listAgendaNotices?: AgendaNoticeSource) {
   const limit = query.limit ?? 50, unread = query.unread ?? false, kind = query.kind ?? 'all';
   if (!Number.isInteger(limit) || limit < 1 || limit > 50 || typeof unread !== 'boolean' ||
     !NOTIFICATION_KINDS.includes(kind)) return fail('INVALID_INPUT');
   const cursor = query.cursor ? read(key, query.cursor, actor, unread, kind) : undefined;
-  const source = liveSelections(wallSelection).map((selection, index) =>
-    `SELECT to_jsonb(v) AS item,v.id::text,v."createdAt" AS created_at,v."readAt" AS read_at,
-      '${index === 0 ? 'classroom' : 'activity'}' AS kind FROM (${selection}) v`).join(' UNION ALL ');
+  const source = sqlJoin(liveSelections(wallSelection).map((selection, index) =>
+    sql`SELECT to_jsonb(v) AS item,v.id::text,v."createdAt" AS created_at,v."readAt" AS read_at,
+      '${index === 0 ? sql`classroom` : sql`activity`}' AS kind FROM (${selection}) v`), ' UNION ALL ');
   const events = listAgendaNotices ? await projectedAgendaNotices(tx, actor, listAgendaNotices) : '[]';
-  const cte = `WITH visible AS (${source}
+  const cte = sql`WITH visible AS (${source}
       UNION ALL SELECT (to_jsonb(p)-'target'-'sourceReadAt') ||
         CASE WHEN p.target ? 'startsAt' THEN jsonb_build_object('startsAt',p.target->'startsAt') ELSE '{}'::jsonb END,
         p.id,p."createdAt",p."readAt",CASE WHEN p."classroomId" IS NULL THEN 'agenda' ELSE 'classroom' END
-        FROM (${notificationProjections('$2')}) p)`;
+        FROM (${notificationProjections(sql`$2`)}) p)`;
   const [summary] = await tx.query<{ count: bigint; total: bigint }>(`${cte}
     SELECT count(*) FILTER (WHERE read_at IS NULL) AS count, count(*) AS total FROM visible`, actor, events);
   const rows = await tx.query<{ item: InboxNotification; id: string; stamp: string }>(`${cte}
@@ -56,11 +57,11 @@ export async function notificationPage(tx: Transaction, key: Buffer, actor: stri
     ? signPageCursor(key, purpose, { v: 2, actor, unread, kind, timestamp: last.stamp, id: last.id }) : null };
 }
 
-export async function readAllVisibleNotifications(tx: Transaction, actor: string, wallSelection: string, listAgendaNotices: AgendaNoticeSource) {
-  const visible = liveSelections(wallSelection).map(selection =>
-    `SELECT v.id::text,v."classroomId",v."readAt" FROM (${selection}) v`).join(' UNION ALL ');
+export async function readAllVisibleNotifications(tx: Transaction, actor: string, wallSelection: SqlFragment, listAgendaNotices: AgendaNoticeSource) {
+  const visible = sqlJoin(liveSelections(wallSelection).map(selection =>
+    sql`SELECT v.id::text,v."classroomId",v."readAt" FROM (${selection}) v`), ' UNION ALL ');
   const events = await projectedAgendaNotices(tx, actor, listAgendaNotices);
-  const projected = notificationProjections('$2');
+  const projected = notificationProjections(sql`$2`);
   const rooms = await tx.query<{ id: string }>(`WITH visible AS (${visible}
     UNION ALL SELECT id,"classroomId","readAt" FROM (${projected}) p)
     SELECT DISTINCT visible."classroomId" AS id FROM visible

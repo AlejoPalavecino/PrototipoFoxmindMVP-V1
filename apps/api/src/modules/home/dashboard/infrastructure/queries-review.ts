@@ -1,6 +1,7 @@
 import { baseJson, targetJson, instant } from './query-values.ts';
+import { sql } from '../../../../platform/database/sql.ts';
 // This is a read projection of persisted publication prerequisites; it never recomputes a student's grade.
-export const reviewQuery = `WITH attempts_to_review AS (
+export const reviewQuery = sql`WITH attempts_to_review AS (
   SELECT a.id AS activity_id,t.id AS attempt_id,t.attempt_number,t.submitted_at,
     concat_ws(' ',u.first_name,u.last_name) AS student_name,
     (g.id IS NOT NULL AND g.final_grade IS NOT NULL AND g.final_grade BETWEEN 0 AND 10 AND NOT EXISTS (
@@ -20,10 +21,10 @@ export const reviewQuery = `WITH attempts_to_review AS (
 ), individual AS (SELECT *,submitted_at AS oldest,
   CASE WHEN ready THEN 0 ELSE 1 END AS needs_review,CASE WHEN ready THEN 1 ELSE 0 END AS ready_to_publish
   FROM attempts_to_review)
-SELECT r.attempt_id AS id, ${baseJson('r.attempt_id', 'a.title', targetJson('submissions', ",'activityId',a.id,'attemptId',r.attempt_id,'filter','unpublished'"))}
+SELECT r.attempt_id AS id, ${baseJson(sql`r.attempt_id`, sql`a.title`, targetJson(sql`submissions`, sql`,'activityId',a.id,'attemptId',r.attempt_id,'filter','unpublished'`))}
   || jsonb_build_object('activityType',a.type,'needsReview',r.needs_review,'readyToPublish',r.ready_to_publish,
     'studentName',r.student_name,'attemptNumber',r.attempt_number,
-    'oldestSubmittedAt',${instant('r.oldest')}) AS item,
-  ${instant('r.oldest')} || '|' || r.attempt_id::text AS sort_key,
+    'oldestSubmittedAt',${instant(sql`r.oldest`)}) AS item,
+  ${instant(sql`r.oldest`)} || '|' || r.attempt_id::text AS sort_key,
   r.needs_review,r.ready_to_publish
   FROM individual r JOIN activities a ON a.id=r.activity_id JOIN rooms c ON c.id=a.classroom_id`;

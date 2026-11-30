@@ -1,4 +1,5 @@
-export const notificationSelection = `SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
+import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
+export const notificationSelection = sql`SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
   concat(author.first_name,' ',author.last_name) AS "actorName",
   CASE WHEN n.reply_id IS NULL AND p.removed_at IS NULL THEN left(p.body,280)
     WHEN n.reply_id IS NOT NULL AND r.removed_at IS NULL THEN left(r.body,280) ELSE NULL END AS message,

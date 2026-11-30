@@ -11,6 +11,7 @@ import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../..
 import { configurationForJob } from '../../../../../platform/ai/execution-snapshot.ts';
 import { recordObservedCost } from '../../../../../platform/ai/observed-cost.ts';
 import { expiredLeases, jobQueueTable } from '../../../../../platform/database/job-queue.ts';
+import { sqlFragment } from '../../../../../platform/database/sql.ts';
 
 // Recovery uses the shared primitive; the claim keeps its own joined eligibility and conditional update (D4).
 const gradingJobs = jobQueueTable({ table: 'grading_ai_jobs' });
@@ -116,7 +117,7 @@ export function createGradingAiSqlQueue(options: Options) {
   async function recover(): Promise<void> {
     await transact(async tx => {
       const expired = await expiredLeases<{ id: string; owner_id: string; dispatch_started_at: Date | null; execution_profile?: unknown }>(
-        tx, gradingJobs, 50, 'id,owner_id,dispatch_started_at,execution_profile');
+        tx, gradingJobs, 50, sqlFragment('id,owner_id,dispatch_started_at,execution_profile'));
       for (const job of expired) {
         await settle(tx, job, gradingConfigurationForJob(options.configuration, job.execution_profile) as ClassroomAiConfiguration, undefined, 'grading_ai_jobs');
         await tx.query(`UPDATE grading_ai_jobs SET state='FAILED',error_code=$2,lease_nonce=NULL,lease_until=NULL,updated_at=clock_timestamp()

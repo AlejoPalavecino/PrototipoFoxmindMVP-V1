@@ -2,6 +2,7 @@ import type { TeacherSupportEvidence } from '../../../../../../../src/core/contr
 import type { Transaction } from '../../../classrooms/public.ts';
 import { isVerifiedRead } from '../../../classrooms/public.ts';
 import type { SupportFacts, SupportGrade, TeacherSupportRepository } from '../application/teacher-support.ts';
+import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
 
 // Epoch values cross the SQL adapter without interpreting a timestamp in the session's time zone.
 async function evaluationTime(tx: Transaction) {
@@ -11,7 +12,7 @@ async function evaluationTime(tx: Transaction) {
 }
 
 // Match adapter-pg's Date projection used by Activities and Participation for saved deadlines.
-const academicDeadline = (column: string) => `((${column} AT TIME ZONE current_setting('TimeZone')) AT TIME ZONE 'UTC')`;
+const academicDeadline = (column: SqlFragment) => sql`((${column} AT TIME ZONE current_setting('TimeZone')) AT TIME ZONE 'UTC')`;
 
 function classrooms(tx: Transaction, teacherId: string) {
   return tx.query<Awaited<ReturnType<TeacherSupportRepository['classrooms']>>[number]>(`
@@ -30,12 +31,12 @@ function facts(tx: Transaction, teacherId: string, classroomIds: string[], stude
         AND c.id=ANY($2::uuid[]) AND ($3::uuid IS NULL OR e.student_id=$3::uuid)
         AND EXISTS (SELECT 1 FROM membership_periods p WHERE p.enrollment_id=e.id AND p.ended_at IS NULL)
     ), assignments AS MATERIALIZED (
-      SELECT m.enrollment_id,m.today,m.timezone,a.id,a.title,${academicDeadline('a.deadline_at')} AS deadline_at,
+      SELECT m.enrollment_id,m.today,m.timezone,a.id,a.title,${academicDeadline(sql`a.deadline_at`)} AS deadline_at,
         sa.id AS obligation_id,sa.first_submission_deadline_at
       FROM members m JOIN student_activities sa ON sa.enrollment_id=m.enrollment_id
         AND sa.classroom_id=m.classroom_id AND sa.is_expected
       JOIN activities a ON a.id=sa.activity_id AND a.classroom_id=m.classroom_id AND a.status='PUBLISHED'
-      WHERE a.deadline_at IS NULL OR ${academicDeadline('a.deadline_at')} <= $4::timestamptz
+      WHERE a.deadline_at IS NULL OR ${academicDeadline(sql`a.deadline_at`)} <= $4::timestamptz
     ), obligations AS MATERIALIZED (
       SELECT a.enrollment_id,a.id,a.title,d.deadline_at,a.today-(d.deadline_at AT TIME ZONE a.timezone)::date AS days,
         coalesce(f.received,false) AS received
@@ -45,7 +46,7 @@ function facts(tx: Transaction, teacherId: string, classroomIds: string[], stude
         FROM attempts t WHERE t.student_activity_id=a.obligation_id
       ) f
       CROSS JOIN LATERAL (SELECT greatest(a.deadline_at,
-        ${academicDeadline('coalesce(f.initial_deadline_at,a.first_submission_deadline_at)')}) AS deadline_at) d
+        ${academicDeadline(sql`coalesce(f.initial_deadline_at,a.first_submission_deadline_at)`)}) AS deadline_at) d
       WHERE d.deadline_at <= $4::timestamptz
     ), stats AS MATERIALIZED (
       SELECT enrollment_id,count(*) FILTER (WHERE received AND days<30)::int AS delivered,

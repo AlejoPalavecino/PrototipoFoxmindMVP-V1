@@ -10,6 +10,7 @@ import { feedbackQuery } from './queries-feedback.ts';
 import { queriesQuery, materialsQuery, classroomsQuery } from './queries-content.ts';
 import { draftsQuery, submittedQuery } from './queries-desk.ts';
 import { readCursor, nextCursor, pageOrder } from './cursor.ts';
+import { sql } from '../../../../platform/database/sql.ts';
 const sources = { drafts: draftsQuery, submitted: submittedQuery, pending: pendingQuery, review: reviewQuery, feedback: feedbackQuery,
   queries: queriesQuery, materials: materialsQuery, classrooms: classroomsQuery };
 type SqlModule = Exclude<HomeModuleName, 'agenda'>;
@@ -17,9 +18,9 @@ interface PageRow { item: unknown | null; policy: PendingPolicyRow | null; sort_
 export async function readSqlPage<M extends SqlModule>(tx: HomeSql, actor: HomeActor, query: HomePageQuery & { module: M }): Promise<HomeModules[M]> {
   const after = readCursor(actor, query), descending = pageOrder(query) === 'desc';
   const comparison = descending ? '<' : '>', order = descending ? 'DESC' : 'ASC';
-  const totals = query.module === 'review' ? 'COALESCE(sum(needs_review),0)::int AS needs_review, COALESCE(sum(ready_to_publish),0)::int AS ready_to_publish'
-    : '0::int AS needs_review,0::int AS ready_to_publish';
-  const countSql = query.module === 'materials' ? '0::int AS total,' + totals : 'count(*)::int AS total,' + totals + ' FROM source';
+  const totals = query.module === 'review' ? sql`COALESCE(sum(needs_review),0)::int AS needs_review, COALESCE(sum(ready_to_publish),0)::int AS ready_to_publish`
+    : sql`0::int AS needs_review,0::int AS ready_to_publish`;
+  const countSql = query.module === 'materials' ? sql`0::int AS total,${totals}` : sql`count(*)::int AS total,${totals} FROM source`;
   const rows = await tx.query<PageRow>(`WITH parameters AS (SELECT $2::timestamptz), rooms AS (${authorizedRooms}), source AS (${sources[query.module]}),
     totals AS (SELECT ${countSql}), selected AS
     (SELECT item,sort_key,${query.module === 'pending' ? 'policy' : 'NULL::jsonb AS policy'} FROM source WHERE ($3::text='' OR sort_key ${comparison} $3::text) ORDER BY sort_key ${order} LIMIT 6)

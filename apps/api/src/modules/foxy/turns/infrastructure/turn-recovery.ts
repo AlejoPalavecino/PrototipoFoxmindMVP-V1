@@ -2,6 +2,7 @@ import { lockAiAdmission, tryLockAiBudget } from '../../../../platform/ai/admiss
 import { settleAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { expiredLeases, jobQueueTable } from '../../../../platform/database/job-queue.ts';
+import { sqlFragment } from '../../../../platform/database/sql.ts';
 
 // Lease-expiry recovery uses the shared primitive; the claim keeps its joined eligibility and age limit (D4).
 const foxyTurns = jobQueueTable({ table: 'foxy_turns' });
@@ -35,7 +36,7 @@ export async function settleUnobservedFoxyTurn(tx: SqlTransaction, row: FoxyTurn
 }
 export async function recoverFoxyExpired(tx: SqlTransaction): Promise<number> {
   const rows = await expiredLeases<FoxyTurnReservation>(tx, foxyTurns, 50,
-    'id,owner_id,dispatch_count,dispatch_started_at,reserved_microusd,usage_day,input_usd_per_million,output_usd_per_million');
+    sqlFragment('id,owner_id,dispatch_count,dispatch_started_at,reserved_microusd,usage_day,input_usd_per_million,output_usd_per_million'));
   let recovered = 0;
   for (const row of rows) {
     // Busy owners are retried on the next pass instead of making the sweep wait (B3).

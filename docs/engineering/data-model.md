@@ -171,3 +171,21 @@ Una base que ya aplicó estas migraciones puede contener estados, vínculos, arc
 Actualizar Prisma y agregar una migración hacia adelante revisada, conservando checks, índices parciales y triggers SQL. Probar en una base aislada. No reescribir migraciones aplicadas ni usar db push/reset como sustituto sobre datos que deban conservarse. Una transición de roles o de conservación requiere decisión y plan explícitos.
 
 Al agregar entidades, actualizar esta tabla, las relaciones afectadas y el contrato de su dominio; registrar criterios y prueba de migración conforme a la [política documental](../documentation-policy.md).
+
+### Texto SQL (B7)
+
+Lo que se interpola en una consulta es código, nunca una entrada. El [verificador](../../scripts/check-sql-interpolation.mjs), parte de `npm run lint:boundaries`, revisa cada `${}` de una plantilla pasada a `.query(`, `$queryRawUnsafe(` o `$executeRawUnsafe(` y acepta sólo:
+
+- texto estático: literales, condicionales entre literales y constantes estáticas del mismo archivo;
+- un literal o una unión de literales, como `'a' | 'b'`;
+- un número;
+- el tipo `SqlFragment` de [platform/database/sql](../../apps/api/src/platform/database/sql.ts).
+
+Los fragmentos se arman de cuatro formas:
+
+- con la etiqueta `sql`, donde TypeScript exige que cada parte también sea un fragmento;
+- con `sqlIdentifier`, que valida un nombre en tiempo de ejecución;
+- con `sqlJoin`;
+- con `sqlFragment`, que el verificador sólo acepta con un argumento estático.
+
+Los valores van siempre como parámetros.

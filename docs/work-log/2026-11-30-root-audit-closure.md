@@ -205,3 +205,42 @@ El usuario confirmó que su entorno local no tiene datos que conservar, así que
 La primera corrida de `owned-db` falló en `p5-codes-invitation-batches`. Dos subpruebas insertaban códigos con el SHA-256 sin clave y esperaban que siguieran funcionando, el contrato que S7 retira por decisión del usuario. Ahora los insertan con el digest HMAC, el estado que deja el recálculo. El sentido de la prueba se conserva: los códigos antiguos y los de 6 dígitos siguen funcionando sin rotación forzada. La prueba dio 11/11 y se relanzaron las tres suites.
 
 Suites de TASK-004 sobre `main` `469353d` más el candidato `sha256:05a3c39d0ec03f5c0e0179c6322a6fdd58088921a41f35e6e92b794626642746`: `fast` 3315/3315, `owned-db` 979/979 y `wrappers` 20/20. S7 queda cerrado.
+
+## TASK-005: B7, interpolación de SQL vigilada
+
+### Diseño
+
+Se midieron con el AST las 190 interpolaciones en plantillas de consultas de `apps/api/src`. Una regla sólo sintáctica dejaba 106 sin poder decidir: casi todas eran constantes importadas o funciones que arman fragmentos. Por eso la regla se apoya en el *type checker* de TypeScript. Una interpolación pasa si:
+
+- es estática en el archivo;
+- o su tipo es un literal, una unión de literales, un número o `SqlFragment`.
+
+`SqlFragment` es un tipo marcado que sólo producen cuatro funciones:
+
+- `sql`: una etiqueta de plantilla cuyas partes TypeScript exige que sean fragmentos;
+- `sqlIdentifier`: valida el nombre en tiempo de ejecución;
+- `sqlJoin`;
+- `sqlFragment`: el verificador exige que su argumento sea estático.
+
+### Qué cambió
+
+- [platform/database/sql](../../apps/api/src/platform/database/sql.ts): el tipo y sus cuatro funciones.
+- [check-sql-interpolation](../../scripts/check-sql-interpolation.mjs): el verificador, sumado a `lint:boundaries`.
+- Tipados como fragmentos:
+  - la cola común: nombres con `sqlIdentifier`, `where` y `columns` como fragmentos, y sus llamadores envueltos;
+  - los fragmentos de admisión de IA;
+  - los ayudantes y las consultas de Inicio, convertidos con un script a la etiqueta `sql`;
+  - el plazo académico del seguimiento docente;
+  - las selecciones y proyecciones de avisos.
+- La constante de espacios en blanco de pendientes usa `sqlFragment(String.raw…)`, y el verificador acepta `String.raw` sin interpolaciones.
+- La etiqueta `sql` usa el texto ya interpretado. Se comprobó que ninguna plantilla convertida tuviera barras invertidas.
+- La unión de dueños con IA activa cambió de separador, de `\n      UNION ALL ` a ` UNION ALL `: sólo espacios en blanco del SQL.
+
+### Comprobaciones
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `sql-interpolation-guard` (nueva): acepta texto estático, uniones de literales, números y fragmentos; rechaza entradas en una consulta y en un fragmento; la API pasa | 106 hallazgos antes de tipar | 3/3 |
+| 17 pruebas que usan estos ayudantes o la cola, sin base | — | en verde |
+
+Suites de TASK-005 sobre `main` `ce7c9d0` más el candidato `sha256:bf3eb29abc37e73625c444b11873c4f59d11649b5115a2ac0081140a7944be2a`: `fast` 3318/3318, `owned-db` 979/979 y `wrappers` 20/20.

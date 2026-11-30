@@ -59,7 +59,7 @@ La calificación asistida por IA sólo propone: aplicarla y publicarla son accio
 | B4 | Media | `study_folders.state` es un JSON de hasta 3 MB que se reescribe entero, y un trigger depende de la clave `linkedClassroomId`, sin FK. | `prisma/migrations/202611080003_study_folders/migration.sql:6`, `202611190001_study_strategy_sharing/migration.sql:41` | Confirmado |
 | B5 | Media | Sólo identidad usa Prisma Client. El resto es SQL crudo con tipos declarados a mano: renombrar una columna no rompe el compilador. | `apps/api/src/modules/` | Confirmado |
 | B6 | Media | Unas 65 FKs no tienen un índice que empiece por su columna, entre ellas varias de `notifications`, `foxy_conversations(classroom_id)` y `grading_ai_jobs`. | `prisma/schema.prisma` | Plausible; lista heurística sin `EXPLAIN` |
-| B7 | Media | `$queryRawUnsafe` es el primitivo general y hay unas 50 interpolaciones de texto. Hoy son constantes; la seguridad depende de una convención. | `apps/api/src/modules/` | Confirmado que no hay entrada de usuario |
+| B7 | Media | `$queryRawUnsafe` es el primitivo general y hay unas 50 interpolaciones de texto. Hoy son constantes; la seguridad depende de una convención. | `apps/api/src/modules/` | Corregido el 2026-11-30: verificador basado en tipos ([cierre](2026-11-30-root-audit-closure.md)) |
 | B8 | Baja | Índices parciales únicos existen sólo en SQL y Prisma no los conoce. | `prisma/migrations/` | Plausible |
 | B9 | Baja | Cuatro prefijos de migración duplicados y huecos de numeración. El orden es determinista por el nombre completo. | `prisma/migrations/` | Confirmado en nombres |
 | B10 | Baja | Unos 30 `DROP CONSTRAINT … ADD CHECK` sin `NOT VALID` y sin índices `CONCURRENTLY`. | `prisma/migrations/` | Confirmado |

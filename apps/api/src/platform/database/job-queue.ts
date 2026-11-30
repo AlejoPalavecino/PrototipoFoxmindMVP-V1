@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { SqlTransaction } from '../../../../../src/core/contracts/sql.ts';
+import { sqlFragment, sqlIdentifier, sqlJoin, type SqlFragment } from './sql.ts';
 
 /**
  * Shared primitive of the durable job queues (D4). It owns the three steps every queue repeats: claim the next
@@ -27,22 +28,23 @@ export interface JobQueueTable {
 }
 
 interface ResolvedTable {
-  table: string; id: string; state: string; queued: string; running: string; availableAt: string | null;
-  leaseNonce: string; leaseUntil: string; updatedAt: string; order: readonly string[];
+  table: SqlFragment; id: SqlFragment; state: SqlFragment; queued: SqlFragment; running: SqlFragment; availableAt: SqlFragment | null;
+  leaseNonce: SqlFragment; leaseUntil: SqlFragment; updatedAt: SqlFragment; order: readonly SqlFragment[];
 }
 
-const identifier = /^[a-z_][a-z0-9_]{0,62}$/u;
 const stateValue = /^[A-Z][A-Z0-9_]{0,62}$/u;
-function name(value: string, label: string): string {
-  if (!identifier.test(value)) throw new TypeError(`Invalid job queue ${label}: ${value}`);
-  return value;
+function name(value: string, label: string): SqlFragment {
+  try { return sqlIdentifier(value); } catch { throw new TypeError(`Invalid job queue ${label}: ${value}`); }
+}
+/** A validated upper-case state, interpolated as a quoted literal. */
+function state(value: string, label: string): SqlFragment {
+  if (!stateValue.test(value)) throw new TypeError(`Invalid job queue ${label}: ${value}`);
+  return value as SqlFragment;
 }
 
 /** Validates and completes a table description once, so queues can keep it as a module constant. */
 export function jobQueueTable(input: JobQueueTable): Readonly<ResolvedTable> {
-  const queued = input.queued ?? 'QUEUED', running = input.running ?? 'RUNNING';
-  for (const [label, value] of [['queued state', queued], ['running state', running]] as const)
-    if (!stateValue.test(value)) throw new TypeError(`Invalid job queue ${label}: ${value}`);
+  const queued = state(input.queued ?? 'QUEUED', 'queued state'), running = state(input.running ?? 'RUNNING', 'running state');
   const order = input.order ?? ['created_at', 'id'];
   if (!order.length) throw new TypeError('Invalid job queue order: empty');
   return Object.freeze({
@@ -57,7 +59,7 @@ export interface ClaimOptions<T> {
   /** Lease length from the database clock, in milliseconds; a function receives the chosen row before the claim. */
   readonly leaseMs: number | ((candidate: T) => number);
   /** Extra eligibility, as SQL over alias `q` (a code constant); its parameters start at $1. */
-  readonly where?: string;
+  readonly where?: SqlFragment;
   readonly params?: readonly unknown[];
 }
 
@@ -73,11 +75,12 @@ function leaseMs(value: number): number {
 export async function claimNextJob<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, options: ClaimOptions<T>): Promise<T | null> {
   const t = table;
   if (typeof options.leaseMs === 'number') leaseMs(options.leaseMs);
-  const conditions = [`q.${t.state}='${t.queued}'`];
-  if (t.availableAt) conditions.push(`q.${t.availableAt}<=clock_timestamp()`);
-  if (options.where) conditions.push(`(${options.where})`);
-  const [next] = await tx.query<T>(`SELECT q.* FROM ${t.table} q WHERE ${conditions.join(' AND ')}
-    ORDER BY ${t.order.map(column => `q.${column}`).join(',')} LIMIT 1 FOR UPDATE SKIP LOCKED`, ...(options.params ?? []));
+  const conditions = [sqlFragment(`q.${t.state}='${t.queued}'`)];
+  if (t.availableAt) conditions.push(sqlFragment(`q.${t.availableAt}<=clock_timestamp()`));
+  if (options.where) conditions.push(sqlFragment(`(${options.where})`));
+  const order = sqlJoin(t.order.map(column => sqlFragment(`q.${column}`)), ',');
+  const [next] = await tx.query<T>(`SELECT q.* FROM ${t.table} q WHERE ${sqlJoin(conditions, ' AND ')}
+    ORDER BY ${order} LIMIT 1 FOR UPDATE SKIP LOCKED`, ...(options.params ?? []));
   if (!next) return null;
   const lease = leaseMs(typeof options.leaseMs === 'number' ? options.leaseMs : options.leaseMs(next));
   const [row] = await tx.query<T>(`UPDATE ${t.table} SET ${t.state}='${t.running}',${t.leaseNonce}=$2::uuid,
@@ -90,7 +93,7 @@ export interface LeaseOptions {
   /** Lock the row for the rest of the transaction (default), as a write after the check needs. */
   readonly lock?: boolean;
   /** Extra selected expressions (code constants), with parameters that start after the id and nonce ($3...). */
-  readonly columns?: string;
+  readonly columns?: SqlFragment;
   readonly params?: readonly unknown[];
 }
 
@@ -101,7 +104,8 @@ export interface LeaseOptions {
 export async function currentLease<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, id: string, nonce: string | null,
   options: LeaseOptions = {}): Promise<T | null> {
   const t = table;
-  const [row] = await tx.query<T>(`SELECT *${options.columns ? `,${options.columns}` : ''} FROM ${t.table}
+  const extra = options.columns ? sqlFragment(`,${options.columns}`) : '';
+  const [row] = await tx.query<T>(`SELECT *${extra} FROM ${t.table}
     WHERE ${t.id}=$1 AND ${t.leaseNonce}=$2::uuid AND ${t.state}='${t.running}' AND ${t.leaseUntil}>clock_timestamp()
     ${options.lock === false ? '' : 'FOR UPDATE'}`, id, nonce, ...(options.params ?? []));
   return row ?? null;
@@ -120,7 +124,7 @@ export async function extendLease(tx: SqlTransaction, table: Readonly<ResolvedTa
  * Locks up to `limit` running jobs whose lease expired, oldest expiry first, skipping rows other workers hold.
  * The queue decides what each becomes (requeue, fail, settle a budget) and clears the lease itself.
  */
-export async function expiredLeases<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, limit: number, columns = '*'): Promise<T[]> {
+export async function expiredLeases<T>(tx: SqlTransaction, table: Readonly<ResolvedTable>, limit: number, columns: SqlFragment = sqlFragment('*')): Promise<T[]> {
   if (!Number.isSafeInteger(limit) || limit <= 0) throw new TypeError(`Invalid job recovery batch: ${limit}`);
   const t = table;
   return tx.query<T>(`SELECT ${columns} FROM ${t.table} WHERE ${t.state}='${t.running}' AND ${t.leaseUntil}<=clock_timestamp()

@@ -2,6 +2,7 @@ import { fail, type Transaction } from '../../../classrooms/public.ts';
 import type { ProjectedNotificationTarget } from '../../../../../../../src/core/contracts/notifications.ts';
 
 import type { AgendaNoticeSource } from '../application/read-port.ts';
+import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
 export type { AgendaNoticeSource } from '../application/read-port.ts';
 export async function projectedAgendaNotices(tx: Transaction, actor: string, list: AgendaNoticeSource, id?: string): Promise<string> {
   if (id !== undefined && !id.startsWith('event-')) return '[]';
@@ -10,14 +11,14 @@ export async function projectedAgendaNotices(tx: Transaction, actor: string, lis
 }
 
 // Owners are explicit for private sources. Invitation visibility follows pendingInvitations.
-const visibleReview = `study_review_sessions s JOIN study_folders f
+const visibleReview = sql`study_review_sessions s JOIN study_folders f
   ON f.id=s.folder_id AND f.owner_id=s.owner_id AND f.status='ACTIVE'
   JOIN agenda_events e ON e.id=s.agenda_event_id AND e.owner_id=s.owner_id AND e.revision=s.event_revision
   JOIN users student ON student.id=s.owner_id AND student.account_role='student'
   WHERE s.owner_id=$1::uuid AND s.notified_at IS NOT NULL AND s.cancelled_at IS NULL`;
 
-export function notificationProjections(events: '$2') {
-  return `SELECT projected.*, COALESCE(projected."sourceReadAt", r.read_at) AS "readAt" FROM (
+export function notificationProjections(events: SqlFragment) {
+  return sql`SELECT projected.*, COALESCE(projected."sourceReadAt", r.read_at) AS "readAt" FROM (
     SELECT 'invite-'||i.id||'-'||i.generation AS id,c.id AS "classroomId",c.name AS "classroomName",
       'CLASSROOM_INVITATION' AS "eventType",concat(t.first_name,' ',t.last_name) AS "actorName",
       c.name AS title,i.issued_at AS "createdAt",NULL::timestamptz AS "sourceReadAt",
@@ -51,7 +52,7 @@ export function notificationProjections(events: '$2') {
 export async function setProjectedNotificationRead(tx: Transaction, actor: string, id: string, read: boolean, list: AgendaNoticeSource) {
   const events = await projectedAgendaNotices(tx, actor, list, id);
   const select = `SELECT "classroomId", target-'startsAt' AS target
-    FROM (${notificationProjections('$2')}) visible WHERE id=$3::text`;
+    FROM (${notificationProjections(sql`$2`)}) visible WHERE id=$3::text`;
   let [row] = await tx.query<{ classroomId: string | null; target: ProjectedNotificationTarget }>(select, actor, events, id);
   if (!row) return fail('FORBIDDEN');
   if (row.classroomId) {

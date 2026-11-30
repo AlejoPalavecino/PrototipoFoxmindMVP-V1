@@ -1,8 +1,9 @@
 
 export type { AcademicNotification } from '../application/notification-targets.ts';
 import type { AcademicNotification } from '../application/notification-targets.ts';
+import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
 /** The identical current-recipient/target predicate protects list, read and open. */
-export const academicNotificationSelection = `SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
+export const academicNotificationSelection = sql`SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
   CASE WHEN n.event_type='SUBMISSION_RECEIVED' THEN concat(student.first_name,' ',student.last_name) ELSE NULL END AS "actorName",
   n.event_type AS "eventType",a.id AS "activityId",a.title AS "activityTitle",n.attempt_id AS "attemptId",
   n.created_at AS "createdAt",n.read_at AS "readAt"

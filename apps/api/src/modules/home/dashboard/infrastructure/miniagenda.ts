@@ -7,9 +7,10 @@ import type { HomeSql } from './database-types.ts';
 import { authorizedRooms } from './queries-participation.ts';
 import { baseJson, targetJson, instant } from './query-values.ts';
 import { nextCursor, readCursor } from './cursor.ts';
-const academic = `SELECT a.id,
-  ${baseJson('a.id', 'a.title', targetJson('activity', ",'activityId',a.id"))}
-  || jsonb_build_object('source','ACADEMIC_DEADLINE','startAt',${instant('d.deadline')},
+import { sql } from '../../../../platform/database/sql.ts';
+const academic = sql`SELECT a.id,
+  ${baseJson(sql`a.id`, sql`a.title`, targetJson(sql`activity`, sql`,'activityId',a.id`))}
+  || jsonb_build_object('source','ACADEMIC_DEADLINE','startAt',${instant(sql`d.deadline`)},
     'date',to_char(d.deadline AT TIME ZONE $4::text,'YYYY-MM-DD'),'timeZone',c.timezone,'allDay',false) AS item,
   d.deadline AS start_at, NULL::jsonb AS timing
   FROM rooms c JOIN activities a ON a.classroom_id=c.id AND a.status='PUBLISHED'
@@ -25,10 +26,10 @@ export async function readMiniagenda(tx: HomeSql, actor: HomeActor, query: HomeP
   const rows = await tx.query<{ item: AgendaItem; sort_key: string; timing: PrivateTiming | null }>(`WITH rooms AS (${authorizedRooms}),
     academic_candidates AS (SELECT * FROM (${academic}) deadlines
       WHERE start_at>$2::timestamptz AND start_at<$2::timestamptz+interval '90 days'
-        AND (${instant('start_at')} || '|' || id::text)>$3::text
+        AND (${instant(sql`start_at`)} || '|' || id::text)>$3::text
       ORDER BY start_at,id LIMIT 4),
     source AS (SELECT * FROM academic_candidates), future AS (
-      SELECT item,timing,${instant('start_at')} || '|' || id::text AS sort_key FROM source
+      SELECT item,timing,${instant(sql`start_at`)} || '|' || id::text AS sort_key FROM source
       WHERE start_at>$2::timestamptz-interval '2 days' AND start_at<$2::timestamptz+interval '92 days')
     SELECT * FROM future`,
   actor.userId, actor.now, after, query.timeZone);

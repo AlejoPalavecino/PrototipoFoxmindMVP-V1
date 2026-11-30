@@ -1,6 +1,7 @@
 import type { SqlTransaction as Transaction } from '../../../../../src/core/contracts/sql.ts';
 import { settleAiTextBudget as settle } from './text-budget.ts';
 import { expiredLeases, jobQueueTable } from '../database/job-queue.ts';
+import { sqlFragment } from '../database/sql.ts';
 
 const batchPerQueue = 25;
 const tables = ['classroom_curriculum_extractions', 'activity_ai_generations'] as const;
@@ -13,7 +14,7 @@ export async function recoverGenerationBatch(tx: Transaction, configuration: Par
   const second = first === tables[0] ? tables[1] : tables[0];
   for (const table of [first, second]) {
     const rows = await expiredLeases<{ id: string; owner_id: string; dispatch_started_at: Date | null }>(
-      tx, queues[table], batchPerQueue, 'id,owner_id,dispatch_started_at');
+      tx, queues[table], batchPerQueue, sqlFragment('id,owner_id,dispatch_started_at'));
     for (const row of rows) {
       await settle(tx, row, configuration, undefined, table);
       await tx.query(`UPDATE ${table} SET state=$2,error_code=$3,lease_nonce=NULL,

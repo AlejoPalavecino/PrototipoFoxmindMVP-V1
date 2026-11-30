@@ -129,14 +129,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-005 — B7: identificadores SQL por un único helper
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** regla de límites con prueba de fixture; inventario de las interpolaciones actuales migrado
-- **Acceptance:** `sqlIdentifier` en `platform/database`; ninguna interpolación de texto en SQL fuera de él.
+- **Acceptance:** `SqlFragment`, `sql`, `sqlIdentifier`, `sqlJoin` y `sqlFragment` en `platform/database/sql.ts`. El verificador, basado en tipos y sumado a `lint:boundaries`, no deja ninguna interpolación sin un tipo seguro.
 - **Scope:** ["apps/api/src/", "scripts/", "tests/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/sql-interpolation-guard.test.mjs, npm run lint:boundaries; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main ce7c9d0", "result": "RED: 106 hallazgos antes de tipar; GREEN: guard 3/3 y 0 hallazgos; fast 3318/3318, owned-db 979/979, wrappers 20/20", "candidate": "sha256:bf3eb29abc37e73625c444b11873c4f59d11649b5115a2ac0081140a7944be2a (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-006 — B8, B9 y B10: índices parciales y reglas para migraciones nuevas
