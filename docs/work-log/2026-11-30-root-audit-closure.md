@@ -283,3 +283,24 @@ La primera corrida de TASK-007 falló en `owned-db` (`foxy-publication-repositor
 La segunda corrida falló en `owned-db` por `foreign-key-indexes-database` (B6): esa prueba sólo cuenta índices no parciales, y la clave foránea nueva se consulta y la recorren los borrados de aulas. El índice pasó a ser completo y se declaró con `@@index` en `schema.prisma`, para que la comparación de deriva no lo marque. Las tres pruebas afectadas dan verde y se relanzaron las suites.
 
 Suites de TASK-007 sobre `main` `4bdb760` más el candidato `sha256:73553328d33d73056373543c3c693ca803637bb44297642f020381dd626aea43`, que desde esta tarea incluye `prisma/`: `fast` 3320/3320, `owned-db` 982/982 y `wrappers` 20/20.
+
+## TASK-008, primer corte: tipos generados y SQL preparado (B5)
+
+- **[generate-row-types](../../scripts/generate-row-types.mjs):** lee tablas, columnas y enums de una base migrada propia y escribe [rows.generated](../../apps/api/src/platform/database/rows.generated.ts), con 1012 líneas.
+  - Las enumeraciones salen como uniones de literales y los nulos como `| null`.
+  - `int8` se tipa como `bigint`, `numeric` como `string` y JSON como `unknown`.
+- **[static-sql](../../scripts/static-sql.mjs):** extrae del AST las 754 consultas fijas de la API: literales, plantillas de literales y constantes literales del mismo archivo.
+- **[sql-prepare-database](../../tests/sql-prepare-database.test.mjs):** prepara cada consulta con parámetros `unknown` contra una base migrada. Excluye las de control de transacción (`BEGIN`, `SAVEPOINT`, `RELEASE`, `SET` y similares). La primera corrida sólo falló en los `SAVEPOINT` y `RELEASE` de Inicio, que no se pueden preparar.
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `row-types-database`: el archivo coincide con las migraciones | no existía | 1/1 |
+| `sql-prepare-database`: las 754 consultas se preparan, y con `users.first_name` renombrada fallan las que la usan | no existía | 2/2 |
+
+Pendiente en TASK-008: que los repositorios usen los tipos generados, empezando por identidad sin Prisma Client (D5).
+
+### Suites del primer corte de TASK-008
+
+Sobre `main` `c078dfc` más el candidato `sha256:1abb13c6bfe9ced720e3dd86dc10e5a83ceafa384563bf432c3012a077b393ec`: `fast` 3320/3320 y `owned-db` 985/985.
+
+La primera corrida de `wrappers` falló en `p33-identity-http`, en la prueba que simula una caída de la base y espera que `health` vuelva a 200 (dio 503). El corte no toca código que corra: agrega tipos que nadie importa todavía, dos scripts y pruebas. Ese envoltorio, corrido solo dos veces, dio 23/23 las dos veces. El grupo `wrappers` completo, repetido, dio 20/20 con el mismo candidato. Queda anotado como intermitencia de esa prueba: no se ocultó ni se reintentó dentro del grupo.

@@ -162,7 +162,7 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-008 — B5 y D5: tipos de fila generados e identidad sin Prisma Client
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-007

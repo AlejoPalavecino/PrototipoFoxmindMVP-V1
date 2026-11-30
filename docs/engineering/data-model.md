@@ -210,3 +210,11 @@ Los valores van siempre como parámetros.
 - La [migración](../../prisma/migrations/202611300002_study_linked_classroom/migration.sql) deja en `null` los vínculos mal formados o a aulas inexistentes antes de llenar la columna. Si no lo hiciera, la clave foránea haría fallar cualquier actualización posterior de esas carpetas.
 
 El resto del estado sigue siendo un documento JSON que se reescribe entero. Normalizarlo fue la opción que el usuario no eligió.
+
+### Tipos de fila y SQL verificado (B5)
+
+- **Tipos de fila:** [rows.generated](../../apps/api/src/platform/database/rows.generated.ts) tiene una interfaz `<Tabla>Row` por tabla, generada desde una base migrada con `node scripts/generate-row-types.mjs` (necesita Docker). La [prueba de tipos](../../tests/row-types-database.test.mjs) falla si el archivo no coincide con lo que producen las migraciones. Un repositorio que tipa sus filas con ellos deja de compilar si se renombra o se quita una columna.
+- **Consultas fijas:** el texto SQL no lo ve el compilador. Por eso [static-sql](../../scripts/static-sql.mjs) extrae las consultas fijas de la API (754 al 2026-11-30), y la [prueba de PREPARE](../../tests/sql-prepare-database.test.mjs) las prepara todas contra una base migrada.
+  - Una tabla, una columna, una función o un tipo inexistente hace fallar la prueba.
+  - Una segunda prueba renombra `users.first_name` y comprueba que las consultas que la usan dejan de prepararse.
+  - Las consultas armadas con fragmentos en tiempo de ejecución quedan cubiertas por sus propias pruebas con base.
