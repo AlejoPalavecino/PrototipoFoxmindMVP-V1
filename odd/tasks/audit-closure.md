@@ -162,14 +162,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-008 — B5 y D5: tipos de fila generados e identidad sin Prisma Client
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** prueba de tipos al día contra una base migrada; tsc falla si un repositorio usa una columna que no existe
-- **Acceptance:** Script generador sin dependencias nuevas; se adopta módulo por módulo, y cada módulo es un commit.
+- **Acceptance:** Generador sin dependencias nuevas, con prueba de que los tipos están al día. Las 768 consultas fijas de la API se preparan contra el esquema. Identidad usa los tipos generados y no usa la API de modelos de Prisma (D5). Límite: los demás módulos conservan sus tipos de fila escritos a mano. Su texto SQL fijo está cubierto por `PREPARE`, pero el uso de columnas en TypeScript no.
 - **Scope:** ["scripts/", "apps/api/src/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "row-types-database, sql-prepare-database (768 consultas), runtime.test.mjs; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main f993730", "result": "primer corte en f993730; D5: fast 3320/3320, owned-db 985/985, wrappers 20/20 con los envoltorios de identidad", "candidate": "sha256:a88e44738c43f104dbe60d527ecdebe28a1ea461f3933494bbb308de1372e160 (git diff --binary HEAD -- apps tests scripts src prisma)"}
 - **Blocker:** none
 
 ### TASK-009 — D1: acceso de aula centralizado en classrooms

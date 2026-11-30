@@ -8,6 +8,7 @@ import { IDENTITY_POLICY } from './security/sessions.ts';
 import { type Budget, type IdentityConfiguration, type RateAction } from './security/configuration.ts';
 import { IdentityHttpError } from '../../domain/errors.ts';
 import { authenticateSession } from './session-query.ts';
+import { identityTransaction } from './identity-sql.ts';
 
 export type IdentityTransaction = Prisma.TransactionClient;
 export type { AuthenticatedContext } from '../../sessions/public.ts';
@@ -34,7 +35,7 @@ export class IdentityStore {
     return tx ? run(tx) : this.transaction(run);
   }
   async findUser(canonical: string): Promise<User | null> {
-    return this.transaction(tx => tx.user.findUnique({ where: { email_normalized: canonical } }));
+    return this.transaction(tx => identityTransaction(tx).userByEmail(canonical));
   }
   /** Consistent order: user UUIDs ascending, then session/token/job rows. Never hash or send under this lock. */
   async lockUsers(tx: IdentityTransaction, ids: readonly string[]): Promise<void> {
@@ -46,7 +47,7 @@ export class IdentityStore {
   /** Revalidate under the user mutation lock, after any wait; stateless CSRF is not authorization. */
   async activeInTransaction(tx: IdentityTransaction, context: AuthenticatedContext): Promise<boolean> {
     const now = await this.now(tx);
-    const session = await tx.session.findUnique({ where: { id: context.sessionId } });
+    const session = await identityTransaction(tx).sessionById(context.sessionId);
     return Boolean(session && session.user_id === context.user.id && !session.revoked_at
       && session.token_hash === sessionTokenDigest(context.verifier) && now < session.expires_at
       && now.getTime() < session.last_seen_at.getTime() + IDENTITY_POLICY.sessionIdleSeconds * 1000);

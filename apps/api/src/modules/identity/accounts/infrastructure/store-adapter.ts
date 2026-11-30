@@ -1,5 +1,6 @@
 import type { IdentityStorePort, IdentityTransactionPort } from '../application/ports.ts';
 import type { IdentityStore, IdentityTransaction } from './persistence.ts';
+import { identityTransaction } from './identity-sql.ts';
 
 /** Retains the exact caller-owned transaction while exposing only identity operations to use cases. */
 export function createIdentityStoreAdapter(store: IdentityStore) {
@@ -11,7 +12,7 @@ export function createIdentityStoreAdapter(store: IdentityStore) {
   }
   const application: IdentityStorePort = {
     transaction: run => store.transaction(tx => {
-      const port: IdentityTransactionPort = { user: tx.user, session: tx.session, accountToken: tx.accountToken };
+      const port: IdentityTransactionPort = identityTransaction(tx);
       transactions.set(port, tx);
       return run(port);
     }),

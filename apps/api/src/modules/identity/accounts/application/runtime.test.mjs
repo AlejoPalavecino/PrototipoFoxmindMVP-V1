@@ -4,7 +4,7 @@ import { IdentityRuntime } from './runtime.ts';
 
 const password = 'a'.repeat(16);
 function registrationFixture(beforeRegistrationCommit) {
-  const events = [], tx = { accountToken: { create: async () => events.push('token') } };
+  const events = [], tx = { createToken: async () => events.push('token') };
   const store = {
     canonicalEmail: async value => value.toLowerCase(), admit: async () => {},
     transaction: async run => { events.push('begin'); try { const result = await run(tx); events.push('commit'); return result; }
@@ -43,9 +43,10 @@ test('invalid registration role fails before hashing or starting a transaction',
 function releaseFixture() {
   const events = [], user = { id: 'user', email_normalized: 'victim@example.test', password_hash: 'old' };
   const tx = {
-    user: { findUnique: async () => user, update: async () => ({}) },
-    session: { create: async () => events.push('session'), updateMany: async () => {} },
-    accountToken: { findUnique: async () => ({ id: 'token', user_id: 'user' }), findMany: async () => [], update: async () => {} },
+    // D5: the transaction port is named for identity operations, not Prisma model calls.
+    userById: async () => user, userByEmail: async () => user, updateUser: async () => ({}),
+    createSession: async () => events.push('session'), revokeUserSessions: async () => {},
+    tokenByHash: async () => ({ id: 'token', user_id: 'user' }), openTokens: async () => [], invalidateToken: async () => {},
   };
   const store = {
     canonicalEmail: async value => value.toLowerCase(), admit: async () => {},

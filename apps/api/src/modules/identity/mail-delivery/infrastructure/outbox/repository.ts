@@ -28,11 +28,11 @@ export async function enqueueAccountMail(tx: Prisma.TransactionClient, ring: Out
         AND expires_at=${binding.expiresAt}::timestamptz AND expires_at>clock_timestamp()
         AND consumed_at IS NULL AND invalidated_at IS NULL`;
     if (active.length !== 1) throw new OutboxError('OUTBOX_TOKEN_INVALID');
-    await tx.backgroundJob.create({ data: {
-      id: binding.jobId, type: ACCOUNT_MAIL_JOB_TYPE, deduplication_key: `${ACCOUNT_MAIL_JOB_TYPE}:${binding.tokenId}`,
-      payload: { v: 1, tokenId: binding.tokenId, userId: binding.userId, purpose: binding.purpose,
-        expiresAt: binding.expiresAt, secret: { ...secret } },
-    } });
+    const payload = { v: 1, tokenId: binding.tokenId, userId: binding.userId, purpose: binding.purpose,
+      expiresAt: binding.expiresAt, secret: { ...secret } };
+    await tx.$queryRawUnsafe(`INSERT INTO background_jobs(id,updated_at,type,deduplication_key,payload)
+      VALUES($1::uuid,clock_timestamp(),$2,$3,$4::jsonb)`, binding.jobId, ACCOUNT_MAIL_JOB_TYPE,
+    `${ACCOUNT_MAIL_JOB_TYPE}:${binding.tokenId}`, JSON.stringify(payload));
     return { jobId: binding.jobId };
   } catch (error) {
     if (error instanceof OutboxError) throw error;

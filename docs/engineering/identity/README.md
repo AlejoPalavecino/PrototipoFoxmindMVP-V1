@@ -68,3 +68,5 @@ El borrado de cuenta sigue la [especificación aprobada](account-deletion.md) y 
 - **Docente:** con aulas activas que tienen alumnos, el pedido responde `ACCOUNT_DELETION_BLOCKED`. Sus aulas activas vacías se archivan al pedir.
 - **Cancelación:** `POST /auth/account-deletion/cancel` canjea el enlace una sola vez.
 - **Prueba:** [p33-account-deletion](../../../tests/p33-account-deletion.test.mjs), con el correo real a un Mailpit propio.
+
+Identidad no usa la API de modelos de Prisma (D5). El puerto de transacción tiene operaciones con nombre de dominio (`userById`, `revokeSession`, `openTokens`, etc.), implementadas en SQL en [identity-sql](../../../apps/api/src/modules/identity/accounts/infrastructure/identity-sql.ts) sobre los tipos de fila generados. Prisma queda sólo como controlador y para `$transaction`. El correo saliente inserta su trabajo también en SQL.

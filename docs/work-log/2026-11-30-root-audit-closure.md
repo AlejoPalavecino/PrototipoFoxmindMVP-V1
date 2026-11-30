@@ -304,3 +304,30 @@ Pendiente en TASK-008: que los repositorios usen los tipos generados, empezando 
 Sobre `main` `c078dfc` más el candidato `sha256:1abb13c6bfe9ced720e3dd86dc10e5a83ceafa384563bf432c3012a077b393ec`: `fast` 3320/3320 y `owned-db` 985/985.
 
 La primera corrida de `wrappers` falló en `p33-identity-http`, en la prueba que simula una caída de la base y espera que `health` vuelva a 200 (dio 503). El corte no toca código que corra: agrega tipos que nadie importa todavía, dos scripts y pruebas. Ese envoltorio, corrido solo dos veces, dio 23/23 las dos veces. El grupo `wrappers` completo, repetido, dio 20/20 con el mismo candidato. Queda anotado como intermitencia de esa prueba: no se ocultó ni se reintentó dentro del grupo.
+
+## TASK-008, segundo corte: identidad sin la API de modelos de Prisma (D5)
+
+- **Puerto de transacción:** pasó de la forma de Prisma (`tx.user.findUnique`, `tx.session.updateMany`, `tx.accountToken.findMany`…) a 13 operaciones de dominio.
+  - Los 44 usos de `runtime.ts` se reemplazaron con un script y se revisaron uno por uno.
+  - `findUniqueOrThrow` se volvió `sessionById(...)`, que rechaza con un error genérico; el almacén lo sigue traduciendo a `SERVICE_UNAVAILABLE`, como antes.
+- **[identity-sql](../../apps/api/src/modules/identity/accounts/infrastructure/identity-sql.ts):** implementa el puerto en SQL.
+  - Tipa sus filas con `UsersRow`, `SessionsRow` y `AccountTokensRow` de los tipos generados: una columna renombrada rompe la compilación.
+  - Sus 13 consultas pasan por `db.query(...)`, así que también las ven el verificador de interpolación y la prueba de `PREPARE`, que ahora cubre 768 consultas.
+- **Persistencia, adaptador y correo:** usan el mismo puerto. El correo saliente inserta su trabajo con SQL en vez de `tx.backgroundJob.create`. No queda ningún `tx.<modelo>.<operación>` en la API.
+- **Doble de prueba:** el de `runtime.test.mjs` cambió de forma (REQ-013); sus expectativas, no.
+
+| Prueba | Resultado |
+| --- | --- |
+| `tsc` en los cuatro builds (API, `p33-mail`, `p33-security`, `p33-outbox`) | en verde |
+| `runtime.test.mjs` | 8/8 |
+| `sql-prepare-database`, con las 13 consultas de identidad | 2/2 |
+| envoltorios de identidad, dentro de `wrappers` | ver suites |
+
+Suites del segundo corte de TASK-008 sobre `main` `f993730` más el candidato `sha256:a88e44738c43f104dbe60d527ecdebe28a1ea461f3933494bbb308de1372e160`: `fast` 3320/3320, `owned-db` 985/985 y `wrappers` 20/20, con todos los envoltorios de identidad.
+
+**Límite de TASK-008.** Los demás módulos siguen tipando sus filas a mano.
+
+- El texto SQL fijo de todos los módulos está cubierto por `PREPARE`: una columna renombrada hace fallar una prueba.
+- El uso de esas columnas en TypeScript sólo lo verifica el compilador en identidad.
+
+Adoptar los tipos generados en el resto es un cambio mecánico y grande, sin dependencias. Queda para que el usuario decida si lo quiere.
