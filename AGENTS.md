@@ -75,6 +75,28 @@ El 2026-11-29 el usuario decidió el resto de S7 y S8:
 
 Autorizó commit y push a main corte por corte, con fast, owned-db y wrappers en verde. Los registros son docs/work-log/2026-11-29-root-audit-data-retention.md y el de D11/D12. No concede despliegue ni operar sobre el entorno local del usuario.
 
+El 2026-11-30 el usuario decidió todo lo que quedaba de la auditoría y autorizó commit y push a main de todo el plan, corte por corte, con fast, owned-db y wrappers en verde:
+- **Borrado de cuenta:**
+  - 14 días de gracia;
+  - el docente tiene que archivar antes sus aulas activas con alumnos;
+  - la historia académica del alumno se conserva anonimizada;
+  - el muro conserva el texto con el autor «Cuenta eliminada»;
+  - se implementa detrás de una bandera apagada hasta una revisión legal.
+- **Acceso a datos y base:**
+  - SQL con tipos generados desde una base migrada, e identidad al mismo estilo (B5 y D5);
+  - columna `linked_classroom_id` con clave foránea en carpetas de estudio (B4);
+  - reglas B7 a B10.
+- **Arquitectura:**
+  - fragmentos SQL de acceso de aula en classrooms (D1);
+  - `RequestContext` tipado en toda la API (D7);
+  - imports de pruebas al código fuente y límites para las pruebas (D10);
+  - los focos de complejidad más un tope de 30 con línea base congelada (D8);
+  - D9, D6, D14 y los lectores de cuerpo de D3.
+- **S7:** el usuario no tiene datos que conservar en su entorno local, así que se quita la lectura por SHA-256 sin el recálculo.
+- **Orden:** primero el riesgo.
+
+El tablero es odd/tasks/audit-closure.md y el registro, docs/work-log/2026-11-30-root-audit-closure.md. Las migraciones llegan al entorno local del usuario sólo cuando él corre `local:up`. No concede despliegue ni activar el borrado de cuenta.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

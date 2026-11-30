@@ -1,0 +1,191 @@
+# Feature: Cierre de la auditoría full-stack
+
+- **Spec:** #especificacion
+- **Design:** #diseno
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+El 2026-11-30 el usuario contestó todas las preguntas que quedaban de la [auditoría](../../docs/work-log/2026-11-26-root-full-stack-audit.md) y pidió un plan para terminarla. Autorizó commit y push a `main` de todo el plan, corte por corte, con `fast`, `owned-db` y `wrappers` en verde ([registro](../../docs/work-log/2026-11-30-root-audit-closure.md)).
+
+No concede:
+
+- despliegue;
+- activar el borrado de cuenta, que queda detrás de una bandera apagada hasta una revisión legal;
+- operar sobre el entorno local del usuario, adonde las migraciones llegan sólo cuando él corre `local:up`.
+
+## Estado de partida
+
+- Ya están cerrados en `main`:
+  - seguridad: S1 a S6, S9 a S17 y la parte implementada de S7 y S8;
+  - frontend: F1 a F11;
+  - base de datos: B1 a B3, B6, B11 y B12;
+  - arquitectura de la API: D2 a D4 y D11 a D13.
+- Faltan:
+  - el borrado de cuenta;
+  - quitar la lectura por SHA-256 de S7;
+  - B4, B5 y B7 a B10;
+  - D1, D3 (lectores de cuerpo), D5 a D10 y D14.
+
+## Especificacion
+
+- **REQ-001 (borrado de cuenta):** sigue la [especificación](../../docs/engineering/identity/account-deletion.md) con las respuestas del usuario:
+  - 14 días de gracia, con cancelación por enlace;
+  - un docente con aulas activas con alumnos tiene que archivarlas antes;
+  - la historia académica se conserva anonimizada;
+  - el muro conserva el texto con el autor «Cuenta eliminada»;
+  - con la bandera apagada, la API responde 404 y la web no muestra la opción.
+- **REQ-002 (S7):** los códigos de aula se buscan sólo por HMAC (`h1:`). Ya no hay lectura ni comparación por SHA-256 sin clave.
+- **REQ-003 (B7):** todo nombre interpolado en SQL pasa por un único helper que valida identificadores, y una regla rechaza cualquier otra interpolación de texto en SQL.
+- **REQ-004 (B8):** una prueba compara los índices únicos parciales de una base migrada con una lista revisada.
+- **REQ-005 (B9, B10):** las migraciones aplicadas no se renombran. Una prueba exige que toda migración nueva tenga prefijo único y que agregue sus `CHECK` con `NOT VALID` y una validación aparte.
+- **REQ-006 (B4):** `study_folders.linked_classroom_id` es una columna con clave foránea, completada desde el JSON, y el disparador la usa.
+- **REQ-007 (B5, D5):** un script genera los tipos de fila de cada tabla desde una base migrada, y una prueba falla si quedaron viejos. Los repositorios usan esos tipos, e identidad deja Prisma Client por el mismo estilo de SQL.
+- **REQ-008 (D1):** la regla de acceso docente o alumno a un aula vive en fragmentos SQL de `classrooms/public.ts`, y una regla impide escribirla a mano en otros módulos.
+- **REQ-009 (D3, D9, D6, D14):**
+  - un solo lector de cuerpo JSON acotado en `platform/http`;
+  - el dominio de Estudio no tiene prompt ni llamada al proveedor;
+  - `bootstrap` sólo compone, con reglas de límites;
+  - errores, guards y adaptadores de transacción comunes.
+- **REQ-010 (D7):** la capa de aplicación recibe un `RequestContext` tipado, no `request: unknown`, y no hay `WeakMap` sobre el pedido.
+- **REQ-011 (D8):** se parten `runStudy` y `foxyRoute`, y la máquina de estados de la carpeta queda en un solo lugar. Ninguna función nueva supera complejidad 30; la línea base queda congelada.
+- **REQ-012 (D10):** las pruebas importan código fuente, no el build. Las pruebas de un módulo sólo importan ese módulo o contratos públicos, con línea base congelada.
+- **REQ-013:** cada corte deja las pruebas actuales en verde, sin cambiar sus expectativas salvo donde el requisito cambia el comportamiento, y lo dice en su evidencia.
+
+## Diseno
+
+Orden elegido por el usuario: primero el riesgo. Cada tarea es al menos un commit. Las grandes (B5/D5, D1 y D7) se publican por módulo.
+
+## Tasks
+
+### TASK-001 — Borrado de cuenta: pedido, gracia y bloqueo (bandera apagada)
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-013
+- **Verification:** pruebas de identidad con base propia: pedido con contraseña y confirmación; rechazo con aulas activas con alumnos; inicio de sesión bloqueado durante la gracia; cancelación por enlace; 404 con la bandera apagada
+- **Acceptance:** Migración aditiva (`users.deleted_at`, `users.deletion_requested_at`) y token de cancelación en `account_tokens`. Correo con el enlace de cancelación. Sesiones cerradas al pedir.
+- **Scope:** ["prisma/", "apps/api/src/modules/identity/", "docs/api/accounts-sessions.openapi.json", "docs/engineering/identity/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-002 — Borrado de cuenta: anonimización y purga al vencer la gracia
+- **State:** TODO
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-013
+- **Verification:** prueba con base propia, tabla por tabla según la especificación; idempotente y reanudable
+- **Acceptance:** Paso de la purga periódica, con una transacción por cuenta. Espacio personal y archivos borrados. Historia académica y muro anonimizados. Facturación conservada.
+- **Scope:** ["apps/api/src/modules/identity/", "apps/api/src/bootstrap/", "tests/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-003 — Borrado de cuenta: pantalla en Configuración (oculta con la bandera)
+- **State:** TODO
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** prueba de la web y captura con la bandera encendida en una cuenta sintética; con la bandera apagada no aparece
+- **Acceptance:** Confirmación con contraseña y texto explícito, mensaje para el docente con aulas activas, aviso del plazo de gracia.
+- **Scope:** ["apps/web/src/features/", "apps/web/src/application/server/identity-proxy.ts"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-004 — S7: sólo HMAC en códigos de aula
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** prueba de códigos con base propia: un digest SHA-256 viejo ya no se encuentra
+- **Acceptance:** Sin lectura ni comparación por SHA-256. El script de recálculo queda documentado como histórico o se retira.
+- **Scope:** ["apps/api/src/modules/classrooms/memberships/", "apps/api/src/platform/crypto/", "scripts/rehash-classroom-codes.mjs"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-005 — B7: identificadores SQL por un único helper
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** regla de límites con prueba de fixture; inventario de las interpolaciones actuales migrado
+- **Acceptance:** `sqlIdentifier` en `platform/database`; ninguna interpolación de texto en SQL fuera de él.
+- **Scope:** ["apps/api/src/", "scripts/", "tests/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-006 — B8, B9 y B10: índices parciales y reglas para migraciones nuevas
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-004, REQ-005
+- **Verification:** prueba con base propia de índices parciales; prueba de las migraciones nuevas
+- **Acceptance:** Lista revisada de índices únicos parciales; las migraciones nuevas tienen prefijo único y CHECK con NOT VALID. Se documenta en la guía de base de datos.
+- **Scope:** ["tests/", "docs/engineering/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-007 — B4: aula vinculada como columna con clave foránea
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** prueba con base propia: el valor se completa desde el JSON, la clave foránea rechaza un aula inexistente y el disparador usa la columna
+- **Acceptance:** Migración aditiva con backfill; el código escribe la columna y el JSON en la misma operación.
+- **Scope:** ["prisma/", "apps/api/src/modules/study/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-008 — B5 y D5: tipos de fila generados e identidad sin Prisma Client
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-007
+- **Verification:** prueba de tipos al día contra una base migrada; tsc falla si un repositorio usa una columna que no existe
+- **Acceptance:** Script generador sin dependencias nuevas; se adopta módulo por módulo, y cada módulo es un commit.
+- **Scope:** ["scripts/", "apps/api/src/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-009 — D1: acceso de aula centralizado en classrooms
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-008
+- **Verification:** regla que rechaza `teacher_id` y `classrooms` escritos a mano fuera de classrooms, con línea base que baja por corte; pruebas actuales en verde
+- **Acceptance:** Fragmentos en `classrooms/public.ts`; Foxy y luego el resto de los módulos los usan.
+- **Scope:** ["apps/api/src/modules/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-010 — D3, D9, D6 y D14: lectores de cuerpo, motor de Estudio, bootstrap y duplicados
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-009
+- **Verification:** pruebas actuales sin cambios; reglas de límites nuevas para bootstrap y `src/core/domain`
+- **Acceptance:** Un commit por cada una.
+- **Scope:** ["apps/api/src/", "src/core/domain/study/", "scripts/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-011 — D7: RequestContext tipado
+- **State:** TODO
+- **Depends on:** TASK-010
+- **Owner:** orchestrator
+- **Requirements:** REQ-010
+- **Verification:** regla que rechaza `request: unknown` en capas de aplicación, con línea base que baja por módulo
+- **Acceptance:** Un commit por módulo; sin `WeakMap` sobre el pedido.
+- **Scope:** ["apps/api/src/"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-012 — D8 y D10: complejidad acotada y pruebas dentro de los límites
+- **State:** TODO
+- **Depends on:** TASK-011
+- **Owner:** orchestrator
+- **Requirements:** REQ-011, REQ-012
+- **Verification:** regla de complejidad y de límites de pruebas con línea base; pruebas actuales en verde
+- **Acceptance:** `runStudy`, `foxyRoute` y la máquina de estados de la carpeta refactorizados; 16 pruebas importan código fuente.
+- **Scope:** ["src/core/domain/study/", "apps/api/src/", "tests/", "scripts/"]
+- **Evidence:** pending
+- **Blocker:** none
