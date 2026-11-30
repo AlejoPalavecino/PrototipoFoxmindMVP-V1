@@ -18,3 +18,12 @@ export function classroomCodeDigests(keys: ClassroomCodeKeys, code: string): [cu
   return [`h1:${createHmac('sha256', classroomCodeDigestKey(keys)).update(code).digest('hex')}`,
     createHash('sha256').update(code).digest('hex')];
 }
+
+/**
+ * Digests a code is looked up by (S7, completed 2026-11-30): only the HMAC. A live code still carrying the unkeyed
+ * SHA-256 stops working until `scripts/rehash-classroom-codes.mjs --apply` recalculates it. Generation keeps checking
+ * the unkeyed form of revoked codes (`classroomCodeDigests`) so it never reissues one.
+ */
+export function classroomCodeLookupDigests(keys: ClassroomCodeKeys, code: string): [current: string] {
+  return [classroomCodeDigests(keys, code)[0]];
+}

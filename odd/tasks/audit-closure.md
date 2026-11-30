@@ -118,14 +118,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-004 — S7: sólo HMAC en códigos de aula
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** prueba de códigos con base propia: un digest SHA-256 viejo ya no se encuentra
 - **Acceptance:** Sin búsqueda por SHA-256 en la vista previa ni en la inscripción. Se conserva la comparación con revocados al generar, y el script de recálculo.
 - **Scope:** ["apps/api/src/modules/classrooms/memberships/", "apps/api/src/platform/crypto/", "scripts/rehash-classroom-codes.mjs"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/classroom-code-digest-database.test.mjs y p5-codes-invitation-batches; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 469353d", "result": "un digest viejo ya no se encuentra hasta recalcularse (cambio pedido por REQ-002); la primera corrida de owned-db fallo en dos fixtures que insertaban el SHA-256 viejo, ahora usan HMAC; fast 3315/3315, owned-db 979/979, wrappers 20/20", "candidate": "sha256:05a3c39d0ec03f5c0e0179c6322a6fdd58088921a41f35e6e92b794626642746 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-005 — B7: identificadores SQL por un único helper

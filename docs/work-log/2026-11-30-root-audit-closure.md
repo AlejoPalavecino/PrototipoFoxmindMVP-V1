@@ -188,3 +188,20 @@ Sobre `main` `dee6b9e` más el candidato `sha256:74542461d84d205327cdfb22f35f54b
 No hay capturas de la pantalla real. La función está apagada por defecto, y verla exige levantar la API y la web con la bandera encendida. Las pruebas cubren la estructura y los estados, no el diseño visual. Cuando se encienda la bandera, conviene revisarla en escritorio y en celular.
 
 Suites de TASK-003 sobre `main` `19ffad9` más el candidato `sha256:74821f033c3c921a907c5722ec68985ae5df1123f52c2e5c171d164635be9416`: `fast` 3315/3315, `owned-db` 978/978 y `wrappers` 20/20. Con esto queda completo el borrado de cuenta (TASK-001 a TASK-003), apagado hasta la revisión legal.
+
+## TASK-004: S7, sólo HMAC
+
+El usuario confirmó que su entorno local no tiene datos que conservar, así que no hizo falta el recálculo previo.
+
+- `classroomCodeLookupDigests` devuelve sólo el digest `h1:`. La inyectan las dos composiciones que buscan un código: la inscripción y la vista previa, y la vista del docente de su propio código.
+- La generación sigue usando `classroomCodeDigests`, que compara también el SHA-256 de los revocados para no reemitir uno.
+- Se conserva el script de recálculo. Es el camino para una base con códigos vigentes todavía sin recalcular, que dejan de funcionar hasta pasar por él.
+- [Guía de aulas](../engineering/classrooms/README.md) actualizada.
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `classroom-code-digest-database`: un digest viejo ya no se encuentra antes del recálculo y sí después; la búsqueda devuelve sólo el HMAC; las dos composiciones inyectan la búsqueda nueva | la expectativa anterior aceptaba el digest viejo (cambio de comportamiento pedido por REQ-002) | 3/3 |
+
+La primera corrida de `owned-db` falló en `p5-codes-invitation-batches`. Dos subpruebas insertaban códigos con el SHA-256 sin clave y esperaban que siguieran funcionando, el contrato que S7 retira por decisión del usuario. Ahora los insertan con el digest HMAC, el estado que deja el recálculo. El sentido de la prueba se conserva: los códigos antiguos y los de 6 dígitos siguen funcionando sin rotación forzada. La prueba dio 11/11 y se relanzaron las tres suites.
+
+Suites de TASK-004 sobre `main` `469353d` más el candidato `sha256:05a3c39d0ec03f5c0e0179c6322a6fdd58088921a41f35e6e92b794626642746`: `fast` 3315/3315, `owned-db` 979/979 y `wrappers` 20/20. S7 queda cerrado.

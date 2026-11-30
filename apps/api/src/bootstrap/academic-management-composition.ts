@@ -15,7 +15,7 @@ import { createInvitationIssueRepository } from '../modules/classrooms/invitatio
 import { createInvitationBatchRepository } from '../modules/classrooms/invitations/infrastructure/invitation-batches-repository.ts';
 import { decryptDelivery, encryptDelivery } from '../modules/classrooms/invitations/infrastructure/delivery-envelope.ts';
 import { digest } from '../modules/classrooms/access/infrastructure/policy.ts';
-import { classroomCodeDigests, type ClassroomCodeKeys } from '../platform/crypto/classroom-code-digest.ts';
+import { classroomCodeDigests, classroomCodeLookupDigests, type ClassroomCodeKeys } from '../platform/crypto/classroom-code-digest.ts';
 import { recordActivityEligibility } from '../modules/participation/attempts/infrastructure/activity-eligibility.ts';
 import type { ClassroomRuntimeAccess, Transaction } from '../modules/classrooms/access/public.ts';
 
@@ -23,7 +23,7 @@ const publication = createDraftPublicationOperations(createPublicationRepository
  randomUUID, newClassroomCode: (tx, id, keys) => newClassroomCode(tx, id, keys),
 });
 const settings = createSettingsOperations(createSettingsRepository());
-const codes = createMembershipCodeOperations(createMembershipCodeRepository(), { codeDigests: classroomCodeDigests });
+const codes = createMembershipCodeOperations(createMembershipCodeRepository(), { codeDigests: classroomCodeLookupDigests });
 const lifecycle = createMembershipLifecycleOperations(createMembershipLifecycleRepository());
 const issues = createInvitationIssueOperations(createInvitationIssueRepository(), { randomUUID, sealMessage: encryptDelivery });
 

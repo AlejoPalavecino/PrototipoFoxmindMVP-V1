@@ -14,6 +14,7 @@ import { withP5Database } from '../scripts/p5-database.mjs';
 import { ClassroomService } from './helpers/academic-fixture.ts';
 import { generateClassroomCode } from '../.build/api/apps/api/src/modules/classrooms/memberships/infrastructure/classroom-codes.js';
 import { normalizeClassroomCode } from '../.build/api/apps/api/src/modules/classrooms/memberships/domain/classroom-code.js';
+import { classroomCodeDigests } from '../.build/api/apps/api/src/platform/crypto/classroom-code-digest.js';
 
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 const draws = text => [...text].map(character => ALPHABET.indexOf(character));
@@ -75,11 +76,14 @@ test('short codes and invitation batch receipts on isolated PostgreSQL', { timeo
       signingKey: Buffer.alloc(32, 1), deliveryKey: Buffer.alloc(32, 2), webOrigin: 'http://127.0.0.1:3005',
     };
     const service = new ClassroomService(configuration);
+    // Since S7 (2026-11-30) codes are looked up only by their HMAC digest: older codes resolve once recalculated
+    // (scripts/rehash-classroom-codes.mjs), which is the state these fixtures write.
+    const hmac = code => classroomCodeDigests({ signingKey: configuration.signingKey }, code)[0];
 
     await t.test('legacy survives time, short codes keep leading zeros, collisions do not revive older codes', async t => {
       const legacy = '-_legacy-AcceptedCode123';
       await pool.query(`INSERT INTO classroom_codes (id,classroom_id,code_digest,issued_at)
-        VALUES($1,$2,$3,now()-interval '1 year')`, [randomUUID(), room, crypto.createHash('sha256').update(legacy).digest('hex')]);
+        VALUES($1,$2,$3,now()-interval '1 year')`, [randomUUID(), room, hmac(legacy)]);
       const old = await service.previewCode(student, legacy);
       const queue = [...draws(CODE_A), ...draws(CODE_A), ...draws(CODE_B), ...draws(CODE_A), ...draws(CODE_B), ...draws(CODE_C)];
       let fallback = 0;
@@ -208,7 +212,7 @@ test('short codes and invitation batch receipts on isolated PostgreSQL', { timeo
       const [legacyRoom] = await Promise.all([classroom(other)]);
       await pool.query(`UPDATE classroom_codes SET revoked_at=now() WHERE classroom_id=$1 AND revoked_at IS NULL`, [legacyRoom]);
       await pool.query(`INSERT INTO classroom_codes (id,classroom_id,code_digest) VALUES($1,$2,$3)`,
-        [randomUUID(), legacyRoom, crypto.createHash('sha256').update('048151').digest('hex')]);
+        [randomUUID(), legacyRoom, hmac('048151')]);
       assert.equal((await service.previewCode(student, '048 151')).classroom.name, 'Fixture');
     });
 

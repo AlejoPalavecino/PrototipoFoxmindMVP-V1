@@ -7,7 +7,7 @@ import { newClassroomCode } from '../apps/api/src/bootstrap/academic-management-
 import { createMembershipCodeOperations } from '../apps/api/src/modules/classrooms/memberships/application/membership-code-operations.ts';
 import { createMembershipCodeRepository } from '../apps/api/src/modules/classrooms/memberships/infrastructure/membership-code-operations-repository.ts';
 import { rehashClassroomCodes } from '../apps/api/src/modules/classrooms/memberships/infrastructure/code-digest-migration.ts';
-import { classroomCodeDigests } from '../apps/api/src/platform/crypto/classroom-code-digest.ts';
+import { classroomCodeDigests, classroomCodeLookupDigests } from '../apps/api/src/platform/crypto/classroom-code-digest.ts';
 import { PreviewTokens } from '../apps/api/src/modules/classrooms/access/infrastructure/policy.ts';
 import { decryptDelivery, encryptDelivery } from '../apps/api/src/modules/classrooms/invitations/infrastructure/delivery-envelope.ts';
 
@@ -15,7 +15,7 @@ import { decryptDelivery, encryptDelivery } from '../apps/api/src/modules/classr
 const sha = code => createHash('sha256').update(code).digest('hex');
 const ports = { deliveryKey: Buffer.alloc(32, 11), signingKey: Buffer.alloc(32, 12), codeDigestKey: Buffer.alloc(32, 13) };
 
-test('PostgreSQL: classroom codes use HMAC digests, legacy digests still work and can be recalculated (S7)', { timeout: 120000 }, async () => {
+test('PostgreSQL: classroom codes use HMAC digests; a legacy digest works only once recalculated (S7)', { timeout: 120000 }, async () => {
   await withAgendaDatabase(async ({ transaction }) => transaction(async local => {
     const f = await homeFixture(local.query), tx = { query: local.query }, room = f.rooms.teach.id;
     const code = await newClassroomCode(tx, room, ports);
@@ -24,18 +24,18 @@ test('PostgreSQL: classroom codes use HMAC digests, legacy digests still work an
     assert.notEqual(stored.code_digest, sha(code), 'an unkeyed SHA-256 is never written for a new code');
     assert.equal(stored.code_digest, classroomCodeDigests(ports, code)[0]);
 
-    const operations = createMembershipCodeOperations(createMembershipCodeRepository(), { codeDigests: classroomCodeDigests });
+    const operations = createMembershipCodeOperations(createMembershipCodeRepository(), { codeDigests: classroomCodeLookupDigests });
     const capability = { codeKeys: ports, tokens: new PreviewTokens(ports.signingKey),
       run: async (_request, _write, run) => run(tx, { id: f.outsider, account_role: 'student', now: new Date() }) };
     assert.ok((await operations.previewCodeOperation(capability, {}, code)).confirmation, 'a new code is found by its HMAC');
 
-    // A live code written before this change keeps working until it is recalculated.
+    // Since 2026-11-30 a live code still carrying the unkeyed SHA-256 is not found until it is recalculated (S7).
     const legacy = '482913';
     await local.query('UPDATE classroom_codes SET code_digest=$2,code_envelope=$3 WHERE classroom_id=$1 AND revoked_at IS NULL',
       room, sha(legacy), encryptDelivery(ports.deliveryKey, { code: legacy }, `classroom-access:${room}`));
     await local.query(`INSERT INTO classroom_codes(id,updated_at,classroom_id,code_digest,revoked_at)
       VALUES(gen_random_uuid(),now(),$1,$2,now())`, room, sha('111111'));
-    assert.ok((await operations.previewCodeOperation(capability, {}, legacy)).confirmation, 'a legacy digest is still accepted');
+    await assert.rejects(operations.previewCodeOperation(capability, {}, legacy), 'a legacy digest is no longer looked up');
 
     assert.deepEqual(await rehashClassroomCodes(tx, ports, decryptDelivery), { rehashed: 1, skipped: 0 });
     const rows = await local.query('SELECT code_digest,revoked_at IS NULL AS live FROM classroom_codes WHERE classroom_id=$1 ORDER BY live DESC', room);
@@ -70,4 +70,17 @@ test('PostgreSQL: the recalculation command reports without --apply and writes w
     assert.deepEqual(JSON.parse(applied.stdout), { rehashed: 1, skipped: 0, applied: true });
     assert.equal((await query('SELECT code_digest FROM classroom_codes WHERE classroom_id=$1', room))[0].code_digest, classroomCodeDigests(ports, legacy)[0]);
   });
+});
+
+test('lookups use only the HMAC digest; generation still checks the unkeyed form of revoked codes (S7)', async () => {
+  const [current, legacy] = classroomCodeDigests(ports, '482913');
+  assert.deepEqual(classroomCodeLookupDigests(ports, '482913'), [current]);
+  assert.equal(legacy, sha('482913'));
+  const { readFile } = await import('node:fs/promises');
+  // Both compositions that look a code up inject the lookup digests; generation keeps both forms.
+  for (const file of ['apps/api/src/bootstrap/academic-composition.ts', 'apps/api/src/bootstrap/academic-management-composition.ts']) {
+    const source = await readFile(file, 'utf8');
+    assert.match(source, /codeDigests: classroomCodeLookupDigests/u, file);
+    assert.doesNotMatch(source, /codeDigests: classroomCodeDigests\b/u, file);
+  }
 });
