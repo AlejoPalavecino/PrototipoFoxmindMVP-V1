@@ -4,6 +4,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { ChatAttachmentSource, FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyTurnLease } from './turn-queue.ts';
 import { rebuildGrounding, snapshotSelection } from './grounding-rebuild.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomRow } from '../../../classrooms/public.ts';
 
 type Row = { snapshot: FoxyGroundingSnapshot; context_kind: string; classroom_id: string | null };
 export function forbidden(): never { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); }
@@ -30,7 +32,7 @@ export async function checkClaimStatus(tx: SqlTransaction, lease: FoxyTurnLease,
     : row.context_kind === 'CLASSROOM' && row.classroom_id ? { kind: 'CLASSROOM' as const, classroomId: row.classroom_id } : forbidden();
   if (!isDeepStrictEqual(row.snapshot.context, expected)) return forbidden();
   if (expected.kind === 'CLASSROOM') {
-    const [room] = await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid AND archived_at IS NULL', expected.classroomId, lease.ownerId);
+    const [room] = await tx.query(taughtClassroomRow(sql`id`, sql`$1::uuid`, sql`$2::uuid`, 'active', 'none'), expected.classroomId, lease.ownerId);
     if (!room) return forbidden();
   }
   try {

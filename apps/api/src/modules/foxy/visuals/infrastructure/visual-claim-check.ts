@@ -4,6 +4,8 @@ import { parseSendFoxyMessage } from '../../../../../../../src/core/domain/foxy/
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyVisualLease } from './visual-worker-types.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomRow } from '../../../classrooms/public.ts';
 type Row = { snapshot: FoxyGroundingSnapshot; context_kind: string; classroom_id: string | null };
 const forbidden = (): never => { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); };
 export async function checkVisualClaim(tx: SqlTransaction, lease: FoxyVisualLease, maxJobAgeMs: number, grounding: VisualGroundingPort): Promise<{ snapshot: FoxyGroundingSnapshot; fresh: boolean }> {
@@ -18,7 +20,7 @@ export async function checkVisualClaim(tx: SqlTransaction, lease: FoxyVisualLeas
   const context = row.context_kind === 'GENERAL' && row.classroom_id === null ? { kind: 'GENERAL' as const }
     : row.context_kind === 'CLASSROOM' && row.classroom_id ? { kind: 'CLASSROOM' as const, classroomId: row.classroom_id } : forbidden();
   if (!isDeepStrictEqual(row.snapshot.context,context)) return forbidden();
-  if (context.kind === 'CLASSROOM' && !(await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid AND archived_at IS NULL',context.classroomId,lease.ownerId)).length) return forbidden();
+  if (context.kind === 'CLASSROOM' && !(await tx.query(taughtClassroomRow(sql`id`, sql`$1::uuid`, sql`$2::uuid`, 'active', 'none'),context.classroomId,lease.ownerId)).length) return forbidden();
   try {
     const selection = parseSendFoxyMessage({ requestId: '00000000-0000-0000-0000-000000000000', revision: '0', purpose: 'CHAT', text: 'context', selection: grounding.snapshotSelection(row.snapshot) },context).selection;
     const current = await grounding.rebuildGrounding(tx,context,selection);

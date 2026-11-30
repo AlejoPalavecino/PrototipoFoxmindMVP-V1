@@ -9,3 +9,5 @@ export type { AcademicAgendaPort } from './access/public.ts';
 export { DraftService } from './drafts/public.ts';
 export { MembershipService } from './memberships/public.ts';
 export { InvitationService } from './invitations/public.ts';
+export { taughtBy, taughtClassroomExists, taughtClassroomRow } from './access/public.ts';
+export type { ClassroomState, ClassroomLock } from './access/public.ts';

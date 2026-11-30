@@ -7,6 +7,8 @@ import { type FoxyContext, type SendFoxyMessage } from '../../../../../../../src
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import { foxyPromptVersion } from '../../../../platform/ai/execution-snapshot.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 
 type Metadata = { model: string; promptVersion?: string; schemaVersion: string };
 type ConversationRow = { id: string; revision: bigint; context_kind: 'GENERAL' | 'CLASSROOM'; classroom_id: string | null };
@@ -67,7 +69,7 @@ async function lock(tx: SqlTransaction, owner: string, conversationId: string): 
   const [row] = await tx.query<ConversationRow>(`SELECT c.id,c.revision,c.context_kind,c.classroom_id FROM foxy_conversations c
     WHERE c.owner_id=$1::uuid AND c.id=$2::uuid AND c.deleted_at IS NULL
     AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.account_role='teacher')
-    AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id)) FOR UPDATE`, owner, conversationId);
+    AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')}) FOR UPDATE`, owner, conversationId);
   if (!row) return fail('NOT_FOUND');
   return row;
 }
@@ -126,7 +128,7 @@ export function createFoxyTurnRepository() {
       const [row] = await tx.query<ReadRow & FoxyTurnReservation>(`SELECT t.* FROM foxy_turns t
         JOIN foxy_conversations c ON c.id=t.conversation_id AND c.owner_id=t.owner_id
         WHERE t.owner_id=$1::uuid AND t.conversation_id=$2::uuid AND t.id=$3::uuid AND c.deleted_at IS NULL
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id))
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})
         FOR UPDATE OF t`, owner, conversationId, turnId);
       if (!row) return null;
       if (row.state !== 'QUEUED' && row.state !== 'RUNNING') return readView(row);
@@ -142,7 +144,7 @@ export function createFoxyTurnRepository() {
       const [row] = await tx.query<ReadRow>(`SELECT ${readColumns} FROM foxy_turns t JOIN foxy_conversations c ON c.id=t.conversation_id AND c.owner_id=t.owner_id
         WHERE t.owner_id=$1::uuid AND t.conversation_id=$2::uuid AND t.id=$3::uuid AND c.deleted_at IS NULL
         AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.account_role='teacher')
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id))`, owner, conversationId, turnId);
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})`, owner, conversationId, turnId);
       return row ? readView(row) : null;
     },
     async list(tx: SqlTransaction, owner: string, conversationId: string, page: Page) {
@@ -151,7 +153,7 @@ export function createFoxyTurnRepository() {
       const rows = await tx.query<ReadRow>(`SELECT ${readColumns} FROM foxy_turns t JOIN foxy_conversations c ON c.id=t.conversation_id AND c.owner_id=t.owner_id
         WHERE t.owner_id=$1::uuid AND t.conversation_id=$2::uuid AND t.sequence>$3 AND c.deleted_at IS NULL
         AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.account_role='teacher')
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id))
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})
         ORDER BY t.sequence LIMIT $4`, owner, conversationId, page.afterSequence, page.limit);
       return rows.map(readView);
     },

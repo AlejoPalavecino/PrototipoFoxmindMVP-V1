@@ -7,6 +7,8 @@ import { configurationForJob } from '../../../../platform/ai/execution-snapshot.
 
 export type { FoxyTextBudgetConfiguration } from '../application/queue-contracts.ts';
 import type { FoxyTextBudgetConfiguration } from '../application/queue-contracts.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 type Usage = { inputTokens: number | null; outputTokens: number | null };
 type Reservation = { id: string; owner_id: string; purpose: FoxyPurpose; dispatch_count: number; reserved_microusd: bigint; execution_profile?: unknown;
   input_usd_per_million: number | null; output_usd_per_million: number | null };
@@ -15,7 +17,7 @@ const foxyCapabilities = {
   ACTIVITY_IDEAS: 'foxy_activity_ideas', LESSON_PLAN: 'foxy_lesson_plan', RUBRIC: 'foxy_rubric',
 } satisfies Record<FoxyPurpose, string>;
 const permissionSql = `c.owner_id=t.owner_id AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-  AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id AND r.archived_at IS NULL))`;
+  AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'active')})`;
 async function current(tx: SqlTransaction, lease: FoxyTurnLease, requireAccess: boolean): Promise<Reservation | null> {
   const [row] = await tx.query<Reservation>(`SELECT t.* FROM foxy_turns t JOIN foxy_conversations c ON c.id=t.conversation_id
     JOIN users u ON u.id=t.owner_id WHERE t.id=$1::uuid AND t.owner_id=$2::uuid AND t.conversation_id=$3::uuid

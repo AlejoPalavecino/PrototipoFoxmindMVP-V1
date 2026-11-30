@@ -3,6 +3,8 @@ import { assetUuid } from '../../../../../../../src/core/domain/foxy/asset-valid
 import { type PrepareFoxyVisualPublication, type FoxyVisualPublicationSummary } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
 type Row = { id: string; source_asset_id: string; source_asset_revision: bigint; source_editorial_revision: bigint | null; classroom_id: string; unit_id: string|null; topic_id: string|null; title: string; state: FoxyVisualPublicationSummary['state']; revision: bigint; input_hash: string };
 const fail = (code: string): never => { throw Object.assign(new Error(code),{code}); };
 function view(row: Row): FoxyVisualPublicationSummary { return { id:row.id,sourceKind:'VISUAL',assetId:row.source_asset_id,assetRevision:String(row.source_asset_revision),editorialRevision:String(row.source_editorial_revision ?? 0),classroomId:row.classroom_id,unitId:row.unit_id,topicId:row.topic_id,title:row.title,state:row.state,revision:String(row.revision) }; }
@@ -27,7 +29,7 @@ export function createFoxyVisualPublicationRepository(options: { assets: Pick<Fo
         const [prepared]=await tx.query<Row>('SELECT * FROM foxy_publications WHERE id=$1::uuid AND owner_id=$2::uuid AND source_asset_id=$3::uuid AND classroom_id=$4::uuid',receipt.publication_id,owner,id,input.classroomId);
         if (!prepared) return fail('NOT_FOUND'); return { created:false, publication:view(prepared) };
       }
-      const [dest]=await tx.query(`SELECT c.id FROM classrooms c WHERE c.id=$1::uuid AND c.teacher_id=$2::uuid AND c.archived_at IS NULL
+      const [dest]=await tx.query(`SELECT c.id FROM classrooms c WHERE c.id=$1::uuid AND ${taughtBy(sql`c`, sql`$2::uuid`, 'active')}
         AND ($3::uuid IS NULL OR EXISTS(SELECT 1 FROM units u WHERE u.id=$3::uuid AND u.classroom_id=c.id))
         AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM topics t WHERE t.id=$4::uuid AND t.unit_id=$3::uuid AND t.classroom_id=c.id))`,input.classroomId,owner,input.unitId,input.topicId);
       if (!dest) return fail('NOT_FOUND');
@@ -51,7 +53,7 @@ export function createFoxyVisualPublicationRepository(options: { assets: Pick<Fo
     async list(tx: SqlTransaction, ownerId: string, assetId: string, page: { limit:number; afterId:string|null }) {
       const owner=assetUuid(ownerId), id=assetUuid(assetId); await scope(tx,owner,id);
       if (page.afterId !== null) { const [cursor]=await tx.query('SELECT id FROM foxy_publications WHERE id=$1::uuid AND owner_id=$2::uuid AND source_asset_id=$3::uuid',assetUuid(page.afterId),owner,id); if (!cursor) return fail('NOT_FOUND'); }
-      const rows=await tx.query<Row>(`SELECT p.* FROM foxy_publications p JOIN classrooms c ON c.id=p.classroom_id AND c.teacher_id=p.owner_id
+      const rows=await tx.query<Row>(`SELECT p.* FROM foxy_publications p JOIN classrooms c ON c.id=p.classroom_id AND ${taughtBy(sql`c`, sql`p.owner_id`, 'any')}
         WHERE p.owner_id=$1::uuid AND p.source_asset_id=$2::uuid AND ($3::uuid IS NULL OR (p.created_at,p.id)<(SELECT created_at,id FROM foxy_publications WHERE id=$3::uuid))
         ORDER BY p.created_at DESC,p.id DESC LIMIT $4`,owner,id,page.afterId,page.limit+1);
       const items=rows.slice(0,page.limit).map(view); return {items,nextAfterId:rows.length>page.limit ? items[items.length-1]!.id : null};

@@ -4,6 +4,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
 
 type Files = { read(request: unknown, id: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array }> };
 type Row = { id: string; state: string; revision: bigint; resource_revision: bigint; snapshot_revision: bigint; resource_id: string;
@@ -32,12 +34,12 @@ export function createFoxyPublicationFileReader(options: { assets: FoxyPrivateAs
           AND f.validation_status='APPROVED' AND f.scan_status='CLEAN' AND f.validated_at IS NOT NULL AND f.scanned_at IS NOT NULL
           AND u.status='COMPLETED' AND u.completed_at IS NOT NULL AND fc.purpose='material' AND fc.target_id IS NULL AND fc.phase='ready'
           AND fc.digest=p.artifact_digest AND fc.validated_digest=p.artifact_digest AND fc.scanned_digest=p.artifact_digest) AS proof
-        FROM foxy_publications p JOIN classrooms a ON a.id=p.classroom_id AND a.teacher_id=p.owner_id
+        FROM foxy_publications p JOIN classrooms a ON a.id=p.classroom_id AND ${taughtBy(sql`a`, sql`p.owner_id`, 'any')}
         LEFT JOIN foxy_resources r ON r.id=p.resource_id AND r.owner_id=p.owner_id
         LEFT JOIN foxy_visual_assets v ON v.id=p.source_asset_id AND v.owner_id=p.owner_id
         JOIN foxy_conversations c ON c.id=COALESCE(r.conversation_id,v.conversation_id) AND c.owner_id=p.owner_id AND c.deleted_at IS NULL
         WHERE p.id=$1::uuid AND p.owner_id=$2::uuid
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms origin WHERE origin.id=c.classroom_id AND origin.teacher_id=p.owner_id))`, id, actor.id);
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`origin`, sql`c.classroom_id`, sql`p.owner_id`, 'any')})`, id, actor.id);
       if (!row) return fail('NOT_FOUND');
       if (!['READY', 'PUBLISHED'].includes(row.state)) return fail('FILE_NOT_READY');
       if (row.state === 'PUBLISHED' && !row.material_live) return fail('NOT_FOUND');

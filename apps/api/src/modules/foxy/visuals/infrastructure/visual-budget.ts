@@ -5,6 +5,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { FoxyVisualLease, VisualUsage } from './visual-worker-types.ts';
 import { describedOpeningImageProfileVersion, exactOpeningImageProfileVersion, type VisualProfile } from '../../domain/visual-profile.ts';
 import { maxOpeningCaptionTokens } from '../application/visual-runtime-contracts.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 type Limits = { dailyBudgetUsd: number; dailyActorBudgetUsd?: number; dailyActorRequests: number; dailyGlobalRequests: number };
 type Row = { id: string; owner_id: string; dispatch_count: number; reserved_microusd: bigint; profile: VisualProfile };
 const invalid = (): never => { throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }); };
@@ -28,7 +30,7 @@ async function current(tx: SqlTransaction, lease: FoxyVisualLease, requireAccess
   const [row] = await tx.query<Row>(`SELECT j.* FROM foxy_visual_jobs j JOIN foxy_conversations c ON c.id=j.conversation_id AND c.owner_id=j.owner_id
     JOIN users u ON u.id=j.owner_id WHERE j.id=$1::uuid AND j.asset_id=$2::uuid AND j.owner_id=$3::uuid AND j.conversation_id=$4::uuid
     AND j.lease_nonce=$5::uuid AND j.state='RUNNING' AND j.lease_until>clock_timestamp()
-    ${requireAccess ? "AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id AND r.archived_at IS NULL)) AND EXISTS (SELECT 1 FROM foxy_visual_assets a WHERE a.id=j.asset_id AND a.owner_id=j.owner_id AND a.conversation_id=j.conversation_id AND a.state='PROCESSING' AND a.lease_nonce=j.lease_nonce AND a.lease_until>clock_timestamp() AND a.discarded_at IS NULL)" : ''} FOR UPDATE OF j`, lease.jobId,lease.assetId,lease.ownerId,lease.conversationId,lease.leaseNonce);
+    ${requireAccess ? sql`AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'active')}) AND EXISTS (SELECT 1 FROM foxy_visual_assets a WHERE a.id=j.asset_id AND a.owner_id=j.owner_id AND a.conversation_id=j.conversation_id AND a.state='PROCESSING' AND a.lease_nonce=j.lease_nonce AND a.lease_until>clock_timestamp() AND a.discarded_at IS NULL)` : sql``} FOR UPDATE OF j`, lease.jobId,lease.assetId,lease.ownerId,lease.conversationId,lease.leaseNonce);
   return row ?? null;
 }
 export function createFoxyVisualBudget(options: { limits: Limits }) {

@@ -1,6 +1,8 @@
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { CarryFoxyAttachments } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import { DOCUMENT_MAX_BYTES } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 
 function attachmentError(code: string): never { throw Object.assign(new Error(code), { code }); }
 
@@ -9,7 +11,7 @@ export async function carryFoxyAttachments(tx: SqlTransaction, owner: string, de
   const [source] = await tx.query<{ revision: bigint }>(`SELECT c.revision FROM foxy_conversations c
     WHERE c.id=$1::uuid AND c.owner_id=$2::uuid AND c.deleted_at IS NULL AND
     (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id
-      AND r.teacher_id=c.owner_id AND r.archived_at IS NULL FOR SHARE)) FOR SHARE OF c`, carry.sourceConversationId, owner);
+      AND ${taughtBy(sql`r`, sql`c.owner_id`, 'active')} FOR SHARE)) FOR SHARE OF c`, carry.sourceConversationId, owner);
   if (!source) return attachmentError('FORBIDDEN');
   if (String(source.revision) !== carry.sourceRevision) return attachmentError('CONFLICT');
   // Object locks serialize transfer with removal, upload completion and terminal cleanup claims.

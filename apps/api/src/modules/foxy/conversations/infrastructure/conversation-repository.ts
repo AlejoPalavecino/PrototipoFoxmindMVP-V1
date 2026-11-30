@@ -4,6 +4,8 @@ import { parseCreateFoxyConversation } from '../../../../../../../src/core/domai
 import { type CreateFoxyConversation, type FoxyContext } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { carryFoxyAttachments } from './conversation-attachment-carry.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists, taughtClassroomRow } from '../../../classrooms/public.ts';
 
 type Row = { id: string; title: string; context_kind: 'GENERAL' | 'CLASSROOM'; classroom_id: string | null; revision: bigint };
 export type FoxyConversation = { id: string; title: string; context: FoxyContext; revision: string };
@@ -21,7 +23,7 @@ function activityRevision(value: string): void {
 const columns = 'c.id,c.title,c.context_kind,c.classroom_id,c.revision';
 const visible = `c.owner_id=$1::uuid AND c.deleted_at IS NULL
   AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.account_role='teacher')
-  AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id))`;
+  AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})`;
 function fromRow(row: Row): FoxyConversation {
   if (row.context_kind === 'CLASSROOM' && !row.classroom_id) throw new RepositoryError('INVALID_INPUT');
   return { id: row.id, title: row.title, revision: String(row.revision),
@@ -52,12 +54,12 @@ export function createFoxyConversationRepository() {
         const existing = await this.get(tx, owner, previous.conversation_id);
         if (!existing) throw new RepositoryError('CONFLICT');
         if (existing.context.kind === 'CLASSROOM' && !(await tx.query(
-          'SELECT id FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid FOR SHARE', existing.context.classroomId, owner)).length)
+          taughtClassroomRow(sql`id`, sql`$1::uuid`, sql`$2::uuid`, 'any', 'FOR SHARE'), existing.context.classroomId, owner)).length)
           throw new RepositoryError('NOT_FOUND');
         return { created: false, conversation: existing };
       }
       const classroomId = request.context.kind === 'CLASSROOM' ? request.context.classroomId : null;
-      if (classroomId && !(await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid AND archived_at IS NULL FOR SHARE', classroomId, owner)).length)
+      if (classroomId && !(await tx.query(taughtClassroomRow(sql`id`, sql`$1::uuid`, sql`$2::uuid`, 'active', 'FOR SHARE'), classroomId, owner)).length)
         throw new RepositoryError('NOT_FOUND');
       const id = randomUUID();
       const [row] = await tx.query<Row>(`INSERT INTO foxy_conversations AS c(id,owner_id,title,context_kind,classroom_id)

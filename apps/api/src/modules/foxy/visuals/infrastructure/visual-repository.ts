@@ -6,6 +6,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyPrivateAssetReservationPort } from '../../private-assets/public.ts';
 import { validateVisualProfile, type VisualProfile } from '../../domain/visual-profile.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 export { validateVisualProfile, type VisualProfile } from '../../domain/visual-profile.ts';
 
 type Row = { id: string; owner_id: string; conversation_id: string; asset_id: string; input_hash: string; kind: StartFoxyVisual['kind'];
@@ -44,7 +46,7 @@ export function createFoxyVisualRepository(options: { assets: FoxyPrivateAssetRe
       const [job] = await tx.query<Row & {reserved_microusd: bigint}>(`SELECT j.* FROM foxy_visual_jobs j
         JOIN foxy_conversations c ON c.id=j.conversation_id AND c.owner_id=j.owner_id
         WHERE j.owner_id=$1::uuid AND j.conversation_id=$2::uuid AND j.id=$3::uuid AND c.deleted_at IS NULL
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id))
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})
         FOR UPDATE OF j`, ...args);
       if (!job) return null;
       if (job.state !== 'QUEUED' && job.state !== 'RUNNING') return view(job);

@@ -4,6 +4,8 @@ import type { SqlDatabase } from '../../../../../../../src/core/contracts/sql.ts
 import type { FoxyTurnLease } from './turn-queue.ts';
 import { checkClaim } from './claim-authority-check.ts';
 import { claimedHistory } from './turn-history.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 
 type Payload = { sequence: number; purpose: FoxyPurpose; message_text: string; execution_profile?: unknown; metadata: { model: string; promptVersion: string; schemaVersion: string } };
 function forbidden(): never { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); }
@@ -21,8 +23,8 @@ export function createFoxyClaimedTurnReader(options: { database: SqlDatabase; ma
           WHERE t.id=$1::uuid AND t.owner_id=$2::uuid AND t.conversation_id=$3::uuid AND t.lease_nonce=$4::uuid
           AND t.state='RUNNING' AND t.lease_until>clock_timestamp() AND c.deleted_at IS NULL
           AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-          AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r
-            WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id AND r.archived_at IS NULL))`,
+          AND (c.context_kind='GENERAL' OR
+            ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'active')})`,
         claim.turnId, claim.ownerId, claim.conversationId, claim.leaseNonce);
         if (!row) return forbidden();
         const history = await claimedHistory(tx, claim, row.sequence, snapshot, signal);

@@ -331,3 +331,33 @@ Suites del segundo corte de TASK-008 sobre `main` `f993730` más el candidato `s
 - El uso de esas columnas en TypeScript sólo lo verifica el compilador en identidad.
 
 Adoptar los tipos generados en el resto es un cambio mecánico y grande, sin dependencias. Queda para que el usuario decida si lo quiere.
+
+## TASK-009, primer corte: acceso de aula en classrooms, convertido en Foxy (D1)
+
+- **Primitivas:** `sql.ts` pasó a [sql-fragment](../../src/core/contracts/sql-fragment.ts). `platform/database/sql.ts` la reexporta, así que nadie más cambió de import. La razón: la capa de aplicación de classrooms puede importar `src/core/contracts` y no `platform/`; la de dominio, ninguna de las dos.
+- **Constructores:** [access-sql](../../apps/api/src/modules/classrooms/access/application/access-sql.ts) define `taughtBy`, `taughtClassroomExists` y `taughtClassroomRow`, publicados en `classrooms/public.ts`.
+  - El dueño, el estado del aula y el bloqueo son explícitos en cada uso.
+  - No se unificó ninguna variante: donde una consulta no filtraba aulas archivadas, sigue sin filtrarlas.
+- **Cobertura de `PREPARE`:** el extractor perdía toda consulta que interpolara un fragmento importado.
+  - Ahora evalúa la etiqueta `sql`, `sqlFragment`, `sqlIdentifier` y los constructores con su implementación real.
+  - De paso recuperó una consulta de Estudio que antes no veía: 769 estáticas.
+  - La prueba congela además las 147 consultas que no son estáticas.
+- **Foxy:** 29 archivos usan los constructores. Se convirtieron con un script y los seis casos de varias líneas se convirtieron a mano. `creation-repository.ts` tenía una constante local llamada `sql`; se renombró a `CREATIONS`.
+- **Prueba de identidad del texto:** se tomó el conjunto de las 769 consultas estáticas, con los espacios normalizados, antes y después de convertir Foxy.
+  - Son idénticos, salvo un `EXISTS(` que pasó a `EXISTS (` en `creation-repository.ts`.
+  - Esto prueba que el corte es mecánico: ninguna consulta cambió de significado.
+- **Regla:** [classroom-access-sql-guard](../../tests/classroom-access-sql-guard.test.mjs) congela cuántas veces nombra `teacher_id` cada módulo y fija el texto exacto de los constructores.
+  - Con el código anterior, Foxy lo nombraba 70 veces y la prueba fallaba contra la línea base de 18.
+  - Las 18 que quedan en Foxy leen `teacher_id` y lo comparan en código, junto con el estado archivado y una segunda aula: publicación (alcances, confirmación, cierre y reserva de archivo), recuperación de visuales y el bloqueo por lotes de la publicación de visuales. Pasarlas a un predicado cambia la forma de la consulta, así que quedan fuera de este corte con la razón escrita en la prueba.
+  - Línea base del resto: activities 8, communication 8, files 7, grading 21, home 11, materials 2, participation 6, study 1.
+
+| Prueba | Resultado |
+| --- | --- |
+| `tsc` en los cuatro builds | en verde |
+| `lint:boundaries` (límites, interpolación SQL, frontend) | en verde |
+| `classroom-access-sql-guard` | 2/2 |
+| conjunto de SQL estático antes y después | idéntico, salvo el espacio de `EXISTS(` |
+
+Suites del primer corte de TASK-009 sobre `main` `2a53ba9` más el candidato `sha256:3a70dd2ffea277908bb95c3a53f9a9f5d8014f17ae81e91f4bd76f7768a34778`: `fast` 3322/3322, `owned-db` 986/986 y `wrappers` 20/20.
+
+**Pendiente de TASK-009:** convertir el resto de los módulos (grading, home, activities, communication, files, participation, materials, study) y bajar su línea base.

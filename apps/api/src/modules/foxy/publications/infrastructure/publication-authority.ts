@@ -4,6 +4,8 @@ import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../src/co
 import type { FoxyRasterPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyPublicationLease } from './publication-queue.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
 
 type VisualSnapshot = { kind: 'VISUAL'; assetId: string; assetRevision: string; digest: string; sizeBytes: number; mimeType: 'image/png'|'image/jpeg'; width: number; height: number; producerVersion: 'foxy-diagram-png-v1'|'foxy-image-original-v1' };
 type Snapshot = { title: string; markdown: string } | VisualSnapshot;
@@ -35,13 +37,13 @@ async function check(tx: SqlTransaction, lease: FoxyPublicationLease, assets: Fo
     p.artifact_page_count,p.renderer_version,p.source_kind,p.source_asset_id,p.source_asset_revision,p.snapshot_visual,
     p.artifact_mime_type,p.artifact_width,p.artifact_height FROM foxy_publications p
     JOIN users u ON u.id=p.owner_id AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-    JOIN classrooms a ON a.id=p.classroom_id AND a.teacher_id=p.owner_id AND a.archived_at IS NULL
+    JOIN classrooms a ON a.id=p.classroom_id AND ${taughtBy(sql`a`, sql`p.owner_id`, 'active')}
     LEFT JOIN foxy_resources r ON p.source_kind='TEXT' AND r.id=p.resource_id AND r.owner_id=p.owner_id AND r.revision=p.resource_revision
     LEFT JOIN foxy_visual_assets v ON p.source_kind='VISUAL' AND v.id=p.source_asset_id AND v.owner_id=p.owner_id AND v.revision=p.source_asset_revision
     JOIN foxy_conversations c ON c.id=COALESCE(r.conversation_id,v.conversation_id) AND c.owner_id=p.owner_id AND c.deleted_at IS NULL
     WHERE p.id=$1::uuid AND p.owner_id=$2::uuid AND p.classroom_id=$3::uuid AND p.lease_nonce=$4::uuid
     AND p.state='PREPARING' AND p.lease_until>clock_timestamp()
-    AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms source WHERE source.id=c.classroom_id AND source.teacher_id=p.owner_id))`,
+    AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`source`, sql`c.classroom_id`, sql`p.owner_id`, 'any')})`,
   lease.publicationId, lease.ownerId, lease.classroomId, lease.leaseNonce);
   if (!row) return forbidden();
   if (row.source_kind === 'VISUAL') {

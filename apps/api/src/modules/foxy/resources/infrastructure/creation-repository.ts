@@ -2,13 +2,15 @@ import type { FoxyContext, FoxySelection } from '../../../../../../../src/core/d
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { catalogUuid, creationOptions, invalidCatalog, type CreationPageOptions, type CreationKind, type CreationStatus } from '../application/catalog-input.ts';
 import type { FoxyAspectRatio } from '../../../../../../../src/core/domain/foxy/visual.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
 export type FoxyCreationDestination = { kind: 'MATERIAL' | 'ACTIVITY'; classroomId: string; classroomName: string; id: string | null; state: Exclude<CreationStatus, 'PRIVATE'> };
 export type FoxyCreation = { id: string; kind: CreationKind; title: string; brief: string; selection: FoxySelection; aspectRatio?: FoxyAspectRatio; context: FoxyContext; conversationId: string; turnId: string | null; visualJobId: string | null; assetId: string | null; createdAt: string; status: CreationStatus; destinations: FoxyCreationDestination[] };
 type Row = { id: string; kind: CreationKind; title: string; brief: string; selection: FoxySelection; aspect_ratio: FoxyAspectRatio | null; context_kind: 'GENERAL' | 'CLASSROOM'; classroom_id: string | null; conversation_id: string; turn_id: string | null; visual_job_id: string | null; asset_id: string | null; created_at: Date; status: CreationStatus; destinations: FoxyCreationDestination[] };
-const sql = `WITH visible_conversations AS (
+const CREATIONS = `WITH visible_conversations AS (
   SELECT c.* FROM foxy_conversations c JOIN users u ON u.id=c.owner_id
   WHERE c.owner_id=$1::uuid AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-  AND (c.context_kind='GENERAL' OR EXISTS(SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=$1::uuid))
+  AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`$1::uuid`, 'any')})
   AND ($2='ALL' OR ($2='GENERAL' AND c.context_kind='GENERAL') OR c.classroom_id::text=$2)
 ), creations AS (
  SELECT t.id,CASE t.purpose WHEN 'STUDY_MATERIAL' THEN 'NOTE' WHEN 'REVIEW' THEN 'NOTE' WHEN 'LESSON_PLAN' THEN 'PLAN'
@@ -39,14 +41,14 @@ const sql = `WITH visible_conversations AS (
  FROM (
    SELECT 'MATERIAL' kind,room.id classroom_id,room.name,m.id,
      CASE WHEN m.id IS NOT NULL THEN 'PUBLISHED' ELSE 'PREPARING' END state
-   FROM foxy_publications p JOIN classrooms room ON room.id=p.classroom_id AND room.teacher_id=$1::uuid
+   FROM foxy_publications p JOIN classrooms room ON room.id=p.classroom_id AND ${taughtBy(sql`room`, sql`$1::uuid`, 'any')}
    LEFT JOIN materials m ON m.id=p.material_id AND m.classroom_id=p.classroom_id AND m.created_by_id=$1::uuid AND m.deleted_at IS NULL
    WHERE p.owner_id=$1::uuid AND ((p.resource_id=x.resource_id AND x.resource_id IS NOT NULL) OR (p.source_asset_id=x.asset_id AND x.asset_id IS NOT NULL))
      AND (p.state IN ('PREPARING','READY') OR (p.state='PUBLISHED' AND m.id IS NOT NULL))
    UNION
    SELECT 'ACTIVITY',room.id,room.name,a.id,CASE WHEN a.status::text='DRAFT' THEN 'DRAFT' ELSE 'PUBLISHED' END
    FROM foxy_resource_requests request JOIN activities a ON a.id::text=request.result->>'activityId'
-   JOIN classrooms room ON room.id=a.classroom_id AND room.teacher_id=$1::uuid AND room.id::text=request.result->>'classroomId'
+   JOIN classrooms room ON room.id=a.classroom_id AND ${taughtBy(sql`room`, sql`$1::uuid`, 'any')} AND room.id::text=request.result->>'classroomId'
    WHERE request.owner_id=$1::uuid AND request.resource_id=x.resource_id AND x.resource_id IS NOT NULL AND a.status::text IN ('DRAFT','PUBLISHED')
  ) z
  ) d
@@ -58,7 +60,7 @@ export function createFoxyCreationRepository() {
   return { async listPage(tx: SqlTransaction, owner: string, input: CreationPageOptions) {
     if (!catalogUuid.test(owner)) return invalidCatalog();
     const v=creationOptions(input);
-    const rows=await tx.query<Row>(sql,owner,v.context,v.q,v.type,v.status,v.after?.createdAt??null,v.after?.id??null,v.limit+1);
+    const rows=await tx.query<Row>(CREATIONS,owner,v.context,v.q,v.type,v.status,v.after?.createdAt??null,v.after?.id??null,v.limit+1);
     const items: FoxyCreation[]=rows.slice(0,v.limit).map(r=>({id:r.id,kind:r.kind,title:r.title,brief:r.brief,selection:r.selection,
       ...(r.aspect_ratio ? { aspectRatio:r.aspect_ratio } : {}),
       context:r.context_kind==='GENERAL'?{kind:'GENERAL'}:{kind:'CLASSROOM',classroomId:r.classroom_id!},

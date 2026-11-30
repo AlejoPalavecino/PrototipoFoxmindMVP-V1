@@ -5,6 +5,8 @@ import type { ActivityDraftWriterPort } from '../../../activities/public.ts';
 import type { createFoxyResourceRepository } from './resource-repository.ts';
 import type { FoxyActor } from '../../application/ports.ts';
 import { foxyQuizActivityQuestions, foxyQuizFence, readFoxyQuiz } from '../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomRow } from '../../../classrooms/public.ts';
 const fail = (code: string): never => { throw Object.assign(new Error(code), { code }); };
 
 /** Owner lock from the Foxy UOW serializes resource edits and idempotent handoffs. */
@@ -15,7 +17,7 @@ export async function prepareFoxyActivity(tx: SqlTransaction, actor: FoxyActor, 
   const source = await resources.get(tx, actor.id, resourceId);
   if (!source) return fail('NOT_FOUND');
   const [room] = await tx.query<{ revision: bigint; archived_at: Date | null }>(
-    'SELECT revision,archived_at FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid FOR UPDATE', body.classroomId, actor.id);
+    taughtClassroomRow(sql`revision,archived_at`, sql`$1::uuid`, sql`$2::uuid`, 'any', 'FOR UPDATE'), body.classroomId, actor.id);
   if (!room) return fail('FORBIDDEN');
   if (room.archived_at) return fail('CONFLICT');
   const hash = createHash('sha256').update(JSON.stringify({ action: 'activity-draft', resourceId: source.id, ...body })).digest('hex');

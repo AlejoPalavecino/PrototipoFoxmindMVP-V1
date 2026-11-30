@@ -5,6 +5,8 @@ import { parseConfirmFoxyPublication } from '../../../../../../../src/core/domai
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { MaterialPublisherPort } from '../../../materials/public.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
 
 type Hint = { resource_id: string | null; source_kind?: string; source_asset_id?: string | null; snapshot_visual?: unknown; conversation_id: string; source_room: string | null; classroom_id: string };
 type Publication = { id: string; owner_id: string; resource_id: string; resource_revision: bigint; classroom_id: string; unit_id: string | null;
@@ -53,7 +55,7 @@ async function requireReady(tx: SqlTransaction, actor: string, publication: Publ
   if (publication.state !== 'READY' || String(publication.revision) !== publicationRevision || !publication.file_id) return fail('CONFLICT');
   if (hint.source_kind === 'VISUAL' && (!hint.source_asset_id || !await validRasterSource(tx,actor,hint.source_asset_id,hint.snapshot_visual, assets))) return fail('CONFLICT');
   const [valid] = await tx.query(`SELECT p.id FROM foxy_publications p LEFT JOIN foxy_resources r ON r.id=p.resource_id AND r.owner_id=p.owner_id
-    JOIN classrooms a ON a.id=p.classroom_id AND a.teacher_id=p.owner_id
+    JOIN classrooms a ON a.id=p.classroom_id AND ${taughtBy(sql`a`, sql`p.owner_id`, 'any')}
     WHERE p.id=$1::uuid AND p.owner_id=$2::uuid AND (p.source_kind='VISUAL' OR (p.source_kind='TEXT' AND r.revision=p.resource_revision)) AND a.archived_at IS NULL AND a.revision=$3::bigint
     AND (p.unit_id IS NULL OR EXISTS (SELECT 1 FROM units u WHERE u.id=p.unit_id AND u.classroom_id=p.classroom_id))
     AND (p.topic_id IS NULL OR EXISTS (SELECT 1 FROM topics t WHERE t.id=p.topic_id AND t.unit_id=p.unit_id AND t.classroom_id=p.classroom_id))`,

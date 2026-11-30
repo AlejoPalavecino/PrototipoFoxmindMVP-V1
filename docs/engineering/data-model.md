@@ -179,7 +179,7 @@ Lo que se interpola en una consulta es código, nunca una entrada. El [verificad
 - texto estático: literales, condicionales entre literales y constantes estáticas del mismo archivo;
 - un literal o una unión de literales, como `'a' | 'b'`;
 - un número;
-- el tipo `SqlFragment` de [platform/database/sql](../../apps/api/src/platform/database/sql.ts).
+- el tipo `SqlFragment` de [sql-fragment](../../src/core/contracts/sql-fragment.ts), que `platform/database/sql.ts` reexporta.
 
 Los fragmentos se arman de cuatro formas:
 
@@ -187,6 +187,22 @@ Los fragmentos se arman de cuatro formas:
 - con `sqlIdentifier`, que valida un nombre en tiempo de ejecución;
 - con `sqlJoin`;
 - con `sqlFragment`, que el verificador sólo acepta con un argumento estático.
+
+### Acceso de aula en SQL (D1)
+
+Qué es «un aula del docente» en SQL lo define classrooms, en [access-sql](../../apps/api/src/modules/classrooms/access/application/access-sql.ts), y lo publica en `classrooms/public.ts`:
+
+- `taughtBy(aula, dueño, estado)`: `aula.teacher_id=dueño`, y además `aula.archived_at IS NULL` si el estado es `'active'`;
+- `taughtClassroomExists(aula, id, dueño, estado)`: el `EXISTS (SELECT 1 FROM classrooms …)` con esa condición;
+- `taughtClassroomRow(columnas, id, dueño, estado, bloqueo)`: la lectura de la fila con `FOR SHARE`, `FOR UPDATE` o sin bloqueo.
+
+Ninguna variante tiene un valor por defecto: el dueño, si el aula archivada cuenta y el bloqueo se escriben en cada uso. Los argumentos son fragmentos escritos con la etiqueta `sql`; los valores siguen viajando como `$n`.
+
+Los demás módulos no escriben `teacher_id`. La [prueba](../../tests/classroom-access-sql-guard.test.mjs) congela cuántas veces lo nombra cada módulo y exige bajar el número cuando un módulo se convierte.
+
+El extractor de [SQL fijo](../../scripts/static-sql.mjs) evalúa la etiqueta `sql` y estos constructores con su implementación real, así que las consultas convertidas siguen pasando por `PREPARE`. La misma prueba congela cuántas consultas no son estáticas (147): ese número sólo puede bajar.
+
+Las primitivas de fragmentos viven en `src/core/contracts/sql-fragment.ts` porque la capa de aplicación de un módulo puede importar `src/core/contracts` y no `platform/`. Ese directorio también lo ve `apps/web`, pero el web no arma SQL.
 
 Los valores van siempre como parámetros.
 

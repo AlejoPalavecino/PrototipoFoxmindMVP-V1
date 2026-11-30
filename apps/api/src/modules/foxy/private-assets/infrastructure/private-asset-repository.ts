@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { assetUuid, parseReserveFoxyPrivateAsset } from '../../../../../../../src/core/domain/foxy/asset-validation.ts';
 import { type FoxyPrivateAssetView, type ReserveFoxyPrivateAsset } from '../../../../../../../src/core/domain/foxy/asset.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomRow } from '../../../classrooms/public.ts';
 const bytes = 10485760n;
 function fail(code: string): never { throw Object.assign(new Error(code), { code }); }
 type Row = { id: string; conversation_id: string; kind: FoxyPrivateAssetView['kind']; aspect_ratio: FoxyPrivateAssetView['aspectRatio']; state: FoxyPrivateAssetView['state']; revision: bigint; input_hash: string };
@@ -10,7 +12,7 @@ async function authorize(tx: SqlTransaction, owner: string, id: string): Promise
   if (!(await tx.query("SELECT id FROM users WHERE id=$1::uuid AND account_role='teacher' AND email_verified_at IS NOT NULL FOR UPDATE", owner)).length) return fail('NOT_FOUND');
   const [context] = await tx.query<{ classroom_id: string | null }>('SELECT classroom_id FROM foxy_conversations WHERE id=$1::uuid AND owner_id=$2::uuid AND deleted_at IS NULL', id, owner);
   if (!context) return fail('NOT_FOUND');
-  if (context.classroom_id && !(await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid AND teacher_id=$2::uuid AND archived_at IS NULL FOR SHARE', context.classroom_id, owner)).length) return fail('NOT_FOUND');
+  if (context.classroom_id && !(await tx.query(taughtClassroomRow(sql`id`, sql`$1::uuid`, sql`$2::uuid`, 'active', 'FOR SHARE'), context.classroom_id, owner)).length) return fail('NOT_FOUND');
   const [conversation] = await tx.query<{ revision: bigint }>('SELECT revision FROM foxy_conversations WHERE id=$1::uuid AND owner_id=$2::uuid AND deleted_at IS NULL FOR UPDATE', id, owner);
   if (!conversation) return fail('NOT_FOUND');
   return String(conversation.revision);

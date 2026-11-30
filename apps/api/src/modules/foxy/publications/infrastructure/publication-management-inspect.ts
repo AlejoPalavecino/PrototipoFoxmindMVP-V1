@@ -5,6 +5,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import { decideFoxyPublicationManagement } from '../domain/management-policy.ts';
 import { REPLAYABLE_FOXY_PDF_VERSIONS } from '../domain/pdf-renderer-version.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
 
 type Facts = Parameters<typeof decideFoxyPublicationManagement>[0];
 type Row = { id: string; revision: bigint; state: Facts['state']; error_code: string | null; cleanup_error_code: string | null;
@@ -35,12 +37,12 @@ export async function inspectFoxyPublicationManagement(tx: SqlTransaction, owner
       AND f.validated_at IS NOT NULL AND f.scanned_at IS NOT NULL AND u.completed_at IS NOT NULL AND ${publicationFileFormat} AND f.size_bytes=p.artifact_size_bytes AND c.digest=p.artifact_digest
       AND c.validated_digest=p.artifact_digest AND c.scanned_digest=p.artifact_digest,false) proof_valid
     FROM foxy_publications p JOIN users owner ON owner.id=p.owner_id AND owner.account_role='teacher' AND owner.email_verified_at IS NOT NULL
-    JOIN classrooms a ON a.id=p.classroom_id AND a.teacher_id=p.owner_id LEFT JOIN foxy_resources r ON r.id=p.resource_id AND r.owner_id=p.owner_id
+    JOIN classrooms a ON a.id=p.classroom_id AND ${taughtBy(sql`a`, sql`p.owner_id`, 'any')} LEFT JOIN foxy_resources r ON r.id=p.resource_id AND r.owner_id=p.owner_id
     LEFT JOIN foxy_visual_assets v ON v.id=p.source_asset_id AND v.owner_id=p.owner_id
     JOIN foxy_conversations c0 ON c0.id=COALESCE(r.conversation_id,v.conversation_id) AND c0.owner_id=p.owner_id AND c0.deleted_at IS NULL
     LEFT JOIN files f ON f.id=p.file_id LEFT JOIN uploads u ON u.file_id=f.id LEFT JOIN file_custodies c ON c.file_id=f.id
-    WHERE p.id=$1::uuid AND p.owner_id=$2::uuid AND (c0.context_kind='GENERAL' OR EXISTS
-      (SELECT 1 FROM classrooms origin WHERE origin.id=c0.classroom_id AND origin.teacher_id=p.owner_id))`, id, actor, [...REPLAYABLE_FOXY_PDF_VERSIONS]);
+    WHERE p.id=$1::uuid AND p.owner_id=$2::uuid AND (c0.context_kind='GENERAL' OR
+      ${taughtClassroomExists(sql`origin`, sql`c0.classroom_id`, sql`p.owner_id`, 'any')})`, id, actor, [...REPLAYABLE_FOXY_PDF_VERSIONS]);
   if (!r) throw Object.assign(new Error('NOT_FOUND'), { code: 'NOT_FOUND' });
   if (r.source_kind === 'VISUAL') r.source_current = !!r.source_asset_id && await validRasterSource(tx,actor,r.source_asset_id,r.snapshot_visual, assets);
   if (r.file_id && !r.binding_valid) throw Object.assign(new Error('SERVICE_UNAVAILABLE'), { code: 'SERVICE_UNAVAILABLE' });

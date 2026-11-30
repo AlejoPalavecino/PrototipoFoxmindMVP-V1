@@ -9,10 +9,12 @@ type Configuration = { maxConcurrency: number; deadlineMs: number; maxJobAgeMs: 
 type Options = { database: SqlDatabase; configuration: Configuration };
 export type { FoxyTurnLease } from '../application/queue-contracts.ts';
 import type { FoxyTurnLease } from '../application/queue-contracts.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 type Row = { id: string; owner_id: string; conversation_id: string; execution_profile?: unknown };
 type ClaimedRow = Row & { queue_ms: number };
 const eligible = `c.owner_id=t.owner_id AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-  AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id AND r.archived_at IS NULL))`;
+  AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'active')})`;
 async function recover(tx: SqlTransaction, config: Configuration): Promise<number> {
   const recovered = await recoverFoxyExpired(tx);
   const queued = await tx.query<{ id: string }>(`SELECT id FROM foxy_turns WHERE state='QUEUED'

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
  * argument of `.query(`, `$queryRawUnsafe(` or `$executeRawUnsafe(`. Each interpolated expression must be:
  *  - static: a literal, a literal conditional, a template of static parts, or a const of this file that is static;
  *  - or typed safe: a string literal, a union of them, a number, a boolean literal, or `SqlFragment`
- *    (apps/api/src/platform/database/sql.ts).
+ *    (src/core/contracts/sql-fragment.ts, re-exported by apps/api/src/platform/database/sql.ts).
  * The argument of `sqlFragment(...)` must itself be static or typed safe, so a fragment cannot wrap input.
  */
 const QUERY = /(?:\.query|\$queryRawUnsafe|\$executeRawUnsafe)$/u;

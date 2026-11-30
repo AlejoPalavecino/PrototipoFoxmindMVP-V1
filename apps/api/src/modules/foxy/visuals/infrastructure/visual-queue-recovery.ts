@@ -4,6 +4,8 @@ import { isDeepStrictEqual } from 'node:util';
 import type { FoxyContext, FoxySelection } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 type Budget = { settleExpired(tx: SqlTransaction, jobId: string): Promise<boolean> };
 type Ref = { id: string; owner_id: string; conversation_id: string; asset_id: string; classroom_id: string | null };
 type Job = { snapshot: FoxyGroundingSnapshot; selection: FoxySelection; kind: string; aspect_ratio: string };
@@ -43,7 +45,7 @@ export function createVisualRecovery(database: SqlDatabase, budget: Budget, maxJ
         WHERE j.state='RUNNING' AND j.dispatch_count=1 AND j.lease_until<=clock_timestamp()
         AND NOT (a.state='PROCESSING' AND a.digest IS NOT NULL AND a.lease_nonce=j.lease_nonce AND a.lease_until<=clock_timestamp()
           AND j.created_at+$1::bigint*interval '1 millisecond'>clock_timestamp() AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
-          AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms r WHERE r.id=c.classroom_id AND r.teacher_id=c.owner_id AND r.archived_at IS NULL)))
+          AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`c.owner_id`, 'active')}))
         ORDER BY j.lease_until,j.id LIMIT 1`,maxJobAgeMs);
       if (!ref || !await tryLockAiBudget(tx,ref.owner_id)) return false;
       const context=await authorized(tx,ref);

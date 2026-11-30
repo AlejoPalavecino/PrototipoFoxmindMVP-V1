@@ -2,6 +2,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { FoxyGroundingFile, FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyAnswer } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { mapFoxyCitations } from './citation-mapping.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
 
 type CitationInput = Parameters<typeof mapFoxyCitations>[0];
 type Turn = { classroom_id: string | null; answer: FoxyAnswer; snapshot: FoxyGroundingSnapshot;
@@ -11,7 +13,7 @@ function missing(): never { throw Object.assign(new Error('NOT_FOUND'), { code: 
 export async function loadCitationTurn(tx: SqlTransaction, owner: string, conversationId: string, turnId: string): Promise<Turn> {
   const [row] = await tx.query<Turn>(`SELECT c.classroom_id,t.answer,t.snapshot,t.reference_map,t.source_report FROM foxy_turns t
     JOIN foxy_conversations c ON c.id=t.conversation_id AND c.owner_id=t.owner_id
-    LEFT JOIN classrooms room ON room.id=c.classroom_id AND room.teacher_id=c.owner_id
+    LEFT JOIN classrooms room ON room.id=c.classroom_id AND ${taughtBy(sql`room`, sql`c.owner_id`, 'any')}
     WHERE t.id=$1::uuid AND t.conversation_id=$2::uuid AND t.owner_id=$3::uuid
       AND t.state='READY' AND c.deleted_at IS NULL AND (c.context_kind='GENERAL' OR room.id IS NOT NULL)
     FOR SHARE OF t,c`, turnId, conversationId, owner);

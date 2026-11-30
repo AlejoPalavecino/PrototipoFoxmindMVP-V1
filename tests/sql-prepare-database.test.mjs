@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withAgendaDatabase } from './agenda-database-helpers.test.mjs';
-import { staticSql } from '../scripts/static-sql.mjs';
+import { staticSql, staticSqlReport } from '../scripts/static-sql.mjs';
 
 // B5 (TASK-008 of odd/tasks/audit-closure.md): every static query of the API parses and resolves against the migrated
 // schema. PREPARE checks tables, columns, functions and types without running the statement.
 test('PostgreSQL: every static query of the API prepares against the migrated schema', { timeout: 300000 }, async () => {
-  const queries = staticSql();
+  const queries = await staticSql();
   assert.ok(queries.length > 100, `found ${queries.length} static queries`);
   await withAgendaDatabase(async ({ pool }) => {
     const client = await pool.connect(), failures = [];
@@ -24,7 +24,7 @@ test('PostgreSQL: every static query of the API prepares against the migrated sc
 });
 
 test('PostgreSQL: a renamed column makes the queries that use it fail to prepare', { timeout: 300000 }, async () => {
-  const affected = staticSql().filter(({ sql }) => /\bfirst_name\b/u.test(sql) && /\busers\b/u.test(sql));
+  const affected = (await staticSql()).filter(({ sql }) => /\bfirst_name\b/u.test(sql) && /\busers\b/u.test(sql));
   assert.ok(affected.length > 0);
   await withAgendaDatabase(async ({ pool }) => {
     await pool.query('ALTER TABLE users RENAME COLUMN first_name TO given_name');
@@ -39,4 +39,14 @@ test('PostgreSQL: a renamed column makes the queries that use it fail to prepare
     } finally { client.release(); }
     assert.ok(failed > 0, `${failed} of ${affected.length} queries fail after the rename`);
   });
+});
+
+// D1 (TASK-009): the query calls whose text cannot be known statically are frozen at this number. Moving SQL into
+// fragments must keep it static (scripts/static-sql.mjs evaluates the builders), so the number may only go down;
+// lower it here when it does.
+const DYNAMIC_QUERIES = 147;
+test('static SQL: the number of queries the PREPARE check cannot see does not grow', async () => {
+  const { dynamic } = await staticSqlReport();
+  assert.ok(dynamic.length <= DYNAMIC_QUERIES, `${dynamic.length} dynamic queries, frozen at ${DYNAMIC_QUERIES}:\n${dynamic.map(at => `${at.file}:${at.line}`).join('\n')}`);
+  assert.equal(dynamic.length, DYNAMIC_QUERIES, `dynamic queries went down to ${dynamic.length}: lower DYNAMIC_QUERIES`);
 });

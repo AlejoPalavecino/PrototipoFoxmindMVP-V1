@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { assertResourceIdentifiers as ids, resourceEditCommand, assertResourceTurnReady, resourceTurnContent, resourceEditIdentity, resourceEditReplay } from '../application/editorial-policy.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { taughtClassroomExists } from '../../../classrooms/public.ts';
 
 type Row = { id: string; owner_id: string; conversation_id: string; source_turn_id: string; title: string; markdown: string; revision: bigint };
 function fail(code: 'NOT_FOUND' | 'CONFLICT' | 'INVALID_INPUT'): never { throw Object.assign(new Error(code), { code }); }
@@ -11,7 +13,7 @@ async function lockOwner(tx: SqlTransaction, owner: string): Promise<void> {
 }
 const visible = `r.owner_id=$1::uuid AND c.deleted_at IS NULL
   AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.account_role='teacher')
-  AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms a WHERE a.id=c.classroom_id AND a.teacher_id=c.owner_id))`;
+  AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`a`, sql`c.classroom_id`, sql`c.owner_id`, 'any')})`;
 async function read(tx: SqlTransaction, owner: string, id: string, lock = false): Promise<Row | null> {
   const [row] = await tx.query<Row>(`SELECT r.* FROM foxy_resources r JOIN foxy_conversations c ON c.id=r.conversation_id AND c.owner_id=r.owner_id
     WHERE ${visible} AND r.id=$2::uuid ${lock ? 'FOR UPDATE OF r' : ''}`, owner, id);
@@ -25,7 +27,7 @@ export function createFoxyResourceRepository() {
       const [turn] = await tx.query<{ state: string; answer: unknown }>(`SELECT t.state,t.answer FROM foxy_turns t
         JOIN foxy_conversations c ON c.id=t.conversation_id AND c.owner_id=t.owner_id
         WHERE t.owner_id=$1::uuid AND t.conversation_id=$2::uuid AND t.id=$3::uuid AND c.deleted_at IS NULL
-        AND (c.context_kind='GENERAL' OR EXISTS (SELECT 1 FROM classrooms a WHERE a.id=c.classroom_id AND a.teacher_id=c.owner_id)) FOR SHARE OF c,t`, owner, conversationId, turnId);
+        AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`a`, sql`c.classroom_id`, sql`c.owner_id`, 'any')}) FOR SHARE OF c,t`, owner, conversationId, turnId);
       if (!turn) return fail('NOT_FOUND');
       assertResourceTurnReady(turn.state);
       const [existing] = await tx.query<Row>('SELECT * FROM foxy_resources WHERE source_turn_id=$1::uuid', turnId);
