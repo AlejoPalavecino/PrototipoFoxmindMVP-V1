@@ -14,6 +14,8 @@ const messages: Record<string, string> = {
   VALIDATION_ERROR: 'Revisá los datos: nombres de hasta 80 caracteres, correo válido con dominio en minúsculas y contraseña de 16 a 128 caracteres.',
   REQUEST_TOO_LARGE: 'Los datos superan el tamaño permitido.',
   RATE_LIMITED: 'Se alcanzó el límite de intentos. Esperá antes de volver a intentar.',
+  ACCOUNT_DELETION_BLOCKED: 'Tenés aulas activas con estudiantes. Archivalas antes de eliminar tu cuenta.',
+  ACCOUNT_DELETION_PENDING: 'Tu cuenta está en proceso de eliminación. Para conservarla, usá el enlace que te enviamos por correo.',
 };
 export class AccountError extends ClientError {
   constructor(code: string, status: number, retryAfter = 0) {

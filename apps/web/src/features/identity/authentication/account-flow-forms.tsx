@@ -17,7 +17,7 @@ interface FlowProps {
   action: (path: string, fields: Record<string, string>, success: string, method?: string) => Promise<void>;
 }
 export function AccountFlowForms(props: FlowProps) {
-  return <><Login {...props} /><Register {...props} /><Verification {...props} /><Forgot {...props} /><Recover {...props} /></>;
+  return <><Login {...props} /><Register {...props} /><Verification {...props} /><Forgot {...props} /><Recover {...props} /><CancelDeletion {...props} /></>;
 }
 
 function Login({view, session, user, verified, classroomNext, nextAccountHref, locked, busy, hasToken, submit, message, signOut, load, action}: FlowProps) {
@@ -72,6 +72,19 @@ function Recover({view, session, user, verified, classroomNext, nextAccountHref,
             <Button type="submit" className="full-width">{busy ? 'Actualizando contraseña…' : 'Confirmar nueva contraseña'}</Button>
           </fieldset></form> : <p>Para establecer tu contraseña, abrí el enlace original del correo. Si ya lo usaste, iniciá sesión; si venció, pedí uno nuevo.</p>}
           <div className="actions"><Link href="/sign-in">Iniciar sesión</Link><Link href="/forgot-password">Solicitar otro enlace</Link></div>
+        </> : null}
+  </>;
+}
+
+function CancelDeletion({ view, session, locked, busy, hasToken, submit, message }: FlowProps) {
+  const done = Boolean(message && !message.error && !hasToken);
+  return <>
+{session && view === 'cancel-account-deletion' ? <>
+          {hasToken ? <><p>Al continuar se usa el enlace que abriste desde tu correo y tu cuenta vuelve a estar disponible.</p>
+            <form noValidate onSubmit={submit('/auth/account-deletion/cancel', 'Cancelaste la eliminación. Ya podés iniciar sesión con tu cuenta.')}>
+              <Button disabled={locked} type="submit" className="full-width">{busy ? 'Cancelando…' : 'Cancelar la eliminación'}</Button></form></>
+            : done ? null : <p>Para cancelar la eliminación, abrí el enlace original del correo. Si ya lo usaste, iniciá sesión.</p>}
+          <div className="actions"><Link href="/sign-in">Iniciar sesión</Link></div>
         </> : null}
   </>;
 }

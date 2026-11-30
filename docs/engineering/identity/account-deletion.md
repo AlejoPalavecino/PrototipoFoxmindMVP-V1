@@ -47,6 +47,10 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
   - Cada módulo aporta su parte: aulas, Estudio, agenda, comunicación y Foxy. Identidad va última.
   - Una cuenta que queda bloqueada, porque un docente reactivó un aula con alumnos, sigue pendiente y se reintenta.
   - Corre aunque la bandera esté apagada, para cumplir los pedidos que ya se hicieron.
+- **Web:** TASK-003.
+  - Configuración muestra «Eliminar cuenta» (contraseña y `ELIMINAR`) sólo si la web corre con `ACCOUNT_DELETION_ENABLED=true`. Para activarla hay que encender la bandera en la API y en la web.
+  - `/cancel-account-deletion` toma el enlace del fragmento, igual que la verificación de correo, y lo canjea una sola vez.
+  - El proxy de identidad deja pasar sólo esas dos operaciones.
 - **Limpieza de archivos:** TASK-002b. Dos limpiadores borran los bytes fuera de transacción y sirven también fuera del borrado de cuenta:
   - [visuales descartadas](../../../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts): bytes y cuota liberados juntos;
   - [carpetas de Estudio borradas](../../../apps/api/src/modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts): subidas y, después, imágenes.

@@ -7,6 +7,8 @@ const paths: Record<string, readonly string[]> = {
   '/auth/email-verification/confirm': ['POST'], '/auth/email-verification/resend': ['POST'],
   '/auth/password-recovery/request': ['POST'], '/auth/password-recovery/confirm': ['POST'],
   '/account': ['GET', 'PATCH'], '/account/password': ['POST'],
+  // Account deletion (S8, C): the API answers 404 while ACCOUNT_DELETION_ENABLED is off.
+  '/account/deletion': ['POST'], '/auth/account-deletion/cancel': ['POST'],
 };
 const limit = 16_384;
 const securityHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json; charset=utf-8' };

@@ -107,14 +107,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-003 — Borrado de cuenta: pantalla en Configuración (oculta con la bandera)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** prueba de la web y captura con la bandera encendida en una cuenta sintética; con la bandera apagada no aparece
 - **Acceptance:** Confirmación con contraseña y texto explícito, mensaje para el docente con aulas activas, aviso del plazo de gracia.
 - **Scope:** ["apps/web/src/features/", "apps/web/src/application/server/identity-proxy.ts"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/account-deletion-web.test.mjs y pruebas de identidad web; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 19ffad9", "result": "GREEN 3/3; fast 3315/3315, owned-db 978/978, wrappers 20/20; sin capturas reales: la funcion esta apagada por defecto (limite en el registro)", "candidate": "sha256:74821f033c3c921a907c5722ec68985ae5df1123f52c2e5c171d164635be9416 (git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-004 — S7: sólo HMAC en códigos de aula

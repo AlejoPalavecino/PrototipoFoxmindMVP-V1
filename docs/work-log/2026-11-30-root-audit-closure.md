@@ -161,3 +161,30 @@ Sobre `main` `dee6b9e` más el candidato `sha256:74542461d84d205327cdfb22f35f54b
 | `fast` | 3312/3312 |
 | `owned-db` | 978/978 |
 | `wrappers` | 20/20 |
+
+## TASK-003: pantalla en Configuración y página de cancelación
+
+### Qué cambió
+
+- **Configuración:** sección «Eliminar cuenta», con contraseña y confirmación `ELIMINAR`.
+  - Explica los 14 días, qué se borra y qué queda como «Cuenta eliminada». Al docente le dice que archive antes sus aulas con estudiantes.
+  - Se muestra sólo si la web corre con `ACCOUNT_DELETION_ENABLED=true`: `pages/settings.tsx` lo lee del lado del servidor.
+  - Al aceptar el pedido, la pantalla cierra la sesión local y muestra la fecha que devolvió la API.
+- **Página `/cancel-account-deletion`:** nueva vista de cuenta.
+  - `token-capture` la trata como prueba de un solo uso, como la verificación y la recuperación.
+  - `proofViews` reúne las tres vistas, y la pantalla dejó de repetir la lista.
+- **Mensajes nuevos:** `ACCOUNT_DELETION_BLOCKED` y `ACCOUNT_DELETION_PENDING`. Este último aparece en el inicio de sesión de una cuenta en gracia.
+- **Proxy de identidad:** deja pasar sólo `POST /account/deletion` y `POST /auth/account-deletion/cancel`.
+
+### Comprobaciones
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `account-deletion-web` (nueva): el proxy pasa las dos operaciones y sólo con POST; la página de cancelación toma el token del fragmento y lo entrega una sola vez; Configuración oculta la sección sin la bandera y la muestra con ella, con la nota de aulas sólo para docentes; los dos códigos tienen su mensaje | sin rutas, sin vista ni sección | 3/3 |
+| `p3-web-proxy`, `foxmind-3d-flows-account`, `identity-feature`, `brujula-auth-parity`, `expedition-access` | — | en verde |
+
+### Límite
+
+No hay capturas de la pantalla real. La función está apagada por defecto, y verla exige levantar la API y la web con la bandera encendida. Las pruebas cubren la estructura y los estados, no el diseño visual. Cuando se encienda la bandera, conviene revisarla en escritorio y en celular.
+
+Suites de TASK-003 sobre `main` `19ffad9` más el candidato `sha256:74821f033c3c921a907c5722ec68985ae5df1123f52c2e5c171d164635be9416`: `fast` 3315/3315, `owned-db` 978/978 y `wrappers` 20/20. Con esto queda completo el borrado de cuenta (TASK-001 a TASK-003), apagado hasta la revisión legal.

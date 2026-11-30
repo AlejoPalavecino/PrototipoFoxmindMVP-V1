@@ -8,7 +8,7 @@ import { authHref, safeDestination } from '../application/navigation/destination
 import { Button } from '../../../shared-ui/primitives/button';
 import { AccountNavbar } from '../application/navigation/account-navbar';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
-import { accountContent as content, accountScene, type AccountView } from '../features/identity/index';
+import { accountContent as content, accountScene, proofViews, type AccountView } from '../features/identity/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
 
@@ -17,7 +17,7 @@ import { AccountFlowForms } from '../features/identity/index';
 import { AccountProfile } from '../features/identity/index';
 import { AccountSettings } from '../features/identity/index';
 
-export function AccountScreen({ view }: { view: AccountView }) {
+export function AccountScreen({ view, accountDeletion = false }: { view: AccountView; accountDeletion?: boolean }) {
   const router = useRouter();
   const [session, setSession] = useState<AccountSession>();
   const [profile, setProfile] = useState<AccountUser>();
@@ -80,7 +80,7 @@ export function AccountScreen({ view }: { view: AccountView }) {
   useEffect(() => {
     // Cooldowns and notices belong to the current form, not a subsequent route.
     setDeadline(0); setNow(Date.now()); setMessage(undefined);
-    if (view !== 'verify-email' && view !== 'recover-password') {
+    if (!proofViews.includes(view)) {
       token.current = null; tokenView.current = null; setHasToken(false);
     } else if (tokenView.current !== view) {
       // A proof opened for verification must never be offered as a recovery proof.
@@ -91,7 +91,7 @@ export function AccountScreen({ view }: { view: AccountView }) {
   }, [view]);
   useEffect(() => {
     const receiveProof = () => {
-      if ((view !== 'verify-email' && view !== 'recover-password') || window.location.pathname !== `/${view}`) return;
+      if (!proofViews.includes(view) || window.location.pathname !== `/${view}`) return;
       token.current = window.__foxmindTakeToken?.() ?? null;
       tokenView.current = view;
       setHasToken(Boolean(token.current)); setMessage(undefined);
@@ -111,9 +111,15 @@ export function AccountScreen({ view }: { view: AccountView }) {
     if (invalid) { setMessage({ error: true, text: invalid }); return; }
     setBusy(true); setMessage(undefined);
     try {
-      const response = await client.mutate<AccountUser>(path, fields, method);
+      const response = await client.mutate<AccountUser & { deleteAfter?: string }>(path, fields, method);
       if (response.session) setSession(response.session);
       setMessage({ error: false, text: success });
+      if (path === '/account/deletion') {
+        // The API closed every session and cleared the cookie; the account is blocked until the date it returned.
+        setSession({ authenticated: false }); setProfile(undefined);
+        const date = response.result.deleteAfter ? new Date(response.result.deleteAfter).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+        setMessage({ error: false, text: `Pediste eliminar tu cuenta${date ? `. Se eliminará el ${date}` : ''}. Te enviamos un correo con un enlace para cancelar el pedido.` });
+      }
       if (path === '/auth/login') {
         const next = response.session ?? await client.session();
         setSession(next);
@@ -127,7 +133,7 @@ export function AccountScreen({ view }: { view: AccountView }) {
       } else if (path === '/account') {
         setProfile(response.result);
         setFirstName(response.result.firstName); setLastName(response.result.lastName);
-      } else if (path.endsWith('/confirm')) {
+      } else if (path.endsWith('/confirm') || path.endsWith('/cancel')) {
         token.current = null; setHasToken(false);
         if (path.includes('password-recovery')) setSession({ authenticated: false });
       }
@@ -151,7 +157,10 @@ export function AccountScreen({ view }: { view: AccountView }) {
       if (path === '/auth/register' && data.accountRole !== 'teacher' && data.accountRole !== 'student') {
         setMessage({ error: true, text: 'Elegí docente o estudiante para tu cuenta.' }); return;
       }
-      if (path.endsWith('/confirm')) {
+      if (path === '/account/deletion' && data.confirmation !== 'ELIMINAR') {
+        setMessage({ error: true, text: 'Escribí ELIMINAR, en mayúsculas, para confirmar.' }); return;
+      }
+      if (path.endsWith('/confirm') || path.endsWith('/cancel')) {
         if (!token.current) { setMessage({ error: true, text: 'Abrí el enlace original del correo para continuar.' }); return; }
         data.token = token.current;
       }
@@ -221,7 +230,7 @@ export function AccountScreen({ view }: { view: AccountView }) {
         </> : null}
         {session && !loading && view === 'settings' ? !verified ? <div className="state"><h2>{user ? 'Primero verifica tu correo' : 'Inicia sesión para ver Configuración'}</h2>
           <Link className="button button-primary" href={user ? nextAccountHref('verify-email') : authHref('sign-in', '/settings')}>{user ? 'Verificar correo' : 'Iniciar sesión'}</Link></div>
-          : <AccountSettings user={user!} locked={locked} busy={busy} submit={submit} signOut={signOut} /> : null}
+          : <AccountSettings user={user!} locked={locked} busy={busy} submit={submit} signOut={signOut} accountDeletion={accountDeletion} /> : null}
       </section>
       <footer className="page-footer">FoxMind · Enseñar y aprender, en un mismo lugar.</footer>
     </main>
