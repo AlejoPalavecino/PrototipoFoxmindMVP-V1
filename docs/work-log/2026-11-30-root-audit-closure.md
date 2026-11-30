@@ -133,3 +133,31 @@ Sobre `main` `d313b89` más el candidato `sha256:1418e930454e7d1b449d41306f88207
 | `wrappers` | 20/20 |
 
 TASK-002 sigue en curso: falta 002b, los limpiadores de bytes.
+
+## TASK-002b: limpiadores de bytes
+
+- **Visuales:** [foxy-private-asset-cleanup](../../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts).
+  - Toma las visuales `DISCARDED` sin `blob_deleted_at` y sin un *lease* vigente.
+  - Borra la clave fuera de transacción. Después registra, en una transacción corta, `blob_deleted_at`, `quota_released_at` y `charge_bytes=0`, la transición que el disparador de visuales ya preveía. Eso libera la cuota del dueño, que es la suma de `charge_bytes`.
+  - Lo programa `foxy-runtime` con el ciclo de `FileCleanupWorker`, cada 60 s.
+- **Estudio:** [deleted-folder-cleanup](../../apps/api/src/modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts).
+  - Las subidas de carpetas `DELETED`: primero la clave, después la fila.
+  - Las imágenes guardan los bytes en la propia fila, así que se borran con una sentencia acotada.
+  - Corre en el intervalo que `study-runtime` ya tenía para los adjuntos.
+- Los dos sirven también fuera del borrado de cuenta: hasta ahora una visual descartada o una carpeta borrada por su dueño dejaban sus bytes para siempre.
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `byte-cleaners-database` (nueva). Visual descartada: bytes y cuota liberados juntos. Una con fallo de almacenamiento queda y se reintenta. Una con *lease* vigente y una viva no se tocan. Carpeta borrada: subida e imagen fuera. Carpeta activa: intacta | módulos inexistentes | 1/1 |
+
+### Suites de TASK-002b
+
+La primera corrida de `fast` falló en `study-runtime`: su base falsa no tiene `$transaction`, así que el limpiador nuevo avisaba y ese aviso extra rompía la comparación exacta de avisos. Se agregó un doble del limpiador en el fixture (REQ-013) y se relanzaron las tres suites.
+
+Sobre `main` `dee6b9e` más el candidato `sha256:74542461d84d205327cdfb22f35f54b6cd86baa3688fa803ef13a65fce15e992`:
+
+| Suite | Resultado |
+| --- | --- |
+| `fast` | 3312/3312 |
+| `owned-db` | 978/978 |
+| `wrappers` | 20/20 |

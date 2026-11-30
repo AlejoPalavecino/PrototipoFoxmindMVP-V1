@@ -47,7 +47,9 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
   - Cada módulo aporta su parte: aulas, Estudio, agenda, comunicación y Foxy. Identidad va última.
   - Una cuenta que queda bloqueada, porque un docente reactivó un aula con alumnos, sigue pendiente y se reintenta.
   - Corre aunque la bandera esté apagada, para cumplir los pedidos que ya se hicieron.
-- **Limpieza de archivos:** los limpiadores de visuales descartadas y de archivos de Estudio son TASK-002b. Hasta que existan, los bytes de esas dos áreas quedan en el almacenamiento.
+- **Limpieza de archivos:** TASK-002b. Dos limpiadores borran los bytes fuera de transacción y sirven también fuera del borrado de cuenta:
+  - [visuales descartadas](../../../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts): bytes y cuota liberados juntos;
+  - [carpetas de Estudio borradas](../../../apps/api/src/modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts): subidas y, después, imágenes.
 
 ## Decisiones del usuario (2026-11-30)
 

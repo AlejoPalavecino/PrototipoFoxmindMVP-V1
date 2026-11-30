@@ -38,6 +38,8 @@ import { createFoxyPublicationCompletion } from './foxy-service-factories.ts';
 import { createFoxyPublicationWorker } from '../modules/foxy/publications/infrastructure/publication-worker.ts';
 import { createFoxyPdfRenderer } from '../modules/foxy/publications/infrastructure/pdf-worker.ts';
 import { createFoxyPublicationCleanup } from '../modules/foxy/publications/infrastructure/publication-cleanup.ts';
+import { cleanDiscardedVisuals } from '../modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts';
+import { FileCleanupWorker } from '../modules/files/custody/infrastructure/cleanup-worker.ts';
 import { createFoxyVisualRuntime, type VisualConfiguration, type VisualProviders, type VisualBudgetLimits } from './foxy-visual-runtime.ts';
 
 export const FOXY_RUNTIME = Symbol('FOXY_RUNTIME');
@@ -93,6 +95,11 @@ function maintenance(database: SqlDatabase) {
 export function createFoxyRuntime(options: Options) {
   if (!options.storage || typeof options.storage.remove !== 'function') throw Object.assign(new Error('SERVICE_UNAVAILABLE'), { code: 'SERVICE_UNAVAILABLE' });
   const cleanup = createFoxyPublicationCleanup({ database: options.database, storage: options.storage, onError: () => console.warn('Foxy publication cleanup unavailable') });
+  // Bytes of discarded private visuals (REQ-014); short transactions, storage calls outside them.
+  const storage = options.storage;
+  const visualCleanup = new FileCleanupWorker({ cleanup: limit => cleanDiscardedVisuals(work => options.database.$transaction(
+    raw => work({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 }), storage, limit) },
+    60000, () => console.warn('Foxy visual cleanup unavailable'));
   const uow = createFoxyUnitOfWork(options), conversations = createFoxyConversationRepository(), turns = createFoxyTurnRepository();
   const visual = options.visualConfiguration && options.visualProviders && options.visualBudgetLimits
     ? createFoxyVisualRuntime({ database: options.database, fileOperations: options.fileOperations, uow, conversations, configuration: options.visualConfiguration,
@@ -117,9 +124,9 @@ export function createFoxyRuntime(options: Options) {
       confirmations: createFoxyPublicationConfirmationRepository({ library: { publish: options.fileOperations.publishMaterial } }) }),
     capabilities: (request: unknown) => uow.run(request, false, async () => ({ textGeneration: { enabled },
       imageGeneration: { enabled: visual?.gates.IMAGE ?? false }, diagramGeneration: { enabled: visual?.gates.DIAGRAM ?? false } })) };
-  return { services, worker, publicationWorker, visualWorker: visual?.worker ?? null, onModuleInit: () => { lifecycle.onModuleInit(); publicationWorker.onModuleInit(); cleanup.onModuleInit(); visual?.worker.onModuleInit(); },
+  return { services, worker, publicationWorker, visualWorker: visual?.worker ?? null, onModuleInit: () => { lifecycle.onModuleInit(); publicationWorker.onModuleInit(); cleanup.onModuleInit(); visualCleanup.onModuleInit(); visual?.worker.onModuleInit(); },
     onModuleDestroy: async () => {
-      const results = await Promise.allSettled([...([lifecycle, publicationWorker, cleanup].map(item => Promise.resolve().then(() => item.onModuleDestroy()))), ...(visual ? [visual.close()] : [])]);
+      const results = await Promise.allSettled([...([lifecycle, publicationWorker, cleanup, visualCleanup].map(item => Promise.resolve().then(() => item.onModuleDestroy()))), ...(visual ? [visual.close()] : [])]);
       const failure = results.find(result => result.status === 'rejected'); if (failure?.status === 'rejected') throw failure.reason;
     } };
 }

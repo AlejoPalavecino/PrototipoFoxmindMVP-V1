@@ -32,6 +32,8 @@ function fixture(t) {
       generateDevelopmentFeedback(practice, answers, sources, provider) { return provider.generate({ practice, answers, sources }); },
     },
     '../modules/study/generation/infrastructure/providers/study-adapter.ts': { createGeminiStudyProvider(...args) { captures.gemini = args; return { async generate(input) { return { synthetic: input }; } }; } },
+    // REQ-001 of odd/tasks/audit-closure.md: the deleted-folder cleaner runs after the attachment cleanup.
+    '../modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts': { async cleanDeletedFolderBytes() { calls.push(['folder-cleanup']); return { deleted: 0, failed: 0 }; } },
     '../modules/identity/accounts/presentation/transport.ts': { readSessionCookie(cookie) { calls.push(['cookie', cookie]); return cookie ? { verifier: 'synthetic-verifier' } : {}; } },
   } });
   t.after(async () => { for (const runtime of runtimes) await runtime.close(); });

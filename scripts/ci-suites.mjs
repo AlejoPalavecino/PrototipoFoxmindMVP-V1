@@ -160,6 +160,7 @@ export const suites = {
     'tests/database-backup-restore.test.mjs',
     'tests/classroom-code-digest-database.test.mjs',
     'tests/data-retention-database.test.mjs',
+    'tests/byte-cleaners-database.test.mjs',
     'tests/account-erasure-database.test.mjs',
     'tests/foxy-conversation-retention-database.test.mjs',
     'tests/ai-study-profile-database.test.mjs',

@@ -90,7 +90,7 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-002 — Borrado de cuenta: anonimización y purga al vencer la gracia
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-013, REQ-014
@@ -103,7 +103,7 @@ Correcciones de la revisión previa al primer corte:
   - Facturación conservada.
   - Incluye el limpiador de visuales descartadas (REQ-014).
 - **Scope:** ["apps/api/src/modules/identity/", "apps/api/src/bootstrap/", "tests/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "tests/account-erasure-database.test.mjs (por Prisma) y tests/byte-cleaners-database.test.mjs; run-complete-suite fast, owned-db, wrappers con Node 24.22.3", "result": "002a en dee6b9e (fast 3312, owned-db 977, wrappers 20); 002b: RED con modulos inexistentes, GREEN 1/1; primera corrida de fast fallo por el doble de study-runtime y se corrigio; fast 3312/3312, owned-db 978/978, wrappers 20/20", "candidate": "sha256:74542461d84d205327cdfb22f35f54b6cd86baa3688fa803ef13a65fce15e992 (002b; git diff --binary HEAD -- apps tests scripts src)"}
 - **Blocker:** none
 
 ### TASK-003 — Borrado de cuenta: pantalla en Configuración (oculta con la bandera)
