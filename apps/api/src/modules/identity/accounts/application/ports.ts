@@ -18,7 +18,7 @@ export interface IdentitySecurityConfiguration {
 export interface IdentityApplicationConfiguration { readonly security: IdentitySecurityConfiguration }
 export interface AdmissionBucket { readonly action: RateAction; readonly namespace: 'ip' | 'identifier' | 'identifier-ip' | 'session'; readonly subject: string; readonly budget: Budget }
 export interface PasswordHasher { hash(password: string): Promise<string>; verify(password: string, hash: string): Promise<boolean>; dummyCheck(password: string): Promise<boolean> }
-export type AccountTokenPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET';
+export type AccountTokenPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'ACCOUNT_DELETION_CANCEL';
 export interface TokenCodec { generateVerifier(): string; randomUUID(): string; sessionTokenDigest(raw: unknown): string; accountTokenDigest(purpose: AccountTokenPurpose, raw: unknown): string }
 export interface AccountTokenRecord { id: string; user_id: string; purpose: AccountTokenPurpose; token_hash: string; created_at: Date; expires_at: Date; consumed_at: Date | null; invalidated_at: Date | null }
 export interface IdentitySessionRecord { id: string; user_id: string; token_hash: string; created_at: Date; last_seen_at: Date; expires_at: Date; revoked_at: Date | null }
@@ -61,6 +61,17 @@ export interface IdentityStorePort {
   /** Clears the account's per-identifier attempt buckets; only after proof of ownership, in the caller's transaction. */
   /** Also clears the identifier+address bucket of `ip`; other addresses keep theirs until their window ends. */
   releaseIdentifierBuckets(tx: IdentityTransactionPort, config: IdentitySecurityConfiguration, actions: readonly RateAction[], canonical: string, ip: string): Promise<void>;
+  deletionState(tx: IdentityTransactionPort, userId: string): Promise<{ requestedAt: Date | null; deletedAt: Date | null }>;
+  markDeletionRequested(tx: IdentityTransactionPort, userId: string): Promise<Date | null>;
+  cancelDeletion(tx: IdentityTransactionPort, userId: string): Promise<boolean>;
+}
+/**
+ * Account deletion (S8, C), behind a flag that starts disabled. `prepare` runs under the user lock in the request
+ * transaction: for a teacher it rejects active classrooms with members and archives the empty active ones.
+ */
+export interface AccountDeletionPorts {
+  readonly enabled: boolean;
+  prepare(tx: IdentityTransactionPort, user: { readonly id: string; readonly accountRole: string }): Promise<'READY' | 'BLOCKED'>;
 }
 export interface AccountMailInput { jobId: string; tokenId: string; userId: string; purpose: AccountTokenPurpose; expiresAt: string; rawToken: string }
 export interface AccountMailOutbox {
@@ -72,4 +83,5 @@ export interface IdentityApplicationDependencies {
   readonly tokens: TokenCodec;
   readonly mailOutbox: AccountMailOutbox;
   readonly validateMailbox: ValidateMailbox;
+  readonly accountDeletion?: AccountDeletionPorts;
 }

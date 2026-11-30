@@ -27,3 +27,62 @@ El usuario pidió las preguntas que faltaban para terminar la auditoría. Contes
 - **Publicación:** commit y push a `main` corte por corte, con las tres suites en verde.
 
 El plan está en el tablero [audit-closure](../../odd/tasks/audit-closure.md).
+
+## Respuestas finales y revisión previa
+
+La revisión del plan encontró cuatro puntos que cambiaban lo preguntado, y el usuario los decidió:
+
+- vaciar el contenido de las conversaciones de Foxy que sostienen material publicado;
+- crear un limpiador de los archivos de visuales descartadas;
+- archivar las aulas activas vacías al pedir el borrado;
+- verificar el SQL fijo con `PREPARE`, porque los tipos generados no cubren el texto SQL.
+
+Las correcciones de la revisión están en el diseño del [tablero](../../odd/tasks/audit-closure.md).
+
+## TASK-001: pedido, gracia y bloqueo
+
+### Qué cambió
+
+- **Migración [202611300001](../../prisma/migrations/202611300001_account_deletion/migration.sql):**
+  - valor `ACCOUNT_DELETION_CANCEL` del enum `TokenPurpose`;
+  - `users.deletion_requested_at` y `users.deleted_at`;
+  - un `CHECK` de orden entre las dos fechas, agregado con `NOT VALID` y `VALIDATE`;
+  - un índice parcial de las cuentas pendientes.
+- **Identidad:**
+  - `requestAccountDeletion` y `cancelAccountDeletion`;
+  - el inicio de sesión responde `ACCOUNT_DELETION_PENDING` sólo después de probar la contraseña;
+  - la recuperación de una cuenta pendiente toma el camino del correo desconocido;
+  - `authenticateSession` descarta las cuentas pendientes;
+  - la persistencia nueva está en SQL plano (`deletionState`, `markDeletionRequested`, `cancelDeletion`), y el token de cancelación tiene su propia rama en `consumeToken`.
+- **Correo:**
+  - tercer propósito en el sobre cifrado, el trabajador, el servicio SMTP y las plantillas;
+  - el mensaje dice que la cuenta quedó bloqueada y que se elimina en 14 días;
+  - el enlace es `/cancel-account-deletion#token=…`.
+- **Aulas:** [account-deletion](../../apps/api/src/modules/classrooms/memberships/infrastructure/account-deletion.ts), que `bootstrap` arma desde `identity-runtime`, bloquea al docente con aulas activas que tienen miembros y archiva las activas vacías.
+- **Bandera:** `ACCOUNT_DELETION_ENABLED` (`true` o `false`; cualquier otro valor es configuración inválida). Por defecto está apagada, y con ella apagada las dos rutas responden 404.
+- **Contrato [accounts-sessions](../api/accounts-sessions.openapi.json):**
+  - dos operaciones con `x-implementation-status: implemented-behind-flag` y `x-feature-flag`;
+  - los códigos `ACCOUNT_DELETION_BLOCKED` y `ACCOUNT_DELETION_PENDING`, este último también en el 403 del inicio de sesión;
+  - `p31-contracts` acepta el estado nuevo y cuenta 14 operaciones.
+- **Envoltorio [test-p33-account-deletion](../../scripts/test-p33-account-deletion.mjs):** base aislada y Mailpit propios, registrado en `ci-suites`, el inventario y las rutas (775 pruebas en 24 rutas).
+
+### Comprobaciones
+
+| Prueba | RED (código anterior) | GREEN |
+| --- | --- | --- |
+| `p33-account-deletion` (4 casos): con la bandera apagada no hay rutas; el pedido prueba la contraseña y la confirmación, cierra sesiones, deja 14 días, bloquea el inicio de sesión y la recuperación y encola el correo; el enlace que llega a Mailpit, con su asunto y su fragmento, cancela una sola vez; un docente con un aula ocupada queda bloqueado sin cambios, y las aulas activas vacías se archivan | 4/4 fallan | 4/4 |
+| `p31-contracts` | — | 9/9 |
+
+La primera versión buscaba el trabajo de correo por `payload->>'tokenId'`, y el trabajador ya lo había enviado y vaciado. Se corrigió para buscarlo por su clave de deduplicación.
+
+### Suites de TASK-001
+
+La primera corrida de `fast` falló en `runtime.test.mjs`: su doble del almacén no tenía `deletionState`. Es el caso que prevé REQ-013, un doble que cambia con la forma del puerto. Se completó el doble y se relanzaron las tres suites.
+
+Suites sobre `main` `81d406b` más el candidato `sha256:97587c3838bd0b5d799415be0001db873d0e86720cefa18a2daf9de6c95906e3`. El hash no incluye `prisma/`, donde está la migración, que forma parte del commit.
+
+| Suite | Resultado |
+| --- | --- |
+| `fast` | 3312/3312 |
+| `owned-db` | 976/976 |
+| `wrappers` | 20/20, con el envoltorio nuevo |

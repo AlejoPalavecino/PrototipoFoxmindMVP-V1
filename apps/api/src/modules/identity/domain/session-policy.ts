@@ -6,6 +6,8 @@ export const IDENTITY_POLICY = Object.freeze({
   verificationTtlSeconds: 3600,
   recoveryTtlSeconds: 900,
   resendMinimumSeconds: 60,
+  /** Account deletion grace (S8, C): the account stays blocked and cancellable for 14 days. */
+  accountDeletionGraceSeconds: 14 * 86400,
   bodyLimitBytes: 16384,
 });
 export interface SessionWindow {

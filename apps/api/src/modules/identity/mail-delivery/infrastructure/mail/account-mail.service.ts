@@ -89,7 +89,11 @@ export class AccountMailService {
     return this.send("recovery", input);
   }
 
-  private async send(purpose: "verification" | "recovery", input: AccountMailInput): Promise<MailAcceptance> {
+  async sendDeletionCancel(input: AccountMailInput): Promise<MailAcceptance> {
+    return this.send("deletion", input);
+  }
+
+  private async send(purpose: "verification" | "recovery" | "deletion", input: AccountMailInput): Promise<MailAcceptance> {
     // Copy validated primitives before any asynchronous boundary. Caller-supplied
     // headers, attachments, cc/bcc, envelope or transport fields are never spread.
     const { to, token } = validateInput(input);
@@ -100,7 +104,7 @@ export class AccountMailService {
     finally { this.pending.delete(operation); }
   }
 
-  private async submit(purpose: "verification" | "recovery", to: string, token: string): Promise<MailAcceptance> {
+  private async submit(purpose: "verification" | "recovery" | "deletion", to: string, token: string): Promise<MailAcceptance> {
     try {
       const result = await this.transport.sendMail({
         from: { address: SENDER, name: "" },

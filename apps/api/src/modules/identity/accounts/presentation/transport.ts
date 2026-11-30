@@ -13,6 +13,8 @@ import { sendJson } from '../../../../platform/http/json-response.ts';
 const implemented = new Set(['GET /auth/session', 'GET /auth/csrf', 'POST /auth/login', 'POST /auth/logout', 'POST /auth/register', 'GET /account', 'PATCH /account',
   'POST /auth/email-verification/confirm', 'POST /auth/email-verification/resend',
   'POST /auth/password-recovery/request', 'POST /auth/password-recovery/confirm', 'POST /account/password']);
+// Account deletion (S8, C): these routes exist only while the flag is on; otherwise the request falls through to 404.
+const deletionRoutes = new Set(['POST /account/deletion', 'POST /auth/account-deletion/cancel']);
 /** Reads only the session cookie name of this configuration: with Secure cookies an unprefixed one is ignored. */
 export function readSessionCookie(header: string | undefined, config: Pick<IdentitySecurityConfiguration, 'secureCookies'>):
   { present: boolean; verifier: string | null } {
@@ -56,7 +58,7 @@ export function installIdentityTransport(app: INestApplication, runtime: Identit
     const path = request.url?.split('?')[0];
     if (!path?.startsWith('/api/v1')) { next(); return; }
     const route = `${request.method} ${path.slice('/api/v1'.length)}`;
-    if (!implemented.has(route)) { next(); return; }
+    if (!implemented.has(route) && !(deletionRoutes.has(route) && runtime.accountDeletionEnabled)) { next(); return; }
     const requestId = randomUUID();
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -99,6 +101,13 @@ export function installIdentityTransport(app: INestApplication, runtime: Identit
           const rotation = await runtime.changePassword(body, ip, context);
           response.setHeader('Set-Cookie', sessionCookie(config, rotation.verifier, rotation.expiresAt.getTime(), Math.max(Date.now(), rotation.now.getTime())));
           json(response, 204);
+        } else if (route === 'POST /account/deletion') {
+          const scheduled = await runtime.requestAccountDeletion(body, ip, context);
+          response.setHeader('Set-Cookie', clearSessionCookie(config));
+          json(response, 202, { status: 'scheduled', deleteAfter: scheduled.deleteAfter.toISOString() });
+        } else if (route === 'POST /auth/account-deletion/cancel') {
+          await runtime.cancelAccountDeletion(body, ip);
+          json(response, 200, { status: 'cancelled' });
         } else if (route === 'PATCH /account') {
           json(response, 200, await runtime.profile(context, ip, body));
         } else {

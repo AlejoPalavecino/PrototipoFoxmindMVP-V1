@@ -17,7 +17,7 @@ type SessionRow = User & {
 export async function authenticateSession(tx: SessionQuery, verifier: string): Promise<AuthenticatedContext | null> {
   const [row] = await tx.query<SessionRow>(`SELECT u.*,s.id AS session_id,s.expires_at AS session_expires_at,
     s.last_seen_at AS session_last_seen_at,s.revoked_at AS session_revoked_at
-    FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1`, sessionTokenDigest(verifier));
+    FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND u.deletion_requested_at IS NULL`, sessionTokenDigest(verifier));
   if (!row || row.session_revoked_at) return null;
   // Read the database clock after locating the session; a prior lock wait must never extend its lifetime.
   const [{ now }] = await tx.query<{ now: Date }>('SELECT clock_timestamp() AS now');

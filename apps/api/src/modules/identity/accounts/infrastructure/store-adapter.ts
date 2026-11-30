@@ -27,6 +27,9 @@ export function createIdentityStoreAdapter(store: IdentityStore) {
     recoveryMarker: (tx, id, action, key) => store.recoveryMarker(transactionOf(tx), id, action, key),
     acceptRecovery: (tx, now, action, key) => store.acceptRecovery(transactionOf(tx), now, action, key),
     releaseIdentifierBuckets: (tx, config, actions, canonical, ip) => store.releaseIdentifierBuckets(transactionOf(tx), config, actions, canonical, ip),
+    deletionState: (tx, userId) => store.deletionState(transactionOf(tx), userId),
+    markDeletionRequested: (tx, userId) => store.markDeletionRequested(transactionOf(tx), userId),
+    cancelDeletion: (tx, userId) => store.cancelDeletion(transactionOf(tx), userId),
   };
   return { store: application, transactionOf };
 }

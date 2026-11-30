@@ -79,14 +79,14 @@ Correcciones de la revisión previa al primer corte:
 ## Tasks
 
 ### TASK-001 — Borrado de cuenta: pedido, gracia y bloqueo (bandera apagada)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-013
 - **Verification:** pruebas de identidad con base propia: pedido con contraseña y confirmación; rechazo con aulas activas con alumnos; inicio de sesión bloqueado durante la gracia; cancelación por enlace; 404 con la bandera apagada
 - **Acceptance:** Migración aditiva (`users.deleted_at`, `users.deletion_requested_at`) y token de cancelación en `account_tokens`. Correo con el enlace de cancelación. Sesiones cerradas al pedir.
 - **Scope:** ["prisma/", "apps/api/src/modules/identity/", "docs/api/accounts-sessions.openapi.json", "docs/engineering/identity/"]
-- **Evidence:** pending
+- **Evidence:** {"command": "scripts/test-p33-account-deletion.mjs --group=all; tests/p31-contracts.test.mjs; run-complete-suite fast, owned-db, wrappers con Node 24.22.3 sobre main 81d406b", "result": "RED: 4/4 fallan con el codigo anterior; GREEN: 4/4 con el correo real en Mailpit, contrato 9/9; la primera corrida de fast fallo por un doble sin deletionState y se corrigio; fast 3312/3312, owned-db 976/976, wrappers 20/20", "candidate": "sha256:97587c3838bd0b5d799415be0001db873d0e86720cefa18a2daf9de6c95906e3 (git diff --binary HEAD -- apps tests scripts src, con los archivos nuevos; la migracion esta en prisma/)"}
 - **Blocker:** none
 
 ### TASK-002 — Borrado de cuenta: anonimización y purga al vencer la gracia

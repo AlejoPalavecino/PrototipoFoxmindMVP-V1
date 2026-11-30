@@ -208,6 +208,7 @@ const allowedWrappers = new Set([
   'scripts/test-p33-registration-profile.mjs', 'scripts/test-p33-verification.mjs',
   'scripts/test-p33-recovery.mjs', 'scripts/test-p33-password-change.mjs',
   'scripts/test-p33-mail-cancellation.mjs', 'scripts/test-p33-identity-http.mjs', 'scripts/test-p33-outbox.mjs',
+  'scripts/test-p33-account-deletion.mjs',
 ]);
 const requiredWrappers = new Map([
   ['tests/database.test.mjs', 'scripts/test-database.mjs'],
@@ -220,12 +221,14 @@ const requiredWrappers = new Map([
   ['tests/p33-mail-deadline.test.mjs', 'scripts/test-p33-mail-cancellation.mjs'],
   ['tests/p33-identity-http.test.mjs', 'scripts/test-p33-identity-http.mjs'],
   ['tests/p33-account-mail-outbox.test.mjs', 'scripts/test-p33-outbox.mjs'],
+  ['tests/p33-account-deletion.test.mjs', 'scripts/test-p33-account-deletion.mjs'],
 ]);
 const groupedWrappers = new Map([
   ['registration-profile', ['registration', 'account', 'sessions', 'lifecycle']],
   ['verification', ['confirm', 'resend']],
   ['recovery', ['request', 'issuance', 'confirm']],
   ['password-change', ['core', 'guards', 'ip', 'races']],
+  ['account-deletion', ['all']],
 ]);
 function validateGroups(entries, routes) {
   const errors = [];

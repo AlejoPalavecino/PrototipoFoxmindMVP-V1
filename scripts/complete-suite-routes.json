@@ -844,6 +844,18 @@
     ]
   },
   {
+    "id": "wrapper-p33-account-deletion",
+    "kind": "wrapper",
+    "files": [
+      "tests/p33-account-deletion.test.mjs"
+    ],
+    "command": [
+      "node",
+      "scripts/test-p33-account-deletion.mjs",
+      "--group=all"
+    ]
+  },
+  {
     "id": "wrapper-p33-account-mail-outbox",
     "kind": "wrapper",
     "files": [

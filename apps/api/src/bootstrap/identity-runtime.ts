@@ -10,6 +10,7 @@ import { enqueueAccountMail, cancelAccountMailForToken } from '../modules/identi
 import { generateVerifier, sessionTokenDigest, accountTokenDigest } from '../modules/identity/accounts/infrastructure/security/verifiers.ts';
 import type { PasswordService } from '../modules/identity/accounts/infrastructure/security/passwords.ts';
 import { validateMailbox } from '../modules/identity/mail-delivery/infrastructure/mail/mailbox.ts';
+import { prepareClassroomsForAccountDeletion } from '../modules/classrooms/memberships/infrastructure/account-deletion.ts';
 
 /** Compatibility constructor and explicit host composition; all account decisions live in application. */
 export class IdentityRuntime extends ApplicationRuntime {
@@ -24,6 +25,13 @@ export class IdentityRuntime extends ApplicationRuntime {
       mailOutbox: {
         async enqueue(tx, input) { await enqueueAccountMail(adapter.transactionOf(tx), configuration.outbox, input); },
         async cancel(tx, tokenId) { await cancelAccountMailForToken(adapter.transactionOf(tx), tokenId); },
+      },
+      accountDeletion: {
+        enabled: configuration.accountDeletion?.enabled === true,
+        prepare(tx, user) {
+          const raw = adapter.transactionOf(tx);
+          return prepareClassroomsForAccountDeletion({ query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) }, user);
+        },
       },
     }, ports);
     this.mail = new IdentityMailLifecycle(configuration, store);

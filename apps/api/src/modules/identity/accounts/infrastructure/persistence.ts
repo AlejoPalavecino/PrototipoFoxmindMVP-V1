@@ -132,7 +132,11 @@ export class IdentityStore {
     return await tx.$executeRaw`UPDATE account_action_controls SET last_requested_at=${now},
         window_started_at=${now},request_count=1,updated_at=${now} WHERE action=${action} AND subject_key=${key}`;
   }
-  async consumeToken(tx: IdentityTransaction, snapshot: { id: string; user_id: string }, digest: string, purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET') {
+  async consumeToken(tx: IdentityTransaction, snapshot: { id: string; user_id: string }, digest: string, purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'ACCOUNT_DELETION_CANCEL') {
+    if (purpose === 'ACCOUNT_DELETION_CANCEL') { return await tx.$queryRaw<{ id: string }[]>`UPDATE account_tokens SET consumed_at=clock_timestamp()
+        WHERE id=${snapshot.id}::uuid AND user_id=${snapshot.user_id}::uuid
+          AND purpose='ACCOUNT_DELETION_CANCEL' AND token_hash=${digest} AND expires_at>clock_timestamp()
+          AND consumed_at IS NULL AND invalidated_at IS NULL RETURNING id`; }
     if (purpose === 'EMAIL_VERIFICATION') { return await tx.$queryRaw<{ id: string }[]>`UPDATE account_tokens SET consumed_at=clock_timestamp()
         WHERE id=${snapshot.id}::uuid AND user_id=${snapshot.user_id}::uuid
           AND purpose='EMAIL_VERIFICATION' AND token_hash=${digest}
@@ -141,5 +145,24 @@ export class IdentityStore {
         WHERE id=${snapshot.id}::uuid AND user_id=${snapshot.user_id}::uuid
           AND purpose='PASSWORD_RESET' AND token_hash=${digest} AND expires_at>clock_timestamp()
           AND consumed_at IS NULL AND invalidated_at IS NULL RETURNING id`;
+  }
+  /** Account deletion (S8, C): whether the account asked to be deleted or already was. Plain SQL, read under the caller's lock. */
+  async deletionState(tx: IdentityTransaction, userId: string): Promise<{ requestedAt: Date | null; deletedAt: Date | null }> {
+    const [row] = await tx.$queryRaw<{ deletion_requested_at: Date | null; deleted_at: Date | null }[]>`
+      SELECT deletion_requested_at,deleted_at FROM users WHERE id=${userId}::uuid`;
+    return { requestedAt: row?.deletion_requested_at ?? null, deletedAt: row?.deleted_at ?? null };
+  }
+  /** Starts the grace period once; returns its start, or null when the account already asked or no longer exists. */
+  async markDeletionRequested(tx: IdentityTransaction, userId: string): Promise<Date | null> {
+    const [row] = await tx.$queryRaw<{ deletion_requested_at: Date }[]>`UPDATE users SET deletion_requested_at=clock_timestamp(),
+        updated_at=clock_timestamp() WHERE id=${userId}::uuid AND deletion_requested_at IS NULL AND deleted_at IS NULL
+        RETURNING deletion_requested_at`;
+    return row?.deletion_requested_at ?? null;
+  }
+  /** Ends the grace period while the account still exists; false once the purge anonymized it. */
+  async cancelDeletion(tx: IdentityTransaction, userId: string): Promise<boolean> {
+    const rows = await tx.$queryRaw<{ id: string }[]>`UPDATE users SET deletion_requested_at=NULL,updated_at=clock_timestamp()
+        WHERE id=${userId}::uuid AND deletion_requested_at IS NOT NULL AND deleted_at IS NULL RETURNING id`;
+    return rows.length === 1;
   }
 }

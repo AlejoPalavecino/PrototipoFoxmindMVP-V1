@@ -563,6 +563,7 @@
     "tests/p33-mailbox-flow.test.mjs",
     "tests/p33-mailbox.test.mjs",
     "tests/p33-outbox-runner.test.mjs",
+    "tests/p33-account-deletion.test.mjs",
     "tests/p33-password-change.test.mjs",
     "tests/p33-recovery-runner.test.mjs",
     "tests/p33-recovery.test.mjs",

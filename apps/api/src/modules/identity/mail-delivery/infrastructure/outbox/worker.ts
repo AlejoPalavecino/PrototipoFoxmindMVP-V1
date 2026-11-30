@@ -113,7 +113,9 @@ export async function runOnce(db: OutboxDatabase, ring: OutboxKeyring, sender: A
       try {
         const response = b.purpose === 'EMAIL_VERIFICATION'
           ? await sender.sendVerification({ to: token.email, token: rawToken })
-          : await sender.sendRecovery({ to: token.email, token: rawToken });
+          : b.purpose === 'ACCOUNT_DELETION_CANCEL'
+            ? await sender.sendDeletionCancel({ to: token.email, token: rawToken })
+            : await sender.sendRecovery({ to: token.email, token: rawToken });
         accepted = response?.status === 'accepted';
       } catch { /* Do not retain sender errors or rejected inputs. */ }
       if (accepted) return result(await finish(db, job, true, null) ? 'accepted' : 'lease-lost');

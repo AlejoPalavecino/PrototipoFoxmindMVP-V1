@@ -11,6 +11,7 @@ datasource db {
 enum TokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  ACCOUNT_DELETION_CANCEL
 }
 
 enum EntryMethod {
@@ -127,6 +128,8 @@ model User {
   avatar_key            String             @default("initials")
   password_hash         String
   email_verified_at     DateTime?          @db.Timestamptz(6)
+  deletion_requested_at DateTime?          @db.Timestamptz(6)
+  deleted_at            DateTime?          @db.Timestamptz(6)
   sessions              Session[]          @relation("Session_user_id")
   tokens                AccountToken[]     @relation("AccountToken_user_id")
   classroom_drafts      ClassroomDraft[]   @relation("ClassroomDraft_owner_id")

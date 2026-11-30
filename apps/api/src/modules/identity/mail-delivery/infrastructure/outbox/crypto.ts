@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { ACCOUNT_TOKEN_DIGEST_DOMAIN } from '../../../domain/digest-domains.ts';
 
-export type AccountMailPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET';
+export type AccountMailPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'ACCOUNT_DELETION_CANCEL';
 export type OutboxErrorCode = 'OUTBOX_CONFIG_INVALID' | 'OUTBOX_ENVELOPE_INVALID' |
   'OUTBOX_KEY_UNAVAILABLE' | 'OUTBOX_TOKEN_INVALID' | 'OUTBOX_STORAGE_UNAVAILABLE';
 
@@ -57,7 +57,7 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 export function isUuid(value: unknown): value is string { return typeof value === 'string' && uuidPattern.test(value); }
 export function validBinding(value: unknown): value is AccountMailBinding {
   return isObject(value) && isUuid(value.jobId) && isUuid(value.tokenId) && isUuid(value.userId) &&
-    (value.purpose === 'EMAIL_VERIFICATION' || value.purpose === 'PASSWORD_RESET') &&
+    (value.purpose === 'EMAIL_VERIFICATION' || value.purpose === 'PASSWORD_RESET' || value.purpose === 'ACCOUNT_DELETION_CANCEL') &&
     typeof value.expiresAt === 'string' && Number.isFinite(Date.parse(value.expiresAt)) &&
     new Date(value.expiresAt).toISOString() === value.expiresAt;
 }

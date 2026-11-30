@@ -483,7 +483,8 @@
           ],
           "403": [
             "ORIGIN_NOT_ALLOWED",
-            "CSRF_INVALID"
+            "CSRF_INVALID",
+            "ACCOUNT_DELETION_PENDING"
           ],
           "413": [
             "REQUEST_TOO_LARGE"
@@ -1517,6 +1518,284 @@
           ]
         }
       }
+    },
+    "/account/deletion": {
+      "post": {
+        "operationId": "requestAccountDeletion",
+        "summary": "Prove the password and schedule the account deletion after 14 days of grace",
+        "tags": [
+          "Account"
+        ],
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Exact configured APP_ORIGIN; reject missing/null/different origins. No arbitrary forwarded-header trust.",
+            "example": "http://127.0.0.1:3000"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202: Deletion scheduled; every session is revoked, the current cookie is cleared and a cancel link is mailed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "required": true,
+                "schema": {
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "__Host-foxmind_session HttpOnly; SameSite=Lax; Path=/; no Domain; Secure (bare foxmind_session without Secure only on explicit local loopback HTTP). Raw value is never in JSON. Clearing uses matching scope and Max-Age=0.",
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionScheduled"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeletionBlocked"
+          }
+        },
+        "x-implementation-status": "implemented-behind-flag",
+        "x-email-verified-required": true,
+        "x-csrf-policy": "required",
+        "x-touches-session-idle": true,
+        "x-rate-rule": "password-change",
+        "x-error-codes": {
+          "401": [
+            "AUTH_REQUIRED",
+            "AUTHENTICATION_FAILED"
+          ],
+          "403": [
+            "ORIGIN_NOT_ALLOWED",
+            "CSRF_INVALID",
+            "EMAIL_VERIFICATION_REQUIRED",
+            "ACCOUNT_DELETION_PENDING"
+          ],
+          "413": [
+            "REQUEST_TOO_LARGE"
+          ],
+          "415": [
+            "MEDIA_TYPE_UNSUPPORTED"
+          ],
+          "422": [
+            "VALIDATION_ERROR"
+          ],
+          "429": [
+            "RATE_LIMITED"
+          ],
+          "503": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "default": [
+            "INTERNAL_ERROR"
+          ],
+          "409": [
+            "ACCOUNT_DELETION_BLOCKED"
+          ]
+        },
+        "x-feature-flag": "ACCOUNT_DELETION_ENABLED"
+      }
+    },
+    "/auth/account-deletion/cancel": {
+      "post": {
+        "operationId": "cancelAccountDeletion",
+        "summary": "Redeem the mailed cancel link while the grace lasts",
+        "tags": [
+          "Account"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Exact configured APP_ORIGIN; reject missing/null/different origins. No arbitrary forwarded-header trust.",
+            "example": "http://127.0.0.1:3000"
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43
+            },
+            "description": "Required whenever this otherwise-public mutation carries a valid session cookie; no anonymous session is created."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionCancelInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200: The account deletion is cancelled; the account signs in again normally",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "required": true,
+                "schema": {
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionCancelled"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadLink"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validation"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "x-implementation-status": "implemented-behind-flag",
+        "x-email-verified-required": false,
+        "x-csrf-policy": "required-when-valid-session-present",
+        "x-touches-session-idle": false,
+        "x-rate-rule": "token-redemption",
+        "x-error-codes": {
+          "400": [
+            "LINK_INVALID"
+          ],
+          "403": [
+            "ORIGIN_NOT_ALLOWED",
+            "CSRF_INVALID"
+          ],
+          "413": [
+            "REQUEST_TOO_LARGE"
+          ],
+          "415": [
+            "MEDIA_TYPE_UNSUPPORTED"
+          ],
+          "422": [
+            "VALIDATION_ERROR"
+          ],
+          "429": [
+            "RATE_LIMITED"
+          ],
+          "503": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "default": [
+            "INTERNAL_ERROR"
+          ]
+        },
+        "x-feature-flag": "ACCOUNT_DELETION_ENABLED"
+      }
     }
   },
   "components": {
@@ -1868,7 +2147,9 @@
                   "MEDIA_TYPE_UNSUPPORTED",
                   "REQUEST_TOO_LARGE",
                   "SERVICE_UNAVAILABLE",
-                  "INTERNAL_ERROR"
+                  "INTERNAL_ERROR",
+                  "ACCOUNT_DELETION_BLOCKED",
+                  "ACCOUNT_DELETION_PENDING"
                 ]
               },
               "requestId": {
@@ -1906,6 +2187,66 @@
         ],
         "default": "initials",
         "description": "Avatar predefinido privado de la cuenta. initials restaura las iniciales; no admite URLs ni uploads."
+      },
+      "AccountDeletionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "password",
+          "confirmation"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128
+          },
+          "confirmation": {
+            "const": "ELIMINAR"
+          }
+        }
+      },
+      "AccountDeletionScheduled": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "deleteAfter"
+        ],
+        "properties": {
+          "status": {
+            "const": "scheduled"
+          },
+          "deleteAfter": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AccountDeletionCancelInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          }
+        }
+      },
+      "AccountDeletionCancelled": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "cancelled"
+          }
+        }
       }
     },
     "responses": {
@@ -2198,6 +2539,37 @@
       },
       "InternalError": {
         "description": "Unexpected error, sanitized INTERNAL_ERROR; no stack, secret or account detail.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "const": "no-store"
+            }
+          },
+          "X-Content-Type-Options": {
+            "required": true,
+            "schema": {
+              "const": "nosniff"
+            }
+          },
+          "X-Request-Id": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "DeletionBlocked": {
+        "description": "409: ACCOUNT_DELETION_BLOCKED while the teacher owns an active classroom with members.",
         "headers": {
           "Cache-Control": {
             "required": true,

@@ -68,6 +68,8 @@ export class IdentityRuntime {
         throw new IdentityHttpError('AUTHENTICATION_FAILED');
       }
       if (current && !await this.store.activeInTransaction(tx, current)) throw new IdentityHttpError('AUTHENTICATION_FAILED');
+      // Account deletion: only someone who proved the password learns the account is pending; the cancel link is in their mail.
+      if ((await this.store.deletionState(tx, user.id)).requestedAt) throw new IdentityHttpError('ACCOUNT_DELETION_PENDING');
       const now = await this.store.now(tx);
       if (current) await tx.session.update({ where: { id: current.sessionId }, data: { revoked_at: now } });
       const expiresAt = new Date(newSessionWindow(now.getTime()).absoluteExpiresAt);
@@ -201,7 +203,9 @@ export class IdentityRuntime {
       const remaining = marker.request_count === 0 ? 0 : marker.last_requested_at.getTime() + cooldown * 1000 - now.getTime();
       if (remaining > 0) throw new IdentityHttpError('RATE_LIMITED', Math.max(1, Math.ceil(remaining / 1000)));
       const expiresAt = new Date(now.getTime() + IDENTITY_POLICY.recoveryTtlSeconds * 1000);
-      if (user && user.email_normalized === canonical) {
+      // A pending deletion takes the unknown-identifier path: same response, no token, no mail.
+      const pending = user ? (await this.store.deletionState(tx, user.id)).requestedAt !== null : false;
+      if (user && user.email_normalized === canonical && !pending) {
         const previous = await tx.accountToken.findMany({ where: { user_id: user.id, purpose: 'PASSWORD_RESET',
           consumed_at: null, invalidated_at: null }, orderBy: { id: 'asc' } });
         for (const token of previous) await tx.accountToken.update({ where: { id: token.id }, data: { invalidated_at: now } });
@@ -312,6 +316,73 @@ export class IdentityRuntime {
       // Genuine authorized account activity only; absolute expires_at is deliberately untouched.
       await tx.session.update({ where: { id: context.sessionId }, data: { last_seen_at: await this.store.now(tx) } });
       return publicUser(user);
+    });
+  }
+  get accountDeletionEnabled(): boolean { return this.dependencies.accountDeletion?.enabled === true; }
+  /**
+   * Account deletion (S8, C): starts 14 days of grace. Proves the password like a password change, then, under the
+   * user lock, lets classrooms block or prepare the account, closes every session, invalidates open account links and
+   * mails a cancel link. The purge anonymizes the account once the grace ends.
+   */
+  async requestAccountDeletion(body: unknown, ip: string, context: AuthenticatedContext | null) {
+    const deletion = this.dependencies.accountDeletion;
+    if (!deletion?.enabled) throw new IdentityHttpError('VALIDATION_ERROR');
+    if (!context) throw new IdentityHttpError('AUTH_REQUIRED');
+    if (!context.user.email_verified_at) throw new IdentityHttpError('EMAIL_VERIFICATION_REQUIRED');
+    const input = validateBodyShape(body, ['password', 'confirmation'], ['password', 'confirmation']);
+    const password = validatePassword(input.password);
+    if (input.confirmation !== 'ELIMINAR') throw new IdentityHttpError('VALIDATION_ERROR');
+    const rule = this.configuration.security.rateLimits['password-change'];
+    const buckets: AdmissionBucket[] = [{ action: 'password-change', namespace: 'ip', subject: ip, budget: rule.ip }];
+    if (rule.identifier) buckets.push({ action: 'password-change', namespace: 'identifier', subject: context.user.id, budget: rule.identifier });
+    await this.store.admit(this.configuration.security, buckets);
+    const snapshot = await this.store.transaction(tx => tx.user.findUnique({ where: { id: context.user.id } }));
+    if (!snapshot || !await this.passwords.verify(password, snapshot.password_hash)) throw new IdentityHttpError('AUTHENTICATION_FAILED');
+    const rawToken = this.dependencies.tokens.generateVerifier();
+    return this.store.transaction(async tx => {
+      await this.store.lockUsers(tx, [context.user.id]);
+      if (!await this.store.activeInTransaction(tx, context)) throw new IdentityHttpError('AUTH_REQUIRED');
+      const user = await tx.user.findUnique({ where: { id: context.user.id } });
+      if (!user || user.password_hash !== snapshot.password_hash) throw new IdentityHttpError('AUTHENTICATION_FAILED');
+      if (await deletion.prepare(tx, { id: user.id, accountRole: user.account_role }) === 'BLOCKED') {
+        throw new IdentityHttpError('ACCOUNT_DELETION_BLOCKED');
+      }
+      const requestedAt = await this.store.markDeletionRequested(tx, user.id);
+      if (!requestedAt) throw new IdentityHttpError('ACCOUNT_DELETION_PENDING');
+      const now = await this.store.now(tx);
+      await tx.session.updateMany({ where: { user_id: user.id, revoked_at: null }, data: { revoked_at: now } });
+      // Open verification and recovery links stop working; their mail is cancelled in the same order as elsewhere.
+      const open = [];
+      for (const purpose of ['EMAIL_VERIFICATION', 'PASSWORD_RESET', 'ACCOUNT_DELETION_CANCEL'] as const) {
+        open.push(...await tx.accountToken.findMany({ where: { user_id: user.id, purpose, consumed_at: null, invalidated_at: null }, orderBy: { id: 'asc' } }));
+      }
+      for (const token of open) await tx.accountToken.update({ where: { id: token.id }, data: { invalidated_at: now } });
+      for (const tokenId of open.map(token => token.id).sort()) await this.dependencies.mailOutbox.cancel(tx, tokenId);
+      const tokenId = this.dependencies.tokens.randomUUID();
+      const deleteAfter = new Date(requestedAt.getTime() + IDENTITY_POLICY.accountDeletionGraceSeconds * 1000);
+      await tx.accountToken.create({ data: { id: tokenId, user_id: user.id, purpose: 'ACCOUNT_DELETION_CANCEL',
+        token_hash: this.dependencies.tokens.accountTokenDigest('ACCOUNT_DELETION_CANCEL', rawToken), created_at: now, expires_at: deleteAfter } });
+      await this.dependencies.mailOutbox.enqueue(tx, { jobId: this.dependencies.tokens.randomUUID(), tokenId, userId: user.id,
+        purpose: 'ACCOUNT_DELETION_CANCEL', expiresAt: deleteAfter.toISOString(), rawToken });
+      return { deleteAfter };
+    });
+  }
+  /** Redeems the mailed cancel link while the grace lasts. The account signs in again normally afterwards. */
+  async cancelAccountDeletion(body: unknown, ip: string): Promise<void> {
+    if (!this.dependencies.accountDeletion?.enabled) throw new IdentityHttpError('VALIDATION_ERROR');
+    const input = validateBodyShape(body, ['token'], ['token']);
+    let digest: string;
+    try { digest = this.dependencies.tokens.accountTokenDigest('ACCOUNT_DELETION_CANCEL', input.token); }
+    catch { throw new IdentityHttpError('VALIDATION_ERROR'); }
+    const rule = this.configuration.security.rateLimits['token-redemption'];
+    await this.store.admit(this.configuration.security, [{ action: 'token-redemption', namespace: 'ip', subject: ip, budget: rule.ip }]);
+    await this.store.transaction(async tx => {
+      const snapshot = await tx.accountToken.findUnique({ where: { token_hash: digest } });
+      if (!snapshot) throw new IdentityHttpError('LINK_INVALID');
+      await this.store.lockUsers(tx, [snapshot.user_id]);
+      const consumed = await this.store.consumeToken(tx, snapshot, digest, 'ACCOUNT_DELETION_CANCEL');
+      if (consumed.length !== 1 || !await this.store.cancelDeletion(tx, snapshot.user_id)) throw new IdentityHttpError('LINK_INVALID');
+      await this.dependencies.mailOutbox.cancel(tx, snapshot.id);
     });
   }
   async logout(context: AuthenticatedContext | null): Promise<void> {

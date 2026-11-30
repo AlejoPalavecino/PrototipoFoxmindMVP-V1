@@ -49,6 +49,7 @@ export class IdentityMailLifecycle {
     const bounded: AccountMailSender = {
       sendVerification: input => this.deadline(this.sender.sendVerification(input)),
       sendRecovery: input => this.deadline(this.sender.sendRecovery(input)),
+      sendDeletionCancel: input => this.deadline(this.sender.sendDeletionCancel(input)),
     };
     try { await runOnce(this.store.database, this.config.outbox, bounded, { leaseMs: 30000 }); }
     catch { /* Fail closed in C. No raw errors, plaintext fallback or unbounded immediate retry. */ }

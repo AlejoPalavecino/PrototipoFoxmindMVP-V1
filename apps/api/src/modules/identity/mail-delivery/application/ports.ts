@@ -4,4 +4,5 @@ export interface MailAcceptance { readonly status: 'accepted' }
 export interface AccountMailSender {
   sendVerification(input: AccountMailInput): Promise<MailAcceptance>;
   sendRecovery(input: AccountMailInput): Promise<MailAcceptance>;
+  sendDeletionCancel(input: AccountMailInput): Promise<MailAcceptance>;
 }

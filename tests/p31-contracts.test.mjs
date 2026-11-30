@@ -45,10 +45,14 @@ test("implemented OpenAPI retains twelve independently verified statuses and loc
   assert.equal(contract.openapi, "3.1.0");
   assert.equal(contract["x-status"], "implemented");
   assert.equal(contract.servers[0].url, "/api/v1");
-  assert.equal(operations.length, 12);
-  assert.equal(new Set(operations.map(x => x.op.operationId)).size, 12);
+  assert.equal(operations.length, 14);
+  assert.equal(new Set(operations.map(x => x.op.operationId)).size, 14);
   const implemented = new Set(['getSession', 'getCsrf', 'login', 'logout', 'register', 'getProfile', 'updateProfile', 'resendEmailVerification', 'confirmEmailVerification', 'requestPasswordRecovery', 'confirmPasswordRecovery', 'changePassword']);
-  for (const { op } of operations) assert.equal(op['x-implementation-status'], implemented.has(op.operationId) ? 'implemented' : 'planned-not-implemented');
+  // Account deletion (S8, C) is implemented but its routes exist only with ACCOUNT_DELETION_ENABLED=true.
+  const flagged = new Set(['requestAccountDeletion', 'cancelAccountDeletion']);
+  for (const { op } of operations) assert.equal(op['x-implementation-status'],
+    implemented.has(op.operationId) ? 'implemented' : flagged.has(op.operationId) ? 'implemented-behind-flag' : 'planned-not-implemented');
+  for (const { op } of operations.filter(({ op }) => flagged.has(op.operationId))) assert.equal(op['x-feature-flag'], 'ACCOUNT_DELETION_ENABLED');
   assert.equal(operations.filter(({ op }) => op['x-implementation-status'] === 'implemented').length, 12);
   function walk(value) {
     if (!value || typeof value !== "object") return;

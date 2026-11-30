@@ -57,4 +57,14 @@ Los navegadores llegan a la API sólo a través de los proxies de Next. Sin más
 - La API sigue rechazando `AUTH_TRUSTED_PROXY_CIDRS`: sólo la web habla con ella y lo hace mediante la dirección firmada desde loopback.
 - Los tamaños de cupo no cambian.
 
-El borrado de cuenta no existe todavía. Hay una [especificación propuesta](account-deletion.md) que espera aprobación.
+El borrado de cuenta sigue la [especificación aprobada](account-deletion.md) y está detrás de `ACCOUNT_DELETION_ENABLED`, apagada por defecto hasta la revisión legal. Con la bandera apagada, sus rutas no existen (404).
+
+- **Pedido:** `POST /account/deletion` prueba la contraseña y exige `confirmation: "ELIMINAR"`. Usa el cupo del cambio de contraseña.
+- **Gracia:** al aceptar el pedido empiezan 14 días. Se cierran todas las sesiones, se invalidan los enlaces abiertos y se manda por correo un enlace de cancelación (`/cancel-account-deletion#token=…`).
+- **Cuenta pendiente:**
+  - con la contraseña correcta, el inicio de sesión responde `ACCOUNT_DELETION_PENDING`; sólo lo averigua quien la sabe;
+  - la recuperación de contraseña responde como para un correo desconocido;
+  - sus sesiones no autentican.
+- **Docente:** con aulas activas que tienen alumnos, el pedido responde `ACCOUNT_DELETION_BLOCKED`. Sus aulas activas vacías se archivan al pedir.
+- **Cancelación:** `POST /auth/account-deletion/cancel` canjea el enlace una sola vez.
+- **Prueba:** [p33-account-deletion](../../../tests/p33-account-deletion.test.mjs), con el correo real a un Mailpit propio.
