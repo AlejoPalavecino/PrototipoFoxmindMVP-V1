@@ -90,7 +90,7 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-002 — Borrado de cuenta: anonimización y purga al vencer la gracia
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-013, REQ-014

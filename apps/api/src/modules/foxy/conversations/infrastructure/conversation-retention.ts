@@ -15,7 +15,9 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
  */
 export const DELETED_CONVERSATION_RETENTION_DAYS = 30;
 
-const eligible = `c.deleted_at < clock_timestamp() - interval '${DELETED_CONVERSATION_RETENTION_DAYS} days'
+// An erased account (S8, C) does not wait the 30 days: its conversations go on the next pass.
+const eligible = `(c.deleted_at < clock_timestamp() - interval '${DELETED_CONVERSATION_RETENTION_DAYS} days'
+    OR (c.deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM users u WHERE u.id=c.owner_id AND u.deleted_at IS NOT NULL)))
   AND NOT EXISTS (SELECT 1 FROM foxy_resources r JOIN foxy_publications p ON p.resource_id=r.id AND p.owner_id=r.owner_id
     WHERE r.conversation_id=c.id AND r.owner_id=c.owner_id)
   AND NOT EXISTS (SELECT 1 FROM foxy_visual_assets a WHERE a.conversation_id=c.id AND a.owner_id=c.owner_id)

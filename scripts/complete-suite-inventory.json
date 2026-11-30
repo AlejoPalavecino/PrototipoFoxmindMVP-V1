@@ -307,6 +307,7 @@
     "tests/foreign-key-indexes-database.test.mjs",
     "tests/database-backup-restore.test.mjs",
     "tests/classroom-code-digest-database.test.mjs",
+    "tests/account-erasure-database.test.mjs",
     "tests/data-retention-database.test.mjs",
     "tests/foxy-conversation-retention-database.test.mjs",
     "tests/ai-chat-latency.test.mjs",

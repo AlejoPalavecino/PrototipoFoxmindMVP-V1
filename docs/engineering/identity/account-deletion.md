@@ -28,7 +28,7 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
 | Muro | `wall_posts`, `wall_replies` | Ver pregunta 4. |
 | Invitaciones | `invitations` (`recipient_email_normalized`) | **Borrar** las pendientes dirigidas a su correo. En las aceptadas o rechazadas, reemplazar el correo por el anonimizado. |
 | Avisos | `notifications`, `notification_projection_reads` | **Borrar** los suyos. Los que mencionan su nombre lo toman de `users`, así que ya salen anonimizados. |
-| Informes de IA sobre la persona | `student_ai_reports`, `teacher_writing_reports`, `grading_ai_jobs` | Los que pidió esa persona se **borran**. Los que pidió un docente sobre ese alumno se conservan anonimizados, porque pertenecen al aula. |
+| Informes de IA | `student_ai_reports`, `teacher_writing_reports`, `grading_ai_jobs` | **Conservar, anonimizados.** Sólo los pide un docente y tratan sobre los alumnos de un aula: son registros del aula, como las notas. Esta fila precisa la propuesta original, que decía que «los que pidió esa persona se borran»; para un docente eso eran los mismos registros del aula (corrección del 2026-11-30). |
 | Facturación de IA | `ai_monthly_*`, `ai_usage_daily` | **Conservar.** Sólo tienen ids e importes y hacen falta para conciliar 13 meses. |
 | Copias de seguridad | `scripts/database-backup.mjs` | Hoy no hay copias programadas. Si las hay, el borrado alcanza a una copia cuando esa copia vence; hay que decir ese plazo en la política de privacidad. |
 
@@ -38,6 +38,16 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
 2. La cuenta pasa a `deleted_at` en la misma transacción: se borran sesiones y tokens y se cancelan los correos. A partir de ahí no puede iniciar sesión.
 3. Un trabajo por lotes, como la purga periódica, borra el espacio personal y sus archivos y anonimiza el resto. Es idempotente y reanudable.
 4. Se envía un correo de confirmación al correo original antes de anonimizarlo. Es el único uso del correo después del pedido.
+
+## Implementación
+
+- **Pedido, gracia y cancelación:** TASK-001, publicada.
+- **Anonimización al vencer la gracia:** TASK-002a, en [account-erasure](../../../apps/api/src/modules/identity/accounts/infrastructure/account-erasure.ts).
+  - Es un paso de la purga periódica, con una transacción por cuenta.
+  - Cada módulo aporta su parte: aulas, Estudio, agenda, comunicación y Foxy. Identidad va última.
+  - Una cuenta que queda bloqueada, porque un docente reactivó un aula con alumnos, sigue pendiente y se reintenta.
+  - Corre aunque la bandera esté apagada, para cumplir los pedidos que ya se hicieron.
+- **Limpieza de archivos:** los limpiadores de visuales descartadas y de archivos de Estudio son TASK-002b. Hasta que existan, los bytes de esas dos áreas quedan en el almacenamiento.
 
 ## Decisiones del usuario (2026-11-30)
 

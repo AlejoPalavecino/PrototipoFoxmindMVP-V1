@@ -86,3 +86,50 @@ Suites sobre `main` `81d406b` más el candidato `sha256:97587c3838bd0b5d799415be
 | `fast` | 3312/3312 |
 | `owned-db` | 976/976 |
 | `wrappers` | 20/20, con el envoltorio nuevo |
+
+## TASK-002a: anonimización al vencer la gracia
+
+Al leer Estudio apareció otro hueco: ni las subidas ni las imágenes de Estudio tienen un proceso que borre sus bytes, ni siquiera al borrar una carpeta. TASK-002 se parte en dos:
+
+- **002a:** sólo base de datos;
+- **002b:** limpiadores de bytes de visuales y de Estudio, fuera de transacción (B1).
+
+### Qué cambió
+
+- **Orquestador [account-erasure](../../apps/api/src/modules/identity/accounts/infrastructure/account-erasure.ts):**
+  - candidatos con la gracia vencida, con `FOR UPDATE SKIP LOCKED`, una cuenta por transacción;
+  - se saltea la que falla o queda bloqueada;
+  - el paso de identidad va último: cancela el correo pendiente, borra sesiones y tokens, y anonimiza la fila con correo `eliminada+<id>@invalid`, nombre «Cuenta eliminada», hash inutilizable y `deleted_at`.
+- **Pasos por módulo:**
+  - **aulas:** vuelve a mirar las aulas activas con alumnos (si hay, la cuenta sigue pendiente); borra de forma lógica los borradores sin publicar; termina las pertenencias con `LEFT`; borra las invitaciones pendientes al correo y anonimiza el correo en las respondidas;
+  - **Estudio:** carpetas a `DELETED` con el estado mínimo, y fuera las sesiones de repaso, las estrategias compartidas y los despachos terminados;
+  - **agenda:** fuera los eventos propios;
+  - **comunicación:** fuera los avisos propios; el muro conserva el texto;
+  - **Foxy:** conversaciones borradas de forma lógica, turnos y recursos vaciados (`[eliminado]`) y visuales descartadas.
+- La purga de conversaciones de Foxy no espera los 30 días para una cuenta borrada.
+- `identity-runtime` arma la anonimización antes de la purga de Foxy. Corre con la bandera apagada también: un pedido ya hecho se cumple.
+- **Especificación precisada:** los informes de IA se conservan, porque son registros del aula.
+
+### Comprobaciones
+
+| Prueba | RED | GREEN |
+| --- | --- | --- |
+| `account-erasure-database` (nueva, base propia, por Prisma como en producción). Un alumno y un docente con la gracia vencida se anonimizan tabla por tabla. Una segunda pasada no hace nada. Se conservan la cuenta en gracia y el docente con un aula activa ocupada. Foxy queda vaciada y la visual descartada. La conversación sin publicación sale apenas no tiene visual | módulos inexistentes | 1/1 |
+
+Problemas de los datos de prueba, corregidos en la prueba y no en el código:
+
+- un parámetro usado como `uuid` y como `text` en la misma sentencia;
+- columnas obligatorias de la agenda y del muro;
+- Foxy es sólo para docentes, así que las conversaciones pasaron a un docente.
+
+### Suites de TASK-002a
+
+Sobre `main` `d313b89` más el candidato `sha256:1418e930454e7d1b449d41306f8820722b6f452990fad4cbfdc1e8e609c26ae8`:
+
+| Suite | Resultado |
+| --- | --- |
+| `fast` | 3312/3312 |
+| `owned-db` | 977/977 |
+| `wrappers` | 20/20 |
+
+TASK-002 sigue en curso: falta 002b, los limpiadores de bytes.

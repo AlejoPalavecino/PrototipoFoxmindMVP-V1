@@ -19,3 +19,25 @@ export async function prepareClassroomsForAccountDeletion(tx: SqlTransaction, us
     WHERE id = ANY($1::uuid[]) AND archived_at IS NULL`, active);
   return 'READY';
 }
+
+/**
+ * Classroom step of the erasure, when the grace ends. A teacher's classrooms stay (archived) with the anonymized
+ * teacher; their unpublished drafts are deleted the usual logical way. A student's memberships end with the normal
+ * leave reason, so they leave rosters, counts and recipients while the academic history stays. Invitations to the
+ * address: pending ones are removed, answered ones keep their history under the anonymous address.
+ */
+export const classroomsErasureStep = {
+  name: 'classrooms',
+  async run(tx: SqlTransaction, account: { readonly id: string; readonly role: string; readonly email: string }): Promise<'DONE' | 'BLOCKED'> {
+    if (account.role === 'teacher') {
+      if (await prepareClassroomsForAccountDeletion(tx, { id: account.id, accountRole: 'teacher' }) === 'BLOCKED') return 'BLOCKED';
+      await tx.query(`UPDATE classroom_drafts SET deleted_at=clock_timestamp(),updated_at=clock_timestamp()
+        WHERE owner_id=$1::uuid AND deleted_at IS NULL AND published_classroom_id IS NULL`, account.id);
+    }
+    await tx.query(`UPDATE membership_periods m SET ended_at=greatest(clock_timestamp(),m.joined_at),end_reason='LEFT',ended_by_id=$1::uuid,
+      updated_at=clock_timestamp() FROM enrollments e WHERE e.id=m.enrollment_id AND e.student_id=$1::uuid AND m.ended_at IS NULL`, account.id);
+    await tx.query(`DELETE FROM invitations WHERE recipient_email_normalized=$1 AND accepted_at IS NULL AND declined_at IS NULL`, account.email);
+    await tx.query(`UPDATE invitations SET recipient_email_normalized=$2 WHERE recipient_email_normalized=$1`, account.email, `eliminada+${account.id}@invalid`);
+    return 'DONE';
+  },
+};
