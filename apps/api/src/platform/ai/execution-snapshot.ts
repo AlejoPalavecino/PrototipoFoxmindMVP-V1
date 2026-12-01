@@ -1,5 +1,6 @@
 import type { AiExecutionSnapshot, AiExecutionSettings, AiExecutionTask } from '../../../../../src/core/contracts/ai-execution.ts';
 import { executionFailure, aiTasks } from './text-profiles.ts';
+import { isRecord } from '../../../../../src/core/domain/shared/record.ts';
 
 type Base = AiExecutionSettings & { model?: string; maxInputTokens?: number; maxOutputTokens?: number; deadlineMs?: number;
   inputUsdPerMillion?: number; outputUsdPerMillion?: number };
@@ -42,9 +43,9 @@ const historicalPrompts: Partial<Record<AiExecutionTask, readonly string[]>> = {
 const keys = ['format', 'task', 'provider', 'model', 'profileId', 'profileVersion', 'promptVersion', 'responseVersion',
   'maxInputTokens', 'maxOutputTokens', 'deadlineMs', 'maxDocumentBytes', 'inputUsdPerMillion', 'outputUsdPerMillion'];
 export function parseExecutionSnapshot(input: unknown, task: AiExecutionTask): AiExecutionSnapshot {
-  if (!aiTasks.includes(task) || !input || typeof input !== 'object' || Array.isArray(input)
+  if (!aiTasks.includes(task) || !isRecord(input)
     || Object.keys(input).length !== keys.length || Object.keys(input).some(key => !keys.includes(key))) throw executionFailure();
-  const value = input as AiExecutionSnapshot;
+  const value = input as unknown as AiExecutionSnapshot;
   if (value.format !== 'ai-execution-v1' || value.task !== task || !['gemini', 'anthropic'].includes(value.provider)
     || typeof value.model !== 'string' || !/^[a-zA-Z0-9._/-]{1,150}$/u.test(value.model)
     || typeof value.profileId !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/u.test(value.profileId)

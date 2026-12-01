@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { ACCOUNT_TOKEN_DIGEST_DOMAIN } from '../../../domain/digest-domains.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 
 export type AccountMailPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'ACCOUNT_DELETION_CANCEL';
 export type OutboxErrorCode = 'OUTBOX_CONFIG_INVALID' | 'OUTBOX_ENVELOPE_INVALID' |
@@ -51,9 +52,7 @@ export interface AccountTokenEnvelope {
   readonly ciphertext: string;
   readonly tag: string;
 }
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+export const isObject = isRecord;
 export function isUuid(value: unknown): value is string { return typeof value === 'string' && uuidPattern.test(value); }
 export function validBinding(value: unknown): value is AccountMailBinding {
   return isObject(value) && isUuid(value.jobId) && isUuid(value.tokenId) && isUuid(value.userId) &&

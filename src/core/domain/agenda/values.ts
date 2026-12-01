@@ -1,4 +1,5 @@
 import { AgendaError } from './types.ts';
+import { isRecord } from '../shared/record.ts';
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 const formatterLimit = 64;
@@ -22,7 +23,7 @@ function formatterFor(zone: string): Intl.DateTimeFormat {
 
 export function invalid(details?: unknown): never { throw new AgendaError('INVALID_INPUT', details); }
 export function agendaObject(input: unknown, allowed: string[]): Record<string, unknown> {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
+  if (!isRecord(input)) return invalid();
   if (Object.keys(input).some(key => !allowed.includes(key))) return invalid();
   return input as Record<string, unknown>;
 }

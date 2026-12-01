@@ -1,6 +1,7 @@
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 import type { FoxyActor, FoxyUnitOfWork } from '../../application/ports.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export type { FoxyActor } from '../../application/ports.ts';
 type Authenticate = (tx: SqlTransaction, request: unknown, write: boolean) => Promise<string>;
 const publicCodes = new Set(['INVALID_INPUT', 'NOT_FOUND', 'FORBIDDEN', 'CONFLICT', 'SERVICE_UNAVAILABLE',
@@ -17,7 +18,7 @@ export function createFoxyUnitOfWork(options: { database: SqlDatabase; authentic
   return {
     async run<T>(request: unknown, write: boolean, operation: (tx: SqlTransaction, actor: FoxyActor) => Promise<T>): Promise<T> {
       try { return await options.database.$transaction(async raw => {
-        const tx: SqlTransaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+        const tx: SqlTransaction = sqlTransaction(raw);
         const id = identity(await options.authenticate(tx, request, write));
         const [user] = await tx.query<UserRow>(`SELECT id,account_role,email_verified_at FROM users WHERE id=$1::uuid ${write ? 'FOR UPDATE' : 'FOR SHARE'}`, id);
         if (!user || user.account_role !== 'teacher' || !user.email_verified_at || user.id.toLowerCase() !== id.toLowerCase()) return forbidden();

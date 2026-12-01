@@ -5,6 +5,7 @@ import type { AiTextClient } from '../../../../../platform/ai/text-client.ts';
 import { injectedTextClient, textClientCompatibilityView } from '../../../../../platform/ai/sdk-text-compat.ts';
 import { getNeutralAiTextClient } from '../../../../../platform/ai/profile-client.ts';
 import { configurationForJob, snapshotForTask } from '../../../../../platform/ai/execution-snapshot.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 type Config = Pick<AiConfiguration, 'model' | 'maxInputTokens' | 'maxOutputTokens' | 'deadlineMs'>;
 export interface GradingAiEvidence {
   type: 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
@@ -38,7 +39,7 @@ const schema = { type: 'object', additionalProperties: false,
   } };
 const fail = (): never => { throw new Error('INVALID_AI_INPUT'); };
 function exact(value: unknown, keys: string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail();
+  if (!isRecord(value)) return fail();
   const row = value as Record<string, unknown>;
   if (Object.keys(row).length !== keys.length || !keys.every(key => Object.hasOwn(row, key))) return fail();
   return row;
@@ -72,7 +73,7 @@ function validateEvidence(input: unknown): GradingAiEvidence {
       || !a.selectedOptionRefs.every(ref => boundedText(ref, 16) && /^O[1-9]\d*$/.test(ref))) return fail();
   }
   for (const item of row.files) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return fail();
+    if (!isRecord(item)) return fail();
     const kind = (item as Record<string, unknown>).kind;
     const file = exact(item, kind === 'pdf' ? ['ref', 'kind', 'data', 'purpose'] : ['ref', 'kind', 'text']);
     if (!boundedText(file.ref, 16) || !/^F[1-9]\d*$/.test(file.ref)) return fail();

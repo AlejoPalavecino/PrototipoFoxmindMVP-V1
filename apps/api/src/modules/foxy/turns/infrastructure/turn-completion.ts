@@ -4,6 +4,7 @@ import type { FoxyAnswer } from '../../../../../../../src/core/domain/foxy/resou
 import type { FoxyTurnLease } from './turn-queue.ts';
 import { checkClaimStatus } from './claim-authority-check.ts';
 import { lockAiAdmission, lockAiBudget } from '../../../../platform/ai/admission.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Usage = { inputTokens: number | null; outputTokens: number | null };
 type Result = { state: 'READY'; answer: FoxyAnswer; referenceMap: unknown[]; sourceReport: unknown[]; usage?: Usage }
@@ -42,7 +43,7 @@ export function createFoxyTurnCompletion(options: { database: SqlDatabase; budge
   async function finish(lease: FoxyTurnLease, result: Result): Promise<boolean> {
     const input = validResult(result);
     return options.database.$transaction(async raw => {
-      const tx: SqlTransaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+      const tx: SqlTransaction = sqlTransaction(raw);
       const row = await acquire(tx, lease);
       if (!row || (input.state === 'READY' && row.dispatch_count !== 1)) return false;
       const isFresh = await fresh(tx, lease, options.configuration.maxJobAgeMs);

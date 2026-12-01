@@ -1,14 +1,15 @@
+import { isRecord } from '../shared/record.ts';
+import { CodedError } from '../shared/coded-error.ts';
 export interface CurriculumUnit { name: string; topics: { name: string }[] }
 export type CurriculumWarning = 'PARTIAL_STRUCTURE' | 'DOCX_IMAGES_OMITTED';
 export interface ExtractedCurriculum { units: CurriculumUnit[]; warnings: CurriculumWarning[] }
 
-export class InvalidExtractionInput extends Error {
-  readonly code = 'INVALID_INPUT';
+export class InvalidExtractionInput extends CodedError<'INVALID_INPUT'> {
   constructor() { super('INVALID_INPUT'); }
 }
 export function invalidInput(): never { throw new InvalidExtractionInput(); }
 export function strictObject(value: unknown, keys: string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalidInput();
+  if (!isRecord(value)) return invalidInput();
   const source = value as Record<string, unknown>;
   if (Object.keys(source).length !== keys.length || keys.some(key => !Object.hasOwn(source, key))
     || Object.keys(source).some(key => !keys.includes(key))) return invalidInput();

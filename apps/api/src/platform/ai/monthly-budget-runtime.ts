@@ -1,14 +1,13 @@
 import type { SqlDatabase, SqlTransaction } from '../../../../../src/core/contracts/sql.ts';
 import { sweepAiMonthlyBudget } from './monthly-budget.ts';
 import { runMonthlyIntegrityAudit } from './monthly-audit.ts';
+import { sqlTransaction } from '../../../../../src/core/contracts/sql.ts';
 
 export function startAiMonthlyBudgetRuntime(database: SqlDatabase) {
   let cursor: Awaited<ReturnType<typeof sweepAiMonthlyBudget>> = null;
   let pending: Promise<void> | undefined;
   let nextAuditAt = 0;
-  const transaction = <T>(operation: (tx: SqlTransaction) => Promise<T>) => database.$transaction(raw => operation({
-    query: <Row>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<Row[]>(sql, ...values),
-  }), { maxWait: 1500, timeout: 3500 });
+  const transaction = <T>(operation: (tx: SqlTransaction) => Promise<T>) => database.$transaction(raw => operation(sqlTransaction(raw)), { maxWait: 1500, timeout: 3500 });
   async function tick() {
     try {
       cursor = await transaction(tx => sweepAiMonthlyBudget(tx, cursor));

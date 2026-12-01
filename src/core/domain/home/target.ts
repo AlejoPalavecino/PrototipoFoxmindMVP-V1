@@ -1,5 +1,6 @@
 import type { HomeTarget } from './home.ts';
 import { homeObject, homeId, homeDate, homeEnum, homeInvalid } from './values.ts';
+import { isRecord } from '../shared/record.ts';
 const fields: Record<HomeTarget['kind'], string[]> = {
   classroom: ['classroomId', 'section'], activity: ['classroomId', 'activityId'],
   submissions: ['classroomId', 'activityId', 'filter'], grade: ['classroomId', 'activityId', 'attemptId', 'gradeId'],
@@ -8,7 +9,7 @@ const fields: Record<HomeTarget['kind'], string[]> = {
   'private-event': ['eventId', 'occurrenceId', 'date'],
 };
 export function parseHomeTarget(input: unknown): HomeTarget {
-  if (!input || typeof input !== 'object' || Array.isArray(input) || !('kind' in input)) return homeInvalid();
+  if (!isRecord(input) || !('kind' in input)) return homeInvalid();
   const kind = homeEnum(input.kind, Object.keys(fields) as HomeTarget['kind'][]);
   const keys = [...fields[kind], ...(kind === 'activity' && 'mode' in input ? ['mode']:[]), ...(kind === 'classroom' && 'topicId' in input ? ['topicId'] : []), ...(kind === 'submissions' && 'attemptId' in input ? ['attemptId'] : [])];
   const value = homeObject(input, ['kind', ...keys]);

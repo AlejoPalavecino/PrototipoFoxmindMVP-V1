@@ -1,11 +1,12 @@
 import type { ReserveFoxyPrivateAsset, DiscardFoxyPrivateAsset, EditFoxyPrivateAsset } from './asset.ts';
+import { isRecord } from '../shared/record.ts';
 function invalid(): never { throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }); }
 export function assetUuid(value: unknown): string {
   if (typeof value !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(value)) return invalid();
   return value.toLowerCase();
 }
 export function parseReserveFoxyPrivateAsset(value: unknown): ReserveFoxyPrivateAsset {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid();
+  if (!isRecord(value)) return invalid();
   const x = value as Record<string, unknown>;
   if (Object.keys(x).sort().join(',') !== 'aspectRatio,conversationRevision,kind,requestId') return invalid();
   if (typeof x.conversationRevision !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(x.conversationRevision)
@@ -20,7 +21,7 @@ export function parseFoxyPrivateAssetQuota(value: unknown): bigint | null {
   return BigInt(value);
 }
 export function parseDiscardFoxyPrivateAsset(value: unknown): DiscardFoxyPrivateAsset {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid();
+  if (!isRecord(value)) return invalid();
   const x = value as Record<string, unknown>;
   if (Object.keys(x).sort().join(',') !== 'assetRevision,confirm,requestId' || x.confirm !== true
     || typeof x.assetRevision !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(x.assetRevision)
@@ -29,7 +30,7 @@ export function parseDiscardFoxyPrivateAsset(value: unknown): DiscardFoxyPrivate
 }
 
 export function parseEditFoxyPrivateAsset(value: unknown): EditFoxyPrivateAsset {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid();
+  if (!isRecord(value)) return invalid();
   const x = value as Record<string, unknown>;
   if (Object.keys(x).sort().join(',') !== 'description,expectedRevision,requestId,title'
     || typeof x.expectedRevision !== 'string' || !/^(0|[1-9][0-9]*)$/u.test(x.expectedRevision)

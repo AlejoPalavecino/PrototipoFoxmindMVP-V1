@@ -1,3 +1,4 @@
+import { isRecord } from '../shared/record.ts';
 export interface WallContent {
   id: string; authorName: string; initials: string; body: string | null;
   createdAt: string; editedAt: string | null; removedAt: string | null;
@@ -28,7 +29,7 @@ export function parseWallQuery(params: URLSearchParams, kind: 'feed' | 'replies'
     ...(replyId !== null ? { replyId } : {}),...(type!==null ? {type:type as 'NOTICE'|'QUERY'} : {}) };
 }
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('INVALID_INPUT');
+  if (!isRecord(value)) throw new Error('INVALID_INPUT');
   return value as Record<string, unknown>;
 }
 function nullableString(value: unknown): boolean { return value === null || typeof value === 'string'; }

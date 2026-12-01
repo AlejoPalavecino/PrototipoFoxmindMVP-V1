@@ -1,3 +1,4 @@
+import { isRecord } from '../shared/record.ts';
 export interface EvaluationCriterion { name: string; description: string; weight: number }
 export type EvaluationRubric = EvaluationCriterion[];
 
@@ -7,7 +8,7 @@ export function parseEvaluationRubric(input: unknown): EvaluationRubric {
   if (!Array.isArray(input) || input.length > 12) return invalid();
   const names = new Set<string>();
   const criteria = input.map((value: unknown) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid();
+    if (!isRecord(value)) return invalid();
     const row = value as Record<string, unknown>;
     if (Object.keys(row).some(key => !['name', 'description', 'weight'].includes(key))
       || typeof row.name !== 'string' || typeof row.description !== 'string' || typeof row.weight !== 'number') return invalid();

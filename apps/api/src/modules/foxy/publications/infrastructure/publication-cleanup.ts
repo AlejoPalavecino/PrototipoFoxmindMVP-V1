@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { ACCEPTED_FOXY_PDF_VERSIONS } from '../domain/pdf-renderer-version.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Candidate = { id: string; classroom_id: string; file_id: string };
 type Claim = Candidate & { nonce: string; storage_key: string };
@@ -14,7 +15,7 @@ export function createFoxyPublicationCleanup(options: { database: SqlDatabase; s
   let active: Promise<boolean> | null = null, stopped = false, started = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const transact = <T>(operation: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(
-    raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => operation(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function lock(tx: SqlTransaction, candidate: Candidate): Promise<Locked | null> {
     if (!(await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid FOR UPDATE', candidate.classroom_id)).length) return null;
     await tx.query('SELECT 1 FROM pg_advisory_xact_lock(78123003)');

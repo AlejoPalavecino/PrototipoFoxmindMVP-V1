@@ -2,6 +2,7 @@ import type { FoxyPrivateAssetReadRepositoryPort } from '../../private-assets/pu
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyPublicationLease } from './publication-queue.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Result = { state: 'READY' } | { state: 'FAILED'; errorCode: string };
 function input(value: Result): Result {
@@ -48,7 +49,7 @@ export function createFoxyPublicationCompletion(options: { assets: FoxyPrivateAs
     const outcome = input(result);
     const copy = { publicationId: lease.publicationId, ownerId: lease.ownerId, classroomId: lease.classroomId, leaseNonce: lease.leaseNonce };
     return options.database.$transaction(async raw => {
-      const tx: SqlTransaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+      const tx: SqlTransaction = sqlTransaction(raw);
       if (outcome.state === 'READY') {
         if (!await scopes(tx, copy, options.assets)) return false;
         const [claimed] = await tx.query(`SELECT id FROM foxy_publications WHERE id=$1::uuid AND owner_id=$2::uuid

@@ -1,9 +1,10 @@
 import { fail, uuid } from '../../../../classrooms/public.ts';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { ClassroomAiOptions, DraftRow, JobRow } from './contracts.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 export function transaction<T>(options: Pick<ClassroomAiOptions, 'database'>, operation: (tx: Transaction) => Promise<T>) {
-  return options.database.$transaction(raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+  return options.database.$transaction(raw => operation(sqlTransaction(raw)),
     { maxWait: 2000, timeout: 6000 });
 }
 export async function owner(tx: Transaction, id: string): Promise<void> {

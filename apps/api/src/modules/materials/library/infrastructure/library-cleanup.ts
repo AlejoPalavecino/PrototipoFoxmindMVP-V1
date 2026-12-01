@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FileDatabase, FileTransaction } from '../../../files/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type ObjectStorage = { remove(key: string): Promise<void> };
 
 /** Explicit teacher-requested deletion only. One bounded object per tick; no general retention cleanup. */
@@ -9,7 +10,7 @@ export class LibraryCleanupWorker {
   private stopped = false;
   constructor(private readonly database: FileDatabase, private readonly storage: Pick<ObjectStorage, 'remove'>) {}
   private tx<T>(run: (tx: FileTransaction) => Promise<T>): Promise<T> {
-    return this.database.$transaction(raw => run({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 4000 });
+    return this.database.$transaction(raw => run(sqlTransaction(raw)), { maxWait: 2000, timeout: 4000 });
   }
   sweep(): Promise<void> {
     if (this.stopped) return Promise.resolve();

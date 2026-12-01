@@ -20,6 +20,7 @@ import { admitRequest } from './http-admission.ts';
 import { createStudyImages } from './study-images.ts';
 import { cleanDeletedFolderBytes } from '../modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts';
 import type { VisualProviders } from '../modules/foxy/visuals/application/visual-runtime-contracts.ts';
+import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
 export const STUDY_RUNTIME = 'StudyRuntime';
 export interface StudyRuntimeOptions {
@@ -75,7 +76,7 @@ export function createStudyRuntime(database: PrismaService, identity: IdentityRu
     if (!cleanup) cleanup = attachments.cleanup()
       .catch(() => console.warn('Chat attachment cleanup unavailable'))
       // What deleted folders still hold (REQ-001): upload bytes outside transactions, then their rows and images.
-      .then(() => cleanDeletedFolderBytes(work => database.$transaction(raw => work({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+      .then(() => cleanDeletedFolderBytes(work => database.$transaction(raw => work(sqlTransaction(raw)),
         { maxWait: 2000, timeout: 6000 }), files.storage))
       .then(result => { if (result.failed) console.warn('Study folder cleanup unavailable'); })
       .catch(() => console.warn('Study folder cleanup unavailable'))

@@ -7,6 +7,7 @@ import { membershipFingerprint } from './queries-participation.ts';
 import { randomUUID } from 'node:crypto';
 import type { DiagnosticSink } from '../../../../../../../src/core/contracts/diagnostics.ts';
 import { diagnosticCause } from '../../../../platform/diagnostics.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 const publicCodes = new Set(['INVALID_INPUT','FORBIDDEN','SERVICE_UNAVAILABLE','AUTH_REQUIRED','EMAIL_VERIFICATION_REQUIRED','CSRF_INVALID','ORIGIN_NOT_ALLOWED','RATE_LIMITED']);
 export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeAuthentication, diagnostics?: DiagnosticSink): HomeUnitOfWork {
   return {
@@ -15,7 +16,7 @@ export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeA
       const started = performance.now();
       try {
         return await database.$transaction(async raw => {
-          const tx: HomeSql = { query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) };
+          const tx: HomeSql = sqlTransaction(raw);
           const userId = agendaId(await authenticate(tx, request, false));
           const [{ now }] = await tx.query<{ now: Date }>('SELECT clock_timestamp() AS now');
           const actor = { userId, now: now.toISOString() }, fingerprint = await membershipFingerprint(tx, userId);

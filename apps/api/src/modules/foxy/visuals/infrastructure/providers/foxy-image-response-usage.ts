@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 type Usage = { inputTokens: number; outputTokens: number; textOutputTokens?: number; imageOutputTokens?: number };
 function number(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
 function details(value: unknown, maximum: number): Map<string, number> | null {
@@ -10,7 +11,7 @@ function details(value: unknown, maximum: number): Map<string, number> | null {
   return sum === maximum ? counts : null;
 }
 export function imageUsage(value: unknown): Usage | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (!isRecord(value)) return null;
   const v = value as Record<string, unknown>, prompt = v.promptTokenCount, total = v.totalTokenCount;
   if (!number(prompt) || !prompt || !number(total) || total <= prompt) return null;
   if ((v.cachedContentTokenCount !== undefined && v.cachedContentTokenCount !== 0) || (v.toolUsePromptTokenCount !== undefined && v.toolUsePromptTokenCount !== 0)

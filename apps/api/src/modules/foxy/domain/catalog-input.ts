@@ -1,4 +1,5 @@
 import { strictObject } from '../../../../../../src/core/domain/curriculum/plan.ts';
+import { isRecord } from '../../../../../../src/core/domain/shared/record.ts';
 export const catalogUuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu;
 export function invalidCatalog(): never { throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }); }
 export function catalogFilters(input: { q?: unknown; context?: unknown }) {
@@ -19,7 +20,7 @@ export type CreationKind = 'NOTE' | 'PLAN' | 'ACTIVITY' | 'RUBRIC' | 'DIAGRAM' |
 export type CreationStatus = 'PRIVATE' | 'PREPARING' | 'DRAFT' | 'PUBLISHED';
 export type CreationPageOptions = { limit: number; after: { createdAt: string; id: string } | null; q?: string; context?: string; type?: string; status?: string };
 export function creationOptions(value: unknown): CreationPageOptions {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalidCatalog();
+  if (!isRecord(value)) return invalidCatalog();
   const allowed = ['limit','after','q','context','type','status'];
   if (Object.keys(value).some(key => !allowed.includes(key))) return invalidCatalog();
   const v = value as Record<string, unknown>, filters = catalogFilters(v);

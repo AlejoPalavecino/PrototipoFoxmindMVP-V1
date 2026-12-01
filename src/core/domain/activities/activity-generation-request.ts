@@ -2,6 +2,7 @@ import { invalidInput, strictObject } from '../curriculum/plan.ts';
 import type { ApplyActivityGeneration, StartActivityGeneration } from './activity-generation.ts';
 import { activityInteger, activityList, activityRevision, activityText, activityType, activityUuid,
   activityWarnings, checkActivityCounts } from './activity-generation-values.ts';
+import { isRecord } from '../shared/record.ts';
 
 const startKeys = ['revision', 'requestId', 'type', 'unitId', 'topicIds', 'sourceIds', 'objective',
   'groupLevel', 'difficulty', 'durationMinutes', 'context', 'counts', 'acknowledgedWarnings'];
@@ -49,6 +50,6 @@ export function parseRegenerateActivityGeneration(value: unknown) {
 }
 export function parseApplyActivityGeneration(value: unknown): ApplyActivityGeneration {
   const v = strictObject(value, ['revision', 'requestId', 'proposal']);
-  if (!v.proposal || typeof v.proposal !== 'object' || Array.isArray(v.proposal)) return invalidInput();
-  return { revision: activityRevision(v.revision), requestId: activityUuid(v.requestId), proposal: v.proposal as ApplyActivityGeneration['proposal'] };
+  if (!isRecord(v.proposal)) return invalidInput();
+  return { revision: activityRevision(v.revision), requestId: activityUuid(v.requestId), proposal: v.proposal as unknown as ApplyActivityGeneration['proposal'] };
 }

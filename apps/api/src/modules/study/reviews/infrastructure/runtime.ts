@@ -1,5 +1,6 @@
 import type {StudyFileDatabase,StudyFileQuery} from '../../sources/public.ts';
 import {studyFileError} from '../../domain/errors.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 export function createStudyReminderRuntime(options:{database:StudyFileDatabase;authenticate(tx:StudyFileQuery,request:unknown,write:boolean):Promise<string>}) {
   let pending:Promise<void>|undefined,closing=false;
@@ -18,13 +19,13 @@ export function createStudyReminderRuntime(options:{database:StudyFileDatabase;a
   }
   async function tick(){
     if(closing)return;if(pending)return pending;
-    pending=options.database.$transaction(raw=>refresh({query:(sql,...values)=>raw.$queryRawUnsafe(sql,...values)}))
+    pending=options.database.$transaction(raw=>refresh(sqlTransaction(raw)))
       .then(()=>{}).finally(()=>{pending=undefined;});return pending;
   }
   const timer=setInterval(()=>{void tick().catch(()=>{/* Durable rows retry on the next tick; no personal data in logs. */});},30_000);timer.unref();
   async function authorized<T>(request:unknown,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>){
     return options.database.$transaction(async raw=>{
-      const tx:StudyFileQuery={query:(sql,...values)=>raw.$queryRawUnsafe(sql,...values)},owner=await options.authenticate(tx,request,write);
+      const tx:StudyFileQuery=sqlTransaction(raw),owner=await options.authenticate(tx,request,write);
       const [user]=await tx.query<{account_role:string;email_verified_at:Date|null}>('SELECT account_role,email_verified_at FROM users WHERE id=$1::uuid FOR SHARE',owner);
       if(user?.account_role!=='student'||!user.email_verified_at)return studyFileError('FORBIDDEN');
       const result=await operation(tx,owner);if(await options.authenticate(tx,request,write)!==owner)return studyFileError('FORBIDDEN');return result;

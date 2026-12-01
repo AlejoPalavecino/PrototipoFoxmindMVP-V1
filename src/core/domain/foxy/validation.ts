@@ -1,9 +1,10 @@
 import { invalidInput, strictObject } from '../curriculum/plan.ts';
 import { activityList, activityRevision, activityUuid } from '../activities/activity-generation-values.ts';
 import type { CreateFoxyConversation, FoxyContext, FoxyPurpose, FoxySelection, SendFoxyMessage } from './foxy-ai.ts';
+import { isRecord } from '../shared/record.ts';
 
 function context(value: unknown): FoxyContext {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalidInput();
+  if (!isRecord(value)) return invalidInput();
   const kind = (value as Record<string, unknown>).kind;
   if (kind === 'GENERAL') { strictObject(value, ['kind']); return { kind }; }
   if (kind === 'CLASSROOM') {

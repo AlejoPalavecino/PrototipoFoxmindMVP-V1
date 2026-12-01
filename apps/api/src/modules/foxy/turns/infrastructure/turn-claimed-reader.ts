@@ -6,6 +6,7 @@ import { checkClaim } from './claim-authority-check.ts';
 import { claimedHistory } from './turn-history.ts';
 import { taughtClassroomExists } from '../../../classrooms/public.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Payload = { sequence: number; purpose: FoxyPurpose; message_text: string; execution_profile?: unknown; metadata: { model: string; promptVersion: string; schemaVersion: string } };
 function forbidden(): never { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); }
@@ -15,7 +16,7 @@ export function createFoxyClaimedTurnReader(options: { database: SqlDatabase; ma
       signal?.throwIfAborted();
       const claim = { turnId: lease.turnId, ownerId: lease.ownerId, conversationId: lease.conversationId, leaseNonce: lease.leaseNonce };
       return options.database.$transaction(async raw => {
-        const tx = { query: <T>(sql: string, ...args: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...args) };
+        const tx = sqlTransaction(raw);
         const snapshot = await checkClaim(tx, claim, options.maxJobAgeMs);
         signal?.throwIfAborted();
         const [row] = await tx.query<Payload>(`SELECT t.sequence,t.purpose,t.message_text,t.metadata,t.execution_profile FROM foxy_turns t

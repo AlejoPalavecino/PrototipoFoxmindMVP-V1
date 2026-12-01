@@ -1,4 +1,5 @@
 import { IdentitySecurityError } from './errors.ts';
+import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
 
 function scalarText(value: unknown, min: number, max: number): string {
   if (typeof value !== 'string' || /[\uD800-\uDFFF]/u.test(value)) {
@@ -29,7 +30,7 @@ export function validateName(value: unknown): string {
 export function validateBodyShape(
   value: unknown, allowed: readonly string[], required: readonly string[] = [], nonempty = false,
 ): Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)
+  if (!isRecord(value)
     || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
     throw new IdentitySecurityError('VALIDATION_ERROR');
   }

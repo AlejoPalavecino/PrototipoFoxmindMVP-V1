@@ -7,7 +7,7 @@ function rate(value: unknown): bigint {
 }
 function amount(tokens: number, price: bigint): bigint { return (BigInt(tokens) * price + 999999n) / 1000000n; }
 export function quoteFoxyImageBudget(value: Input): bigint {
-  if (!value || typeof value !== 'object' || Array.isArray(value)
+  if (!isRecord(value)
     || Object.keys(value).sort().join(',') !== 'imageOutputUsdPerMillion,inputTokenCap,inputUsdPerMillion,outputTokenCap,textOutputUsdPerMillion'
     || !Number.isSafeInteger(value.inputTokenCap) || value.inputTokenCap < 1 || value.inputTokenCap > 65536
     || !Number.isSafeInteger(value.outputTokenCap) || value.outputTokenCap < 1 || value.outputTokenCap > 4096) return invalid();
@@ -15,6 +15,7 @@ export function quoteFoxyImageBudget(value: Input): bigint {
   return amount(value.inputTokenCap, input) + amount(value.outputTokenCap, text > image ? text : image);
 }
 import type { VisualUsage } from '../../application/visual-worker-contracts.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 
 
 type ImageRates = { inputUsdPerMillion: string; textOutputUsdPerMillion?: string; imageOutputUsdPerMillion?: string };

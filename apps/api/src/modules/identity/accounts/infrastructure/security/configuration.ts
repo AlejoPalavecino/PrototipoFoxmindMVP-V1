@@ -5,6 +5,7 @@ import { clientAddress, readClientAddressKey } from '../../../../../platform/htt
 import { parseVerifier } from './verifiers.ts';
 
 import type { Budget, RateRule, RateAction, RateLimits, IdentitySecurityConfiguration as IdentityConfiguration } from '../../application/ports.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 export type { Budget, RateRule, RateAction, RateLimits, IdentitySecurityConfiguration as IdentityConfiguration } from '../../application/ports.ts';
 
 const budget = (limit: number, windowSeconds: number): Budget => ({ limit, windowSeconds });
@@ -23,7 +24,7 @@ const defaults = {
 
 function invalid(): never { throw new IdentitySecurityError('IDENTITY_CONFIG_INVALID'); }
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid();
+  if (!isRecord(value)) invalid();
   return value as Record<string, unknown>;
 }
 function positive(value: unknown): number {

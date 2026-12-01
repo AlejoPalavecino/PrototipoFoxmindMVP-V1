@@ -419,3 +419,22 @@ Suites sobre `main` `f78b168` más el candidato `sha256:dcaad69626beaff37013e06f
 - **Incidente local, sin efecto en el resultado:** al comprobar la regla contra el código anterior, un `git stash` guardó por error el cambio del motor. Se restauró desde ese mismo stash antes de compilar y de correr las suites.
 
 Suites sobre `main` `786248a` más el candidato `sha256:29baba94af4a90d151284b37cfa0a4fd94dc848634e898a2323fbcfb3fd71c55`: `fast` 3326/3326, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-010, tercer corte: piezas compartidas (D14)
+
+- **Adaptador de transacción:** `sqlTransaction(raw)`, en `src/core/contracts/sql.ts`, reemplaza 48 adaptadores escritos a mano.
+  - Fueron 47 con un script y uno a mano, en `monthly-budget-runtime`.
+  - Como esos adaptadores llamaban a `$queryRawUnsafe` con texto variable, la cuenta congelada de consultas no estáticas bajó de 147 a 100.
+- **Objeto plano:** `isRecord`, en `src/core/domain/shared/record.ts`, reemplaza las comprobaciones repetidas: 38 usos en 30 archivos. Las funciones que lanzan un error propio siguen en su módulo; sólo comparten la comprobación.
+  - Al estrechar el tipo, tres conversiones `as` de un objeto a un tipo concreto pasaron a `as unknown as`. Leen el mismo valor.
+- **Errores con código:** `CodedError` es la base de `AgendaError`, `ClassroomError`, `HomeError`, `StudyError`, `FileError`, `PlanDocumentError`, `MailError` e `InvalidExtractionInput`.
+  - Cada clase se conserva, así que `instanceof` sigue distinguiéndolas.
+  - El mensaje sigue siendo el código. Las propiedades propias y su orden no cambian: primero `code` y después `name`, `details` o `retryAfter`.
+- **Lo que queda, con la razón escrita en la prueba (14 clases que extienden `Error` directamente):**
+  - el rechazo de identidad y sus dos espejos, en files y classrooms, que llevan estado HTTP;
+  - errores internos: outbox, PDF, el centinela del borrado, el repositorio de Foxy, la configuración y el lector de cuerpo;
+  - los errores de cliente y de IA, que llevan detalles de respuesta;
+  - `FilePolicyError` e `IdentitySecurityError`.
+- **Regla:** [shared-primitives-guard](../../tests/shared-primitives-guard.test.mjs). Con el código anterior encontraba los adaptadores, las comprobaciones repetidas y dos clases fuera de la lista.
+
+Suites sobre `main` `e593bf0` más el candidato `sha256:be47455c65662c4bdd966bef6b1bc4188295b85ec4159979a7ee7d13727087e0`: `fast` 3329/3329, `owned-db` 986/986 y `wrappers` 20/20. La web compila con `tsc --noEmit`.

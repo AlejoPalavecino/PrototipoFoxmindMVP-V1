@@ -11,6 +11,7 @@ import type { VisualProviders } from '../modules/foxy/visuals/application/visual
 import { priceFoxyImageUsage, quoteFoxyImageBudget } from '../modules/foxy/visuals/infrastructure/providers/foxy-image-budget.ts';
 import { reserveAiImageBudget, settleAiImageBudget } from '../platform/ai/text-budget.ts';
 import type { ApiConfiguration } from './configuration.ts';
+import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
 function imageJobId(ownerId: string, folderId: string, requestId: string): string {
     const hex = createHash('sha256').update(`${ownerId}:${folderId}:${requestId}`).digest('hex');
@@ -51,7 +52,7 @@ export function createStudyImages(database: StudyDatabase, scan: FileScanner, co
             try {
                 await context.authorize?.();
                 reserved = await database.$transaction(raw => reserveAiImageBudget(
-                    { query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) }, key, estimate,
+                    sqlTransaction(raw), key, estimate,
                     { capability: 'study_image', provider: 'gemini', model: pinned.model, pricing }, ai), transaction);
                 if (!reserved) studyFail('CONFLICT');
                 await context.authorize?.();
@@ -71,7 +72,7 @@ export function createStudyImages(database: StudyDatabase, scan: FileScanner, co
             } finally {
                 try {
                     if (reserved) await database.$transaction(raw => settleAiImageBudget(
-                        { query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) }, key, billed), transaction);
+                        sqlTransaction(raw), key, billed), transaction);
                 } finally {
                     --active;
                 }

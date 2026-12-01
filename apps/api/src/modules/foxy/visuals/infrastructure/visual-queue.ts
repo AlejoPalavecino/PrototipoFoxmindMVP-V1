@@ -6,6 +6,7 @@ import type { FoxyVisualLease } from './visual-worker-types.ts';
 import { createVisualRecovery } from './visual-queue-recovery.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtClassroomExists, taughtClassroomRow } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type Configuration = { maxConcurrency: number; maxJobAgeMs: number; enabled?: { IMAGE: boolean; DIAGRAM: boolean } };
 type Candidate = { id: string; owner_id: string; conversation_id: string; asset_id: string; classroom_id: string | null; kind: 'IMAGE'|'DIAGRAM'; dispatch_count: number };
 const failure = () => Object.assign(new Error('NOT_CURRENT'), { code: 'NOT_CURRENT' });
@@ -19,7 +20,7 @@ async function lock(tx: SqlTransaction, item: Candidate): Promise<boolean> {
 export function createFoxyVisualQueue(options: { grounding: VisualGroundingPort; database: SqlDatabase; configuration: Configuration; budget: { settleExpired(tx: SqlTransaction, jobId: string): Promise<boolean> } }) {
   const config = options.configuration;
   if (typeof options.budget?.settleExpired !== 'function' || !Number.isSafeInteger(config?.maxConcurrency) || config.maxConcurrency<1 || !Number.isSafeInteger(config.maxJobAgeMs) || config.maxJobAgeMs<1) throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' });
-  const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(raw => fn({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)}),{maxWait:2000,timeout:6000});
+  const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(raw => fn(sqlTransaction(raw)),{maxWait:2000,timeout:6000});
   async function claim(): Promise<FoxyVisualLease|null> {
     return transact(async tx => {
       await lockAiAdmission(tx);

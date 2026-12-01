@@ -3,6 +3,7 @@ import { lockAiAdmission, lockAiBudget } from '../../../../platform/ai/admission
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyVisualLease, VisualUsage } from './visual-worker-types.ts';
 import { checkVisualClaim } from './visual-claim-check.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type Result = { state: 'READY' } | { state: 'FAILED'; errorCode: string; usage?: VisualUsage|null };
 type Budget = { settle(tx: SqlTransaction, lease: FoxyVisualLease, usage?: VisualUsage|null): Promise<boolean> };
 const allowed = new Set(['AI_UNAVAILABLE','AI_INPUT_LIMIT','AI_RATE_LIMITED','AI_TIMEOUT','PROVIDER_OUTCOME_UNKNOWN','INVALID_AI_OUTPUT','SERVICE_UNAVAILABLE','FORBIDDEN','INVALID_CONTENT','INFECTED','AI_BUDGET_EXCEEDED','AI_GLOBAL_DAILY_BUDGET_EXCEEDED','AI_MONTHLY_BUDGET_EXCEEDED','CONFLICT']);
@@ -10,7 +11,7 @@ export function createFoxyVisualCompletion(options: { grounding: VisualGrounding
   return { async finish(lease: FoxyVisualLease, result: Result): Promise<boolean> {
     if (!result || (result.state !== 'READY' && (result.state !== 'FAILED' || !allowed.has(result.errorCode)))) throw Object.assign(new Error('INVALID_INPUT'),{ code: 'INVALID_INPUT' });
     return options.database.$transaction(async raw => {
-      const tx: SqlTransaction = { query: (sql,...args) => raw.$queryRawUnsafe(sql,...args) };
+      const tx: SqlTransaction = sqlTransaction(raw);
       await lockAiAdmission(tx); await lockAiBudget(tx,lease.ownerId);
       await tx.query('SELECT id FROM users WHERE id=$1::uuid FOR UPDATE',lease.ownerId);
       const [ref] = await tx.query<{ classroom_id: string|null }>('SELECT classroom_id FROM foxy_conversations WHERE id=$1::uuid AND owner_id=$2::uuid',lease.conversationId,lease.ownerId);

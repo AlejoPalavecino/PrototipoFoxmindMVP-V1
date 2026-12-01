@@ -14,6 +14,7 @@ import { expiredLeases, jobQueueTable } from '../../../../../platform/database/j
 import { sqlFragment } from '../../../../../platform/database/sql.ts';
 import { taughtBy, teacherOf } from '../../../../classrooms/public.ts';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 // Recovery uses the shared primitive; the claim keeps its own joined eligibility and conditional update (D4).
 const gradingJobs = jobQueueTable({ table: 'grading_ai_jobs' });
@@ -34,7 +35,7 @@ type Row = { id: string; owner_id: string; classroom_id: string; activity_id: st
 /** Serializes claims with the other AI capabilities; each completion is fenced by room and lease. */
 export function createGradingAiSqlQueue(options: Options) {
   const transact = <T>(f: (tx: Transaction) => Promise<T>): Promise<T> => options.database.$transaction(
-    raw => f({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => f(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function lockRoom(tx: Transaction, job: GradingAiLease): Promise<void> {
     await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid FOR UPDATE', job.classroomId);
   }

@@ -5,6 +5,7 @@ import type { FilePurpose } from '../../domain/policy.ts';
 import { FileIdentityError } from '../application/identity-error.ts';
 export { FileIdentityError } from '../application/identity-error.ts';
 import { uuid, targetOf, type FileRow } from '../../domain/file-record.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export { uuid, targetOf, type FileRow } from '../../domain/file-record.ts';
 export class FileStore {
   readonly database: FileDatabase;
@@ -15,7 +16,7 @@ export class FileStore {
   }
   async transaction<T>(run: (tx: FileTransaction) => Promise<T>): Promise<T> {
     try {
-      return await this.database.$transaction(raw => run({ query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) }),
+      return await this.database.$transaction(raw => run(sqlTransaction(raw)),
         { maxWait: 2000, timeout: 4000 });
     } catch (error) { if (error instanceof FileError || error instanceof FileIdentityError) throw error; throw new FileError('SERVICE_UNAVAILABLE'); }
   }

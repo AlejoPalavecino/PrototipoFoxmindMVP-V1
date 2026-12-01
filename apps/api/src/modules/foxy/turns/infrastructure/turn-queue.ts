@@ -11,6 +11,7 @@ export type { FoxyTurnLease } from '../application/queue-contracts.ts';
 import type { FoxyTurnLease } from '../application/queue-contracts.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type Row = { id: string; owner_id: string; conversation_id: string; execution_profile?: unknown };
 type ClaimedRow = Row & { queue_ms: number };
 const eligible = `c.owner_id=t.owner_id AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
@@ -26,7 +27,7 @@ async function recover(tx: SqlTransaction, config: Configuration): Promise<numbe
 }
 export function createFoxyTurnQueue(options: Options) {
   const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>): Promise<T> => options.database.$transaction(
-    raw => fn({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function claim(): Promise<FoxyTurnLease | null> {
     return transact(async tx => {
       // Idle checks can skip the admission lock shared by all AI workers.

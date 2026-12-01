@@ -13,6 +13,7 @@ import { createTeacherWritingProvider, type TeacherWritingProvider } from './tea
 import { writingMember, writingSnapshot } from './teacher-writing-repository.ts';
 import type { WritingJob, WritingSnapshot } from '../application/teacher-writing-ports.ts';
 import { currentLease, expiredLeases, jobQueueTable } from '../../../../platform/database/job-queue.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 const table = 'teacher_writing_reports';
 // Recovery and the lease check use the shared primitive; the claim keeps its snapshot check between select and update (D4).
@@ -44,7 +45,7 @@ export class TeacherWritingWorker {
   }
 
   private transaction<T>(operation: (tx: SqlTransaction) => Promise<T>) {
-    return this.database.$transaction(raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+    return this.database.$transaction(raw => operation(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 6000 });
   }
 

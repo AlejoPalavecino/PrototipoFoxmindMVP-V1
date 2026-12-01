@@ -1,3 +1,4 @@
+import { isRecord } from '../shared/record.ts';
 export interface GradingAiQuestionSpec { ref: string; maxPoints: string; manual: boolean }
 export interface GradingAiSpec {
   type: 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
@@ -13,7 +14,7 @@ export interface GradingAiProposal {
 
 const invalid = (): never => { throw new Error('INVALID_AI_OUTPUT'); };
 function record(value: unknown, keys: string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid();
+  if (!isRecord(value)) return invalid();
   const object = value as Record<string, unknown>;
   if (Object.keys(object).length !== keys.length || !keys.every(key => Object.hasOwn(object, key))) return invalid();
   return object;

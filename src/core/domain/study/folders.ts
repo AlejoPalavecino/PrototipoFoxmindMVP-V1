@@ -1,14 +1,13 @@
 import { isClassroomCoverKey } from '../classrooms/cover.ts';
-export class StudyError extends Error {
-    readonly code: string;
-    constructor(code: string) { super(code); this.code = code; }
-}
+import { isRecord } from '../shared/record.ts';
+import { CodedError } from '../shared/coded-error.ts';
+export class StudyError extends CodedError<string> {}
 export function studyFail(code: string): never { throw new StudyError(code); }
 export function studyId(value: unknown): string { if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(value))
     studyFail('INVALID_INPUT'); return value; }
 export function studyRevision(value: unknown): string { if (typeof value !== 'string' || !/^([1-9]\d{0,14})$/u.test(value))
     studyFail('INVALID_INPUT'); return value; }
-export function studyObject(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Array.isArray(value))
+export function studyObject(value: unknown): Record<string, unknown> { if (!isRecord(value))
     studyFail('INVALID_INPUT'); return value as Record<string, unknown>; }
 export function studyText(value: unknown, max = 120, empty = false): string { if (typeof value !== 'string' || Array.from(value.trim()).length > max || (!empty && !value.trim()))
     studyFail('INVALID_INPUT'); return value.trim(); }

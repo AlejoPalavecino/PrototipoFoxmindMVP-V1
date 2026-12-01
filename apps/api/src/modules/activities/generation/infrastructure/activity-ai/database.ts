@@ -6,10 +6,11 @@ import { fail, uuid, teacherOf } from '../../../../classrooms/public.ts';
 import type { ActivityAiAccess, ActivityAiOperation, ActivityAiOptions, JobRow } from './contracts.ts';
 import { registerTransactionMode } from '../../../../classrooms/public.ts';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 export function createActivityAiAccess(ports: AccessPorts, classroom: ClassroomAccess['classroom']): ActivityAiAccess {
   function transaction<T>(operation: (tx: Transaction) => Promise<T>): Promise<T> {
-    return ports.database.$transaction(raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+    return ports.database.$transaction(raw => operation(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 6000 });
   }
   function authorized<T>(request: unknown, classroomId: string, write: boolean,

@@ -1,10 +1,11 @@
 import { studyFail, studyId } from '../../../../../../../src/core/domain/study/folders.ts';
 import type { StudyOptions, StudyQuery } from '../../application/contracts.ts';
 import type { StudentUnitOfWork } from '../../application/ports.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export function createStudentUnitOfWork(options: Pick<StudyOptions, 'database' | 'authenticate'>): StudentUnitOfWork {
     async function run<T>(request: unknown, write: boolean, op: (tx: StudyQuery, owner: string) => Promise<T>): Promise<T> {
         return options.database.$transaction(async (raw) => {
-            const tx: StudyQuery = { query: (sql, ...v) => raw.$queryRawUnsafe(sql, ...v) };
+            const tx: StudyQuery = sqlTransaction(raw);
             const owner = studyId(await options.authenticate(tx, request, write));
             const [actor] = await tx.query<{
                 account_role: string;

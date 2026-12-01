@@ -17,6 +17,7 @@ import { generateVerifier, sessionTokenDigest, accountTokenDigest } from '../mod
 import type { PasswordService } from '../modules/identity/accounts/infrastructure/security/passwords.ts';
 import { validateMailbox } from '../modules/identity/mail-delivery/infrastructure/mail/mailbox.ts';
 import { prepareClassroomsForAccountDeletion } from '../modules/classrooms/memberships/infrastructure/account-deletion.ts';
+import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
 /** Compatibility constructor and explicit host composition; all account decisions live in application. */
 export class IdentityRuntime extends ApplicationRuntime {
@@ -36,13 +37,13 @@ export class IdentityRuntime extends ApplicationRuntime {
         enabled: configuration.accountDeletion?.enabled === true,
         prepare(tx, user) {
           const raw = adapter.transactionOf(tx);
-          return prepareClassroomsForAccountDeletion({ query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) }, user);
+          return prepareClassroomsForAccountDeletion(sqlTransaction(raw), user);
         },
       },
     }, ports);
     this.mail = new IdentityMailLifecycle(configuration, store);
     const transaction = <T>(work: (tx: { query<R>(sql: string, ...values: unknown[]): Promise<R[]> }) => Promise<T>) =>
-      store.database.$transaction(raw => work({ query: <R>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<R[]>(sql, ...values) }),
+      store.database.$transaction(raw => work(sqlTransaction(raw)),
         { maxWait: 1500, timeout: 10000 });
     this.purge = new IdentityControlsPurge(store, configuration.security,
       { steps: [

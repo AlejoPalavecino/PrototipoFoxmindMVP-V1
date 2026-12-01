@@ -1,3 +1,4 @@
+import { isRecord } from '../shared/record.ts';
 type Text = { prompt: string | null; text: string };
 type Criterion = { name: string; description: string };
 type WritingMaterial = { instructions: string | null; criteria: Criterion[]; texts: Text[] };
@@ -36,7 +37,7 @@ export function makeWritingSnapshot(sources: readonly WritingSource[]) {
 export function parseWritingReport(input: unknown, references: readonly WritingReference[]) {
   const invalid = (): never => { throw new Error('INVALID_AI_OUTPUT'); };
   function exact(value: unknown, keys: string[]) {
-    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+    if (!isRecord(value) ||
         Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) return invalid();
     return value as Record<string, unknown>;
   }

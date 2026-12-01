@@ -5,6 +5,7 @@ import { legacyOffice } from './legacy-office.ts';
 import { attachmentDigest, attachmentKey, parseAttachment, publicAttachment, readyAttachments, type AttachmentRow } from './chat-attachment-repository.ts';
 import type { ObjectStorage } from './storage.ts';
 import { STUDY_MATERIAL_LIMIT } from '../../../../../../../src/core/domain/study/folders.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Target = Omit<ChatAttachmentScope, 'ownerId'>;
 type Authenticate = (tx: SqlTransaction, request: unknown, write: boolean) => Promise<string>;
@@ -57,7 +58,7 @@ async function copyIntoFolder(tx: SqlTransaction, row: AttachmentRow, mime: stri
 
 export function createChatAttachmentService(options: Options) {
   const transaction = <T>(fn: (tx: SqlTransaction) => Promise<T>, timeout = 6000) => options.database.$transaction(
-    raw => fn({ query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) }), { maxWait: 2000, timeout });
+    raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout });
   async function scoped<T>(request: unknown, target: Target, write: boolean,
     fn: (tx: SqlTransaction, scope: ChatAttachmentScope) => Promise<T>, timeout?: number) {
     return transaction(async tx => {

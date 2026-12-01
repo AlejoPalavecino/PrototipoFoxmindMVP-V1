@@ -162,6 +162,14 @@ El transporte HTTP es propio (D3 de la auditoría, decisión del 2026-11-28): `p
 
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
+Tres piezas compartidas reemplazan copias por módulo (D14):
+
+- `sqlTransaction(raw)` de `src/core/contracts/sql.ts` adapta un cliente crudo de Prisma a `SqlTransaction`;
+- `isRecord` de `src/core/domain/shared/record.ts` es la única comprobación de objeto plano;
+- `CodedError` de `src/core/domain/shared/coded-error.ts` es la base de los errores con código. Cada módulo conserva su clase, así que los transportes las siguen distinguiendo con `instanceof`.
+
+`tests/shared-primitives-guard.test.mjs` rechaza las copias nuevas y congela la lista de errores que extienden `Error` directamente.
+
 La bandeja pertenece a `home/notifications`; Muro y otros productores insertan sus avisos dentro de la transacción original. Las rutas HTTP existentes se conservan. La recepción de archivos utiliza un puerto de autorización y vuelve a comprobar la custodia al recibir el cuerpo, sin exponer el store al transporte. Estudio prepara, reserva, revalida, ejecuta fuera de la transacción y aplica el resultado junto con su recibo; cancelación y revocación siguen vigentes.
 
 El frontend y el backend importan las reglas desde su dominio en `src/core/domain`. Los controles de arquitectura comprueban la dirección de estas dependencias y las entradas públicas de cada módulo. La fachada `domain/index.ts` conserva la compatibilidad de sus exportaciones. Los DTO compartidos viven en `src/core/contracts` y el contrato SQL de persistencia se define por separado.

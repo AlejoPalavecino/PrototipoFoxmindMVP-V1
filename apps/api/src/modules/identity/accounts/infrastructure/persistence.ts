@@ -13,6 +13,7 @@ import { identityTransaction } from './identity-sql.ts';
 export type IdentityTransaction = Prisma.TransactionClient;
 export type { AuthenticatedContext } from '../../sessions/public.ts';
 import type { AdmissionBucket } from '../application/ports.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export type { AdmissionBucket } from '../application/ports.ts';
 
 /** All SQL failures stop authorization; never expose driver errors or use local counters. */
@@ -42,7 +43,7 @@ export class IdentityStore {
     for (const id of [...new Set(ids)].sort()) await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
   }
   async authenticate(verifier: string): Promise<AuthenticatedContext | null> {
-    return this.transaction(tx => authenticateSession({ query: (sql, ...values) => tx.$queryRawUnsafe(sql, ...values) }, verifier));
+    return this.transaction(tx => authenticateSession(sqlTransaction(tx), verifier));
   }
   /** Revalidate under the user mutation lock, after any wait; stateless CSRF is not authorization. */
   async activeInTransaction(tx: IdentityTransaction, context: AuthenticatedContext): Promise<boolean> {

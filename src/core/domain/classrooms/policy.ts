@@ -1,4 +1,5 @@
 import { CLASSROOM_COVER_KEYS, isClassroomCoverKey } from './cover.ts';
+import { CodedError } from '../shared/coded-error.ts';
 export type ClassroomErrorCode =
   | 'INVALID_INPUT'
   | 'FORBIDDEN'
@@ -7,12 +8,10 @@ export type ClassroomErrorCode =
   | 'ENROLLMENT_UNAVAILABLE'
   | 'RATE_LIMITED'
   | 'SERVICE_UNAVAILABLE';
-export class ClassroomError extends Error {
-  readonly code: ClassroomErrorCode;
+export class ClassroomError extends CodedError<ClassroomErrorCode> {
   readonly retryAfter?: number;
   constructor(code: ClassroomErrorCode, retryAfter?: number) {
     super(code);
-    this.code = code;
     this.retryAfter = retryAfter;
   }
 }

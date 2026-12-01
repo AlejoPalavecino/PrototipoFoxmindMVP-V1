@@ -3,6 +3,7 @@ import { settleAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { expiredLeases, jobQueueTable } from '../../../../platform/database/job-queue.ts';
 import { sqlFragment } from '../../../../platform/database/sql.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 // Lease-expiry recovery uses the shared primitive; the claim keeps its joined eligibility and age limit (D4).
 const foxyTurns = jobQueueTable({ table: 'foxy_turns' });
@@ -51,7 +52,7 @@ export async function recoverFoxyExpired(tx: SqlTransaction): Promise<number> {
 }
 export function createFoxyTurnRecovery(options: { database: SqlDatabase }) {
   return { recoverExpired: () => options.database.$transaction(async raw => {
-    const tx: SqlTransaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+    const tx: SqlTransaction = sqlTransaction(raw);
     await lockAiAdmission(tx);
     return recoverFoxyExpired(tx);
   }, { maxWait: 2000, timeout: 6000 }) };

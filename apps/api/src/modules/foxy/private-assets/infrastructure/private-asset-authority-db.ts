@@ -2,6 +2,7 @@ import type { FoxyAspectRatio, FoxyVisualKind, FoxyDiagram } from '../../../../.
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtClassroomRow } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export type Lease = { assetId: string; ownerId: string; conversationId: string; leaseNonce: string };
 export type Metadata = { digest: string; sizeBytes: number; mimeType: 'image/png' | 'image/jpeg'; width: number; height: number;
   producerVersion: 'foxy-diagram-png-v1' | 'foxy-image-original-v1'; title: string; description: string; diagram: FoxyDiagram | null };
@@ -12,7 +13,7 @@ export type AssetRow = { id: string; owner_id: string; conversation_id: string; 
 export function denied(): never { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); }
 export function conflict(): never { throw Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' }); }
 export function transaction<T>(database: SqlDatabase, fn: (tx: SqlTransaction) => Promise<T>): Promise<T> {
-  return database.$transaction(raw => fn({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+  return database.$transaction(raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
 }
 export async function lockAsset(tx: SqlTransaction, owner: string, id: string): Promise<AssetRow> {
   const [ref] = await tx.query<{ conversation_id: string; classroom_id: string | null }>(`SELECT a.conversation_id,c.classroom_id FROM foxy_visual_assets a

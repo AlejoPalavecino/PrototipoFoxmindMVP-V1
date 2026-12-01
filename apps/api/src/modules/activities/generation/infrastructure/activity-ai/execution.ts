@@ -2,6 +2,7 @@ import { parseActivityProposal } from '../../../../../../../../src/core/domain/a
 import { type ActivityGenerationInput, type ActivitySourceGrant } from '../../../../../../../../src/core/domain/activities/activity-generation.ts';
 import { bounded, errorCode } from '../../../../../platform/ai/execution.ts';
 import type { ActivityAiOptions, JobRow } from './contracts.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 export { bounded, errorCode };
 export async function prepare(options: ActivityAiOptions, row: JobRow, grants: ActivitySourceGrant[], signal: AbortSignal) {
   const sources = [];
@@ -24,7 +25,7 @@ export async function prepare(options: ActivityAiOptions, row: JobRow, grants: A
 }
 export function proposal(json: unknown, input: ActivityGenerationInput) {
   try {
-    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error();
+    if (!isRecord(json)) throw new Error();
     const value = json as Record<string, unknown>;
     if (value.status === 'INSUFFICIENT_CONTENT' && Object.keys(value).length === 2
       && Array.isArray(value.missingInformation) && value.missingInformation.length > 0 && value.missingInformation.length <= 10

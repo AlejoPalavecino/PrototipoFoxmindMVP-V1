@@ -2,6 +2,7 @@ import type { Prisma } from '../../../../../../../.generated/prisma/client.ts';
 import type { AccountTokensRow, SessionsRow, UsersRow } from '../../../../platform/database/rows.generated.ts';
 import type { AccountTokenRecord, IdentitySessionRecord, IdentityTransactionPort, UserChange } from '../application/ports.ts';
 import type { IdentityUserRecord } from '../../sessions/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 /**
  * Identity's transaction port in SQL (D5 of the 2026-11-26 audit), over the generated row types: a renamed or dropped
@@ -22,7 +23,7 @@ const TOKEN = 'id,user_id,purpose,token_hash,created_at,expires_at,consumed_at,i
 const CHANGEABLE = ['first_name', 'last_name', 'avatar_key', 'password_hash', 'email_verified_at'] as const satisfies readonly (keyof UsersRow)[];
 
 export function identityTransaction(tx: Tx): IdentityTransactionPort {
-  const db = { query: <T>(sql: string, ...values: unknown[]) => tx.$queryRawUnsafe<T[]>(sql, ...values) };
+  const db = sqlTransaction(tx);
   return {
     async userById(id) {
       const [row] = await db.query<UserRow>(`SELECT ${USER} FROM users WHERE id=$1::uuid`, id);

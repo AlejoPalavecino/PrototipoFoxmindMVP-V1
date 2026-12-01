@@ -1,3 +1,4 @@
+import { CodedError } from '../shared/coded-error.ts';
 export type EventKind = 'CLASS' | 'ACTIVITY' | 'EVALUATION';
 export const EVENT_COLORS = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE'] as const;
 export type EventColor = (typeof EVENT_COLORS)[number];
@@ -55,12 +56,10 @@ export interface AgendaPage {
   items: (EventOccurrence | AcademicDeadline)[];
   nextCursor: string | null;
 }
-export class AgendaError extends Error {
-  readonly code: 'INVALID_INPUT' | 'CONFLICT' | 'FORBIDDEN' | 'SERVICE_UNAVAILABLE';
+export class AgendaError extends CodedError<'INVALID_INPUT' | 'CONFLICT' | 'FORBIDDEN' | 'SERVICE_UNAVAILABLE'> {
   readonly details?: unknown;
   constructor(code: AgendaError['code'], details?: unknown) {
     super(code);
-    this.code = code;
     this.details = details;
   }
 }

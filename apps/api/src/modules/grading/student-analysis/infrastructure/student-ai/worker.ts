@@ -15,6 +15,7 @@ import { studentSnapshot, sameReferences, type StudentProgress, type StudentSnap
 import { currentLease, expiredLeases, jobQueueTable } from '../../../../../platform/database/job-queue.ts';
 import { taughtBy, teacherOf } from '../../../../classrooms/public.ts';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 // Recovery and the lease check use the shared primitive; reports are created by an upsert, not claimed (D4).
 const studentReports = jobQueueTable({ table: 'student_ai_reports' });
@@ -51,7 +52,7 @@ export class StudentAiWorker {
     return this.active;
   }
   private transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T> {
-    return this.options.database.$transaction(raw => fn({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+    return this.options.database.$transaction(raw => fn(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 6000 });
   }
   private async snapshot(tx: Transaction, member: Member): Promise<StudentSnapshot | null> {

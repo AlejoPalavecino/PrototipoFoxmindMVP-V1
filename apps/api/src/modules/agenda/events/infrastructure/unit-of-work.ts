@@ -1,6 +1,7 @@
 import { AgendaError, agendaId, type AgendaUnitOfWork } from '../../../../../../../src/core/domain/agenda/index.ts';
 import type { AcademicAgendaFactory, AgendaAuthentication, AgendaDatabase, AgendaQuery } from '../application/ports.ts';
 import { createPrivateEventRepository } from './event-repository.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 const publicCodes = new Set(['INVALID_INPUT', 'FORBIDDEN', 'CONFLICT', 'SERVICE_UNAVAILABLE',
   'AUTH_REQUIRED', 'EMAIL_VERIFICATION_REQUIRED', 'CSRF_INVALID', 'ORIGIN_NOT_ALLOWED', 'RATE_LIMITED']);
@@ -10,7 +11,7 @@ export function createAgendaUnitOfWork(database: AgendaDatabase, authenticate: A
     async run(request, write, operation) {
       try {
         return await database.$transaction(async raw => {
-          const tx: AgendaQuery = { query: (sql, ...values) => raw.$queryRawUnsafe(sql, ...values) };
+          const tx: AgendaQuery = sqlTransaction(raw);
           const userId = agendaId(await authenticate(tx, request, write));
           // Serialize owner writes and revalidate identity after waiting for the mutation lock.
           const rows = await tx.query<{ email_verified_at: Date | null }>(

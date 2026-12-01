@@ -44,7 +44,7 @@ test('PostgreSQL: a renamed column makes the queries that use it fail to prepare
 // D1 (TASK-009): the query calls whose text cannot be known statically are frozen at this number. Moving SQL into
 // fragments must keep it static (scripts/static-sql.mjs evaluates the builders), so the number may only go down;
 // lower it here when it does.
-const DYNAMIC_QUERIES = 147;
+const DYNAMIC_QUERIES = 100;
 test('static SQL: the number of queries the PREPARE check cannot see does not grow', async () => {
   const { dynamic } = await staticSqlReport();
   assert.ok(dynamic.length <= DYNAMIC_QUERIES, `${dynamic.length} dynamic queries, frozen at ${DYNAMIC_QUERIES}:\n${dynamic.map(at => `${at.file}:${at.line}`).join('\n')}`);

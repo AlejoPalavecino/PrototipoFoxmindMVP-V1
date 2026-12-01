@@ -6,6 +6,7 @@ import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/
 import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type Budget = { settleExpired(tx: SqlTransaction, jobId: string): Promise<boolean> };
 type Ref = { id: string; owner_id: string; conversation_id: string; asset_id: string; classroom_id: string | null };
 type Job = { snapshot: FoxyGroundingSnapshot; selection: FoxySelection; kind: string; aspect_ratio: string };
@@ -33,7 +34,7 @@ async function fresh(tx: SqlTransaction, context: FoxyContext|null, job: Job, re
 export function createVisualRecovery(database: SqlDatabase, budget: Budget, maxJobAgeMs: number, grounding: VisualGroundingPort) {
   async function one(): Promise<boolean> {
     return database.$transaction(async raw => {
-      const tx: SqlTransaction = {query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)};
+      const tx: SqlTransaction = sqlTransaction(raw);
       await lockAiAdmission(tx);
       const [stale] = await tx.query<{ id: string }>(`UPDATE foxy_visual_jobs SET state='FAILED',error_code='GENERATION_INTERRUPTED',revision=revision+1,updated_at=clock_timestamp()
         WHERE id=(SELECT id FROM foxy_visual_jobs WHERE state='QUEUED' AND created_at+$1::bigint*interval '1 millisecond'<=clock_timestamp() ORDER BY created_at,id LIMIT 1 FOR UPDATE)

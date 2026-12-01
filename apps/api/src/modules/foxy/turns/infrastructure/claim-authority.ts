@@ -3,6 +3,7 @@ import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/
 import type { FoxyGroundingFile, FoxyGroundingSnapshot } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyTurnLease } from './turn-queue.ts';
 import { checkClaim, checkClaimStatus, forbidden } from './claim-authority-check.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 function freezeDeep<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -19,7 +20,7 @@ export function createFoxyClaimAuthority(options: { database: SqlDatabase; maxJo
   if (!options.database || !Number.isSafeInteger(options.maxJobAgeMs) || options.maxJobAgeMs <= 0) return forbidden();
   const claims = new WeakMap<object, State>(), documents = new WeakMap<object, DocumentGrant>(), scopes = new WeakMap<object, State>();
   const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>): Promise<T> => options.database.$transaction(
-    raw => fn({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function verify(state: State, signal: AbortSignal, tx?: SqlTransaction): Promise<void> {
     if (state.closed || state.signal.aborted || signal.aborted || signal !== state.signal) return forbidden();
     const run = (active: SqlTransaction) => checkClaim(active, state.lease, options.maxJobAgeMs);

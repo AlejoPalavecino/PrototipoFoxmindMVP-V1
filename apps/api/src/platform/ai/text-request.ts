@@ -1,8 +1,9 @@
 import type { AiPart, AiTextProfile, AiTextRequest, AiTextTuning } from './text-contract.ts';
 import { executionFailure } from './text-profiles.ts';
+import { isRecord } from '../../../../../src/core/domain/shared/record.ts';
 
 function exact(value: unknown, keys: string[]): void {
-  if (!value || typeof value !== 'object' || Array.isArray(value)
+  if (!isRecord(value)
     || Object.keys(value).some(key => !keys.includes(key))) throw executionFailure('AI_INPUT_LIMIT');
 }
 export function snapshotTextRequest(input: AiTextRequest, profile: AiTextProfile): AiTextRequest {
@@ -36,7 +37,7 @@ export function snapshotTextRequest(input: AiTextRequest, profile: AiTextProfile
   if (textBytes > Math.max(2_000_000, profile.maxDocumentBytes)) throw executionFailure('AI_INPUT_LIMIT');
   let schema: Record<string, unknown> | undefined;
   if (input.schema !== undefined) {
-    if (!profile.capabilities.includes('json') || !input.schema || typeof input.schema !== 'object' || Array.isArray(input.schema))
+    if (!profile.capabilities.includes('json') || !isRecord(input.schema))
       throw executionFailure();
     try {
       const json = JSON.stringify(input.schema);

@@ -1,6 +1,7 @@
 import { parseFoxyDiagram } from '../../../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { type FoxyDiagram } from '../../../../../../../../src/core/domain/foxy/visual.ts';
 import { imageUsage } from './foxy-image-response-usage.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 const string = (maxLength: number) => ({ type:'string', minLength:1, maxLength });
 export const diagramSchema = { type:'object', additionalProperties:false, required:['schemaVersion','title','description','direction','nodes','edges'], properties: {
   schemaVersion:{type:'string',enum:['foxy-diagram-v1']},title:string(200),description:string(5000),direction:{type:'string',enum:['TOP_DOWN','LEFT_RIGHT']},
@@ -8,7 +9,7 @@ export const diagramSchema = { type:'object', additionalProperties:false, requir
   edges:{type:'array',maxItems:60,items:{type:'object',additionalProperties:false,required:['from','to','label'],properties:{from:string(80),to:string(80),label:{type:'string',maxLength:200}}}},
 } };
 function invalid(): never { throw Object.assign(new Error('INVALID_AI_OUTPUT'),{code:'INVALID_AI_OUTPUT'}); }
-function record(value: unknown): value is Record<string,unknown> { return !!value && typeof value==='object' && !Array.isArray(value); }
+const record = isRecord;
 export function parseDiagramResponse(value: unknown, requireEdgeLabels = false, interactive = false): {diagram:FoxyDiagram;usage:{inputTokens:number;outputTokens:number}|null} {
   if (!record(value) || (value.promptFeedback!==undefined && (!record(value.promptFeedback) || value.promptFeedback.blockReason!==undefined))
     || !Array.isArray(value.candidates) || value.candidates.length!==1) return invalid();

@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { extractDocumentText, validatedOfficeXml } from './docx-xml.ts';
 import { readOfficeParts } from './docx-archive.ts';
 import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
 
 const relations = ['http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   'http://purl.oclc.org/ooxml/officeDocument/relationships'];
@@ -18,7 +19,7 @@ function part(bytes: Buffer | undefined) {
 type Xml = Record<string, unknown>;
 function children(parent: Xml, name: string): Xml[] {
   const values = Object.entries(parent).filter(([tag]) => !tag.startsWith('@_') && tag.split(':').at(-1) === name).map(([, value]) => value);
-  return values.flat().filter((value): value is Xml => Boolean(value && typeof value === 'object' && !Array.isArray(value)));
+  return values.flat().filter((value): value is Xml => isRecord(value));
 }
 
 export async function presentationText(bytes: Buffer) {

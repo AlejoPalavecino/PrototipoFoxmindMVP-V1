@@ -1,3 +1,4 @@
+import { isRecord } from '../shared/record.ts';
 export interface StudentAiProgress {
   completion: { expected: number; delivered: number; pending: number; onTime: number; late: number;
     pendingResubmissions: number; percentage: string | null };
@@ -31,7 +32,7 @@ export function createStudentAiEvidence(progress: StudentAiProgress): StudentAiE
 }
 
 export function validateStudentAiReport(value: unknown, evidence: StudentAiEvidence): StudentAiReport {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('INVALID_AI_OUTPUT');
+  if (!isRecord(value)) throw new Error('INVALID_AI_OUTPUT');
   const report = value as Record<string, unknown>;
   const keys = ['overview', 'strengths', 'supportNeeds', 'recommendations', 'limitations'];
   if (Object.keys(report).length !== keys.length || !keys.every(key => key in report)
@@ -45,12 +46,12 @@ export function validateStudentAiReport(value: unknown, evidence: StudentAiEvide
     const findings = report[key];
     if (!Array.isArray(findings) || findings.length > 20) throw new Error('INVALID_AI_OUTPUT');
     for (const finding of findings) {
-      if (!finding || typeof finding !== 'object' || Array.isArray(finding)
+      if (!isRecord(finding)
         || Object.keys(finding).length !== 2 || typeof finding.text !== 'string'
         || !finding.text.trim() || finding.text.length > 1000 || !Array.isArray(finding.evidenceRefs)
         || !finding.evidenceRefs.length || !finding.evidenceRefs.every((ref: unknown) => typeof ref === 'string' && refs.has(ref)))
         throw new Error('INVALID_AI_OUTPUT');
     }
   }
-  return value as StudentAiReport;
+  return value as unknown as StudentAiReport;
 }

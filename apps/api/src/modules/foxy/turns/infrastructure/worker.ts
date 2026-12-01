@@ -11,6 +11,7 @@ import { workerAnswer } from './worker-output.ts';
 import type { AiExecutionSettings } from '../../../../../../../src/core/contracts/ai-execution.ts';
 import { createAiChatTimings, type AiChatTimings } from '../../../../platform/ai/text-metrics.ts';
 import type { createFoxyTurnPreviews } from './turn-preview.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type Prepared = { scope: FoxyClaimScope; grounding: FoxyGrounding; input: FoxyTextInput; count: number;
   provider: Options['provider']; configuration: Options['configuration'] };
@@ -48,7 +49,7 @@ function code(error: unknown, reserved: boolean): string {
 }
 async function reserve(options: Options, lease: FoxyTurnLease, prepared: Prepared, signal: AbortSignal) {
   return options.database.$transaction(async raw => {
-    const tx: SqlTransaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+    const tx: SqlTransaction = sqlTransaction(raw);
     await lockAiAdmission(tx);
     await tx.query('SELECT id FROM users WHERE id=$1::uuid FOR SHARE', lease.ownerId);
     if (prepared.scope.snapshot.context.kind === 'CLASSROOM') await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid FOR SHARE', prepared.scope.snapshot.context.classroomId);
@@ -142,7 +143,7 @@ export function createFoxyTextWorker(options: Options) {
         }
         if (!committed && reserved && outcome?.usage) {
           await options.database.$transaction(raw => recordObservedCost(
-            { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) },
+            sqlTransaction(raw),
             { namespace: 'foxy_turns', jobId: lease.turnId, ownerId: lease.ownerId }, outcome.usage), { maxWait: 2000, timeout: 6000 });
         }
       }

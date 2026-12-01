@@ -1,7 +1,8 @@
 import { HomeError } from './home.ts';
+import { isRecord } from '../shared/record.ts';
 export function homeInvalid(): never { throw new HomeError('INVALID_INPUT'); }
 export function homeObject(value: unknown, keys: string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return homeInvalid();
+  if (!isRecord(value)) return homeInvalid();
   if (Object.keys(value).some(key => !keys.includes(key)) || keys.some(key => !(key in value))) return homeInvalid();
   return value as Record<string, unknown>;
 }

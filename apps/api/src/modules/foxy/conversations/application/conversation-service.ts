@@ -3,6 +3,7 @@ import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { catalogFilters } from '../../domain/catalog-input.ts';
 import { parseCreateFoxyConversation } from '../../../../../../../src/core/domain/foxy/validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';
+import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
 
 type Repository = FoxyConversationRepositoryPort;
 type UnitOfWork = FoxyUnitOfWork;
@@ -43,7 +44,7 @@ export function createFoxyConversationService(options: { uow: UnitOfWork; conver
       return options.uow.run(request, false, async (tx, actor) => view(await options.conversations.get(tx, actor.id, id)));
     },
     async list(request: unknown, input: unknown) {
-      if (!input || typeof input !== 'object' || Array.isArray(input)) return fail('INVALID_INPUT');
+      if (!isRecord(input)) return fail('INVALID_INPUT');
       const allowed = ['limit','after','q','context'];
       if (Object.keys(input).some(key => !allowed.includes(key))) return fail('INVALID_INPUT');
       const params = input as Record<string, unknown>, filters = catalogFilters(params);

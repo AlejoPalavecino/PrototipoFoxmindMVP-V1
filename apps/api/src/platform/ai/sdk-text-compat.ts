@@ -7,9 +7,10 @@ import { snapshotTextRequest } from './text-request.ts';
 import { createDefaultTextProfile, textProfileForSnapshot } from './text-profiles.ts';
 import { createAiTextClient, textRequestFingerprint, normalizeTextError, type AiTextClient } from './text-client.ts';
 import { geminiUsage } from './usage.ts';
+import { isRecord } from '../../../../../src/core/domain/shared/record.ts';
 const fail = (): never => { throw new AiError('AI_UNAVAILABLE'); };
 function exact(value: unknown, keys: string[]): asserts value is Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !keys.includes(key))) fail();
+  if (!isRecord(value) || Object.keys(value).some(key => !keys.includes(key))) fail();
 }
 function part(input: unknown, maxDocumentBytes: number): AiPart {
   exact(input, ['text', 'inlineData']);

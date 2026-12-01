@@ -1,6 +1,7 @@
 import type { HomeTarget } from '../home/home.ts';
 import { parseHomeTarget } from '../home/target.ts';
 import { homeObject, homeId, homeString, homeEnum, homeInvalid } from '../home/values.ts';
+import { isRecord } from '../shared/record.ts';
 
 export interface BrujulaSearchQuery { q: string; cursor: string | null }
 export type BrujulaSearchTarget = Extract<HomeTarget, { kind: 'classroom' | 'material' | 'activity' }>;
@@ -17,7 +18,7 @@ export function parseBrujulaSearchQuery(input: unknown): BrujulaSearchQuery {
     const entries = [...input.entries()];
     if (new Set(entries.map(([key]) => key)).size !== entries.length) return homeInvalid();
     value = Object.fromEntries(entries);
-  } else if (input && typeof input === 'object' && !Array.isArray(input)) value = input as Record<string, unknown>;
+  } else if (isRecord(input)) value = input as Record<string, unknown>;
   else return homeInvalid();
   if (Object.keys(value).some(key => !['q', 'cursor'].includes(key))) return homeInvalid();
   const raw = value.q ?? '';

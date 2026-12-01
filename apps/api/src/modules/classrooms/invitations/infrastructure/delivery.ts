@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import type { FileDatabase, FileTransaction } from '../../../files/public.ts';
 import { decryptDelivery } from './delivery-envelope.ts';
 import { fail } from '../../domain/policy.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 export interface InvitationMessage {
   to: string;
@@ -42,7 +43,7 @@ export class InvitationDeliveryWorker {
   private tx<T>(operation: (tx: FileTransaction) => Promise<T>) {
     return this.options.database.$transaction(
       (raw) =>
-        operation({ query: (sql, ...v) => raw.$queryRawUnsafe(sql, ...v) }),
+        operation(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 4000 },
     );
   }

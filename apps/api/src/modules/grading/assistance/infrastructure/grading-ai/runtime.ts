@@ -13,6 +13,7 @@ import { SerialJobScheduler } from './scheduler.ts';
 import { usageFromAiFailure } from '../../../../../platform/ai/execution.ts';
 import { taughtBy } from '../../../../classrooms/public.ts';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 type Config = GradingAiConfiguration & Pick<AiConfiguration, 'maxInputTokens'>;
 type ProviderInput = { evidence: GradingAiEvidence; signal: AbortSignal };
@@ -60,12 +61,12 @@ export class GradingAiRuntime {
       if (!row || signal.aborted) throw new Error('FORBIDDEN');
     };
     if (tx) return check(tx);
-    await this.options.database.$transaction(raw => check({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }),
+    await this.options.database.$transaction(raw => check(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 6000 });
   }
   private async snapshot(job: GradingAiLease, texts: Record<string, string> = {}, listOnly = false) {
     return this.options.database.$transaction(async raw => {
-      const tx: Transaction = { query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) };
+      const tx: Transaction = sqlTransaction(raw);
       await tx.query('SELECT id FROM classrooms WHERE id=$1::uuid FOR UPDATE', job.classroomId);
       return gradingAiSnapshotFromSql(tx, job, texts, listOnly);
     }, { maxWait: 2000, timeout: 6000 });

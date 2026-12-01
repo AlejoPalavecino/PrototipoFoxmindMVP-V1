@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {studyFileError,studyFileReady,studyUploadIntent} from '../../domain/upload-policy.ts';
 import type {StudyFilePorts,StudyFileQuery,StudyUploadRow} from '../../application/upload-ports.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 function status(row:StudyUploadRow) {
   return {id:row.id,name:row.original_name,sizeBytes:Number(row.size_bytes),ready:studyFileReady(row),
@@ -14,7 +15,7 @@ export function createStudyFiles(ports:StudyFilePorts) {
   async function transaction<T>(request:unknown,folderId:string,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>) {
     if(!idPattern.test(folderId)) return studyFileError('INVALID_INPUT');
     return ports.database.$transaction(async raw=>{
-      const tx:StudyFileQuery={query:(sql,...values)=>raw.$queryRawUnsafe(sql,...values)};
+      const tx:StudyFileQuery=sqlTransaction(raw);
       const owner=await ports.authenticate(tx,request,write);
       const [user]=await tx.query<{account_role:string;email_verified_at:Date|null}>('SELECT account_role,email_verified_at FROM users WHERE id=$1::uuid FOR UPDATE',owner);
       if(user?.account_role!=='student'||!user.email_verified_at) return studyFileError('FORBIDDEN');

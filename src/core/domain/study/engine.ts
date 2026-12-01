@@ -6,6 +6,7 @@ import { parseFoxyDiagram } from '../foxy/visual-validation.ts';
 import type { FoxyDiagram } from '../foxy/visual.ts';
 import { studyReviewActivityLimit } from './review.ts';
 import { arrangeChoices } from '../activities/choice-order.ts';
+import { isRecord } from '../shared/record.ts';
 export type SourceRef = { id: string; version: string };
 export type StudyDocument = {kind:'pdf';bytes:Uint8Array}|{kind:'text';text:string};
 export type StudySource = SourceRef & { title: string; text: string; document?:StudyDocument; available?:boolean };
@@ -53,7 +54,7 @@ export function parseStudyOutline(value: unknown): FoxyDiagram {
   return diagram;
 }
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid('INVALID_STUDY_OUTPUT');
+  if (!isRecord(value)) return invalid('INVALID_STUDY_OUTPUT');
   return value as Record<string, unknown>;
 }
 function text(value: unknown, max = 10000, empty = false): string {
@@ -123,7 +124,7 @@ export function publicPractice(practice: StudyPractice, finalized = false, confi
       ...(q.optionFeedback ? { optionFeedback: q.optionFeedback.map(entry => ({ ...entry })) } : {})} : {})}))};
 }
 export function finalizePractice(practice: StudyPractice, answers: StudyAnswers, confirmedEmpty = false): PracticeResult {
-  if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).some(id=>!practice.questions.some(q=>q.id===id))) return invalid();
+  if (!isRecord(answers) || Object.keys(answers).some(id=>!practice.questions.some(q=>q.id===id))) return invalid();
   const questions=practice.questions.map(q=>{
     const answer=answers[q.id];
     if(q.type==='DEVELOPMENT') {

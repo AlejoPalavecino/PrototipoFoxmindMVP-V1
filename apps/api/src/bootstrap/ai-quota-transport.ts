@@ -7,13 +7,14 @@ import { readAiMonthlyBudget } from '../platform/ai/monthly-budget.ts';
 import { createAiQuotaHandler } from './ai-quota-http.ts';
 import type { IdentityRuntime } from './identity-runtime.ts';
 import { admitRequest } from './http-admission.ts';
+import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
 export function installAiQuotaTransport(app: Pick<INestApplication, 'use'>, runtime: IdentityRuntime, database: SqlDatabase) {
   app.use(createAiQuotaHandler({
     async admit(request, response) { return (await admitRequest(runtime, request, response))!.sessionId; },
     read(request, sessionId, previous) {
       return database.$transaction(async raw => {
-        const tx = { query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) };
+        const tx = sqlTransaction(raw);
         const { verifier } = readSessionCookie(request.headers.cookie, runtime.configuration.security);
         const context = verifier ? await authenticateSession(tx, verifier) : null;
         if (!context || context.sessionId !== sessionId) throw new IdentityHttpError('AUTH_REQUIRED');

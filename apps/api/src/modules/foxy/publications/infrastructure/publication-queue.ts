@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 export type FoxyPublicationLease = { publicationId: string; ownerId: string; classroomId: string; leaseNonce: string };
 const fileActive = `EXISTS (SELECT 1 FROM file_custodies f WHERE f.file_id=p.file_id
   AND f.phase IN ('receiving','inspecting') AND f.lease_until>clock_timestamp())`;
@@ -17,7 +18,7 @@ const eligible = `EXISTS (SELECT 1 FROM users u JOIN classrooms c ON c.id=p.clas
   AND (origin.context_kind='GENERAL' OR ${taughtClassroomExists(sql`source`, sql`origin.classroom_id`, sql`p.owner_id`, 'any')}))`;
 export function createFoxyPublicationQueue(options: { database: SqlDatabase }) {
   const transact = <T>(operation: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(
-    raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => operation(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function change(lease: FoxyPublicationLease, release: boolean): Promise<boolean> {
     if (!lease) return false;
     const value = { ...lease };

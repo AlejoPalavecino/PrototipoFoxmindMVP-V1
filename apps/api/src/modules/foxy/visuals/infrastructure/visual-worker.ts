@@ -9,6 +9,7 @@ import { createVisualHeartbeat } from './visual-worker-heartbeat.ts';
 import { recordObservedCost } from '../../../../platform/ai/observed-cost.ts';
 import { priceFoxyImageUsage } from './providers/foxy-image-budget.ts';
 import type { FoxyVisualLease, VisualOptions, VisualScope, VisualUsage } from './visual-worker-types.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 function errorCode(error: unknown, dispatched: boolean): string {
   const value = String((error as { code?: unknown })?.code ?? '');
   if (dispatched && value === 'PROVIDER_OUTCOME_UNKNOWN') return value;
@@ -16,7 +17,7 @@ function errorCode(error: unknown, dispatched: boolean): string {
 }
 function fail(code: string): never { throw Object.assign(new Error(code), { code }); }
 async function transact<T>(options: VisualOptions, fn: (tx: SqlTransaction) => Promise<T>): Promise<T> {
-  return options.database.$transaction(raw => fn({ query: (sql,...args) => raw.$queryRawUnsafe(sql,...args) }), { maxWait: 2000, timeout: 6000 });
+  return options.database.$transaction(raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
 }
 function checkUsage(usage: VisualUsage | null, profile: VisualScope['job']['profile']): void {
   if (usage && ((usage.inputTokens !== null && usage.inputTokens > profile.maxInputTokens)

@@ -6,13 +6,14 @@ import type { FoxyGroundingFile, FoxyGroundingSnapshot } from '../../../../../..
 import type { FoxyPrivateAssetAuthorityPort } from '../../../files/public.ts';
 import type { FoxyVisualLease, VisualScope } from './visual-worker-types.ts';
 import { checkVisualClaim } from './visual-claim-check.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 type State = { lease: FoxyVisualLease; snapshot: FoxyGroundingSnapshot; signal: AbortSignal; closed: boolean; assetScope: { capability: object } };
 type Document = { state: State; file: FoxyGroundingFile; classroomId: string };
 const denied = (): never => { throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' }); };
 export function createFoxyVisualClaimAuthority(options: { grounding: VisualGroundingPort; database: SqlDatabase; maxJobAgeMs: number; assets: FoxyPrivateAssetAuthorityPort }) {
   if (!Number.isSafeInteger(options.maxJobAgeMs) || options.maxJobAgeMs < 1) return denied();
   const claims = new WeakMap<object, State>(), docs = new WeakMap<object, Document>(), scopes = new WeakMap<object, State>();
-  const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(raw => fn({ query: (sql,...args) => raw.$queryRawUnsafe(sql,...args) }),{ maxWait: 2000, timeout: 6000 });
+  const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(raw => fn(sqlTransaction(raw)),{ maxWait: 2000, timeout: 6000 });
   function state(capability: object, signal: AbortSignal): State { const found = capability && claims.get(capability); if (!found || found.closed || signal !== found.signal || signal.aborted) return denied(); return found; }
   async function verify(s: State, signal: AbortSignal, tx?: SqlTransaction): Promise<boolean> {
     if (s.closed || s.signal !== signal || signal.aborted) return denied();

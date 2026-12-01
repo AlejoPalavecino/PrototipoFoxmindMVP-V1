@@ -9,6 +9,7 @@ import { configurationForJob, studyPromptVersion } from '../../../../../platform
 import { reserveAiTextBudget, settleAiTextBudget } from '../../../../../platform/ai/text-budget.ts';
 import { lockAiAdmission, activeAiOwnersSql } from '../../../../../platform/ai/admission.ts';
 import { createAiChatTimings, type AiChatTimings } from '../../../../../platform/ai/text-metrics.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 export interface StudyFileDatabase {
   $transaction<T>(operation: (tx: { $queryRawUnsafe<T = unknown>(sql: string, ...values: unknown[]): Promise<T> }) => Promise<T>,
@@ -32,7 +33,7 @@ export async function executeStudyAiText(input: {
   const timing = input.timing ?? createAiChatTimings('study', input.waitForAdmission ? 'feedback' : 'chat');
   const id = randomUUID(), started = performance.now();
   const admit = (remaining = 8000) => database.$transaction(async raw => {
-    const tx = { query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) };
+    const tx = sqlTransaction(raw);
     await lockAiAdmission(tx);
     const [{ running }] = await tx.query<{ running: bigint }>(`SELECT count(*)::bigint AS running FROM (${activeAiOwnersSql}) q`);
     const [{ owned }] = await tx.query<{ owned: boolean }>(`SELECT EXISTS(SELECT 1 FROM (${activeAiOwnersSql}) q WHERE owner_id=$1::uuid) AS owned`, ownerId);
@@ -99,7 +100,7 @@ export async function executeStudyAiText(input: {
       ...(input.preview ? { preview: () => input.preview } : {}),
       async reserve(tokens) {
         await database.$transaction(async raw => {
-          const tx = { query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) };
+          const tx = sqlTransaction(raw);
           if (!await reserveAiTextBudget(tx, { id, owner_id: ownerId }, tokens, effective, 'study_ai_dispatches', {
             capability: input.capability ?? (input.waitForAdmission ? 'study_feedback' : 'study_chat'),
           })) fail('CONFLICT');
@@ -117,7 +118,7 @@ export async function executeStudyAiText(input: {
     // No dispatch means known zero generation cost. After dispatch, unknown usage
     // retains the conservative reservation and is never silently retried.
     await database.$transaction(async raw => {
-      const tx = { query: <T>(sql: string, ...values: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...values) };
+      const tx = sqlTransaction(raw);
       await settleAiTextBudget(tx, { id, owner_id: ownerId }, effective,
         dispatched ? usage : { inputTokens: 0, outputTokens: 0 }, 'study_ai_dispatches');
       await tx.query('UPDATE study_ai_dispatches SET state=$2,lease_until=clock_timestamp() WHERE id=$1::uuid RETURNING id', id, completed ? 'DONE' : 'FAILED');

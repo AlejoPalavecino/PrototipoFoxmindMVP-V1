@@ -41,6 +41,7 @@ import { createFoxyPublicationCleanup } from '../modules/foxy/publications/infra
 import { cleanDiscardedVisuals } from '../modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts';
 import { FileCleanupWorker } from '../modules/files/custody/infrastructure/cleanup-worker.ts';
 import { createFoxyVisualRuntime, type VisualConfiguration, type VisualProviders, type VisualBudgetLimits } from './foxy-visual-runtime.ts';
+import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
 export const FOXY_RUNTIME = Symbol('FOXY_RUNTIME');
 
@@ -98,7 +99,7 @@ export function createFoxyRuntime(options: Options) {
   // Bytes of discarded private visuals (REQ-014); short transactions, storage calls outside them.
   const storage = options.storage;
   const visualCleanup = new FileCleanupWorker({ cleanup: limit => cleanDiscardedVisuals(work => options.database.$transaction(
-    raw => work({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 }), storage, limit) },
+    raw => work(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 }), storage, limit) },
     60000, () => console.warn('Foxy visual cleanup unavailable'));
   const uow = createFoxyUnitOfWork(options), conversations = createFoxyConversationRepository(), turns = createFoxyTurnRepository();
   const visual = options.visualConfiguration && options.visualProviders && options.visualBudgetLimits

@@ -6,6 +6,7 @@ import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/
 import type { FoxyPublicationLease } from './publication-queue.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
+import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 
 type VisualSnapshot = { kind: 'VISUAL'; assetId: string; assetRevision: string; digest: string; sizeBytes: number; mimeType: 'image/png'|'image/jpeg'; width: number; height: number; producerVersion: 'foxy-diagram-png-v1'|'foxy-image-original-v1' };
 type Snapshot = { title: string; markdown: string } | VisualSnapshot;
@@ -58,7 +59,7 @@ async function check(tx: SqlTransaction, lease: FoxyPublicationLease, assets: Fo
 export function createFoxyPublicationAuthority(options: { assets: FoxyPrivateAssetReadRepositoryPort;  database: SqlDatabase }) {
   const claims = new WeakMap<object, State>(), files = new WeakMap<object, FileGrant>(), scopes = new WeakMap<object, State>();
   const transact = <T>(fn: (tx: SqlTransaction) => Promise<T>) => options.database.$transaction(
-    raw => fn({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }), { maxWait: 2000, timeout: 6000 });
+    raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout: 6000 });
   async function verify(state: State, signal: AbortSignal, tx?: SqlTransaction): Promise<Row> {
     if (state.closed || state.signal.aborted || signal.aborted || signal !== state.signal) return forbidden();
     const row = tx ? await check(tx, state.lease, options.assets) : await transact(active => check(active, state.lease, options.assets));

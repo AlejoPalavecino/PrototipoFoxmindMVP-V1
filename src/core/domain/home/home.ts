@@ -1,4 +1,5 @@
 import type { EventColor, EventKind } from '../agenda/types.ts';
+import { CodedError } from '../shared/coded-error.ts';
 
 export type Participation = 'study' | 'teach' | 'mixed' | 'none';
 export const HOME_MODULES = ['pending', 'review', 'feedback', 'agenda', 'queries', 'materials', 'classrooms', 'drafts', 'submitted'] as const;
@@ -70,7 +71,4 @@ export interface HomePageQuery extends HomeQuery { module: HomeModuleName; curso
 export interface HomeModuleResponse<M extends HomeModuleName = HomeModuleName> {
   subjectId: string; generatedAt: string; module: M; page: HomeModules[M];
 }
-export class HomeError extends Error {
-  readonly code: 'INVALID_INPUT' | 'FORBIDDEN' | 'SERVICE_UNAVAILABLE';
-  constructor(code: HomeError['code']) { super(code); this.code = code; }
-}
+export class HomeError extends CodedError<'INVALID_INPUT' | 'FORBIDDEN' | 'SERVICE_UNAVAILABLE'> {}

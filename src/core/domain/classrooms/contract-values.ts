@@ -1,5 +1,6 @@
+import { isRecord } from '../shared/record.ts';
 export function contractObject(value: unknown, keys?: string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('INVALID_INPUT');
+  if (!isRecord(value)) throw new Error('INVALID_INPUT');
   const object = value as Record<string, unknown>;
   if (keys && Object.keys(object).some(key => !keys.includes(key))) throw new Error('INVALID_INPUT');
   return object;

@@ -8,6 +8,7 @@ import { uploadDeadlineMs, uploadRateDeadlineMs } from '../../../../../../../src
 import { sendJson } from '../../../../platform/http/json-response.ts';
 import { FileIdentityError } from '../../custody/public.ts';
 import type { FileScope } from '../../custody/public.ts';
+import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
 
 type Next = () => void;
 const httpStatus: Record<FileErrorCode | 'FILE_TYPE_NOT_ALLOWED', number> = {
@@ -17,7 +18,7 @@ const httpStatus: Record<FileErrorCode | 'FILE_TYPE_NOT_ALLOWED', number> = {
 };
 const json = (response: ServerResponse, status: number, value: unknown) => sendJson(response, status, value);
 function shape(value: unknown, required: string[], optional: string[] = []): asserts value is Record<string, any> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || required.some(key => !Object.hasOwn(value, key))
+  if (!isRecord(value) || required.some(key => !Object.hasOwn(value, key))
     || Object.keys(value).some(key => !required.includes(key) && !optional.includes(key))) throw new FileError('INVALID_UPLOAD');
 }
 function scope(value: unknown): FileScope {
