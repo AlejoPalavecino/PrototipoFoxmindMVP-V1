@@ -1,5 +1,6 @@
 import type { FoxyPublicationManagement, FoxyPublicationState, FoxyVisualPublicationSummary, PrepareFoxyVisualPublication } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export interface FoxyPublicationManagementRepositoryPort {
     inspect: (tx: SqlTransaction, owner: string, publicationId: string) => Promise<FoxyPublicationManagement>;
     retry: (tx: SqlTransaction, actorId: string, publicationId: string, input: unknown) => Promise<{
@@ -80,7 +81,7 @@ export interface FoxyPublicationRepositoryPort {
     }>;
 }
 export interface FoxyPublicationConfirmationRepositoryPort {
-    confirm(tx: SqlTransaction, request: unknown, actorId: string, publicationId: string, input: unknown): Promise<{
+    confirm(tx: SqlTransaction, request: RequestContext, actorId: string, publicationId: string, input: unknown): Promise<{
         publicationId: string;
         materialId: string;
         publicationRevision: string;

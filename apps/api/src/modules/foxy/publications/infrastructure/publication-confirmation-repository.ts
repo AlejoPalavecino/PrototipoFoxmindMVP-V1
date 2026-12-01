@@ -7,6 +7,7 @@ import type { MaterialPublisherPort } from '../../../materials/public.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtBy } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Hint = { resource_id: string | null; source_kind?: string; source_asset_id?: string | null; snapshot_visual?: unknown; conversation_id: string; source_room: string | null; classroom_id: string };
 type Publication = { id: string; owner_id: string; resource_id: string; resource_revision: bigint; classroom_id: string; unit_id: string | null;
@@ -71,7 +72,7 @@ async function requireReady(tx: SqlTransaction, actor: string, publication: Publ
   if (!proof) return fail('CONFLICT');
 }
 export function createFoxyPublicationConfirmationRepository(options: { assets: FoxyPrivateAssetReadRepositoryPort;  library: MaterialPublisherPort }) {
-  return { async confirm(tx: SqlTransaction, request: unknown, actorId: string, publicationId: string, input: unknown) {
+  return { async confirm(tx: SqlTransaction, request: RequestContext, actorId: string, publicationId: string, input: unknown) {
     agendaId(actorId); agendaId(publicationId); actorId = actorId.toLowerCase(); publicationId = publicationId.toLowerCase();
     const v = parseConfirmFoxyPublication(input);
     const hash = createHash('sha256').update(JSON.stringify({ publicationId: publicationId.toLowerCase(), requestId: v.requestId.toLowerCase(),

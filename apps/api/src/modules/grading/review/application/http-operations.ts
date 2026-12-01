@@ -1,15 +1,16 @@
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 /** Minimal structural operations consumed by the grading/review transport. */
 export interface ReviewHttpOperations {
-    getAttemptResult(request: unknown, classroomId: string, attemptId: string): Promise<unknown>;
-    publishAttemptGrade(request: unknown, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
-    getGradeCorrections(request: unknown, classroomId: string, attemptId: string): Promise<unknown>;
-    correctPublishedGrade(request: unknown, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
-    getGradingAi(request: unknown, classroomId: string, attemptId: string): Promise<unknown>;
-    applyGradingAi(request: unknown, classroomId: string, attemptId: string, generationId: string, input: unknown): Promise<unknown>;
-    discardGradingAi(request: unknown, classroomId: string, attemptId: string, generationId: string, input: unknown): Promise<unknown>;
-    getAttemptGrading(request: unknown, classroomId: string, attemptId: string): Promise<unknown>;
-    saveAttemptGrading(request: unknown, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
-    getStudentAiReport(request: unknown, classroomId: string, studentId: string): Promise<unknown>;
-    getProgress(request: unknown, classroomId: string): Promise<unknown>;
-    getStudentProgress(request: unknown, classroomId: string, studentId: string): Promise<unknown>;
+    getAttemptResult(request: RequestContext, classroomId: string, attemptId: string): Promise<unknown>;
+    publishAttemptGrade(request: RequestContext, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
+    getGradeCorrections(request: RequestContext, classroomId: string, attemptId: string): Promise<unknown>;
+    correctPublishedGrade(request: RequestContext, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
+    getGradingAi(request: RequestContext, classroomId: string, attemptId: string): Promise<unknown>;
+    applyGradingAi(request: RequestContext, classroomId: string, attemptId: string, generationId: string, input: unknown): Promise<unknown>;
+    discardGradingAi(request: RequestContext, classroomId: string, attemptId: string, generationId: string, input: unknown): Promise<unknown>;
+    getAttemptGrading(request: RequestContext, classroomId: string, attemptId: string): Promise<unknown>;
+    saveAttemptGrading(request: RequestContext, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
+    getStudentAiReport(request: RequestContext, classroomId: string, studentId: string): Promise<unknown>;
+    getProgress(request: RequestContext, classroomId: string): Promise<unknown>;
+    getStudentProgress(request: RequestContext, classroomId: string, studentId: string): Promise<unknown>;
 }

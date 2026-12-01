@@ -2,8 +2,9 @@ import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/
 
 import type { FoxyActor, FoxyUnitOfWork } from '../../application/ports.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type { FoxyActor } from '../../application/ports.ts';
-type Authenticate = (tx: SqlTransaction, request: unknown, write: boolean) => Promise<string>;
+type Authenticate = (tx: SqlTransaction, request: RequestContext, write: boolean) => Promise<string>;
 const publicCodes = new Set(['INVALID_INPUT', 'NOT_FOUND', 'FORBIDDEN', 'CONFLICT', 'SERVICE_UNAVAILABLE',
   'AUTH_REQUIRED', 'EMAIL_VERIFICATION_REQUIRED', 'CSRF_INVALID', 'ORIGIN_NOT_ALLOWED', 'RATE_LIMITED',
   'FILE_NOT_READY', 'QUOTA_EXCEEDED', 'AI_INPUT_LIMIT', 'EMPTY_CONTENT', 'AI_UNAVAILABLE', 'AI_BUDGET_EXCEEDED',
@@ -16,7 +17,7 @@ function identity(value: unknown): string {
 }
 export function createFoxyUnitOfWork(options: { database: SqlDatabase; authenticate: Authenticate }): FoxyUnitOfWork {
   return {
-    async run<T>(request: unknown, write: boolean, operation: (tx: SqlTransaction, actor: FoxyActor) => Promise<T>): Promise<T> {
+    async run<T>(request: RequestContext, write: boolean, operation: (tx: SqlTransaction, actor: FoxyActor) => Promise<T>): Promise<T> {
       try { return await options.database.$transaction(async raw => {
         const tx: SqlTransaction = sqlTransaction(raw);
         const id = identity(await options.authenticate(tx, request, write));

@@ -6,6 +6,7 @@ import { strictObject } from '../../../../../../../src/core/domain/curriculum/pl
 import { type SendFoxyMessage } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { ChatAttachmentSource } from '../../../../../../../src/core/domain/foxy/grounding.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Options = { uow: FoxyUnitOfWork; conversations: FoxyConversationRepositoryPort;
   turns: FoxyTurnRepositoryPort; configuration: { enabled: boolean; model: string };
@@ -47,7 +48,7 @@ function boundedPage(turns: ReturnType<typeof publicTurn>[], limit: number) {
 }
 export function createFoxyTurnService(options: Options) {
   return {
-    async send(request: unknown, conversationId: string, input: unknown) {
+    async send(request: RequestContext, conversationId: string, input: unknown) {
       const receipt = await options.uow.run(request, true, async (tx, actor) => {
         const conversation = await options.conversations.get(tx, actor.id, conversationId);
         if (!conversation) return fail('NOT_FOUND');
@@ -69,7 +70,7 @@ export function createFoxyTurnService(options: Options) {
       if (receipt.created) options.wakeWorker?.();
       return receipt;
     },
-    async cancel(request: unknown, conversationId: string, turnId: string) {
+    async cancel(request: RequestContext, conversationId: string, turnId: string) {
       const result = await options.uow.run(request, true, async (tx, actor) => {
         const conversation = await options.conversations.get(tx, actor.id, conversationId);
         if (!conversation) return fail('NOT_FOUND');
@@ -80,7 +81,7 @@ export function createFoxyTurnService(options: Options) {
       if (result.turn.state === 'CANCELLED') options.cancelPreview?.(result.ownerId, conversationId, turnId);
       return result.turn;
     },
-    async get(request: unknown, conversationId: string, turnId: string) {
+    async get(request: RequestContext, conversationId: string, turnId: string) {
       return options.uow.run(request, false, async (tx, actor) => {
         const turn = await options.turns.get(tx, actor.id, conversationId, turnId);
         if (!turn) return fail('NOT_FOUND');
@@ -89,7 +90,7 @@ export function createFoxyTurnService(options: Options) {
         return { ...publicTurn(turn), ...(partialMarkdown ? { partialMarkdown } : {}) };
       });
     },
-    async list(request: unknown, conversationId: string, input: unknown) {
+    async list(request: RequestContext, conversationId: string, input: unknown) {
       const page = strictObject(input, ['afterSequence', 'limit']);
       if (!Number.isSafeInteger(page.afterSequence) || (page.afterSequence as number) < 0 || !Number.isSafeInteger(page.limit)
         || (page.limit as number) < 1 || (page.limit as number) > 100) return fail('INVALID_INPUT');

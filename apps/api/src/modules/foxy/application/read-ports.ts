@@ -1,5 +1,6 @@
 import type { FoxyContext } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { FoxySourceKind } from '../../../../../../src/core/domain/foxy/source-query.ts';
+import type { RequestContext } from '../../../../../../src/core/contracts/request-context.ts';
 type Catalogue = {
     context: FoxyContext;
     units: {
@@ -19,8 +20,8 @@ type Catalogue = {
     canGenerate: boolean;
 };
 export interface FoxyCatalogQueries {
-    curriculum: (request: unknown, conversationId: string) => Promise<Catalogue>;
-    sources: (request: unknown, conversationId: string, input: unknown) => Promise<{
+    curriculum: (request: RequestContext, conversationId: string) => Promise<Catalogue>;
+    sources: (request: RequestContext, conversationId: string, input: unknown) => Promise<{
         context: {
             kind: "GENERAL";
         };
@@ -79,7 +80,7 @@ export interface FoxyCatalogQueries {
     }>;
 }
 export interface FoxyBinaryReader {
-    readFile(request: unknown, id: string, mode: 'preview' | 'download', signal?: AbortSignal): Promise<{
+    readFile(request: RequestContext, id: string, mode: 'preview' | 'download', signal?: AbortSignal): Promise<{
         bytes: Uint8Array;
         headers: Record<string, string>;
     }>;

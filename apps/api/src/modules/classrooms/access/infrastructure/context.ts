@@ -15,6 +15,7 @@ import type {
 import { isVerifiedRead } from '../application/transaction-mode.ts';
 export { registerTransactionMode, isVerifiedRead } from '../application/transaction-mode.ts';
 import { advanceClassroomRevision } from './revision.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export class ClassroomCore {
   readonly ports: ClassroomPorts;
@@ -51,7 +52,7 @@ export class ClassroomCore {
     this.tokens = new PreviewTokens(ports.signingKey);
     this.runner = new ClassroomTransactionRunner(this.ports);
   }
-  run<T>(request: unknown, write: boolean, operation: (tx: Transaction, actor: Actor) => Promise<T>): Promise<T> {
+  run<T>(request: RequestContext, write: boolean, operation: (tx: Transaction, actor: Actor) => Promise<T>): Promise<T> {
     return this.runner.run(request, write, operation);
   }
 
@@ -102,6 +103,6 @@ export class ClassroomCore {
   advanceRevision(tx: Transaction, classroomId: string, current: bigint) {
     return advanceClassroomRevision(tx, classroomId, current);
   }
-  mine(request: unknown) { return this.catalog.mine(this, request); }
-  detail(request: unknown, id: string) { return this.catalog.detail(this, request, id); }
+  mine(request: RequestContext) { return this.catalog.mine(this, request); }
+  detail(request: RequestContext, id: string) { return this.catalog.detail(this, request, id); }
 }

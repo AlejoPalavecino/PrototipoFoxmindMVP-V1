@@ -6,6 +6,7 @@ import { FileIdentityError } from '../application/identity-error.ts';
 export { FileIdentityError } from '../application/identity-error.ts';
 import { uuid, targetOf, type FileRow } from '../../domain/file-record.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export { uuid, targetOf, type FileRow } from '../../domain/file-record.ts';
 export class FileStore {
   readonly database: FileDatabase;
@@ -36,7 +37,7 @@ export class FileStore {
     if (!row) throw new FileError('FORBIDDEN');
     return { quota: this.draftQuotaBytes, owner: row.owner_id, archived: row.published_classroom_id !== null };
   }
-  async authorize(tx: FileTransaction, request: unknown, target: FileTarget, action: FileAction): Promise<{ quota: bigint; userId: string }> {
+  async authorize(tx: FileTransaction, request: RequestContext, target: FileTarget, action: FileAction): Promise<{ quota: bigint; userId: string }> {
     const userId = await this.access.authenticate(tx, request, action);
     if (!uuid(userId)) throw new FileError('FORBIDDEN');
     const [user] = await tx.query<{ email_verified_at: Date | null }>('SELECT email_verified_at FROM users WHERE id=$1::uuid FOR SHARE', userId);
@@ -60,7 +61,7 @@ export class FileStore {
       FROM files f JOIN uploads u ON u.file_id=f.id JOIN file_custodies c ON c.file_id=f.id WHERE f.id=$1::uuid`, id);
     if (!row) throw new FileError('NOT_FOUND'); return row;
   }
-  async loadAuthorized(tx: FileTransaction, request: unknown, id: string, action: FileAction): Promise<FileRow> {
+  async loadAuthorized(tx: FileTransaction, request: RequestContext, id: string, action: FileAction): Promise<FileRow> {
     const row = await this.load(tx, id);
     if (row.blob_deleted_at) throw new FileError('FORBIDDEN');
     const actor = await this.authorize(tx, request, targetOf(row), action);

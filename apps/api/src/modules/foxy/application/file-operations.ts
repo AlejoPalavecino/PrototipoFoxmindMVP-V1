@@ -3,7 +3,8 @@ import type { FoxyPrivateAssetAuthorityPort, FoxyPublicationAuthorityPort } from
 import type { MaterialPublisherPort } from '../../materials/public.ts';
 import type { SqlTransaction } from '../../../../../../src/core/contracts/sql.ts';
 import type { ChatAttachmentSource, FoxyParsedDocument } from '../../../../../../src/core/domain/foxy/grounding.ts';
-type Read = (request: unknown, id: string, mode: 'preview' | 'download') => Promise<{ bytes: Uint8Array }>;
+import type { RequestContext } from '../../../../../../src/core/contracts/request-context.ts';
+type Read = (request: RequestContext, id: string, mode: 'preview' | 'download') => Promise<{ bytes: Uint8Array }>;
 export interface FoxyFileOperations {
  read: Read;
  readPrivateAsset?: (key: string, maxBytes: number) => Promise<Uint8Array>;

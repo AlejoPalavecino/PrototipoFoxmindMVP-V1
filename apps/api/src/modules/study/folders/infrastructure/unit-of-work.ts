@@ -2,8 +2,9 @@ import { studyFail, studyId } from '../../../../../../../src/core/domain/study/f
 import type { StudyOptions, StudyQuery } from '../../application/contracts.ts';
 import type { StudentUnitOfWork } from '../../application/ports.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export function createStudentUnitOfWork(options: Pick<StudyOptions, 'database' | 'authenticate'>): StudentUnitOfWork {
-    async function run<T>(request: unknown, write: boolean, op: (tx: StudyQuery, owner: string) => Promise<T>): Promise<T> {
+    async function run<T>(request: RequestContext, write: boolean, op: (tx: StudyQuery, owner: string) => Promise<T>): Promise<T> {
         return options.database.$transaction(async (raw) => {
             const tx: StudyQuery = sqlTransaction(raw);
             const owner = studyId(await options.authenticate(tx, request, write));

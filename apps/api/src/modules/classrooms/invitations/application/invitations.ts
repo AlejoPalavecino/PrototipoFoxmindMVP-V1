@@ -3,6 +3,7 @@ import type { ClassroomAccess } from '../../access/public.ts';
 import type { InvitationsRepository } from './invitations-repository.ts';
 import type { InvitationOperations } from '../../application/management-operations.ts';
 import { fail, uuid } from '../../domain/policy.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export class InvitationService {
   readonly run: ClassroomAccess['run'];
@@ -13,17 +14,17 @@ export class InvitationService {
     this.classroom = context.classroom.bind(context);
     this.enroll = dependencies.enroll;
   }
-  async invite(request: unknown, classroomId: string, input: unknown) { return this.operations.invite(request, classroomId, input); }
-  reserveInvitationBatch(request: unknown, classroomId: string, input: unknown) {
+  async invite(request: RequestContext, classroomId: string, input: unknown) { return this.operations.invite(request, classroomId, input); }
+  reserveInvitationBatch(request: RequestContext, classroomId: string, input: unknown) {
     return this.operations.batch.reserve(request, classroomId, input);
   }
-  readInvitationBatch(request: unknown, classroomId: string, requestId: unknown) {
+  readInvitationBatch(request: RequestContext, classroomId: string, requestId: unknown) {
     return this.operations.batch.read(request, classroomId, requestId);
   }
-  emitInvitationBatchRecipient(request: unknown, classroomId: string, requestId: unknown, index: number) {
+  emitInvitationBatchRecipient(request: RequestContext, classroomId: string, requestId: unknown, index: number) {
     return this.operations.batch.emit(request, classroomId, requestId, index);
   }
-  revokeInvitation(request: unknown, classroomId: string, id: string) {
+  revokeInvitation(request: RequestContext, classroomId: string, id: string) {
     return this.run(request, true, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, true, true);
       if (!uuid(id)) return fail('ENROLLMENT_UNAVAILABLE');
@@ -32,12 +33,12 @@ export class InvitationService {
       return { ok: true };
     });
   }
-  pendingInvitations(request: unknown) {
+  pendingInvitations(request: RequestContext) {
     return this.run(request, false, async (tx, actor) =>
       actor.account_role !== 'student' ? [] : this.repository.listPendingInvitations(tx, { email: actor.email_normalized, actorId: actor.id }),
     );
   }
-  listInvitations(request: unknown, classroomId: string) {
+  listInvitations(request: RequestContext, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, false, true);
       const rows = await this.repository.listClassroomInvitations(tx, { classroomId: classroomId });
@@ -48,7 +49,7 @@ export class InvitationService {
       });
     });
   }
-  declineInvitation(request: unknown, id: string) {
+  declineInvitation(request: RequestContext, id: string) {
     return this.run(request, true, async (tx, actor) => {
       if (actor.account_role !== 'student' || !uuid(id)) return fail('ENROLLMENT_UNAVAILABLE');
       const [snapshot] = await this.repository.findInvitationClassroom(tx, { invitationId: id });
@@ -60,7 +61,7 @@ export class InvitationService {
       return { ok: true };
     });
   }
-  acceptInvitation(request: unknown, id: string) {
+  acceptInvitation(request: RequestContext, id: string) {
     return this.run(request, true, async (tx, actor) => {
       if (actor.account_role !== 'student') return fail('ENROLLMENT_UNAVAILABLE');
       if (!uuid(id)) return fail('ENROLLMENT_UNAVAILABLE');

@@ -1,6 +1,7 @@
 import type { FoxyGroundingSnapshot, FoxyGroundingFile } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import type { FoxyAnswer } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 type Reference = { sourceKey: string; sourceId: string; documentKeys: string[] };
 type Citation = { sourceId: string; documentKey: string | null; page: number | null };
 type Report = { sourceKey: string; title: string; kind: string; documentKeys: string[]; citations: Citation[] };
@@ -18,5 +19,5 @@ export interface FoxyCitationPort {
  map(input: { answer: FoxyAnswer; sourceReport: Report[]; referenceMap: Reference[]; snapshot: FoxyGroundingSnapshot }): CitationResult[];
  document(tx: SqlTransaction, classroomId: string, sourceId: string, sourceKind: string, file: FoxyGroundingFile): Promise<{ original_name: string } | null>;
  textActivity(tx: SqlTransaction, activityId: string, classroomId: string): Promise<boolean>;
- readFile(request: unknown, conversationId: string, turnId: string, citationId: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array; headers: Record<string, string> }>;
+ readFile(request: RequestContext, conversationId: string, turnId: string, citationId: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array; headers: Record<string, string> }>;
 }

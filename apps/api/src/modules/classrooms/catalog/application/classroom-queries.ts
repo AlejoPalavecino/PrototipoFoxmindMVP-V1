@@ -2,12 +2,13 @@ import type { CatalogRepository } from './classroom-queries-repository.ts';
 import type { ClassroomRuntimeAccess } from '../../access/public.ts';
 type QueryAccess = Pick<ClassroomRuntimeAccess,'run'|'classroom'|'ports'> & { summary(row: ClassroomRow & {revision?: bigint}, actorId?: string): {id: string;name: string;subject: string;division: string;academicYear: number;timezone: string;coverKey: string;archived: boolean;teacher: string|undefined;role: string;revision: string|undefined;aiGradingEnabled?: boolean;aiGradingAvailable?: boolean} };
 import type { ClassroomRow } from '../../access/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 
 export function createCatalogOperations(repository: CatalogRepository, dependencies: { readCode(key: Buffer, envelope: string, aad: string, previous?: readonly Buffer[]): { code?: unknown };
   codeDigests(keys: QueryAccess['ports'], code: string): string[] }) {
 const { readCode: decryptDelivery, codeDigests } = dependencies;
-function mine(context: QueryAccess, request: unknown) {
+function mine(context: QueryAccess, request: RequestContext) {
     return context.run(request, false, async (tx, actor) => {
       const rows = await repository.listAccessible(tx, { actorId: actor.id });
       return {
@@ -22,7 +23,7 @@ function mine(context: QueryAccess, request: unknown) {
       };
     });
   }
-function detail(context: QueryAccess, request: unknown, id: string) {
+function detail(context: QueryAccess, request: RequestContext, id: string) {
     return context.run(request, false, async (tx, actor) => {
       const row = await context.classroom(tx, actor, id);
       const units = await repository.listUnits(tx, { classroomId: id });

@@ -1,8 +1,9 @@
 import { AiError } from '../../../../../../../../src/core/contracts/ai-error.ts';
 import { fail } from '../../../../classrooms/public.ts';
 import type { ClassroomAiServicePort } from '../../application/ai-service-port.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
-export async function extractionRoute(service: ClassroomAiServicePort | undefined, request: unknown,
+export async function extractionRoute(service: ClassroomAiServicePort | undefined, request: RequestContext,
   path: string[], method: string, body: unknown) {
   if (path[0] !== 'drafts' || path[2] !== 'curriculum-extractions') return null;
   if (!service) throw new AiError('AI_UNAVAILABLE');

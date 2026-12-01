@@ -5,10 +5,11 @@ import { ClassroomError } from '../../../../src/core/domain/classrooms/policy.ts
 import { attachmentCustody } from '../modules/files/custody/infrastructure/attachment-custody.ts';
 import { FileError } from '../modules/files/domain/errors.ts';
 import type { AttachmentIntegration } from './files-files.module.ts';
+import type { RequestContext } from '../../../../src/core/contracts/request-context.ts';
 
 const attempts = createAttemptAttachments(attachmentCustody);
 
-function editorFrom(request: unknown) {
+function editorFrom(request: RequestContext) {
   const headers = (request as IncomingMessage).headers;
   return editorCapability(headers?.['x-attempt-editor'], headers?.['x-attempt-epoch']);
 }

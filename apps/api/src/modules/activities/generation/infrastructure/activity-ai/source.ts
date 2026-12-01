@@ -6,6 +6,7 @@ import type { ActivityAiOptions, CurriculumSnapshot, JobRow } from './contracts.
 import { resolveActivityTopics } from '../activity-topics.ts';
 import { isDeepStrictEqual } from 'node:util';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 export async function curriculum(tx: Transaction, classroomId: string, input: StartActivityGeneration): Promise<CurriculumSnapshot> {
   const [room] = await tx.query<{ teacher_id: string; archived_at: Date | null; email_verified_at: Date | null }>(`SELECT ${teacherOf(sql`c`)},c.archived_at,u.email_verified_at
@@ -31,7 +32,7 @@ export async function curriculum(tx: Transaction, classroomId: string, input: St
   const [plan] = await tx.query<{ id: string }>('SELECT id FROM study_plan_versions WHERE classroom_id=$1::uuid ORDER BY version_number DESC LIMIT 1 FOR SHARE', classroomId);
   return { teacherId: room.teacher_id, ...scope, latestPlanId: plan?.id ?? null };
 }
-export async function snapshots(options: Pick<ActivityAiOptions, 'reader'>, tx: Transaction, request: unknown, classroomId: string, input: StartActivityGeneration) {
+export async function snapshots(options: Pick<ActivityAiOptions, 'reader'>, tx: Transaction, request: RequestContext, classroomId: string, input: StartActivityGeneration) {
   const selected: ActivitySourceSnapshot[] = [];
   for (const id of input.sourceIds) {
     const source = await options.reader.snapshot(tx, request, classroomId, id);
@@ -43,7 +44,7 @@ export async function snapshots(options: Pick<ActivityAiOptions, 'reader'>, tx: 
   if (selected.reduce((sum, s) => sum + s.sizeBytes, 0) > DOCUMENT_MAX_BYTES) throw Object.assign(new Error('AI_INPUT_LIMIT'), { code: 'AI_INPUT_LIMIT' });
   return selected;
 }
-export async function revalidate(options: Pick<ActivityAiOptions, 'reader'>, tx: Transaction, request: unknown, row: JobRow): Promise<boolean> {
+export async function revalidate(options: Pick<ActivityAiOptions, 'reader'>, tx: Transaction, request: RequestContext, row: JobRow): Promise<boolean> {
   try {
     const current = await curriculum(tx, row.classroom_id, row.input_payload);
     if (!isDeepStrictEqual(current, row.curriculum_snapshot) || current.teacherId !== row.owner_id) return false;

@@ -6,6 +6,7 @@ import { fail, object } from '../../../classrooms/public.ts';
 import { fixedHundredths, hundredths } from '../../domain/scoring.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import { gradeCorrectionInput as parseCorrection } from '../../../../../../../src/core/domain/grading/grading.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export function gradeCorrectionInput(input: unknown) {
   try { return parseCorrection(input); } catch { return fail('INVALID_INPUT'); }
@@ -29,12 +30,12 @@ export class GradeCorrectionService {
         newGrade: fixedHundredths(hundredths(row.newGrade)) })) };
   }
 
-  getGradeCorrections(request: unknown, classroomId: string, attemptId: string) {
+  getGradeCorrections(request: RequestContext, classroomId: string, attemptId: string) {
     return this.run(request, false, async (tx, actor) =>
       this.correctionView(tx, await this.gradingContext(tx, actor, classroomId, attemptId, false)));
   }
 
-  correctPublishedGrade(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  correctPublishedGrade(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const body = gradeCorrectionInput(input);
     return this.run(request, true, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, true);

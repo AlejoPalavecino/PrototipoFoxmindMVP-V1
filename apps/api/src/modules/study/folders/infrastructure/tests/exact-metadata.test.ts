@@ -103,7 +103,7 @@ test('invalid metadata, stale revision, foreign ownership and unverified actor p
     assert.deepEqual(f.rows.get(folder.id), before);
   }
   await assert.rejects(f.service.patch({}, folder.id, { revision: '7', subject: 'Otra' }), { code: 'CONFLICT' });
-  await assert.rejects(f.service.patch({ ownerId: otherOwnerId }, folder.id, { revision: folder.revision, subject: 'Otra' }), { code: 'FORBIDDEN' });
+  await assert.rejects(f.service.patch(({ ownerId: otherOwnerId } as object), folder.id, { revision: folder.revision, subject: 'Otra' }), { code: 'FORBIDDEN' });
   f.actor('student', false);
   await assert.rejects(f.service.patch({}, folder.id, { revision: folder.revision, subject: 'Otra' }), { code: 'FORBIDDEN' });
   assert.deepEqual(f.rows.get(folder.id), before);
@@ -146,7 +146,7 @@ test('rename enforces owner, conversation scope, revision, title and command sha
   await assert.rejects(f.service.command({}, folder.id, rename(folder, 'not-a-uuid')), { code: 'INVALID_INPUT' });
   await assert.rejects(f.service.command({}, folder.id, rename(folder, foreignConversationId)), { code: 'FORBIDDEN' });
   await assert.rejects(f.service.command({}, folder.id, { ...rename(folder, conversationId), revision: '9' }), { code: 'CONFLICT' });
-  await assert.rejects(f.service.command({ ownerId: otherOwnerId }, folder.id, rename(folder, conversationId)), { code: 'FORBIDDEN' });
+  await assert.rejects(f.service.command(({ ownerId: otherOwnerId } as object), folder.id, rename(folder, conversationId)), { code: 'FORBIDDEN' });
   f.actor('teacher');
   await assert.rejects(f.service.command({}, folder.id, rename(folder, conversationId)), { code: 'FORBIDDEN' });
   assert.deepEqual(f.rows, before);

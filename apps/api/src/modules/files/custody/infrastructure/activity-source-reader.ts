@@ -5,11 +5,12 @@ import { FileError } from '../../domain/errors.ts';
 import { activitySourceSnapshot } from './activity-source-snapshot.ts';
 import { parseActivityDocument } from './activity-document.ts';
 import { createHash } from 'node:crypto';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Authorize = (grant: ActivitySourceGrant, signal: AbortSignal, tx?: FileTransaction) => Promise<void>;
 interface Capability { grant: ActivitySourceGrant; signal: AbortSignal }
 function privateAccess(capabilities: WeakMap<object, Capability>, authorize: Authorize): FileAccess {
-  const get = (request: unknown) => {
+  const get = (request: RequestContext) => {
     const capability = request && typeof request === 'object' ? capabilities.get(request) : undefined;
     if (!capability || capability.signal.aborted) throw new FileError('FORBIDDEN');
     return capability;
@@ -37,7 +38,7 @@ export function createDurableActivitySourceReader(options: { files: FileService;
     access: privateAccess(capabilities, options.authorize), storage: options.files.storage,
     scanner: options.files.scanner, draftQuotaBytes: options.files.store.draftQuotaBytes });
   return {
-    snapshot: (tx: FileTransaction, request: unknown, classroomId: string, sourceId: string) =>
+    snapshot: (tx: FileTransaction, request: RequestContext, classroomId: string, sourceId: string) =>
       activitySourceSnapshot(options.files, tx, request, classroomId, sourceId),
     async snapshotWorker(tx: FileTransaction, grant: ActivitySourceGrant, signal: AbortSignal) {
       await options.authorize(grant, signal, tx);

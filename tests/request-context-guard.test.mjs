@@ -5,11 +5,10 @@ import { join } from 'node:path';
 
 // D7 of the 2026-11-26 audit (TASK-011 of odd/tasks/audit-closure.md): the application layer receives a typed
 // RequestContext (src/core/contracts/request-context.ts), not `request: unknown`, and nothing keeps a side table keyed by
-// the request. The count left per module is frozen and goes down to zero one module per commit.
-const BASELINE = {
-  activities: 30, agenda: 11, classrooms: 79, communication: 8, curriculum: 15, files: 18, foxy: 38, grading: 31,
-  home: 13, materials: 8, study: 24,
-};
+// the request.
+// Every module is converted: the count is zero everywhere. The domain ports in src/core/domain keep `request: unknown`,
+// because the domain does not import contracts; their implementations type the parameter as RequestContext.
+const BASELINE = {};
 const UNTYPED = /\b(?:request|req)\s*:\s*unknown\b/gu;
 function sources(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {

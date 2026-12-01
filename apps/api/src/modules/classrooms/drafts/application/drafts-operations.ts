@@ -5,6 +5,7 @@ import type { Actor, Transaction } from '../../access/public.ts';
 import { revision } from '../../domain/revision.ts';
 
 import type { DraftRow } from '../../application/management-operations.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type DraftPublicationAccess = Pick<ClassroomRuntimeAccess, 'run' | 'classroom'> & {
   ports: Pick<ClassroomRuntimeAccess['ports'], 'files' | 'classroomQuotaBytes' | 'gradingAiAvailable' | 'deliveryKey'>;
@@ -13,7 +14,7 @@ type DraftPublicationAccess = Pick<ClassroomRuntimeAccess, 'run' | 'classroom'> 
 
 export function createDraftPublicationOperations(repository: PublicationRepository, dependencies: { randomUUID(): string; newClassroomCode(tx: Transaction, classroomId: string, keys: DraftPublicationAccess['ports']): Promise<string> }) {
 const { randomUUID, newClassroomCode } = dependencies;
-async function publishDraftOperation(capability: DraftPublicationAccess, request: unknown, id: string, input: unknown) {
+async function publishDraftOperation(capability: DraftPublicationAccess, request: RequestContext, id: string, input: unknown) {
     const expected = revision(object(input, ['revision']).revision);
     return capability.run(request, true, async (tx, actor) => {
       if (!uuid(id)) return fail('FORBIDDEN');
@@ -42,7 +43,7 @@ async function createClassroom(tx: Transaction, capability: DraftPublicationAcce
       await repository.createDestination(tx, { classroomId: classroomId, teacherId: actor.id, name: payload.name, subject: payload.subject, division: payload.division, academicYear: payload.academicYear, timezone: payload.timezone, coverKey: payload.coverKey, quota: capability.ports.classroomQuotaBytes });
 
 }
-async function populateClassroom(tx: Transaction, capability: DraftPublicationAccess, request: unknown, classroomId: string, actor: Actor, payload: ReturnType<typeof draftPayload>) {
+async function populateClassroom(tx: Transaction, capability: DraftPublicationAccess, request: RequestContext, classroomId: string, actor: Actor, payload: ReturnType<typeof draftPayload>) {
     if (payload.planFileId) {
       await capability.ports.files.promoteDraftPlanInTransaction(
         tx,

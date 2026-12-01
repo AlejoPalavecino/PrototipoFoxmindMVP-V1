@@ -5,6 +5,7 @@ import { FileError } from '../../domain/errors.ts';
 import { parseActivityDocument } from './activity-document.ts';
 import { requireReady, type FileService } from './service.ts';
 import type { FileRow } from './store.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface FoxyDocumentDescriptor { classroomId: string; file: FoxyGroundingFile }
 function notReady(): never { throw new FileError('FILE_NOT_READY'); }
@@ -26,7 +27,7 @@ function checkBytes(bytes: Uint8Array, file: FoxyGroundingFile): void {
 export function createFoxyDocumentReader(options: { files: FileService }) {
   if (!options.files?.store || typeof options.files.read !== 'function') notReady();
   const files = options.files;
-  async function authorize(request: unknown, descriptor: FoxyDocumentDescriptor, signal: AbortSignal): Promise<void> {
+  async function authorize(request: RequestContext, descriptor: FoxyDocumentDescriptor, signal: AbortSignal): Promise<void> {
     checkAbort(signal);
     await files.store.transaction(async tx => {
       const row = await files.store.loadAuthorized(tx, request, descriptor.file.fileId, 'read');
@@ -35,7 +36,7 @@ export function createFoxyDocumentReader(options: { files: FileService }) {
     checkAbort(signal);
   }
   return {
-    async read(request: unknown, descriptor: FoxyDocumentDescriptor, signal: AbortSignal): Promise<FoxyParsedDocument> {
+    async read(request: RequestContext, descriptor: FoxyDocumentDescriptor, signal: AbortSignal): Promise<FoxyParsedDocument> {
       checkAbort(signal); await authorize(request, descriptor, signal);
       const response = await files.read(request, descriptor.file.fileId, 'download');
       checkAbort(signal); checkBytes(response.bytes, descriptor.file);

@@ -8,10 +8,11 @@ import { FileHostLifecycle, createIdentityFileAccess } from './files-host.ts';
 import type { FileInfrastructure, FileRuntimeConfiguration } from '../modules/files/custody/infrastructure/configuration.ts';
 import type { FileTransaction } from '../modules/files/custody/application/contracts.ts';
 import type { FileRow } from '../modules/files/custody/infrastructure/store.ts';
+import type { RequestContext } from '../../../../src/core/contracts/request-context.ts';
 
 export interface AttachmentIntegration {
   authorizeAttemptWrite: AttemptWriteAuthorizer;
-  onReadyTransition(tx: FileTransaction, request: unknown,
+  onReadyTransition(tx: FileTransaction, request: RequestContext,
     target: Pick<FileRow, 'purpose' | 'classroom_id' | 'target_id' | 'uploaded_by_id' | 'id'>): Promise<void>;
 }
 

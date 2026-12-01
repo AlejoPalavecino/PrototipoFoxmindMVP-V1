@@ -2,6 +2,7 @@ import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 
 import type { FoxyCitationPort } from './citation-ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 type Options = { uow: FoxyUnitOfWork; citations: FoxyCitationPort; readFile: FoxyCitationPort['readFile'] };
 function safeTitle(value: string | null): string | null {
   return value?.replace(/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/giu, '[identificador]') ?? null;
@@ -9,7 +10,7 @@ function safeTitle(value: string | null): string | null {
 export function createFoxyCitationService(options: Options) {
   return {
     readFile: options.readFile,
-    async list(request: unknown, conversationId: string, turnId: string) {
+    async list(request: RequestContext, conversationId: string, turnId: string) {
       agendaId(conversationId); agendaId(turnId);
       return options.uow.run(request, false, async (tx, actor) => {
         const turn = await options.citations.loadTurn(tx, actor.id, conversationId, turnId);

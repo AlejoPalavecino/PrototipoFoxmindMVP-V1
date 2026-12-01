@@ -1,19 +1,20 @@
 import type { Actor, Transaction } from '../../../../classrooms/public.ts';
 import type { SqlDatabase } from '../../../../../../../../src/core/contracts/sql.ts';
-type AccessPorts = { database: SqlDatabase; authenticate(tx: Transaction, request: unknown, write: boolean): Promise<string> };
+type AccessPorts = { database: SqlDatabase; authenticate(tx: Transaction, request: RequestContext, write: boolean): Promise<string> };
 import type { ClassroomAccess } from '../../../../classrooms/public.ts';
 import { fail, uuid, teacherOf } from '../../../../classrooms/public.ts';
 import type { ActivityAiAccess, ActivityAiOperation, ActivityAiOptions, JobRow } from './contracts.ts';
 import { registerTransactionMode } from '../../../../classrooms/public.ts';
 import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
 import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 export function createActivityAiAccess(ports: AccessPorts, classroom: ClassroomAccess['classroom']): ActivityAiAccess {
   function transaction<T>(operation: (tx: Transaction) => Promise<T>): Promise<T> {
     return ports.database.$transaction(raw => operation(sqlTransaction(raw)),
       { maxWait: 2000, timeout: 6000 });
   }
-  function authorized<T>(request: unknown, classroomId: string, write: boolean,
+  function authorized<T>(request: RequestContext, classroomId: string, write: boolean,
     operation: ActivityAiOperation<T>, lockIntent: 'read' | 'write' = write ? 'write' : 'read') {
     return transaction(async tx => {
       registerTransactionMode(tx, lockIntent === 'write' || write);
@@ -34,7 +35,7 @@ export function createActivityAiAccess(ports: AccessPorts, classroom: ClassroomA
 export function transaction<T>(options: ActivityAiOptions, operation: (tx: Transaction) => Promise<T>): Promise<T> {
   return options.access.transaction(operation);
 }
-export function authorized<T>(options: ActivityAiOptions, request: unknown, classroomId: string, write: boolean,
+export function authorized<T>(options: ActivityAiOptions, request: RequestContext, classroomId: string, write: boolean,
   operation: ActivityAiOperation<T>, lockIntent?: 'read' | 'write') {
   return options.access.authorized(request, classroomId, write, operation, lockIntent);
 }

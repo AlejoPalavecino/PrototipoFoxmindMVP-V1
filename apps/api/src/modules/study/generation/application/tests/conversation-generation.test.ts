@@ -99,7 +99,7 @@ test('an image stays in its private folder and chat and replay keeps a single pr
   assert.equal(f.imageInputs.length, 1);
   assert.ok(!JSON.stringify(detail).includes('mimeType') && !JSON.stringify(detail).includes('bytes'));
   assert.deepEqual((await f.makeService().image({}, f.row.id, creation.id)).bytes, new Uint8Array([137, 80, 78, 71]));
-  await assert.rejects(f.service.image({ owner: randomUUID() }, f.row.id, creation.id), { code: 'FORBIDDEN' });
+  await assert.rejects(f.service.image(({ owner: randomUUID() } as object), f.row.id, creation.id), { code: 'FORBIDDEN' });
   f.actor('teacher');
   await assert.rejects(f.service.image({}, f.row.id, creation.id), { code: 'FORBIDDEN' });
 });
@@ -195,7 +195,7 @@ test('checking a quiz answer unlocks only its feedback and preserves the selecti
 test('cancellation after reservation survives reload, preserves the request and discards late output and replay', async () => {
   const f = fixture(), finish = deferred<StudyResult>(); f.provider(() => finish.promise);
   const input = f.input(), waiting = f.service.command({}, f.row.id, input); await started(f, waiting);
-  await assert.rejects(f.service.command({ owner: randomUUID() }, f.row.id, { action: 'CANCEL_GENERATION', targetRequestId: input.requestId }), { code: 'FORBIDDEN' });
+  await assert.rejects(f.service.command(({ owner: randomUUID() } as object), f.row.id, { action: 'CANCEL_GENERATION', targetRequestId: input.requestId }), { code: 'FORBIDDEN' });
   const cancelled = await f.service.command({}, f.row.id, { action: 'CANCEL_GENERATION', targetRequestId: input.requestId });
   assert.equal(turns(await f.makeService().get({}, f.row.id))[0]!.generation!.status, 'CANCELLED');
   finish.resolve(f.note()); assert.deepEqual((await waiting).result, cancelled.result);

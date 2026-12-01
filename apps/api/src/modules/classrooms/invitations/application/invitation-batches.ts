@@ -4,6 +4,7 @@ import type { InvitationBatchReceipt, InvitationBatchRecipient } from '../../../
 import type { Actor, Transaction } from '../../access/public.ts';
 import type { createInvitationIssueOperations, InvitationAccess } from './invitations-operations.ts';
 import { fail, object, uuid } from '../../domain/policy.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 const maximumRecipients = 50;
 
@@ -27,7 +28,7 @@ export class InvitationBatchOperations {
     private readonly operations: ReturnType<typeof createInvitationIssueOperations>,
     private readonly envelopes: { sealReceipt(key: Buffer, value: InvitationBatchReceipt, aad: string): string; openReceipt(key: Buffer, envelope: string, aad: string, previous?: readonly Buffer[]): InvitationBatchReceipt }) {}
 
-  async reserve(request: unknown, classroomId: string, input: unknown): Promise<InvitationBatchReceipt> {
+  async reserve(request: RequestContext, classroomId: string, input: unknown): Promise<InvitationBatchReceipt> {
     const { requestId, emails } = object(input, ['requestId', 'emails']);
     if (!uuid(requestId) || !Array.isArray(emails) || !emails.length) return fail('INVALID_INPUT');
     const id = requestId.toLowerCase();
@@ -48,7 +49,7 @@ export class InvitationBatchOperations {
     });
   }
 
-  async read(request: unknown, classroomId: string, requestId: unknown): Promise<InvitationBatchReceipt> {
+  async read(request: RequestContext, classroomId: string, requestId: unknown): Promise<InvitationBatchReceipt> {
     if (!uuid(requestId)) return fail('INVALID_INPUT');
     return this.access.run(request, false, async (tx, actor) => {
       await this.access.classroom(tx, actor, classroomId, false, true);
@@ -56,7 +57,7 @@ export class InvitationBatchOperations {
     });
   }
 
-  async emit(request: unknown, classroomId: string, requestId: unknown, index: number): Promise<InvitationBatchRecipient> {
+  async emit(request: RequestContext, classroomId: string, requestId: unknown, index: number): Promise<InvitationBatchRecipient> {
     if (!uuid(requestId) || !Number.isInteger(index) || index < 0 || index >= maximumRecipients) return fail('INVALID_INPUT');
     return this.access.run(request, true, async (tx, actor) => {
       // The classroom write lock serializes receipt changes with archive, single invites and membership.

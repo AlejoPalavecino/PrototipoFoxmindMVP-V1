@@ -3,6 +3,7 @@ import { AgendaError, agendaDate, agendaId, agendaObject, agendaRevision, expand
   type PrivateEvent } from '../../../../../../../src/core/domain/agenda/index.ts';
 import { pageItems } from './pagination.ts';
 import { AcademicAgendaService } from '../../academic-projection/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 function requireEvent(event: PrivateEvent | null): PrivateEvent {
   if (!event) throw new AgendaError('FORBIDDEN');
@@ -11,7 +12,7 @@ function requireEvent(event: PrivateEvent | null): PrivateEvent {
 export class AgendaService {
   private readonly projection: AcademicAgendaService;
   constructor(private readonly uow: AgendaUnitOfWork) { this.projection = new AcademicAgendaService(uow); }
-  async put(request: unknown, id: string, input: unknown) {
+  async put(request: RequestContext, id: string, input: unknown) {
     id = agendaId(id);
     const payload = parseAgendaEvent(input);
     return this.uow.run(request, true, async unit => {
@@ -25,22 +26,22 @@ export class AgendaService {
       return { event: previous, created: false };
     });
   }
-  async get(request: unknown, id: string) {
+  async get(request: RequestContext, id: string) {
     id = agendaId(id);
     return this.uow.run(request, false, async unit => requireEvent(await unit.events.get(id)));
   }
-  async replace(request: unknown, id: string, input: unknown) {
+  async replace(request: RequestContext, id: string, input: unknown) {
     id = agendaId(id);
     const source = agendaObject(input, ['revision', 'event']);
     const revision = agendaRevision(source.revision), payload = parseAgendaEvent(source.event);
     return this.uow.run(request, true, unit => unit.events.replace(id, revision, payload));
   }
-  async remove(request: unknown, id: string, input: unknown): Promise<void> {
+  async remove(request: RequestContext, id: string, input: unknown): Promise<void> {
     id = agendaId(id);
     const revision = agendaRevision(agendaObject(input, ['revision']).revision);
     return this.uow.run(request, true, unit => unit.events.remove(id, revision));
   }
-  async changeOccurrence(request: unknown, id: string, date: string, input: unknown, remove = false) {
+  async changeOccurrence(request: RequestContext, id: string, date: string, input: unknown, remove = false) {
     agendaId(id); agendaDate(date);
     const source = agendaObject(input, remove ? ['revision'] : ['revision', 'event']);
     const revision = agendaRevision(source.revision), replacement = remove ? null : parseAgendaEvent(source.event);
@@ -50,7 +51,7 @@ export class AgendaService {
       return unit.events.changeOccurrence(id, revision, date, replacement);
     });
   }
-  async list(request: unknown, input: unknown, cursor: string | null = null) {
+  async list(request: RequestContext, input: unknown, cursor: string | null = null) {
     const range = parseAgendaRange(input);
     return this.uow.run(request, false, async unit => {
       const events = await unit.events.list(range, null);
@@ -60,8 +61,8 @@ export class AgendaService {
       ], range, unit.actor.userId, cursor) };
     });
   }
-  upcoming(request: unknown, limit = 5) { return this.projection.upcoming(request, limit); }
-  open(request: unknown, input: unknown): Promise<AgendaTarget> { return this.projection.open(request, input); }
+  upcoming(request: RequestContext, limit = 5) { return this.projection.upcoming(request, limit); }
+  open(request: RequestContext, input: unknown): Promise<AgendaTarget> { return this.projection.open(request, input); }
 
 }
 export function createAgendaService(uow: AgendaUnitOfWork): AgendaService { return new AgendaService(uow); }

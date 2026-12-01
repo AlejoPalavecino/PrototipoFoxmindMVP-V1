@@ -2,6 +2,7 @@ import { fail, uuid } from '../../../../classrooms/public.ts';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { ClassroomAiOptions, DraftRow, JobRow } from './contracts.ts';
 import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 export function transaction<T>(options: Pick<ClassroomAiOptions, 'database'>, operation: (tx: Transaction) => Promise<T>) {
   return options.database.$transaction(raw => operation(sqlTransaction(raw)),
@@ -25,7 +26,7 @@ export async function job(tx: Transaction, draftId: string, id: string): Promise
   if (!row) return fail('FORBIDDEN');
   return row;
 }
-export function authorized<T>(options: ClassroomAiOptions, request: unknown, draftId: string, write: boolean,
+export function authorized<T>(options: ClassroomAiOptions, request: RequestContext, draftId: string, write: boolean,
   operation: (tx: Transaction, current: DraftRow) => Promise<T>): Promise<T> {
   return transaction(options, async tx => {
     const id = await options.authenticate(tx, request, write);

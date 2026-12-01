@@ -6,9 +6,10 @@ import { attachmentDigest, attachmentKey, parseAttachment, publicAttachment, rea
 import type { ObjectStorage } from './storage.ts';
 import { STUDY_MATERIAL_LIMIT } from '../../../../../../../src/core/domain/study/folders.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Target = Omit<ChatAttachmentScope, 'ownerId'>;
-type Authenticate = (tx: SqlTransaction, request: unknown, write: boolean) => Promise<string>;
+type Authenticate = (tx: SqlTransaction, request: RequestContext, write: boolean) => Promise<string>;
 type Options = {
   database: SqlDatabase; storage: ObjectStorage;
   teacher: Authenticate; student: Authenticate; folderQuota?: bigint;
@@ -59,7 +60,7 @@ async function copyIntoFolder(tx: SqlTransaction, row: AttachmentRow, mime: stri
 export function createChatAttachmentService(options: Options) {
   const transaction = <T>(fn: (tx: SqlTransaction) => Promise<T>, timeout = 6000) => options.database.$transaction(
     raw => fn(sqlTransaction(raw)), { maxWait: 2000, timeout });
-  async function scoped<T>(request: unknown, target: Target, write: boolean,
+  async function scoped<T>(request: RequestContext, target: Target, write: boolean,
     fn: (tx: SqlTransaction, scope: ChatAttachmentScope) => Promise<T>, timeout?: number) {
     return transaction(async tx => {
       const authenticate = target.folderId ? options.student : options.teacher;
@@ -90,10 +91,10 @@ export function createChatAttachmentService(options: Options) {
   }
 
   return {
-    authorize: (request: unknown, target: Target, write: boolean) => scoped(request, target, write, async () => {}),
-    list: (request: unknown, target: Target) => scoped(request, target, false, async (tx, scope) =>
+    authorize: (request: RequestContext, target: Target, write: boolean) => scoped(request, target, write, async () => {}),
+    list: (request: RequestContext, target: Target) => scoped(request, target, false, async (tx, scope) =>
       (await readyAttachments(tx, scope)).map(publicAttachment)),
-    async read(request: unknown, target: Target, id: string) {
+    async read(request: RequestContext, target: Target, id: string) {
       const resolve = () => scoped(request, target, false, async (tx, scope) => {
         const row = await lookup(tx, id, scope);
         if (!row?.ready_at || row.removed_at || row.cleanup_claimed_at || row.cleaned_at) return attachmentError('FORBIDDEN');
@@ -106,7 +107,7 @@ export function createChatAttachmentService(options: Options) {
       if (before.digest !== after.digest || before.size_bytes !== after.size_bytes) return attachmentError('FILE_NOT_READY');
       return { bytes, name: after.name, extension: after.extension };
     },
-    async upload(request: unknown, target: Target, id: string, intent: Intent, bytes: Buffer) {
+    async upload(request: RequestContext, target: Target, id: string, intent: Intent, bytes: Buffer) {
       if (!bytes.length || bytes.length > CHAT_ATTACHMENT_BYTES || intent.copy && !target.folderId) attachmentError('INVALID_UPLOAD');
       const digest = attachmentDigest(bytes);
       const verifyRetry = (prior: AttachmentRow) => {
@@ -178,7 +179,7 @@ export function createChatAttachmentService(options: Options) {
         throw error;
       }
     },
-    async remove(request: unknown, target: Target, id: string) {
+    async remove(request: RequestContext, target: Target, id: string) {
       await scoped(request, target, true, async (tx, scope) => {
         const row = await lookup(tx, id, scope, true);
         if (!row || !row.ready_at) return attachmentError('FORBIDDEN');

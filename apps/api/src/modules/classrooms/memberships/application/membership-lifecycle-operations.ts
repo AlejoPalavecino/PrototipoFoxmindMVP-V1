@@ -4,9 +4,10 @@ import type { ClassroomRuntimeAccess } from '../../access/public.ts';
 import { fail, object, uuid } from '../../domain/policy.ts';
 import type { Actor, Transaction } from '../../access/public.ts';
 import type { MembershipAccess } from '../../application/management-operations.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export function createMembershipLifecycleOperations(repository: MembershipLifecycleRepository) {
-function endMembershipOperation(capability: MembershipAccess, request: unknown, id: string, studentId: string | null) {
+function endMembershipOperation(capability: MembershipAccess, request: RequestContext, id: string, studentId: string | null) {
     return capability.run(request, true, async (tx, actor) => {
       const removing = studentId !== null;
       // The write transaction still locks the classroom. Only self-departure may bypass the archive write guard.
@@ -34,7 +35,7 @@ function endMembershipOperation(capability: MembershipAccess, request: unknown, 
     });
   }
 
-function membersOperation(capability: MembershipAccess, request: unknown, id: string, history = false) {
+function membersOperation(capability: MembershipAccess, request: RequestContext, id: string, history = false) {
     return capability.run(request, false, async (tx, actor) => {
       const room = await capability.classroom(tx, actor, id, false, history);
       const rows = await repository.listMembers(tx, { classroomId: id });

@@ -6,8 +6,9 @@ import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { validRasterSource, publicationFileFormat } from './publication-raster-check.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtBy, taughtClassroomExists } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
-type Files = { read(request: unknown, id: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array }> };
+type Files = { read(request: RequestContext, id: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array }> };
 type Row = { id: string; state: string; revision: bigint; resource_revision: bigint; snapshot_revision: bigint; resource_id: string;
   conversation_id: string; classroom_id: string; source_room: string | null; artifact_page_count: number | null; renderer_version: string | null; material_id: string | null;
   file_id: string | null; artifact_digest: string | null; artifact_size_bytes: number | null; proof: boolean; material_live: boolean;
@@ -21,7 +22,7 @@ function fileFailure(error: unknown): never {
 }
 function fail(code: 'NOT_FOUND' | 'FILE_NOT_READY' | 'INVALID_INPUT'): never { throw Object.assign(new Error(code), { code }); }
 export function createFoxyPublicationFileReader(options: { assets: FoxyPrivateAssetReadRepositoryPort;  uow: FoxyUnitOfWork; files: Files }) {
-  async function resolve(request: unknown, id: string) {
+  async function resolve(request: RequestContext, id: string) {
     return options.uow.run(request, false, async (tx, actor) => {
       const [row] = await tx.query<Row>(`SELECT p.id,p.state,p.revision,r.revision AS resource_revision,p.resource_revision AS snapshot_revision,
         p.resource_id,c.id AS conversation_id,p.classroom_id,c.classroom_id AS source_room,p.artifact_page_count,p.renderer_version,p.material_id,p.file_id,
@@ -52,7 +53,7 @@ export function createFoxyPublicationFileReader(options: { assets: FoxyPrivateAs
         fileId: row.file_id, digest: row.artifact_digest, sizeBytes: row.artifact_size_bytes!, mimeType: row.source_kind === 'VISUAL' ? row.artifact_mime_type : 'application/pdf' };
     });
   }
-  return { async readFile(request: unknown, publicationId: string, mode: 'preview' | 'download') {
+  return { async readFile(request: RequestContext, publicationId: string, mode: 'preview' | 'download') {
     agendaId(publicationId); if (mode !== 'preview' && mode !== 'download') return fail('INVALID_INPUT');
     const before = await resolve(request, publicationId);
     let result: Awaited<ReturnType<Files['read']>>;

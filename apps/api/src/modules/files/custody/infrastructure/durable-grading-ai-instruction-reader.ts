@@ -5,13 +5,14 @@ import { createGradingAiAttachmentReader, type GradingAttachmentGrant, type Grad
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
 
 import type { GradingInstructionGrant } from '../application/ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type { GradingInstructionGrant } from '../application/ports.ts';
 type Authorize = (grant: GradingInstructionGrant, signal: AbortSignal, tx?: FileTransaction) => Promise<void>;
 type Parser<T> = (bytes: Uint8Array, extension: 'pdf' | 'docx', signal: AbortSignal) => Promise<T>;
 type Capability = { grant: GradingInstructionGrant; signal: AbortSignal };
 
 function privateAccess(capabilities: WeakMap<object, Capability>, authorize: Authorize): FileAccess {
-  const capability = (request: unknown): Capability => {
+  const capability = (request: RequestContext): Capability => {
     const value = request && typeof request === 'object' ? capabilities.get(request) : undefined;
     if (!value || value.signal.aborted) throw new FileError('FORBIDDEN');
     return value;

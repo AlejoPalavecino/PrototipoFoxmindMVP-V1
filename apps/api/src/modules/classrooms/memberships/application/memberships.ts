@@ -4,6 +4,7 @@ import { revision } from '../../domain/revision.ts';
 import type { ClassroomAccess, PreviewTokenPort } from '../../access/public.ts';
 import { fail, object, uuid } from '../../domain/policy.ts';
 import type { Actor, Transaction } from '../../access/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export class MembershipService {
   readonly run: ClassroomAccess['run'];
@@ -19,14 +20,14 @@ export class MembershipService {
     this.newCode = dependencies.newCode;
   }
   readonly recordActivityEligibility: MembershipOperations['recordActivityEligibility'] = (...args) => this.operations.recordActivityEligibility(...args);
-  rotateCode(request: unknown, id: string) {
+  rotateCode(request: RequestContext, id: string) {
     return this.run(request, true, async (tx, actor) => {
       await this.classroom(tx, actor, id, true, true);
       return { code: await this.newCode(tx, id) };
     });
   }
-  async previewCode(request: unknown, input: unknown) { return this.operations.previewCodeOperation(this, request, input); }
-  confirmCode(request: unknown, confirmation: unknown) { return this.operations.confirmCodeOperation(this, request, confirmation); }
+  async previewCode(request: RequestContext, input: unknown) { return this.operations.previewCodeOperation(this, request, input); }
+  confirmCode(request: RequestContext, confirmation: unknown) { return this.operations.confirmCodeOperation(this, request, confirmation); }
   async enroll(
     tx: Transaction,
     actor: Actor,
@@ -53,14 +54,14 @@ export class MembershipService {
   ) {
     await this.repository.enqueueMembershipEvent(tx, { jobId: this.operations.randomUUID(), payload: JSON.stringify({ enrollmentId, periodId, event }), deduplicationKey: `p5:${periodId}:${event}` });
   }
-  leave(request: unknown, id: string) {
+  leave(request: RequestContext, id: string) {
     return this.endMembership(request, id, null);
   }
-  remove(request: unknown, id: string, studentId: string) {
+  remove(request: RequestContext, id: string, studentId: string) {
     return this.endMembership(request, id, studentId);
   }
-  private endMembership(request: unknown, id: string, studentId: string | null) { return this.operations.endMembershipOperation(this, request, id, studentId); }
-  async setArchive(request: unknown, id: string, input: unknown) {
+  private endMembership(request: RequestContext, id: string, studentId: string | null) { return this.operations.endMembershipOperation(this, request, id, studentId); }
+  async setArchive(request: RequestContext, id: string, input: unknown) {
     const body = object(input, ['archived', 'revision']),
       expected = revision(body.revision);
     if (typeof body.archived !== 'boolean') return fail('INVALID_INPUT');
@@ -74,8 +75,8 @@ export class MembershipService {
       };
     });
   }
-  members(request: unknown, id: string, history = false) { return this.operations.membersOperation(this, request, id, history); }
-  studentSummary(request: unknown, id: string, studentId: string) {
+  members(request: RequestContext, id: string, history = false) { return this.operations.membersOperation(this, request, id, history); }
+  studentSummary(request: RequestContext, id: string, studentId: string) {
     return this.run(request, false, async (tx, actor) => {
       await this.classroom(tx, actor, id, false, true);
       if (!uuid(studentId)) return fail('FORBIDDEN');

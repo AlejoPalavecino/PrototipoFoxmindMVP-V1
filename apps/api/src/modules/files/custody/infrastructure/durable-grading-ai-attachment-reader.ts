@@ -3,13 +3,14 @@ import { FileError } from '../../domain/errors.ts';
 import { parseActivityDocument } from './activity-document.ts';
 import { createGradingAiAttachmentReader, type GradingAttachmentGrant, type GradingAttachmentSnapshot } from './grading-ai-attachment-reader.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Authorize = (grant: GradingAttachmentGrant, signal: AbortSignal, tx?: FileTransaction) => Promise<void>;
 type Parser<T> = (bytes: Uint8Array, extension: 'pdf' | 'docx', signal: AbortSignal) => Promise<T>;
 type Capability = { grant: GradingAttachmentGrant; signal: AbortSignal };
 
 function privateAccess(capabilities: WeakMap<object, Capability>, authorize: Authorize): FileAccess {
-  const capability = (request: unknown) => {
+  const capability = (request: RequestContext) => {
     const value = request && typeof request === 'object' ? capabilities.get(request) : undefined;
     if (!value || value.signal.aborted) throw new FileError('FORBIDDEN');
     return value;

@@ -3,6 +3,7 @@ import { studyFail, studyId } from '../../../../../../../src/core/domain/study/f
 import { parsePutSharedStudyStrategy } from '../../../../../../../src/core/domain/study/shared-strategy.ts';
 import type { StudyQuery } from '../../application/contracts.ts';
 import type { StudentUnitOfWork } from '../../application/ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface StrategyFolder {
   status: string;
@@ -28,14 +29,14 @@ export function createSharedStudyStrategyService(
   }
 
   return {
-    get(request: unknown, inputFolderId: string): Promise<SharedStudyStrategyView> {
+    get(request: RequestContext, inputFolderId: string): Promise<SharedStudyStrategyView> {
       const folderId = studyId(inputFolderId);
       return uow.run(request, false, async (tx, owner) => {
         await ownFolder(tx, folderId, owner, false);
         return { strategy: await repository.visibleToStudent(tx, folderId, owner) ?? null };
       });
     },
-    publish(request: unknown, inputFolderId: string, input: unknown): Promise<SharedStudyStrategyView> {
+    publish(request: RequestContext, inputFolderId: string, input: unknown): Promise<SharedStudyStrategyView> {
       const folderId = studyId(inputFolderId);
       const { classroomId, text } = parsePutSharedStudyStrategy(input);
       return uow.run(request, true, async (tx, owner) => {
@@ -47,7 +48,7 @@ export function createSharedStudyStrategyService(
         return { strategy };
       });
     },
-    withdraw(request: unknown, inputFolderId: string, inputStrategyId: string): Promise<SharedStudyStrategyView> {
+    withdraw(request: RequestContext, inputFolderId: string, inputStrategyId: string): Promise<SharedStudyStrategyView> {
       const folderId = studyId(inputFolderId);
       const strategyId = studyId(inputStrategyId).toLowerCase();
       return uow.run(request, true, async (tx, owner) => {

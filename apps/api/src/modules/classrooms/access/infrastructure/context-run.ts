@@ -5,11 +5,12 @@ import { FileIdentityError } from '../../../files/public.ts';
 import type { Actor, ClassroomPorts, Transaction } from '../application/runtime-ports.ts';
 import { registerTransactionMode } from '../application/transaction-mode.ts';
 import { diagnosticCause } from '../../../../platform/diagnostics.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type RawTransaction = Parameters<Parameters<ClassroomPorts['database']['$transaction']>[0]>[0];
 export class ClassroomTransactionRunner {
   constructor(private readonly ports: ClassroomPorts) {}
-  async run<T>(request: unknown, write: boolean, operation: (tx: Transaction, actor: Actor) => Promise<T>): Promise<T> {
+  async run<T>(request: RequestContext, write: boolean, operation: (tx: Transaction, actor: Actor) => Promise<T>): Promise<T> {
     const started = performance.now(), correlationId = randomUUID();
     try {
       const result = await this.ports.database.$transaction(
@@ -20,7 +21,7 @@ export class ClassroomTransactionRunner {
       return this.failure(error, started, correlationId);
     }
   }
-  private async execute<T>(raw: RawTransaction, request: unknown, write: boolean,
+  private async execute<T>(raw: RawTransaction, request: RequestContext, write: boolean,
     operation: (tx: Transaction, actor: Actor) => Promise<T>, correlationId: string): Promise<T> {
     const tx = this.transaction(raw, correlationId);
     registerTransactionMode(tx, write);

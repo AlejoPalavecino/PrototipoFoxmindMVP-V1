@@ -8,6 +8,7 @@ import { FileError } from '../../domain/errors.ts';
 import { targetOf } from './store.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
 import type { FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from '../application/foxy-authority-ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Authority = FoxyPublicationAuthorityPort;
 type Claim = Awaited<ReturnType<Authority['authorize']>>;
@@ -15,7 +16,7 @@ type Grant = Awaited<ReturnType<Authority['authorizeFile']>>;
 type RequestState = { capability: object; signal: AbortSignal; grant: Claim | Grant; kind: 'claim' | 'file' };
 function forbidden(): never { throw new FileError('FORBIDDEN'); }
 function privateAccess(states: WeakMap<object, RequestState>, authority: Authority): FileAccess {
-  async function verify(tx: FileTransaction, request: unknown): Promise<RequestState> {
+  async function verify(tx: FileTransaction, request: RequestContext): Promise<RequestState> {
     const state = request && typeof request === 'object' ? states.get(request) : undefined;
     if (!state || state.signal.aborted) return forbidden();
     const fresh = state.kind === 'claim' ? await authority.authorize(state.capability, state.signal, tx)

@@ -4,6 +4,7 @@ import { isProjectedNotificationId, type NotificationPageQuery } from '../../../
 import { academicTarget, gradeTarget } from './notification-targets.ts';
 import type { NotificationInboxRepository } from './notification-repository.ts';
 import type { NotificationInboxReadPort } from './read-port.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 /** List/read/open share recipient and current-target authorization in the existing unit of work. */
 export class NotificationInboxService {
@@ -12,28 +13,28 @@ export class NotificationInboxService {
  constructor(context: Pick<ClassroomAccess, 'run' | 'classroom'>, private readonly repository: NotificationInboxRepository, private readonly read: NotificationInboxReadPort) {
   this.run = context.run.bind(context); this.classroom = context.classroom.bind(context);
  }
-  listNotifications(request: unknown) {
+  listNotifications(request: RequestContext) {
     return this.run(request, false, async (tx, actor) => {
       return this.read.legacyNotifications(tx, { actorId: actor.id });
     });
   }
-  listNotificationPage(request: unknown, query?: NotificationPageQuery) {
+  listNotificationPage(request: RequestContext, query?: NotificationPageQuery) {
     return this.run(request, false, async (tx, actor) => this.read.notificationPage(tx, { actorId: actor.id, query }));
   }
 
-  readNotification(request: unknown, id: string, read = true) {
+  readNotification(request: RequestContext, id: string, read = true) {
     return this.notificationAction(request, id, read ? 'read' : 'unread');
   }
 
-  readAllNotifications(request: unknown) {
+  readAllNotifications(request: RequestContext) {
     return this.run(request, true, (tx, actor) => this.read.readAllVisibleNotifications(tx, { actorId: actor.id }));
   }
 
-  openNotification(request: unknown, id: string) {
+  openNotification(request: RequestContext, id: string) {
     return this.notificationAction(request, id, 'open');
   }
 
-  private notificationAction(request: unknown, id: string, action: 'open' | 'read' | 'unread') {
+  private notificationAction(request: RequestContext, id: string, action: 'open' | 'read' | 'unread') {
     const projected = isProjectedNotificationId(id), read = action !== 'unread', open = action === 'open';
     if (!projected && !uuid(id)) return fail('FORBIDDEN');
     return this.run(request, true, async (tx, actor) => {

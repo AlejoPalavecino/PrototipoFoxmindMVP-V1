@@ -6,8 +6,9 @@ import { requireReady } from '../../domain/readiness.ts';
 import { FileError } from '../../domain/errors.ts';
 import { uuid } from './store.ts';
 import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
-export async function activitySourceSnapshot(files: FileService, tx: FileTransaction, request: unknown, classroomId: string, sourceId: string): Promise<ActivitySourceSnapshot> {
+export async function activitySourceSnapshot(files: FileService, tx: FileTransaction, request: RequestContext, classroomId: string, sourceId: string): Promise<ActivitySourceSnapshot> {
   if (!uuid(classroomId) || typeof sourceId !== 'string') throw new FileError('FORBIDDEN');
   const [kind, id] = sourceId.split(':');
   if (!uuid(id) || (kind !== 'plan' && kind !== 'material')) throw new FileError('FORBIDDEN');

@@ -1,7 +1,8 @@
 import { AiError } from '../../../../../../../../src/core/contracts/ai-error.ts';
 import { fail } from '../../../../classrooms/public.ts';
 import type { ActivityAiServicePort } from '../../application/ai-service-port.ts';
-async function generationOperation(service: ActivityAiServicePort | undefined, request: unknown,
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
+async function generationOperation(service: ActivityAiServicePort | undefined, request: RequestContext,
   path: string[], method: string, body: unknown) {
   if (path[1] !== 'activity-generations') return null;
   if (!service) throw new AiError('AI_UNAVAILABLE');
@@ -21,7 +22,7 @@ async function generationOperation(service: ActivityAiServicePort | undefined, r
     return { status: 200, value: await service.apply(request, path[0]!, path[2]!, body) };
   return fail('INVALID_INPUT');
 }
-export async function activityGenerationRoute(service: ActivityAiServicePort | undefined, request: unknown,
+export async function activityGenerationRoute(service: ActivityAiServicePort | undefined, request: RequestContext,
   path: string[], method: string, body: unknown) {
   try { return await generationOperation(service, request, path, method, body); }
   catch (error) {

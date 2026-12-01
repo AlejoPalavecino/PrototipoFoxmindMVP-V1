@@ -1,6 +1,7 @@
 import type { FileAccess, FileTransaction, FileTarget } from '../application/contracts.ts';
 import { FileError } from '../../domain/errors.ts';
-export type AttemptWriteAuthorizer = (tx: FileTransaction, userId: string, target: FileTarget, request: unknown) => Promise<void>;
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+export type AttemptWriteAuthorizer = (tx: FileTransaction, userId: string, target: FileTarget, request: RequestContext) => Promise<void>;
 
 /** Used by FileStore after verified-account, scope, archive and membership locking.
  * P3 owns authentication; P7 owns editor/deadline/count policy. Neither has an allow fallback. */

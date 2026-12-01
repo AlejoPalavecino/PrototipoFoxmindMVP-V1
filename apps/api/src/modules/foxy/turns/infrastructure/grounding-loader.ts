@@ -1,8 +1,9 @@
 import type { FoxyGrounding, FoxyGroundingFile, FoxyGroundingSnapshot, FoxyParsedDocument } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import { assembleFoxyGrounding } from './assemble-grounding.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
-type Snapshots = { revalidate(request: unknown, conversationId: string, snapshot: FoxyGroundingSnapshot): Promise<boolean> };
-type Documents = { read(request: unknown, descriptor: { classroomId: string; file: FoxyGroundingFile }, signal: AbortSignal): Promise<FoxyParsedDocument> };
+type Snapshots = { revalidate(request: RequestContext, conversationId: string, snapshot: FoxyGroundingSnapshot): Promise<boolean> };
+type Documents = { read(request: RequestContext, descriptor: { classroomId: string; file: FoxyGroundingFile }, signal: AbortSignal): Promise<FoxyParsedDocument> };
 function fail(code: 'INVALID_INPUT' | 'CONFLICT' | 'AI_INPUT_LIMIT'): never {
   throw Object.assign(new Error(code), { code });
 }
@@ -26,7 +27,7 @@ function filesFor(snapshot: FoxyGroundingSnapshot): FoxyGroundingFile[] {
 export class FoxyGroundingLoader {
   private readonly ports: { snapshots: Snapshots; documents: Documents };
   constructor(ports: { snapshots: Snapshots; documents: Documents }) { this.ports = ports; }
-  async load(request: unknown, conversationId: string, snapshot: FoxyGroundingSnapshot, signal: AbortSignal): Promise<FoxyGrounding> {
+  async load(request: RequestContext, conversationId: string, snapshot: FoxyGroundingSnapshot, signal: AbortSignal): Promise<FoxyGrounding> {
     signal.throwIfAborted();
     if (!await this.ports.snapshots.revalidate(request, conversationId, snapshot)) return fail('CONFLICT');
     signal.throwIfAborted();

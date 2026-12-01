@@ -5,6 +5,7 @@ import type { Actor, ClassroomAccess, Transaction } from '../../../classrooms/pu
 import { fail, uuid } from '../../../classrooms/public.ts';
 import { performance } from '../../domain/progress-calculation.ts';
 import { supportPriority } from '../../domain/teacher-support-policy.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface SupportFacts extends Omit<TeacherSupportEntry, 'priority'> {
   oldestDays: number;
@@ -67,7 +68,7 @@ export class TeacherSupportService {
     private readonly readSharedStrategies: (tx: Transaction, audience: { teacherId: string; classroomId: string; studentId: string }) => Promise<TeacherSupportRecord['sharedStrategies']>,
   ) {}
 
-  listTeacherSupport(request: unknown, query: { classroomId: string | null; page: number; roster: boolean }): Promise<TeacherSupportList> {
+  listTeacherSupport(request: RequestContext, query: { classroomId: string | null; page: number; roster: boolean }): Promise<TeacherSupportList> {
     return this.access.run(request, false, async (tx, actor) => {
       if (actor.account_role !== 'teacher') return fail('FORBIDDEN');
       const classrooms = await this.repository.classrooms(tx, actor.id);
@@ -100,7 +101,7 @@ export class TeacherSupportService {
     return { student, evaluatedAt };
   }
 
-  getTeacherSupport(request: unknown, classroomId: string, studentId: string): Promise<TeacherSupportRecord> {
+  getTeacherSupport(request: RequestContext, classroomId: string, studentId: string): Promise<TeacherSupportRecord> {
     return this.access.run(request, false, async (tx, actor) => {
       const { student, evaluatedAt } = await this.activeMember(tx, actor, classroomId, studentId);
       const grades = await this.repository.grades(tx, classroomId, studentId);
@@ -118,7 +119,7 @@ export class TeacherSupportService {
     });
   }
 
-  getTeacherSupportEvidence(request: unknown, classroomId: string, studentId: string, attemptId: string): Promise<TeacherSupportEvidence> {
+  getTeacherSupportEvidence(request: RequestContext, classroomId: string, studentId: string, attemptId: string): Promise<TeacherSupportEvidence> {
     return this.access.run(request, false, async (tx, actor) => {
       const { student } = await this.activeMember(tx, actor, classroomId, studentId);
       if (!uuid(attemptId)) return fail('FORBIDDEN');

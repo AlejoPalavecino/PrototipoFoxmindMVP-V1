@@ -1,7 +1,8 @@
 import type { StudyUnit } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyQuery, StudyOptions, StudySource, FolderRow, StudySummaryRow } from './contracts.ts';
+import type { RequestContext } from '../../../../../../src/core/contracts/request-context.ts';
 export interface StudentUnitOfWork {
- run<T>(request: unknown, write: boolean, operation: (tx: StudyQuery, owner: string) => Promise<T>): Promise<T>;
+ run<T>(request: RequestContext, write: boolean, operation: (tx: StudyQuery, owner: string) => Promise<T>): Promise<T>;
 }
 export interface FolderRepository {
  load(tx: StudyQuery, owner: string, id: unknown, write: boolean): Promise<FolderRow>;

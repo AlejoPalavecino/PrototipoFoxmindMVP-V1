@@ -8,6 +8,7 @@ import { fixedHundredths, hundredths, scoreJson } from '../../domain/scoring.ts'
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { GradeRow } from '../../review/public.ts';
 import { gradePublicationInput } from '../../../../../../../src/core/domain/grading/grading.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export function publicationInput(input: unknown) {
   try { return gradePublicationInput(input); } catch { return fail('INVALID_INPUT'); }
@@ -27,7 +28,7 @@ export class GradePublicationService {
     this.activity = dependencies.activity; this.activityView = dependencies.activityView; this.gradingContext = dependencies.gradingContext;
     this.gradingView = dependencies.gradingView; this.scoreCorrection = dependencies.scoreCorrection; this.advanceRevision = dependencies.advanceRevision;
   }
-  publishAttemptGrade(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  publishAttemptGrade(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const body = publicationInput(input);
     return this.run(request, true, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, true);
@@ -69,7 +70,7 @@ export class GradePublicationService {
     });
   }
 
-  getAttemptResult(request: unknown, classroomId: string, attemptId: string) {
+  getAttemptResult(request: RequestContext, classroomId: string, attemptId: string) {
     if (!uuid(attemptId)) return fail('FORBIDDEN');
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);

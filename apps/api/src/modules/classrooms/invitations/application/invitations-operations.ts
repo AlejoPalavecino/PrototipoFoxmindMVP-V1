@@ -2,6 +2,7 @@ import type { InvitationIssueRepository } from './invitations-operations-reposit
 import { fail } from '../../domain/policy.ts';
 import type { Actor, Transaction } from '../../access/public.ts';
 import type { ClassroomRuntimeAccess } from '../../access/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type InvitationAccess = Pick<ClassroomRuntimeAccess, 'run' | 'classroom' | 'ports'>;
 type InvitationRow = { id: string; generation: bigint; can_resend: boolean };
 
@@ -24,7 +25,7 @@ async function chargeDelivery(capability: InvitationAccess, actor: Actor) {
 
 export function createInvitationIssueOperations(repository: InvitationIssueRepository, dependencies: { randomUUID(): string; sealMessage(key: Buffer, value: { to: string; classroom: string; teacher: string; url: string }, aad: string): string }) {
 const { randomUUID, sealMessage: encryptDelivery } = dependencies;
-async function inviteOperation(capability: InvitationAccess, request: unknown, classroomId: string, input: unknown) {
+async function inviteOperation(capability: InvitationAccess, request: RequestContext, classroomId: string, input: unknown) {
   let email: string;
   try { email = capability.ports.validateMailbox(input); } catch { return fail('INVALID_INPUT'); }
   return capability.run(request, true, async (tx, actor) => {

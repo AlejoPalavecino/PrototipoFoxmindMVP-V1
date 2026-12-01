@@ -3,6 +3,7 @@ import { normalizeClassroomCode } from '../domain/classroom-code.ts';
 import { fail, uuid } from '../../domain/policy.ts';
 import type { Actor, Transaction } from '../../access/public.ts';
 import type { MembershipAccess } from '../../application/management-operations.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export function createMembershipCodeOperations(repository: MembershipCodeRepository, dependencies: {
   codeDigests(keys: NonNullable<MembershipAccess['codeKeys']>, code: string): string[] }) {
@@ -17,7 +18,7 @@ const STUDENT_FAILURE_LIMIT = 20;
 const FAILURE_WINDOW_SECONDS = 600;
 const guessable = (code: string) => /^[0-9]{6}$/.test(code);
 const MISS = Symbol('code-miss');
-async function previewCodeOperation(capability: MembershipAccess, request: unknown, input: unknown) {
+async function previewCodeOperation(capability: MembershipAccess, request: RequestContext, input: unknown) {
     const normalized = normalizeClassroomCode(input);
     if (!normalized)
       return fail('INVALID_INPUT');
@@ -53,7 +54,7 @@ async function previewCodeOperation(capability: MembershipAccess, request: unkno
     return outcome;
   }
 
-function confirmCodeOperation(capability: MembershipAccess, request: unknown, confirmation: unknown) {
+function confirmCodeOperation(capability: MembershipAccess, request: RequestContext, confirmation: unknown) {
     return capability.run(request, true, async (tx, actor) => {
       if (actor.account_role !== 'student') return fail('ENROLLMENT_UNAVAILABLE');
       // The preview hands out a sealed text token; any other shape is malformed input, not a missed code (F2).

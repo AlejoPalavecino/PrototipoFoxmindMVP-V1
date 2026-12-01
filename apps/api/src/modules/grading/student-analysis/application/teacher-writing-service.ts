@@ -3,6 +3,7 @@ import type { TeacherWritingAnalysis } from '../../../../../../../src/core/contr
 import { parseWritingReport } from '../../../../../../../src/core/domain/grading/teacher-writing.ts';
 import { fail, uuid, type ClassroomAccess, type Transaction, type Actor } from '../../../classrooms/public.ts';
 import type { TeacherWritingRepository, WritingJob, WritingSnapshot } from './teacher-writing-ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 function status(state: TeacherWritingAnalysis['state'], error: string | null = null): TeacherWritingAnalysis {
   return { state, report: null, error, generatedAt: null };
@@ -31,15 +32,15 @@ export class TeacherWritingService {
     return await this.repository.member(tx, actor.id, classroomId, studentId) ?? fail('FORBIDDEN');
   }
 
-  getTeacherWriting(request: unknown, classroomId: string, studentId: string) {
+  getTeacherWriting(request: RequestContext, classroomId: string, studentId: string) {
     return this.analysis(request, classroomId, studentId, false);
   }
 
-  startTeacherWriting(request: unknown, classroomId: string, studentId: string) {
+  startTeacherWriting(request: RequestContext, classroomId: string, studentId: string) {
     return this.analysis(request, classroomId, studentId, true);
   }
 
-  private analysis(request: unknown, classroomId: string, studentId: string, start: boolean) {
+  private analysis(request: RequestContext, classroomId: string, studentId: string, start: boolean) {
     return this.access.run(request, start, async (tx, actor) => {
       const member = await this.member(tx, actor, classroomId, studentId);
       if (!this.enabled) return status('DISABLED');
@@ -50,7 +51,7 @@ export class TeacherWritingService {
     });
   }
 
-  getTeacherWritingEvidence(request: unknown, classroomId: string, studentId: string, attemptId: string): Promise<TeacherSupportEvidence> {
+  getTeacherWritingEvidence(request: RequestContext, classroomId: string, studentId: string, attemptId: string): Promise<TeacherSupportEvidence> {
     return this.access.run(request, false, async (tx, actor) => {
       const member = await this.member(tx, actor, classroomId, studentId);
       if (!this.enabled || !uuid(attemptId)) return fail('FORBIDDEN');

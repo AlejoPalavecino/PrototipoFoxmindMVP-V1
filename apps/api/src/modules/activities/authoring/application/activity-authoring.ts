@@ -13,6 +13,7 @@ import { activityTopics } from '../../domain/topic-selection.ts';
 import type { ActivityRow } from './authoring-records.ts';
 export type { ActivityRow } from './authoring-records.ts';
 import { studentActivityState } from '../../domain/activity-list-state.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 /** All authoring and future attempt-start operations serialize on the existing classroom lock. */
 export class ActivityAuthoringService {
@@ -34,7 +35,7 @@ export class ActivityAuthoringService {
     return row;
   }
 
-  listActivities(request: unknown, classroomId: string) {
+  listActivities(request: RequestContext, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       const teacher = isClassroomTeacher(room, actor.id);
@@ -50,7 +51,7 @@ export class ActivityAuthoringService {
     });
   }
 
-  activityDetail(request: unknown, classroomId: string, id: string, preview = false) {
+  activityDetail(request: RequestContext, classroomId: string, id: string, preview = false) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, preview);
       const row = await this.activity(tx, classroomId, id), teacher = isClassroomTeacher(room, actor.id);
@@ -61,7 +62,7 @@ export class ActivityAuthoringService {
     });
   }
 
-  activityDeadlineChoices(request: unknown, classroomId: string, input: unknown) {
+  activityDeadlineChoices(request: RequestContext, classroomId: string, input: unknown) {
     const body = exactActivityObject(input, ['local']);
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, true);
@@ -69,7 +70,7 @@ export class ActivityAuthoringService {
     });
   }
 
-  changeActivities(request: unknown, classroomId: string, input: unknown) {
+  changeActivities(request: RequestContext, classroomId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision', 'operation']), expected = revision(body.revision);
     const op = activityOperation(body.operation);
     return this.run(request, true, async (tx, actor) => {
@@ -144,7 +145,7 @@ export class ActivityAuthoringService {
     if (row.allow_late_submissions && !allowLate) return fail('CONFLICT');
   }
 
-  private async validateLinks(tx: Transaction, request: unknown, row: ActivityRow, payload: ActivityPayload) {
+  private async validateLinks(tx: Transaction, request: RequestContext, row: ActivityRow, payload: ActivityPayload) {
     for (const id of payload.instructionFileIds) {
       const file = await this.ports.files.load(tx, id);
       if (file.classroom_id !== row.classroom_id || file.classroom_draft_id !== null || file.purpose !== 'instructions'

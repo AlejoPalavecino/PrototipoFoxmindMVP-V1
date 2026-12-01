@@ -3,13 +3,14 @@ import { FileService } from './service.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
 import { createApprovedPlanReader } from './approved-plan-reader.ts';
 import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Grant = Parameters<ApprovedPlanReader['read']>[0];
 type AuthorizeClaim = (input: Grant, signal: AbortSignal, tx?: FileTransaction) => Promise<void>;
 interface Capability { input: Grant; signal: AbortSignal }
 
 function durableAccess(capabilities: WeakMap<object, Capability>, authorize: AuthorizeClaim): FileAccess {
-  const get = (request: unknown): Capability => {
+  const get = (request: RequestContext): Capability => {
     const capability = request && typeof request === 'object' ? capabilities.get(request) : undefined;
     if (!capability || capability.signal.aborted) throw new PlanDocumentError();
     return capability;

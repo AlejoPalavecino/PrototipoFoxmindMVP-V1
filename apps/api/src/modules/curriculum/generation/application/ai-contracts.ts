@@ -4,6 +4,7 @@ import type { AiExecutionSettings, AiExecutionSnapshot } from '../../../../../..
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { ApprovedPlanReader, StructuredExtractionPort, ExtractionView } from '../../../../../../../src/core/domain/curriculum/ai.ts';
 import type { ExtractedCurriculum } from '../../../../../../../src/core/domain/curriculum/plan.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface ClassroomAiConfiguration extends AiExecutionSettings {
  model: string; maxConcurrency: number; maxDispatches: number; deadlineMs: number; maxJobAgeMs: number;
@@ -12,12 +13,12 @@ export interface ClassroomAiConfiguration extends AiExecutionSettings {
 }
 export interface ApprovedPlanSnapshot { fileId: string; digest: string; extension: DocumentExtension; sizeBytes: number }
 export interface AiPlanSource extends ApprovedPlanReader {
-  snapshot(tx: Transaction, request: unknown, draftId: string, fileId: string): Promise<ApprovedPlanSnapshot>;
+  snapshot(tx: Transaction, request: RequestContext, draftId: string, fileId: string): Promise<ApprovedPlanSnapshot>;
   snapshotWorker?(tx: Transaction, input: PlanGrant, signal: AbortSignal): Promise<ApprovedPlanSnapshot>;
 }
 export interface PlanGrant { ownerId: string; draftId: string; fileId: string; digest: string }
 export interface ClassroomAiOptions {
-  database: SqlDatabase; authenticate(tx: Transaction, request: unknown, write: boolean): Promise<string>;
+  database: SqlDatabase; authenticate(tx: Transaction, request: RequestContext, write: boolean): Promise<string>;
   reader: AiPlanSource; provider: StructuredExtractionPort; configuration: ClassroomAiConfiguration;
   providerForExecution?: (configuration: ClassroomAiConfiguration) => StructuredExtractionPort;
 }

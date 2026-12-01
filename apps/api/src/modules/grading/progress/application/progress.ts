@@ -4,6 +4,7 @@ import { completion, gradeMean, meanScore, performance, taughtProgress } from '.
 import { roundHalfUp } from '../../domain/scoring.ts';
 import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 interface ProgressStudent { studentId: string; firstName: string; lastName: string; currentMember: boolean }
 interface ProgressActivity {
@@ -61,7 +62,7 @@ export class ProgressService {
       performance: { gradedStudents: individualMeans.length, average: average === null ? null : roundHalfUp(average) }, plan };
   }
 
-  getProgress(request: unknown, classroomId: string) {
+  getProgress(request: RequestContext, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId), teacher = isClassroomTeacher(room, actor.id);
       return { scope: teacher ? 'classroom' as const : 'self' as const, revision: room.revision.toString(), archived: !!room.archived_at,
@@ -69,7 +70,7 @@ export class ProgressService {
     });
   }
 
-  getStudentProgress(request: unknown, classroomId: string, studentId: string) {
+  getStudentProgress(request: RequestContext, classroomId: string, studentId: string) {
     if (!uuid(studentId)) return fail('FORBIDDEN');
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, true);
@@ -77,7 +78,7 @@ export class ProgressService {
         ...await this.progressView(tx, classroomId, studentId, true) };
     });
   }
-  getStudentAiReport(request: unknown, classroomId: string, studentId: string) {
+  getStudentAiReport(request: RequestContext, classroomId: string, studentId: string) {
     if (!uuid(studentId)) return fail('FORBIDDEN');
     return this.run(request, false, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, false, true);

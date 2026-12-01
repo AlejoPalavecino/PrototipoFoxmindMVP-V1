@@ -5,10 +5,15 @@
  */
 export const SUBMISSION_RECEIVED_AT: unique symbol = Symbol('foxmind.submissionReceivedAt');
 export const ADMITTED_ACCOUNT: unique symbol = Symbol('foxmind.admittedAccount');
-export interface RequestContext {
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>;
+/**
+ * Any object that stands for the caller: a transport request, or an internal grant a worker passes in its place.
+ * Primitives and `undefined` are rejected; the transport facts below are the only fields the API reads by name.
+ */
+export type RequestContext = object & {
+  /** Present on every transport request. */
+  readonly headers?: Readonly<Record<string, string | string[] | undefined>>;
   /** Server time when the complete body arrived; set once, by the transport or at a direct call's entry. */
   [SUBMISSION_RECEIVED_AT]?: number;
   /** The account the host admitted for this request. */
   [ADMITTED_ACCOUNT]?: string;
-}
+};

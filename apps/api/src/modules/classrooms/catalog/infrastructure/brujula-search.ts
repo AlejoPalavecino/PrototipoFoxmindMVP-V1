@@ -3,6 +3,7 @@ import type { BrujulaSearchItem, BrujulaSearchPage } from '../../../../../../../
 import { parseBrujulaSearchQuery, parseBrujulaSearchPage } from '../../../../../../../src/core/domain/classrooms/brujula-search.ts';
 import { signPageCursor, readPageCursor } from '../../../../platform/pagination/signed-page-cursor.ts';
 import { fail, uuid } from '../../domain/policy.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 interface Cursor { v: 1; actor: string; q: string; rank: number; id: string }
 interface SearchRow { id: string; rank: number; kind: BrujulaSearchItem['kind']; title: string; classroomId: string; classroomName: string; division: string }
@@ -16,7 +17,7 @@ function readCursor(key: Buffer, token: string, actor: string, q: string): Curso
 }
 
 /** Only authorized metadata crosses this boundary. Every page recomputes current membership. */
-export function searchClassrooms(context: Pick<ClassroomRuntimeAccess, 'run' | 'ports'>, request: unknown, input: unknown): Promise<BrujulaSearchPage> {
+export function searchClassrooms(context: Pick<ClassroomRuntimeAccess, 'run' | 'ports'>, request: RequestContext, input: unknown): Promise<BrujulaSearchPage> {
   let query: ReturnType<typeof parseBrujulaSearchQuery>;
   try { query = parseBrujulaSearchQuery(input); } catch { return fail('INVALID_INPUT'); }
   return context.run(request, false, async (tx, actor) => {

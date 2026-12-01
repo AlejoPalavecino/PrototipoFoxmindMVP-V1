@@ -195,14 +195,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-011 — D7: RequestContext tipado
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-010
 - **Owner:** orchestrator
 - **Requirements:** REQ-010
 - **Verification:** regla que rechaza `request: unknown` en capas de aplicación, con línea base que baja por módulo
 - **Acceptance:** Un commit por módulo; sin `WeakMap` sobre el pedido.
 - **Scope:** ["apps/api/src/"]
-- **Evidence:** pending
+- **Evidence:** dos commits en el registro (Participación y el resto). Divergencia anotada: un commit por módulo no compilaba, porque los tipos cruzan módulos.
 - **Blocker:** none
 
 ### TASK-012 — D8 y D10: complejidad acotada y pruebas dentro de los límites

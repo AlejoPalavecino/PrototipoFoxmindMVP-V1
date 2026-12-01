@@ -7,6 +7,7 @@ import type { FoxyVisualKind, FoxyAspectRatio, FoxyDiagram } from '../../../../.
 import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../src/core/domain/foxy/asset.ts';
 import type { FoxyPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type FoxyPrivateAssetLease = {
     assetId: string;
     ownerId: string;
@@ -182,7 +183,7 @@ export interface FoxyPublicationAuthorityPort {
     close(scope: object): void;
 }
 export interface FoxyPublicationFileAllocatorPort {
-    ensureFile: (request: unknown, lease: FoxyPublicationLease, artifact: FoxyPublicationArtifact, signal: AbortSignal) => Promise<{
+    ensureFile: (request: RequestContext, lease: FoxyPublicationLease, artifact: FoxyPublicationArtifact, signal: AbortSignal) => Promise<{
         fileId: string;
         created: boolean;
     } | null>;

@@ -1,9 +1,10 @@
 import { HOME_MODULES, type HomeModules, type HomeResponse, type HomeModuleResponse } from '../../../../../../../src/core/domain/home/home.ts';
 import { parseHomeQuery, parseHomePageQuery, parseHomeResponse, parseHomeModuleResponse } from '../../../../../../../src/core/domain/home/validation.ts';
 import { type HomeUnitOfWork } from '../../../../../../../src/core/domain/home/ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export interface HomeService {
-  read(request: unknown, input: unknown): Promise<HomeResponse>;
-  page(request: unknown, input: unknown): Promise<HomeModuleResponse>;
+  read(request: RequestContext, input: unknown): Promise<HomeResponse>;
+  page(request: RequestContext, input: unknown): Promise<HomeModuleResponse>;
 }
 export function createHomeService(uow: HomeUnitOfWork): HomeService {
   return {

@@ -8,10 +8,11 @@ import { randomUUID } from 'node:crypto';
 import type { DiagnosticSink } from '../../../../../../../src/core/contracts/diagnostics.ts';
 import { diagnosticCause } from '../../../../platform/diagnostics.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 const publicCodes = new Set(['INVALID_INPUT','FORBIDDEN','SERVICE_UNAVAILABLE','AUTH_REQUIRED','EMAIL_VERIFICATION_REQUIRED','CSRF_INVALID','ORIGIN_NOT_ALLOWED','RATE_LIMITED']);
 export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeAuthentication, diagnostics?: DiagnosticSink): HomeUnitOfWork {
   return {
-    async run(request, write, operation) {
+    async run(request: RequestContext, write, operation) {
       if (write) throw new HomeError('FORBIDDEN');
       const started = performance.now();
       try {

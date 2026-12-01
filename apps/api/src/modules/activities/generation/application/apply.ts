@@ -4,6 +4,7 @@ import { type ActivityGenerationApplied, type ApplyActivityGeneration } from '..
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
 import { fail } from '../../../classrooms/public.ts';
 import type { ActivityAiOptions, JobRow } from './ai-contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export function proposalConstraints(row: JobRow) {
   return { type: row.type, counts: row.input_payload.counts, sourceIds: row.input_payload.sourceIds,
@@ -12,7 +13,7 @@ export function proposalConstraints(row: JobRow) {
 export function applied(row: JobRow): ActivityGenerationApplied {
   return { generationId: row.id, activityId: row.applied_activity_id!, revision: String(row.applied_revision) };
 }
-export async function applyProposal(ports: ActivityApplyPorts, options: ActivityAiOptions, tx: Transaction, request: unknown, row: JobRow,
+export async function applyProposal(ports: ActivityApplyPorts, options: ActivityAiOptions, tx: Transaction, request: RequestContext, row: JobRow,
   actor: Actor, revision: bigint, body: ApplyActivityGeneration, hash: string) {
   const repeated = await ports.replay(tx, actor.id, body.requestId, hash);
   if (repeated) {

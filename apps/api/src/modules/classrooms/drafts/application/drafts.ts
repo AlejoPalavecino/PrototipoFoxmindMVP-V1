@@ -4,6 +4,7 @@ import type { ClassroomAccess } from '../../access/public.ts';
 import { draftPayload, fail, object, uuid } from '../../domain/policy.ts';
 import type { Actor, Transaction } from '../../access/public.ts';
 import { revision } from '../../domain/revision.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export { revision } from '../../domain/revision.ts';
 export class DraftService {
   readonly run: ClassroomAccess['run'];
@@ -30,26 +31,26 @@ export class DraftService {
       publishedClassroomId: row.published_classroom_id,
     };
   }
-  createDraft(request: unknown) {
+  createDraft(request: RequestContext) {
     return this.run(request, true, async (tx, actor) => {
       if (actor.account_role !== 'teacher') return fail('FORBIDDEN');
       const [row] = await this.repository.createDraft(tx, { draftId: this.operations.randomUUID(), ownerId: actor.id });
       return this.draftView(row);
     });
   }
-  listDrafts(request: unknown) {
+  listDrafts(request: RequestContext) {
     return this.run(request, false, async (tx, actor) =>
       actor.account_role !== 'teacher' ? [] : (
         await this.repository.listUnpublishedDrafts(tx, { ownerId: actor.id })
       ).map((row) => this.draftView(row)),
     );
   }
-  getDraft(request: unknown, id: string) {
+  getDraft(request: RequestContext, id: string) {
     return this.run(request, false, async (tx, actor) =>
       this.draftView(await this.draft(tx, actor, id)),
     );
   }
-  async saveDraft(request: unknown, id: string, input: unknown) {
+  async saveDraft(request: RequestContext, id: string, input: unknown) {
     const body = object(input, ['revision', 'payload']),
       expected = revision(body.revision),
       payload = draftPayload(body.payload, false);
@@ -64,7 +65,7 @@ export class DraftService {
       return this.draftView(row);
     });
   }
-  async deleteDraft(request: unknown, id: string, input: unknown) {
+  async deleteDraft(request: RequestContext, id: string, input: unknown) {
     const body = object(input, ['revision', 'confirm']), expected = revision(body.revision);
     if (body.confirm !== true) return fail('INVALID_INPUT');
     return this.run(request, true, async (tx, actor) => {
@@ -74,6 +75,6 @@ export class DraftService {
       return { deleted: true };
     });
   }
-  async publishDraft(request: unknown, id: string, input: unknown) { return this.operations.publishDraft(this, request, id, input); }
-  async updateSettings(request: unknown, id: string, input: unknown) { return this.operations.updateSettings(this, request, id, input); }
+  async publishDraft(request: RequestContext, id: string, input: unknown) { return this.operations.publishDraft(this, request, id, input); }
+  async updateSettings(request: RequestContext, id: string, input: unknown) { return this.operations.updateSettings(this, request, id, input); }
 }

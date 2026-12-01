@@ -1,6 +1,7 @@
 import type { StudyInput, StudyResult } from '../../../../../../src/core/domain/study/engine.ts';
 import type { AiBudgetRejectionCode, AiMonthlyQuotaRejection } from '../../../../../../src/core/contracts/ai-quota.ts';
 import type { StudyFeedbackInput, StudyFeedbackResult, StudyGenerationIntent, StudySource, StudyReviewWindow, StudyAgendaConflict, StudyNextReview } from '../domain/state.ts';
+import type { RequestContext } from '../../../../../../src/core/contracts/request-context.ts';
 export { STUDY_GENERATION_PENDING_MS, projectFolder, projectFolderSummary } from '../domain/state.ts';
 export type { StudySource, StudyMaterial, StudyPlanOrigin, StudyFolder, StudyFolderSummary, StudySummaryRow, StudyPreferences, StudyGenerationIntent, StoredStudyPractice, StudyFeedbackInput, StudyFeedbackResult, StudyState, StudyReviewWindow, StudyAgendaConflict, StudyNextReview, FolderRow } from '../domain/state.ts';
 export interface StudyGenerationView extends StudyGenerationIntent {
@@ -18,7 +19,7 @@ export interface StudyDatabase {
         $queryRawUnsafe<T = unknown>(sql: string, ...values: unknown[]): Promise<T>;
     }) => Promise<T>, options?: { maxWait: number; timeout: number }): Promise<T>;
 }
-export type StudyAuthentication = (tx: StudyQuery, request: unknown, write: boolean) => Promise<string>;
+export type StudyAuthentication = (tx: StudyQuery, request: RequestContext, write: boolean) => Promise<string>;
 export type StudyImageRaster = { mimeType: 'image/png' | 'image/jpeg'; bytes: Uint8Array };
 export interface StudyImages {
     generate?(input: { message: string }, context: { ownerId: string; requestId: string; folderId: string; authorize?: () => Promise<void> }): Promise<StudyImageRaster>;

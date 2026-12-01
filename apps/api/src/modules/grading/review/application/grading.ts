@@ -8,6 +8,7 @@ import { fail, uuid } from '../../../classrooms/public.ts';
 import { finalGrade, fixedHundredths, hundredths, questionScore, scoreJson } from '../../domain/scoring.ts';
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
 import type { AttemptRow } from '../../../participation/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface GradeRow {
   rubric_snapshot?: EvaluationRubric | null; rubric_marks?: RubricMark[]; suggested_grade?: string | null; final_grade_override?: string | null; calculated_grade?: string | null;
@@ -74,11 +75,11 @@ export class GradingService {
         pending: final === null || (activity.type !== 'ASSIGNMENT' && questions.some(question => question.earned === null)) } };
   }
 
-  getAttemptGrading(request: unknown, classroomId: string, attemptId: string) {
+  getAttemptGrading(request: RequestContext, classroomId: string, attemptId: string) {
     return this.run(request, false, async (tx, actor) => this.gradingView(tx, await this.gradingContext(tx, actor, classroomId, attemptId, false)));
   }
 
-  saveAttemptGrading(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  saveAttemptGrading(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const body = privateGradingInput(input);
     return this.run(request, true, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, true);

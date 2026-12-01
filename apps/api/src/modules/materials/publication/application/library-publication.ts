@@ -4,6 +4,7 @@ import type { MaterialPublicationDependencies, MaterialPublisherPort } from './p
 import type { MaterialPublicationRepository } from './publication-repository.ts';
 
 import type { MaterialPublicationInput } from './ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type { MaterialPublicationInput } from './ports.ts';
 
 function revision(value: unknown): string {
@@ -18,7 +19,7 @@ async function association(repository: MaterialPublicationRepository, tx: Transa
 }
 export function createMaterialPublisher(deps: MaterialPublicationDependencies, repository: MaterialPublicationRepository, newId: () => string): MaterialPublisherPort {
   const readyFile = deps.readyClassroomFile.bind(deps);
-  return { async publish(tx: Transaction, request: unknown, actorId: string, input: MaterialPublicationInput) {
+  return { async publish(tx: Transaction, request: RequestContext, actorId: string, input: MaterialPublicationInput) {
     if (!input) return fail('INVALID_INPUT');
     input = { classroomId: input.classroomId, revision: input.revision, title: input.title, ...(input.body === undefined ? {} : { body: input.body }), fileId: input.fileId, unitId: input.unitId, topicId: input.topicId };
     if (!uuid(actorId) || !uuid(input.classroomId) || !uuid(input.fileId)) return fail('INVALID_INPUT');

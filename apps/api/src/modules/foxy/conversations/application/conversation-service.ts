@@ -4,6 +4,7 @@ import { catalogFilters } from '../../domain/catalog-input.ts';
 import { parseCreateFoxyConversation } from '../../../../../../../src/core/domain/foxy/validation.ts';
 import { strictObject } from '../../../../../../../src/core/domain/curriculum/plan.ts';
 import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Repository = FoxyConversationRepositoryPort;
 type UnitOfWork = FoxyUnitOfWork;
@@ -30,7 +31,7 @@ function view(value: FoxyConversation | null): FoxyConversation {
 }
 export function createFoxyConversationService(options: { uow: UnitOfWork; conversations: Repository; digest(text: string): string }) {
   return {
-    async create(request: unknown, input: unknown) {
+    async create(request: RequestContext, input: unknown) {
       const payload = parseCreateFoxyConversation(input);
       const context = payload.context.kind === 'CLASSROOM' ? { kind: 'CLASSROOM' as const, classroomId: payload.context.classroomId.toLowerCase() }
         : { kind: 'GENERAL' as const };
@@ -40,10 +41,10 @@ export function createFoxyConversationService(options: { uow: UnitOfWork; conver
         return { created: result.created, conversation: view(result.conversation) };
       });
     },
-    async get(request: unknown, id: string) {
+    async get(request: RequestContext, id: string) {
       return options.uow.run(request, false, async (tx, actor) => view(await options.conversations.get(tx, actor.id, id)));
     },
-    async list(request: unknown, input: unknown) {
+    async list(request: RequestContext, input: unknown) {
       if (!isRecord(input)) return fail('INVALID_INPUT');
       const allowed = ['limit','after','q','context'];
       if (Object.keys(input).some(key => !allowed.includes(key))) return fail('INVALID_INPUT');
@@ -55,14 +56,14 @@ export function createFoxyConversationService(options: { uow: UnitOfWork; conver
         return { items: page.items.map(view), next: page.next };
       });
     },
-    async rename(request: unknown, id: string, input: unknown) {
+    async rename(request: RequestContext, id: string, input: unknown) {
       const body = strictObject(input, ['revision', 'title']), expected = revision(body.revision), name = title(body.title);
       return options.uow.run(request, true, async (tx, actor) => {
         await options.conversations.rename(tx, actor.id, id, expected, name);
         return view(await options.conversations.get(tx, actor.id, id));
       });
     },
-    async remove(request: unknown, id: string, input: unknown) {
+    async remove(request: RequestContext, id: string, input: unknown) {
       const body = strictObject(input, ['revision', 'confirm']), expected = revision(body.revision);
       if (body.confirm !== true) return fail('INVALID_INPUT');
       return options.uow.run(request, true, async (tx, actor) => options.conversations.remove(tx, actor.id, id, expected));

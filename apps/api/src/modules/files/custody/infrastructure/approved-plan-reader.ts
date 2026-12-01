@@ -6,16 +6,17 @@ import type { FileCustodyPort } from '../application/ports.ts';
 import { requireReady } from '../../domain/readiness.ts';
 import { parsePlanDocument } from './docx-text.ts';
 import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Grant = Parameters<ApprovedPlanReader['read']>[0];
 interface Options {
-  files: { read(request: unknown, id: string): Promise<{ bytes: Uint8Array; headers: Record<string, string> }>; store?: Pick<FileCustodyPort, 'loadAuthorized'> };
-  authorize(input: Grant, signal: AbortSignal): Promise<unknown>;
+  files: { read(request: RequestContext, id: string): Promise<{ bytes: Uint8Array; headers: Record<string, string> }>; store?: Pick<FileCustodyPort, 'loadAuthorized'> };
+  authorize(input: Grant, signal: AbortSignal): Promise<RequestContext>;
 }
 export function createApprovedPlanReader(options: Options) {
   if (typeof options?.authorize !== 'function' || typeof options.files?.read !== 'function') throw new PlanDocumentError();
   return {
-    async snapshot(tx: FileTransaction, request: unknown, draftId: string, fileId: string) {
+    async snapshot(tx: FileTransaction, request: RequestContext, draftId: string, fileId: string) {
       if (!options.files.store) throw new PlanDocumentError();
       const row = await options.files.store.loadAuthorized(tx, request, fileId, 'read');
       requireReady(row);

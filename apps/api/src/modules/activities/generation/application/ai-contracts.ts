@@ -2,16 +2,17 @@ import type { ActivityGenerationView, ActivitySourceGrant, ActivitySourceSnapsho
 import type { ClassroomAiConfiguration } from '../../../curriculum/public.ts';
 import type { AiExecutionSnapshot } from '../../../../../../../src/core/contracts/ai-execution.ts';
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface AiActivitySource extends ApprovedActivitySourceReader {
-  snapshot(tx: Transaction, request: unknown, classroomId: string, sourceId: string): Promise<ActivitySourceSnapshot>;
+  snapshot(tx: Transaction, request: RequestContext, classroomId: string, sourceId: string): Promise<ActivitySourceSnapshot>;
   snapshotWorker?(tx: Transaction, grant: ActivitySourceGrant, signal: AbortSignal): Promise<ActivitySourceSnapshot>;
 }
 export type ActivityAiOperation<T> = (tx: Transaction,
   room: { id: string; teacher_id: string; revision: bigint; archived_at: Date | null }, actor: Actor) => Promise<T>;
 export interface ActivityAiAccess {
   transaction<T>(operation: (tx: Transaction) => Promise<T>): Promise<T>;
-  authorized<T>(request: unknown, classroomId: string, write: boolean, operation: ActivityAiOperation<T>, lockIntent?: 'read' | 'write'): Promise<T>;
+  authorized<T>(request: RequestContext, classroomId: string, write: boolean, operation: ActivityAiOperation<T>, lockIntent?: 'read' | 'write'): Promise<T>;
 }
 export interface ActivityAiOptions {
   access: ActivityAiAccess; reader: AiActivitySource; provider: StructuredActivityGenerationPort;

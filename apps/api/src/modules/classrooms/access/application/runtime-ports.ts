@@ -2,6 +2,7 @@ import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/
 import type { FileCustodyPort, FilePromotionPort } from '../../../files/public.ts';
 import type { DiagnosticSink } from '../../../../../../../src/core/contracts/diagnostics.ts';
 import type { Transaction } from './contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type { Transaction, Actor, ClassroomRow } from './contracts.ts';
 export interface ClassroomPorts {
   diagnostics?: DiagnosticSink;
@@ -9,12 +10,12 @@ export interface ClassroomPorts {
   gradingAiAvailable?: boolean;
   studentAiEnabled?: boolean;
   teacherWritingEnabled?: boolean;
-  validateActivityGeneration?(tx: Transaction, request: unknown, activityId: string): Promise<void>;
+  validateActivityGeneration?(tx: Transaction, request: RequestContext, activityId: string): Promise<void>;
   database: SqlDatabase;
   // Actual P3 session validator; repeatable under user lock, Origin/CSRF on mutation.
   authenticate(
     tx: Transaction,
-    request: unknown,
+    request: RequestContext,
     write: boolean,
   ): Promise<string>;
   files: Pick<FileCustodyPort, 'load' | 'loadAuthorized'> & Pick<FilePromotionPort, 'promoteDraftPlanInTransaction'>;

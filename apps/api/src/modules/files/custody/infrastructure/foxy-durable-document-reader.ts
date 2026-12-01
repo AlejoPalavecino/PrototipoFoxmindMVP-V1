@@ -6,6 +6,7 @@ import { createFoxyDocumentReader } from './foxy-document-reader.ts';
 import { FileService } from './service.ts';
 
 import type { FoxyDocumentGrant as Grant, AuthorizeDocument as Authorize, FoxyDocumentReader } from '../application/reader-contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type RequestState = { capability: object; signal: AbortSignal; grant: Grant };
 function forbidden(): never { throw new FileError('FORBIDDEN'); }
@@ -18,7 +19,7 @@ function validate(grant: Grant): void {
     || (file.purpose === 'instructions' ? !file.targetId : file.targetId !== null)) forbidden();
 }
 function privateAccess(capabilities: WeakMap<object, RequestState>, authorize: Authorize): FileAccess {
-  function get(request: unknown): RequestState {
+  function get(request: RequestContext): RequestState {
     const state = request && typeof request === 'object' ? capabilities.get(request) : undefined;
     if (!state || state.signal.aborted) return forbidden();
     return state;

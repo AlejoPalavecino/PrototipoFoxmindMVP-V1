@@ -2,6 +2,7 @@ import { loadSources } from './context-sources.ts';
 import { parseFoxySourceQuery } from '../../../../../../../src/core/domain/foxy/source-query.ts';
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyContext } from '../../../../../../../src/core/domain/foxy/foxy-ai.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Unit = { id: string; name: string; position: number };
 type Topic = { id: string; unit_id: string; name: string; position: number; status: 'PENDING' | 'NEXT' | 'TAUGHT' };
@@ -13,7 +14,7 @@ type Outcome = { kind: 'ok'; value: Catalogue } | { kind: 'forbidden' | 'limit' 
 
 type ReadActor = { id: string; account_role: 'teacher' | 'student' };
 export interface FoxyClassroomReadContext {
-  run<T>(request: unknown, write: false, operation: (tx: SqlTransaction, actor: ReadActor) => Promise<T>): Promise<T>;
+  run<T>(request: RequestContext, write: false, operation: (tx: SqlTransaction, actor: ReadActor) => Promise<T>): Promise<T>;
   classroom(tx: SqlTransaction, actor: ReadActor, id: string, write: false, teacher: true):
     Promise<{ id: string; name: string; revision: bigint; archived_at: Date | null }>;
 }
@@ -35,7 +36,7 @@ export class FoxyContextCatalogService {
   constructor(context: FoxyClassroomReadContext, conversations: Conversations) {
     this.run = context.run.bind(context); this.classroom = context.classroom.bind(context); this.conversations = conversations;
   }
-  async curriculum(request: unknown, conversationId: string): Promise<Catalogue> {
+  async curriculum(request: RequestContext, conversationId: string): Promise<Catalogue> {
     const outcome = await this.run<Outcome>(request, false, async (tx, actor) => {
       if (actor.account_role !== 'teacher') return { kind: 'forbidden' };
       const conversation = await this.conversations.get(tx, actor.id, conversationId);
@@ -55,7 +56,7 @@ export class FoxyContextCatalogService {
     }
     return outcome.value;
   }
-  async sources(request: unknown, conversationId: string, input: unknown) {
+  async sources(request: RequestContext, conversationId: string, input: unknown) {
     const query = parseFoxySourceQuery(input);
     const outcome = await this.run(request, false, async (tx, actor) => {
       if (actor.account_role !== 'teacher') return null;

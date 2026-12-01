@@ -1,13 +1,14 @@
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { ExtractionView } from '../../../../../../../src/core/domain/curriculum/ai.ts';
 import type { ClassroomAiOptions, DraftRow, JobRow, ApprovedPlanSnapshot } from './ai-contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 /** Operations share the caller's authorized transaction and persisted execution profile. */
 export interface ClassroomGenerationPorts {
-  authorized<T>(options: ClassroomAiOptions, request: unknown, draftId: string, write: boolean,
+  authorized<T>(options: ClassroomAiOptions, request: RequestContext, draftId: string, write: boolean,
     operation: (tx: Transaction, current: DraftRow) => Promise<T>): Promise<T>;
-  snapshot(options: ClassroomAiOptions, tx: Transaction, request: unknown, current: DraftRow, fileId: string): Promise<ApprovedPlanSnapshot>;
-  revalidate(options: ClassroomAiOptions, tx: Transaction, request: unknown, current: DraftRow, row: JobRow): Promise<JobRow>;
+  snapshot(options: ClassroomAiOptions, tx: Transaction, request: RequestContext, current: DraftRow, fileId: string): Promise<ApprovedPlanSnapshot>;
+  revalidate(options: ClassroomAiOptions, tx: Transaction, request: RequestContext, current: DraftRow, row: JobRow): Promise<JobRow>;
   job(tx: Transaction, draftId: string, id: string): Promise<JobRow>;
   view(row: JobRow): ExtractionView;
   draftView(row: DraftRow): { id: string; revision: string; payload: Record<string, unknown>; publishedClassroomId: string | null };

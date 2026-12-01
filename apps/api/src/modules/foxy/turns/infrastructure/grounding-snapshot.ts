@@ -6,6 +6,7 @@ import type { FoxyGroundingSnapshot } from '../../../../../../../src/core/domain
 import type { FoxyClassroomReadContext } from './context-catalog.ts';
 import { snapshotError } from './grounding-sources.ts';
 import { rebuildGrounding, snapshotSelection } from './grounding-rebuild.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Conversations = { get(tx: SqlTransaction, owner: string, id: string): Promise<{ context: FoxyContext } | null> };
 export class FoxyGroundingSnapshotService {
@@ -15,7 +16,7 @@ export class FoxyGroundingSnapshotService {
   constructor(context: FoxyClassroomReadContext, conversations: Conversations) {
     this.run = context.run.bind(context); this.classroom = context.classroom.bind(context); this.conversations = conversations;
   }
-  async capture(request: unknown, conversationId: string, selection: unknown): Promise<FoxyGroundingSnapshot> {
+  async capture(request: RequestContext, conversationId: string, selection: unknown): Promise<FoxyGroundingSnapshot> {
     const result = await this.run(request, false, async (tx, actor) => {
       try {
         if (actor.account_role !== 'teacher') return snapshotError('FORBIDDEN');
@@ -36,7 +37,7 @@ export class FoxyGroundingSnapshotService {
     if ('error' in result && result.error) throw Object.assign(new Error(result.error), { code: result.error });
     return result.value!;
   }
-  async revalidate(request: unknown, conversationId: string, snapshot: FoxyGroundingSnapshot): Promise<boolean> {
+  async revalidate(request: RequestContext, conversationId: string, snapshot: FoxyGroundingSnapshot): Promise<boolean> {
     try {
       const current = await this.capture(request, conversationId, snapshotSelection(snapshot));
       return isDeepStrictEqual(current, snapshot);

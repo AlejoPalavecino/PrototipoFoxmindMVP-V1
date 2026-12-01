@@ -2,6 +2,7 @@ import type { ClassroomAccess } from '../../../classrooms/public.ts';
 import type { TopicProgressRepository } from './ports.ts';
 import {revision} from '../../../classrooms/public.ts';
 import {fail,object,uuid} from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 /** Teaching progress keeps the classroom lock, teacher authorization and optimistic revision. */
 export class PlanService {
@@ -9,7 +10,7 @@ export class PlanService {
  private readonly classroom:ClassroomAccess['classroom'];
  private readonly advanceRevision:ClassroomAccess['advanceRevision'];
  constructor(context:Pick<ClassroomAccess,'run'|'classroom'|'advanceRevision'>, private readonly topics: TopicProgressRepository){this.run=context.run.bind(context);this.classroom=context.classroom.bind(context);this.advanceRevision=context.advanceRevision.bind(context);}
- changePlan(request:unknown,classroomId:string,input:unknown){
+ changePlan(request: RequestContext,classroomId:string,input:unknown){
   const body=object(input,['revision','operation']),expected=revision(body.revision);
   const op=object(body.operation,['action','id','status']);
   return this.run(request,true,async(tx,actor)=>{

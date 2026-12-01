@@ -2,13 +2,14 @@ import { AgendaError, agendaId, type AgendaUnitOfWork } from '../../../../../../
 import type { AcademicAgendaFactory, AgendaAuthentication, AgendaDatabase, AgendaQuery } from '../application/ports.ts';
 import { createPrivateEventRepository } from './event-repository.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 const publicCodes = new Set(['INVALID_INPUT', 'FORBIDDEN', 'CONFLICT', 'SERVICE_UNAVAILABLE',
   'AUTH_REQUIRED', 'EMAIL_VERIFICATION_REQUIRED', 'CSRF_INVALID', 'ORIGIN_NOT_ALLOWED', 'RATE_LIMITED']);
 export function createAgendaUnitOfWork(database: AgendaDatabase, authenticate: AgendaAuthentication,
   createAcademic: AcademicAgendaFactory): AgendaUnitOfWork {
   return {
-    async run(request, write, operation) {
+    async run(request: RequestContext, write, operation) {
       try {
         return await database.$transaction(async raw => {
           const tx: AgendaQuery = sqlTransaction(raw);

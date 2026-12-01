@@ -3,13 +3,14 @@ import type { Transaction } from '../../../../classrooms/public.ts';
 import type { ClassroomAiOptions, DraftRow, JobRow } from './contracts.ts';
 import type { ExtractionView } from '../../../../../../../../src/core/domain/curriculum/ai.ts';
 import { settle } from './budget.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
-export async function snapshot(options: ClassroomAiOptions, tx: Transaction, request: unknown,
+export async function snapshot(options: ClassroomAiOptions, tx: Transaction, request: RequestContext,
   current: DraftRow, fileId: string) {
   if (current.published_classroom_id || current.payload.planFileId !== fileId) return fail('CONFLICT');
   return options.reader.snapshot(tx, request, current.id, fileId);
 }
-export async function revalidate(options: ClassroomAiOptions, tx: Transaction, request: unknown,
+export async function revalidate(options: ClassroomAiOptions, tx: Transaction, request: RequestContext,
   current: DraftRow, row: JobRow): Promise<JobRow> {
   let valid = !current.published_classroom_id && current.payload.planFileId === row.file_id;
   if (valid) {

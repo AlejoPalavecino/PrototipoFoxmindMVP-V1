@@ -469,3 +469,17 @@ Suites sobre `main` `6a504fd` más el candidato `sha256:183bdfc5a51db3f4f608a944
 - **Regla:** [request-context-guard](../../tests/request-context-guard.test.mjs) congela por módulo los `request: unknown` que quedan en la capa de aplicación y prohíbe que vuelvan los `WeakMap` de esos dos archivos.
 
 Suites sobre `main` `0447886` más el candidato `sha256:e41fa3edaf23b8c66562729b487d93036db69ab65a945c589c0f5494c32e8fe1`: `fast` 3334/3334, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-011, segundo corte: el resto de la API (D7)
+
+- **Barrido:** los 321 `request: unknown` y `req: unknown` que quedaban fuera de Participación pasaron a `RequestContext`, en todas las capas de la API y en los contratos. La cuenta congelada de la regla queda en cero para todos los módulos.
+- **Divergencia anotada: un commit para el resto, no uno por módulo.** El plan pedía un commit por módulo, pero tipar la capa de aplicación de un módulo obliga a tipar a quien lo llama, y esos llamadores están en otros módulos (Agenda desde Actividades y Foxy, Archivos desde Foxy y Estudio…). Los commits por módulo no compilaban de a uno. Participación salió sola en el primer corte porque nadie la llama desde otro módulo.
+- **Forma del contrato:** `RequestContext` pasó a ser `object` con campos opcionales.
+  - Los trabajadores de IA pasan su autorización (`ActivitySourceGrant`, `PlanGrant`) en el lugar del pedido.
+  - Las pruebas pasan dobles como `{ owner }`.
+  - Un tipo con `headers` obligatorio los rechazaba. El contrato sigue rechazando primitivos y `undefined`, y nombra los campos que la API lee.
+- **Ajustes de tipo:** las unidades de trabajo de Agenda y Home tipan su `run`, y `approved-plan-reader` declara que su autorización devuelve un `RequestContext`.
+- **Pruebas:** cuatro llamadas en dos pruebas de Estudio pasan su doble con `as object`. Las expectativas no cambiaron.
+- **Lo que queda:** los puertos de unidad de trabajo de `src/core/domain/agenda` y `src/core/domain/home` conservan `request: unknown`, porque el dominio no importa contratos.
+
+Suites sobre `main` `5b01db5` más el candidato `sha256:f9678844db4b899dddb716fe6202026cb539bb03359b017374b00e6fc2318fdd`: `fast` 3334/3334, `owned-db` 986/986 y `wrappers` 20/20.

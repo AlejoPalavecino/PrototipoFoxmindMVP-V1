@@ -42,6 +42,7 @@ import { cleanDiscardedVisuals } from '../modules/files/custody/infrastructure/f
 import { FileCleanupWorker } from '../modules/files/custody/infrastructure/cleanup-worker.ts';
 import { createFoxyVisualRuntime, type VisualConfiguration, type VisualProviders, type VisualBudgetLimits } from './foxy-visual-runtime.ts';
 import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../src/core/contracts/request-context.ts';
 
 export const FOXY_RUNTIME = Symbol('FOXY_RUNTIME');
 
@@ -123,7 +124,7 @@ export function createFoxyRuntime(options: Options) {
     publicationManagement: createFoxyPublicationManagementService({ uow, management: createFoxyPublicationManagementRepository() }),
     publications: createFoxyPublicationService({ uow, publications: createFoxyPublicationRepository(), visualPublications: createFoxyVisualPublicationRepository({ assets }),
       confirmations: createFoxyPublicationConfirmationRepository({ library: { publish: options.fileOperations.publishMaterial } }) }),
-    capabilities: (request: unknown) => uow.run(request, false, async () => ({ textGeneration: { enabled },
+    capabilities: (request: RequestContext) => uow.run(request, false, async () => ({ textGeneration: { enabled },
       imageGeneration: { enabled: visual?.gates.IMAGE ?? false }, diagramGeneration: { enabled: visual?.gates.DIAGRAM ?? false } })) };
   return { services, worker, publicationWorker, visualWorker: visual?.worker ?? null, onModuleInit: () => { lifecycle.onModuleInit(); publicationWorker.onModuleInit(); cleanup.onModuleInit(); visualCleanup.onModuleInit(); visual?.worker.onModuleInit(); },
     onModuleDestroy: async () => {

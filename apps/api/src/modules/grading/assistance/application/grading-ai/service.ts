@@ -8,6 +8,7 @@ import { revision } from '../../../../classrooms/public.ts';
 import { fail, object, uuid } from '../../../../classrooms/public.ts';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { GradingAiSpec } from '../../../../../../../../src/core/domain/grading/grading-ai.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 interface Job {
   id: string; owner_id: string; classroom_id: string; activity_id: string; attempt_id: string;
@@ -39,7 +40,7 @@ export class GradingAiService {
   constructor(context: Pick<AcademicFeatureContext, 'run'>, dependencies: Pick<GradingService, 'gradingContext' | 'savePrivateGrading'>, private readonly repository: GradingAiRepository) {
     this.run = context.run.bind(context); this.gradingContext = dependencies.gradingContext; this.savePrivateGrading = dependencies.savePrivateGrading;
   }
-  getGradingAi(request: unknown, classroomId: string, attemptId: string) {
+  getGradingAi(request: RequestContext, classroomId: string, attemptId: string) {
     return this.run(request, false, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, false);
       const job = await jobById(this.repository, tx, classroomId, attemptId);
@@ -49,7 +50,7 @@ export class GradingAiService {
         proposal: current && job.state === 'READY' ? job.proposal : null, error: job.error_code };
     });
   }
-  applyGradingAi(request: unknown, classroomId: string, attemptId: string, jobId: string, input: unknown) {
+  applyGradingAi(request: RequestContext, classroomId: string, attemptId: string, jobId: string, input: unknown) {
     const body = parseApply(input); if (!uuid(jobId)) return fail('INVALID_INPUT');
     return this.run(request, true, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, true);
@@ -78,7 +79,7 @@ export class GradingAiService {
       return { applied: true };
     });
   }
-  discardGradingAi(request: unknown, classroomId: string, attemptId: string, jobId: string, input: unknown) {
+  discardGradingAi(request: RequestContext, classroomId: string, attemptId: string, jobId: string, input: unknown) {
     const body = parseDiscard(input); if (!uuid(jobId)) return fail('INVALID_INPUT');
     return this.run(request, true, async (tx, actor) => {
       const context = await this.gradingContext(tx, actor, classroomId, attemptId, true);

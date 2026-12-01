@@ -1,6 +1,7 @@
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export interface StudyReminderQueries {
     tick: () => Promise<void>;
-    list(request: unknown): Promise<{
+    list(request: RequestContext): Promise<{
         items: {
             id: string;
             title: string;
@@ -12,13 +13,13 @@ export interface StudyReminderQueries {
         }[];
         unreadCount: number;
     }>;
-    read(request: unknown, id: string): Promise<{
+    read(request: RequestContext, id: string): Promise<{
         read: boolean;
     }>;
     close(): Promise<void>;
 }
 export interface StudyUploadOperations {
-    begin(request: unknown, folder: string, input: unknown): Promise<{
+    begin(request: RequestContext, folder: string, input: unknown): Promise<{
         id: string;
         name: string;
         sizeBytes: number;
@@ -28,7 +29,7 @@ export interface StudyUploadOperations {
         scan: string;
         rejectionCode: string | null;
     }>;
-    status(request: unknown, folder: string, id: string): Promise<{
+    status(request: RequestContext, folder: string, id: string): Promise<{
         id: string;
         name: string;
         sizeBytes: number;
@@ -38,7 +39,7 @@ export interface StudyUploadOperations {
         scan: string;
         rejectionCode: string | null;
     }>;
-    receive(request: unknown, folder: string, id: string, input: unknown): Promise<{
+    receive(request: RequestContext, folder: string, id: string, input: unknown): Promise<{
         id: string;
         name: string;
         sizeBytes: number;
@@ -49,10 +50,10 @@ export interface StudyUploadOperations {
         rejectionCode: string | null;
     }>;
     /** Authenticates and authorizes a pending upload before its body is read; returns the declared size. */
-    authorizeReceive(request: unknown, folder: string, id: string): Promise<{
+    authorizeReceive(request: RequestContext, folder: string, id: string): Promise<{
         expectedBytes: number;
     }>;
-    read(request: unknown, folder: string, id: string): Promise<{
+    read(request: RequestContext, folder: string, id: string): Promise<{
         bytes: Uint8Array;
         mime: string;
         name: string;

@@ -6,6 +6,7 @@ import { applyProposal as apply } from '../../application/apply.ts';
 import { createActivityDraftInTransaction } from '../activity-draft.ts';
 import { replay, recordRequest } from './requests.ts';
 import { revalidate } from './source.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 export { proposalConstraints, applied } from '../../application/apply.ts';
 
 export function createActivityApplyPorts(): ActivityApplyPorts { return {
@@ -15,6 +16,6 @@ export function createActivityApplyPorts(): ActivityApplyPorts { return {
     apply_input_hash=$4,applied_activity_id=$5::uuid,applied_revision=$6::bigint,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING *`, input.id, input.proposal, input.requestId, input.hash, input.activityId, input.revision); },
 }; }
 
-export function applyProposal(options: ActivityAiOptions, tx: Transaction, request: unknown, row: JobRow, actor: Actor, revision: bigint, body: ApplyActivityGeneration, hash: string) {
+export function applyProposal(options: ActivityAiOptions, tx: Transaction, request: RequestContext, row: JobRow, actor: Actor, revision: bigint, body: ApplyActivityGeneration, hash: string) {
   return apply(createActivityApplyPorts(), options, tx, request, row, actor, revision, body, hash);
 }

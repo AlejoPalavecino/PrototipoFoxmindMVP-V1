@@ -2,6 +2,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {studyFileError,studyFileReady,studyUploadIntent} from '../../domain/upload-policy.ts';
 import type {StudyFilePorts,StudyFileQuery,StudyUploadRow} from '../../application/upload-ports.ts';
 import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 function status(row:StudyUploadRow) {
   return {id:row.id,name:row.original_name,sizeBytes:Number(row.size_bytes),ready:studyFileReady(row),
@@ -12,7 +13,7 @@ function status(row:StudyUploadRow) {
 const idPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu;
 export function createStudyFiles(ports:StudyFilePorts) {
   let active=0;
-  async function transaction<T>(request:unknown,folderId:string,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>) {
+  async function transaction<T>(request: RequestContext,folderId:string,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>) {
     if(!idPattern.test(folderId)) return studyFileError('INVALID_INPUT');
     return ports.database.$transaction(async raw=>{
       const tx:StudyFileQuery=sqlTransaction(raw);
@@ -33,7 +34,7 @@ export function createStudyFiles(ports:StudyFilePorts) {
     if(!row)return studyFileError('FORBIDDEN');return row;
   }
   return {
-    async begin(request:unknown,folder:string,input:unknown) {
+    async begin(request: RequestContext,folder:string,input:unknown) {
       const intent=studyUploadIntent(input);
       return transaction(request,folder,true,async(tx,owner)=>{
         const [{used}]=await tx.query<{used:bigint}>('SELECT COALESCE(sum(size_bytes),0)::bigint AS used FROM study_folder_uploads WHERE owner_id=$1::uuid',owner);
@@ -44,15 +45,15 @@ export function createStudyFiles(ports:StudyFilePorts) {
         return status(row);
       });
     },
-    async status(request:unknown,folder:string,id:string) {return transaction(request,folder,false,async(tx,owner)=>status(await load(tx,owner,folder,id)));},
-    async authorizeReceive(request:unknown,folder:string,id:string) {
+    async status(request: RequestContext,folder:string,id:string) {return transaction(request,folder,false,async(tx,owner)=>status(await load(tx,owner,folder,id)));},
+    async authorizeReceive(request: RequestContext,folder:string,id:string) {
       return transaction(request,folder,true,async(tx,owner)=>{
         const row=await load(tx,owner,folder,id);
         if(!studyFileReady(row)&&row.phase!=='STARTED')return studyFileError('CONFLICT');
         return {expectedBytes:Number(row.size_bytes)};
       });
     },
-    async receive(request:unknown,folder:string,id:string,input:unknown) {
+    async receive(request: RequestContext,folder:string,id:string,input:unknown) {
       if(active>=2)return studyFileError('SERVICE_UNAVAILABLE');
       if(!Buffer.isBuffer(input)||input.length<1||input.length>50_000_000)return studyFileError('INVALID_UPLOAD');
       active++;
@@ -88,7 +89,7 @@ export function createStudyFiles(ports:StudyFilePorts) {
         throw error;
       }finally{active--;}
     },
-    async read(request:unknown,folder:string,id:string) {
+    async read(request: RequestContext,folder:string,id:string) {
       const row=await transaction(request,folder,false,(tx,owner)=>load(tx,owner,folder,id));
       if(!studyFileReady(row))return studyFileError('FILE_NOT_READY');
       const bytes=await ports.storage.get(row.storage_key,Number(row.size_bytes));

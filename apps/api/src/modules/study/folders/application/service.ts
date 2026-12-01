@@ -7,6 +7,7 @@ import type { StudySummaryRow, FolderRow, StudyState, StudyQuery } from '../../a
 import { runCommand, publicState } from './commands.ts';
 import { createRequestDocuments } from '../../generation/public.ts';
 import type { StudyApplicationPorts } from '../../application/ports.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 // Operational UTF-8 budget for the complete persisted JSON, receipts included.
 // Leaves headroom below the existing 4 MiB HTTP proxy response limit; it is not
 // a production storage quota. Resources are rejected atomically, never truncated.
@@ -26,7 +27,7 @@ export function createStudyService(options: StudyApplicationPorts) {
             studyFail('FILE_NOT_READY');
         await options.files.assertOwn(tx, owner, id, fields.planFileId, 'plan');
     } }
-    async function cancelGeneration(request: unknown, id: string, data: Record<string, unknown>) {
+    async function cancelGeneration(request: RequestContext, id: string, data: Record<string, unknown>) {
         if (Object.keys(data).some(key=>!['action','targetRequestId'].includes(key))) studyFail('INVALID_INPUT');
         const requestId = studyId(data.targetRequestId);
         return run(request,true,async(tx,owner)=>{
@@ -40,7 +41,7 @@ export function createStudyService(options: StudyApplicationPorts) {
             return {folder:projectFolder(await save(tx,row)),result:receipt.result};
         });
     }
-    async function generatedCommand(request: unknown, id: string, p: Record<string, unknown>) {
+    async function generatedCommand(request: RequestContext, id: string, p: Record<string, unknown>) {
         const timing = options.createTimings?.(p.action === 'RETRY_FEEDBACK' ? 'feedback' : p.action === 'CHAT' ? 'chat' : 'tool');
         const preparationStarted = timing?.now() ?? 0;
         const prepareTiming = (error?: unknown) => timing?.stage('prepare', timing.now() - preparationStarted, error);
@@ -144,9 +145,9 @@ export function createStudyService(options: StudyApplicationPorts) {
         }
     }
     return {
-        async authorizeFolder(request: unknown, id: string, write: boolean) { return run(request, write, async (tx, owner) => { const r = await load(tx, owner, id, write); if (write && r.status === 'ARCHIVED')
+        async authorizeFolder(request: RequestContext, id: string, write: boolean) { return run(request, write, async (tx, owner) => { const r = await load(tx, owner, id, write); if (write && r.status === 'ARCHIVED')
             studyFail('CONFLICT'); return { ownerId: owner, status: r.status, revision: String(r.revision) }; }); },
-        async list(request: unknown) {
+        async list(request: RequestContext) {
             return run(request, false, async (tx, owner) => {
                 const rows = await options.folders.list(tx, owner);
                 // One query for the whole collection; folders without an upcoming Agenda review simply have none.
@@ -156,7 +157,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                     classrooms: await options.linkedClassrooms(tx, owner), covers: CLASSROOM_COVER_KEYS.map(key => ({ key, label: key, color: '#e99e5a' })) };
             });
         },
-        async create(request: unknown, input: unknown) {
+        async create(request: RequestContext, input: unknown) {
             return run(request, true, async (tx, owner) => {
                 const p = { ...studyObject(input) }, status = p.status ?? 'DRAFT';
                 delete p.status;
@@ -172,7 +173,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                 return { folder: projectFolder(row!) };
             });
         },
-        async get(request: unknown, id: string) {
+        async get(request: RequestContext, id: string) {
             return run(request, false, async (tx, owner) => {
                 const r = await load(tx, owner, id, false), sources = await options.sources(tx, r, options);
                 const attachments = await options.files?.chatSources?.(tx, owner, r.id);
@@ -182,14 +183,14 @@ export function createStudyService(options: StudyApplicationPorts) {
                     ...(options.images?.generate ? { imageGenerationAvailable: true } : {}) };
             });
         },
-        async chatPreview(request: unknown, id: string, requestId: string) {
+        async chatPreview(request: RequestContext, id: string, requestId: string) {
             const key = studyId(requestId);
             return run(request, false, async (tx, owner) => {
                 const row = await load(tx, owner, id, false);
                 return { markdown: options.chatPreview?.(owner, row.id, key) ?? null };
             });
         },
-        async image(request: unknown, id: string, imageId: string) {
+        async image(request: RequestContext, id: string, imageId: string) {
             const key = studyId(imageId);
             return run(request, false, async (tx, owner) => {
                 const row = await load(tx, owner, id, false);
@@ -200,7 +201,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                 return raster;
             });
         },
-        async previewDocx(request: unknown, id: string, sourceId: string) {
+        async previewDocx(request: RequestContext, id: string, sourceId: string) {
             const sourceKey = studyId(sourceId);
             if (activePreviews >= 2) studyFail('SERVICE_UNAVAILABLE');
             activePreviews++;
@@ -230,12 +231,12 @@ export function createStudyService(options: StudyApplicationPorts) {
                 });
             } finally { activePreviews--; }
         },
-        async patch(request: unknown, id: string, input: unknown) { return run(request, true, async (tx, owner) => { const p = { ...studyObject(input) }, r = await load(tx, owner, id, true); if (studyRevision(p.revision) !== String(r.revision))
+        async patch(request: RequestContext, id: string, input: unknown) { return run(request, true, async (tx, owner) => { const p = { ...studyObject(input) }, r = await load(tx, owner, id, true); if (studyRevision(p.revision) !== String(r.revision))
             studyFail('CONFLICT'); delete p.revision; const status = p.status ?? r.status; delete p.status; if ((r.status === 'ACTIVE' && status === 'DRAFT') || !['DRAFT', 'ACTIVE', 'ARCHIVED', 'DELETED'].includes(String(status)) || (r.status === 'ARCHIVED' && status !== 'ACTIVE'))
             studyFail('CONFLICT'); if (status === 'DELETED')
             studyFail('INVALID_INPUT'); r.state.fields = validateFolder({ ...r.state.fields, ...p }, status === 'ACTIVE'); if (status !== 'DRAFT') delete r.state.fields.wizardStep; await validateFiles(tx, owner, id, r.state.fields, Object.hasOwn(p, 'linkedClassroomId')); r.status = status as FolderRow['status']; if (status === 'ARCHIVED')
             await options.agenda?.cancel(tx, owner, id); return { folder: projectFolder(await save(tx, r)) }; }); },
-        async command(request: unknown, id: string, input: unknown) { const command = studyObject(input); if (command.action === 'CANCEL_GENERATION') return cancelGeneration(request,id,command); if (['CHAT', 'GENERATE', 'RETRY_FEEDBACK'].includes(String(command.action)))
+        async command(request: RequestContext, id: string, input: unknown) { const command = studyObject(input); if (command.action === 'CANCEL_GENERATION') return cancelGeneration(request,id,command); if (['CHAT', 'GENERATE', 'RETRY_FEEDBACK'].includes(String(command.action)))
             return generatedCommand(request, id, command); return run(request, true, async (tx, owner) => { const p = command, r = await load(tx, owner, id, true), requestId = studyId(p.requestId), hash = options.digest(JSON.stringify({ ...p, revision: undefined })); const prior = r.state.receipts[requestId]; if (prior) {
             if (prior.hash !== hash)
                 studyFail('CONFLICT');

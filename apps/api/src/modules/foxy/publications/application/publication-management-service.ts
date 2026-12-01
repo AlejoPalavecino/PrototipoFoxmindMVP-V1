@@ -3,6 +3,7 @@ import type { FoxyPublicationManagementRepositoryPort } from './ports.ts';
 import { agendaId } from '../../../../../../../src/core/domain/agenda/values.ts';
 import { parseRetryFoxyPublication, parseDiscardFoxyPublication } from '../../../../../../../src/core/domain/foxy/resource-validation.ts';
 import { type FoxyPublicationManagement } from '../../../../../../../src/core/domain/foxy/resource.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 function receipt(value: unknown, id: string, action: 'RETRY' | 'DISCARD', base: string) {
   const r = value as { publicationId?: unknown; action?: unknown; publicationRevision?: unknown } | null;
@@ -15,21 +16,21 @@ function receipt(value: unknown, id: string, action: 'RETRY' | 'DISCARD', base: 
 type Options = { uow: FoxyUnitOfWork; management: FoxyPublicationManagementRepositoryPort };
 export function createFoxyPublicationManagementService(options: Options) {
   return {
-    async inspect(request: unknown, id: string): Promise<FoxyPublicationManagement> {
+    async inspect(request: RequestContext, id: string): Promise<FoxyPublicationManagement> {
       agendaId(id); return options.uow.run(request, false, async (tx, actor) => {
         const v = await options.management.inspect(tx, actor.id, id);
         return { publicationId: v.publicationId, publicationRevision: v.publicationRevision, canRetry: v.canRetry,
           retryReason: v.retryReason, canDiscard: v.canDiscard, cleanupState: v.cleanupState };
       });
     },
-    async retry(request: unknown, id: string, input: unknown) {
+    async retry(request: RequestContext, id: string, input: unknown) {
       agendaId(id); const value = parseRetryFoxyPublication(input);
       return options.uow.run(request, true, async (tx, actor) => {
         const r = await options.management.retry(tx, actor.id, id, value);
         return receipt(r, id, 'RETRY', value.publicationRevision);
       });
     },
-    async discard(request: unknown, id: string, input: unknown) {
+    async discard(request: RequestContext, id: string, input: unknown) {
       agendaId(id); const value = parseDiscardFoxyPublication(input);
       return options.uow.run(request, true, async (tx, actor) => {
         const r = await options.management.discard(tx, actor.id, id, value);

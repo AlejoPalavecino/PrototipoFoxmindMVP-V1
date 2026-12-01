@@ -33,6 +33,7 @@ import { TeacherWritingService } from '../modules/grading/student-analysis/appli
 import { teacherWritingRepository } from '../modules/grading/student-analysis/infrastructure/teacher-writing-repository.ts';
 import { createTeacherSupportService } from './academic-grading-composition.ts';
 import type { ClassroomPorts } from '../modules/classrooms/access/application/runtime-ports.ts';
+import type { RequestContext } from '../../../../src/core/contracts/request-context.ts';
 
 /** One token and one composed graph per application instance. */
 export const ACADEMIC_RUNTIME = Symbol('ACADEMIC_RUNTIME');
@@ -105,7 +106,7 @@ export function createAcademicRuntime(input: AcademicRuntimeInput) {
     access,
     classrooms: {
       catalog: {
-        search: (request: unknown, query: unknown) => searchClassrooms(access, request, query),
+        search: (request: RequestContext, query: unknown) => searchClassrooms(access, request, query),
         mine: access.mine.bind(access),
         detail: access.detail.bind(access),
       },

@@ -2,10 +2,11 @@ import { FileError } from '../../domain/errors.ts';
 import { uuid, type FileStore } from './store.ts';
 import { requireReady } from '../../domain/readiness.ts';
 import type { FileTransaction } from '../application/contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 /** Domain publication calls this inside its own transaction after setting published_classroom_id.
  * Lock order: verified user -> destination classroom -> source draft -> file/custody. */
-export async function promoteDraftPlan(store: FileStore, tx: FileTransaction, request: unknown, id: string, classroomId: string): Promise<void> {
+export async function promoteDraftPlan(store: FileStore, tx: FileTransaction, request: RequestContext, id: string, classroomId: string): Promise<void> {
   if (!uuid(id) || !uuid(classroomId)) throw new FileError('INVALID_UPLOAD');
   const destination = { kind: 'classroom' as const, id: classroomId };
   const { userId, quota } = await store.authorize(tx, request, { scope: destination, purpose: 'plan', targetId: null }, 'upload');

@@ -5,9 +5,10 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import type { FoxyPublicationLease } from './publication-queue.ts';
 import { ACCEPTED_FOXY_PDF_VERSIONS } from '../domain/pdf-renderer-version.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 type Artifact = FoxyPublicationArtifact;
-type MaterialFiles = { beginInTransaction(tx: SqlTransaction, request: unknown, scope: { kind: 'classroom'; id: string },
+type MaterialFiles = { beginInTransaction(tx: SqlTransaction, request: RequestContext, scope: { kind: 'classroom'; id: string },
   intent: { purpose: 'material'; name: string; bytes: number }): Promise<{ id: string }> };
 function invalid(code: 'INVALID_INPUT' | 'CONFLICT'): never { throw Object.assign(new Error(code), { code }); }
 function validate(value: Artifact): void {
@@ -22,7 +23,7 @@ function validate(value: Artifact): void {
     || !ACCEPTED_FOXY_PDF_VERSIONS.includes(value.rendererVersion)) return invalid('INVALID_INPUT');
 }
 export function createFoxyPublicationFileAllocator(options: { assets: FoxyPrivateAssetReadRepositoryPort;  uow: FoxyUnitOfWork; files: MaterialFiles }) {
-  return { ensureFile: async (request: unknown, lease: FoxyPublicationLease, artifact: Artifact, signal: AbortSignal) => {
+  return { ensureFile: async (request: RequestContext, lease: FoxyPublicationLease, artifact: Artifact, signal: AbortSignal) => {
     if (!lease || !artifact) return invalid('INVALID_INPUT');
     lease = { publicationId: lease.publicationId, ownerId: lease.ownerId, classroomId: lease.classroomId, leaseNonce: lease.leaseNonce };
     artifact = structuredClone(artifact);

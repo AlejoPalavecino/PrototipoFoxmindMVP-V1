@@ -13,11 +13,12 @@ import type { FileScanner } from './scanner.ts';
 import { cleanIncomplete } from './cleanup.ts';
 import { promoteDraftPlan } from './promotion.ts';
 import type { FileTransaction } from '../application/contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface FileServiceOptions {
   database: FileDatabase; access: FileAccess; storage: ObjectStorage; scanner: FileScanner;
   draftQuotaBytes: bigint;
-  onReadyTransition?: (tx: FileTransaction, request: unknown, row: FileRow) => Promise<void>;
+  onReadyTransition?: (tx: FileTransaction, request: RequestContext, row: FileRow) => Promise<void>;
 }
 const digestOf = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 /** No HTTP installation, session implementation or permissive authorization fallback. */
@@ -40,7 +41,7 @@ export class FileService extends FileUseCases<FileStore> {
     if (this.busy) throw new FileError('SERVICE_UNAVAILABLE');
     this.busy = true; try { return await run(); } finally { this.busy = false; }
   }
-  async beginInTransaction(tx: FileTransaction, request: unknown, scope: FileScope, intent: UploadIntent, targetId: string | null = null) {
+  async beginInTransaction(tx: FileTransaction, request: RequestContext, scope: FileScope, intent: UploadIntent, targetId: string | null = null) {
     const admitted = validateUploadIntent(intent);
     intent = { purpose: intent.purpose, name: intent.name, bytes: intent.bytes }; scope = { ...scope };
     if ((targetId !== null && !uuid(targetId)) || (['instructions', 'attachment'].includes(intent.purpose) && !targetId)) {
@@ -58,7 +59,7 @@ export class FileService extends FileUseCases<FileStore> {
     await tx.query(`INSERT INTO file_custodies(file_id,purpose,target_id) VALUES($1::uuid,$2,$3::uuid) RETURNING file_id`, id, intent.purpose, targetId);
     return view(await this.store.load(tx, id));
   }
-  async receive(request: unknown, id: string, input: Buffer) {
+  async receive(request: RequestContext, id: string, input: Buffer) {
     if (!Buffer.isBuffer(input) || input.length < 1 || input.length > 50_000_000) throw new FileError('INVALID_UPLOAD');
     return this.slot(async () => {
       const bytes = Buffer.from(input), digest = digestOf(bytes), operation = randomUUID();
@@ -128,7 +129,7 @@ export class FileService extends FileUseCases<FileStore> {
         rejection_code=$4,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING id`, id, rejected, validated, rejected ? 'FILE_REJECTED' : 'PROCESSING_UNAVAILABLE');
     });
   }
-  async read(request: unknown, id: string, mode: 'download' | 'preview' = 'download') {
+  async read(request: RequestContext, id: string, mode: 'download' | 'preview' = 'download') {
     if (!['download', 'preview'].includes(mode)) throw new FileError('INVALID_UPLOAD');
     return this.slot(async () => {
       const row = await this.store.transaction(tx => this.store.loadAuthorized(tx, request, id, 'read'));
@@ -149,10 +150,10 @@ export class FileService extends FileUseCases<FileStore> {
     });
   }
   async cleanup(limit = 100) { return cleanIncomplete(this.store, this.storage, limit); }
-  async promoteDraftPlan(request: unknown, id: string, classroomId: string): Promise<void> {
+  async promoteDraftPlan(request: RequestContext, id: string, classroomId: string): Promise<void> {
     return this.store.transaction(tx => this.promoteDraftPlanInTransaction(tx, request, id, classroomId));
   }
-  async promoteDraftPlanInTransaction(tx: FileTransaction, request: unknown, id: string, classroomId: string): Promise<void> {
+  async promoteDraftPlanInTransaction(tx: FileTransaction, request: RequestContext, id: string, classroomId: string): Promise<void> {
     return promoteDraftPlan(this.store, tx, request, id, classroomId);
   }
 }

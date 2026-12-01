@@ -5,12 +5,13 @@ import type { FoxyGroundingFile } from '../../../../../../../src/core/domain/fox
 import type { FoxyUnitOfWork } from '../../application/ports.ts';
 import { mapFoxyCitations } from './citation-mapping.ts';
 import { citationDocument, loadCitationTurn } from './citation-repository.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
-type Files = { read(request: unknown, id: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array }> };
+type Files = { read(request: RequestContext, id: string, mode: 'preview' | 'download'): Promise<{ bytes: Uint8Array }> };
 type Target = { classroomId: string; sourceId: string; sourceKind: string; page: number | null; file: FoxyGroundingFile };
 function missing(): never { throw Object.assign(new Error('NOT_FOUND'), { code: 'NOT_FOUND' }); }
 export function createCitationFileReader(options: { uow: FoxyUnitOfWork; files: unknown }) {
-  async function resolve(request: unknown, conversationId: string, turnId: string, citationId: string): Promise<Target> {
+  async function resolve(request: RequestContext, conversationId: string, turnId: string, citationId: string): Promise<Target> {
     return options.uow.run(request, false, async (tx, actor) => {
       const turn = await loadCitationTurn(tx, actor.id, conversationId, turnId);
       if (!turn.classroom_id || turn.snapshot?.context?.kind !== 'CLASSROOM'
@@ -23,7 +24,7 @@ export function createCitationFileReader(options: { uow: FoxyUnitOfWork; files: 
         page: citation.page, file: citation.file };
     });
   }
-  return async (request: unknown, conversationId: string, turnId: string, citationId: string, mode: 'preview' | 'download') => {
+  return async (request: RequestContext, conversationId: string, turnId: string, citationId: string, mode: 'preview' | 'download') => {
     agendaId(conversationId); agendaId(turnId);
     if (typeof citationId !== 'string' || !/^c[1-9][0-9]*$/u.test(citationId) || !['preview', 'download'].includes(mode)) return missing();
     const files = options.files as Files;

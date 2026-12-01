@@ -7,6 +7,7 @@ import { revision, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import {createTextDocument} from '../../../../../../../src/core/domain/documents/text-document.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 function materialText(value: unknown, max = 20000): string | null {
   if(value===null||value===undefined)return null;
   if(typeof value!=='string'||[...value].length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(value))return fail('INVALID_INPUT');
@@ -34,14 +35,14 @@ export class LibraryService {
     this.advanceRevision = dependencies.advanceRevision;
     this.readyFile = dependencies.readyClassroomFile.bind(dependencies);
   }
-  listMaterials(request: unknown, classroomId: string) {
+  listMaterials(request: RequestContext, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const classroom = await this.classroom(tx, actor, classroomId);
       return this.repository.listMaterials(tx, { classroomId: classroomId, includeDeleted: isClassroomTeacher(classroom, actor.id) });
     });
   }
 
-  changeLibrary(request: unknown, classroomId: string, input: unknown) {
+  changeLibrary(request: RequestContext, classroomId: string, input: unknown) {
     const body = object(input, ['revision', 'operation']), expected = revision(body.revision);
     const op = object(body.operation, ['action', 'id', 'title', 'fileId', 'unitId', 'topicId', 'confirm', 'body', 'resourceUse', 'contentKind', 'description', 'activityIds']);
     const metadataKeys = ['body','resourceUse','contentKind'].filter(key => Object.hasOwn(op,key));
@@ -151,7 +152,7 @@ export class LibraryService {
     if (added.length) await this.repository.addActivityLinks(tx, classroomId, materialId, added);
   }
 
-  private async verifyText(tx:Transaction,request:unknown,classroomId:string,fileId:unknown,title:string,body:string){
+  private async verifyText(tx:Transaction,request: RequestContext,classroomId:string,fileId:unknown,title:string,body:string){
     const file=await this.readyFile(tx,request,classroomId,fileId,'material');
     const digest=this.digest(createTextDocument(title,body));
     if(file.extension!=='docx'||file.digest!==digest)return fail('CONFLICT');

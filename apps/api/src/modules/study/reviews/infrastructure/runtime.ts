@@ -1,8 +1,9 @@
 import type {StudyFileDatabase,StudyFileQuery} from '../../sources/public.ts';
 import {studyFileError} from '../../domain/errors.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
-export function createStudyReminderRuntime(options:{database:StudyFileDatabase;authenticate(tx:StudyFileQuery,request:unknown,write:boolean):Promise<string>}) {
+export function createStudyReminderRuntime(options:{database:StudyFileDatabase;authenticate(tx:StudyFileQuery,request: RequestContext,write:boolean):Promise<string>}) {
   let pending:Promise<void>|undefined,closing=false;
   // A direct Agenda edit/removal invalidates the old schedule and its notice. Without an owner
   // the sweep covers every student; with one it only refreshes that student's rows and skips
@@ -23,7 +24,7 @@ export function createStudyReminderRuntime(options:{database:StudyFileDatabase;a
       .then(()=>{}).finally(()=>{pending=undefined;});return pending;
   }
   const timer=setInterval(()=>{void tick().catch(()=>{/* Durable rows retry on the next tick; no personal data in logs. */});},30_000);timer.unref();
-  async function authorized<T>(request:unknown,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>){
+  async function authorized<T>(request: RequestContext,write:boolean,operation:(tx:StudyFileQuery,owner:string)=>Promise<T>){
     return options.database.$transaction(async raw=>{
       const tx:StudyFileQuery=sqlTransaction(raw),owner=await options.authenticate(tx,request,write);
       const [user]=await tx.query<{account_role:string;email_verified_at:Date|null}>('SELECT account_role,email_verified_at FROM users WHERE id=$1::uuid FOR SHARE',owner);
@@ -33,7 +34,7 @@ export function createStudyReminderRuntime(options:{database:StudyFileDatabase;a
   }
   return {
     tick,
-    async list(request:unknown){
+    async list(request: RequestContext){
       // Only an authenticated student refreshes, and only their own rows.
       return authorized(request,false,async(tx,owner)=>{
         await refresh(tx,owner);
@@ -46,7 +47,7 @@ export function createStudyReminderRuntime(options:{database:StudyFileDatabase;a
         return {items:rows.map(r=>({id:r.id,title:r.title,folderId:r.folder_id,startsAt:r.starts_at.toISOString(),createdAt:r.notified_at.toISOString(),readAt:r.read_at?.toISOString()??null,href:`/carpetas-de-estudio/${r.folder_id}`})),unreadCount:Number(unread)};
       });
     },
-    async read(request:unknown,id:string){
+    async read(request: RequestContext,id:string){
       if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(id))return studyFileError('INVALID_INPUT');
       return authorized(request,true,async(tx,owner)=>{
         const rows=await tx.query(`UPDATE study_review_sessions s SET read_at=COALESCE(read_at,clock_timestamp()) WHERE id=$1::uuid AND owner_id=$2::uuid

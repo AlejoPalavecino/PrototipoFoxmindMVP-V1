@@ -7,6 +7,7 @@ import type { FoxyContext, FoxySelection } from '../../../../../../../src/core/d
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { FoxyGroundingSnapshot, ChatAttachmentSource } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import { validateVisualProfile, type VisualProfile } from '../../domain/visual-profile.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 function fail(code: string): never { throw Object.assign(new Error(code), { code }); }
 type Options = { uow: FoxyUnitOfWork; conversations: FoxyConversationRepositoryPort;
   attachments?(tx: SqlTransaction, owner: string, conversation: string): Promise<ChatAttachmentSource[]>;
@@ -17,7 +18,7 @@ type Options = { uow: FoxyUnitOfWork; conversations: FoxyConversationRepositoryP
 };
 export function createFoxyVisualService(options: Options) {
   return {
-    async start(request: unknown, conversationId: string, input: unknown) {
+    async start(request: RequestContext, conversationId: string, input: unknown) {
       return options.uow.run(request,true,async(tx,actor)=>{
         const conversation=await options.conversations.get(tx,actor.id,conversationId); if (!conversation) return fail('NOT_FOUND');
         const command=parseStartFoxyVisual(input,conversation.context), previous=await options.jobs.replay(tx,actor.id,conversationId,command);
@@ -32,19 +33,19 @@ export function createFoxyVisualService(options: Options) {
         return options.jobs.enqueue(tx,actor.id,conversationId,command,snapshot,profile,options.configuration.privateQuotaBytes);
       });
     },
-    async cancel(request: unknown, conversationId: string, jobId: string) {
+    async cancel(request: RequestContext, conversationId: string, jobId: string) {
       return options.uow.run(request,true,async(tx,actor)=>{
         if (!await options.conversations.get(tx,actor.id,conversationId)) return fail('NOT_FOUND');
         return await options.jobs.cancel(tx,actor.id,conversationId,jobId) ?? fail('NOT_FOUND');
       });
     },
-    async get(request: unknown, conversationId: string, jobId: string) {
+    async get(request: RequestContext, conversationId: string, jobId: string) {
       return options.uow.run(request,false,async(tx,actor)=>{
         if (!await options.conversations.get(tx,actor.id,conversationId)) return fail('NOT_FOUND');
         return await options.jobs.get(tx,actor.id,conversationId,jobId) ?? fail('NOT_FOUND');
       });
     },
-    async list(request: unknown, conversationId: string, input: unknown) {
+    async list(request: RequestContext, conversationId: string, input: unknown) {
       const page=strictObject(input,['limit','afterId']);
       if (!Number.isSafeInteger(page.limit) || (page.limit as number)<1 || (page.limit as number)>50 || (page.afterId!==null && typeof page.afterId!=='string')) return fail('INVALID_INPUT');
       return options.uow.run(request,false,async(tx,actor)=>{

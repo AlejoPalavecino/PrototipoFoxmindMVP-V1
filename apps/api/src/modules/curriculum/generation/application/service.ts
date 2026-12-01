@@ -3,12 +3,13 @@ import { parseStartExtraction, parseRetryExtraction, parseApplyExtraction } from
 import { fail } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import { version, type ClassroomAiOptions, type DraftRow, type JobRow, type QueueResult } from './ai-contracts.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export class ClassroomAiService {
   readonly options: ClassroomAiOptions;
   private readonly ports: ClassroomGenerationPorts;
   constructor(options: ClassroomAiOptions, ports: ClassroomGenerationPorts) { this.options = options; this.ports = ports; }
-  start(request: unknown, draftId: string, input: unknown): Promise<QueueResult> {
+  start(request: RequestContext, draftId: string, input: unknown): Promise<QueueResult> {
     const body = parseStartExtraction(input);
     return this.ports.authorized(this.options, request, draftId, true, async (tx, current) => {
       const source = await this.ports.snapshot(this.options, tx, request, current, body.planFileId);
@@ -18,11 +19,11 @@ export class ClassroomAiService {
       return { created: true, view: this.ports.view(await this.insert(tx, current, source.fileId, source.digest)) };
     });
   }
-  get(request: unknown, draftId: string, id: string) {
+  get(request: RequestContext, draftId: string, id: string) {
     return this.ports.authorized(this.options, request, draftId, false, async (tx, current) =>
       this.ports.view(await this.ports.revalidate(this.options, tx, request, current, await this.ports.job(tx, draftId, id))));
   }
-  retry(request: unknown, draftId: string, id: string, input: unknown): Promise<QueueResult> {
+  retry(request: RequestContext, draftId: string, id: string, input: unknown): Promise<QueueResult> {
     const body = parseRetryExtraction(input), hash = this.ports.inputHash('retry', draftId, id, body);
     return this.ports.authorized(this.options, request, draftId, true, async (tx, current) => {
       const previous = await this.ports.revalidate(this.options, tx, request, current, await this.ports.job(tx, draftId, id));
@@ -40,7 +41,7 @@ export class ClassroomAiService {
       return { created: true, view: this.ports.view(row) };
     });
   }
-  apply(request: unknown, draftId: string, id: string, input: unknown) {
+  apply(request: RequestContext, draftId: string, id: string, input: unknown) {
     const body = parseApplyExtraction(input), hash = this.ports.inputHash('apply', draftId, id, body);
     return this.ports.authorized(this.options, request, draftId, true, async (tx, current) => {
       const row = await this.ports.revalidate(this.options, tx, request, current, await this.ports.job(tx, draftId, id));

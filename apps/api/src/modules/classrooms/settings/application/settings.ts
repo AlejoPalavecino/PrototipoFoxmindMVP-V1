@@ -2,9 +2,10 @@ import type { SettingsRepository } from './settings-repository.ts';
 import type { ClassroomRuntimeAccess } from '../../access/public.ts';
 import { draftPayload, fail, object } from '../../domain/policy.ts';
 import { revision } from '../../domain/revision.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 type DraftPublicationAccess = Pick<ClassroomRuntimeAccess, 'run' | 'classroom' | 'ports'>;
 export function createSettingsOperations(repository: SettingsRepository) {
-async function updateSettingsOperation(capability: DraftPublicationAccess, request: unknown, id: string, input: unknown) {
+async function updateSettingsOperation(capability: DraftPublicationAccess, request: RequestContext, id: string, input: unknown) {
     const { expected, payload, aiGradingEnabled } = settingsInput(input);
     return capability.run(request, true, async (tx, actor) => {
       const row = await capability.classroom(tx, actor, id, true, true);

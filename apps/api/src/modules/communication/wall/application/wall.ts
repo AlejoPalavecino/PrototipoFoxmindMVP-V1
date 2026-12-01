@@ -5,6 +5,7 @@ import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { parseWallMutation } from '../../../../../../../src/core/domain/communication/wall.ts';
 import type { WallPageQuery } from '../../../../../../../src/core/domain/communication/wall.ts';
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 // Wall mutations and their notification production share the classroom transaction.
 export class WallService {
@@ -16,20 +17,20 @@ export class WallService {
     this.classroom = context.classroom.bind(context);
     this.advanceRevision = dependencies.advanceRevision;
   }
-  listWall(request: unknown, classroomId: string, query?: WallPageQuery) {
+  listWall(request: RequestContext, classroomId: string, query?: WallPageQuery) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       return this.read.feed(tx, actor, room, classroomId, query);
     });
   }
-  wallThread(request: unknown, classroomId: string, postId: string, replyId?: string) {
+  wallThread(request: RequestContext, classroomId: string, postId: string, replyId?: string) {
     if (!uuid(postId) || (replyId !== undefined && !uuid(replyId))) return fail('INVALID_INPUT');
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       return this.read.thread(tx, actor, room, classroomId, postId, replyId);
     });
   }
-  listWallReplies(request: unknown, classroomId: string, postId: string, query?: WallPageQuery) {
+  listWallReplies(request: RequestContext, classroomId: string, postId: string, query?: WallPageQuery) {
     if (!uuid(postId)) return fail('INVALID_INPUT');
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
@@ -39,7 +40,7 @@ export class WallService {
     });
   }
 
-  changeWall(request: unknown, classroomId: string, input: unknown) {
+  changeWall(request: RequestContext, classroomId: string, input: unknown) {
     let body: ReturnType<typeof parseWallMutation>;
     try { body = parseWallMutation(input); } catch { return fail('INVALID_INPUT'); }
     const expected = body.revision, op = body.operation;
