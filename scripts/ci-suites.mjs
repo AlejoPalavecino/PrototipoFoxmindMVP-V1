@@ -127,7 +127,7 @@ export const suites = {
     'tests/home-reference-summary.test.mjs',
     'tests/p8-scoring.test.mjs',
     'tests/activity-ai-contracts.test.mjs', 'tests/grading-ai-contract.test.mjs',
-    'tests/audit-ci-runner.test.mjs', 'tests/audit-ci-execution.test.mjs', 'tests/audit-boundaries-guard.test.mjs', 'tests/migration-rules.test.mjs', 'tests/sql-interpolation-guard.test.mjs', 'tests/classroom-access-sql-guard.test.mjs', 'tests/json-body-reader.test.mjs', 'tests/core-domain-purity.test.mjs', 'tests/shared-primitives-guard.test.mjs', 'tests/bootstrap-composition.test.mjs', 'tests/request-context-guard.test.mjs',
+    'tests/audit-ci-runner.test.mjs', 'tests/audit-ci-execution.test.mjs', 'tests/audit-boundaries-guard.test.mjs', 'tests/migration-rules.test.mjs', 'tests/sql-interpolation-guard.test.mjs', 'tests/classroom-access-sql-guard.test.mjs', 'tests/json-body-reader.test.mjs', 'tests/core-domain-purity.test.mjs', 'tests/shared-primitives-guard.test.mjs', 'tests/bootstrap-composition.test.mjs', 'tests/request-context-guard.test.mjs', 'tests/complexity-guard.test.mjs',
     'tests/audit-browser-action-observer.test.mjs',
     'tests/audit-shared-contracts.test.mjs', 'tests/audit-notifications-contract.test.mjs',
     'tests/audit-architecture.test.mjs', 'tests/audit-progress-linear.test.mjs',

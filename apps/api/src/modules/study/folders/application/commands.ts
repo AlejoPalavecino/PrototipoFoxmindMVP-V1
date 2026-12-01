@@ -10,6 +10,7 @@ import { practiceView, runPracticesCommand } from '../../practices/public.ts';
 import { runConversationsCommand } from '../../conversations/public.ts';
 import { runReviewsCommand } from '../../reviews/public.ts';
 import { runGenerationCommand } from '../../generation/public.ts';
+import { commandedFolderStatus, folderAcceptsPlanImport } from '../../domain/folder-status.ts';
 function generationView(intent: StudyGenerationIntent, state: StudyState): StudyGenerationView {
     const receipt = state.receipts[intent.requestId], result = receipt?.result as Record<string, unknown> | undefined;
     if (result?.status === 'PENDING' && receipt?.pendingAt && Date.now() - Date.parse(receipt.pendingAt) > STUDY_GENERATION_PENDING_MS)
@@ -49,7 +50,7 @@ export async function runCommand(tx: StudyQuery, r: FolderRow, p: Record<string,
     validateStudyCommand(r, p);
     if (action === 'IMPORT_CLASSROOM_PLAN') {
         const classroomId = p.classroomId === undefined ? s.fields.linkedClassroomId : studyId(p.classroomId);
-        if (r.status !== 'DRAFT' || !classroomId || s.planOrigin?.classroomId === classroomId) studyFail('CONFLICT');
+        if (!folderAcceptsPlanImport(r.status) || !classroomId || s.planOrigin?.classroomId === classroomId) studyFail('CONFLICT');
         const source = await options.importPlan(tx, r.owner_id, classroomId);
         if (!source) studyFail('FORBIDDEN');
         const units = source.units.map(unit => ({ id: options.newId(), title: unit.title,
@@ -60,13 +61,13 @@ export async function runCommand(tx: StudyQuery, r: FolderRow, p: Record<string,
     }
     if (action === 'CONFIRM_FOLDER') {
         await validatePlan(tx, r, options);
-        r.status = 'ACTIVE';
+        r.status = commandedFolderStatus(action);
         return {};
     }
     if (action === 'ARCHIVE' || action === 'DELETE' || action === 'REACTIVATE') {
         if (action === 'DELETE' && p.confirmed !== true)
             studyFail('INVALID_INPUT');
-        r.status = action === 'DELETE' ? 'DELETED' : action === 'ARCHIVE' ? 'ARCHIVED' : 'ACTIVE';
+        r.status = commandedFolderStatus(action);
         if (r.status === 'ACTIVE') {
             await validatePlan(tx, r, options);
         } else

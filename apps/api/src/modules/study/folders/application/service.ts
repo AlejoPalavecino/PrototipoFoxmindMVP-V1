@@ -8,6 +8,7 @@ import { runCommand, publicState } from './commands.ts';
 import { createRequestDocuments } from '../../generation/public.ts';
 import type { StudyApplicationPorts } from '../../application/ports.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import { createdFolderStatus, folderAcceptsCommand, folderIsWritable, patchedFolderStatus } from '../../domain/folder-status.ts';
 // Operational UTF-8 budget for the complete persisted JSON, receipts included.
 // Leaves headroom below the existing 4 MiB HTTP proxy response limit; it is not
 // a production storage quota. Resources are rejected atomically, never truncated.
@@ -61,7 +62,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                 }
                 return { complete: { folder: projectFolder(r), result: prior.result } };
             }
-            if (studyRevision(p.revision) !== String(r.revision) || r.status === 'ARCHIVED')
+            if (studyRevision(p.revision) !== String(r.revision) || !folderIsWritable(r.status))
                 studyFail('CONFLICT');
             if (Object.keys(r.state.receipts).length >= 2000)
                 studyFail('QUOTA_EXCEEDED');
@@ -94,7 +95,7 @@ export function createStudyService(options: StudyApplicationPorts) {
             await documents.load(prepared.operation);
             const authorize = async () => run(request, true, async (tx, owner) => {
                 const row = await load(tx, owner, id, true);
-                if (String(row.revision) !== prepared.revision || row.status === 'ARCHIVED') studyFail('CONFLICT');
+                if (String(row.revision) !== prepared.revision || !folderIsWritable(row.status)) studyFail('CONFLICT');
                 if (prepared.operation.mode === 'image' && (row.state.receipts[requestId]?.result as { status?: string })?.status !== 'PENDING')
                     studyFail('CONFLICT');
                 await validatePreparedStudyOperation(tx, row, p, prepared.operation, contextPorts, options.digest);
@@ -109,7 +110,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                 const r = await load(tx, owner, id, true);
                 const receipt = r.state.receipts[requestId];
                 if ((receipt?.result as {status?:string})?.status === 'CANCELLED') return {folder:projectFolder(r),result:receipt!.result};
-                if (String(r.revision) !== prepared.revision || r.status === 'ARCHIVED')
+                if (String(r.revision) !== prepared.revision || !folderIsWritable(r.status))
                     studyFail('CONFLICT');
                 const current = await validatePreparedStudyOperation(tx, r, p, prepared.operation, contextPorts, options.digest);
                 const result = await applyPreparedStudyOperation(tx, r, current, generated, options);
@@ -145,7 +146,7 @@ export function createStudyService(options: StudyApplicationPorts) {
         }
     }
     return {
-        async authorizeFolder(request: RequestContext, id: string, write: boolean) { return run(request, write, async (tx, owner) => { const r = await load(tx, owner, id, write); if (write && r.status === 'ARCHIVED')
+        async authorizeFolder(request: RequestContext, id: string, write: boolean) { return run(request, write, async (tx, owner) => { const r = await load(tx, owner, id, write); if (write && !folderIsWritable(r.status))
             studyFail('CONFLICT'); return { ownerId: owner, status: r.status, revision: String(r.revision) }; }); },
         async list(request: RequestContext) {
             return run(request, false, async (tx, owner) => {
@@ -159,10 +160,8 @@ export function createStudyService(options: StudyApplicationPorts) {
         },
         async create(request: RequestContext, input: unknown) {
             return run(request, true, async (tx, owner) => {
-                const p = { ...studyObject(input) }, status = p.status ?? 'DRAFT';
+                const p = { ...studyObject(input) }, status = createdFolderStatus(p.status);
                 delete p.status;
-                if (!['DRAFT', 'ACTIVE'].includes(String(status)))
-                    studyFail('INVALID_INPUT');
                 const fields = validateFolder(p, status === 'ACTIVE'), id = options.newId();
                 await validateFiles(tx, owner, id, fields);
                 const count = await options.folders.count(tx, owner);
@@ -232,9 +231,7 @@ export function createStudyService(options: StudyApplicationPorts) {
             } finally { activePreviews--; }
         },
         async patch(request: RequestContext, id: string, input: unknown) { return run(request, true, async (tx, owner) => { const p = { ...studyObject(input) }, r = await load(tx, owner, id, true); if (studyRevision(p.revision) !== String(r.revision))
-            studyFail('CONFLICT'); delete p.revision; const status = p.status ?? r.status; delete p.status; if ((r.status === 'ACTIVE' && status === 'DRAFT') || !['DRAFT', 'ACTIVE', 'ARCHIVED', 'DELETED'].includes(String(status)) || (r.status === 'ARCHIVED' && status !== 'ACTIVE'))
-            studyFail('CONFLICT'); if (status === 'DELETED')
-            studyFail('INVALID_INPUT'); r.state.fields = validateFolder({ ...r.state.fields, ...p }, status === 'ACTIVE'); if (status !== 'DRAFT') delete r.state.fields.wizardStep; await validateFiles(tx, owner, id, r.state.fields, Object.hasOwn(p, 'linkedClassroomId')); r.status = status as FolderRow['status']; if (status === 'ARCHIVED')
+            studyFail('CONFLICT'); delete p.revision; const status = patchedFolderStatus(r.status, p.status); delete p.status; r.state.fields = validateFolder({ ...r.state.fields, ...p }, status === 'ACTIVE'); if (status !== 'DRAFT') delete r.state.fields.wizardStep; await validateFiles(tx, owner, id, r.state.fields, Object.hasOwn(p, 'linkedClassroomId')); r.status = status; if (status === 'ARCHIVED')
             await options.agenda?.cancel(tx, owner, id); return { folder: projectFolder(await save(tx, r)) }; }); },
         async command(request: RequestContext, id: string, input: unknown) { const command = studyObject(input); if (command.action === 'CANCEL_GENERATION') return cancelGeneration(request,id,command); if (['CHAT', 'GENERATE', 'RETRY_FEEDBACK'].includes(String(command.action)))
             return generatedCommand(request, id, command); return run(request, true, async (tx, owner) => { const p = command, r = await load(tx, owner, id, true), requestId = studyId(p.requestId), hash = options.digest(JSON.stringify({ ...p, revision: undefined })); const prior = r.state.receipts[requestId]; if (prior) {
@@ -242,7 +239,7 @@ export function createStudyService(options: StudyApplicationPorts) {
                 studyFail('CONFLICT');
             return { folder: projectFolder(r), result: prior.result };
         } if (studyRevision(p.revision) !== String(r.revision))
-            studyFail('CONFLICT'); if (r.status === 'ARCHIVED' && !['REACTIVATE', 'DELETE'].includes(String(p.action)))
+            studyFail('CONFLICT'); if (!folderAcceptsCommand(r.status, p.action))
             studyFail('CONFLICT'); if (Object.keys(r.state.receipts).length >= 2000)
             studyFail('QUOTA_EXCEEDED'); const result = await runCommand(tx, r, p, options); r.state.receipts[requestId] = { hash, result }; return { folder: projectFolder(await save(tx, r)), result }; }); },
     };

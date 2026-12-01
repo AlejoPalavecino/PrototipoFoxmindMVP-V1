@@ -483,3 +483,24 @@ Suites sobre `main` `0447886` más el candidato `sha256:e41fa3edaf23b8c66562729b
 - **Lo que queda:** los puertos de unidad de trabajo de `src/core/domain/agenda` y `src/core/domain/home` conservan `request: unknown`, porque el dominio no importa contratos.
 
 Suites sobre `main` `5b01db5` más el candidato `sha256:f9678844db4b899dddb716fe6202026cb539bb03359b017374b00e6fc2318fdd`: `fast` 3334/3334, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-012, primer corte: complejidad acotada (D8)
+
+- **Medida:** [complexity](../../scripts/complexity.mjs) cuenta la complejidad ciclomática de cada función sobre el AST: uno, más cada `if`, `?:`, `case`, bucle, `catch`, `&&`, `||` y `??`.
+  - Reproduce los números de la auditoría: 162 funciones con 15 o más, 30 con 30 o más, y `runStudy` en 100.
+- **`runStudy`:** partido por fase, en el orden de siempre.
+  - Las fases son forma de la entrada, fuentes, prompt de sistema, prompt, llamada al proveedor y respuesta.
+  - Las partes miden 20, 25, 10, 15, 30 y 5.
+  - El texto de cada bloque se movió sin cambios.
+  - Hay un solo reordenamiento: el prompt de sistema se arma después de validar la evidencia. Es texto puro y no lanza errores, así que el orden de los errores no cambia.
+- **`foxyRoute`:** ya había quedado partido en el corte de transporte de D3. Ninguna de sus partes pasa de 13.
+- **Máquina de estados de la carpeta:** pasó a [folder-status](../../apps/api/src/modules/study/domain/folder-status.ts). Antes estaba repartida en siete lugares de `service.ts` y `commands.ts`. Cubre:
+  - el estado inicial;
+  - el cambio por `PATCH`;
+  - los comandos aceptados mientras la carpeta está archivada;
+  - el estado que deja cada comando;
+  - escritura e importación del plan.
+  - Los errores y su orden no cambian.
+- **Regla:** [complexity-guard](../../tests/complexity-guard.test.mjs) congela en [complexity-baseline](../../scripts/complexity-baseline.json) las 26 funciones que quedan por encima de 30. Además fija las transiciones de la carpeta.
+
+Suites sobre `main` `17ed3d8` más el candidato `sha256:41b7e998ed4fef071891575275906cb48dc0d552941e47bb6b1e7bf049ce2e0c`: `fast` 3337/3337, `owned-db` 986/986 y `wrappers` 20/20.

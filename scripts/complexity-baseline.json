@@ -1,0 +1,132 @@
+[
+  {
+    "file": "apps/api/src/modules/activities/domain/topic-selection.ts",
+    "name": "activityTopics",
+    "complexity": 38
+  },
+  {
+    "file": "apps/api/src/modules/classrooms/catalog/presentation/academic-routes.ts",
+    "name": "handle",
+    "complexity": 34
+  },
+  {
+    "file": "apps/api/src/modules/files/custody/infrastructure/access.ts",
+    "name": "authorize",
+    "complexity": 49
+  },
+  {
+    "file": "apps/api/src/modules/files/custody/infrastructure/content-worker.ts",
+    "name": "archive",
+    "complexity": 50
+  },
+  {
+    "file": "apps/api/src/modules/files/uploads/presentation/http.ts",
+    "name": "<anonymous>",
+    "complexity": 38
+  },
+  {
+    "file": "apps/api/src/modules/foxy/private-assets/infrastructure/private-asset-read-repository.ts",
+    "name": "valid",
+    "complexity": 36
+  },
+  {
+    "file": "apps/api/src/modules/foxy/publications/infrastructure/publication-file-allocator.ts",
+    "name": "<anonymous>",
+    "complexity": 40
+  },
+  {
+    "file": "apps/api/src/modules/foxy/publications/infrastructure/publication-worker.ts",
+    "name": "process",
+    "complexity": 32
+  },
+  {
+    "file": "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-adapter.ts",
+    "name": "validate",
+    "complexity": 40
+  },
+  {
+    "file": "apps/api/src/modules/foxy/visuals/infrastructure/providers/foxy-image-response-usage.ts",
+    "name": "imageUsage",
+    "complexity": 33
+  },
+  {
+    "file": "apps/api/src/modules/foxy/visuals/infrastructure/visual-worker.ts",
+    "name": "run",
+    "complexity": 52
+  },
+  {
+    "file": "apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts",
+    "name": "validateEvidence",
+    "complexity": 52
+  },
+  {
+    "file": "apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts",
+    "name": "run",
+    "complexity": 46
+  },
+  {
+    "file": "apps/api/src/modules/grading/review/presentation/academic-routes.ts",
+    "name": "handle",
+    "complexity": 46
+  },
+  {
+    "file": "apps/api/src/modules/materials/library/application/library.ts",
+    "name": "<anonymous>",
+    "complexity": 44
+  },
+  {
+    "file": "apps/api/src/modules/participation/attempts/presentation/academic-routes.ts",
+    "name": "handle",
+    "complexity": 55
+  },
+  {
+    "file": "apps/api/src/modules/study/folders/presentation/http.ts",
+    "name": "<anonymous>",
+    "complexity": 48
+  },
+  {
+    "file": "apps/api/src/modules/study/folders/presentation/uploads/http.ts",
+    "name": "<anonymous>",
+    "complexity": 34
+  },
+  {
+    "file": "apps/api/src/modules/study/generation/application/study-generation.ts",
+    "name": "prepareStudyGeneration",
+    "complexity": 67
+  },
+  {
+    "file": "apps/api/src/modules/study/generation/infrastructure/providers/study-adapter.ts",
+    "name": "generate",
+    "complexity": 32
+  },
+  {
+    "file": "apps/api/src/modules/study/practices/application/commands.ts",
+    "name": "runPracticesCommand",
+    "complexity": 32
+  },
+  {
+    "file": "src/core/domain/classrooms/policy.ts",
+    "name": "draftPayload",
+    "complexity": 38
+  },
+  {
+    "file": "src/core/domain/home/notifications.ts",
+    "name": "parseNotificationPage",
+    "complexity": 46
+  },
+  {
+    "file": "src/core/domain/home/rows-validation.ts",
+    "name": "validateDetails",
+    "complexity": 32
+  },
+  {
+    "file": "src/core/domain/home/rows-validation.ts",
+    "name": "row",
+    "complexity": 36
+  },
+  {
+    "file": "src/core/domain/study/engine.ts",
+    "name": "planExam",
+    "complexity": 36
+  }
+]
