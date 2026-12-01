@@ -1,7 +1,7 @@
 import type { WallRepository } from './wall-repository.ts';
 import type { WallReadPort } from './read-ports.ts';
 import type { ClassroomAccess, RevisionPort } from '../../../classrooms/public.ts';
-import { fail, uuid } from '../../../classrooms/public.ts';
+import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { parseWallMutation } from '../../../../../../../src/core/domain/communication/wall.ts';
 import type { WallPageQuery } from '../../../../../../../src/core/domain/communication/wall.ts';
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
@@ -47,7 +47,7 @@ export class WallService {
       const classroom = await this.classroom(tx, actor, classroomId, true);
       if (classroom.revision.toString() !== expected) return fail('CONFLICT');
       if (op.action === 'publish') {
-        const id = this.newId(), teacher = classroom.teacher_id === actor.id;
+        const id = this.newId(), teacher = isClassroomTeacher(classroom, actor.id);
         await this.repository.createPost(tx, { postId: id, classroomId, authorId: actor.id, type: teacher ? 'NOTICE' : 'QUERY', body: op.body, title: op.title ?? null });
         await this.notify(tx, actor, classroomId, classroom.teacher_id, teacher ? 'WALL_NOTICE' : 'WALL_QUERY', id, null, teacher ? null : classroom.teacher_id);
       } else if (op.action === 'reply') {
@@ -60,7 +60,7 @@ export class WallService {
         const reply = op.action === 'editReply' || op.action === 'removeReply';
         const target = await this.wallTarget(tx, classroomId, op.id, reply);
         const edit = op.action === 'editPost' || op.action === 'editReply';
-        if (target.author_id !== actor.id && (edit || classroom.teacher_id !== actor.id)) return fail('FORBIDDEN');
+        if (target.author_id !== actor.id && (edit || !isClassroomTeacher(classroom, actor.id))) return fail('FORBIDDEN');
         if (target.removed_at) return fail('CONFLICT');
         // Persistence maps this bounded post/reply target to its static table.
         if (op.action === 'editPost' && Object.hasOwn(op, 'title')) await this.repository.updatePostTitle(tx, { postId: target.id, title: op.title ?? null });

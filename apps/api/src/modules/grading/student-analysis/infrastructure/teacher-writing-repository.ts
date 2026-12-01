@@ -3,6 +3,8 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import { makeWritingSnapshot, writingPromptVersion, type WritingSource } from '../../../../../../../src/core/domain/grading/teacher-writing.ts';
 import { parseEvaluationRubric } from '../../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { SourceAbout, TeacherWritingRepository, WritingJob, WritingMember, WritingSnapshot } from '../application/teacher-writing-ports.ts';
+import { taughtBy, teacherOf } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 
 type SourceRow = Omit<WritingSource, 'criteria'> & SourceAbout & { rubric: unknown };
 function writingCriteria(rubric: unknown) {
@@ -12,11 +14,11 @@ function writingCriteria(rubric: unknown) {
 
 export async function writingMember(tx: SqlTransaction, ownerId: string, classroomId: string, studentId: string) {
   const [member] = await tx.query<WritingMember>(`
-    SELECT c.teacher_id AS owner_id,c.id AS classroom_id,e.student_id,e.id AS enrollment_id,
+    SELECT ${teacherOf(sql`c`)} AS owner_id,c.id AS classroom_id,e.student_id,e.id AS enrollment_id,
       p.id AS membership_period_id,c.timezone AS "timeZone"
-    FROM classrooms c JOIN users u ON u.id=c.teacher_id AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
+    FROM classrooms c JOIN users u ON u.id=${teacherOf(sql`c`)} AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
     JOIN enrollments e ON e.classroom_id=c.id JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL
-    WHERE c.id=$1::uuid AND c.teacher_id=$2::uuid AND e.student_id=$3::uuid AND c.archived_at IS NULL
+    WHERE c.id=$1::uuid AND ${taughtBy(sql`c`, sql`$2::uuid`, 'any')} AND e.student_id=$3::uuid AND c.archived_at IS NULL
     FOR SHARE OF c,e,p`, classroomId, ownerId, studentId);
   return member ?? null;
 }

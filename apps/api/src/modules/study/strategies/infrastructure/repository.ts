@@ -1,6 +1,8 @@
 import type { SharedStudyStrategy, StudentSharedStudyStrategy } from '../../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { StudyQuery } from '../../application/contracts.ts';
 import type { SharedStudyStrategyRepository, StrategyFolder } from '../application/service.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 
 const visibleStrategies = `FROM study_shared_strategies s
   JOIN study_folders f ON f.id=s.folder_id AND f.status='ACTIVE' AND f.linked_classroom_id=s.classroom_id
@@ -53,6 +55,6 @@ export const sharedStudyStrategyRepository: SharedStudyStrategyRepository = {
 
 export function readSharedStudyStrategies(tx: StudyQuery, input: { teacherId: string; classroomId: string; studentId: string }) {
   return tx.query<SharedStudyStrategy>(`SELECT s.id,s.text ${visibleStrategies}
-    WHERE c.teacher_id=$1::uuid AND c.id=$2::uuid AND e.student_id=$3::uuid
+    WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} AND c.id=$2::uuid AND e.student_id=$3::uuid
     ORDER BY s.shared_at DESC,s.id`, input.teacherId, input.classroomId, input.studentId);
 }

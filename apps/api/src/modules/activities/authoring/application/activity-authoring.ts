@@ -2,7 +2,7 @@ import type { AuthoringRepository } from './authoring-repository.ts';
 import type { AuthoringOperations } from './authoring-operations.ts';
 import type { RevisionPort, AcademicFeatureContext } from '../../../classrooms/public.ts';
 import type { ClassroomFileOperations } from '../../../materials/public.ts';
-import { isVerifiedRead } from '../../../classrooms/public.ts';
+import { isVerifiedRead, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { revision } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
 import { activityOperation, activityPayload, activityType, exactActivityObject, type ActivityPayload, type ActivityType } from '../../domain/activity-policy.ts';
@@ -37,7 +37,7 @@ export class ActivityAuthoringService {
   listActivities(request: unknown, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
-      const teacher = room.teacher_id === actor.id;
+      const teacher = isClassroomTeacher(room, actor.id);
       const rows = await this.repository.listActivities(tx, { classroomId, includeDrafts: teacher });
       const pending = teacher ? await this.repository.listPendingReviews(tx, { classroomId }) : [];
       const pendingByActivity = new Map(pending.map(item => [item.activity_id,item.count]));
@@ -53,7 +53,7 @@ export class ActivityAuthoringService {
   activityDetail(request: unknown, classroomId: string, id: string, preview = false) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, preview);
-      const row = await this.activity(tx, classroomId, id), teacher = room.teacher_id === actor.id;
+      const row = await this.activity(tx, classroomId, id), teacher = isClassroomTeacher(room, actor.id);
       if (!teacher && row.status !== 'PUBLISHED') return fail('FORBIDDEN');
       return { revision: room.revision.toString(), preview: teacher, activity: teacher
         ? await this.activityView(tx, row, room.timezone, true)

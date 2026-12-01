@@ -194,7 +194,10 @@ Qué es «un aula del docente» en SQL lo define classrooms, en [access-sql](../
 
 - `taughtBy(aula, dueño, estado)`: `aula.teacher_id=dueño`, y además `aula.archived_at IS NULL` si el estado es `'active'`;
 - `taughtClassroomExists(aula, id, dueño, estado)`: el `EXISTS (SELECT 1 FROM classrooms …)` con esa condición;
-- `taughtClassroomRow(columnas, id, dueño, estado, bloqueo)`: la lectura de la fila con `FOR SHARE`, `FOR UPDATE` o sin bloqueo.
+- `taughtClassroomRow(columnas, id, dueño, estado, bloqueo)`: la lectura de la fila con `FOR SHARE`, `FOR UPDATE` o sin bloqueo;
+- `teacherOf(aula)`: `aula.teacher_id`, para uniones, proyecciones y comparaciones que no deciden el acceso.
+
+Fuera del SQL, `isClassroomTeacher(aula, usuario)` del dominio de classrooms responde si el usuario es el docente del aula.
 
 Ninguna variante tiene un valor por defecto: el dueño, si el aula archivada cuenta y el bloqueo se escriben en cada uso. Los argumentos son fragmentos escritos con la etiqueta `sql`; los valores siguen viajando como `$n`.
 

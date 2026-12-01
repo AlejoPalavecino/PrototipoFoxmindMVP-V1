@@ -2,7 +2,7 @@ import type { AcademicFeatureContext } from '../../../classrooms/public.ts';
 import type { ActivityReadPort } from '../../../activities/public.ts';
 import type { GradingService } from '../../review/public.ts';
 import type { RevisionPort } from '../../../classrooms/public.ts';
-import { revision } from '../../../classrooms/public.ts';
+import { revision, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { fail, object, uuid } from '../../../classrooms/public.ts';
 import { fixedHundredths, hundredths, scoreJson } from '../../domain/scoring.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
@@ -74,7 +74,7 @@ export class GradePublicationService {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       const [attempt] = await this.repository.resultAttempt(tx, { attemptId: attemptId, classroomId: classroomId });
-      if (!attempt || (actor.id !== room.teacher_id && actor.id !== attempt.student_id)) return fail('FORBIDDEN');
+      if (!attempt || (!isClassroomTeacher(room, actor.id) && actor.id !== attempt.student_id)) return fail('FORBIDDEN');
       const activity = await this.activity(tx, classroomId, attempt.activity_id);
       if (activity.status !== 'PUBLISHED') return fail('FORBIDDEN');
       const [grade] = await this.repository.publishedGrade(tx, { attemptId: attempt.id, obligationId: attempt.student_activity_id, activityId: activity.id });

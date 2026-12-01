@@ -6,7 +6,7 @@ import { exactActivityObject } from '../../../activities/public.ts';
 import { resolveDeadline } from '../../../activities/public.ts';
 import { receptionPolicy } from '../../domain/attempt-policy.ts';
 
-import { revision } from '../../../classrooms/public.ts';
+import { revision, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { fail, uuid } from '../../../classrooms/public.ts';
 
 
@@ -42,7 +42,7 @@ export class ActivityHistoryService {
   activityHistory(request: unknown, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
-      if (room.teacher_id === actor.id) return fail('FORBIDDEN');
+      if (isClassroomTeacher(room, actor.id)) return fail('FORBIDDEN');
       const activity = await this.activity(tx, classroomId, activityId);
       if (activity.status !== 'PUBLISHED') return fail('FORBIDDEN');
       const rows = await this.historyRows(tx, classroomId, activityId, actor.id);
@@ -71,7 +71,7 @@ export class ActivityHistoryService {
   activityAttempt(request: unknown, classroomId: string, attemptId: string) {
     if (!uuid(attemptId)) return fail('FORBIDDEN');
     return this.run(request, false, async (tx, actor) => {
-      const room = await this.classroom(tx, actor, classroomId), teacher = room.teacher_id === actor.id;
+      const room = await this.classroom(tx, actor, classroomId), teacher = isClassroomTeacher(room, actor.id);
       const [row] = await this.repository.attempt(tx, { attemptId: attemptId, classroomId: classroomId });
       if (!row || (teacher ? row.status !== 'SUBMITTED' : row.student_id !== actor.id)) return fail('FORBIDDEN');
       const activity = await this.activity(tx, classroomId, row.activity_id);

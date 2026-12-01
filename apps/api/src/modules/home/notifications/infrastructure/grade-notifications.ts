@@ -1,6 +1,7 @@
 export type { GradeNotification } from '../application/notification-targets.ts';
 import type { GradeNotification } from '../application/notification-targets.ts';
 import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
+import { teacherOf } from '../../../classrooms/public.ts';
 /** Keep the complete recipient/grade/attempt/obligation chain identical for list, read and open. */
 export const gradeNotificationSelection = sql`SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
   n.event_type AS "eventType",a.id AS "activityId",a.title AS "activityTitle",attempt.id AS "attemptId",
@@ -13,6 +14,6 @@ export const gradeNotificationSelection = sql`SELECT n.id,n.classroom_id AS "cla
   JOIN attempt_grades g ON g.id=n.attempt_grade_id AND g.attempt_id=attempt.id
     AND g.student_activity_id=sa.id AND g.activity_id=a.id AND g.is_published AND g.published_at IS NOT NULL
   WHERE n.recipient_id=$1::uuid AND n.event_type IN ('GRADE_PUBLISHED','GRADE_CORRECTED') AND n.post_id IS NULL AND n.reply_id IS NULL
-    AND c.teacher_id<>$1::uuid AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)`;
+    AND ${teacherOf(sql`c`)}<>$1::uuid AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)`;
 
 export { gradeTarget } from '../application/notification-targets.ts';

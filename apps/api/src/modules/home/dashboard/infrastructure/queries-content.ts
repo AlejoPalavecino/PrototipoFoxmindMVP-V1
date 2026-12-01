@@ -1,5 +1,6 @@
 import { baseJson, targetJson, instant } from './query-values.ts';
 import { sql } from '../../../../platform/database/sql.ts';
+import { teacherOf } from '../../../classrooms/public.ts';
 export const queriesQuery = sql`SELECT p.id,
   ${baseJson(sql`p.id`, sql`coalesce(nullif(btrim(p.title),''),left(regexp_replace(p.body,'[[:cntrl:]]',' ','g'),160))`, targetJson(sql`wall`, sql`,'postId',p.id`))}
   || jsonb_build_object('authorName',concat(author.first_name,' ',author.last_name),'updatedAt',${instant(sql`GREATEST(p.created_at,p.edited_at,reply.changed_at)`)}) AS item,
@@ -10,7 +11,7 @@ export const queriesQuery = sql`SELECT p.id,
     WHERE post_id=p.id AND removed_at IS NULL) reply ON true
   WHERE c.role='teacher' AND c.archived_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM wall_replies answer WHERE answer.post_id=p.id
-      AND answer.author_id=c.teacher_id AND answer.removed_at IS NULL)`;
+      AND answer.author_id=${teacherOf(sql`c`)} AND answer.removed_at IS NULL)`;
 export const materialsQuery = sql`SELECT m.id, ${baseJson(sql`m.id`, sql`m.title`, targetJson(sql`material`, sql`,'materialId',m.id`))}
   || jsonb_build_object('publishedAt',${instant(sql`m.created_at`)},'extension',f.extension) AS item,
   ${instant(sql`m.created_at`)} || '|' || m.id::text AS sort_key

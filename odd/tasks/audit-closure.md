@@ -173,14 +173,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-009 — D1: acceso de aula centralizado en classrooms
-- **State:** IN_PROGRESS (primer corte: constructores, regla y Foxy)
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-008
 - **Verification:** regla que rechaza `teacher_id` y `classrooms` escritos a mano fuera de classrooms, con línea base que baja por corte; pruebas actuales en verde
 - **Acceptance:** Fragmentos en `classrooms/public.ts`; Foxy y luego el resto de los módulos los usan.
 - **Scope:** ["apps/api/src/modules/"]
-- **Evidence:** primer corte en el registro (`taughtBy`, `taughtClassroomExists`, `taughtClassroomRow`; Foxy de 70 a 18 usos de `teacher_id`, el SQL estático idéntico antes y después). Falta el resto de los módulos.
+- **Evidence:** primer corte en el registro (`taughtBy`, `taughtClassroomExists`, `taughtClassroomRow`; Foxy de 70 a 18 usos de `teacher_id`, el SQL estático idéntico antes y después). Segundo corte: el resto de los módulos; quedan 38 usos con su razón escrita en la prueba.
 - **Blocker:** none
 
 ### TASK-010 — D3, D9, D6 y D14: lectores de cuerpo, motor de Estudio, bootstrap y duplicados

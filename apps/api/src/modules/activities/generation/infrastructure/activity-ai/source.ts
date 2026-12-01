@@ -1,14 +1,15 @@
 import { DOCUMENT_MAX_BYTES, isDocumentExtension } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import type { StartActivityGeneration, ActivitySourceSnapshot } from '../../../../../../../../src/core/domain/activities/activity-generation.ts';
-import { fail } from '../../../../classrooms/public.ts';
+import { fail, teacherOf } from '../../../../classrooms/public.ts';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { ActivityAiOptions, CurriculumSnapshot, JobRow } from './contracts.ts';
 import { resolveActivityTopics } from '../activity-topics.ts';
 import { isDeepStrictEqual } from 'node:util';
+import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
 
 export async function curriculum(tx: Transaction, classroomId: string, input: StartActivityGeneration): Promise<CurriculumSnapshot> {
-  const [room] = await tx.query<{ teacher_id: string; archived_at: Date | null; email_verified_at: Date | null }>(`SELECT c.teacher_id,c.archived_at,u.email_verified_at
-    FROM classrooms c JOIN users u ON u.id=c.teacher_id WHERE c.id=$1::uuid FOR UPDATE OF c`, classroomId);
+  const [room] = await tx.query<{ teacher_id: string; archived_at: Date | null; email_verified_at: Date | null }>(`SELECT ${teacherOf(sql`c`)},c.archived_at,u.email_verified_at
+    FROM classrooms c JOIN users u ON u.id=${teacherOf(sql`c`)} WHERE c.id=$1::uuid FOR UPDATE OF c`, classroomId);
   if (!room || !room.email_verified_at) return fail('FORBIDDEN');
   if (room.archived_at) return fail('CONFLICT');
   let scope: Omit<CurriculumSnapshot, 'teacherId' | 'latestPlanId'>;

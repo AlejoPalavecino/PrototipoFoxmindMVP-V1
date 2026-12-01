@@ -3,7 +3,7 @@ import type { LibraryRepository } from './library-repository.ts';
 import type { MaterialPublisherPort } from '../../publication/public.ts';
 import type { ClassroomFileOperations } from '../../publication/public.ts';
 import type { ClassroomAccess } from '../../../classrooms/public.ts';
-import { revision } from '../../../classrooms/public.ts';
+import { revision, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import {createTextDocument} from '../../../../../../../src/core/domain/documents/text-document.ts';
@@ -37,7 +37,7 @@ export class LibraryService {
   listMaterials(request: unknown, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const classroom = await this.classroom(tx, actor, classroomId);
-      return this.repository.listMaterials(tx, { classroomId: classroomId, includeDeleted: classroom.teacher_id === actor.id });
+      return this.repository.listMaterials(tx, { classroomId: classroomId, includeDeleted: isClassroomTeacher(classroom, actor.id) });
     });
   }
 

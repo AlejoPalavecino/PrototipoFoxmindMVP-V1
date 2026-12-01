@@ -34,3 +34,8 @@ export function taughtClassroomRow(columns: SqlFragment, classroom: SqlFragment,
   lock: ClassroomLock): SqlFragment {
   return sql`SELECT ${columns} FROM classrooms WHERE id=${classroom} AND teacher_id=${owner}${state === 'active' ? sql` AND archived_at IS NULL` : sql``}${locked(lock)}`;
 }
+
+/** `room.teacher_id`: the classroom's teacher, for joins, projections and comparisons other than ownership. */
+export function teacherOf(room: SqlFragment): SqlFragment {
+  return sql`${room}.teacher_id`;
+}

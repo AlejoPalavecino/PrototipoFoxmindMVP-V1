@@ -2,7 +2,7 @@ import type { StudentProgress, StudentSnapshot } from '../../student-analysis/pu
 import type { AcademicFeatureContext } from '../../../classrooms/public.ts';
 import { completion, gradeMean, meanScore, performance, taughtProgress } from '../../domain/progress-calculation.ts';
 import { roundHalfUp } from '../../domain/scoring.ts';
-import { fail, uuid } from '../../../classrooms/public.ts';
+import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 
 interface ProgressStudent { studentId: string; firstName: string; lastName: string; currentMember: boolean }
@@ -63,7 +63,7 @@ export class ProgressService {
 
   getProgress(request: unknown, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
-      const room = await this.classroom(tx, actor, classroomId), teacher = room.teacher_id === actor.id;
+      const room = await this.classroom(tx, actor, classroomId), teacher = isClassroomTeacher(room, actor.id);
       return { scope: teacher ? 'classroom' as const : 'self' as const, revision: room.revision.toString(), archived: !!room.archived_at,
         ...await this.progressView(tx, classroomId, teacher ? null : actor.id, teacher) };
     });

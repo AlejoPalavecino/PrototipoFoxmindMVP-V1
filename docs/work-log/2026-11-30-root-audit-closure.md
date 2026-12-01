@@ -361,3 +361,27 @@ Adoptar los tipos generados en el resto es un cambio mecánico y grande, sin dep
 Suites del primer corte de TASK-009 sobre `main` `2a53ba9` más el candidato `sha256:3a70dd2ffea277908bb95c3a53f9a9f5d8014f17ae81e91f4bd76f7768a34778`: `fast` 3322/3322, `owned-db` 986/986 y `wrappers` 20/20.
 
 **Pendiente de TASK-009:** convertir el resto de los módulos (grading, home, activities, communication, files, participation, materials, study) y bajar su línea base.
+
+## TASK-009, segundo corte: el resto de los módulos (D1)
+
+- **Constructores nuevos:**
+  - `teacherOf(aula)` en SQL, para unir con el docente, proyectarlo o compararlo sin decidir el acceso;
+  - `isClassroomTeacher(aula, usuario)` en el dominio de classrooms, para las comparaciones en código.
+- **Conversión:** con un script, sobre 22 archivos de grading, home, activities, communication, participation, materials y study. A mano:
+  - `authorizedRooms` de Home pasó a la etiqueta `sql`, porque ahora interpola fragmentos;
+  - la proyección de respuestas del docente en Home;
+  - la lectura con bloqueo del aula en materiales.
+- **SQL sin cambios:** el conjunto de las 769 consultas estáticas es idéntico al del primer corte.
+- **Lo que no se convirtió, con la razón escrita en la prueba (38 usos en total):**
+  - **files (7):** classrooms ya depende de files, así que files no puede importar classrooms sin un ciclo de módulos. La regla lo rechazó.
+  - **participation (2):** el reparto de notificaciones de un intento. La primera corrida de `fast` falló porque `repository-contracts.test.mjs` fija el hash del texto fuente de ese SQL. No se cambió la expectativa: se revirtió ese archivo. Lo libera D10.
+  - **grading (3):** el listado con un bloqueo elegido en ejecución y el dueño de un trabajo de corrección, leído como valor.
+  - **activities (3) y communication (5):** tipos de fila y el docente como destinatario de una notificación o dueño de una generación, leído como valor.
+  - **foxy (18):** comparaciones en código, ya anotadas en el primer corte.
+- **Bajaron a cero:** home, materials y study. Participation pasó de 6 a 2.
+- **Prueba que dependía de la fecha (divergencia anotada):** el 2026-12-01 `owned-db` falló en `foxy-turn-cancel-budget.test.mjs`, también sobre `main` limpio.
+  - La prueba retrocedía `reserved_at` 25 horas. En las primeras 25 horas de cada mes (hora de Buenos Aires), eso pasa al mes anterior y viola la restricción que ata `period_start` al mes de `reserved_at`.
+  - El barrido sólo mira `expires_at`. Se cambió sólo la preparación: `reserved_at` dos segundos atrás y `expires_at` uno. Las expectativas no cambiaron.
+  - No afecta al producto: en producción `reserved_at` es siempre la hora de la reserva.
+
+Suites sobre `main` `1ae7d07` más el candidato `sha256:5cd434a321a7331e5d28c722e33c8e09e8d3f0f03f72d092db82d95257739fd8`: `fast` 3322/3322, `owned-db` 986/986 y `wrappers` 20/20.

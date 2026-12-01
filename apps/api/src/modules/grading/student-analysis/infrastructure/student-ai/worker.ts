@@ -13,6 +13,8 @@ import { recordObservedCost } from '../../../../../platform/ai/observed-cost.ts'
 import { configurationForJob } from '../../../../../platform/ai/execution-snapshot.ts';
 import { studentSnapshot, sameReferences, type StudentProgress, type StudentSnapshot } from './snapshot.ts';
 import { currentLease, expiredLeases, jobQueueTable } from '../../../../../platform/database/job-queue.ts';
+import { taughtBy, teacherOf } from '../../../../classrooms/public.ts';
+import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
 
 // Recovery and the lease check use the shared primitive; reports are created by an upsert, not claimed (D4).
 const studentReports = jobQueueTable({ table: 'student_ai_reports' });
@@ -69,9 +71,9 @@ export class StudentAiWorker {
   }
   private async run(): Promise<boolean> {
     await this.recover();
-    const fetchMembers = () => this.transaction(tx => tx.query<Member>(`SELECT e.id AS enrollment_id,e.classroom_id,e.student_id,c.teacher_id AS owner_id
+    const fetchMembers = () => this.transaction(tx => tx.query<Member>(`SELECT e.id AS enrollment_id,e.classroom_id,e.student_id,${teacherOf(sql`c`)} AS owner_id
       FROM enrollments e JOIN classrooms c ON c.id=e.classroom_id
-      JOIN users teacher ON teacher.id=c.teacher_id AND teacher.email_verified_at IS NOT NULL
+      JOIN users teacher ON teacher.id=${teacherOf(sql`c`)} AND teacher.email_verified_at IS NOT NULL
       JOIN membership_periods m ON m.enrollment_id=e.id AND m.ended_at IS NULL
       WHERE c.archived_at IS NULL AND e.id>$1::uuid ORDER BY e.id LIMIT 50`, this.cursor));
     let members = await fetchMembers();
@@ -88,10 +90,10 @@ export class StudentAiWorker {
     const [active] = await tx.query<{ count: number; owner_busy: boolean }>(`SELECT count(*)::int AS count,
       COALESCE(bool_or(owner_id=$1::uuid),false) AS owner_busy FROM (${activeAiOwnersSql}) jobs`, member.owner_id);
     if (active!.count >= this.options.configuration.maxConcurrency || active!.owner_busy) return null;
-    const [locked] = await tx.query(`SELECT c.id FROM classrooms c JOIN users teacher ON teacher.id=c.teacher_id
+    const [locked] = await tx.query(`SELECT c.id FROM classrooms c JOIN users teacher ON teacher.id=${teacherOf(sql`c`)}
       AND teacher.email_verified_at IS NOT NULL JOIN enrollments e ON e.classroom_id=c.id
       JOIN membership_periods m ON m.enrollment_id=e.id AND m.ended_at IS NULL
-      WHERE c.id=$1::uuid AND e.id=$2::uuid AND c.teacher_id=$3::uuid AND c.archived_at IS NULL FOR UPDATE OF c`,
+      WHERE c.id=$1::uuid AND e.id=$2::uuid AND ${taughtBy(sql`c`, sql`$3::uuid`, 'active')} FOR UPDATE OF c`,
     member.classroom_id, member.enrollment_id, member.owner_id);
     if (!locked) return null;
     const snapshot = await this.snapshot(tx, member);
@@ -119,10 +121,10 @@ export class StudentAiWorker {
     return job ? { job, evidence: snapshot.evidence } : null;
   }
   private async current(tx: Transaction, job: Job, evidence: StudentAiEvidence): Promise<boolean> {
-    const [member] = await tx.query(`SELECT c.id FROM classrooms c JOIN users teacher ON teacher.id=c.teacher_id
+    const [member] = await tx.query(`SELECT c.id FROM classrooms c JOIN users teacher ON teacher.id=${teacherOf(sql`c`)}
       AND teacher.email_verified_at IS NOT NULL JOIN enrollments e ON e.classroom_id=c.id
       JOIN membership_periods m ON m.enrollment_id=e.id AND m.ended_at IS NULL
-      WHERE c.id=$1::uuid AND c.teacher_id=$2::uuid AND c.archived_at IS NULL AND e.id=$3::uuid
+      WHERE c.id=$1::uuid AND ${taughtBy(sql`c`, sql`$2::uuid`, 'active')} AND e.id=$3::uuid
       AND e.student_id=$4::uuid FOR UPDATE OF c`, job.classroom_id, job.owner_id, job.enrollment_id, job.student_id);
     if (!member) return false;
     const lease = await currentLease<{ reference_map: unknown }>(tx, studentReports, job.id, job.lease_nonce);

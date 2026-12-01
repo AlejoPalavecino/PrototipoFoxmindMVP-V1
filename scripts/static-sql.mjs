@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
  */
 const QUERY = /(?:\.query|\$queryRawUnsafe|\$executeRawUnsafe)$/u;
 const MODULES = ['src/core/contracts/sql-fragment.ts', 'apps/api/src/modules/classrooms/access/application/access-sql.ts'];
-const NAMES = ['sql', 'sqlFragment', 'sqlIdentifier', 'taughtBy', 'taughtClassroomExists', 'taughtClassroomRow'];
+const NAMES = ['sql', 'sqlFragment', 'sqlIdentifier', 'taughtBy', 'taughtClassroomExists', 'taughtClassroomRow', 'teacherOf'];
 
 export async function staticSqlReport(root = process.cwd(), project = 'apps/api/tsconfig.json') {
   const builders = {};

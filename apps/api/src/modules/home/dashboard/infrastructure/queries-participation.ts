@@ -1,7 +1,9 @@
 import type { HomeSql } from './database-types.ts';
 import type { HomeResponse } from '../../../../../../../src/core/domain/home/home.ts';
-export const authorizedRooms = `SELECT c.*, CASE WHEN c.teacher_id=$1::uuid THEN 'teacher' ELSE 'student' END AS role
-  FROM classrooms c WHERE c.teacher_id=$1::uuid OR EXISTS (SELECT 1 FROM enrollments e
+import { taughtBy } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+export const authorizedRooms = sql`SELECT c.*, CASE WHEN ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} THEN 'teacher' ELSE 'student' END AS role
+  FROM classrooms c WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} OR EXISTS (SELECT 1 FROM enrollments e
   JOIN membership_periods mp ON mp.enrollment_id=e.id AND mp.ended_at IS NULL
   WHERE e.classroom_id=c.id AND e.student_id=$1::uuid)`;
 export async function readParticipation(tx: HomeSql, userId: string): Promise<Pick<HomeResponse, 'participation' | 'memberships' | 'setup'>> {

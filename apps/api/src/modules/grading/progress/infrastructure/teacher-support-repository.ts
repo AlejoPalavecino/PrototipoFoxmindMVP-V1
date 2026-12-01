@@ -1,6 +1,6 @@
 import type { TeacherSupportEvidence } from '../../../../../../../src/core/contracts/teacher-support.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
-import { isVerifiedRead } from '../../../classrooms/public.ts';
+import { isVerifiedRead, taughtBy } from '../../../classrooms/public.ts';
 import type { SupportFacts, SupportGrade, TeacherSupportRepository } from '../application/teacher-support.ts';
 import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
 
@@ -27,7 +27,7 @@ function facts(tx: Transaction, teacherId: string, classroomIds: string[], stude
       SELECT e.id AS enrollment_id,c.id AS classroom_id,c.name AS classroom_name,e.student_id,
         u.first_name,u.last_name,c.timezone,($4::timestamptz AT TIME ZONE c.timezone)::date AS today
       FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id JOIN users u ON u.id=e.student_id
-      WHERE c.teacher_id=$1::uuid AND c.archived_at IS NULL
+      WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'active')}
         AND c.id=ANY($2::uuid[]) AND ($3::uuid IS NULL OR e.student_id=$3::uuid)
         AND EXISTS (SELECT 1 FROM membership_periods p WHERE p.enrollment_id=e.id AND p.ended_at IS NULL)
     ), assignments AS MATERIALIZED (

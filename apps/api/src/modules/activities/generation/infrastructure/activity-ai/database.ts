@@ -2,9 +2,10 @@ import type { Actor, Transaction } from '../../../../classrooms/public.ts';
 import type { SqlDatabase } from '../../../../../../../../src/core/contracts/sql.ts';
 type AccessPorts = { database: SqlDatabase; authenticate(tx: Transaction, request: unknown, write: boolean): Promise<string> };
 import type { ClassroomAccess } from '../../../../classrooms/public.ts';
-import { fail, uuid } from '../../../../classrooms/public.ts';
+import { fail, uuid, teacherOf } from '../../../../classrooms/public.ts';
 import type { ActivityAiAccess, ActivityAiOperation, ActivityAiOptions, JobRow } from './contracts.ts';
 import { registerTransactionMode } from '../../../../classrooms/public.ts';
+import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
 
 export function createActivityAiAccess(ports: AccessPorts, classroom: ClassroomAccess['classroom']): ActivityAiAccess {
   function transaction<T>(operation: (tx: Transaction) => Promise<T>): Promise<T> {
@@ -39,7 +40,7 @@ export function authorized<T>(options: ActivityAiOptions, request: unknown, clas
 export async function job(tx: Transaction, classroomId: string, id: string): Promise<JobRow> {
   if (!uuid(id)) return fail('FORBIDDEN');
   const [row] = await tx.query<JobRow>(`SELECT g.* FROM activity_ai_generations g JOIN classrooms c ON c.id=g.classroom_id
-    WHERE g.id=$1::uuid AND g.classroom_id=$2::uuid AND g.owner_id=c.teacher_id FOR UPDATE OF g`, id, classroomId);
+    WHERE g.id=$1::uuid AND g.classroom_id=$2::uuid AND g.owner_id=${teacherOf(sql`c`)} FOR UPDATE OF g`, id, classroomId);
   if (!row) return fail('FORBIDDEN');
   return row;
 }

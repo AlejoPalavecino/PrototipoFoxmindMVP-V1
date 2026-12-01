@@ -39,8 +39,9 @@ test('user cancel of a dispatched chat turn charges the full reserved amount to 
     const after = await monthly.readAiMonthlyBudget(tx, ownerId);
     assert.equal(BigInt(after.consumedMicrousd), reserved);
     assert.equal(after.reservedMicrousd, 0);
-    // Even once the original 24h reservation window has passed, the charge stays.
-    await query("UPDATE ai_monthly_reservations SET reserved_at=statement_timestamp()-interval '25 hours',expires_at=statement_timestamp()-interval '1 hour' WHERE job_id=$1::uuid", turnId);
+    // Even once the original 24h reservation window has passed, the charge stays. Only expires_at decides the sweep;
+    // reserved_at stays in the current budget month, so the test also holds during the first day of a month.
+    await query("UPDATE ai_monthly_reservations SET reserved_at=statement_timestamp()-interval '2 seconds',expires_at=statement_timestamp()-interval '1 second' WHERE job_id=$1::uuid", turnId);
     await monthly.sweepAiMonthlyBudget(tx, null);
     const swept = await monthly.readAiMonthlyBudget(tx, ownerId);
     assert.equal(BigInt(swept.consumedMicrousd), reserved);

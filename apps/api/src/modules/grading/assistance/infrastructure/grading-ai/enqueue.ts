@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Transaction } from '../../../../classrooms/public.ts';
+import { teacherOf } from '../../../../classrooms/public.ts';
+import { sql } from '../../../../../../../../src/core/contracts/sql-fragment.ts';
 
 export interface SubmittedAttempt { classroomId: string; activityId: string; attemptId: string }
 interface EnqueueContext { teacher_id: string; ai_grading_enabled: boolean; ai_grading_rubric: string; ai_grading_epoch: bigint }
@@ -7,7 +9,7 @@ interface EnqueueContext { teacher_id: string; ai_grading_enabled: boolean; ai_g
 /** Invoked within the transaction that transitions the attempt to SUBMITTED. */
 export async function enqueueSubmittedAttemptGradingAi(tx: Transaction, input: SubmittedAttempt, available = true): Promise<boolean> {
   if (!available) return false;
-  const [context] = await tx.query<EnqueueContext>(`SELECT c.teacher_id,c.ai_grading_enabled,c.ai_grading_epoch,a.ai_grading_rubric
+  const [context] = await tx.query<EnqueueContext>(`SELECT ${teacherOf(sql`c`)},c.ai_grading_enabled,c.ai_grading_epoch,a.ai_grading_rubric
     FROM classrooms c JOIN activities a ON a.classroom_id=c.id
     JOIN attempts t ON t.activity_id=a.id
     WHERE c.id=$1::uuid AND a.id=$2::uuid AND t.id=$3::uuid AND t.status='SUBMITTED'

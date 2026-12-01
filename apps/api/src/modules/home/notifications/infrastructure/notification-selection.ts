@@ -1,4 +1,5 @@
 import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
+import { taughtBy } from '../../../classrooms/public.ts';
 export const notificationSelection = sql`SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
   concat(author.first_name,' ',author.last_name) AS "actorName",
   CASE WHEN n.reply_id IS NULL AND p.removed_at IS NULL THEN left(p.body,280)
@@ -11,5 +12,5 @@ export const notificationSelection = sql`SELECT n.id,n.classroom_id AS "classroo
   WHERE n.recipient_id=$1::uuid
     AND n.activity_id IS NULL AND n.attempt_id IS NULL AND n.attempt_grade_id IS NULL
     AND ((n.event_type IN ('WALL_NOTICE','WALL_QUERY') AND n.reply_id IS NULL) OR (n.event_type='WALL_REPLY' AND r.id IS NOT NULL))
-    AND (c.teacher_id=$1::uuid OR EXISTS(SELECT 1 FROM enrollments e JOIN membership_periods m ON m.enrollment_id=e.id
+    AND (${taughtBy(sql`c`, sql`$1::uuid`, 'any')} OR EXISTS(SELECT 1 FROM enrollments e JOIN membership_periods m ON m.enrollment_id=e.id
       WHERE e.classroom_id=c.id AND e.student_id=$1::uuid AND m.ended_at IS NULL))`;

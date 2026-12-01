@@ -1,5 +1,5 @@
 import type { Actor, Transaction } from '../../../classrooms/public.ts';
-import { fail } from '../../../classrooms/public.ts';
+import { fail, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { readWallCursor, signWallCursor, type WallPosition } from './wall-cursor.ts';
 import type { WallPageQuery } from '../../../../../../../src/core/domain/communication/wall.ts';
 
@@ -17,7 +17,7 @@ function view(row: Row, room: Room, actor: Actor) {
     initials: [row.first_name, row.last_name].map(name => [...name.trim()][0] ?? '').join('').toLocaleUpperCase(),
     body: row.removedAt ? null : row.body, createdAt: row.createdAt, editedAt: row.editedAt, removedAt: row.removedAt,
     canEdit: !room.archived_at && !row.removedAt && row.author_id === actor.id,
-    canRemove: !room.archived_at && !row.removedAt && (row.author_id === actor.id || room.teacher_id === actor.id) };
+    canRemove: !room.archived_at && !row.removedAt && (row.author_id === actor.id || isClassroomTeacher(room, actor.id)) };
 }
 function token(key: Buffer, room: string, post: string, direction: 'before' | 'after', row: Row) {
   return signWallCursor(key, { v: 1, kind: 'replies', room, post, direction, position: position(row) });

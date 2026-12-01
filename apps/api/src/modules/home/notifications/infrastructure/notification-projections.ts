@@ -1,4 +1,4 @@
-import { fail, type Transaction } from '../../../classrooms/public.ts';
+import { fail, type Transaction, taughtBy, teacherOf } from '../../../classrooms/public.ts';
 import type { ProjectedNotificationTarget } from '../../../../../../../src/core/contracts/notifications.ts';
 
 import type { AgendaNoticeSource } from '../application/read-port.ts';
@@ -26,9 +26,9 @@ export function notificationProjections(events: SqlFragment) {
     FROM invitations i
     JOIN users recipient ON recipient.id=$1::uuid AND recipient.account_role='student'
       AND recipient.email_verified_at IS NOT NULL AND recipient.email_normalized=i.recipient_email_normalized
-    JOIN classrooms c ON c.id=i.classroom_id JOIN users t ON t.id=c.teacher_id
+    JOIN classrooms c ON c.id=i.classroom_id JOIN users t ON t.id=${teacherOf(sql`c`)}
     WHERE i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.declined_at IS NULL AND i.expires_at>statement_timestamp()
-      AND c.archived_at IS NULL AND c.teacher_id<>recipient.id
+      AND c.archived_at IS NULL AND ${teacherOf(sql`c`)}<>recipient.id
       AND NOT EXISTS (SELECT 1 FROM enrollments e JOIN membership_periods m ON m.enrollment_id=e.id
         WHERE e.classroom_id=c.id AND e.student_id=recipient.id AND (m.ended_at IS NULL OR m.ended_at>=i.issued_at))
     UNION ALL
@@ -36,7 +36,7 @@ export function notificationProjections(events: SqlFragment) {
       c.name,m.joined_at,NULL,
       jsonb_build_object('kind','members','classroomId',c.id)
     FROM membership_periods m JOIN enrollments e ON e.id=m.enrollment_id AND e.classroom_id=m.classroom_id
-    JOIN classrooms c ON c.id=e.classroom_id AND c.teacher_id=$1::uuid
+    JOIN classrooms c ON c.id=e.classroom_id AND ${taughtBy(sql`c`, sql`$1::uuid`, 'any')}
     JOIN users s ON s.id=e.student_id WHERE m.ended_at IS NULL
     UNION ALL
     SELECT 'review-'||s.id,NULL,NULL,'STUDY_REVIEW_REMINDER',NULL,e.title,s.notified_at,s.read_at,
