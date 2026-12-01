@@ -28,7 +28,7 @@ async function candidate(kind, f, query, database, options) {
     await query(`INSERT INTO activity_ai_generations(id,owner_id,classroom_id,unit_id,type,base_revision,request_hash,input_payload,curriculum_snapshot,source_snapshot,schema_version,prompt_version,model)
       VALUES($1,$2,$3,$4,'ASSIGNMENT',0,$5,'{}','{}','[]','activity-proposal-v1','synthetic','synthetic')`,
     id, f.teacherActor, f.rooms.teach.id, f.rooms.teach.unit, 'a'.repeat(64));
-    const { claim } = await import("../../../../../../../../.build/api/apps/api/src/modules/activities/generation/infrastructure/activity-ai/queue.js");
+    const { claim } = await import("../../../../activities/generation/infrastructure/activity-ai/queue.ts");
     return { claim: () => claim({ access: { transaction: operation => database.$transaction(raw => operation({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) })) }, configuration: options }),
       reset: () => query("UPDATE activity_ai_generations SET state='QUEUED',lease_nonce=NULL,lease_until=NULL WHERE id=$1", id) };
   }

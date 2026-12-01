@@ -66,7 +66,7 @@ test('private visual reservation, authorization, quota and database guards', {ti
    const usageResult=await repo.usage({query:async()=>[{used:String(huge)}]},f.other);assert.equal(usageResult.usedBytes,huge);
   });
   await t.test('real Prisma transactions serialize competing quota claims',async()=>{
-   const [{PrismaPg},{PrismaClient}]=await Promise.all([import('@prisma/adapter-pg'),import("../../../../../../../../.build/api/.generated/prisma/client.js")]);
+   const [{PrismaPg},{PrismaClient}]=await Promise.all([import('@prisma/adapter-pg'),import("../../../../../../../../.generated/prisma/client.ts")]);
    const prisma=new PrismaClient({adapter:new PrismaPg({connectionString:databaseUrl,max:4,connectionTimeoutMillis:1000})});
    try{
     const owner=f.teacherActor,conversation=await makeConversation(owner,{kind:'GENERAL'}),used=(await usage(owner)).usedBytes;

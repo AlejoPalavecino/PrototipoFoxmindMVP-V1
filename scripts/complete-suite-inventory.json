@@ -294,6 +294,7 @@
     "tests/bootstrap-composition.test.mjs",
     "tests/request-context-guard.test.mjs",
     "tests/complexity-guard.test.mjs",
+    "tests/test-boundaries-guard.test.mjs",
     "tests/sql-prepare-database.test.mjs",
     "tests/study-linked-classroom-database.test.mjs",
     "tests/web-proxy-transport.test.mjs",

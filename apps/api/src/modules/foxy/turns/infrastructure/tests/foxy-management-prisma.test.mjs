@@ -35,7 +35,7 @@ async function management(x){const {createFoxyPublicationManagementRepository}=a
  const run=(body=input,actor=x.f.teacherActor)=>x.database.$transaction(raw=>repository.discard({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)},actor,x.publication.id,body));return {repository,input,run};}
 
 
-async function prisma(url){const {PrismaService}=await import("../../../../../../../../.build/api/apps/api/src/platform/database/prisma.service.js");return new PrismaService(url);}
+async function prisma(url){const {PrismaService}=await import("../../../../../platform/database/prisma.service.ts");return new PrismaService(url);}
 const tx=raw=>({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)});
 
 test('real Prisma can acquire management lock for discard and replay', {timeout:120000},async()=>{

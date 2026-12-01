@@ -61,7 +61,7 @@ A: la elegibilidad completa va en la consulta de candidatos, con una transacció
 - **Blocker:** none
 
 ### TASK-004 — Especificación del borrado de cuenta
-- **State:** BLOCKED
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
@@ -69,4 +69,4 @@ A: la elegibilidad completa va en la consulta de candidatos, con una transacció
 - **Acceptance:** Documento con qué se borra, qué se anonimiza y qué se conserva, tabla por tabla. Sin código hasta que el usuario lo apruebe.
 - **Scope:** ["docs/engineering/identity/account-deletion.md"]
 - **Evidence:** {"command":"catálogo de una base migrada propia (claves foráneas hacia users y columnas con datos personales); npm run docs:check","result":"especificación publicada con 41 claves foráneas inventariadas y 5 preguntas; sin código","candidate":"documental"}
-- **Blocker:** aprobación del usuario de la [especificación](../../docs/engineering/identity/account-deletion.md) y sus cinco preguntas
+- **Blocker:** none. El usuario respondió las cinco preguntas el 2026-11-30 (ver AGENTS.md) y la implementación siguió en [audit-closure](audit-closure.md), TASK-001 a TASK-003, detrás de una bandera apagada hasta la revisión legal.

@@ -245,6 +245,7 @@
       "tests/bootstrap-composition.test.mjs",
       "tests/request-context-guard.test.mjs",
       "tests/complexity-guard.test.mjs",
+      "tests/test-boundaries-guard.test.mjs",
       "tests/audit-browser-action-observer.test.mjs",
       "tests/audit-ci-execution.test.mjs",
       "tests/audit-ci-runner.test.mjs",

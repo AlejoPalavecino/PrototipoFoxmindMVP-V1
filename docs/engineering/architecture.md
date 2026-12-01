@@ -174,6 +174,8 @@ La capa de aplicación recibe el pedido como `RequestContext` (`src/core/contrac
 
 Ninguna función supera una complejidad ciclomática de 30 (D8). `scripts/complexity.mjs` la cuenta sobre el AST de TypeScript, y las funciones que ya la superaban están congeladas en `scripts/complexity-baseline.json` con su valor actual. Una entrada sólo puede bajar, y sale de la lista al llegar a 30. Lo comprueba `tests/complexity-guard.test.mjs`. La máquina de estados de la carpeta de Estudio vive en `modules/study/domain/folder-status.ts`.
 
+Las pruebas de un módulo importan código fuente y llegan a otros módulos sólo por su `public.ts` (D10). Lo que hoy cruza está congelado por archivo en `scripts/test-boundaries-baseline.json` y sólo puede bajar (`tests/test-boundaries-guard.test.mjs`). Las dos pruebas que arrancan la aplicación Nest siguen sobre el build compilado: el soporte de tipos de Node no compila decoradores.
+
 La bandeja pertenece a `home/notifications`; Muro y otros productores insertan sus avisos dentro de la transacción original. Las rutas HTTP existentes se conservan. La recepción de archivos utiliza un puerto de autorización y vuelve a comprobar la custodia al recibir el cuerpo, sin exponer el store al transporte. Estudio prepara, reserva, revalida, ejecuta fuera de la transacción y aplica el resultado junto con su recibo; cancelación y revocación siguen vigentes.
 
 El frontend y el backend importan las reglas desde su dominio en `src/core/domain`. Los controles de arquitectura comprueban la dirección de estas dependencias y las entradas públicas de cada módulo. La fachada `domain/index.ts` conserva la compatibilidad de sus exportaciones. Los DTO compartidos viven en `src/core/contracts` y el contrato SQL de persistencia se define por separado.

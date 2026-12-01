@@ -6,7 +6,7 @@ import { createStudyAgendaIntegration } from "../../../reviews/infrastructure/ag
 import { createPrivateEventRepository } from "../../../../agenda/events/infrastructure/event-repository.ts";
 import { createStudyReminderRuntime } from "../../../reviews/infrastructure/runtime.ts";
 import pg from 'pg';
-import { createGeminiStudyProvider } from "../../../../../../../../.build/api/apps/api/src/modules/study/generation/infrastructure/providers/study-adapter.js";
+import { createGeminiStudyProvider } from "../../../generation/infrastructure/providers/study-adapter.ts";
 import {GoogleGenAI} from '@google/genai';
 import { office } from '../../../../../../../../tests/p4-fixtures.mjs';
 pg.types.setTypeParser(20,value=>BigInt(value));

@@ -504,3 +504,38 @@ Suites sobre `main` `5b01db5` más el candidato `sha256:f9678844db4b899dddb716fe
 - **Regla:** [complexity-guard](../../tests/complexity-guard.test.mjs) congela en [complexity-baseline](../../scripts/complexity-baseline.json) las 26 funciones que quedan por encima de 30. Además fija las transiciones de la carpeta.
 
 Suites sobre `main` `17ed3d8` más el candidato `sha256:41b7e998ed4fef071891575275906cb48dc0d552941e47bb6b1e7bf049ce2e0c`: `fast` 3337/3337, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-012, segundo corte: pruebas dentro de los límites (D10)
+
+- **Importaciones del build:** de las 16 pruebas de módulo que importaban `.build/`, 14 importan ahora el código fuente. Fueron 642 especificadores: 641 reescritos con un script y uno a mano (el cliente de Prisma generado); la ruta de cada uno se comprobó contra un archivo existente.
+- **Excepción (divergencia anotada):** `foxy-storage-startup-close` y `foxy-provider-composition` arrancan la aplicación Nest. Sus decoradores no los compila el soporte de tipos de Node.
+  - La primera prueba con código fuente falló con `SyntaxError`.
+  - La segunda reemplaza módulos del build para interceptar la composición, así que debe seguir entera sobre el build. Se revirtieron.
+- **Regla:** [test-boundaries](../../scripts/test-boundaries.mjs) lee los especificadores de las pruebas de cada módulo: importaciones estáticas y dinámicas, y `new URL`. Marca dos cosas: el build compilado y los archivos privados de otro módulo.
+  - [test-boundaries-guard](../../tests/test-boundaries-guard.test.mjs) congela los 238 cruces de hoy, en 34 archivos, en [test-boundaries-baseline](../../scripts/test-boundaries-baseline.json). La cuenta sólo puede bajar.
+  - Exige que sólo esas dos pruebas importen el build.
+- **Fuera del alcance:** `tests/` de raíz no es prueba de módulo. Sus importaciones del build siguen como están; la auditoría contaba las 16 de los módulos.
+- **Pruebas:** las 14 convertidas pasan solas sobre el código fuente. Las expectativas no cambiaron.
+
+Suites sobre `main` `2a759d0` más el candidato `sha256:683beecfb25faeba4a21464de6e9d84c81df53dbc3c8f5d01cd85be96ba75477`: `fast` 3339/3339, `owned-db` 986/986 y `wrappers` 20/20.
+
+## Cierre del plan
+
+Las doce tareas del [tablero](../../odd/tasks/audit-closure.md) están en `main`, cada corte con `fast`, `owned-db` y `wrappers` en verde sobre el candidato exacto. No hubo despliegue.
+
+**Pendiente del usuario y límites que se mantienen:**
+
+- **Borrado de cuenta:** está implementado detrás de `ACCOUNT_DELETION_ENABLED`, apagada, hasta la revisión legal. No hay capturas reales de su pantalla.
+- **Migraciones nuevas:** `202611300001_account_deletion` y `202611300002_study_linked_classroom` llegan al entorno local del usuario sólo cuando él corre `local:up`.
+- **Líneas base congeladas que sólo pueden bajar:**
+  - acceso de aula: 38 usos de `teacher_id` fuera de classrooms;
+  - complejidad: 26 funciones por encima de 30;
+  - cruces de las pruebas de módulo: 238, en 34 archivos;
+  - errores que extienden `Error` directamente: 14;
+  - consultas no estáticas: 100;
+  - ciclos de vida con temporizador en `bootstrap`: 4.
+- **Tipos de fila generados:** sólo los usa identidad. El SQL fijo de todos los módulos está cubierto por `PREPARE`.
+- **`tests/` de raíz:** sigue importando el build compilado. D10 cubría las pruebas de módulo.
+- **Puertos de dominio:** los de unidad de trabajo de `src/core/domain` conservan `request: unknown`.
+
+**Primer paso pendiente:** que el usuario corra `npm run local:up` para aplicar las migraciones en su entorno y que decida cuándo hacer la revisión legal del borrado de cuenta.

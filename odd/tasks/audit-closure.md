@@ -206,12 +206,12 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-012 — D8 y D10: complejidad acotada y pruebas dentro de los límites
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-011
 - **Owner:** orchestrator
 - **Requirements:** REQ-011, REQ-012
 - **Verification:** regla de complejidad y de límites de pruebas con línea base; pruebas actuales en verde
 - **Acceptance:** `runStudy`, `foxyRoute` y la máquina de estados de la carpeta refactorizados; 16 pruebas importan código fuente.
 - **Scope:** ["src/core/domain/study/", "apps/api/src/", "tests/", "scripts/"]
-- **Evidence:** pending
+- **Evidence:** dos commits en el registro (D8 y D10). Divergencia anotada: 14 de las 16 pruebas importan código fuente; las dos que arrancan Nest siguen sobre el build.
 - **Blocker:** none
