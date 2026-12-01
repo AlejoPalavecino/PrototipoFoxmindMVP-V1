@@ -11,10 +11,11 @@ import { fail } from '../../../classrooms/public.ts';
 
 import type { ActivityRow } from '../../../activities/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 
 
-function capability(request: unknown) {
+function capability(request: RequestContext) {
   const headers = (request as {headers?: Record<string, string | string[] | undefined>}).headers;
   return editorCapability(headers?.['x-attempt-editor'], headers?.['x-attempt-epoch']);
 }
@@ -30,7 +31,7 @@ export class QuestionnaireAttemptService {
     return this.repository.questionnaireUnanswered(tx, activityId, attemptId);
   }
 
-  saveAttemptAnswer(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  saveAttemptAnswer(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const answer = draftAnswer(input), expected = revision((input as { revision: unknown }).revision), editor = capability(request);
     return this.run(request, true, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, true);
@@ -48,7 +49,7 @@ export class QuestionnaireAttemptService {
     });
   }
 
-  submitQuestionnaireAttempt(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  submitQuestionnaireAttempt(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const receivedAt = this.repository.submissionReceipt(request);
     const body = exactActivityObject(input, ['revision', 'confirm', 'confirmIncomplete']);
     const expected = revision(body.revision), editor = capability(request);
@@ -77,7 +78,7 @@ export interface QuestionnaireAttemptsRepository {
  activityEvent: (tx: Transaction, classroomId: string, activityId: string, event: import('../../attempts/public.ts').ActivityEvent, recipient?: string | null, attemptId?: string | null) => Promise<void>;
  questionnaireUnanswered: (tx: Transaction, activityId: string, attemptId: string) => Promise<number>;
  enqueueSubmittedAttemptGradingAi: (tx: Transaction, target: {classroomId: string; activityId: string; attemptId: string}, available: boolean) => Promise<boolean>;
- submissionReceipt: (request: unknown) => Date;
+ submissionReceipt: (request: RequestContext) => Date;
  question(tx: Transaction, input: { questionId: string; activityId: string }): Promise<(AnswerQuestion)[]>;
  saveAnswer(tx: Transaction, input: { id: string; attemptId: string; activityId: string; questionId: string; text: string | null }): Promise<({ id: string; saved_at: Date })[]>;
  deleteSelections(tx: Transaction, input: { answerId: string }): Promise<({ option_id: string })[]>;

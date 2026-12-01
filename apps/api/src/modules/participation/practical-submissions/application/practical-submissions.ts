@@ -13,10 +13,11 @@ import { revision } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 
 import type { FileRow } from '../../../files/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 
 
-function capability(request: unknown) {
+function capability(request: RequestContext) {
   const headers = (request as {headers?: Record<string,string|string[]|undefined>}).headers;
   return editorCapability(headers?.['x-attempt-editor'], headers?.['x-attempt-epoch']);
 }
@@ -33,7 +34,7 @@ export class PracticalSubmissionService {
   private async attachmentViews(tx: Transaction, attemptId: string, draft: boolean) {
     return this.repository.practicalAttachments(tx, attemptId, draft);
   }
-  savePracticalResponse(request:unknown,classroomId:string,attemptId:string,input:unknown){
+  savePracticalResponse(request: RequestContext,classroomId:string,attemptId:string,input:unknown){
     const body=exactActivityObject(input,['revision','text']),expected=revision(body.revision),editor=capability(request);
     if(typeof body.text!=='string'||[...body.text].length>5000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(body.text))return fail('INVALID_INPUT');
     return this.run(request,true,async(tx,actor)=>{
@@ -45,7 +46,7 @@ export class PracticalSubmissionService {
     });
   }
 
-  removeAttemptAttachment(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  removeAttemptAttachment(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision','fileId']), expected = revision(body.revision), editor = capability(request);
     if (!uuid(body.fileId)) return fail('INVALID_INPUT');
     return this.run(request, true, async (tx, actor) => {
@@ -69,7 +70,7 @@ export class PracticalSubmissionService {
     });
   }
 
-  submitPracticalAttempt(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  submitPracticalAttempt(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const receivedAt = this.repository.submissionReceipt(request);
     const body = exactActivityObject(input, ['revision','confirm']), expected = revision(body.revision), editor = capability(request);
     if (body.confirm !== true) return fail('INVALID_INPUT');
@@ -102,7 +103,7 @@ export class PracticalSubmissionService {
     });
   }
 
-  assignmentSubmissions(request: unknown, classroomId: string, activityId: string) {
+  assignmentSubmissions(request: RequestContext, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, false, true);
       const activity = await this.activity(tx, classroomId, activityId);
@@ -112,7 +113,7 @@ export class PracticalSubmissionService {
     });
   }
 
-  assignmentSubmission(request: unknown, classroomId: string, attemptId: string) {
+  assignmentSubmission(request: RequestContext, classroomId: string, attemptId: string) {
     return this.run(request, false, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, false, true);
       if (!uuid(attemptId)) return fail('FORBIDDEN');
@@ -127,7 +128,7 @@ export interface PracticalSubmissionsRepository {
  assertAttemptWrite: QuestionnaireAttemptsRepository['assertAttemptWrite'];
  activityEvent: QuestionnaireAttemptsRepository['activityEvent'];
  practicalAttachments: ActivitySessionRepository['practicalAttachments'];
- submissionReceipt: (request: unknown) => Date;
+ submissionReceipt: (request: RequestContext) => Date;
  enqueueSubmittedAttemptGradingAi: QuestionnaireAttemptsRepository['enqueueSubmittedAttemptGradingAi'];
  requireReady(file: import('../../../files/public.ts').FileRow): void;
 saveResponse(tx: Transaction, input: { attemptId: string; text: string | null }): Promise<({ id: string })[]>;

@@ -12,6 +12,7 @@ import { fail, uuid } from '../../../classrooms/public.ts';
 
 import type { AttemptRow, Obligation } from '../../attempts/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 interface HistoryRow {
   id: string; number: number; status: 'DRAFT' | 'SUBMITTED'; openedAt: Date; submittedAt: Date | null;
@@ -39,7 +40,7 @@ export class ActivityHistoryService {
     return this.repository.history(tx, { classroomId: classroomId, activityId: activityId, studentId: studentId });
   }
 
-  activityHistory(request: unknown, classroomId: string, activityId: string) {
+  activityHistory(request: RequestContext, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       if (isClassroomTeacher(room, actor.id)) return fail('FORBIDDEN');
@@ -53,7 +54,7 @@ export class ActivityHistoryService {
     });
   }
 
-  activitySubmissions(request: unknown, classroomId: string, activityId: string) {
+  activitySubmissions(request: RequestContext, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, true);
       const activity = await this.activity(tx, classroomId, activityId);
@@ -68,7 +69,7 @@ export class ActivityHistoryService {
     });
   }
 
-  activityAttempt(request: unknown, classroomId: string, attemptId: string) {
+  activityAttempt(request: RequestContext, classroomId: string, attemptId: string) {
     if (!uuid(attemptId)) return fail('FORBIDDEN');
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId), teacher = isClassroomTeacher(room, actor.id);
@@ -83,7 +84,7 @@ export class ActivityHistoryService {
     });
   }
 
-  reopenActivity(request: unknown, classroomId: string, activityId: string, input: unknown) {
+  reopenActivity(request: RequestContext, classroomId: string, activityId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision', 'studentId', 'deadline', 'confirm']);
     const expected = revision(body.revision);
     if (!uuid(body.studentId) || body.confirm !== true) return fail('INVALID_INPUT');

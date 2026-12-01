@@ -243,6 +243,7 @@
       "tests/core-domain-purity.test.mjs",
       "tests/shared-primitives-guard.test.mjs",
       "tests/bootstrap-composition.test.mjs",
+      "tests/request-context-guard.test.mjs",
       "tests/audit-browser-action-observer.test.mjs",
       "tests/audit-ci-execution.test.mjs",
       "tests/audit-ci-runner.test.mjs",

@@ -1,6 +1,8 @@
+import type { RequestContext } from './request-context.ts';
+
 /** Technical dispatch only; no framework, backend service or persisted data is exposed. */
 export interface AcademicRouteContext {
-  request: unknown;
+  request: RequestContext;
   method: string;
   path: string[];
   body: unknown;

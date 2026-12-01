@@ -455,3 +455,17 @@ Suites sobre `main` `e593bf0` más el candidato `sha256:be47455c65662c4bdd966bef
 - **Lo que queda (congelado en la prueba):** los temporizadores del flujo de cuota de IA, la recuperación de Foxy, la purga de identidad y el correo de identidad.
 
 Suites sobre `main` `6a504fd` más el candidato `sha256:183bdfc5a51db3f4f608a944cdba5e9f2da7908881390f5ae387c88aa643abf6`: `fast` 3332/3332, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-011, primer corte: `RequestContext` y los pedidos sin tablas laterales (D7)
+
+- **[request-context](../../src/core/contracts/request-context.ts):** `RequestContext` es el pedido tal como lo recibe la capa de aplicación.
+  - La unidad de trabajo sigue autenticándolo dentro de su transacción.
+  - Lo que el transporte sabe del pedido viaja en él como campo tipado, con símbolos propios: la hora de recepción de la entrega y la cuenta admitida.
+- **Sin `WeakMap` sobre el pedido:**
+  - `submission-receipt.ts` guarda la hora en `SUBMISSION_RECEIVED_AT` del propio pedido. La primera captura sigue ganando.
+  - `files-host.ts` guarda la cuenta admitida en `ADMITTED_ACCOUNT`.
+- **Contrato de rutas académicas:** `AcademicRouteContext.request` pasa a `RequestContext`.
+- **Participación:** sus 35 `request: unknown` de la capa de aplicación pasan a `RequestContext`.
+- **Regla:** [request-context-guard](../../tests/request-context-guard.test.mjs) congela por módulo los `request: unknown` que quedan en la capa de aplicación y prohíbe que vuelvan los `WeakMap` de esos dos archivos.
+
+Suites sobre `main` `0447886` más el candidato `sha256:e41fa3edaf23b8c66562729b487d93036db69ab65a945c589c0f5494c32e8fe1`: `fast` 3334/3334, `owned-db` 986/986 y `wrappers` 20/20.

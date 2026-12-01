@@ -16,6 +16,7 @@ import type { FileService } from '../modules/files/custody/infrastructure/servic
 import type { FileCleanupWorker } from '../modules/files/custody/infrastructure/cleanup-worker.ts';
 import { FileIdentityError } from '../modules/files/custody/infrastructure/store.ts';
 import { sendJson } from '../platform/http/json-response.ts';
+import { ADMITTED_ACCOUNT, type RequestContext } from '../../../../src/core/contracts/request-context.ts';
 
 /** No admission or lifetime writes: every invocation uses exactly the caller-owned transaction. */
 export function createIdentityFileAccess(security: IdentityConfiguration, authorizeAttemptWrite?: AttemptWriteAuthorizer) {
@@ -36,9 +37,8 @@ export function createIdentityFileAccess(security: IdentityConfiguration, author
 
 /** Express owns the mount prefix. The same IncomingMessage and unread binary stream enter the file handler. */
 export function installFilesTransport(app: Pick<INestApplication, 'use'>, runtime: IdentityRuntime, service: FileService, transfers: TransferGate = createTransferGate()): void {
-  // The account authenticated here owns the request's transfer slot.
-  const owners = new WeakMap<IncomingMessage, string>();
-  const files = createFilesHandler(service, { gate: transfers, owner: request => owners.get(request), idleMs: TRANSFER_IDLE_MS });
+  // The account authenticated here owns the request's transfer slot; it travels on the request itself (D7).
+  const files = createFilesHandler(service, { gate: transfers, owner: request => (request as RequestContext)[ADMITTED_ACCOUNT], idleMs: TRANSFER_IDLE_MS });
   app.use('/api/v1', (request: IncomingMessage, response: ServerResponse, next: () => void) => {
     const path = request.url?.split('?')[0];
     if (path !== '/files' && !path?.startsWith('/files/')) { next(); return; }
@@ -48,7 +48,7 @@ export function installFilesTransport(app: Pick<INestApplication, 'use'>, runtim
     response.setHeader('X-Request-Id', requestId);
     void (async () => {
       const context = (await admitRequest(runtime, request, response))!;
-      owners.set(request, context.user.id);
+      (request as RequestContext)[ADMITTED_ACCOUNT] = context.user.id;
       files(request, response, next);
     })().catch(error => {
       const safe = publicIdentityError(error);

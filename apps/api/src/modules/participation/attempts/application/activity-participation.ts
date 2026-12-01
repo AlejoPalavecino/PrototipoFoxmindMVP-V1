@@ -14,6 +14,7 @@ import type { Transaction } from '../../../classrooms/public.ts';
 
 export { resolveAttemptContext, assertAttemptWrite } from './attempt-access.ts';
 import { type AttemptRow, type Obligation } from './attempt-access.ts';
+import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 export type { AttemptRow } from './attempt-access.ts';
 
 export class ActivityParticipationService {
@@ -33,7 +34,7 @@ export class ActivityParticipationService {
     return row ?? null;
   }
 
-  activitySession(request: unknown, classroomId: string, activityId: string) {
+  activitySession(request: RequestContext, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       if (isClassroomTeacher(room, actor.id)) return fail('FORBIDDEN');
@@ -46,7 +47,7 @@ export class ActivityParticipationService {
     });
   }
 
-  startActivity(request: unknown, classroomId: string, activityId: string, input: unknown) {
+  startActivity(request: RequestContext, classroomId: string, activityId: string, input: unknown) {
     exactActivityObject(input, []);
     return this.run(request, true, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, true);
@@ -73,7 +74,7 @@ export class ActivityParticipationService {
     });
   }
 
-  transferAttemptEditor(request: unknown, classroomId: string, attemptId: string, input: unknown) {
+  transferAttemptEditor(request: RequestContext, classroomId: string, attemptId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision']), expected = revision(body.revision);
     return this.run(request, true, async (tx, actor) => {
       await this.classroom(tx, actor, classroomId, true);
@@ -90,7 +91,7 @@ export class ActivityParticipationService {
     });
   }
 
-  activityEligibility(request: unknown, classroomId: string, activityId: string) {
+  activityEligibility(request: RequestContext, classroomId: string, activityId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, false, true);
       const activity = await this.activity(tx, classroomId, activityId);
@@ -99,7 +100,7 @@ export class ActivityParticipationService {
     });
   }
 
-  authorizeFirstSubmission(request: unknown, classroomId: string, activityId: string, input: unknown) {
+  authorizeFirstSubmission(request: RequestContext, classroomId: string, activityId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision', 'studentId', 'deadline']), expected = revision(body.revision);
     if (!uuid(body.studentId)) return fail('INVALID_INPUT');
     return this.run(request, true, async (tx, actor) => {
