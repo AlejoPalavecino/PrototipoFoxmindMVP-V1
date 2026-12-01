@@ -539,3 +539,5 @@ Las doce tareas del [tablero](../../odd/tasks/audit-closure.md) están en `main`
 - **Puertos de dominio:** los de unidad de trabajo de `src/core/domain` conservan `request: unknown`.
 
 **Primer paso pendiente:** que el usuario corra `npm run local:up` para aplicar las migraciones en su entorno y que decida cuándo hacer la revisión legal del borrado de cuenta.
+
+**Enlace corregido después del cierre.** `npm run docs:check` encontró un enlace roto en `docs/engineering/study/README.md`: apuntaba a la ruta vieja de la integración con Agenda, movida en D6. Se corrigió en un commit sólo de documentación. `docs:check` quedó con 0 problemas en 1370 enlaces. El código no cambió, así que siguen valiendo las suites del corte D10.
