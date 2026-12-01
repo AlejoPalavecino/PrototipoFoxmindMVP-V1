@@ -5,7 +5,8 @@ import { createStudyService } from '../../../folders/application/service.ts';
 import { createStudentUnitOfWork } from '../../../folders/infrastructure/unit-of-work.ts';
 import { createFolderRepository } from '../../../folders/infrastructure/folder-repository.ts';
 import type { FolderRow, StudyDatabase, StudySource } from '../../../application/contracts.ts';
-import { executeStudy, type StudyInput, type StudyResult } from '../../../../../../../../src/core/domain/study/engine.ts';
+import { type StudyInput, type StudyResult } from '../../../../../../../../src/core/domain/study/engine.ts';
+import { executeStudy } from '../study-engine.ts';
 
 function deferred<T>() {
   let resolve!: (value: T) => void, reject!: (reason: unknown) => void;

@@ -27,7 +27,7 @@ function fixture(t) {
     '../modules/files/custody/infrastructure/chat-attachment-service.ts': { createChatAttachmentService(options) { captures.attachments = options; return attachments; } },
     './study-agenda-integration.ts': { createStudyAgendaIntegration() { return agenda; } },
     '../modules/study/reviews/infrastructure/runtime.ts': { createStudyReminderRuntime(options) { captures.reminders = options; return reminders; } },
-    '../../../../src/core/domain/study/engine.ts': {
+    '../modules/study/generation/application/study-engine.ts': {
       executeStudy(input, provider) { return provider.generate(input); },
       generateDevelopmentFeedback(practice, answers, sources, provider) { return provider.generate({ practice, answers, sources }); },
     },

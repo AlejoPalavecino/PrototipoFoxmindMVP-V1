@@ -404,3 +404,18 @@ Suites sobre `main` `1ae7d07` más el candidato `sha256:5cd434a321a7331e5d28c722
 - **Regla:** [json-body-reader](../../tests/json-body-reader.test.mjs) prueba cada fallo del lector. También rechaza que una capa `presentation` o `bootstrap` lea bytes por su cuenta, salvo los dos lectores binarios de subidas. Con el código anterior, listaba cinco lectores de más.
 
 Suites sobre `main` `f78b168` más el candidato `sha256:dcaad69626beaff37013e06faa5dc9c362756fe27dbe87c417a1cde78f864500`: `fast` 3325/3325, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-010, segundo corte: el dominio de Estudio sin prompt ni proveedor (D9)
+
+- **[study-engine](../../apps/api/src/modules/study/generation/application/study-engine.ts):** recibe `executeStudy`, `runStudy`, `generateDevelopmentFeedback` y el puerto `StudyProvider`. El texto se movió sin cambios.
+- **`pedagogy.ts`:** es texto de prompt, así que pasó de `src/core/domain/study` a la misma capa de aplicación.
+- **El dominio conserva:**
+  - las formas;
+  - la validación de lo que devuelve el modelo, exportada con nombres propios (`studyText`, `parseStudyPractice`…);
+  - el puntaje, la evidencia y el plan de examen;
+  - el tipo `StudyDevelopmentFeedback`, que ahora usa el dominio del módulo en lugar de derivarlo de la función.
+- **Pruebas:** siete cambiaron sólo su `import` a la nueva ruta. `study-runtime` reemplaza el módulo por su ruta nueva. `architecture-host` sigue prohibiendo que la raíz importe el motor, ahora en su ruta nueva. Ninguna expectativa cambió.
+- **Regla:** [core-domain-purity](../../tests/core-domain-purity.test.mjs) rechaza en `src/core/domain` las funciones asíncronas, los puertos `*Provider` y las llamadas a `.generate(`. Con el código anterior marcaba `StudyProvider` y dos funciones asíncronas del motor.
+- **Incidente local, sin efecto en el resultado:** al comprobar la regla contra el código anterior, un `git stash` guardó por error el cambio del motor. Se restauró desde ese mismo stash antes de compilar y de correr las suites.
+
+Suites sobre `main` `786248a` más el candidato `sha256:29baba94af4a90d151284b37cfa0a4fd94dc848634e898a2323fbcfb3fd71c55`: `fast` 3326/3326, `owned-db` 986/986 y `wrappers` 20/20.

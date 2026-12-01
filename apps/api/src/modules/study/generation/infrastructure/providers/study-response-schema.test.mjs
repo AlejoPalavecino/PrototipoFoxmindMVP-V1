@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { studySchemaFor } from './study-response-schema.ts';
 import { createGeminiStudyProvider } from './study-adapter.ts';
-import { executeStudy } from '../../../../../../../../src/core/domain/study/engine.ts';
+import { executeStudy } from '../../application/study-engine.ts';
 
 test('schema identifiers and quantity come from structured authorized context', () => {
   const context = { topics: [{ id: 'topic' }], sources: [{ id: 'file', version: 'v1' }], questionCount: 3 };

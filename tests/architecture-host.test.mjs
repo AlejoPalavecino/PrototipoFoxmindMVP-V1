@@ -13,7 +13,7 @@ test('S1 root delegates Study runtime composition/lifecycle instead of owning it
   const imports = rootSource.statements.filter(ts.isImportDeclaration).map(node => node.moduleSpecifier.text);
   assert.ok(imports.includes('./study-runtime.ts'));
   for (const implementation of ['./study-composition.ts', './study-file-integration.ts', './study-agenda-integration.ts',
-    '../modules/study/reviews/infrastructure/runtime.ts', '../../../../src/core/domain/study/engine.ts',
+    '../modules/study/reviews/infrastructure/runtime.ts', '../modules/study/generation/application/study-engine.ts',
     '../modules/study/generation/infrastructure/providers/study-adapter.ts', '../modules/files/custody/infrastructure/chat-attachment-service.ts']) {
     assert.ok(!imports.includes(implementation), `root must not own ${implementation}`);
   }

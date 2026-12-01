@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { executeStudy, publicPractice, finalizePractice, topicEvidence, planExam, generateDevelopmentFeedback } from "../../../../../../../src/core/domain/study/engine.ts";
+import { publicPractice, finalizePractice, topicEvidence, planExam } from '../../../../../../../src/core/domain/study/engine.ts';
+import { executeStudy, generateDevelopmentFeedback } from './study-engine.ts';
 
 const sources = [{ id: 's1', version: 'v1', title: 'Biología', text: 'Las células poseen membrana.' }];
 const topics = [{ id: 't1', title: 'Célula' }];

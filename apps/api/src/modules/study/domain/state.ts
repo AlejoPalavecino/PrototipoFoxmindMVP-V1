@@ -1,4 +1,4 @@
-import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, generateDevelopmentFeedback } from '../../../../../../src/core/domain/study/engine.ts';
+import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, StudyDevelopmentFeedback } from '../../../../../../src/core/domain/study/engine.ts';
 import type { FolderFields } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyReviewRequest } from '../../../../../../src/core/domain/study/review.ts';
 import { studyFolderProgress, type StudyFolderProgress, type StudyScoreRow, type StudyTopicRef } from '../../../../../../src/core/domain/study/progress.ts';
@@ -76,11 +76,11 @@ export type StoredStudyPractice = {
     sourceRefs: SourceRef[]; privatePractice: StudyPractice; answers: StudyAnswers;
     conversationId?: string; previousPracticeId?: string; attemptNumber?: number;
     confirmedQuestionIds?: string[];
-    result?: PracticeResult; feedback?: Awaited<ReturnType<typeof generateDevelopmentFeedback>> | { status: 'PENDING' };
+    result?: PracticeResult; feedback?: StudyDevelopmentFeedback | { status: 'PENDING' };
     finalizedAt?: string;
 };
 export type StudyFeedbackInput = { practice: StudyPractice; answers: StudyAnswers; sources: StudySource[]; history?: StudyInput['history'] };
-export type StudyFeedbackResult = Awaited<ReturnType<typeof generateDevelopmentFeedback>>;
+export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** Known fields of persisted v1 records; optional turn IDs preserve earlier valid history. */
 export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[];
     attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string };

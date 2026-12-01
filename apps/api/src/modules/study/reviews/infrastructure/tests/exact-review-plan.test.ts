@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { executeStudy, planExam } from '../../../../../../../../src/core/domain/study/engine.ts';
+import { planExam } from '../../../../../../../../src/core/domain/study/engine.ts';
+import { executeStudy } from '../../../generation/application/study-engine.ts';
 import { createStudyService } from '../../../folders/application/service.ts';
 import { createStudentUnitOfWork } from '../../../folders/infrastructure/unit-of-work.ts';
 import { createFolderRepository } from '../../../folders/infrastructure/folder-repository.ts';

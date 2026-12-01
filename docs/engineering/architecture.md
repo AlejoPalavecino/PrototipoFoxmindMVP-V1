@@ -168,7 +168,7 @@ El frontend y el backend importan las reglas desde su dominio en `src/core/domai
 
 La [verificación de integración](../verification/refactor-integration.json) reúne la evidencia del backend por capacidades y el frontend por casos de uso. El [mapa de archivos](../verification/backend-capabilities-map.json) conserva las rutas y huellas del refactor original.
 
-Estudio conserva motor neutral en `src/core/domain/study/engine.ts`, casos de uso en `modules/study/application` y cargas/avisos en su infraestructura/presentación. `bootstrap/study-file-integration.ts` y `bootstrap/study-agenda-integration.ts` conectan las capacidades sin conceder permisos docentes. Ver [Estudio](study/README.md) y [frontend](frontend/README.md).
+Estudio conserva sus reglas sin E/S en `src/core/domain/study/engine.ts` (formas, validación de la respuesta del modelo, puntaje y plan de examen); el prompt y la llamada al proveedor están en `modules/study/generation/application/study-engine.ts` (D9). `src/core/domain` no tiene funciones asíncronas, puertos de proveedor ni llamadas a `.generate(`, lo que comprueba `tests/core-domain-purity.test.mjs`. Los casos de uso están en `modules/study/application` y cargas/avisos en su infraestructura/presentación. `bootstrap/study-file-integration.ts` y `bootstrap/study-agenda-integration.ts` conectan las capacidades sin conceder permisos docentes. Ver [Estudio](study/README.md) y [frontend](frontend/README.md).
 
 ## Patrones en dependencias reales
 

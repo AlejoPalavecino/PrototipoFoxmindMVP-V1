@@ -12,8 +12,8 @@ import { inspectContent } from '../modules/files/custody/infrastructure/content.
 import { createChatAttachmentService } from '../modules/files/custody/infrastructure/chat-attachment-service.ts';
 import { createStudyAgendaIntegration } from './study-agenda-integration.ts';
 import { createStudyReminderRuntime } from '../modules/study/reviews/infrastructure/runtime.ts';
-import { executeStudy, generateDevelopmentFeedback } from '../../../../src/core/domain/study/engine.ts';
-import type { StudyProvider } from '../../../../src/core/domain/study/engine.ts';
+import { executeStudy, generateDevelopmentFeedback } from '../modules/study/generation/application/study-engine.ts';
+import type { StudyProvider } from '../modules/study/generation/application/study-engine.ts';
 import { createGeminiStudyProvider } from '../modules/study/generation/infrastructure/providers/study-adapter.ts';
 import { createStudyChatPreviews } from '../modules/study/generation/infrastructure/study-chat-previews.ts';
 import { admitRequest } from './http-admission.ts';
