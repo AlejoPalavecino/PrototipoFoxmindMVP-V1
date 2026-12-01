@@ -3,6 +3,7 @@ import { agendaId, agendaRevision } from '../../../../../../src/core/domain/agen
 import { parseCreateFoxyConversation, parseSendFoxyMessage } from '../../../../../../src/core/domain/foxy/validation.ts';
 import { parseStartFoxyVisual } from '../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { strictObject } from '../../../../../../src/core/domain/curriculum/plan.ts';
+import { JsonBodyError, readJsonBody, type JsonBodyPolicy } from '../../../platform/http/json-body.ts';
 function invalid(): never { throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }); }
 export function query(url: URL, allowed: string[]): Record<string, string> {
   const result: Record<string, string> = Object.create(null);
@@ -29,27 +30,14 @@ export function cursor(value: string | undefined): unknown {
   } catch { return invalid(); }
 }
 export function body(request: IncomingMessage): Promise<unknown> {
-  if (!/^application\/json(?:\s*;\s*charset=utf-8)?\s*$/iu.test(request.headers['content-type'] ?? '')
-    || request.headers['content-encoding'] !== undefined) return Promise.reject(Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }));
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = []; let size = 0, settled = false;
-    const finish = (code?: string) => {
-      if (settled) return;
-      settled = true; clearTimeout(timer);
-      request.off('data', data); request.off('end', end); request.off('aborted', abort); request.off('error', abort);
-      if (code) { request.resume(); reject(Object.assign(new Error(code), { code })); return; }
-      try { resolve(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))); }
-      catch { reject(Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' })); }
-    };
-    const data = (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > 1048576) finish('PAYLOAD_TOO_LARGE'); else chunks.push(chunk);
-    };
-    const end = () => finish(), abort = () => finish('INVALID_INPUT');
-    const timer = setTimeout(() => finish('SERVICE_UNAVAILABLE'), 10000);
-    request.on('data', data); request.once('end', end); request.once('aborted', abort); request.once('error', abort);
+  return readJsonBody(request, FOXY_BODY).catch((error: unknown) => {
+    const failure = error instanceof JsonBodyError ? error.failure : 'aborted';
+    const code = failure === 'too-large' ? 'PAYLOAD_TOO_LARGE' : failure === 'timeout' ? 'SERVICE_UNAVAILABLE' : 'INVALID_INPUT';
+    throw Object.assign(new Error(code), { code });
   });
 }
+const FOXY_BODY: JsonBodyPolicy = { limit: 1048576, mediaType: /^application\/json(?:\s*;\s*charset=utf-8)?\s*$/iu,
+  rejectEncoding: true, drainRejectedMediaType: false, strictUtf8: true, timeoutMs: 10000, afterFailure: 'resume' };
 export const id = agendaId;
 export function create(value: unknown) { return parseCreateFoxyConversation(value); }
 export function rename(value: unknown) {

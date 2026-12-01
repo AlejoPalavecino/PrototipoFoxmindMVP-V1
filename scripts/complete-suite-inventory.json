@@ -288,6 +288,7 @@
     "tests/row-types-database.test.mjs",
     "tests/sql-interpolation-guard.test.mjs",
     "tests/classroom-access-sql-guard.test.mjs",
+    "tests/json-body-reader.test.mjs",
     "tests/sql-prepare-database.test.mjs",
     "tests/study-linked-classroom-database.test.mjs",
     "tests/web-proxy-transport.test.mjs",

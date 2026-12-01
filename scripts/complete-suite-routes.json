@@ -239,6 +239,7 @@
       "tests/migration-rules.test.mjs",
       "tests/sql-interpolation-guard.test.mjs",
       "tests/classroom-access-sql-guard.test.mjs",
+      "tests/json-body-reader.test.mjs",
       "tests/audit-browser-action-observer.test.mjs",
       "tests/audit-ci-execution.test.mjs",
       "tests/audit-ci-runner.test.mjs",

@@ -4,20 +4,17 @@ import { studyFail, studyObject } from '../../../../../../../src/core/domain/stu
 import type { StudyService } from '../application/service.ts';
 import type { SharedStudyStrategyService } from '../../strategies/public.ts';
 import { publicError, sendJson } from '../../../../platform/http/json-response.ts';
+import { JsonBodyError, readJsonBody, type JsonBodyPolicy } from '../../../../platform/http/json-body.ts';
 type StudyHttpService = StudyService & { sharedStrategy: SharedStudyStrategyService };
-async function body(request: IncomingMessage, limit = 512 * 1024) { let bytes = 0; const chunks: Buffer[] = []; for await (const chunk of request) {
-    const b = Buffer.from(chunk);
-    bytes += b.length;
-    if (bytes > limit)
-        studyFail('PAYLOAD_TOO_LARGE');
-    chunks.push(b);
-} if (!(request.headers['content-type'] ?? '').toLowerCase().startsWith('application/json'))
-    studyFail('INVALID_INPUT'); try {
-    return studyObject(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+async function body(request: IncomingMessage, limit = 512 * 1024) {
+  const value = await readJsonBody(request, { ...STUDY_BODY, limit }).catch((error: unknown) => {
+    if (!(error instanceof JsonBodyError) || error.failure === 'aborted' || error.failure === 'timeout') throw error;
+    return studyFail(error.failure === 'too-large' ? 'PAYLOAD_TOO_LARGE' : 'INVALID_INPUT');
+  });
+  return studyObject(value);
 }
-catch {
-    studyFail('INVALID_INPUT');
-} }
+const STUDY_BODY: JsonBodyPolicy = { limit: 512 * 1024, mediaType: /^application\/json/i, rejectEncoding: false,
+  drainRejectedMediaType: true, strictUtf8: false, timeoutMs: null, afterFailure: 'resume' };
 const statuses: Record<string, number> = { AUTH_REQUIRED: 401, EMAIL_VERIFICATION_REQUIRED: 403, FORBIDDEN: 403, CSRF_INVALID: 403, ORIGIN_NOT_ALLOWED: 403, RATE_LIMITED: 429, INVALID_INPUT: 400, AI_INPUT_LIMIT:400, PAYLOAD_TOO_LARGE: 413, CONFLICT: 409, FILE_NOT_READY: 409, QUOTA_EXCEEDED: 409, EMPTY_ANSWERS: 409, SOURCE_UNAVAILABLE: 409, PREVIEW_UNAVAILABLE: 422, AI_BUSY: 503, AI_TIMEOUT: 504, AI_RATE_LIMITED: 429, AI_MONTHLY_BUDGET_EXCEEDED: 429, AI_BUDGET_EXCEEDED: 429, AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 429, AI_UNAVAILABLE: 503, SERVICE_UNAVAILABLE: 503 };
 const json = (res: ServerResponse, status: number, value: unknown) => sendJson(res, status, value);
 export function createStudyHandler(service: StudyHttpService, admit: (r: IncomingMessage, w: boolean, res: ServerResponse) => Promise<void>) { let active = 0; return (request: IncomingMessage, response: ServerResponse, next: () => void) => { let url: URL; try {

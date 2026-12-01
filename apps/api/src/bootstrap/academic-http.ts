@@ -26,6 +26,7 @@ import type { ClassroomAiService } from '../modules/curriculum/generation/infras
 import { activityGenerationRoute } from '../modules/activities/generation/presentation/activity-ai/http.ts';
 import type { ActivityAiService } from '../modules/activities/generation/infrastructure/activity-ai/service.ts';
 import { sendJson } from '../platform/http/json-response.ts';
+import { JsonBodyError, readJsonBody, type JsonBodyPolicy } from '../platform/http/json-body.ts';
 
 interface Admission {
   admit(request: IncomingMessage, write: boolean, response: ServerResponse): Promise<void>;
@@ -63,48 +64,12 @@ const statuses = {
 };
 const json = (res: ServerResponse, status: number, value: unknown) => sendJson(res, status, value);
 function readBody(req: IncomingMessage): Promise<unknown> {
-  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? ''))
-    return Promise.reject(new ClassroomError('INVALID_INPUT'));
-  return new Promise((resolve, reject) => {
-    let size = 0,
-      settled = false;
-    const chunks: Buffer[] = [];
-    const finish = (error?: ClassroomError) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      req.off('data', data);
-      req.off('end', end);
-      req.off('aborted', abort);
-      req.off('error', abort);
-      if (error) {
-        req.pause();
-        reject(error);
-      } else {
-        try {
-          resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
-        } catch {
-          reject(new ClassroomError('INVALID_INPUT'));
-        }
-      }
-    };
-    const data = (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > 512 * 1024) finish(new ClassroomError('INVALID_INPUT'));
-      else chunks.push(chunk);
-    };
-    const end = () => { captureSubmissionReceipt(req); finish(); },
-      abort = () => finish(new ClassroomError('INVALID_INPUT'));
-    const timer = setTimeout(
-      () => finish(new ClassroomError('SERVICE_UNAVAILABLE')),
-      10000,
-    );
-    req.on('data', data);
-    req.once('end', end);
-    req.once('aborted', abort);
-    req.once('error', abort);
+  return readJsonBody(req, { ...ACADEMIC_BODY, onEnd: () => captureSubmissionReceipt(req) }).catch((error: unknown) => {
+    throw new ClassroomError(error instanceof JsonBodyError && error.failure === 'timeout' ? 'SERVICE_UNAVAILABLE' : 'INVALID_INPUT');
   });
 }
+const ACADEMIC_BODY: JsonBodyPolicy = { limit: 512 * 1024, mediaType: /^application\/json(?:;|$)/i,
+  rejectEncoding: false, drainRejectedMediaType: false, strictUtf8: false, timeoutMs: 10000, afterFailure: 'pause' };
 /** Explicit installation only. The host owns real P3 admission; no permissive default exists. */
 export function createClassroomsHandler(
   input: AcademicHttpServices | ClassroomsHttpOperations,

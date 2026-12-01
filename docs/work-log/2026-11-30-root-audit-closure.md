@@ -385,3 +385,22 @@ Suites del primer corte de TASK-009 sobre `main` `2a53ba9` más el candidato `sh
   - No afecta al producto: en producción `reserved_at` es siempre la hora de la reserva.
 
 Suites sobre `main` `1ae7d07` más el candidato `sha256:5cd434a321a7331e5d28c722e33c8e09e8d3f0f03f72d092db82d95257739fd8`: `fast` 3322/3322, `owned-db` 986/986 y `wrappers` 20/20.
+
+## TASK-010, primer corte: un solo lector de cuerpo JSON (D3)
+
+- **[json-body](../../apps/api/src/platform/http/json-body.ts):** `readJsonBody(request, policy)` lee con un límite de bytes y rechaza con `JsonBodyError` y un tipo de fallo. Cada host traduce el fallo a su error.
+- **Lectores reemplazados (5):** Agenda, Foxy, el host académico, identidad y carpetas de Estudio. Cada política conserva lo de antes:
+  - el tipo de contenido aceptado y si se rechaza `Content-Encoding`;
+  - el límite: 32 kB, 1 MB, 512 kB, el de identidad y el que pide cada ruta de Estudio;
+  - si se exige UTF-8 estricto;
+  - el plazo de 10 s, o ninguno en identidad y Estudio;
+  - el error de cada fallo;
+  - qué hacer con el resto del cuerpo tras un fallo: el host académico lo pausa y el resto lo drena;
+  - el recibo de la entrega, que se toma al llegar el último byte;
+  - el `{}` de identidad para un cuerpo vacío.
+- **Diferencias aceptadas (divergencias anotadas):**
+  - Estudio leía con `for await` y comprobaba el tipo de contenido después de leer. Ahora lo comprueba antes y drena el cuerpo. Con un cuerpo enorme y un tipo de contenido incorrecto, la respuesta pasa de 413 a 400. Lo demás no cambia.
+  - Identidad no drenaba tras un `aborted` o un error del flujo; ahora sí. No hay respuesta que dependa de eso.
+- **Regla:** [json-body-reader](../../tests/json-body-reader.test.mjs) prueba cada fallo del lector. También rechaza que una capa `presentation` o `bootstrap` lea bytes por su cuenta, salvo los dos lectores binarios de subidas. Con el código anterior, listaba cinco lectores de más.
+
+Suites sobre `main` `f78b168` más el candidato `sha256:dcaad69626beaff37013e06faa5dc9c362756fe27dbe87c417a1cde78f864500`: `fast` 3325/3325, `owned-db` 986/986 y `wrappers` 20/20.

@@ -9,6 +9,7 @@ import { IDENTITY_POLICY } from '../../domain/session-policy.ts';
 import { IdentityHttpError, publicIdentityError } from '../../domain/errors.ts';
 import { IdentityRuntime, publicUser } from '../application/runtime.ts';
 import { sendJson } from '../../../../platform/http/json-response.ts';
+import { JsonBodyError, readJsonBody, type JsonBodyPolicy } from '../../../../platform/http/json-body.ts';
 
 const implemented = new Set(['GET /auth/session', 'GET /auth/csrf', 'POST /auth/login', 'POST /auth/logout', 'POST /auth/register', 'GET /account', 'PATCH /account',
   'POST /auth/email-verification/confirm', 'POST /auth/email-verification/resend',
@@ -26,31 +27,20 @@ export function readSessionCookie(header: string | undefined, config: Pick<Ident
   catch { return { present: true, verifier: null }; }
 }
 /** Read actual bytes with a bounded buffer; do not trust Content-Length or destroy the response socket on overflow. */
-export async function readIdentityJson(request: IncomingMessage): Promise<unknown> {
+export function readIdentityJson(request: IncomingMessage): Promise<unknown> {
   const type = request.headers['content-type'];
   const hasBody = request.headers['transfer-encoding'] !== undefined || Number(request.headers['content-length'] ?? 0) > 0;
   if ((type !== undefined && !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type))
     || (hasBody && type === undefined) || request.headers['content-encoding'] !== undefined) {
-    request.resume(); throw new IdentityHttpError('MEDIA_TYPE_UNSUPPORTED');
+    request.resume(); return Promise.reject(new IdentityHttpError('MEDIA_TYPE_UNSUPPORTED'));
   }
-  const bytes = await new Promise<Buffer>((resolve, reject) => {
-    let length = 0;
-    const chunks: Buffer[] = [];
-    const cleanup = () => { request.off('data', data); request.off('end', end); request.off('error', unavailable); request.off('aborted', unavailable); };
-    const unavailable = () => { cleanup(); reject(new IdentityHttpError('SERVICE_UNAVAILABLE')); };
-    const data = (chunk: Buffer) => {
-      length += chunk.length;
-      if (length > IDENTITY_POLICY.bodyLimitBytes) {
-        cleanup(); request.resume(); reject(new IdentityHttpError('REQUEST_TOO_LARGE'));
-      } else chunks.push(chunk);
-    };
-    const end = () => { cleanup(); resolve(Buffer.concat(chunks, length)); };
-    request.on('data', data); request.once('end', end); request.once('error', unavailable); request.once('aborted', unavailable);
+  return readJsonBody(request, IDENTITY_BODY).catch((error: unknown) => {
+    const failure = error instanceof JsonBodyError ? error.failure : 'aborted';
+    throw new IdentityHttpError(failure === 'too-large' ? 'REQUEST_TOO_LARGE' : failure === 'malformed' ? 'VALIDATION_ERROR' : 'SERVICE_UNAVAILABLE');
   });
-  if (!bytes.length) return {};
-  try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
-  catch { throw new IdentityHttpError('VALIDATION_ERROR'); }
 }
+const IDENTITY_BODY: JsonBodyPolicy = { limit: IDENTITY_POLICY.bodyLimitBytes, mediaType: null, rejectEncoding: false,
+  drainRejectedMediaType: false, strictUtf8: true, timeoutMs: null, afterFailure: 'resume', empty: { value: {} } };
 const json = (response: ServerResponse, status: number, body?: unknown): void => sendJson(response, status, body);
 /** Registered before Nest's ordinary parser. Only implemented method/path pairs intercept traffic. */
 export function installIdentityTransport(app: INestApplication, runtime: IdentityRuntime): void {
