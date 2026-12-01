@@ -7,6 +7,7 @@ import { createFilesHandler } from '../apps/api/src/modules/files/uploads/presen
 import { installStudyUploads } from '../apps/api/src/modules/study/folders/presentation/uploads/http.ts';
 import { installStudyReminders } from '../apps/api/src/modules/study/folders/presentation/reminders/http.ts';
 import { installChatAttachmentTransport } from '../apps/api/src/bootstrap/chat-attachment-transport.ts';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 // D3 (TASK-001): pins the error responses each API host produces today (status, code, headers, body shape),
 // so extracting a shared transport into platform/http can prove it changed none of them. Identity is
@@ -171,7 +172,8 @@ test('foxy: unknown route 404 NOT_FOUND after admission, admission codes mapped,
 });
 
 test('classrooms: unmatched route 404 with code INVALID_INPUT after admission, unknown errors 503 without requestId', async () => {
-  const { createClassroomsHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts');
+  const { createClassroomsHandler: createAcademicHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts');
+  const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
   let admitted = 0, mine = async () => [];
   const server = await serve(createClassroomsHandler({ mine: (...args) => mine(...args) }, { admit: async () => { admitted++; } }));
   try {

@@ -25,7 +25,7 @@ function fixture(t) {
     './foxy-host.ts': { createFoxyAuthentication(value) { assert.equal(value, security); return 'teacher-authenticate'; } },
     '../modules/files/custody/infrastructure/content.ts': { inspectContent: 'inspect-content' },
     '../modules/files/custody/infrastructure/chat-attachment-service.ts': { createChatAttachmentService(options) { captures.attachments = options; return attachments; } },
-    './study-agenda-integration.ts': { createStudyAgendaIntegration() { return agenda; } },
+    '../modules/study/reviews/infrastructure/agenda-integration.ts': { createStudyAgendaIntegration() { return agenda; } },
     '../modules/study/reviews/infrastructure/runtime.ts': { createStudyReminderRuntime(options) { captures.reminders = options; return reminders; } },
     '../modules/study/generation/application/study-engine.ts': {
       executeStudy(input, provider) { return provider.generate(input); },

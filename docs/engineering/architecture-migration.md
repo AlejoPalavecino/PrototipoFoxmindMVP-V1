@@ -51,7 +51,7 @@ Backend: 361 archivos; classrooms 114, foxy-ai 92, files 43. Frontend: web/src 7
 | Entrega y editor | Participación, cuestionarios, adjuntos y recepción | Capacidad de edición, revisión y recepción atómica; no duplicar intento ni cambiar puntualidad. |
 | Corrección/publicación | grading, grade-publication y grade-corrections | Privado/publicado separados; precisión exacta, versión guardada, motivo/auditoría y nota efectiva. |
 | Agenda privada/académica | `agenda/unit-of-work.ts` | Lock de dueño, reautenticación después de esperar y al terminar; repositorio privado y proyección autorizada en la unidad vigente. |
-| Estudio/Agenda | `study-agenda-integration.ts` | Confirmar sesiones/eventos/recibos dentro de la transacción recibida; conflicto ante modificación independiente. |
+| Estudio/Agenda | `modules/study/reviews/infrastructure/agenda-integration.ts` | Confirmar sesiones/eventos/recibos dentro de la transacción recibida; conflicto ante modificación independiente. |
 | Archivos/Biblioteca | `attachment-integration`, `library-publication`, `files` | Mismos bytes aprobados/escaneados; identidad, custodia y conservación no se sustituyen por mover DTOs. |
 | IA y cierre | Runtimes, colas y `application.ts` | Idempotencia, presupuesto, propiedad del trabajo y drenaje antes de cerrar DB/storage; pruebas sintéticas no gastan API. |
 

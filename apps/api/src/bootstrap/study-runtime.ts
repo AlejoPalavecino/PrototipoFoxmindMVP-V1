@@ -10,7 +10,8 @@ import { createStudyFileIntegration } from './study-file-integration.ts';
 import { createFoxyAuthentication } from './foxy-host.ts';
 import { inspectContent } from '../modules/files/custody/infrastructure/content.ts';
 import { createChatAttachmentService } from '../modules/files/custody/infrastructure/chat-attachment-service.ts';
-import { createStudyAgendaIntegration } from './study-agenda-integration.ts';
+import { createStudyAgendaIntegration } from '../modules/study/reviews/infrastructure/agenda-integration.ts';
+import { createPrivateEventRepository } from '../modules/agenda/events/infrastructure/event-repository.ts';
 import { createStudyReminderRuntime } from '../modules/study/reviews/infrastructure/runtime.ts';
 import { executeStudy, generateDevelopmentFeedback } from '../modules/study/generation/application/study-engine.ts';
 import type { StudyProvider } from '../modules/study/generation/application/study-engine.ts';
@@ -19,6 +20,7 @@ import { createStudyChatPreviews } from '../modules/study/generation/infrastruct
 import { admitRequest } from './http-admission.ts';
 import { createStudyImages } from './study-images.ts';
 import { cleanDeletedFolderBytes } from '../modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts';
+import { startStudyCleanupLoop } from '../modules/study/sources/infrastructure/cleanup-loop.ts';
 import type { VisualProviders } from '../modules/foxy/visuals/application/visual-runtime-contracts.ts';
 import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';
 
@@ -55,7 +57,7 @@ export function createStudyRuntime(database: PrismaService, identity: IdentityRu
     enabled: options.ai !== undefined || options.study !== undefined || Object.hasOwn(options, 'studyImageProvider'),
     provider: options.studyImageProvider,
   });
-  const service = createStudyService({ database, authenticate, images, files: fileBridge.port, agenda: createStudyAgendaIntegration(),
+  const service = createStudyService({ database, authenticate, images, files: fileBridge.port, agenda: createStudyAgendaIntegration(createPrivateEventRepository),
     // Provider construction stays synchronous so an unavailable AI still throws before any work starts.
     generate: (input, context) => {
       const session = input.action === 'CHAT' && context?.folderId ? chatPreviews.open(context.ownerId, context.folderId, context.requestId) : undefined;
@@ -71,22 +73,17 @@ export function createStudyRuntime(database: PrismaService, identity: IdentityRu
   // Uploads, attachments and reminders authorize inside their own transactions; ingress only admits.
   const admit = async (request: IncomingMessage, response: ServerResponse) =>
     (await admitRequest(identity, request, response, { session: 'anonymous' }))?.user.id ?? null;
-  let cleanup: Promise<void> | undefined;
-  const timer = setInterval(() => {
-    if (!cleanup) cleanup = attachments.cleanup()
-      .catch(() => console.warn('Chat attachment cleanup unavailable'))
-      // What deleted folders still hold (REQ-001): upload bytes outside transactions, then their rows and images.
-      .then(() => cleanDeletedFolderBytes(work => database.$transaction(raw => work(sqlTransaction(raw)),
-        { maxWait: 2000, timeout: 6000 }), files.storage))
-      .then(result => { if (result.failed) console.warn('Study folder cleanup unavailable'); })
-      .catch(() => console.warn('Study folder cleanup unavailable'))
-      .finally(() => { cleanup = undefined; });
-  }, 60000);
-  timer.unref();
+  const cleanup = startStudyCleanupLoop({
+    attachments: () => attachments.cleanup(),
+    // What deleted folders still hold (REQ-001): upload bytes outside transactions, then their rows and images.
+    deletedFolders: () => cleanDeletedFolderBytes(work => database.$transaction(raw => work(sqlTransaction(raw)),
+      { maxWait: 2000, timeout: 6000 }), files.storage),
+  });
   return { service, uploads: fileBridge.uploads, reminders, admit, attachments,
     async close() {
-      clearInterval(timer);
-      await Promise.all([reminders.close(), cleanup]);
+      // The timer stops before reminders start closing; then both drains are awaited.
+      const stopping = cleanup.stop();
+      await Promise.all([reminders.close(), stopping]);
     },
   };
 }

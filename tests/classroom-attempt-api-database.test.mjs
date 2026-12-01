@@ -4,8 +4,10 @@ import { createServer } from 'node:http';
 import { withGradingFixture } from './p8-grading-helpers.mjs';
 import { saveComplete, publish } from './p8-publication-helpers.mjs';
 import { classroomAttemptCases } from './helpers/classroom-attempt-cases.mjs';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { resolveDeadline } from '../.build/api/apps/api/src/modules/activities/domain/activity-time.js';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 // F2 (TASK-009): the API, not the web proxy, rejects malformed grading and participation bodies and
 // malformed attempt headers. Every case the proxy used to reject must get 400 INVALID_INPUT from the

@@ -8,7 +8,9 @@ import { withP5Database } from '../scripts/p5-database.mjs';
 import { FileStore } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/store.js';
 import { createFileAccess } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/access.js';
 import { ClassroomService } from './helpers/academic-fixture.ts';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 
 test('P6 Library scoped publication, metadata, private files and durable explicit deletion', { timeout: 120000 }, async t => {
   await withP5Database(async ({ pool, database }) => {

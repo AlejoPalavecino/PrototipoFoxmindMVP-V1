@@ -438,3 +438,20 @@ Suites sobre `main` `786248a` más el candidato `sha256:29baba94af4a90d151284b37
 - **Regla:** [shared-primitives-guard](../../tests/shared-primitives-guard.test.mjs). Con el código anterior encontraba los adaptadores, las comprobaciones repetidas y dos clases fuera de la lista.
 
 Suites sobre `main` `e593bf0` más el candidato `sha256:be47455c65662c4bdd966bef6b1bc4188295b85ec4159979a7ee7d13727087e0`: `fast` 3329/3329, `owned-db` 986/986 y `wrappers` 20/20. La web compila con `tsc --noEmit`.
+
+## TASK-010, cuarto corte: bootstrap sólo compone (D6)
+
+- **Integración Estudio–Agenda:** pasó a `modules/study/reviews/infrastructure/agenda-integration.ts`. Recibe del host la fábrica del repositorio privado de Agenda, tipada con los tipos públicos de Agenda. El host sólo la compone.
+- **SQL fuera del host:** las cinco consultas de `study-file-integration.ts` pasaron a funciones con nombre.
+  - Las de Estudio están en `modules/study/sources/infrastructure/source-reads.ts`.
+  - Las de Archivos (adjuntos listos y archivo de material publicado) están en `modules/files/custody/infrastructure/study-source-reads.ts`.
+  - El SQL estático es idéntico al del corte anterior. Con D14, `bootstrap` ya no tiene texto SQL ni llamadas a `$queryRawUnsafe`.
+- **Temporizador de Estudio:** pasó a `modules/study/sources/infrastructure/cleanup-loop.ts`, con el mismo orden y los mismos avisos.
+  - Al cerrar, el temporizador se detiene antes de cerrar los recordatorios. La prueba de ciclo de vida lo exige y la primera versión lo invertía; se corrigió antes de correr las suites.
+- **Rama de fixtures:** `createClassroomsHandler` e `installClassroomsTransport` reciben sólo los servicios agrupados por capacidad.
+  - Las 27 pruebas que pasaban un objeto plano lo agrupan con `tests/helpers/academic-http-fixture.mjs`.
+  - Sólo cambió cómo cargan el handler; las expectativas, no.
+- **Regla:** [bootstrap-composition](../../tests/bootstrap-composition.test.mjs) rechaza texto SQL y llamadas al cliente crudo en `bootstrap`. Congela los ciclos de vida con temporizador que siguen ahí y comprueba que no vuelva la rama de fixtures. Con el código anterior fallaba en las tres.
+- **Lo que queda (congelado en la prueba):** los temporizadores del flujo de cuota de IA, la recuperación de Foxy, la purga de identidad y el correo de identidad.
+
+Suites sobre `main` `6a504fd` más el candidato `sha256:183bdfc5a51db3f4f608a944cdba5e9f2da7908881390f5ae387c88aa643abf6`: `fast` 3332/3332, `owned-db` 986/986 y `wrappers` 20/20.

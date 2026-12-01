@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStudyAgendaIntegration } from '../../../../../bootstrap/study-agenda-integration.ts';
+import { createStudyAgendaIntegration } from '../agenda-integration.ts';
+import { createPrivateEventRepository } from '../../../../agenda/events/infrastructure/event-repository.ts';
 const owner=crypto.randomUUID(), sessionId=crypto.randomUUID(), eventId=crypto.randomUUID(), allDay=crypto.randomUUID();
 const sessions=[{id:sessionId,startAt:'2026-12-05T15:00:00Z',endAt:'2026-12-05T15:30:00Z'}];
 test('checks actual recurring and all-day Agenda occurrences and ignores its own session',async()=>{
@@ -14,7 +15,7 @@ test('checks actual recurring and all-day Agenda occurrences and ignores its own
   }
   return [];
  }};
- const agenda=createStudyAgendaIntegration();
+ const agenda=createStudyAgendaIntegration(createPrivateEventRepository);
  const result=await agenda.conflicts(tx,owner,'America/Argentina/Buenos_Aires',sessions);
  assert.deepEqual(result.map(i=>i.title),['Ocupado','Ocupado']);
  assert(result.every(i=>i.sessionId===sessionId));

@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 const httpPath = 'apps/api/src/bootstrap/academic-http.ts';
-const { createClassroomsHandler } = loadTsModule(httpPath);
+const { createClassroomsHandler: createAcademicHandler } = loadTsModule(httpPath);
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 const id = 'a1111111-1111-4111-8111-111111111111';
 const editor = { 'x-attempt-editor': 'a'.repeat(43), 'x-attempt-epoch': '1' };
 const mutation = { revision: '1', operation: { action: 'create', type: 'ASSIGNMENT' } };
@@ -178,11 +180,12 @@ test('the sixteen-request limit rejects before admission and releases completed 
 
 test('body cancellation stops before dispatch and the original request owns the completed-body receipt', async () => {
   const events = [];
-  const { createClassroomsHandler: create } = loadTsModule(httpPath, { stubs: {
+  const { createClassroomsHandler: createRaw } = loadTsModule(httpPath, { stubs: {
     '../modules/participation/attempts/infrastructure/submission-receipt.ts': {
       captureSubmissionReceipt(request) { events.push(['receipt', request]); },
     },
   } });
+  const create = flatAcademicHandler(createRaw);
   const handler = create({ createDraft: async request => { events.push(['service', request]); return {}; } },
     { admit: async request => { events.push(['admit', request]); } });
   const aborted = exchange(handler, { path: '/drafts', method: 'POST', emitBody: false });
@@ -200,9 +203,10 @@ test('identity errors preserve retry/request headers and close an incomplete req
   class BoundaryIdentityError extends Error {
     code = 'RATE_LIMITED'; status = 429; retryAfter = 8;
   }
-  const { createClassroomsHandler: create } = loadTsModule(httpPath, { stubs: {
+  const { createClassroomsHandler: createRaw } = loadTsModule(httpPath, { stubs: {
     '../modules/classrooms/access/infrastructure/errors.ts': { ClassroomIdentityError: BoundaryIdentityError },
   } });
+  const create = flatAcademicHandler(createRaw);
   const handler = create({}, { admit: async (_req, _write, res) => {
     res.setHeader('X-Request-Id', 'server-request'); throw new BoundaryIdentityError();
   } });

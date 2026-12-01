@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 test('P5 opt-in HTTP validates admission, request shape and private response headers', async (t) => {
-  const { createClassroomsHandler } =
+  const { createClassroomsHandler: createAcademicHandler } =
     await import("../.build/api/apps/api/src/bootstrap/academic-http.js");
+  const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
   assert.throws(() => createClassroomsHandler({}, {}));
   const calls = [];
   const service = {

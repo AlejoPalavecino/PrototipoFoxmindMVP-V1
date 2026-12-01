@@ -2,7 +2,8 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {r
 import {withAgendaDatabase} from "../../../../../../../../tests/agenda-database-helpers.test.mjs";
 import { createStudyService } from "../../../../../bootstrap/study-composition.ts";
 import { createStudyFiles } from "../../../sources/infrastructure/uploads/service.ts";
-import { createStudyAgendaIntegration } from "../../../../../../../../.build/api/apps/api/src/bootstrap/study-agenda-integration.js";
+import { createStudyAgendaIntegration } from "../../../reviews/infrastructure/agenda-integration.ts";
+import { createPrivateEventRepository } from "../../../../agenda/events/infrastructure/event-repository.ts";
 import { createStudyReminderRuntime } from "../../../reviews/infrastructure/runtime.ts";
 import pg from 'pg';
 import { createGeminiStudyProvider } from "../../../../../../../../.build/api/apps/api/src/modules/study/generation/infrastructure/providers/study-adapter.js";
@@ -63,7 +64,7 @@ test('PostgreSQL: uploads privados, custodia y recordatorios idempotentes de Age
   const authenticate=async(_tx,request)=>request.owner,request={owner},objects=new Map();
   const files=createStudyFiles({database,authenticate,inspect:async()=> 'application/pdf',scan:async bytes=>{if(bytes.toString().includes('EICAR'))throw {code:'FILE_REJECTED'};},storage:{put:async(k,b)=>objects.set(k,Buffer.from(b)),get:async k=>objects.get(k),remove:async k=>objects.delete(k)}});
   const ownPort={assertOwn:async(tx,owner,folder,id,purpose)=>{const [row]=await tx.query('SELECT id FROM study_folder_uploads WHERE id=$1::uuid AND owner_id=$2::uuid AND folder_id=$3::uuid AND purpose=$4 AND phase=\'READY\'',id,owner,folder,purpose);if(!row)throw {code:'FILE_NOT_READY'};}};
-  const service=createStudyService({database,authenticate,agenda:createStudyAgendaIntegration(),files:ownPort});
+  const service=createStudyService({database,authenticate,agenda:createStudyAgendaIntegration(createPrivateEventRepository),files:ownPort});
   let {folder}=await service.create(request,{name:'Biología privada',academicYear:2026,bannerKey:'biology',status:'DRAFT',units:[]});
   const bytes=Buffer.from('%PDF-Synthetic private plan');
   const upload=await files.begin(request,folder.id,{name:'plan.pdf',bytes:bytes.length,purpose:'plan'});
@@ -83,7 +84,7 @@ test('PostgreSQL: uploads privados, custodia y recordatorios idempotentes de Age
   const start=new Date(Math.ceil((Date.now()+10*60000)/60000)*60000).toISOString(),end=new Date(Date.parse(start)+30*60000).toISOString(),exam={id:randomUUID(),title:'Biología',examAt:new Date(Date.parse(end)+86400000).toISOString(),timeZone:'America/Argentina/Buenos_Aires'};
   const session={id:randomUUID(),title:'Célula',topicIds:[topicId],startAt:start,endAt:end,minutes:30,timeZone:exam.timeZone,reminderMinutes:15,
     activity:'Explicá con un ejemplo qué deja pasar la membrana.'};
-  const agenda=createStudyAgendaIntegration();
+  const agenda=createStudyAgendaIntegration(createPrivateEventRepository);
   const first=await transaction(tx=>agenda.confirm(tx,owner,folder.id,exam,[session],randomUUID()));
   const again=await transaction(tx=>agenda.confirm(tx,owner,folder.id,exam,[session],randomUUID()));
   assert.equal(first.events[0].eventId,again.events[0].eventId);

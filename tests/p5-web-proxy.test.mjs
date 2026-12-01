@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request as httpRequest } from 'node:http';
 import { proxyClassroomRequest } from '../apps/web/src/application/server/classroom-proxy.ts';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 const id = 'a1111111-1111-4111-8111-111111111111';
 async function server(handler) {
@@ -123,9 +124,10 @@ test('downstream cancellation destroys an in-flight upstream request', async () 
 test('settings forwards an optional catalog cover through real transport and preserves write guards', async () => {
   const { loadTsModule } = await import('./helpers/load-ts-module.mjs');
   const policy = loadTsModule('apps/api/src/modules/classrooms/access/infrastructure/policy.ts');
-  const { createClassroomsHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts', { stubs: {
+  const { createClassroomsHandler: createAcademicHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts', { stubs: {
     '../modules/classrooms/access/infrastructure/policy.ts': policy,
   } });
+  const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
   const { updateSettingsOperation } = loadTsModule('apps/api/src/bootstrap/academic-management-composition.ts', { stubs: {
     '../../domain/policy.ts': policy,
   } });

@@ -291,6 +291,7 @@
     "tests/json-body-reader.test.mjs",
     "tests/core-domain-purity.test.mjs",
     "tests/shared-primitives-guard.test.mjs",
+    "tests/bootstrap-composition.test.mjs",
     "tests/sql-prepare-database.test.mjs",
     "tests/study-linked-classroom-database.test.mjs",
     "tests/web-proxy-transport.test.mjs",

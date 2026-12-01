@@ -4,6 +4,7 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants } from './agenda-ui-helpers.test.mjs';
 import { collectionView } from './helpers/classrooms-reference/collection-view.mjs';
 import { createServer } from 'node:http';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 const text = n => typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(text).join('') : n?.props ? text(n.props.children) : '';
 const pending = { id: '11111111-1111-4111-8111-111111111111', revision: '2', publishedClassroomId: null, payload: { name: 'Biología', division: 'A', academicYear: 2026 } };
 const buttons = view => descendants(view.tree, n => n.type === 'button');
@@ -50,7 +51,8 @@ test('deletion requires confirmation and current revision and refuses published 
 });
 test('DELETE crosses the Next proxy and HTTP admission with strict reviewed input', async () => {
   const { proxyClassroomRequest } = loadTsModule("apps/web/src/application/server/classroom-proxy.ts");
-  const { createClassroomsHandler } = loadTsModule("apps/api/src/bootstrap/academic-http.ts");
+  const { createClassroomsHandler: createAcademicHandler } = loadTsModule("apps/api/src/bootstrap/academic-http.ts");
+  const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
   const calls = [];
   const handler = createClassroomsHandler({ deleteDraft: async (_req, id, input) => { calls.push({ id, input }); return { deleted: true }; } }, {
     admit: async (req, write) => { assert.equal(write, true); if (!req.headers['x-csrf-token']) throw new Error('deny'); },

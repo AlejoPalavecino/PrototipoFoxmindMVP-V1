@@ -184,14 +184,14 @@ Correcciones de la revisión previa al primer corte:
 - **Blocker:** none
 
 ### TASK-010 — D3, D9, D6 y D14: lectores de cuerpo, motor de Estudio, bootstrap y duplicados
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-009
 - **Verification:** pruebas actuales sin cambios; reglas de límites nuevas para bootstrap y `src/core/domain`
 - **Acceptance:** Un commit por cada una.
 - **Scope:** ["apps/api/src/", "src/core/domain/study/", "scripts/"]
-- **Evidence:** pending
+- **Evidence:** cuatro commits en el registro: D3 (`786248a`), D9 (`e593bf0`), D14 (`6a504fd`) y D6 (este corte), cada uno con su regla y las tres suites en verde.
 - **Blocker:** none
 
 ### TASK-011 — D7: RequestContext tipado

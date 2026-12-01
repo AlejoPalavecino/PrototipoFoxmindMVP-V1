@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createServer } from 'node:http';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 // F2 (TASK-007): the classroom proxy forwards query strings unvalidated; the API owns the rejection.
-const { createClassroomsHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts');
+const { createClassroomsHandler: createAcademicHandler } = loadTsModule('apps/api/src/bootstrap/academic-http.ts');
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 const { searchClassrooms } = loadTsModule('apps/api/src/modules/classrooms/catalog/infrastructure/brujula-search.ts');
 const { proxyClassroomRequest } = loadTsModule('apps/web/src/application/server/classroom-proxy.ts');
 

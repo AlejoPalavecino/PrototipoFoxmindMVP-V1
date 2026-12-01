@@ -1,12 +1,15 @@
-import { expandAgendaEvent, localMinuteAt } from '../../../../src/core/domain/agenda/index.ts';
-import { shiftDate } from '../../../../src/core/domain/agenda/values.ts';
+import { expandAgendaEvent, localMinuteAt } from '../../../../../../../src/core/domain/agenda/index.ts';
+import { shiftDate } from '../../../../../../../src/core/domain/agenda/values.ts';
 import {randomUUID} from 'node:crypto';
-import { createPrivateEventRepository } from '../modules/agenda/events/infrastructure/event-repository.ts';
-import type { StudyOptions } from '../modules/study/application/contracts.ts';
-import { studySessionEvent } from '../modules/study/reviews/infrastructure/session-event.ts';
+import type { AgendaQuery, PrivateEventRepository } from '../../../agenda/public.ts';
+import type { StudyOptions } from '../../application/contracts.ts';
+import { studySessionEvent } from './session-event.ts';
+
+/** Agenda's private events of one owner, inside the caller's transaction; composed by the host (D6). */
+export type PrivateEvents = (tx: AgendaQuery, ownerId: string) => PrivateEventRepository;
 
 function fail(code='INVALID_INPUT'):never{throw Object.assign(new Error(code),{code});}
-export function createStudyAgendaIntegration():NonNullable<StudyOptions['agenda']> {
+export function createStudyAgendaIntegration(createPrivateEventRepository:PrivateEvents):NonNullable<StudyOptions['agenda']> {
   return {
     async scheduled(tx, ownerId, folderId) {
       return tx.query<{ sessionId: string; eventId: string }>(`SELECT s.id AS "sessionId", e.id AS "eventId"

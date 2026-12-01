@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { withGradingFixture, tableHash, protectedTables } from './p8-grading-helpers.mjs';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { gradingAiSnapshotFromSql } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/snapshot-sql.ts';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 // Real HTTP ingress and real isolated PostgreSQL. The provider is not called: a READY
 // job is seeded from the same snapshot used by the worker so this tests the teacher API.

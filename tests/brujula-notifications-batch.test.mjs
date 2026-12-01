@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadTsModule} from './helpers/load-ts-module.mjs';import {hookView,descendants} from './agenda-ui-helpers.test.mjs';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 const text=n=>typeof n==='string'?n:Array.isArray(n)?n.map(text).join(' '):text(n?.props?.children??'');
 test('121 unread notifications require one batch mutation and a readback, independent of pagination',async()=>{
  const {Notifications}=loadTsModule('apps/web/src/features/notifications/inbox/Notifications.tsx'),calls=[];let unread=121;
@@ -24,7 +25,7 @@ test('121 unread notifications require one batch mutation and a readback, indepe
 });
 
 test('read-all proxy/API accepts only empty POST and preserves admission and fresh CSRF forwarding',async()=>{
- const {createServer}=await import('node:http');const {createClassroomsHandler}=loadTsModule("apps/api/src/bootstrap/academic-http.ts");const {proxyClassroomRequest}=loadTsModule('apps/web/src/application/server/classroom-proxy.ts');
+ const {createServer}=await import('node:http');const {createClassroomsHandler: createAcademicHandler}=loadTsModule("apps/api/src/bootstrap/academic-http.ts"); const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);const {proxyClassroomRequest}=loadTsModule('apps/web/src/application/server/classroom-proxy.ts');
  const calls=[];const handler=createClassroomsHandler({readAllNotifications:async req=>{calls.push(req.headers['x-csrf-token']);return {read:true,updatedCount:121};}},{admit:async(req,write)=>{assert.equal(write,true);assert.equal(req.headers.cookie,'session=synthetic');assert.equal(req.headers['x-csrf-token'],'fresh-synthetic-csrf');}});
  const serve=async fn=>{const server=createServer(fn);await new Promise(r=>server.listen(0,'127.0.0.1',r));return {origin:'http://127.0.0.1:'+server.address().port,close:()=>new Promise(r=>server.close(r))};};
  const api=await serve((req,res)=>{req.url=req.url.replace(/^\/api\/v1/,'');handler(req,res,()=>{res.writeHead(404);res.end('{}');});});

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 
 const room = 'a1111111-1111-4111-8111-111111111111';
 const student = 'b2222222-2222-4222-8222-222222222222';

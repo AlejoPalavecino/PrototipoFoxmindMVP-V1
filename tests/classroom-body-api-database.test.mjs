@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { withGradingFixture } from './p8-grading-helpers.mjs';
 import { classroomBodyCases } from './helpers/classroom-body-cases.mjs';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { ActivityAiService } from '../.build/api/apps/api/src/modules/activities/generation/application/service.js';
 import { ClassroomAiService } from '../.build/api/apps/api/src/modules/curriculum/generation/application/service.js';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 // F2 (TASK-008): the API, not the web proxy, rejects malformed authoring and classroom bodies.
 // Every body the proxy used to reject must get 400 INVALID_INPUT from the real services and write nothing.

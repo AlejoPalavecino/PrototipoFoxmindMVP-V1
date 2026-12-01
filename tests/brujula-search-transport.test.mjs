@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { proxyClassroomRequest } from '../apps/web/src/application/server/classroom-proxy.ts';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { parseBrujulaSearchQuery } from '../src/core/domain/classrooms/brujula-search.ts';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 async function server(handler) {
   const s=createServer(handler);await new Promise(resolve=>s.listen(0,'127.0.0.1',resolve));

@@ -72,15 +72,10 @@ const ACADEMIC_BODY: JsonBodyPolicy = { limit: 512 * 1024, mediaType: /^applicat
   rejectEncoding: false, drainRejectedMediaType: false, strictUtf8: false, timeoutMs: 10000, afterFailure: 'pause' };
 /** Explicit installation only. The host owns real P3 admission; no permissive default exists. */
 export function createClassroomsHandler(
-  input: AcademicHttpServices | ClassroomsHttpOperations,
+  services: AcademicHttpServices,
   options: Admission,
 ) {
   if (typeof options?.admit !== 'function') return fail('SERVICE_UNAVAILABLE');
-  // Flat inputs remain supported for existing transport fixtures only.
-  const services: AcademicHttpServices = 'catalog' in input ? input : {
-    catalog: input, plan: input, library: input, wall: input,
-    authoring: input, attempts: input, review: input, notifications: input,
-  };
   const routes = [
     ...createCatalogRoutes(services.catalog),
     ...createPlanRoutes(services.plan),

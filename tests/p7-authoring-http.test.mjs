@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 test('authoring HTTP routes preserve ingress admission and strict mutation discriminator', async () => {
-  const { createClassroomsHandler } = await import("../.build/api/apps/api/src/bootstrap/academic-http.js");
+  const { createClassroomsHandler: createAcademicHandler } = await import("../.build/api/apps/api/src/bootstrap/academic-http.js");
+  const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
   const calls = [], admitted = [];
   const service = Object.fromEntries(['listActivities', 'activityDetail', 'activityDeadlineChoices', 'changeActivities', 'listMaterials', 'changePlan'].map(name => [name, async (...args) => {
     calls.push([name, ...args.slice(1)]); return { ok: true };

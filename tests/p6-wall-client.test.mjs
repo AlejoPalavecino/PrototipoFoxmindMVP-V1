@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createClassroomClient } from '../apps/web/src/application/transport/classroom-client.ts';
 import { proxyClassroomRequest } from '../apps/web/src/application/server/classroom-proxy.ts';
-import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 const room = 'a1111111-1111-4111-8111-111111111111';
 async function server(handler) {

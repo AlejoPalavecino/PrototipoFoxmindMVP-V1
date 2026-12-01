@@ -8,7 +8,7 @@ import type { IdentityRuntime } from './identity-runtime.ts';
 import { readSessionCookie } from '../modules/identity/accounts/presentation/transport.ts';
 import { authenticateSession } from '../modules/identity/accounts/infrastructure/session-query.ts';
 import type { ClassroomPorts } from '../modules/classrooms/access/application/runtime-ports.ts';
-import type { ClassroomsHttpOperations, AcademicHttpServices } from './academic-http.ts';
+import type { AcademicHttpServices } from './academic-http.ts';
 import type { InvitationDeliveryWorker } from '../modules/classrooms/invitations/infrastructure/delivery.ts';
 import { ClassroomIdentityError } from '../modules/classrooms/access/infrastructure/errors.ts';
 import { createClassroomsHandler } from './academic-http.ts';
@@ -33,7 +33,7 @@ export function createIdentityClassroomAuthentication(security: IdentityConfigur
 
 /** Installed before general body parsers. The handler calls this ingress admission exactly once. */
 export function installClassroomsTransport(app: Pick<INestApplication, 'use'>,
-  runtime: IdentityRuntime, service: AcademicHttpServices | ClassroomsHttpOperations, options: { ai?: ClassroomAiService; activityAi?: ActivityAiService } = {}): void {
+  runtime: IdentityRuntime, service: AcademicHttpServices, options: { ai?: ClassroomAiService; activityAi?: ActivityAiService } = {}): void {
   const classrooms = createClassroomsHandler(service, {
     ai: options.ai, activityAi: options.activityAi,
     async admit(request, write, response) {
