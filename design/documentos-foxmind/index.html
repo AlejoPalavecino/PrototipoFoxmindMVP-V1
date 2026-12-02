@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formato FoxMind · prototipo de documentos</title>
+<!-- Sólo para el prototipo: en producción Literata se aloja en FoxMind, como Nunito. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+@font-face { font-family: Nunito; src: url(../../apps/web/public/foxmind/nunito.ttf) format("truetype"); font-weight: 200 1000; }
+
+:root {
+  --ink: #1c2e3b; --ink-soft: #2f4453; --muted: #4d6170; --faint: #7b8d99; --line: #d3dee6; --line-soft: #e4ebf0;
+  --canvas: #edf3f0; --mist: #f4f8f6; --paper: #fffefb;
+  --lake: #1b3a52; --lake-soft: #c4d6e4; --pine: #1d6b57; --pine-soft: #dcefe7; --sky: #d6ebf7;
+  --sun: #ffc94d; --sun-soft: #fff4d6; --trail: #d9a66b; --violet: #6d5bd0; --violet-soft: #ece9fb;
+  --orange: #e8590c; --orange-ink: #b8420a; --orange-btn: #c4490a; --orange-soft: #ffe9dc;
+  --danger: #b3261e; --danger-soft: #fdecea; --focus: #2463c9;
+  --subject: #1d6b57; --subject-soft: #dcefe7;
+  /* Dos familias por documento: Nunito (títulos, etiquetas, interfaz) + una de lectura (texto corrido). */
+  --sans: Nunito, system-ui, sans-serif;
+  --read: Literata, Georgia, serif;
+  --read-size: 16.5px; --read-leading: 1.72;
+  --measure: 66ch; --indent: 1.6em;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; color: inherit; }
+
+/* ---------- Barra del prototipo (no forma parte del documento) ---------- */
+.lab { position: sticky; top: 0; z-index: 5; background: var(--lake); color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+.lab strong { font-weight: 900; }
+.lab fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.lab legend { float: left; color: var(--lake-soft); font-size: 13px; font-weight: 700; margin-right: 6px; }
+.lab label { cursor: pointer; }
+.lab input { position: absolute; opacity: 0; }
+.lab .opt { display: inline-block; padding: 5px 11px; border-radius: 999px; border: 1px solid #3d6283; font-size: 13.5px; font-weight: 700; color: var(--lake-soft); }
+.lab input:checked + .opt { background: #fff; color: var(--lake); border-color: #fff; }
+.lab input:focus-visible + .opt { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+main { padding: 32px 16px 72px; }
+.doc { display: none; }
+.doc.on { display: block; }
+
+/* ---------- Hoja ---------- */
+.sheet { max-width: 900px; margin: 0 auto; background: var(--paper); border-radius: 6px; box-shadow: 0 1px 0 rgba(27,58,82,.06), 0 22px 44px -28px rgba(27,58,82,.55); overflow: hidden; }
+body[data-view="a4"] .sheet { max-width: 794px; min-height: 1123px; border-radius: 0; }
+.band { height: 8px; background: linear-gradient(90deg, var(--subject) 0 74%, var(--sun) 74% 87%, var(--orange) 87%); }
+
+/* Grilla editorial: medianil para números, columna de lectura y margen para notas */
+.grid { display: grid; grid-template-columns: 56px minmax(0, 1fr) 200px; column-gap: 28px; padding: 0 48px 0 20px; }
+.grid > * { grid-column: 2; }
+.grid > .gutter { grid-column: 1; text-align: right; }
+.grid > .margin { grid-column: 3; }
+
+/* Cabecera */
+.runhead { display: flex; justify-content: space-between; padding: 14px 48px 0 104px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.head { padding-top: 26px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+.head .margin { align-self: end; justify-self: end; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.chip { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--mist); color: var(--muted); border: 1px solid var(--line); }
+.chip.subject { background: var(--subject-soft); color: var(--subject); border-color: transparent; }
+.kind { font-size: 12.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink); margin: 0 0 8px; }
+h1 { font-family: var(--sans); font-weight: 900; font-size: 36px; line-height: 1.12; letter-spacing: -.015em; margin: 0 0 12px; text-wrap: balance; max-width: 22ch; }
+.dek { font-family: var(--read); font-style: italic; font-size: 18px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 14px; max-width: 52ch; text-wrap: pretty; }
+.byline { font-size: 13.5px; color: var(--muted); font-weight: 700; margin: 0; }
+.byline span + span::before { content: "·"; margin: 0 .5em; color: var(--faint); }
+.mark { width: 78px; height: 78px; border-radius: 50%; background: var(--mist); display: grid; place-items: center; border: 1px solid var(--line-soft); }
+.mark img { width: 64px; height: 64px; object-fit: contain; }
+
+
+/* ---------- Encabezado ---------- */
+.sheet { position: relative; }
+.sheet > :not(.watermark) { position: relative; z-index: 1; }
+.masthead { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 48px 0 104px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; color: var(--lake); letter-spacing: -.01em; }
+.brand img { height: 24px; width: auto; }
+.doc-id { font-size: 11.5px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--orange-ink); }
+.doc-id span { color: var(--faint); }
+.head { padding-top: 30px; padding-bottom: 0; border-bottom: 0; overflow: hidden; }
+.topo { position: absolute; right: -40px; top: -30px; width: 62%; height: calc(100% + 40px); color: var(--subject); opacity: .16; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 92%); mask-image: linear-gradient(to left, #000 35%, transparent 92%); }
+.head > :not(.topo) { position: relative; }
+.trail { font-size: 13.5px; font-weight: 800; color: var(--muted); margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 2px 0; align-items: center; }
+.trail .subj { color: var(--subject); background: var(--subject-soft); border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+.trail .sep { color: var(--faint); margin: 0 .55em; font-weight: 900; }
+.head h1 { font-size: 40px; max-width: 23ch; margin-bottom: 14px; }
+.head h1::after { content: ""; display: block; width: 56px; height: 5px; border-radius: 3px; background: var(--orange); margin-top: 16px; }
+.meta { grid-column: 2 / 4 !important; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; margin: 22px 0 0; padding: 14px 0 18px; border-top: 1px solid var(--line); }
+.meta > div { padding: 0 22px; border-left: 1px solid var(--line); }
+.meta > div:first-child { padding-left: 0; border-left: 0; }
+.meta dt { font-size: 11px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.meta dd { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.route { border-top: 1px solid var(--line); }
+
+/* ---------- Marca de agua: trazo del zorro, por detrás del texto ---------- */
+.watermark { display: none; }
+.nb { white-space: nowrap; }
+.wm { position: absolute; right: -64px; width: 330px; height: auto; opacity: .06; pointer-events: none; user-select: none; z-index: 0; }
+.body { position: relative; }
+.body > :not(.wm) { position: relative; z-index: 1; }
+@media print { .wm { display: none; } .watermark { display: block; position: fixed; right: 6mm; bottom: 28mm; width: 95mm; opacity: .06; z-index: 0; } .watermark img { width: 100%; height: auto; } }
+.watermark svg { width: 100%; height: 100%; }
+
+/* Ruta */
+.route { padding-top: 20px; padding-bottom: 22px; border-bottom: 1px dashed var(--line); }
+.route .gutter { padding-top: 2px; }
+.route h2 { font-family: var(--sans); font-weight: 900; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--lake); margin: 0 0 10px; }
+.route ol { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 7px; }
+.route li { counter-increment: r; position: relative; padding-left: 32px; font-size: 15.5px; line-height: 1.45; font-weight: 600; }
+.route li::before { content: counter(r); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+.route .margin { font-size: 13px; color: var(--muted); font-weight: 700; padding-top: 26px; line-height: 1.5; }
+.route .margin b { display: block; font-size: 22px; color: var(--ink); font-weight: 900; }
+
+/* ---------- Texto corrido ---------- */
+.body { padding-top: 6px; padding-bottom: 30px; }
+.sec-num { font-family: var(--sans); font-weight: 900; font-size: 30px; line-height: 1; color: var(--orange); margin-top: 40px; font-variant-numeric: lining-nums; }
+h2.sec { font-family: var(--sans); font-weight: 900; font-size: 24px; line-height: 1.22; letter-spacing: -.01em; margin: 38px 0 14px; max-width: 36ch; text-wrap: balance; }
+.prose > p, .block p { font-family: var(--read); font-size: var(--read-size); line-height: var(--read-leading); margin: 0; max-width: var(--measure);
+  hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; text-wrap: pretty; font-variant-numeric: oldstyle-nums proportional-nums; hanging-punctuation: first; }
+/* Sangría de primera línea entre párrafos consecutivos; el primero de cada sección va a ras */
+.prose > p + p { text-indent: var(--indent); }
+.prose > p.lead::first-line { font-family: var(--sans); font-weight: 800; letter-spacing: .01em; }
+.prose > * + .block, .prose > .block + p, .prose > * + .schema, .prose > .schema + * { margin-top: 20px; }
+.prose > .block + p, .prose > .schema + p { text-indent: 0; }
+dfn { font-style: normal; font-family: var(--sans); font-weight: 900; color: var(--subject); }
+.ref { font-family: var(--sans); font-size: .68em; font-weight: 900; vertical-align: super; line-height: 0; margin-left: 1px; color: var(--orange-ink); text-decoration: none; }
+.ref:hover { text-decoration: underline; }
+
+/* Notas al margen */
+.margin .note { font-size: 13px; line-height: 1.5; color: var(--muted); border-left: 2px solid var(--trail); padding: 1px 0 1px 12px; margin: 0 0 16px; }
+.margin .note b { display: block; color: var(--ink); font-weight: 900; font-size: 13.5px; margin-bottom: 2px; }
+.margin .note i { font-family: var(--read); }
+.body .grid > .margin, .body .grid > .gutter { grid-row: 1 / span 2; }
+.margin.first { padding-top: 52px; }
+
+/* Bloques con significado */
+.block { border-radius: 10px; padding: 14px 18px 15px 16px; display: grid; grid-template-columns: 24px 1fr; gap: 12px; max-width: var(--measure); }
+.block svg { width: 22px; height: 22px; margin-top: 1px; }
+.block .label { font-family: var(--sans); font-size: 11.5px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 4px; }
+.block p { font-size: calc(var(--read-size) - .5px); line-height: 1.62; text-indent: 0 !important; }
+.k-key { background: var(--sky); } .k-key .label, .k-key svg { color: var(--lake); }
+.k-example { background: var(--mist); border: 1px solid var(--line); } .k-example .label, .k-example svg { color: var(--pine); }
+.k-warn { background: var(--orange-soft); } .k-warn .label, .k-warn svg { color: var(--orange-ink); }
+.k-link { background: var(--violet-soft); } .k-link .label, .k-link svg { color: var(--violet); }
+
+/* ---------- Esquema: la IA devuelve estructura, FoxMind lo dibuja ---------- */
+@media (min-width: 861px) { .schema { margin-right: -228px !important; } }
+.schema { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.schema-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); background: var(--mist); }
+.schema-bar .kicker { font-size: 11.5px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.schema-bar .kicker b { color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 15px; margin-left: 6px; }
+.tools { display: flex; gap: 6px; }
+.tool { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink-soft); }
+.tool[aria-pressed="true"] { background: var(--lake); color: #fff; border-color: var(--lake); }
+.tool:hover { border-color: var(--lake-soft); }
+
+.canvas { padding: 22px 18px 18px; background-image: radial-gradient(var(--line-soft) 1px, transparent 1px); background-size: 16px 16px; }
+.root { display: block; margin: 0 auto; max-width: 420px; text-align: center; background: var(--lake); color: #fff; border-radius: 12px; padding: 12px 18px 13px; position: relative; }
+.root h4 { margin: 0 0 3px; font-size: 17px; font-weight: 900; }
+.root p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--lake-soft); font-weight: 600; }
+/* Conectores: tronco y travesaño */
+.trunk { width: 2px; height: 20px; background: var(--lake-soft); margin: 0 auto; }
+.branches { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 18px; position: relative; padding-top: 18px; }
+.branches::before { content: ""; position: absolute; top: 0; left: calc(100% / var(--n) / 2); right: calc(100% / var(--n) / 2); height: 2px; background: var(--lake-soft); }
+.branch { position: relative; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: 12px; padding: 14px 14px 12px; }
+.branch::before { content: ""; position: absolute; top: -22px; left: 50%; width: 2px; height: 18px; background: var(--lake-soft); }
+.branch h5 { margin: 0 0 4px; font-size: 17px; font-weight: 900; color: var(--tone); }
+.branch .sum { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--muted); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 12px; }
+.fact { background: var(--tone-soft); border-radius: 8px; padding: 7px 6px 6px; text-align: center; border: 0; cursor: default; }
+.fact b { display: block; font-size: 20px; font-weight: 900; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fact span { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; border: 1px dashed var(--line); background: var(--mist); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink-soft); }
+.toggle .chev { transition: transform .18s ease; }
+.toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.steps { list-style: none; margin: 12px 0 0; padding: 0; position: relative; }
+.steps::before { content: ""; position: absolute; left: 11px; top: 12px; bottom: 12px; width: 2px; background: var(--tone-soft); }
+.step { position: relative; padding-left: 34px; margin: 0 0 6px; }
+.step .dot { position: absolute; left: 0; top: 5px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--tone); color: var(--tone); font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+.step button.node { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-weight: 800; font-size: 14.5px; display: flex; justify-content: space-between; gap: 8px; }
+.step button.node:hover { background: var(--mist); }
+.step button.node[aria-expanded="true"] { background: var(--tone-soft); border-color: transparent; }
+.step .detail { font-family: var(--read); font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); margin: 4px 8px 10px; }
+.step .detail .src { display: block; font-family: var(--sans); font-size: 12px; font-weight: 700; color: var(--faint); margin-top: 4px; }
+.plus { color: var(--faint); font-weight: 900; }
+.node[aria-expanded="true"] .plus { color: var(--tone); }
+/* Modo «Ponete a prueba»: se ocultan nombres y datos hasta revelarlos */
+.quiz .blank { display: inline-block; min-width: 6.5em; border-bottom: 2px dashed var(--tone); color: var(--faint); }
+.quiz .fact b.blank { display: block; width: 1.8em; min-width: 0; margin: 0 auto; }
+.quiz .fact { cursor: pointer; }
+.quiz-note { display: none; margin: 0 0 14px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.quiz .quiz-note { display: block; }
+.score { color: var(--pine); font-weight: 900; }
+.schema-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--faint); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .toggle .chev { transition: none; } }
+
+/* Para comprobar y fuentes */
+.check { border-top: 2px solid var(--ink); margin-top: 40px; padding-top: 4px; }
+.check h2 { margin-top: 14px; }
+.check ol { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: c; }
+.check li { counter-increment: c; position: relative; padding-left: 34px; margin: 0 0 16px; font-family: var(--read); font-size: var(--read-size); line-height: 1.6; max-width: var(--measure); }
+.check li::before { content: counter(c) "."; position: absolute; left: 0; font-family: var(--sans); font-weight: 900; color: var(--orange); }
+details { margin-top: 6px; }
+summary { font-family: var(--sans); cursor: pointer; font-weight: 800; color: var(--pine); font-size: 14px; }
+details p { font-style: italic; color: var(--muted); margin: 4px 0 0; }
+.sources { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sources h3 { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 8px; color: var(--ink); }
+.sources ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.sources li { counter-increment: s; font-family: var(--read); font-size: 14px; line-height: 1.5; color: var(--muted); padding-left: 2em; text-indent: -2em; margin-bottom: 6px; }
+.sources li::before { content: counter(s) "\00a0\00a0"; font-family: var(--sans); font-weight: 900; color: var(--orange-ink); display: inline-block; width: 2em; text-indent: 0; }
+
+.foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 48px 14px 104px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.foot img { height: 22px; vertical-align: middle; margin-right: 10px; }
+
+/* ---------- Informe de práctica ---------- */
+@media (min-width: 861px) { #doc-informe .body .grid > * { grid-column: 2 / 4; } }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0 0; }
+.stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+.stat b { display: block; font-weight: 900; font-size: 27px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); font-weight: 700; }
+table.topics { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+table.topics th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 8px 8px 0; border-bottom: 2px solid var(--ink); }
+table.topics td { padding: 11px 8px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.topics td:last-child { font-family: var(--read); line-height: 1.5; }
+.level { display: inline-block; font-size: 12.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.lv-ok { background: var(--pine-soft); color: var(--pine); }
+.lv-mid { background: var(--sun-soft); color: #7a5600; }
+.lv-low { background: var(--danger-soft); color: var(--danger); }
+.dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--subject); }
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; max-width: 72ch; background: #fff; }
+.q-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.q-top span:first-child { font-size: 12px; color: var(--muted); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.q h3 { font-family: var(--read); font-size: 16.5px; line-height: 1.5; margin: 0 0 12px; font-weight: 600; }
+.answer { font-family: var(--read); font-style: italic; font-size: 15px; line-height: 1.6; border-left: 3px solid var(--line); padding: 2px 0 2px 14px; margin: 0 0 12px; color: var(--ink-soft); }
+.answer::before { content: "Tu respuesta"; display: block; font-family: var(--sans); font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.fb { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+.fb div { font-family: var(--read); font-size: 14.5px; line-height: 1.55; }
+.fb b { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 2px; }
+.fb .good b { color: var(--pine); } .fb .miss b { color: var(--orange-ink); }
+.coach { font-family: var(--read); font-size: 14.5px; line-height: 1.6; margin: 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+.errtype { display: inline-block; font-family: var(--sans); font-size: 12px; font-weight: 800; color: var(--violet); background: var(--violet-soft); padding: 2px 9px; border-radius: 999px; margin-right: 8px; }
+.next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 8px; }
+.next button { text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; cursor: pointer; }
+.next button b { display: block; font-weight: 900; font-size: 14.5px; margin-bottom: 2px; }
+.next button span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.next button.primary { background: var(--orange-btn); border-color: transparent; color: #fff; }
+.next button.primary span { color: var(--orange-soft); }
+
+/* ---------- Hoja A4: texto justificado con división silábica ---------- */
+body[data-view="a4"] .prose > p, body[data-view="a4"] .check li { text-align: justify; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); padding: 0 24px; column-gap: 0; }
+  .grid > *, .grid > .gutter, .grid > .margin { grid-column: 1; }
+  .body .grid > .margin, .body .grid > .gutter { grid-row: auto; }
+  .grid > .gutter { text-align: left; }
+  .sec-num { margin-top: 34px; font-size: 22px; }
+  h2.sec { margin-top: 4px; }
+  .margin.first { padding-top: 0; }
+  .margin .note { margin: 14px 0 0; }
+  .head .margin { display: none; }
+  .route .margin { padding-top: 12px; }
+  .runhead, .foot, .masthead { padding-left: 24px; padding-right: 24px; }
+  .meta { grid-column: 1 !important; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .meta > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .head h1 { font-size: 32px; }
+  .topo { width: 100%; opacity: .1; }
+  .wm { width: 220px; right: -54px; opacity: .04; }
+  .branches { grid-template-columns: 1fr; }
+  .branches::before { display: none; }
+  .branch::before { top: -20px; height: 18px; }
+  .summary, .next, .fb { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) { .lab { position: static; } }
+@media (max-width: 420px) {
+  h1, .head h1 { font-size: 27px; }
+  .doc-id span { display: none; }
+  .route .margin b { display: inline; font-size: 15px; margin-right: 4px; }
+  .trail { font-size: 12.5px; }
+  .meta dd { font-size: 13px; }
+  .dek { font-size: 16.5px; }
+  h2.sec { font-size: 20px; }
+  :root { --read-size: 16px; --indent: 1.2em; }
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fact span { font-size: 10.5px; }
+}
+@media print {
+  .lab, .next, .tools { display: none; }
+  body { background: #fff; }
+  main { padding: 0; }
+  .sheet { box-shadow: none; max-width: none; }
+}
+</style>
+</head>
+<body data-view="screen">
+
+<form class="lab" aria-label="Opciones del prototipo">
+  <strong>Prototipo · formato FoxMind</strong>
+  <fieldset>
+    <legend>Documento</legend>
+    <label><input type="radio" name="doc" value="material" checked><span class="opt">Material de estudio</span></label>
+    <label><input type="radio" name="doc" value="informe"><span class="opt">Informe de práctica</span></label>
+  </fieldset>
+  <span style="font-size:13px;color:#c4d6e4;font-weight:700">Nunito + Literata</span>
+  <fieldset>
+    <legend>Vista</legend>
+    <label><input type="radio" name="view" value="screen" checked><span class="opt">Lector</span></label>
+    <label><input type="radio" name="view" value="a4"><span class="opt">Hoja A4</span></label>
+  </fieldset>
+</form>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z"/><path d="M9.5 20.5h5"/></symbol>
+  <symbol id="i-example" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="topo" viewBox="0 0 520 300"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M343.4 150.0 L344.0 152.8 L343.5 155.5 L342.1 158.1 L339.9 160.5 L337.3 162.5 L334.4 164.3 L331.6 165.9 L328.8 167.4 L326.2 168.9 L323.6 170.2 L321.0 171.6 L318.3 172.8 L315.4 173.8 L312.4 174.5 L309.2 174.8 L306.1 174.9 L303.0 174.7 L300.0 174.4 L297.1 174.1 L294.1 174.0 L291.1 174.0 L287.8 174.2 L284.2 174.4 L280.3 174.6 L276.2 174.5 L272.1 173.9 L268.4 172.8 L265.2 171.0 L262.9 168.7 L261.6 166.0 L261.3 163.0 L261.9 160.0 L263.1 157.1 L264.6 154.5 L266.2 152.1 L267.4 150.0 L268.3 148.0 L268.6 146.0 L268.6 144.0 L268.5 141.7 L268.4 139.4 L268.6 137.0 L269.3 134.5 L270.6 132.2 L272.4 130.2 L274.7 128.3 L277.4 126.8 L280.3 125.4 L283.3 124.2 L286.4 123.0 L289.6 122.0 L292.9 121.0 L296.4 120.2 L300.0 119.7 L303.7 119.6 L307.3 120.1 L310.7 121.2 L313.8 122.8 L316.3 124.9 L318.3 127.2 L319.8 129.7 L321.0 132.0 L322.1 134.1 L323.4 135.8 L325.1 137.3 L327.4 138.6 L330.1 139.9 L333.3 141.3 L336.5 143.0 L339.5 145.0 L341.9 147.4Z"/><path d="M374.0 150.0 L373.9 154.7 L372.2 159.2 L369.3 163.4 L365.4 167.1 L361.1 170.5 L356.7 173.6 L352.4 176.4 L348.2 179.1 L344.1 181.7 L339.9 184.3 L335.5 186.6 L330.9 188.5 L325.9 189.9 L320.6 190.8 L315.3 191.2 L310.1 191.1 L305.0 190.8 L300.0 190.6 L295.1 190.5 L290.0 190.8 L284.6 191.4 L278.7 192.2 L272.2 192.9 L265.4 193.2 L258.4 192.8 L251.7 191.4 L245.9 188.9 L241.4 185.4 L238.4 181.1 L237.1 176.1 L237.3 171.0 L238.7 166.1 L240.8 161.4 L243.0 157.2 L244.8 153.5 L246.0 150.0 L246.4 146.6 L246.2 143.2 L245.6 139.5 L245.1 135.6 L245.1 131.6 L245.8 127.5 L247.5 123.5 L250.1 119.9 L253.6 116.6 L257.7 113.7 L262.1 111.1 L266.9 108.7 L271.8 106.4 L276.9 104.2 L282.2 102.2 L287.8 100.4 L293.8 99.0 L300.0 98.4 L306.2 98.7 L312.2 100.0 L317.7 102.4 L322.5 105.6 L326.3 109.4 L329.4 113.4 L331.8 117.3 L334.0 120.8 L336.4 123.8 L339.4 126.2 L343.3 128.2 L348.0 130.1 L353.3 132.1 L359.0 134.5 L364.4 137.6 L369.0 141.2 L372.3 145.4Z"/><path d="M404.0 150.0 L402.7 156.5 L399.5 162.6 L394.9 168.3 L389.6 173.5 L384.1 178.2 L378.5 182.6 L373.1 186.9 L367.7 190.9 L362.3 194.8 L356.4 198.4 L350.1 201.5 L343.3 204.0 L336.0 205.6 L328.5 206.5 L321.1 206.7 L313.9 206.6 L306.9 206.5 L300.0 206.7 L293.0 207.4 L285.6 208.6 L277.6 210.2 L268.7 211.8 L259.2 213.0 L249.3 213.2 L239.7 212.0 L231.0 209.2 L223.8 204.9 L218.6 199.2 L215.7 192.5 L214.9 185.4 L215.9 178.2 L217.9 171.5 L220.3 165.4 L222.4 159.8 L223.7 154.8 L224.0 150.0 L223.4 145.2 L222.2 140.1 L221.1 134.8 L220.5 129.2 L220.9 123.4 L222.6 117.8 L225.6 112.5 L229.9 107.6 L235.0 103.2 L240.7 99.1 L246.9 95.4 L253.3 91.7 L259.9 88.1 L267.0 84.7 L274.5 81.5 L282.6 79.0 L291.2 77.4 L300.0 77.1 L308.7 78.3 L316.9 81.0 L324.2 85.1 L330.3 90.1 L335.3 95.5 L339.3 100.9 L343.0 105.8 L346.7 110.0 L351.0 113.3 L356.5 115.9 L363.1 118.2 L370.8 120.6 L379.0 123.5 L387.1 127.2 L394.2 131.8 L399.7 137.3 L403.0 143.5Z"/><path d="M432.6 150.0 L429.8 158.2 L425.2 165.9 L419.4 173.0 L413.1 179.6 L406.7 185.8 L400.4 191.7 L394.2 197.5 L387.7 203.0 L380.6 208.1 L372.9 212.5 L364.3 216.2 L355.2 218.8 L345.6 220.4 L336.0 221.2 L326.6 221.5 L317.6 221.7 L308.8 222.3 L300.0 223.5 L290.8 225.6 L280.9 228.2 L269.9 231.0 L257.9 233.3 L245.3 234.5 L232.6 234.0 L220.8 231.5 L210.6 226.7 L202.7 220.0 L197.6 211.9 L195.2 202.8 L195.2 193.6 L196.7 184.7 L198.8 176.5 L200.8 169.1 L201.9 162.5 L201.8 156.2 L200.6 150.0 L198.7 143.6 L196.7 136.9 L195.3 129.8 L195.1 122.5 L196.4 115.2 L199.5 108.2 L204.1 101.7 L209.9 95.6 L216.6 89.9 L223.8 84.6 L231.3 79.3 L239.2 74.1 L247.5 69.0 L256.6 64.2 L266.5 60.1 L277.3 57.2 L288.6 55.9 L300.0 56.5 L311.0 59.2 L321.1 63.7 L329.9 69.6 L337.2 76.3 L343.3 83.1 L348.6 89.4 L353.8 94.6 L359.7 98.8 L366.8 101.9 L375.3 104.5 L385.3 107.0 L396.1 110.1 L406.9 114.1 L416.8 119.4 L424.9 125.9 L430.4 133.4 L433.0 141.6Z"/><path d="M459.6 150.0 L455.4 159.8 L449.7 169.0 L443.2 177.6 L436.4 185.7 L429.7 193.5 L422.9 201.1 L415.7 208.3 L407.8 215.1 L398.9 221.2 L388.9 226.2 L377.9 230.1 L366.3 232.7 L354.5 234.2 L343.0 235.0 L331.9 235.7 L321.3 236.8 L310.8 238.8 L300.0 241.8 L288.4 245.6 L275.5 249.8 L261.4 253.7 L246.2 256.4 L230.7 257.0 L215.7 255.1 L202.3 250.5 L191.4 243.2 L183.5 233.9 L178.9 223.1 L177.2 211.9 L177.6 200.9 L179.0 190.6 L180.5 181.3 L181.1 172.9 L180.5 165.2 L178.5 157.7 L175.6 150.0 L172.5 142.0 L170.0 133.5 L168.8 124.7 L169.5 115.8 L172.3 107.1 L176.9 98.8 L183.0 91.0 L190.2 83.7 L198.1 76.6 L206.3 69.6 L215.0 62.6 L224.3 55.6 L234.5 48.9 L245.8 42.9 L258.4 38.2 L272.0 35.5 L286.0 35.1 L300.0 37.3 L313.1 41.9 L324.9 48.5 L334.9 56.2 L343.4 64.2 L350.7 71.7 L357.7 78.1 L365.2 83.0 L373.9 86.6 L384.4 89.3 L396.5 91.7 L409.8 94.6 L423.5 98.7 L436.4 104.2 L447.4 111.4 L455.4 120.0 L460.2 129.7 L461.4 139.8Z"/><path d="M484.9 150.0 L479.8 161.3 L473.6 172.0 L467.0 182.2 L460.3 192.0 L453.3 201.5 L445.9 210.6 L437.5 219.3 L427.7 227.2 L416.5 233.9 L403.9 239.1 L390.4 242.9 L376.5 245.4 L362.8 247.0 L349.7 248.4 L337.3 250.2 L325.2 252.9 L313.0 257.0 L300.0 262.1 L285.7 268.0 L269.7 273.7 L252.3 278.2 L234.1 280.4 L216.0 279.7 L199.3 275.6 L185.0 268.3 L174.0 258.1 L166.6 246.0 L162.7 233.0 L161.3 219.9 L161.5 207.6 L162.0 196.3 L161.8 186.2 L160.3 177.0 L157.3 168.1 L153.3 159.2 L148.9 150.0 L145.1 140.2 L142.7 130.0 L142.5 119.6 L144.5 109.3 L148.8 99.2 L154.9 89.7 L162.2 80.5 L170.3 71.6 L178.9 62.8 L187.9 53.8 L197.7 44.8 L208.5 35.9 L220.8 27.8 L234.8 21.0 L250.3 16.5 L266.9 14.7 L283.7 16.0 L300.0 20.2 L314.9 27.0 L328.1 35.4 L339.3 44.5 L349.0 53.1 L358.0 60.5 L367.3 66.1 L377.7 70.1 L390.0 72.8 L404.2 75.0 L420.0 77.5 L436.5 81.2 L452.5 86.6 L466.5 94.1 L477.5 103.5 L484.9 114.3 L488.2 126.1 L488.0 138.2Z"/><path d="M509.1 150.0 L503.8 162.8 L497.8 175.1 L491.6 187.0 L485.0 198.5 L477.7 209.7 L469.2 220.3 L458.9 230.1 L446.8 238.7 L432.9 245.7 L417.6 250.9 L401.7 254.6 L385.9 257.2 L370.8 259.3 L356.6 261.9 L343.0 265.6 L329.6 270.7 L315.5 277.4 L300.0 285.1 L282.7 292.8 L263.4 299.4 L242.8 303.7 L221.8 304.6 L201.8 301.6 L184.0 294.7 L169.5 284.2 L158.9 271.1 L152.1 256.5 L148.4 241.6 L146.8 227.3 L145.9 214.1 L144.5 202.2 L141.8 191.4 L137.7 181.3 L132.3 171.3 L126.4 160.9 L121.1 150.0 L117.3 138.5 L115.7 126.6 L116.8 114.7 L120.4 102.9 L126.0 91.6 L133.1 80.6 L141.1 69.9 L149.6 59.1 L158.5 48.1 L168.2 36.9 L179.2 25.8 L191.9 15.2 L206.8 6.2 L223.9 -0.6 L242.6 -4.3 L262.2 -4.4 L281.7 -0.9 L300.0 5.7 L316.5 14.5 L330.8 24.3 L343.2 33.8 L354.5 42.1 L365.8 48.5 L378.0 52.7 L392.1 55.3 L408.3 57.1 L426.4 59.0 L445.6 62.0 L464.6 67.0 L481.9 74.4 L496.1 84.2 L506.4 95.9 L512.4 109.0 L514.4 122.8 L512.9 136.6Z"/></g></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<main>
+<!-- ================= MATERIAL DE ESTUDIO ================= -->
+<article class="doc on" id="doc-material" aria-label="Material de estudio">
+ <div class="sheet">
+  <div class="band" aria-hidden="true"></div>
+  <div class="watermark" aria-hidden="true"><img src="assets/foxmind-trazo.webp" alt=""></div>
+  <div class="masthead"><span class="brand"><img src="../../apps/web/public/foxmind/logo.webp" alt="">FoxMind</span><span class="doc-id">Guía teórica <span>· material 03</span></span></div>
+
+  <header class="head grid">
+    <svg class="topo" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><use href="#topo"/></svg>
+    <div class="gutter" aria-hidden="true"></div>
+    <div>
+      <p class="trail"><span class="subj">Biología</span><span class="sep" aria-hidden="true">›</span>Unidad&nbsp;2: La célula<span class="sep" aria-hidden="true">›</span>Mitosis y meiosis</p>
+      <h1>Dos maneras de dividirse: por qué la célula no siempre copia igual</h1>
+      <p class="dek">Una célula puede hacer copias exactas de sí misma o células nuevas y distintas. Saber cuándo hace cada cosa explica cómo crecés y por qué no sos idéntico a tus hermanos.</p>
+    </div>
+    <dl class="meta"><div><dt>Preparado para</dt><dd>Mi carpeta · Biología 4.º&nbsp;B</dd></div><div><dt>Fecha</dt><dd>2 de diciembre de 2026</dd></div><div><dt>Nivel</dt><dd>Intermedio</dd></div><div><dt>Lectura</dt><dd>12&nbsp;min</dd></div></dl>
+  </header>
+
+  <section class="route grid" aria-labelledby="ruta">
+    <div class="gutter" aria-hidden="true"></div>
+    <div>
+      <h2 id="ruta">Tu ruta</h2>
+      <ol>
+        <li>Explicar para qué sirve cada tipo de división.</li>
+        <li>Comparar cuántas células resultan y cuántos cromosomas tiene cada una.</li>
+        <li>Reconocer en qué momento de la meiosis aparece la variación genética.</li>
+      </ol>
+    </div>
+    <div class="margin"><b>3</b>preguntas para comprobar al final, unos 5&nbsp;min</div>
+  </section>
+
+  <div class="body">
+    <!-- Sección 1 -->
+    <div class="grid">
+      <div class="gutter"><div class="sec-num" aria-hidden="true">1</div></div>
+      <h2 class="sec">Crecer y reparar necesita copias exactas</h2>
+      <div class="margin first">
+        <p class="note"><b>Cromosoma</b>Estructura que guarda el ADN. Las células humanas tienen 46, organizados en 23&nbsp;pares.</p>
+      </div>
+      <div class="prose">
+        <p class="lead">Cuando te cortás un dedo, la piel se cierra porque las células cercanas se dividen y ocupan el lugar de las que se perdieron. Para que el tejido nuevo funcione igual que el anterior, cada célula hija necesita la misma información que la célula de origen.</p>
+        <p>Ese proceso se llama <dfn>mitosis</dfn>: una célula se divide en dos células idénticas entre sí, con el mismo número de cromosomas que la original.<a class="ref" href="#f1">1</a> No hay sorpresas ni combinaciones nuevas; la mitosis está hecha para conservar.</p>
+        <div class="block k-key"><svg aria-hidden="true"><use href="#i-key"/></svg><div><p class="label">Idea clave</p><p>La mitosis conserva: de una célula con 46&nbsp;cromosomas salen dos células con 46&nbsp;cromosomas cada una.</p></div></div>
+        <p>Antes de dividirse, la célula duplica su ADN. Así, aunque reparta el material en dos, a cada hija le llega una copia completa. Ese reparto ordenado ocurre en cuatro etapas —profase, metafase, anafase y telofase— que vas a recorrer en el esquema de la sección&nbsp;3.</p>
+      </div>
+    </div>
+
+    <!-- Sección 2 -->
+    <div class="grid">
+      <div class="gutter"><div class="sec-num" aria-hidden="true">2</div></div>
+      <h2 class="sec">Formar gametos necesita la mitad, y además variedad</h2>
+      <div class="margin first">
+        <p class="note"><b>Gameto</b>Célula reproductora: óvulo o espermatozoide.</p>
+        <p class="note"><b>Haploide</b>Con un solo juego de cromosomas: 23 en humanos. Se opone a <i>diploide</i>, con dos juegos.</p>
+      </div>
+      <div class="prose">
+        <p class="lead">Si los óvulos y los espermatozoides tuvieran 46&nbsp;cromosomas, al unirse formarían una célula con 92, y el número se duplicaría en cada generación. La <dfn>meiosis</dfn> lo evita: a partir de una célula con 46&nbsp;cromosomas produce cuatro células con 23 cada una.<a class="ref" href="#f1">1</a></p>
+        <div class="block k-example"><svg aria-hidden="true"><use href="#i-example"/></svg><div><p class="label">Ejemplo</p><p>Imaginá a dos hermanos de los mismos padres. Se parecen, pero no son iguales: cada uno recibió una combinación distinta de cromosomas, que se armó durante la meiosis de sus padres.</p></div></div>
+        <p>Esa diferencia no es un error del proceso. En la primera división de la meiosis, los cromosomas de cada par intercambian fragmentos y después se reparten al azar entre las células hijas.<a class="ref" href="#f2">2</a> Por eso cada gameto es único.</p>
+        <p>La segunda división, en cambio, se parece mucho a una mitosis: separa copias que ya estaban armadas. Ahí no aparece variación nueva.</p>
+        <div class="block k-warn"><svg aria-hidden="true"><use href="#i-warn"/></svg><div><p class="label">Ojo con esto</p><p>«Meiosis» no significa «mitosis dos veces». Son dos divisiones seguidas, pero sólo la primera reduce el número de cromosomas y genera variación.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Sección 3 -->
+    <div class="grid">
+      <div class="gutter"><div class="sec-num" aria-hidden="true">3</div></div>
+      <h2 class="sec">Las dos divisiones, lado a lado</h2>
+      <div class="margin"></div>
+      <div class="prose">
+        <p class="lead">El esquema resume lo que cambia entre una división y otra: cuántas veces se divide la célula, cuántas células resultan y con cuántos cromosomas queda cada una. Abrí cada rama para ver sus etapas; con «Ponete a prueba», intentá recordar cada dato antes de revelarlo.</p>
+        <figure class="schema" id="schema" style="margin-left:0;margin-right:0;margin-bottom:0">
+          <div class="schema-bar">
+            <span class="kicker">Esquema<b id="schema-title"></b></span>
+            <div class="tools">
+              <button type="button" class="tool" id="expand-all">Abrir todo</button>
+              <button type="button" class="tool" id="quiz-mode" aria-pressed="false">Ponete a prueba</button>
+            </div>
+          </div>
+          <div class="canvas" id="canvas"></div>
+          <figcaption class="schema-foot"><span id="schema-source"></span><span>Dibujado por FoxMind</span></figcaption>
+        </figure>
+        <div class="block k-link"><svg aria-hidden="true"><use href="#i-link"/></svg><div><p class="label">Conexión</p><p>En la Unidad&nbsp;3, «Herencia», vas a usar la meiosis para explicar por qué algunos rasgos saltan una generación.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Para comprobar -->
+    <div class="grid">
+      <section class="check" aria-labelledby="comprobar">
+        <h2 class="sec" id="comprobar">Para comprobar</h2>
+        <ol>
+          <li>Una célula de la piel con 46&nbsp;cromosomas se divide. ¿Cuántas células resultan y cuántos cromosomas tiene cada una?
+            <details><summary>Ver respuesta</summary><p>Dos células con 46&nbsp;cromosomas cada una: es una mitosis.</p></details></li>
+          <li>¿Por qué dos hermanos no son idénticos si tienen los mismos padres?
+            <details><summary>Ver respuesta</summary><p>Porque en la meiosis&nbsp;I los cromosomas de cada par intercambian fragmentos y se reparten al azar; cada gameto lleva una combinación distinta.</p></details></li>
+          <li>¿En qué se parece la meiosis&nbsp;II a una mitosis?
+            <details><summary>Ver respuesta</summary><p>Las dos separan copias ya duplicadas sin cambiar la información; ninguna agrega variación nueva.</p></details></li>
+        </ol>
+      </section>
+
+      <section class="sources" aria-labelledby="fuentes">
+        <h3 id="fuentes">Fuentes de tu carpeta</h3>
+        <ol>
+          <li id="f1">Pérez, A. «Unidad&nbsp;2: La célula». Apunte de cátedra, Biblioteca del aula, págs.&nbsp;<span class="nb">14–17</span>.</li>
+          <li id="f2">«Ciclo celular». Presentación de la clase del 18 de noviembre, diapositivas&nbsp;<span class="nb">6–11</span>.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot"><span><img src="../../apps/web/public/foxmind/logo.webp" alt="FoxMind">Mitosis y meiosis</span><span>Página 1 de 2</span></footer>
+ </div>
+</article>
+
+<!-- ================= INFORME DE PRÁCTICA ================= -->
+<article class="doc" id="doc-informe" aria-label="Informe de práctica">
+ <div class="sheet">
+  <div class="band" aria-hidden="true"></div>
+  <div class="watermark" aria-hidden="true"><img src="assets/foxmind-trazo.webp" alt=""></div>
+  <div class="masthead"><span class="brand"><img src="../../apps/web/public/foxmind/logo.webp" alt="">FoxMind</span><span class="doc-id">Informe de práctica <span>· práctica 07</span></span></div>
+
+  <header class="head grid">
+    <svg class="topo" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><use href="#topo"/></svg>
+    <div class="gutter" aria-hidden="true"></div>
+    <div>
+      <p class="trail"><span class="subj">Biología</span><span class="sep" aria-hidden="true">›</span>Unidad&nbsp;2: La célula</p>
+      <h1>Mitosis la tenés. En meiosis, el punto a reforzar es la variación</h1>
+      <p class="dek">Respondiste bien el «qué pasa» en casi todo. Lo que falta es explicar «por qué», sobre todo en la meiosis&nbsp;I.</p>
+    </div>
+    <dl class="meta"><div><dt>Preparado para</dt><dd>Mi carpeta · Biología 4.º&nbsp;B</dd></div><div><dt>Fecha</dt><dd>2 de diciembre de 2026, 18:40</dd></div><div><dt>Práctica</dt><dd>8 preguntas · intermedia</dd></div><div><dt>Corrección</dt><dd>Al momento</dd></div></dl>
+  </header>
+
+  <div class="body">
+    <div class="grid">
+      <div class="summary">
+        <div class="stat"><b>6 de 8</b><span>preguntas logradas</span></div>
+        <div class="stat"><b>2</b><span>temas para reforzar</span></div>
+        <div class="stat"><b>1</b><span>acierto con duda</span></div>
+      </div>
+
+      <h2 class="sec">Cómo te fue en cada tema</h2>
+      <table class="topics">
+        <thead><tr><th scope="col">Tema</th><th scope="col">Resultado</th><th scope="col">Qué muestra</th></tr></thead>
+        <tbody>
+          <tr><td><b>Mitosis</b></td><td><span class="level lv-ok">Lo tenés</span><span class="dots" role="img" aria-label="3 de 3 logradas"><i class="on"></i><i class="on"></i><i class="on"></i></span></td><td>Reconocés etapas y resultado en casos nuevos.</td></tr>
+          <tr><td><b>Número de cromosomas</b></td><td><span class="level lv-mid">En camino</span><span class="dots" role="img" aria-label="2 de 3 logradas"><i class="on"></i><i class="on"></i><i></i></span></td><td>Acertaste, pero marcaste duda en una pregunta.</td></tr>
+          <tr><td><b>Meiosis y variación</b></td><td><span class="level lv-low">Te está costando</span><span class="dots" role="img" aria-label="1 de 2 logradas"><i class="on"></i><i></i></span></td><td>Explicás qué pasa; todavía no, por qué genera diferencias.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="sec">Lo que conviene revisar</h2>
+      <div class="q">
+        <div class="q-top"><span>Pregunta 5 · desarrollo</span><span class="level lv-mid">Parcial</span></div>
+        <h3>Explicá por qué dos gametos de una misma persona pueden tener información genética distinta.</h3>
+        <p class="answer">Porque en la meiosis la célula se divide dos veces y quedan cuatro células con la mitad de los cromosomas.</p>
+        <div class="fb">
+          <div class="good"><b>Bien</b>Describís correctamente el resultado: cuatro células haploides.</div>
+          <div class="miss"><b>Faltó</b>La causa de la diferencia: el intercambio de fragmentos entre cromosomas del mismo par y su reparto al azar en la meiosis&nbsp;I.</div>
+        </div>
+        <p class="coach"><span class="errtype">Respuesta incompleta</span>Respondiste el «qué» y la consigna pedía el «por qué». La próxima vez, buscá en la consigna la palabra que indica qué tipo de respuesta se espera. Lo encontrás en el apunte de la Prof.&nbsp;Pérez, pág.&nbsp;16.</p>
+      </div>
+      <div class="q">
+        <div class="q-top"><span>Pregunta 7 · opción única</span><span class="level lv-low">Para revisar</span></div>
+        <h3>¿En qué momento se produce la mayor parte de la variación genética?</h3>
+        <p class="answer">En la meiosis&nbsp;II.</p>
+        <p class="coach"><span class="errtype">Concepto</span>La meiosis&nbsp;II separa copias que ya estaban armadas; las combinaciones nuevas se forman antes, en la meiosis&nbsp;I. Es una confusión frecuente, porque las dos etapas tienen nombres casi iguales.</p>
+      </div>
+
+      <h2 class="sec">Tu siguiente paso</h2>
+      <div class="next">
+        <button type="button" class="primary"><b>Practicar sólo meiosis</b><span>4 preguntas nuevas sobre variación</span></button>
+        <button type="button"><b>Explicámelo de otra forma</b><span>Con el esquema, paso a paso</span></button>
+        <button type="button"><b>Agendar un repaso</b><span>Sugerido: jueves, 15&nbsp;min</span></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot"><span><img src="../../apps/web/public/foxmind/logo.webp" alt="FoxMind">Práctica · La célula</span><span>Orientativo, sin nota académica</span></footer>
+ </div>
+</article>
+</main>
+
+<script>
+// Estructura que devolvería Foxy (D1). FoxMind la valida y la dibuja; nunca ejecuta HTML generado.
+const schema = {
+  title: 'División celular',
+  summary: 'La célula se divide de dos maneras según lo que necesita el organismo.',
+  source: 'Fuente: Pérez, A., «Unidad 2: La célula», págs. 14–17',
+  branches: [
+    { title: 'Mitosis', tone: ['#1d6b57', '#dcefe7'], summary: 'Copias idénticas para crecer y reparar tejidos.',
+      facts: [ { label: 'división', value: '1' }, { label: 'células', value: '2' }, { label: 'cromosomas', value: '46' } ],
+      steps: [
+        { title: 'Profase', detail: 'El ADN, ya duplicado, se condensa y los cromosomas se vuelven visibles.' },
+        { title: 'Metafase', detail: 'Los cromosomas se alinean en el centro de la célula.' },
+        { title: 'Anafase', detail: 'Las dos copias de cada cromosoma se separan hacia polos opuestos.' },
+        { title: 'Telofase', detail: 'Se forman dos núcleos y la célula termina de dividirse en dos.' } ] },
+    { title: 'Meiosis', tone: ['#6d5bd0', '#ece9fb'], summary: 'Gametos con la mitad de los cromosomas, todos distintos.',
+      facts: [ { label: 'divisiones', value: '2' }, { label: 'células', value: '4' }, { label: 'cromosomas', value: '23' } ],
+      steps: [
+        { title: 'Meiosis I', detail: 'Los cromosomas de cada par intercambian fragmentos y se reparten al azar. Acá se reduce el número y aparece la variación.', source: 'Presentación «Ciclo celular», diap. 9' },
+        { title: 'Meiosis II', detail: 'Se separan las copias, como en una mitosis. No agrega variación nueva.' } ] } ]
+};
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const canvas = document.getElementById('canvas');
+const schemaEl = document.getElementById('schema');
+let quiz = false, revealed = 0, total = 0, uid = 0;
+const blanks = [];
+
+function blankable(node, text) {
+  // En modo prueba el texto queda oculto hasta que el estudiante lo revela.
+  node.dataset.answer = text; node.textContent = text; blanks.push(node);
+}
+function render() {
+  document.getElementById('schema-title').textContent = schema.title;
+  document.getElementById('schema-source').textContent = schema.source;
+  const root = el('div', 'root');
+  root.append(el('h4', null, schema.title), el('p', null, schema.summary));
+  const note = el('p', 'quiz-note'); note.id = 'quiz-note'; note.setAttribute('aria-live', 'polite');
+  const branches = el('div', 'branches');
+  branches.style.setProperty('--n', schema.branches.length);
+  schema.branches.forEach(b => {
+    const card = el('section', 'branch');
+    card.style.setProperty('--tone', b.tone[0]); card.style.setProperty('--tone-soft', b.tone[1]);
+    card.setAttribute('aria-label', b.title);
+    card.append(el('h5', null, b.title), el('p', 'sum', b.summary));
+    const facts = el('div', 'facts');
+    b.facts.forEach(f => {
+      const fact = el('button', 'fact'); fact.type = 'button'; fact.tabIndex = -1;
+      const v = el('b'); blankable(v, f.value);
+      fact.append(v, el('span', null, f.label));
+      fact.addEventListener('click', () => reveal(v));
+      facts.append(fact);
+    });
+    const id = 'steps-' + (++uid);
+    const toggle = el('button', 'toggle'); toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', id);
+    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); chev.setAttribute('class', 'chev'); chev.setAttribute('width', '16'); chev.setAttribute('height', '16'); chev.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', '#i-chev'); chev.append(use);
+    toggle.append(el('span', null, (b.steps.length === 1 ? '1 etapa' : b.steps.length + ' etapas')), chev);
+    const list = el('ol', 'steps'); list.id = id; list.hidden = true;
+    b.steps.forEach((s, i) => {
+      const li = el('li', 'step');
+      const dot = el('span', 'dot', String(i + 1)); dot.setAttribute('aria-hidden', 'true');
+      const did = 'detail-' + (++uid);
+      const btn = el('button', 'node'); btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', did);
+      const name = el('span'); blankable(name, s.title);
+      btn.append(name, el('span', 'plus', '+'));
+      btn.querySelector('.plus').setAttribute('aria-hidden', 'true');
+      const detail = el('p', 'detail', s.detail); detail.id = did; detail.hidden = true;
+      if (s.source) detail.append(el('span', 'src', s.source));
+      btn.addEventListener('click', () => {
+        if (quiz && name.classList.contains('blank')) { reveal(name); return; }
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open)); detail.hidden = open;
+        btn.querySelector('.plus').textContent = open ? '+' : '−';
+      });
+      li.append(dot, btn, detail); list.append(li);
+    });
+    toggle.addEventListener('click', () => setOpen(toggle, list, toggle.getAttribute('aria-expanded') !== 'true'));
+    card.append(facts, toggle, list);
+    branches.append(card);
+  });
+  canvas.append(note, root, el('div', 'trunk'), branches);
+  total = blanks.length;
+}
+function setOpen(toggle, list, open) { toggle.setAttribute('aria-expanded', String(open)); list.hidden = !open; }
+function reveal(node) {
+  if (!quiz || !node.classList.contains('blank')) return;
+  node.classList.remove('blank'); node.textContent = node.dataset.answer; revealed++; updateNote();
+}
+function updateNote() {
+  const note = document.getElementById('quiz-note');
+  note.innerHTML = '';
+  note.append('Leé la pista, pensá el nombre o el dato y tocalo para comprobar. Revelaste ', el('span', 'score', revealed + ' de ' + total), '.');
+}
+function setQuiz(on) {
+  quiz = on; revealed = 0;
+  schemaEl.classList.toggle('quiz', on);
+  document.getElementById('quiz-mode').setAttribute('aria-pressed', String(on));
+  blanks.forEach(b => { b.classList.toggle('blank', on); b.textContent = on ? '¿?' : b.dataset.answer; });
+  document.querySelectorAll('.fact').forEach(f => f.tabIndex = on ? 0 : -1);
+  // En modo prueba la explicación de cada etapa queda a la vista como pista y se oculta su nombre.
+  document.querySelectorAll('.step .node').forEach(btn => {
+    const d = document.getElementById(btn.getAttribute('aria-controls'));
+    d.hidden = !on; btn.setAttribute('aria-expanded', String(on)); btn.querySelector('.plus').textContent = on ? '−' : '+';
+  });
+  if (on) { document.querySelectorAll('.toggle').forEach(t => setOpen(t, document.getElementById(t.getAttribute('aria-controls')), true)); updateNote(); }
+}
+render();
+document.getElementById('quiz-mode').addEventListener('click', () => setQuiz(!quiz));
+document.getElementById('expand-all').addEventListener('click', (e) => {
+  const toggles = [...document.querySelectorAll('.toggle')];
+  const open = toggles.some(t => t.getAttribute('aria-expanded') !== 'true');
+  toggles.forEach(t => setOpen(t, document.getElementById(t.getAttribute('aria-controls')), open));
+  e.currentTarget.textContent = open ? 'Cerrar todo' : 'Abrir todo';
+});
+
+
+// Marca de agua: el trazo del logo de FoxMind, una vez por cada alto de página A4 (~1120 px), sobre el margen derecho.
+function placeWatermarks() {
+  document.querySelectorAll('.doc.on .body').forEach(body => {
+    body.querySelectorAll('.wm').forEach(n => n.remove());
+    const step = 1120, first = 260;
+    for (let y = first; y < body.offsetHeight - 200; y += step) {
+      const img = new Image();
+      img.src = 'assets/foxmind-trazo.webp'; img.alt = ''; img.className = 'wm';
+      img.setAttribute('aria-hidden', 'true'); img.style.top = y + 'px';
+      body.prepend(img);
+    }
+  });
+}
+placeWatermarks();
+addEventListener('resize', placeWatermarks);
+
+document.querySelector('.lab').addEventListener('change', (e) => {
+  const { name, value } = e.target;
+  if (name === 'view') document.body.dataset.view = value;
+  if (name === 'doc') document.querySelectorAll('.doc').forEach(d => d.classList.toggle('on', d.id === 'doc-' + value));
+  placeWatermarks();
+});
+</script>
+</body>
+</html>
