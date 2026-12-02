@@ -1,0 +1,425 @@
+import fontkit from '@pdf-lib/fontkit';
+import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import {
+  foxMindBlockLabels, foxMindInlineRuns, foxMindReadingMinutes,
+  type FoxMindBlock, type FoxMindDocument, type FoxMindDocumentMeta,
+} from '../../src/core/domain/documents/foxmind-document.ts';
+import { foxMindBlockStyles, foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
+import { foxMindTopoPaths } from './foxmind-topo.ts';
+import { spanishHyphenationPoints } from '../../src/core/domain/documents/spanish-hyphenation.ts';
+
+/**
+ * PDF A4 con la plantilla FoxMind (F0). Es puro: recibe las tipografías y las
+ * imágenes como bytes, así corre igual en el navegador y en las pruebas.
+ * Nunito para títulos y etiquetas; Literata justificada con división silábica
+ * para el texto corrido; marca de agua del trazo del logo en cada hoja.
+ */
+
+export type FoxMindPdfAssets = {
+  nunitoRegular: Uint8Array; nunitoHeavy: Uint8Array;
+  literataRegular: Uint8Array; literataSemibold: Uint8Array; literataItalic: Uint8Array;
+  logoPng?: Uint8Array; watermarkPng?: Uint8Array;
+};
+
+type FontKey = 'sans' | 'sansHeavy' | 'read' | 'readStrong' | 'readItalic';
+type Style = { font: FontKey; size: number; color: string };
+type Segment = { text: string; style: Style; x: number };
+type Line = { segments: Segment[]; height: number };
+
+const pageWidth = 595.28;
+const pageHeight = 841.89;
+const left = 62;
+const right = 62;
+const contentWidth = pageWidth - left - right;
+const top = 74;
+const bottom = 70;
+
+const substitutes: Readonly<Record<string, string>> = { ' ': ' ', ' ': ' ', ' ': ' ', '‑': '-', '→': '->', '←': '<-', '­': '' };
+
+function color(value: string) {
+  const channels = [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16) / 255);
+  return rgb(channels[0]!, channels[1]!, channels[2]!);
+}
+
+export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(document.title);
+  pdf.setAuthor('FoxMind');
+  pdf.setCreator('FoxMind');
+  pdf.setLanguage('es-AR');
+  pdf.registerFontkit(fontkit);
+  const fonts: Record<FontKey, PDFFont> = {
+    sans: await pdf.embedFont(assets.nunitoRegular, { subset: true }),
+    sansHeavy: await pdf.embedFont(assets.nunitoHeavy, { subset: true }),
+    read: await pdf.embedFont(assets.literataRegular, { subset: true }),
+    readStrong: await pdf.embedFont(assets.literataSemibold, { subset: true }),
+    readItalic: await pdf.embedFont(assets.literataItalic, { subset: true }),
+  };
+  const glyphs = Object.fromEntries(Object.entries(fonts).map(([key, font]) => [key, new Set(font.getCharacterSet())])) as Record<FontKey, Set<number>>;
+  const logo: PDFImage | undefined = assets.logoPng ? await pdf.embedPng(assets.logoPng) : undefined;
+  const watermark: PDFImage | undefined = assets.watermarkPng ? await pdf.embedPng(assets.watermarkPng) : undefined;
+  const subject = meta.subjectColor && /^#[0-9a-f]{6}$/iu.test(meta.subjectColor) ? meta.subjectColor : foxMindPalette.pine;
+
+  /** Reemplaza caracteres sin glifo en la tipografía elegida. */
+  const clean = (text: string, font: FontKey) => [...text].map(char => {
+    const code = char.codePointAt(0)!;
+    if (glyphs[font].has(code)) return char;
+    const substitute = substitutes[char];
+    if (substitute !== undefined) return substitute;
+    return glyphs[font].has(0x3f) ? '?' : '';
+  }).join('');
+  const width = (text: string, style: Style) => fonts[style.font].widthOfTextAtSize(clean(text, style.font), style.size);
+
+  // ---- Composición de líneas: justificado, sangría y división silábica.
+  type Token = { text: string; style: Style; space: boolean };
+  const uniform = (text: string, style: Style) => tokens(text, style, style, style);
+  const ink = (font: Style['font'], size: number, tone: string = foxMindPalette.ink): Style => ({ font, size, color: tone });
+  function tokens(text: string, base: Style, term: Style, italic: Style): Token[] {
+    const out: Token[] = [];
+    for (const run of foxMindInlineRuns(text.replace(/\s*\n\s*/gu, ' '))) {
+      const style = run.style === 'term' ? term : run.style === 'italic' ? italic : base;
+      for (const part of run.text.split(/( +)/u)) if (part) out.push({ text: part.startsWith(' ') ? ' ' : part, style, space: part.startsWith(' ') });
+    }
+    return out;
+  }
+  function layout(input: Token[], maxWidth: number, { indent = 0, leading = 1.6, hyphenate = true } = {}): { lines: Line[]; justified: boolean[] } {
+    const lines: Line[] = [];
+    const justified: boolean[] = [];
+    let current: Segment[] = [];
+    let x = indent;
+    let lineSize = 0;
+    const push = (full: boolean) => {
+      while (current.length && current.at(-1)!.text === ' ') current.pop();
+      lines.push({ segments: current, height: Math.max(lineSize, 1) * leading });
+      justified.push(full);
+      current = []; x = 0; lineSize = 0;
+    };
+    const queue = [...input];
+    while (queue.length) {
+      const token = queue.shift()!;
+      lineSize = Math.max(lineSize, token.style.size);
+      if (token.space) { if (current.length) { current.push({ text: ' ', style: token.style, x }); x += width(' ', token.style); } continue; }
+      const tokenWidth = width(token.text, token.style);
+      if (x + tokenWidth <= maxWidth || (!current.length && tokenWidth <= maxWidth)) {
+        current.push({ text: token.text, style: token.style, x }); x += tokenWidth; continue;
+      }
+      // Intentar cortar con guion en una sílaba.
+      const word = /^([«“"(¿¡]*)(\p{L}+)([^\p{L}]*)$/u.exec(token.text);
+      if (hyphenate && word) {
+        const points = spanishHyphenationPoints(word[2]!).reverse();
+        const cut = points.find(point => x + width(word[1]! + word[2]!.slice(0, point) + '-', token.style) <= maxWidth);
+        if (cut !== undefined) {
+          current.push({ text: word[1]! + word[2]!.slice(0, cut) + '-', style: token.style, x });
+          push(true);
+          queue.unshift({ text: word[2]!.slice(cut) + word[3]!, style: token.style, space: false });
+          continue;
+        }
+      }
+      if (!current.length) {
+        // Palabra más larga que la línea: se corta por caracteres.
+        let piece = '';
+        for (const char of token.text) {
+          if (width(piece + char, token.style) > maxWidth - x && piece) break;
+          piece += char;
+        }
+        current.push({ text: piece, style: token.style, x });
+        push(false);
+        queue.unshift({ text: token.text.slice(piece.length), style: token.style, space: false });
+        continue;
+      }
+      push(true);
+      queue.unshift(token);
+    }
+    if (current.length) push(false);
+    return { lines, justified };
+  }
+
+  // ---- Páginas.
+  let page: PDFPage;
+  let y = 0; // distancia desde el borde superior
+  const pages: PDFPage[] = [];
+  function newPage(first: boolean) {
+    page = pdf.addPage([pageWidth, pageHeight]);
+    pages.push(page);
+    if (watermark) {
+      const w = 270, h = w * watermark.height / watermark.width;
+      for (let at = 160; at < pageHeight - 60; at += h + 120) page.drawImage(watermark, { x: pageWidth - w + 36, y: pageHeight - at - h, width: w, height: h });
+    }
+    if (first) {
+      page.drawRectangle({ x: 0, y: pageHeight - 8, width: pageWidth * 0.74, height: 8, color: color(subject) });
+      page.drawRectangle({ x: pageWidth * 0.74, y: pageHeight - 8, width: pageWidth * 0.13, height: 8, color: color(foxMindPalette.sun) });
+      page.drawRectangle({ x: pageWidth * 0.87, y: pageHeight - 8, width: pageWidth * 0.13, height: 8, color: color(foxMindPalette.orange) });
+    }
+    // Encabezado: marca y tipo de documento.
+    let brandX = left;
+    if (logo) { const h = 18, w = h * logo.width / logo.height; page.drawImage(logo, { x: left, y: pageHeight - 38 - h / 2, width: w, height: h }); brandX += w + 6; }
+    text('FoxMind', brandX, 42, { font: 'sansHeavy', size: 11, color: foxMindPalette.lake });
+    const kind = meta.kindLabel.toLocaleUpperCase('es');
+    const serial = meta.serial ? ` · ${meta.serial.toLocaleUpperCase('es')}` : '';
+    const kindStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.orangeInk };
+    const serialStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.faint };
+    const total = spaced(kind, kindStyle) + spaced(serial, serialStyle);
+    text(kind, pageWidth - right - total, 42, kindStyle, 0.7);
+    if (serial) text(serial, pageWidth - right - spaced(serial, serialStyle), 42, serialStyle, 0.7);
+    y = first ? 64 : top;
+  }
+  const spaced = (value: string, style: Style, spacing = 0.7) => width(value, style) + Math.max(0, [...value].length - 1) * spacing;
+  function text(value: string, x: number, baseline: number, style: Style, characterSpacing = 0) {
+    const content = clean(value, style.font);
+    if (!content) return;
+    if (!characterSpacing) { page.drawText(content, { x, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) }); return; }
+    let at = x;
+    for (const char of content) {
+      page.drawText(char, { x: at, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) });
+      at += fonts[style.font].widthOfTextAtSize(char, style.size) + characterSpacing;
+    }
+  }
+  function ensure(height: number) {
+    if (y + height <= pageHeight - bottom) return;
+    newPage(false);
+  }
+  /** Dibuja líneas ya compuestas en x, con fondo opcional por tramo de página. */
+  function drawLines(laid: { lines: Line[]; justified: boolean[] }, x: number, maxWidth: number, opts: { justify?: boolean; onPageBreak?: () => void } = {}) {
+    laid.lines.forEach((line, index) => {
+      if (y + line.height > pageHeight - bottom) {
+        newPage(false);
+        opts.onPageBreak?.();
+      }
+      const baseline = y + line.height * 0.72;
+      const words = line.segments.filter(segment => segment.text !== ' ');
+      const spaces = line.segments.filter(segment => segment.text === ' ').length;
+      const natural = line.segments.length ? line.segments.at(-1)!.x + width(line.segments.at(-1)!.text, line.segments.at(-1)!.style) : 0;
+      const extra = opts.justify && laid.justified[index] && spaces ? (maxWidth - natural) / spaces : 0;
+      let shift = 0;
+      for (const segment of line.segments) {
+        if (segment.text === ' ') { shift += extra; continue; }
+        text(segment.text, x + segment.x + shift, baseline, segment.style);
+      }
+      void words;
+      y += line.height;
+    });
+  }
+
+  const body: Style = { font: 'read', size: 10.5, color: foxMindPalette.ink };
+  const term: Style = { font: 'sansHeavy', size: 10.5, color: subject };
+  const italic: Style = { font: 'readItalic', size: 10.5, color: foxMindPalette.ink };
+
+  // ---- Cabecera del documento.
+  newPage(true);
+  // Curvas de nivel del color de la materia.
+  // Se desvanecen hacia la izquierda, antes del texto: las curvas exteriores van más tenues.
+  foxMindTopoPaths.forEach((path, index) => {
+    page!.drawSvgPath(path, { x: pageWidth - 330, y: pageHeight + 10, scale: 0.78, borderColor: color(subject), borderWidth: 0.9, borderOpacity: 0.2 - index * 0.022 });
+  });
+  if (meta.trail.length) {
+    let x = left;
+    meta.trail.forEach((step, index) => {
+      const style: Style = { font: 'sansHeavy', size: 9, color: index ? foxMindPalette.muted : subject };
+      if (index) { text('›', x, y + 10, { font: 'sansHeavy', size: 9, color: foxMindPalette.faint }); x += 12; }
+      const w = width(step, style);
+      if (!index) page!.drawRectangle({ x: x - 6, y: pageHeight - y - 14, width: w + 12, height: 17, color: color(foxMindPalette.pineSoft), opacity: subject === foxMindPalette.pine ? 1 : 0.5 });
+      text(step, x, y + 10, style);
+      x += w + (index ? 8 : 14);
+    });
+    y += 30;
+  }
+  const titleLaid = layout(uniform(document.title, ink('sansHeavy', 24)), contentWidth * 0.86, { leading: 1.18, hyphenate: false });
+  drawLines(titleLaid, left, contentWidth);
+  y += 8;
+  page!.drawRectangle({ x: left, y: pageHeight - y - 4, width: 40, height: 4, color: color(foxMindPalette.orange) });
+  y += 18;
+  if (document.dek) {
+    drawLines(layout(tokens(document.dek, ink('readItalic', 12.5, foxMindPalette.inkSoft), ink('readItalic', 12.5, foxMindPalette.inkSoft),
+      ink('read', 12.5, foxMindPalette.inkSoft)), contentWidth * 0.82, { leading: 1.5 }), left, contentWidth);
+    y += 12;
+  }
+  // Fila de datos.
+  const facts: [string, string][] = [];
+  if (meta.preparedFor) facts.push(['Preparado para', meta.preparedFor]);
+  if (meta.date) facts.push(['Fecha', meta.date]);
+  if (meta.level) facts.push(['Nivel', meta.level]);
+  facts.push(['Lectura', `${foxMindReadingMinutes(document)} min`]);
+  page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
+  let factX = left;
+  for (const [index, [name, value]] of facts.entries()) {
+    const valueStyle: Style = { font: 'sansHeavy', size: 9.5, color: foxMindPalette.ink };
+    const labelStyle: Style = { font: 'sansHeavy', size: 7, color: foxMindPalette.faint };
+    if (index) page!.drawLine({ start: { x: factX - 11, y: pageHeight - y - 8 }, end: { x: factX - 11, y: pageHeight - y - 34 }, thickness: 0.6, color: color(foxMindPalette.line) });
+    text(name.toLocaleUpperCase('es'), factX, y + 17, labelStyle, 0.6);
+    text(value, factX, y + 30, valueStyle);
+    factX += Math.max(width(value, valueStyle), spaced(name.toLocaleUpperCase('es'), labelStyle, 0.6)) + 22;
+  }
+  y += 44;
+  page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
+  y += 16;
+  // Ruta.
+  if (document.objectives.length) {
+    text('TU RUTA', left, y + 9, { font: 'sansHeavy', size: 8.5, color: foxMindPalette.lake }, 0.8);
+    const minutes = `${foxMindReadingMinutes(document)} min de lectura${document.checks.length ? ` · ${document.checks.length} preguntas para comprobar` : ''}`;
+    const minutesStyle: Style = { font: 'sans', size: 8.5, color: foxMindPalette.muted };
+    text(minutes, pageWidth - right - width(minutes, minutesStyle), y + 9, minutesStyle);
+    y += 18;
+    text('Al terminar vas a poder:', left, y + 9, { font: 'sans', size: 9.5, color: foxMindPalette.muted });
+    y += 16;
+    for (const [index, objective] of document.objectives.entries()) {
+      const laid = layout(uniform(objective, ink('sansHeavy', 10)), contentWidth - 24, { leading: 1.45, hyphenate: false });
+      ensure(laid.lines[0]!.height + 4);
+      page!.drawCircle({ x: left + 7.5, y: pageHeight - y - 7.5, size: 7.5, color: color(foxMindPalette.orange) });
+      const number = String(index + 1);
+      text(number, left + 7.5 - width(number, { font: 'sansHeavy', size: 8, color: '#ffffff' }) / 2, y + 10.4, { font: 'sansHeavy', size: 8, color: '#ffffff' });
+      drawLines(laid, left + 24, contentWidth - 24);
+      y += 4;
+    }
+    y += 8;
+    page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line), dashArray: [3, 3] });
+    y += 6;
+  }
+
+  // ---- Secciones.
+  document.sections.forEach((section, index) => {
+    if (section.heading) {
+      const headingLaid = layout(uniform(section.heading, ink('sansHeavy', 15)), contentWidth - 30, { leading: 1.25, hyphenate: false });
+      y += 20;
+      ensure(headingLaid.lines.length * 19 + 60);
+      text(String(index + 1), left, y + 15, { font: 'sansHeavy', size: 17, color: foxMindPalette.orange });
+      drawLines(headingLaid, left + 26, contentWidth - 26);
+      y += 8;
+    }
+    for (const note of section.notes) {
+      const laid = layout([...uniform(`${note.term}  `, ink('sansHeavy', 8.5)),
+        ...tokens(note.text, ink('sans', 8.5, foxMindPalette.muted), ink('sansHeavy', 8.5, foxMindPalette.muted), ink('sans', 8.5, foxMindPalette.muted))], 190, { leading: 1.45, hyphenate: false });
+      const height = laid.lines.reduce((sum, line) => sum + line.height, 0);
+      ensure(height + 6);
+      const x = pageWidth - right - 200;
+      page!.drawRectangle({ x, y: pageHeight - y - height, width: 1.6, height, color: color(foxMindPalette.trail) });
+      drawLines(laid, x + 9, 190);
+      y += 6;
+    }
+    let previous: FoxMindBlock['type'] | 'start' = 'start';
+    for (const block of section.blocks) {
+      if (block.type === 'paragraph') {
+        block.text.split(/\n{2,}/u).forEach((part, at) => {
+          const indent = previous === 'paragraph' || at > 0 ? 16 : 0;
+          const laid = layout(tokens(part, body, term, italic), contentWidth, { indent, leading: 1.62 });
+          ensure(laid.lines[0]!.height * Math.min(2, laid.lines.length));
+          // La sangría vive en la posición del primer segmento.
+          drawLines(laid, left, contentWidth, { justify: true });
+          y += 2;
+        });
+      } else if (block.type === 'list') {
+        y += 4;
+        block.items.forEach((item, at) => {
+          const laid = layout(tokens(item, body, term, italic), contentWidth - 22, { leading: 1.55 });
+          ensure(laid.lines[0]!.height);
+          const marker = block.ordered ? `${at + 1}.` : '•';
+          text(marker, left + 4, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 10, color: foxMindPalette.orange });
+          drawLines(laid, left + 22, contentWidth - 22);
+          y += 2;
+        });
+        y += 4;
+      } else {
+        drawBlock(block);
+      }
+      previous = block.type;
+    }
+  });
+
+  function drawBlock(block: Exclude<FoxMindBlock, { type: 'paragraph' | 'list' }>) {
+    const style = foxMindBlockStyles[block.type];
+    const pad = 11;
+    const inner = contentWidth - pad * 2 - 4;
+    const labelText = (block.type === 'definition' ? `${foxMindBlockLabels.definition} · ${block.term}` : foxMindBlockLabels[block.type]).toLocaleUpperCase('es');
+    const blockBody: Style = { font: 'read', size: 10, color: foxMindPalette.ink };
+    const blockTerm: Style = { font: 'sansHeavy', size: 10, color: style.accent };
+    const blockItalic: Style = { font: 'readItalic', size: 10, color: foxMindPalette.ink };
+    const parts: { lines: Line[]; justified: boolean[] }[] = [];
+    if (block.type === 'check') {
+      parts.push(layout(tokens(block.question, blockBody, blockTerm, blockItalic), inner, { leading: 1.55 }));
+      parts.push(layout([{ text: 'Respuesta:', style: { font: 'sansHeavy', size: 9, color: style.accent }, space: false }, { text: ' ', style: blockItalic, space: true },
+        ...tokens(block.answer, blockItalic, blockTerm, blockBody)], inner, { leading: 1.55 }));
+    } else parts.push(layout(tokens(block.text, blockBody, blockTerm, blockItalic), inner, { leading: 1.55 }));
+    const labelHeight = 15;
+    const textHeight = parts.reduce((sum, part) => sum + part.lines.reduce((acc, line) => acc + line.height, 0), 0);
+    const total = pad + labelHeight + textHeight + pad - 4;
+    y += 6;
+    ensure(Math.min(total, 120));
+    const firstLine = parts[0]?.lines[0]?.height ?? 0;
+    ensure(pad + labelHeight + firstLine);
+    const drawBackground = (from: number, to: number) => {
+      const height = to - from;
+      if (height <= 0) return;
+      page!.drawRectangle({ x: left, y: pageHeight - to, width: contentWidth, height, color: color(style.fill),
+        borderColor: style.border ? color(style.border) : undefined, borderWidth: style.border ? 0.6 : 0 });
+      if (!style.border) page!.drawRectangle({ x: left, y: pageHeight - to, width: 3, height, color: color(style.accent) });
+    };
+    // Paginación en seco: tramos de fondo por hoja, que se dibujan antes que el texto.
+    const segments: [number, number][] = [];
+    let cursor = y, segmentStart = y;
+    cursor += pad + labelHeight;
+    for (const part of parts) for (const line of part.lines) {
+      if (cursor + line.height > pageHeight - bottom) { segments.push([segmentStart, cursor]); cursor = top; segmentStart = top; }
+      cursor += line.height;
+    }
+    cursor += pad - 4;
+    segments.push([segmentStart, cursor]);
+    let next = 0;
+    const paint = () => { const segment = segments[next++]; if (segment) drawBackground(segment[0], segment[1]); };
+    paint();
+    y += pad;
+    text(labelText, left + pad + 4, y + 8, { font: 'sansHeavy', size: 7.5, color: style.accent }, 0.8);
+    y += labelHeight;
+    for (const part of parts) drawLines(part, left + pad + 4, inner, { onPageBreak: paint });
+    y = segments.at(-1)![1];
+    y += 8;
+  }
+
+  // ---- Para comprobar y fuentes.
+  if (document.checks.length) {
+    y += 22;
+    ensure(80);
+    page!.drawRectangle({ x: left, y: pageHeight - y - 1.5, width: contentWidth, height: 1.5, color: color(foxMindPalette.ink) });
+    y += 12;
+    text('Para comprobar', left, y + 14, { font: 'sansHeavy', size: 15, color: foxMindPalette.ink });
+    y += 26;
+    document.checks.forEach((check, index) => {
+      const laid = layout(tokens(check.question, body, term, italic), contentWidth - 24, { leading: 1.55 });
+      const answer = layout([{ text: 'Respuesta:', style: { font: 'sansHeavy', size: 9, color: foxMindPalette.pine }, space: false }, { text: ' ', style: italic, space: true },
+        ...tokens(check.answer, { ...italic, size: 9.5, color: foxMindPalette.muted }, term, body)], contentWidth - 24, { leading: 1.5 });
+      ensure(laid.lines[0]!.height * 2);
+      text(`${index + 1}.`, left, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 10.5, color: foxMindPalette.orange });
+      drawLines(laid, left + 24, contentWidth - 24, { justify: true });
+      drawLines(answer, left + 24, contentWidth - 24);
+      y += 10;
+    });
+  }
+  if (document.sources.length) {
+    y += 10;
+    ensure(40);
+    page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
+    y += 10;
+    text('FUENTES', left, y + 8, { font: 'sansHeavy', size: 8, color: foxMindPalette.ink }, 0.8);
+    y += 16;
+    document.sources.forEach((source, index) => {
+      const sourceStyle: Style = { font: 'read', size: 9, color: foxMindPalette.muted };
+      const laid = layout(tokens(source, sourceStyle, { ...sourceStyle, font: 'readStrong' }, { ...sourceStyle, font: 'readItalic' }), contentWidth - 20, { leading: 1.45 });
+      ensure(laid.lines[0]!.height);
+      text(String(index + 1), left, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 9, color: foxMindPalette.orangeInk });
+      drawLines(laid, left + 20, contentWidth - 20);
+      y += 3;
+    });
+  }
+
+  // ---- Pie con número de página.
+  const topic = meta.trail.at(-1) ?? document.title;
+  pages.forEach((sheet, index) => {
+    page = sheet;
+    sheet.drawLine({ start: { x: left, y: bottom - 22 }, end: { x: pageWidth - right, y: bottom - 22 }, thickness: 0.6, color: color(foxMindPalette.line) });
+    let x = left;
+    if (logo) { const h = 13, w = h * logo.width / logo.height; sheet.drawImage(logo, { x, y: bottom - 44, width: w, height: h }); x += w + 7; }
+    text(topic, x, pageHeight - bottom + 41, { font: 'sansHeavy', size: 8, color: foxMindPalette.muted });
+    const label = `Página ${index + 1} de ${pages.length}`;
+    const style: Style = { font: 'sans', size: 8, color: foxMindPalette.muted };
+    text(label, pageWidth - right - width(label, style), pageHeight - bottom + 41, style);
+  });
+  return pdf.save();
+}

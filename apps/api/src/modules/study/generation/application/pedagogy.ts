@@ -1,3 +1,5 @@
+import { foxMindDocumentInstructions } from '../../../../../../../src/core/domain/documents/foxmind-document.ts';
+
 const guidedChat = [
   'Ante una duda conceptual, explicá con precisión y con el lenguaje que necesita el estudiante.',
   'Si usás un ejemplo cotidiano, conectalo con el término técnico y señalá el límite de la analogía cuando importe.',
@@ -29,8 +31,9 @@ const instructions = {
     + 'Conservá términos, condiciones y excepciones de las fuentes. Si el pedido es resumir, respetá su extensión y no agregues hechos. '
     + 'Conservá las unidades y condiciones de los datos cuantitativos. Separá los hechos de las interpretaciones de la fuente. '
     + 'Usá texto simple para las expresiones matemáticas y escribí las unidades junto a cada cantidad. '
-    + 'Cuando aporte claridad, conectá un ejemplo respaldado con la idea que ilustra. Usá títulos informativos sólo si ayudan a recorrerlo. '
-    + 'Si el estudiante pide repasar, cerrá con una breve consigna que pueda intentar con el apunte cerrado.',
+    + 'Cuando aporte claridad, conectá un ejemplo respaldado con la idea que ilustra. '
+    + 'Si el estudiante pide repasar, sumá preguntas para comprobar que pueda intentar con el apunte cerrado. '
+    + 'Formato FoxMind: ' + foxMindDocumentInstructions.replaceAll('\n', ' '),
   OUTLINE: studyResource + 'Armá un esquema de lectura rápida en Markdown editable. Empezá por la idea que organiza el tema. '
     + 'Para cada relación nombrá el vínculo con un verbo preciso: depende de, causa, contrasta con, es parte de o ejemplifica. '
     + 'Usá una frase por vínculo para explicar por qué se sostiene y conservá las excepciones que cambian su significado. Distinguí el orden del programa de una dependencia conceptual. '

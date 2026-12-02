@@ -11,7 +11,7 @@ export function executionConfigurationSource<T extends object>(configuration: T)
 export const legacyActivityPromptVersion = 'activity-proposal-v1';
 export const previousActivityPromptVersion = 'activity-proposal-v2';
 export const activityPromptVersion = 'activity-proposal-v3';
-export const studyPromptVersion = 'study-v5';
+export const studyPromptVersion = 'study-v6';
 export const studentAnalysisPromptVersion = 'student-report-v2';
 const legacyFoxyPromptVersion = 'foxy-chat-v2';
 export const previousFoxyPromptVersion = 'foxy-chat-v3';
@@ -37,7 +37,7 @@ const versions: Record<AiExecutionTask, [string, string]> = {
 const historicalPrompts: Partial<Record<AiExecutionTask, readonly string[]>> = {
   analysis: ['student-report-v1'],
   activities: [legacyActivityPromptVersion, previousActivityPromptVersion],
-  study: ['study-v1', 'study-v2', 'study-v3', 'study-v4'],
+  study: ['study-v1', 'study-v2', 'study-v3', 'study-v4', 'study-v5'],
   foxy: foxyHistoricalPromptVersions,
 };
 const keys = ['format', 'task', 'provider', 'model', 'profileId', 'profileVersion', 'promptVersion', 'responseVersion',

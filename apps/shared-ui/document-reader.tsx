@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import { resourceBodyWithoutRepeatedTitle } from '../../src/core/domain/documents/resource-markdown.ts';
+import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
+import { FoxMindDocumentReader } from './foxmind-document-reader';
 import { FoxyMarkdown } from './markdown';
 import type { DocumentIllustration } from './document-pdf';
 import styles from './document-editor.module.css';
 
-export function DocumentReader({ title, markdown, explanation, illustrations }: {
+export function DocumentReader({ title, markdown, explanation, illustrations, meta }: {
   title?: string;
   markdown: string;
   explanation?: boolean;
   illustrations?: readonly DocumentIllustration[];
+  /** Cabecera del formato FoxMind; el tipo por defecto es «Apunte». */
+  meta?: Partial<FoxMindDocumentMeta>;
 }) {
   const [revealed, setRevealed] = useState(false);
+  if (!explanation && isFoxMindMarkdown(markdown)) {
+    return <FoxMindDocumentReader document={markdownToFoxMindDocument(title ?? '', markdown)}
+      meta={{ kindLabel: 'Apunte', trail: [], ...meta }}/>;
+  }
   const body = title ? resourceBodyWithoutRepeatedTitle(title, markdown) : markdown;
   const exercise = explanation
     ? /(?:^|\n)#{1,6}[ \t]+Ponete a prueba[ \t]*\n([\s\S]+?)\n#{1,6}[ \t]+Respuesta[ \t]*\n([\s\S]+?)(?=\n#{1,6}[ \t]+|$)/iu.exec(body)

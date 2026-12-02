@@ -1,5 +1,6 @@
 import type { StudySchemaContext } from '../../../../../../../../src/core/domain/study/engine.ts';
 import { interactiveDiagramSchema } from '../../../../../../../../src/core/domain/foxy/interactive-diagram.ts';
+import { foxMindDocumentSchemaV1 } from '../../../../../../../../src/core/domain/documents/foxmind-document.ts';
 const reference={type:'object',properties:{id:{type:'string'},version:{type:'string'}},required:['id','version'],additionalProperties:false};
 export const studyResponseSchema={type:'object',properties:{
  status:{type:'string',enum:['COMPLETE','INSUFFICIENT']},title:{type:'string'},markdown:{type:'string'},
@@ -30,7 +31,13 @@ export function studySchemaFor(context: Partial<StudySchemaContext> = {}) {
       required: ['optionId', 'text'], additionalProperties: false,
     } } });
   }
-  if (context.action === 'NOTE' || context.action === 'EXPLANATION') {
+  if (context.action === 'NOTE') {
+    // Formato FoxMind (F0): la IA devuelve bloques tipados y FoxMind compone el documento.
+    const { status, title, sourceRefs, missingInformation } = schema.properties;
+    return { ...schema, required: ['status', 'title', 'document', 'sourceRefs', 'missingInformation'],
+      properties: { status, title: { ...title, maxLength: 200 }, document: { anyOf: [foxMindDocumentSchemaV1, { type: 'null' }] }, sourceRefs, missingInformation } };
+  }
+  if (context.action === 'EXPLANATION') {
     const { status, title, markdown, sourceRefs, missingInformation } = schema.properties;
     return { ...schema, properties: { status, title: { ...title, maxLength: 200 }, markdown, sourceRefs, missingInformation } };
   }

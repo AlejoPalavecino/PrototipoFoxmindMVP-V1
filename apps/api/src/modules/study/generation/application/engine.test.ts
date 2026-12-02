@@ -323,3 +323,40 @@ test('normaliza separadores serializados del recurso generado sin cambiar ejempl
   })});
   assert.equal(result.markdown, '# Luz\n\n## Relación\n* **Apertura**: cambia la luz.\n* Notación: `a\\n\\nb` y \\nu.');
 });
+test('NOTE recibe bloques tipados del formato FoxMind y los guarda como Markdown canónico editable', async () => {
+  const document = {
+    title: 'La membrana decide qué entra en la célula', dek: 'La membrana separa la célula del medio y regula el intercambio.',
+    objectives: ['Explicar qué función cumple la membrana.'],
+    sections: [{ heading: 'La membrana separa y comunica', notes: [], blocks: [
+      { type: 'paragraph', text: 'Toda célula posee **membrana**.' },
+      { type: 'key', text: 'Sin membrana no hay célula.' },
+    ] }],
+    checks: [{ question: '¿Qué rodea a la célula?', answer: 'La membrana.' }], sources: ['Biología, sección 1.'],
+  };
+  let system = '';
+  const result = await executeStudy({ action: 'NOTE', message: 'Apunte', topics, sources }, { generate: async request => {
+    system = request.system;
+    return { status: 'COMPLETE', title: 'Membrana', document, sourceRefs: refs, missingInformation: [] };
+  } });
+  assert.match(system, /campo document/u);
+  assert.match(system, /Formato FoxMind/u);
+  assert.equal(result.title, document.title);
+  assert.match(result.markdown, /^> \*\*Idea clave\.\*\* Sin membrana no hay célula\.$/mu);
+  assert.match(result.markdown, /^## Tu ruta$/mu);
+  // Estructura inválida, HTML en un bloque o documento con Markdown a la vez se rechazan.
+  for (const answer of [
+    { status: 'COMPLETE', title: 'x', document: { ...document, sections: [] }, sourceRefs: refs, missingInformation: [] },
+    { status: 'COMPLETE', title: 'x', document: { ...document, dek: '<b>x</b>' }, sourceRefs: refs, missingInformation: [] },
+    { status: 'COMPLETE', title: 'x', document, markdown: 'Texto', sourceRefs: refs, missingInformation: [] },
+    { status: 'INSUFFICIENT', title: 'x', document, sourceRefs: [], missingInformation: ['Falta la fuente.'] },
+    // La guía de redacción se aplica: saludo, anuncio o cierre de relleno rechazan el apunte.
+    { status: 'COMPLETE', title: 'x', document: { ...document, dek: '¡Claro! La membrana separa la célula del medio.' }, sourceRefs: refs, missingInformation: [] },
+    { status: 'COMPLETE', title: 'x', document: { ...document, sections: [{ ...document.sections[0], blocks: [
+      { type: 'paragraph', text: 'A continuación vamos a ver la membrana.' }] }] }, sourceRefs: refs, missingInformation: [] },
+  ]) await assert.rejects(() => executeStudy({ action: 'NOTE', message: 'Apunte', topics, sources }, { generate: async () => answer }), /INVALID_STUDY_OUTPUT/u);
+  await assert.rejects(() => executeStudy({ action: 'CHAT', message: 'Hola', topics, sources }, { generate: async () => ({
+    status: 'COMPLETE', title: 'x', markdown: 'Texto', document, sourceRefs: refs, missingInformation: [] }) }), /INVALID_STUDY_OUTPUT/u);
+  const insufficient = await executeStudy({ action: 'NOTE', message: 'Apunte', topics, sources }, { generate: async () => ({
+    status: 'INSUFFICIENT', title: 'Faltan fuentes', document: null, markdown: '', sourceRefs: [], missingInformation: ['Falta la fuente.'] }) });
+  assert.equal(insufficient.status, 'INSUFFICIENT');
+});

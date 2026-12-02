@@ -6,6 +6,7 @@ import { DocumentReader } from '../../../../../shared-ui/document-reader';
 import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import type { DocumentIllustration } from '../../../../../shared-ui/document-pdf';
 import type { StudyCreation, StudySource } from '../model/study-contracts.ts';
+import type { FoxMindDocumentMeta } from '../../../../../../src/core/domain/documents/foxmind-document.ts';
 import { StudyDiagramReader } from './study-diagram-reader';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   diagramSources?: { folderId: string; items: StudySource[] };
   onRepeatDiagram?(): void;
   inlineDiagram?: boolean;
+  documentMeta?: Partial<FoxMindDocumentMeta>;
 };
 export function StudyCreationEditor(props: Props) {
   const { creation, onClose } = props;
@@ -29,7 +31,7 @@ export function StudyCreationEditor(props: Props) {
   return <StudyDocumentEditor {...props}/>;
 }
 
-export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illustrations, availableIllustrations }: Props) {
+export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illustrations, availableIllustrations, documentMeta }: Props) {
   const savedBody = creation.markdown ?? creation.body ?? '';
   const [editing, setEditing] = useState(false),
     [title, setTitle] = useState(creation.title),
@@ -120,7 +122,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
                 <h3>{creation.title}</h3>
               </div>
             </div>
-            <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations}/>
+            <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} meta={documentMeta}/>
           </article>
           <footer className="study-exact-dialog-footer">
             <button onClick={onClose}>Cerrar</button>
@@ -133,7 +135,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
               <FoxmindIcon name="edit" />
               Editar
             </button>
-            <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations}
+            <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations} meta={documentMeta}
               availableIllustrations={availableIllustrations}/>
           </footer>
         </>

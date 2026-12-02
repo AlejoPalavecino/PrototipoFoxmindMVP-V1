@@ -1,5 +1,7 @@
 /* Approved UI Lab tokens and shell. Imported last; no changes to authentication rules. */
 @font-face{font-family:Nunito;src:url('/foxmind/nunito.ttf') format('truetype');font-weight:200 1000;font-style:normal;font-display:swap}
+@font-face{font-family:Literata;src:url('/foxmind/literata-variable.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:Literata;src:url('/foxmind/literata-italic-variable.woff2') format('woff2');font-weight:400 600;font-style:italic;font-display:swap}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private){
  --fm-sidebar:232px;--fm-ink:#202c3d;--fm-muted:#485c73;--fm-line:#c6d3e1;--fm-border:#c6d3e1;--fm-canvas:#edf0f4;--fm-pearl:#edf0f4;--fm-surface:#fff;
  --fm-link:#b74710;--fm-accent:#b74710;--fm-accent-hover:#96390c;--fm-focus:#256082;--fm-peach:#ffe3d1;--fm-orange-soft:#fff0e3;--fm-mint:#dfefe7;

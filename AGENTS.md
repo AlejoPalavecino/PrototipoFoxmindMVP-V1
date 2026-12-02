@@ -105,6 +105,14 @@ Ese mismo día, el 2026-11-30, completó el borrado de cuenta y los tipos genera
 
 El 2026-12-02 el usuario autorizó commit y push a main de la propuesta de herramientas de Foxy y Mi Estudio (docs/product/foxy-estudio-herramientas-propuesta.md) y del prototipo de documentos (design/documentos-foxmind/). Las decisiones D1–D8, D5.1, D5.2 y D5.2a quedan en la propuesta. El registro es docs/work-log/2026-12-02-root-foxy-estudio-propuesta.md. No concede implementar fases, desplegar ni cambiar el producto.
 
+El 2026-12-02, para F0 y S0 de esa propuesta, el usuario decidió:
+
+- Autorizó commit y push a la rama `claude/exciting-ptolemy-7fjliu`. La integración en main se hará al terminar todo el trabajo, con su confirmación.
+- La guía de redacción se aplica rechazando el apunte que la incumple.
+- La calibración de S0 con `scripts/consumo-cuota-por-capacidad.sql` queda pendiente.
+
+El registro es docs/work-log/2026-12-02-root-foxy-estudio-f0.md. No concede desplegar ni integrar en main todavía.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

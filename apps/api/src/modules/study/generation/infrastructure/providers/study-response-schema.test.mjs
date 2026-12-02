@@ -94,3 +94,16 @@ test('Gemini mock exams and exercises keep general explanations without option f
     assert.ok(!Object.hasOwn(result.practice.questions[0], 'optionFeedback'));
   }
 });
+
+test('NOTE pide el documento FoxMind con bloques tipados en lugar de Markdown libre', () => {
+  const schema = studySchemaFor({ action: 'NOTE', sources: [{ id: 'file', version: 'v1' }] });
+  assert.deepEqual(schema.required, ['status', 'title', 'document', 'sourceRefs', 'missingInformation']);
+  assert.equal('markdown' in schema.properties, false);
+  const [document, nothing] = schema.properties.document.anyOf;
+  assert.deepEqual(nothing, { type: 'null' });
+  assert.equal(document.additionalProperties, false);
+  assert.ok(document.properties.sections.items.properties.blocks.items.anyOf.length >= 9);
+  const explanation = studySchemaFor({ action: 'EXPLANATION' });
+  assert.ok(explanation.required.includes('markdown'));
+  assert.equal('document' in explanation.properties, false);
+});

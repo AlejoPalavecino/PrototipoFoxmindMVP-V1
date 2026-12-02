@@ -363,7 +363,7 @@ export function StudyWorkspace({
     <StudyCreationEditor
       key={creation.id}
       creation={creation}
-      inlineDiagram={inlineDiagram}
+      inlineDiagram={inlineDiagram} documentMeta={{ trail: [f.subject, f.name].filter((step): step is string => Boolean(step?.trim())) }}
       diagramSources={creation.diagram && creation.sourceRefs ? {
         folderId: f.id,
         items: detail.sources.filter(source => source.available &&

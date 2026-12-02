@@ -22,6 +22,8 @@ export const suites = {
     'apps/api/src/modules/study/folders/infrastructure/tests/integrations.test.mjs',
   ],
   pure: [
+    'tests/foxmind-document.test.mjs',
+    'tests/ai-quota-simulation.test.mjs',
     'tests/choice-order.test.mjs',
     'tests/ci-local.test.mjs',
     'tests/ci-pr-gate.test.mjs',

@@ -34,6 +34,12 @@ El proceso de API también registra una comprobación interna por día UTC mient
 
 Si el proveedor identifica el costo de **una operación concreta**, un operador autorizado puede aplicar ese comprobante con `node scripts/reconcile-ai-cost.mjs --apply-receipt recibo.json`. El archivo contiene `provider`, `model`, `reference` (identidad única de la línea), `namespace`, `jobId` y `actualMicrousd` (entero expresado como texto). Verificar la correspondencia externa antes de aplicarlo. Una factura agregada sirve sólo para la comparación. FoxMind comprueba proveedor y modelo contra la reserva, vincula el comprobante una sola vez y rechaza una referencia reutilizada con datos incompatibles. Un recibo vencido ajusta únicamente el gasto de plataforma. El acceso de escritura para esta operación pertenece al entorno administrativo.
 
+### Simular el consumo por perfil de uso (S0)
+
+`node scripts/simulate-ai-quota.mjs` estima cuánto de la cuota estudiantil de USD 3 consume un mes según el perfil de uso: liviano, buen uso, buen uso con corrección de desarrollo (F1) e intensivo. Es un cálculo puro y no contacta proveedores. Los costos salen de tokens estimados por operación (`scripts/ai-quota-simulation.mjs`) y de tarifas por millón: `--input-usd`, `--output-usd` e `--image-usd`. Por defecto usa las tarifas de ejemplo registradas en el repositorio. `--input-scale` multiplica la entrada para modelar fuentes extensas y `--json` devuelve el resultado completo.
+
+Para calibrar con datos reales, `scripts/consumo-cuota-por-capacidad.sql` es una consulta de sólo lectura. Devuelve el costo medio por capacidad de Estudio de las reservas liquidadas de los últimos 60 días. Su salida, guardada como objeto JSON `{capacidad: microdólares}`, se pasa con `--observed archivo.json`. La consulta se corre sólo en un entorno propio; no forma parte de las pruebas.
+
 ## Capacidades y evidencias
 
 | Necesidad | Guía vigente |

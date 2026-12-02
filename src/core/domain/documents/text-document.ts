@@ -97,11 +97,12 @@ function resourceParagraph(runs: InlineRun[], properties = ''): string {
     }).join('') + '</w:p>';
 }
 
-function encodeStoredZip(entries: string[][]): Uint8Array {
+/** ZIP sin compresión (método stored). Acepta texto o bytes por entrada. */
+export function encodeStoredZip(entries: ReadonlyArray<ReadonlyArray<string | Uint8Array>>): Uint8Array {
   const encoder = new TextEncoder(), parts: Uint8Array[] = [], central: Uint8Array[] = [];
   let offset = 0;
   for (const [path,text] of entries) {
-    const name=encoder.encode(path), data=encoder.encode(text), crc=crc32(data), header=new Uint8Array(30+name.length), view=new DataView(header.buffer);
+    const name=encoder.encode(String(path)), data=typeof text==='string'?encoder.encode(text):(text??new Uint8Array()), crc=crc32(data), header=new Uint8Array(30+name.length), view=new DataView(header.buffer);
     view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(6,0x800,true);view.setUint32(14,crc,true);view.setUint32(18,data.length,true);view.setUint32(22,data.length,true);view.setUint16(26,name.length,true);header.set(name,30);
     const record=new Uint8Array(46+name.length), v=new DataView(record.buffer);
     v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x800,true);v.setUint32(16,crc,true);v.setUint32(20,data.length,true);v.setUint32(24,data.length,true);v.setUint16(28,name.length,true);v.setUint32(42,offset,true);record.set(name,46);
