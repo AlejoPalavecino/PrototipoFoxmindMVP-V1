@@ -11,12 +11,16 @@ const visibleShares = `FROM study_progress_shares s
   JOIN membership_periods p ON p.id=s.membership_period_id AND p.classroom_id=c.id AND p.ended_at IS NULL
   JOIN enrollments e ON e.id=p.enrollment_id AND e.classroom_id=c.id AND e.student_id=f.owner_id`;
 
+// Dos textos fijos, para que la verificación con PREPARE vea ambos (D1 congela las consultas dinámicas).
+const sharingFolder = `SELECT status, linked_classroom_id::text AS "linkedClassroomId"
+      FROM study_folders WHERE id=$1::uuid AND owner_id=$2::uuid AND status<>'DELETED'`;
+const sharingFolderForUpdate = `${sharingFolder} FOR UPDATE`;
+
 export const studyProgressSharingRepository: StudyProgressSharingRepository = {
   async folder(tx, folderId, owner, write) {
-    const [folder] = await tx.query<SharingFolder>(`
-      SELECT status, linked_classroom_id::text AS "linkedClassroomId"
-      FROM study_folders WHERE id=$1::uuid AND owner_id=$2::uuid AND status<>'DELETED'
-      ${write ? 'FOR UPDATE' : ''}`, folderId, owner);
+    const [folder] = write
+      ? await tx.query<SharingFolder>(sharingFolderForUpdate, folderId, owner)
+      : await tx.query<SharingFolder>(sharingFolder, folderId, owner);
     return folder;
   },
   async audience(tx, owner, classroomId) {

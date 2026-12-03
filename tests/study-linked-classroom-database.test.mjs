@@ -16,8 +16,10 @@ test('PostgreSQL: the linked classroom backfills tolerantly, follows the documen
       VALUES($1,now(),$2,'Aula','Arte','A',2026,'UTC','explore',100000000)`, room, teacher);
     const state = link => JSON.stringify({ version: '1', fields: { name: 'Carpeta', linkedClassroomId: link } });
 
-    // Back to the schema before the migration, with documents written the old way.
+    // Back to the schema before the migration, with documents written the old way. The F2 sharing trigger came later
+    // and reads the column, so it goes too; this test only covers what the B4 migration builds.
     await sql(`DROP TRIGGER study_folder_linked_classroom ON study_folders; DROP TRIGGER study_strategy_folder_change ON study_folders;
+      DROP TRIGGER study_progress_share_folder_change ON study_folders;
       ALTER TABLE study_folders DROP COLUMN linked_classroom_id`);
     const folders = { valid: room.toUpperCase(), dangling: randomUUID(), malformed: 'not-a-classroom', none: null };
     const ids = {};
