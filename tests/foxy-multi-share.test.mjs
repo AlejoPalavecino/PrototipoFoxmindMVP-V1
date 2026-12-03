@@ -135,3 +135,71 @@ test('D3: con cambios sin guardar no se prepara', () => {
   const html = renderToStaticMarkup(createElement(FoxyMultiSharePanel, { source: null, classrooms: rooms, ports: {} }));
   assert.match(html, /Guardá los cambios antes de compartir/);
 });
+
+test('D3: una imagen o un esquema prepara la misma versión del archivo y de su texto en cada aula', async () => {
+  const ports = share.visualSharePorts({ loadClassroom: async () => ({}), inspect: async () => ({}), confirm: async () => ({}),
+    prepareVisual: async (id, input) => ({ publication: { id, input } }) }, { id: 'asset', revision: '2', editorialRevision: '5' });
+  const result = await ports.prepare(target('b', { topicId: 't' }), 'req', signal());
+  assert.deepEqual(result.publication, { id: 'asset', input: { requestId: 'req', assetRevision: '2', editorialRevision: '5', classroomId: ids.b,
+    title: 'Refracción', unitId: null, topicId: 't' } });
+});
+
+const activity = loadTsModule('apps/web/src/features/foxy/resources/foxy-activity-multi-room.ts');
+const content = { title: 'Refracción', objective: 'Explicar la refracción.', instructions: 'Respondé las preguntas.', teacherComment: '',
+  evaluationRubric: [], activityKind: 'QUESTIONNAIRE' };
+const uuidOf = n => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
+const room = (key, extra = {}) => ({ classroomId: ids[key], classroomName: `Aula ${key}`, classroomRevision: '4', unitId: uuidOf(5), unitName: 'Luz',
+  topicIds: [uuidOf(6)], topicNames: ['Refracción'], requestId: uuidOf(key === 'a' ? 7 : key === 'b' ? 8 : 9), state: 'PENDING', activityId: null, error: null, ...extra });
+
+test('D3: el mismo borrador privado se crea en cada aula con su unidad, sus temas y su revisión', async () => {
+  const calls = [];
+  let drop = 1;
+  const prepare = async (id, input) => {
+    calls.push([id, input]);
+    if (input.classroomId === ids.b && drop-- > 0) throw Object.assign(new Error('x'), { code: 'SERVICE_UNAVAILABLE' });
+    if (input.classroomId === ids.c) throw Object.assign(new Error('x'), { code: 'CONFLICT' });
+    return { activityId: uuidOf(input.classroomId === ids.a ? 1 : 2), classroomId: input.classroomId, revision: '5' };
+  };
+  const first = await activity.createActivityDrafts([room('a'), room('b'), room('c')], content, { id: 'res', revision: '3' }, prepare, signal(), () => {});
+  assert.deepEqual(first.map(row => row.state), ['CREATED', 'UNCERTAIN', 'FAILED']);
+  assert.deepEqual(calls[0][1], { requestId: uuidOf(7), resourceRevision: '3', classroomId: ids.a, classroomRevision: '4',
+    payload: { title: 'Refracción', objective: 'Explicar la refracción.', instructions: 'Respondé las preguntas.', teacherComment: '',
+      unitId: uuidOf(5), topicIds: [uuidOf(6)], evaluationRubric: [], activityKind: 'QUESTIONNAIRE' } });
+  const second = await activity.createActivityDrafts(first, content, { id: 'res', revision: '3' }, prepare, signal(), () => {});
+  assert.deepEqual(second.map(row => row.state), ['CREATED', 'CREATED', 'FAILED']);
+  const retries = calls.filter(call => call[1].classroomId === ids.b);
+  assert.equal(retries[0][1].requestId, retries[1][1].requestId, 'el reintento usa el mismo pedido');
+  assert.equal(calls.filter(call => call[1].classroomId === ids.a).length, 1, 'lo ya creado no se repite');
+  // Si el contenido no sirve para un aula, no se crea ninguna.
+  await assert.rejects(activity.createActivityDrafts([room('a'), room('b', { topicIds: [] })], content, { id: 'res', revision: '3' }, prepare, signal(), () => {}));
+  assert.equal(calls.length, 4);
+});
+
+test('D3: el panel de actividades pide unidad y temas por aula y una revisión final antes de crear', async () => {
+  const calls = [];
+  const { FoxyActivityMultiRoom } = componentWithPorts('apps/web/src/features/foxy/resources/foxy-activity-multi-room.tsx', {});
+  const detailOf = id => ({ id, revision: '4', units: [{ id: uuidOf(5), name: 'Luz', topics: [{ id: uuidOf(6), name: 'Refracción' }] }] });
+  let n = 0;
+  const view = hookView(FoxyActivityMultiRoom, { content, source: { id: 'res', revision: '3' }, classrooms: rooms, loadClassroom: async id => detailOf(id),
+    uuid: () => uuidOf(7 + n++), prepare: async (id, input) => { calls.push(input); return { activityId: uuidOf(1), classroomId: input.classroomId, revision: '5' }; } });
+  try {
+    await view.flush();
+    const boxes = () => descendants(view.tree, node => node.type === 'input' && node.props.type === 'checkbox' && !node.props['aria-label']);
+    boxes()[0].props.onChange({ currentTarget: { checked: true } }); await view.flush(); await view.flush();
+    const review = () => descendants(view.tree, node => node.type === 'button' && node.props.children === 'Revisar borradores')[0];
+    assert.equal(review().props.disabled, true, 'falta la unidad y el tema');
+    descendants(view.tree, node => node.type === 'select')[0].props.onChange({ currentTarget: { value: uuidOf(5) } }); await view.flush();
+    descendants(view.tree, node => node.props?.['aria-label'] === 'Refracción en Física 4°A')[0].props.onChange(); await view.flush();
+    review().props.onClick(); await view.flush();
+    const html = renderToStaticMarkup(view.tree);
+    assert.match(html, /Revisión final.*Física 4°A.*Luz · Refracción.*Por crear/s);
+    const go = descendants(view.tree, node => node.type === 'button' && node.props.children === 'Crear 1 borrador privado')[0];
+    assert.equal(go.props.disabled, true);
+    descendants(view.tree, node => node.type === 'input' && node.props.type === 'checkbox')[0].props.onChange({ currentTarget: { checked: true } });
+    await view.flush();
+    descendants(view.tree, node => node.type === 'button' && node.props.children === 'Crear 1 borrador privado')[0].props.onClick();
+    await view.flush(); await view.flush();
+    assert.equal(calls.length, 1);
+    assert.match(renderToStaticMarkup(view.tree), /Borrador creado/);
+  } finally { view.close(); }
+});

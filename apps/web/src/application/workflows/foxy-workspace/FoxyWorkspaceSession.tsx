@@ -252,7 +252,8 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       } : undefined}
       sharingTitle={visualSharing?.publication?.title}
       shareLocked={!!visualSharing?.busy} sharePending={!!visualSharing?.pending} published={visualSharing?.hasSharedVersions||!!visualSharing?.receipt||visualSharing?.publication?.state==='PUBLISHED'}
-      sharing={visualSharing?<FoxyVisualPublicationPanel state={visualSharing} actions={runtime.visualPublication} classrooms={state.classrooms} publicationFileUrl={runtime.publicationFileUrl}/>:<p role="status">Consultando la versión guardada…</p>}/>;
+      sharing={visualSharing?<FoxyVisualPublicationPanel state={visualSharing} actions={runtime.visualPublication} classrooms={state.classrooms}
+        publicationFileUrl={runtime.publicationFileUrl} multiShare={runtime.multiShare}/>:<p role="status">Consultando la versión guardada…</p>}/>;
   return <>{state.classroomsError && <p role="alert">{state.classroomsError}</p>}
     {initializing && <p role="status">Actualizando Foxy AI…</p>}
     {ui.leave && (!state.resource || (state.resource.status === 'closed' && !ui.openingResource)) &&

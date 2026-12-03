@@ -1,15 +1,19 @@
 import type { Classroom } from '../model/classroom-port.ts';
 import type { FoxyVisualPublicationState, FoxyVisualPublicationActions } from './foxy-visual-publication-controller';
 import styles from '../workspace/foxy-workspace.module.css';
+import { FoxyMultiSharePanel } from '../publication/foxy-multi-share-panel.tsx';
+import { visualSharePorts } from '../publication/foxy-multi-share.ts';
 
 type Props = {
   state: FoxyVisualPublicationState;
   actions: FoxyVisualPublicationActions;
   classrooms: Classroom[];
   publicationFileUrl(id: string, mode: 'preview' | 'download'): string;
+  /** F3 (D3): los pedidos para compartir la misma versión en varias aulas. */
+  multiShare?: Parameters<typeof visualSharePorts>[0];
 };
 
-export function FoxyVisualPublicationPanel({ state, actions, classrooms, publicationFileUrl }: Props) {
+export function FoxyVisualPublicationPanel({ state, actions, classrooms, publicationFileUrl, multiShare }: Props) {
   const pub = state.publication,
     inspection = state.inspection;
   const ready = pub?.state === 'READY' && inspection?.publication.id === pub.id;
@@ -21,6 +25,12 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
     <section className={styles.tool} aria-label="Publicar recurso visual">
       <h3>Preparar para Biblioteca</h3>
       <p>La preparación es privada hasta que confirmes su publicación.</p>
+      {multiShare && state.assetId && <details className="foxy-multiShare-open">
+        <summary>Compartir en varias aulas a la vez</summary>
+        <FoxyMultiSharePanel classrooms={classrooms} locked={locked}
+          source={{ key: `${state.assetId}:${state.assetRevision}:${state.editorialRevision}`, title: state.title }}
+          ports={visualSharePorts(multiShare, { id: state.assetId, revision: state.assetRevision, editorialRevision: state.editorialRevision })} />
+      </details>}
       {state.notice && <p role="status">{state.notice}</p>}
       {!!state.preparations?.length && (
         <details>

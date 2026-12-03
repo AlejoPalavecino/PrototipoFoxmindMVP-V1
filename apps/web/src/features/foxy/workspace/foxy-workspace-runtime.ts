@@ -152,7 +152,7 @@ export function createFoxyWorkspaceRuntime(options: Options) {
   }
   // F3 (D3): los mismos pedidos de preparación y confirmación, aula por aula.
   const multiShare = { loadClassroom: loadDetail, inspect: client.inspectPublication, confirm: client.confirmPublication,
-    prepareText: client.preparePublication, prepareVisual: client.prepareVisualPublication };
+    prepareText: client.preparePublication, prepareVisual: client.prepareVisualPublication, prepareActivity: client.prepareActivity };
   const publicationFileUrl = (id: string, mode: 'preview' | 'download') => closed ? '' : client.publicationFileUrl(id, mode);
   return { multiShare,
     getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication, assetFileUrl: client.assetFileUrl, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,

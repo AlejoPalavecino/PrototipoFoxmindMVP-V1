@@ -4,6 +4,7 @@ export { FoxyPublicationManagementPanel } from './publication/foxy-publication-m
 export { FoxyVisualPublicationPanel } from './visuals/foxy-visual-publication-panel.tsx';
 export { FoxyMultiSharePanel } from './publication/foxy-multi-share-panel.tsx';
 export { textSharePorts, visualSharePorts } from './publication/foxy-multi-share.ts';
+export { FoxyActivityMultiRoom } from './resources/foxy-activity-multi-room.tsx';
 export { FoxyVisualWorkspace, FoxyVisualTimeline } from './visuals/foxy-visual-workspace.tsx';
 export { formatFoxyModelMarkdown } from './conversations/foxy-markdown-format.ts';
 export { FoxyVisualReaderDialog } from './visuals/foxy-visual-reader-dialog.tsx';

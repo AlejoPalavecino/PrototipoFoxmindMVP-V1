@@ -89,6 +89,11 @@ Seleccionar aula, unidad/tema y título → preparar PDF o recurso visual → re
   - un aula que ya tenía publicada esa revisión aparece como «Ya estaba compartida».
 - Si la creación cambia mientras tanto, la revisión final se descarta.
 - La orquestación vive en el navegador (`foxy-multi-share.ts`). Cada aula conserva su publicación, su recibo y su gestión de versiones como antes.
+- Las imágenes y los esquemas ofrecen lo mismo en su panel de publicación. Cada aula prepara la misma revisión del archivo y del texto editorial. La lista «Versiones preparadas» se actualiza al reabrir el panel.
+- En **Preparar en Actividades**, «Crear el borrador en varias aulas a la vez» usa el título, el objetivo, las consignas y la rúbrica del formulario.
+  - El docente elige unidad y temas en cada aula, revisa la lista final y crea un borrador privado por aula (`POST /resources/:id/activity-draft`).
+  - Si un aula no sirve, no se crea ninguna.
+  - Un aula sin confirmar se reintenta con el mismo pedido. Un aula que cambió vuelve a cargarse para elegir de nuevo, y las ya creadas no se repiten.
 
 Las nuevas preparaciones de texto usan el PDF etiquetado v2. Incluyen título, idioma y orden de lectura para encabezados, párrafos y listas. La exportación privada a Word conserva encabezados, listas, colores y énfasis editables. Ambos PDF y Word interpretan un conjunto acotado de expresiones matemáticas frecuentes.
 

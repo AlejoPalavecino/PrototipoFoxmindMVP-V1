@@ -3,7 +3,7 @@ import type { Classroom, Detail } from '../../../../../../src/core/contracts/cla
 import { EvaluationRubricEditor } from '../../../features/activity-authoring/index.ts';
 import type { FoxyActivityPayload } from '../../../../../../src/core/domain/foxy/foxy-activity-draft.ts';
 import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import type { createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
+import { FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
 const criteriaNote = ' Los criterios de desarrollo se guardan con la actividad para la corrección asistida; los estudiantes no los ven.';
 type Runtime = ReturnType<typeof createFoxyWorkspaceRuntime>;
@@ -217,6 +217,18 @@ export function FoxyActivityHandoffPanel({
               Revisar borrador
             </button>
           </fieldset>
+          {!review && runtime.multiShare && (
+            <details className="foxy-multiShare-open">
+              <summary>Crear el borrador en varias aulas a la vez</summary>
+              <FoxyActivityMultiRoom
+                content={{ title: form.title, objective: form.objective, instructions: form.instructions, teacherComment: form.teacherComment,
+                  evaluationRubric: form.evaluationRubric, ...(form.activityKind ? { activityKind: form.activityKind } : {}) }}
+                source={clean ? source : null} classrooms={classrooms} loadClassroom={runtime.multiShare.loadClassroom}
+                prepare={runtime.multiShare.prepareActivity} locked={blocked}
+                onOpen={(classroomId, activityId) => onNavigate(classroomHomeHref({ kind: 'activity', classroomId, activityId }))}
+              />
+            </details>
+          )}
           {review && (
             <section aria-label="Revisión del borrador">
               <h4>{review.title}</h4>
@@ -238,7 +250,8 @@ export function FoxyActivityHandoffPanel({
                   {quiz.questions.map(question => (
                     <li key={question.prompt}>
                       <strong>{question.prompt}</strong>
-                      <p>Solución: {question.options.find(option => option.correct)?.text}</p>
+                      <p>{'criteria' in question ? `Criterios: ${question.criteria.join(' · ')}`
+                        : `Solución: ${question.options.filter(option => option.correct).map(option => option.text).join(' · ')}`}</p>
                     </li>
                   ))}
                 </ol>

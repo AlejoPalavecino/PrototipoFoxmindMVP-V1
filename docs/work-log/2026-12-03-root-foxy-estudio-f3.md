@@ -83,6 +83,17 @@ Tres cortes, cada uno con su commit:
 - **Runtime:** `multiShare` expone `loadClassroom`, `inspect`, `confirm`, `prepareText` y `prepareVisual`, sin pedidos nuevos a la API.
 - **Tamaño:** `FoxyResourceWorkspace.tsx` bajó de 844 a 832 líneas al compactar los `<option>`. La línea base se redujo.
 
+### Corte 3b: imágenes, esquemas y actividades en varias aulas
+
+- **Visuales:** el panel de publicación visual suma «Compartir en varias aulas a la vez» con `visualSharePorts`. Cada aula prepara la misma revisión del archivo y del texto editorial.
+- **Actividades:**
+  - `foxy-activity-multi-room.ts` valida el contenido con cada destino antes de crear nada y crea un borrador privado por aula con el traspaso de siempre;
+  - si no hay respuesta, se reintenta con el mismo pedido; si hay un conflicto, el aula vuelve a cargarse;
+  - el componente `foxy-activity-multi-room.tsx` pide unidad y temas por aula, muestra la revisión final y enlaza cada borrador;
+  - se abre desde «Crear el borrador en varias aulas a la vez» dentro de Preparar en Actividades.
+- **Corrección del corte 1:** la revisión del borrador de un quiz mostraba «Solución» con una sola opción. Ahora muestra todas las correctas de selección múltiple y los criterios de desarrollo.
+- **Runtime:** `multiShare.prepareActivity`.
+
 ## Comprobaciones
 
 ### Corte 1
@@ -117,6 +128,12 @@ Tres cortes, cada uno con su commit:
   - el panel completo: elegir aulas, unidad y tema, revisión final y compartir.
 - **En verde:** `tsc` web, `lint:boundaries` (con la línea base reducida), `complexity-guard` y `audit-complete-suite`.
 - **Barrido de Foxy y Actividades, más las pruebas de `apps/web/src/features/foxy`:** 1102 pruebas en verde. Tres pruebas del panel de creaciones fallaban porque su runtime falso no tiene `multiShare`; el panel ahora se muestra sólo si el runtime lo trae. El resto de los fallos son los de entorno ya conocidos.
+
+### Corte 3b
+
+- **Pruebas:** `tests/foxy-multi-share.test.mjs` sube a 9 pruebas: los pedidos de visuales, el orquestador de actividades (creadas, sin confirmar, fallidas y validación previa) y el panel de actividades.
+- **En verde:** `tsc` web, `lint:boundaries`, `complexity-guard` y `audit-complete-suite`.
+- **Barrido de Foxy:** 1103 pruebas en verde. Los 322 fallos son de entorno. Hubo 5 cancelaciones de `foxy-text-adapter`, el plazo inestable que ya falla igual en la base.
 
 ## Límites y omisiones
 
