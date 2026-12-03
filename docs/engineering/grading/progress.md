@@ -36,4 +36,11 @@ El listado reúne inscripciones vigentes de aulas activas propias. Aplica el fil
 
 La prioridad usa obligaciones y recepciones confirmadas. Una pendiente genera prioridad media, dos pendientes o una con diez días de atraso generan alta. Dos entregas con vencimiento en la ventana de 30 días y ningún pendiente generan baja. En los demás casos la ficha explicita que falta evidencia. La fecha del aula gobierna días de atraso y ventana. Las calificaciones publicadas se presentan por separado, incluido el cero.
 
+El estudio que el estudiante comparte (D5) es la única práctica privada que cambia el color (D5.1):
+- `domain/shared-study-signal.ts` cuenta un tema que sigue en «Te está costando» en prácticas separadas por siete días o más;
+- `supportPriority` sube un nivel como máximo: «sin evidencia» o baja pasan a media, media pasa a alta, y por sí solo nunca llega a alta;
+- la entrada lleva `sharedStudySignal` y la ficha, `sharedStudy` con las carpetas y la evidencia de la señal.
+
+El lector de Estudio (`readSharedStudy`, compuesto en bootstrap) sólo devuelve carpetas con permiso vigente: carpeta activa y vinculada, aula sin archivar y membresía abierta. Calcula el estado de cada tema en el momento, sin copiar la carpeta. Progreso del aula agrega `studyGroup` para el docente («Temas que le cuestan al grupo»), nulo con menos de tres estudiantes que comparten.
+
 Las observaciones de una entrega reutilizan el comentario de su devolución y los puntajes publicados por criterio. La ficha identifica el criterio con puntaje máximo y, cuando hay diferencia entre criterios evaluados, el de menor puntaje relativo. Los textos de entregas prácticas y respuestas de desarrollo se leen al abrir la fuente. Los adjuntos y las prácticas privadas de Mi Estudio no forman parte de esa consulta. El análisis individual con IA existente conserva su acceso desde el aula. [Contrato del recorrido](../../product/acompanamiento-docente-propuesta.md).

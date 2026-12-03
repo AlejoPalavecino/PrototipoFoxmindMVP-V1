@@ -93,6 +93,37 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
 - **Inventario de pruebas.** `study-practice-report`, `study-topic-map` y `study-progress-sharing` se sumaron al inventario completo, a sus rutas y a la suite `pure`. Las dos primeras habían quedado sin clasificar en F1 y en el corte 1.
 - **Pruebas.** `tests/study-progress-sharing.test.mjs` tiene 5 casos: el lector del consentimiento, las reglas del servicio, los campos que ve el docente sin chats ni respuestas, la ruta de la API y el proxy.
 
+### Corte 3b: lo que ve el docente y el semáforo (D5, D5.1)
+
+- **Lector.** `readSharedStudyFolders` acepta varias aulas. `readSharedStudy`, compuesto en `bootstrap/study-composition.ts`, devuelve por carpeta el aula, el estudiante y lo calculado por `sharedStudyProgress`. Grading lo recibe inyectado y no importa Estudio.
+- **Dominio de grading.**
+  - `domain/shared-study-signal.ts` tiene tres funciones:
+    - `sharedStudySignal`: los temas en «Te está costando» con persistencia de siete días o más, con la fecha más temprana;
+    - `sharedStudyGroup`: «Temas que le cuestan al grupo», nulo con menos de tres estudiantes; cuenta a cada estudiante una vez y muestra hasta cinco temas;
+    - `sharedStudyByStudent`.
+  - Los tipos compartidos pasaron a `src/core/domain/study/progress-sharing.ts`, porque el dominio de un módulo sólo puede importar dominio de `src/core`. El contrato los reexporta.
+- **Semáforo (D5.1).**
+  - `supportPriority` recibe `persistentStudy`: «sin evidencia» y baja pasan a media, media pasa a alta, y alta queda igual. Por sí solo nunca llega a alta.
+  - **Interpretación a confirmar:** «como máximo un nivel» se aplicó así, con «sin evidencia» al mismo nivel que baja, porque el estudio compartido ya es un dato.
+  - La entrada lleva `sharedStudySignal: true` sólo cuando hay señal, y el motivo del listado lo menciona.
+- **Ficha.**
+  - `sharedStudy: { folders, signal }`.
+  - El bloque «Estudio compartido» muestra por carpeta los temas que le cuestan o tiene que repasar, con los tipos de error, cantidad de prácticas, la última y desde cuándo comparte. Aclara que es práctica privada y no evaluación.
+  - Debajo del color, una nota explica la señal con los temas y la fecha desde la que cuestan.
+- **Progreso del aula.** Para el docente, la respuesta suma `studyGroup`, y el panel «Temas que le cuestan al grupo» muestra «N de M». El estudiante no recibe el campo.
+- **Documentación.**
+  - Se reemplazó la regla anterior en `acompanamiento-docente-propuesta.md`, `engineering/grading/progress.md` y la especificación funcional.
+  - La guía de Estudio suma «Compartir el estudio con el docente (D5)».
+  - La propuesta registra el reemplazo.
+  - Se creó `docs/product/politica-de-privacidad.md`. FoxMind no tenía una política escrita, y esta cubre sólo el estudio compartido.
+- **Pruebas.** `tests/teacher-support-shared-study.test.mjs` tiene 6 casos:
+  - el tope del semáforo;
+  - la persistencia y el retiro de la señal;
+  - el mínimo del grupo;
+  - el servicio de acompañamiento con y sin lector;
+  - Progreso para el docente y para el estudiante;
+  - el bloque, la nota, el motivo y el panel.
+
 ## Comprobaciones
 
 - Corte 1:
@@ -106,6 +137,11 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - `tests/complexity-guard.test.mjs` y `tests/audit-complete-suite.test.mjs` pasan.
   - Tanda amplia (3082 casos): fallan 19 casos de 7 archivos que no tocan Estudio: `ai-text-execution`, `api-build-pipeline`, `classroom-ai-adapter`, `p33-d2-runner-options`, `p33-recovery-runner`, `p33-verification-runner` y `p6-integration-controls`. Fallan igual en el commit base de la propuesta (78e7f3c) con Node 22.23 (por ejemplo, falta `RegExp.escape`).
   - `teacher-support-sharing-flow` necesita un Postgres propio y no corre acá (`initdb` no acepta root).
+- Corte 3b:
+  - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm run lint:boundaries` y `npm run docs:check` pasan. El límite de tamaño de `Progress.tsx` bajó de 693 a 689 líneas.
+  - `complexity-guard`, `audit-complete-suite` y `frontend-boundaries` pasan.
+  - Tanda amplia con todas las pruebas de acompañamiento y progreso (3094 casos): además de los archivos del corte 3a, fallan por entorno los que necesitan Docker (`classroom-progress-data`, `p8-progress`, `p8-progress-integration`: «P5 owned Docker run failed») o Postgres local (`teacher-support-backend-db`, `teacher-support-flow`: `initdb` como root).
+  - `activity-ai-adapter` falló en la tanda por el mismo problema de tiempos que `classroom-ai-adapter`, y pasa solo dos veces seguidas (11/11).
 
 ## Límites y omisiones
 
@@ -113,7 +149,18 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - La migración, sus disparadores, los tipos de fila y el SQL del repositorio no se probaron contra una base: el entorno no tiene Docker. Falta correr `owned-db`, la verificación con `PREPARE` y la regeneración de `rows.generated.ts`.
   - El recordatorio único se guarda en el dispositivo (`localStorage`): en otro navegador puede volver a aparecer una vez.
   - Los diálogos web se comprobaron con tipos y lint, no con una prueba de pantalla.
+- Corte 3b:
+  - El lector del docente, la vista del grupo y el semáforo no se probaron contra una base ni en el navegador. Las pruebas usan lectores falsos y renderizado estático.
+  - El paso de consentimiento **al crear la carpeta** que pide la propuesta no está hecho. Hoy se activa desde las opciones de una carpeta activa o desde el recordatorio, porque compartir exige una carpeta activa y el asistente crea un borrador.
+  - La regla de D5.1 aplicada («sin evidencia» y baja pasan a media, media pasa a alta) es una interpretación de «como máximo un nivel, nunca a alta por sí sola». Si se prefiere que nunca llegue a alta, alcanza con cambiar `supportPriority`.
+  - La política de privacidad no tiene revisión legal (riesgo asumido en D5.2) y no se publica en la aplicación.
+  - Sin despliegue, sin integración en main y sin migración aplicada a ningún entorno.
 
 ## Primer paso pendiente
 
-_En curso._
+1. Correr en un entorno con Docker:
+   - `owned-db`;
+   - la regeneración de `rows.generated.ts` y la verificación con `PREPARE`, para la migración `202612030001_study_progress_sharing` y el SQL de `modules/study/sharing`;
+   - las pruebas de acompañamiento y progreso con base (`teacher-support-backend-db`, `teacher-support-flow`, `p8-progress`).
+2. Confirmar con el usuario la interpretación de D5.1 y si suma el paso de consentimiento al crear la carpeta.
+3. Después, F3 con su propia autorización.

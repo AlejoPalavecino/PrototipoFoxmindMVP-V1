@@ -52,7 +52,8 @@ Orden estable por prioridad, antigüedad del pendiente mayor y nombre. Comparar 
 | Error de carga, lista vacía o revocación | Mensaje específico, reintento si corresponde y ningún dato revocado visible. |
 | Falla IA o cambia una fuente | Métricas disponibles, explicación de vigencia y retirada de orientación obsoleta. |
 | Tercero intenta leer una ficha o intento | Acceso denegado también al consultar directamente por identificador. |
-| Un alumno practica en privado | El semáforo docente y su explicación permanecen independientes de esa actividad. |
+| Un alumno practica en privado sin compartir | El semáforo docente y su explicación permanecen independientes de esa actividad. |
+| Un alumno comparte su estudio y un tema le sigue costando | Sube un nivel como máximo, nunca a alta por sí solo, y la ficha muestra qué temas y desde cuándo. |
 
 Validación pedagógica pendiente: calibrar cortes y comparabilidad y validar comprensión del recorrido. La aceptación de producción requiere además pruebas de reglas, volumen, privacidad, revocación y proveedor.
 
@@ -62,4 +63,22 @@ La implementación inicial toma las observaciones del comentario y los criterios
 
 El docente puede solicitar un análisis de escritura de entregas confirmadas del estudiante en esa aula. El pedido usa su cuota de IA. Abrir la ficha y consultar un resultado existente son lecturas. Las sugerencias identifican las producciones que las sustentan y conservan las métricas disponibles ante cuota agotada o fallo del proveedor.
 
-Desde Mi Estudio, el alumno puede revisar el texto exacto de una estrategia, elegir compartirla con el docente del aula vinculada y retirarla. La ficha identifica expresamente su procedencia. Compartir una estrategia y solicitar el análisis son decisiones independientes entre sí y del color del semáforo. Los chats, archivos y demás contenidos de la carpeta conservan su carácter privado.
+## Estudio compartido (D5, implementado en F2 el 3 de diciembre)
+
+Esta sección reemplaza la regla anterior según la cual la práctica privada nunca influía en el semáforo. La decisión está en la [propuesta de herramientas de Foxy y Mi Estudio](foxy-estudio-herramientas-propuesta.md#11-datos-de-estudio-compartidos-con-el-docente-d5).
+
+- **Quién decide.** El estudiante, desde una carpeta vinculada a un aula, declarando «Tengo 13 años o más». Por defecto no se comparte.
+- **Qué ve el docente.** El estado de cada tema, los tipos de error por tema, cuántas prácticas hizo y cuándo fue la última. Nunca chats, respuestas, archivos ni creaciones.
+- **Dónde lo ve.**
+  - En la ficha, el bloque «Estudio compartido» muestra los temas que le cuestan o tiene que repasar, con la aclaración de que es práctica privada y no evaluación.
+  - En Progreso del aula aparece «Temas que le cuestan al grupo», sin nombres. Sólo se muestra con tres estudiantes o más que comparten.
+- **El semáforo (D5.1).**
+  - Cuenta un tema que sigue en «Te está costando» en dos prácticas separadas por siete días o más.
+  - Sube la prioridad un nivel como máximo: sin entregas pendientes queda en media, y con una pendiente pasa a alta. Por sí solo nunca llega a alta.
+  - Cuando el tema mejora, la señal se retira sola. No compartir nunca cuenta como señal.
+  - La ficha explica el color con los temas y la fecha desde la que cuestan.
+- **Retiro.** Es inmediato. El permiso también se borra al salir del aula, al archivarla o al cambiar el vínculo de la carpeta.
+
+La [política de privacidad](politica-de-privacidad.md) describe estos datos.
+
+Desde Mi Estudio, el alumno puede revisar el texto exacto de una estrategia, elegir compartirla con el docente del aula vinculada y retirarla. La ficha identifica expresamente su procedencia. Compartir una estrategia y solicitar el análisis son decisiones independientes entre sí y del color del semáforo. Sólo el estudio compartido (D5, arriba) puede cambiar el color. Los chats, archivos y demás contenidos de la carpeta conservan su carácter privado.

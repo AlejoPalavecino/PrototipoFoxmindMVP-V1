@@ -49,11 +49,12 @@ export const studyProgressSharingRepository: StudyProgressSharingRepository = {
   },
 };
 
-/** D5: carpetas compartidas con el docente en un aula; con `studentId`, sólo las de ese estudiante. */
-export function readSharedStudyFolders(tx: StudyQuery, input: { teacherId: string; classroomId: string; studentId?: string }) {
-  return tx.query<SharedFolderRow>(`SELECT f.owner_id::text AS "studentId", f.state,
+/** D5: carpetas compartidas con el docente en sus aulas; con `studentId`, sólo las de ese estudiante. */
+export function readSharedStudyFolders(tx: StudyQuery, input: { teacherId: string; classroomIds: readonly string[]; studentId?: string }) {
+  if (!input.classroomIds.length) return Promise.resolve([] as SharedFolderRow[]);
+  return tx.query<SharedFolderRow>(`SELECT c.id::text AS "classroomId", f.owner_id::text AS "studentId", f.state,
       to_char(s.consented_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "consentedAt"
     ${visibleShares}
-    WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} AND c.id=$2::uuid AND ($3::uuid IS NULL OR e.student_id=$3::uuid)
-    ORDER BY f.owner_id, s.folder_id`, input.teacherId, input.classroomId, input.studentId ?? null);
+    WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} AND c.id=ANY($2::uuid[]) AND ($3::uuid IS NULL OR e.student_id=$3::uuid)
+    ORDER BY c.id, f.owner_id, s.folder_id`, input.teacherId, [...input.classroomIds], input.studentId ?? null);
 }

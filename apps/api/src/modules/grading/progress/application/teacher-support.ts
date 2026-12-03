@@ -5,6 +5,8 @@ import type { Actor, ClassroomAccess, Transaction } from '../../../classrooms/pu
 import { fail, uuid } from '../../../classrooms/public.ts';
 import { performance } from '../../domain/progress-calculation.ts';
 import { supportPriority } from '../../domain/teacher-support-policy.ts';
+import { sharedStudyByStudent, sharedStudySignal } from '../../domain/shared-study-signal.ts';
+import type { SharedStudyEntry, SharedStudyProgress } from '../../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
 export interface SupportFacts extends Omit<TeacherSupportEntry, 'priority'> {
@@ -36,8 +38,13 @@ const order = { high: 0, medium: 1, low: 2, insufficient: 3 };
 const collator = new Intl.Collator('es');
 const oldestDeadline = (entry: TeacherSupportEntry) => entry.pending[0] ? Date.parse(entry.pending[0].deadlineAt) : 0;
 
-function supportEntry({ expected: _expected, delivered, oldestDays, ...student }: SupportFacts): TeacherSupportEntry {
-  return { ...student, priority: supportPriority({ pendingCount: student.pending.length, oldestDays, recentDelivered: delivered }) };
+/** D5: lo que el estudiante comparte de su estudio, calculado en el momento. Sin consentimiento vigente, nada. */
+export type ReadSharedStudy = (tx: Transaction, audience: { teacherId: string; classroomIds: string[]; studentId?: string }, now: Date) => Promise<SharedStudyEntry[]>;
+
+function supportEntry({ expected: _expected, delivered, oldestDays, ...student }: SupportFacts, shared: readonly SharedStudyProgress[] = []): TeacherSupportEntry {
+  const persistentStudy = sharedStudySignal(shared) !== null;
+  return { ...student, priority: supportPriority({ pendingCount: student.pending.length, oldestDays, recentDelivered: delivered, persistentStudy }),
+    ...(persistentStudy ? { sharedStudySignal: true as const } : {}) };
 }
 
 function publishedObservation(row: SupportGrade): TeacherSupportObservation | null {
@@ -66,6 +73,7 @@ export class TeacherSupportService {
     private readonly access: Pick<ClassroomAccess, 'run' | 'classroom'>,
     private readonly repository: TeacherSupportRepository,
     private readonly readSharedStrategies: (tx: Transaction, audience: { teacherId: string; classroomId: string; studentId: string }) => Promise<TeacherSupportRecord['sharedStrategies']>,
+    private readonly readSharedStudy: ReadSharedStudy = async () => [],
   ) {}
 
   listTeacherSupport(request: RequestContext, query: { classroomId: string | null; page: number; roster: boolean }): Promise<TeacherSupportList> {
@@ -75,9 +83,10 @@ export class TeacherSupportService {
       const classroomId = query.classroomId?.toLowerCase();
       const classroomIds = classrooms.filter(room => !classroomId || room.id === classroomId).map(room => room.id);
       if (classroomId && !classroomIds.length) return fail('FORBIDDEN');
-      const facts = classroomIds.length ?
-        await this.repository.facts(tx, actor.id, classroomIds, null, await this.repository.evaluationTime(tx)) : [];
-      const items = facts.map(supportEntry);
+      const now = await this.repository.evaluationTime(tx);
+      const facts = classroomIds.length ? await this.repository.facts(tx, actor.id, classroomIds, null, now) : [];
+      const shared = sharedStudyByStudent(facts.length ? await this.readSharedStudy(tx, { teacherId: actor.id, classroomIds }, now) : []);
+      const items = facts.map(fact => supportEntry(fact, shared(fact.classroomId, fact.studentId)));
       const counts = { high: 0, medium: 0, low: 0 };
       for (const item of items) if (item.priority !== 'insufficient') counts[item.priority]++;
       const visible = items.filter(item => query.roster || item.priority !== 'insufficient');
@@ -106,15 +115,17 @@ export class TeacherSupportService {
       const { student, evaluatedAt } = await this.activeMember(tx, actor, classroomId, studentId);
       const grades = await this.repository.grades(tx, classroomId, studentId);
       const sharedStrategies = await this.readSharedStrategies(tx, { teacherId: actor.id, classroomId, studentId });
+      const folders = (await this.readSharedStudy(tx, { teacherId: actor.id, classroomIds: [classroomId], studentId }, evaluatedAt))
+        .filter(entry => entry.studentId === studentId).map(entry => entry.progress);
       const observations = grades.slice().reverse().flatMap(row => {
         const observation = publishedObservation(row);
         return observation ? [observation] : [];
       }).slice(0, 3);
       return {
-        ...supportEntry(student), completion: { expected: student.expected, delivered: student.delivered },
+        ...supportEntry(student, folders), completion: { expected: student.expected, delivered: student.delivered },
         performance: performance(grades.map(row => row.grade)),
         grades: grades.map(({ activityId, title, grade }) => ({ activityId, title, grade })),
-        sharedStrategies, observations, evaluatedAt: evaluatedAt.toISOString(),
+        sharedStrategies, sharedStudy: { folders, signal: sharedStudySignal(folders) }, observations, evaluatedAt: evaluatedAt.toISOString(),
       };
     });
   }

@@ -88,7 +88,7 @@ No compara con otros estudiantes. Un desarrollo sin devolución no cuenta.
 
 El circuito de recuperación abre *Entender un tema*, *Crear ejercicios*, *Practicar* o el plan de repaso con ese tema, sin generar hasta que el estudiante confirma. Un tema que vuelve a «Lo tenés» desde «Te está costando» se celebra durante siete días.
 
-El mapa también calcula, para cada tema que cuesta, desde cuándo sigue así y si persiste siete días o más. Esos dos datos los va a usar la regla del semáforo de D5.1.
+El mapa también calcula, para cada tema que cuesta, desde cuándo sigue así y si persiste siete días o más. Esos dos datos los usa la regla del semáforo de D5.1.
 
 Al abrir la carpeta, la bienvenida del chat puede mostrar una sugerencia de Foxy (D2). Se arma sin IA con `studySuggestedTopic`:
 
@@ -106,6 +106,22 @@ Al abrir la carpeta, la bienvenida del chat puede mostrar una sugerencia de Foxy
 5. al final, los logrados.
 
 Con más temas que sesiones, quedan afuera los logrados.
+
+### Compartir el estudio con el docente (D5)
+
+En una carpeta activa vinculada a un aula, **Opciones → Compartir mi estudio con el docente** abre el consentimiento:
+- qué se comparte: el estado de cada tema, los tipos de error por tema, cuántas prácticas y cuándo fue la última;
+- qué queda privado: chats, respuestas, archivos, imágenes y creaciones;
+- con quién, para qué y cómo puede cambiar el semáforo;
+- la casilla «Tengo 13 años o más».
+
+Por defecto no se comparte. Cuando ya se comparte, el diálogo muestra desde cuándo y ofrece **Dejar de compartir**, con confirmación.
+
+«Qué me está costando» lo recuerda una vez, si la carpeta todavía no comparte. El aviso queda descartado en ese dispositivo (`localStorage`).
+
+- **API.** `GET`, `PUT` y `DELETE /study-folders/{id}/progress-sharing`. `PUT` exige `ageConfirmed: true`, la versión vigente del texto (`study-sharing-v1`) y el aula vinculada, sin otros campos.
+- **Base.** `study_progress_shares` guarda una fila por carpeta, atada al período de inscripción vigente. Los disparadores la borran al salir del aula, al archivarla, o cuando la carpeta deja de estar activa o cambia de vínculo.
+- **Lo que recibe el docente.** Se calcula en el momento con `sharedStudyProgress`, desde la carpeta y sólo con prácticas finalizadas. Ver [Progreso y semáforo](../grading/progress.md#semáforo-de-acompañamiento-docente) y la [política de privacidad](../../product/politica-de-privacidad.md).
 
 El chat puede usar los resultados objetivos de las prácticas de la carpeta para orientar el apoyo. Desde `study-v8` (D2), cada tema de la evidencia trae su estado del Mapa de temas. Si un tema «te está costando» o «conviene repasarlo», Foxy puede sugerir retomarlo sin que el estudiante pregunte. Lo hace en una oración, una sola vez por conversación y como propuesta que se puede ignorar, nunca como nota, porcentaje, dominio ni diagnóstico. Antes de D2, el desempeño se mencionaba sólo si el estudiante lo preguntaba. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 

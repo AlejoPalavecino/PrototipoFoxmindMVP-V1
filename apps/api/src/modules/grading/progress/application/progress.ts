@@ -5,6 +5,8 @@ import { roundHalfUp } from '../../domain/scoring.ts';
 import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import { sharedStudyGroup } from '../../domain/shared-study-signal.ts';
+import type { ReadSharedStudy } from './teacher-support.ts';
 
 interface ProgressStudent { studentId: string; firstName: string; lastName: string; currentMember: boolean }
 interface ProgressActivity {
@@ -65,8 +67,12 @@ export class ProgressService {
   getProgress(request: RequestContext, classroomId: string) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId), teacher = isClassroomTeacher(room, actor.id);
+      const view = await this.progressView(tx, classroomId, teacher ? null : actor.id, teacher);
+      // D5: «Temas que le cuestan al grupo», sólo para el docente y con tres estudiantes o más que comparten.
+      const studyGroup = teacher && this.repository.sharedStudy
+        ? sharedStudyGroup(await this.repository.sharedStudy(tx, { teacherId: actor.id, classroomIds: [classroomId] }, new Date())) : null;
       return { scope: teacher ? 'classroom' as const : 'self' as const, revision: room.revision.toString(), archived: !!room.archived_at,
-        ...await this.progressView(tx, classroomId, teacher ? null : actor.id, teacher) };
+        ...view, ...(teacher ? { studyGroup } : {}) };
     });
   }
 
@@ -112,5 +118,7 @@ export interface ProgressRepository {
  topics(tx: Transaction, input: { classroomId: string }): Promise<({ total: number; taught: number })[]>;
  units(tx: Transaction, input: { classroomId: string }): Promise<({ id: string; name: string; total: number; taught: number })[]>;
  member(tx: Transaction, input: { classroomId: string; studentId: string }): Promise<({ id: string })[]>;
+ /** D5: lo que los estudiantes comparten de su estudio; sin él, no hay vista del grupo. */
+ sharedStudy?: ReadSharedStudy;
  report(tx: Transaction, input: { enrollmentId: string; evidenceHash: string }): Promise<({ state: string; report: unknown; updated_at: Date; error_code: string | null; reference_map: unknown })[]>;
 }

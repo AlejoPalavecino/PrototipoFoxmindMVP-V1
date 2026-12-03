@@ -212,7 +212,7 @@
       "lineLength": 274
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 693
+      "fileLines": 689
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 291

@@ -15,6 +15,7 @@ export interface SharingFolder {
 
 /** La carpeta compartida tal como la lee el docente: el estado completo, para calcular el mapa en el momento. */
 export interface SharedFolderRow {
+  classroomId: string;
   studentId: string;
   state: StudyState;
   consentedAt: string;

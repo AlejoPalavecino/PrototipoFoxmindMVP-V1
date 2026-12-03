@@ -126,3 +126,7 @@
   .parity-student-record-exact .brujula-progress-activities>li{flex-wrap:wrap;gap:10px}
   .parity-student-record-exact .brujula-progress-activities>li>div{flex-basis:100%}
 }
+/* D5: «Temas que le cuestan al grupo». */
+.shared-study-group ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.shared-study-group li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: #f3f5fa; }
+.shared-study-group li span { color: #5b6474; white-space: nowrap; }

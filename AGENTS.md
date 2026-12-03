@@ -111,7 +111,7 @@ El 2026-12-02, para F0 y S0 de esa propuesta, el usuario decidió:
 - La guía de redacción se aplica rechazando el apunte que la incumple.
 - La calibración de S0 con `scripts/consumo-cuota-por-capacidad.sql` queda pendiente.
 
-El registro es docs/work-log/2026-12-02-root-foxy-estudio-f0.md. No concede desplegar ni integrar en main todavía. Con la misma autorización siguió F1 (práctica con tipos de pregunta, corrección por niveles e informe); su registro es docs/work-log/2026-12-02-root-foxy-estudio-f1.md.
+El registro es docs/work-log/2026-12-02-root-foxy-estudio-f0.md. No concede desplegar ni integrar en main todavía. Con la misma autorización siguió F1 (práctica con tipos de pregunta, corrección por niveles e informe); su registro es docs/work-log/2026-12-02-root-foxy-estudio-f1.md. Después siguió F2 (Mapa de temas, sugerencias de Foxy y estudio compartido con el docente, D5); su registro es docs/work-log/2026-12-03-root-foxy-estudio-f2.md.
 
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 

@@ -37,3 +37,45 @@ export function parsePutStudyProgressSharing(input: unknown): PutStudyProgressSh
   if (body.ageConfirmed !== true || body.consentVersion !== STUDY_PROGRESS_SHARING_CONSENT_VERSION) return studyFail('INVALID_INPUT');
   return { classroomId: studyId(body.classroomId).toLowerCase(), consentVersion: STUDY_PROGRESS_SHARING_CONSENT_VERSION, ageConfirmed: true };
 }
+
+/** Cómo lee el docente lo compartido: en tercera persona y sin tono de nota. */
+export const sharedStudyLabels = {
+  states: { UNPRACTICED: 'Sin practicar', ON_TRACK: 'En camino', MASTERED: 'Lo tiene', TO_REVIEW: 'Para repasar', STRUGGLING: 'Le está costando' },
+  errors: { CONCEPT: 'Concepto', PROCEDURE: 'Procedimiento', PROMPT_READING: 'Lectura de la consigna', VOCABULARY: 'Vocabulario', INCOMPLETE: 'Respuesta incompleta' },
+} as const;
+
+/** D5: lo que ve el docente. Nunca incluye chats, respuestas, archivos ni creaciones. */
+export interface SharedStudyTopic {
+  title: string;
+  state: 'UNPRACTICED' | 'ON_TRACK' | 'MASTERED' | 'TO_REVIEW' | 'STRUGGLING';
+  errorTypes: ('CONCEPT' | 'PROCEDURE' | 'PROMPT_READING' | 'VOCABULARY' | 'INCOMPLETE')[];
+  /** D5.1: el tema sigue costando en prácticas separadas por siete días o más. */
+  persistent: boolean;
+  strugglingSince?: string;
+}
+
+export interface SharedStudyProgress {
+  folderName: string;
+  topics: SharedStudyTopic[];
+  practices: number;
+  lastPracticeAt?: string;
+  sharedAt: string;
+}
+
+/** Una carpeta compartida, con el aula y el estudiante al que pertenece. */
+export interface SharedStudyEntry {
+  classroomId: string;
+  studentId: string;
+  progress: SharedStudyProgress;
+}
+
+/** D5.1: la evidencia que explica por qué lo compartido subió el color del semáforo. */
+export interface SharedStudySignal {
+  topics: { title: string; since: string | null }[];
+}
+
+/** D5: «Temas que le cuestan al grupo». Sólo existe con tres estudiantes o más que comparten. */
+export interface SharedStudyGroup {
+  sharingStudents: number;
+  topics: { title: string; students: number }[];
+}

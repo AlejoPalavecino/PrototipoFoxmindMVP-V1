@@ -1,3 +1,4 @@
+import type { SharedStudyGroup } from './study-progress-sharing.ts';
 import type { ActivityType } from './activities.ts';
 
 export type { GradingQuestion, GradingData, GradeCorrectionsData, PublishedResultData } from '../domain/grading/grading-types.ts';
@@ -25,7 +26,9 @@ export interface StudentProgress {
 export type ProgressData = { revision: string; archived: boolean; plan: { total: number; taught: number; percentage: string | null;
   units?: { id: string; name: string; total: number; taught: number }[] } } & (
   { scope: 'classroom'; studentCount: number; students: StudentProgress[]; completion: CompletionProgress;
-    performance: { gradedStudents: number; average: string | null } }
+    performance: { gradedStudents: number; average: string | null };
+    /** D5: «Temas que le cuestan al grupo»; nulo con menos de tres estudiantes que comparten. */
+    studyGroup?: SharedStudyGroup | null }
   | ({ scope: 'self' | 'member' } & StudentProgress)
 );
 

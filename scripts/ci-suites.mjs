@@ -26,6 +26,7 @@ export const suites = {
     'tests/study-practice-report.test.mjs',
     'tests/study-topic-map.test.mjs',
     'tests/study-progress-sharing.test.mjs',
+    'tests/teacher-support-shared-study.test.mjs',
     'tests/ai-quota-simulation.test.mjs',
     'tests/choice-order.test.mjs',
     'tests/ci-local.test.mjs',

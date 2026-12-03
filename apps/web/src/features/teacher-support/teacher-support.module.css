@@ -227,3 +227,10 @@
 .writingFinding button { text-align:left; }
 .sharedStrategies { display:grid; gap:10px; padding:14px; border:1px solid #d9e5de; border-radius:15px; background:#f0f7f2; }
 .sharedStrategies blockquote { margin:0; padding-left:12px; border-left:3px solid #40876a; white-space:pre-wrap; }
+.studySignal { margin:8px 0 0; font-size:.92em; }
+.sharedStudy { display:grid; gap:10px; padding:14px; border:1px solid #d9dfe9; border-radius:15px; background:#f3f5fa; }
+.sharedStudy h3, .sharedStudy p { margin:0; }
+.sharedStudy article { display:grid; gap:6px; }
+.sharedStudy header { display:grid; gap:2px; }
+.sharedStudy ul { display:grid; gap:4px; margin:0; padding-left:1.2em; }
+.sharedStudy li small { display:block; color:#5b6474; }

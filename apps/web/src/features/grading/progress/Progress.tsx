@@ -7,6 +7,7 @@ import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
 
 import styles from '../ui/grading.module.css';
+import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
 const decimal = (value: string | null) =>
   value === null ? '—' : Number(value).toLocaleString('es-AR', { maximumFractionDigits: 2 });
@@ -566,13 +567,8 @@ export function Progress({
       ) : null}
       {data && data.scope === 'classroom' ? (
         <section aria-label="Estudiantes actuales" className="parity-progress-content">
-          <TeacherOverview
-            data={data}
-            onOpenActivity={onOpenActivity}
-            onOpenStudent={onOpenStudent}
-            onReview={onReview}
-            onShowActivities={onShowActivities}
-          />
+          <TeacherOverview data={data} onOpenActivity={onOpenActivity} onOpenStudent={onOpenStudent} onReview={onReview} onShowActivities={onShowActivities} />
+          <SharedStudyGroupPanel group={data.studyGroup} />
         </section>
       ) : null}
       {data && data.scope !== 'classroom' ? (

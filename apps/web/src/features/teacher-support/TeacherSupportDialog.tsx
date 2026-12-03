@@ -6,6 +6,7 @@ import { Dialog, Notice } from '../../../../shared-ui/feedback.tsx';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
 import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
+import { SharedStudyBlock, SharedStudySignalNote } from './SharedStudyBlock.tsx';
 import styles from './teacher-support.module.css';
 import { TeacherWritingPanel } from './TeacherWritingPanel.tsx';
 
@@ -168,6 +169,7 @@ function SupportRecordContent({ record,onEvidence,division,email }: { record:Tea
       <SupportPriority value={priority}/>
       <p>{supportReason(record)}</p>
       {pending.length > 1 ? <ul>{pending.slice(1).map(item => <li key={item.activityId}>{item.title}</li>)}</ul> : null}
+      <SharedStudySignalNote record={record}/>
     </section>
     <div className={styles.metrics}>
       <section><small>Promedio publicado</small><strong>{accentText}</strong>
@@ -200,6 +202,7 @@ function SupportRecordContent({ record,onEvidence,division,email }: { record:Tea
       <h3>Estrategia compartida por el estudiante</h3>
       {record.sharedStrategies.map(strategy => <blockquote key={strategy.id}>{strategy.text}</blockquote>)}
     </section> : null}
+    <SharedStudyBlock record={record}/>
     {next || pending.length ? <aside className={styles.next}><h3><FoxmindIcon name="chat"/> Qué podés probar</h3>
       <p>{next ?? `Preguntale cómo viene con «${pending[0].title}» y acuerden un primer paso para completarla.`}</p>
     </aside> : null}

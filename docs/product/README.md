@@ -13,3 +13,5 @@ Para Mi Estudio, consultá la [guía de funcionamiento](../engineering/study/REA
 Las [herramientas de Foxy y Mi Estudio](foxy-estudio-herramientas-propuesta.md) proponen el catálogo por rol, los recorridos, el formato propio de los documentos y el progreso por carpeta. Tiene decisiones abiertas y no autoriza implementación.
 
 El [semáforo de acompañamiento docente](acompanamiento-docente-propuesta.md) incluye el recorrido docente, los criterios de privacidad y un prototipo navegable con datos ficticios.
+
+La [política de privacidad](politica-de-privacidad.md) describe qué datos de estudio puede compartir un estudiante con su docente.

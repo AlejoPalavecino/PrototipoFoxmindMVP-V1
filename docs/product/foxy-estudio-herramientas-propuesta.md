@@ -232,7 +232,7 @@ Resueltas por el usuario el 2 de diciembre de 2026.
 
 ## 11. Datos de estudio compartidos con el docente (D5)
 
-**Esto cambia una regla aprobada.** La [propuesta de acompañamiento](acompanamiento-docente-propuesta.md) establece que la práctica privada no influye en el semáforo. Con D5, lo que el estudiante comparta sí lo alimenta. La regla se reemplaza al implementar F2, no antes.
+**Esto cambia una regla aprobada.** La [propuesta de acompañamiento](acompanamiento-docente-propuesta.md) establece que la práctica privada no influye en el semáforo. Con D5, lo que el estudiante comparta sí lo alimenta. La regla se reemplazó al implementar F2, el 3 de diciembre de 2026 ([acompañamiento docente](acompanamiento-docente-propuesta.md#estudio-compartido-d5-implementado-en-f2-el-3-de-diciembre)).
 
 ### Qué se comparte y con quién
 
