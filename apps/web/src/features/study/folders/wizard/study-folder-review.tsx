@@ -1,7 +1,8 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../../shared-ui/parity-assets';
+import type { ReactNode } from 'react';
 import type { StudyCollection, StudyUnit } from '../../model/study-contracts.ts';
-export function renderStudyFolderReview({ banner, subject, name, year, linked, classrooms, units, goTo }: {
+export function renderStudyFolderReview({ banner, subject, name, year, linked, classrooms, units, goTo, sharing }: {
   banner: string;
   subject: string;
   name: string;
@@ -10,6 +11,8 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
   classrooms: StudyCollection['classrooms'];
   units: StudyUnit[];
   goTo: (step: number) => void;
+  /** D5: la elección de compartir el estudio con el docente del aula vinculada. */
+  sharing?: ReactNode;
 }) {
   return (<div className="study-exact-wizard-review">
     <div className="study-exact-review-card">
@@ -40,6 +43,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
         Editar vínculo
       </button>
     </div>)}
+    {sharing}
     <div className="study-exact-review-head">
       <div>
         <h4>Tu recorrido de estudio</h4>

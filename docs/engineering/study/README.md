@@ -109,7 +109,14 @@ Con más temas que sesiones, quedan afuera los logrados.
 
 ### Compartir el estudio con el docente (D5)
 
-En una carpeta activa vinculada a un aula, **Opciones → Compartir mi estudio con el docente** abre el consentimiento:
+Al crear una carpeta vinculada a un aula sin archivar, el paso **Todo listo** pregunta si quiere compartir su estudio con el docente:
+- explica qué se comparte y qué queda privado;
+- la opción viene desmarcada;
+- al marcarla, pide «Tengo 13 años o más».
+
+Sin esa declaración no se crea la carpeta. El permiso se guarda después de activar la carpeta. Si ese pedido falla, el asistente queda abierto con el aviso. Al reintentar, sólo se repite el permiso, o se puede desmarcar la opción y terminar.
+
+Después, en una carpeta activa vinculada a un aula, **Opciones → Compartir mi estudio con el docente** abre el consentimiento:
 - qué se comparte: el estado de cada tema, los tipos de error por tema, cuántas prácticas y cuándo fue la última;
 - qué queda privado: chats, respuestas, archivos, imágenes y creaciones;
 - con quién, para qué y cómo puede cambiar el semáforo;

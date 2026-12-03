@@ -276,7 +276,6 @@
       "lineLength": 267
     },
     "apps/web/src/features/study/folders/study-folder-wizard.tsx": {
-      "fileLines": 527,
       "useState": 17
     },
     "apps/web/src/features/study/folders/wizard/study-folder-shell.tsx": {

@@ -33,7 +33,7 @@ No se usa para notas, para el acceso al aula ni para nada fuera de FoxMind. No c
 
 ## Consentimiento
 
-- Por defecto no se comparte. El estudiante lo activa desde la carpeta.
+- Por defecto no se comparte. El estudiante lo activa al crear una carpeta vinculada a un aula, o después desde las opciones de la carpeta.
 - Antes de activarlo, la pantalla explica qué se comparte, qué queda privado, con quién, para qué y cómo afecta el semáforo.
 - **Edad mínima: 13 años.** El estudiante declara «Tengo 13 años o más». FoxMind no verifica la edad.
 - Se guardan la declaración, la versión del texto (hoy `study-sharing-v1`) y la fecha. Si el texto cambia, cambia la versión.

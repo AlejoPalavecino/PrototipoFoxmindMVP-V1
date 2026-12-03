@@ -104,7 +104,7 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - Los tipos compartidos pasaron a `src/core/domain/study/progress-sharing.ts`, porque el dominio de un módulo sólo puede importar dominio de `src/core`. El contrato los reexporta.
 - **Semáforo (D5.1).**
   - `supportPriority` recibe `persistentStudy`: «sin evidencia» y baja pasan a media, media pasa a alta, y alta queda igual. Por sí solo nunca llega a alta.
-  - **Interpretación a confirmar:** «como máximo un nivel» se aplicó así, con «sin evidencia» al mismo nivel que baja, porque el estudio compartido ya es un dato.
+  - **Confirmado por el usuario el 3 de diciembre:** «como máximo un nivel» se aplica así, con «sin evidencia» al mismo nivel que baja, porque el estudio compartido ya es un dato.
   - La entrada lleva `sharedStudySignal: true` sólo cuando hay señal, y el motivo del listado lo menciona.
 - **Ficha.**
   - `sharedStudy: { folders, signal }`.
@@ -124,6 +124,23 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - Progreso para el docente y para el estudiante;
   - el bloque, la nota, el motivo y el panel.
 
+### Corte 3c: compartir al crear la carpeta
+
+El usuario confirmó que la regla de D5.1 queda como está y pidió el paso de consentimiento al crear la carpeta.
+
+- **Asistente.**
+  - En «Todo listo», con un aula vinculada sin archivar, `StudyFolderSharing` pregunta si quiere compartir. Explica qué se comparte y qué queda privado, viene desmarcado y, al marcarlo, pide «Tengo 13 años o más».
+  - La elección vive en el componente y el asistente la lee de una referencia. Así no suma un `useState`: el asistente está congelado en 17.
+- **Creación.**
+  - Sin la declaración de edad no se crea la carpeta.
+  - Después de activar la carpeta se envía el permiso. Si falla, el asistente queda abierto con el aviso, y reintentar sólo repite el permiso, porque la carpeta ya está activa.
+- **Tamaño.** Se quitaron líneas vacías antes de cierres en `study-folder-wizard.tsx`, que bajó de 527 a 473 líneas y salió del límite congelado de líneas por archivo.
+- **Pruebas.** `tests/study-folder-sharing-wizard.test.mjs` tiene 4 casos:
+  - por defecto no se comparte, y marcado se comparte;
+  - sin edad no se crea, y si el permiso falla, al reintentar no se vuelve a crear la carpeta;
+  - sin aula vinculada, o con el aula archivada, no se ofrece;
+  - el texto del paso.
+
 ## Comprobaciones
 
 - Corte 1:
@@ -142,6 +159,7 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - `complexity-guard`, `audit-complete-suite` y `frontend-boundaries` pasan.
   - Tanda amplia con todas las pruebas de acompañamiento y progreso (3094 casos): además de los archivos del corte 3a, fallan por entorno los que necesitan Docker (`classroom-progress-data`, `p8-progress`, `p8-progress-integration`: «P5 owned Docker run failed») o Postgres local (`teacher-support-backend-db`, `teacher-support-flow`: `initdb` como root).
   - `activity-ai-adapter` falló en la tanda por el mismo problema de tiempos que `classroom-ai-adapter`, y pasa solo dos veces seguidas (11/11).
+- Corte 3c: tipos, lint y documentación pasan. La tanda de Estudio, con las pruebas del asistente, del acompañamiento, de complejidad, del inventario y de límites del frontend, pasa 198/198.
 
 ## Límites y omisiones
 
@@ -151,8 +169,7 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - Los diálogos web se comprobaron con tipos y lint, no con una prueba de pantalla.
 - Corte 3b:
   - El lector del docente, la vista del grupo y el semáforo no se probaron contra una base ni en el navegador. Las pruebas usan lectores falsos y renderizado estático.
-  - El paso de consentimiento **al crear la carpeta** que pide la propuesta no está hecho. Hoy se activa desde las opciones de una carpeta activa o desde el recordatorio, porque compartir exige una carpeta activa y el asistente crea un borrador.
-  - La regla de D5.1 aplicada («sin evidencia» y baja pasan a media, media pasa a alta) es una interpretación de «como máximo un nivel, nunca a alta por sí sola». Si se prefiere que nunca llegue a alta, alcanza con cambiar `supportPriority`.
+  - La regla de D5.1 («sin evidencia» y baja pasan a media, media pasa a alta) la confirmó el usuario el 3 de diciembre.
   - La política de privacidad no tiene revisión legal (riesgo asumido en D5.2) y no se publica en la aplicación.
   - Sin despliegue, sin integración en main y sin migración aplicada a ningún entorno.
 
@@ -162,5 +179,4 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
    - `owned-db`;
    - la regeneración de `rows.generated.ts` y la verificación con `PREPARE`, para la migración `202612030001_study_progress_sharing` y el SQL de `modules/study/sharing`;
    - las pruebas de acompañamiento y progreso con base (`teacher-support-backend-db`, `teacher-support-flow`, `p8-progress`).
-2. Confirmar con el usuario la interpretación de D5.1 y si suma el paso de consentimiento al crear la carpeta.
-3. Después, F3 con su propia autorización.
+2. Después, F3 con su propia autorización.

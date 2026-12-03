@@ -12,6 +12,7 @@ export const studyDraftOperations = {
     client.command(id, revision, 'GENERATE', { kind: 'PLAN' }),
   remove: (id: string, revision: string) =>
     client.command(id, revision, 'DELETE', { confirmed: true }),
+  shareProgress: client.shareProgress,
 };
 export const studyFolderSettings = {
   save: (id: string, data: Pick<StudyFolderInput, 'revision' | 'units' | 'linkedClassroomId'>) =>

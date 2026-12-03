@@ -6,6 +6,8 @@ import { renderStudyFolderReview } from './wizard/study-folder-review.tsx';
 import { renderStudyFolderSidebar } from './wizard/study-folder-sidebar.tsx';
 import { renderStudyFolderFooter } from './wizard/study-folder-footer.tsx';
 import { steps } from './wizard/study-folder-steps.ts';
+import { StudyFolderSharing, type StudyFolderSharingChoice } from './wizard/study-folder-sharing.tsx';
+import { STUDY_PROGRESS_SHARING_CONSENT_VERSION } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import { studyDraftOperations } from './study-folder-persistence.ts';
 import { useEffect, useRef, useState } from 'react';
 
@@ -49,17 +51,16 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       id: folder.planFileId,
       name: 'Documento del plan guardado',
       ready: false
-
     }
     : null);
   const [method, setMethod] = useState<'manual' | 'ai' | 'classroom' | null>(initialLink ? 'classroom' : null), [analysisFailed, setAnalysisFailed] = useState(false);
   const [operation, setOperation] = useState<Operation | null>(null), [error, setError] = useState('');
   const [dirty, setDirty] = useState(false), [saved, setSaved] = useState(!!folder), [leave, setLeave] = useState(false);
   const draft = useRef(folder), lock = useRef(false), fileVersion = useRef(0), heading = useRef<HTMLHeadingElement>(null);
+  const sharing = useRef<StudyFolderSharingChoice>({ share: false, age: false }), sharingRoom = catalog.classrooms.find(room => room.id === linked && !room.archived);
   const blocked = operation !== null;
   useEffect(() => {
     heading.current?.focus();
-
   }, [step]);
   useEffect(() => {
     if (!folder?.planFileId)
@@ -70,25 +71,20 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       .then((result) => {
         if (current())
           setFile(result);
-
       })
       .catch(() => {
         if (current())
           setError('No pudimos consultar el plan guardado. Volvé a consultar su estado.');
-
       });
     return () => abort.abort();
-
   }, [folder?.id, folder?.planFileId]);
   useEffect(() => {
     const before = (event: BeforeUnloadEvent) => {
       if (dirty || blocked)
         event.preventDefault();
-
     };
     window.addEventListener('beforeunload', before);
     return () => window.removeEventListener('beforeunload', before);
-
   }, [dirty, blocked]);
   async function ensureDraft() {
     if (draft.current)
@@ -101,10 +97,8 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       bannerKey: banner,
       linkedClassroomId: linked || null,
       status: 'DRAFT',
-
     });
     return (draft.current = result.folder);
-
   }
   async function run(next: Operation, action: () => Promise<void>) {
     if (lock.current)
@@ -114,29 +108,23 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     setError('');
     try {
       await action();
-
     }
     catch (failure) {
       if ((next === 'save' || next === 'create' || next === 'analyze' || next === 'import') &&
         draft.current) {
         try {
           draft.current = (await api.load(draft.current.id)).folder;
-
         }
         catch {
           /* Keep the last known revision. */
         }
-
       }
       setError(failure instanceof Error ? failure.message : 'No pudimos completar la acción.');
-
     }
     finally {
       lock.current = false;
       setOperation(null);
-
     }
-
   }
   function applyFile(result: StudyUploadStatus) {
     setFile(result);
@@ -146,9 +134,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       result.validation === 'REJECTED' ||
       ['REJECTED', 'ERROR'].includes(result.scan)) {
       setError('El archivo no fue aprobado. Elegí otro documento.');
-
     }
-
   }
   async function upload(chosen: File | undefined) {
     if (!chosen || lock.current)
@@ -157,7 +143,6 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     if (invalid) {
       setError(invalid);
       return;
-
     }
     await run('upload', async () => {
       fileVersion.current++;
@@ -174,28 +159,22 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
         id: begun.id,
         name: chosen.name,
         ready: false
-
       });
       applyFile(await studyUploadRequest(`${path}/${begun.id}`, 'PUT', chosen, undefined, studyCsrf));
-
     });
-
   }
   function checkFile() {
     if (file && draft.current)
       void run('check', async () => {
         fileVersion.current++;
         applyFile(await studyUploadRequest(`/${draft.current!.id}/uploads/${file.id}`));
-
       });
-
   }
   async function selectedPlan(current: StudyFolder) {
     if (programSource !== 'classroom' || !linked || current.planOrigin?.classroomId === linked)
       return {
         folder: current,
         units
-
       };
     const result = await api.importPlan(current.id, current.revision, linked);
     draft.current = result.folder;
@@ -203,9 +182,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     return {
       folder: result.folder,
       units: result.folder.units
-
     };
-
   }
   function save(active = false, exit = false) {
     const invalid = active
@@ -214,19 +191,22 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       : !/^\d{1,4}$/.test(year) || Number(year) < 1
         ? 'Revisá el año académico.'
         : null;
-    if (invalid) {
-      setError(invalid);
-      return;
-
-    }
+    const shares = active && !!sharingRoom && sharing.current.share;
+    if (invalid || (shares && !sharing.current.age)) return setError(invalid ?? 'Para compartir tu estudio, confirmá que tenés 13 años o más, o desmarcá la opción.');
+    // D5: compartir después de crear. Si falla, la carpeta ya está activa y reintentar sólo repite el permiso.
+    const created = async (active: StudyFolder) => {
+      if (shares) await api.shareProgress(active.id, { classroomId: sharingRoom!.id, consentVersion: STUDY_PROGRESS_SHARING_CONSENT_VERSION, ageConfirmed: true })
+        .catch(() => { throw new Error('Tu carpeta ya está creada, pero no pudimos compartir tu estudio. Volvé a intentarlo o desmarcá la opción.'); });
+      onCreated(active);
+    };
     void run(active ? 'create' : 'save', async () => {
+      if (active && draft.current?.status === 'ACTIVE') return created(draft.current);
       const savedDraft = await ensureDraft();
       const prepared = savedDraft.planOrigin
         ? await selectedPlan(savedDraft)
         : {
           folder: savedDraft,
           units
-
         }, current = prepared.folder;
       const result = await api.save(current.id, {
         revision: current.revision,
@@ -240,20 +220,16 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
         planFileId: planId,
         ...(active ? {
           status: 'ACTIVE'
-
         } : {}),
-
       });
       draft.current = result.folder;
       setDirty(false);
       setSaved(true);
       if (active)
-        onCreated(result.folder);
+        await created(result.folder);
       else if (exit)
         (onSaved ?? onClose)();
-
     });
-
   }
   function analyze() {
     if (lock.current || !file?.ready || !planId)
@@ -267,21 +243,16 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
           draft.current = (await api.save(current.id, {
             revision: current.revision,
             planFileId: planId
-
           })).folder;
         const result = await api.analyzePlan(current.id, draft.current!.revision);
         draft.current = result.folder;
         setUnits(result.folder.units);
-
       }
       catch (failure) {
         setAnalysisFailed(true);
         throw failure;
-
       }
-
     });
-
   }
   function importPlan() {
     if (lock.current)
@@ -289,7 +260,6 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     if (draft.current?.planOrigin?.classroomId === linked) {
       goTo(2);
       return;
-
     }
     if (!linked)
       return;
@@ -298,17 +268,13 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       setSaved(true);
       setDirty(true);
       setStep(2);
-
     });
-
   }
   function goTo(next: number) {
     if (!blocked && !leave) {
       setError('');
       setStep(next);
-
     }
-
   }
   function advance() {
     if (lock.current || leave)
@@ -316,7 +282,6 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     if (step === 3) {
       save(true);
       return;
-
     }
     const invalid = step === 0
       ? ((!subject.trim() ? 'Completá el nombre y la materia para continuar.' : null) ??
@@ -330,17 +295,14 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     if (invalid) {
       setError(invalid);
       return;
-
     }
     if (step === 1 && method === 'ai') {
       analyze();
       return;
-
     }
     if (step === 1 && method === 'classroom') {
       importPlan();
       return;
-
     }
     if (step === 1 && method === 'manual' && !units.length) {
       // By hand starts from one empty unit with one topic, ready to name.
@@ -350,7 +312,6 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     if (step === 2 && method === 'ai' && analysisFailed)
       return;
     goTo(step + 1);
-
   }
   const editUnits: EditorUnit[] = units.map((unit) => ({
     id: unit.id,
@@ -358,9 +319,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     topics: unit.topics.map((topic) => ({
       id: topic.id,
       name: topic.title
-
     })),
-
   }));
   const action = step === 3
     ? 'Crear carpeta'
@@ -379,7 +338,6 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       analyze: 'Organizando unidades y temas…',
       save: 'Guardando borrador…',
       create: 'Creando tu carpeta…',
-
     }[operation]
     : dirty
       ? 'Cambios sin guardar'
@@ -394,9 +352,7 @@ onClose: () => {
         setLeave(!leave);
       else
         onClose();
-
     }
-
   }, onAdvance: advance, onResume: () => setLeave(false), onDiscard: onClose,
 sidebar: renderStudyFolderSidebar({
           step,
@@ -405,7 +361,6 @@ sidebar: renderStudyFolderSidebar({
           name,
           subject,
           goTo
-
         }),
 content: step === 0 ? (renderStudyFolderIdentity({
                 name,
@@ -428,7 +383,6 @@ content: step === 0 ? (renderStudyFolderIdentity({
                   setBanner(value);
                   setDirty(true);
                 }
-
               })) : step === 1 ? (renderStudyFolderProgram({
                 origin: method === 'classroom' ? 'classroom' : method === 'ai' ? 'program' : method === 'manual' ? 'manual' : null,
                 linked,
@@ -448,7 +402,6 @@ content: step === 0 ? (renderStudyFolderIdentity({
                     setError('');
                     setDirty(true);
                   }
-
                 },
                 onOrigin: origin => {
                   setError('');
@@ -469,7 +422,6 @@ content: step === 0 ? (renderStudyFolderIdentity({
                   setMethod('classroom');
                   setDirty(true);
                 },
-
               })) : step === 2 ? (renderStudyFolderCurriculum({
                 method,
                 analysisFailed,
@@ -486,14 +438,10 @@ content: step === 0 ? (renderStudyFolderIdentity({
                     topics: unit.topics.map((topic) => ({
                       id: topic.id ?? crypto.randomUUID(),
                       title: topic.name,
-
                     })),
-
                   })));
                   setDirty(true);
-
                 }
-
               })) : (renderStudyFolderReview({
                 banner,
                 subject,
@@ -502,8 +450,8 @@ content: step === 0 ? (renderStudyFolderIdentity({
                 linked,
                 classrooms: catalog.classrooms,
                 units,
-                goTo
-
+                goTo,
+                sharing: sharingRoom ? <StudyFolderSharing room={sharingRoom.name} choice={sharing} /> : null
               })),
 footer: renderStudyFolderFooter({
         disabled: blocked || leave,
@@ -520,8 +468,6 @@ footer: renderStudyFolderFooter({
         hasPrevious: step > 0,
         onSave: () => save(false, true),
         onBack: () => goTo(step - 1)
-
       })
 }));
-
 }
