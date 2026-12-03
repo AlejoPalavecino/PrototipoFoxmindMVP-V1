@@ -57,16 +57,19 @@
 }
 
 /* F3 (D3): compartir en varias aulas con revisión final. */
-.foxy-multiShare-open{margin:8px 0;border:1px solid #d4dee8;border-radius:12px;padding:10px 12px;background:#f9fbfd}
-.foxy-multiShare-open>summary{cursor:pointer;font-weight:800;color:#345166}
-.foxy-multiShare{display:grid;gap:10px;margin-top:10px}
-.foxy-multiShare p{margin:0;line-height:1.5}
-.foxy-multiShare label{display:flex;gap:8px;align-items:center}
-.foxy-multiShare-rooms,.foxy-multiShare-review{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.foxy-multiShare-rooms li,.foxy-multiShare-review li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 10px;border:1px solid #d4dee8;border-radius:10px;background:#fff}
-.foxy-multiShare-place{display:flex;flex-wrap:wrap;gap:8px}
-.foxy-multiShare-review li span[role=status]{margin-inline-start:auto;font-weight:800;color:#345166}
-.foxy-multiShare-review li[data-state=PUBLISHED] span[role=status],.foxy-multiShare-review li[data-state=ALREADY_PUBLISHED] span[role=status]{color:#26543b}
-.foxy-multiShare-review li[data-state=FAILED] span[role=status]{color:#8a2c14}
-.foxy-multiShare-review small{flex-basis:100%;color:#8a2c14}
-.foxy-multiShare-actions{display:flex;flex-wrap:wrap;gap:8px}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-open {margin:8px 0;border:1px solid #d4dee8;border-radius:12px;padding:10px 12px;background:#f9fbfd}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-open>summary {cursor:pointer;font-weight:800;color:#345166}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare {display:grid;gap:10px;margin-top:10px}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare p {margin:0;line-height:1.5}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare label {display:flex;gap:8px;align-items:center}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-rooms,
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review {list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-rooms li,
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review li {display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 10px;border:1px solid #d4dee8;border-radius:10px;background:#fff}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-place {display:flex;flex-wrap:wrap;gap:8px}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review li span[role=status] {margin-inline-start:auto;font-weight:800;color:#345166}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review li[data-state=PUBLISHED] span[role=status],
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review li[data-state=ALREADY_PUBLISHED] span[role=status] {color:#26543b}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review li[data-state=FAILED] span[role=status] {color:#8a2c14}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-review small {flex-basis:100%;color:#8a2c14}
+#foxmind-product#foxmind-product.fm3d-theme .foxy-multiShare-actions {display:flex;flex-wrap:wrap;gap:8px}
