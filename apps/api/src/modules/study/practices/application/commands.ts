@@ -1,7 +1,7 @@
 import type { StudyCommandPorts } from '../../application/ports.ts';
 import type { FolderRow, StudyQuery } from '../../application/contracts.ts';
 import { studyFail, studyId, studyObject, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
-import { finalizePractice, topicEvidence, type StudyPractice, type PracticeResult, type StudyAnswers } from '../../../../../../../src/core/domain/study/engine.ts';
+import { checkPracticeMarks, finalizePractice, topicEvidence, type StudyPractice, type PracticeResult, type StudyAnswers } from '../../../../../../../src/core/domain/study/engine.ts';
 import { refsAvailable, conversationSources } from '../../sources/public.ts';
 import { practiceView } from './projections.ts';
 import { practiceAttemptFamily } from '../../../../../../../src/core/domain/study/practice-attempts.ts';
@@ -24,6 +24,7 @@ export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Recor
             previousPracticeId: previous.id, attemptNumber: Math.max(...family.map(attempt => Number(attempt.attemptNumber ?? 1))) + 1,
             status: 'ACTIVE', sourceRefs: structuredClone(previous.sourceRefs),
             privatePractice: structuredClone(previous.privatePractice), answers: {},
+            ...(previous.settings ? { settings: structuredClone(previous.settings) } : {}),
             ...(previous.conversationId ? { conversationId: previous.conversationId } : {})
         };
         s.practices.push(practice);
@@ -41,7 +42,9 @@ export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Recor
         if (action === 'CONFIRM_PRACTICE_ANSWER') {
             const questionId = studyText(p.questionId, 120);
             const question = practice.privatePractice.questions.find(item => item.id === questionId);
-            if (practice.kind !== 'QUIZ' || !question || question.type === 'DEVELOPMENT') studyFail('INVALID_INPUT');
+            // F1: corrige al momento la práctica configurada así; las prácticas anteriores conservan la regla por tipo.
+            const immediate = practice.settings ? practice.settings.correctionMode === 'IMMEDIATE' : practice.kind === 'QUIZ';
+            if (!immediate || !question || question.type === 'DEVELOPMENT') studyFail('INVALID_INPUT');
             const optionIds = p.optionIds as string[];
             try {
                 finalizePractice({ title: practice.title, questions: [question] }, { [questionId]: optionIds });
@@ -59,25 +62,34 @@ export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Recor
         }
         else if (action === 'SAVE_ANSWERS') {
             const answers: StudyAnswers = {};
+            const justifications: Record<string, unknown> = {}, unsureQuestionIds: string[] = [];
             if (Array.isArray(p.answers)) {
                 for (const raw of p.answers) {
                     const a = studyObject(raw);
                     const id = studyText(a.questionId, 120);
-                    if (Object.hasOwn(answers, id))
+                    if (Object.hasOwn(answers, id) || (a.unsure !== undefined && typeof a.unsure !== 'boolean'))
                         studyFail('INVALID_INPUT');
                     answers[id] = (a.text ?? a.selectedOptionIds ?? []) as string | string[];
+                    if (a.justification !== undefined) justifications[id] = a.justification;
+                    if (a.unsure === true) unsureQuestionIds.push(id);
                 }
             }
             else
                 Object.assign(answers, studyObject(p.answers));
+            let marks: ReturnType<typeof checkPracticeMarks> | undefined;
             try {
                 finalizePractice(practice.privatePractice as StudyPractice, answers, true);
+                marks = checkPracticeMarks(practice.privatePractice as StudyPractice, { justifications: justifications as Record<string, string>, unsureQuestionIds });
             }
             catch {
                 studyFail('INVALID_INPUT');
             }
             if (practice.confirmedQuestionIds?.some(id => !sameOptions(practice.answers[id], answers[id]))) studyFail('CONFLICT');
             practice.answers = answers;
+            if (Object.keys(marks!.justifications).length) practice.justifications = marks!.justifications;
+            else delete practice.justifications;
+            if (marks!.unsureQuestionIds.length) practice.unsureQuestionIds = marks!.unsureQuestionIds;
+            else delete practice.unsureQuestionIds;
         }
         else {
             let result: PracticeResult;

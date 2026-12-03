@@ -6,10 +6,11 @@ export const studyResponseSchema={type:'object',properties:{
  status:{type:'string',enum:['COMPLETE','INSUFFICIENT']},title:{type:'string'},markdown:{type:'string'},
  sourceRefs:{type:'array',items:reference},missingInformation:{type:'array',items:{type:'string'}},
  practice:{type:'object',properties:{title:{type:'string'},questions:{type:'array',items:{type:'object',properties:{
-  id:{type:'string'},topicId:{type:'string'},type:{type:'string',enum:['SINGLE','MULTIPLE','DEVELOPMENT']},prompt:{type:'string'},
+  id:{type:'string'},topicId:{type:'string'},type:{type:'string',enum:['SINGLE','MULTIPLE','TRUE_FALSE','DEVELOPMENT']},prompt:{type:'string'},
   options:{type:'array',items:{type:'object',properties:{id:{type:'string'},text:{type:'string'}},required:['id','text'],additionalProperties:false}},
-  correctOptionIds:{type:'array',items:{type:'string'}},scoringRule:{type:'string',enum:['EXACT','PARTIAL']},explanation:{type:'string'},sourceRefs:{type:'array',items:reference}
- },required:['id','topicId','type','prompt','options','correctOptionIds','scoringRule','explanation','sourceRefs'],additionalProperties:false}}},required:['title','questions'],additionalProperties:false},
+  correctOptionIds:{type:'array',items:{type:'string'}},scoringRule:{type:'string',enum:['EXACT','PARTIAL']},explanation:{type:'string'},sourceRefs:{type:'array',items:reference},
+  length:{anyOf:[{type:'string',enum:['SHORT','LONG']},{type:'null'}]},criteria:{type:'array',maxItems:6,items:{type:'string',maxLength:400}}
+ },required:['id','topicId','type','prompt','options','correctOptionIds','scoringRule','explanation','sourceRefs','length','criteria'],additionalProperties:false}}},required:['title','questions'],additionalProperties:false},
  units:{type:'array',items:{type:'object',properties:{title:{type:'string'},topics:{type:'array',items:{type:'string'}}},required:['title','topics'],additionalProperties:false}}
 },required:['status','title','markdown','sourceRefs','missingInformation'],additionalProperties:false};
 
@@ -30,6 +31,19 @@ export function studySchemaFor(context: Partial<StudySchemaContext> = {}) {
       properties: { optionId: { type: 'string' }, text: { type: 'string', minLength: 1, maxLength: 500 } },
       required: ['optionId', 'text'], additionalProperties: false,
     } } });
+  }
+  if (context.feedbackQuestionIds?.length) {
+    // Devolución de desarrollo por niveles (F1, D4): una evaluación por pregunta enviada, sin nota.
+    const { status, title, markdown, sourceRefs, missingInformation } = schema.properties;
+    const evaluation = { type: 'object', properties: {
+      questionId: { type: 'string', enum: [...context.feedbackQuestionIds] },
+      level: { type: 'string', enum: ['ACHIEVED', 'PARTIAL', 'REVIEW'] },
+      errorType: { anyOf: [{ type: 'string', enum: ['CONCEPT', 'PROCEDURE', 'PROMPT_READING', 'VOCABULARY', 'INCOMPLETE'] }, { type: 'null' }] },
+      strengths: { type: 'string', maxLength: 600 }, missing: { type: 'string', maxLength: 600 }, nextTime: { type: 'string', maxLength: 600 },
+      sourceRef: sourceRefs.items, sourceQuote: { type: 'string', maxLength: 400 },
+    }, required: ['questionId', 'level', 'errorType', 'strengths', 'missing', 'nextTime', 'sourceRef', 'sourceQuote'], additionalProperties: false };
+    return { ...schema, required: [...schema.required, 'evaluations'], properties: { status, title, markdown, sourceRefs, missingInformation,
+      evaluations: { type: 'array', minItems: context.feedbackQuestionIds.length, maxItems: context.feedbackQuestionIds.length, items: evaluation } } };
   }
   if (context.action === 'NOTE') {
     // Formato FoxMind (F0): la IA devuelve bloques tipados y FoxMind compone el documento.

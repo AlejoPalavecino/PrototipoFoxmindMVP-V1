@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicPractice, finalizePractice, topicEvidence, planExam } from '../../../../../../../src/core/domain/study/engine.ts';
+import { publicPractice, finalizePractice, topicEvidence, planExam, checkPracticeMarks } from '../../../../../../../src/core/domain/study/engine.ts';
 import { executeStudy, generateDevelopmentFeedback } from './study-engine.ts';
 
 const sources = [{ id: 's1', version: 'v1', title: 'Biología', text: 'Las células poseen membrana.' }];
@@ -162,7 +162,7 @@ for(const lengths of [[5000],[6000],[20000],[3000,3000]]){
     const result=await generateDevelopmentFeedback(p,answers,sources,{generate:async input=>{
       calls++;
       const payload=JSON.parse(input.prompt);
-      assert.deepEqual(payload.developmentFeedback,p.questions.map(q=>({question:q.prompt,topicId:q.topicId,answer:answers[q.id]})));
+      assert.deepEqual(payload.developmentFeedback,p.questions.map(q=>({questionId:q.id,kind:'DEVELOPMENT',question:q.prompt,topicId:q.topicId,answer:answers[q.id],length:'SHORT',criteria:[]})));
       assert.deepEqual(payload.sources,sources);
       assert.ok(payload.message.length<=5000);
       assert.ok(input.prompt.length<=350000);
@@ -359,4 +359,98 @@ test('NOTE recibe bloques tipados del formato FoxMind y los guarda como Markdown
   const insufficient = await executeStudy({ action: 'NOTE', message: 'Apunte', topics, sources }, { generate: async () => ({
     status: 'INSUFFICIENT', title: 'Faltan fuentes', document: null, markdown: '', sourceRefs: [], missingInformation: ['Falta la fuente.'] }) });
   assert.equal(insufficient.status, 'INSUFFICIENT');
+});
+
+// F1: tipos de pregunta, criterios ocultos, marcas del estudiante y devolución por niveles.
+const tfQuestion = { id: 'tf', topicId: 't1', type: 'TRUE_FALSE', prompt: 'La membrana rodea la célula.',
+  options: [{ id: 'false', text: 'F' }, { id: 'true', text: 'V' }], correctOptionIds: ['true'], scoringRule: 'EXACT',
+  explanation: 'Lo dice la fuente.', sourceRefs: refs, length: null, criteria: [] };
+const longQuestion = { id: 'dl', topicId: 't1', type: 'DEVELOPMENT', prompt: 'Relacioná membrana y transporte.', options: [],
+  correctOptionIds: [], scoringRule: 'EXACT', explanation: 'Esperado', sourceRefs: refs, length: 'LONG',
+  criteria: ['Nombra la membrana.', 'Explica el transporte.'] };
+const answerWith = (questions: unknown[]) => ({ status: 'COMPLETE', title: 'Práctica', markdown: '', sourceRefs: refs, missingInformation: [],
+  practice: { title: 'Práctica', questions } });
+test('F1: verdadero o falso y desarrollo extenso con criterios respetan los tipos pedidos', async () => {
+  let context: Record<string, unknown> = {};
+  const result = await executeStudy({ action: 'EXERCISE', message: 'Practicar', topics, sources, questionCount: 2,
+    difficulty: 'ADAPTIVE', questionKinds: ['TRUE_FALSE', 'DEVELOPMENT_LONG'] }, { generate: async input => {
+    context = JSON.parse(input.prompt);
+    return answerWith([tfQuestion, longQuestion]);
+  } });
+  assert.deepEqual(context.questionKinds, ['TRUE_FALSE', 'DEVELOPMENT_LONG']);
+  assert.match(String(context.questionKindsInstruction), /verdadero o falso/u);
+  assert.match(String(context.difficultyInstruction), /adaptativa/u);
+  const [tf, long] = result.practice!.questions;
+  assert.deepEqual(tf.options, [{ id: 'true', text: 'Verdadero' }, { id: 'false', text: 'Falso' }]);
+  assert.equal(long.length, 'LONG');
+  assert.deepEqual(long.criteria, longQuestion.criteria);
+  // Los criterios quedan ocultos hasta finalizar; la extensión se ve siempre.
+  const before = publicPractice(result.practice!).questions[1] as Record<string, unknown>;
+  assert.equal(before.length, 'LONG');
+  assert.equal(before.criteria, undefined);
+  assert.deepEqual((publicPractice(result.practice!, true).questions[1] as Record<string, unknown>).criteria, longQuestion.criteria);
+  assert.equal(finalizePractice(result.practice!, { tf: ['true'], dl: 'Texto' }).questions[0].score, 1);
+  assert.throws(() => finalizePractice(result.practice!, { tf: ['true', 'false'], dl: 'Texto' }));
+  const kinds = { action: 'EXERCISE' as const, message: 'Practicar', topics, sources, questionCount: 1, questionKinds: ['TRUE_FALSE' as const] };
+  for (const question of [
+    { ...tfQuestion, type: 'SINGLE', options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], correctOptionIds: ['a'] },
+    { ...tfQuestion, options: [{ id: 'si', text: 'Sí' }, { id: 'no', text: 'No' }], correctOptionIds: ['si'] },
+    { ...tfQuestion, correctOptionIds: ['true', 'false'] },
+    { ...tfQuestion, criteria: ['No corresponde.'] },
+  ]) await assert.rejects(() => executeStudy(kinds, { generate: async () => answerWith([question]) }), /INVALID_STUDY_OUTPUT/u);
+  // Con desarrollo pedido, la pregunta trae extensión y criterios.
+  await assert.rejects(() => executeStudy({ ...kinds, questionKinds: ['DEVELOPMENT_LONG'] }, { generate: async () =>
+    answerWith([{ ...longQuestion, criteria: [] }]) }), /INVALID_STUDY_OUTPUT/u);
+  await assert.rejects(() => executeStudy({ ...kinds, questionKinds: ['DEVELOPMENT_SHORT'] }, { generate: async () =>
+    answerWith([longQuestion]) }), /INVALID_STUDY_OUTPUT/u);
+  await assert.rejects(() => executeStudy({ ...kinds, questionKinds: ['TRUE_FALSE', 'TRUE_FALSE'] as never }, { generate: async () =>
+    answerWith([tfQuestion]) }), /INVALID_STUDY_INPUT/u);
+});
+test('F1: la justificación y «no estoy seguro» se validan y la devolución vuelve por niveles', async () => {
+  const p = { title: 'Mixta', questions: [
+    { id: 'tf', topicId: 't1', type: 'TRUE_FALSE' as const, prompt: 'La membrana rodea la célula.', options: [{ id: 'true', text: 'Verdadero' }, { id: 'false', text: 'Falso' }],
+      correctOptionIds: ['true'], explanation: 'Fuente.', sourceRefs: refs },
+    { id: 'd', topicId: 't1', type: 'DEVELOPMENT' as const, prompt: 'Explicá.', options: [], correctOptionIds: [], explanation: 'Esperado',
+      sourceRefs: refs, length: 'SHORT' as const, criteria: ['Nombra la membrana.'] },
+  ] };
+  assert.deepEqual(checkPracticeMarks(p, { justifications: { tf: 'Porque la rodea.' }, unsureQuestionIds: ['d', 'tf'] }),
+    { justifications: { tf: 'Porque la rodea.' }, unsureQuestionIds: ['tf', 'd'] });
+  assert.deepEqual(checkPracticeMarks(p, { justifications: { tf: '   ' } }), { justifications: {}, unsureQuestionIds: [] });
+  for (const marks of [{ justifications: { d: 'No es verdadero o falso.' } }, { justifications: { otra: 'x' } },
+    { justifications: { tf: 'x'.repeat(5001) } }, { unsureQuestionIds: ['tf', 'tf'] }, { unsureQuestionIds: ['otra'] }])
+    assert.throws(() => checkPracticeMarks(p, marks as Parameters<typeof checkPracticeMarks>[1]));
+
+  const answers = { tf: ['false'], d: 'La membrana rodea la célula.' };
+  const evaluations = [
+    { questionId: 'tf', level: 'REVIEW', errorType: 'CONCEPT', strengths: '', missing: 'La fuente dice que la rodea.', nextTime: 'Releé la definición.', sourceRef: refs[0], sourceQuote: 'Las células poseen membrana.' },
+    { questionId: 'd', level: 'ACHIEVED', errorType: null, strengths: 'Nombra la membrana.', missing: '', nextTime: 'Sumá un ejemplo.', sourceRef: refs[0], sourceQuote: 'Las células poseen membrana.' },
+  ];
+  let payload: Record<string, unknown> = {}, context: Record<string, unknown> | undefined;
+  const generate = (value: unknown) => ({ generate: async (input: { prompt: string; context?: unknown }) => {
+    payload = JSON.parse(input.prompt); context = input.context as Record<string, unknown>;
+    return { status: 'COMPLETE', title: 'Devolución', markdown: 'Revisá la afirmación.', sourceRefs: refs, missingInformation: [], evaluations: value };
+  } });
+  const result = await generateDevelopmentFeedback(p, answers, sources, generate(evaluations), undefined, { tf: 'Porque no la rodea.' });
+  assert.equal(result.status, 'COMPLETE');
+  assert.deepEqual((result as { evaluations?: unknown }).evaluations, evaluations);
+  assert.deepEqual(context?.feedbackQuestionIds, ['tf', 'd']);
+  assert.deepEqual((payload.developmentFeedback as unknown[])[0], { questionId: 'tf', kind: 'TRUE_FALSE_JUSTIFICATION', question: p.questions[0].prompt,
+    topicId: 't1', answer: 'Porque no la rodea.', statementIsTrue: true, chosen: 'false' });
+  assert.deepEqual((payload.developmentFeedback as Record<string, unknown>[])[1].criteria, ['Nombra la membrana.']);
+  for (const wrong of [
+    evaluations.slice(0, 1),
+    [evaluations[0], { ...evaluations[1], errorType: 'CONCEPT' }],
+    [{ ...evaluations[0], errorType: null }, evaluations[1]],
+    [{ ...evaluations[0], level: 'NOTA_10' }, evaluations[1]],
+    [evaluations[0], { ...evaluations[1], questionId: 'tf' }],
+  ]) await assert.rejects(() => generateDevelopmentFeedback(p, answers, sources, generate(wrong), undefined, { tf: 'Porque no la rodea.' }), /INVALID_STUDY_OUTPUT/u);
+  await assert.rejects(() => generateDevelopmentFeedback(p, answers, sources, generate([evaluations[0], { ...evaluations[1], sourceRef: { id: 's9', version: 'v1' } }]),
+    undefined, { tf: 'Porque no la rodea.' }), /INVALID_STUDY_SOURCE/u);
+  // Sin justificación, el verdadero o falso no se envía a revisar; la devolución en texto de siempre sigue siendo válida.
+  const legacy = await generateDevelopmentFeedback(p, answers, sources, { generate: async input => {
+    payload = JSON.parse(input.prompt);
+    return { status: 'COMPLETE', title: 'Devolución', markdown: 'Bien.', sourceRefs: refs, missingInformation: [] };
+  } });
+  assert.deepEqual((payload.developmentFeedback as { questionId: string }[]).map(item => item.questionId), ['d']);
+  assert.equal((legacy as { evaluations?: unknown }).evaluations, undefined);
 });

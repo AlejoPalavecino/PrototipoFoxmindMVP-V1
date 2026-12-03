@@ -122,7 +122,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
                 <h3>{creation.title}</h3>
               </div>
             </div>
-            <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} meta={documentMeta}/>
+            <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>
           </article>
           <footer className="study-exact-dialog-footer">
             <button onClick={onClose}>Cerrar</button>
@@ -135,7 +135,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
               <FoxmindIcon name="edit" />
               Editar
             </button>
-            <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations} meta={documentMeta}
+            <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}
               availableIllustrations={availableIllustrations}/>
           </footer>
         </>

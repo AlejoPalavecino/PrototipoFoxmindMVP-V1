@@ -10,7 +10,10 @@ const guidedChat = [
 
 const practice = 'Proponé una oportunidad de aplicar lo aprendido a un caso nuevo respaldado por las fuentes. '
   + 'Ajustá el desafío a la dificultad y a la evidencia disponible. Conservá la solución en los campos privados; '
-  + 'revisá que el enunciado y las opciones permitan razonar sin revelar la clave.';
+  + 'revisá que el enunciado y las opciones permitan razonar sin revelar la clave. '
+  + 'En verdadero o falso, la afirmación tiene que ser inequívoca según las fuentes; la explicación dice por qué y el estudiante va a justificar su elección. '
+  + 'En desarrollo, los criteria enumeran lo observable que una respuesta completa tiene que incluir, respaldado por las fuentes; '
+  + 'un desarrollo corto se responde en unas líneas y uno extenso pide relacionar varias ideas en párrafos.';
 
 const studyResource = 'Dirigite al estudiante con un recurso listo para leer. Usá el historial del chat sólo para entender el pedido. '
   + 'Dejá fuera el desempeño, el historial de prácticas, los estados internos y comentarios sobre cómo armaste el recurso. ';

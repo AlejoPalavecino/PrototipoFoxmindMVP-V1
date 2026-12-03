@@ -1,4 +1,5 @@
-import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, StudyDevelopmentFeedback } from '../../../../../../src/core/domain/study/engine.ts';
+import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, StudyDevelopmentFeedback,
+    StudyDifficulty, StudyQuestionKind, StudyCorrectionMode } from '../../../../../../src/core/domain/study/engine.ts';
 import type { FolderFields } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyReviewRequest } from '../../../../../../src/core/domain/study/review.ts';
 import { studyFolderProgress, type StudyFolderProgress, type StudyScoreRow, type StudyTopicRef } from '../../../../../../src/core/domain/study/progress.ts';
@@ -56,11 +57,16 @@ export function projectFolderSummary(r: StudySummaryRow): StudyFolderSummary {
         createdAt:r.created_at.toISOString(),updatedAt:r.updated_at.toISOString(),progress:studyFolderProgress(r.topics ?? [], r.scores ?? [])};
 }
 export interface StudyPreferences {
-    difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+    difficulty: StudyDifficulty;
     questionCount: number;
     topicIds: string[];
     lastTool: 'EXPLANATION' | 'NOTE' | 'OUTLINE' | 'QUIZ' | 'EXERCISE' | 'MOCK_EXAM';
+    /** F1: la carpeta recuerda la última configuración de práctica. */
+    questionTypes?: StudyQuestionKind[];
+    correctionMode?: StudyCorrectionMode;
 }
+/** F1: configuración con la que se generó una práctica; la heredan los intentos siguientes. */
+export type StudyPracticeSettings = { difficulty: StudyDifficulty; questionTypes?: StudyQuestionKind[]; correctionMode: StudyCorrectionMode };
 export const STUDY_GENERATION_PENDING_MS = 600000;
 export interface StudyGenerationIntent {
     requestId: string;
@@ -70,16 +76,22 @@ export interface StudyGenerationIntent {
     sourceIds?: string[];
     questionCount: number;
     difficulty: StudyPreferences['difficulty'];
+    questionTypes?: StudyQuestionKind[];
+    correctionMode?: StudyCorrectionMode;
 }
 export type StoredStudyPractice = {
     id: string; kind: string; title: string; version: number; status: string;
     sourceRefs: SourceRef[]; privatePractice: StudyPractice; answers: StudyAnswers;
     conversationId?: string; previousPracticeId?: string; attemptNumber?: number;
     confirmedQuestionIds?: string[];
+    settings?: StudyPracticeSettings;
+    /** F1: justificación de verdadero o falso y preguntas marcadas «no estoy seguro». */
+    justifications?: Record<string, string>; unsureQuestionIds?: string[];
     result?: PracticeResult; feedback?: StudyDevelopmentFeedback | { status: 'PENDING' };
     finalizedAt?: string;
 };
-export type StudyFeedbackInput = { practice: StudyPractice; answers: StudyAnswers; sources: StudySource[]; history?: StudyInput['history'] };
+export type StudyFeedbackInput = { practice: StudyPractice; answers: StudyAnswers; sources: StudySource[]; history?: StudyInput['history'];
+    justifications?: Record<string, string> };
 export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** Known fields of persisted v1 records; optional turn IDs preserve earlier valid history. */
 export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[];

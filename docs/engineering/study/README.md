@@ -14,7 +14,32 @@ Desde `study-v6`, el apunte sigue el formato FoxMind (F0 de la [propuesta de her
 
 El chat adapta la intervención al pedido. Una duda conceptual recibe una explicación directa. Ante un intento, Foxy puede dar una pista gradual y retomar el razonamiento del alumno. Los ejercicios y quizzes piden aplicar el tema a un caso respaldado por las fuentes; el simulacro se prepara para resolución autónoma. La devolución de desarrollo parte de la respuesta entregada y sugiere una revisión concreta. Las instrucciones aprovechan únicamente la evidencia disponible en la carpeta.
 
-La ejecución nueva usa instrucciones `study-v6` y respuesta `study-v1`. Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V6 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
+La ejecución nueva usa instrucciones `study-v7` y respuesta `study-v1`. Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V7 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
+
+### Práctica con tipos de pregunta y corrección por niveles (F1)
+
+Desde `study-v7`, QUIZ, EXERCISE y MOCK_EXAM aceptan en `GENERATE` tres campos de configuración:
+
+- `questionTypes`: uno o más de `SINGLE`, `MULTIPLE`, `TRUE_FALSE`, `DEVELOPMENT_SHORT` y `DEVELOPMENT_LONG`. El modelo usa sólo esos tipos y una respuesta con otro tipo se rechaza.
+- `correctionMode`: `IMMEDIATE` corrige pregunta por pregunta con `CONFIRM_PRACTICE_ANSWER` y `END` corrige al finalizar. QUIZ corrige al momento por defecto, y el simulacro corrige siempre al final.
+- `difficulty`: además de las anteriores admite `ADAPTIVE`, que ajusta la dificultad de cada tema según la evidencia de la carpeta. Sólo vale para prácticas.
+
+La carpeta recuerda los tipos y el modo como preferencias. Cada práctica guarda su `settings`, que heredan los intentos nuevos. Las prácticas anteriores conservan la regla por tipo: sólo QUIZ confirma al momento.
+
+Reglas de los tipos:
+
+- Verdadero o falso usa siempre las opciones `true` (Verdadero) y `false` (Falso), en ese orden.
+- El desarrollo trae `length` (`SHORT` o `LONG`) y `criteria` de corrección. Los criterios se muestran recién al finalizar el intento.
+- En `SAVE_ANSWERS`, cada respuesta puede sumar `justification` (sólo en verdadero o falso, hasta 5000 caracteres) y `unsure: true` («no estoy seguro»). Se guardan como `justifications` y `unsureQuestionIds` y no cambian el puntaje.
+
+La devolución de desarrollo (`study_feedback`) recibe cada pregunta con su identificador, extensión y criterios. También recibe las justificaciones de verdadero o falso. Devuelve `evaluations`, una por pregunta, con estos campos:
+
+- `level`: `ACHIEVED` (Logrado), `PARTIAL` (Parcial) o `REVIEW` (Para revisar). Nunca es una nota (D4).
+- `errorType`: `CONCEPT`, `PROCEDURE`, `PROMPT_READING`, `VOCABULARY` o `INCOMPLETE`. Vale null sólo si el nivel es Logrado.
+- `strengths` (qué estuvo bien), `missing` (qué faltó) y `nextTime` (cómo encararlo la próxima vez).
+- `sourceRef` y `sourceQuote`: una fuente de esa misma pregunta y el pasaje breve que lo resuelve.
+
+Una devolución sin `evaluations` conserva el texto de siempre. No hace falta migración: todo vive en `study_folders.state`.
 
 El chat puede usar resultados objetivos de prácticas de la carpeta para orientar el apoyo. La instrucción pide mencionar el desempeño solamente ante una consulta explícita. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 

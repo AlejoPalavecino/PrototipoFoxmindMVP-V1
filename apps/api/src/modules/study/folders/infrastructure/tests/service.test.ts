@@ -143,7 +143,7 @@ test('successful tool preferences persist through reload, finalization and omitt
  const f=fixture('student',{generate:async(input:any)=>{seen.push(input);return input.action==='QUIZ'?{status:'COMPLETE',title:'Quiz',markdown:'',sourceRefs:refs,missingInformation:[],practice:{title:'Quiz',questions:Array.from({length:3},(_,n)=>({id:`pref-q${n}`,topicId,type:'SINGLE',prompt:'Elegí A',options:[{id:'A',text:'A'},{id:'B',text:'B'}],correctOptionIds:['A'],explanation:'A',sourceRefs:refs}))}}:{status:'COMPLETE',title:'Apunte',markdown:'Contenido sintético',sourceRefs:refs,missingInformation:[]};}});
  let {folder}=await f.service.create({},{name:'Privada',planFileId:syntheticPlanId,units:[{id:crypto.randomUUID(),title:'Unidad',topics:[{id:topicId,title:'Tema'}]}],status:'ACTIVE'});
  let next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'QUIZ',topicIds:[topicId],difficulty:'HARD',questionCount:3});folder=next.folder;const practiceId=(next.result as any).practice.id;
- const expected={difficulty:'HARD',questionCount:3,topicIds:[topicId],lastTool:'QUIZ'};assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,expected);
+ const expected={difficulty:'HARD',questionCount:3,topicIds:[topicId],lastTool:'QUIZ',correctionMode:'IMMEDIATE'};assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,expected);
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'SAVE_ANSWERS',practiceId,answers:{'pref-q0':['A'],'pref-q1':['A'],'pref-q2':['A']}});folder=next.folder;
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'FINALIZE_PRACTICE',practiceId});folder=next.folder;assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,expected);
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'NOTE'});folder=next.folder;assert.equal(seen.at(-1).difficulty,'HARD');assert.equal(seen.at(-1).questionCount,3);assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,{...expected,lastTool:'NOTE'});
@@ -158,4 +158,46 @@ test('only COMPLETE tools update preferences, chat and plan preserve them and in
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'CHAT',conversationId,message:'Explicame',topicIds:[]});folder=next.folder;assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,preferences);
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'PLAN',topicIds:[]});folder=next.folder;assert.deepEqual((await f.service.get({},folder.id)).memory.preferences,preferences);
  for(const invalid of [{difficulty:['MEDIUM']},{questionCount:31},{questionCount:0}]){const beforeCalls=calls,beforeRevision=folder.revision;await assert.rejects(f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'NOTE',...invalid}),{code:'INVALID_INPUT'});assert.equal(calls,beforeCalls);assert.equal((await f.service.get({},folder.id)).folder.revision,beforeRevision);}
+});
+test('F1: tipos y modo de corrección se recuerdan, y las marcas del estudiante se guardan sin cambiar el puntaje',async()=>{
+ const topicId=crypto.randomUUID(),seen:any[]=[];const refs=[{id:syntheticPlanId,version:syntheticPlanId}];
+ const questions=[{id:'tf',topicId,type:'TRUE_FALSE',prompt:'La célula tiene membrana.',options:[{id:'true',text:'V'},{id:'false',text:'F'}],correctOptionIds:['true'],scoringRule:'EXACT',explanation:'Fuente.',sourceRefs:refs,length:null,criteria:[]},
+  {id:'dl',topicId,type:'DEVELOPMENT',prompt:'Explicá.',options:[],correctOptionIds:[],scoringRule:'EXACT',explanation:'Esperado',sourceRefs:refs,length:'LONG',criteria:['Nombra la membrana.']}];
+ const f=fixture('student',{generate:async(input:any)=>{seen.push(input);return {status:'COMPLETE',title:'Práctica',markdown:'',sourceRefs:refs,missingInformation:[],practice:{title:'Práctica',questions}};}});
+ let {folder}=await f.service.create({},{name:'Privada',planFileId:syntheticPlanId,units:[{id:crypto.randomUUID(),title:'Unidad',topics:[{id:topicId,title:'Tema'}]}],status:'ACTIVE'});
+ const generate=(extra:Record<string,unknown>)=>f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'EXERCISE',topicIds:[topicId],questionCount:2,...extra});
+ // Valores inválidos no gastan cuota: fallan antes del proveedor.
+ for(const extra of [{questionTypes:['ESSAY']},{questionTypes:[]},{correctionMode:'LATER'},{kind:'MOCK_EXAM',correctionMode:'IMMEDIATE'},{kind:'NOTE',questionTypes:['SINGLE']},{kind:'NOTE',difficulty:'ADAPTIVE'}])
+  await assert.rejects(generate(extra),{code:'INVALID_INPUT'});
+ assert.equal(seen.length,0);
+ let next=await generate({questionTypes:['DEVELOPMENT_LONG','TRUE_FALSE'],correctionMode:'END',difficulty:'ADAPTIVE'});folder=next.folder;
+ const practice=(next.result as any).practice;
+ assert.deepEqual(seen[0].questionKinds,['TRUE_FALSE','DEVELOPMENT_LONG']);
+ assert.equal(seen[0].difficulty,'ADAPTIVE');
+ assert.deepEqual(practice.settings,{difficulty:'ADAPTIVE',correctionMode:'END',questionTypes:['TRUE_FALSE','DEVELOPMENT_LONG']});
+ assert.equal(practice.questions[1].criteria,undefined);
+ assert.equal(practice.questions[1].length,'LONG');
+ const remembered=(await f.service.get({},folder.id)).memory.preferences!;
+ assert.deepEqual([remembered.questionTypes,remembered.correctionMode,remembered.difficulty],[['TRUE_FALSE','DEVELOPMENT_LONG'],'END','ADAPTIVE']);
+ // Corrección al final: no se confirma pregunta por pregunta.
+ await assert.rejects(f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'CONFIRM_PRACTICE_ANSWER',practiceId:practice.id,questionId:'tf',optionIds:['true']}),{code:'INVALID_INPUT'});
+ await assert.rejects(f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'SAVE_ANSWERS',practiceId:practice.id,
+  answers:[{questionId:'dl',text:'Texto',justification:'No corresponde.'}]}),{code:'INVALID_INPUT'});
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'SAVE_ANSWERS',practiceId:practice.id,
+  answers:[{questionId:'tf',selectedOptionIds:['true'],justification:'La fuente lo dice.',unsure:true},{questionId:'dl',text:'La membrana rodea la célula.'}]});folder=next.folder;
+ let saved=(next.result as any).practice;
+ assert.deepEqual([saved.justifications,saved.unsureQuestionIds],[{tf:'La fuente lo dice.'},['tf']]);
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'FINALIZE_PRACTICE',practiceId:practice.id});folder=next.folder;
+ saved=(next.result as any).practice;
+ assert.equal(saved.result.questions[0].score,1);
+ assert.deepEqual(saved.questions[1].criteria,['Nombra la membrana.']);
+ // Un intento nuevo hereda la configuración y no las marcas.
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'NEW_ATTEMPT',practiceId:practice.id});folder=next.folder;
+ const attempt=(next.result as any).practice;
+ assert.deepEqual(attempt.settings,saved.settings);
+ assert.equal(attempt.justifications,undefined);
+ // El repaso guiado (QUIZ) conserva la corrección al momento por defecto.
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'QUIZ',topicIds:[topicId],questionCount:2,correctionMode:'IMMEDIATE'});folder=next.folder;
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'CONFIRM_PRACTICE_ANSWER',practiceId:(next.result as any).practice.id,questionId:'tf',optionIds:['false']});
+ assert.deepEqual((next.result as any).practice.confirmedQuestionIds,['tf']);
 });

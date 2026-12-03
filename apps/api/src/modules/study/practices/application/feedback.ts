@@ -39,7 +39,8 @@ function feedbackInput(practice: StoredStudyPractice, sources: StudyFeedbackInpu
         return [{ role: turn.role, text: turn.text, sourceRefs: turn.sourceRefs }];
     }).slice(-4).map(turn => ({ ...turn, text: [...turn.text].slice(0, 800).join('').trim() })).filter(turn => turn.text);
     return { practice: practice.privatePractice, answers: practice.answers, sources: readable,
-        ...(history?.length ? { history } : {}) };
+        ...(history?.length ? { history } : {}),
+        ...(practice.justifications && Object.keys(practice.justifications).length ? { justifications: { ...practice.justifications } } : {}) };
 }
 export function applyPracticeFeedback(r: FolderRow, plan: PreparedPracticeFeedback, result: StudyFeedbackResult) {
     const practice = r.state.practices.find(item => item.id === plan.practiceId);

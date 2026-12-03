@@ -19,12 +19,35 @@ export type StudyInput = {
   action: StudyAction; message: string; topics: StudyTopic[]; sources: StudySource[];
   history?: { role: string; text: string; sourceRefs: SourceRef[] }[];
   evidence?: {topicId:string;attemptedQuestions:number;errors:number}[];
-  questionCount?: number; difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
+  questionCount?: number; difficulty?: StudyDifficulty;
+  /** F1: tipos de pregunta pedidos; sin valor, el modelo elige entre los tipos históricos. */
+  questionKinds?: StudyQuestionKind[];
   reviewMinutes?: number[];
 };
-export type StudySchemaContext = { action?: StudyAction; topics: { id: string }[]; sources: SourceRef[]; questionCount: number; reviewCount?: number };
+export type StudyDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
+export const studyDifficulties: readonly StudyDifficulty[] = ['EASY', 'MEDIUM', 'HARD', 'ADAPTIVE'];
+/** Tipos que puede elegir el estudiante (F1). El desarrollo se pide corto o extenso. */
+export type StudyQuestionKind = 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'DEVELOPMENT_SHORT' | 'DEVELOPMENT_LONG';
+export const studyQuestionKinds: readonly StudyQuestionKind[] = ['SINGLE', 'MULTIPLE', 'TRUE_FALSE', 'DEVELOPMENT_SHORT', 'DEVELOPMENT_LONG'];
+export type StudyCorrectionMode = 'IMMEDIATE' | 'END';
+/** Verdadero o falso usa siempre estas dos opciones, en este orden. */
+export const trueFalseOptions = [{ id: 'true', text: 'Verdadero' }, { id: 'false', text: 'Falso' }] as const;
+export function parseStudyQuestionKinds(value: unknown): StudyQuestionKind[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || !value.length || value.length > studyQuestionKinds.length || new Set(value).size !== value.length
+    || value.some(kind => !studyQuestionKinds.includes(kind as StudyQuestionKind))) return invalid();
+  return studyQuestionKinds.filter(kind => value.includes(kind));
+}
+export function questionKindOf(question: Pick<StudyQuestion, 'type' | 'length'>): StudyQuestionKind {
+  return question.type === 'DEVELOPMENT' ? (question.length === 'LONG' ? 'DEVELOPMENT_LONG' : 'DEVELOPMENT_SHORT') : question.type;
+}
+export type StudySchemaContext = { action?: StudyAction; topics: { id: string }[]; sources: SourceRef[]; questionCount: number; reviewCount?: number;
+  /** Devolución estructurada de desarrollo (F1): una evaluación por cada pregunta enviada. */
+  feedbackQuestionIds?: string[] };
 export type StudyQuestion = {
-  id: string; topicId: string; type: 'SINGLE' | 'MULTIPLE' | 'DEVELOPMENT'; prompt: string;
+  id: string; topicId: string; type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'DEVELOPMENT'; prompt: string;
+  /** Desarrollo: extensión esperada y criterios de corrección, privados hasta finalizar. */
+  length?: 'SHORT' | 'LONG'; criteria?: string[];
   options: { id: string; text: string }[]; correctOptionIds: string[];
   optionFeedback?: { optionId: string; text: string }[];
   scoringRule?: 'EXACT' | 'PARTIAL'; explanation: string; sourceRefs: SourceRef[];
@@ -72,17 +95,27 @@ function references(value: unknown, allowed: Set<string>): SourceRef[] {
   if (new Set(refs.map(key)).size !== refs.length || refs.some(ref => !allowed.has(key(ref)))) return invalid('INVALID_STUDY_SOURCE');
   return refs;
 }
-function parsePractice(value: unknown, topics: StudyTopic[], allowed: Set<string>, count: number): StudyPractice {
+function parsePractice(value: unknown, topics: StudyTopic[], allowed: Set<string>, count: number, kinds?: StudyQuestionKind[]): StudyPractice {
   const p = record(value);
   const questions = list(p.questions, 30).map(item => {
     const q = record(item), type = text(q.type, 20);
-    if (!['SINGLE','MULTIPLE','DEVELOPMENT'].includes(type) || !topics.some(t => t.id === q.topicId)) return invalid('INVALID_STUDY_OUTPUT');
-    const options = list(q.options, 8).map(item => { const o = record(item); return { id: text(o.id, 120), text: text(o.text, 2000) }; });
+    if (!['SINGLE','MULTIPLE','TRUE_FALSE','DEVELOPMENT'].includes(type) || !topics.some(t => t.id === q.topicId)) return invalid('INVALID_STUDY_OUTPUT');
+    let options = list(q.options, 8).map(item => { const o = record(item); return { id: text(o.id, 120), text: text(o.text, 2000) }; });
+    if (type === 'TRUE_FALSE') {
+      if (options.length !== 2 || trueFalseOptions.some(option => !options.some(o => o.id === option.id))) return invalid('INVALID_STUDY_OUTPUT');
+      options = trueFalseOptions.map(option => ({ ...option }));
+    }
+    const length = q.length === undefined || q.length === null ? undefined : q.length;
+    if (length !== undefined && (type !== 'DEVELOPMENT' || (length !== 'SHORT' && length !== 'LONG'))) return invalid('INVALID_STUDY_OUTPUT');
+    const criteria = q.criteria === undefined ? [] : list(q.criteria, 6).map(item => text(item, 400).trim());
+    if (type !== 'DEVELOPMENT' && criteria.length) return invalid('INVALID_STUDY_OUTPUT');
+    if (kinds && (!kinds.includes(questionKindOf({ type: type as StudyQuestion['type'], length: length as StudyQuestion['length'] }))
+      || (type === 'DEVELOPMENT' && (length === undefined || !criteria.length)))) return invalid('INVALID_STUDY_OUTPUT');
     const correctOptionIds = list(q.correctOptionIds, 8).map(id => text(id, 120));
     if (new Set(options.map(o => o.id)).size !== options.length || new Set(correctOptionIds).size !== correctOptionIds.length
       || correctOptionIds.some(id => !options.some(o => o.id === id))
       || (type === 'DEVELOPMENT' ? options.length !== 0 || correctOptionIds.length !== 0
-        : options.length < 2 || !correctOptionIds.length || (type === 'SINGLE' && correctOptionIds.length !== 1)
+        : options.length < 2 || !correctOptionIds.length || (type !== 'MULTIPLE' && correctOptionIds.length !== 1)
           || (type === 'MULTIPLE' && correctOptionIds.length < 2))) return invalid('INVALID_STUDY_OUTPUT');
     const sourceRefs = references(q.sourceRefs, allowed);
     if (!sourceRefs.length) return invalid('INVALID_STUDY_SOURCE');
@@ -96,9 +129,12 @@ function parsePractice(value: unknown, topics: StudyTopic[], allowed: Set<string
     if (optionFeedback && new Set(optionFeedback.map((entry) => entry.optionId)).size !== optionFeedback.length)
       return invalid('INVALID_STUDY_OUTPUT');
     const prompt = text(q.prompt,5000);
+    const arranged = type === 'TRUE_FALSE' ? options
+      : arrangeChoices(options, `${String(q.id)}\u0000${prompt}\u0000${options.map(o => o.id).join('\u0000')}`);
     return { id: text(q.id,120), topicId: String(q.topicId), type: type as StudyQuestion['type'], prompt,
-      options: arrangeChoices(options, `${String(q.id)}\u0000${prompt}\u0000${options.map(o => o.id).join('\u0000')}`), correctOptionIds, scoringRule: (q.scoringRule ?? 'EXACT') as 'EXACT' | 'PARTIAL', explanation: text(q.explanation,5000), sourceRefs,
-      ...(optionFeedback ? { optionFeedback } : {}) };
+      options: arranged, correctOptionIds, scoringRule: (type === 'MULTIPLE' ? q.scoringRule ?? 'EXACT' : 'EXACT') as 'EXACT' | 'PARTIAL', explanation: text(q.explanation,5000), sourceRefs,
+      ...(optionFeedback ? { optionFeedback } : {}),
+      ...(type === 'DEVELOPMENT' ? { length: (length ?? 'SHORT') as 'SHORT' | 'LONG', ...(criteria.length ? { criteria } : {}) } : {}) };
   });
   if (questions.length !== count || new Set(questions.map(q => q.id)).size !== questions.length) return invalid('INVALID_STUDY_OUTPUT');
   return { title: text(p.title,200), questions };
@@ -120,8 +156,10 @@ function parseReviewSessions(value: unknown, topics: StudyTopic[], count: number
 export function publicPractice(practice: StudyPractice, finalized = false, confirmedQuestionIds: string[] = []) {
   return {title:practice.title,questions:practice.questions.map(q=>({id:q.id,topicId:q.topicId,type:q.type,prompt:q.prompt,
     options:q.options.map(o=>({id:o.id,text:o.text})),sourceRefs:q.sourceRefs.map(r=>({...r})),
+    ...(q.type === 'DEVELOPMENT' && q.length ? { length: q.length } : {}),
     ...(finalized || confirmedQuestionIds.includes(q.id) ? {correctOptionIds:[...q.correctOptionIds],explanation:q.explanation,scoringRule:q.scoringRule ?? 'EXACT',
-      ...(q.optionFeedback ? { optionFeedback: q.optionFeedback.map(entry => ({ ...entry })) } : {})} : {})}))};
+      ...(q.optionFeedback ? { optionFeedback: q.optionFeedback.map(entry => ({ ...entry })) } : {})} : {}),
+    ...(finalized && q.criteria ? { criteria: [...q.criteria] } : {})}))};
 }
 export function finalizePractice(practice: StudyPractice, answers: StudyAnswers, confirmedEmpty = false): PracticeResult {
   if (!isRecord(answers) || Object.keys(answers).some(id=>!practice.questions.some(q=>q.id===id))) return invalid();
@@ -134,7 +172,7 @@ export function finalizePractice(practice: StudyPractice, answers: StudyAnswers,
       return {id:q.id,topicId:q.topicId,score:empty?0:null,scoreFraction:empty?{numerator:0,denominator:1}:null,feedbackStatus:empty?'EMPTY' as const:'PENDING' as const,explanation:''};
     }
     const selected=answer ?? [];
-    if(!Array.isArray(selected) || new Set(selected).size!==selected.length || selected.some(id=>typeof id!=='string'||!q.options.some(o=>o.id===id)) || (q.type==='SINGLE'&&selected.length>1))return invalid();
+    if(!Array.isArray(selected) || new Set(selected).size!==selected.length || selected.some(id=>typeof id!=='string'||!q.options.some(o=>o.id===id)) || (q.type!=='MULTIPLE'&&selected.length>1))return invalid();
     if(!selected.length&&!confirmedEmpty)return invalid('EMPTY_ANSWERS');
     const hits=selected.filter(id=>q.correctOptionIds.includes(id)).length;
     const wrong=selected.some(id=>!q.correctOptionIds.includes(id));
@@ -144,6 +182,22 @@ export function finalizePractice(practice: StudyPractice, answers: StudyAnswers,
     return {id:q.id,topicId:q.topicId,score:numerator/denominator,scoreFraction:{numerator,denominator},feedbackStatus:'OBJECTIVE' as const,explanation:q.explanation};
   });
   return {questions};
+}
+/** F1: justificación de verdadero o falso y marca «no estoy seguro». Son datos del estudiante; no cambian el puntaje. */
+export type StudyPracticeMarks = { justifications?: Record<string, string>; unsureQuestionIds?: string[] };
+export function checkPracticeMarks(practice: StudyPractice, marks: StudyPracticeMarks): Required<StudyPracticeMarks> {
+  const justifications: Record<string, string> = {};
+  if (marks.justifications !== undefined) {
+    if (!isRecord(marks.justifications)) return invalid();
+    for (const [id, value] of Object.entries(marks.justifications)) {
+      if (practice.questions.find(q => q.id === id)?.type !== 'TRUE_FALSE' || typeof value !== 'string' || [...value].length > 5000) return invalid();
+      if (value.trim()) justifications[id] = value;
+    }
+  }
+  const unsure = marks.unsureQuestionIds ?? [];
+  if (!Array.isArray(unsure) || new Set(unsure).size !== unsure.length || unsure.some(id => typeof id !== 'string' || !practice.questions.some(q => q.id === id)))
+    return invalid();
+  return { justifications, unsureQuestionIds: practice.questions.filter(q => unsure.includes(q.id)).map(q => q.id) };
 }
 export function topicEvidence(topics: StudyTopic[], attempts: PracticeResult[]) {
   return topics.map(t=>{const results=attempts.flatMap(a=>a.questions).filter(q=>q.topicId===t.id&&q.score!==null);
@@ -191,7 +245,32 @@ export function planExam(input: {examAt:string;timeZone:string;now:string;topics
 
 /** Feedback on development answers; advisory only, it never overwrites objective scores or learner answers. */
 export type StudyDevelopmentFeedback = { orientative: true; status: 'INSUFFICIENT'; markdown: ''; sourceRefs: SourceRef[]; missingInformation: string[] }
-  | ({ orientative: true } & StudyResult);
+  | ({ orientative: true; evaluations?: DevelopmentEvaluation[] } & StudyResult);
+/** D4: niveles en lugar de nota. El tipo de error falta sólo cuando el nivel es Logrado. */
+export type DevelopmentLevel = 'ACHIEVED' | 'PARTIAL' | 'REVIEW';
+export type DevelopmentErrorType = 'CONCEPT' | 'PROCEDURE' | 'PROMPT_READING' | 'VOCABULARY' | 'INCOMPLETE';
+export const developmentLevels: readonly DevelopmentLevel[] = ['ACHIEVED', 'PARTIAL', 'REVIEW'];
+export const developmentErrorTypes: readonly DevelopmentErrorType[] = ['CONCEPT', 'PROCEDURE', 'PROMPT_READING', 'VOCABULARY', 'INCOMPLETE'];
+export type DevelopmentEvaluation = { questionId: string; level: DevelopmentLevel; errorType: DevelopmentErrorType | null;
+  strengths: string; missing: string; nextTime: string; sourceRef: SourceRef; sourceQuote: string };
+export function parseDevelopmentEvaluations(value: unknown, questions: Pick<StudyQuestion, 'id' | 'sourceRefs'>[]): DevelopmentEvaluation[] {
+  const evaluations = list(value, questions.length).map(item => {
+    const e = record(item), question = questions.find(q => q.id === e.questionId);
+    if (!question || !developmentLevels.includes(e.level as DevelopmentLevel)) return invalid('INVALID_STUDY_OUTPUT');
+    const level = e.level as DevelopmentLevel;
+    const errorType = e.errorType === null || e.errorType === undefined ? null : e.errorType;
+    if ((level === 'ACHIEVED') !== (errorType === null) || (errorType !== null && !developmentErrorTypes.includes(errorType as DevelopmentErrorType)))
+      return invalid('INVALID_STUDY_OUTPUT');
+    const ref = record(e.sourceRef), sourceRef = { id: text(ref.id, 120), version: text(ref.version, 120) };
+    if (!question.sourceRefs.some(r => r.id === sourceRef.id && r.version === sourceRef.version)) return invalid('INVALID_STUDY_SOURCE');
+    return { questionId: question.id, level, errorType: errorType as DevelopmentErrorType | null,
+      strengths: text(e.strengths, 600, true).trim(), missing: text(e.missing, 600, true).trim(), nextTime: text(e.nextTime, 600).trim(),
+      sourceRef, sourceQuote: text(e.sourceQuote, 400).trim() };
+  });
+  if (evaluations.length !== questions.length || new Set(evaluations.map(e => e.questionId)).size !== evaluations.length)
+    return invalid('INVALID_STUDY_OUTPUT');
+  return questions.map(q => evaluations.find(e => e.questionId === q.id)!);
+}
 // Validation helpers for the application engine, which builds the prompt and parses the provider's answer with them.
 export { invalid as studyInvalid, record as studyRecord, text as studyText, list as studyList, key as studySourceKey,
   references as studyReferences, parsePractice as parseStudyPractice, parseReviewSessions as parseStudyReviewSessions };

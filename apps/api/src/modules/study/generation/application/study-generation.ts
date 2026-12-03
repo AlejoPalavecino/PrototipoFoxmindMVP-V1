@@ -1,7 +1,8 @@
 import type { StudyCommandPorts } from '../../application/ports.ts';
 import type { FolderRow, StudyQuery, StudySource, StudyGenerationIntent, StudyState } from '../../application/contracts.ts';
 import { studyFail, studyId, studyObject, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
-import { parseStudyOutline, topicEvidence, usesStudyPracticeEvidence, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
+import { parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
+    type StudyDifficulty, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
 import { refsAvailable, conversationSources, selectTopics } from '../../sources/public.ts';
 import { practiceView } from '../../practices/public.ts';
 import { applyGeneratedReviewSessions, prepareReviewPlan } from '../../reviews/public.ts';
@@ -11,8 +12,24 @@ export type PreparedStudyGeneration = {
     linkedGeneration: boolean; generationRequestId?: string; generationIntent?: StudyGenerationIntent;
     sources: StudySource[]; attachmentIds: string[];
     reviewPlan?: ReturnType<typeof prepareReviewPlan>;
-    input: StudyInput & { questionCount: number; difficulty: 'EASY' | 'MEDIUM' | 'HARD' };
+    input: StudyInput & { questionCount: number; difficulty: StudyDifficulty };
+    /** F1: modo de corrección de la práctica (al momento o al final). */
+    correctionMode?: StudyCorrectionMode;
 };
+const practiceKinds = ['QUIZ', 'EXERCISE', 'MOCK_EXAM'];
+/** QUIZ corrige al momento por defecto; el simulacro corrige siempre al final. */
+function correctionModeFor(kind: string, requested: unknown, remembered: StudyCorrectionMode | undefined): StudyCorrectionMode | undefined {
+    if (!practiceKinds.includes(kind)) {
+        if (requested !== undefined) studyFail('INVALID_INPUT');
+        return undefined;
+    }
+    if (requested !== undefined && requested !== 'IMMEDIATE' && requested !== 'END') studyFail('INVALID_INPUT');
+    if (kind === 'MOCK_EXAM') {
+        if (requested === 'IMMEDIATE') studyFail('INVALID_INPUT');
+        return 'END';
+    }
+    return (requested as StudyCorrectionMode | undefined) ?? remembered ?? (kind === 'QUIZ' ? 'IMMEDIATE' : 'END');
+}
 type ContextPorts = Pick<StudyCommandPorts, 'sources' | 'files'>;
 /** Reads an authorized input snapshot; never dispatches or creates a persisted resource. */
 export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Record<string, unknown>, options: ContextPorts): Promise<PreparedStudyGeneration> {
@@ -27,14 +44,20 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
     const reviewPlan = kind === 'REVIEW_PLAN' ? prepareReviewPlan(p.review, selected) : undefined;
     if (reviewPlan && r.status !== 'ACTIVE') studyFail('CONFLICT');
     if (reviewPlan && s.exams.length >= 50) studyFail('QUOTA_EXCEEDED');
-    const difficulty = p.difficulty ?? s.memory.preferences?.difficulty ?? 'MEDIUM';
+    const difficulty = (p.difficulty ?? s.memory.preferences?.difficulty ?? 'MEDIUM') as StudyDifficulty;
     const questionCount = p.questionCount ?? s.memory.preferences?.questionCount ?? 5;
-    if ((difficulty !== 'EASY' && difficulty !== 'MEDIUM' && difficulty !== 'HARD') ||
+    if (!studyDifficulties.includes(difficulty) ||
         typeof questionCount !== 'number' || !Number.isInteger(questionCount) || Number(questionCount) < 1 || Number(questionCount) > 30)
         studyFail('INVALID_INPUT');
     // Validate before durable reservation or AI admission.
-    if (['QUIZ', 'EXERCISE', 'MOCK_EXAM'].includes(kind) && selected.length === 0)
+    if (practiceKinds.includes(kind) && selected.length === 0)
         studyFail('INVALID_INPUT');
+    if (difficulty === 'ADAPTIVE' && !practiceKinds.includes(kind)) studyFail('INVALID_INPUT');
+    let questionTypes: StudyQuestionKind[] | undefined;
+    try { questionTypes = parseStudyQuestionKinds(p.questionTypes ?? (practiceKinds.includes(kind) ? s.memory.preferences?.questionTypes : undefined)); }
+    catch { studyFail('INVALID_INPUT'); }
+    if (questionTypes && !practiceKinds.includes(kind)) studyFail('INVALID_INPUT');
+    const correctionMode = correctionModeFor(kind, p.correctionMode, s.memory.preferences?.correctionMode);
     if (!reviewPlan && s.creations.length + s.practices.length >= 500)
         studyFail('QUOTA_EXCEEDED');
     const conversation = action === 'CHAT' || linkedGeneration ? s.conversations.find(c => c.id === studyId(p.conversationId)) : null;
@@ -82,18 +105,18 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
         requestId: generationRequestId!, kind: kind as StudyGenerationIntent['kind'],
         topicIds: selected.map(topic => topic.id), ...(p.sourceIds !== undefined ? { sourceIds: (Array.isArray(p.sourceIds) ? p.sourceIds : []).map(studyId) } : {}),
         ...(reviewPlan ? { review: reviewPlan.request } : {}),
-        questionCount, difficulty,
+        questionCount, difficulty, ...(questionTypes ? { questionTypes } : {}), ...(correctionMode ? { correctionMode } : {}),
     } : undefined;
     const input: PreparedStudyGeneration['input'] = { action: kind, message, topics: selected, sources: sources.filter(x => x.text.trim() || x.document), history: history.map(turn => {
         if (typeof turn.role !== 'string' || typeof turn.text !== 'string' || !Array.isArray(turn.sourceRefs)) throw new Error('INVALID_STUDY_INPUT');
         const sourceRefs: SourceRef[] = turn.sourceRefs.map(ref => { const value = studyObject(ref); if (typeof value.id !== 'string' || typeof value.version !== 'string') throw new Error('INVALID_STUDY_INPUT'); return { id: value.id, version: value.version }; });
         return { ...turn, role: turn.role, text: turn.text, sourceRefs };
-    }), questionCount, difficulty, ...(reviewPlan ? { reviewMinutes: reviewPlan.schedule.sessions.map(session => session.minutes) } : {}) };
+    }), questionCount, difficulty, ...(questionTypes ? { questionKinds: questionTypes } : {}), ...(reviewPlan ? { reviewMinutes: reviewPlan.schedule.sessions.map(session => session.minutes) } : {}) };
     if (usesStudyPracticeEvidence(kind)) {
         input.evidence = topicEvidence(selected, s.practices.filter(x => x.status === 'FINALIZED').map(x => x.result as PracticeResult));
     }
     return { mode: 'generate', action, kind, reviewPlan, conversationId: conversation?.id, linkedGeneration, generationRequestId,
-        generationIntent, sources, attachmentIds, input };
+        generationIntent, sources, attachmentIds, input, ...(correctionMode ? { correctionMode } : {}) };
 }
 
 /** This is the sole pre-provider mutation, committed together with the PENDING receipt by the folder UoW. */
@@ -145,9 +168,13 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
             { id: options.newId(), role: 'assistant', text: generated.markdown, ...references });
         return { conversation };
     }
-    s.memory.preferences = {difficulty: difficulty as 'EASY' | 'MEDIUM' | 'HARD', questionCount: Number(questionCount), topicIds: selected.map(topic=>topic.id), lastTool: kind as NonNullable<StudyState['memory']['preferences']>['lastTool']};
+    const previous = s.memory.preferences;
+    s.memory.preferences = {difficulty, questionCount: Number(questionCount), topicIds: selected.map(topic=>topic.id), lastTool: kind as NonNullable<StudyState['memory']['preferences']>['lastTool'],
+        ...(plan.input.questionKinds ? { questionTypes: plan.input.questionKinds } : previous?.questionTypes ? { questionTypes: previous.questionTypes } : {}),
+        ...(plan.correctionMode && kind !== 'MOCK_EXAM' ? { correctionMode: plan.correctionMode } : previous?.correctionMode ? { correctionMode: previous.correctionMode } : {})};
     if (generated.practice && kind !== 'OUTLINE') {
-        const practice = { id: options.newId(), kind, title: generated.title, version: 1, status: 'ACTIVE', sourceRefs: generated.sourceRefs, privatePractice: generated.practice, answers: {}, ...(linkedGeneration ? { conversationId: studyId(conversation!.id) } : {}) };
+        const settings = { difficulty, correctionMode: plan.correctionMode ?? 'END', ...(plan.input.questionKinds ? { questionTypes: plan.input.questionKinds } : {}) };
+        const practice = { id: options.newId(), kind, title: generated.title, version: 1, status: 'ACTIVE', sourceRefs: generated.sourceRefs, privatePractice: generated.practice, answers: {}, settings, ...(linkedGeneration ? { conversationId: studyId(conversation!.id) } : {}) };
         s.practices.push(practice);
         if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', generationRequestId, practiceId: practice.id, sourceRefs: generated.sourceRefs });
         return { practice: practiceView(practice) };

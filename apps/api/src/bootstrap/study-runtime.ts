@@ -68,7 +68,7 @@ export function createStudyRuntime(database: PrismaService, identity: IdentityRu
     },
     chatPreview: (ownerId, folderId, requestId) => chatPreviews.read(ownerId, folderId, requestId),
     feedback: (input, context) => generateDevelopmentFeedback(input.practice, input.answers, input.sources,
-      provider(context, 'feedback'), input.history) });
+      provider(context, 'feedback'), input.history, input.justifications) });
   const reminders = createStudyReminderRuntime({ database, authenticate });
   // Uploads, attachments and reminders authorize inside their own transactions; ingress only admits.
   const admit = async (request: IncomingMessage, response: ServerResponse) =>

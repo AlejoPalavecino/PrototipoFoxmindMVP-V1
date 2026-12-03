@@ -107,3 +107,19 @@ test('NOTE pide el documento FoxMind con bloques tipados en lugar de Markdown li
   assert.ok(explanation.required.includes('markdown'));
   assert.equal('document' in explanation.properties, false);
 });
+
+test('F1: la práctica pide extensión y criterios, y la devolución de desarrollo pide una evaluación por pregunta', () => {
+  const practiceItem = studySchemaFor({ action: 'EXERCISE', topics: [{ id: 't1' }], sources: [{ id: 's1', version: 'v1' }], questionCount: 2 })
+    .properties.practice.properties.questions.items;
+  assert.deepEqual(practiceItem.properties.type.enum, ['SINGLE', 'MULTIPLE', 'TRUE_FALSE', 'DEVELOPMENT']);
+  assert.ok(practiceItem.required.includes('length') && practiceItem.required.includes('criteria'));
+  const feedback = studySchemaFor({ action: 'CHAT', topics: [{ id: 't1' }], sources: [{ id: 's1', version: 'v1' }], questionCount: 5, feedbackQuestionIds: ['a', 'b'] });
+  assert.ok(feedback.required.includes('evaluations'));
+  assert.equal(feedback.properties.practice, undefined);
+  const evaluations = feedback.properties.evaluations;
+  assert.equal(evaluations.minItems, 2);
+  assert.equal(evaluations.maxItems, 2);
+  assert.deepEqual(evaluations.items.properties.questionId.enum, ['a', 'b']);
+  assert.deepEqual(evaluations.items.properties.level.enum, ['ACHIEVED', 'PARTIAL', 'REVIEW']);
+  assert.deepEqual(evaluations.items.properties.sourceRef, feedback.properties.sourceRefs.items);
+});
