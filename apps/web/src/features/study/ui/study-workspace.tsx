@@ -34,6 +34,7 @@ import { studyGenerationData, studyGenerationIssue } from '../model/study-transi
 import { useStudyGeneration } from '../model/use-study-generation';
 import { type StudyGenerationInput } from '../model/study-generation';
 import { StudyPracticeView, StudyExamPlanner } from '../practice/study-practice';
+import { studyPracticeNextSteps } from '../practice/study-practice-next-steps.ts';
 import s from './study.module.css';
 import { startStudyConversation, studyInitialPreferences } from '../model/study-discovery';
 import type { StudyRun } from '../model/study-commands.ts';
@@ -403,20 +404,10 @@ export function StudyWorkspace({
       practice={openedPractice}
       busy={busy || !active}
       run={run}
-      onPracticeMissed={active ? (topicIds) => {
-        if (!closePractice()) return;
-        Selected(topicIds.filter((id) => topics.some((topic) => topic.id === id)));
-        chooseTool({ kind: 'QUIZ', title: 'Practicar' });
-      } : undefined}
-      onPlanReview={active ? (topicIds) => {
-        if (!closePractice()) return;
-        const chosen = topicIds.filter((id) => topics.some((topic) => topic.id === id));
-        Tab('chat');
-        setSelectedExam(undefined);
-        // Seeds the planner with the topics to review; dates and times stay for the student to choose.
-        setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput);
-        Panel('exam');
-      } : undefined}
+      topics={topics}
+      {...(active ? studyPracticeNextSteps({ known: topics, settings: openedPractice.settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
+        plan: (chosen) => { Tab('chat'); setSelectedExam(undefined); Panel('exam');
+          setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : {})}
     />
   );
   const rail = () => (

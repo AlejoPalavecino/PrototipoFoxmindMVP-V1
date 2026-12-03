@@ -58,7 +58,19 @@ Las prácticas viven en `study_folders.state` (JSONB): no hace falta migración.
 - **Tamaño.** `study-workspace.tsx` unifica la dificultad, los tipos y el modo en un solo estado, y su línea base queda en 759 líneas.
 - **Pruebas.** Un caso de servicio, uno del panel y `studyGenerationData`, y dos de resolución y devolución.
 
-_Corte 3 (informe) en curso._
+### Corte 3: informe de la práctica
+
+- **Informe (`study-practice-report.ts`).** Se arma sin IA:
+  - el resultado por tema;
+  - los errores agrupados por tipo, en orden fijo;
+  - las preguntas para volver a mirar;
+  - los aciertos y fallos con duda;
+  - los temas para practicar, que ahora incluyen los desarrollos parciales o para revisar.
+  - Un desarrollo sin devolución queda «sin devolución».
+- **Documento.** `practiceReportDocument` arma un `FoxMindDocument` y la pantalla lo descarga con `DocumentDownloads` en PDF o Word. El texto del estudiante se lleva a una línea y sus asteriscos se reemplazan por `∗`, para que no cambie el énfasis del formato.
+- **Pantalla (`study-practice-report-view.tsx`).** Muestra el resumen, los temas, los errores por tipo, las dudas y la descarga. Las acciones son «Repasar este tema» (por tema flojo), «Practicar sólo lo que fallé» y «Agendar un repaso». Las dos últimas reemplazan a «Practicar lo que falló» y «Organizar mi repaso» del resultado.
+- **Acciones (`study-practice-next-steps.ts`).** Repasar abre *Entender un tema*, practicar abre *Practicar* con la configuración del intento y agendar abre el plan de repaso. Todas descartan los temas borrados y no hacen nada si la práctica no se puede cerrar. `study-workspace.tsx` baja a 750 líneas.
+- **Pruebas.** `tests/study-practice-report.test.mjs` tiene 4 casos. Se actualizaron las etiquetas en `tests/frontend-study-step-views.test.mjs`.
 
 ## Comprobaciones
 
@@ -70,11 +82,20 @@ _Corte 3 (informe) en curso._
 - Corte 2:
   - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit` y `npm run lint:boundaries` pasan.
   - Tanda amplia de Estudio, con servicio, pruebas exactas de práctica y regresiones de UI: 308/308.
+- Corte 3:
+  - `npx tsc -p apps/web/tsconfig.json --noEmit` y `npm run lint:boundaries` pasan. La línea base bajó en `StudyPracticeView.tsx`, `study-practice-feedback.tsx` y `study-workspace.tsx`.
+  - La tanda amplia de Estudio, con el informe y las vistas de pasos, dio 311/312. La única falla fue el control de límites del frontend, por largo de línea; después de corregirlo, límites, informe, vistas de pasos y banco de trabajo dan 31/31.
+  - `npm run docs:check` pasa.
 
 ## Límites y omisiones
 
-_En curso._
+- **No se corrieron owned-db ni los wrappers.** Este entorno no tiene Docker y usa Node 22, mientras el repositorio pide Node 24. Las pruebas de servicio usan la base simulada de siempre. El grupo fast completo sigue frenado por las cancelaciones previas de `foxy-text-adapter`, igual que en F0.
+- **No se probó con Gemini real.** No se comprobó que el modelo respete los tipos pedidos ni la calidad de las evaluaciones. Las pruebas usan proveedores sintéticos.
+- **No se revisó en navegador.** No hay capturas de la pantalla del informe ni de la vista responsive, y no se descargaron el PDF y el Word del informe en un navegador real. Las pruebas cubren el árbol de componentes y el Markdown.
+- **«Practicar sólo lo que fallé» genera una práctica nueva** con los temas fallados. No repite las mismas preguntas, porque al finalizar ya se mostraron sus respuestas.
+- **La calibración de cuota S0** sigue pendiente, según decidió el usuario.
+- **No se integró en `main` ni se desplegó.**
 
 ## Primer paso pendiente
 
-_En curso._
+Levantar la app con `npm run local:up` en un entorno con Docker y Node 24 y revisar una práctica completa con Gemini real: la configuración, la resolución, la devolución por niveles, el informe y su descarga. Después, correr owned-db y los wrappers antes de pedir la integración en `main`. La fase siguiente por D8 es F2.

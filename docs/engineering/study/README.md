@@ -45,6 +45,23 @@ Una devolución sin `evaluations` conserva el texto de siempre. No hace falta mi
 
 En la interfaz, el panel de herramientas elige tipos, dificultad (Inicial, Intermedia, Desafiante o Adaptativa), cantidad (5, 10, 15 o 20) y corrección (al momento o al final). Sin tipos elegidos, Foxy combina los de siempre. Al resolver, verdadero o falso pide justificar y cada pregunta ofrece «No estoy seguro». La devolución muestra, por pregunta de desarrollo, el nivel, el tipo de error, lo que estuvo bien, lo que faltó, la cita de la fuente y cómo encararlo la próxima vez.
 
+Al finalizar, la pantalla muestra el **informe de la práctica**. Se arma en la web, sin llamar a la IA, con el resultado de las preguntas cerradas, los niveles de la devolución y las marcas de duda. Incluye:
+
+- el resultado por tema;
+- los errores agrupados por tipo;
+- las preguntas para volver a mirar, con su explicación;
+- dónde el estudiante acertó o falló marcando «no estoy seguro».
+
+Un desarrollo sin devolución cuenta como «sin devolución», no como logrado ni como fallado. El informe se descarga en PDF o Word con la plantilla FoxMind.
+
+El informe ofrece tres acciones, y ninguna genera por sí sola:
+
+- **Repasar este tema** abre *Entender un tema* con ese tema.
+- **Practicar sólo lo que fallé** abre *Practicar* con los temas fallados, incluidos los desarrollos parciales o para revisar, y con la misma configuración.
+- **Agendar un repaso** abre el plan de repaso con esos temas.
+
+Los temas que ya no están en la carpeta se descartan.
+
 El chat puede usar resultados objetivos de prácticas de la carpeta para orientar el apoyo. La instrucción pide mencionar el desempeño solamente ante una consulta explícita. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 
 Foxy responde dudas puntuales y consejos con un párrafo corto o unas pocas viñetas por defecto. Podés pedir que amplíe una respuesta en el mismo chat. Los materiales, planes y consignas conservan el desarrollo que requiera el pedido. En las prácticas, la devolución orientativa prioriza aciertos, mejoras concretas y un próximo paso.

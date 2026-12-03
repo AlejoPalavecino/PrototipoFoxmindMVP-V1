@@ -4,6 +4,8 @@ import type { StudyPractice } from '../../model/study-contracts.ts';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { practiceQuestionOutcomes } from './study-practice-results.ts';
+import { renderStudyPracticeReport } from './study-practice-report-view.tsx';
+import { buildPracticeReport } from './study-practice-report.ts';
 import { developmentErrorLabels, developmentLevelLabels, practiceEvaluations, type StudyDevelopmentEvaluation } from '../../model/study-practice-options.ts';
 
 /** F1 (D4): la devolución de desarrollo por niveles, sin nota, con la cita de la fuente que lo resuelve. */
@@ -62,7 +64,8 @@ function formatResult(value: unknown): string {
   return String(value);
 
 }
-export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttempt, heading, hasDevelopmentAnswers, answerText, feedbackComplete, busy, onRetryFeedback, missedTopics = [], onPracticeMissed, onPlanReview }: {
+export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttempt, heading, hasDevelopmentAnswers, answerText, feedbackComplete, busy, onRetryFeedback, missedTopics = [], onPracticeMissed, onPlanReview,
+  topicTitles, onReviewTopic }: {
   practice: StudyPractice;
   attempts: StudyPractice[];
   onSelectAttempt?: (id: string) => void;
@@ -75,6 +78,8 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
   missedTopics?: string[];
   onPracticeMissed?: (topicIds: string[]) => void;
   onPlanReview?: (topicIds: string[]) => void;
+  topicTitles?: Readonly<Record<string, string>>;
+  onReviewTopic?: (topicId: string) => void;
 }) {
   const outcomes = practiceQuestionOutcomes(practice.result);
   const evaluations = practiceEvaluations(practice.feedback);
@@ -119,18 +124,8 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
     {hasDevelopmentAnswers && !feedbackComplete && (<button disabled={busy} onClick={onRetryFeedback}>
       Reintentar devolución
     </button>)}
-    {(onPracticeMissed || onPlanReview) && <div className="study-practice-next">
-      <h3>¿Y ahora?</h3>
-      <p>{missedTopics.length ? 'Volvé sobre lo que falló mientras está fresco, o repartí el repaso hasta tu evaluación.' : 'Respondiste todo bien. Podés repartir el repaso hasta tu evaluación.'}</p>
-      <div>
-        {onPracticeMissed && missedTopics.length > 0 && <button type="button" className="primary" disabled={busy} onClick={() => onPracticeMissed(missedTopics)}>
-          <FoxmindIcon name="refresh" />Practicar lo que falló
-        </button>}
-        {onPlanReview && <button type="button" disabled={busy} onClick={() => onPlanReview(missedTopics)}>
-          <FoxmindIcon name="calendar" />Organizar mi repaso
-        </button>}
-      </div>
-    </div>}
+    {renderStudyPracticeReport({ practice, report: buildPracticeReport(practice, topicTitles), answerText, busy, missedTopics,
+      onReviewTopic, onPracticeMissed, onPlanReview })}
   </section>);
 
 }

@@ -10,12 +10,14 @@ import { renderStudyPracticeProgress } from './study-practice-progress.tsx';
 import { renderStudyPracticeReview } from './study-practice-review.tsx';
 import { renderStudyPracticeFeedback } from './study-practice-feedback.tsx';
 import { renderStudyPracticeFooter } from './study-practice-footer.tsx';
-import { completedPracticeAttempts, practiceMissedTopics, practiceStep } from './study-practice-results.ts';
+import { completedPracticeAttempts, practiceStep } from './study-practice-results.ts';
+import { buildPracticeReport } from './study-practice-report.ts';
 import { practiceCorrectsImmediately } from '../../model/study-practice-options.ts';
 /** F1: justificación de verdadero o falso y preguntas marcadas «no estoy seguro»; se guardan con las respuestas. */
 type PracticeMarks = { justifications: Record<string, string>; unsure: string[] };
 import { clearChatTiming, commitChatTiming, startChatTiming, trackChatTiming } from '../../../../shared/chat-timing.ts';
-export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, folderName, inline = false, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview }: {
+export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, folderName, inline = false, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview,
+  topics, onReviewTopic }: {
   practice: StudyPractice;
   practices?: StudyPractice[];
   busy: boolean;
@@ -31,6 +33,9 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   /** Next steps after the result: practise the missed topics again, or plan the review. */
   onPracticeMissed?: (topicIds: string[]) => void;
   onPlanReview?: (topicIds: string[]) => void;
+  /** Temas de la carpeta, para nombrarlos en el informe, y el repaso de uno de ellos. */
+  topics?: readonly { id: string; title: string }[];
+  onReviewTopic?: (topicId: string) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>(practice.answers ?? {});
   const [index, setIndex] = useState(0), [review, setReview] = useState(false), [confirmation, setConfirmation] = useState(false);
@@ -252,7 +257,9 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
           feedbackComplete,
           busy,
           onRetryFeedback: requestFeedback,
-          missedTopics: practiceMissedTopics(practice.result),
+          missedTopics: buildPracticeReport(practice).missedTopicIds,
+          topicTitles: Object.fromEntries((topics ?? []).map((topic) => [topic.id, topic.title])),
+          onReviewTopic,
           onPracticeMissed,
           onPlanReview,
 

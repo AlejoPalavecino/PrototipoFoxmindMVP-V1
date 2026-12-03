@@ -307,16 +307,16 @@
       "lineLength": 253
     },
     "apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx": {
-      "lineLength": 231
+      "lineLength": 227
     },
     "apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx": {
-      "lineLength": 222
+      "lineLength": 218
     },
     "apps/web/src/features/study/practice/presentation/study-practice-footer.tsx": {
       "lineLength": 253
     },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 759,
+      "fileLines": 750,
       "useState": 18
     },
     "apps/web/src/features/study/workspace/StudySharedStrategyDialog.tsx": {

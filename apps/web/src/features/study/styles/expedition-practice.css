@@ -74,3 +74,14 @@
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-review { border-color: #ecd2ad; background: #fdf3e6; }
 #foxmind-product#foxmind-product.fm3d-theme .study-tool-field-note { margin: 0; font-weight: 700; color: var(--xp-muted, #4d6170); }
 #foxmind-product#foxmind-product.fm3d-theme .study-tool-field small { display: block; margin-top: 4px; font-weight: 600; }
+/* F1: informe de la práctica. */
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report { display: grid; gap: 10px; margin-top: 18px; padding: 16px 18px; border: 1px solid #d3dee6; border-radius: 18px; background: #fff; font-family: var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report h3 { margin: 0; color: var(--xp-ink); font: 900 17px/1.25 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report h4 { margin: 0 0 4px; color: var(--xp-ink); font: 800 15px/1.3 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report p { margin: 0; color: var(--xp-muted); font: 600 14px/1.45 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-topics { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-topics li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #f7fbfd; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-topics li > div { display: grid; gap: 2px; min-width: 0; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-topics span { color: var(--xp-muted); font: 600 13px/1.4 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-topics button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1.5px solid var(--xp-lake); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 13px/1 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-report-errors ul { margin: 0; padding-left: 18px; }

@@ -104,11 +104,11 @@ test('practice result offers next steps: missed topics first, review plan always
   const tree = renderStudyPracticeFeedback({ ...base, missedTopics: ['t2'], onPracticeMissed: ids => chosen.push(['missed', ids]), onPlanReview: ids => chosen.push(['plan', ids]) });
   const buttons = descendants(tree, node => node.type === 'button');
   const labels = buttons.map(node => [node.props.children].flat().filter(part => typeof part === 'string').join(''));
-  assert.deepEqual(labels, ['Practicar lo que falló', 'Organizar mi repaso']);
+  assert.deepEqual(labels, ['Practicar sólo lo que fallé', 'Agendar un repaso']);
   buttons.forEach(node => node.props.onClick());
   assert.deepEqual(chosen, [['missed', ['t2']], ['plan', ['t2']]]);
   const allRight = renderToStaticMarkup(renderStudyPracticeFeedback({ ...base, missedTopics: [], onPracticeMissed() {}, onPlanReview() {} }));
-  assert.doesNotMatch(allRight, /Practicar lo que falló/);
+  assert.doesNotMatch(allRight, /Practicar sólo lo que fallé/);
   assert.match(allRight, /Respondiste todo bien/);
   assert.doesNotMatch(renderToStaticMarkup(renderStudyPracticeFeedback(base)), /¿Y ahora\?/, 'sin acciones no promete pasos');
 });
