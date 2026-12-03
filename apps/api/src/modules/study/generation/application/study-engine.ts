@@ -109,6 +109,13 @@ function studySystemPrompt(input:StudyInput,reviewMinutes:number[]|undefined,dev
   if (pedagogy) system += ' ' + pedagogy;
   return system;
 }
+/** D2: Foxy puede sugerir un tema débil sin que se lo pidan, como propuesta que se puede ignorar y nunca como nota. */
+const chatEvidenceInstruction = 'Usá la evidencia de esta carpeta para priorizar temas cuando sea pertinente. Cada tema trae su state del mapa de temas. '
+  + 'Si un tema está en STRUGGLING o TO_REVIEW, podés sugerir por tu cuenta retomarlo, en una oración al final y una sola vez por conversación, '
+  + 'como una propuesta que el estudiante puede ignorar. No la repitas si ya la hiciste en el historial o si el estudiante sigue con otra cosa. '
+  + 'Nombrá el estado en palabras: «te está costando» o «conviene repasarlo». Nunca lo presentes como nota, porcentaje, dominio ni diagnóstico. '
+  + 'Si el estudiante pregunta por su desempeño y la evidencia falta, decilo con naturalidad.';
+const studyTopicStateNames = ['STRUGGLING', 'TO_REVIEW', 'ON_TRACK', 'UNPRACTICED', 'MASTERED'] as const;
 const adaptiveInstruction = 'Dificultad adaptativa: por tema, usá la evidencia. Si un tema tiene errores o no tiene evidencia, empezá en un nivel inicial y subí gradualmente; si se mantiene sin errores, proponé preguntas desafiantes.';
 const kindLabels = { SINGLE: 'opción única (SINGLE)', MULTIPLE: 'selección múltiple (MULTIPLE)', TRUE_FALSE: 'verdadero o falso justificado (TRUE_FALSE: la afirmación del prompt es verdadera o falsa)',
   DEVELOPMENT_SHORT: 'desarrollo corto (DEVELOPMENT con length SHORT, respuesta de unas líneas)', DEVELOPMENT_LONG: 'desarrollo extenso (DEVELOPMENT con length LONG, respuesta de varios párrafos)' } as const;
@@ -126,10 +133,11 @@ function studyPrompt(input:StudyInput,{ sources, allowed, reviewMinutes, count }
   const evidence=(input.evidence??[]).map(e=>{
     if(!input.topics.some(t=>t.id===e.topicId)||!Number.isSafeInteger(e.attemptedQuestions)||e.attemptedQuestions<0
       ||!Number.isSafeInteger(e.errors)||e.errors<0||e.errors>e.attemptedQuestions)return invalid();
-    return {topicId:e.topicId,attemptedQuestions:e.attemptedQuestions,errors:e.errors,evidence:e.attemptedQuestions?'AVAILABLE':'INSUFFICIENT'};
+    if(e.state!==undefined&&!(studyTopicStateNames as readonly string[]).includes(e.state))return invalid();
+    return {topicId:e.topicId,attemptedQuestions:e.attemptedQuestions,errors:e.errors,evidence:e.attemptedQuestions?'AVAILABLE':'INSUFFICIENT',...(e.state?{state:e.state}:{})};
   });
   const adaptationInstruction = input.action === 'CHAT'
-    ? 'Usá la evidencia de esta carpeta para priorizar temas cuando sea pertinente. Mencionala sólo si el estudiante pregunta explícitamente por su propio desempeño. Si la evidencia falta en ese caso, decilo con naturalidad. Evitá inferir dominio, diagnósticos o porcentajes.'
+    ? chatEvidenceInstruction
     : 'Ajustá el foco según la evidencia de esta carpeta, sin mencionar el historial de práctica ni sus indicadores en la creación.';
   const context = { action:input.action,message:input.message,topics:input.topics.map(t=>({id:t.id,title:t.title})),sources,history,historyWindowOmitted:false,
     ...(developmentFeedback?{developmentFeedback}:{}), ...(reviewMinutes ? { reviewMinutes } : {}),

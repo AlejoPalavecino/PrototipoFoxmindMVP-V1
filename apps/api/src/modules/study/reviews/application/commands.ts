@@ -4,12 +4,14 @@ import { studyFail, studyId, studyObject, studyText } from '../../../../../../..
 import { planExam } from '../../../../../../../src/core/domain/study/engine.ts';
 import { studyReviewActivities, studyReviewActivityLimit } from '../../../../../../../src/core/domain/study/review.ts';
 import { selectTopics } from '../../sources/public.ts';
+import { prioritizedStudyTopics } from '../../domain/topic-evidence.ts';
 export async function runReviewsCommand(tx: StudyQuery, r: FolderRow, p: Record<string, unknown>, options: StudyCommandPorts): Promise<unknown> {
     const action = String(p.action), s = r.state, topics = s.fields.units.flatMap(u => u.topics);
     if (action === 'PLAN_EXAM') {
         if (s.exams.length >= 50)
             studyFail('QUOTA_EXCEEDED');
-        const selected = selectTopics(p.topicIds, topics);
+        // F2: repaso priorizado por el estado de cada tema en el Mapa de temas.
+        const selected = prioritizedStudyTopics(selectTopics(p.topicIds, topics), s.practices);
         let result: ReturnType<typeof planExam>;
         try { result = planExam({ examAt: studyText(p.examAt, 100), timeZone: studyText(p.timeZone, 100), now: new Date().toISOString(), topics: selected, availability: p.availability as {
                 start: string;

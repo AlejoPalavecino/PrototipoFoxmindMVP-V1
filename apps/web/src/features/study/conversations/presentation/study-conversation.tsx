@@ -13,6 +13,8 @@ import type {
   StudyChatPresentation,
 } from '../../workspace/study-chat-presentation';
 import { StudyChatWelcome } from './study-chat-welcome';
+import { studySuggestedTopic, studyTopicMap } from '../../../../../../../src/core/domain/study/topic-map.ts';
+import type { StudyRecoveryStep } from '../../workspace/study-struggles.tsx';
 import { StudyMessageList } from './study-message-list';
 import { StudyChatProgress } from './study-chat-progress';
 import { StudyChatComposer, type StudyComposerTool } from './study-chat-composer';
@@ -47,10 +49,13 @@ export function StudyConversation({
   dock,
   composerTool,
   notice,
+  onRecover,
 }: {
   identity?: ChatIdentity;
   current?: Pick<Conversation, 'id' | 'sourceUnavailable'>;
-  detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean };
+  detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean; folder?: Pick<StudyDetail['folder'], 'units'> };
+  /** D2: al aceptar la sugerencia de Foxy se abre el paso del circuito de recuperación. */
+  onRecover?: (step: StudyRecoveryStep, topicId: string) => void;
   messages: StudyTurn[];
   generation: StudyGenerationPresentation;
   chat: StudyChatPresentation;
@@ -82,6 +87,16 @@ export function StudyConversation({
   notice?: ReactNode;
 }) {
   const { pending } = chat;
+  function welcomeSuggestion() {
+    if (!onRecover || !detail.folder) return undefined;
+    const topics = detail.folder.units.flatMap((unit) => unit.topics);
+    const suggested = studySuggestedTopic(studyTopicMap(topics, detail.practices));
+    const title = suggested && topics.find((topic) => topic.id === suggested.topicId)?.title;
+    if (!suggested || !title) return undefined;
+    // Un tema que cuesta empieza por otra explicación; uno para repasar, por preguntas nuevas.
+    const step = suggested.state === 'STRUGGLING' ? 'EXPLAIN' : 'CHECK';
+    return { topicTitle: title, state: suggested.state, onAccept: () => onRecover(step, suggested.topicId) };
+  }
   return (
     <section className={`${s.chat} parity-ai-conversation`} aria-label="Conversación con Foxy">
       {current?.sourceUnavailable && (
@@ -100,6 +115,7 @@ export function StudyConversation({
             disabled={busy || !active || generation.blocked}
             imageGenerationAvailable={detail.imageGenerationAvailable}
             onTool={onTool ?? (() => onPrompt(''))}
+            suggestion={welcomeSuggestion()}
           />
         ) : (
           <StudyMessageList

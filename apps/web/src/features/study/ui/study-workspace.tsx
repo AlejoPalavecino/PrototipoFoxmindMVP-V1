@@ -549,7 +549,7 @@ export function StudyWorkspace({
         <StudyConversation
           identity={identity}
           current={current}
-          detail={detail}
+          detail={detail} onRecover={nextSteps?.onRecover}
           messages={messages}
           generation={generation}
           chat={{ pending, partial, operation, cancelling, canStop, send, stop }}

@@ -200,3 +200,27 @@ export function studyStrugglePattern(struggle: StudyStruggle): string {
   const first = `Se repitió en ${struggle.weakPractices} prácticas${where}.`;
   return struggle.errorType ? `${first} Lo que más cuesta es ${errorPatterns[struggle.errorType]}.` : first;
 }
+
+/** Orden de prioridad para repasar: primero lo que cuesta, después lo que hay que repasar y al final lo logrado. */
+const priorityRank: Readonly<Record<StudyTopicState, number>> = { STRUGGLING: 0, TO_REVIEW: 1, ON_TRACK: 2, UNPRACTICED: 3, MASTERED: 4 };
+
+/** F2: repaso priorizado. Conserva el orden del plan entre temas con el mismo estado. */
+export function prioritizeStudyTopics<T extends { id: string }>(topics: readonly T[], practices: readonly StudyTopicEvidencePractice[], now = Date.now()): T[] {
+  const states = new Map(studyTopicMap(topics, practices, now).topics.map(entry => [entry.topicId, entry.state]));
+  return topics.map((topic, index) => ({ topic, index, rank: priorityRank[states.get(topic.id) ?? 'UNPRACTICED'] }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index).map(item => item.topic);
+}
+
+export type StudySuggestion = { topicId: string; state: 'STRUGGLING' | 'TO_REVIEW' };
+
+/**
+ * D2: por dónde seguir al abrir la carpeta. Primero el tema que más cuesta; si no hay, el tema logrado que hace
+ * más tiempo que no se practica. Es una sugerencia que se puede ignorar y nunca muestra una nota.
+ */
+export function studySuggestedTopic(map: StudyTopicMap): StudySuggestion | undefined {
+  const struggle = map.struggles[0];
+  if (struggle) return { topicId: struggle.topicId, state: 'STRUGGLING' };
+  const review = map.topics.filter(entry => entry.state === 'TO_REVIEW')
+    .sort((a, b) => (a.lastPracticedAt ? Date.parse(a.lastPracticedAt) : -Infinity) - (b.lastPracticedAt ? Date.parse(b.lastPracticedAt) : -Infinity))[0];
+  return review ? { topicId: review.topicId, state: 'TO_REVIEW' } : undefined;
+}

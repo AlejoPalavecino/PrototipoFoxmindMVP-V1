@@ -14,7 +14,7 @@ Desde `study-v6`, el apunte sigue el formato FoxMind (F0 de la [propuesta de her
 
 El chat adapta la intervención al pedido. Una duda conceptual recibe una explicación directa. Ante un intento, Foxy puede dar una pista gradual y retomar el razonamiento del alumno. Los ejercicios y quizzes piden aplicar el tema a un caso respaldado por las fuentes; el simulacro se prepara para resolución autónoma. La devolución de desarrollo parte de la respuesta entregada y sugiere una revisión concreta. Las instrucciones aprovechan únicamente la evidencia disponible en la carpeta.
 
-La ejecución nueva usa instrucciones `study-v7` y respuesta `study-v1`. Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V7 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
+La ejecución nueva usa instrucciones `study-v8` y respuesta `study-v1`. Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V8 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
 
 ### Práctica con tipos de pregunta y corrección por niveles (F1)
 
@@ -90,7 +90,24 @@ El circuito de recuperación abre *Entender un tema*, *Crear ejercicios*, *Pract
 
 El mapa también calcula, para cada tema que cuesta, desde cuándo sigue así y si persiste siete días o más. Esos dos datos los va a usar la regla del semáforo de D5.1.
 
-El chat puede usar resultados objetivos de prácticas de la carpeta para orientar el apoyo. La instrucción pide mencionar el desempeño solamente ante una consulta explícita. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
+Al abrir la carpeta, la bienvenida del chat puede mostrar una sugerencia de Foxy (D2). Se arma sin IA con `studySuggestedTopic`:
+
+- Si hay un tema que cuesta: «La última vez te costó X. ¿Arrancamos por ahí?». Aceptarla abre *Entender un tema* con ese tema.
+- Si no, el tema para repasar que lleva más tiempo sin práctica: «Hace un tiempo que no repasás X. ¿Lo comprobamos con unas preguntas?». Aceptarla abre *Practicar*.
+
+**Ahora no** la oculta hasta que se vuelve a abrir la carpeta.
+
+**Repaso priorizado.** `PLAN_EXAM` y la generación de `REVIEW_PLAN` reparten las sesiones en este orden, y entre temas del mismo estado conservan el orden del plan:
+
+1. los temas que cuestan;
+2. los que hay que repasar;
+3. los que van en camino;
+4. los que no se practicaron;
+5. al final, los logrados.
+
+Con más temas que sesiones, quedan afuera los logrados.
+
+El chat puede usar los resultados objetivos de las prácticas de la carpeta para orientar el apoyo. Desde `study-v8` (D2), cada tema de la evidencia trae su estado del Mapa de temas. Si un tema «te está costando» o «conviene repasarlo», Foxy puede sugerir retomarlo sin que el estudiante pregunte. Lo hace en una oración, una sola vez por conversación y como propuesta que se puede ignorar, nunca como nota, porcentaje, dominio ni diagnóstico. Antes de D2, el desempeño se mencionaba sólo si el estudiante lo preguntaba. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 
 Foxy responde dudas puntuales y consejos con un párrafo corto o unas pocas viñetas por defecto. Podés pedir que amplíe una respuesta en el mismo chat. Los materiales, planes y consignas conservan el desarrollo que requiera el pedido. En las prácticas, la devolución orientativa prioriza aciertos, mejoras concretas y un próximo paso.
 

@@ -6,6 +6,7 @@ import { parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvi
 import { refsAvailable, conversationSources, selectTopics } from '../../sources/public.ts';
 import { practiceView } from '../../practices/public.ts';
 import { applyGeneratedReviewSessions, prepareReviewPlan } from '../../reviews/public.ts';
+import { prioritizedStudyTopics, studyTopicStates } from '../../domain/topic-evidence.ts';
 
 export type PreparedStudyGeneration = {
     mode: 'generate'; action: string; kind: StudyAction; conversationId?: string;
@@ -41,7 +42,8 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
     if (linkedGeneration && !['NOTE', 'EXPLANATION', 'OUTLINE', 'QUIZ', 'EXERCISE', 'MOCK_EXAM', 'REVIEW_PLAN'].includes(kind)) studyFail('INVALID_INPUT');
     if (linkedGeneration && r.status !== 'ACTIVE') studyFail('CONFLICT');
     const selected = selectTopics(p.topicIds, topics);
-    const reviewPlan = kind === 'REVIEW_PLAN' ? prepareReviewPlan(p.review, selected) : undefined;
+    // F2: el repaso priorizado reparte las sesiones empezando por los temas que cuestan o hay que repasar.
+    const reviewPlan = kind === 'REVIEW_PLAN' ? prepareReviewPlan(p.review, prioritizedStudyTopics(selected, s.practices)) : undefined;
     if (reviewPlan && r.status !== 'ACTIVE') studyFail('CONFLICT');
     if (reviewPlan && s.exams.length >= 50) studyFail('QUOTA_EXCEEDED');
     const difficulty = (p.difficulty ?? s.memory.preferences?.difficulty ?? 'MEDIUM') as StudyDifficulty;
@@ -113,7 +115,9 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
         return { ...turn, role: turn.role, text: turn.text, sourceRefs };
     }), questionCount, difficulty, ...(questionTypes ? { questionKinds: questionTypes } : {}), ...(reviewPlan ? { reviewMinutes: reviewPlan.schedule.sessions.map(session => session.minutes) } : {}) };
     if (usesStudyPracticeEvidence(kind)) {
-        input.evidence = topicEvidence(selected, s.practices.filter(x => x.status === 'FINALIZED').map(x => x.result as PracticeResult));
+        const states = studyTopicStates(selected, s.practices);
+        input.evidence = topicEvidence(selected, s.practices.filter(x => x.status === 'FINALIZED').map(x => x.result as PracticeResult))
+            .map(entry => ({ ...entry, state: states.get(entry.topicId) ?? 'UNPRACTICED' }));
     }
     return { mode: 'generate', action, kind, reviewPlan, conversationId: conversation?.id, linkedGeneration, generationRequestId,
         generationIntent, sources, attachmentIds, input, ...(correctionMode ? { correctionMode } : {}) };

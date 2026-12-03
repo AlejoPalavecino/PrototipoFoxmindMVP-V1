@@ -115,12 +115,13 @@ for (const task of Object.keys(paths)) {
 test('new profiles use pedagogical prompt identities and preserve historical response versions', () => {
   for (const [task, priorPrompt, currentPrompt, responseVersion] of [
     ['activities', 'activity-proposal-v1', 'activity-proposal-v3', 'activity-proposal-v1'],
-    ['study', 'study-v1', 'study-v7', 'study-v1'],
-    ['study', 'study-v2', 'study-v7', 'study-v1'],
-    ['study', 'study-v3', 'study-v7', 'study-v1'],
-    ['study', 'study-v4', 'study-v7', 'study-v1'],
-    ['study', 'study-v5', 'study-v7', 'study-v1'],
-    ['study', 'study-v6', 'study-v7', 'study-v1'],
+    ['study', 'study-v1', 'study-v8', 'study-v1'],
+    ['study', 'study-v2', 'study-v8', 'study-v1'],
+    ['study', 'study-v3', 'study-v8', 'study-v1'],
+    ['study', 'study-v4', 'study-v8', 'study-v1'],
+    ['study', 'study-v5', 'study-v8', 'study-v1'],
+    ['study', 'study-v6', 'study-v8', 'study-v1'],
+    ['study', 'study-v7', 'study-v8', 'study-v1'],
   ]) {
     const active = defaultExecutionSnapshot(base(), task);
     assert.equal(active.promptVersion, currentPrompt);

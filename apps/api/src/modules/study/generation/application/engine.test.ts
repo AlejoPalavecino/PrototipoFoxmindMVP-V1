@@ -207,9 +207,13 @@ test('adaptación entra al prompt sólo con evidencia validada de los temas actu
   await executeStudy({action:'CHAT',message:'Ayudame',topics,sources,evidence:[{topicId:'t1',attemptedQuestions:4,errors:3}]},provider);
   assert.deepEqual(JSON.parse(prompt).evidence,[{topicId:'t1',attemptedQuestions:4,errors:3,evidence:'AVAILABLE'}]);
   await assert.rejects(()=>executeStudy({action:'CHAT',message:'Ayudame',topics,sources,evidence:[{topicId:'other',attemptedQuestions:4,errors:3}]},provider));
+  // F2: el estado del Mapa de temas viaja con la evidencia y se valida.
+  await executeStudy({action:'CHAT',message:'Ayudame',topics,sources,evidence:[{topicId:'t1',attemptedQuestions:4,errors:3,state:'STRUGGLING'}]},provider);
+  assert.deepEqual(JSON.parse(prompt).evidence,[{topicId:'t1',attemptedQuestions:4,errors:3,evidence:'AVAILABLE',state:'STRUGGLING'}]);
+  await assert.rejects(()=>executeStudy({action:'CHAT',message:'Ayudame',topics,sources,evidence:[{topicId:'t1',attemptedQuestions:4,errors:3,state:'NOTA_7'}]},provider));
 });
 
-test('materiales de estudio excluyen evidencia de prácticas y el chat sólo la menciona si se pregunta por desempeño', async () => {
+test('materiales de estudio excluyen evidencia de prácticas y el chat puede sugerir un tema débil sin nota (D2)', async () => {
   const evidence = [{ topicId: 't1', attemptedQuestions: 0, errors: 0 }];
   const requests = new Map<string, { system: string; context: Record<string, unknown> }>();
   const provider = { async generate({ system, prompt }: { system: string; prompt: string }) {
@@ -229,7 +233,9 @@ test('materiales de estudio excluyen evidencia de prácticas y el chat sólo la 
     if (action !== 'PLAN') assert.match(system, /dirigite al estudiante/i);
   }
   assert.match(requests.get('OUTLINE')!.system, /una frase por vínculo/i);
-  assert.match(String(requests.get('CHAT')!.context.adaptationInstruction), /sólo si.*pregunta.*propio desempeño/i);
+  const chatInstruction = String(requests.get('CHAT')!.context.adaptationInstruction);
+  assert.match(chatInstruction, /podés sugerir por tu cuenta.*una sola vez por conversación/i);
+  assert.match(chatInstruction, /nunca lo presentes como nota, porcentaje, dominio ni diagnóstico/i);
   assert.match(String(requests.get('EXERCISE')!.context.adaptationInstruction), /sin mencionar.*historial/i);
   assert.deepEqual(requests.get('EXERCISE')!.context.evidence, [{ ...evidence[0], evidence: 'INSUFFICIENT' }]);
 });

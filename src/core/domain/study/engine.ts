@@ -18,7 +18,8 @@ export function usesStudyPracticeEvidence(action: StudyAction): boolean {
 export type StudyInput = {
   action: StudyAction; message: string; topics: StudyTopic[]; sources: StudySource[];
   history?: { role: string; text: string; sourceRefs: SourceRef[] }[];
-  evidence?: {topicId:string;attemptedQuestions:number;errors:number}[];
+  /** F2: `state` es el estado del tema en el Mapa de temas (STRUGGLING, TO_REVIEW, ON_TRACK, UNPRACTICED o MASTERED). */
+  evidence?: {topicId:string;attemptedQuestions:number;errors:number;state?:string}[];
   questionCount?: number; difficulty?: StudyDifficulty;
   /** F1: tipos de pregunta pedidos; sin valor, el modelo elige entre los tipos históricos. */
   questionKinds?: StudyQuestionKind[];

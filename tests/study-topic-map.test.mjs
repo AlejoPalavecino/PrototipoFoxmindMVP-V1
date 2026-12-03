@@ -115,3 +115,33 @@ test('F2: el riel nombra el estado de cada tema y el panel ofrece el circuito de
   assert.deepEqual(opened, [['select', ['sombra']], ['tool', 'EXPLANATION'], ['select', ['sombra']], ['tool', 'EXERCISE'],
     ['select', ['sombra']], ['tool', 'QUIZ'], ['plan', ['sombra']]]);
 });
+
+test('F2: el repaso prioriza lo que cuesta y Foxy sugiere por dónde seguir (D2)', async () => {
+  const { prioritizeStudyTopics, studySuggestedTopic } = await import('../src/core/domain/study/topic-map.ts');
+  const plan = [{ id: 'luz', title: 'Luz' }, { id: 'sombra', title: 'Sombra' }, { id: 'color', title: 'Color' }, { id: 'lente', title: 'Lente' }];
+  const practices = [
+    practice(40, [['lente', 'SINGLE', 1], ['lente', 'SINGLE', 1], ['lente', 'SINGLE', 1]]),
+    practice(5, [['color', 'SINGLE', 0], ['luz', 'SINGLE', 1], ['luz', 'SINGLE', 1], ['luz', 'SINGLE', 1]]),
+    practice(2, [['color', 'SINGLE', 0]]),
+  ];
+  assert.deepEqual(prioritizeStudyTopics(plan, practices, now).map(topic => topic.id), ['color', 'lente', 'sombra', 'luz'],
+    'cuesta, para repasar, sin practicar y logrado; entre iguales manda el plan');
+  assert.deepEqual(prioritizeStudyTopics(plan, [], now).map(topic => topic.id), ['luz', 'sombra', 'color', 'lente']);
+  assert.deepEqual(studySuggestedTopic(studyTopicMap(plan, practices, now)), { topicId: 'color', state: 'STRUGGLING' });
+  assert.deepEqual(studySuggestedTopic(studyTopicMap(plan, practices.slice(0, 1), now)), { topicId: 'lente', state: 'TO_REVIEW' });
+  assert.equal(studySuggestedTopic(studyTopicMap(plan, [], now)), undefined, 'sin evidencia no sugiere nada');
+
+  const { loadTsModule } = await import('./helpers/load-ts-module.mjs');
+  const { descendants } = await import('./agenda-ui-helpers.test.mjs');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { StudyChatWelcome } = loadTsModule('apps/web/src/features/study/conversations/presentation/study-chat-welcome.tsx');
+  const tree = StudyChatWelcome({ disabled: false, onTool() {}, suggestion: { topicTitle: 'Color', state: 'STRUGGLING', onAccept() {} } });
+  const [card] = descendants(tree, node => node.type?.name === 'Suggestion');
+  const html = renderToStaticMarkup(card);
+  assert.match(html, /La última vez te costó Color\. ¿Arrancamos por ahí\?/);
+  assert.match(html, /Ahora no/);
+  assert.doesNotMatch(html, /nota|%|\d+ de \d+/u, 'nunca aparece como nota');
+  const review = renderToStaticMarkup(StudyChatWelcome({ disabled: false, onTool() {}, suggestion: { topicTitle: 'Lente', state: 'TO_REVIEW', onAccept() {} } }));
+  assert.match(review, /Hace un tiempo que no repasás Lente/);
+  assert.doesNotMatch(renderToStaticMarkup(StudyChatWelcome({ disabled: false, onTool() {} })), /study-welcome-suggestion/);
+});

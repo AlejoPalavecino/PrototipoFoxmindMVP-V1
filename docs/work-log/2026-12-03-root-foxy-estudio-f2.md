@@ -47,11 +47,32 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - Las acciones reutilizan `studyPracticeNextSteps`. El contrato web de la práctica suma `finalizedAt`.
 - **Pruebas.** `tests/study-topic-map.test.mjs` tiene 5 casos: los estados, la duda y el desarrollo sin devolución, el panel y su orden, la recuperación y la persistencia, y el riel con el circuito.
 
+### Corte 2: sugerencias de Foxy (D2) y repaso priorizado
+
+- **Dominio.** `prioritizeStudyTopics` ordena los temas por estado y conserva el orden del plan entre iguales. `studySuggestedTopic` elige el tema que más cuesta y, si no hay ninguno, el tema para repasar que lleva más tiempo sin práctica.
+- **API.**
+  - `domain/topic-evidence.ts` adapta las prácticas guardadas al Mapa de temas.
+  - `PLAN_EXAM` y la generación de `REVIEW_PLAN` reparten las sesiones con el orden priorizado.
+  - La evidencia de chat y prácticas suma `state`, que el motor valida.
+- **Regla del chat (D2).**
+  - La instrucción deja que Foxy sugiera por su cuenta retomar un tema que cuesta o que conviene repasar.
+  - Lo hace una sola vez por conversación, como propuesta que se puede ignorar y nunca como nota.
+  - Reemplaza la regla anterior, que mencionaba el desempeño sólo si el estudiante preguntaba.
+  - La versión de instrucciones pasa a `study-v8`, y `study-v7` queda en el histórico.
+- **Web.** La bienvenida del chat muestra la sugerencia sin IA con «Ahora no». Aceptarla abre *Entender un tema* si el tema cuesta, o *Practicar* si hay que repasarlo.
+- **Pruebas.**
+  - Un caso nuevo en `tests/study-topic-map.test.mjs` cubre la prioridad, la sugerencia y la tarjeta.
+  - Se extendió el caso de evidencia del motor (estado válido e inválido) y se ajustó la expectativa de la instrucción del chat.
+  - Se agregó la fila v7→v8 en las instantáneas de IA.
+
 ## Comprobaciones
 
 - Corte 1:
   - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm run lint:boundaries` y `npm run docs:check` pasan.
   - Tanda amplia de Estudio, con mapa de temas, avance de carpeta y límites de arquitectura: 319/319.
+- Corte 2:
+  - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm run lint:boundaries` y `npm run docs:check` pasan.
+  - Tanda amplia de Estudio, con las pruebas de repaso de la API y las instantáneas de IA: 348/348.
 
 ## Límites y omisiones
 
