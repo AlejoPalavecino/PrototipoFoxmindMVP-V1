@@ -37,8 +37,8 @@ La suite de CI encontró dos reglas de F3 en `apps/web/src/features/foxy/styles/
 - **Ramas:** el usuario pidió borrar `claude/exciting-ptolemy-7fjliu` y dejar `main` como única. La copia local se borró, pero el entorno de la sesión no permite borrar ramas en GitHub: `git push --delete` no tuvo efecto y la API respondió 403. Las ramas remotas quedan para borrar desde GitHub:
   - `claude/exciting-ptolemy-7fjliu`: igual que `main`;
   - `ccr-9af7730d-b67ekz`: ya integrada en `main`;
-  - `ccr-58fa0542-ykzmhj`: un commit de documentación sin integrar, con el PR 33 abierto;
-  - `claude/audit-backend-security-a863ab`, `claude/audit-database-fd9d93`, `claude/audit-frontend-71cf98` y `claude/audit-web-headers-3443a0`: del 27 de noviembre, con más de mil commits que no están en `main` por contenido. No se revisó si su trabajo ya llegó a `main` por otra vía.
+  - `ccr-58fa0542-ykzmhj`: su único commit, la lista de seis herramientas de Foxy en `docs/engineering/ai/foxy.md`, se aplicó en `main` el 2026-12-03 a pedido del usuario. El PR 33 sigue abierto en GitHub;
+  - `claude/audit-backend-security-a863ab`, `claude/audit-database-fd9d93`, `claude/audit-frontend-71cf98` y `claude/audit-web-headers-3443a0`: del 27 de noviembre, con más de mil commits que no están en `main` por contenido. Se integraron con los PR 29 a 32, y la punta actual de cada rama es la misma cabeza que se integró; no comparten historia con `main` porque `main` se reescribió el 27 de noviembre.
 
 ## Primer paso pendiente
 

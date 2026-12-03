@@ -19,4 +19,4 @@ Crear un quiz abre el formulario de actividad en modo cuestionario, según el co
 
 ## Estado
 
-Implementado y verificado localmente. El 2026-11-28 el usuario autorizó commit y push a la rama de sesión `ccr-58fa0542-ykzmhj`; no autorizó integración en main ni despliegue. Primer paso pendiente: integrar en main sólo si el usuario lo autoriza.
+Implementado y verificado localmente. El 2026-11-28 el usuario autorizó commit y push a la rama de sesión `ccr-58fa0542-ykzmhj`; no autorizó integración en main ni despliegue. El 2026-12-03 el usuario autorizó aplicar esta corrección en `main`; se aplicó con `git cherry-pick` del commit de la rama, sin conflictos (ver [integración de F0 a F4](2026-12-03-root-foxy-estudio-main.md)). El PR 33 queda abierto en GitHub: esta sesión no puede cerrarlo.
