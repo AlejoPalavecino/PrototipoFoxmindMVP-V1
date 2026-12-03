@@ -203,3 +203,27 @@ test('D3: el panel de actividades pide unidad y temas por aula y una revisión f
     assert.match(renderToStaticMarkup(view.tree), /Borrador creado/);
   } finally { view.close(); }
 });
+
+test('F3 (D3): la creación avisa en cuántas aulas está y ofrece actualizarlas', () => {
+  const { sharedClassroomIds, roomCount } = loadTsModule('apps/web/src/application/workflows/foxy-workspace/foxy-resource-multi-share.tsx');
+  const rooms = [{ id: ids.a, role: 'teacher' }, { id: ids.b, role: 'teacher' }, { id: ids.c, role: 'teacher', archived: true }, { id: 'd', role: 'student' }];
+  assert.deepEqual(sharedClassroomIds(rooms, [ids.b.toUpperCase(), ids.a, ids.b, ids.c, 'd', null]), [ids.a, ids.b]);
+  assert.deepEqual(sharedClassroomIds(rooms, []), []);
+  assert.equal(roomCount(1), 'Esta creación está en 1 aula.');
+  assert.equal(roomCount(3), 'Esta creación está en 3 aulas.');
+});
+
+test('F3 (D3): Creaciones filtra por aula lo creado en ella y lo compartido en ella', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sql = readFileSync('apps/api/src/modules/foxy/resources/infrastructure/creation-repository.ts', 'utf8');
+  assert.match(sql, /x\.classroom_id::text=\$2\s+OR x\.destinations @> jsonb_build_array\(jsonb_build_object\('classroomId',\$2::text\)\)/);
+  assert.doesNotMatch(sql, /c\.classroom_id::text=\$2/);
+  const { FoxyCollectionPanel } = componentWithPorts('apps/web/src/features/foxy/collections/foxy-collection-panel.tsx', {});
+  const item = { id: 'one', kind: 'NOTE', title: 'Luz', context: { kind: 'GENERAL' }, status: 'PUBLISHED', destinations: [
+    { kind: 'MATERIAL', classroomId: ids.a, classroomName: 'Física 4°A', id: 'm', state: 'PUBLISHED' },
+    { kind: 'ACTIVITY', classroomId: ids.a, classroomName: 'Física 4°A', id: 'x', state: 'DRAFT' },
+    { kind: 'MATERIAL', classroomId: ids.b, classroomName: 'Química', id: 'n', state: 'PUBLISHED' }] };
+  const view = hookView(FoxyCollectionPanel, { page: { items: [item], next: null, loading: false, error: null },
+    query: { q: '', context: 'ALL', type: 'ALL', status: 'ALL' }, classrooms: [], onQuery() {}, onMore() {}, onOpen() {}, onRefresh() {} });
+  try { await view.flush(); assert.match(renderToStaticMarkup(view.tree), / · En Física 4°A, Química/); } finally { view.close(); }
+});

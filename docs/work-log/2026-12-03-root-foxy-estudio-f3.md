@@ -94,6 +94,17 @@ Tres cortes, cada uno con su commit:
 - **Corrección del corte 1:** la revisión del borrador de un quiz mostraba «Solución» con una sola opción. Ahora muestra todas las correctas de selección múltiple y los criterios de desarrollo.
 - **Runtime:** `multiShare.prepareActivity`.
 
+### Corte 3c: aulas de cada creación y aviso de versiones
+
+- **Creaciones:**
+  - cada tarjeta muestra las aulas donde está la creación, sin repetir («En Física 4°A, Química»). Antes decía «Con vínculos»;
+  - el filtro por aula de `creation-repository.ts` ahora reúne lo creado en sus conversaciones y lo compartido en ella como material o borrador de actividad. La condición pasó del CTE de conversaciones a la consulta final, sobre `destinations`.
+- **Aviso de versiones** (`foxy-resource-multi-share.tsx`):
+  - el texto compartido muestra «Esta creación está en N aulas. Editar esta creación no modifica lo que ya compartiste.»;
+  - cuenta las aulas activas del docente con una versión publicada, sin repetir;
+  - **Actualizar en esas aulas** abre «Compartir en varias aulas a la vez» con esas aulas elegidas. Cada una vuelve a preparar y revisar, y queda como versión nueva.
+- **Tamaño:** las piezas nuevas viven en un archivo aparte. `FoxyResourceWorkspace.tsx` quedó en 831 líneas y la línea base se redujo.
+
 ## Comprobaciones
 
 ### Corte 1
@@ -135,10 +146,24 @@ Tres cortes, cada uno con su commit:
 - **En verde:** `tsc` web, `lint:boundaries`, `complexity-guard` y `audit-complete-suite`.
 - **Barrido de Foxy:** 1103 pruebas en verde. Los 322 fallos son de entorno. Hubo 5 cancelaciones de `foxy-text-adapter`, el plazo inestable que ya falla igual en la base.
 
+### Corte 3c
+
+- **Pruebas:** `tests/foxy-multi-share.test.mjs` sube a 11 pruebas: el conteo de aulas compartidas y el filtro por destino con los nombres en la tarjeta. `foxy-collections.test.mjs` ahora espera los nombres de las aulas en lugar de «Con vínculos».
+- **En verde:** `tsc` web, `api:build`, `lint:boundaries` (con la línea base reducida), `docs:check`, `complexity-guard` y `audit-complete-suite`.
+- **Barrido de Foxy:** 1090 pruebas en verde, ninguna falla nueva frente al corte 3b. Los 322 fallos son los de entorno y hubo 5 cancelaciones de `foxy-text-adapter`. El total es menor porque este barrido no incluyó las suites de auditoría, que corrieron aparte y pasan.
+
 ## Límites y omisiones
 
-_En curso._
+- **Sin Docker en esta sesión:** no se verificaron contra una base migrada el `INSERT` de `ai_grading_rubric` (corte 1) ni el filtro nuevo de Creaciones (corte 3c). Falta correr `PREPARE` y las suites owned-db.
+- **Editor de actividades:** no muestra la guía de corrección (`aiGradingRubric`) que trae un quiz con desarrollo. Se guarda y la usa la corrección asistida, pero el docente no la ve ni la edita desde Actividades.
+- **PDF de Biblioteca:** el PDF del servidor (`foxy-pdf-v2`) no usa la plantilla FoxMind. Las descargas privadas en PDF y Word sí la usan.
+- **Visuales:** «Versiones preparadas» no se actualiza después de compartir en varias aulas; se ve al reabrir el panel.
+- **Varias aulas:** la orquestación vive en el navegador. Si se cierra la pestaña a mitad, lo preparado queda como preparación privada en cada aula y nada se publica sin confirmar. No se probó cómo se retoma desde el panel de cada aula.
+- **Quizzes en Biblioteca:** siguen yendo sólo a Actividades.
+- **Inestable:** `foxy-text-adapter.test.mjs` cancela a veces sus últimas cinco pruebas, también en la base.
+- **Calibración S0** con `scripts/consumo-cuota-por-capacidad.sql`: sigue pendiente, como decidió el usuario.
+- No hubo despliegue, proveedor real ni integración en `main`.
 
 ## Primer paso pendiente
 
-_En curso._
+Con Docker, correr `npm run api:build` y las suites owned-db de Foxy y Actividades, y verificar con `PREPARE` contra una base migrada la consulta de Creaciones y el borrador de actividad con `ai_grading_rubric`. Después, F4 cuando el usuario lo pida, y la integración en `main` con su confirmación.

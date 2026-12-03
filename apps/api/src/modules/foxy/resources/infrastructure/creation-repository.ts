@@ -11,7 +11,6 @@ const CREATIONS = `WITH visible_conversations AS (
   SELECT c.* FROM foxy_conversations c JOIN users u ON u.id=c.owner_id
   WHERE c.owner_id=$1::uuid AND c.deleted_at IS NULL AND u.account_role='teacher' AND u.email_verified_at IS NOT NULL
   AND (c.context_kind='GENERAL' OR ${taughtClassroomExists(sql`r`, sql`c.classroom_id`, sql`$1::uuid`, 'any')})
-  AND ($2='ALL' OR ($2='GENERAL' AND c.context_kind='GENERAL') OR c.classroom_id::text=$2)
 ), creations AS (
  SELECT t.id,CASE t.purpose WHEN 'STUDY_MATERIAL' THEN 'NOTE' WHEN 'REVIEW' THEN 'NOTE' WHEN 'LESSON_PLAN' THEN 'PLAN'
    WHEN 'ACTIVITY_IDEAS' THEN 'ACTIVITY' WHEN 'RUBRIC' THEN 'RUBRIC' END kind,
@@ -54,6 +53,9 @@ const CREATIONS = `WITH visible_conversations AS (
  ) d
 )
 SELECT * FROM detailed x WHERE strpos(lower(x.title),lower($3))>0 AND ($4='ALL' OR x.kind=$4) AND ($5='ALL' OR x.status=$5)
+ -- F3 (D3): un aula reúne lo creado en sus conversaciones y lo compartido en ella desde cualquier conversación.
+ AND ($2='ALL' OR ($2='GENERAL' AND x.context_kind='GENERAL') OR x.classroom_id::text=$2
+   OR x.destinations @> jsonb_build_array(jsonb_build_object('classroomId',$2::text)))
  AND ($6::timestamptz IS NULL OR (date_trunc('milliseconds',x.created_at),x.id)<($6::timestamptz,$7::uuid))
 ORDER BY date_trunc('milliseconds',x.created_at) DESC,x.id DESC LIMIT $8`;
 export function createFoxyCreationRepository() {

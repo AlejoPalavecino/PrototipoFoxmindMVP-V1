@@ -23,7 +23,8 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyActivityHandoffPanel } from './FoxyActivityHandoffPanel';
 import { FoxyQuizReview } from './FoxyQuizReview';
 import { encodeFoxyQuiz, parseFoxyQuiz, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import { FoxyMultiSharePanel, FoxyPublicationManagementPanel, textSharePorts } from '../../../features/foxy/index.ts';
+import { FoxyPublicationManagementPanel, textSharePorts } from '../../../features/foxy/index.ts';
+import { ResourceMultiShare, SharedRoomsNote, sharedClassroomIds } from './foxy-resource-multi-share';
 import { foxySurface as styles } from '../../../features/foxy/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
@@ -57,6 +58,8 @@ export function FoxyResourceWorkspace(props: Props) {
   const [sharingOpen, setSharingOpen] = useState(!!props.initialHandoffMode);
   const [handoffOpen, setHandoffOpen] = useState(!!props.initialHandoffMode);
   const [discardEdit, setDiscardEdit] = useState(false);
+  // F3 (D3): al actualizar, el panel de varias aulas se abre con las aulas donde ya está la creación.
+  const [updateRooms, setUpdateRooms] = useState<string[] | null>(null);
   const savedMarkdown = resource.resource?.markdown ?? '';
   const purpose =
     props.creationLabel === 'Pensar una rúbrica'
@@ -79,6 +82,7 @@ export function FoxyResourceWorkspace(props: Props) {
       setEditingOpen(false);
       setSharingOpen(false);
       setHandoffOpen(false);
+      setUpdateRooms(null);
     },
     true,
   );
@@ -153,15 +157,12 @@ export function FoxyResourceWorkspace(props: Props) {
   const invalidTitle = !!draft && invalid(draft.title, 200),
     invalidText = !!draft && invalid(draft.markdown, 50000);
   const receiptId = confirmation.receipt?.publicationId;
-  const receiptPublication = receiptId
-    ? pub?.id.toLowerCase() === receiptId.toLowerCase()
-      ? pub
-      : history.items.find(item => item.id.toLowerCase() === receiptId.toLowerCase())
-    : undefined;
+  const receiptPublication = receiptId ? (pub?.id.toLowerCase() === receiptId.toLowerCase() ? pub
+    : history.items.find(item => item.id.toLowerCase() === receiptId.toLowerCase())) : undefined;
   const published = confirmation.receipt || pub?.state === 'PUBLISHED';
   const hasPublishedVersions = published || history.items.some(item => item.state === 'PUBLISHED');
-  const publishedClassroomId =
-    receiptPublication?.classroomId ?? (pub?.state === 'PUBLISHED' ? pub.classroomId : undefined);
+  const publishedClassroomId = receiptPublication?.classroomId ?? (pub?.state === 'PUBLISHED' ? pub.classroomId : undefined);
+  const sharedRoomIds = sharedClassroomIds(classrooms, [publishedClassroomId, ...history.items.filter(item => item.state === 'PUBLISHED').map(item => item.classroomId)]);
   const receiptRoom = publishedClassroomId
     ? classrooms.find(room => room.id.toLowerCase() === publishedClassroomId.toLowerCase())
     : undefined;
@@ -275,7 +276,8 @@ export function FoxyResourceWorkspace(props: Props) {
                 />
               )}
             </div>
-            {hasPublishedVersions && <p>Editar esta creación no modifica lo que ya compartiste.</p>}
+            {hasPublishedVersions && <SharedRoomsNote rooms={sharedRoomIds} canUpdate={!!props.handoffRuntime?.multiShare && !quiz}
+              disabled={mutationLocked || resource.dirty} onUpdate={() => { setUpdateRooms(sharedRoomIds); setEditingOpen(false); setSharingOpen(true); }} />}
             <p className="parity-foxy-readingNote">Revisá los conceptos y fuentes antes de usarlo.</p>
           </section>
           {discardEdit && (
@@ -370,16 +372,13 @@ export function FoxyResourceWorkspace(props: Props) {
               aria-labelledby="foxy-publish-title"
               hidden={!sharingOpen || handoffOpen}
             >
-              <h3 id="foxy-publish-title" className="parity-ai-srOnly">
-                Preparar para Biblioteca
-              </h3>
+              <h3 id="foxy-publish-title" className="parity-ai-srOnly">Preparar para Biblioteca</h3>
               <p>La preparación es privada y todavía no es visible para estudiantes.</p>
-              {props.handoffRuntime?.multiShare && resource.resource && !quiz && <details className="foxy-multiShare-open">
-                <summary>Compartir en varias aulas a la vez</summary>
-                <FoxyMultiSharePanel classrooms={classrooms} locked={mutationLocked} onShared={() => void actions.history.refreshList()}
-                  source={resource.dirty || resource.busy || resource.pending || resource.conflict ? null
-                    : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }}
-                  ports={textSharePorts(props.handoffRuntime.multiShare, resource.resource)} /></details>}
+              {props.handoffRuntime?.multiShare && resource.resource && !quiz && <ResourceMultiShare updateRooms={updateRooms}
+                classrooms={classrooms} locked={mutationLocked} onShared={() => void actions.history.refreshList()}
+                ports={textSharePorts(props.handoffRuntime.multiShare, resource.resource)}
+                source={resource.dirty || resource.busy || resource.pending || resource.conflict ? null
+                  : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }} />}
               <label htmlFor="foxy-destination">Aula de destino</label>
               <select
                 id="foxy-destination"
@@ -646,7 +645,7 @@ export function FoxyResourceWorkspace(props: Props) {
           )}
         </>
       ) : sharingOpen ? (
-        <button type="button" onClick={() => setSharingOpen(false)}>
+        <button type="button" onClick={() => { setSharingOpen(false); setUpdateRooms(null); }}>
           <FoxmindIcon name="arrow-left" />
           Volver a la creación
         </button>

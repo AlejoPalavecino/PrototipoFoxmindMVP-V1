@@ -94,6 +94,10 @@ Seleccionar aula, unidad/tema y título → preparar PDF o recurso visual → re
   - El docente elige unidad y temas en cada aula, revisa la lista final y crea un borrador privado por aula (`POST /resources/:id/activity-draft`).
   - Si un aula no sirve, no se crea ninguna.
   - Un aula sin confirmar se reintenta con el mismo pedido. Un aula que cambió vuelve a cargarse para elegir de nuevo, y las ya creadas no se repiten.
+- **Versiones:** un texto compartido avisa «Esta creación está en N aulas» y recuerda que editarlo no cambia lo compartido.
+  - Cuenta las aulas activas del docente con una versión publicada.
+  - **Actualizar en esas aulas** abre «Compartir en varias aulas a la vez» con esas aulas ya elegidas. Cada una vuelve a pasar por la preparación y la revisión final, y queda como una versión nueva.
+- **Creaciones** muestra en cada tarjeta las aulas donde está la creación («En Física 4°A, Química»), sin controles de destino. El filtro por aula reúne lo creado en sus conversaciones y lo compartido en ella desde cualquier conversación.
 
 Las nuevas preparaciones de texto usan el PDF etiquetado v2. Incluyen título, idioma y orden de lectura para encabezados, párrafos y listas. La exportación privada a Word conserva encabezados, listas, colores y énfasis editables. Ambos PDF y Word interpretan un conjunto acotado de expresiones matemáticas frecuentes.
 

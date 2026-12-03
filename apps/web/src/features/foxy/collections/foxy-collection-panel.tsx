@@ -92,6 +92,11 @@ function CatalogFeedback({
     </>
   );
 }
+/** F3 (D3): las aulas donde está la creación, como material o como borrador de actividad. */
+function sharedRooms(item: FoxyCreation) {
+  return [...new Set(item.destinations.map(destination => destination.classroomName))].join(', ');
+}
+
 function ContextFilter({
   classrooms,
   value,
@@ -341,7 +346,7 @@ export function FoxyCollectionPanel({
                 {item.brief && <span className="creation-shelf-description">{item.brief}</span>}
                 <small>
                   {kinds[item.kind]} · {contextName(item.context, classrooms)} · {statuses[item.status]}
-                  {item.destinations.length ? ' · Con vínculos' : ''}
+                  {sharedRooms(item) && ` · En ${sharedRooms(item)}`}
                 </small>
               </span>
               <FoxmindIcon name="chevron-right" />

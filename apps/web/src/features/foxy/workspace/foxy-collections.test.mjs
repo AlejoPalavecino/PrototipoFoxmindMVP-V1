@@ -79,7 +79,7 @@ test('creation collection uses compact type chips and opens the saved creation w
  const view=hookView(FoxyCollectionPanel,{page:{items:[item],next:'cursor',loading:false,error:null},query:{q:'',context:'ALL',type:'ALL',status:'ALL'},classrooms:[{id:'a',name:'Física'}],onQuery:q=>calls.push(q),onMore:()=>calls.push('more'),onOpen:value=>calls.push(value),onRefresh:()=>{}});
  try {
   await view.flush();
-  const html=renderToStaticMarkup(view.tree);assert.match(html,/Con vínculos/);assert.doesNotMatch(html,/Origen:|Abrir borrador|Asignado/);
+  const html=renderToStaticMarkup(view.tree);assert.match(html,/ · En Química/);assert.doesNotMatch(html,/Origen:|Abrir borrador|Asignado/);
   descendants(view.tree,n=>n.type==='button'&&n.props.children==='Clases')[0].props.onClick();assert.deepEqual(calls[0],{q:'',context:'ALL',type:'PLAN',status:'ALL'});
   descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Clase de luz')[0].props.onClick();assert.equal(calls[1],item);
  } finally { view.close(); }
