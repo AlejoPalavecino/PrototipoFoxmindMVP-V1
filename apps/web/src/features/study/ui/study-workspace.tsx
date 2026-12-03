@@ -19,11 +19,7 @@ import { useStudyConversations } from '../conversations/use-study-conversations.
 import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
-import {
-  FoxyChatLayout,
-  type ChatIdentity,
-  type ChatView,
-} from '../../../../../shared-ui/FoxyChatLayout';
+import { FoxyChatLayout, type ChatIdentity, type ChatView } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { studentAttachmentPath } from '../../../shared/chat-attachments';
@@ -43,6 +39,7 @@ import { startStudyConversation, studyInitialPreferences } from '../model/study-
 import type { StudyRun } from '../model/study-commands.ts';
 import { useStudyPractice } from '../practice/use-study-practice.ts';
 import { studyCsrf } from '../model/study-csrf.ts';
+import { studyDockPracticeProps, type StudyPracticeChoice } from '../model/study-practice-options.ts';
 async function fetchStudyChatPreview(folderId: string, requestId: string, signal: AbortSignal): Promise<string | null> {
   const response = await fetch(`/api/v1/study-folders/${encodeURIComponent(folderId)}/chat-previews/${encodeURIComponent(requestId)}`,
     { credentials: 'same-origin', cache: 'no-store', signal });
@@ -119,7 +116,8 @@ export function StudyWorkspace({
   const [selected, Selected] = useState<string[]>(initialPreferences.topicIds);
   const [kind, Kind] = useState(initialPreferences.lastTool);
   const [count, Count] = useState(initialPreferences.questionCount);
-  const [difficulty, Difficulty] = useState(initialPreferences.difficulty);
+  const [practiceChoice, PracticeChoice] = useState<StudyPracticeChoice>(() => ({ difficulty: initialPreferences.difficulty,
+    questionTypes: initialPreferences.questionTypes, correctionMode: initialPreferences.correctionMode })), difficulty = practiceChoice.difficulty;
   const [archived, setArchived] = useState(f.status === 'ARCHIVED');
   const topics = f.units.flatMap((u) => u.topics);
   const active = !archived;
@@ -285,7 +283,7 @@ export function StudyWorkspace({
     if (original) {
       Selected(original.topicIds.filter(id => topics.some(topic => topic.id === id)));
       Count(original.questionCount);
-      Difficulty(original.difficulty);
+      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode });
     }
     openTool();
   }
@@ -326,7 +324,7 @@ export function StudyWorkspace({
     }
     // An empty box sends the tool's starting idea: the student can just press the button.
     const submitted = toolBrief.trim() ? toolBrief : studyToolExample(kind, selectedTopics[0]?.title), submittedKind = kind;
-    const data = studyGenerationData(kind, submitted, selected, count, difficulty) as StudyGenerationInput;
+    const data = studyGenerationData(kind, submitted, selected, count, difficulty, practiceChoice) as StudyGenerationInput;
     setToolOpen(false);
     setToolError('');
     Tab('chat');
@@ -605,7 +603,7 @@ export function StudyWorkspace({
               error={toolError || generationIssue || ''}
               onBrief={(value) => setToolBrief(value)}
               onCount={Count}
-              onDifficulty={Difficulty}
+              onDifficulty={value => PracticeChoice(choice => ({ ...choice, difficulty: value }))} {...studyDockPracticeProps(practiceChoice, PracticeChoice)}
               onClose={closeTool}
             />
           ) : undefined}

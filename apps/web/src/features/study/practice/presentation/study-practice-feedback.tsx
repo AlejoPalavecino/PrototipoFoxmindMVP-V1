@@ -4,6 +4,19 @@ import type { StudyPractice } from '../../model/study-contracts.ts';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { practiceQuestionOutcomes } from './study-practice-results.ts';
+import { developmentErrorLabels, developmentLevelLabels, practiceEvaluations, type StudyDevelopmentEvaluation } from '../../model/study-practice-options.ts';
+
+/** F1 (D4): la devolución de desarrollo por niveles, sin nota, con la cita de la fuente que lo resuelve. */
+function Evaluation({ evaluation }: { evaluation: StudyDevelopmentEvaluation }) {
+  return <div className={`study-practice-evaluation is-${evaluation.level.toLowerCase()}`}>
+    <p><strong>{developmentLevelLabels[evaluation.level]}</strong>
+      {evaluation.errorType && <span> · Tipo de error: {developmentErrorLabels[evaluation.errorType]}</span>}</p>
+    {evaluation.strengths && <p>Lo que estuvo bien: {evaluation.strengths}</p>}
+    {evaluation.missing && <p>Lo que faltó: {evaluation.missing}</p>}
+    {evaluation.sourceQuote && <blockquote>«{evaluation.sourceQuote}»</blockquote>}
+    <p>La próxima vez: {evaluation.nextTime}</p>
+  </div>;
+}
 
 function formatModelFeedback(markdown: string): string {
   // Older model output can contain a serialized break or a stray marker on a feedback label.
@@ -64,6 +77,8 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
   onPlanReview?: (topicIds: string[]) => void;
 }) {
   const outcomes = practiceQuestionOutcomes(practice.result);
+  const evaluations = practiceEvaluations(practice.feedback);
+  const unsure = new Set(practice.unsureQuestionIds ?? []);
   const correct = [...outcomes.values()].filter((score) => score === 1).length;
   return (<section className="study-exact-practice-review">
     <h2 ref={heading as RefObject<HTMLHeadingElement>} tabIndex={-1}>
@@ -74,13 +89,16 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
       {attempts.map((attempt) => <button key={attempt.id} type="button" aria-pressed={attempt.id === practice.id}
         disabled={busy} onClick={() => onSelectAttempt(attempt.id)}>Intento {attempt.attemptNumber ?? 1}</button>)}
     </div>}
-    {hasDevelopmentAnswers && <div className="study-practice-orientation">
+    {hasDevelopmentAnswers && !evaluations.size && <div className="study-practice-orientation">
       <FoxyMarkdown markdown={formatModelFeedback(formatResult(practice.feedback))} />
     </div>}
     <ol className="study-practice-outcomes">
       {practice.questions.map((question, index) => {
-        const score = outcomes.get(question.id);
-        const label = score === 1 ? 'Correcta' : score === undefined ? 'Desarrollo' : score === 0 ? 'Para repasar' : 'Parcialmente correcta';
+        const score = outcomes.get(question.id), evaluation = evaluations.get(question.id);
+        const level = question.type === 'DEVELOPMENT' && evaluation ? developmentLevelLabels[evaluation.level] : undefined;
+        const label = (level ?? (score === 1 ? 'Correcta' : score === undefined ? 'Desarrollo' : score === 0 ? 'Para repasar' : 'Parcialmente correcta'))
+          + (unsure.has(question.id) ? ' · Marcaste «no estoy seguro»' : '');
+        const justification = question.type === 'TRUE_FALSE' ? practice.justifications?.[question.id] : undefined;
         const expected = question.options?.filter((option) => question.correctOptionIds?.includes(option.id)).map((option) => option.text);
         return <li key={question.id} className={score === 1 ? 'is-correct' : score === undefined ? 'is-development' : 'needs-review'}>
           <FoxmindIcon name={score === 1 ? 'check' : score === undefined ? 'edit' : 'help'} />
@@ -88,8 +106,12 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
             <h3>{question.prompt}</h3>
             <FoxyMarkdown markdown={`**Pregunta ${index + 1}: ${label}**`} />
             <p>Tu respuesta: {answerText(question.id)}</p>
+            {justification && <p>Tu justificación: {justification}</p>}
             {score !== 1 && !!expected?.length && <p>Respuesta esperada: {expected.join(' · ')}</p>}
             {question.explanation && <FoxyMarkdown markdown={question.explanation} />}
+            {!!question.criteria?.length && <div className="study-practice-criteria"><p>Criterios de corrección:</p>
+              <ul>{question.criteria.map((criterion, at) => <li key={at}>{criterion}</li>)}</ul></div>}
+            {evaluation && <Evaluation evaluation={evaluation} />}
           </div>
         </li>;
       })}

@@ -30,14 +30,14 @@ export async function startStudyConversation(
 export function studyInitialPreferences(
   memory: unknown,
   currentTopicIds: string[],
-): { difficulty: string; questionCount: number; topicIds: string[]; lastTool: string } {
+): { difficulty: string; questionCount: number; topicIds: string[]; lastTool: string; questionTypes?: string[]; correctionMode?: 'IMMEDIATE' | 'END' } {
   const raw =
     memory && typeof memory === 'object' && !Array.isArray(memory)
       ? (memory as { preferences?: unknown }).preferences
       : undefined;
   const p = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   const difficulty =
-    typeof p.difficulty === 'string' && ['EASY', 'MEDIUM', 'HARD'].includes(p.difficulty) ? p.difficulty : 'MEDIUM';
+    typeof p.difficulty === 'string' && ['EASY', 'MEDIUM', 'HARD', 'ADAPTIVE'].includes(p.difficulty) ? p.difficulty : 'MEDIUM';
   const questionCount =
     typeof p.questionCount === 'number' &&
     Number.isInteger(p.questionCount) &&
@@ -54,7 +54,11 @@ export function studyInitialPreferences(
     Array.isArray(p.topicIds) && p.topicIds.every(id => typeof id === 'string')
       ? [...new Set(p.topicIds as string[])].filter(id => currentTopicIds.includes(id))
       : [...currentTopicIds];
-  return { difficulty, questionCount, topicIds, lastTool };
+  const kinds = ['SINGLE', 'MULTIPLE', 'TRUE_FALSE', 'DEVELOPMENT_SHORT', 'DEVELOPMENT_LONG'];
+  const questionTypes = Array.isArray(p.questionTypes) && p.questionTypes.length && p.questionTypes.every(kind => kinds.includes(kind as string))
+    ? kinds.filter(kind => (p.questionTypes as string[]).includes(kind)) : undefined;
+  const correctionMode = p.correctionMode === 'IMMEDIATE' || p.correctionMode === 'END' ? p.correctionMode : undefined;
+  return { difficulty, questionCount, topicIds, lastTool, ...(questionTypes ? { questionTypes } : {}), ...(correctionMode ? { correctionMode } : {}) };
 }
 
 export function studyPracticeFeedback(value: unknown, questions: { id: string }[], feedback?: unknown): string {

@@ -96,7 +96,7 @@ test('ejercicios conservan la configuración elegida y los intentos muestran su 
   });
   const choices = descendants(dock, node => node.type?.name === 'Choice').map(node => node.type(node.props));
   const pressed = descendants(choices, node => node.type === 'button' && node.props['aria-pressed'] === true).map(text);
-  assert.deepEqual(pressed, ['7', 'Avanzada'], 'conserva una cantidad fuera de los atajos y la dificultad elegida');
+  assert.deepEqual(pressed, ['7', 'Desafiante'], 'conserva una cantidad fuera de los atajos y la dificultad elegida');
   descendants(choices[0], node => node.type === 'button' && text(node) === '15')[0].props.onClick();
   descendants(choices[1], node => node.type === 'button' && text(node) === 'Inicial')[0].props.onClick();
   assert.deepEqual(selected.slice(1), [15, 'EASY']);
@@ -232,4 +232,34 @@ test('sin enlace, el asistente deja elegida la única aula disponible y no una a
   } finally {
     globalThis.window = previousWindow;
   }
+});
+
+test('F1: el panel de práctica elige tipos y modo de corrección, y el pedido los lleva sólo en prácticas', () => {
+  const { StudyToolDock } = loadTsModule(study + 'tools/study-tool-dock.tsx');
+  const { studyGenerationData } = loadTsModule(study + 'model/study-transitions.ts');
+  const { toggleStudyQuestionType, studyEffectiveCorrectionMode } = loadTsModule(study + 'model/study-practice-options.ts');
+  const events = [];
+  const props = { topics: [], selected: [], count: 20, difficulty: 'ADAPTIVE', error: '', onCount() {}, onDifficulty() {}, onBrief() {}, onClose() {},
+    questionTypes: ['TRUE_FALSE'], onQuestionTypes: value => events.push(['types', value]), onCorrectionMode: value => events.push(['mode', value]) };
+  const dock = StudyToolDock({ ...props, kind: 'EXERCISE' });
+  const fields = [...descendants(dock, node => node.type?.name === 'Choice').map(node => node.type(node.props)),
+    ...descendants(dock, node => node.type?.name === 'QuestionTypes').map(node => node.type(node.props))];
+  const pressed = descendants(fields, node => node.type === 'button' && node.props['aria-pressed'] === true).map(text);
+  assert.deepEqual(pressed, ['20', 'Adaptativa', 'Al final', 'Verdadero o falso']);
+  descendants(fields, node => node.type === 'button' && text(node) === 'Desarrollo extenso')[0].props.onClick();
+  descendants(fields, node => node.type === 'button' && text(node) === 'Verdadero o falso')[0].props.onClick();
+  descendants(fields, node => node.type === 'button' && text(node) === 'Al momento')[0].props.onClick();
+  assert.deepEqual(events, [['types', ['TRUE_FALSE', 'DEVELOPMENT_LONG']], ['types', undefined], ['mode', 'IMMEDIATE']]);
+  // El simulacro se corrige siempre al final: no ofrece el selector.
+  const exam = StudyToolDock({ ...props, kind: 'MOCK_EXAM' });
+  assert.equal(descendants(exam, node => node.type?.name === 'Choice' && node.props.label === 'Corrección').length, 0);
+  assert.equal(studyEffectiveCorrectionMode('MOCK_EXAM', 'IMMEDIATE'), 'END');
+  assert.equal(studyEffectiveCorrectionMode('QUIZ'), 'IMMEDIATE');
+  assert.deepEqual(toggleStudyQuestionType(undefined, 'MULTIPLE'), ['MULTIPLE']);
+  const choice = { questionTypes: ['TRUE_FALSE'], correctionMode: 'IMMEDIATE' };
+  assert.deepEqual(studyGenerationData('EXERCISE', 'Practicar', ['t1'], 10, 'ADAPTIVE', choice),
+    { kind: 'EXERCISE', topicIds: ['t1'], questionCount: 10, difficulty: 'ADAPTIVE', questionTypes: ['TRUE_FALSE'], correctionMode: 'IMMEDIATE', message: 'Practicar' });
+  assert.deepEqual(studyGenerationData('MOCK_EXAM', '', ['t1'], 10, 'HARD', choice),
+    { kind: 'MOCK_EXAM', topicIds: ['t1'], questionCount: 10, difficulty: 'HARD', questionTypes: ['TRUE_FALSE'] });
+  assert.deepEqual(studyGenerationData('NOTE', '', ['t1'], 10, 'ADAPTIVE', choice), { kind: 'NOTE', topicIds: ['t1'], questionCount: 10, difficulty: 'MEDIUM' });
 });

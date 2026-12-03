@@ -61,3 +61,16 @@
 @media (max-width: 520px) {
   #foxmind-product#foxmind-product.fm3d-theme .study-plan-steps :is(.study-plan-step, button) { padding: 0 6px; font-size: 13px; }
 }
+/* F1: justificación, «no estoy seguro», criterios y devolución por niveles. */
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-justification { display: grid; gap: 6px; margin-top: 14px; font-weight: 800; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-justification small { font-weight: 600; color: var(--xp-muted, #4d6170); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-unsure { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-weight: 700; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-criteria ul { margin: 4px 0 0; padding-left: 1.2em; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation { margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d3dee6; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation p { margin: 0 0 6px; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation blockquote { margin: 0 0 6px; padding-left: 10px; border-left: 3px solid #d9a66b; font-style: italic; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-achieved { border-color: #a9d6c4; background: var(--xp-pine-soft); }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-partial { border-color: #f1dc9b; background: #fff8e1; }
+#foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-review { border-color: #ecd2ad; background: #fdf3e6; }
+#foxmind-product#foxmind-product.fm3d-theme .study-tool-field-note { margin: 0; font-weight: 700; color: var(--xp-muted, #4d6170); }
+#foxmind-product#foxmind-product.fm3d-theme .study-tool-field small { display: block; margin-top: 4px; font-weight: 600; }

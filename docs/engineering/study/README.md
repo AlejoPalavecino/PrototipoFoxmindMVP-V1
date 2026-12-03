@@ -41,6 +41,10 @@ La devolución de desarrollo (`study_feedback`) recibe cada pregunta con su iden
 
 Una devolución sin `evaluations` conserva el texto de siempre. No hace falta migración: todo vive en `study_folders.state`.
 
+`SAVE_ANSWERS` también acepta las marcas en el primer nivel, junto a respuestas en forma de objeto: `justifications` (identificador → texto) y `unsureQuestionIds`. La web usa esa forma.
+
+En la interfaz, el panel de herramientas elige tipos, dificultad (Inicial, Intermedia, Desafiante o Adaptativa), cantidad (5, 10, 15 o 20) y corrección (al momento o al final). Sin tipos elegidos, Foxy combina los de siempre. Al resolver, verdadero o falso pide justificar y cada pregunta ofrece «No estoy seguro». La devolución muestra, por pregunta de desarrollo, el nivel, el tipo de error, lo que estuvo bien, lo que faltó, la cita de la fuente y cómo encararlo la próxima vez.
+
 El chat puede usar resultados objetivos de prácticas de la carpeta para orientar el apoyo. La instrucción pide mencionar el desempeño solamente ante una consulta explícita. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 
 Foxy responde dudas puntuales y consejos con un párrafo corto o unas pocas viñetas por defecto. Podés pedir que amplíe una respuesta en el mismo chat. Los materiales, planes y consignas conservan el desarrollo que requiera el pedido. En las prácticas, la devolución orientativa prioriza aciertos, mejoras concretas y un próximo paso.

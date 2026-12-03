@@ -51,7 +51,9 @@ export interface StudyGeneration {
   topicIds: string[];
   sourceIds?: string[];
   questionCount: number;
-  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
+  questionTypes?: string[];
+  correctionMode?: 'IMMEDIATE' | 'END';
   status: 'PENDING' | 'COMPLETE' | 'FAILED' | 'CANCELLED' | 'INSUFFICIENT';
   reason?: 'INTERRUPTED';
   errorCode?: AiBudgetRejectionCode;
@@ -105,6 +107,16 @@ export interface StudyQuestion {
   optionFeedback?: { optionId: string; text: string }[];
   scoringRule?: 'EXACT' | 'PARTIAL';
   sourceRefs?: { id: string; version: string }[];
+  topicId?: string;
+  /** F1: extensión del desarrollo y criterios de corrección, visibles al finalizar. */
+  length?: 'SHORT' | 'LONG';
+  criteria?: string[];
+}
+/** F1: configuración con la que se generó la práctica. */
+export interface StudyPracticeSettings {
+  difficulty: string;
+  questionTypes?: string[];
+  correctionMode: 'IMMEDIATE' | 'END';
 }
 export interface StudyPractice {
   id: string;
@@ -116,6 +128,9 @@ export interface StudyPractice {
   status: string;
   questions: StudyQuestion[];
   answers?: Record<string, string | string[]>;
+  settings?: StudyPracticeSettings;
+  justifications?: Record<string, string>;
+  unsureQuestionIds?: string[];
   result?: unknown;
   feedback?: unknown;
 }

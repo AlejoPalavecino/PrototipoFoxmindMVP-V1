@@ -2,7 +2,7 @@ import type { StudyRun } from './study-commands.ts';
 import type {StudyConversation,StudyDetail,StudyGeneration,StudyTurn} from './study-contracts.ts';
 
 export type StudyGenerationRequest=StudyGeneration&{conversationId:string;message:string};
-export type StudyGenerationInput=Pick<StudyGeneration,'kind'|'topicIds'|'sourceIds'|'questionCount'|'difficulty'|'review'>&{message:string};
+export type StudyGenerationInput=Pick<StudyGeneration,'kind'|'topicIds'|'sourceIds'|'questionCount'|'difficulty'|'review'|'questionTypes'|'correctionMode'>&{message:string};
 export type StudyGenerationRun=StudyRun;
 
 export function studyGenerationRequests(conversation?:StudyConversation):StudyGenerationRequest[]{
@@ -23,6 +23,7 @@ export function studyGenerationResult(detail:Pick<StudyDetail,'creations'|'pract
 export function studyGenerationRetryData(request:StudyGenerationRequest):StudyGenerationInput{
  return {kind:request.kind,message:request.message,topicIds:[...request.topicIds],questionCount:request.questionCount,difficulty:request.difficulty,
   ...(request.review?{review:request.review}:{}),
+  ...(request.questionTypes?{questionTypes:[...request.questionTypes]}:{}),...(request.correctionMode?{correctionMode:request.correctionMode}:{}),
   ...(request.sourceIds?{sourceIds:[...request.sourceIds]}:{})};
 }
 

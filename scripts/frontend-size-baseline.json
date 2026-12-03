@@ -316,7 +316,7 @@
       "lineLength": 253
     },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 761,
+      "fileLines": 759,
       "useState": 18
     },
     "apps/web/src/features/study/workspace/StudySharedStrategyDialog.tsx": {

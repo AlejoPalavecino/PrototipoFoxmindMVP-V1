@@ -187,6 +187,13 @@ test('F1: tipos y modo de corrección se recuerdan, y las marcas del estudiante 
   answers:[{questionId:'tf',selectedOptionIds:['true'],justification:'La fuente lo dice.',unsure:true},{questionId:'dl',text:'La membrana rodea la célula.'}]});folder=next.folder;
  let saved=(next.result as any).practice;
  assert.deepEqual([saved.justifications,saved.unsureQuestionIds],[{tf:'La fuente lo dice.'},['tf']]);
+ // La forma de objeto (la que usa el web) lleva las marcas como campos propios.
+ next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'SAVE_ANSWERS',practiceId:practice.id,
+  answers:{tf:['true'],dl:'La membrana rodea la célula.'},justifications:{tf:'La fuente lo dice.'},unsureQuestionIds:['dl','tf']});folder=next.folder;
+ saved=(next.result as any).practice;
+ assert.deepEqual([saved.justifications,saved.unsureQuestionIds],[{tf:'La fuente lo dice.'},['tf','dl']]);
+ await assert.rejects(f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'SAVE_ANSWERS',practiceId:practice.id,
+  answers:{tf:['true']},unsureQuestionIds:'tf'}),{code:'INVALID_INPUT'});
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'FINALIZE_PRACTICE',practiceId:practice.id});folder=next.folder;
  saved=(next.result as any).practice;
  assert.equal(saved.result.questions[0].score,1);

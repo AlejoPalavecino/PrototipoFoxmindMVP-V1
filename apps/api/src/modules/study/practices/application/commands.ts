@@ -76,6 +76,15 @@ export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Recor
             }
             else
                 Object.assign(answers, studyObject(p.answers));
+            // F1: en la forma de objeto, las marcas llegan como campos propios del comando.
+            if (p.justifications !== undefined) {
+                if (Array.isArray(p.answers)) studyFail('INVALID_INPUT');
+                Object.assign(justifications, studyObject(p.justifications));
+            }
+            if (p.unsureQuestionIds !== undefined) {
+                if (Array.isArray(p.answers) || !Array.isArray(p.unsureQuestionIds)) studyFail('INVALID_INPUT');
+                unsureQuestionIds.push(...p.unsureQuestionIds as string[]);
+            }
             let marks: ReturnType<typeof checkPracticeMarks> | undefined;
             try {
                 finalizePractice(practice.privatePractice as StudyPractice, answers, true);

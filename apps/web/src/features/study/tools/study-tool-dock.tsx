@@ -3,12 +3,8 @@ import { Notice } from '../../../../../shared-ui/feedback';
 import type { StudyTopic } from '../model/study-contracts.ts';
 import { StudyToolIconMark } from './study-tools-panel';
 import { studyQuestionTools, studyTool, studyToolExample } from './study-tool-catalog.ts';
-
-const difficulties = [
-  { value: 'EASY', label: 'Inicial' },
-  { value: 'MEDIUM', label: 'Intermedia' },
-  { value: 'HARD', label: 'Avanzada' },
-];
+import { studyCorrectionModeOptions, studyDifficultyOptions, studyEffectiveCorrectionMode, studyQuestionCounts, studyQuestionTypeOptions,
+  toggleStudyQuestionType } from '../model/study-practice-options.ts';
 
 function Choice<T extends string | number>({ label, values, current, onChange }: {
   label: string; values: { value: T; label: string }[]; current: T; onChange: (value: T) => void;
@@ -23,6 +19,24 @@ function Choice<T extends string | number>({ label, values, current, onChange }:
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** F1: tipos de pregunta; sin ninguno elegido, Foxy elige entre los de siempre. */
+function QuestionTypes({ current, onChange }: { current?: string[]; onChange: (value: string[] | undefined) => void }) {
+  return (
+    <div className="study-tool-field">
+      <span id="study-tool-tipos">Tipos de pregunta</span>
+      <div className="study-tool-segments" role="group" aria-labelledby="study-tool-tipos" aria-describedby="study-tool-tipos-ayuda">
+        {studyQuestionTypeOptions.map((item) => (
+          <button key={item.value} type="button" aria-pressed={!!current?.includes(item.value)}
+            onClick={() => onChange(toggleStudyQuestionType(current, item.value))}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <small id="study-tool-tipos-ayuda">{current?.length ? 'Foxy usa sólo los tipos marcados.' : 'Sin marcar, Foxy combina opción única, selección múltiple y desarrollo.'}</small>
     </div>
   );
 }
@@ -42,6 +56,10 @@ export function StudyToolDock({
   onCount,
   onDifficulty,
   onClose,
+  questionTypes,
+  correctionMode,
+  onQuestionTypes,
+  onCorrectionMode,
 }: {
   kind: string;
   selected: string[];
@@ -53,11 +71,15 @@ export function StudyToolDock({
   onCount: (value: number) => void;
   onDifficulty: (value: string) => void;
   onClose: () => void;
+  questionTypes?: string[];
+  correctionMode?: 'IMMEDIATE' | 'END';
+  onQuestionTypes?: (value: string[] | undefined) => void;
+  onCorrectionMode?: (value: 'IMMEDIATE' | 'END') => void;
 }) {
   const tool = studyTool(kind);
   const image = kind === 'IMAGE';
   const chosen = topics.filter((topic) => selected.includes(topic.id)).map((topic) => topic.title);
-  const counts = [...new Set([5, 10, 15, count].filter((value) => value > 0))].sort((a, b) => a - b);
+  const counts = [...new Set([...studyQuestionCounts, count].filter((value) => value > 0))].sort((a, b) => a - b);
   return (
     <section className="study-tool-dock" aria-labelledby="study-tool-dock-title">
       <header>
@@ -73,7 +95,12 @@ export function StudyToolDock({
       {studyQuestionTools.includes(kind) && (
         <div className="study-tool-fields">
           <Choice label="Cantidad de preguntas" values={counts.map((value) => ({ value, label: String(value) }))} current={count} onChange={onCount} />
-          <Choice label="Dificultad" values={difficulties} current={difficulty} onChange={onDifficulty} />
+          <Choice label="Dificultad" values={studyDifficultyOptions} current={difficulty} onChange={onDifficulty} />
+          {onQuestionTypes && <QuestionTypes current={questionTypes} onChange={onQuestionTypes} />}
+          {onCorrectionMode && (kind === 'MOCK_EXAM'
+            ? <p className="study-tool-field-note">El simulacro se corrige al final, como una evaluación.</p>
+            : <Choice label="Corrección" values={[...studyCorrectionModeOptions]} current={studyEffectiveCorrectionMode(kind, correctionMode)}
+              onChange={onCorrectionMode} />)}
         </div>
       )}
       <p className="study-tool-hint">

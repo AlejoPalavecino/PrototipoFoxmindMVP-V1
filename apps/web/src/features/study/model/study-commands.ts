@@ -46,6 +46,8 @@ export interface StudyCommandData {
     sourceIds?: string[];
     questionCount?: number;
     difficulty?: string;
+    questionTypes?: string[];
+    correctionMode?: string;
     review?: import('../../../../../../src/core/domain/study/review.ts').StudyReviewRequest;
   };
   EDIT_CREATION: {
@@ -59,6 +61,8 @@ export interface StudyCommandData {
   SAVE_ANSWERS: {
     practiceId: string;
     answers: StudyAnswers;
+    justifications?: Record<string, string>;
+    unsureQuestionIds?: string[];
   };
   CONFIRM_PRACTICE_ANSWER: {
     practiceId: string;

@@ -11,6 +11,9 @@ import { renderStudyPracticeReview } from './study-practice-review.tsx';
 import { renderStudyPracticeFeedback } from './study-practice-feedback.tsx';
 import { renderStudyPracticeFooter } from './study-practice-footer.tsx';
 import { completedPracticeAttempts, practiceMissedTopics, practiceStep } from './study-practice-results.ts';
+import { practiceCorrectsImmediately } from '../../model/study-practice-options.ts';
+/** F1: justificación de verdadero o falso y preguntas marcadas «no estoy seguro»; se guardan con las respuestas. */
+type PracticeMarks = { justifications: Record<string, string>; unsure: string[] };
 import { clearChatTiming, commitChatTiming, startChatTiming, trackChatTiming } from '../../../../shared/chat-timing.ts';
 export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, folderName, inline = false, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview }: {
   practice: StudyPractice;
@@ -35,6 +38,9 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   const [feedbackError, setFeedbackError] = useState('');
   const [checkError, setCheckError] = useState('');
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [marks, setMarks] = useState<PracticeMarks>(() => ({ justifications: { ...practice.justifications }, unsure: [...(practice.unsureQuestionIds ?? [])] }));
+  const marksRef = useRef(marks);
+  marksRef.current = marks;
   const changed = useRef(false), saving = useRef<Promise<boolean> | null>(null), confirming = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null), heading = useRef<HTMLElement>(null);
   const finished = practice.status === 'FINALIZED', answersRef = useRef(answers);
@@ -42,7 +48,9 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   const answered = (id: string) => Array.isArray(answers[id])
     ? answers[id].length > 0
     : typeof answers[id] === 'string' && !!answers[id].trim();
-  const hasDevelopmentAnswers = practice.questions.some((question) => question.type === 'DEVELOPMENT' && answered(question.id));
+  const justified = (id: string) => !!marks.justifications[id]?.trim();
+  const hasDevelopmentAnswers = practice.questions.some((question) => (question.type === 'DEVELOPMENT' && answered(question.id))
+    || (question.type === 'TRUE_FALSE' && justified(question.id)));
   const feedbackComplete = !!practice.feedback &&
     typeof practice.feedback === 'object' &&
     'status' in practice.feedback &&
@@ -56,7 +64,7 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   useEffect(() => () => clearChatTiming('study.feedback', practice.id), [practice.id]);
   const empty = practice.questions.filter((question) => !answered(question.id)).length, question = practice.questions[index];
   const checked = new Set(practice.confirmedQuestionIds ?? []);
-  const guided = practice.kind === 'QUIZ';
+  const guided = practiceCorrectsImmediately(practice);
   const requiresCheck = guided && !!question && question.type !== 'DEVELOPMENT' && !checked.has(question.id);
   const unchecked = guided && practice.questions.some((item) => item.type !== 'DEVELOPMENT' && !checked.has(item.id));
   const completed = (item: StudyPractice['questions'][number]) => guided && item.type !== 'DEVELOPMENT' ? checked.has(item.id) : answered(item.id);
@@ -85,11 +93,14 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
     setState('Guardando respuestas…');
     const request = async () => {
       try {
-        let value: typeof answers;
+        let value: typeof answers, marked: PracticeMarks;
         do {
           value = answersRef.current;
-          await run('SAVE_ANSWERS', { practiceId: practice.id, answers: value });
-        } while (value !== answersRef.current);
+          marked = marksRef.current;
+          await run('SAVE_ANSWERS', { practiceId: practice.id, answers: value,
+            ...(Object.keys(marked.justifications).length ? { justifications: marked.justifications } : {}),
+            ...(marked.unsure.length ? { unsureQuestionIds: marked.unsure } : {}) });
+        } while (value !== answersRef.current || marked !== marksRef.current);
         changed.current = false;
         onDirtyChange(false);
         setState('Respuestas guardadas');
@@ -112,6 +123,15 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
     };
     answersRef.current = next;
     setAnswers(next);
+    scheduleSave();
+  }
+  function changeMarks(update: (current: PracticeMarks) => PracticeMarks) {
+    const next = update(marksRef.current);
+    marksRef.current = next;
+    setMarks(next);
+    scheduleSave();
+  }
+  function scheduleSave() {
     changed.current = true;
     onDirtyChange(true);
     setState('Guardando respuestas…');
@@ -163,7 +183,7 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
       });
       setState('Práctica guardada');
       setConfirmation(false);
-      if (practice.questions.some((q) => q.type === 'DEVELOPMENT' && answered(q.id)))
+      if (hasDevelopmentAnswers)
         await requestFeedback();
 
     }
@@ -265,7 +285,12 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
             checked: checked.has(question.id),
             heading,
             answers,
-            change
+            change,
+            justification: marks.justifications[question.id] ?? '',
+            unsure: marks.unsure.includes(question.id),
+            onJustification: (value) => changeMarks((current) => ({ ...current, justifications: { ...current.justifications, [question.id]: value } })),
+            onUnsure: (value) => changeMarks((current) => ({ ...current,
+              unsure: value ? [...new Set([...current.unsure, question.id])] : current.unsure.filter((id) => id !== question.id) })),
 
           }))}
         </>)}

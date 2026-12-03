@@ -27,10 +27,16 @@ export function studyGenerationData(
   topicIds: string[],
   questionCount: number,
   difficulty: string,
+  practice: { questionTypes?: string[]; correctionMode?: string } = {},
 ): Record<string, unknown> {
   if (studyGenerationIssue(kind, topicIds)) throw new StudyError('TOPICS_REQUIRED', 400);
   if (kind === 'IMAGE') return { kind, message: message.trim(), topicIds: [], questionCount: 5, difficulty: 'MEDIUM' };
-  return { kind, topicIds, questionCount, difficulty, ...(message.trim() ? { message } : {}) };
+  // La dificultad adaptativa, los tipos y el modo de corrección son sólo de las prácticas (F1).
+  const isPractice = ['QUIZ', 'EXERCISE', 'MOCK_EXAM'].includes(kind);
+  return { kind, topicIds, questionCount, difficulty: !isPractice && difficulty === 'ADAPTIVE' ? 'MEDIUM' : difficulty,
+    ...(isPractice && practice.questionTypes?.length ? { questionTypes: [...practice.questionTypes] } : {}),
+    ...(isPractice && kind !== 'MOCK_EXAM' && practice.correctionMode ? { correctionMode: practice.correctionMode } : {}),
+    ...(message.trim() ? { message } : {}) };
 }
 export function studyAnswerValue(
   type: string,
@@ -39,7 +45,7 @@ export function studyAnswerValue(
   checked: boolean,
 ): string | string[] {
   if (type === 'DEVELOPMENT') return value;
-  if (type === 'SINGLE') return [value];
+  if (type === 'SINGLE' || type === 'TRUE_FALSE') return [value];
   const current = Array.isArray(previous) ? previous : [];
   return checked ? [...new Set([...current, value])] : current.filter((id) => id !== value);
 }

@@ -39,7 +39,26 @@ Las prácticas viven en `study_folders.state` (JSONB): no hace falta migración.
 - **Regresión de F0 corregida.** `study-creation-editor.tsx` pasaba `meta: undefined` a las descargas y rompía `tests/study-ui-audit-regressions.test.mjs`. Esa prueba no estaba en la tanda que corrí para F0.
 - **Pruebas.** Dos casos nuevos en el motor, uno en el esquema y uno de servicio. Se actualizaron las expectativas de la entrada de devolución y de las preferencias.
 
-_Cortes 2 y 3 en curso._
+### Corte 2: panel de herramientas y resolución
+
+- **Servicio.** `SAVE_ANSWERS` con respuestas en forma de objeto (la que usa la web) acepta `justifications` y `unsureQuestionIds` de primer nivel. Si las respuestas vienen como lista, esos campos se rechazan con `INVALID_INPUT`. La política de comandos los permite.
+- **Opciones compartidas (`study-practice-options.ts`).** Tipos de pregunta, dificultades (Inicial, Intermedia, Desafiante, Adaptativa), modo de corrección, cantidades 5/10/15/20, etiquetas de nivel y de tipo de error, y lectura tolerante de `evaluations`.
+- **Panel de herramientas.**
+  - Elige los tipos de pregunta. Sin ninguno elegido, Foxy combina los de siempre.
+  - Elige el modo de corrección. El simulacro muestra una nota: corrige siempre al final.
+  - «Avanzada» pasa a llamarse «Desafiante».
+  - `studyGenerationData` envía tipos y modo sólo en prácticas y convierte Adaptativa en Intermedia para los demás recursos.
+- **Resolución.**
+  - Verdadero o falso suma «Justificá tu elección».
+  - Toda pregunta tiene «No estoy seguro».
+  - El guardado automático incluye justificaciones y marcas.
+  - La corrección al momento sigue `settings.correctionMode`.
+  - Si hay desarrollo o justificaciones, finalizar pide la devolución.
+- **Devolución.** Muestra el nivel, el tipo de error, lo que estuvo bien, lo que faltó, la cita de la fuente y la próxima vez. También muestra la justificación, los criterios y la marca «no estoy seguro». Si hay evaluaciones, oculta el texto orientativo general.
+- **Tamaño.** `study-workspace.tsx` unifica la dificultad, los tipos y el modo en un solo estado, y su línea base queda en 759 líneas.
+- **Pruebas.** Un caso de servicio, uno del panel y `studyGenerationData`, y dos de resolución y devolución.
+
+_Corte 3 (informe) en curso._
 
 ## Comprobaciones
 
@@ -48,6 +67,9 @@ _Cortes 2 y 3 en curso._
   - `npm run lint:boundaries` pasa.
   - Motor, esquema y servicio: 58/58.
   - Tanda amplia de Estudio (exactas de Estudio, frontend de Estudio, motor, esquema, protocolo, runtime y regresiones de UI): 280/280, después de corregir la regresión de F0.
+- Corte 2:
+  - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit` y `npm run lint:boundaries` pasan.
+  - Tanda amplia de Estudio, con servicio, pruebas exactas de práctica y regresiones de UI: 308/308.
 
 ## Límites y omisiones
 
