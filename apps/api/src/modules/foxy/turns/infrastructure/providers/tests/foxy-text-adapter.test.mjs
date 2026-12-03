@@ -74,6 +74,39 @@ test('Foxy teacher requests an exact quiz schema and saves validated options wit
   await assert.rejects(manyKeys.adapter.generate(value), { code: 'INVALID_AI_OUTPUT' });
 });
 
+test('F3: selección múltiple y desarrollo con criterios piden su propio esquema y rechazan otro formato', async () => {
+  const { readFoxyQuiz, foxyQuizRequest } = await import('../../../../../../../../../src/core/domain/foxy/foxy-quiz.ts');
+  const multiple = { objective: 'Reconocer fases.', instructions: 'Marcá todas las correctas.', questions: [{ type: 'MULTIPLE', prompt: '¿Qué ocurre en la mitosis?', options: [
+    { text: 'Se separan cromátidas.', correct: true, feedback: 'Ocurre en anafase.' },
+    { text: 'Se alinean cromosomas.', correct: true, feedback: 'Ocurre en metafase.' },
+    { text: 'Se reduce el número de cromosomas.', correct: false, feedback: 'Eso es propio de la meiosis.' },
+  ] }] };
+  const value = input({ purpose: 'ACTIVITY_IDEAS', message: foxyQuizRequest(1, 'Mitosis', 'MULTIPLE') });
+  const f = await fixture({ response: success(answer({ title: 'Mitosis', quiz: multiple })) });
+  const result = await f.adapter.generate(value);
+  assert.equal(readFoxyQuiz(result.json.markdown).questions[0].options.filter(option => option.correct).length, 2);
+  const generation = f.calls.at(-1)[1];
+  assert.match(generation.config.systemInstruction, /multiple-answer quiz with exactly 1 questions.*two or more are correct/);
+  const item = generation.config.responseJsonSchema.properties.quiz.anyOf[0].properties.questions.items;
+  assert.deepEqual(item.properties.type.enum, ['MULTIPLE']);
+  assert.equal(item.properties.options.minItems, 3);
+
+  const development = { objective: 'Explicar la anafase.', instructions: 'Respondé con tus palabras.', questions: [{ type: 'DEVELOPMENT',
+    prompt: 'Explicá por qué la anafase asegura copias iguales.', options: [], criteria: ['Nombra la separación de cromátidas.', 'Relaciona con la información genética.'] }] };
+  const open = input({ purpose: 'ACTIVITY_IDEAS', message: foxyQuizRequest(1, 'Mitosis', 'DEVELOPMENT') });
+  const g = await fixture({ response: success(answer({ title: 'Mitosis', quiz: development })) });
+  assert.deepEqual(readFoxyQuiz((await g.adapter.generate(open)).json.markdown), development);
+  const devGeneration = g.calls.at(-1)[1];
+  assert.match(devGeneration.config.systemInstruction, /open-answer quiz.*criteria.*Do not write model answers/);
+  assert.equal(devGeneration.config.responseJsonSchema.properties.quiz.anyOf[0].properties.questions.items.properties.criteria.maxItems, 5);
+
+  // Un quiz de opción única no sirve si el docente pidió desarrollo.
+  const single = { ...development, questions: [{ prompt: 'Elegí la fase.', options: [
+    { text: 'Anafase', correct: true, feedback: 'Bien.' }, { text: 'Profase', correct: false, feedback: 'No.' }] }] };
+  const wrong = await fixture({ response: success(answer({ quiz: single })) });
+  await assert.rejects(wrong.adapter.generate(open), { code: 'INVALID_AI_OUTPUT' });
+});
+
 test('new teaching resources receive distinct pedagogical instructions in count and generation', async () => {
   const rules = {
     CHAT: /when asked for a summary.*central idea.*essential relationships.*conditions and exceptions/i,

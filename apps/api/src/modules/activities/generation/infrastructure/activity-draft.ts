@@ -16,9 +16,11 @@ export async function createActivityDraftInTransaction(tx: Transaction, input: {
   const scope = await resolveActivityTopics(tx, input.classroomId, payload, false);
   const id = randomUUID();
   await tx.query(`INSERT INTO activities(id,updated_at,classroom_id,type,title,unit_id,topic_id,instructions_text,
-    attachments_required,allow_late_submissions,evaluation_rubric,objective,teacher_comment,teacher_brief) VALUES($1::uuid,$2,$3::uuid,$4::"ActivityType",$5,$6::uuid,$7::uuid,$8,$9,$10,$11::jsonb,$12,$13,$14) RETURNING id`,
+    attachments_required,allow_late_submissions,evaluation_rubric,objective,teacher_comment,teacher_brief,ai_grading_rubric) VALUES($1::uuid,$2,$3::uuid,$4::"ActivityType",$5,$6::uuid,$7::uuid,$8,$9,$10,$11::jsonb,$12,$13,$14,$15) RETURNING id`,
     id, input.now, input.classroomId, input.type, payload.title, scope.unitId, scope.topics[0]?.id ?? null,
-    payload.instructions, payload.attachmentRequired, payload.allowLate, JSON.stringify(payload.evaluationRubric ?? []), payload.objective ?? null, payload.teacherComment ?? null, payload.teacherBrief ?? null);
+    payload.instructions, payload.attachmentRequired, payload.allowLate, JSON.stringify(payload.evaluationRubric ?? []), payload.objective ?? null, payload.teacherComment ?? null, payload.teacherBrief ?? null,
+    // Teacher-only criteria for AI-assisted grading; empty unless the source carried them (Foxy development questions).
+    payload.aiGradingRubric ?? '');
   await replaceActivityTopics(tx, id, input.classroomId, scope.topics);
   await replaceActivityContent(tx, { id, classroom_id: input.classroomId }, payload);
   return id;

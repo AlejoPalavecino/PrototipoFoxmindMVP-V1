@@ -173,13 +173,14 @@ test('the quiz format radios and the question count have accessible names and dr
   try {
     await view.flush();
     const radios = descendants(view.tree, node => node.type === 'input' && node.props.type === 'radio');
-    assert.equal(radios.length, 3);
+    // F3: opción única, selección múltiple, verdadero o falso, desarrollo con criterios y mixto.
+    assert.equal(radios.length, 5);
     const labels = descendants(view.tree, node => node.type === 'label' && node.props.htmlFor);
     for (const radio of radios) {
       assert.ok(radio.props.id && radio.props.value && radio.props.name, 'each radio has id, value and group name');
       const label = labels.find(node => node.props.htmlFor === radio.props.id);
       assert.ok(label, 'each radio has a label that points at it');
-      assert.match(String(label.props.children), /^(Opción múltiple|Verdadero o falso|Mixto)$/u);
+      assert.match(String(label.props.children), /^(Opción única|Selección múltiple|Verdadero o falso|Desarrollo con criterios|Mixto)$/u);
     }
     assert.equal(descendants(view.tree, node => node.type === 'legend')[0].props.children, 'Formato de preguntas');
     assert.equal(renderToStaticMarkup(view.tree).includes('Trabajo práctico'), false, 'the quiz no longer asks for the activity kind');

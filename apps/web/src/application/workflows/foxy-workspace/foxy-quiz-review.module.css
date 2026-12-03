@@ -17,3 +17,10 @@
 .editor{display:grid;gap:10px;margin-top:16px}
 .editor textarea{display:block;min-height:100px;width:100%;font:inherit;resize:vertical}
 @media(max-width:600px){.option{flex-wrap:wrap;padding:9px}.option>div{flex-basis:100%}}
+.kind{display:inline-block;margin:12px 0 0;border-radius:8px;background:#eef3f8;color:#345166;padding:3px 8px;font-size:12px;font-weight:800}
+.hint{margin:0 0 6px;color:#3e596c}
+.criteria{margin:10px 0;padding:12px 14px;border:1px solid #d4dee8;border-radius:12px;background:#f9fbfd}
+.criteria ul{margin:8px 0;padding-inline-start:20px;line-height:1.55}
+.criteria p{margin:0;color:#3e596c;font-size:13px}
+.answer{display:grid;gap:6px;font-weight:700}
+.answer textarea{display:block;width:100%;font:inherit;resize:vertical}

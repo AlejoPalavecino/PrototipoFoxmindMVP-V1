@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { foxyQuizQuestionKind, type FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { FoxyQuizPreview } from './foxy-quiz-preview';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import styles from './foxy-quiz-review.module.css';
 
@@ -11,14 +12,13 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
   const [index, setIndex] = useState(0);
   const [preview, setPreview] = useState(false);
   const [feedback, setFeedback] = useState<number | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState('');
   const question = quiz.questions[index] ?? quiz.questions[0]!;
+  const kind = foxyQuizQuestionKind(question);
   function showQuestion(next: number) {
     setIndex(next);
     setFeedback(null);
-    setSelected(null);
     setDraft(null);
     setError('');
   }
@@ -54,18 +54,16 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
           <button type="button" disabled={disabled} onClick={() => {setDraft(null);setError('');}}>Cancelar</button>
           <button type="submit" disabled={disabled || !draft.trim()}>Guardar consigna</button>
         </div>
-      </form> : preview ? <fieldset className={styles.options}>
-        <legend>{question.prompt}</legend>
-        {question.options.map((option, position) => <label key={position} className={styles.option}>
-          <input type="radio" name="foxy-quiz-preview" checked={selected === position} onChange={() => { setSelected(position); setFeedback(null); }} />
-          <span>{option.text}</span>
-        </label>)}
-        <button type="button" className="p5-primary" disabled={selected === null || feedback === selected} onClick={() => setFeedback(selected)}>Confirmar respuesta</button>
-        {feedback !== null && <p className={styles.feedback} role="status">{question.options[feedback]?.feedback}</p>}
-      </fieldset> : <>
+      </form> : preview ? <FoxyQuizPreview key={index} question={question} /> : <>
+        {kind !== 'SINGLE' && <p className={styles.kind}>{kind === 'MULTIPLE' ? 'Selección múltiple' : 'Desarrollo con criterios'}</p>}
         <h4>{question.prompt}</h4>
         <button type="button" className="p5-action" disabled={disabled} onClick={() => setDraft(question.prompt)}><FoxmindIcon name="edit" />Editar consigna</button>
-        <ul className={styles.reviewOptions}>
+        {'criteria' in question && <div className={styles.criteria}>
+          <strong>Criterios de corrección</strong>
+          <ul>{question.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+          <p>Se guardan con la actividad para la corrección asistida. Los estudiantes no los ven.</p>
+        </div>}
+        {question.options.length > 0 && <ul className={styles.reviewOptions}>
           {question.options.map((option, position) => <li key={position} className={styles.option}>
             <div><strong>{option.text}</strong>{option.correct && <span className={styles.correct}>Correcta</span>}
               {feedback === position && <p className={styles.feedback} role="status">{option.feedback}</p>}
@@ -75,7 +73,7 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
               {feedback === position ? 'Ocultar devolución' : 'Ver devolución'}
             </button>
           </li>)}
-        </ul>
+        </ul>}
       </>}
     </div>
   </section>;

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { Classroom, Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { EvaluationRubricEditor } from '../../../features/activity-authoring/index.ts';
 import type { FoxyActivityPayload } from '../../../../../../src/core/domain/foxy/foxy-activity-draft.ts';
-import { readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import type { createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
+const criteriaNote = ' Los criterios de desarrollo se guardan con la actividad para la corrección asistida; los estudiantes no los ven.';
 type Runtime = ReturnType<typeof createFoxyWorkspaceRuntime>;
 type Props = {
   initialMode?: 'ACTIVITY' | 'RUBRIC';
@@ -108,7 +109,8 @@ export function FoxyActivityHandoffPanel({
         >
           <p>
             {quiz
-              ? `Se preparará un cuestionario con ${quiz.questions.length} preguntas de opción única. Podés revisar el borrador y asignarlo desde Actividades.`
+              ? `Se preparará un cuestionario con ${foxyQuizComposition(quiz)}.${foxyQuizGradingCriteria(quiz) ? criteriaNote : ''}`
+                + ' Podés revisar el borrador y asignarlo desde Actividades.'
               : mode === 'RUBRIC'
                 ? 'Transcribí o ajustá los criterios del recurso en la rúbrica. Completá el objetivo y las consignas de la actividad.'
                 : 'Se preparará un trabajo práctico con consignas de texto. Podés revisar el borrador y asignarlo desde Actividades.'}

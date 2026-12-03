@@ -4,7 +4,7 @@ import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql
 import type { ActivityDraftWriterPort } from '../../../activities/public.ts';
 import type { createFoxyResourceRepository } from './resource-repository.ts';
 import type { FoxyActor } from '../../application/ports.ts';
-import { foxyQuizActivityQuestions, foxyQuizFence, readFoxyQuiz } from '../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { foxyQuizActivityQuestions, foxyQuizFence, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { taughtClassroomRow } from '../../../classrooms/public.ts';
 const fail = (code: string): never => { throw Object.assign(new Error(code), { code }); };
@@ -30,7 +30,8 @@ export async function prepareFoxyActivity(tx: SqlTransaction, actor: FoxyActor, 
   if ((activityKind === 'QUESTIONNAIRE') !== !!quiz || (!quiz && source.markdown.startsWith(foxyQuizFence))) return fail('INVALID_INPUT');
   const activityId = await createActivityDraftInTransaction(tx, { classroomId: body.classroomId, type: activityKind ?? 'ASSIGNMENT', now: actor.now,
     payload: { ...payload, topicId: payload.topicIds[0]!, attachmentRequired: false, instructionFileIds: [], materialIds: [],
-      questions: quiz ? foxyQuizActivityQuestions(quiz) : [], deadline: null, allowLate: false } });
+      questions: quiz ? foxyQuizActivityQuestions(quiz) : [], deadline: null, allowLate: false,
+      ...(quiz ? { aiGradingRubric: foxyQuizGradingCriteria(quiz) } : {}) } });
   const [updated] = await tx.query<{ revision: bigint }>('UPDATE classrooms SET revision=revision+1,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING revision', body.classroomId);
   const result = { activityId, classroomId: body.classroomId, revision: String(updated!.revision) };
   await tx.query(`INSERT INTO foxy_resource_requests(owner_id,request_id,resource_id,input_hash,result)

@@ -5,8 +5,10 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { foxyQuizBrief, foxyQuizFormat, foxyQuizQuestionCount, foxyQuizRequest, type FoxyQuizFormat } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 
 const quizFormats: { value: FoxyQuizFormat; label: string }[] = [
-  { value: 'CHOICE', label: 'Opción múltiple' },
+  { value: 'CHOICE', label: 'Opción única' },
+  { value: 'MULTIPLE', label: 'Selección múltiple' },
   { value: 'TRUE_FALSE', label: 'Verdadero o falso' },
+  { value: 'DEVELOPMENT', label: 'Desarrollo con criterios' },
   { value: 'MIXED', label: 'Mixto' },
 ];
 
