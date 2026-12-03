@@ -23,7 +23,7 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyActivityHandoffPanel } from './FoxyActivityHandoffPanel';
 import { FoxyQuizReview } from './FoxyQuizReview';
 import { encodeFoxyQuiz, parseFoxyQuiz, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import { FoxyPublicationManagementPanel } from '../../../features/foxy/index.ts';
+import { FoxyMultiSharePanel, FoxyPublicationManagementPanel, textSharePorts } from '../../../features/foxy/index.ts';
 import { foxySurface as styles } from '../../../features/foxy/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
@@ -374,6 +374,12 @@ export function FoxyResourceWorkspace(props: Props) {
                 Preparar para Biblioteca
               </h3>
               <p>La preparación es privada y todavía no es visible para estudiantes.</p>
+              {props.handoffRuntime?.multiShare && resource.resource && !quiz && <details className="foxy-multiShare-open">
+                <summary>Compartir en varias aulas a la vez</summary>
+                <FoxyMultiSharePanel classrooms={classrooms} locked={mutationLocked} onShared={() => void actions.history.refreshList()}
+                  source={resource.dirty || resource.busy || resource.pending || resource.conflict ? null
+                    : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }}
+                  ports={textSharePorts(props.handoffRuntime.multiShare, resource.resource)} /></details>}
               <label htmlFor="foxy-destination">Aula de destino</label>
               <select
                 id="foxy-destination"
@@ -384,13 +390,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 }}
               >
                 <option value="">Elegí un aula</option>
-                {classrooms
-                  .filter(room => room.role === 'teacher' && !room.archived)
-                  .map(room => (
-                    <option key={room.id} value={room.id}>
-                      {room.name}
-                    </option>
-                  ))}
+                {classrooms.filter(room => room.role === 'teacher' && !room.archived).map(room => <option key={room.id} value={room.id}>{room.name}</option>)}
               </select>
               {ui.loadingDestinationId && <p role="status">Cargando aula…</p>}
               <label htmlFor="foxy-publication-title">Título en Biblioteca</label>
@@ -408,13 +408,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 onChange={e => actions.preparation.selectUnit(e.currentTarget.value || null)}
               >
                 <option value="">Material adicional</option>
-                {destination?.units
-                  .filter(unit => unit.id)
-                  .map(unit => (
-                    <option key={unit.id} value={unit.id}>
-                      {unit.name}
-                    </option>
-                  ))}
+                {destination?.units.filter(unit => unit.id).map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
               </select>
               <label htmlFor="foxy-topic">Tema</label>
               <select
@@ -424,13 +418,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 onChange={e => actions.preparation.selectTopic(e.currentTarget.value || null)}
               >
                 <option value="">Sin tema</option>
-                {currentUnit?.topics
-                  .filter(topic => topic.id)
-                  .map(topic => (
-                    <option key={topic.id} value={topic.id}>
-                      {topic.name}
-                    </option>
-                  ))}
+                {currentUnit?.topics.filter(topic => topic.id).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
               </select>
               {preparation.error && <p role="alert">{preparation.error}</p>}
               {preparation.pending ? (

@@ -28,6 +28,7 @@ export const suites = {
     'tests/study-progress-sharing.test.mjs',
     'tests/foxy-quiz-types.test.mjs',
     'tests/foxy-teacher-material.test.mjs',
+    'tests/foxy-multi-share.test.mjs',
     'tests/study-folder-sharing-wizard.test.mjs',
     'tests/teacher-support-shared-study.test.mjs',
     'tests/ai-quota-simulation.test.mjs',

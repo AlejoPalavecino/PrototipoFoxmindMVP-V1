@@ -57,7 +57,7 @@
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
-      "fileLines": 844
+      "fileLines": 832
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx": {
       "lineLength": 331,
@@ -197,7 +197,7 @@
       "lineLength": 226
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace-runtime.ts": {
-      "lineLength": 249
+      "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
       "fileLines": 935

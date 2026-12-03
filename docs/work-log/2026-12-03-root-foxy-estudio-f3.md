@@ -67,6 +67,22 @@ Tres cortes, cada uno con su commit:
   - el lector y las descargas de Foxy llevan la etiqueta del formato en la cabecera (`documentKind`).
 - **Documentación:** `docs/engineering/ai/foxy.md` y la especificación funcional.
 
+### Corte 3a: compartir un texto en varias aulas con revisión final (D3)
+
+- **Orquestación** (`apps/web/src/features/foxy/publication/foxy-multi-share.ts`):
+  - `shareRows` arma una fila por aula, sin aulas repetidas, con título y un tope de 20;
+  - `prepareShareRows` prepara cada aula con el pedido de siempre y consulta hasta que el PDF está listo (45 consultas, cada 2 s);
+  - `confirmShareRows` confirma cada aula lista con su revisión;
+  - cada fila guarda sus identidades de pedido. Un corte de red reintenta el mismo pedido; un conflicto o un fallo al preparar generan uno nuevo;
+  - `textSharePorts` y `visualSharePorts` adaptan los pedidos de textos y de visuales.
+- **Panel** (`foxy-multi-share-panel.tsx`):
+  - elige aulas activas con su unidad y su tema;
+  - la revisión final lista cada aula, unidad, tema y estado, y exige marcar «Revisé las aulas, las unidades y los temas»;
+  - si la creación cambia, la revisión se descarta;
+  - se abre desde «Compartir en varias aulas a la vez» dentro de Llevar a Biblioteca, para textos guardados que no son quiz.
+- **Runtime:** `multiShare` expone `loadClassroom`, `inspect`, `confirm`, `prepareText` y `prepareVisual`, sin pedidos nuevos a la API.
+- **Tamaño:** `FoxyResourceWorkspace.tsx` bajó de 844 a 832 líneas al compactar los `<option>`. La línea base se redujo.
+
 ## Comprobaciones
 
 ### Corte 1
@@ -90,6 +106,17 @@ Tres cortes, cada uno con su commit:
 - **Prueba actualizada:** `foxy-exact-tools.test.mjs` ahora espera la línea de formato por defecto en el pedido del apunte.
 - **En verde:** `tsc` web, `api:build`, `lint:boundaries`, `docs:check`, `complexity-guard` y `audit-complete-suite`.
 - **Barrido de Foxy y Actividades:** 761 pruebas en verde. Los 322 fallos son los mismos del corte 1: Docker, `initdb` y las tres suites que ya fallan en la base. Esta vez no hubo cancelaciones en `foxy-text-adapter`.
+
+### Corte 3a
+
+- **Prueba nueva:** `tests/foxy-multi-share.test.mjs` (6 pruebas). Queda registrada en el inventario, las rutas y `ci-suites`. Cubre:
+  - la preparación por aula sin confirmar antes de la revisión;
+  - los fallos parciales y su reintento sin duplicar;
+  - el reintento de la confirmación con el mismo pedido, y el conflicto;
+  - los límites;
+  - el panel completo: elegir aulas, unidad y tema, revisión final y compartir.
+- **En verde:** `tsc` web, `lint:boundaries` (con la línea base reducida), `complexity-guard` y `audit-complete-suite`.
+- **Barrido de Foxy y Actividades, más las pruebas de `apps/web/src/features/foxy`:** 1102 pruebas en verde. Tres pruebas del panel de creaciones fallaban porque su runtime falso no tiene `multiShare`; el panel ahora se muestra sólo si el runtime lo trae. El resto de los fallos son los de entorno ya conocidos.
 
 ## Límites y omisiones
 

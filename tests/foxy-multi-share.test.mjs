@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
+
+const share = loadTsModule('apps/web/src/features/foxy/publication/foxy-multi-share.ts');
+const ids = { a: 'a1111111-1111-4111-8111-111111111111', b: 'b2222222-2222-4222-8222-222222222222', c: 'c3333333-3333-4333-8333-333333333333' };
+const target = (key, extra = {}) => ({ classroomId: ids[key], classroomName: `Aula ${key.toUpperCase()}`, title: 'Refracción',
+  unitId: null, unitName: null, topicId: null, topicName: null, ...extra });
+let counter = 0;
+const uuid = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`;
+
+function server({ failPrepare = [], published = [], slow = [], conflict = [], dropConfirm = [] } = {}) {
+  const calls = [], pubs = new Map();
+  const pubId = classroomId => `p${classroomId.slice(1)}`;
+  return { calls, ports: {
+    uuid, wait: async () => {},
+    prepare: async (t, requestId) => {
+      calls.push(['prepare', t.classroomId, requestId]);
+      if (failPrepare.includes(t.classroomId)) { failPrepare.splice(failPrepare.indexOf(t.classroomId), 1); throw Object.assign(new Error('x'), { code: 'SERVICE_UNAVAILABLE' }); }
+      const id = pubId(t.classroomId);
+      const state = published.includes(t.classroomId) ? 'PUBLISHED' : 'PREPARING';
+      pubs.set(id, { polls: slow.includes(t.classroomId) ? 2 : 0, state });
+      return { publication: { id, resourceId: 'r', resourceRevision: '3', classroomId: t.classroomId, unitId: t.unitId, topicId: t.topicId, title: t.title, state, revision: '1' } };
+    },
+    inspect: async id => {
+      calls.push(['inspect', id]);
+      const pub = pubs.get(id);
+      const state = pub.state === 'PUBLISHED' ? 'PUBLISHED' : pub.polls-- > 0 ? 'PREPARING' : 'READY';
+      return { publication: { id, state, revision: state === 'READY' ? '2' : '1', classroomId: 'x' }, classroomRevision: '7', classroomArchived: false, errorCode: null };
+    },
+    confirm: async (id, input) => {
+      calls.push(['confirm', id, input]);
+      if (conflict.includes(id)) throw Object.assign(new Error('x'), { code: 'CONFLICT', status: 409 });
+      if (dropConfirm.includes(id)) { dropConfirm.splice(dropConfirm.indexOf(id), 1); throw Object.assign(new Error('x'), { code: 'SERVICE_UNAVAILABLE' }); }
+      return { publicationId: id, materialId: `m-${id}`, publicationRevision: '3', classroomRevision: '8' };
+    },
+  } };
+}
+const signal = () => new AbortController().signal;
+
+test('D3: cada aula se prepara por separado y queda lista para la revisión final; nada se confirma antes', async () => {
+  const s = server({ slow: [ids.b] });
+  const rows = share.shareRows([target('a', { unitId: 'u', unitName: 'Luz' }), target('b')], uuid);
+  const seen = [];
+  const prepared = await share.prepareShareRows(rows, s.ports, signal(), row => seen.push([row.classroomName, row.state]));
+  assert.deepEqual(prepared.map(row => [row.state, row.publicationRevision, row.classroomRevision]), [['READY', '2', '7'], ['READY', '2', '7']]);
+  assert.ok(seen.some(([name, state]) => name === 'Aula B' && state === 'PREPARING'));
+  assert.equal(s.calls.filter(call => call[0] === 'confirm').length, 0);
+  assert.equal(s.calls.filter(call => call[0] === 'inspect' && call[1] === `p${ids.b.slice(1)}`).length, 3);
+  const confirmed = await share.confirmShareRows(prepared, s.ports, signal(), () => {});
+  assert.deepEqual(confirmed.map(row => row.state), ['PUBLISHED', 'PUBLISHED']);
+  assert.deepEqual(s.calls.filter(call => call[0] === 'confirm')[0][2], { requestId: rows[0].confirmRequestId, publicationRevision: '2', classroomRevision: '7', confirm: true });
+});
+
+test('D3: un aula que falla no frena a las demás y se reintenta sin duplicar las que ya están', async () => {
+  const s = server({ failPrepare: [ids.b], published: [ids.c] });
+  const rows = share.shareRows([target('a'), target('b'), target('c')], uuid);
+  const first = await share.prepareShareRows(rows, s.ports, signal(), () => {});
+  assert.deepEqual(first.map(row => row.state), ['READY', 'FAILED', 'ALREADY_PUBLISHED']);
+  assert.match(first[1].error, /Podés reintentarla/);
+  assert.notEqual(first[1].prepareRequestId, rows[1].prepareRequestId);
+  const second = await share.prepareShareRows(first, s.ports, signal(), () => {});
+  assert.deepEqual(second.map(row => row.state), ['READY', 'READY', 'ALREADY_PUBLISHED']);
+  assert.deepEqual(s.calls.filter(call => call[0] === 'prepare').map(call => call[1]), [ids.a, ids.b, ids.c, ids.b]);
+});
+
+test('D3: un corte al confirmar reintenta el mismo pedido; un conflicto pide preparar de nuevo esa aula', async () => {
+  const pa = `p${ids.a.slice(1)}`, pb = `p${ids.b.slice(1)}`;
+  const s = server({ dropConfirm: [pa], conflict: [pb] });
+  const prepared = await share.prepareShareRows(share.shareRows([target('a'), target('b')], uuid), s.ports, signal(), () => {});
+  const first = await share.confirmShareRows(prepared, s.ports, signal(), () => {});
+  assert.deepEqual(first.map(row => row.state), ['READY', 'FAILED']);
+  assert.match(first[1].error, /Volvé a preparar/);
+  const second = await share.confirmShareRows(first, s.ports, signal(), () => {});
+  assert.equal(second[0].state, 'PUBLISHED');
+  const confirms = s.calls.filter(call => call[0] === 'confirm' && call[1] === pa);
+  assert.equal(confirms.length, 2);
+  assert.equal(confirms[0][2].requestId, confirms[1][2].requestId);
+});
+
+test('D3: no se repite un aula, se exige título y hay un tope de aulas', () => {
+  assert.throws(() => share.shareRows([target('a'), target('a')]));
+  assert.throws(() => share.shareRows([target('a', { title: ' ' })]));
+  assert.throws(() => share.shareRows([]));
+  assert.throws(() => share.shareRows(Array.from({ length: share.multiShareLimit + 1 }, (_, index) => ({ ...target('a'), classroomId: `${index}` }))));
+  const ports = share.textSharePorts({ loadClassroom: async () => ({}), inspect: async () => ({}), confirm: async () => ({}),
+    prepareText: async (id, input) => ({ publication: { id, input } }) }, { id: 'res', revision: '4' });
+  return ports.prepare(target('a', { unitId: 'u' }), 'req', signal()).then(result => assert.deepEqual(result.publication, { id: 'res',
+    input: { requestId: 'req', resourceRevision: '4', classroomId: ids.a, title: 'Refracción', unitId: 'u', topicId: null } }));
+});
+
+const rooms = [{ id: ids.a, name: 'Física 4°A', role: 'teacher', archived: false }, { id: ids.b, name: 'Física 4°B', role: 'teacher', archived: false },
+  { id: ids.c, name: 'Vieja', role: 'teacher', archived: true }];
+const detail = id => ({ id, units: [{ id: `u-${id}`, name: 'Luz', topics: [{ id: `t-${id}`, name: 'Refracción' }] }] });
+
+test('D3: el panel elige aulas con unidad y tema, y la revisión final lista cada aula antes de compartir', async () => {
+  const s = server();
+  const ports = { ...s.ports, loadClassroom: async id => detail(id) };
+  const { FoxyMultiSharePanel } = componentWithPorts('apps/web/src/features/foxy/publication/foxy-multi-share-panel.tsx', {});
+  const shared = [];
+  const view = hookView(FoxyMultiSharePanel, { source: { key: 'r:3', title: 'Refracción' }, classrooms: rooms, ports, onShared: rows => shared.push(rows) });
+  try {
+    await view.flush();
+    const boxes = () => descendants(view.tree, node => node.type === 'input' && node.props.type === 'checkbox');
+    assert.equal(boxes().length, 2, 'las aulas archivadas no se ofrecen');
+    boxes()[0].props.onChange({ currentTarget: { checked: true } }); await view.flush();
+    boxes()[1].props.onChange({ currentTarget: { checked: true } }); await view.flush(); await view.flush();
+    const unit = descendants(view.tree, node => node.type === 'select' && node.props['aria-label'] === 'Unidad en Física 4°A')[0];
+    unit.props.onChange({ currentTarget: { value: `u-${ids.a}` } }); await view.flush();
+    descendants(view.tree, node => node.type === 'select' && node.props['aria-label'] === 'Tema en Física 4°A')[0].props.onChange({ currentTarget: { value: `t-${ids.a}` } });
+    await view.flush();
+    const prepare = descendants(view.tree, node => node.type === 'button' && /Preparar para 2 aulas/.test(String(node.props.children)))[0];
+    prepare.props.onClick(); await view.flush(); await view.flush();
+    const html = renderToStaticMarkup(view.tree);
+    assert.match(html, /Revisión final/);
+    assert.match(html, /Física 4°A.*Luz · Refracción.*Lista para compartir/s);
+    assert.match(html, /Física 4°B.*Material adicional · Sin tema/s);
+    const go = () => descendants(view.tree, node => node.type === 'button' && /Compartir en Biblioteca de 2 aulas/.test(String(node.props.children)))[0];
+    assert.equal(go().props.disabled, true, 'sin la revisión marcada no se comparte');
+    descendants(view.tree, node => node.type === 'input' && node.props.type === 'checkbox')[0].props.onChange({ currentTarget: { checked: true } });
+    await view.flush();
+    go().props.onClick(); await view.flush(); await view.flush();
+    assert.equal(s.calls.filter(call => call[0] === 'confirm').length, 2);
+    assert.deepEqual(shared[0].map(row => row.state), ['PUBLISHED', 'PUBLISHED']);
+    assert.match(renderToStaticMarkup(view.tree), /Compartida/);
+  } finally { view.close(); }
+});
+
+test('D3: con cambios sin guardar no se prepara', () => {
+  const { FoxyMultiSharePanel } = loadTsModule('apps/web/src/features/foxy/publication/foxy-multi-share-panel.tsx');
+  const html = renderToStaticMarkup(createElement(FoxyMultiSharePanel, { source: null, classrooms: rooms, ports: {} }));
+  assert.match(html, /Guardá los cambios antes de compartir/);
+});

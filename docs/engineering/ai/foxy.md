@@ -41,7 +41,7 @@ El recurso textual separa lectura, **Editar** y **Llevar a Biblioteca**. Descarg
 
 El pedido lleva el formato en una línea («Formato: selección múltiple.»). Gemini recibe un esquema por formato y la respuesta se rechaza si alguna pregunta no es del tipo pedido. Los quizzes guardados antes de F3 no tienen tipo por pregunta y se leen como opción única. Las instrucciones de los tres formatos anteriores no cambiaron, por eso el perfil sigue siendo `foxy-chat-v8`. La propuesta abre dentro de Foxy y ofrece revisión docente, edición de la consigna, consulta de fuentes y vista estudiante de prueba. **Preparar en Actividades** abre la revisión del destino y crea un borrador de cuestionario privado a partir de la revisión guardada. Las preguntas pasan al cuestionario con los tipos del editor: opción única con puntaje exacto, selección múltiple con puntaje parcial y desarrollo sin opciones. Los criterios de desarrollo se guardan en la guía de corrección asistida de la actividad (`ai_grading_rubric`, hasta 5000 caracteres); los estudiantes no la ven. Un quiz cuyos criterios no entran en ese límite se rechaza al generarlo. Un trabajo práctico se guarda como borrador de trabajo práctico. La asignación al grupo requiere una acción explícita en Actividades. El borrador del quiz con clave se mantiene en Foxy y se lleva al aula como cuestionario.
 
-**Preparar un apunte** usa el pedido del docente para ajustar destinatario, profundidad, vocabulario y ejemplos. La instrucción pide explicar la relación central, conservar los matices de las fuentes autorizadas y señalar como ilustrativo cualquier ejemplo inventado. Las referencias a lo que el docente o el grupo dijo, nombró o hizo requieren respaldo explícito en el pedido o una fuente autorizada. En contexto de aula, la evidencia insuficiente lleva al aviso habitual. El pedido original queda en el chat y las instrucciones editoriales quedan fuera del apunte para el grupo. Desde **Abrir creación** podés entrar a **Editar**, cambiar el título y el contenido, y pulsar **Guardar cambios**.
+**Preparar un apunte** usa el pedido del docente para ajustar destinatario, profundidad, vocabulario y ejemplos. La instrucción pide explicar la relación central, conservar los matices de las fuentes autorizadas y señalar como ilustrativo cualquier ejemplo inventado. Las referencias a lo que el docente o el grupo dijo, nombró o hizo requieren respaldo explícito en el pedido o una fuente autorizada. En contexto de aula, la evidencia insuficiente lleva al aviso habitual. El pedido original queda en el chat y las instrucciones editoriales quedan fuera del apunte para el grupo. Desde **Abrir creación** podés entrar a **Editar**, cambiar el título y el contenido, y pulsar **Guardar cambios**. Los cambios se guardan en la creación privada y aparecen al volver a abrirla.
 
 Desde F3 (3 de diciembre de 2026), el formulario de **Preparar un apunte** pide el formato del material: **Apunte**, **Material teórico por secciones**, **Guía de lectura** o **Ficha**.
 - El pedido empieza con una línea como «Formato del material: guía de lectura.». El chat la muestra como etiqueta («Material · Guía de lectura») seguida del texto del docente.
@@ -49,7 +49,7 @@ Desde F3 (3 de diciembre de 2026), el formulario de **Preparar un apunte** pide 
 - El documento se valida con `parseFoxMindDocument` y la guía de redacción. Si la incumple se rechaza (`INVALID_AI_OUTPUT`), igual que el apunte de Mi Estudio. Se guarda como Markdown canónico y el título del recurso es el del documento.
 - El lector y las descargas PDF y Word de Foxy usan la plantilla FoxMind, con la etiqueta del formato en la cabecera («Guía teórica», «Guía de lectura», «Ficha de repaso»).
 - Un pedido sin esa línea (los anteriores a F3, o un apunte pedido desde el chat) sigue devolviendo Markdown libre. Por eso las instrucciones existentes no cambian y el perfil sigue siendo `foxy-chat-v8`.
-- El PDF que se publica en Biblioteca todavía usa el renderizador del servidor (`foxy-pdf-v2`), sin la plantilla FoxMind. Los cambios se guardan en la creación privada y aparecen al volver a abrirla.
+- El PDF que se publica en Biblioteca todavía usa el renderizador del servidor (`foxy-pdf-v2`), sin la plantilla FoxMind.
 
 Un turno de texto recién confirmado en la base despierta al procesador. Al terminar un turno, Foxy vuelve a tomar trabajo de inmediato si hay capacidad. PostgreSQL aplica el límite global compartido y un turno activo por docente. Una comprobación de respaldo cada segundo permite detectar trabajo persistido o capacidad liberada por otro proceso de IA. Sin turnos pendientes ni vencidos, la comprobación evita tomar el bloqueo global. [Validación de concurrencia](../../work-log/2026-11-12-root-foxy-turn-dispatch.md).
 
@@ -78,6 +78,17 @@ Ambos catálogos exigen docente verificado y aislamiento por propietario; no gen
 ## Publicar material
 
 Seleccionar aula, unidad/tema y título → preparar PDF o recurso visual → revisar disponibilidad/vista previa → Revisar publicación → confirmar que se revisó → Publicar en Biblioteca. Preparación y confirmación tienen revisiones e identidades distintas. Una vista previa privada no se vuelve accesible para estudiantes antes de publicar.
+
+**Compartir en varias aulas a la vez** (F3, D3, 3 de diciembre de 2026) está dentro de Llevar a Biblioteca para textos guardados; los quizzes siguen yendo a Actividades.
+- El docente elige las aulas activas (hasta 20) y, para cada una, la unidad y el tema. El título es el mismo para todas.
+- **Preparar** pide la preparación de siempre, aula por aula (`POST /resources/:id/publications`), y consulta cada publicación hasta que su PDF queda listo.
+- La **Revisión final** lista cada aula con su unidad, su tema y su estado. Nada se comparte hasta marcar «Revisé las aulas, las unidades y los temas» y pulsar **Compartir**.
+- **Compartir** confirma cada aula con su revisión (`POST /publications/:id/confirm`). Un aula que falla no frena a las demás:
+  - si se corta la conexión, se reintenta con el mismo pedido;
+  - si hay un conflicto, esa aula vuelve a prepararse con un pedido nuevo;
+  - un aula que ya tenía publicada esa revisión aparece como «Ya estaba compartida».
+- Si la creación cambia mientras tanto, la revisión final se descarta.
+- La orquestación vive en el navegador (`foxy-multi-share.ts`). Cada aula conserva su publicación, su recibo y su gestión de versiones como antes.
 
 Las nuevas preparaciones de texto usan el PDF etiquetado v2. Incluyen título, idioma y orden de lectura para encabezados, párrafos y listas. La exportación privada a Word conserva encabezados, listas, colores y énfasis editables. Ambos PDF y Word interpretan un conjunto acotado de expresiones matemáticas frecuentes.
 

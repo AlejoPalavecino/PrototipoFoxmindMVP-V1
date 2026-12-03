@@ -150,7 +150,11 @@ export function createFoxyWorkspaceRuntime(options: Options) {
     if (closed) return; closed = true; abort.abort(); classrooms = []; contextClassrooms = []; classroomsError = null;
     activityHandoff.dispose(); chat.dispose(); visual?.dispose(); visualEditor.dispose(); visualPublication.dispose(); resourceBase.dispose(); preparation.dispose(); history.dispose(); confirmation.dispose(); management.dispose();
   }
+  // F3 (D3): los mismos pedidos de preparación y confirmación, aula por aula.
+  const multiShare = { loadClassroom: loadDetail, inspect: client.inspectPublication, confirm: client.confirmPublication,
+    prepareText: client.preparePublication, prepareVisual: client.prepareVisualPublication };
   const publicationFileUrl = (id: string, mode: 'preview' | 'download') => closed ? '' : client.publicationFileUrl(id, mode);
-  return { getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication, assetFileUrl: client.assetFileUrl, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,
+  return { multiShare,
+    getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication, assetFileUrl: client.assetFileUrl, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,
     init() { if (closed) return Promise.resolve(); if (!initialized) initialized = Promise.resolve().then(async () => { if (!closed) await Promise.all([chat.init(), reloadClassrooms()]); }); return initialized; }, dispose };
 }
