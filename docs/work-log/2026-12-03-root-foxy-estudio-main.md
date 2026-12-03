@@ -34,7 +34,11 @@ La suite de CI encontró dos reglas de F3 en `apps/web/src/features/foxy/styles/
 
 - Lo integrado está verificado localmente sin base de datos; no se probó con la app levantada.
 - No hubo despliegue ni proveedor real. La calibración S0 sigue pendiente.
-- La rama `claude/exciting-ptolemy-7fjliu` se conserva; queda igual que `main`.
+- **Ramas:** el usuario pidió borrar `claude/exciting-ptolemy-7fjliu` y dejar `main` como única. La copia local se borró, pero el entorno de la sesión no permite borrar ramas en GitHub: `git push --delete` no tuvo efecto y la API respondió 403. Las ramas remotas quedan para borrar desde GitHub:
+  - `claude/exciting-ptolemy-7fjliu`: igual que `main`;
+  - `ccr-9af7730d-b67ekz`: ya integrada en `main`;
+  - `ccr-58fa0542-ykzmhj`: un commit de documentación sin integrar, con el PR 33 abierto;
+  - `claude/audit-backend-security-a863ab`, `claude/audit-database-fd9d93`, `claude/audit-frontend-71cf98` y `claude/audit-web-headers-3443a0`: del 27 de noviembre, con más de mil commits que no están en `main` por contenido. No se revisó si su trabajo ya llegó a `main` por otra vía.
 
 ## Primer paso pendiente
 
