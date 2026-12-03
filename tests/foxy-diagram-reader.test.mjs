@@ -1,0 +1,183 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {componentWithPorts} from './foxmind-3d-flows-loader.test.mjs';
+import {hookView} from './agenda-ui-helpers.test.mjs';
+import {diagramSamples} from './helpers/diagram-samples.mjs';
+import {checkPractice, diagramPractice, practiceSize} from '../src/core/domain/foxy/diagram-practice.ts';
+
+// F4 corte 2: lector por tipo, «Ponete a prueba» y Presentar.
+const reader = componentWithPorts('apps/shared-ui/typed-diagram.tsx', {});
+const {InteractiveDiagram} = componentWithPorts('apps/shared-ui/interactive-diagram.tsx', {});
+
+/** Expande los componentes sin estado del lector, como lo haría React. */
+const stateless = new Set(['DiagramCanvas', 'Hit', 'Lines', 'Practice', 'DiagramDetail', 'NodeDetail']);
+function expand(node) {
+ if (Array.isArray(node)) return node.flatMap(expand);
+ if (!React.isValidElement(node)) return [];
+ if (stateless.has(node.type?.name)) return expand(node.type(node.props));
+ return [node, ...expand(node.props.children)];
+}
+const find = (tree, predicate) => expand(tree).filter(predicate);
+/** Sin expandir: para leer las props que recibe el dibujo. */
+function raw(node, predicate) {
+ if (Array.isArray(node)) return node.flatMap(value => raw(value, predicate));
+ if (!React.isValidElement(node)) return [];
+ return [...(predicate(node) ? [node] : []), ...raw(node.props.children, predicate)];
+}
+const text = node => renderToStaticMarkup(node);
+const byLabel = (tree, label) => find(tree, n => n.props?.['aria-label'] === label)[0];
+const button = (tree, label) => find(tree, n => n.type === 'button' && text(n).includes(label))[0];
+
+test('practice hides a deterministic third of the nodes and grades by text', () => {
+ const diagram = diagramSamples.TREE;
+ const first = diagramPractice(diagram, 0);
+ assert.deepEqual(diagramPractice(diagram, 0), first);
+ assert.equal(first.slots.length, practiceSize(diagram));
+ assert.equal(first.slots.length, 2);
+ assert.deepEqual(first.bank, [...first.bank].sort((a, b) => a.localeCompare(b, 'es')));
+ assert.deepEqual(new Set(first.bank), new Set(first.slots.map(slot => slot.answer)));
+ assert.ok(first.slots.every((slot, index, all) => !index || all[index - 1].node < slot.node));
+ const rounds = new Set([0, 1, 2, 3, 4, 5].map(round => JSON.stringify(diagramPractice(diagram, round).slots)));
+ assert.ok(rounds.size > 1, 'otra ronda cambia los casilleros');
+ const answers = first.slots.map(slot => slot.answer);
+ assert.deepEqual(checkPractice(first, answers), {correct: [true, true], score: 2, complete: true});
+ assert.deepEqual(checkPractice(first, [` ${answers[0].toUpperCase()} `]), {correct: [true, false], score: 1, complete: false});
+ assert.equal(practiceSize({...diagramSamples.CONCEPT_MAP, nodes: diagramSamples.CONCEPT_MAP.nodes.slice(0, 2)}), 1);
+});
+
+test('comparison practice hides table cells, not columns', () => {
+ const practice = diagramPractice(diagramSamples.COMPARISON, 0);
+ assert.equal(practice.slots.length, 1);
+ const [slot] = practice.slots;
+ assert.equal(slot.node, undefined);
+ assert.equal(diagramSamples.COMPARISON.criteria[slot.row].values[slot.column], slot.answer);
+ assert.equal(practiceSize({...diagramSamples.COMPARISON, criteria: []}), 0);
+});
+
+test('every catalog type draws its own figure and v2 keeps the classic reader', () => {
+ for (const [type, diagram] of Object.entries(diagramSamples)) {
+  const html = renderToStaticMarkup(React.createElement(InteractiveDiagram, {diagram}));
+  assert.match(html, /<svg/, type);
+  assert.match(html, /Explorar/, type);
+  assert.match(html, /Ponete a prueba/, type);
+  assert.doesNotMatch(html, /Presentar/, `${type}: el estudiante no presenta`);
+  for (const node of diagram.nodes) assert.ok(html.includes(node.label.split(' ')[0]), `${type}: ${node.label}`);
+ }
+ const timeline = renderToStaticMarkup(React.createElement(InteractiveDiagram, {diagram: diagramSamples.TIMELINE}));
+ assert.match(timeline, /1810/);
+ assert.match(timeline, /Hecho 1 de 3/);
+ const table = renderToStaticMarkup(React.createElement(InteractiveDiagram, {diagram: diagramSamples.COMPARISON}));
+ assert.match(table, /Criterio 1 de 2/);
+ assert.match(table, /Tiene, de celulosa/);
+ const v2 = {...diagramSamples.CONCEPT_MAP, schemaVersion: 'foxy-diagram-v2'};
+ delete v2.type;
+ const classic = renderToStaticMarkup(React.createElement(InteractiveDiagram, {diagram: v2}));
+ assert.match(classic, /Mapa de conceptos/);
+ assert.doesNotMatch(classic, /<svg[^>]*role="group"/);
+ assert.match(renderToStaticMarkup(React.createElement(InteractiveDiagram, {diagram: diagramSamples.TREE, teacher: true})), /Presentar/);
+});
+
+test('explore shows explanation, example and source, relations and comparison rows', async () => {
+ const view = hookView(reader.TypedDiagram, {diagram: diagramSamples.CONCEPT_MAP});
+ try {
+  await view.flush();
+  const caption = () => text(find(view.tree, n => n.props?.['aria-live'] === 'polite')[0]);
+  assert.match(caption(), /Concepto 1 de 4/);
+  assert.match(caption(), /La luz del Sol/);
+  assert.match(caption(), /Fuente: Apunte de óptica/);
+  const node = byLabel(view.tree, 'Refracción');
+  assert.equal(node.props.role, 'button');
+  assert.equal(node.props.tabIndex, 0);
+  let prevented = false;
+  node.props.onKeyDown({key: 'Enter', preventDefault() { prevented = true; }});
+  await view.flush();
+  assert.ok(prevented);
+  assert.equal(byLabel(view.tree, 'Refracción').props['aria-pressed'], true);
+  assert.match(caption(), /Refracción: explicación breve/);
+  assert.doesNotMatch(caption(), /Fuente/);
+  byLabel(view.tree, 'Refracción: explica → Lentes').props.onClick();
+  await view.flush();
+  assert.match(caption(), /Relación/);
+  assert.match(caption(), /Refracción → Lentes/);
+  assert.match(caption(), /Por qué explica/);
+ } finally { view.close(); }
+ const table = hookView(reader.TypedDiagram, {diagram: diagramSamples.COMPARISON});
+ try {
+  await table.flush();
+  byLabel(table.tree, 'Cloroplastos').props.onClick();
+  await table.flush();
+  const caption = text(find(table.tree, n => n.props?.['aria-live'] === 'polite')[0]);
+  assert.match(caption, /Clave para distinguirlas/);
+  assert.match(caption, /Célula vegetal.*Sí, hace fotosíntesis/s);
+ } finally { table.close(); }
+});
+
+test('practice masks the slots, checks the picks and starts another round', async () => {
+ const diagram = diagramSamples.TREE, view = hookView(reader.TypedDiagram, {diagram});
+ try {
+  await view.flush();
+  const radio = label => find(view.tree, n => n.props?.role === 'radio' && text(n).includes(label))[0];
+  radio('Ponete a prueba').props.onClick();
+  await view.flush();
+  assert.equal(radio('Ponete a prueba').props['aria-checked'], true);
+  const practice = diagramPractice(diagram, 0);
+  for (const slot of practice.slots) assert.equal(byLabel(view.tree, diagram.nodes[slot.node].label), undefined, 'el nodo oculto no se nombra');
+  assert.match(text(find(view.tree, n => n.type === 'svg')[0]), /\? 1/);
+  assert.equal(button(view.tree, 'Comprobar').props.disabled, true);
+  const selects = () => find(view.tree, n => n.type === 'select');
+  assert.equal(selects().length, practice.slots.length);
+  selects()[0].props.onChange({target: {value: practice.slots[0].answer}});
+  selects()[1].props.onChange({target: {value: practice.slots[0].answer}});
+  await view.flush();
+  const form = find(view.tree, n => n.type === 'form')[0];
+  form.props.onSubmit({preventDefault() {}});
+  await view.flush();
+  const html = text(find(view.tree, n => n.type === 'form')[0]);
+  assert.match(html, /Acertaste 1 de 2/);
+  assert.match(html, /Correcto/);
+  assert.match(html, new RegExp(`Era: ${practice.slots[1].answer}`));
+  button(view.tree, 'Otra ronda').props.onClick();
+  await view.flush();
+  assert.doesNotMatch(text(find(view.tree, n => n.type === 'form')[0]), /Acertaste/);
+  assert.equal(selects()[0].props.value, '');
+ } finally { view.close(); }
+});
+
+test('presenting steps through nodes with the keyboard and reveals only what was shown', async () => {
+ const diagram = diagramSamples.PROCESS, closed = [];
+ const view = hookView(reader.DiagramPresentation, {diagram, onClose: () => closed.push(true)});
+ try {
+  await view.flush();
+  const stage = () => find(view.tree, n => n.props?.['aria-roledescription'] === 'presentación')[0];
+  const canvas = () => raw(view.tree, n => n.type?.name === 'DiagramCanvas')[0];
+  assert.match(text(stage()), /Paso 1 de 4/);
+  assert.equal(canvas().props.shown('node', 0), true);
+  assert.equal(canvas().props.shown('node', 1), false);
+  const key = name => stage().props.onKeyDown({key: name, target: {}, preventDefault() {}});
+  key('ArrowRight'); await view.flush();
+  key('ArrowRight'); await view.flush();
+  assert.match(text(stage()), /Paso 3 de 4/);
+  assert.match(text(stage()), /Estómago: explicación breve/);
+  key('ArrowLeft'); await view.flush();
+  assert.match(text(stage()), /Paso 2 de 4/);
+  key('End'); await view.flush();
+  assert.equal(canvas().props.shown('node', 3), true);
+  assert.equal(button(view.tree, 'Siguiente').props.disabled, true);
+  key('ArrowRight'); await view.flush();
+  assert.match(text(stage()), /Paso 4 de 4/);
+  key('Home'); await view.flush();
+  assert.match(text(stage()), /Paso 1 de 4/);
+  button(view.tree, 'Salir de la presentación').props.onClick();
+  assert.equal(closed.length, 1);
+ } finally { view.close(); }
+ const table = hookView(reader.DiagramPresentation, {diagram: diagramSamples.COMPARISON, onClose() {}});
+ try {
+  await table.flush();
+  const canvas = raw(table.tree, n => n.type?.name === 'DiagramCanvas')[0];
+  assert.equal(canvas.props.shown('row', 0), true);
+  assert.equal(canvas.props.shown('row', 1), false);
+  assert.match(text(table.tree), /Criterio 1 de 2/);
+ } finally { table.close(); }
+});

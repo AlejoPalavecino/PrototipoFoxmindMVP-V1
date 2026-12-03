@@ -43,6 +43,14 @@ Los esquemas v1 y v2 guardados se siguen leyendo igual.
   - el pedido queda en la conversación y el reintento usa el mismo tipo;
   - el motor pide v3 con el catálogo. Sin tipo pedido, un v2 todavía se acepta.
 
+### Corte 2: lector por tipo, «Ponete a prueba» y Presentar
+
+- **Lector** (`apps/shared-ui/typed-diagram.tsx` y `typed-diagram-canvas.tsx`): `InteractiveDiagram` deriva los v3 al dibujo SVG con la geometría de `diagram-layout.ts`, la misma del PNG. Los v1 y v2 siguen con el lector anterior, ahora `ClassicDiagram`. Lo usan el lector docente y el de Mi Estudio sin cambios en ellos.
+  - **Explorar:** cajas, etiquetas de flechas y filas del cuadro son botones del SVG, con foco, Enter y espacio. El detalle muestra explicación, ejemplo y fuente; en un cuadro, la fila completa.
+  - **Ponete a prueba** (`src/core/domain/foxy/diagram-practice.ts`): oculta cerca de un tercio de los nodos, entre uno y cuatro, o celdas en un cuadro. El banco no repite opciones y va en orden alfabético. Se comprueba por texto y «Otra ronda» elige otros casilleros. La elección es determinista; no guarda resultados.
+  - **Presentar** (sólo docente): diálogo a pantalla completa, paso a paso. Lo no mostrado queda como un contorno. Flechas, Re Pág/Av Pág, Inicio y Fin; botón de pantalla completa si el navegador la ofrece.
+- La pregunta de repaso del esquema sigue debajo; para el estudiante se llama «Pregunta de repaso», porque «Ponete a prueba» es ahora el modo.
+
 ## Comprobaciones
 
 ### Corte 1
@@ -66,6 +74,14 @@ Los esquemas v1 y v2 guardados se siguen leyendo igual.
 - **Barridos:**
   - Foxy: 1096 pruebas en verde. Sin fallas nuevas frente al cierre de F3, después de ajustar `foxy-visual-workspace.test.mjs`.
   - Mi Estudio: 285 pruebas en verde y las mismas 9 fallas que la base sin cambios (`git stash -u`), todas de entorno.
+
+### Corte 2
+
+- **Prueba nueva:** `tests/foxy-diagram-reader.test.mjs` (6 pruebas), registrada en el inventario, las rutas y `ci-suites`. Cubre la práctica determinista y su corrección, el cuadro, el dibujo de los siete tipos y el lector clásico de v2, Explorar con teclado, la práctica completa y la presentación con teclado.
+- **Prueba ajustada:** `foxy-exact-visual-reader.test.mjs` monta `ClassicDiagram`, porque `InteractiveDiagram` ahora sólo deriva.
+- **Revisión visual** en Chromium, de escritorio y a 390 px: se limitó el ancho al tamaño natural del dibujo, para que un esquema chico no se agrande de más, y se fijó un ancho mínimo con desplazamiento horizontal, para que en el celular el texto se lea. No se probó en la aplicación levantada.
+- **En verde:** `tsc` web, `api:build`, `lint:boundaries`, `complexity-guard`, `audit-complete-suite` y las pruebas de los lectores.
+- **Barrido de Mi Estudio:** 285 en verde y las mismas 9 fallas de entorno de la base.
 
 ## Límites y omisiones
 

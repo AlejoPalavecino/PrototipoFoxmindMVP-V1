@@ -35,6 +35,10 @@ El chat conserva accesos separados a **Historial / Herramientas / Creaciones**. 
   - Cada nodo puede sumar un ejemplo y el nombre del material del que sale. FoxMind no verifica ese nombre contra las fuentes.
 - Los trabajos fijados en el perfil v3 siguen generando `foxy-diagram-v2`. Los esquemas v1 y v2 guardados se leen igual.
 - El PNG del servidor dibuja cada tipo con la geometría compartida de `diagram-layout.ts`; el productor sigue siendo `foxy-diagram-png-v1`, porque la base lo restringe por nombre.
+- El lector (`apps/shared-ui/typed-diagram.tsx`) dibuja los v3 con esa misma geometría, en ambos roles. Los v1 y v2 conservan su lector anterior.
+  - **Explorar:** cada caja, flecha o fila del cuadro se elige con el mouse o el teclado y muestra su explicación, el ejemplo y la fuente.
+  - **Ponete a prueba:** se ocultan cerca de un tercio de los nodos, entre uno y cuatro; en un cuadro, celdas. Se completan desde un banco y se comprueban. La elección es determinista por esquema y ronda (`diagram-practice.ts`); «Otra ronda» cambia los casilleros. No guarda resultados.
+  - **Presentar** (sólo docente): pantalla completa, paso a paso, con las flechas del teclado, Inicio y Fin. En un cuadro avanza por filas.
 
 Los avisos de información insuficiente permanecen en la conversación y no aparecen como creaciones. El proveedor debe dejar markdown/referencias vacíos y explicar lo faltante en missingInformation; la respuesta completa exige contenido y missingInformation vacío. El parser conserva validación estricta de esas reglas y de las referencias seleccionadas.
 

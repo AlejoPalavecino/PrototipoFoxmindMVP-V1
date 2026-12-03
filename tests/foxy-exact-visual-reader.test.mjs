@@ -30,12 +30,12 @@ test('visual reader never exposes stale, revoked or foreign preview links',()=>{
 });
 
 test('generated concepts and arrows reveal their own explanation and reset the challenge answer', async () => {
- const {InteractiveDiagram} = componentWithPorts('apps/shared-ui/interactive-diagram.tsx',{});
+ const {ClassicDiagram} = componentWithPorts('apps/shared-ui/interactive-diagram.tsx',{});
  const diagram={title:'Agua',description:'Ciclo',direction:'LEFT_RIGHT',schemaVersion:'foxy-diagram-v2',
   nodes:[{id:'liquid',label:'Agua líquida',explanation:'Ocupa el recipiente.'},{id:'gas',label:'Vapor',explanation:'Se dispersa en el aire.'}],
   edges:[{from:'liquid',to:'gas',label:'se evapora',explanation:'Pasa del estado líquido al gaseoso.'}],
   challenge:{question:'¿Cómo se llama el cambio?',answer:'Evaporación.'}};
- const view=hookView(InteractiveDiagram,{diagram});
+ const view=hookView(ClassicDiagram,{diagram});
  try {
   await view.flush();
   const button=label=>descendants(view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes(label))[0];

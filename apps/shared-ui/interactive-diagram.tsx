@@ -3,6 +3,7 @@ import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { FoxmindIcon } from './FoxmindIcon';
 import { Dialog } from './feedback';
 import styles from './interactive-diagram.module.css';
+import { DiagramChallenge, TypedDiagram } from './typed-diagram';
 
 type Selection = { kind: 'node' | 'edge'; index: number };
 
@@ -49,7 +50,25 @@ export function VisualCreationCover({ title, label, description, image, action }
   </div>;
 }
 
-export function InteractiveDiagram({ diagram, teacher = false }: {
+/** v1 y v2 conservan su lector; v3 se dibuja según su tipo (F4). */
+export function InteractiveDiagram({ diagram, teacher = false, toolbar }: {
+  diagram: FoxyDiagram;
+  teacher?: boolean;
+  toolbar?: ReactNode;
+}) {
+  return diagram.schemaVersion === 'foxy-diagram-v3' ? <TypedReader diagram={diagram} teacher={teacher} toolbar={toolbar} />
+    : <ClassicDiagram diagram={diagram} teacher={teacher} />;
+}
+
+function TypedReader({ diagram, teacher, toolbar }: { diagram: FoxyDiagram; teacher: boolean; toolbar?: ReactNode }) {
+  const [revealed, setRevealed] = useState(false);
+  return <TypedDiagram diagram={diagram} teacher={teacher} toolbar={toolbar} challenge={diagram.challenge &&
+    <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)}
+      className={styles.challenge} revealClass={styles.reveal} secondaryClass={styles.secondary} />} />;
+}
+
+/** Lector de v1 y v2. */
+export function ClassicDiagram({ diagram, teacher = false }: {
   diagram: FoxyDiagram;
   teacher?: boolean;
 }) {
