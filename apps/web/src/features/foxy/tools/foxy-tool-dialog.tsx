@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { foxyQuizBrief, foxyQuizFormat, foxyQuizQuestionCount, foxyQuizRequest, type FoxyQuizFormat } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { foxyMaterialBrief, foxyMaterialFormat, foxyMaterialRequest, teacherMaterialFormats, teacherMaterialLabels, type TeacherMaterialFormat } from '../../../../../../src/core/domain/foxy/foxy-material.ts';
 
 const quizFormats: { value: FoxyQuizFormat; label: string }[] = [
   { value: 'CHOICE', label: 'Opción única' },
@@ -28,8 +29,11 @@ export function FoxyToolDialog({ title, contextName, materialCount, topics, init
   const activity = /^Crear (una )?actividad$/iu.test(title);
   const initialCount = activity ? foxyQuizQuestionCount(initialBrief) : null;
   const uid = useId();
+  // F3: «Preparar un apunte» elige el formato del material, que Foxy devuelve con el formato FoxMind.
+  const material = title === 'Preparar un apunte';
+  const [materialFormat, setMaterialFormat] = useState<TeacherMaterialFormat>(() => foxyMaterialFormat(initialBrief) ?? 'apunte');
   const [brief,setBrief]=useState(() => initialCount ? foxyQuizBrief(initialBrief) : activity && initialBrief.endsWith(assignmentInstructions)
-    ? initialBrief.slice(0, -assignmentInstructions.length).trimEnd() : initialBrief);
+    ? initialBrief.slice(0, -assignmentInstructions.length).trimEnd() : material ? foxyMaterialBrief(initialBrief) : initialBrief);
   const [selected,setSelected]=useState(initialTopicIds ?? topics.map(topic=>topic.id)),[localError,setLocalError]=useState(''),[submitting,setSubmitting]=useState(false);
   // Quiz and assignment are separate tools: the entry decides the kind, so the form never asks «Trabajo práctico | Quiz».
   const quiz = activity && (initialCount !== null || initialQuiz);
@@ -41,6 +45,7 @@ export function FoxyToolDialog({ title, contextName, materialCount, topics, init
     setSubmitting(true);setLocalError('');
     const request = quiz ? foxyQuizRequest(questionCount, brief.trim(), format)
       : activity ? `${brief.trim()}\n\n${assignmentInstructions}`
+      : material ? foxyMaterialRequest(materialFormat, brief.trim())
       : brief.trim();
     try{if(await onPrepare(request,selected))onClose();else setLocalError('No pudimos iniciar la propuesta. Tu idea sigue acá; volvé a intentar.');}
     catch{setLocalError('No pudimos iniciar la propuesta. Tu idea sigue acá; volvé a intentar.');}
@@ -73,6 +78,15 @@ export function FoxyToolDialog({ title, contextName, materialCount, topics, init
         </div>
       </div>
     </>}
+    {material && <fieldset className="parity-foxy-choiceGroup parity-foxy-formatGroup" disabled={submitting}>
+      <legend>Formato del material</legend>
+      <div className="parity-foxy-seg">
+        {teacherMaterialFormats.map(item => <span key={item}>
+          <input type="radio" id={`${uid}-${item}`} name={`${uid}-material`} value={item} checked={materialFormat === item} onChange={() => setMaterialFormat(item)} />
+          <label htmlFor={`${uid}-${item}`}>{teacherMaterialLabels[item]}</label>
+        </span>)}
+      </div>
+    </fieldset>}
     <label>¿Qué te gustaría preparar?<textarea autoFocus rows={inline ? 3 : 5} maxLength={1500} disabled={submitting} value={brief} onChange={event=>{setBrief(event.target.value);setLocalError('');}} placeholder={example}/></label>
     <button type="button" className="parity-foxy-example" onClick={()=>setBrief(example)}><FoxmindIcon name="spark"/>Usar una idea para empezar</button>
     {topics.length>0&&<fieldset className="parity-foxy-choiceGroup"><legend>Temas que querés incluir</legend><div>{topics.map(topic=><label key={topic.id}><input type="checkbox" checked={selected.includes(topic.id)} onChange={()=>setSelected(values=>values.includes(topic.id)?values.filter(id=>id!==topic.id):[...values,topic.id])}/>{topic.name}</label>)}</div></fieldset>}

@@ -6,7 +6,8 @@ import type { AiTextClient } from '../../../../../platform/ai/text-client.ts';
 import { injectedTextClient, textClientCompatibilityView } from '../../../../../platform/ai/sdk-text-compat.ts';
 import type { AiConfiguration } from '../../../../../platform/ai/configuration.ts';
 import { AiError } from '../../../../../platform/ai/errors.ts';
-import { foxyMessages, foxyInstructionFor, foxyResponseSchema, foxyQuizInstruction, foxyQuizResponseSchema } from './foxy-prompt.ts';
+import { foxyMessages, foxyInstructionFor, foxyMaterialResponseSchema, foxyResponseSchema, foxyQuizInstruction, foxyQuizResponseSchema } from './foxy-prompt.ts';
+import { foxyMaterialFormat, foxyMaterialInstruction } from '../../../../../../../../src/core/domain/foxy/foxy-material.ts';
 import { foxyQuizFormat, foxyQuizQuestionCount } from '../../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { foxyResponse } from './foxy-response.ts';
 import { createFoxyStreamPreview } from './foxy-stream-preview.ts';
@@ -66,11 +67,12 @@ export class GeminiFoxyTextAdapter {
   const streaming = eligible(input) && this.executionProvider === 'gemini';
   const quizCount = input.purpose === 'ACTIVITY_IDEAS' ? foxyQuizQuestionCount(input.message) : null;
   const quizFormat = foxyQuizFormat(input.message);
+  const material = input.purpose === 'STUDY_MATERIAL' ? foxyMaterialFormat(input.message) : null;
   return { key: input, signal: input.signal, request: () => {
    validate(input);
    const instruction = foxyInstructionFor(input.purpose, this.promptVersion);
-   return { system: quizCount ? `${instruction}\n\n${foxyQuizInstruction(quizCount, quizFormat)}` : instruction,
-    messages: foxyMessages(input), schema: quizCount ? foxyQuizResponseSchema(quizCount, quizFormat) : streaming ? streamingSchema : foxyResponseSchema,
+   return { system: quizCount ? `${instruction}\n\n${foxyQuizInstruction(quizCount, quizFormat)}` : material ? `${instruction}\n\n${foxyMaterialInstruction(material)}` : instruction,
+    messages: foxyMessages(input), schema: quizCount ? foxyQuizResponseSchema(quizCount, quizFormat) : material ? foxyMaterialResponseSchema : streaming ? streamingSchema : foxyResponseSchema,
     // Conversational replies favour a fast first answer; resources keep the model's default reasoning.
     ...(input.purpose === 'CHAT' ? { tuning: { thinking: 'low' as const } } : {}) };
   }, ...(streaming && publish ? { preview: createFoxyStreamPreview(publish) } : {}) };

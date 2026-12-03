@@ -34,7 +34,7 @@ type Props = {
   history: NonNullable<RuntimeState['history']>;
   confirmation: NonNullable<RuntimeState['confirmation']>;
   management?: RuntimeState['management'];
-  creationLabel?: string;
+  creationLabel?: string; /** F3: «Guía de lectura», «Ficha de repaso»… for teacher material in the FoxMind format. */ documentKind?: string;
   illustrations?: readonly DocumentIllustration[];
   panel?: boolean;
   onOpenQuizSources?: () => void;
@@ -269,7 +269,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 />
               ) : (
                 <DocumentReader
-                  title={resource.resource.title}
+                  title={resource.resource.title} {...(props.documentKind ? { meta: { kindLabel: props.documentKind } } : {})}
                   markdown={markdown}
                   illustrations={props.illustrations}
                 />
@@ -686,7 +686,7 @@ export function FoxyResourceWorkspace(props: Props) {
               <DocumentDownloads
                 title={resource.resource.title}
                 markdown={markdown}
-                kind={props.creationLabel ?? 'Recurso de enseñanza'}
+                kind={props.documentKind ?? props.creationLabel ?? 'Recurso de enseñanza'}
                 illustrations={props.illustrations}
                 availableIllustrations={props.availableIllustrations}
               />

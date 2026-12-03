@@ -20,6 +20,7 @@ import type { FoxyCreation } from '../../../features/foxy/api.ts';
 import { FoxyWorkspace, renderFoxySourceReport } from '../../../features/foxy/index.ts';
 import { FoxyResourceWorkspace } from './FoxyResourceWorkspace';
 import { readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
+import { foxyMaterialFormat, teacherMaterialKindLabel } from '../../../../../../src/core/domain/foxy/foxy-material.ts';
 import { FoxyVisualWorkspace } from '../../../features/foxy/index.ts';
 import { FoxyVisualPublicationPanel, FoxyVisualReaderDialog } from '../../../features/foxy/index.ts';
 
@@ -213,6 +214,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const sourceTurnId=state.resource?.resource?.sourceTurnId;
   const resourceKind=sourceTurnId?(state.chat?.turns?.find(turn=>turn.id===sourceTurnId)?.purpose??catalog?.state.creations.items.find(item=>item.turnId===sourceTurnId)?.kind):undefined;
   const resourceLabels:Record<string,string>={STUDY_MATERIAL:'Preparar un apunte',REVIEW:'Preparar un apunte',SUMMARY:'Preparar un apunte',NOTE:'Preparar un apunte',LESSON_PLAN:'Planificar una clase',PLAN:'Planificar una clase',RUBRIC:'Pensar una rúbrica',ACTIVITY_IDEAS:'Crear una actividad',ACTIVITY:'Crear una actividad'};
+  const materialFormat=sourceTurnId?foxyMaterialFormat(state.chat?.turns?.find(turn=>turn.id===sourceTurnId)?.message??''):null;
   const inlineQuiz = !!readFoxyQuiz(state.resource?.resource?.markdown ?? '');
   const quizConversationId = state.resource?.resource?.conversationId;
   const openQuizSources = inlineQuiz && sourceTurnId && quizConversationId ? () => {
@@ -224,6 +226,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const resourceWorkspace = state.resource && (state.resource.status !== 'closed' || ui.openingResource) &&
     state.preparation && state.history && state.confirmation && <FoxyResourceWorkspace
       resource={state.resource} creationLabel={resourceKind?resourceLabels[resourceKind]:undefined} preparation={state.preparation}
+      {...(materialFormat ? { documentKind: teacherMaterialKindLabel(materialFormat) } : {})}
       history={state.history} confirmation={state.confirmation} management={state.management} panel onOpenQuizSources={openQuizSources}
       availableIllustrations={[...resourceImages].map(([id, caption]) => ({url:runtime.assetFileUrl(id,'preview'),caption}))}
       classrooms={state.classrooms} ui={ui} actions={actions} handoffRuntime={runtime} handoffState={state.activityHandoff}

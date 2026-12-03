@@ -14,7 +14,8 @@ test('tool setup does not send an empty brief and preserves it after a rejected 
     form().props.onSubmit({preventDefault(){}});await view.flush();assert.deepEqual(sent,[]);
     descendants(view.tree,n=>n.type==='textarea')[0].props.onChange({target:{value:'Explicar la luz'}});await view.flush();
     form().props.onSubmit({preventDefault(){}});await view.flush();
-    assert.deepEqual(sent,[['Explicar la luz',['topic']]]);assert.deepEqual(closed,[]);
+    // F3: el apunte lleva el formato elegido (por defecto, apunte).
+    assert.deepEqual(sent,[['Formato del material: apunte.\nExplicar la luz',['topic']]]);assert.deepEqual(closed,[]);
     assert.equal(descendants(view.tree,n=>n.type==='textarea')[0].props.value,'Explicar la luz');
   }finally{view.close();}
 });

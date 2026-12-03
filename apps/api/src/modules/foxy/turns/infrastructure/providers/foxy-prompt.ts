@@ -1,4 +1,5 @@
 import type { AiPart, AiTextRequest } from '../../../../../platform/ai/text-contract.ts';
+import { foxMindDocumentSchemaV1 } from '../../../../../../../../src/core/domain/documents/foxmind-document.ts';
 import { sdkTextContents } from '../../../../../platform/ai/sdk-text-compat.ts';
 import type { Content } from '@google/genai';
 import type { FoxyTextInput } from '../../../../../../../../src/core/domain/foxy/text.ts';
@@ -92,6 +93,10 @@ export const foxyResponseSchema = { type: 'object', additionalProperties: false,
       required: ['sourceKey', 'documentKey', 'page'], properties: { sourceKey: str,
         documentKey: { anyOf: [{ type: 'string' }, { type: 'null' }] }, page: { anyOf: [{ type: 'integer' }, { type: 'null' }] } } } },
     warnings: { type: 'array', items: str }, missingInformation: { type: 'array', items: str } } };
+
+/** F3: material teórico docente; el documento FoxMind reemplaza al Markdown, que queda vacío. */
+export const foxyMaterialResponseSchema = { ...foxyResponseSchema, required: [...foxyResponseSchema.required, 'document'],
+  properties: { ...foxyResponseSchema.properties, document: { anyOf: [foxMindDocumentSchemaV1, { type: 'null' }] } } };
 
 export function foxyQuizResponseSchema(count: number, format: FoxyQuizFormat = 'CHOICE') {
   const option = { type: 'object', additionalProperties: false, required: ['text', 'correct', 'feedback'],

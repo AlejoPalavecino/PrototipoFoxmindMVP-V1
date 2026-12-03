@@ -6,6 +6,9 @@ import { type FoxyTextInput, type FoxyTextResponse } from '../../../../../../../
 import { AiError } from '../../../../../platform/ai/errors.ts';
 
 import { resourceMarkdown } from '../../../../../../../../src/core/domain/documents/provider-markdown.ts';
+import { foxMindDocumentToMarkdown, parseFoxMindDocument } from '../../../../../../../../src/core/domain/documents/foxmind-document.ts';
+import { foxMindWritingIssues } from '../../../../../../../../src/core/domain/documents/writing-guide.ts';
+import { foxyMaterialFormat } from '../../../../../../../../src/core/domain/foxy/foxy-material.ts';
 import { arrangeFoxyQuizOptions, encodeFoxyQuiz, foxyQuizFormat, parseFoxyQuiz } from '../../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 
 function text(value: unknown, max: number, empty = false): string {
@@ -31,14 +34,26 @@ function reference(value: unknown, input: FoxyTextInput): FoxyTextResponse['refe
     || doc.pageCount === null || v.page < 1 || v.page > doc.pageCount))) throw new Error();
   return { sourceKey: v.sourceKey, documentKey: v.documentKey, page: v.page as number | null };
 }
+/** F3: el material teórico docente llega como documento FoxMind; incumplir la guía de redacción lo rechaza. */
+function materialMarkdown(document: unknown): { title: string; markdown: string } {
+  const parsed = parseFoxMindDocument(document);
+  if (!parsed.ok || foxMindWritingIssues(parsed.document).length) throw new Error();
+  return { title: text(parsed.document.title, 200), markdown: text(foxMindDocumentToMarkdown(parsed.document), 50000) };
+}
+export const foxyMaterialRequested = (input: FoxyTextInput) => input.purpose === 'STUDY_MATERIAL' && foxyMaterialFormat(input.message) !== null;
+
 function parse(value: unknown, input: FoxyTextInput, quizCount: number | null): FoxyTextResponse {
+  const material = foxyMaterialRequested(input);
   const v = strictObject(value, ['schemaVersion', 'status', 'title', 'markdown', 'references', 'warnings', 'missingInformation',
-    ...(quizCount ? ['quiz'] : [])]);
+    ...(quizCount ? ['quiz'] : []), ...(material ? ['document'] : [])]);
   if (v.schemaVersion !== 'foxy-text-response-v1' || (v.status !== 'READY' && v.status !== 'INSUFFICIENT_CONTENT')) throw new Error();
-  const title = text(v.title, 200);
-  const raw = text(v.markdown, 50000, v.status === 'INSUFFICIENT_CONTENT');
-  const markdown = quizCount && v.status === 'READY' ? text(encodeFoxyQuiz(arrangeFoxyQuizOptions(parseFoxyQuiz(v.quiz, quizCount, foxyQuizFormat(input.message)))), 50000)
-    : input.purpose === 'CHAT' ? raw : resourceMarkdown(raw);
+  const document = material && v.status === 'READY' ? materialMarkdown(v.document) : null;
+  if (material && v.status === 'INSUFFICIENT_CONTENT' && v.document !== null) throw new Error();
+  const title = document?.title ?? text(v.title, 200);
+  const raw = text(v.markdown, 50000, v.status === 'INSUFFICIENT_CONTENT' || material);
+  const markdown = document ? document.markdown
+    : quizCount && v.status === 'READY' ? text(encodeFoxyQuiz(arrangeFoxyQuizOptions(parseFoxyQuiz(v.quiz, quizCount, foxyQuizFormat(input.message)))), 50000)
+    : input.purpose === 'CHAT' || material ? raw : resourceMarkdown(raw);
   if (quizCount && v.status === 'INSUFFICIENT_CONTENT' && v.quiz !== null) throw new Error();
   if (v.status === 'READY' && !markdown.trim()) throw new Error();
   const references = list(v.references, 100, item => reference(item, input));

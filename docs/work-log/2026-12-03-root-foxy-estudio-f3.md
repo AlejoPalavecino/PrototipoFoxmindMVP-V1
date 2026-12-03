@@ -48,6 +48,25 @@ Tres cortes, cada uno con su commit:
   - la etiqueta del pedido en la conversación incluye los formatos nuevos.
 - **Documentación:** `docs/engineering/ai/foxy.md` y la especificación funcional.
 
+### Corte 2: material teórico docente con el formato FoxMind
+
+- **Dominio** (`src/core/domain/foxy/foxy-material.ts`):
+  - formatos `apunte`, `guia-teorica`, `guia-lectura` y `ficha`, con las etiquetas del formulario y las de la cabecera de Mi Estudio;
+  - la línea «Formato del material: …» al principio del pedido, y su lectura;
+  - una instrucción por formato, sumada a `foxMindDocumentInstructions`.
+- **Proveedor:**
+  - con la línea de formato, el adaptador agrega la instrucción y pide `foxyMaterialResponseSchema` (el esquema de Foxy más `document`);
+  - `foxy-response.ts` valida el documento con `parseFoxMindDocument` y `foxMindWritingIssues`, y rechaza el que incumple la guía;
+  - guarda el Markdown canónico, con el título del documento como título del recurso;
+  - en `INSUFFICIENT_CONTENT`, `document` es `null`;
+  - sin la línea de formato nada cambia, por eso no hay perfil nuevo.
+- **Web:**
+  - «Preparar un apunte» suma el grupo «Formato del material», que por defecto es Apunte;
+  - al reabrir un pedido, se recupera el formato;
+  - el chat muestra «Material · …» y el texto del docente;
+  - el lector y las descargas de Foxy llevan la etiqueta del formato en la cabecera (`documentKind`).
+- **Documentación:** `docs/engineering/ai/foxy.md` y la especificación funcional.
+
 ## Comprobaciones
 
 ### Corte 1
@@ -64,6 +83,13 @@ Tres cortes, cada uno con su commit:
   - los de Docker o `initdb` son del entorno;
   - `activity-ai-budget`, `activity-ai-lifecycle` y `activity-ai-source-limits` fallan igual en la base;
   - `foxy-text-adapter.test.mjs` cancela a veces sus cinco últimas pruebas («Promise resolution is still pending»). Pasa igual en la base sin estos cambios: de tres corridas, falló en las tres. La causa es el plazo de la prueba de cancelación.
+
+### Corte 2
+
+- **Prueba nueva:** `tests/foxy-teacher-material.test.mjs` (4 pruebas). Queda registrada en el inventario, las rutas y `ci-suites`.
+- **Prueba actualizada:** `foxy-exact-tools.test.mjs` ahora espera la línea de formato por defecto en el pedido del apunte.
+- **En verde:** `tsc` web, `api:build`, `lint:boundaries`, `docs:check`, `complexity-guard` y `audit-complete-suite`.
+- **Barrido de Foxy y Actividades:** 761 pruebas en verde. Los 322 fallos son los mismos del corte 1: Docker, `initdb` y las tres suites que ya fallan en la base. Esta vez no hubo cancelaciones en `foxy-text-adapter`.
 
 ## Límites y omisiones
 
