@@ -36,7 +36,7 @@ Los esquemas v1 y v2 guardados se siguen leyendo igual.
   - perfil `foxy-diagram-provider-v4`; el v3 queda como histórico y sigue generando v2;
   - el tipo viaja en la primera línea del pedido; el adaptador arma la guía con ese tipo y rechaza un esquema de otro tipo;
   - el formulario de Imágenes y esquemas suma «Tipo de esquema» con una pista por tipo;
-  - el PNG del servidor dibuja cada tipo (`diagram-renderer-typed.ts`). El productor sigue siendo `foxy-diagram-png-v1`: la base lo restringe por nombre y cambiarlo exigiría una migración.
+  - el PNG del servidor dibuja cada tipo (`diagram-renderer-typed.ts`, que el corte 3 pasó a `src/core/domain/foxy/diagram-svg.ts`). El productor sigue siendo `foxy-diagram-png-v1`: la base lo restringe por nombre y cambiarlo exigiría una migración.
 - **Estudiante:**
   - Conectar ideas suma «Tipo de esquema» en el panel de la herramienta;
   - `GENERATE` acepta `diagramType` sólo para `OUTLINE` y lo rechaza antes de reservar cuota si no es válido;
@@ -50,6 +50,16 @@ Los esquemas v1 y v2 guardados se siguen leyendo igual.
   - **Ponete a prueba** (`src/core/domain/foxy/diagram-practice.ts`): oculta cerca de un tercio de los nodos, entre uno y cuatro, o celdas en un cuadro. El banco no repite opciones y va en orden alfabético. Se comprueba por texto y «Otra ronda» elige otros casilleros. La elección es determinista; no guarda resultados.
   - **Presentar** (sólo docente): diálogo a pantalla completa, paso a paso. Lo no mostrado queda como un contorno. Flechas, Re Pág/Av Pág, Inicio y Fin; botón de pantalla completa si el navegador la ofrece.
 - La pregunta de repaso del esquema sigue debajo; para el estudiante se llama «Pregunta de repaso», porque «Ponete a prueba» es ahora el modo.
+
+### Corte 3: exportación como imagen y PDF
+
+- **Dibujo compartido:** el SVG de los v3 pasó de la API a `src/core/domain/foxy/diagram-svg.ts`. Lo rasterizan el servidor, para el PNG guardado, y el navegador, para exportar. `diagramExportSize` da un ancho entre 900 y 1600 px según el dibujo y el alto justo.
+- **Texto del esquema** (`src/core/domain/foxy/diagram-text.ts`): tipo y descripción, filas del cuadro, cada nodo con su fecha, ejemplo y fuente, las relaciones y la pregunta de repaso. Quita marcas de formato del texto generado.
+- **Descargas** (`apps/shared-ui/diagram-export.ts`), en la barra del lector de ambos roles:
+  - «Descargar imagen»: PNG dibujado en el navegador;
+  - «Descargar PDF»: primera hoja con la figura, apaisada si es más ancha que alta, y después el texto con la plantilla de los PDF privados (`document-pdf.ts`);
+  - el módulo se carga sólo al pedir la descarga; un fallo muestra un aviso y deja reintentar.
+- El docente conserva además «Descargar archivo visual», el PNG guardado del servidor.
 
 ## Comprobaciones
 
@@ -83,10 +93,28 @@ Los esquemas v1 y v2 guardados se siguen leyendo igual.
 - **En verde:** `tsc` web, `api:build`, `lint:boundaries`, `complexity-guard`, `audit-complete-suite` y las pruebas de los lectores.
 - **Barrido de Mi Estudio:** 285 en verde y las mismas 9 fallas de entorno de la base.
 
+### Corte 3
+
+- **Pruebas nuevas** en `tests/foxy-diagram-reader.test.mjs` (ahora 9): el texto exportado de un mapa, un cuadro y una línea de tiempo, sin marcas; el tamaño de exportación de los siete tipos; los botones en ambos roles con el módulo de exportación simulado, incluido el aviso de fallo.
+- **Prueba en Chromium:** con un empaquetado mínimo del módulo y las fuentes y el logo de `apps/web/public/foxmind`, se descargaron el PNG de un mapa y de una línea de tiempo y el PDF de un mapa y de un cuadro. Se miraron las imágenes y las hojas del PDF. No se probó en la aplicación levantada.
+- **PNG del servidor:** las pruebas del dibujo, del diseño largo y del trabajador de visuales siguen en verde con el dibujo movido al dominio. La prueba del repositorio de recursos privados necesita Docker y no corrió.
+- **En verde:** `tsc` web, `api:build`, `lint:boundaries`, `docs:check`, `complexity-guard`, `audit-complete-suite` y las pruebas de los lectores.
+
 ## Límites y omisiones
 
-_En curso._
+- **Fuente de cada nodo:** es el nombre que da el modelo. FoxMind no lo verifica contra los materiales elegidos.
+- **Productor del PNG:** sigue siendo `foxy-diagram-png-v1`, aunque dibuje los tipos nuevos, porque la base lo restringe por nombre. Distinguirlo exigiría una migración.
+- **Biblioteca:** el esquema publicado sigue siendo el PNG del servidor. La propuesta pide que el estudiante lo explore en Biblioteca y lo guarde en su carpeta vinculada; no se hizo en F4.
+- **Esquemas v1 y v2:** conservan su lector, sin «Ponete a prueba», Presentar ni exportación desde el navegador. El docente los sigue descargando como PNG del servidor.
+- **«Ponete a prueba»** no guarda resultados ni alimenta el Mapa de temas.
+- **Presentar** es sólo del docente.
+- **Tipografía:** el ancho del texto se estima por caracteres. Con otra fuente, una etiqueta puede quedar más angosta o más ancha que su caja, aunque no se superpone con otra.
+- **Sin Docker en esta sesión:** no corrieron las suites owned-db ni la prueba del repositorio de recursos privados. F4 no cambia SQL.
+- **Sin la aplicación levantada:** el lector y las descargas se miraron en Chromium fuera de la aplicación.
+- **Inestable:** `foxy-text-adapter.test.mjs` cancela a veces sus últimas cinco pruebas, también en la base.
+- **Calibración S0** con `scripts/consumo-cuota-por-capacidad.sql`: sigue pendiente, como decidió el usuario.
+- No hubo despliegue, proveedor real ni integración en `main`.
 
 ## Primer paso pendiente
 
-_En curso._
+Con Docker, correr `npm run api:build` y las suites owned-db de Foxy, Mi Estudio y Actividades, incluidas las pendientes de F3. Después, levantar la app con `local:up`, generar un esquema de cada tipo en ambos roles y probar Explorar, «Ponete a prueba», Presentar y las descargas. Luego, la integración en `main` con la confirmación del usuario.

@@ -1,5 +1,5 @@
 import type { FoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual.ts';
-import { createTypedDiagramSvg } from './diagram-renderer-typed.ts';
+import { createTypedDiagramSvg } from '../../../../../../../src/core/domain/foxy/diagram-svg.ts';
 
 function limit(): never { throw Object.assign(new Error('AI_INPUT_LIMIT'), { code: 'AI_INPUT_LIMIT' }); }
 function escape(value: string): string {

@@ -78,6 +78,7 @@
 .rightText { color: #2f7d4a; font-weight: 800; }
 .wrongText { color: #b3402f; font-weight: 800; }
 .score:empty { display: none; }
+.error { flex-basis: 100%; margin: 0; color: #b3402f; font-weight: 700; }
 .score { font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .actions > span { margin-right: auto; font-weight: 800; }

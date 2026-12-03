@@ -181,3 +181,62 @@ test('presenting steps through nodes with the keyboard and reveals only what was
   assert.match(text(table.tree), /Criterio 1 de 2/);
  } finally { table.close(); }
 });
+
+// F4 corte 3: exportación como imagen y PDF.
+test('the exported text keeps every node, example, source, relation and row without markup', async () => {
+ const {diagramMarkdown} = await import('../src/core/domain/foxy/diagram-text.ts');
+ const map = diagramMarkdown({...diagramSamples.CONCEPT_MAP, nodes: diagramSamples.CONCEPT_MAP.nodes.map((node, index) => index ? node : {...node, label: '# Luz *visible*'}),
+  challenge: {question: '¿Qué une a todo?', answer: 'La luz.'}});
+ assert.match(map, /^\*\*Mapa conceptual\.\*\* Esquema de la luz\./);
+ assert.match(map, /\*\*Luz visible\.\*\* /);
+ assert.match(map, /- \*\*Ejemplo:\*\* La luz del Sol\./);
+ assert.match(map, /- \*\*Fuente:\*\* Apunte de óptica/);
+ assert.match(map, /## Relaciones\n\n- \*\*Luz visible\*\* puede sufrir \*\*Reflexión\*\*: Por qué puede sufrir\./);
+ assert.match(map, /## Pregunta de repaso\n\n¿Qué une a todo\?\n\n\*\*Respuesta:\*\* La luz\./);
+ const table = diagramMarkdown(diagramSamples.COMPARISON);
+ assert.match(table, /## Cloroplastos\n\nClave para distinguirlas\.\n\n- \*\*Célula animal:\*\* No\n- \*\*Célula vegetal:\*\* Sí, hace fotosíntesis/);
+ assert.doesNotMatch(table, /## Relaciones/);
+ assert.match(diagramMarkdown(diagramSamples.TIMELINE), /## Hechos\n\n\*\*1810 · Revolución de Mayo\.\*\*/);
+});
+
+test('the export size follows the figure and the SVG fills it', async () => {
+ const {createTypedDiagramSvg, diagramExportSize} = await import('../src/core/domain/foxy/diagram-svg.ts');
+ for (const diagram of Object.values(diagramSamples)) {
+  const size = diagramExportSize(diagram);
+  assert.ok(size.width >= 900 && size.width <= 1600, diagram.type);
+  assert.ok(size.height > 200, diagram.type);
+  assert.match(createTypedDiagramSvg(diagram, size.width, size.height), new RegExp(`viewBox="0 0 ${size.width} ${size.height}"`));
+ }
+ assert.equal(diagramExportSize(diagramSamples.TIMELINE).width, 900);
+});
+
+test('both roles download the image and the PDF, and a failure is reported', async () => {
+ const calls = [];
+ const exporter = {downloadDiagramPng: async diagram => calls.push(['png', diagram.title]),
+  downloadDiagramPdf: async () => { calls.push(['pdf']); throw new Error('sin lienzo'); }};
+ const {TypedDiagram} = componentWithPorts('apps/shared-ui/typed-diagram.tsx', {'./diagram-export': exporter});
+ const exportButtons = tree => raw(tree, n => n.type?.name === 'ExportButtons')[0];
+ for (const teacher of [false, true]) {
+  const view = hookView(TypedDiagram, {diagram: diagramSamples.CYCLE, teacher});
+  try {
+   await view.flush();
+   assert.ok(exportButtons(view.tree), `teacher=${teacher}`);
+  } finally { view.close(); }
+ }
+ const view = hookView(TypedDiagram, {diagram: diagramSamples.CYCLE});
+ await view.flush();
+ const element = exportButtons(view.tree);
+ view.close();
+ const panel = hookView(element.type, element.props);
+ try {
+  await panel.flush();
+  const press = async label => { find(panel.tree, n => n.type === 'button' && text(n).includes(label))[0].props.onClick(); for (let i = 0; i < 5; i++) await panel.flush(); };
+  await press('Descargar imagen');
+  assert.deepEqual(calls.at(-1), ['png', 'Ciclo del agua']);
+  assert.doesNotMatch(text(panel.tree), /No pudimos/);
+  await press('Descargar PDF');
+  assert.deepEqual(calls.at(-1), ['pdf']);
+  assert.match(text(panel.tree), /No pudimos descargar el PDF/);
+  assert.equal(find(panel.tree, n => n.type === 'button').every(n => !n.props.disabled), true);
+ } finally { panel.close(); }
+});

@@ -11,7 +11,7 @@ export function downloadMarkdownText(title: string, markdown: string): void {
 export function downloadPlainText(title: string, content: string): void {
   downloadBlob(new Blob([content],{type:'text/plain;charset=utf-8'}),title,'txt');
 }
-export function downloadBlob(blob: Blob, title: string, extension: 'docx'|'txt'|'pdf'): void {
+export function downloadBlob(blob: Blob, title: string, extension: 'docx'|'txt'|'pdf'|'png'): void {
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');link.href=url;link.download=`${title.replace(/[<>:"/\\|?*\u0000-\u001f]/gu,'_').slice(0,120) || 'Recurso'}.${extension}`;
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);

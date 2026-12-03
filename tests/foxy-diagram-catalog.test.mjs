@@ -110,7 +110,7 @@ test('F4: el PNG del servidor dibuja cada tipo de forma determinista', async () 
     assert.equal(first.width, 1600); assert.equal(first.rendererVersion, 'foxy-diagram-png-v1');
     assert.equal(first.digest, second.digest);
   }
-  const { createTypedDiagramSvg } = await import('../apps/api/src/modules/foxy/visuals/infrastructure/diagram-renderer-typed.ts');
+  const { createTypedDiagramSvg } = await import('../src/core/domain/foxy/diagram-svg.ts');
   const svg = createTypedDiagramSvg({ ...diagramSamples.COMPARISON, title: '<script>x</script>' }, 1600, 1200);
   assert.match(svg, /&lt;script&gt;/); assert.doesNotMatch(svg, /<script>/);
   assert.match(createTypedDiagramSvg(diagramSamples.TIMELINE, 1600, 1200), />1810</);

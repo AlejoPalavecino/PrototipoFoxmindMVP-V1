@@ -51,18 +51,17 @@ export function VisualCreationCover({ title, label, description, image, action }
 }
 
 /** v1 y v2 conservan su lector; v3 se dibuja según su tipo (F4). */
-export function InteractiveDiagram({ diagram, teacher = false, toolbar }: {
+export function InteractiveDiagram({ diagram, teacher = false }: {
   diagram: FoxyDiagram;
   teacher?: boolean;
-  toolbar?: ReactNode;
 }) {
-  return diagram.schemaVersion === 'foxy-diagram-v3' ? <TypedReader diagram={diagram} teacher={teacher} toolbar={toolbar} />
+  return diagram.schemaVersion === 'foxy-diagram-v3' ? <TypedReader diagram={diagram} teacher={teacher} />
     : <ClassicDiagram diagram={diagram} teacher={teacher} />;
 }
 
-function TypedReader({ diagram, teacher, toolbar }: { diagram: FoxyDiagram; teacher: boolean; toolbar?: ReactNode }) {
+function TypedReader({ diagram, teacher }: { diagram: FoxyDiagram; teacher: boolean }) {
   const [revealed, setRevealed] = useState(false);
-  return <TypedDiagram diagram={diagram} teacher={teacher} toolbar={toolbar} challenge={diagram.challenge &&
+  return <TypedDiagram diagram={diagram} teacher={teacher} challenge={diagram.challenge &&
     <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)}
       className={styles.challenge} revealClass={styles.reveal} secondaryClass={styles.secondary} />} />;
 }

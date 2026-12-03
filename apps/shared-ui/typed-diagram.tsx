@@ -149,13 +149,34 @@ export function DiagramPresentation({ diagram, onClose }: { diagram: FoxyDiagram
   </Dialog>;
 }
 
-export function TypedDiagram({ diagram, teacher = false, challenge, toolbar }: {
+/** Descarga la imagen o el PDF; el módulo de exportación se carga sólo al pedirlo. */
+function ExportButtons({ diagram }: { diagram: FoxyDiagram }) {
+  const [pending, setPending] = useState<'png' | 'pdf' | null>(null);
+  const [error, setError] = useState('');
+  async function download(format: 'png' | 'pdf') {
+    setPending(format);
+    setError('');
+    try {
+      const files = await import('./diagram-export');
+      await (format === 'png' ? files.downloadDiagramPng(diagram) : files.downloadDiagramPdf(diagram));
+    } catch {
+      setError(format === 'png' ? 'No pudimos descargar la imagen. Volvé a intentarlo.' : 'No pudimos descargar el PDF. Volvé a intentarlo.');
+    } finally {
+      setPending(null);
+    }
+  }
+  return <>
+    <button type="button" disabled={pending !== null} onClick={() => void download('png')}>{pending === 'png' ? 'Preparando…' : 'Descargar imagen'}</button>
+    <button type="button" disabled={pending !== null} onClick={() => void download('pdf')}>{pending === 'pdf' ? 'Preparando…' : 'Descargar PDF'}</button>
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+  </>;
+}
+
+export function TypedDiagram({ diagram, teacher = false, challenge }: {
   diagram: FoxyDiagram;
   teacher?: boolean;
   /** La pregunta de repaso, ya armada por el lector que la muestra. */
   challenge?: ReactNode;
-  /** Acciones extra en la barra del esquema, por ejemplo exportar. */
-  toolbar?: ReactNode;
 }) {
   const layout = useMemo(() => diagramLayout(diagram), [diagram]);
   const detailId = useId();
@@ -180,7 +201,7 @@ export function TypedDiagram({ diagram, teacher = false, challenge, toolbar }: {
             <button key={value} type="button" role="radio" aria-checked={mode === value} onClick={() => setMode(value)}>{label}</button>)}
         </div>
         <span className={styles.type}>{type}</span>
-        {toolbar}
+        <ExportButtons diagram={diagram} />
         {teacher && <button type="button" onClick={() => setPresenting(true)}>Presentar</button>}
       </div>
       <div className={styles.scroll}>
