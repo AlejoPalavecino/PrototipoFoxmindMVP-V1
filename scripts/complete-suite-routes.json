@@ -556,7 +556,10 @@
       "tests/office-converter-broker.test.mjs",
       "apps/web/src/features/foxy/resources/teacher-planning-model.test.mjs",
       "apps/web/src/features/study/practice/presentation/study-practice-results.test.mjs",
-      "apps/api/src/modules/classrooms/invitations/infrastructure/delivery-envelope.test.mjs"
+      "apps/api/src/modules/classrooms/invitations/infrastructure/delivery-envelope.test.mjs",
+      "tests/study-practice-report.test.mjs",
+      "tests/study-progress-sharing.test.mjs",
+      "tests/study-topic-map.test.mjs"
     ]
   },
   {

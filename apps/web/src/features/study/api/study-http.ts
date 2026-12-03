@@ -8,6 +8,7 @@ import type {
 import { StudyError } from './study-error.ts';
 import { isAiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
 import type { PutSharedStudyStrategy, SharedStudyStrategyView } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
+import type { PutStudyProgressSharing, StudyProgressSharingView } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { CsrfTokenSource } from '../../../../../../src/core/contracts/csrf.ts';
 
 export function createStudyClient(fetcher: typeof fetch = fetch, csrf?: CsrfTokenSource) {
@@ -66,6 +67,12 @@ export function createStudyClient(fetcher: typeof fetch = fetch, csrf?: CsrfToke
       call<SharedStudyStrategyView>(`/${encodeURIComponent(folderId)}/shared-strategy`, 'PUT', draft, signal),
     withdrawStrategy: (folderId: string, strategyId: string, signal?: AbortSignal) =>
       call<SharedStudyStrategyView>(`/${encodeURIComponent(folderId)}/shared-strategy/${encodeURIComponent(strategyId)}`, 'DELETE', undefined, signal),
+    progressSharing: (folderId: string, signal?: AbortSignal) =>
+      call<StudyProgressSharingView>(`/${encodeURIComponent(folderId)}/progress-sharing`, 'GET', undefined, signal),
+    shareProgress: (folderId: string, consent: PutStudyProgressSharing, signal?: AbortSignal) =>
+      call<StudyProgressSharingView>(`/${encodeURIComponent(folderId)}/progress-sharing`, 'PUT', consent, signal),
+    withdrawProgress: (folderId: string, signal?: AbortSignal) =>
+      call<StudyProgressSharingView>(`/${encodeURIComponent(folderId)}/progress-sharing`, 'DELETE', undefined, signal),
     get: (id: string) => call<StudyDetail>(`/${encodeURIComponent(id)}`),
     create: (data: StudyFolderInput) =>
       call<{
@@ -123,3 +130,4 @@ export function createStudyClient(fetcher: typeof fetch = fetch, csrf?: CsrfToke
 }
 
 export type SharedStrategyClient = Pick<ReturnType<typeof createStudyClient>, 'sharedStrategy'|'shareStrategy'|'withdrawStrategy'>;
+export type ProgressSharingClient = Pick<ReturnType<typeof createStudyClient>, 'progressSharing'|'shareProgress'|'withdrawProgress'>;

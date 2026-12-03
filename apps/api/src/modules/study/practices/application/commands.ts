@@ -9,6 +9,52 @@ import { practiceAttemptFamily } from '../../../../../../../src/core/domain/stud
 function sameOptions(a: string | string[] | undefined, b: string | string[] | undefined) {
     return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every(id => b.includes(id));
 }
+type StoredPractice = FolderRow['state']['practices'][number];
+/** Respuestas en las dos formas aceptadas; desde F1, con justificación de verdadero o falso y «no estoy seguro». */
+function savedAnswers(p: Record<string, unknown>) {
+    const answers: StudyAnswers = {};
+    const justifications: Record<string, unknown> = {}, unsureQuestionIds: string[] = [];
+    if (Array.isArray(p.answers)) {
+        for (const raw of p.answers) {
+            const a = studyObject(raw);
+            const id = studyText(a.questionId, 120);
+            if (Object.hasOwn(answers, id) || (a.unsure !== undefined && typeof a.unsure !== 'boolean'))
+                studyFail('INVALID_INPUT');
+            answers[id] = (a.text ?? a.selectedOptionIds ?? []) as string | string[];
+            if (a.justification !== undefined) justifications[id] = a.justification;
+            if (a.unsure === true) unsureQuestionIds.push(id);
+        }
+    }
+    else
+        Object.assign(answers, studyObject(p.answers));
+    // F1: en la forma de objeto, las marcas llegan como campos propios del comando.
+    if (p.justifications !== undefined) {
+        if (Array.isArray(p.answers)) studyFail('INVALID_INPUT');
+        Object.assign(justifications, studyObject(p.justifications));
+    }
+    if (p.unsureQuestionIds !== undefined) {
+        if (Array.isArray(p.answers) || !Array.isArray(p.unsureQuestionIds)) studyFail('INVALID_INPUT');
+        unsureQuestionIds.push(...p.unsureQuestionIds as string[]);
+    }
+    return { answers, justifications, unsureQuestionIds };
+}
+function saveAnswers(practice: StoredPractice, p: Record<string, unknown>) {
+    const { answers, justifications, unsureQuestionIds } = savedAnswers(p);
+    let marks: ReturnType<typeof checkPracticeMarks> | undefined;
+    try {
+        finalizePractice(practice.privatePractice as StudyPractice, answers, true);
+        marks = checkPracticeMarks(practice.privatePractice as StudyPractice, { justifications: justifications as Record<string, string>, unsureQuestionIds });
+    }
+    catch {
+        studyFail('INVALID_INPUT');
+    }
+    if (practice.confirmedQuestionIds?.some(id => !sameOptions(practice.answers[id], answers[id]))) studyFail('CONFLICT');
+    practice.answers = answers;
+    if (Object.keys(marks!.justifications).length) practice.justifications = marks!.justifications;
+    else delete practice.justifications;
+    if (marks!.unsureQuestionIds.length) practice.unsureQuestionIds = marks!.unsureQuestionIds;
+    else delete practice.unsureQuestionIds;
+}
 export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Record<string, unknown>, options: StudyCommandPorts): Promise<unknown> {
     const action = String(p.action), s = r.state, topics = s.fields.units.flatMap(u => u.topics);
     if (action === 'NEW_ATTEMPT') {
@@ -60,46 +106,8 @@ export async function runPracticesCommand(tx: StudyQuery, r: FolderRow, p: Recor
             practice.answers = { ...practice.answers, [questionId]: optionIds };
             practice.confirmedQuestionIds = [...checked, questionId];
         }
-        else if (action === 'SAVE_ANSWERS') {
-            const answers: StudyAnswers = {};
-            const justifications: Record<string, unknown> = {}, unsureQuestionIds: string[] = [];
-            if (Array.isArray(p.answers)) {
-                for (const raw of p.answers) {
-                    const a = studyObject(raw);
-                    const id = studyText(a.questionId, 120);
-                    if (Object.hasOwn(answers, id) || (a.unsure !== undefined && typeof a.unsure !== 'boolean'))
-                        studyFail('INVALID_INPUT');
-                    answers[id] = (a.text ?? a.selectedOptionIds ?? []) as string | string[];
-                    if (a.justification !== undefined) justifications[id] = a.justification;
-                    if (a.unsure === true) unsureQuestionIds.push(id);
-                }
-            }
-            else
-                Object.assign(answers, studyObject(p.answers));
-            // F1: en la forma de objeto, las marcas llegan como campos propios del comando.
-            if (p.justifications !== undefined) {
-                if (Array.isArray(p.answers)) studyFail('INVALID_INPUT');
-                Object.assign(justifications, studyObject(p.justifications));
-            }
-            if (p.unsureQuestionIds !== undefined) {
-                if (Array.isArray(p.answers) || !Array.isArray(p.unsureQuestionIds)) studyFail('INVALID_INPUT');
-                unsureQuestionIds.push(...p.unsureQuestionIds as string[]);
-            }
-            let marks: ReturnType<typeof checkPracticeMarks> | undefined;
-            try {
-                finalizePractice(practice.privatePractice as StudyPractice, answers, true);
-                marks = checkPracticeMarks(practice.privatePractice as StudyPractice, { justifications: justifications as Record<string, string>, unsureQuestionIds });
-            }
-            catch {
-                studyFail('INVALID_INPUT');
-            }
-            if (practice.confirmedQuestionIds?.some(id => !sameOptions(practice.answers[id], answers[id]))) studyFail('CONFLICT');
-            practice.answers = answers;
-            if (Object.keys(marks!.justifications).length) practice.justifications = marks!.justifications;
-            else delete practice.justifications;
-            if (marks!.unsureQuestionIds.length) practice.unsureQuestionIds = marks!.unsureQuestionIds;
-            else delete practice.unsureQuestionIds;
-        }
+        else if (action === 'SAVE_ANSWERS')
+            saveAnswers(practice, p);
         else {
             let result: PracticeResult;
             try {

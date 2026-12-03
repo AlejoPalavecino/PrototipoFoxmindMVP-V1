@@ -4,6 +4,7 @@ import type { StudyDetail } from '../model/study-contracts.ts';
 import { studyMasteryLabel, studyNextReview, studyReviewWhen, studyTopicMastery } from '../model/study-mastery.ts';
 import { studyTopicMap, studyTopicStateLabels } from '../../../../../../src/core/domain/study/topic-map.ts';
 import { StudyStruggles, type StudyRecoveryStep } from './study-struggles.tsx';
+import type { StudySharingReminderProps } from './study-sharing-reminder.tsx';
 
 /** The folded rail: folder cover, how many topics go in the next request, and direct doors to materials and review. */
 export function StudyRailMini({
@@ -57,6 +58,7 @@ export function StudyRail({
   onTopic,
   onAddMaterial,
   onRecover,
+  sharingReminder,
   now,
 }: {
   detail: Pick<StudyDetail, 'folder' | 'sources' | 'practices' | 'exams' | 'scheduledReviewSessions'>;
@@ -68,6 +70,7 @@ export function StudyRail({
   onAddMaterial: (launcher: HTMLButtonElement) => void;
   /** F2: el circuito de recuperación de un tema que está costando. */
   onRecover?: (step: StudyRecoveryStep, topicId: string) => void;
+  sharingReminder?: StudySharingReminderProps;
   now?: number;
 }) {
   const folder = detail.folder;
@@ -86,7 +89,8 @@ export function StudyRail({
           <small>{folder.linkedClassroomId ? `Vinculada a ${classroomName ?? 'tu aula'}` : 'Materiales propios'}</small>
         </div>
       </header>
-      <StudyStruggles map={map} titles={Object.fromEntries(topics.map((topic) => [topic.id, topic.title]))} disabled={disabled} onRecover={onRecover} />
+      <StudyStruggles map={map} titles={Object.fromEntries(topics.map((topic) => [topic.id, topic.title]))} disabled={disabled} onRecover={onRecover}
+        sharingReminder={sharingReminder} />
       {folder.units.map((unit) => (
         <section key={unit.id} className="study-rail-unit" aria-label={unit.title}>
           <h3>{unit.title}</h3>

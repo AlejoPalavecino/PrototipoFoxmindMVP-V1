@@ -96,47 +96,62 @@ function references(value: unknown, allowed: Set<string>): SourceRef[] {
   if (new Set(refs.map(key)).size !== refs.length || refs.some(ref => !allowed.has(key(ref)))) return invalid('INVALID_STUDY_SOURCE');
   return refs;
 }
+type ParsedQuestionType = StudyQuestion['type'];
+function questionOptions(q: Record<string, unknown>, type: string) {
+  const options = list(q.options, 8).map(item => { const o = record(item); return { id: text(o.id, 120), text: text(o.text, 2000) }; });
+  if (type !== 'TRUE_FALSE') return options;
+  if (options.length !== 2 || trueFalseOptions.some(option => !options.some(o => o.id === option.id))) return invalid('INVALID_STUDY_OUTPUT');
+  return trueFalseOptions.map(option => ({ ...option }));
+}
+/** F1: extensión y criterios sólo en desarrollo; con tipos pedidos, la pregunta tiene que ser de uno de ellos. */
+function developmentShape(q: Record<string, unknown>, type: string, kinds?: StudyQuestionKind[]) {
+  const length = q.length === undefined || q.length === null ? undefined : q.length;
+  if (length !== undefined && (type !== 'DEVELOPMENT' || (length !== 'SHORT' && length !== 'LONG'))) return invalid('INVALID_STUDY_OUTPUT');
+  const criteria = q.criteria === undefined ? [] : list(q.criteria, 6).map(item => text(item, 400).trim());
+  if (type !== 'DEVELOPMENT' && criteria.length) return invalid('INVALID_STUDY_OUTPUT');
+  if (kinds && (!kinds.includes(questionKindOf({ type: type as ParsedQuestionType, length: length as StudyQuestion['length'] }))
+    || (type === 'DEVELOPMENT' && (length === undefined || !criteria.length)))) return invalid('INVALID_STUDY_OUTPUT');
+  return { length: length as StudyQuestion['length'] | undefined, criteria };
+}
+function validAnswerKey(type: string, options: { id: string }[], correctOptionIds: string[]) {
+  if (new Set(options.map(o => o.id)).size !== options.length || new Set(correctOptionIds).size !== correctOptionIds.length
+    || correctOptionIds.some(id => !options.some(o => o.id === id))) return false;
+  if (type === 'DEVELOPMENT') return options.length === 0 && correctOptionIds.length === 0;
+  return options.length >= 2 && correctOptionIds.length > 0 && (type === 'MULTIPLE' ? correctOptionIds.length >= 2 : correctOptionIds.length === 1);
+}
+function optionFeedbackOf(q: Record<string, unknown>, options: { id: string }[]) {
+  if (q.optionFeedback === undefined) return undefined;
+  const optionFeedback = list(q.optionFeedback, 8).map((item) => {
+    const entry = record(item);
+    const optionId = text(entry.optionId, 120);
+    if (!options.some((option) => option.id === optionId)) return invalid('INVALID_STUDY_OUTPUT');
+    return { optionId, text: text(entry.text, 500) };
+  });
+  if (new Set(optionFeedback.map((entry) => entry.optionId)).size !== optionFeedback.length) return invalid('INVALID_STUDY_OUTPUT');
+  return optionFeedback;
+}
+function parseQuestion(item: unknown, topics: StudyTopic[], allowed: Set<string>, kinds?: StudyQuestionKind[]): StudyQuestion {
+  const q = record(item), type = text(q.type, 20);
+  if (!['SINGLE','MULTIPLE','TRUE_FALSE','DEVELOPMENT'].includes(type) || !topics.some(t => t.id === q.topicId)) return invalid('INVALID_STUDY_OUTPUT');
+  const options = questionOptions(q, type);
+  const { length, criteria } = developmentShape(q, type, kinds);
+  const correctOptionIds = list(q.correctOptionIds, 8).map(id => text(id, 120));
+  if (!validAnswerKey(type, options, correctOptionIds)) return invalid('INVALID_STUDY_OUTPUT');
+  const sourceRefs = references(q.sourceRefs, allowed);
+  if (!sourceRefs.length) return invalid('INVALID_STUDY_SOURCE');
+  if (q.scoringRule !== undefined && !['EXACT','PARTIAL'].includes(String(q.scoringRule))) return invalid('INVALID_STUDY_OUTPUT');
+  const optionFeedback = optionFeedbackOf(q, options);
+  const prompt = text(q.prompt,5000);
+  const arranged = type === 'TRUE_FALSE' ? options
+    : arrangeChoices(options, `${String(q.id)}\u0000${prompt}\u0000${options.map(o => o.id).join('\u0000')}`);
+  return { id: text(q.id,120), topicId: String(q.topicId), type: type as ParsedQuestionType, prompt,
+    options: arranged, correctOptionIds, scoringRule: (type === 'MULTIPLE' ? q.scoringRule ?? 'EXACT' : 'EXACT') as 'EXACT' | 'PARTIAL', explanation: text(q.explanation,5000), sourceRefs,
+    ...(optionFeedback ? { optionFeedback } : {}),
+    ...(type === 'DEVELOPMENT' ? { length: length ?? 'SHORT', ...(criteria.length ? { criteria } : {}) } : {}) };
+}
 function parsePractice(value: unknown, topics: StudyTopic[], allowed: Set<string>, count: number, kinds?: StudyQuestionKind[]): StudyPractice {
   const p = record(value);
-  const questions = list(p.questions, 30).map(item => {
-    const q = record(item), type = text(q.type, 20);
-    if (!['SINGLE','MULTIPLE','TRUE_FALSE','DEVELOPMENT'].includes(type) || !topics.some(t => t.id === q.topicId)) return invalid('INVALID_STUDY_OUTPUT');
-    let options = list(q.options, 8).map(item => { const o = record(item); return { id: text(o.id, 120), text: text(o.text, 2000) }; });
-    if (type === 'TRUE_FALSE') {
-      if (options.length !== 2 || trueFalseOptions.some(option => !options.some(o => o.id === option.id))) return invalid('INVALID_STUDY_OUTPUT');
-      options = trueFalseOptions.map(option => ({ ...option }));
-    }
-    const length = q.length === undefined || q.length === null ? undefined : q.length;
-    if (length !== undefined && (type !== 'DEVELOPMENT' || (length !== 'SHORT' && length !== 'LONG'))) return invalid('INVALID_STUDY_OUTPUT');
-    const criteria = q.criteria === undefined ? [] : list(q.criteria, 6).map(item => text(item, 400).trim());
-    if (type !== 'DEVELOPMENT' && criteria.length) return invalid('INVALID_STUDY_OUTPUT');
-    if (kinds && (!kinds.includes(questionKindOf({ type: type as StudyQuestion['type'], length: length as StudyQuestion['length'] }))
-      || (type === 'DEVELOPMENT' && (length === undefined || !criteria.length)))) return invalid('INVALID_STUDY_OUTPUT');
-    const correctOptionIds = list(q.correctOptionIds, 8).map(id => text(id, 120));
-    if (new Set(options.map(o => o.id)).size !== options.length || new Set(correctOptionIds).size !== correctOptionIds.length
-      || correctOptionIds.some(id => !options.some(o => o.id === id))
-      || (type === 'DEVELOPMENT' ? options.length !== 0 || correctOptionIds.length !== 0
-        : options.length < 2 || !correctOptionIds.length || (type !== 'MULTIPLE' && correctOptionIds.length !== 1)
-          || (type === 'MULTIPLE' && correctOptionIds.length < 2))) return invalid('INVALID_STUDY_OUTPUT');
-    const sourceRefs = references(q.sourceRefs, allowed);
-    if (!sourceRefs.length) return invalid('INVALID_STUDY_SOURCE');
-    if (q.scoringRule !== undefined && !['EXACT','PARTIAL'].includes(String(q.scoringRule))) return invalid('INVALID_STUDY_OUTPUT');
-    const optionFeedback = q.optionFeedback === undefined ? undefined : list(q.optionFeedback, 8).map((item) => {
-      const entry = record(item);
-      const optionId = text(entry.optionId, 120);
-      if (!options.some((option) => option.id === optionId)) return invalid('INVALID_STUDY_OUTPUT');
-      return { optionId, text: text(entry.text, 500) };
-    });
-    if (optionFeedback && new Set(optionFeedback.map((entry) => entry.optionId)).size !== optionFeedback.length)
-      return invalid('INVALID_STUDY_OUTPUT');
-    const prompt = text(q.prompt,5000);
-    const arranged = type === 'TRUE_FALSE' ? options
-      : arrangeChoices(options, `${String(q.id)}\u0000${prompt}\u0000${options.map(o => o.id).join('\u0000')}`);
-    return { id: text(q.id,120), topicId: String(q.topicId), type: type as StudyQuestion['type'], prompt,
-      options: arranged, correctOptionIds, scoringRule: (type === 'MULTIPLE' ? q.scoringRule ?? 'EXACT' : 'EXACT') as 'EXACT' | 'PARTIAL', explanation: text(q.explanation,5000), sourceRefs,
-      ...(optionFeedback ? { optionFeedback } : {}),
-      ...(type === 'DEVELOPMENT' ? { length: (length ?? 'SHORT') as 'SHORT' | 'LONG', ...(criteria.length ? { criteria } : {}) } : {}) };
-  });
+  const questions = list(p.questions, 30).map(item => parseQuestion(item, topics, allowed, kinds));
   if (questions.length !== count || new Set(questions.map(q => q.id)).size !== questions.length) return invalid('INVALID_STUDY_OUTPUT');
   return { title: text(p.title,200), questions };
 }

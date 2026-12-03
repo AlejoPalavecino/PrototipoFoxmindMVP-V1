@@ -27,6 +27,12 @@ function select(request:IncomingMessage):{url:URL;method:string;binary:boolean;u
   return {url,method,binary,upload:method==='PUT'};
  }
  if(!raw.startsWith(root))throw new Error();
+ const sharing=new RegExp(`^${root}/${uuid}/progress-sharing$`,'i').test(path);
+ if(sharing){
+  if(url.search)throw new Error();
+  if(!['GET','PUT','DELETE'].includes(method))throw Object.assign(new Error(),{status:405});
+  return {url,method,binary:false,upload:false};
+ }
  const strategy=new RegExp(`^${root}/${uuid}/shared-strategy(?:/(${uuid}))?$`,'i').exec(path);
  if(strategy){
   if(url.search)throw new Error();

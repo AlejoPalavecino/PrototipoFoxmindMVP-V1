@@ -3,9 +3,10 @@ import { readAiMonthlyQuotaRejection } from '../../../../../../../src/core/contr
 import { studyFail, studyObject } from '../../../../../../../src/core/domain/study/folders.ts';
 import type { StudyService } from '../application/service.ts';
 import type { SharedStudyStrategyService } from '../../strategies/public.ts';
+import type { StudyProgressSharingService } from '../../sharing/public.ts';
 import { publicError, sendJson } from '../../../../platform/http/json-response.ts';
 import { JsonBodyError, readJsonBody, type JsonBodyPolicy } from '../../../../platform/http/json-body.ts';
-type StudyHttpService = StudyService & { sharedStrategy: SharedStudyStrategyService };
+type StudyHttpService = StudyService & { sharedStrategy: SharedStudyStrategyService; progressSharing: StudyProgressSharingService };
 async function body(request: IncomingMessage, limit = 512 * 1024) {
   const value = await readJsonBody(request, { ...STUDY_BODY, limit }).catch((error: unknown) => {
     if (!(error instanceof JsonBodyError) || error.failure === 'aborted' || error.failure === 'timeout') throw error;
@@ -17,6 +18,23 @@ const STUDY_BODY: JsonBodyPolicy = { limit: 512 * 1024, mediaType: /^application
   drainRejectedMediaType: true, strictUtf8: false, timeoutMs: null, afterFailure: 'resume' };
 const statuses: Record<string, number> = { AUTH_REQUIRED: 401, EMAIL_VERIFICATION_REQUIRED: 403, FORBIDDEN: 403, CSRF_INVALID: 403, ORIGIN_NOT_ALLOWED: 403, RATE_LIMITED: 429, INVALID_INPUT: 400, AI_INPUT_LIMIT:400, PAYLOAD_TOO_LARGE: 413, CONFLICT: 409, FILE_NOT_READY: 409, QUOTA_EXCEEDED: 409, EMPTY_ANSWERS: 409, SOURCE_UNAVAILABLE: 409, PREVIEW_UNAVAILABLE: 422, AI_BUSY: 503, AI_TIMEOUT: 504, AI_RATE_LIMITED: 429, AI_MONTHLY_BUDGET_EXCEEDED: 429, AI_BUDGET_EXCEEDED: 429, AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 429, AI_UNAVAILABLE: 503, SERVICE_UNAVAILABLE: 503 };
 const json = (res: ServerResponse, status: number, value: unknown) => sendJson(res, status, value);
+/** Rutas de lo que el estudiante decide compartir con el docente: la estrategia y, desde D5, el estado de los temas. */
+async function consentRoute(service: StudyHttpService, request: IncomingMessage, url: URL, sharingPath: RegExpExecArray | null, strategyPath: RegExpExecArray | null): Promise<unknown> {
+    if (url.search || (request.method !== 'PUT' && (request.headers['transfer-encoding'] || Number(request.headers['content-length'] ?? '0') > 0)))
+        studyFail('INVALID_INPUT');
+    if (sharingPath) {
+        const [, folderId] = sharingPath;
+        if (request.method === 'GET') return service.progressSharing.get(request, folderId);
+        if (request.method === 'PUT') return service.progressSharing.share(request, folderId, await body(request, 4 * 1024));
+        if (request.method === 'DELETE') return service.progressSharing.withdraw(request, folderId);
+        return studyFail('INVALID_INPUT');
+    }
+    const [, folderId, strategyId] = strategyPath!;
+    if (!strategyId && request.method === 'GET') return service.sharedStrategy.get(request, folderId);
+    if (!strategyId && request.method === 'PUT') return service.sharedStrategy.publish(request, folderId, await body(request, 16 * 1024));
+    if (strategyId && request.method === 'DELETE') return service.sharedStrategy.withdraw(request, folderId, strategyId);
+    return studyFail('INVALID_INPUT');
+}
 export function createStudyHandler(service: StudyHttpService, admit: (r: IncomingMessage, w: boolean, res: ServerResponse) => Promise<void>) { let active = 0; return (request: IncomingMessage, response: ServerResponse, next: () => void) => { let url: URL; try {
     url = new URL(request.url ?? '/', 'http://study.invalid');
 }
@@ -25,22 +43,16 @@ catch {
     return;
 } const path = url.pathname.replace(/^\/api\/v1/u, ''), match = /^\/study-folders(?:\/([^/]+)(?:\/(commands)|\/docx-preview\/([^/]+)|\/images\/([^/]+)|\/chat-previews\/([^/]+))?)?\/?$/u.exec(path);
 const strategyPath = /^\/study-folders\/([^/]+)\/shared-strategy(?:\/([^/]+))?$/u.exec(path);
-if (!match && !strategyPath) {
+const sharingPath = /^\/study-folders\/([^/]+)\/progress-sharing$/u.exec(path);
+if (!match && !strategyPath && !sharingPath) {
     next();
     return;
 } response.setHeader('Cache-Control', 'no-store'); response.setHeader('X-Content-Type-Options', 'nosniff'); if (active >= 16) {
     json(response, 503, { error: { code: 'SERVICE_UNAVAILABLE' } });
     return;
 } active++; const write = request.method !== 'GET'; void (async () => { await admit(request, write, response); let result: unknown;
-if (strategyPath) {
-    const [, folderId, strategyId] = strategyPath;
-    if (url.search || (request.method !== 'PUT' && (request.headers['transfer-encoding'] || Number(request.headers['content-length'] ?? '0') > 0)))
-        studyFail('INVALID_INPUT');
-    if (!strategyId && request.method === 'GET') result = await service.sharedStrategy.get(request, folderId);
-    else if (!strategyId && request.method === 'PUT') result = await service.sharedStrategy.publish(request, folderId, await body(request, 16 * 1024));
-    else if (strategyId && request.method === 'DELETE') result = await service.sharedStrategy.withdraw(request, folderId, strategyId);
-    else studyFail('INVALID_INPUT');
-    json(response, 200, result);
+if (sharingPath || strategyPath) {
+    json(response, 200, await consentRoute(service, request, url, sharingPath, strategyPath));
     return;
 }
 if (!match) return;

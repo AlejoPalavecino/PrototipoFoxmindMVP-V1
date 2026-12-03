@@ -259,6 +259,7 @@ model Classroom {
   linked_study_folders StudyFolder[] @relation("StudyFolderLinkedClassroom")
   teacher_writing_reports TeacherWritingReport[]
   shared_study_strategies StudySharedStrategy[]
+  study_progress_shares StudyProgressShare[]
   foxy_publications FoxyPublication[]
   foxy_conversations FoxyConversation[]
   grading_ai_jobs GradingAiJob[]
@@ -346,6 +347,7 @@ model Enrollment {
 model MembershipPeriod {
   teacher_writing_reports TeacherWritingReport[]
   shared_study_strategies StudySharedStrategy[]
+  study_progress_shares StudyProgressShare[]
   id            String      @id @default(uuid()) @db.Uuid
   created_at    DateTime    @default(now()) @db.Timestamptz(6)
   updated_at    DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
@@ -1549,6 +1551,7 @@ model FoxyChatAttachmentLink {
 
 model StudyFolder {
   shared_strategy StudySharedStrategy?
+  progress_share StudyProgressShare?
   chat_attachments ChatAttachment[]
   uploads StudyFolderUpload[]
   images StudyImageAsset[]
@@ -1582,6 +1585,21 @@ model StudySharedStrategy {
   @@index([classroom_id, membership_period_id], map: "study_shared_strategies_by_audience")
   @@index([membership_period_id], map: "study_shared_strategies_by_period")
   @@map("study_shared_strategies")
+}
+
+model StudyProgressShare {
+  folder_id String @id @db.Uuid
+  classroom_id String @db.Uuid
+  membership_period_id String @db.Uuid
+  age_confirmed Boolean
+  consent_version String
+  consented_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  folder StudyFolder @relation(fields: [folder_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  classroom Classroom @relation(fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  membership_period MembershipPeriod @relation(fields: [membership_period_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@index([classroom_id, membership_period_id], map: "study_progress_shares_by_audience")
+  @@index([membership_period_id], map: "study_progress_shares_by_period")
+  @@map("study_progress_shares")
 }
 
 model StudyImageAsset {

@@ -31,6 +31,24 @@ function correctionModeFor(kind: string, requested: unknown, remembered: StudyCo
     }
     return (requested as StudyCorrectionMode | undefined) ?? remembered ?? (kind === 'QUIZ' ? 'IMMEDIATE' : 'END');
 }
+/** Dificultad, cantidad, tipos de pregunta y corrección: lo pedido o lo recordado, validado antes de reservar. */
+function generationSettings(kind: string, p: Record<string, unknown>, preferences: FolderRow['state']['memory']['preferences'], selectedTopics: number) {
+    const practice = practiceKinds.includes(kind);
+    const difficulty = (p.difficulty ?? preferences?.difficulty ?? 'MEDIUM') as StudyDifficulty;
+    const questionCount = p.questionCount ?? preferences?.questionCount ?? 5;
+    if (!studyDifficulties.includes(difficulty) ||
+        typeof questionCount !== 'number' || !Number.isInteger(questionCount) || Number(questionCount) < 1 || Number(questionCount) > 30)
+        studyFail('INVALID_INPUT');
+    if (practice && selectedTopics === 0)
+        studyFail('INVALID_INPUT');
+    if (difficulty === 'ADAPTIVE' && !practice) studyFail('INVALID_INPUT');
+    let questionTypes: StudyQuestionKind[] | undefined;
+    try { questionTypes = parseStudyQuestionKinds(p.questionTypes ?? (practice ? preferences?.questionTypes : undefined)); }
+    catch { studyFail('INVALID_INPUT'); }
+    if (questionTypes && !practice) studyFail('INVALID_INPUT');
+    const correctionMode = correctionModeFor(kind, p.correctionMode, preferences?.correctionMode);
+    return { difficulty, questionCount, questionTypes, correctionMode };
+}
 type ContextPorts = Pick<StudyCommandPorts, 'sources' | 'files'>;
 /** Reads an authorized input snapshot; never dispatches or creates a persisted resource. */
 export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Record<string, unknown>, options: ContextPorts): Promise<PreparedStudyGeneration> {
@@ -46,20 +64,8 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
     const reviewPlan = kind === 'REVIEW_PLAN' ? prepareReviewPlan(p.review, prioritizedStudyTopics(selected, s.practices)) : undefined;
     if (reviewPlan && r.status !== 'ACTIVE') studyFail('CONFLICT');
     if (reviewPlan && s.exams.length >= 50) studyFail('QUOTA_EXCEEDED');
-    const difficulty = (p.difficulty ?? s.memory.preferences?.difficulty ?? 'MEDIUM') as StudyDifficulty;
-    const questionCount = p.questionCount ?? s.memory.preferences?.questionCount ?? 5;
-    if (!studyDifficulties.includes(difficulty) ||
-        typeof questionCount !== 'number' || !Number.isInteger(questionCount) || Number(questionCount) < 1 || Number(questionCount) > 30)
-        studyFail('INVALID_INPUT');
     // Validate before durable reservation or AI admission.
-    if (practiceKinds.includes(kind) && selected.length === 0)
-        studyFail('INVALID_INPUT');
-    if (difficulty === 'ADAPTIVE' && !practiceKinds.includes(kind)) studyFail('INVALID_INPUT');
-    let questionTypes: StudyQuestionKind[] | undefined;
-    try { questionTypes = parseStudyQuestionKinds(p.questionTypes ?? (practiceKinds.includes(kind) ? s.memory.preferences?.questionTypes : undefined)); }
-    catch { studyFail('INVALID_INPUT'); }
-    if (questionTypes && !practiceKinds.includes(kind)) studyFail('INVALID_INPUT');
-    const correctionMode = correctionModeFor(kind, p.correctionMode, s.memory.preferences?.correctionMode);
+    const { difficulty, questionCount, questionTypes, correctionMode } = generationSettings(kind, p, s.memory.preferences, selected.length);
     if (!reviewPlan && s.creations.length + s.practices.length >= 500)
         studyFail('QUOTA_EXCEEDED');
     const conversation = action === 'CHAT' || linkedGeneration ? s.conversations.find(c => c.id === studyId(p.conversationId)) : null;

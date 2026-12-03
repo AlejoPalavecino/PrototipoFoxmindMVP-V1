@@ -13,6 +13,7 @@ import { StudyLibraryDialog } from '../workspace/study-library-dialog';
 import { StudyFolderOptions } from '../workspace/study-folder-options';
 import { StudyRail, StudyRailMini } from '../workspace/study-rail';
 import { StudySharedStrategyDialog } from '../workspace/StudySharedStrategyDialog.tsx';
+import { StudyProgressSharingDialog } from '../workspace/StudyProgressSharingDialog.tsx';
 import { createStudyClient } from '../api.ts';
 import { useStudyChat } from '../conversations/use-study-chat.ts';
 import { useStudyConversations } from '../conversations/use-study-conversations.ts';
@@ -418,6 +419,7 @@ export function StudyWorkspace({
       selected={selected} disabled={busy || !active}
       sourceCount={detail.sources.length + attachments.items.length}
       onTopic={toggleTopic} onRecover={nextSteps?.onRecover}
+      sharingReminder={strategyRoom && { client: strategyClient, folderId: f.id, onOpen: () => Panel('sharing') }}
       onAddMaterial={(launcher) => openPanelFrom('library', launcher)}
     />
   );
@@ -691,19 +693,16 @@ export function StudyWorkspace({
       )}
       {panel === 'options' && (
         <StudyFolderOptions
-          folderName={f.name}
-          busy={busy}
-          archived={archived}
-          deleteConfirmation={deleteConfirmation}
-          onSharedStrategy={strategyRoom ? () => Panel('strategy') : undefined}
+          folderName={f.name} busy={busy}
+          archived={archived} deleteConfirmation={deleteConfirmation}
+          onSharedStrategy={strategyRoom ? () => Panel('strategy') : undefined} onProgressSharing={strategyRoom ? () => Panel('sharing') : undefined}
           onClose={closePanel}
           onArchive={() =>
             void command(archived ? 'REACTIVATE' : 'ARCHIVE').then((ok) => {
               if (ok) dismissPanel();
             })
           }
-          onDelete={() => setDeleteConfirmation(true)}
-          onCancelDelete={() => setDeleteConfirmation(false)}
+          onDelete={() => setDeleteConfirmation(true)} onCancelDelete={() => setDeleteConfirmation(false)}
           onConfirmDelete={async () => {
             await run('DELETE', { confirmed: true });
             window.location.assign('/carpetas-de-estudio');
@@ -712,6 +711,7 @@ export function StudyWorkspace({
       )}
       {panel === 'strategy' && strategyRoom ? <StudySharedStrategyDialog key={f.id+':'+strategyRoom.id} client={strategyClient}
         folderId={f.id} room={strategyRoom} onClose={closePanel}/> : null}
+      {panel === 'sharing' && strategyRoom ? <StudyProgressSharingDialog client={strategyClient} folderId={f.id} room={strategyRoom} onClose={closePanel}/> : null}
       {creation?.kind === 'IMAGE' && (
         <StudyImagePreview folderId={f.id} creation={creation} onClose={() => Creation(undefined)}
           onRepeat={active ? () => { Creation(undefined); prepareAgain(creation.id, creation.kind, creation.title); } : undefined} />

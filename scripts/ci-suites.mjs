@@ -23,6 +23,9 @@ export const suites = {
   ],
   pure: [
     'tests/foxmind-document.test.mjs',
+    'tests/study-practice-report.test.mjs',
+    'tests/study-topic-map.test.mjs',
+    'tests/study-progress-sharing.test.mjs',
     'tests/ai-quota-simulation.test.mjs',
     'tests/choice-order.test.mjs',
     'tests/ci-local.test.mjs',

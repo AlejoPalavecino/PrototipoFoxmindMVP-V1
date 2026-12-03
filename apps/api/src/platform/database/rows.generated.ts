@@ -892,6 +892,14 @@ export interface StudyPlanVersionsRow {
   file_id: string;
   uploaded_by_id: string;
 }
+export interface StudyProgressSharesRow {
+  folder_id: string;
+  classroom_id: string;
+  membership_period_id: string;
+  age_confirmed: boolean;
+  consent_version: string;
+  consented_at: Date;
+}
 export interface StudyReviewSessionsRow {
   id: string;
   owner_id: string;

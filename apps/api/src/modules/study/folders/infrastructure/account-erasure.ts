@@ -10,6 +10,7 @@ export const studyErasureStep = {
   async run(tx: SqlTransaction, account: { readonly id: string }): Promise<'DONE'> {
     await tx.query('DELETE FROM study_review_sessions WHERE owner_id=$1::uuid', account.id);
     await tx.query(`DELETE FROM study_shared_strategies s USING study_folders f WHERE f.id=s.folder_id AND f.owner_id=$1::uuid`, account.id);
+    await tx.query(`DELETE FROM study_progress_shares s USING study_folders f WHERE f.id=s.folder_id AND f.owner_id=$1::uuid`, account.id);
     await tx.query(`UPDATE study_folders SET status='DELETED',state=jsonb_build_object('version','1'),revision=revision+1,updated_at=clock_timestamp()
       WHERE owner_id=$1::uuid AND (status<>'DELETED' OR state<>jsonb_build_object('version','1'))`, account.id);
     await tx.query(`DELETE FROM study_ai_dispatches WHERE owner_id=$1::uuid AND state<>'RUNNING'`, account.id);

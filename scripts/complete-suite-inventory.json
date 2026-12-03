@@ -793,7 +793,10 @@
     "tests/foxy-quiz-format.test.mjs",
     "tests/classroom-invitation-quota.test.mjs",
     "tests/office-converter-broker.test.mjs",
-    "apps/api/src/modules/classrooms/invitations/infrastructure/delivery-envelope.test.mjs"
+    "apps/api/src/modules/classrooms/invitations/infrastructure/delivery-envelope.test.mjs",
+    "tests/study-practice-report.test.mjs",
+    "tests/study-progress-sharing.test.mjs",
+    "tests/study-topic-map.test.mjs"
   ],
   "exclusions": [
     {

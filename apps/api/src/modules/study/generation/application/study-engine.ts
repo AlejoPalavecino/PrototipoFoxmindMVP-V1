@@ -150,33 +150,34 @@ function studyPrompt(input:StudyInput,{ sources, allowed, reviewMinutes, count }
   if (prompt.length > 350000) return invalid('STUDY_INPUT_LIMIT');
   return prompt;
 }
-function parseStudyAnswer(raw:unknown,input:StudyInput,{ allowed, reviewMinutes, count }:CheckedSources,feedbackQuestions?:StudyPractice['questions']):StudyResult & { evaluations?: ReturnType<typeof parseDevelopmentEvaluations> } {
+function readStudyAnswer(raw:unknown) {
   if (typeof raw === 'string') { if (raw.length>250000) return invalid('STUDY_OUTPUT_LIMIT'); try { raw=JSON.parse(raw); } catch { return invalid('INVALID_STUDY_OUTPUT'); } }
   if (JSON.stringify(raw)?.length > 250000) return invalid('STUDY_OUTPUT_LIMIT');
-  const r = record(raw), status = r.status;
+  return record(raw);
+}
+const hasDocument = (r: Record<string, unknown>) => r.document !== undefined && r.document !== null;
+/** Campos que sólo valen para una acción o para una respuesta completa. */
+function answerStatus(r: Record<string, unknown>, input: StudyInput, feedback: boolean): 'COMPLETE' | 'INSUFFICIENT' {
+  const status = r.status;
   if (r.diagram !== undefined && (input.action !== 'OUTLINE' || status !== 'COMPLETE')) return invalid('INVALID_STUDY_OUTPUT');
   if (status !== 'COMPLETE' && status !== 'INSUFFICIENT') return invalid('INVALID_STUDY_OUTPUT');
-  const result:StudyResult = {status,title:text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:references(r.sourceRefs,allowed),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
-  if (r.document !== undefined && r.document !== null && input.action !== 'NOTE') return invalid('INVALID_STUDY_OUTPUT');
-  if (r.evaluations !== undefined && (!feedbackQuestions || status !== 'COMPLETE')) return invalid('INVALID_STUDY_OUTPUT');
-  if (status === 'INSUFFICIENT') {
-    if (result.markdown || (r.document !== undefined && r.document !== null) || result.sourceRefs.length || !result.missingInformation.length || r.practice || r.units || r.reviewSessions) return invalid('INVALID_STUDY_OUTPUT');
-    return result;
-  }
-  if (input.action === 'NOTE' && r.document !== undefined && r.document !== null) {
-    // Formato FoxMind: se valida la estructura y se guarda como Markdown canónico, editable con el editor existente.
-    // Una respuesta sin document (proveedores sintéticos) conserva el contrato Markdown anterior.
-    if (result.markdown) return invalid('INVALID_STUDY_OUTPUT');
-    const parsed = parseFoxMindDocument(r.document);
-    if (!parsed.ok || /<\/?[a-z][^>]*>/iu.test(JSON.stringify(r.document))) return invalid('INVALID_STUDY_OUTPUT');
-    // Guía de redacción (decisión del usuario, 2026-12-02): un apunte que la incumple se rechaza, sin reintento automático.
-    if (foxMindWritingIssues(parsed.document).length) return invalid('INVALID_STUDY_OUTPUT');
-    result.markdown = foxMindDocumentToMarkdown(parsed.document);
-    if ([...result.markdown].length > 80000) return invalid('STUDY_OUTPUT_LIMIT');
-    result.title = text(parsed.document.title, 200);
-  }
-  if ((!reviewMinutes && !result.sourceRefs.length) || result.missingInformation.length
-    || (['CHAT','EXPLANATION','NOTE','OUTLINE'].includes(input.action) && !result.markdown.trim())) return invalid('INVALID_STUDY_OUTPUT');
+  if (hasDocument(r) && input.action !== 'NOTE') return invalid('INVALID_STUDY_OUTPUT');
+  if (r.evaluations !== undefined && (!feedback || status !== 'COMPLETE')) return invalid('INVALID_STUDY_OUTPUT');
+  return status;
+}
+/** Formato FoxMind: se valida la estructura y se guarda como Markdown canónico, editable con el editor existente. */
+function applyFoxMindDocument(r: Record<string, unknown>, result: StudyResult) {
+  if (result.markdown) return invalid('INVALID_STUDY_OUTPUT');
+  const parsed = parseFoxMindDocument(r.document);
+  if (!parsed.ok || /<\/?[a-z][^>]*>/iu.test(JSON.stringify(r.document))) return invalid('INVALID_STUDY_OUTPUT');
+  // Guía de redacción (decisión del usuario, 2026-12-02): un apunte que la incumple se rechaza, sin reintento automático.
+  if (foxMindWritingIssues(parsed.document).length) return invalid('INVALID_STUDY_OUTPUT');
+  result.markdown = foxMindDocumentToMarkdown(parsed.document);
+  if ([...result.markdown].length > 80000) return invalid('STUDY_OUTPUT_LIMIT');
+  result.title = text(parsed.document.title, 200);
+}
+/** La parte propia de cada acción en una respuesta completa. */
+function completeStudyAnswer(r: Record<string, unknown>, input: StudyInput, { allowed, count }: CheckedSources, result: StudyResult) {
   if (input.action === 'EXPLANATION' || input.action === 'NOTE' || input.action === 'OUTLINE') result.markdown = studyResourceMarkdown(result.markdown);
   if (input.action === 'OUTLINE') result.diagram = parseStudyOutline(r.diagram);
   if (['QUIZ','EXERCISE','MOCK_EXAM'].includes(input.action)) result.practice=parsePractice(r.practice,input.topics,allowed,count,input.questionKinds);
@@ -184,6 +185,20 @@ function parseStudyAnswer(raw:unknown,input:StudyInput,{ allowed, reviewMinutes,
     result.units=list(r.units,50).map(item=>{const u=record(item);const topics=list(u.topics,100).map(t=>text(t,120));if(!topics.length)return invalid('INVALID_STUDY_OUTPUT');return {title:text(u.title,120),topics};});
     if (!result.units.length) return invalid('INVALID_STUDY_OUTPUT');
   }
+}
+function parseStudyAnswer(raw:unknown,input:StudyInput,checked:CheckedSources,feedbackQuestions?:StudyPractice['questions']):StudyResult & { evaluations?: ReturnType<typeof parseDevelopmentEvaluations> } {
+  const { allowed, reviewMinutes } = checked;
+  const r = readStudyAnswer(raw), status = answerStatus(r, input, Boolean(feedbackQuestions));
+  const result:StudyResult = {status,title:text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:references(r.sourceRefs,allowed),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
+  if (status === 'INSUFFICIENT') {
+    if (result.markdown || hasDocument(r) || result.sourceRefs.length || !result.missingInformation.length || r.practice || r.units || r.reviewSessions) return invalid('INVALID_STUDY_OUTPUT');
+    return result;
+  }
+  // Una respuesta sin document (proveedores sintéticos) conserva el contrato Markdown anterior.
+  if (input.action === 'NOTE' && hasDocument(r)) applyFoxMindDocument(r, result);
+  if ((!reviewMinutes && !result.sourceRefs.length) || result.missingInformation.length
+    || (['CHAT','EXPLANATION','NOTE','OUTLINE'].includes(input.action) && !result.markdown.trim())) return invalid('INVALID_STUDY_OUTPUT');
+  completeStudyAnswer(r, input, checked, result);
   // Devolución estructurada (F1). Sin evaluations, se conserva la devolución en texto de siempre.
   if (feedbackQuestions && r.evaluations !== undefined) return { ...result, evaluations: parseDevelopmentEvaluations(r.evaluations, feedbackQuestions) };
   if (reviewMinutes) {

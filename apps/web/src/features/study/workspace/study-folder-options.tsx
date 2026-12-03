@@ -12,6 +12,7 @@ export function StudyFolderOptions({
   onCancelDelete,
   onConfirmDelete,
   onSharedStrategy,
+  onProgressSharing,
 }: {
   folderName: string;
   busy: boolean;
@@ -23,12 +24,15 @@ export function StudyFolderOptions({
   onCancelDelete: () => void;
   onConfirmDelete: () => Promise<void>;
   onSharedStrategy?: () => void;
+  /** D5: compartir el estado de los temas con el docente del aula vinculada. */
+  onProgressSharing?: () => void;
 }) {
   return (
     <Dialog title="Opciones de la carpeta" onClose={onClose}>
       <div className={`${s.dialogBody} parity-ai-dialogBody`}>
         <p>Tu carpeta es privada.</p>
         {onSharedStrategy ? <button type="button" disabled={busy} onClick={onSharedStrategy}>Compartir estrategia</button> : null}
+        {onProgressSharing ? <button type="button" disabled={busy} onClick={onProgressSharing}>Compartir mi estudio con el docente</button> : null}
         <button disabled={busy} onClick={onArchive}>
           {archived ? 'Reactivar carpeta' : 'Archivar carpeta'}
         </button>

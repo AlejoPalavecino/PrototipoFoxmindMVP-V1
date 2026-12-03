@@ -65,6 +65,34 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
   - Se extendió el caso de evidencia del motor (estado válido e inválido) y se ajustó la expectativa de la instrucción del chat.
   - Se agregó la fila v7→v8 en las instantáneas de IA.
 
+### Corte 3a: consentimiento del estudiante para compartir (D5)
+
+- **Base.** La migración `202612030001_study_progress_sharing` crea `study_progress_shares`.
+  - Hay una fila por carpeta, atada al aula vinculada y al periodo de inscripción vigente.
+  - Guarda la declaración de edad (sólo `true`), la versión del texto (`study-sharing-v1`) y la fecha.
+  - Los disparadores copian los de la estrategia compartida: exigen la audiencia al escribir y borran la fila cuando la carpeta deja de estar activa o cambia de vínculo, cuando se archiva el aula y cuando termina la inscripción.
+  - El borrado de cuenta la elimina. Los tipos de fila (`rows.generated.ts`) se escribieron a mano porque acá no hay Docker para regenerarlos.
+- **Dominio.** `src/core/domain/study/progress-sharing.ts` tiene el texto versionado del consentimiento y el lector del pedido. Rechaza el pedido sin «Tengo 13 años o más», con una versión vieja o con campos de más.
+- **API.**
+  - `modules/study/sharing` expone consultar, compartir y dejar de compartir en `/study-folders/{id}/progress-sharing` (GET, PUT, DELETE).
+  - Compartir exige que la carpeta sea propia, esté activa, esté vinculada a esa aula y que el estudiante siga inscripto.
+  - `sharedStudyProgress` arma lo que verá el docente en el momento, desde la carpeta. Sólo incluye el estado de cada tema, los tipos de error, cuántas prácticas finalizadas hay y la fecha de la última.
+  - El lector para el docente (`readSharedStudyFolders`) ya está, pero todavía no lo usa ninguna pantalla: llega en el corte 3b.
+- **Web.**
+  - El proxy deja pasar la ruta.
+  - En las opciones de la carpeta vinculada aparece «Compartir mi estudio con el docente». Abre el diálogo con qué se comparte, qué queda privado, con quién, el efecto en el semáforo y la casilla de edad.
+  - Cuando ya se comparte, el diálogo muestra desde cuándo y ofrece «Dejar de compartir» con confirmación.
+  - El panel «Qué me está costando» lo recuerda una sola vez por carpeta y por dispositivo, y sólo si todavía no se comparte.
+- **Complejidad (D8).** La prueba de complejidad, que no estaba en la tanda de los cortes anteriores, marcó cinco funciones de F1 y F2 por encima del tope o de su línea base. Se dividieron sin cambiar el comportamiento:
+  - el lector de preguntas de `engine.ts`;
+  - `parseStudyAnswer`;
+  - el guardado de respuestas de `runPracticesCommand`;
+  - los ajustes de `prepareStudyGeneration`;
+  - las rutas de consentimiento del manejador HTTP de Estudio.
+  La línea base baja: el manejador de 48 a 38, `prepareStudyGeneration` de 67 a 58, y `runPracticesCommand` sale de la lista.
+- **Inventario de pruebas.** `study-practice-report`, `study-topic-map` y `study-progress-sharing` se sumaron al inventario completo, a sus rutas y a la suite `pure`. Las dos primeras habían quedado sin clasificar en F1 y en el corte 1.
+- **Pruebas.** `tests/study-progress-sharing.test.mjs` tiene 5 casos: el lector del consentimiento, las reglas del servicio, los campos que ve el docente sin chats ni respuestas, la ruta de la API y el proxy.
+
 ## Comprobaciones
 
 - Corte 1:
@@ -73,10 +101,18 @@ La autorización de F0 sigue vigente: commit y push a esta rama, e integración 
 - Corte 2:
   - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm run lint:boundaries` y `npm run docs:check` pasan.
   - Tanda amplia de Estudio, con las pruebas de repaso de la API y las instantáneas de IA: 348/348.
+- Corte 3a:
+  - `npm run api:build`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm run lint:boundaries` y `npm run docs:check` pasan.
+  - `tests/complexity-guard.test.mjs` y `tests/audit-complete-suite.test.mjs` pasan.
+  - Tanda amplia (3082 casos): fallan 19 casos de 7 archivos que no tocan Estudio: `ai-text-execution`, `api-build-pipeline`, `classroom-ai-adapter`, `p33-d2-runner-options`, `p33-recovery-runner`, `p33-verification-runner` y `p6-integration-controls`. Fallan igual en el commit base de la propuesta (78e7f3c) con Node 22.23 (por ejemplo, falta `RegExp.escape`).
+  - `teacher-support-sharing-flow` necesita un Postgres propio y no corre acá (`initdb` no acepta root).
 
 ## Límites y omisiones
 
-_En curso._
+- Corte 3a:
+  - La migración, sus disparadores, los tipos de fila y el SQL del repositorio no se probaron contra una base: el entorno no tiene Docker. Falta correr `owned-db`, la verificación con `PREPARE` y la regeneración de `rows.generated.ts`.
+  - El recordatorio único se guarda en el dispositivo (`localStorage`): en otro navegador puede volver a aparecer una vez.
+  - Los diálogos web se comprobaron con tipos y lint, no con una prueba de pantalla.
 
 ## Primer paso pendiente
 

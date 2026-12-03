@@ -82,7 +82,7 @@
   {
     "file": "apps/api/src/modules/study/folders/presentation/http.ts",
     "name": "<anonymous>",
-    "complexity": 48
+    "complexity": 38
   },
   {
     "file": "apps/api/src/modules/study/folders/presentation/uploads/http.ts",
@@ -92,16 +92,11 @@
   {
     "file": "apps/api/src/modules/study/generation/application/study-generation.ts",
     "name": "prepareStudyGeneration",
-    "complexity": 67
+    "complexity": 58
   },
   {
     "file": "apps/api/src/modules/study/generation/infrastructure/providers/study-adapter.ts",
     "name": "generate",
-    "complexity": 32
-  },
-  {
-    "file": "apps/api/src/modules/study/practices/application/commands.ts",
-    "name": "runPracticesCommand",
     "complexity": 32
   },
   {
