@@ -3,6 +3,7 @@ import { Notice } from '../../../../../shared-ui/feedback';
 import type { StudyTopic } from '../model/study-contracts.ts';
 import { StudyToolIconMark } from './study-tools-panel';
 import { studyQuestionTools, studyTool, studyToolExample } from './study-tool-catalog.ts';
+import { diagramRequestHints, diagramRequestLabels } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import { studyCorrectionModeOptions, studyDifficultyOptions, studyEffectiveCorrectionMode, studyQuestionCounts, studyQuestionTypeOptions,
   toggleStudyQuestionType } from '../model/study-practice-options.ts';
 
@@ -60,6 +61,8 @@ export function StudyToolDock({
   correctionMode,
   onQuestionTypes,
   onCorrectionMode,
+  diagramType = 'AUTO',
+  onDiagramType,
 }: {
   kind: string;
   selected: string[];
@@ -75,6 +78,8 @@ export function StudyToolDock({
   correctionMode?: 'IMMEDIATE' | 'END';
   onQuestionTypes?: (value: string[] | undefined) => void;
   onCorrectionMode?: (value: 'IMMEDIATE' | 'END') => void;
+  diagramType?: string;
+  onDiagramType?: (value: string) => void;
 }) {
   const tool = studyTool(kind);
   const image = kind === 'IMAGE';
@@ -101,6 +106,13 @@ export function StudyToolDock({
             ? <p className="study-tool-field-note">El simulacro se corrige al final, como una evaluación.</p>
             : <Choice label="Corrección" values={[...studyCorrectionModeOptions]} current={studyEffectiveCorrectionMode(kind, correctionMode)}
               onChange={onCorrectionMode} />)}
+        </div>
+      )}
+      {kind === 'OUTLINE' && onDiagramType && (
+        <div className="study-tool-fields">
+          <Choice label="Tipo de esquema" current={diagramType} onChange={onDiagramType}
+            values={Object.entries(diagramRequestLabels).map(([value, label]) => ({ value, label }))} />
+          <p className="study-tool-field-note">{diagramRequestHints[diagramType as keyof typeof diagramRequestHints] ?? diagramRequestHints.AUTO}</p>
         </div>
       )}
       <p className="study-tool-hint">

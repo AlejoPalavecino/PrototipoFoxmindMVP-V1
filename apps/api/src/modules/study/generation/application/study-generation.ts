@@ -1,6 +1,7 @@
 import type { StudyCommandPorts } from '../../application/ports.ts';
 import type { FolderRow, StudyQuery, StudySource, StudyGenerationIntent, StudyState } from '../../application/contracts.ts';
 import { studyFail, studyId, studyObject, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
+import { isDiagramRequest, type FoxyDiagramRequest } from '../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import { parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
     type StudyDifficulty, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
 import { refsAvailable, conversationSources, selectTopics } from '../../sources/public.ts';
@@ -47,7 +48,10 @@ function generationSettings(kind: string, p: Record<string, unknown>, preference
     catch { studyFail('INVALID_INPUT'); }
     if (questionTypes && !practice) studyFail('INVALID_INPUT');
     const correctionMode = correctionModeFor(kind, p.correctionMode, preferences?.correctionMode);
-    return { difficulty, questionCount, questionTypes, correctionMode };
+    // F4: el tipo de esquema sólo vale para Conectar ideas.
+    if (p.diagramType !== undefined && (kind !== 'OUTLINE' || !isDiagramRequest(p.diagramType))) studyFail('INVALID_INPUT');
+    const diagram: { diagramType?: FoxyDiagramRequest } = p.diagramType === undefined ? {} : { diagramType: p.diagramType as FoxyDiagramRequest };
+    return { difficulty, questionCount, questionTypes, correctionMode, diagram };
 }
 type ContextPorts = Pick<StudyCommandPorts, 'sources' | 'files'>;
 /** Reads an authorized input snapshot; never dispatches or creates a persisted resource. */
@@ -65,7 +69,7 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
     if (reviewPlan && r.status !== 'ACTIVE') studyFail('CONFLICT');
     if (reviewPlan && s.exams.length >= 50) studyFail('QUOTA_EXCEEDED');
     // Validate before durable reservation or AI admission.
-    const { difficulty, questionCount, questionTypes, correctionMode } = generationSettings(kind, p, s.memory.preferences, selected.length);
+    const { difficulty, questionCount, questionTypes, correctionMode, diagram } = generationSettings(kind, p, s.memory.preferences, selected.length);
     if (!reviewPlan && s.creations.length + s.practices.length >= 500)
         studyFail('QUOTA_EXCEEDED');
     const conversation = action === 'CHAT' || linkedGeneration ? s.conversations.find(c => c.id === studyId(p.conversationId)) : null;
@@ -114,12 +118,13 @@ export async function prepareStudyGeneration(tx: StudyQuery, r: FolderRow, p: Re
         topicIds: selected.map(topic => topic.id), ...(p.sourceIds !== undefined ? { sourceIds: (Array.isArray(p.sourceIds) ? p.sourceIds : []).map(studyId) } : {}),
         ...(reviewPlan ? { review: reviewPlan.request } : {}),
         questionCount, difficulty, ...(questionTypes ? { questionTypes } : {}), ...(correctionMode ? { correctionMode } : {}),
+        ...diagram,
     } : undefined;
     const input: PreparedStudyGeneration['input'] = { action: kind, message, topics: selected, sources: sources.filter(x => x.text.trim() || x.document), history: history.map(turn => {
         if (typeof turn.role !== 'string' || typeof turn.text !== 'string' || !Array.isArray(turn.sourceRefs)) throw new Error('INVALID_STUDY_INPUT');
         const sourceRefs: SourceRef[] = turn.sourceRefs.map(ref => { const value = studyObject(ref); if (typeof value.id !== 'string' || typeof value.version !== 'string') throw new Error('INVALID_STUDY_INPUT'); return { id: value.id, version: value.version }; });
         return { ...turn, role: turn.role, text: turn.text, sourceRefs };
-    }), questionCount, difficulty, ...(questionTypes ? { questionKinds: questionTypes } : {}), ...(reviewPlan ? { reviewMinutes: reviewPlan.schedule.sessions.map(session => session.minutes) } : {}) };
+    }), questionCount, difficulty, ...(questionTypes ? { questionKinds: questionTypes } : {}), ...diagram, ...(reviewPlan ? { reviewMinutes: reviewPlan.schedule.sessions.map(session => session.minutes) } : {}) };
     if (usesStudyPracticeEvidence(kind)) {
         const states = studyTopicStates(selected, s.practices);
         input.evidence = topicEvidence(selected, s.practices.filter(x => x.status === 'FINALIZED').map(x => x.result as PracticeResult))
@@ -154,7 +159,7 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
         return generated;
     let diagram: StudyResult['diagram'];
     if (kind === 'OUTLINE') {
-        try { diagram = parseStudyOutline(generated.diagram); }
+        try { diagram = parseStudyOutline(generated.diagram, plan.input.diagramType); }
         catch { studyFail('AI_UNAVAILABLE'); }
     }
     if (plan.reviewPlan) {

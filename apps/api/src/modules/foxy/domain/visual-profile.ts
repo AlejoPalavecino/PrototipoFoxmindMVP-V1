@@ -2,9 +2,11 @@ import type { StartFoxyVisual } from '../../../../../../src/core/domain/foxy/vis
 export const exactOpeningImageProfileVersion = 'foxy-gemini-image-v4';
 export const describedOpeningImageProfileVersion = 'foxy-gemini-image-v5';
 export const interactiveDiagramProfileVersion = 'foxy-diagram-provider-v3';
+/** F4 (D1): catálogo de tipos con `foxy-diagram-v3`. Los trabajos fijados en v3 siguen generando v2. */
+export const typedDiagramProfileVersion = 'foxy-diagram-provider-v4';
 export const visualProfileVersions = {
   IMAGE: { current: describedOpeningImageProfileVersion, historical: ['foxy-gemini-image-v1', 'foxy-gemini-image-v2', 'foxy-gemini-image-v3', exactOpeningImageProfileVersion] },
-  DIAGRAM: { current: interactiveDiagramProfileVersion, historical: ['foxy-diagram-provider-v1', 'foxy-diagram-provider-v2'] },
+  DIAGRAM: { current: typedDiagramProfileVersion, historical: ['foxy-diagram-provider-v1', 'foxy-diagram-provider-v2', interactiveDiagramProfileVersion] },
 } as const;
 export function supportsVisualProfileVersion(kind: StartFoxyVisual['kind'], version: string): boolean {
   return supportsPinnedVisualProfileVersion(kind, visualProfileVersions[kind].current, version);

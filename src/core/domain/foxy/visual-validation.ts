@@ -2,6 +2,7 @@ import { invalidInput, strictObject } from '../curriculum/plan.ts';
 import { parseSendFoxyMessage } from './validation.ts';
 import type { FoxyContext } from './foxy-ai.ts';
 import type { FoxyDiagram, FoxyDiagramEdge, FoxyDiagramNode, StartFoxyVisual } from './visual.ts';
+import { parseDiagramV3 } from './diagram-catalog.ts';
 
 function text(value: unknown, max: number, allowEmpty = false): string {
   if (typeof value !== 'string' || (!allowEmpty && !value.trim()) || [...value].length > max
@@ -32,6 +33,7 @@ export function parseStartFoxyVisual(value: unknown, fixedContext: FoxyContext):
     prompt: message.text, selection: message.selection, aspectRatio: v.aspectRatio };
 }
 export function parseFoxyDiagram(value: unknown): FoxyDiagram {
+  if (!!value && typeof value === 'object' && 'schemaVersion' in value && value.schemaVersion === 'foxy-diagram-v3') return parseDiagramV3(value);
   const interactive = !!value && typeof value === 'object' && 'schemaVersion' in value && value.schemaVersion === 'foxy-diagram-v2';
   const fields = ['schemaVersion', 'title', 'nodes', 'edges', 'direction', 'description'];
   if (interactive && Object.hasOwn(value, 'challenge')) fields.push('challenge');

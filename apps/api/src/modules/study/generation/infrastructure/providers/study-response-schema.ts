@@ -1,5 +1,5 @@
 import type { StudySchemaContext } from '../../../../../../../../src/core/domain/study/engine.ts';
-import { interactiveDiagramSchema } from '../../../../../../../../src/core/domain/foxy/interactive-diagram.ts';
+import { diagramSchemaV3 } from '../../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import { foxMindDocumentSchemaV1 } from '../../../../../../../../src/core/domain/documents/foxmind-document.ts';
 const reference={type:'object',properties:{id:{type:'string'},version:{type:'string'}},required:['id','version'],additionalProperties:false};
 export const studyResponseSchema={type:'object',properties:{
@@ -57,7 +57,7 @@ export function studySchemaFor(context: Partial<StudySchemaContext> = {}) {
   }
   if (context.action === 'OUTLINE') {
     const { status, title, markdown, sourceRefs, missingInformation } = schema.properties;
-    return { ...schema, properties: { status, title, markdown, sourceRefs, missingInformation, diagram: interactiveDiagramSchema } };
+    return { ...schema, properties: { status, title, markdown, sourceRefs, missingInformation, diagram: diagramSchemaV3 } };
   }
   if (context.action === 'REVIEW_PLAN') {
     return { ...schema, properties: { status: schema.properties.status, title: schema.properties.title,

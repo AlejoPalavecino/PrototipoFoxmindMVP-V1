@@ -2,6 +2,7 @@ import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResu
     StudyDifficulty, StudyQuestionKind, StudyCorrectionMode } from '../../../../../../src/core/domain/study/engine.ts';
 import type { FolderFields } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyReviewRequest } from '../../../../../../src/core/domain/study/review.ts';
+import type { FoxyDiagramRequest } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import { studyFolderProgress, type StudyFolderProgress, type StudyScoreRow, type StudyTopicRef } from '../../../../../../src/core/domain/study/progress.ts';
 export interface StudySource {
     kind?: 'PLAN' | 'MATERIAL';
@@ -78,6 +79,8 @@ export interface StudyGenerationIntent {
     difficulty: StudyPreferences['difficulty'];
     questionTypes?: StudyQuestionKind[];
     correctionMode?: StudyCorrectionMode;
+    /** F4: tipo de esquema pedido en Conectar ideas. */
+    diagramType?: FoxyDiagramRequest;
 }
 export type StoredStudyPractice = {
     id: string; kind: string; title: string; version: number; status: string;

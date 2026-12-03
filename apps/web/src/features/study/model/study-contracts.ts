@@ -54,6 +54,7 @@ export interface StudyGeneration {
   difficulty: 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
   questionTypes?: string[];
   correctionMode?: 'IMMEDIATE' | 'END';
+  diagramType?: string;
   status: 'PENDING' | 'COMPLETE' | 'FAILED' | 'CANCELLED' | 'INSUFFICIENT';
   reason?: 'INTERRUPTED';
   errorCode?: AiBudgetRejectionCode;

@@ -16,7 +16,8 @@ function fixture(overrides={}) {
   assetFileUrl:(id,mode)=>`/api/v1/foxy-ai/assets/${id}/file?mode=${mode}`,...overrides};
  return {calls,view:hookView(FoxyVisualWorkspace,props)};
 }
-const controls=(tree,type)=>descendants(tree,node=>node.type==='input'&&node.props.type===type);
+// F4: los botones del tipo de esquema son otro grupo; estas pruebas miran sólo «¿Cómo querés mostrarlo?».
+const controls=(tree,type)=>descendants(tree,node=>node.type==='input'&&node.props.type===type&&(type!=='radio'||node.props.name==='foxy-visual-kind'));
 function submit(tree) {
  const form=descendants(tree,node=>node.type==='form'&&node.props.id==='foxy-visual-form')[0];
  assert.ok(form,'el formulario recibe el envío desde el pie del diálogo');

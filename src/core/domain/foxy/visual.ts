@@ -10,10 +10,17 @@ export interface StartFoxyVisual {
   selection: FoxySelection;
   aspectRatio: FoxyAspectRatio;
 }
-export interface FoxyDiagramNode { id: string; label: string; explanation?: string }
+/** F4 (D1): catálogo de esquemas que dibuja FoxMind. CYCLE es la variante circular de «proceso o ciclo». */
+export type FoxyDiagramType = 'CONCEPT_MAP' | 'TREE' | 'PROCESS' | 'CYCLE' | 'TIMELINE' | 'COMPARISON' | 'CAUSE_EFFECT';
+export interface FoxyDiagramNode { id: string; label: string; explanation?: string; example?: string; source?: string; when?: string }
 export interface FoxyDiagramEdge { from: string; to: string; label: string; explanation?: string }
+/** Fila de un cuadro comparativo: un valor por cada nodo, en el orden de los nodos. */
+export interface FoxyDiagramCriterion { label: string; values: string[]; explanation?: string }
 export interface FoxyDiagram {
-  schemaVersion: 'foxy-diagram-v1' | 'foxy-diagram-v2';
+  schemaVersion: 'foxy-diagram-v1' | 'foxy-diagram-v2' | 'foxy-diagram-v3';
+  /** Sólo en v3. Sin tipo, el esquema es un mapa conceptual. */
+  type?: FoxyDiagramType;
+  criteria?: FoxyDiagramCriterion[];
   title: string;
   nodes: FoxyDiagramNode[];
   edges: FoxyDiagramEdge[];

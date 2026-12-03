@@ -1,4 +1,5 @@
 import type { FoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual.ts';
+import { createTypedDiagramSvg } from './diagram-renderer-typed.ts';
 
 function limit(): never { throw Object.assign(new Error('AI_INPUT_LIMIT'), { code: 'AI_INPUT_LIMIT' }); }
 function escape(value: string): string {
@@ -46,6 +47,7 @@ function connections(diagram: FoxyDiagram, margin: number, top: number, columns:
   }).join('');
 }
 export function createDiagramSvg(diagram: FoxyDiagram, width: number, height: number): string {
+  if (diagram.schemaVersion === 'foxy-diagram-v3') return createTypedDiagramSvg(diagram, width, height);
   const margin = 56, edgeCols = 3, edgeRows = Math.ceil(diagram.edges.length / edgeCols);
   const titleHeight = Math.max(70, Math.ceil(lines(diagram.title, width - margin * 2, 10000, 30).length * 39 + 8));
   const top = margin + titleHeight + 20;

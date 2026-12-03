@@ -2,6 +2,8 @@ import { creationPresentation, materialsInConversation } from '../../../../../sh
 import { useState, type ReactNode } from 'react';
 import type { FoxyAspectRatio, FoxyVisualKind } from '../../../../../../src/core/domain/foxy/visual.ts';
 import type { FoxyVisualJob } from '../api/foxy-client';
+import { diagramBriefOf, diagramRequestHints, diagramRequestLabels, diagramRequestLine, diagramRequestOf,
+  type FoxyDiagramRequest } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import styles from '../workspace/foxy-workspace.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyWait } from '../conversations/foxy-wait';
@@ -39,9 +41,12 @@ export function FoxyVisualWorkspace(props: Props) {
   const [chosenTopics, setChosenTopics] = useState<string[] | null>(null);
   const topics = props.topics ?? [],
     topicIds = chosenTopics ?? props.initialTopicIds ?? topics.map(topic => topic.id);
+  // F4: el tipo de esquema viaja en la primera línea del pedido; el cuadro de texto muestra sólo la descripción.
+  const diagramType = props.kind === 'DIAGRAM' ? diagramRequestOf(props.prompt) : 'AUTO', brief = diagramBriefOf(props.prompt);
+  const setBrief = (value: string) => props.actions.setPrompt(props.kind === 'DIAGRAM' ? diagramRequestLine(diagramType, value) : value);
   const selected = props.jobs.find(job => job.id === props.selectedId),
     valid =
-      !!props.prompt.trim() &&
+      !!brief.trim() &&
       [...props.prompt].length <= 5000 &&
       !/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/u.test(props.prompt);
   const preview = selected?.state === 'READY' ? props.assetFileUrl(selected.assetId, 'preview') : '';
@@ -118,15 +123,15 @@ export function FoxyVisualWorkspace(props: Props) {
             maxLength={1500}
             placeholder="Por ejemplo: un esquema para explicar las ideas principales…"
             disabled={props.busy}
-            value={props.prompt}
-            onChange={event => props.actions.setPrompt(event.target.value)}
+            value={brief}
+            onChange={event => setBrief(event.target.value)}
           />
         </label>
         <button
           type="button"
           className="parity-foxy-example"
           onClick={() =>
-            props.actions.setPrompt('Prepará una explicación visual con un ejemplo cotidiano y sus ideas principales.')
+            setBrief('Prepará una explicación visual con un ejemplo cotidiano y sus ideas principales.')
           }
         >
           <FoxmindIcon name="spark" />
@@ -165,13 +170,28 @@ export function FoxyVisualWorkspace(props: Props) {
                   value={kind}
                   checked={props.kind === kind}
                   disabled={props.busy || !props.capabilities[kind]}
-                  onChange={() => props.actions.setKind(kind)}
+                  onChange={() => { props.actions.setKind(kind); if (kind === 'IMAGE' && diagramType !== 'AUTO') props.actions.setPrompt(brief); }}
                 />
                 {kind === 'DIAGRAM' ? 'Esquema' : 'Imagen de ejemplo'}
               </label>
             ))}
           </div>
         </fieldset>
+        {props.kind === 'DIAGRAM' && (
+          <fieldset className="parity-foxy-choiceGroup" disabled={props.busy}>
+            <legend>Tipo de esquema</legend>
+            <div>
+              {(Object.keys(diagramRequestLabels) as FoxyDiagramRequest[]).map(type => (
+                <label key={type}>
+                  <input type="radio" name="foxy-diagram-type" value={type} checked={diagramType === type}
+                    onChange={() => props.actions.setPrompt(diagramRequestLine(type, brief))} />
+                  {diagramRequestLabels[type]}
+                </label>
+              ))}
+            </div>
+            <p>{diagramRequestHints[diagramType]}</p>
+          </fieldset>
+        )}
         {!props.capabilities[props.kind] && <p role="status">Este formato no está disponible en este momento.</p>}
       </form>
       {props.error ? (

@@ -27,7 +27,7 @@ export function studyGenerationData(
   topicIds: string[],
   questionCount: number,
   difficulty: string,
-  practice: { questionTypes?: string[]; correctionMode?: string } = {},
+  practice: { questionTypes?: string[]; correctionMode?: string; diagramType?: string } = {},
 ): Record<string, unknown> {
   if (studyGenerationIssue(kind, topicIds)) throw new StudyError('TOPICS_REQUIRED', 400);
   if (kind === 'IMAGE') return { kind, message: message.trim(), topicIds: [], questionCount: 5, difficulty: 'MEDIUM' };
@@ -36,6 +36,8 @@ export function studyGenerationData(
   return { kind, topicIds, questionCount, difficulty: !isPractice && difficulty === 'ADAPTIVE' ? 'MEDIUM' : difficulty,
     ...(isPractice && practice.questionTypes?.length ? { questionTypes: [...practice.questionTypes] } : {}),
     ...(isPractice && kind !== 'MOCK_EXAM' && practice.correctionMode ? { correctionMode: practice.correctionMode } : {}),
+    // F4: Conectar ideas manda el tipo de esquema elegido; «Elegilo vos» no manda nada.
+    ...(kind === 'OUTLINE' && practice.diagramType && practice.diagramType !== 'AUTO' ? { diagramType: practice.diagramType } : {}),
     ...(message.trim() ? { message } : {}) };
 }
 export function studyAnswerValue(

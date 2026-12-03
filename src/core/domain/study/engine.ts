@@ -4,6 +4,7 @@
  */
 import { parseFoxyDiagram } from '../foxy/visual-validation.ts';
 import type { FoxyDiagram } from '../foxy/visual.ts';
+import { diagramMatchesRequest, type FoxyDiagramRequest } from '../foxy/diagram-catalog.ts';
 import { studyReviewActivityLimit } from './review.ts';
 import { arrangeChoices } from '../activities/choice-order.ts';
 import { isRecord } from '../shared/record.ts';
@@ -23,6 +24,8 @@ export type StudyInput = {
   questionCount?: number; difficulty?: StudyDifficulty;
   /** F1: tipos de pregunta pedidos; sin valor, el modelo elige entre los tipos históricos. */
   questionKinds?: StudyQuestionKind[];
+  /** F4: tipo de esquema pedido en Conectar ideas; sin valor, Foxy elige. */
+  diagramType?: FoxyDiagramRequest;
   reviewMinutes?: number[];
 };
 export type StudyDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
@@ -67,14 +70,17 @@ export type PracticeResult = { questions: { id: string; topicId: string; score: 
   scoreFraction: { numerator: number; denominator: number } | null;
   feedbackStatus: 'OBJECTIVE' | 'PENDING' | 'EMPTY'; explanation: string }[] };
 const invalid = (code = 'INVALID_STUDY_INPUT'): never => { throw new Error(code); };
-export function parseStudyOutline(value: unknown): FoxyDiagram {
+/** F4: el esquema es v3 y respeta el tipo pedido. Sin tipo pedido se sigue aceptando un v2. */
+export function parseStudyOutline(value: unknown, request?: FoxyDiagramRequest): FoxyDiagram {
   let diagram: FoxyDiagram;
   try {
     diagram = parseFoxyDiagram(value);
   } catch {
     return invalid('INVALID_STUDY_OUTPUT');
   }
-  if (diagram.schemaVersion !== 'foxy-diagram-v2') return invalid('INVALID_STUDY_OUTPUT');
+  const accepted = diagram.schemaVersion === 'foxy-diagram-v3' ? diagramMatchesRequest(diagram, request ?? 'AUTO')
+    : diagram.schemaVersion === 'foxy-diagram-v2' && request === undefined;
+  if (!accepted) return invalid('INVALID_STUDY_OUTPUT');
   return diagram;
 }
 function record(value: unknown): Record<string, unknown> {

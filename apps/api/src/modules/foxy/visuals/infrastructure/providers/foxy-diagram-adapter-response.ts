@@ -1,5 +1,6 @@
 import { parseFoxyDiagram } from '../../../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { type FoxyDiagram } from '../../../../../../../../src/core/domain/foxy/visual.ts';
+import { diagramMatchesRequest, type FoxyDiagramRequest } from '../../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import { imageUsage } from './foxy-image-response-usage.ts';
 import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 const string = (maxLength: number) => ({ type:'string', minLength:1, maxLength });
@@ -8,9 +9,14 @@ export const diagramSchema = { type:'object', additionalProperties:false, requir
   nodes:{type:'array',minItems:1,maxItems:30,items:{type:'object',additionalProperties:false,required:['id','label'],properties:{id:string(80),label:string(200)}}},
   edges:{type:'array',maxItems:60,items:{type:'object',additionalProperties:false,required:['from','to','label'],properties:{from:string(80),to:string(80),label:{type:'string',maxLength:200}}}},
 } };
+/** F4: con el perfil v4 el esquema es v3 y respeta el tipo pedido; los perfiles anteriores conservan su versión. */
+function profileShape(diagram: FoxyDiagram, interactive: boolean, typed?: FoxyDiagramRequest): boolean {
+  if (typed) return diagram.schemaVersion === 'foxy-diagram-v3' && diagramMatchesRequest(diagram, typed);
+  return diagram.schemaVersion === (interactive ? 'foxy-diagram-v2' : 'foxy-diagram-v1');
+}
 function invalid(): never { throw Object.assign(new Error('INVALID_AI_OUTPUT'),{code:'INVALID_AI_OUTPUT'}); }
 const record = isRecord;
-export function parseDiagramResponse(value: unknown, requireEdgeLabels = false, interactive = false): {diagram:FoxyDiagram;usage:{inputTokens:number;outputTokens:number}|null} {
+export function parseDiagramResponse(value: unknown, requireEdgeLabels = false, interactive = false, typed?: FoxyDiagramRequest): {diagram:FoxyDiagram;usage:{inputTokens:number;outputTokens:number}|null} {
   if (!record(value) || (value.promptFeedback!==undefined && (!record(value.promptFeedback) || value.promptFeedback.blockReason!==undefined))
     || !Array.isArray(value.candidates) || value.candidates.length!==1) return invalid();
   const candidate=value.candidates[0];
@@ -23,7 +29,7 @@ export function parseDiagramResponse(value: unknown, requireEdgeLabels = false, 
     bytes+=Buffer.byteLength(part.text); if (bytes>65536) return invalid(); if (part.thought!==true) json+=part.text;
   }
   let diagram: FoxyDiagram; try { diagram=parseFoxyDiagram(JSON.parse(json)); } catch { return invalid(); }
-  if (diagram.schemaVersion !== (interactive ? 'foxy-diagram-v2' : 'foxy-diagram-v1')
+  if (!profileShape(diagram, interactive, typed)
     || !diagram.nodes.length || (requireEdgeLabels && diagram.edges.some(edge => !edge.label.trim()))) return invalid();
   return {diagram,usage:imageUsage(value.usageMetadata)};
 }

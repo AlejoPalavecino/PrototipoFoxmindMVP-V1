@@ -208,3 +208,17 @@ test('F1: tipos y modo de corrección se recuerdan, y las marcas del estudiante 
  next=await f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'CONFIRM_PRACTICE_ANSWER',practiceId:(next.result as any).practice.id,questionId:'tf',optionIds:['false']});
  assert.deepEqual((next.result as any).practice.confirmedQuestionIds,['tf']);
 });
+test('F4: Conectar ideas pide el tipo de esquema y rechaza un tipo inválido antes del proveedor',async()=>{
+ const topicId=crypto.randomUUID(),seen:any[]=[];const refs=[{id:syntheticPlanId,version:syntheticPlanId}];
+ const node=(id:string,label:string,when:string)=>({id,label,explanation:`${label}.`,when});
+ const timeline={schemaVersion:'foxy-diagram-v3',type:'TIMELINE',title:'Independencia',description:'Hechos en orden.',direction:'TOP_DOWN',
+  nodes:[node('r','Revolución de Mayo','1810'),node('i','Independencia','1816')],edges:[]};
+ const f=fixture('student',{generate:async(input:any)=>{seen.push(input);return {status:'COMPLETE',title:'Esquema',markdown:'Texto accesible.',sourceRefs:refs,missingInformation:[],diagram:structuredClone(timeline)};}});
+ let {folder}=await f.service.create({},{name:'Privada',planFileId:syntheticPlanId,units:[{id:crypto.randomUUID(),title:'Unidad',topics:[{id:topicId,title:'Tema'}]}],status:'ACTIVE'});
+ const generate=(extra:Record<string,unknown>)=>f.service.command({},folder.id,{revision:folder.revision,requestId:crypto.randomUUID(),action:'GENERATE',kind:'OUTLINE',topicIds:[topicId],...extra});
+ for(const extra of [{diagramType:'VENN'},{diagramType:'CYCLE'},{kind:'NOTE',diagramType:'TREE'}]) await assert.rejects(generate(extra),{code:'INVALID_INPUT'});
+ assert.equal(seen.length,0);
+ const next=await generate({diagramType:'TIMELINE'});folder=next.folder;
+ assert.equal(seen[0].diagramType,'TIMELINE');
+ assert.equal((next.result as any).creation.diagram.type,'TIMELINE');
+});

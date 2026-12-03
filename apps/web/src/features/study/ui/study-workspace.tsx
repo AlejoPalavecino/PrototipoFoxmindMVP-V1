@@ -285,7 +285,7 @@ export function StudyWorkspace({
     if (original) {
       Selected(original.topicIds.filter(id => topics.some(topic => topic.id === id)));
       Count(original.questionCount);
-      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode });
+      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode, diagramType: original.diagramType });
     }
     openTool();
   }

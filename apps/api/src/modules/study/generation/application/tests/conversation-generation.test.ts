@@ -288,7 +288,8 @@ test('Conectar ideas reopens the saved Gemini graph and rejects explanations wit
   const diagram = waterDiagram;
   f.provider(async input => executeStudy(input, {
     generate: async ({ system }) => {
-      assert.match(system, /foxy-diagram-v2/);
+      // F4: se pide v3 con el catálogo; un v2 guardado sin tipo pedido se sigue aceptando.
+      assert.match(system, /foxy-diagram-v3/);
       return { ...f.note(), diagram };
     },
   }));

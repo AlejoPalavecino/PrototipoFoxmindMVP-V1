@@ -24,7 +24,8 @@ export const studyCorrectionModeOptions = [
 
 export const studyQuestionCounts = [5, 10, 15, 20];
 
-export type StudyPracticeChoice = { difficulty: string; questionTypes?: string[]; correctionMode?: 'IMMEDIATE' | 'END' };
+/** F4: también guarda el tipo de esquema de Conectar ideas; sin valor, Foxy elige. */
+export type StudyPracticeChoice = { difficulty: string; questionTypes?: string[]; correctionMode?: 'IMMEDIATE' | 'END'; diagramType?: string };
 
 /** QUIZ corrige al momento por defecto; el simulacro, siempre al final. */
 export function studyDefaultCorrectionMode(kind: string): 'IMMEDIATE' | 'END' {
@@ -85,5 +86,7 @@ export function studyDockPracticeProps(choice: StudyPracticeChoice, set: (update
     questionTypes: choice.questionTypes, correctionMode: choice.correctionMode,
     onQuestionTypes: (questionTypes: string[] | undefined) => set(current => ({ ...current, questionTypes })),
     onCorrectionMode: (correctionMode: 'IMMEDIATE' | 'END') => set(current => ({ ...current, correctionMode })),
+    diagramType: choice.diagramType ?? 'AUTO',
+    onDiagramType: (diagramType: string) => set(current => ({ ...current, diagramType })),
   };
 }
