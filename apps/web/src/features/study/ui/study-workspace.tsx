@@ -389,6 +389,9 @@ export function StudyWorkspace({
     Practice('');
     return true;
   }
+  const nextSteps = active ? studyPracticeNextSteps({ known: topics, settings: openedPractice?.settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
+        plan: (chosen) => { Tab('chat'); setSelectedExam(undefined); Panel('exam');
+          setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : undefined;
   const practiceReader = openedPractice && (
     <StudyPracticeView
       key={openedPractice.id}
@@ -405,19 +408,16 @@ export function StudyWorkspace({
       busy={busy || !active}
       run={run}
       topics={topics}
-      {...(active ? studyPracticeNextSteps({ known: topics, settings: openedPractice.settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
-        plan: (chosen) => { Tab('chat'); setSelectedExam(undefined); Panel('exam');
-          setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : {})}
+      {...nextSteps}
     />
   );
   const rail = () => (
     <StudyRail
       detail={detail}
       classroomName={catalog.classrooms.find((room) => room.id === f.linkedClassroomId)?.name}
-      selected={selected}
-      disabled={busy || !active}
+      selected={selected} disabled={busy || !active}
       sourceCount={detail.sources.length + attachments.items.length}
-      onTopic={toggleTopic}
+      onTopic={toggleTopic} onRecover={nextSteps?.onRecover}
       onAddMaterial={(launcher) => openPanelFrom('library', launcher)}
     />
   );

@@ -2,6 +2,8 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
 import type { StudyDetail } from '../model/study-contracts.ts';
 import { studyMasteryLabel, studyNextReview, studyReviewWhen, studyTopicMastery } from '../model/study-mastery.ts';
+import { studyTopicMap, studyTopicStateLabels } from '../../../../../../src/core/domain/study/topic-map.ts';
+import { StudyStruggles, type StudyRecoveryStep } from './study-struggles.tsx';
 
 /** The folded rail: folder cover, how many topics go in the next request, and direct doors to materials and review. */
 export function StudyRailMini({
@@ -54,6 +56,8 @@ export function StudyRail({
   sourceCount,
   onTopic,
   onAddMaterial,
+  onRecover,
+  now,
 }: {
   detail: Pick<StudyDetail, 'folder' | 'sources' | 'practices' | 'exams' | 'scheduledReviewSessions'>;
   classroomName?: string;
@@ -62,11 +66,17 @@ export function StudyRail({
   sourceCount: number;
   onTopic: (id: string) => void;
   onAddMaterial: (launcher: HTMLButtonElement) => void;
+  /** F2: el circuito de recuperación de un tema que está costando. */
+  onRecover?: (step: StudyRecoveryStep, topicId: string) => void;
+  now?: number;
 }) {
   const folder = detail.folder;
   const topics = folder.units.flatMap((unit) => unit.topics);
   const next = studyNextReview(detail);
   const nextTopic = next && topics.find((topic) => topic.id === next.topicId)?.title;
+  // F2: Mapa de temas. El estado en palabras acompaña al medidor de dominio.
+  const map = studyTopicMap(topics, detail.practices, now);
+  const states = new Map(map.topics.map((entry) => [entry.topicId, entry.state]));
   return (
     <div className="study-rail">
       <header className="study-rail-identity">
@@ -76,6 +86,7 @@ export function StudyRail({
           <small>{folder.linkedClassroomId ? `Vinculada a ${classroomName ?? 'tu aula'}` : 'Materiales propios'}</small>
         </div>
       </header>
+      <StudyStruggles map={map} titles={Object.fromEntries(topics.map((topic) => [topic.id, topic.title]))} disabled={disabled} onRecover={onRecover} />
       {folder.units.map((unit) => (
         <section key={unit.id} className="study-rail-unit" aria-label={unit.title}>
           <h3>{unit.title}</h3>
@@ -83,6 +94,7 @@ export function StudyRail({
             {unit.topics.map((topic) => {
               const mastery = studyTopicMastery(detail.practices, topic.id);
               const chosen = selected.includes(topic.id);
+              const state = states.get(topic.id) ?? 'UNPRACTICED';
               return (
                 <li key={topic.id}>
                   <button
@@ -94,11 +106,12 @@ export function StudyRail({
                     onClick={() => onTopic(topic.id)}
                   >
                     <span className="study-rail-topic-title">{topic.title}</span>
-                    {mastery.level ? (
+                    {mastery.level ? (<>
                       <span className="study-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
                         {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'on' : ''} />)}
                       </span>
-                    ) : (
+                      {state !== 'UNPRACTICED' && <small className={`study-rail-state is-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
+                    </>) : (
                       <small className="study-rail-unpracticed">Sin practicar</small>
                     )}
                   </button>

@@ -131,6 +131,8 @@ export interface StudyPractice {
   settings?: StudyPracticeSettings;
   justifications?: Record<string, string>;
   unsureQuestionIds?: string[];
+  /** Fecha de cierre del intento; el Mapa de temas la usa para saber cuándo se practicó (F2). */
+  finalizedAt?: string;
   result?: unknown;
   feedback?: unknown;
 }

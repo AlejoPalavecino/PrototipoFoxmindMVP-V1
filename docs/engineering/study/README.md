@@ -62,6 +62,34 @@ El informe ofrece tres acciones, y ninguna genera por sí sola:
 
 Los temas que ya no están en la carpeta se descartan.
 
+### Mapa de temas y «Qué me está costando» (F2)
+
+El riel muestra, junto al medidor de dominio, el estado de cada tema. El estado se calcula en `src/core/domain/study/topic-map.ts`, sin IA, con la evidencia de la propia carpeta:
+
+- los resultados de las prácticas finalizadas;
+- los niveles de la devolución de desarrollo (Logrado 1, Parcial 0,5, Para revisar 0);
+- las marcas «no estoy seguro»: un acierto con duda vale 0,75;
+- la fecha de cierre de cada práctica.
+
+No compara con otros estudiantes. Un desarrollo sin devolución no cuenta.
+
+| Estado | Regla |
+|---|---|
+| Sin practicar | Ninguna pregunta del tema tiene resultado. |
+| Te está costando | Dos o más prácticas con promedio del tema menor a 0,5, y la última sigue por debajo de 0,8. |
+| Lo tenés | Al menos tres preguntas en total, promedio de 0,8 o más en las dos últimas prácticas y la última hace 21 días o menos. |
+| Para repasar | Cumple lo anterior, pero la última práctica es de hace más de 21 días o no tiene fecha. |
+| En camino | Cualquier otro caso con evidencia. |
+
+«Qué me está costando» muestra hasta tres temas en «Te está costando». Primero van los que tienen más prácticas flojas y, entre iguales, el de peor última práctica. Cada uno trae:
+
+- el patrón en palabras: en cuántas prácticas se repitió, el tipo de pregunta más frecuente y el tipo de error que más se repite;
+- las tres preguntas más recientes que lo muestran.
+
+El circuito de recuperación abre *Entender un tema*, *Crear ejercicios*, *Practicar* o el plan de repaso con ese tema, sin generar hasta que el estudiante confirma. Un tema que vuelve a «Lo tenés» desde «Te está costando» se celebra durante siete días.
+
+El mapa también calcula, para cada tema que cuesta, desde cuándo sigue así y si persiste siete días o más. Esos dos datos los va a usar la regla del semáforo de D5.1.
+
 El chat puede usar resultados objetivos de prácticas de la carpeta para orientar el apoyo. La instrucción pide mencionar el desempeño solamente ante una consulta explícita. Las prácticas usan esa evidencia para ajustar el foco. Los apuntes, esquemas y extracción del programa se preparan sin ese contexto de desempeño.
 
 Foxy responde dudas puntuales y consejos con un párrafo corto o unas pocas viñetas por defecto. Podés pedir que amplíe una respuesta en el mismo chat. Los materiales, planes y consignas conservan el desarrollo que requiera el pedido. En las prácticas, la devolución orientativa prioriza aciertos, mejoras concretas y un próximo paso.

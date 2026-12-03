@@ -1,8 +1,17 @@
 import type { StudyPracticeSettings } from '../model/study-contracts.ts';
 import type { StudyPracticeChoice } from '../model/study-practice-options.ts';
+import type { StudyRecoveryStep } from '../workspace/study-struggles.tsx';
+
+/** F2: herramienta que abre cada paso del circuito de recuperación, salvo agendar. */
+const recoveryTools: Record<Exclude<StudyRecoveryStep, 'SCHEDULE'>, { kind: string; title: string }> = {
+  EXPLAIN: { kind: 'EXPLANATION', title: 'Entender un tema' },
+  PRACTICE: { kind: 'EXERCISE', title: 'Crear ejercicios' },
+  CHECK: { kind: 'QUIZ', title: 'Practicar' },
+};
 
 /**
- * F1: las tres acciones del informe de la práctica. Ninguna genera por sí sola: abren la
+ * F1: las tres acciones del informe de la práctica y, desde F2, el circuito
+ * de recuperación de «Qué me está costando». Ninguna genera por sí sola: abren la
  * herramienta o el plan con los temas elegidos y el estudiante confirma desde ahí.
  */
 export function studyPracticeNextSteps({ known, settings, close, select, chooseTool, choose, plan }: {
@@ -34,6 +43,13 @@ export function studyPracticeNextSteps({ known, settings, close, select, chooseT
     onPlanReview: (topicIds: string[]) => {
       if (!close()) return;
       plan(present(topicIds));
+    },
+    /** F2: el circuito de «Qué me está costando» para un tema. */
+    onRecover: (step: StudyRecoveryStep, topicId: string) => {
+      if (!close()) return;
+      if (step === 'SCHEDULE') return plan(present([topicId]));
+      select(present([topicId]));
+      chooseTool(recoveryTools[step]);
     },
   };
 }
