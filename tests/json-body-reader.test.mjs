@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { JsonBodyError, readJsonBody } from '../apps/api/src/platform/http/json-body.ts';
 
 // D3 of the 2026-11-26 audit (TASK-010 of odd/tasks/audit-closure.md): one bounded JSON body reader, in platform/http.
@@ -45,7 +44,7 @@ test('a stream error or abort ends the read as aborted', async () => {
 const BINARY_READERS = ['apps/api/src/modules/files/uploads/presentation/http.ts', 'apps/api/src/modules/study/folders/presentation/uploads/http.ts'];
 function sources(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const path = join(directory, entry.name);
+    const path = `${directory}/${entry.name}`; // "/" on every platform, like the lists it is compared with
     return entry.isDirectory() ? sources(path) : /\.ts$/u.test(entry.name) && !/\.test\./u.test(entry.name) ? [path] : [];
   });
 }

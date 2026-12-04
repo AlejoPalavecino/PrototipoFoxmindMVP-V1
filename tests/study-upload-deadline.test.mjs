@@ -94,22 +94,27 @@ test('a chat attachment that trickles bytes below the minimum rate is cut soon a
   await withStudyApi({ size, test: async (port, received, arrived) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
     try {
+      let answered = false;
       const result = new Promise((resolve, reject) => {
         const req = httpRequest({ host: '127.0.0.1', port, method: 'PUT',
           path: `/api/v1/chat-attachments/teacher/${conversation}/${attachment}?name=guia.pdf`,
           headers: { 'content-type': 'application/octet-stream', 'content-length': String(size), cookie: 'foxmind_session=synthetic' } }, res => {
           const chunks = []; res.on('data', chunk => chunks.push(chunk));
-          res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+          res.on('end', () => { answered = true; resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }); });
         });
         req.once('error', error => resolve({ status: 0, body: `connection ended without an answer: ${error.code ?? error.message}` }));
         (async () => {
           // One byte every 4 s: never idle for 5 s, far below 100 kB/s.
-          for (let elapsed = 0; elapsed < 24_000; elapsed += 4000) {
-            await flush(); t.mock.timers.tick(4000); await flush();
-            if (!req.destroyed) req.write(Buffer.alloc(1));
+          // The cut fires inside a mocked tick, but its 408 still crosses two real loopback sockets. Read it before
+          // writing again: a byte sent after the proxy closed makes the OS answer with a reset, and Windows drops the
+          // unread 408 on reset (Linux delivers it first).
+          for (let elapsed = 0; elapsed < 24_000 && !answered; elapsed += 4000) {
+            await flush(); t.mock.timers.tick(4000);
+            for (let spin = 0; spin < 1000 && !answered; spin++) await flush();
+            if (!answered && !req.destroyed) req.write(Buffer.alloc(1));
             await flush();
           }
-          req.destroy();
+          if (!answered) req.destroy();
         })().catch(reject);
       });
       const { status, body } = await result;

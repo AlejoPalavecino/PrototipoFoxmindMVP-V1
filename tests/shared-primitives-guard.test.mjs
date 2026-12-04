@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 // D14 of the 2026-11-26 audit (TASK-010 of odd/tasks/audit-closure.md): one transaction adapter, one plain-object
 // check and one coded-error base, instead of a copy per module.
 function sources(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const path = join(directory, entry.name);
+    const path = `${directory}/${entry.name}`; // "/" on every platform, like the lists it is compared with
     return entry.isDirectory() ? sources(path) : /\.tsx?$/u.test(entry.name) && !/\.test\./u.test(entry.name) ? [path] : [];
   });
 }

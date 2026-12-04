@@ -9,3 +9,6 @@ tests/p9-positive-max-files.test.mjs text eol=lf
 
 # Current screenshot metadata is hashed as exact bytes in catalog.json.
 docs/design/current/*.json text eol=lf
+
+# Generated row types are compared byte for byte with the generator output (tests/row-types-database.test.mjs).
+apps/api/src/platform/database/rows.generated.ts text eol=lf
