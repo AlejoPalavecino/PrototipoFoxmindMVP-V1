@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "maqueta-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4780", "--bind", "127.0.0.1", "--directory", "design/maqueta-demo"],
+      "port": 4780
+    }
+  ]
+}
