@@ -1,5 +1,6 @@
 /* Ordered global product styles. Feature modules own their scoped CSS. */
 @import "../../../../../shared-ui/design-tokens.css";
+@import "./brand-tokens.css";
 @import "../../../../styles/globals.css";
 @import "./academic.css";
 @import "./folders.css";

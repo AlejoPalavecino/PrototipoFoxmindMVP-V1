@@ -29,6 +29,10 @@ export default class FoxMindDocument extends Document<Props> {
     return <Html lang="es">
       <TokenSafeHead nonce={nonce}>
         <meta name="referrer" content="no-referrer" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-cara-16.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-cara-32.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon-180.png" />
       </TokenSafeHead>
       <body><Main /><NextScript nonce={nonce} /></body>
     </Html>;

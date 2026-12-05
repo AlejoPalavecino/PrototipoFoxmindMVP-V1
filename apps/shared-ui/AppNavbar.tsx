@@ -1,11 +1,21 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { useResetOnChange } from './use-reset-on-change.ts';
 import { FoxmindBrand } from './FoxmindBrand';
+import { foxmindAssets } from './foxmind-assets';
 import { HomeReferenceIcon as FoxmindIcon } from './HomeReferenceIcon';
 import { NavbarDrawer, ShellLinks, ShellAccount, ShellHelp } from './NavbarParts';
 import { NavigationSearch } from './NavigationSearch';
 
 import type { NavbarLink } from './navbar-types';
+
+/** Logo oficial en la barra: marca clay + wordmark crema. Plegada, el CSS oculta el wordmark. */
+function SidebarBrand() {
+  const { mark, wordmark } = foxmindAssets.sidebarBrand;
+  return <span className="fm-brujula-brand">
+    <img className="fm-brand-mark" src={mark.src} width={mark.width} height={mark.height} alt="" />
+    <span className="fm-brand-wordmark"><img src={wordmark.src} width={wordmark.width} height={wordmark.height} alt="" /></span>
+  </span>;
+}
 import type { BrujulaSearchClient } from '../../src/core/domain/classrooms/brujula-search.ts';
 export type { NavbarLink } from './navbar-types';
 export interface AppNavbarProps {
@@ -66,7 +76,7 @@ export function AppNavbar(props: AppNavbarProps) {
     </nav>
   ) : null;
   return <header className={`fm3d-shell${privateShell ? ' fm-navbar-private' : ''}${homeNavigation ? ' fm-home-navigation' : ''}`} data-private={privateShell} data-collapsed={collapsed}>
-    <a href={props.logoHref} className="fm3d-shell-brand" aria-label="FoxMind" onClick={event => follow(event, props.logoHref)}>{privateShell ? <span className="fm-brujula-brand"><img src="/foxmind/logo.webp" alt=""/><span>Fox<em>Mind</em></span></span> : <FoxmindBrand decorative />}</a>
+    <a href={props.logoHref} className="fm3d-shell-brand" aria-label="FoxMind" onClick={event => follow(event, props.logoHref)}>{privateShell ? <SidebarBrand /> : <FoxmindBrand decorative />}</a>
     {privateShell ? <button type="button" className="fm-sidebar-collapse" aria-label={collapsed ? 'Expandir navegación' : 'Plegar navegación'} title={collapsed ? 'Expandir navegación' : 'Plegar navegación'} aria-expanded={!collapsed} onClick={toggleSidebar}><FoxmindIcon name={collapsed ? 'arrow-right' : 'arrow-left'}/></button> : null}
     {privateShell && !restricted ? <div className="fm-brujula-search-slot"><NavigationSearch links={props.links} follow={follow} shortcut={!open} search={props.search}/></div> : null}
     {privateShell && !restricted ? props.quotaIndicator : null}

@@ -192,7 +192,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       <a className="skip-link" href="#main">Saltar al contenido</a>
       <div className={`xp-auth auth-${view}`} data-scene={scene}>
         <header className="xp-auth-top">
-          <Link className="xp-auth-brand" href="/sign-in"><img src="/brujula/foxy-logotipo-redondo.webp" alt="" width="40" height="43" />FoxMind</Link>
+          <Link className="xp-auth-brand" href="/sign-in"><img src="/brand/foxmind-logo-horizontal.webp" alt="FoxMind" width="960" height="267" /></Link>
           <p className="xp-auth-switch">{view === 'sign-in' ? <><span>¿Todavía no tenés cuenta?</span><Link href={nextAccountHref('register')}>Crear cuenta</Link></>
             : view === 'register' ? <><span>¿Ya tenés cuenta?</span><Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link></>
             : <Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link>}</p>

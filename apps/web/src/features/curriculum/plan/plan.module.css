@@ -12,7 +12,7 @@
 .topic { min-width:0; border-bottom:1px solid #e4ebf1; }
 .topic:last-child { border-bottom:0; }
 :global(#classroom-main) :is(.workspace,.topicDialog) .topic button { display:grid; grid-template-columns:auto minmax(0,1fr) auto; justify-content:stretch; align-items:center; gap:9px; min-height:49px; width:100%; text-align:left; font-weight:800; font-size:13px; line-height:1.3; padding:7px 12px; color:#202c3d; border:0; border-radius:0; background:transparent; box-shadow:none; white-space:normal; }
-:global(#classroom-main) :is(.workspace,.topicDialog) .topic button[aria-current] { background:#fff0e5; box-shadow:inset 3px 0 #b74710; color:#8e390f; }
+:global(#classroom-main) :is(.workspace,.topicDialog) .topic button[aria-current] { background:#fff0e5; box-shadow:inset 3px 0 #b8420a; color:#8e390f; }
 :global(#classroom-main) :is(.workspace,.topicDialog) .topic button:hover { background:#f0f5f9; }
 :global(#classroom-main) :is(.workspace,.topicDialog) .topic button[aria-current]:hover { background:#ffe7d5; }
 .topic button>span { overflow-wrap:anywhere; }
@@ -29,7 +29,7 @@
 .badge { display:inline-flex; gap:5px; align-items:center; font-size:11px; font-weight:800; border-radius:7px; padding:5px 9px; color:#315c7b; background:#e4eef7; }
 .badge svg { width:13px; height:13px; }
 .badge[data-taught=true] { background:#e2f1e8; color:#315f48; }
-:global(#classroom-main) .workspace .markTopic { display:inline-flex; align-items:center; gap:8px; flex:none; font-size:12px; min-height:40px; padding:8px 12px; background:#b74710; color:white; border:1px solid #b74710; border-radius:11px; box-shadow:none; font-weight:800; }
+:global(#classroom-main) .workspace .markTopic { display:inline-flex; align-items:center; gap:8px; flex:none; font-size:12px; min-height:40px; padding:8px 12px; background:#b8420a; color:white; border:1px solid #b8420a; border-radius:11px; box-shadow:none; font-weight:800; }
 :global(#classroom-main) .workspace .markTopic[aria-pressed=true] { color:#202c3d; background:transparent; border-color:transparent; }
 .markTopic svg { width:17px; height:17px; }
 .related { padding:2px 21px 12px; }

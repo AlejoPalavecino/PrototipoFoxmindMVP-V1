@@ -1,7 +1,7 @@
 /* Current Brújula surface: selectors are anchored to the real application canvas,
    so historical theme selectors cannot change the approved geometry. */
 #classroom-main:where(:has(.classroom-workspace):not(:has(.fm-home))) :where(button,a.p5-action):where(:not(.br-authoring *)) { min-height:37px; padding:8px 13px; border:1px solid #dbe1f0; border-radius:11px; background:#fff; color:#252646; font:500 12px/1.55 'Brújula',sans-serif; box-shadow:none; }
-#classroom-main :is(button.primary,button.p5-primary) { background:#b8490c; color:#fff; border-color:#b8490c; }
+#classroom-main :is(button.primary,button.p5-primary) { background:#b8420a; color:#fff; border-color:#b8420a; }
 #classroom-main dialog.p5-dialog > header .p5-close { min-height:28px; width:28px; padding:4px; border:0; background:none; }
 #classroom-main .brujula-wizard-save.sr-only { position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:0; overflow:hidden; clip-path:inset(50%); }
 #classroom-main:where(:has(.classroom-workspace)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):where(:not(.br-authoring *)) { min-height:39px; padding:9px 12px; border:1px solid #d4d9e9; border-radius:11px; background:#fff; color:#252646; font:400 13px/1.55 'Brújula',sans-serif; }
@@ -38,7 +38,7 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-crumb { margin-bottom:12px; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading button svg { width:15px; height:15px; }
 .fm3d-theme:has(.fm-navbar-private) :is(input,textarea,select):focus-visible { outline:1px solid #d77536; outline-offset:1px; box-shadow:0 0 0 3px #ffead9; }
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-wizard .brujula-wizard-keep { border-color:transparent; background:transparent; color:#b8490c; font-weight:400; box-shadow:none; padding-inline:6px; }
+.fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-wizard .brujula-wizard-keep { border-color:transparent; background:transparent; color:#b8420a; font-weight:400; box-shadow:none; padding-inline:6px; }
 #classroom-main .brujula-breadcrumb :is(a,button) { display:inline; width:auto; min-height:0; margin:0; padding:0; border:0; background:none; color:inherit; font-size:inherit; font-weight:400; box-shadow:none; }
 #classroom-main .classroom-redesign { display:grid; gap:14px; }
 #classroom-main .class-mast { min-height:160px; height:auto; border:1px solid #dbe1f0; border-radius:22px; margin:0; }
@@ -86,7 +86,7 @@
 #classroom-main .p6-wall-replies { margin:8px 0 0; padding:0; border:0; }
 #classroom-main .p6-wall-replies>article { position:relative; margin:12px 0; padding:12px 14px; border:1px solid #e5e9f4; border-radius:12px; background:#f9fafe; }
 #classroom-main .p6-wall-replies h3:not(.sr-only) { font-size:13px; }
-#classroom-main .br-wall-reply { display:inline-flex; align-items:center; gap:7px; min-height:24px; padding:0; border:0; background:none; color:#b8490c; font-size:13px; font-weight:400; }
+#classroom-main .br-wall-reply { display:inline-flex; align-items:center; gap:7px; min-height:24px; padding:0; border:0; background:none; color:#b8420a; font-size:13px; font-weight:400; }
 #classroom-main .br-wall-reply svg { width:15px; height:15px; }
 @media(max-width:600px){#classroom-main .p6-wall-threads>article{padding:18px;}#classroom-main .p6-wall>.p5-section-head{align-items:flex-start;flex-wrap:wrap;}}
 #classroom-main .p6-library :is(.p5-section-head,.interior-library-toolbar,.p6-library-list)[hidden] { display:none; }
@@ -109,15 +109,15 @@
 #classroom-main .p6-library-list .folder-row-actions svg { width:15px; height:15px; }
 #classroom-main .brujula-material-type { display:inline-block; padding:4px 9px; background:#edf0f8; border-radius:20px; font-size:10px; color:#596381; }
 #classroom-main .brujula-material-page { display:grid; gap:20px; }
-#classroom-main .brujula-material-back { justify-self:start; padding:0; border:0; background:none; color:#b8490c; display:flex; align-items:center; gap:7px; }
+#classroom-main .brujula-material-back { justify-self:start; padding:0; border:0; background:none; color:#b8420a; display:flex; align-items:center; gap:7px; }
 #classroom-main .brujula-material-page .p5-section-head h2 { font-size:28px; }
 #classroom-main .brujula-material-page .brujula-material-type { background:#e0f5ed; color:#267f6e; }
-#classroom-main .brujula-material-document footer button { padding:0; background:none; border:0; color:#b8490c; }
+#classroom-main .brujula-material-document footer button { padding:0; background:none; border:0; color:#b8420a; }
 #classroom-main .brujula-material-page .p5-section-head { margin:0; }
 #classroom-main .brujula-material-page .p5-section-head button { display:flex; align-items:center; gap:7px; }
 #classroom-main .brujula-material-page button svg { width:15px; height:15px; }
 #classroom-main .brujula-material-document { background:white; border:1px solid #dce1ef; border-radius:18px; padding:22px; }
-#classroom-main .brujula-material-paper { border:1px solid #dce1ef; border-left:3px solid #b8490c; background:#f8f9fe; border-radius:10px; padding:24px; margin-top:16px; }
+#classroom-main .brujula-material-paper { border:1px solid #dce1ef; border-left:3px solid #b8420a; background:#f8f9fe; border-radius:10px; padding:24px; margin-top:16px; }
 #classroom-main .brujula-material-paper>small { font-size:10px; letter-spacing:1px; color:#60667d; }
 #classroom-main .brujula-material-paper h3 { font-size:23px; margin:12px 0 18px; }
 #classroom-main .brujula-material-paper p { font-size:14px; line-height:1.8; color:#252646; }
@@ -165,7 +165,7 @@
 #classroom-main .classroom-topic-complete { min-height:37px; padding:7px 12px; border:1px solid #dbe1f0; border-radius:11px; background:#fff; font-size:12px; }
 #classroom-main .brujula-topic-resources-head { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid #e5e9f4; padding-top:16px; margin-top:20px; }
 #classroom-main .brujula-topic-resources-head h4 { margin:0; padding:0; border:0; font-size:14px; }
-#classroom-main button.brujula-text-action { display:inline-flex; align-items:center; gap:6px; padding:0; min-height:28px; font-size:12px; font-weight:400; border:0; border-radius:0; background:none; color:#b8490c; }
+#classroom-main button.brujula-text-action { display:inline-flex; align-items:center; gap:6px; padding:0; min-height:28px; font-size:12px; font-weight:400; border:0; border-radius:0; background:none; color:#b8420a; }
 #classroom-main .brujula-text-action svg { width:15px; height:15px; }
 #classroom-main .classroom-inline-empty { padding:16px 0 0; margin:0; font-size:12px; }
 #classroom-main .fm3-plan-resource { padding:18px 0 0; background:none; border:0; border-radius:0; box-shadow:none; }
@@ -190,7 +190,7 @@
 #classroom-main .brujula-settings-covers { padding:20px 0; }
 #classroom-main .brujula-settings-covers > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
 #classroom-main .brujula-settings-covers label { position:relative; display:grid; gap:7px; min-width:0; padding:5px; border:1px solid #dbe1f0; border-radius:12px; font-size:12px; }
-#classroom-main .brujula-settings-covers label:has(:checked) { border-color:#b8490c; background:#fff2e8; }
+#classroom-main .brujula-settings-covers label:has(:checked) { border-color:#b8420a; background:#fff2e8; }
 #classroom-main .brujula-settings-covers .folder-cover { height:70px; min-height:0; overflow:hidden; border-radius:8px; }
 #classroom-main .brujula-settings-covers input { position:absolute; top:10px; left:10px; z-index:1; }
 #classroom-main .evaluation-rubric-criterion { display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:12px; padding:16px; border:1px solid #e2e6f2; border-radius:13px; background:#f8f9fe; }
@@ -218,7 +218,7 @@
 #agenda-main .agenda-dialog .agenda-form-dates { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 #agenda-main .agenda-dialog label { color:#252646; font:600 13px/1.5 'Brújula',sans-serif; }
 #agenda-main .agenda-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { min-height:41px; border:1px solid #d4d9e9; border-radius:11px; padding:10px 12px; color:#252646; background:white; font:400 13px/1.5 'Brújula',sans-serif; }
-#agenda-main .agenda-dialog :is(input[type=checkbox],input[type=radio]) { width:14px; height:14px; min-height:0; accent-color:#b8490c; }
+#agenda-main .agenda-dialog :is(input[type=checkbox],input[type=radio]) { width:14px; height:14px; min-height:0; accent-color:#b8420a; }
 #agenda-main .agenda-dialog .agenda-color-choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
 #agenda-main .agenda-dialog .agenda-color-choices label { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 8px; min-height:41px; font-size:12px; font-weight:400; border:1px solid #dce1ef; border-radius:10px; background:white; }
 #agenda-main .agenda-dialog .agenda-color-choices label:has(input:checked) { border-color:var(--agenda-color-accent); background:var(--agenda-color-bg); }
@@ -230,7 +230,7 @@
 #agenda-main .agenda-dialog .p5-form-footer { display:flex; justify-content:flex-end; gap:8px; }
 #agenda-main .agenda-dialog textarea[name=description] { height:61px; min-height:61px; }
 #agenda-main .agenda-dialog .p5-form-footer button { min-height:39px; padding:8px 13px; border:1px solid #dce1ef; border-radius:11px; background:white; color:#252646; font:600 12px/1.5 'Brújula',sans-serif; }
-#agenda-main .agenda-dialog .p5-form-footer button.primary { color:white; background:#b8490c; border-color:#b8490c; }
+#agenda-main .agenda-dialog .p5-form-footer button.primary { color:white; background:#b8420a; border-color:#b8420a; }
 @media(max-width:480px){#agenda-main .agenda-dialog .agenda-color-choices{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .fm3d-theme .br-authoring-save-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 #agenda-main .brujula-event-details { padding:25px; background:white; border:1px solid #dbe1f0; border-radius:18px; }
@@ -420,7 +420,7 @@
 #classroom-main .fm-home-pending-item.featured .fm-home-pending-date,#classroom-main .fm-home-pending-item.featured .fm-home-pending-actions { grid-column:1/-1; text-align:left; }
 #classroom-main .fm-home-pending-item.featured .fm-home-pending-date { display:flex; align-items:center; gap:15px; }
 #classroom-main .fm-home-pending-item.featured .fm-home-pending-date small { margin:0; padding:4px 9px; border:1px solid #e3dcee; border-radius:20px; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-actions button.primary { background:#b8490c; color:white; border:1px solid #b8490c; border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; gap:7px; }
+#classroom-main .fm-home-pending-item.featured .fm-home-pending-actions button.primary { background:#b8420a; color:white; border:1px solid #b8420a; border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; gap:7px; }
 #classroom-main .fm-brujula-feedback p { font-size:12px; line-height:1.55; color:#535d67; border-left:2px solid #b4d5c2; padding-left:10px; margin:10px 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 #classroom-main .fm-brujula-feedback-icon { margin-left:auto; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#e7f4e9; color:#427660; }
 #classroom-main .fm-brujula-feedback-icon svg { display:block; width:19px; height:19px; }
@@ -488,7 +488,7 @@
 #notifications-main .notification-time { grid-column:2; grid-row:4; color:#60667d; font-size:10px; }
 #notifications-main .notification-actions { display:contents; }
 #notifications-main .notification-open { position:absolute; inset:0; border:0; background:transparent; color:transparent; font-size:0; padding:0; }
-#notifications-main .notification-open:focus-visible { outline:2px solid #b8490c; outline-offset:2px; border-radius:8px; }
+#notifications-main .notification-open:focus-visible { outline:2px solid #b8420a; outline-offset:2px; border-radius:8px; }
 #notifications-main .notification-read { grid-column:3; grid-row:1/5; align-self:center; z-index:1; width:32px; height:32px; min-height:32px; padding:8px; border:0; border-radius:50%; background:#f5f4fb; color:#74748e; }
 #notifications-main .notification-read svg { width:16px; height:16px; }
 @media(max-width:700px){#notifications-main .notification-mark-all{position:static;margin:12px 0;}#notifications-main>.brujula-breadcrumb{margin-top:8px;}#notifications-main>header>h1{font-size:32px;}#notifications-main .fm-brujula-inbox{padding:14px;}}
@@ -506,7 +506,7 @@
 #classroom-main .br-authoring .activity-topic-chips { display:flex; flex-wrap:wrap; gap:7px; padding:0; background:none; border:0; }
 #classroom-main .br-authoring .activity-topic-chips label { display:inline-flex; align-items:center; flex-direction:row; gap:8px; padding:8px 12px; border:1px solid #dce1ef; border-radius:11px; margin:0; font-size:12px; font-weight:400; background:white; }
 #classroom-main .br-authoring .activity-topic-chips label.is-selected { border-color:#f3ac7c; background:#fff0e1; color:#9e430e; }
-#classroom-main .br-authoring input[type=checkbox] { accent-color:#b8490c; width:16px; height:16px; }
+#classroom-main .br-authoring input[type=checkbox] { accent-color:#b8420a; width:16px; height:16px; }
 #classroom-main .br-authoring p { color:#252646; font-size:13px; line-height:1.7; }
 #classroom-main .br-authoring>.p5-section-head p { color:#60667d; }
 #classroom-main .br-authoring>form[data-authoring-step='1'] { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }

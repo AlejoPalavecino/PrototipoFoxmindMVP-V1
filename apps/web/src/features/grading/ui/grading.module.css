@@ -245,7 +245,7 @@
 .workspace .state:not([data-tone]) { background: #e1edf9; color: #274b72; }
 .gradingTabs, .gradingQuestionNav { display: flex; flex-wrap: wrap; gap: .45rem; }
 .gradingTabs button, .gradingQuestionNav button { min-width: 44px; min-height: 44px; font-weight: 800; }
-.gradingTabs button[aria-pressed='true'], .gradingQuestionNav button[aria-current] { background: #ffe3d1; color: #87370c; border-color: #b74710; }
+.gradingTabs button[aria-pressed='true'], .gradingQuestionNav button[aria-current] { background: #ffe3d1; color: #87370c; border-color: #b8420a; }
 .reviewPanel { display: grid; gap: .85rem; }
 .workspace .workEvidence > .panel { padding: .65rem .85rem; }
 .workEvidence .answerBox { background: #f3f7fc; }
@@ -255,7 +255,7 @@
 .resultAnswers article { margin-top: .55rem; }
 .publishedPill { margin: .5rem 0; background: #dfefe7; color: #24583a; border-radius: 999px; padding: .25rem .65rem; font-size: .8rem; }
 .progressWorkspace button.progressStat { display: grid; gap: .35rem; text-align: left; justify-items: start; min-height: 44px; }
-.progressWorkspace button.progressStat[aria-pressed='true'] { border-color: #b74710; box-shadow: 0 0 0 1px #b74710; }
+.progressWorkspace button.progressStat[aria-pressed='true'] { border-color: #b8420a; box-shadow: 0 0 0 1px #b8420a; }
 .progressStat svg { width: 1.25rem; height: 1.25rem; }
 .progressStat[data-tone='continue'] { background: #fff1e4; color: #79340f; }
 .progressStat[data-tone='submitted'] { background: #e1edf9; color: #274b72; }

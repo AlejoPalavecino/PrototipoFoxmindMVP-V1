@@ -15,7 +15,7 @@
 /* One track size owns both selected and unselected monthly cells. */
 .scope.scope:global(#agenda-main) :global(.agenda-grid) { --agenda-month-row-height: 86px; grid-auto-rows: var(--agenda-month-row-height); }
 .scope.scope:global(#agenda-main) :global(.agenda-grid .agenda-day) { box-sizing: border-box; height: 100%; min-height: 0; padding: 6px; overflow: hidden; }
-.scope.scope:global(#agenda-main) :global(.agenda-grid .agenda-day[aria-pressed='true']) { padding: 6px; background: #fff1e7; box-shadow: inset 0 0 0 2px #b8490c; }
+.scope.scope:global(#agenda-main) :global(.agenda-grid .agenda-day[aria-pressed='true']) { padding: 6px; background: #fff1e7; box-shadow: inset 0 0 0 2px #b8420a; }
 .scope.scope:global(#agenda-main) :global(.agenda-day-preview) { gap: 3px; }
 .scope.scope:global(#agenda-main) :global(.agenda-dot) { min-width: 0; padding: 3px 5px; border-radius: 5px; }
 .scope.scope:global(#agenda-main) :global(.agenda-dot > span) { display: flex; gap: 4px; min-width: 0; }
@@ -40,7 +40,7 @@
 .scope.scope:global(#agenda-main) :global(.agenda-create-day) { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 12px; border: 0; background: transparent; color: #974310; border-radius: 10px; font-size: 13px; font-weight: 500; }
 .scope.scope:global(#agenda-main) :global(.agenda-create-day > span) { font-size: 21px; line-height: 1; }
 .scope.scope:global(#agenda-main) :global(.agenda-create-day:hover:enabled) { background: #fff4eb; }
-.scope.scope:global(#agenda-main) :global(.agenda-week-entry::before) { background: var(--agenda-color-accent, #b8490c); }
+.scope.scope:global(#agenda-main) :global(.agenda-week-entry::before) { background: var(--agenda-color-accent, #b8420a); }
 .scope.scope:global(#agenda-main) :global(.agenda-week-row) { min-height: 80px; }
 .scope.scope:global(#agenda-main) :global(.agenda-day-sheet) { width: min(620px, 100%); max-height: 85dvh; margin: auto auto 0; border-radius: 22px 22px 0 0; padding: 20px; }
 .scope :global(.agenda-day-sheet > header) { display: flex; align-items: center; justify-content: space-between; }
@@ -50,7 +50,7 @@
 .scope.scope:global(#agenda-main) :global(.agenda-day-widget) { min-width: 0; font-family: inherit; color: var(--brujula-ink, #252646); box-shadow: var(--fm-shadow); }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-eyebrow) { color: var(--brujula-muted, #60667d); font-size: 12px; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-date) { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
-.scope.scope:global(#agenda-main) :global(.agenda-widget-date-number) { flex: 0 0 auto; color: var(--brujula-primary, #b8490c); font-size: 44px; line-height: 1; letter-spacing: -.035em; font-weight: 400; }
+.scope.scope:global(#agenda-main) :global(.agenda-widget-date-number) { flex: 0 0 auto; color: var(--brujula-primary, #b8420a); font-size: 44px; line-height: 1; letter-spacing: -.035em; font-weight: 400; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-date h2) { margin: 0; font-family: inherit; font-size: 20px; line-height: 1.3; font-weight: 500; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-subtitle) { margin: 0; font-size: 13px; color: var(--brujula-muted, #60667d); }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-count) { margin: 0 0 12px; font-size: 13px; color: var(--brujula-muted, #60667d); }
@@ -60,7 +60,7 @@
 .scope.scope:global(#agenda-main) :global(.agenda-day-widget .agenda-widget-row.class) { --agenda-color-bg: var(--fm-mint); --agenda-color-accent: var(--fm-outline); }
 .scope.scope:global(#agenda-main) :global(.agenda-day-widget .agenda-widget-row.activity) { --agenda-color-bg: var(--fm-yellow); --agenda-color-accent: var(--fm-outline); }
 .scope.scope:global(#agenda-main) :global(.agenda-day-widget .agenda-widget-row.evaluation) { --agenda-color-bg: var(--fm-coral); --agenda-color-accent: var(--fm-outline); }
-.scope.scope:global(#agenda-main) :global(.agenda-widget-deadline) { --agenda-color-accent: var(--brujula-primary, #b8490c); --agenda-color-bg: #ffedd5; }
+.scope.scope:global(#agenda-main) :global(.agenda-widget-deadline) { --agenda-color-accent: var(--brujula-primary, #b8420a); --agenda-color-bg: #ffedd5; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-row::before) { content: none; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-open) { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; max-width: none; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; transition: background-color var(--fm-motion, 180ms) ease; }
 .scope.scope:global(#agenda-main) :global(.agenda-widget-time) { display: grid; gap: 2px; color: var(--brujula-muted, #60667d); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -96,7 +96,7 @@
 .scope.scope:global(#agenda-main) :global(.agenda-color-choices label) { min-height: 44px; }
 .scope.scope:global(#agenda-main) :global(.agenda-dialog .p5-form-footer) { flex: 0 0 auto; position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; padding: 16px 0 0; margin: 0; background: white; border-top: 1px solid #e7e9f0; }
 .scope.scope:global(#agenda-main) :global(.agenda-dialog .p5-form-footer button) { min-height: 46px; min-width: 120px; margin: 0; }
-.scope :global(button:focus-visible) { outline: 3px solid #b8490c; outline-offset: 2px; }
+.scope :global(button:focus-visible) { outline: 3px solid #b8420a; outline-offset: 2px; }
 @media (max-width: 920px) {
   .scope :global(.agenda-desktop-day) { display: none; }
   .scope.scope:global(#agenda-main) :global(.agenda-sidebar) { grid-template-columns: 1fr; }
@@ -127,7 +127,7 @@
   --planner-ink: #304b63;
   --planner-muted: #4a6073;
   --planner-line: #c5d2df;
-  --planner-warm: #b74710;
+  --planner-warm: #b8420a;
 }
 .scope.scope:global(#agenda-main) :global(.agenda-heading) {
   display: flex;

@@ -5,7 +5,7 @@
 .fm3d-theme .p5-app .agenda-main .agenda-header h1 { font-size:clamp(30px,3.2vw,43px); letter-spacing:-.055em; line-height:1.15; margin:5px 0 7px; color:#252646; }
 .fm3d-theme .p5-app .agenda-main .agenda-header p { font-size:13px; color:#515971; margin:0; }
 .fm3d-theme .p5-app .agenda-main button { font-family:inherit; box-shadow:none; text-transform:none; }
-.fm3d-theme .p5-app .agenda-main .agenda-header .primary { display:inline-flex; align-items:center; gap:8px; background:#b8490c; border:1px solid #b8490c; border-radius:11px; padding:10px 15px; color:white; font-size:13px; font-weight:600; min-height:39px; }
+.fm3d-theme .p5-app .agenda-main .agenda-header .primary { display:inline-flex; align-items:center; gap:8px; background:#b8420a; border:1px solid #b8420a; border-radius:11px; padding:10px 15px; color:white; font-size:13px; font-weight:600; min-height:39px; }
 .fm3d-theme .p5-app .agenda-main .agenda-header .primary svg { width:16px; height:16px; }
 .fm3d-theme .p5-app .agenda-main .agenda-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(215px,26%); gap:18px; margin:0; align-items:start; }
 .fm3d-theme .p5-app .agenda-main :is(.agenda-calendar,.agenda-period,.agenda-upcoming) { background:white; border:1px solid #dce1ef; border-radius:18px; box-shadow:0 7px 26px #6573af0e; padding:0; overflow:hidden; }
@@ -25,7 +25,7 @@
 .fm3d-theme .p5-app .agenda-main .agenda-grid .agenda-outside { background:#f4f6fd; color:#515971; }
 .fm3d-theme .p5-app .agenda-main .agenda-grid .agenda-day[aria-pressed=true] { background:#fff1e7; box-shadow:inset 0 0 0 1.5px #cb7a4e; padding:5px 4px; }
 .fm3d-theme .p5-app .agenda-main .agenda-day-number { display:grid; place-items:center; font-size:12px; width:25px; height:25px; font-weight:550; }
-.fm3d-theme .p5-app .agenda-main .agenda-today .agenda-day-number { background:#b8490c; color:white; border-radius:50%; }
+.fm3d-theme .p5-app .agenda-main .agenda-today .agenda-day-number { background:#b8420a; color:white; border-radius:50%; }
 .fm3d-theme .p5-app .agenda-main .agenda-day-preview { display:grid; gap:3px; width:100%; margin:0; }
 .fm3d-theme .p5-app .agenda-main .agenda-dot { display:flex; align-items:center; gap:4px; padding:3px 4px; border:0; border-radius:4px; font-size:9px; font-weight:550; line-height:1.4; background:var(--agenda-color-bg,#ffeada); color:var(--agenda-color-accent,#943e13); }
 .fm3d-theme .p5-app .agenda-main .agenda-dot::before { content:''; width:6px; height:6px; flex-shrink:0; border-radius:50%; background:currentColor; }

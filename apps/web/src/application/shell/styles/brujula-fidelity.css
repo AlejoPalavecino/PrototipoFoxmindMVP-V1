@@ -102,7 +102,7 @@
 .fm3d-theme .fm-home.fm-home--warm .fm-home-agenda-meta { font-size:10px; color:#626a7d; }
 .fm3d-theme .fm-home.fm-home--warm .fm-home-row--featured { display:grid; padding:15px 17px; border:1px solid #e9d9c9; border-radius:14px; background:linear-gradient(115deg,#fff7eb,#fffdf9); }
 .fm3d-theme .fm-home.fm-home--warm .fm-home-row--featured h3 { font-size:clamp(18px,1.45vw,22px); }
-.fm3d-theme .fm-home.fm-home--warm .fm-home-row--featured .fm-home-row-action { justify-self:start; padding:8px 12px; background:#b8490c; color:white; border-radius:9px; }
+.fm3d-theme .fm-home.fm-home--warm .fm-home-row--featured .fm-home-row-action { justify-self:start; padding:8px 12px; background:#b8420a; color:white; border-radius:9px; }
 .fm3d-theme .fm-home-navigation .fm-brujula-brand { font-family:'Brújula',sans-serif; }
 .fm3d-theme .fm-home-navigation .fm-brujula-brand > span { font-family:inherit; font-weight:700; white-space:nowrap; }
 .fm-brujula-classroom-links { display:grid; gap:5px; padding-top:23px; margin-top:16px; border-top:1px solid #e7eaf4; }

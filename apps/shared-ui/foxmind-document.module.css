@@ -3,7 +3,7 @@
   --ink: #1c2e3b; --ink-soft: #2f4453; --muted: #4d6170; --faint: #7b8d99; --line: #d3dee6; --line-soft: #e4ebf0;
   --mist: #f4f8f6; --paper: #fffefb; --lake: #1b3a52; --lake-soft: #c4d6e4; --pine: #1d6b57; --pine-soft: #dcefe7;
   --sky: #d6ebf7; --sun: #ffc94d; --sun-soft: #fff4d6; --trail: #d9a66b; --violet: #6d5bd0; --violet-soft: #ece9fb;
-  --orange: #e8590c; --orange-ink: #b8420a; --orange-soft: #ffe9dc;
+  --orange: #ff782d; --orange-ink: #b8420a; --orange-soft: #ffe9dc;
   --subject: var(--pine);
   --sans: Nunito, system-ui, sans-serif; --read: Literata, Georgia, serif;
   --read-size: 16.5px; --read-leading: 1.72; --measure: 66ch; --indent: 1.6em;
@@ -36,7 +36,7 @@
 .route > p { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 700; }
 .route ol { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 7px; }
 .route li { counter-increment: r; position: relative; padding-left: 32px; font-size: 15.5px; line-height: 1.45; font-weight: 700; }
-.route li::before { content: counter(r); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+.route li::before { content: counter(r); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--orange-ink); color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
 .route .routeNote { margin: 12px 0 0; font-size: 13px; }
 
 .body { position: relative; padding: 6px 48px 30px; }
@@ -46,7 +46,7 @@
 .section > .sec, .section > .prose { grid-column: 1; }
 .notes { grid-column: 2; grid-row: 2 / span 1; padding-top: 4px; }
 .sec { font-family: var(--sans); font-weight: 900; font-size: 24px; line-height: 1.22; letter-spacing: -.01em; margin: 38px 0 14px; max-width: 36ch; text-wrap: balance; }
-.secNum { color: var(--orange); margin-right: .55em; font-variant-numeric: lining-nums; }
+.secNum { color: var(--orange-ink); margin-right: .55em; font-variant-numeric: lining-nums; }
 .note { font-size: 13px; line-height: 1.5; color: var(--muted); border-left: 2px solid var(--trail); padding: 1px 0 1px 12px; margin: 0 0 16px; }
 .note b { display: block; color: var(--ink); font-weight: 900; font-size: 13.5px; margin-bottom: 2px; }
 
@@ -58,7 +58,7 @@
 .prose > .block + p, .prose > .list + p { text-indent: 0; }
 .prose dfn, .check dfn { font-style: normal; font-family: var(--sans); font-weight: 900; color: var(--subject); }
 .list { margin: 0; padding-left: 1.4em; }
-.list li::marker { color: var(--orange); font-family: var(--sans); font-weight: 900; }
+.list li::marker { color: var(--orange-ink); font-family: var(--sans); font-weight: 900; }
 
 .block { border-radius: 10px; padding: 14px 18px 15px 16px; display: grid; grid-template-columns: 24px 1fr; gap: 12px; max-width: var(--measure); }
 .block svg { width: 22px; height: 22px; margin-top: 1px; }
@@ -79,7 +79,7 @@
 .check .sec { margin-top: 14px; }
 .check ol { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: c; }
 .check li { counter-increment: c; position: relative; padding-left: 34px; margin: 0 0 16px; }
-.check li::before { content: counter(c) "."; position: absolute; left: 0; font-family: var(--sans); font-weight: 900; color: var(--orange); }
+.check li::before { content: counter(c) "."; position: absolute; left: 0; font-family: var(--sans); font-weight: 900; color: var(--orange-ink); }
 .sources { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
 .sources h3 { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 8px; }
 .sources ol { margin: 0; padding-left: 2em; }
