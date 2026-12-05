@@ -67,7 +67,8 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
     'expedition-wizard.css': /ambient-960/,
   };
   for (const [name, pattern] of Object.entries(retired)) assert.doesNotMatch(sheet(name), pattern, name);
-  assert.ok(!existsSync('apps/web/public/foxmind-3d/agenda-reference/agenda-hero-1600.webp'), 'la escena vieja de Agenda no tiene otro uso');
+  for (const orphan of ['agenda-hero-1600', 'agenda-banner-1600', 'agenda-banner-800', 'agenda-foxy-note-640'])
+    assert.ok(!existsSync(`apps/web/public/foxmind-3d/agenda-reference/${orphan}.webp`), `${orphan} no tiene uso`);
 });
 
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {

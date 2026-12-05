@@ -25,7 +25,7 @@
   - **Imágenes:** se borró `foxmind-3d/agenda-reference/agenda-hero-1600.webp`, que no tenía otro uso. Se conservan las que todavía usan otros: `brujula/banner-docente`, `banner-alumno` y `foxy-bienvenida` (maquetas aprobadas de `design/auth-home-refresh/`, `brujula-auth.css` y la verificación de avatares), `hero-wide-1600` y `ambient-960` (maqueta de `design/mis-aulas/`), y `welcome-learn`, `welcome-sky` y `scenes/profile|security` (`raster-catalog.ts`).
   - **Pruebas:** `expedition-desk` y `expedition-profile` exigían las imágenes viejas y ahora sólo comprueban el armado del banner. La escena la cubre `brand-banners`, que suma un caso en contra: las hojas Expedición no pintan esas escenas y la imagen de Agenda ya no existe (RED y después GREEN).
   - **Verificado** en la app recompilada: ninguna pantalla pide las imágenes viejas, cada banner conserva su escena clay sobre crema, y el riel y la Agenda en celular quedan igual.
-  - **Huérfanos que quedan sin tocar:** `agenda-reference/agenda-banner-1600`, `agenda-banner-800` y `agenda-foxy-note-640` no tienen ningún uso, pero tampoco eran banners pisados.
+  - **Huérfanos de Agenda** (pedido aparte del usuario): se borraron `agenda-reference/agenda-banner-1600`, `agenda-banner-800` y `agenda-foxy-note-640` (148 KB). No tenían ninguna referencia: `agenda-banner` sólo aparece como nombre de clase CSS. Queda `agenda-hero-960`, que usa la maqueta de `design/maqueta-demo/`. `brand-banners` comprueba que no vuelvan (RED y después GREEN).
 
 ## Comandos y resultados
 
