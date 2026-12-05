@@ -58,7 +58,7 @@ dialog.dialog { width: min(720px, calc(100% - 22px)) !important; max-width: none
 
 .activityChoices label{display:flex;align-items:center;gap:10px;border:1px solid #c6d3e1;border-radius:12px;padding:10px;background:#f5f8fb}
 
-.activityChoices input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;accent-color:#b74710}
+.activityChoices input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;accent-color:#b8420a}
 
 .activityChoices label small{display:block!important;margin:2px 0 0;font-size:12px}
 

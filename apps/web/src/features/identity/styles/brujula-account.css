@@ -31,10 +31,10 @@
 .br-avatar-picker legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; color: #252646; }
 .br-avatar-options { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
 .br-avatar-option { position: relative; display: grid; justify-items: center; align-content: start; gap: 9px; padding: 26px 6px 12px; border: 1px solid #d4d9e9; border-radius: 11px; background: #fff; cursor: pointer; text-align: center; color: #393c57; font-size: 12px; line-height: 1.4; }
-.br-avatar-option input { position: absolute; top: 9px; right: 9px; width: 16px; height: 16px; margin: 0; accent-color: #b8490c; }
+.br-avatar-option input { position: absolute; top: 9px; right: 9px; width: 16px; height: 16px; margin: 0; accent-color: #b8420a; }
 .br-avatar-option .fm-account-avatar { width: 68px; height: 68px; border-radius: 50%; background: #fff3e5; color: #614780; font-size: 20px; font-weight: 700; }
-.br-avatar-option:has(input:checked) { border-color: #b8490c; background: #fff8f1; box-shadow: inset 0 0 0 1px #b8490c; }
-.br-avatar-option:has(input:focus-visible) { outline: 3px solid #b8490c; outline-offset: 3px; }
+.br-avatar-option:has(input:checked) { border-color: #b8420a; background: #fff8f1; box-shadow: inset 0 0 0 1px #b8420a; }
+.br-avatar-option:has(input:focus-visible) { outline: 3px solid #b8420a; outline-offset: 3px; }
 .br-avatar-option:has(input:disabled) { cursor: default; opacity: .65; }
 .fm3d-theme:has(.fm-navbar-private) .entry-profile .br-avatar-preview { font-size: 12px; }
 @media(max-width:600px) {
@@ -57,10 +57,10 @@
   width: 88px; min-width: 88px; height: 44px; min-height: 44px; padding: 8px;
   display: grid; place-items: center; font-size: 12px; line-height: 1.4;
 }
-.fm3d-theme:has(.fm-navbar-private) .entry-profile .password-toggle:focus-visible { outline: 2px solid #b8490c; outline-offset: -3px; }
+.fm3d-theme:has(.fm-navbar-private) .entry-profile .password-toggle:focus-visible { outline: 2px solid #b8420a; outline-offset: -3px; }
 .fm3d-theme:has(.fm-navbar-private) .entry-page.entry-profile .profile-main .profile-account .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 0; padding: 0; border: 0; }
 .fm3d-theme:has(.fm-navbar-private) .entry-page.entry-profile .profile-main .profile-account .button { width: auto; min-height: 37px; padding: 8px 13px; border: 1px solid #dce0ec; border-radius: 12px; background: #fff; color: #393c57; font: 600 12px/1.4 'Brújula',sans-serif; box-shadow: none; justify-self: start; }
-.fm3d-theme:has(.fm-navbar-private) .entry-page.entry-profile .profile-main .profile-account .button-primary { color: #fff; background: #b8490c; border-color: #b8490c; }
+.fm3d-theme:has(.fm-navbar-private) .entry-page.entry-profile .profile-main .profile-account .button-primary { color: #fff; background: #b8420a; border-color: #b8420a; }
 .fm3d-theme:has(.fm-navbar-private) .entry-page.entry-profile .profile-main .profile-account .button-primary:hover:enabled { background: #933a19; }
 .fm3d-theme:has(.fm-navbar-private) .entry-profile .br-account-session { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .fm3d-theme:has(.fm-navbar-private) .entry-profile .br-account-session h2 { font-size: 18px; }

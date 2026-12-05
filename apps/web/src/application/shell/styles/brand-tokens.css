@@ -1,0 +1,27 @@
+/* FoxMind · tokens de marca. Copia de FoxMind/brand/tokens.css (guía v0.3, 2026-12-03).
+   Sin declaraciones de fuentes: la app ya carga Nunito y Bricolage Grotesque no se usa en producto.
+   Si la guía cambia, actualizá estos valores y tests/brand-foundation.test.mjs. */
+:root {
+  /* Núcleo */
+  --fm-naranja: #FF782D;   /* marca: logo, ilustración, acentos grandes. No texto chico sobre claro. */
+  --fm-brasa: #B8420A;     /* naranja accesible: texto sobre claro, botones con texto blanco */
+  --fm-corteza: #4B2417;   /* marrón del wordmark, titulares cálidos */
+  --fm-noche: #202C3D;     /* texto principal, fondos nocturnos */
+  --fm-crema: #FDF6EE;     /* fondo cálido, texto sobre noche */
+  --fm-blanco: #FFFFFF;
+
+  /* Paisaje */
+  --fm-cielo-claro: #CFE6FB;
+  --fm-cielo-medio: #8CC2F0;
+  --fm-cielo-profundo: #5A9FE0;
+  --fm-lago: #1B3A52;
+  --fm-pino: #1D6B57;
+  --fm-sol: #FFC94D;
+  --fm-sendero: #D9A66B;
+
+  --fm-cielo: linear-gradient(180deg, #CFE6FB 0%, #8CC2F0 55%, #5A9FE0 100%);
+
+  /* Forma */
+  --fm-radio-tarjeta: 20px;
+  --fm-radio-pildora: 999px;
+}

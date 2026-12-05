@@ -76,7 +76,7 @@
   transform: rotate(-4deg);
   overflow: hidden;
 }
-.paper > span { width: 100%; padding: 3px; background: #b74710; color: #fff; font-size: 11px; font-weight: 800; text-align: center; text-transform: capitalize; }
+.paper > span { width: 100%; padding: 3px; background: #b8420a; color: #fff; font-size: 11px; font-weight: 800; text-align: center; text-transform: capitalize; }
 .paper > strong { padding: 2px 5px; color: #593f2d; font-size: 30px; line-height: 1.35; }
 
 .note { padding-top: 20px; }
@@ -95,7 +95,7 @@
 .scope { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 16px 0 0; padding: 0; border: 0; min-width: 0; font-size: 13px; }
 .scope legend { padding: 0; font-weight: 800; }
 .scope label { display: flex; gap: 6px; align-items: center; min-height: 44px; }
-.scope input { accent-color: #b74710; }
+.scope input { accent-color: #b8420a; }
 
 .footer { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 17px var(--detail-inline); border-top: 1px solid #d5dee6; background: #fff; }
 :global(:is(#agenda-main, #notification-agenda-dialog)) .footer :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin: 0; text-align: center; font-size: 14px; font-weight: 800; }

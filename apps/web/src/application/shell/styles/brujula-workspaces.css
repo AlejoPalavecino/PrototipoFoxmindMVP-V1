@@ -9,7 +9,7 @@
 .fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner h1 { font: 600 30px/1.25 'Brújula',sans-serif; color: #252646; }
 .fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner h1 span { color: inherit; }
 .fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner .p5-lead { color: #60667d; font-size: 13px; }
-.fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner .agenda-tools .primary { background: #b8490c; border: 1px solid #b8490c; color: #fff; border-radius: 11px; box-shadow: none; padding: 10px 14px; font-size: 13px; }
+.fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner .agenda-tools .primary { background: #b8420a; border: 1px solid #b8420a; color: #fff; border-radius: 11px; box-shadow: none; padding: 10px 14px; font-size: 13px; }
 @media(max-width:600px) { .fm3d-theme .p5-app .agenda-main[class] .agenda-header.agenda-banner { align-items: flex-start; flex-wrap: wrap; } }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign {
   --classroom-edge: #e1e5f1; --classroom-muted: #60667d; color: #252646; gap: 20px;
@@ -23,13 +23,13 @@
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .classroom-workspace-tabs button[aria-current='page'] { background: #ffeadb; color: #9b3b0a; border-color: #ffeadb; }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign :is(.p5-panel,.folder-row,.p5-roster,.p7-activities,.p6-wall,.p6-library,.p8-progress) { background: white; border-color: #e1e5f1; box-shadow: none; border-radius: 16px; }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign :is(button,a.p5-action) { background: white; color: #4c506b; border-color: #dce0ec; box-shadow: none; border-radius: 11px; }
-.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign button.primary { background: #b8490c; color: white; border-color: #b8490c; box-shadow: none; }
+.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign button.primary { background: #b8420a; color: white; border-color: #b8420a; box-shadow: none; }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign :is(input,select,textarea) { color: #292d47; background: white; border-color: #d4d9e9; }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .p5-tag { color: #605185; background: #eeeafa; border-color: #e4dff2; }
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .p5-notice { background: #f1effa; border-color: #e1dced; color: #5e5074; }
 .fm3d-theme .p5-app.collection-workspace-page .fm3-classroom-card { background: white; border-color: #e1e5f1; box-shadow: 0 4px 14px -8px #414a7326; border-radius: 18px; }
 .fm3d-theme .p5-app.collection-workspace-page .fm3-classroom-card h3 { color: #252646; }
-.fm3d-theme .p5-app.collection-workspace-page .fm3-classroom-card button.primary { background: #b8490c; color: white; border-color: #b8490c; box-shadow: none; }
+.fm3d-theme .p5-app.collection-workspace-page .fm3-classroom-card button.primary { background: #b8420a; color: white; border-color: #b8420a; box-shadow: none; }
 .fm3d-theme .p5-app.collection-workspace-page .fm3-classroom-card-body { background: white; }
 .fm3d-theme:has(.fm-navbar-private) dialog.p5-dialog { border-color: #dce0ee; border-radius: 20px; background: #fdfdff; color: #252646; box-shadow: 0 24px 85px #29274e38; }
 .fm3d-theme:has(.fm-navbar-private) dialog.p5-dialog::backdrop { background: #32375065; }
@@ -479,9 +479,9 @@
 }
 /* Structural adapters: preserve real controls while matching reference geometry. */
 .fm3d-theme .fm3-classrooms.p5-app {
- --ink:#252646;--muted:#60667d;--line:#e0e4f0;--orange:#b8490c;
+ --ink:#252646;--muted:#60667d;--line:#e0e4f0;--orange:#b8420a;
  --bb-ink:#252646;--bb-copy:#515971;--bb-stroke:#dce1ef;--bb-snow:#f6f8ff;
- --bb-action:#b8490c;--bb-orange-soft:#fff0e2;--bb-orange-ink:#903700;
+ --bb-action:#b8420a;--bb-orange-soft:#fff0e2;--bb-orange-ink:#903700;
  --bb-violet:#59428a;--bb-violet-soft:#efebff;--bb-mint:#146b58;--bb-mint-soft:#def6ed;
  --bb-amber:#77500a;--bb-amber-soft:#fff3c9;--bb-card-shadow:0 5px 20px #454b8008;
 }
@@ -489,7 +489,7 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading h1 {font-size:clamp(29px,3.05vw,43px);margin:5px 0 6px;font-weight:700;letter-spacing:-.038em;color:#252646;line-height:1.22;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading .eyebrow {color:#7657a4;font-size:9px;letter-spacing:1.75px;font-weight:700;line-height:1.5;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading p {font-size:13px;color:#606780;line-height:1.55;margin:0;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading button {display:inline-flex;align-items:center;gap:7px;min-height:37px;padding:8px 13px;border-radius:11px;border:1px solid #b8490c;background:#b8490c;color:#fff;box-shadow:none;font-size:12px;font-weight:600;}
+.fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading button {display:inline-flex;align-items:center;gap:7px;min-height:37px;padding:8px 13px;border-radius:11px;border:1px solid #b8420a;background:#b8420a;color:#fff;box-shadow:none;font-size:12px;font-weight:600;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-catalog {display:block;padding:0;border:0;background:none;box-shadow:none;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .collection-workspace-heading {margin:0;display:block;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-courses .cl-cover :is(.fm3-cover,.fm3d-illustration) {display:block;position:relative;width:100%;height:100%;min-height:0;aspect-ratio:auto!important;border:0;border-radius:0;padding:0;}

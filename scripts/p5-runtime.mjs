@@ -16,6 +16,7 @@ import { createFilesHandler } from '../.build/api/apps/api/src/modules/files/upl
 import { ClassroomService } from '../tests/helpers/academic-fixture.ts';
 import { ClassroomError } from '../.build/api/apps/api/src/modules/classrooms/access/infrastructure/policy.js';
 import { createClassroomsHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
+import { academicHttpServices } from '../.build/api/apps/api/src/bootstrap/academic-http-services.js';
 import { InvitationDeliveryWorker, localInvitationSender } from '../.build/api/apps/api/src/bootstrap/academic-delivery-composition.js';
 
 /** A local test host using captured SMTP and actual P4 services. Never import into the P3 application. */
@@ -158,7 +159,8 @@ export async function withP5Runtime(run, { port = 0, preview = false } = {}) {
         const admit = async (req, write) => {
           await files.store.transaction((tx) => authenticate(tx, req, write));
         };
-        const classrooms = createClassroomsHandler(service, { admit }),
+        // The production handler takes services grouped by capability (D6); group them as the API host does.
+        const classrooms = createClassroomsHandler(academicHttpServices(service.runtime), { admit }),
           fileHandler = createFilesHandler(files);
         if (preview) {
           const { createServer: createVite } = await import('vite');

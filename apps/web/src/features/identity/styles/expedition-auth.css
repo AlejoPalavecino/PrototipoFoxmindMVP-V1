@@ -16,7 +16,8 @@
 /* Header: brand and the quick switch between signing in and registering */
 #foxmind-product .xp-auth-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 32px; }
 #foxmind-product .xp-auth a.xp-auth-brand { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 14px; background: #fff; color: var(--xp-ink); font-weight: 900; font-size: 22px; letter-spacing: -.03em; text-decoration: none; box-shadow: 0 6px 14px -8px rgba(27, 58, 82, .5); }
-#foxmind-product .xp-auth .xp-auth-brand img { width: 34px; height: 37px; object-fit: contain; }
+/* Logo horizontal oficial: 40 px de alto da ~144 px de ancho (mínimo de la guía: 120 px). */
+#foxmind-product .xp-auth .xp-auth-brand img { width: auto; height: 40px; object-fit: contain; }
 #foxmind-product .xp-auth .xp-auth-switch { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 16px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--xp-muted); font-size: 14px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(27, 58, 82, .5); }
 #foxmind-product .xp-auth .xp-auth-switch a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--xp-lake); color: #fff; font-weight: 800; font-size: 14px; text-decoration: none; }
 #foxmind-product .xp-auth .xp-auth-switch a:hover { background: #24496a; }

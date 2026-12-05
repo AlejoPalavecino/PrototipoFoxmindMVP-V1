@@ -10,7 +10,7 @@
 .option>div{flex:1;min-width:0}
 .option button{flex:none}
 .options label{justify-content:flex-start}
-.options input{flex:0 0 17px;accent-color:#b74710}
+.options input{flex:0 0 17px;accent-color:#b8420a}
 .option:has(input:checked){border-color:#6089a4;background:#edf5fa}
 .correct{display:inline-block;border-radius:8px;background:#e5f2e9;color:#26543b;padding:3px 7px;margin-inline-start:8px;font-weight:800;font-size:12px}
 .feedback{margin:7px 0 0;color:#375367;line-height:1.55}

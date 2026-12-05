@@ -30,7 +30,7 @@ test('folder navbar carries the raster identity and preserves destinations/curre
     links: [{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas', current: true }],
     notifications: React.createElement('button', { 'aria-label': 'Notificaciones: 7 sin leer' }, '7'),
   });
-  assert.match(html, /<img\b[^>]*src="\/foxmind\/logo\.webp"/);
+  assert.match(html, /<img\b[^>]*src="\/brand\/foxy-mark-128\.webp"/);
   assert.match(html, /href="\/inicio"[^>]*aria-label="FoxMind"/);
   assert.match(html, /href="\/mis-aulas"[^>]*aria-current="page"/);
   assert.doesNotMatch(html, /href="\/inicio"[^>]*aria-current/);

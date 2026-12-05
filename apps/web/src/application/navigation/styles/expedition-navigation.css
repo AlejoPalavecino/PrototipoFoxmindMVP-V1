@@ -8,8 +8,12 @@
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private { --xp-nav-text: var(--xp-lake-soft); }
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private :is(a, button, kbd, small, span, em, p, b) { font-family: var(--xp-font); }
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private :is(a, button):focus-visible { outline: 3px solid var(--xp-sun); outline-offset: 2px; }
-#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand > span { color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand em { color: #ffb98d; font-style: normal; }
+/* Logo oficial: marca clay (38 px, guía de marca) + wordmark crema dibujado. Plegada, la regla de
+   parity-foundation oculta el wordmark (.fm-brujula-brand > span) y queda sólo la marca. */
+#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand { gap: 8px; }
+#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand .fm-brand-mark { width: 38px; height: 38px; flex: 0 0 38px; object-fit: contain; }
+#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand .fm-brand-wordmark { font-size: 0; line-height: 0; }
+#foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand .fm-brand-wordmark img { width: auto; height: 26px; object-fit: contain; }
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-nav > a { color: var(--xp-nav-text); background: transparent; border-radius: 12px; font-weight: 800; }
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-nav > a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 #foxmind-product#foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-nav > a[aria-current=page] { background: #fff; color: var(--xp-lake); box-shadow: inset 4px 0 0 var(--xp-orange); }

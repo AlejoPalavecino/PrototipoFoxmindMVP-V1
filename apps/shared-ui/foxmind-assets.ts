@@ -1,9 +1,15 @@
 /** Same-origin production resource registry. */
 export const foxmindAssets = {
+  /** Logo oficial de la guía de marca (public/brand/README.md). */
   brand: {
-    horizontal: { src: '/foxmind-3d/brand/logo-horizontal.svg', width: 680, height: 180 },
-    mark: { src: '/foxmind-3d/brand/mark.svg', width: 256, height: 256 },
-    inverse: { src: '/foxmind-3d/brand/logo-horizontal-inverse.svg', width: 680, height: 180 },
+    horizontal: { src: '/brand/foxmind-logo-horizontal.webp', width: 960, height: 267 },
+    mark: { src: '/brand/foxy-mark-256.webp', width: 256, height: 256 },
+    inverse: { src: '/brand/foxmind-logo-horizontal-fondo-oscuro.webp', width: 960, height: 267 },
+  },
+  /** Barra lateral: marca y wordmark por separado para que plegada quede sólo la marca. */
+  sidebarBrand: {
+    mark: { src: '/brand/foxy-mark-128.webp', width: 128, height: 128 },
+    wordmark: { src: '/brand/wordmark-crema.svg', width: 453, height: 130 },
   },
   iconSprite: '/foxmind-3d/icons/sprite.svg',
 } as const;

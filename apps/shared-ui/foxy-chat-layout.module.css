@@ -15,7 +15,7 @@
 :global(.fm3d-theme) .dialog .attachmentDialog .filePicker, .attachmentDialog .filePicker {
   position: relative; display: inline-grid; place-items: center; min-height: 44px; min-width: 140px;
   box-sizing: border-box; padding: 8px 25px;
-  border-radius: 10px; color: #fff; background: #b74710; font-size: 14px; line-height: 1.4; font-weight: 750; cursor: pointer;
+  border-radius: 10px; color: #fff; background: #b8420a; font-size: 14px; line-height: 1.4; font-weight: 750; cursor: pointer;
 }
 .filePicker span { color: inherit; }
 .filePicker input { position: absolute; inset: 0; width: 100%; max-width: 100%; opacity: 0; cursor: pointer; }

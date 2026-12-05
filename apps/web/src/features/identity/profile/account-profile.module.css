@@ -111,9 +111,9 @@
   text-align: center;
   cursor: pointer;
 }
-.option:has(input:checked) { border-color: #b74710; background: #ffe3d1; }
+.option:has(input:checked) { border-color: #b8420a; background: #ffe3d1; }
 .option:has(input:focus-visible) { outline: 2px solid #2b607b; outline-offset: 2px; }
-.option input { position: absolute; top: .35rem; right: .35rem; accent-color: #b74710; }
+.option input { position: absolute; top: .35rem; right: .35rem; accent-color: #b8420a; }
 .picker .optionAvatar { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: #24583a; background: #dfefe7; font-weight: 850; }
 @media (max-width: 850px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
