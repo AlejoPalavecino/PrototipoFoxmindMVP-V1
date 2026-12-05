@@ -2,12 +2,9 @@
    Own xp- classes anchored on the app root (#foxmind-product): global theme rules such as
    `.fm3d-theme :is(.button-primary, .p5-app button.primary)` reach (0,3,1) and would otherwise win. */
 #foxmind-product .xp-auth {
-  --wash: 255, 240, 226;
   position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden;
-  background: #f8d6b8 url('/brujula/banner-docente.webp') no-repeat 70% 100% / cover;
   color: var(--xp-ink); font: 400 15px/1.5 var(--xp-font);
 }
-#foxmind-product .xp-auth[data-scene="river"] { --wash: 226, 250, 246; background-color: #9fefe2; background-image: url('/brujula/banner-alumno.webp'); background-position: 62% 100%; }
 #foxmind-product .xp-auth::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(var(--wash), .92) 0, rgba(var(--wash), .58) 38%, rgba(var(--wash), 0) 62%); }
 #foxmind-product .xp-auth :is(h1, h2, h3, p, legend, label, input, button, a, span, strong, small, li) { font-family: var(--xp-font); }
 #foxmind-product .xp-auth :is(a, button, input):focus-visible { outline: 3px solid var(--xp-focus); outline-offset: 3px; }

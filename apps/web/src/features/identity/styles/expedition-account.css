@@ -1,9 +1,8 @@
 /* Mi perfil y Configuración en dirección Expedición. Las hojas de cuenta llegan a (0,4,0)
    (.fm3d-theme:has(.fm-navbar-private) .entry-profile ...), así que esta hoja se ancla con el id raíz duplicado. */
 
-/* Encabezado como banner: Mi perfil con el zorro y su libro, Configuración con el escudo */
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 180px; margin: 0 0 22px; padding: 30px 34px; overflow: hidden; border-radius: 24px; background: #fdeee0 url('/foxmind-3d/scenes/profile-640.webp') right 0 top 34% / auto 200% no-repeat; box-shadow: var(--xp-shadow); }
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading { background-image: url('/foxmind-3d/scenes/security-640.webp'); background-position: right 0 top 44%; background-size: auto 170%; }
+/* Encabezado como banner. Las escenas clay de Mi perfil y Configuración las pone brand-banners.css. */
+#foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 180px; margin: 0 0 22px; padding: 30px 34px; overflow: hidden; border-radius: 24px; box-shadow: var(--xp-shadow); }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(253,238,224,1) 0%, rgba(253,238,224,.97) 60%, rgba(253,238,224,.8) 72%, rgba(253,238,224,.25) 82%, rgba(253,238,224,0) 92%); }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading > div { max-width: 520px; }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading h1 { margin: 0 0 6px; color: var(--xp-ink); font: 900 44px/1.05 var(--xp-font); letter-spacing: -.01em; }
@@ -33,7 +32,7 @@
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-actions .button-outline { border: 1.5px solid var(--xp-lake); background: #fff; color: var(--xp-lake); }
 
 /* Configuración de cuenta (Mi perfil): el escudo de la escena reemplaza al ícono */
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-account > span:first-child { display: block; width: auto; height: 140px; margin: 0 0 18px; border: 0; border-radius: 16px; background: #fdeee0 url('/foxmind-3d/scenes/security-640.webp') center 46% / cover no-repeat; }
+#foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-account > span:first-child { display: block; width: auto; height: 140px; margin: 0 0 18px; border: 0; border-radius: 16px; }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-account > span:first-child > .fm3d-icon { display: none; }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-session a { color: var(--xp-lake); font: 800 14px/1.3 var(--xp-font); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #foxmind-product#foxmind-product.fm3d-theme .entry-profile :is(.pf-session, .br-account-session) button { border: 1.5px solid var(--xp-lake); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 14px/1 var(--xp-font); }

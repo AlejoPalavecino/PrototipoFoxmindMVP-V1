@@ -55,8 +55,8 @@ test('Colección y asistente: hoja anclada, banner con la escena de estudio y se
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const selector of selectorsOf(css)) for (const part of selector.split(/,(?![^(]*\))/))
     assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
-  assert.match(css, /\/foxmind-3d\/hero\/welcome-learn-960\.webp/);
-  assert.ok(readFileSync(new URL('../apps/web/public/foxmind-3d/hero/welcome-learn-960.webp', import.meta.url)).length > 0);
+  // La escena del banner la pone brand-banners.css (tests/brand-banners.test.mjs); esta hoja sólo arma el banner.
+  assert.match(css, /\.study-collection-banner \{[^}]*min-height: 200px/);
   assert.match(css, /\.study-folder-trail-bar > i\.on \{[^}]*background: var\(--xp-pine\)/);
 });
 

@@ -253,10 +253,10 @@ export function HomeGreeting({
       <div className="home-illustration" aria-hidden="true">
         <img
           className="home-fox"
-          src="/brujula/foxy-bienvenida.webp"
+          src="/brand/foxy-saludo-640.webp"
           alt=""
-          width="490"
-          height="636"
+          width="640"
+          height="640"
           fetchPriority="high"
         />
       </div>

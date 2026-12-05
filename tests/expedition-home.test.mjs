@@ -83,7 +83,7 @@ test('saludo: paisaje y zorro decorativos, recorrido de hoy y burbuja con lo má
   const art = descendants(tree, node => node.props?.className === 'home-illustration')[0];
   assert.equal(art.props['aria-hidden'], 'true');
   const fox = descendants(art, node => node.type === 'img')[0];
-  assert.equal(fox.props.src, '/brujula/foxy-bienvenida.webp'); assert.equal(fox.props.alt, '');
+  assert.equal(fox.props.src, '/brand/foxy-saludo-640.webp'); assert.equal(fox.props.alt, '');
   const route = descendants(tree, node => node.type === 'ol' && node.props?.className === 'home-route')[0];
   assert.ok(route); assert.equal(route.props['aria-label'], 'Lo que sigue hoy');
   assert.match(textOf(route), /13:00.*Clase: Biología 3\.° B/);

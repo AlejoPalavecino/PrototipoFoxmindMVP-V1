@@ -12,8 +12,8 @@
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; margin: 0; padding: 0; border: 0; background: none; }
 
 /* Riel: sendero de cuatro paradas */
-#foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail { position: relative; display: flex; flex-direction: column; gap: 22px; min-height: 0; margin: 0; padding: 92px 26px 26px; overflow: auto; border: 0; border-radius: 0; background: var(--xp-lake) url('/foxmind-3d/wizard-reference/ambient-960.webp') center bottom / cover; color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,58,82,.97) 45%, rgba(27,58,82,.78)); }
+#foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail { position: relative; display: flex; flex-direction: column; gap: 22px; min-height: 0; margin: 0; padding: 92px 26px 26px; overflow: auto; border: 0; border-radius: 0; color: #fff; }
+#foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail::before { content: ""; position: absolute; inset: 0; }
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail > * { position: relative; }
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail ol { display: grid; margin: 0; padding: 0; list-style: none; }
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail li { position: relative; margin: 0; padding: 0 0 26px; border: 0; background: none; }
