@@ -7,7 +7,7 @@ export interface FoxmindBrandProps {
   decorative?: boolean;
 }
 
-/** The original ZorroH artwork, intact. Naming remains available if art fails. */
+/** Logo oficial (Foxy clay + wordmark dibujado), intacto. Naming remains available if art fails. */
 export function FoxmindBrand({ variant = 'horizontal', className = '', decorative = false }: FoxmindBrandProps) {
   const asset = foxmindAssets.brand[variant];
   const [failedSource, setFailedSource] = useState<string>();

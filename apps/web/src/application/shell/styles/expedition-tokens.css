@@ -1,11 +1,11 @@
 /* Expedición: paleta de valle que acompaña los paisajes pintados. Conserva Nunito.
-   --xp-orange es decorativo (paradas, barras); detrás de texto blanco usar --xp-orange-button (4,88:1). */
+   --xp-orange es decorativo (paradas, barras); detrás de texto blanco usar --xp-orange-button (Brasa, 5,49:1). */
 :root {
   --xp-ink: #1c2e3b;
   --xp-muted: #4d6170;
   --xp-line: #d3dee6;
   --xp-line-strong: #bfcfda;
-  --xp-canvas: #edf3f0;
+  --xp-canvas: #fdf6ee;  /* Crema de marca */
   --xp-surface: #ffffff;
   --xp-mist: #f4f8f6;
   --xp-lake: #1b3a52;
@@ -19,9 +19,9 @@
   --xp-sun: #ffc94d;
   --xp-trail: #d9a66b;
   --xp-violet: #6d5bd0;
-  --xp-orange: #e8590c;
-  --xp-orange-button: #c4490a;
-  --xp-orange-button-hover: #a93e08;
+  --xp-orange: #ff782d;  /* Naranja Foxy */
+  --xp-orange-button: #b8420a;  /* Brasa */
+  --xp-orange-button-hover: #9a3708;
   --xp-orange-ink: #b8420a;
   --xp-orange-soft: #ffe9dc;
   --xp-danger: #b3261e;

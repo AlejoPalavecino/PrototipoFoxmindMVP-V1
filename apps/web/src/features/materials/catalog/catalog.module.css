@@ -45,7 +45,7 @@
 
 .row{flex-wrap:nowrap;padding:14px 0;gap:13px;background:none;border:0;border-bottom:1px solid #e0e8f0;border-radius:0;box-shadow:none}
 .row:last-child{border-bottom:0}
-.row[data-current=true]{outline:2px solid #b74710;outline-offset:3px;border-radius:8px}
+.row[data-current=true]{outline:2px solid #b8420a;outline-offset:3px;border-radius:8px}
 
 .fileMark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:44px;height:46px;border-radius:11px;background:#e7f2fa;color:#315e7d}
 .fileMark svg{width:17px;height:17px}

@@ -3,22 +3,22 @@
 @font-face{font-family:Literata;src:url('/foxmind/literata-variable.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
 @font-face{font-family:Literata;src:url('/foxmind/literata-italic-variable.woff2') format('woff2');font-weight:400 600;font-style:italic;font-display:swap}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private){
- --fm-sidebar:232px;--fm-ink:#202c3d;--fm-muted:#485c73;--fm-line:#c6d3e1;--fm-border:#c6d3e1;--fm-canvas:#edf0f4;--fm-pearl:#edf0f4;--fm-surface:#fff;
- --fm-link:#b74710;--fm-accent:#b74710;--fm-accent-hover:#96390c;--fm-focus:#256082;--fm-peach:#ffe3d1;--fm-orange-soft:#fff0e3;--fm-mint:#dfefe7;
+ --fm-sidebar:232px;--fm-ink:#202c3d;--fm-muted:#485c73;--fm-line:#c6d3e1;--fm-border:#c6d3e1;--fm-canvas:#fdf6ee;--fm-pearl:#fdf6ee;--fm-surface:#fff;
+ --fm-link:#b8420a;--fm-accent:#b8420a;--fm-accent-hover:#96390c;--fm-focus:#256082;--fm-peach:#ffe3d1;--fm-orange-soft:#fff0e3;--fm-mint:#dfefe7;
  --fm-error:#a02626;--fm-error-soft:#fff0ef;--fm-success:#24623e;--fm-success-soft:#e3f1e7;--fm-font-sans:Nunito,system-ui,sans-serif;--fm-font-body:Nunito,system-ui,sans-serif;--fm-font-heading:Nunito,system-ui,sans-serif;
  background:var(--fm-canvas);color:var(--fm-ink);font-family:var(--fm-font-body);line-height:1.5;
 }
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.profile-main,.fm3d-shell,.fm-home,.fm3d-drawer,dialog){
- --fm-ink:#202c3d;--fm-muted:#485c73;--fm-border:#c6d3e1;--fm-canvas:#edf0f4;--fm-font-body:Nunito,system-ui,sans-serif;--fm-font-heading:Nunito,system-ui,sans-serif;--ink:#202c3d;--muted:#485c73;
+ --fm-ink:#202c3d;--fm-muted:#485c73;--fm-border:#c6d3e1;--fm-canvas:#fdf6ee;--fm-font-body:Nunito,system-ui,sans-serif;--fm-font-heading:Nunito,system-ui,sans-serif;--ink:#202c3d;--muted:#485c73;
  font-family:var(--fm-font-body);color:var(--fm-ink);
 }
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(button,input,textarea,select,h1,h2,h3,h4,summary){font-family:Nunito,system-ui,sans-serif}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid #256082;outline-offset:3px}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(h1,h2,h3){text-wrap:balance}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(button,a){touch-action:manipulation}
-#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app[class]{background:#edf0f4;min-width:0}
+#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app[class]{background:var(--fm-crema);min-width:0}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-main{max-width:1200px;width:100%;margin-inline:auto;min-width:0}
-#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app :is(button.primary,.primary-button){background:#b74710;border-color:#b74710;color:white;box-shadow:none}
+#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app :is(button.primary,.primary-button){background:#b8420a;border-color:#b8420a;color:white;box-shadow:none}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app :is(button.primary,.primary-button):hover:enabled{background:#96390c}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(.p5-notice.error,.p5-error,.fm-home-global-error [role=alert]){color:#a02626;background:#fff0ef;border-color:#d59a94}
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(.p5-notice.success){color:#24623e;background:#e3f1e7;border-color:#91b9a0}
@@ -100,7 +100,7 @@
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand{padding:0;gap:6px}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand img{width:34px;height:38px;object-fit:contain}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand>span{font:900 23px/1.5 Nunito,sans-serif;letter-spacing:-.9px;white-space:nowrap}
-#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand em{color:#b74710;font-style:normal}
+#foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-brand em{color:#b8420a;font-style:normal}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-search-slot{display:block;width:100%;margin:0;padding:0}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-search{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;min-height:44px;padding:11px 12px;border:1px solid #a9b5c5;border-radius:12px;background:white;font:800 12px/1.4 Nunito,sans-serif;color:#202c3d}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-brujula-search kbd{display:none}
@@ -129,7 +129,7 @@
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-sidebar-help{margin-top:auto;background:#edf2f7;border:1px solid #d1dbe6;border-radius:12px;padding:14px;font:400 13px/1.5 Nunito,sans-serif;color:#202c3d}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-sidebar-help>b{font-weight:800}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-sidebar-help>p{margin:4px 0 7px;font-size:13px;color:#47566a}
-#foxmind-product.fm3d-theme .fm-navbar-private .fm-sidebar-help>button{display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px;padding:8px 0;border:0;background:none;color:#b74710;font:800 14px/1.5 Nunito,sans-serif;box-shadow:none}
+#foxmind-product.fm3d-theme .fm-navbar-private .fm-sidebar-help>button{display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px;padding:8px 0;border:0;background:none;color:#b8420a;font:800 14px/1.5 Nunito,sans-serif;box-shadow:none}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-account{margin-top:-13px;padding-top:0;border-top:1px solid #cbd3df}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-home-account-trigger{padding:10px 8px;gap:11px}
 #foxmind-product.fm3d-theme .fm-navbar-private .fm-home-account-trigger>span:not(.fm-account-avatar){font-size:14px;font-weight:800}

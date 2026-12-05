@@ -263,6 +263,7 @@
       "tests/backend-academic-routes.test.mjs",
       "tests/backend-academic-runtime.test.mjs",
       "tests/backend-authoring-repository.test.mjs",
+      "tests/brand-foundation.test.mjs",
       "tests/brujula-agenda-account-complete.test.mjs",
       "tests/brujula-auth-parity.test.mjs",
       "tests/brujula-authoring-complete.test.mjs",

@@ -10,7 +10,7 @@
 .fm3d-theme .p5-app .p5-main .brujula-wizard-steps {display:flex;align-items:center;gap:14px;padding:0;margin:0 0 22px;list-style:none;color:#515971;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard-steps li {display:flex;align-items:center;gap:14px;font-size:12px;font-weight:500;line-height:1.5;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard-steps li+li:before {content:'';width:28px;height:1px;background:#dce1ef;}
-.fm3d-theme .p5-app .p5-main .brujula-wizard-steps li.current {color:#b8490c;font-weight:650;}
+.fm3d-theme .p5-app .p5-main .brujula-wizard-steps li.current {color:#b8420a;font-weight:650;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard form {display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard fieldset {display:block;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .p5-fields {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0;}
@@ -27,8 +27,8 @@
 .fm3d-theme .p5-app .p5-main .brujula-wizard-foot {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0 0;padding:14px 0 0;border:0;border-top:1px solid #e0e4f0;background:none;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard-foot>div {display:flex;gap:9px;}
 .fm3d-theme .p5-app .p5-main dialog.p5-dialog.brujula-wizard-dialog button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:9px 13px;border:1px solid #dce1ef;border-radius:11px;background:#fff;color:#252646;font:600 12px/1.4 'Brújula',sans-serif;box-shadow:none;}
-.fm3d-theme .p5-app .p5-main dialog.p5-dialog.brujula-wizard-dialog button.primary {background:#b8490c;color:#fff;border-color:#b8490c;}
-.fm3d-theme .p5-app .p5-main .brujula-wizard button.brujula-wizard-keep {justify-content:flex-start;border:0;background:none;color:#b8490c;padding:7px 0;min-height:32px;}
+.fm3d-theme .p5-app .p5-main dialog.p5-dialog.brujula-wizard-dialog button.primary {background:#b8420a;color:#fff;border-color:#b8420a;}
+.fm3d-theme .p5-app .p5-main .brujula-wizard button.brujula-wizard-keep {justify-content:flex-start;border:0;background:none;color:#b8420a;padding:7px 0;min-height:32px;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard :is(.brujula-wizard-settings,.brujula-wizard-file) {margin:18px 0 0;padding:14px 0 0;border:0;border-top:1px solid #e0e4f0;border-radius:0;background:none;color:#515971;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard :is(.brujula-wizard-settings,.brujula-wizard-file)>summary {cursor:pointer;color:#59428a;font-size:12px;font-weight:600;background:none;padding:0;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard :is(.brujula-wizard-settings,.brujula-wizard-file)>:not(summary) {margin-top:14px;}
@@ -55,7 +55,7 @@
 .fm3d-theme .p5-app .p5-main .brujula-wizard :is(.wizard-method,.wizard-cover-picker) {margin-top:24px;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard legend {font-size:14px;font-weight:600;margin-bottom:12px;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .wizard-method>label {display:flex;align-items:flex-start;gap:12px;padding:16px;margin-bottom:12px;border:1px solid #dce1ef;border-radius:11px;cursor:pointer;}
-.fm3d-theme .p5-app .p5-main .brujula-wizard input[type=radio] {width:18px;height:18px;flex:0 0 18px;accent-color:#b8490c;}
+.fm3d-theme .p5-app .p5-main .brujula-wizard input[type=radio] {width:18px;height:18px;flex:0 0 18px;accent-color:#b8420a;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .p5-covers label {min-width:0;overflow:hidden;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .p5-covers label>span {display:flex;align-items:center;gap:8px;min-height:44px;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .p5-covers .folder-cover {height:76px;min-height:0;aspect-ratio:auto;}
@@ -69,7 +69,7 @@
 .fm3d-theme .p5-app .p5-main .brujula-wizard .wizard-curriculum .p5-topic label {flex:1;min-width:0;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard .wizard-curriculum .p5-topic button {flex:0 0 auto;min-width:64px;white-space:nowrap;}
 .fm3d-theme .p5-app .p5-main .brujula-wizard :is(.p5-section-head,.brujula-wizard-foot>div) {flex-wrap:wrap;}
-.fm3d-theme .p5-app .p5-main .brujula-wizard .wizard-spinner {display:inline-block;width:16px;height:16px;margin-right:8px;border:2px solid #dce1ef;border-top-color:#b8490c;border-radius:50%;animation:wizard-spin 1s cubic-bezier(.22,1,.36,1) infinite;}
+.fm3d-theme .p5-app .p5-main .brujula-wizard .wizard-spinner {display:inline-block;width:16px;height:16px;margin-right:8px;border:2px solid #dce1ef;border-top-color:#b8420a;border-radius:50%;animation:wizard-spin 1s cubic-bezier(.22,1,.36,1) infinite;}
 @keyframes wizard-spin {to {transform:rotate(360deg);}}
 @media(max-width:600px){
  .fm3d-theme .p5-app .p5-main .brujula-wizard-steps {grid-template-columns:repeat(2,minmax(0,1fr));}

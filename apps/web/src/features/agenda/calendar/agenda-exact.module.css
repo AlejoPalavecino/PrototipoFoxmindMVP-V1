@@ -7,7 +7,7 @@
 .scope:global(#agenda-main#agenda-main) :global(.agenda-week span) { padding:0; line-height:1.3; letter-spacing:0; color:#476078; font-weight:800; }
 .scope:global(#agenda-main#agenda-main) :global(.agenda-grid) { border-radius:0; }
 .scope:global(#agenda-main#agenda-main) :global(.agenda-today:not([aria-pressed=true]) .agenda-day-number) {
-  color:#913a0d; background:#fff; outline:1px solid #b74710; outline-offset:-1px; border-radius:8px;
+  color:#913a0d; background:#fff; outline:1px solid #b8420a; outline-offset:-1px; border-radius:8px;
 }
 .scope:global(#agenda-main#agenda-main) :global(.agenda-today[aria-pressed=true] .agenda-day-number) { border-radius:8px; outline:0; }
 .scope:global(#agenda-main#agenda-main) :global(.agenda-success),

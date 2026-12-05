@@ -86,7 +86,7 @@
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process h3{font:800 24px/1.25 Nunito,sans-serif;color:#202c3d;margin:10px 0;letter-spacing:normal}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process p{font-size:14px;max-width:40ch;margin:0 auto;color:#50627b}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-track{height:6px;background:#e5ebef;border-radius:10px;margin:22px 0 16px;overflow:hidden}
-#foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-track>span{display:block;width:35%;height:100%;border-radius:10px;background:#b74710;animation:class-program-pending 1.5s ease-in-out infinite alternate}
+#foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-track>span{display:block;width:35%;height:100%;border-radius:10px;background:#b8420a;animation:class-program-pending 1.5s ease-in-out infinite alternate}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process li{display:flex;align-items:center;gap:10px;font-size:13px;color:#5c6a79}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process li.active{color:#2f5c48;font-weight:750}
@@ -97,7 +97,7 @@
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-error p{color:inherit}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-footer{position:static;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:16px 27px 22px;border-top:1px solid #d4dde6;background:#fff;flex:none;margin:0}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-footer button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:44px;padding:11px 18px;border:1px solid #bdcbd5;border-radius:12px;background:#fff;color:#202c3d;font:800 13px/1.4 Nunito,sans-serif;letter-spacing:normal}
-#foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-footer button.primary{background:#b74710;border-color:#b74710;color:white}
+#foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process .class-process-footer button.primary{background:#b8420a;border-color:#b8420a;color:white}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-process button:focus-visible{outline:3px solid #6f9dbb;outline-offset:2px}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-wizard .class-process-background{border:1px solid #c7d7e4;background:#edf4f9;border-radius:12px;padding:12px;margin:0 0 16px}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-classroom-wizard .class-process-background p{font-size:12px;color:#45627b}
