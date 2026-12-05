@@ -52,7 +52,13 @@
 - No se midió el contraste con un script sobre la imagen compuesta: los títulos caen sobre la zona crema o debajo de la franja, y se revisaron en captura.
 - En celular, el Inicio estudiante muestra el paisaje del río algo lavado por el velo propio de Inicio; se lee bien.
 
+## Integración
+
+- **Suite rápida completa** sobre el retiro, archivo por archivo (566 archivos): 3440 pass y 4 fail, las mismas fallas previas de Windows (`study-upload-deadline` 3, `json-body-reader` 3 y `shared-primitives-guard` 1 y 3).
+- **PR #35:** CI 6 de 6 en verde sobre `d0ed8a5b`.
+  - Antes hubo dos fallas, ninguna del código del PR. `owned-services` falló por la prueba `p5-runtime`, ya rota, y se arregló trayendo `ee54272e` del #34 con un merge. `integration-owned` falló por un corte de red del runner (`net::ERR_NETWORK_CHANGED`) y pasó al reintentar.
+- **Integración en `main`:** commit de merge `5f577d4c`, fijado al commit verificado, con autorización explícita del usuario. No se desplegó.
+
 ## Pendiente
 
-- Autorización para commit, push y PR de `claude/brand-clay-banners`.
 - Mejoras posibles, sin autorizar: llevar a clay los estados vacíos y las portadas.

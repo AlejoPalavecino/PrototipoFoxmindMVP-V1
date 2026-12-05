@@ -59,12 +59,12 @@ Se excluyen: íconos, botones y SVG; estados vacíos y portadas de aulas; borrar
 - **Blocker:** none
 
 ### TASK-004 — Retirar escenas y reglas Expedición pisadas
-- **State:** VERIFYING
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/brand-banners.test.mjs, tests/expedition-desk.test.mjs, tests/expedition-profile.test.mjs
 - **Acceptance:** Las hojas Expedición no declaran las escenas que brand-banners reemplaza; las imágenes sin otro uso (incluidos los huérfanos de agenda-reference) se borran y las que usan maquetas o el catálogo se conservan; ninguna pantalla pide las imágenes viejas y los banners se ven igual.
 - **Scope:** ["apps/web/src/features/home/dashboard/styles/expedition-home.css", "apps/web/src/features/identity/styles/expedition-auth.css", "apps/web/src/features/agenda/styles/expedition-agenda.css", "apps/web/src/features/classrooms/styles/expedition-classrooms.css", "apps/web/src/features/study/styles/expedition-collection.css", "apps/web/src/features/notifications/inbox/styles/expedition-notifications.css", "apps/web/src/features/identity/styles/expedition-account.css", "apps/web/src/features/classrooms/styles/expedition-wizard.css", "tests/brand-banners.test.mjs", "tests/expedition-desk.test.mjs", "tests/expedition-profile.test.mjs"]
-- **Evidence:** {"command": "node --test brand-banners, expedition-* (9), brujula-wizard-parity, classroom-creation-four-steps, frontend-boundaries + app local 1440/390", "result": "78 pass, 0 fail; ninguna pantalla pide las imagenes viejas; banners iguales; suite fast completa en curso", "candidate": "sha256:1c34c5e1885b753c4df19f000e5299152c41c7d8667ec3254441a995f71af2fa"}
+- **Evidence:** {"command": "fast completa archivo por archivo (566 archivos) + focales + app local 1440/390 + CI del PR #35 sobre d0ed8a5b", "result": "3440 pass, 4 fallas previas de Windows; 78 pass en focales; ninguna pantalla pide imagenes viejas; CI 6/6 en verde; integrado en main con 5f577d4c", "candidate": "sha256:e513469d1cfc1df6043f8fb262a5facafddcea8fe7de22280361770b54f1c35c"}
 - **Blocker:** none
