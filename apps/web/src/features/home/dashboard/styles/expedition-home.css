@@ -2,15 +2,12 @@
    the Home sheets stacked before (parity-home, home-warm, home-reference, teacher-home…) escalate up to
    single-id selectors; (2,x,y) wins without !important. Remove the duplication once those sheets are retired. */
 
-/* Banner: the painted landscape of each role, the guide standing on the path */
+/* Banner: layout and wash. The clay scene of each role comes from brand-banners.css. */
 #foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome {
-  --wash: 255, 240, 226;
   position: relative; isolation: isolate; display: block; overflow: hidden; min-height: 300px; margin: 0 0 24px; padding: 34px 40px 36px;
   border: 0; border-radius: 28px; color: var(--xp-ink);
-  background: #f8d6b8 url('/brujula/banner-docente.webp') no-repeat 100% 70% / cover;
   box-shadow: 0 1px 0 rgba(27, 58, 82, .06), 0 18px 36px -22px rgba(27, 58, 82, .45);
 }
-#foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome.for-student { --wash: 226, 250, 246; background-color: #9fefe2; background-image: url('/brujula/banner-alumno.webp'); }
 #foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome::before { content: ""; position: absolute; inset: 0; z-index: -1; display: block; width: auto; height: auto; border-radius: 0; opacity: 1; transform: none;
   background: linear-gradient(90deg, rgba(var(--wash), .96) 0, rgba(var(--wash), .88) 36%, rgba(var(--wash), 0) 62%); }
 #foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome::after { content: none; }

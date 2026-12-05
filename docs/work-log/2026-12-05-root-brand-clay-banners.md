@@ -18,9 +18,14 @@
 - `apps/web/public/brand/banners/`: WebP a 2400 y 1200 px de ancho por escena (15–53 KB) y `asistente-720.webp`. Borde izquierdo fundido a transparente en el 38 % del ancho.
 - `apps/web/public/brand/foxy-saludo-640.webp`: el Foxy clay que saluda, en Inicio y en el acceso.
 - `brand-banners.css`, importada al final de `product.css`: imagen, `auto 100%`, `right center` y crema por banner; 1200 px por debajo de 760 px.
-- `tests/brand-banners.test.mjs` (7 casos), registrada en rutas e inventario de la suite. `expedition-access` y `expedition-home` apuntan al Foxy nuevo.
+- `tests/brand-banners.test.mjs` (8 casos), registrada en rutas e inventario de la suite. `expedition-access` y `expedition-home` apuntan al Foxy nuevo.
 - `docs/design/README.md`: fila «Ilustración» y descripción de cada banner.
-- Los assets y reglas viejos quedan en el árbol, pisados por la hoja nueva.
+- **Retiro de lo pisado** (pedido del usuario, después del primer commit):
+  - **Reglas:** las hojas Expedición de Inicio, acceso, Agenda, Mis aulas, Mi estudio, Notificaciones, Perfil y Configuración, la tarjeta de cuenta y el riel del asistente ya no declaran fondo, color ni `--wash` que `brand-banners.css` pisaba entero. Se borraron las reglas que sólo hacían eso (estudiante de Inicio, río del acceso, Configuración). Conservan el armado del banner (relleno, altura, bordes) y su velo `::before` claro.
+  - **Imágenes:** se borró `foxmind-3d/agenda-reference/agenda-hero-1600.webp`, que no tenía otro uso. Se conservan las que todavía usan otros: `brujula/banner-docente`, `banner-alumno` y `foxy-bienvenida` (maquetas aprobadas de `design/auth-home-refresh/`, `brujula-auth.css` y la verificación de avatares), `hero-wide-1600` y `ambient-960` (maqueta de `design/mis-aulas/`), y `welcome-learn`, `welcome-sky` y `scenes/profile|security` (`raster-catalog.ts`).
+  - **Pruebas:** `expedition-desk` y `expedition-profile` exigían las imágenes viejas y ahora sólo comprueban el armado del banner. La escena la cubre `brand-banners`, que suma un caso en contra: las hojas Expedición no pintan esas escenas y la imagen de Agenda ya no existe (RED y después GREEN).
+  - **Verificado** en la app recompilada: ninguna pantalla pide las imágenes viejas, cada banner conserva su escena clay sobre crema, y el riel y la Agenda en celular quedan igual.
+  - **Huérfanos que quedan sin tocar:** `agenda-reference/agenda-banner-1600`, `agenda-banner-800` y `agenda-foxy-note-640` no tienen ningún uso, pero tampoco eran banners pisados.
 
 ## Comandos y resultados
 
@@ -50,4 +55,4 @@
 ## Pendiente
 
 - Autorización para commit, push y PR de `claude/brand-clay-banners`.
-- Mejoras posibles, sin autorizar: retirar los assets y reglas Expedición pisados, y llevar a clay los estados vacíos y las portadas.
+- Mejoras posibles, sin autorizar: llevar a clay los estados vacíos y las portadas.

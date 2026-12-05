@@ -54,6 +54,22 @@ test('banners: el riel del asistente muestra la escena entre los pasos y la vist
   assert.match(veil, /rgba\(27, 58, 82, 0\) 435px/);
 });
 
+test('banners: las hojas Expedición ya no pintan las escenas que brand-banners reemplaza', () => {
+  const sheet = name => readFileSync(sheets.find(file => file.endsWith(name)), 'utf8');
+  const retired = {
+    'expedition-home.css': /banner-docente|banner-alumno/,
+    'expedition-auth.css': /banner-docente|banner-alumno/,
+    'expedition-agenda.css': /agenda-hero/,
+    'expedition-classrooms.css': /hero-wide/,
+    'expedition-collection.css': /welcome-learn/,
+    'expedition-notifications.css': /welcome-sky/,
+    'expedition-account.css': /scenes\/(profile|security)/,
+    'expedition-wizard.css': /ambient-960/,
+  };
+  for (const [name, pattern] of Object.entries(retired)) assert.doesNotMatch(sheet(name), pattern, name);
+  assert.ok(!existsSync('apps/web/public/foxmind-3d/agenda-reference/agenda-hero-1600.webp'), 'la escena vieja de Agenda no tiene otro uso');
+});
+
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
   for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student', '.xp-auth', '.xp-auth[data-scene="river"]',
     '.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',

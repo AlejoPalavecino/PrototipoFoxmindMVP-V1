@@ -28,8 +28,8 @@ test('Perfil y Configuración: campos con borde 3:1, vista previa en cielo, avat
   assert.ok(contrast(border, '#ffffff') >= 3, `contraste del borde ${border} con blanco`);
   assert.match(css, /\.pf-identity \{[^}]*var\(--xp-sky\)/);
   assert.match(css, /fieldset label:has\(input:checked\) \{[^}]*border-color: var\(--xp-lake\)/);
-  for (const scene of ['profile-640', 'security-640']) {
-    assert.match(css, new RegExp(`/foxmind-3d/scenes/${scene}\\.webp`));
-    assert.ok(readFileSync(new URL(`../apps/web/public/foxmind-3d/scenes/${scene}.webp`, import.meta.url)).length > 0);
-  }
+  // Las escenas clay de Mi perfil, Configuración y la tarjeta de cuenta las pone brand-banners.css
+  // (tests/brand-banners.test.mjs); esta hoja arma el encabezado y oculta el ícono de la tarjeta.
+  assert.match(css, /\.pf-account > span:first-child \{[^}]*height: 140px/);
+  assert.match(css, /\.pf-account > span:first-child > \.fm3d-icon \{ display: none; \}/);
 });
