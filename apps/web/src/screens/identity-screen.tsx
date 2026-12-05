@@ -202,7 +202,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
             <div className="page-heading"><h1>{content[view].title}</h1><p>{content[view].description}</p></div>
             {flow}
           </section>
-          <div className="xp-auth-guide" aria-hidden="true"><p className="xp-auth-say">{guide}</p><img src="/brujula/foxy-bienvenida.webp" alt="" width="490" height="636" /></div>
+          <div className="xp-auth-guide" aria-hidden="true"><p className="xp-auth-say">{guide}</p><img src="/brand/foxy-saludo-640.webp" alt="" width="640" height="640" /></div>
         </main>
       </div>
     </>;

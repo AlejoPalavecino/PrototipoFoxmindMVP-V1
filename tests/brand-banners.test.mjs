@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { appStylesheets } from './helpers/global-style-fixture.mjs';
+
+// Banners clay de Foxy (guía de marca v0.3, sección 4): una escena por pantalla,
+// a dos tamaños, que se ve entera a cualquier ancho y se apoya sobre crema.
+const sheets = appStylesheets();
+const bannerSheet = sheets.find(file => file.endsWith('brand-banners.css'));
+const css = bannerSheet ? readFileSync(bannerSheet, 'utf8') : '';
+const BANNERS = ['inicio-docente', 'inicio-estudiante', 'agenda', 'aulas', 'notificaciones', 'estudio', 'perfil', 'configuracion'];
+
+test('banners: la hoja de banners está en la cascada real y carga última', () => {
+  assert.ok(bannerSheet, 'brand-banners.css debe estar en la cascada real');
+  assert.equal(sheets.at(-1), bannerSheet, 'tiene que ganarle a las hojas Expedición');
+});
+
+test('banners: cada pantalla usa su escena clay a 2400 px y 1200 px en celular', () => {
+  for (const name of BANNERS) {
+    for (const size of ['2400', '1200']) {
+      const file = `/brand/banners/${name}-${size}.webp`;
+      assert.ok(css.includes(`url('${file}')`), `${name} usa ${file}`);
+      assert.ok(existsSync(`apps/web/public${file}`), `${file} existe`);
+    }
+  }
+  assert.ok(css.includes("url('/brand/banners/asistente-720.webp')"));
+  assert.ok(existsSync('apps/web/public/brand/banners/asistente-720.webp'));
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*-1200\.webp/);
+});
+
+test('banners: la escena se ve entera y anclada a la derecha, sobre crema', () => {
+  assert.match(css, /background-size:\s*auto 100%/);
+  assert.match(css, /background-position:\s*right center/);
+  assert.match(css, /background-color:\s*var\(--fm-crema\)/);
+});
+
+test('banners: en celular la escena va como franja arriba del texto y sin velo', () => {
+  const mobile = css.slice(css.indexOf('@media (max-width: 760px)'));
+  for (const selector of ['.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading', ':has(.password-section) .page-heading'])
+    assert.ok(mobile.includes(`${selector}::before`), `${selector} quita el velo en celular`);
+  assert.match(mobile, /--banner-strip:\s*\d+px/);
+  assert.match(mobile, /padding-top:\s*calc\(var\(--banner-strip\)/);
+  assert.match(mobile, /background-size:\s*auto var\(--banner-strip\)/);
+  assert.match(mobile, /display:\s*none/);
+});
+
+test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
+  for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student', '.xp-auth', '.xp-auth[data-scene="river"]',
+    '.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
+    ':has(.password-section) .page-heading', '.pf-account > span:first-child', '.class-builder-rail'])
+    assert.ok(css.includes(selector), `brand-banners.css cubre ${selector}`);
+});
+
+test('banners: Foxy que saluda en Inicio y en el acceso es el clay oficial', () => {
+  const home = readFileSync('apps/web/src/features/home/dashboard/Home.tsx', 'utf8');
+  const access = readFileSync('apps/web/src/screens/identity-screen.tsx', 'utf8');
+  for (const source of [home, access]) {
+    assert.match(source, /\/brand\/foxy-saludo-640\.webp/);
+    assert.doesNotMatch(source, /foxy-bienvenida\.webp/);
+  }
+  assert.ok(existsSync('apps/web/public/brand/foxy-saludo-640.webp'));
+});

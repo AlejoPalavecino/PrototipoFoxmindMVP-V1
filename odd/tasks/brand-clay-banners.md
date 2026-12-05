@@ -1,0 +1,59 @@
+# Feature: Banners clay de Foxy en la app
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Decisión del usuario del 2026-12-05: regenerar los banners de bienvenida con Google AI Studio (Nano Banana 2.1, máxima resolución) usando el Foxy clay 3D oficial, para compu (prioridad) y celular. Alcance elegido: banners primero; íconos y SVG quedan como están. Rama y PR nuevos. Actualizar la guía de marca con los prompts. No autoriza commits, push ni despliegue sin pedido explícito.
+
+## Especificacion
+
+- **REQ-001:** Inicio (docente y estudiante), el acceso, Agenda, Mis aulas, Notificaciones, Mi estudio, Mi perfil, Configuración, la tarjeta de cuenta del perfil y el riel del asistente de aulas muestran escenas clay de Foxy generadas a 4K y exportadas a 2400 px y 1200 px (720 px el riel).
+- **REQ-002:** En compu y en celular la escena se ve entera, con Foxy a la vista y sin corte visible entre la imagen y el fondo crema; el texto del banner conserva al menos 4,5:1.
+- **REQ-003:** El Foxy que saluda en Inicio y en el acceso es el clay oficial, no el zorro plano `foxy-bienvenida`.
+- **REQ-004:** La guía de marca documenta modelo, ajustes, prompts y exportación para poder regenerar o sumar banners.
+
+Se excluyen: íconos, botones y SVG; estados vacíos y portadas de aulas; borrar los assets y las reglas viejas (quedan pisados por la hoja nueva).
+
+## Diseno tecnico
+
+- Escenas en `apps/web/public/brand/banners/` (WebP, el 38 % izquierdo fundido a transparente) y `foxy-saludo-640.webp`. Maestros 4K fuera del repo, en `FoxMind/brand/escenas/app/`.
+- Una sola hoja `brand-banners.css`, importada al final de `product.css`, reemplaza imagen, tamaño (`auto 100%`), posición (`right center`) y color de fondo (crema) de cada banner. Por debajo de 760 px usa las versiones de 1200 px.
+- `Home.tsx` e `identity-screen.tsx` apuntan a `/brand/foxy-saludo-640.webp`.
+
+## Tasks
+
+### TASK-001 — Escenas clay y hoja de banners
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-003
+- **Verification:** tests/brand-banners.test.mjs, tests/expedition-access.test.mjs, tests/expedition-home.test.mjs
+- **Acceptance:** Cada banner usa su escena `-2400` y `-1200`; los archivos existen; la hoja carga última; Inicio y acceso usan `foxy-saludo-640.webp`.
+- **Scope:** ["apps/web/public/brand/banners/agenda-1200.webp", "apps/web/public/brand/banners/agenda-2400.webp", "apps/web/public/brand/banners/asistente-720.webp", "apps/web/public/brand/banners/aulas-1200.webp", "apps/web/public/brand/banners/aulas-2400.webp", "apps/web/public/brand/banners/configuracion-1200.webp", "apps/web/public/brand/banners/configuracion-2400.webp", "apps/web/public/brand/banners/estudio-1200.webp", "apps/web/public/brand/banners/estudio-2400.webp", "apps/web/public/brand/banners/inicio-docente-1200.webp", "apps/web/public/brand/banners/inicio-docente-2400.webp", "apps/web/public/brand/banners/inicio-estudiante-1200.webp", "apps/web/public/brand/banners/inicio-estudiante-2400.webp", "apps/web/public/brand/banners/notificaciones-1200.webp", "apps/web/public/brand/banners/notificaciones-2400.webp", "apps/web/public/brand/banners/perfil-1200.webp", "apps/web/public/brand/banners/perfil-2400.webp", "apps/web/public/brand/foxy-saludo-640.webp", "apps/web/src/application/shell/styles/brand-banners.css", "apps/web/src/application/shell/styles/product.css", "apps/web/src/features/home/dashboard/Home.tsx", "apps/web/src/screens/identity-screen.tsx", "tests/brand-banners.test.mjs", "tests/expedition-access.test.mjs", "tests/expedition-home.test.mjs", "scripts/complete-suite-routes.json", "scripts/complete-suite-inventory.json"]
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast + archivos restantes con executeFastFile", "result": "1456+1982 pass; 4 fallas previas de Windows (study-upload-deadline 3, json-body-reader 3, shared-primitives-guard 1 y 3); brand-banners 6 pass", "candidate": "sha256:f3f5cdaa7a492748dfb1b8a3040bd64f58aa67caf5c2f3a76aa102a98516f52a"}
+- **Blocker:** none
+
+### TASK-002 — Verificación en la app real
+- **State:** DONE
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** app local a 1440 y 390 px con cuentas sintéticas docente y estudiante
+- **Acceptance:** Cada pantalla muestra su escena entera con Foxy visible, sin costura con el crema, y el texto del banner da al menos 4,5:1. En celular la escena va como franja arriba del texto, sin velo.
+- **Scope:** ["apps/web/src/application/shell/styles/brand-banners.css"]
+- **Evidence:** {"command": "app local 1440 y 390 px, docente y estudiante", "result": "escenas enteras en las 10 superficies; celular corregido a franja sin velo (Configuracion incluida); riel del asistente casi tapado, anotado como mejora", "candidate": "sha256:6a0baa51a722ac052dcda568f70a8f40946b5e543d17d75804cbc741682f813a"}
+- **Blocker:** none
+
+### TASK-003 — Guía de marca y de diseño
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** lectura
+- **Acceptance:** `FoxMind/brand/README.md` (sección 4) y `brand/redes/prompts-foxy.md` («Banners de la app») describen el proceso; `docs/design/README.md` describe los banners vigentes.
+- **Scope:** ["docs/design/README.md"]
+- **Evidence:** {"command": "revisión de los tres documentos", "result": "secciones agregadas; la guía de marca vive fuera del repo", "candidate": "sha256:e40e6784ee03a5edd4c05f84c5e265e18064b608dd1dbe3410affe9ffcf1aa33"}
+- **Blocker:** none

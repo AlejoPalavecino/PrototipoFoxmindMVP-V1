@@ -56,7 +56,7 @@ for (const [view, scene, other] of [['sign-in', 'sunset', 'register'], ['registe
     assert.match(html, /<a class="xp-auth-brand" href="\/sign-in"/);
     assert.match(html, new RegExp(`class="xp-auth-switch"[\\s\\S]*?href="/${other}"`));
     assert.match(html, /class="xp-auth-guide" aria-hidden="true"/);
-    assert.match(html, /\/brujula\/foxy-bienvenida\.webp/);
+    assert.match(html, /\/brand\/foxy-saludo-640\.webp/);
     assert.match(html, /href="#main"/);
     assert.match(html, /Cargando tu cuenta/);
     assert.doesNotMatch(html, /br-auth|brujula-auth|Acceso a FoxMind/);
