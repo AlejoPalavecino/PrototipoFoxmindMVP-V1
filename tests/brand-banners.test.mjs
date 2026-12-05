@@ -44,6 +44,16 @@ test('banners: en celular la escena va como franja arriba del texto y sin velo',
   assert.match(mobile, /display:\s*none/);
 });
 
+test('banners: el riel del asistente muestra la escena entre los pasos y la vista previa', () => {
+  // La escena ocupa el ancho del riel desde arriba, así Foxy y el sendero caen en el hueco libre
+  // y no detrás de la tarjeta. El velo cubre los pasos hasta 385 px (texto ≥ 6:1 medido) y se abre debajo.
+  const rail = css.match(/\.class-builder-rail \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rail, /url\('\/brand\/banners\/asistente-720\.webp'\) center 24px \/ 100% auto no-repeat/);
+  const veil = css.match(/\.class-builder-rail::before \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(veil, /rgba\(27, 58, 82, \.9\) 385px/);
+  assert.match(veil, /rgba\(27, 58, 82, 0\) 435px/);
+});
+
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
   for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student', '.xp-auth', '.xp-auth[data-scene="river"]',
     '.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',

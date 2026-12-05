@@ -42,12 +42,18 @@
   background: var(--fm-crema) url('/brand/banners/configuracion-1200.webp') 78% center / cover no-repeat;
 }
 
-/* Riel del asistente: noche con el sendero de paradas; el velo deja ver a Foxy al pie. */
+/*
+ * Riel del asistente: noche con el sendero de paradas. La escena ocupa el ancho del riel desde
+ * arriba, así Foxy y el sendero caen en el hueco entre los pasos y la vista previa (y no detrás
+ * de la tarjeta). El velo cubre los pasos hasta 385 px, se abre debajo y vuelve al lago donde
+ * termina la imagen. Contraste medido de los textos de los pasos sobre la escena: 6,2:1 o más.
+ */
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail {
-  background: var(--xp-lake) url('/brand/banners/asistente-720.webp') center bottom / cover no-repeat;
+  background: var(--xp-lake) url('/brand/banners/asistente-720.webp') center 24px / 100% auto no-repeat;
 }
 #foxmind-product#foxmind-product.fm3d-theme dialog.parity-classroom-wizard .class-builder-rail::before {
-  background: linear-gradient(180deg, rgba(27, 58, 82, .94) 35%, rgba(27, 58, 82, .55) 75%, rgba(27, 58, 82, .25));
+  background: linear-gradient(180deg, rgba(27, 58, 82, .92) 0, rgba(27, 58, 82, .9) 385px,
+    rgba(27, 58, 82, 0) 435px, rgba(27, 58, 82, 0) 535px, rgb(27, 58, 82) 560px);
 }
 
 @media (max-width: 760px) {

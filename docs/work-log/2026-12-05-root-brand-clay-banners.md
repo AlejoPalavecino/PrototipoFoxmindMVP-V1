@@ -18,7 +18,7 @@
 - `apps/web/public/brand/banners/`: WebP a 2400 y 1200 px de ancho por escena (15–53 KB) y `asistente-720.webp`. Borde izquierdo fundido a transparente en el 38 % del ancho.
 - `apps/web/public/brand/foxy-saludo-640.webp`: el Foxy clay que saluda, en Inicio y en el acceso.
 - `brand-banners.css`, importada al final de `product.css`: imagen, `auto 100%`, `right center` y crema por banner; 1200 px por debajo de 760 px.
-- `tests/brand-banners.test.mjs` (6 casos), registrada en rutas e inventario de la suite. `expedition-access` y `expedition-home` apuntan al Foxy nuevo.
+- `tests/brand-banners.test.mjs` (7 casos), registrada en rutas e inventario de la suite. `expedition-access` y `expedition-home` apuntan al Foxy nuevo.
 - `docs/design/README.md`: fila «Ilustración» y descripción de cada banner.
 - Los assets y reglas viejos quedan en el árbol, pisados por la hoja nueva.
 
@@ -36,7 +36,11 @@
 - **1440 px:** acceso, registro, Inicio docente y estudiante, Agenda, Mis aulas, Notificaciones, Mi estudio, Mi perfil (y su tarjeta de cuenta) y Configuración muestran su escena clay entera, con Foxy a la derecha y sin costura con el crema. Los títulos son oscuros sobre la zona crema.
 - **390 px, hallazgo 1:** en Agenda, Mis aulas, Notificaciones, Mi estudio y Perfil, el velo Expedición (`::before`, crema al 95 %) dejaba la escena lavada detrás del texto. Se cambió a lo mismo que Inicio: la escena como franja de 150 px arriba y el texto debajo, sin velo. Prueba RED y después GREEN.
 - **390 px, hallazgo 2:** Configuración no tomaba la franja, porque `.entry-profile:has(.password-section) .page-heading` de la regla base pesaba más. Se sumó ese selector a la regla de celular. Prueba RED y después GREEN, y verificado en la app.
-- **Riel del asistente:** la escena carga (`asistente-720.webp`, `cover`), pero el velo lago al 94 % y la tarjeta de vista previa tapan casi todo; Foxy, al pie, queda detrás de la tarjeta. Funciona, pero aporta poco. Queda como mejora posible.
+- **Riel del asistente:** en la primera versión, la escena (`cover`, anclada abajo) quedaba tapada casi entera por el velo lago al 94 % y por la tarjeta de vista previa, y Foxy quedaba detrás de la tarjeta. Por pedido del usuario se rehizo:
+  - la escena ocupa el ancho del riel desde 24 px (`100% auto`), así Foxy y el sendero caen en el hueco entre los pasos y la vista previa;
+  - el velo cubre los pasos hasta 385 px, se abre hasta 435 px y vuelve al lago donde termina la imagen;
+  - contraste medido píxel a píxel sobre la escena compuesta: de 6,22:1 («Una última mirada antes de crear») a 11,59:1. Un primer intento con el velo abierto antes daba 3,13:1 y se descartó;
+  - a 1440×900, Foxy queda a la vista. A 1280×720 la tarjeta sube a 423 px y lo vuelve a tapar, sin romper nada. En celular el riel es una cabecera de 136 px bajo el velo, como antes.
 
 ## Límites
 
@@ -46,4 +50,4 @@
 ## Pendiente
 
 - Autorización para commit, push y PR de `claude/brand-clay-banners`.
-- Mejoras posibles, sin autorizar: hacer visible la escena del riel del asistente, retirar los assets y reglas Expedición pisados, y llevar a clay los estados vacíos y las portadas.
+- Mejoras posibles, sin autorizar: retirar los assets y reglas Expedición pisados, y llevar a clay los estados vacíos y las portadas.
