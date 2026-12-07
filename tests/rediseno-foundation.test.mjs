@@ -85,6 +85,7 @@ test('rediseño: el foco se ve en claro, sobre el lago y con colores forzados', 
   assert.match(plain, /\.fmr :focus-visible\s*\{[^}]*outline:\s*2px solid transparent/, 'el contorno transparente se vuelve visible con colores forzados');
   assert.match(plain, /\.fmr \.fmr-oscuro :focus-visible\s*\{[^}]*--fmr-foco-color-oscuro/, 'las superficies oscuras usan el aro sol');
   assert.doesNotMatch(plain, /outline:\s*(none|0)\b/, 'nunca se apaga el contorno');
+  assert.doesNotMatch(plain, /(^|\})\s*\.fmr[^{]*:focus-visible\s*\{[^}]*border-radius/, 'el foco no le cambia la forma a un control redondo');
 });
 
 test('rediseño: los títulos usan Bricolage Grotesque servida por la app, con su licencia', () => {

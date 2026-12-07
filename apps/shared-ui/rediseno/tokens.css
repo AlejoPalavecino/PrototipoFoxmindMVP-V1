@@ -95,8 +95,10 @@
 :where(.fmr) a { color: var(--fmr-brasa); font-weight: 800; text-underline-offset: 3px; }
 :where(.fmr) img { max-width: 100%; }
 
-/* El contorno transparente no se ve en pantalla y se vuelve visible con colores forzados. */
-.fmr :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); border-radius: var(--fmr-r-sm); }
+/* El contorno transparente no se ve en pantalla y se vuelve visible con colores forzados.
+   El radio va con :where para que un botón redondo o una píldora conserven su forma al recibir el foco. */
+:where(.fmr) :focus-visible { border-radius: var(--fmr-r-sm); }
+.fmr :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
 .fmr .fmr-oscuro :focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
 .fmr ::selection { background: #FFD9BF; }
 

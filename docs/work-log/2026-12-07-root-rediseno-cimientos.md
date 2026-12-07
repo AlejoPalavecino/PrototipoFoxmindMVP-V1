@@ -37,15 +37,18 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 | `npm run web:build` | Compila; el CSS generado conserva `:where(.fmr)`, el foco con contorno transparente y el `@font-face` |
 | `node scripts/check-boundaries.mjs` | `Architecture AST boundaries passed (0 frozen exceptions)` |
 | `node scripts/check-frontend-architecture.mjs` | `Frontend ownership boundaries passed` |
-| `npm run docs:check` | Sin problemas (ver el resultado final en la conversación) |
+| `npm run docs:check` | `Checked 272 files and 1414 links; 0 issues.` |
 | `taskboard.py check odd/tasks/rediseno-cimientos.md` | `OK: 2 tareas válidas` |
 
 ### Fallos y omisiones
 
-- `npm run lint:boundaries` no corre en este equipo: ESLint no encuentra `eslint-plugin-react-hooks`, que está en `package.json` y en el lockfile pero falta en `node_modules`. Es previo a este corte. No se reinstalaron dependencias. Se corrieron por separado los dos chequeos de arquitectura que no dependen de ESLint; la parte de ESLint queda a cargo de la integración continua del pull request.
+- `npm run lint:boundaries` no corre en este equipo: ESLint no encuentra `eslint-plugin-react-hooks`, que está en `package.json` y en el lockfile pero falta en `node_modules`. Es previo a este corte. No se reinstalaron dependencias. Se corrieron por separado los dos chequeos de arquitectura que no dependen de ESLint; la parte de ESLint la corre el trabajo `verify` de la integración continua, que se dispara en todo pull request, también en los apilados.
 - La primera versión de la prueba de alcance partía los selectores por cualquier coma y rompía `:is(a, b)`. Se corrigió para partir sólo por comas de primer nivel.
 - No hay comprobación en navegador: ninguna pantalla usa todavía la capa, así que no hay nada que mirar. La evidencia de 375, 1024 y 1440 px y de teclado corresponde a la parte 1b y al primer corte de pantalla.
 - No se levantó la aplicación (`local:up` usa Gemini real) ni se corrieron los grupos `critical`, `owned-db` ni los wrappers: el cambio es una hoja de estilos sin consumidores, una prueba y archivos estáticos.
+
+- Después de publicar se corrigió el foco: el radio de 10 px estaba en una regla con peso de dos clases y le habría cambiado la forma a un botón redondo o a una píldora al recibir el foco. Pasó a una regla `:where` y la prueba lo vigila.
+- `tsc -p apps/web` sólo revisa lo que la web importa, y `assets.ts` todavía no tiene consumidor. La prueba lo carga y lo ejecuta.
 
 ### Límites
 
