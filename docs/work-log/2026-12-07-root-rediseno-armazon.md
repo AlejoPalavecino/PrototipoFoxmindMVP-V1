@@ -49,7 +49,8 @@ Rama `claude/rediseno-armazon-busqueda`, apilada sobre la 2c. Tarea TASK-001.
 ### Fallos, omisiones y límites
 
 - La paleta no se usa en ninguna pantalla todavía: se monta en la parte 3c.
-- `lint:boundaries` (ESLint) queda para CI. Sólo Chromium, sin lector de pantalla.
+- En CI, `lint:boundaries` falló en la primera versión: la paleta cambiaba el estado de forma sincrónica dentro del efecto de búsqueda (`react-hooks/set-state-in-effect`). Se corrigió: la carga ahora se deriva de la consulta actual, la opción activa vuelve a la primera al escribir y «Reintentar» muestra la carga desde el evento. Después, ESLint pasó limpio sobre `apps/shared-ui/rediseno` con el plugin instalado fuera del repositorio, las pruebas dieron 8 de 8 y la galería, 88 de 88.
+- Sólo Chromium, sin lector de pantalla.
 - Implementado y verificado localmente; no integrado ni desplegado.
 
 ## Primer paso pendiente
