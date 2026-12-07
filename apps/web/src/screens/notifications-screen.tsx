@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Notice } from '../../../shared-ui/feedback';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
-import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { authHref } from '../application/navigation/destinations';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { Notifications } from '../features/notifications/index.ts';
@@ -84,11 +84,8 @@ export function NotificationsScreen() {
     finally { setBusy(false); }
   }
 
-  return <div className="p5-app">
-    <Head><title>Notificaciones · FoxMind</title></Head>
-    <a className="skip-link" href="#notifications-main">Saltar al contenido</a>
-    {session?.authenticated ? <AccountNavbar session={session} view="notificaciones"
-      accountActions={<button disabled={busy} onClick={() => void logout()}>Cerrar sesión</button>} /> : null}
+  // El menú ya es del rediseño (corte 3); el contenido conserva el tema anterior hasta el corte de Notificaciones.
+  const contenido = <div id="foxmind-product" className="fm3d-theme"><div className="p5-app">
     <main id="notifications-main" className="p5-main" ref={main} tabIndex={-1}>
       {error ? <Notice error>{error}<button onClick={() => setRetry(value => value + 1)}>Reintentar</button></Notice> : null}
       {session?.authenticated ? <>
@@ -106,5 +103,10 @@ export function NotificationsScreen() {
           onClose={reload => closeReview(review, reload)} onChanged={message => closeReview(review, true, message)} /> : null}
       </> : !error ? <Notice>Comprobando tu sesión…</Notice> : null}
     </main>
-  </div>;
+  </div></div>;
+  return <>
+    <Head><title>Notificaciones · FoxMind</title></Head>
+    {session?.authenticated ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/notificaciones" principalId="notifications-main"
+      onCerrarSesion={() => void logout()} cerrando={busy}>{contenido}</ArmazonRediseno> : contenido}
+  </>;
 }

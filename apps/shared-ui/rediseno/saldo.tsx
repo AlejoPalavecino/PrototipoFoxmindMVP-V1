@@ -61,8 +61,10 @@ function memoriaNavegador(): Memoria | null {
 }
 
 /** Saldo de IA del pie del menú: botón con el porcentaje usado, panel con el detalle, aviso al 80 % y ventana al 100 %. */
-export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, avisar, memoria }: {
+export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, avisar, memoria, boton = true }: {
   estado: EstadoSaldo; nombreHerramienta?: (capacidad: string) => string; avisar?: (aviso: Omit<AvisoDatos, 'id'>) => void; memoria?: Memoria | null;
+  /** Sin botón sólo avisa: lo usa la barra del celular mientras el menú está cerrado. */
+  boton?: boolean;
 }) {
   const [panel, setPanel] = useState(false), [tope, setTope] = useState(false), [revisada, setRevisada] = useState<string | null>(null);
   const s = estado.snapshot, p = s ? porcentajeUsado(s) : 0, mem = memoria === undefined ? memoriaNavegador() : memoria;
@@ -81,10 +83,10 @@ export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, av
   const valor = s ? `${p} % usado` : estado.unavailable ? 'No disponible' : '…';
   const etiqueta = s ? `Saldo de IA: ${p} % usado${estado.connected ? '' : '. Actualizando saldo'}` : `Saldo de IA: ${estado.unavailable ? 'no disponible' : 'actualizando'}`;
   return <>
-    <button type="button" className={conNivel('fmr-saldo', p)} aria-haspopup="dialog" aria-label={etiqueta} onClick={() => setPanel(true)}>
+    {boton && <button type="button" className={conNivel('fmr-saldo', p)} aria-haspopup="dialog" aria-label={etiqueta} onClick={() => setPanel(true)}>
       <span className="fmr-saldo-fila"><span>Saldo de IA</span><span className="fmr-saldo-num">{valor}</span></span>
       {s && <span className="fmr-saldo-barra" aria-hidden="true"><i style={{ width: `${p}%` }} /></span>}
-    </button>
+    </button>}
     {panel && <Panel titulo="Tu saldo de IA" sub={s ? `Se renueva el ${renueva(s)}, a medianoche de Buenos Aires.` : undefined} onClose={() => setPanel(false)}>
       {s ? <DetalleSaldo s={s} p={p} nombre={nombreHerramienta} />
         : <p role="status">{estado.unavailable ? 'No pudimos consultar tu saldo. Probá de nuevo en un rato.' : 'Estamos actualizando tu saldo.'}</p>}

@@ -30,6 +30,11 @@ export function hookView(Component, props) {
       if (!same(slots[i]?.deps, deps)) slots[i] = { value: create(), deps };
       return slots[i].value;
     },
+    useSyncExternalStore(subscribe, getSnapshot) {
+      const i = cursor++;
+      if (!slots[i]) { slots[i] = {}; cleanups.set(`store-${i}`, subscribe(() => { dirty = true; })); }
+      return getSnapshot();
+    },
     useEffectEvent(callback) { const slot = slots[cursor++] ??= {}; slot.callback = callback; return slot.event ??= (...args) => slot.callback(...args); },
     useEffect(effect, deps) {
       const i = cursor++;

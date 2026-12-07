@@ -32,7 +32,7 @@ Las piezas viven en `apps/shared-ui/rediseno/` y no conocen Next: la paleta reci
 - **Verification:** tests/rediseno-shell.test.mjs
 - **Acceptance:** La paleta se abre con el botón y con Ctrl K y enfoca el campo; es un combobox con lista de opciones agrupadas por tipo; las flechas mueven la opción activa y Enter navega a `brujulaSearchHref` del resultado; Escape y la cruz cierran y devuelven el foco; espera 180 ms antes de consultar y cancela la consulta anterior; «Ver más resultados» trae la página siguiente sin repetir; muestra carga, error con reintento y vacío. No se monta en ninguna pantalla todavía.
 - **Scope:** ["tests/rediseno-shell.test.mjs", "apps/shared-ui/rediseno/busqueda.tsx", "apps/shared-ui/rediseno/armazon.css", "apps/shared-ui/rediseno/index.ts", "tests/helpers/rediseno/galeria.tsx", "tests/helpers/rediseno/verificar.mjs"]
-- **Evidence:** {"command":"node --test tests/rediseno-shell.test.mjs; node tests/helpers/rediseno/verificar.mjs; npx eslint apps/shared-ui/rediseno; node scripts/run-complete-suite.mjs --group fast","result":"revalidada en la parte 3b: 15 de 15 con las 8 de la paleta; galeria 103 de 103 con las 14 de la paleta; eslint limpio; suite rapida 3499 pasan, 0 fallan","candidate":"sha256:feb1424e2f36e3380332466e7ab58d2e671493ad72ce75d438744f181721bc73"}
+- **Evidence:** {"command":"node --test tests/rediseno-menu.test.mjs tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs; node tests/helpers/rediseno/verificar.mjs; npx eslint apps/shared-ui/rediseno apps/web/src/application/navigation; node scripts/run-complete-suite.mjs --group fast","result":"revalidada en la parte 3c: 30 de 30 con las 8 de la paleta; galeria 123 de 123 con las 14 de la paleta; eslint limpio; suite rapida 3506 pasan, 0 fallan","candidate":"sha256:74aacb2786ac37626831347e8bb8eec93e762fd1a87d2944918eaea1a370c54c"}
 - **Blocker:** none
 
 ### TASK-002 — Saldo de IA en porcentaje
@@ -43,16 +43,16 @@ Las piezas viven en `apps/shared-ui/rediseno/` y no conocen Next: la paleta reci
 - **Verification:** tests/rediseno-shell.test.mjs
 - **Acceptance:** El botón dice «Saldo de IA · N % usado» con barra y estados al 80 % y al 100 %; el panel muestra el porcentaje, la frase, la renovación y el uso por herramienta en porcentaje, sin montos; el aviso del 80 % aparece una vez por mes y por cuenta; al 100 % aparece una ventana. Saldo no disponible y actualizando se dicen con texto.
 - **Scope:** ["tests/rediseno-shell.test.mjs", "apps/shared-ui/rediseno/saldo.tsx", "apps/shared-ui/rediseno/armazon.css", "apps/shared-ui/rediseno/index.ts", "tests/helpers/rediseno/galeria.tsx", "tests/helpers/rediseno/verificar.mjs"]
-- **Evidence:** {"command":"node --test tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs; node tests/helpers/rediseno/verificar.mjs; npx eslint apps/shared-ui/rediseno; node scripts/run-complete-suite.mjs --group fast","result":"23 de 23 (antes 7 del saldo fallaban, RED); galeria 103 de 103 con 15 del saldo; eslint limpio tras sacar el cambio de estado del efecto; suite rapida 3499 pasan, 0 fallan","candidate":"sha256:105e6c94f9559694225cd665f135171bcd876bfe3ac4a538ae8820c3747f36c6"}
+- **Evidence:** {"command":"node --test tests/rediseno-menu.test.mjs tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs; node tests/helpers/rediseno/verificar.mjs; npx eslint apps/shared-ui/rediseno apps/web/src/application/navigation; node scripts/run-complete-suite.mjs --group fast","result":"revalidada en la parte 3c (saldo sin boton para la barra del celular): 30 de 30 con las 7 del saldo; galeria 123 de 123 con las 15 del saldo; eslint limpio; suite rapida 3506 pasan, 0 fallan","candidate":"sha256:13bd583ca9fc50da9b88b4cb4dc21e56387268b5ba11624107bccbc35e710cf9"}
 - **Blocker:** none
 
 ### TASK-003 — Menú único estrenado en Notificaciones
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001, TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003, REQ-004, REQ-005
-- **Verification:** tests/rediseno-shell.test.mjs
+- **Verification:** tests/rediseno-menu.test.mjs
 - **Acceptance:** `/notificaciones` usa el menú nuevo con los ítems por rol, todas las aulas con desplazamiento, el contador en Notificaciones, la búsqueda, el saldo y la cuenta; plegar se guarda y oculta las aulas; por debajo de 1000 px el menú se abre como panel y devuelve el foco; a 375, 1024 y 1440 px no hay desborde; el resto de las pantallas conserva el menú anterior.
-- **Scope:** ["tests/rediseno-shell.test.mjs"]
-- **Evidence:** none
+- **Scope:** ["tests/rediseno-menu.test.mjs", "apps/shared-ui/rediseno/menu.tsx", "apps/shared-ui/rediseno/armazon.css", "apps/shared-ui/rediseno/index.ts", "apps/shared-ui/rediseno/saldo.tsx", "apps/web/src/application/navigation/armazon-rediseno.tsx", "apps/web/src/application/navigation/menu-rediseno-datos.ts", "apps/web/src/application/navigation/ai-quota-labels.ts", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/screens/notifications-screen.tsx", "tests/helpers/rediseno/armazon-galeria.tsx", "tests/helpers/rediseno/harness.mjs", "tests/helpers/rediseno/verificar.mjs"]
+- **Evidence:** {"command":"node --test tests/rediseno-menu.test.mjs tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs; node tests/helpers/rediseno/verificar.mjs; npx eslint apps/shared-ui/rediseno apps/web/src/application/navigation apps/web/src/screens/notifications-screen.tsx; node scripts/run-complete-suite.mjs --group fast","result":"30 de 30 (antes 0 de 7 del menu, RED); galeria 123 de 123 con 20 del armazon (items por rol, contador, 10 aulas con desplazamiento, saltar al contenido, una sola paleta, plegado guardado, 1440/1024/375 sin desborde, menu del celular con foco, Escape, cierre al navegar y avisos adentro); eslint limpio; suite rapida 3506 pasan, 0 fallan. Sin recorrido de /notificaciones con sesion real (Docker apagado)","candidate":"sha256:23ad857cdb5762c7e7feba42e1eed62931cc356bbaf16d62f7ad2e4ce3b33d0e"}
 - **Blocker:** none

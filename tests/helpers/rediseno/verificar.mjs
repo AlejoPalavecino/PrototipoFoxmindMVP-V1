@@ -308,6 +308,66 @@ try {
   check('a 375 px el aviso no se sale del ancho mientras entra', dentro);
   const aviso = await page.locator('.fmr-aviso').boundingBox();
   check('a 375 px el aviso entra en pantalla', aviso.x >= 0 && aviso.x + aviso.width <= 375, `x ${aviso.x}, ancho ${aviso.width}`);
+  // Armazón (/armazon): menú al costado, plegado, aulas con desplazamiento, salto al contenido y menú del celular.
+  const capturas = process.env.CAPTURAS;
+  const sinDesborde = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${url}armazon`, { waitUntil: 'networkidle' });
+  const aside = page.locator('aside.fmr-nav');
+  await aside.waitFor();
+  await page.keyboard.press('Tab');
+  check('armazón: el primer Tab ofrece saltar al contenido', (await page.evaluate(() => document.activeElement?.textContent)) === 'Saltar al contenido'
+    && (await page.locator('.fmr-saltar').boundingBox()).y >= 0);
+  await page.keyboard.press('Enter');
+  check('armazón: saltar lleva el foco al contenido', await page.evaluate(() => document.activeElement?.id) === 'principal');
+  check('armazón: el menú docente tiene sus cinco ítems y marca Notificaciones', (await aside.locator('.fmr-nav-item').allTextContents()).join('|') === 'Inicio|Mis aulas|Agenda|Foxy AI|Notificaciones3, 3 sin leer'
+    && await aside.locator('[aria-current=page]').getAttribute('href') === '/notificaciones');
+  check('armazón: las diez aulas están y la lista se desplaza', await aside.locator('.fmr-nav-aula').count() === 10
+    && await aside.locator('.fmr-nav-aulas ul').evaluate(lista => lista.scrollHeight > lista.clientHeight));
+  check('armazón: el pie con saldo y perfil queda a la vista', (await aside.locator('.fmr-nav-yo').boundingBox()).y + 40 <= 900 && await aside.locator('button.fmr-saldo').isVisible());
+  check('armazón: a 1440 px no hay desborde', await sinDesborde());
+  await page.locator('.fmr-aviso', { hasText: 'Ya usaste el 82 %' }).waitFor();
+  check('armazón: el aviso del saldo llega una sola vez', await page.locator('.fmr-aviso', { hasText: 'Ya usaste el 82 %' }).count() === 1);
+  if (capturas) await page.screenshot({ path: `${capturas}/armazon-1440.png` });
+  await page.locator('.fmr-aviso-cerrar').first().click();
+  await page.keyboard.press('Control+k');
+  check('armazón: Ctrl K abre una sola paleta', await page.locator('dialog.fmr-paleta[open]').count() === 1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Plegar menú' }).click();
+  await page.waitForFunction(() => document.querySelector('aside.fmr-nav').getBoundingClientRect().width === 76);
+  check('armazón: plegar deja sólo iconos, oculta las aulas y se guarda', await aside.locator('.fmr-nav-aula').count() === 0
+    && await page.evaluate(() => localStorage.getItem('foxmind.navigation.collapsed')) === 'true' && await page.getByRole('link', { name: 'Agenda' }).isVisible());
+  if (capturas) await page.screenshot({ path: `${capturas}/armazon-plegado.png` });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelector('aside.fmr-nav')?.getBoundingClientRect().width === 76);
+  check('armazón: el plegado sigue al recargar', await page.getByRole('button', { name: 'Expandir menú' }).getAttribute('aria-expanded') === 'false');
+  await page.getByRole('button', { name: 'Expandir menú' }).click();
+  await page.locator('aside.fmr-nav .fmr-nav-aula').first().waitFor();
+  await page.getByRole('link', { name: 'Agenda' }).click();
+  check('armazón: los ítems navegan', await texto('[data-qa=registro]') === 'ir:/agenda');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  check('armazón: a 1024 px el menú sigue al costado y no hay desborde', await aside.isVisible() && await sinDesborde());
+  await page.setViewportSize({ width: 375, height: 800 });
+  const tapa = page.getByRole('button', { name: 'Abrir menú' }), movil = page.locator('dialog.fmr-nav-movil[open]');
+  await tapa.waitFor();
+  check('armazón: a 375 px hay barra superior, sin menú lateral ni desborde', await aside.count() === 0 && await sinDesborde());
+  await tapa.click(); await movil.waitFor(); await page.waitForTimeout(300);
+  const cajaMovil = await movil.boundingBox();
+  check('armazón: el menú del celular entra en pantalla con el foco adentro', cajaMovil.x >= 0 && cajaMovil.x + cajaMovil.width <= 375
+    && await page.evaluate(() => Boolean(document.activeElement?.closest('dialog.fmr-nav-movil'))));
+  check('armazón: en el celular no se ofrece plegar', await movil.getByRole('button', { name: 'Plegar menú' }).count() === 0);
+  if (capturas) await page.screenshot({ path: `${capturas}/armazon-375-menu.png` });
+  await page.keyboard.press('Escape'); await movil.waitFor({ state: 'detached' });
+  check('armazón: Escape cierra el menú y devuelve el foco al botón', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Abrir menú');
+  await tapa.click(); await movil.waitFor();
+  await movil.getByRole('link', { name: 'Inicio', exact: true }).click(); await movil.waitFor({ state: 'detached' });
+  check('armazón: navegar desde el celular cierra el menú', await texto('[data-qa=registro]') === 'ir:/inicio');
+  await page.goto(`${url}armazon?rol=student`, { waitUntil: 'networkidle' });
+  check('armazón: a 375 px el aviso del saldo llega con el menú cerrado', await page.locator('.fmr-aviso', { hasText: 'Ya usaste el 82 %' }).count() === 1);
+  await tapa.click(); await movil.waitFor();
+  check('armazón: con el menú abierto el aviso se dibuja adentro', await movil.locator('.fmr-aviso').count() === 1);
+  check('armazón: el menú de estudiante tiene Mi estudio y no Foxy AI', (await movil.locator('.fmr-nav-item .fmr-nav-txt').allTextContents()).join('|') === 'Inicio|Mis aulas|Mi estudio|Agenda|Notificaciones');
+  await page.keyboard.press('Escape');
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {

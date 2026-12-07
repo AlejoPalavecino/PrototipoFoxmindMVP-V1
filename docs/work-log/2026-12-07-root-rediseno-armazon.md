@@ -106,6 +106,70 @@ Rama `claude/rediseno-armazon-saldo`, apilada sobre la 3a. Tarea TASK-002.
 - Sólo Chromium, sin lector de pantalla.
 - Implementado y verificado localmente; no integrado ni desplegado.
 
+## Parte 3c · Menú único estrenado en Notificaciones
+
+Rama `claude/rediseno-armazon-menu`, apilada sobre la 3b. Tarea TASK-003.
+
+### Qué se hizo
+
+- `apps/shared-ui/rediseno/menu.tsx`:
+  - `MenuPrincipal`: marca, plegar, búsqueda, ítems por rol con la parada color sol, «Tus aulas», saldo, perfil y cerrar sesión. No tiene estado propio.
+  - `Armazon`: la pantalla con el menú. Por encima de 1000 px, el menú va al costado y se puede plegar; por debajo, una barra superior abre el menú en un diálogo nativo.
+  - `leerPlegado` y `guardarPlegado`: usan la misma clave que el menú anterior (`foxmind.navigation.collapsed`), así plegar vale para las dos versiones mientras convivan.
+- `apps/web/src/application/navigation/`:
+  - `armazon-rediseno.tsx`: conecta el menú con las mismas fuentes que `AccountNavbar`:
+    - aulas;
+    - contador de no leídas: consulta inicial y el evento que publica la bandeja;
+    - búsqueda;
+    - saldo, con `subscribeAiQuota`.
+  - `menu-rediseno-datos.ts`: ítems por rol, aulas activas y destinos de la búsqueda.
+  - `ai-quota-labels.ts`: los nombres de las herramientas, que salen del indicador anterior para compartirlos.
+- `/notificaciones` entra en `MIGRADAS`. Su pantalla usa `ArmazonRediseno` en lugar de `AccountNavbar`. El contenido va dentro de `#foxmind-product.fm3d-theme` y conserva el tema anterior hasta el corte 13.
+- `SaldoIA` suma `boton={false}`. En el celular, un saldo sin botón vive en la barra superior: con el menú cerrado, el aviso del 80 % y la ventana del 100 % también llegan.
+- Galería: la página `/armazon` arma el armazón completo con diez aulas, la búsqueda sin red y el saldo al 82 %. El recorrido suma 20 comprobaciones.
+
+### Decisiones
+
+- **Un solo menú montado.** El escritorio y el celular nunca están montados a la vez. Así Ctrl K abre una sola paleta y el saldo no avisa dos veces. El ancho se lee con `useSyncExternalStore`, sin cambiar estado dentro de un efecto.
+- **Menú del celular.** Es un diálogo nativo: atrapa el foco, cierra con Escape o tocando afuera y devuelve el foco al botón. También recibe los avisos, porque mientras está abierto lo de afuera queda inerte.
+- **Plegado en el celular.** No se ofrece: el menú ya ocupa su propio panel.
+- **Cerrar sesión.** La maqueta no lo muestra en el menú, pero la especificación lo pide (REQ-004). Va como botón de icono junto al perfil.
+- **Color de cada aula.** Sale de su portada. La maqueta usa colores inventados por aula.
+- **Ctrl K en el celular.** Con el menú cerrado no hay búsqueda montada, así que el atajo no funciona en anchos de celular o tableta chica.
+
+### Evidencia
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/rediseno-menu.test.mjs` (antes de implementar) | 0 de 7 |
+| `node --test tests/rediseno-menu.test.mjs tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs` | 30 de 30 |
+| `npx eslint apps/shared-ui/rediseno apps/web/src/application/navigation apps/web/src/screens/notifications-screen.tsx` (plugin fuera del repositorio) | Sin problemas |
+| `node tests/helpers/rediseno/verificar.mjs` | 123 de 123, con 20 del armazón |
+| `npx tsc --noEmit -p apps/web/tsconfig.json` y sobre el rediseño con las dos páginas de la galería (configuración temporal, borrada) | Sin errores |
+| `node scripts/check-frontend-architecture.mjs` y `check-boundaries.mjs` | Pasan |
+| `node scripts/run-complete-suite.mjs --group fast` | `Fast tests: 3506 passed, 0 failed, 0 skipped` |
+| `npm run docs:check` | `0 issues` |
+
+Lo que comprueba el recorrido del armazón:
+
+- ítems por rol, Notificaciones marcada y su contador;
+- las diez aulas, con desplazamiento;
+- el pie a la vista;
+- saltar al contenido;
+- una sola paleta;
+- plegar y que el plegado siga después de recargar;
+- que los ítems naveguen;
+- sin desborde a 1440, 1024 y 375 px;
+- el menú del celular: foco, Escape, cierre al navegar y avisos adentro;
+- el aviso del saldo con el menú cerrado.
+
+### Fallos, omisiones y límites
+
+- **Pantalla real:** no se recorrió `/notificaciones` con sesión. Docker está apagado y no se levanta la aplicación con Gemini real (`local:up`). La pantalla real está cubierta por pruebas de código, y el armazón, por la galería.
+- **Mezcla de estilos:** el contenido de Notificaciones vive dentro de `.fmr`. Las reglas de base del rediseño (márgenes, títulos y foco) pueden alcanzarlo donde el tema anterior no define nada. Se corrige en su corte.
+- **Navegador y accesibilidad:** sólo Chromium, sin lector de pantalla.
+- **Estado:** implementado y verificado localmente; no integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 3c: menú único estrenado en Notificaciones (TASK-003).
+El corte 3 queda en pull requests (#45, #46 y el de la 3c). El siguiente corte necesita su propia autorización.

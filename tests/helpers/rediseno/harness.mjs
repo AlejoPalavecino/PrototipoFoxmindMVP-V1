@@ -15,6 +15,8 @@ export function prepare(root = process.cwd()) {
   }
   const galeria = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'index.tsx'), galeria.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
+  const armazon = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/armazon-galeria.tsx'), 'utf8');
+  fs.writeFileSync(path.join(pages, 'armazon.tsx'), armazon.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
   fs.writeFileSync(path.join(pages, '_app.tsx'), `import '../src/application/shell/styles/product.css';
 export default function App({ Component, pageProps }: { Component: React.ComponentType; pageProps: object }) { return <Component {...pageProps} />; }\n`);
   fs.writeFileSync(path.join(dest, 'apps/web/package.json'), JSON.stringify({ private: true, type: 'module' }));
