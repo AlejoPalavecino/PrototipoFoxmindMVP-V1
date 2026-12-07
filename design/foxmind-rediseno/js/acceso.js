@@ -1,0 +1,69 @@
+/* Acceso: iniciar sesión, crear cuenta, verificar el correo y bienvenida. Sin navegación lateral. */
+(() => {
+  const { icon, esc, $, $$ } = FM; const D = window.FM_DATA; const S = FM.S;
+  const A = { rol: 'docente', nombre: '', correo: '', ver: false };
+  const LADO = { acceso: ['foxy-sillon.webp', 'Tus aulas y tu estudio te están esperando.', 'Entrá para seguir donde dejaste.'], registro: ['foxy-warm.webp', 'Un lugar para enseñar y otro para estudiar.', 'Las aulas las arma cada docente. Las carpetas de estudio son de cada estudiante, y privadas.'], verificar: ['foxy-celu.webp', 'Un paso más y ya entrás.', 'Confirmamos tu correo para que nadie más pueda usar tu cuenta.'], bienvenida: ['foxy-puf.webp', 'Ya sos parte de FoxMind.', 'Podés empezar ahora o volver cuando quieras: tu cuenta queda guardada.'] };
+  const marco = (cual, cuerpo) => { const [pose, t, d] = LADO[cual];
+    return { sinShell: true, titulo: { acceso: 'Iniciar sesión', registro: 'Crear cuenta', verificar: 'Verificá tu correo', bienvenida: 'Bienvenida' }[cual], html: `<div class="ac"><aside class="ac-lado"><a href="#/acceso" class="ac-logo"><img src="${FM.img('foxy-mark-128.webp')}" alt=""><img src="${FM.img('wordmark-crema.svg')}" alt="FoxMind"></a>
+      <div class="ac-msj"><h2>${t}</h2><p>${d}</p></div><img class="ac-foxy" src="${FM.img(pose)}" alt="" aria-hidden="true"></aside>
+      <main class="ac-main"><a href="#/acceso" class="ac-logo movil"><img src="${FM.img('foxy-mark-128.webp')}" alt=""><img src="${FM.img('wordmark.svg')}" alt="FoxMind"></a><div class="ac-caja">${cuerpo}</div></main></div>` }; };
+  const clave = (id, rot, ayuda = '') => `<div class="campo"><label for="${id}">${rot}</label><div class="con-boton"><input class="entrada" id="${id}" type="password" autocomplete="off" data-escribe="ac-limpia"><button type="button" class="btn icono ch plano" data-act="ac-ver" data-id="${id}" aria-label="Mostrar la contraseña" aria-pressed="false">${icon('eye', 's')}</button></div>${ayuda}</div>`;
+
+  FM.ruta('/acceso', () => marco('acceso', `<h1>Iniciar sesión</h1><p class="sub">Entrá con el correo con el que creaste tu cuenta.</p>
+    <form class="pila l" data-form="ac-entrar" novalidate><div class="campo"><label for="ac-correo">Correo</label><input class="entrada" id="ac-correo" type="email" autocomplete="off" placeholder="nombre@ejemplo.com" data-escribe="ac-limpia"></div>
+      ${clave('ac-clave', 'Contraseña')}<div class="fila sep">${FM.check({ label: 'Recordarme en este equipo', checked: true })}<button type="button" class="enlace" data-act="ac-olvide">Olvidé mi contraseña</button></div>
+      <button class="btn primario gr ancho">Iniciar sesión</button></form>
+    <p class="ac-otro">¿Todavía no tenés cuenta? <a class="enlace" href="#/registro">Crear cuenta</a></p>
+    <div class="ac-demo"><span class="tenue">Sólo en la maqueta: entrá sin escribir nada</span><div class="fila"><button class="btn ch" data-act="ac-demo" data-rol="docente">Como docente</button><button class="btn ch" data-act="ac-demo" data-rol="estudiante">Como estudiante</button></div></div>`));
+
+  FM.ruta('/registro', () => marco('registro', `<h1>Crear cuenta</h1><p class="sub">Te lleva un minuto. Después confirmás tu correo y listo.</p>
+    <form class="pila l" data-form="ac-crear" novalidate><div class="campo"><span class="rotulo" id="ac-rol-l">¿Cómo vas a usar FoxMind?</span><div class="opciones en-fila ac-roles" role="radiogroup" aria-labelledby="ac-rol-l">${[['docente', 'Soy docente', 'Creo aulas, comparto materiales y corrijo.', 'presentation'], ['estudiante', 'Soy estudiante', 'Entro a mis aulas y estudio en mis carpetas.', 'book']].map(([v, t, d, ic]) => `<label class="opcion"><input type="radio" name="rol" value="${v}" ${A.rol === v ? 'checked' : ''} data-cambio="ac-rol"><span class="opcion-ic">${icon(ic)}</span><span><strong>${t}</strong><small>${d}</small></span><span class="opcion-ok">${icon('check', 's')}</span></label>`).join('')}</div></div>
+      <div class="campo"><label for="ac-nombre">Nombre y apellido</label><input class="entrada" id="ac-nombre" autocomplete="off" value="${esc(A.nombre)}" data-escribe="ac-limpia"></div>
+      <div class="campo"><label for="ac-correo">Correo</label><input class="entrada" id="ac-correo" type="email" autocomplete="off" placeholder="nombre@ejemplo.com" value="${esc(A.correo)}" data-escribe="ac-limpia"></div>
+      ${clave('ac-clave', 'Contraseña', '<ul class="ac-reglas" id="ac-reglas"><li data-r="largo">12 caracteres o más</li><li data-r="mix">Letras y números</li></ul>')}
+      ${A.rol === 'estudiante' ? FM.check({ label: 'Tengo 13 años o más', attrs: 'id="ac-edad"' }) : ''}
+      <button class="btn primario gr ancho">Crear mi cuenta</button><p class="tenue ac-legal">Al crear la cuenta aceptás los <button type="button" class="enlace" data-act="pronto">términos de uso</button> y la <button type="button" class="enlace" data-act="pronto">política de privacidad</button>.</p></form>
+    <p class="ac-otro">¿Ya tenés cuenta? <a class="enlace" href="#/acceso">Iniciar sesión</a></p>
+    <div class="ac-demo"><span class="tenue">Sólo en la maqueta</span><button class="btn ch" data-act="ac-llenar">Completar con datos de ejemplo</button></div>`));
+
+  let reloj;
+  FM.ruta('/verificar', () => ({ ...marco('verificar', `<span class="ac-sobre">${icon('mail')}</span><h1>Revisá tu correo</h1><p class="sub">Te mandamos un código de 6 dígitos a <strong>${esc(A.correo || 'lucia@example.test')}</strong>. Vence en 15 minutos.</p>
+    <form data-form="ac-verificar" class="pila l"><fieldset class="ac-codigo"><legend class="sr">Código de verificación</legend>${[0, 1, 2, 3, 4, 5].map((i) => `<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito ${i + 1} de 6" data-i="${i}">`).join('')}</fieldset>
+      <div id="ac-estado" class="ac-estado" aria-live="polite"></div><button class="btn primario gr ancho" id="ac-conf" disabled>Confirmar correo</button></form>
+    <div class="ac-ayuda"><p><strong>¿No te llegó?</strong> Mirá en la carpeta de correo no deseado.</p><div class="fila envuelve"><button class="btn ch" id="ac-reenviar" data-act="ac-reenviar" disabled>Reenviar el código en 0:30</button><a class="btn ch plano" href="#/registro">Cambiar el correo</a></div></div>
+    <div class="ac-demo"><span class="tenue">Sólo en la maqueta</span><button class="btn ch" data-act="ac-codigo-demo">Completar con un código de ejemplo</button></div>`),
+    despues: () => { const cs = $$('.ac-codigo input'); cs[0].focus(); const lleno = () => { $('#ac-conf').disabled = cs.some((c) => !c.value); };
+      cs.forEach((c, i) => { c.addEventListener('input', () => { c.value = c.value.replace(/\D/g, '').slice(-1); if (c.value && cs[i + 1]) cs[i + 1].focus(); lleno(); if (cs.every((x) => x.value)) $('#ac-conf').focus(); });
+        c.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !c.value && cs[i - 1]) { cs[i - 1].focus(); cs[i - 1].value = ''; lleno(); } if (e.key === 'ArrowLeft' && cs[i - 1]) cs[i - 1].focus(); if (e.key === 'ArrowRight' && cs[i + 1]) cs[i + 1].focus(); });
+        c.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); [...t].forEach((d, k) => cs[k] && (cs[k].value = d)); lleno(); (cs[t.length] || $('#ac-conf')).focus(); }); });
+      clearInterval(reloj); let s = 30; reloj = setInterval(() => { const b = $('#ac-reenviar'); if (!b) return clearInterval(reloj); s--; if (s <= 0) { clearInterval(reloj); b.disabled = false; b.textContent = 'Reenviar el código'; } else b.textContent = `Reenviar el código en 0:${String(s).padStart(2, '0')}`; }, 1000); } }));
+
+  FM.ruta('/bienvenida', () => { const doc = A.rol === 'docente', pila = (A.nombre || D[A.rol].nombre).split(' ')[0];
+    return marco('bienvenida', `<img class="ac-fin" src="${FM.img('success-320.webp')}" alt="" aria-hidden="true"><h1>Tu cuenta está lista, ${esc(pila)}</h1><p class="sub">${doc ? 'Lo primero es armar un aula: le ponés nombre, cargás tu programa y Foxy te propone las unidades.' : 'Si tu docente te pasó un código, usalo para entrar a su aula. Si no, podés empezar por una carpeta de estudio propia.'}</p>
+      <div class="pila" style="margin-top:8px"><button class="btn primario gr ancho" data-act="ac-primero" data-que="${doc ? 'aula' : 'codigo'}">${icon(doc ? 'plus' : 'key', 's')}${doc ? 'Crear mi primera aula' : 'Entrar a un aula con un código'}</button>
+        ${doc ? '' : `<button class="btn gr ancho" data-act="ac-primero" data-que="carpeta">${icon('folder', 's')}Crear una carpeta de estudio</button>`}<button class="btn plano ancho" data-act="ac-primero" data-que="">Lo hago después</button></div>`); });
+
+  const mal = (id, titulo, text) => { const i = $(id); i.setAttribute('aria-invalid', 'true'); i.focus(); FM.toast({ type: 'error', title: titulo, text }); return false; };
+  const entrar = (rol, primera) => { S.rol = rol; S.primeraVez = !!primera; S.cuenta = null;
+    if (primera) { const n = (A.nombre || D[rol].nombre).trim(), ps = n.split(/\s+/); S.cuenta = { nombre: n, pila: ps[0], ini: ps.map((x) => x[0]).join('').slice(0, 2).toUpperCase(), correo: A.correo || D[rol].correo }; delete D.aulas.esc; D.invitacion.sumada = false; S.invitacion = ''; S.leidas.delete('bienvenida'); } try { localStorage.setItem('fm-rediseno', JSON.stringify({ rol, titulos: S.titulos })); } catch { /* sin almacenamiento */ } FM.go('#/inicio'); };
+  Object.assign(FM.actions, {
+    'ac-limpia': (i) => { i.removeAttribute('aria-invalid'); if (i.id === 'ac-clave' && $('#ac-reglas')) { $('[data-r=largo]').classList.toggle('ok', i.value.length >= 12); $('[data-r=mix]').classList.toggle('ok', /[a-záéíóúñ]/i.test(i.value) && /\d/.test(i.value)); } },
+    'ac-ver': (b) => { const i = $(`#${b.dataset.id}`), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.setAttribute('aria-pressed', ver); b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); },
+    'ac-rol': (i) => { A.rol = i.value; A.nombre = $('#ac-nombre').value; A.correo = $('#ac-correo').value; FM.render(); $(`input[name=rol][value=${i.value}]`).focus(); },
+    'ac-demo': (b) => entrar(b.dataset.rol), 'ac-olvide': () => FM.dialog({ title: 'Recuperar tu contraseña', sub: 'Te mandamos un enlace para crear una nueva.', body: `<div class="campo"><label for="ac-rec">Correo de tu cuenta</label><input class="entrada" id="ac-rec" type="email" autocomplete="off" placeholder="nombre@ejemplo.com" autofocus></div>`, footer: `<button class="btn plano" data-act="cerrar">Cancelar</button><button class="btn primario" data-act="ac-rec-ok">Enviar enlace</button>` }),
+    'ac-rec-ok': () => { FM.cerrarCapa(); FM.toast({ title: 'Si el correo tiene una cuenta, ya te mandamos el enlace', text: 'Vence en 30 minutos.' }); },
+    'ac-entrar': () => { if (!/.+@.+\..+/.test($('#ac-correo').value)) return mal('#ac-correo', 'Revisá el correo', 'Tiene que tener esta forma: nombre@ejemplo.com'); if (!$('#ac-clave').value) return mal('#ac-clave', 'Falta la contraseña');
+      if ($('#ac-clave').value.length < 12) return mal('#ac-clave', 'El correo o la contraseña no coinciden', 'Probá de nuevo o recuperá tu contraseña.'); entrar(/estud|marina/i.test($('#ac-correo').value) ? 'estudiante' : 'docente'); },
+    'ac-llenar': () => { $('#ac-nombre').value = A.rol === 'docente' ? 'Lucía Demo' : 'Marina Demo'; $('#ac-correo').value = A.rol === 'docente' ? 'lucia@example.test' : 'marina@example.test'; const c = $('#ac-clave'); c.value = 'maqueta-foxmind-2026'; FM.actions['ac-limpia'](c); const e = $('#ac-edad'); if (e) e.checked = true; },
+    'ac-crear': () => { if ($('#ac-nombre').value.trim().length < 3) return mal('#ac-nombre', 'Falta tu nombre y apellido'); if (!/.+@.+\..+/.test($('#ac-correo').value)) return mal('#ac-correo', 'Revisá el correo', 'Tiene que tener esta forma: nombre@ejemplo.com');
+      const c = $('#ac-clave').value; if (c.length < 12 || !/\d/.test(c) || !/[a-z]/i.test(c)) return mal('#ac-clave', 'La contraseña todavía no alcanza', 'Usá 12 caracteres o más, con letras y números.');
+      if ($('#ac-edad') && !$('#ac-edad').checked) return mal('#ac-edad', 'Necesitás tener 13 años o más', 'Si sos menor, pedile a una persona adulta que cree la cuenta con vos.');
+      A.nombre = $('#ac-nombre').value.trim(); A.correo = $('#ac-correo').value.trim(); FM.go('#/verificar'); },
+    'ac-codigo-demo': () => { $$('.ac-codigo input').forEach((c, i) => (c.value = '482913'[i])); $('#ac-conf').disabled = false; $('#ac-conf').focus(); },
+    'ac-reenviar': (b) => { b.disabled = true; b.textContent = 'Código reenviado'; FM.toast({ title: 'Te mandamos un código nuevo', text: 'El anterior ya no sirve.' }); },
+    'ac-verificar': async () => { const cod = $$('.ac-codigo input').map((c) => c.value).join(''); if (cod.length < 6) return; const e = $('#ac-estado'), b = $('#ac-conf'); b.disabled = true; e.innerHTML = '<span class="puntos"><i></i><i></i><i></i></span> Comprobando el código';
+      await FM.espera(1300); if (!e.isConnected) return; if (cod === '000000') { e.innerHTML = ''; b.disabled = false; $$('.ac-codigo input').forEach((c) => { c.value = ''; c.setAttribute('aria-invalid', 'true'); }); $('.ac-codigo input').focus(); return FM.toast({ type: 'error', title: 'Ese código no es el que te mandamos', text: 'Revisá el correo más reciente o pedí uno nuevo.' }); }
+      e.innerHTML = `<span class="etq ok">${icon('check', 's')}Correo confirmado</span>`; await FM.espera(600); FM.go('#/bienvenida'); },
+    'ac-primero': (b) => { const q = b.dataset.que; entrar(A.rol, true); setTimeout(() => { if (q === 'aula') FM.actions['crear-aula'](); else if (q === 'carpeta') FM.actions['crear-carpeta'](document.createElement('b')); else if (q === 'codigo') FM.actions.unirse(); }, 60); },
+  });
+})();

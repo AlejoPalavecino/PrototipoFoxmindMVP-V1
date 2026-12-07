@@ -2,6 +2,8 @@
 
 Esta guía describe la experiencia en `main` al 18 de noviembre de 2026, más el piloto Expedición del 24 de noviembre (acceso, barra lateral e Inicio) y sus extensiones a Mis aulas, Agenda, Notificaciones y Perfil, Mi estudio y Foxy, todavía sin integrar. Las acciones dependen de la cuenta, el contexto y los permisos del recurso. La galería recorre la aplicación compilada con cuentas sintéticas. Las comparaciones con UI Lab documentan las decisiones que dieron origen a la interfaz. [Galería vigente](current/README.md) · [Referencia aprobada](../../design/foxmind-ui-lab/IMPLEMENTATION-PLAN.md)
 
+La [maqueta de rediseño](../../design/foxmind-rediseno/README.md) del 5 de diciembre de 2026 propone la interfaz y los flujos completos de docente, estudiante y acceso a partir de la auditoría de ese día. El usuario la aprobó el 7 de diciembre de 2026 como referencia para migrar la aplicación: esta guía sigue describiendo la app tal como está, y cada pantalla pasa a regirse por la maqueta recién cuando se migra. Incluye la presentación decidida para el saldo de IA (un solo límite mensual, en porcentaje), [pendiente de implementar](../engineering/ai/README.md#tope-diario-por-usuario).
+
 La [maqueta HTML interactiva](../../design/foxmind-ui-lab/01-foxmind.html) incluye el semáforo propuesto en Inicio docente y las fichas en Aula → Estudiantes. [Recorrido y reglas](../product/acompanamiento-docente-propuesta.md).
 
 ## Lenguaje visual Expedición
