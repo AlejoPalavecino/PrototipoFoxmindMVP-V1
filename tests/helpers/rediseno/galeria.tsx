@@ -2,11 +2,23 @@
 // tests/helpers/rediseno/harness.mjs la copia a una aplicación descartable en .test-artifacts/.
 import { useState } from 'react';
 import {
-  Boton, Campo, claseBoton, Dialogo, TarjetasOpcion,
+  Boton, BotonBuscar, Campo, claseBoton, Dialogo, TarjetasOpcion,
   Desplegable, EstadoCarga, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, useAvisos, ZonaSubida,
 } from '../../../apps/shared-ui/rediseno';
 
 const vistas = [{ value: 'mes', label: 'Mes' }, { value: 'semana', label: 'Semana', sub: 'De lunes a domingo' }, { value: 'dia', label: 'Día' }];
+// Búsqueda de la galería: sin red. «error» falla; sin texto hay una segunda página.
+const aula = (kind: 'classroom' | 'topic' | 'activity' | 'material', id: string, title: string) => ({ id, kind, title, classroomId: 'mat', classroomName: 'Matemática', division: '3.° A',
+  target: kind === 'activity' ? { kind, classroomId: 'mat', activityId: id } : kind === 'material' ? { kind, classroomId: 'mat', materialId: id }
+    : { kind: 'classroom' as const, classroomId: 'mat', section: 'plan' as const, ...(kind === 'topic' ? { topicId: id } : {}) } });
+const todo = [aula('classroom', 'mat', 'Matemática'), aula('topic', 't1', 'Fracciones equivalentes'), aula('topic', 't2', 'Fracciones impropias'), aula('activity', 'x1', 'Práctico de fracciones'), aula('material', 'm1', 'Guía de fracciones con una descripción bastante larga para probar el corte')];
+async function buscar(q: string, cursor: string | null) {
+  await new Promise(resolve => setTimeout(resolve, 60));
+  if (q === 'error') throw new Error('sin conexión');
+  const items = todo.filter(item => item.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q.toLowerCase()));
+  return q ? { items, nextCursor: null } : cursor ? { items: todo.slice(3), nextCursor: null } : { items: todo.slice(0, 3), nextCursor: 'pagina.dos' };
+}
+const destinosGaleria = [{ href: '/inicio', label: 'Inicio' }, { href: '/agenda', label: 'Agenda' }, { href: '/profile', label: 'Mi perfil' }];
 const tabs = [{ id: 'plan', label: 'Plan de trabajo' }, { id: 'muro', label: 'Muro' }, { id: 'biblioteca', label: 'Biblioteca' }, { id: 'ajustes', label: 'Ajustes' }];
 
 function Contenido() {
@@ -88,6 +100,10 @@ function Contenido() {
             <Campo id="correo-rec" name="correo-rec" label="Correo de tu cuenta" type="email" />
           </Dialogo>
         )}
+      </section>
+      <section>
+        <h2>Búsqueda</h2>
+        <div style={{ maxWidth: 260 }}><BotonBuscar search={buscar} destinos={destinosGaleria} onNavigate={href => setRegistro(`ir:${href}`)} /></div>
       </section>
       <section>
         <h2>Subir archivos</h2>

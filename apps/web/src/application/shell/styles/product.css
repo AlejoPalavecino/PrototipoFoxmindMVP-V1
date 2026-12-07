@@ -39,5 +39,6 @@
 /* Rediseño: capa nueva, acotada a .fmr. No alcanza a las pantallas que todavía no migraron. */
 @import "../../../../../shared-ui/rediseno/tokens.css";
 @import "../../../../../shared-ui/rediseno/componentes.css";
+@import "../../../../../shared-ui/rediseno/armazon.css";
 @import "../../../features/identity/styles/rediseno/acceso.css";
 @import "./brand-banners.css";

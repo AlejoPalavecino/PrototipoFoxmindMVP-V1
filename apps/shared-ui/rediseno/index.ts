@@ -7,3 +7,4 @@ export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, t
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { Boton, claseBoton, Campo, TarjetasOpcion, type TarjetaOpcion } from './formulario';
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';
+export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';

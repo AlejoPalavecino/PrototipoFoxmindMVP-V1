@@ -1,0 +1,36 @@
+/* Armazón del rediseño: búsqueda, saldo de IA y menú (odd/tasks/rediseno-armazon.md). Sólo alcanza a elementos dentro de .fmr. */
+
+/* Botón «Buscar». Sobre el lago lo ajusta el menú. */
+.fmr .fmr-buscar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-sm); font-weight: 700; cursor: pointer; }
+.fmr .fmr-buscar:hover { color: var(--fmr-txt); }
+.fmr .fmr-buscar svg { width: 18px; height: 18px; flex: none; }
+.fmr .fmr-buscar kbd { margin-left: auto; padding: 1px 6px; border-radius: 6px; background: var(--fmr-sup); font: inherit; font-size: var(--fmr-t-xs); }
+
+/* Paleta: arriba y centrada, como un campo de búsqueda grande. */
+.fmr .fmr-paleta { inset: 0; margin: 9vh auto auto; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 18vh); padding: 0; border: 0; border-radius: 22px; background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); overflow: hidden; }
+.fmr .fmr-paleta[open] { display: flex; flex-direction: column; animation: fmr-sube .2s var(--fmr-suave); }
+.fmr .fmr-paleta::backdrop { background: rgba(32, 44, 61, .45); }
+.fmr .fmr-paleta-campo { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--fmr-linea); }
+.fmr .fmr-paleta-campo:focus-within { box-shadow: inset 0 -3px 0 var(--fmr-foco-color); }
+.fmr .fmr-paleta-campo > svg { width: 20px; height: 20px; flex: none; color: var(--fmr-txt-3); }
+.fmr .fmr-paleta-campo input { flex: 1; min-width: 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fmr-t-lg); font-weight: 700; }
+.fmr .fmr-paleta-campo input:focus-visible { box-shadow: none; }
+.fmr .fmr-paleta-res { display: grid; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px; }
+.fmr .fmr-paleta-grupo { padding: 10px 12px 4px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-paleta-op { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
+.fmr .fmr-paleta-op > svg { width: 20px; height: 20px; flex: none; color: var(--fmr-txt-3); }
+.fmr .fmr-paleta-op[aria-selected="true"] { background: var(--fmr-hundido); box-shadow: inset 3px 0 0 var(--fmr-brasa); }
+.fmr .fmr-paleta-op[aria-selected="true"] > svg { color: var(--fmr-brasa); }
+.fmr .fmr-paleta-titulo { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.fmr .fmr-paleta-op mark { border-radius: 3px; background: var(--fmr-naranja-suave); color: inherit; }
+.fmr .fmr-paleta-op small { flex: 0 1 auto; min-width: 0; margin-left: auto; padding-left: 12px; overflow: hidden; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.fmr .fmr-paleta-estado { padding: 10px 12px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-paleta-pie { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 20px; border-top: 1px solid var(--fmr-linea); background: var(--fmr-fondo); color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-paleta kbd { padding: 1px 6px; border-radius: 6px; background: var(--fmr-hundido); color: var(--fmr-txt-3); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; }
+@media (max-width: 560px) {
+  /* En el celular el lugar del resultado va abajo del título y los atajos de teclado sobran. */
+  .fmr .fmr-paleta { margin-top: 12px; max-height: calc(100dvh - 24px); }
+  .fmr .fmr-paleta-op { flex-wrap: wrap; }
+  .fmr .fmr-paleta-op small { flex-basis: 100%; margin-left: 32px; padding-left: 0; }
+  .fmr .fmr-paleta-pie { display: none; }
+}

@@ -19,6 +19,8 @@ El usuario respondió estas decisiones después de aprobar el mapa. Prevalecen s
 | CI-2 · Variables de marca | **Las de la maqueta,** en una capa nueva única. La guía de diseño y `tests/brand-foundation.test.mjs` se actualizan en el corte que las cambie |
 | Publicación del mapa | Commit, push de la rama y pull request contra `main`, sin merge |
 | Corte 1 · Cimientos | **Autorizado,** con pull request por parte. No cambia ninguna pantalla existente |
+| AR-1 a AR-4 · Armazón (corte 3) | **Sin Ayuda** en el menú nuevo; **todas las aulas** en «Tus aulas», con desplazamiento; **Notificaciones como ítem** con contador; se estrena en Notificaciones. El quiebre sigue en 1000 px, como la especificación |
+| AR-5 y AR-6 (corte 3, por las reglas de arriba) | La búsqueda usa la consulta vigente: sumar estudiantes y carpetas cambia el contrato y va aparte. El aviso del 80 % se recuerda en el navegador |
 
 Siguen abiertas todas las demás decisiones de las partes 4.2 y 4.3, entre ellas DO-1 (motor del PDF), que se pregunta antes del corte de documentos.
 

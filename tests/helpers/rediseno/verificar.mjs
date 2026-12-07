@@ -214,6 +214,50 @@ try {
   check('la zona muestra el foco del selector', (await css('.fmr-subida', 'box-shadow')).includes('rgb(27, 58, 82)'));
   await page.waitForTimeout(5800);
 
+  // Búsqueda: botón y Ctrl K, foco en el campo, flechas, Enter, error, vacío, más resultados y Escape.
+  const paleta = page.locator('dialog.fmr-paleta[open]'), campo = paleta.getByRole('combobox', { name: 'Buscar en FoxMind' });
+  const opcionesPaleta = paleta.getByRole('option');
+  await page.getByRole('button', { name: 'Buscar en FoxMind' }).click();
+  await paleta.waitFor(); await opcionesPaleta.first().waitFor();
+  check('«Buscar» abre la paleta con el foco en el campo', await page.evaluate(() => document.activeElement?.getAttribute('role')) === 'combobox');
+  check('sin texto muestra lo que propone la búsqueda', await opcionesPaleta.count() === 3);
+  await paleta.getByRole('button', { name: 'Ver más resultados' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fmr-paleta [role=option]').length === 5);
+  check('«Ver más resultados» suma la página siguiente', await opcionesPaleta.count() === 5);
+  await campo.fill('fracc');
+  await page.waitForFunction(() => document.querySelectorAll('.fmr-paleta [role=option]').length === 4);
+  check('al escribir resalta lo buscado', (await paleta.locator('mark').first().textContent()) === 'Fracc');
+  await page.keyboard.press('ArrowDown');
+  const activa = await campo.getAttribute('aria-activedescendant');
+  check('la flecha mueve la opción activa y se ve', activa === await opcionesPaleta.nth(1).getAttribute('id')
+    && await page.locator(`[id="${activa}"]`).evaluate(element => getComputedStyle(element).backgroundColor) !== 'rgba(0, 0, 0, 0)');
+  check('el lugar de un resultado largo no desborda la opción', await paleta.locator('.fmr-paleta-op small').last().evaluate(element => element.getBoundingClientRect().right <= element.closest('.fmr-paleta-op').getBoundingClientRect().right));
+  await page.keyboard.press('Enter');
+  await paleta.waitFor({ state: 'detached' });
+  check('Enter abre el resultado y cierra la paleta', await texto('[data-qa=registro]') === 'ir:/mis-aulas?aula=mat&destino=classroom&section=plan&topicId=t2');
+  check('al cerrar, el foco vuelve a «Buscar»', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Buscar en FoxMind');
+  await page.keyboard.press('Control+k');
+  await paleta.waitFor();
+  check('Ctrl K abre la paleta', await page.evaluate(() => document.activeElement?.getAttribute('role')) === 'combobox');
+  await campo.fill('error');
+  await paleta.getByRole('alert').waitFor();
+  check('si la búsqueda falla lo dice y ofrece reintentar', (await paleta.getByRole('alert').textContent()).includes('No pudimos completar la búsqueda')
+    && await paleta.getByRole('button', { name: 'Reintentar' }).isVisible());
+  await campo.fill('zzz');
+  await paleta.getByText('No encontramos «zzz»').waitFor();
+  check('sin resultados lo explica', await paleta.getByText('No encontramos «zzz»').isVisible());
+  await campo.fill('perfil');
+  await paleta.getByRole('option', { name: 'Mi perfil' }).waitFor();
+  check('con texto suma los destinos de navegación', await opcionesPaleta.count() === 1);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const caja = await paleta.boundingBox();
+  check('a 375 px la paleta entra en pantalla', caja.x >= 0 && caja.x + caja.width <= 375, `x ${caja.x}, ancho ${caja.width}`);
+  if (process.argv[3]) await page.screenshot({ path: process.argv[3] });
+  await page.keyboard.press('Escape');
+  await paleta.waitFor({ state: 'detached' });
+  check('Escape cierra la paleta', await paleta.count() === 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   await page.setViewportSize({ width: 375, height: 800 });
   await page.locator('[data-qa=fallar]').click();
   const dentro = await page.locator('.fmr-aviso').evaluate(element => new Promise(resolve => { // se mide durante toda la entrada

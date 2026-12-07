@@ -29,6 +29,7 @@ Los estilos propios de una pantalla migrada van en una carpeta `rediseno` dentro
 |---|---|
 | 1 · Cimientos | Variables, componentes compartidos y escenas de Foxy. |
 | 2 · Acceso | Iniciar sesión, registro, verificación, recuperación y cancelación del borrado ya usan el rediseño. Ver [Acceso](#acceso). [Tablero](../../odd/tasks/rediseno-acceso.md) |
+| 3 · Armazón | En curso. La paleta de búsqueda (`BotonBuscar` y `PaletaBusqueda`, en `apps/shared-ui/rediseno/busqueda.tsx`) ya existe, pero todavía no se usa en ninguna pantalla. Se abre con «Buscar» o con Ctrl K y tiene el foco en el campo. Es un combobox: las flechas recorren los resultados, agrupados en Aulas, Temas, Actividades, Materiales e «Ir a», y Enter abre el elegido. Usa la consulta vigente. Faltan el saldo en porcentaje y el menú, que se estrena en Notificaciones. [Tablero](../../odd/tasks/rediseno-armazon.md) |
 
 ## Lenguaje visual Expedición
 
