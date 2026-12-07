@@ -32,18 +32,18 @@ Las piezas viven en `apps/shared-ui/rediseno/` y no conocen Next: la paleta reci
 - **Verification:** tests/rediseno-shell.test.mjs
 - **Acceptance:** La paleta se abre con el botón y con Ctrl K y enfoca el campo; es un combobox con lista de opciones agrupadas por tipo; las flechas mueven la opción activa y Enter navega a `brujulaSearchHref` del resultado; Escape y la cruz cierran y devuelven el foco; espera 180 ms antes de consultar y cancela la consulta anterior; «Ver más resultados» trae la página siguiente sin repetir; muestra carga, error con reintento y vacío. No se monta en ninguna pantalla todavía.
 - **Scope:** ["tests/rediseno-shell.test.mjs", "apps/shared-ui/rediseno/busqueda.tsx", "apps/shared-ui/rediseno/armazon.css", "apps/shared-ui/rediseno/index.ts", "tests/helpers/rediseno/galeria.tsx", "tests/helpers/rediseno/verificar.mjs"]
-- **Evidence:** {"command":"node --test tests/rediseno-shell.test.mjs; node tests/helpers/rediseno/verificar.mjs; node scripts/run-complete-suite.mjs --group fast","result":"8 de 8 (antes 0 de 8, RED); galeria en navegador 88 de 88 con 14 comprobaciones de la paleta (boton, Ctrl K, flechas, Enter, error, vacio, mas resultados, Escape, 375 px); suite rapida 3492 pasan, 0 fallan","candidate":"sha256:40db26ab7a25c3a1b488b2d5d5904c3b02f7ae60765905d71b74b13885e43ad5"}
+- **Evidence:** {"command":"node --test tests/rediseno-shell.test.mjs; node tests/helpers/rediseno/verificar.mjs; node scripts/run-complete-suite.mjs --group fast","result":"revalidada en la parte 3b: 23 de 23 con las 8 de la paleta; galeria 103 de 103 con las 14 de la paleta; suite rapida 3499 pasan, 0 fallan","candidate":"sha256:1cc39aa94dfaa05b516782251b15cde55336e0a3ed4c12ab6e3ebd592ec7e203"}
 - **Blocker:** none
 
 ### TASK-002 — Saldo de IA en porcentaje
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** tests/rediseno-shell.test.mjs
 - **Acceptance:** El botón dice «Saldo de IA · N % usado» con barra y estados al 80 % y al 100 %; el panel muestra el porcentaje, la frase, la renovación y el uso por herramienta en porcentaje, sin montos; el aviso del 80 % aparece una vez por mes y por cuenta; al 100 % aparece una ventana. Saldo no disponible y actualizando se dicen con texto.
-- **Scope:** ["tests/rediseno-shell.test.mjs"]
-- **Evidence:** none
+- **Scope:** ["tests/rediseno-shell.test.mjs", "apps/shared-ui/rediseno/saldo.tsx", "apps/shared-ui/rediseno/armazon.css", "apps/shared-ui/rediseno/index.ts", "tests/helpers/rediseno/galeria.tsx", "tests/helpers/rediseno/verificar.mjs"]
+- **Evidence:** {"command":"node --test tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs; node tests/helpers/rediseno/verificar.mjs; node scripts/run-complete-suite.mjs --group fast","result":"23 de 23 (antes 7 del saldo fallaban, RED); galeria en navegador 103 de 103 con 15 del saldo (porcentaje, panel sin montos, foco, aviso al 82 % una vez, ventana al 100 %, 375 px, sin conexion, sin uso, no disponible); suite rapida 3499 pasan, 0 fallan","candidate":"sha256:87adf4f8365f3021485c1a62ac8f9bd0093736dcfce48a0c8760b36c5c98a433"}
 - **Blocker:** none
 
 ### TASK-003 — Menú único estrenado en Notificaciones

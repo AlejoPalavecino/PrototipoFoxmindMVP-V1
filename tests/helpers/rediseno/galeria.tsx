@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Boton, BotonBuscar, Campo, claseBoton, Dialogo, TarjetasOpcion,
-  Desplegable, EstadoCarga, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, useAvisos, ZonaSubida,
+  Desplegable, EstadoCarga, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, ZonaSubida, type EstadoSaldo,
 } from '../../../apps/shared-ui/rediseno';
 
 const vistas = [{ value: 'mes', label: 'Mes' }, { value: 'semana', label: 'Semana', sub: 'De lunes a domingo' }, { value: 'dia', label: 'Día' }];
@@ -19,6 +19,14 @@ async function buscar(q: string, cursor: string | null) {
   return q ? { items, nextCursor: null } : cursor ? { items: todo.slice(3), nextCursor: null } : { items: todo.slice(0, 3), nextCursor: 'pagina.dos' };
 }
 const destinosGaleria = [{ href: '/inicio', label: 'Inicio' }, { href: '/agenda', label: 'Agenda' }, { href: '/profile', label: 'Mi perfil' }];
+// Saldo de la galería: en memoria, así cada carga empieza sin avisos dados.
+const memoriaSaldo = (() => { const datos = new Map<string, string>(); return { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => { datos.set(k, v); } }; })();
+function saldoGaleria(usado: number) {
+  const total = usado * 30_000, reservado = Math.round(total * 0.2), consumido = total - reservado;
+  return { subjectId: 'galeria', limitMicrousd: 3_000_000, consumedMicrousd: consumido, reservedMicrousd: reservado, remainingMicrousd: 3_000_000 - total,
+    periodStart: '2026-12-01T03:00:00.000Z', renewsAt: '2027-01-01T03:00:00.000Z',
+    tools: [{ capability: 'Chat de Foxy', consumedMicrousd: Math.round(consumido * 0.7), reservedMicrousd: reservado }, { capability: 'Cuestionarios de Mi estudio', consumedMicrousd: consumido - Math.round(consumido * 0.7), reservedMicrousd: 0 }] };
+}
 const tabs = [{ id: 'plan', label: 'Plan de trabajo' }, { id: 'muro', label: 'Muro' }, { id: 'biblioteca', label: 'Biblioteca' }, { id: 'ajustes', label: 'Ajustes' }];
 
 function Contenido() {
@@ -31,6 +39,7 @@ function Contenido() {
   const [dialogo, setDialogo] = useState(false);
   const [rol, setRol] = useState('teacher');
   const [falla, setFalla] = useState('');
+  const [saldo, setSaldo] = useState<EstadoSaldo>({ snapshot: saldoGaleria(31), connected: true });
   return (
     <main style={{ display: 'grid', gap: 28, maxWidth: 880, margin: '0 auto', padding: 20 }}>
       <h1>Componentes del rediseño</h1>
@@ -104,6 +113,16 @@ function Contenido() {
       <section>
         <h2>Búsqueda</h2>
         <div style={{ maxWidth: 260 }}><BotonBuscar search={buscar} destinos={destinosGaleria} onNavigate={href => setRegistro(`ir:${href}`)} /></div>
+      </section>
+      <section>
+        <h2>Saldo de IA</h2>
+        <div className="fmr-oscuro" style={{ maxWidth: 248, padding: 12, borderRadius: 16, background: 'var(--fmr-lago)' }}>
+          <SaldoIA estado={saldo} avisar={avisar} memoria={memoriaSaldo} />
+        </div>
+        <p>{[31, 82, 100].map(usado => <button key={usado} type="button" data-qa={`saldo-${usado}`} onClick={() => setSaldo({ snapshot: saldoGaleria(usado), connected: true })}>{`Al ${usado} %`}</button>)}{' '}
+          <button type="button" data-qa="saldo-sin-uso" onClick={() => setSaldo({ snapshot: saldoGaleria(0), connected: true })}>Sin uso</button>{' '}
+          <button type="button" data-qa="saldo-cortado" onClick={() => setSaldo(actual => ({ ...actual, connected: false }))}>Sin conexión</button>{' '}
+          <button type="button" data-qa="saldo-no" onClick={() => setSaldo({ snapshot: null, connected: false, unavailable: true })}>No disponible</button></p>
       </section>
       <section>
         <h2>Subir archivos</h2>

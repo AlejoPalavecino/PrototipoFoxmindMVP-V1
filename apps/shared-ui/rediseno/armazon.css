@@ -27,10 +27,37 @@
 .fmr .fmr-paleta-estado { padding: 10px 12px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-paleta-pie { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 20px; border-top: 1px solid var(--fmr-linea); background: var(--fmr-fondo); color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
 .fmr .fmr-paleta kbd { padding: 1px 6px; border-radius: 6px; background: var(--fmr-hundido); color: var(--fmr-txt-3); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; }
+/* Saldo de IA. El botón vive al pie del menú, sobre el lago; el detalle, en un panel claro. */
+.fmr .fmr-saldo { display: block; width: 100%; padding: 10px 10px 12px; border: 0; border-radius: var(--fmr-r-md); background: none; color: #C3D2DE; font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; text-align: left; cursor: pointer; }
+.fmr .fmr-saldo:hover { background: rgba(255, 255, 255, .06); color: #FFFFFF; }
+.fmr .fmr-saldo:focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
+.fmr .fmr-saldo-fila { display: flex; justify-content: space-between; gap: 8px; }
+.fmr .fmr-saldo-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fmr .fmr-saldo-barra { display: block; height: 8px; border-radius: 4px; background: var(--fmr-hundido-2); overflow: hidden; }
+.fmr .fmr-saldo .fmr-saldo-barra { margin-top: 7px; background: rgba(0, 0, 0, .28); }
+.fmr .fmr-saldo-barra i { display: block; height: 100%; border-radius: 4px; background: var(--fmr-sol); transition: width .5s var(--fmr-suave); }
+.fmr .fmr-saldo-alta .fmr-saldo-barra i, .fmr .fmr-saldo-barra.fmr-saldo-alta i { background: var(--fmr-naranja); }
+.fmr .fmr-saldo-tope .fmr-saldo-barra i, .fmr .fmr-saldo-barra.fmr-saldo-tope i { background: var(--fmr-error); }
+.fmr .fmr-saldo-barra-gruesa { height: 12px; margin-top: 12px; border-radius: 6px; }
+.fmr .fmr-saldo-detalle { display: grid; gap: 22px; }
+.fmr .fmr-saldo-detalle p { margin-top: 8px; color: var(--fmr-txt-2); }
+.fmr .fmr-saldo-gr { display: flex; align-items: baseline; gap: 10px; }
+.fmr .fmr-saldo-gr b { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); font-weight: 800; line-height: 1; }
+.fmr .fmr-saldo-gr span { color: var(--fmr-txt-3); font-weight: 700; }
+.fmr .fmr-saldo-uso { display: grid; grid-template-columns: minmax(0, 1fr) 90px minmax(64px, auto); gap: 12px; align-items: center; padding: 8px 0; }
+.fmr .fmr-saldo-uso strong { overflow-wrap: anywhere; }
+.fmr .fmr-saldo-uso .fmr-saldo-barra i { background: var(--fmr-sendero); }
+.fmr .fmr-saldo-uso b { text-align: right; font-variant-numeric: tabular-nums; }
+.fmr .fmr-saldo-pozo { padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-saldo-pozo p { margin-top: 4px; }
+.fmr .fmr-saldo-tope-cuerpo { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.fmr .fmr-saldo-tope-cuerpo img { width: 140px; height: auto; }
 @media (max-width: 560px) {
   /* En el celular el lugar del resultado va abajo del título y los atajos de teclado sobran. */
   .fmr .fmr-paleta { margin-top: 12px; max-height: calc(100dvh - 24px); }
   .fmr .fmr-paleta-op { flex-wrap: wrap; }
   .fmr .fmr-paleta-op small { flex-basis: 100%; margin-left: 32px; padding-left: 0; }
   .fmr .fmr-paleta-pie { display: none; }
+  .fmr .fmr-saldo-uso { grid-template-columns: minmax(0, 1fr) auto; }
+  .fmr .fmr-saldo-uso .fmr-saldo-barra { grid-column: 1 / -1; grid-row: 2; }
 }

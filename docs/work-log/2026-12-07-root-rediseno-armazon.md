@@ -52,6 +52,56 @@ Rama `claude/rediseno-armazon-busqueda`, apilada sobre la 2c. Tarea TASK-001.
 - `lint:boundaries` (ESLint) queda para CI. Sólo Chromium, sin lector de pantalla.
 - Implementado y verificado localmente; no integrado ni desplegado.
 
+## Parte 3b · Saldo de IA en porcentaje
+
+Rama `claude/rediseno-armazon-saldo`, apilada sobre la 3a. Tarea TASK-002.
+
+### Qué se hizo
+
+- `apps/shared-ui/rediseno/saldo.tsx`:
+  - `SaldoIA`: el botón del pie del menú («Saldo de IA · N % usado», con barra), el panel «Tu saldo de IA», el aviso del 80 % y la ventana del 100 %.
+  - `porcentajeUsado`, `nivelSaldo`, `fraseSaldo`, `usoPorHerramienta` y `tomarAviso`: lógica pura, probada sin navegador.
+- El componente recibe el mismo estado que publica `subscribeAiQuota` y no conoce Next ni la red. El contrato no cambia: los montos siguen en microdólares y el porcentaje se calcula en el cliente.
+- El panel muestra:
+  - el porcentaje usado y una frase según lo que queda;
+  - la parte reservada, porque la especificación pide ver las reservas vigentes;
+  - la fecha de renovación;
+  - el uso por herramienta en porcentaje del mes;
+  - qué pasa al llegar al 100 %.
+- Avisos (AR-6): se recuerdan en el navegador por cuenta y por período, con la clave `foxmind.saldo-ia.aviso.<cuenta>`. Al 100 % se abre la ventana y no se suma el aviso del 80 %. Si el navegador no deja guardar, no avisa, para no repetirlo en cada pantalla; la barra igual cambia de color.
+- Estilos en `armazon.css`. El botón está pensado para el lago del menú; el detalle, para el panel claro.
+- Galería con estados al 31, 82 y 100 %, sin uso, sin conexión y no disponible. El recorrido en navegador suma 15 comprobaciones.
+
+### Decisiones
+
+- Se muestra 100 % sólo cuando no queda saldo. Con algo de saldo, el máximo es 99 %, para no anunciar el tope antes de tiempo.
+- El aviso y la ventana llegan por props (`avisar`), no por contexto: así el menú de la 3c decide dónde se dibujan y la lógica se prueba sin montar el proveedor.
+
+### Diferencias con la maqueta (se conservan las reglas vigentes)
+
+- La maqueta dice «No hay tope por día: usalo cuando lo necesites». Hoy hay tope diario por persona; quitarlo es AR-7, en el corte 15. La frase no se usa.
+- La maqueta dice «A este ritmo te alcanza para todo el mes», pero eso es una proyección que FoxMind no calcula. Queda «Te queda el N % para este mes».
+- La maqueta dice que al 100 % «Foxy deja de responder». En realidad el saldo mensual es uno solo para todas las funciones con IA (Foxy, Mi estudio, análisis y correcciones), así que el texto habla de «las funciones con IA».
+- Entre herramientas no hay rayas: las separa el espacio.
+
+### Evidencia
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/rediseno-shell.test.mjs` (antes de implementar) | 8 pasan (paleta), 7 fallan: el saldo no existe |
+| `node --test tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs` | 23 de 23 |
+| `node tests/helpers/rediseno/verificar.mjs` | 103 de 103, con 15 del saldo: porcentaje, panel con foco y sin montos, vuelta del foco, aviso al 82 % que no se repite, color de la barra, «Ver detalle», 375 px, ventana al 100 % y «Ver en qué lo usé», sin conexión, sin uso y no disponible |
+| `npx tsc --noEmit -p apps/web/tsconfig.json` y sobre `apps/shared-ui/rediseno` con la galería (configuración temporal, borrada) | Sin errores |
+| `node scripts/check-frontend-architecture.mjs` y `check-boundaries.mjs` | Pasan |
+| `node scripts/run-complete-suite.mjs --group fast` | `Fast tests: 3499 passed, 0 failed, 0 skipped` |
+| `npm run docs:check` | `0 issues` |
+
+### Fallos, omisiones y límites
+
+- El saldo no se usa en ninguna pantalla todavía: se monta en la parte 3c, que también le pasa los nombres de las herramientas.
+- ESLint no está instalado en esta máquina (falta `eslint-plugin-react-hooks`): las reglas de hooks se comprueban en CI. Sólo Chromium, sin lector de pantalla.
+- Implementado y verificado localmente; no integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 3b: saldo de IA en porcentaje (TASK-002).
+Parte 3c: menú único estrenado en Notificaciones (TASK-003).

@@ -8,3 +8,4 @@ export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, type MenuItem, typ
 export { Boton, claseBoton, Campo, TarjetasOpcion, type TarjetaOpcion } from './formulario';
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';
 export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';
+export { SaldoIA, porcentajeUsado, nivelSaldo, fraseSaldo, usoPorHerramienta, tomarAviso, type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta } from './saldo';

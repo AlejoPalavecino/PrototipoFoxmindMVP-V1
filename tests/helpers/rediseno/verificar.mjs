@@ -258,6 +258,47 @@ try {
   check('Escape cierra la paleta', await paleta.count() === 0);
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // Saldo de IA: porcentaje usado, aviso al 80 % una sola vez, ventana al 100 %, panel sin montos y estados sin dato.
+  const botonSaldo = page.locator('button.fmr-saldo'), panelSaldo = page.locator('dialog.fmr-panel[open]'), ventana = page.locator('dialog.fmr-dialogo[open]');
+  const focoSaldo = () => page.evaluate(() => document.activeElement?.closest('dialog')?.getAttribute('class') ?? document.activeElement?.getAttribute('aria-label'));
+  check('el saldo dice el porcentaje usado', (await botonSaldo.textContent()) === 'Saldo de IA31 % usado' && await botonSaldo.getAttribute('aria-label') === 'Saldo de IA: 31 % usado');
+  await botonSaldo.click(); await panelSaldo.waitFor();
+  check('el saldo abre su panel con el foco adentro', await focoSaldo() === 'fmr-panel');
+  check('el panel no muestra montos', !/USD|\$/.test(await panelSaldo.textContent()) && (await panelSaldo.textContent()).includes('Incluye 6 % reservado para pedidos en curso.'));
+  await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+  check('al cerrar el panel el foco vuelve al saldo', await focoSaldo() === 'Saldo de IA: 31 % usado');
+  await page.locator('[data-qa=saldo-82]').click();
+  const avisoSaldo = page.locator('.fmr-aviso', { hasText: 'Ya usaste el 82 % de tu saldo de IA' });
+  await avisoSaldo.waitFor();
+  check('al 80 % avisa y la barra cambia de color', await css('button.fmr-saldo .fmr-saldo-barra i', 'background-color') === 'rgb(255, 120, 45)');
+  await avisoSaldo.getByRole('button', { name: 'Ver detalle' }).click(); await panelSaldo.waitFor();
+  check('«Ver detalle» abre el panel en 82 %', (await panelSaldo.locator('[role=progressbar]').getAttribute('aria-valuenow')) === '82');
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.waitForTimeout(400); // el panel entra deslizándose: se mide quieto
+  const cajaSaldo = await panelSaldo.locator('.fmr-capa-caja').boundingBox();
+  check('a 375 px el panel del saldo entra en pantalla', cajaSaldo.x >= 0 && cajaSaldo.x + cajaSaldo.width <= 375, `x ${cajaSaldo.x}, ancho ${cajaSaldo.width}`);
+  check('a 375 px el uso por herramienta no desborda', await panelSaldo.locator('.fmr-saldo-uso').evaluateAll(filas => filas.every(fila => fila.scrollWidth <= fila.clientWidth)));
+  if (process.argv[4]) await page.screenshot({ path: process.argv[4] });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+  await page.locator('[data-qa=saldo-31]').click(); await page.locator('[data-qa=saldo-82]').click(); await page.waitForTimeout(300);
+  check('el aviso del 80 % no se repite en el mes', await avisoSaldo.count() === 0);
+  await page.locator('[data-qa=saldo-100]').click(); await ventana.waitFor();
+  check('al 100 % abre la ventana con el foco adentro', (await ventana.textContent()).includes('Usaste todo tu saldo de IA de este mes') && await focoSaldo() === 'fmr-dialogo');
+  check('al 100 % la barra queda en rojo', await css('button.fmr-saldo .fmr-saldo-barra i', 'background-color') === 'rgb(168, 38, 27)');
+  if (process.argv[5]) { await page.waitForTimeout(600); await page.screenshot({ path: process.argv[5] }); }
+  await ventana.getByRole('button', { name: 'Ver en qué lo usé' }).click(); await panelSaldo.waitFor();
+  check('«Ver en qué lo usé» cambia la ventana por el panel', await ventana.count() === 0 && await panelSaldo.count() === 1);
+  await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+  await page.locator('[data-qa=saldo-cortado]').click();
+  check('sin conexión lo dice al lector', await botonSaldo.getAttribute('aria-label') === 'Saldo de IA: 100 % usado. Actualizando saldo');
+  await page.locator('[data-qa=saldo-sin-uso]').click(); await botonSaldo.click(); await panelSaldo.waitFor();
+  check('sin uso lo explica', (await panelSaldo.textContent()).includes('Todavía no usaste IA este mes.'));
+  await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+  await page.locator('[data-qa=saldo-no]').click(); await botonSaldo.click(); await panelSaldo.waitFor();
+  check('sin saldo disponible lo dice con texto', (await botonSaldo.textContent()).includes('No disponible') && (await panelSaldo.getByRole('status').textContent()).includes('No pudimos consultar tu saldo'));
+  await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+
   await page.setViewportSize({ width: 375, height: 800 });
   await page.locator('[data-qa=fallar]').click();
   const dentro = await page.locator('.fmr-aviso').evaluate(element => new Promise(resolve => { // se mide durante toda la entrada
