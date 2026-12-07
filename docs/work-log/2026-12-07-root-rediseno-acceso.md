@@ -96,6 +96,48 @@ Rama `claude/rediseno-acceso-pantallas`, apilada sobre la 2a. Tarea TASK-002 de 
 
 Implementado y verificado localmente; no integrado ni desplegado.
 
+## Parte 2c · Recuperación en un diálogo y bienvenida por rol
+
+Rama `claude/rediseno-acceso-recuperacion`, apilada sobre la 2b. El usuario respondió «Sí, parte 2c». Tarea TASK-003 de [odd/tasks/rediseno-acceso.md](../../odd/tasks/rediseno-acceso.md).
+
+### Qué se hizo
+
+- `recovery-dialog.tsx`: `RecoveryDialog` usa el `Dialogo` compartido y envía al mismo `POST /auth/password-recovery/request`, con la misma respuesta genérica. Pide sólo el correo (`#recoveryEmail`, «Correo de tu cuenta»).
+- Iniciar sesión es dueña del diálogo: «Olvidé mi contraseña» pasó de enlace a botón con `aria-haspopup="dialog"`. La pantalla le pasa el aviso y la espera, y el formulario los muestra arriba o dentro del diálogo, según lo que esté a la vista. Abrir o cerrar el diálogo limpia el aviso y la espera del formulario anterior, como al cambiar de pantalla.
+- Al cerrar, `forgetRecoveryParam` quita `recuperar` de la dirección con `history.replaceState`, sin pasar por el router: así no cuenta como navegación y el foco vuelve al botón, no al título.
+- `/forgot-password` ya no es una pantalla: su `getServerSideProps` redirige a `/sign-in?recuperar=1`, más `next` si `safeDestination` lo acepta, y conserva `no-store` y `no-referrer`. Se retiraron la vista `forgot-password` del modelo, el formulario `Forgot` y la ruta de la lista del rediseño. «Solicitar otro enlace» apunta a `/sign-in?recuperar=1`.
+- La verificación confirmada dice «Tu cuenta está lista, {nombre}», conserva «Tu correo está verificado.» como estado y suma el primer paso según el rol. El destino no cambia.
+- En pantallas angostas las acciones del diálogo se apilan del mismo ancho, con la principal arriba.
+- Se actualizaron las pruebas y ayudantes que pasaban por la pantalla vieja: `folder-platform`, `p3-browser` (la etiqueta del correo), `p4-integration-helpers` (el título de la bienvenida), `brujula-browser` (comentario), `auth-reference` y `platform-polish`. El recorrido de navegador del acceso copia ahora las páginas reales, con su `getServerSideProps`.
+
+### Decisiones
+
+- El foco al abrir queda donde lo pone `showModal`: la cruz para cerrar, como en todos los diálogos del rediseño. El correo está a un Tab. Cambiarlo tocaría el componente compartido, fuera de este corte.
+- La espera de 60 segundos después de pedir el enlace ya existía en la pantalla vieja: se conserva, ahora dentro del diálogo.
+
+### Evidencia
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/rediseno-access.test.mjs` (antes de implementar) | 9 de 15: fallan el diálogo, la redirección, la bienvenida y el retiro de la vista |
+| `node --test tests/rediseno-access.test.mjs` | 15 de 15 |
+| `node tests/helpers/rediseno/acceso.mjs` | 51 de 51: anchos en las cinco pantallas, diálogo con la respuesta y la espera adentro, Escape y «Cancelar» devuelven el foco, `/forgot-password?next=%2Fagenda` llega con el diálogo abierto y el destino, diálogo a 375 px, bienvenida, consola sin errores |
+| `node scripts/run-complete-suite.mjs --group fast` (primera corrida) | 2753 pasan, 1 falla: `identity-composition` fijaba las exportaciones de `account-page.ts`; se sumó `forgotPasswordRedirect` |
+| `node scripts/run-complete-suite.mjs --group fast` | `Fast tests: 3484 passed, 0 failed, 0 skipped` |
+| `npx tsc --noEmit -p apps/web/tsconfig.json` | Sin errores |
+| `npm run web:build` | Compila; `/forgot-password` queda como página dinámica que redirige |
+| `node scripts/check-frontend-architecture.mjs` y `check-boundaries.mjs` | Pasan |
+| `npm run docs:check` | `0 issues` |
+
+### Fallos y omisiones
+
+- Primera corrida en navegador: 47 de 50. Las tres fallas eran del recorrido: buscaba un id que el botón no tiene y esperaba el foco en el correo al abrir. Además, a 375 px las acciones del diálogo quedaban desparejas; se apilaron.
+- Los recorridos con base y correo propios (`p3-browser`, `p4`, `entry-glass-browser`) se actualizaron pero no se corrieron: Docker no está levantado. `lint:boundaries` (ESLint) queda para CI. Sólo Chromium, sin lector de pantalla.
+
+### Límites
+
+Implementado y verificado localmente; no integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 2c: diálogo de recuperación y bienvenida por rol (TASK-003).
+Revisar y fusionar los pull requests en orden. El corte 3 (Armazón) necesita su propia autorización.

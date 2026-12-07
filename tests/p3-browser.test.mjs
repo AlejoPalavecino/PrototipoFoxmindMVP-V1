@@ -142,7 +142,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('captured recovery requires explicit confirmation and revokes all sessions without login', async () => {
         await login(second, origin, email, changed); await second.waitForURL('**/inicio');
         await logout(page); await page.waitForURL('**/sign-in');
-        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo electrónico': email }); await submit(page, 'Enviar enlace de recuperación');
+        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo de tu cuenta': email }); await submit(page, 'Enviar enlace de recuperación');
         await visible(page, 'Si existe una cuenta'); [recovery] = await capture(inbox, email, 'recover-password');
         await openProof(page, recovery); await visible(page, 'Confirmar nueva contraseña');
         assert.equal((await state(second)).authenticated, true);
@@ -164,7 +164,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         const [verify] = await capture(inbox, expiredEmail, 'verify-email');
         await db.query("UPDATE account_tokens SET expires_at=clock_timestamp() WHERE user_id=(SELECT id FROM users WHERE email=$1)", [expiredEmail]);
         await openProof(page, verify); await submit(page, 'Confirmar verificación'); await page.getByRole('alert').waitFor();
-        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo electrónico': expiredEmail }); await submit(page, 'Enviar enlace de recuperación');
+        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo de tu cuenta': expiredEmail }); await submit(page, 'Enviar enlace de recuperación');
         await visible(page, 'Si existe una cuenta'); const [reset] = await capture(inbox, expiredEmail, 'recover-password');
         await db.query("UPDATE account_tokens SET expires_at=clock_timestamp() WHERE purpose='PASSWORD_RESET' AND user_id=(SELECT id FROM users WHERE email=$1)", [expiredEmail]);
         await openProof(page, reset); await fill(page, { 'Nueva contraseña': recovered, 'Repetir contraseña': recovered }); await submit(page, 'Confirmar nueva contraseña'); await page.getByRole('alert').waitFor();

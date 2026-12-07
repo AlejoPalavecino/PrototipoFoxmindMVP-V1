@@ -182,15 +182,22 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   const notice = message && !registered
     ? <div ref={status} tabIndex={-1} role={message.error ? 'alert' : 'status'}
       className={entry ? `fmr-acceso-nota ${message.error ? 'fmr-acceso-nota-error' : 'fmr-acceso-nota-ok'}` : `notice ${message.error ? 'notice-error' : 'notice-success'}`}>{message.text}</div> : null;
-  const flow = <>
-    {loading ? <p role="status" className={entry ? 'fmr-acceso-espera' : 'loading'}>Cargando tu cuenta…</p> : null}
+  const answer = <>
     {notice}
     {waitSeconds > 0 && !registered ? <p className={entry ? 'fmr-acceso-espera' : 'cooldown'} role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
+  </>;
+  // En iniciar sesión la respuesta la ubica el formulario: arriba de él o dentro de la recuperación, la que esté a la vista.
+  const signIn = view === 'sign-in';
+  const flow = <>
+    {loading ? <p role="status" className={entry ? 'fmr-acceso-espera' : 'loading'}>Cargando tu cuenta…</p> : null}
+    {signIn ? null : answer}
     {!loading && !session ? <div className={entry ? 'fmr-acceso-pila' : 'state'}><p>No se pudo comprobar tu sesión.</p>
       {entry ? <Boton variante="primario" disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Boton>
       : <Button disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Button>}</div> : null}
     <AccountFlowForms view={view} session={session} user={user} verified={verified} classroomNext={classroomNext} nextAccountHref={nextAccountHref}
-      locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action} />
+      locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action}
+      recovering={signIn && router.query.recuperar === '1'} recoveryStatus={signIn ? answer : undefined}
+      onRecovering={() => { setMessage(undefined); setDeadline(0); }} />
   </>;
   const head = <Head><title>{`${content[view].title} · FoxMind`}</title><meta name="description" content="Accedé a tu cuenta FoxMind." /></Head>;
   if (view !== 'profile' && view !== 'settings') {

@@ -52,7 +52,7 @@ test('account SSR preserves loading, the redesigned access frame and entry navig
   const { AccountFlowForms } = component('apps/web/src/features/identity/authentication/account-flow-forms.tsx');
   const ready = render(AccountFlowForms, { view: 'sign-in', session: { authenticated: false }, verified: false, classroomNext: null,
     nextAccountHref: target => `/${target}`, locked: false, busy: false, hasToken: false, submit: () => () => {}, signOut: null, load: async () => {}, action: async () => {} });
-  assert.match(ready, /href="\/register"/); assert.match(ready, /href="\/forgot-password"/);
+  assert.match(ready, /href="\/register"/); assert.match(ready, /<button type="button" class="fmr-enlace" aria-haspopup="dialog">Olvidé mi contraseña<\/button>/);
   assert.match(ready, /Iniciar sesión/);
 });
 

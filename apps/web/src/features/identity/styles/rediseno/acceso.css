@@ -53,3 +53,11 @@
 @media (max-width: 420px) {
   .fmr .fmr-acceso-dos { grid-template-columns: 1fr; }
 }
+
+/* Pie del diálogo de recuperación: las acciones a la derecha, la principal al final. */
+.fmr .fmr-acceso-pie { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+@media (max-width: 420px) {
+  /* En angosto no entran lado a lado: se apilan del mismo ancho, la principal arriba. */
+  .fmr .fmr-acceso-pie { flex-direction: column-reverse; }
+  .fmr .fmr-acceso-pie > * { width: 100%; }
+}

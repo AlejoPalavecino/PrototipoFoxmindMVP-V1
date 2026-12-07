@@ -12,7 +12,7 @@ Capturas del 18 de noviembre de 2026 en Ego Lite sobre la aplicación compilada 
 
 ## Cuenta y acceso
 
-[Iniciar sesión en escritorio](vigente-acceso-publico-1440.png) · [Crear cuenta con el rol elegido](vigente-registro-publico-1440.png) · [Crear cuenta en móvil](vigente-registro-datos-publico-390.png)
+[Iniciar sesión en escritorio](vigente-acceso-publico-1440.png) · [Crear cuenta con el rol elegido](vigente-registro-publico-1440.png) · [Crear cuenta en móvil](vigente-registro-datos-publico-390.png) · [Recuperar el acceso en un diálogo](vigente-recuperar-dialogo-1440.png) · [Recuperar el acceso en móvil](vigente-recuperar-dialogo-375.png) · [Bienvenida después de verificar](vigente-bienvenida-estudiante-1440.png)
 
 | Vista | Docente | Estudiante |
 |---|---|---|

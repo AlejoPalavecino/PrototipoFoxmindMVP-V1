@@ -45,16 +45,16 @@ Se excluye: «Recordarme en este equipo» (AC-3), la casilla de 13 años (AC-5),
 - **Verification:** tests/rediseno-access.test.mjs
 - **Acceptance:** Cada vista de entrada se dibuja dentro de `fmr` y fuera de `#foxmind-product`; `/profile` y `/settings` siguen dentro; los formularios envían a las mismas rutas con los mismos campos que antes; el registro pide rol, nombre, apellido, correo y contraseña en una pantalla, sin rol elegido de antemano; a 375, 1024 y 1440 px no hay desborde y todo se maneja con teclado; no quedan referencias a `xp-auth`, `RegisterSteps` ni `accountScene`. El diálogo de recuperación (resto de REQ-005) y la bienvenida (REQ-006) pasan a TASK-003 para que el pull request no supere el presupuesto de revisión.
 - **Scope:** ["tests/rediseno-access.test.mjs", "apps/web/src/application/shell/ApplicationShell.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/screens/identity-screen.tsx", "apps/web/src/features/identity/authentication/access-frame.tsx", "apps/web/src/features/identity/authentication/account-flow-forms.tsx", "apps/web/src/features/identity/authentication/register-form.tsx", "apps/web/src/features/identity/model/account-view.ts", "apps/web/src/features/identity/styles/rediseno/acceso.css", "apps/shared-ui/rediseno/formulario.tsx", "apps/shared-ui/rediseno/assets.ts"]
-- **Evidence:** {"command":"node --test tests/rediseno-access.test.mjs; node tests/helpers/rediseno/acceso.mjs; node scripts/run-complete-suite.mjs --group fast","result":"14 de 14 (antes 1 de 14, RED); navegador 44 de 44 a 375, 1024 y 1440 px con teclado y caminos negativos; suite rapida 3483 pasan, 0 fallan","candidate":"sha256:863b9e7ca1fc3c02e705d434752204a01f9a6507d35472790dde2e8536646993"}
+- **Evidence:** {"command":"node --test tests/rediseno-access.test.mjs; node tests/helpers/rediseno/acceso.mjs; node scripts/run-complete-suite.mjs --group fast","result":"14 de 14 (antes 1 de 14, RED); navegador 44 de 44 a 375, 1024 y 1440 px con teclado y caminos negativos; suite rapida 3483 pasan, 0 fallan. Revalidada tras TASK-003 (comparten archivos): 15 de 15, navegador 51 de 51, suite rapida 3484 pasan, 0 fallan","candidate":"sha256:0d6ea89d4229e378667ec293c3bca9bae0726284cf455734ce0cc79d13aa4d56"}
 - **Blocker:** none
 
 ### TASK-003 — Recuperación en un diálogo y bienvenida después de verificar
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-005, REQ-006
 - **Verification:** tests/rediseno-access.test.mjs
 - **Acceptance:** «Olvidé mi contraseña» abre un diálogo en iniciar sesión que envía al mismo `POST /auth/password-recovery/request` y muestra adentro la respuesta genérica y la espera; `/forgot-password` lleva a iniciar sesión con el diálogo abierto y conserva `?next=`; cerrar el diálogo lo quita de la dirección y devuelve el foco. Con el correo verificado y la sesión abierta se ve «Tu cuenta está lista, {nombre}» con un texto según el rol y el mismo destino de antes; sin sesión se conserva la indicación de iniciar sesión.
-- **Scope:** ["tests/rediseno-access.test.mjs"]
-- **Evidence:** none
+- **Scope:** ["tests/rediseno-access.test.mjs", "tests/helpers/rediseno/acceso.mjs", "tests/identity-composition.test.mjs", "apps/web/pages/forgot-password.tsx", "apps/web/src/application/server/account-page.ts", "apps/web/src/features/identity/authentication/recovery-dialog.tsx", "apps/web/src/features/identity/authentication/account-flow-forms.tsx", "apps/web/src/screens/identity-screen.tsx", "apps/web/src/features/identity/styles/rediseno/acceso.css"]
+- **Evidence:** {"command":"node --test tests/rediseno-access.test.mjs; node tests/helpers/rediseno/acceso.mjs; node scripts/run-complete-suite.mjs --group fast","result":"15 de 15 (antes 9 de 15, RED); navegador 51 de 51: dialogo con respuesta y espera adentro, Escape y Cancelar devuelven el foco, /forgot-password redirige con next, 375 px, bienvenida; suite rapida 3484 pasan, 0 fallan","candidate":"sha256:b40b704b9f8f2b05fb32e769a3c79d337e2dd943516bd68227baefadda25f689"}
 - **Blocker:** none

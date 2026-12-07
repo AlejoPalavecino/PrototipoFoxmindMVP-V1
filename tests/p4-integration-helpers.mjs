@@ -43,7 +43,7 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   assert.ok(link, 'Actual captured verification email is required');
   await page.goto(link);
   await page.getByRole('button', { name: 'Confirmar verificación', exact: true }).click();
-  await page.getByRole('heading', { name: 'Tu correo está verificado', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /^Tu cuenta está lista, / }).waitFor();
   return (await api(page, 'GET', '/auth/session')).body.user;
 }
 export async function api(page, method, path, body, headers = {}, options = {}) {

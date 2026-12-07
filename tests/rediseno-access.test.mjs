@@ -15,7 +15,7 @@ const screen = () => loadTsModule('apps/web/src/screens/identity-screen.tsx', { 
 const forms = () => loadTsModule('apps/web/src/features/identity/authentication/account-flow-forms.tsx').AccountFlowForms;
 const textOf = node => node == null || typeof node === 'boolean' ? '' : typeof node === 'string' || typeof node === 'number' ? String(node)
   : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.props?.children);
-const ENTRY = ['sign-in', 'register', 'verify-email', 'forgot-password', 'recover-password', 'cancel-account-deletion'];
+const ENTRY = ['sign-in', 'register', 'verify-email', 'recover-password', 'cancel-account-deletion'];
 const user = { id: 'u', firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test', emailVerified: false, accountRole: 'student' };
 const base = { session: { authenticated: false }, verified: false, classroomNext: null, nextAccountHref: target => `/${target}?next=%2Fagenda`,
   locked: false, busy: false, hasToken: false, submit: () => () => {}, signOut: null, load: async () => {}, action: async () => {} };
@@ -57,7 +57,8 @@ test('iniciar sesión: mismos campos y enlaces, con los controles del rediseño'
   assert.match(html, /<form noValidate=""><fieldset>/);
   assert.match(html, /<label for="email">Correo electrónico<\/label><input[^>]*autoComplete="username"[^>]*id="email" class="fmr-entrada"/);
   assert.match(html, /<label for="password">Contraseña<\/label>[\s\S]*autoComplete="current-password"[\s\S]*aria-label="Mostrar contraseña"/);
-  assert.match(html, /<a class="fmr-enlace" href="\/forgot-password">Olvidé mi contraseña<\/a>/);
+  assert.match(html, /<button type="button" class="fmr-enlace" aria-haspopup="dialog">Olvidé mi contraseña<\/button>/);
+  assert.doesNotMatch(html, /<dialog/, 'la recuperación sólo se dibuja cuando se pide');
   assert.match(html, /<button type="submit" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">Iniciar sesión/);
   assert.match(html, /¿Todavía no tenés cuenta\? <a class="fmr-enlace" href="\/register\?next=%2Fagenda">Crear cuenta<\/a>/);
   assert.doesNotMatch(html, /Recordarme/, 'AC-3 sigue abierta: no hay sesión recordada');
@@ -124,7 +125,11 @@ test('verificación: los cuatro estados conservan sus textos, botones y destinos
   assert.match(pending, /<h2>Revisá tu correo<\/h2>[\s\S]*<strong>ada@example\.test<\/strong>/);
   for (const label of ['Reenviar correo', 'Actualizar estado', 'Cerrar sesión']) assert.match(pending, new RegExp(`<button[^>]*>${label}</button>`));
   const done = { ...base, view, verified: true, session: { authenticated: true, user: { ...user, emailVerified: true } }, user: { ...user, emailVerified: true } };
-  assert.match(render(Forms, done), /<h2>Tu correo está verificado<\/h2>[\s\S]*<a class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/);
+  const student = render(Forms, done);
+  assert.match(student, /<h2>Tu cuenta está lista, Ada<\/h2><p role="status">Tu correo está verificado\.<\/p><p>Si tu docente te pasó un código/);
+  assert.match(student, /<a class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/);
+  const teacher = { ...user, emailVerified: true, accountRole: 'teacher' };
+  assert.match(render(Forms, { ...done, session: { authenticated: true, user: teacher }, user: teacher }), /<h2>Tu cuenta está lista, Ada<\/h2>[\s\S]*<p>Lo primero es armar un aula/);
   assert.match(render(Forms, { ...done, classroomNext: '/mis-aulas?invitacion=x' }), /href="\/mis-aulas\?invitacion=x">Ir a Mis Aulas<\/a>/);
   assert.match(render(Forms, { ...done, classroomNext: '/settings' }), /href="\/settings">Ir a Configuración<\/a>/);
   const anonymous = render(Forms, { ...base, view });
@@ -134,11 +139,42 @@ test('verificación: los cuatro estados conservan sus textos, botones y destinos
   assert.doesNotMatch(token + pending + anonymous, /código de 6 dígitos|Revisa tu correo/, 'AC-2: la verificación sigue siendo por enlace');
 });
 
-test('recuperación y cancelación del borrado: mismos campos, textos y enlaces', () => {
+test('recuperación: «Olvidé mi contraseña» abre un diálogo con el mismo pedido y su respuesta adentro', async () => {
+  const status = React.createElement('div', { role: 'status' }, 'respuesta genérica');
+  const html = render(forms(), { ...base, view: 'sign-in', recovering: true, recoveryStatus: status, onRecovering: () => {} });
+  const dialog = html.slice(html.indexOf('<dialog'), html.indexOf('</dialog>'));
+  assert.match(dialog, /^<dialog class="fmr-dialogo" aria-labelledby="[^"]+">[\s\S]*<h2 id="[^"]+">Recuperá tu acceso<\/h2><p>Te mandamos un enlace para elegir una contraseña nueva\.<\/p>/);
+  assert.match(dialog, /<div role="status">respuesta genérica<\/div><form noValidate="">/, 'la respuesta y la espera se ven dentro del diálogo');
+  assert.match(dialog, /<label for="recoveryEmail">Correo de tu cuenta<\/label><input[^>]*autoComplete="email"[^>]*id="recoveryEmail"/);
+  assert.match(dialog, />Enviar enlace de recuperación<\/button>/);
+  assert.deepEqual(names(dialog), ['email']);
+  const { RecoveryDialog } = loadTsModule('apps/web/src/features/identity/authentication/recovery-dialog.tsx');
+  const calls = [], closed = [];
+  const view = hookView(RecoveryDialog, { locked: false, busy: false, status: null, onClose: () => closed.push(true),
+    submit: (path, success) => event => calls.push({ path, success, event }) });
+  try {
+    await view.flush();
+    descendants(view.tree, node => node.type === 'form')[0].props.onSubmit({});
+    assert.equal(calls[0].path, '/auth/password-recovery/request');
+    assert.match(calls[0].success, /^Si existe una cuenta con ese correo/);
+    descendants(view.tree, node => typeof node.props?.onClick === 'function' && textOf(node) === 'Cancelar')[0].props.onClick();
+    assert.deepEqual(closed, [true]);
+  } finally { view.close(); }
+});
+
+test('/forgot-password lleva a iniciar sesión con la recuperación abierta y conserva sólo un destino seguro', async () => {
+  const { getServerSideProps } = loadTsModule('apps/web/pages/forgot-password.tsx');
+  const headers = {};
+  const go = query => getServerSideProps({ query, res: { setHeader: (name, value) => { headers[name] = value; } } });
+  assert.deepEqual(await go({}), { redirect: { destination: '/sign-in?recuperar=1', permanent: false } });
+  assert.deepEqual(await go({ next: '/agenda' }), { redirect: { destination: '/sign-in?recuperar=1&next=%2Fagenda', permanent: false } });
+  assert.deepEqual(await go({ next: 'https://otro.example/' }), { redirect: { destination: '/sign-in?recuperar=1', permanent: false } });
+  assert.equal(headers['Cache-Control'], 'no-store');
+  assert.equal(headers['Referrer-Policy'], 'no-referrer');
+});
+
+test('nueva contraseña y cancelación del borrado: mismos campos, textos y enlaces', () => {
   const Forms = forms();
-  const forgot = render(Forms, { ...base, view: 'forgot-password' });
-  assert.deepEqual(names(forgot), ['email']);
-  assert.match(forgot, /autoComplete="email"[\s\S]*>Enviar enlace de recuperación<\/button>[\s\S]*href="\/sign-in">Volver a iniciar sesión<\/a>/);
   const recover = render(Forms, { ...base, view: 'recover-password', hasToken: true });
   assert.deepEqual(names(recover), ['confirmPassword', 'newPassword']);
   assert.match(recover, /<label for="newPassword">Nueva contraseña<\/label>[\s\S]*<label for="confirmPassword">Repetir contraseña<\/label>[\s\S]*>Confirmar nueva contraseña<\/button>/);
@@ -146,7 +182,7 @@ test('recuperación y cancelación del borrado: mismos campos, textos y enlaces'
   assert.equal((recover.match(/data-password-field="true"/g) ?? []).length, 2, 'la pantalla borra las dos contraseñas después de enviar');
   const stale = render(Forms, { ...base, view: 'recover-password' });
   assert.match(stale, /abrí el enlace original del correo/); assert.deepEqual(names(stale), []);
-  assert.match(stale, /href="\/sign-in">Iniciar sesión<\/a>[\s\S]*href="\/forgot-password">Solicitar otro enlace<\/a>/);
+  assert.match(stale, /href="\/sign-in">Iniciar sesión<\/a>[\s\S]*href="\/sign-in\?recuperar=1">Solicitar otro enlace<\/a>/);
   const cancel = render(Forms, { ...base, view: 'cancel-account-deletion', hasToken: true });
   assert.match(cancel, />Cancelar la eliminación<\/button>[\s\S]*href="\/sign-in">Iniciar sesión<\/a>/);
   assert.match(render(Forms, { ...base, view: 'cancel-account-deletion' }), /Para cancelar la eliminación, abrí el enlace original/);
@@ -162,6 +198,7 @@ test('estilos: la hoja de acceso sigue las reglas de la capa y el diseño anteri
   assert.match(css, /@media \(max-width: 900px\)[^{]*\{[\s\S]*\.fmr \.fmr-acceso-lado \{ display: none; \}/, 'en pantallas angostas queda sólo el formulario');
   assert.equal(sheets.some(file => file.endsWith('expedition-auth.css')), false);
   assert.doesNotMatch(readFileSync(sheets.at(-1), 'utf8'), /xp-auth/);
+  assert.equal(loadTsModule('apps/web/src/features/identity/model/account-view.ts').accountContent['forgot-password'], undefined, 'la recuperación ya no es una pantalla');
   for (const gone of ['apps/web/src/features/identity/authentication/register-steps.tsx', 'apps/web/src/features/identity/styles/expedition-auth.css'])
     assert.equal(existsSync(gone), false, gone);
   assert.equal(loadTsModule('apps/web/src/features/identity/model/account-view.ts').accountScene, undefined);

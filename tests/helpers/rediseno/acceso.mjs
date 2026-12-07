@@ -17,8 +17,9 @@ for (const rel of ['node_modules', 'src', 'apps/shared-ui', 'apps/web/src', 'app
 fs.copyFileSync(path.join(root, 'tests/helpers/rediseno/acceso-api.ts'), path.join(pages, 'api/v1/[...path].ts'));
 for (const file of ['_app.tsx', '_document.tsx']) fs.copyFileSync(path.join(root, 'apps/web/pages', file), path.join(pages, file));
 for (const file of ['tsconfig.json', 'postcss.config.mjs']) if (fs.existsSync(path.join(root, 'apps/web', file))) fs.copyFileSync(path.join(root, 'apps/web', file), path.join(dest, 'apps/web', file));
+// Las páginas reales: con sus encabezados y la redirección de /forgot-password al diálogo de iniciar sesión.
 for (const view of ['sign-in', 'register', 'verify-email', 'forgot-password', 'recover-password', 'cancel-account-deletion', 'profile'])
-  fs.writeFileSync(path.join(pages, `${view}.tsx`), `import { AccountScreen } from '../src/screens/identity-screen';\nexport default function Pagina() { return <AccountScreen view="${view}" />; }\n`);
+  fs.copyFileSync(path.join(root, 'apps/web/pages', `${view}.tsx`), path.join(pages, `${view}.tsx`));
 fs.writeFileSync(path.join(dest, 'apps/web/package.json'), JSON.stringify({ private: true, type: 'module' }));
 fs.writeFileSync(path.join(dest, 'apps/web/next.config.mjs'), 'export default {experimental:{externalDir:true},devIndicators:false,distDir:".next-acceso"};');
 
@@ -50,7 +51,7 @@ try {
   const captura = async nombre => { if (shots) await page.screenshot({ path: path.join(shots, `${nombre}.png`), fullPage: true }); };
 
   // Anchos: sin desborde, la columna de Foxy sólo en pantallas anchas y el logo del celular en las angostas.
-  for (const ruta of ['/sign-in', '/register', '/verify-email', '/forgot-password', '/recover-password', '/cancel-account-deletion']) {
+  for (const ruta of ['/sign-in', '/register', '/verify-email', '/recover-password', '/cancel-account-deletion']) {
     for (const width of [375, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await abrir(ruta, 'input, .fmr-acceso-caja p');
@@ -128,16 +129,59 @@ try {
     && (await Promise.all(['Reenviar correo', 'Actualizar estado', 'Cerrar sesión'].map(name => page.getByRole('button', { name, exact: true }).isVisible()))).every(Boolean));
   await captura('verify-pendiente');
   await abrir('/verify-email', 'h2', 'verificada');
+  check('la verificación confirmada da la bienvenida con el nombre y el paso del estudiante', await page.getByRole('heading', { name: 'Tu cuenta está lista, Ada', exact: true }).isVisible()
+    && await page.getByText(/Si tu docente te pasó un código/).isVisible());
   check('la verificación confirmada lleva a Inicio y cambia la escena', await page.getByRole('link', { name: 'Ir a Inicio', exact: true }).getAttribute('href') === '/inicio'
     && (await page.locator('.fmr-acceso-foxy').getAttribute('src')).endsWith('foxy-puf.webp'));
   await captura('verify-confirmada');
 
-  // Recuperación: el pedido siempre responde lo mismo.
-  await abrir('/forgot-password', 'input[name=email]');
-  await page.locator('#email').fill('ada@example.test');
-  await page.getByRole('button', { name: 'Enviar enlace de recuperación', exact: true }).click();
-  await page.getByText(/Si existe una cuenta con ese correo/).waitFor();
-  check('la recuperación confirma sin decir si la cuenta existe', await page.getByRole('status').filter({ hasText: 'Si existe una cuenta' }).count() === 1);
+  // Recuperación en un diálogo: se abre desde iniciar sesión, responde adentro, Escape lo cierra y devuelve el foco.
+  await abrir('/sign-in', 'input[name=email]');
+  const olvide = page.getByRole('button', { name: 'Olvidé mi contraseña', exact: true });
+  await olvide.click();
+  const dialogo = page.locator('dialog.fmr-dialogo[open]');
+  await dialogo.waitFor();
+  // El diálogo compartido deja el foco donde lo pone showModal: el primer control, la cruz para cerrar.
+  const alAbrir = await foco();
+  check('«Olvidé mi contraseña» abre el diálogo con el foco adentro', await page.evaluate(() => document.activeElement?.closest('dialog') !== null), alAbrir);
+  await page.keyboard.press('Tab');
+  check('el Tab siguiente llega al correo', await foco() === 'email');
+  await page.locator('#recoveryEmail').fill('ada@example.test');
+  await dialogo.getByRole('button', { name: 'Enviar enlace de recuperación', exact: true }).click();
+  await dialogo.getByText(/Si existe una cuenta con ese correo/).waitFor();
+  check('la respuesta genérica se ve dentro del diálogo', await dialogo.getByRole('status').filter({ hasText: 'Si existe una cuenta' }).count() === 1);
+  await captura('recuperar-respuesta');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  check('Escape cierra el diálogo y el foco vuelve a «Olvidé mi contraseña»', await dialogo.count() === 0 && await foco() === 'Olvidé mi contraseña');
+  check('al cerrar, la respuesta no queda suelta en iniciar sesión', await page.getByText(/Si existe una cuenta con ese correo/).count() === 0);
+
+  // La espera también se ve adentro y bloquea el envío.
+  await abrir('/sign-in', 'input[name=email]', 'cupo');
+  await olvide.click(); await dialogo.waitFor();
+  await page.locator('#recoveryEmail').fill('ada@example.test');
+  await dialogo.getByRole('button', { name: 'Enviar enlace de recuperación', exact: true }).click();
+  await dialogo.getByText(/Vas a poder volver a intentar en \d+ segundos/).waitFor();
+  check('con demasiados pedidos la espera se ve en el diálogo y el envío queda bloqueado', await dialogo.locator('fieldset').evaluate(element => element.disabled)
+    && await dialogo.getByRole('button', { name: 'Enviar enlace de recuperación', exact: true }).isDisabled());
+  await captura('recuperar-espera');
+
+  // La dirección vieja lleva a iniciar sesión con el diálogo abierto y conserva el destino; cerrar lo quita de la dirección.
+  await abrir('/forgot-password?next=%2Fagenda', 'dialog.fmr-dialogo[open]');
+  const direccion = new URL(page.url());
+  check('/forgot-password lleva a iniciar sesión con el diálogo abierto y el destino', direccion.pathname === '/sign-in'
+    && direccion.searchParams.get('recuperar') === '1' && direccion.searchParams.get('next') === '/agenda', direccion.pathname + direccion.search);
+  check('al llegar por la dirección el foco está dentro del diálogo', await page.evaluate(() => document.activeElement?.closest('dialog') !== null));
+  await page.setViewportSize({ width: 375, height: 800 });
+  check('a 375 px el diálogo entra sin desborde', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+    && (await dialogo.boundingBox()).width <= 375);
+  await captura('recuperar-375');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await page.waitForTimeout(100);
+  const despues = new URL(page.url());
+  check('«Cancelar» cierra y quita recuperar de la dirección sin perder el destino', await dialogo.count() === 0
+    && !despues.searchParams.has('recuperar') && despues.searchParams.get('next') === '/agenda' && await foco() === 'Olvidé mi contraseña', despues.search);
 
   // Perfil sigue con el diseño anterior hasta su corte.
   await abrir('/profile', 'h1');

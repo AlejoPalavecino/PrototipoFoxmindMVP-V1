@@ -7,7 +7,7 @@ export default function FixtureIndex() {
     grading:['populated','error'],
     wizard:['populated'],
     'sign-in':['populated','error'],register:['populated'],
-    'verify-email':['populated','token'],'forgot-password':['populated'],'recover-password':['populated','token'],
+    'verify-email':['populated','token'],'recover-password':['populated','token'],
     profile:['populated','error'],settings:['populated'],files:['populated'],
   };
   return <main style={{padding:32,maxWidth:1000,margin:'auto'}}><h1>FoxMind · QA sintética</h1>

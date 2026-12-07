@@ -78,7 +78,7 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
       auth.on('pageerror', error => authErrors.push(error.message));
       for (const path of ['sign-in', 'register', 'forgot-password']) {
         await auth.goto(`${runtime.origin}/${path}`);
-        // Registration opens on its first stop (choose the role); the data fields come after «Continuar».
+        // /forgot-password lands on sign-in with the recovery dialog open; registration waits for its role cards.
         await (path === 'register' ? auth.getByRole('radio', { name: 'Docente', exact: true }) : auth.getByLabel('Correo electrónico', { exact: true })).waitFor();
         for (const width of [390, 768, 1280, 1440]) {
           await auth.setViewportSize({ width, height: 900 });
