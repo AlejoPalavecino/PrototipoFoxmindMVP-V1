@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { FoxmindIcon } from '../FoxmindIcon';
 
 export type AvisoDatos = {
@@ -29,7 +30,7 @@ export function Aviso({ aviso, onCerrar }: { aviso: AvisoDatos; onCerrar: (id: s
   const tipo = aviso.tipo ?? 'ok';
   return (
     <div className={`fmr-aviso fmr-aviso-${tipo}`} role={tipo === 'error' ? 'alert' : 'status'}
-      onMouseEnter={pausar} onMouseLeave={() => esperar(MS_AL_VOLVER)} onFocus={pausar}
+      onMouseEnter={pausar} onMouseLeave={event => { if (!event.currentTarget.contains(document.activeElement)) esperar(MS_AL_VOLVER); }} onFocus={pausar}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) esperar(MS_AL_VOLVER); }}>
       <span className="fmr-aviso-sello" aria-hidden="true"><FoxmindIcon name={tipo === 'error' ? 'warning' : tipo === 'info' ? 'help' : 'check'} /></span>
       <div>
@@ -43,18 +44,31 @@ export function Aviso({ aviso, onCerrar }: { aviso: AvisoDatos; onCerrar: (id: s
 }
 
 const Contexto = createContext<((aviso: Omit<AvisoDatos, 'id'>) => void) | null>(null);
+const Anfitrion = createContext<((capa: HTMLElement) => () => void) | null>(null);
+
+/**
+ * Un diálogo modal deja inerte todo lo que está fuera de él: un aviso dibujado afuera no se podría tocar.
+ * La capa modal abierta se registra acá y los avisos se dibujan dentro de la última.
+ */
+export function useAnfitrionAvisos() { return useContext(Anfitrion); }
 
 /** Muestra los avisos sobre el contenido, sin desplazarlo. Va dentro del elemento `.fmr`: fuera de él no hay variables ni foco. */
 export function ProveedorAvisos({ children }: { children: ReactNode }) {
   const [cola, setCola] = useState<readonly AvisoDatos[]>([]);
+  const [capas, setCapas] = useState<readonly HTMLElement[]>([]);
   const serie = useRef(0);
+  const registrar = useCallback((capa: HTMLElement) => {
+    setCapas(actual => [...actual, capa]);
+    return () => setCapas(actual => actual.filter(otra => otra !== capa));
+  }, []);
   const avisar = useCallback((aviso: Omit<AvisoDatos, 'id'>) => setCola(actual => conAviso(actual, { ...aviso, id: `aviso-${++serie.current}` })), []);
   const cerrar = useCallback((id: string) => setCola(actual => sinAviso(actual, id)), []);
   const lista = useMemo(() => cola.map(aviso => <Aviso key={aviso.id} aviso={aviso} onCerrar={cerrar} />), [cola, cerrar]);
+  const region = <div className="fmr-avisos" role="region" aria-label="Avisos">{lista}</div>;
   return (
     <Contexto.Provider value={avisar}>
-      {children}
-      <div className="fmr-avisos" role="region" aria-label="Avisos">{lista}</div>
+      <Anfitrion.Provider value={registrar}>{children}</Anfitrion.Provider>
+      {capas.length ? createPortal(region, capas[capas.length - 1]) : region}
     </Contexto.Provider>
   );
 }

@@ -131,10 +131,10 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 | --- | --- |
 | `node --test tests/rediseno-overlays.test.mjs` antes de implementar | 6 de 6 fallan: los componentes no existen |
 | `node --test` de las tres pruebas de la capa | 22 pruebas, 22 pasan |
-| `node tests/helpers/rediseno/verificar.mjs` | 56 de 56: panel (foco adentro, Tab atrapado, Escape, foco de vuelta, ancho completo a 375 px y a la derecha a 1440 px), menú (flechas, letra, Escape, clic afuera, dentro de `.fmr`), desplegable (flechas sin dar la vuelta, letra, Enter, puntero) y subida (archivo válido, rechazo por tamaño, arrastre que llega una sola vez, foco visible) |
+| `node tests/helpers/rediseno/verificar.mjs` (versión final) | 61 de 61: panel (foco adentro, Tab atrapado, Escape, foco de vuelta, ancho completo a 375 px y a la derecha a 1440 px), menú (flechas, letra, Escape, clic afuera, dentro de `.fmr`), desplegable (flechas sin dar la vuelta, letra, Enter, puntero) y subida (archivo válido, rechazo por tamaño, arrastre que llega una sola vez, foco visible) |
 | `tsc --noEmit` sobre `apps/shared-ui/rediseno` y la galería | Sin errores |
 | `node scripts/check-frontend-architecture.mjs` y `node scripts/check-boundaries.mjs` | Pasan |
-| `npm run test:complete -- --group fast` | `Fast tests: 3469 passed, 0 failed, 0 skipped` |
+| `npm run test:complete -- --group fast` | `Fast tests: 3469 passed, 0 failed, 0 skipped` (repetida tras la corrección: 3469 pasan, 0 fallan) |
 | `npm run web:build` | Compila |
 | `npm run docs:check` | `Checked 272 files and 1415 links; 0 issues.` |
 
@@ -142,9 +142,14 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 
 - Al sumar estos componentes a la galería apareció el desborde de las pestañas de la parte 1b. Se corrigió en su rama; el detalle está en esa parte.
 - La galería tenía un bloque dentro de un párrafo, que React marcó como error de consola. Era de la galería, no de un componente.
+- **Corrección después de publicar esta parte.** Una revisión marcó cuatro huecos y se cerraron en un segundo commit:
+  - Un aviso disparado con el panel abierto quedaba fuera del diálogo modal, que deja inerte todo lo de afuera: «Deshacer» no se podía tocar. Ahora el panel se registra y los avisos se dibujan dentro de la última capa modal abierta. La comprobación falla sin el arreglo (se probó desactivándolo) y pasa con él.
+  - Espacio en el desplegable sólo estaba probado como función pura. Se sumó la comprobación en navegador y se cancela el `keyup`, para que al soltar la tecla el botón no reciba además un clic.
+  - Sacar el puntero de un aviso reiniciaba su reloj aunque el foco siguiera adentro. Ya no.
+  - La verificación apagaba el servidor con `kill()`, que en Windows sólo termina el proceso padre. Ahora termina el árbol de procesos y se niega a correr si el puerto ya responde. Se revisó el puerto 53191 después de las corridas y estaba libre.
 - El arrastre se probó con un evento sintético, no arrastrando un archivo real desde el sistema.
 - `npm run lint:boundaries` sigue sin correr en este equipo; ESLint queda para el trabajo `verify` del pull request.
-- No se probó con lector de pantalla ni en Safari o Firefox: la verificación usa Chromium.
+- No se probó con lector de pantalla ni en Safari o Firefox: la verificación usa Chromium. El caso de Espacio en el desplegable es justamente uno donde Firefox puede comportarse distinto.
 
 ### Límites
 

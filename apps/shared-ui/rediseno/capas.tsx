@@ -2,12 +2,14 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { openDialog } from '../dialog-focus';
 import { FoxmindIcon } from '../FoxmindIcon';
+import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
 /** Panel lateral sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
 export function Panel({ titulo, sub, children, pie, onClose }: { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null), tituloId = useId();
+  const ref = useRef<HTMLDialogElement>(null), tituloId = useId(), recibirAvisos = useAnfitrionAvisos();
   useEffect(() => openDialog(ref.current!), []);
+  useEffect(() => recibirAvisos?.(ref.current!), [recibirAvisos]);
   return (
     <dialog ref={ref} className="fmr-panel" aria-labelledby={tituloId}
       onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
@@ -44,7 +46,7 @@ export function Menu({ label, items, children }: { label: string; items: readonl
   const boton = useRef<HTMLButtonElement>(null), lista = useRef<HTMLDivElement>(null);
   const raiz = useCierreExterno(abierto, () => setAbierto(false));
   const enfocar = (indice: number) => lista.current?.querySelectorAll<HTMLElement>('[role="menuitem"]')[indice]?.focus();
-  useEffect(() => { if (abierto) enfocar(0); }, [abierto]);
+  useEffect(() => { if (abierto) lista.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus(); }, [abierto]);
   const cerrar = () => { setAbierto(false); boton.current?.focus(); };
   function alTeclear(event: KeyboardEvent<HTMLDivElement>) {
     const actual = [...event.currentTarget.querySelectorAll('[role="menuitem"]')].indexOf(document.activeElement as Element);
@@ -112,7 +114,8 @@ export function Desplegable({ id, label, name, options, value, onChange }: {
     <div className="fmr-sel" ref={raiz}>
       {name && <input type="hidden" name={name} value={options[elegido].value} />}
       <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded={estado.abierto} aria-controls={`${id}-lista`} aria-label={label}
-        aria-activedescendant={estado.abierto ? `${id}-op-${estado.activo}` : undefined} onClick={() => (estado.abierto ? setEstado({ ...estado, abierto: false }) : abrir())} onKeyDown={alTeclear}>
+        aria-activedescendant={estado.abierto ? `${id}-op-${estado.activo}` : undefined} onClick={() => (estado.abierto ? setEstado({ ...estado, abierto: false }) : abrir())} onKeyDown={alTeclear}
+        onKeyUp={event => { if (event.key === ' ') event.preventDefault(); /* si no, al soltar Espacio el botón recibe un clic y deshace lo que hizo la tecla */ }}>
         <span>{options[elegido].label}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {estado.abierto && (

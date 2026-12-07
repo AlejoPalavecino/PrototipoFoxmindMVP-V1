@@ -56,6 +56,8 @@ function Contenido() {
           <Panel titulo="Temas de la unidad" sub="Elegí los que vas a practicar" onClose={() => setPanel(false)}
             pie={<button type="button" data-qa="confirmar" onClick={() => setPanel(false)}>Confirmar</button>}>
             <Marca name="tema-1">Fracciones equivalentes</Marca>
+            <p data-qa="tema">{registro}</p>
+            <button type="button" data-qa="quitar-tema" onClick={() => { setRegistro('quitado'); avisar({ titulo: 'Tema quitado', accion: { label: 'Deshacer', fn: () => setRegistro('repuesto') } }); }}>Quitar tema</button>
             <div><Desplegable id="dificultad" label="Dificultad" options={[{ value: 'baja', label: 'Baja' }, { value: 'media', label: 'Media' }]} value="baja" onChange={() => {}} /></div>
           </Panel>
         )}

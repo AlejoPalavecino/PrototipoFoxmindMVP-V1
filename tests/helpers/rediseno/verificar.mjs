@@ -1,11 +1,13 @@
 // Evidencia en navegador de los componentes del rediseño: anchos, teclado y estilos calculados.
 // Uso: node tests/helpers/rediseno/verificar.mjs  (levanta la galería descartable, la recorre y la apaga).
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { PORT, prepare } from './harness.mjs';
 
 const { app, url } = prepare();
+// Si el puerto ya responde, quedó un servidor de otra corrida: probar contra él daría un resultado que no es de este código.
+if (await fetch(url).then(() => true, () => false)) { console.error(`El puerto ${PORT} ya está en uso. Apagá ese servidor y volvé a correr.`); process.exit(2); }
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', app, '--webpack', '--hostname', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'ok  ' : 'FALLA'} ${name}${detail ? ` · ${detail}` : ''}`); };
@@ -99,6 +101,17 @@ try {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Escape');
   check('Escape en un desplegable abierto lo cierra sin cerrar el panel', await page.locator('.fmr-panel [role=listbox]').count() === 0 && await page.locator('.fmr-panel[open]').count() === 1);
+  await page.locator('[data-qa=quitar-tema]').click();
+  await page.locator('.fmr-panel .fmr-aviso').waitFor({ timeout: 3000 }).catch(() => {});
+  check('un aviso disparado con el panel abierto se dibuja dentro del panel', await page.locator('.fmr-panel .fmr-aviso').count() === 1);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.locator('.fmr-panel .fmr-aviso-accion').focus();
+  check('«Deshacer» recibe el foco con el panel abierto', await page.evaluate(() => document.activeElement?.classList.contains('fmr-aviso-accion')));
+  await page.keyboard.press('Enter');
+  check('«Deshacer» funciona con el panel abierto', await texto('[data-qa=tema]') === 'repuesto');
+  await page.locator('.fmr-panel [role=combobox]').focus();
   await page.keyboard.press('Escape');
   check('Escape cierra el panel', await page.locator('.fmr-panel').count() === 0);
   check('el foco vuelve al botón que lo abrió', await foco() === 'abrir-panel');
@@ -144,6 +157,11 @@ try {
   await page.keyboard.press('Enter');
   check('la letra y Enter eligen la opción', await texto('[data-qa=vista]') === 'semana' && await combo.count() === 0 && await boton.textContent() === 'Semana');
   check('el foco sigue en el botón del desplegable', await page.evaluate(() => document.activeElement?.getAttribute('role')) === 'combobox');
+  await page.keyboard.press('Space');
+  check('Espacio abre el desplegable y no lo vuelve a cerrar al soltar la tecla', await combo.count() === 1);
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Space');
+  check('Espacio elige la opción y el desplegable queda cerrado', await texto('[data-qa=vista]') === 'mes' && await combo.count() === 0);
   await boton.click();
   await page.locator('#vista-op-2').click();
   check('con el puntero también se elige', await texto('[data-qa=vista]') === 'dia');
@@ -176,7 +194,8 @@ try {
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {
   await browser?.close();
-  server.kill();
+  // En Windows kill() sólo termina el proceso padre; next dev deja el servidor en un hijo.
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' }); else server.kill();
 }
 const failed = results.filter(result => !result.ok).length;
 console.log(`${results.length - failed} de ${results.length} comprobaciones pasan`);
