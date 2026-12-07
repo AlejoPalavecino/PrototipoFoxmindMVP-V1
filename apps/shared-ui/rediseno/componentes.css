@@ -17,8 +17,8 @@
 .fmr .fmr-marca input:focus-visible + .fmr-marca-caja { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
 .fmr .fmr-marca input:disabled ~ * { opacity: .55; cursor: not-allowed; }
 
-/* Pestañas */
-.fmr .fmr-pestanas { display: flex; gap: 4px; max-width: 100%; padding: 4px; overflow-x: auto; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+/* Pestañas. contain evita que el ancho de todas las pestañas juntas ensanche a quien las contiene: la barra se desplaza por dentro. */
+.fmr .fmr-pestanas { display: flex; gap: 4px; contain: inline-size; padding: 4px; overflow-x: auto; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
 .fmr .fmr-pestanas [role="tab"] { flex: 1 0 auto; min-height: 40px; padding: 8px 16px; border: 0; border-radius: var(--fmr-r-sm); background: none; color: var(--fmr-txt-2); font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .fmr .fmr-pestanas [role="tab"]:hover { color: var(--fmr-txt); }
 .fmr .fmr-pestanas [role="tab"][aria-selected="true"] { background: var(--fmr-sup); color: var(--fmr-brasa); box-shadow: var(--fmr-e1); }

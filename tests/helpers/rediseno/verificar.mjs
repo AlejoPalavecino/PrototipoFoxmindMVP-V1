@@ -24,8 +24,12 @@ try {
   for (const width of [375, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(url, { waitUntil: 'networkidle' });
+    // Con la fuente de reserva el texto es más angosto: hay que medir con las fuentes reales ya cargadas.
+    await page.evaluate(() => Promise.all([document.fonts.load("800 16px 'Nunito'"), document.fonts.load("800 16px 'Bricolage Grotesque'")]).then(() => document.fonts.ready));
+    await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(`${width} px sin desborde horizontal`, overflow <= 0, `sobra ${overflow}px`);
+    if (width === 375) check('a 375 px las pestañas se desplazan dentro de su barra', await page.locator('.fmr-pestanas').evaluate(barra => barra.scrollWidth > barra.clientWidth && barra.clientWidth <= 375));
   }
   await page.evaluate(() => document.fonts.ready);
   const css = (selector, property) => page.locator(selector).first().evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);

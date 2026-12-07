@@ -84,7 +84,7 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 | `node --test tests/rediseno-components.test.mjs` antes de implementar | 7 de 8 fallan porque no existe `apps/shared-ui/rediseno/index.ts` |
 | `node --test tests/rediseno-foundation.test.mjs tests/rediseno-components.test.mjs` | 16 pruebas, 16 pasan |
 | `node tests/helpers/rediseno/verificar.mjs` (primera corrida) | 28 de 30: dos fallas, ver «Fallos» |
-| `node tests/helpers/rediseno/verificar.mjs` | 31 de 31 comprobaciones pasan: sin desborde a 375, 1024 y 1440 px, fuente de títulos cargada, casilla y opción con teclado, pestañas con flechas, Inicio y Fin, aviso que no desplaza el contenido, pausa con foco, «Deshacer», tope de tres, cierre solo y consola sin errores |
+| `node tests/helpers/rediseno/verificar.mjs` (versión final, con las fuentes cargadas) | 32 de 32 comprobaciones pasan: sin desborde a 375, 1024 y 1440 px, fuente de títulos cargada, casilla y opción con teclado, pestañas con flechas, Inicio y Fin, aviso que no desplaza el contenido, pausa con foco, «Deshacer», tope de tres, cierre solo y consola sin errores |
 | `tsc --noEmit` sobre `apps/shared-ui/rediseno` y la galería (configuración temporal que extiende la de la web) | Sin errores, después de corregir uno |
 | `npx tsc --noEmit -p apps/web/tsconfig.json` | Sin errores |
 | `node scripts/check-frontend-architecture.mjs` y `node scripts/check-boundaries.mjs` | Pasan |
@@ -95,6 +95,7 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 
 - El chequeo de tipos encontró que la cola de avisos devolvía una lista de sólo lectura donde el estado esperaba una mutable. Se corrigió el tipo del estado. `tsc -p apps/web` no lo habría visto: sólo revisa lo que la web importa, y estos archivos todavía no tienen consumidor.
 - Primera corrida en navegador, dos fallas. Una era de la verificación: leía el color de la casilla en mitad de la transición. La otra era real: el aviso se salía del ancho a 375 px mientras entraba.
+- **Corrección después de publicar.** La verificación en navegador medía el ancho apenas terminaba la carga, todavía con la fuente de reserva, que es más angosta. Con Nunito ya cargada, la barra de pestañas ensanchaba la página 81 px a 375 px: el resultado «sin desborde» publicado en la primera versión de esta parte era falso. Se corrigió la verificación para que espere las fuentes (falló por esa causa: 30 de 32) y después la barra, con `contain: inline-size`, para que se desplace por dentro (32 de 32).
 - `npm run lint:boundaries` sigue sin correr en este equipo, por la misma dependencia faltante. ESLint queda para el trabajo `verify` del pull request.
 - La verificación en navegador no está en ninguna suite: se corre a mano. Levanta un servidor de desarrollo y tarda cerca de un minuto.
 - La galería usa botones sin estilo: el botón del rediseño no está en este corte.
