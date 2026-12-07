@@ -117,6 +117,16 @@ El 2026-12-03 el usuario pidió integrar en main todo ese trabajo (F0 a F4). El 
 
 El 2026-12-07 el usuario aprobó la maqueta de rediseño (design/foxmind-rediseno/) y autorizó commit y push a main de la maqueta, su tablero y su registro, para que sirva de referencia a quien migre la aplicación. El registro es docs/work-log/2026-12-05-root-foxmind-rediseno-maqueta.md y el tablero, odd/tasks/foxmind-rediseno-maqueta.md. No concede despliegue ni implementar la migración en apps/: cada corte de esa migración necesita su propia autorización.
 
+Ese mismo día, el 2026-12-07, el usuario aprobó el mapa de migración (docs/verification/rediseno-migracion-mapa.md) y decidió:
+
+- en las contradicciones entre la maqueta y la especificación se conservan las reglas vigentes y se ajusta el diseño;
+- la migración va pantalla por pantalla, con un pull request por corte contra main, sin merge ni despliegue por parte del agente;
+- la corrección con IA pasa a ser a pedido en un corte propio, que puede reescribir odd/tasks/grading-ai-issue-2.md sin retirarlo ni renombrarlo;
+- se quita el tope diario de IA por persona en un corte propio; el tope global sigue sin decidir;
+- los títulos usan Bricolage Grotesque y las variables de marca son las de la maqueta.
+
+Autorizó commit, push de rama y pull request del mapa, y el primer corte de código, Cimientos (variables del rediseño, componentes compartidos en apps/shared-ui/ e imágenes de Foxy), sin cambiar pantallas existentes. El registro es docs/work-log/2026-12-07-root-rediseno-migracion-mapa.md. Los demás cortes siguen necesitando su autorización. No concede push a main, merge ni despliegue.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.
