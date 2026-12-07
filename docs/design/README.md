@@ -6,6 +6,21 @@ La [maqueta de rediseño](../../design/foxmind-rediseno/README.md) del 5 de dici
 
 La [maqueta HTML interactiva](../../design/foxmind-ui-lab/01-foxmind.html) incluye el semáforo propuesto en Inicio docente y las fichas en Aula → Estudiantes. [Recorrido y reglas](../product/acompanamiento-docente-propuesta.md).
 
+## Rediseño: capa nueva (en migración)
+
+El 7 de diciembre de 2026 el usuario aprobó el [mapa de migración](../verification/rediseno-migracion-mapa.md) y autorizó los cimientos. La migración va pantalla por pantalla: hasta el corte de cierre, las pantallas migradas usan esta capa y las demás siguen con Expedición, que se describe abajo y no cambia.
+
+| Decisión | Cómo aplicarla |
+|---|---|
+| Alcance | La capa sólo alcanza a lo que está dentro de un elemento con la clase `fmr`, que la pantalla migrada pone en su raíz. No toca `:root`, `html` ni `body`. |
+| Variables | Están en [`apps/shared-ui/rediseno/tokens.css`](../../apps/shared-ui/rediseno/tokens.css), todas con prefijo `--fmr-`. Los valores son los de la maqueta: línea `#e6d9c8`, error `#a8261b`, radios de 10, 14 y 20 px, y tres niveles de elevación. Los colores de marca coinciden con `brand-tokens.css`. |
+| Tipografía | Títulos en Bricolage Grotesque, peso 800. Texto en Nunito, peso 600. La escala va de `--fmr-t-xs` a `--fmr-t-3xl` con razón 1,2. |
+| Foco | Aro lago `#1b3a52` con separación blanca sobre superficies claras. Dentro de un elemento `fmr-oscuro` (el menú), aro sol `#ffc94d`. El contorno nunca se apaga: es transparente y se vuelve visible con colores forzados. |
+| Ilustración | Siete escenas de Foxy en `apps/web/public/rediseno/`, catalogadas con su tamaño en [`assets.ts`](../../apps/shared-ui/rediseno/assets.ts). |
+| Comprobación | [`tests/rediseno-foundation.test.mjs`](../../tests/rediseno-foundation.test.mjs) verifica alcance, prefijo, paleta, contraste de texto (4,5:1) y de foco (3:1), la fuente con su licencia y las imágenes. |
+
+Una pantalla migrada no debe quedar dentro del contenedor `#foxmind-product.fm3d-theme`: las hojas anteriores ganan por especificidad ahí adentro. Ese cambio lo hace el primer corte de pantalla, no los cimientos.
+
 ## Lenguaje visual Expedición
 
 Expedición reemplaza a Brújula en el acceso, la barra lateral privada, Inicio, Mis aulas, Agenda, Notificaciones, Mi perfil, Configuración, Mi estudio y Foxy AI. La experiencia de Mi estudio y Foxy sigue la maqueta aprobada de `design/foxy-mi-estudio/` y todavía no está integrada. [Tablero del piloto](../../odd/tasks/expedition-visual.md) · [Tablero de Mis aulas](../../odd/tasks/expedition-classrooms.md) · [Tablero de Notificaciones y Perfil](../../odd/tasks/expedition-notifications-profile.md) · [Maquetas aprobadas](../../design/auth-home-refresh/expedicion.html) · [Maqueta de Mis aulas](../../design/mis-aulas/index.html) · [Tablero de Mi estudio y Foxy](../../odd/tasks/expedition-studio-foxy.md) · [Maqueta de Mi estudio y Foxy](../../design/foxy-mi-estudio/index.html)

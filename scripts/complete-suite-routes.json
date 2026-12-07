@@ -265,6 +265,7 @@
       "tests/backend-authoring-repository.test.mjs",
       "tests/brand-foundation.test.mjs",
       "tests/brand-banners.test.mjs",
+      "tests/rediseno-foundation.test.mjs",
       "tests/brand-clay-states-covers.test.mjs",
       "tests/brujula-agenda-account-complete.test.mjs",
       "tests/brujula-auth-parity.test.mjs",
