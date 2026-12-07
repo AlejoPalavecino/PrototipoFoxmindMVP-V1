@@ -12,6 +12,9 @@ const sheets = appStylesheets();
 const sheetPath = sheets.find(file => file === resolve(SHEET));
 const css = sheetPath ? readFileSync(sheetPath, 'utf8') : '';
 const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+// Todas las hojas de la capa (variables y componentes) cumplen las mismas reglas de alcance y de prefijo.
+const layer = sheets.filter(file => file.replaceAll('\\', '/').includes('/apps/shared-ui/rediseno/'))
+  .map(file => readFileSync(file, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const value = name => plain.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
 const hex = name => value(name)?.toLowerCase();
 function luminance(color) {
@@ -23,7 +26,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
 function rules(source) {
   // Selectores de primer nivel y de dentro de @media; @font-face no tiene selector.
   const found = [];
-  const body = source.replace(/@font-face\s*\{[^}]*\}/g, '').replace(/@media[^{]*\{/g, '').replace(/\}\s*\}/g, '}');
+  const body = source.replace(/@font-face\s*\{[^}]*\}/g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '').replace(/\}\s*\}/g, '}');
   for (const [, selector] of body.matchAll(/(?:^|\})\s*([^{}@]+)\{/g)) found.push(...selector.split(/,(?![^()]*\))/).map(item => item.trim()).filter(Boolean)); // no parte las comas de :is(a, b)
   return found;
 }
@@ -41,15 +44,21 @@ test('rediseño: la capa de variables está en la cascada real y no le quita el 
 });
 
 test('rediseño: ningún selector alcanza a una pantalla que no adoptó la capa', () => {
-  const selectors = rules(plain);
+  const selectors = rules(layer);
+  const frames = [...layer.matchAll(/@keyframes\s+([\w-]+)/g)].map(match => match[1]);
+  assert.deepEqual(frames.filter(name => !name.startsWith('fmr-')), [], 'las animaciones también llevan prefijo');
+  const classes = [...new Set(selectors.flatMap(selector => selector.match(/\.[a-zA-Z][\w-]*/g) ?? []))];
+  assert.deepEqual(classes.filter(name => name !== '.fmr' && !name.startsWith('.fmr-')), [], 'ninguna clase puede chocar con las hojas anteriores');
   assert.ok(selectors.length > 0, 'la hoja declara reglas');
   const outside = selectors.filter(selector => !/^(:where\(\.fmr\)|\.fmr)(?![\w-])/.test(selector));
   assert.deepEqual(outside, [], 'cada selector empieza por .fmr o :where(.fmr)');
-  assert.doesNotMatch(plain, /:root|(^|[\s,}])(html|body)\s*[{,]/, 'no toca :root, html ni body');
+  assert.doesNotMatch(layer, /:root|(^|[\s,}])(html|body)\s*[{,]/, 'no toca :root, html ni body');
 });
 
 test('rediseño: todas las variables llevan prefijo propio y ninguna existía antes', () => {
-  const declared = [...plain.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]);
+  const declared = [...layer.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]);
+  const used = [...layer.matchAll(/var\((--[\w-]+)/g)].map(match => match[1]);
+  assert.deepEqual([...new Set(used.filter(name => !declared.includes(name)))], [], 'no usa variables de otra capa ni sin declarar');
   assert.ok(declared.length >= 40, 'declara la paleta, la escala y la forma');
   assert.deepEqual(declared.filter(name => !name.startsWith('--fmr-')), []);
   const earlier = [...walk('apps/web/src'), ...walk('apps/web/styles'), ...walk('apps/shared-ui')]
@@ -84,8 +93,8 @@ test('rediseño: el foco se ve en claro, sobre el lago y con colores forzados', 
   assert.ok(contrast(hex('--fmr-foco-color-oscuro'), hex('--fmr-lago')) >= 3, 'aro de foco sobre el lago');
   assert.match(plain, /\.fmr :focus-visible\s*\{[^}]*outline:\s*2px solid transparent/, 'el contorno transparente se vuelve visible con colores forzados');
   assert.match(plain, /\.fmr \.fmr-oscuro :focus-visible\s*\{[^}]*--fmr-foco-color-oscuro/, 'las superficies oscuras usan el aro sol');
-  assert.doesNotMatch(plain, /outline:\s*(none|0)\b/, 'nunca se apaga el contorno');
-  assert.doesNotMatch(plain, /(^|\})\s*\.fmr[^{]*:focus-visible\s*\{[^}]*border-radius/, 'el foco no le cambia la forma a un control redondo');
+  assert.doesNotMatch(layer, /outline:\s*(none|0)\b/, 'nunca se apaga el contorno');
+  assert.doesNotMatch(layer, /(^|\})\s*\.fmr[^{]*:focus-visible\s*\{[^}]*border-radius/, 'el foco no le cambia la forma a un control redondo');
 });
 
 test('rediseño: los títulos usan Bricolage Grotesque servida por la app, con su licencia', () => {

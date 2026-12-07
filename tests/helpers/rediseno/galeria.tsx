@@ -1,0 +1,44 @@
+// Galería de prueba de los componentes del rediseño. No es una ruta de producción:
+// tests/helpers/rediseno/harness.mjs la copia a una aplicación descartable en .test-artifacts/.
+import { useState } from 'react';
+import { EstadoCarga, EstadoError, EstadoVacio, Marca, PanelPestana, Pestanas, ProveedorAvisos, useAvisos } from '../../../apps/shared-ui/rediseno';
+
+const tabs = [{ id: 'plan', label: 'Plan de trabajo' }, { id: 'muro', label: 'Muro' }, { id: 'biblioteca', label: 'Biblioteca' }, { id: 'ajustes', label: 'Ajustes' }];
+
+function Contenido() {
+  const avisar = useAvisos();
+  const [tab, setTab] = useState('plan');
+  const [archivada, setArchivada] = useState(false);
+  return (
+    <main style={{ display: 'grid', gap: 28, maxWidth: 880, margin: '0 auto', padding: 20 }}>
+      <h1>Componentes del rediseño</h1>
+      <section>
+        <h2>Casilla y opción</h2>
+        <Marca name="avisar">Avisarme por correo cuando haya una entrega nueva</Marca>{' '}
+        <Marca radio name="tipo" value="quiz" defaultChecked>Cuestionario</Marca>{' '}
+        <Marca radio name="tipo" value="trabajo">Trabajo práctico</Marca>
+      </section>
+      <section>
+        <h2>Pestañas</h2>
+        <Pestanas id="aula" label="Secciones del aula" tabs={tabs} value={tab} onChange={setTab} />
+        {tabs.map(item => <PanelPestana key={item.id} id="aula" tab={item.id} value={tab}><p>Contenido de {item.label}</p></PanelPestana>)}
+      </section>
+      <section>
+        <h2>Estados</h2>
+        <EstadoVacio foxy="libros" titulo="Todavía no hay actividades">Creá la primera y aparece acá.</EstadoVacio>
+        <EstadoCarga texto="Cargando tus aulas" />
+        <EstadoError titulo="No pudimos cargar tus aulas" onReintentar={() => avisar({ tipo: 'info', titulo: 'Reintentando' })}>Revisá tu conexión.</EstadoError>
+      </section>
+      <section>
+        <h2>Avisos</h2>
+        <p data-qa="estado">{archivada ? 'archivada' : 'activa'}</p>
+        <button type="button" data-qa="archivar" onClick={() => { setArchivada(true); avisar({ titulo: 'Actividad archivada', accion: { label: 'Deshacer', fn: () => setArchivada(false) }, ms: 4000 }); }}>Archivar</button>{' '}
+        <button type="button" data-qa="fallar" onClick={() => avisar({ tipo: 'error', titulo: 'No se pudo guardar', texto: 'Probá de nuevo en un momento.' })}>Fallar</button>
+      </section>
+    </main>
+  );
+}
+
+export default function Galeria() {
+  return <div className="fmr" style={{ minHeight: '100vh' }}><ProveedorAvisos><Contenido /></ProveedorAvisos></div>;
+}

@@ -33,18 +33,18 @@ Una hoja nueva, `apps/shared-ui/rediseno/tokens.css`, importada desde `product.c
 - **Verification:** tests/rediseno-foundation.test.mjs
 - **Acceptance:** La hoja está en la cascada real sin quitarle el último lugar a los banners; todo selector empieza por `.fmr`; toda variable lleva `--fmr-` y nadie más la usa; la paleta, los contrastes, el foco, la fuente con su licencia y las siete imágenes pasan la prueba; las pruebas de marca y de Expedición siguen en verde sin haberlas tocado.
 - **Scope:** ["apps/shared-ui/rediseno/tokens.css", "apps/shared-ui/rediseno/assets.ts", "tests/rediseno-foundation.test.mjs", "apps/web/src/application/shell/styles/product.css", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/design/README.md", "apps/web/public/brand/README.md", "apps/web/public/fonts/OFL-Bricolage-Grotesque.txt"]
-- **Evidence:** {"command": "npm run test:complete -- --group fast; node --test tests/rediseno-foundation.test.mjs; npx tsc --noEmit -p apps/web/tsconfig.json; npm run web:build", "result": "Fast tests: 3455 passed, 0 failed, 0 skipped; rediseno-foundation 8 pass (RED previo: la hoja no estaba en la cascada); tsc sin errores; web:build compila y el CSS conserva :where(.fmr); repetido tras corregir el radio del foco: mismo resultado", "candidate": "sha256:e03c701f20b0adf002503c73660a0168d7834c4eb189e37e803f8294bf5fed5c"}
+- **Evidence:** {"command": "npm run test:complete -- --group fast; node --test tests/rediseno-foundation.test.mjs; npx tsc --noEmit -p apps/web/tsconfig.json; npm run web:build", "result": "Fast tests: 3455 passed, 0 failed, 0 skipped; rediseno-foundation 8 pass (RED previo: la hoja no estaba en la cascada); tsc sin errores; web:build compila y el CSS conserva :where(.fmr); repetido tras corregir el radio del foco: mismo resultado; repetido con la parte 1b, que amplía la prueba a todas las hojas de la capa: Fast tests 3463 passed, 0 failed", "candidate": "sha256:12363bb028fd9ac5f25a79cf96617dbea972e4d32db703ff8dc087617e302228"}
 - **Blocker:** none
 
 ### TASK-002 — Casilla y opción, pestañas, estados y aviso con «Deshacer»
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
-- **Verification:** tests/rediseno-components.test.mjs
+- **Verification:** tests/rediseno-components.test.mjs, tests/helpers/rediseno/verificar.mjs
 - **Acceptance:** Cada componente expone su rol y sus atributos ARIA en el HTML que genera; el movimiento con flechas, Inicio y Fin de las pestañas y la cola de avisos (tres como máximo, pausa con el puntero y con el foco, «Deshacer» ejecuta y cierra) pasan como funciones puras; las hojas de los componentes sólo tienen selectores bajo `.fmr` y variables `--fmr-`; en la galería del arnés sintético, a 375, 1024 y 1440 px, no hay desborde horizontal y Tab, flechas, Espacio y Escape hacen lo que dice cada patrón; ninguna pantalla existente los importa.
-- **Scope:** ["tests/rediseno-components.test.mjs"]
-- **Evidence:** none
+- **Scope:** ["tests/rediseno-components.test.mjs", "apps/shared-ui/rediseno/Avisos.tsx", "apps/shared-ui/rediseno/controles.tsx", "apps/shared-ui/rediseno/teclado.ts", "apps/shared-ui/rediseno/index.ts", "apps/shared-ui/rediseno/componentes.css", "tests/helpers/rediseno/galeria.tsx", "tests/helpers/rediseno/harness.mjs", "tests/helpers/rediseno/verificar.mjs"]
+- **Evidence:** {"command": "npm run test:complete -- --group fast; node tests/helpers/rediseno/verificar.mjs; tsc --noEmit sobre apps/shared-ui/rediseno y la galeria", "result": "Fast tests: 3463 passed, 0 failed, 0 skipped; rediseno-components 8 pass (RED previo: no existia index.ts); navegador: 31 de 31 comprobaciones a 375, 1024 y 1440 px y con teclado; tsc sin errores", "candidate": "sha256:3f485020755d88979eb2266f3ecd912bfaf63d8da3abc8b06f553df58349f37b"}
 - **Blocker:** none
 
 ### TASK-003 — Panel lateral, menú, desplegable y zona para subir archivos

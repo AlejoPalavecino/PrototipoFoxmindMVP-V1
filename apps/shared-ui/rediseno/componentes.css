@@ -1,0 +1,59 @@
+/* FoxMind · rediseño. Componentes compartidos, tomados de design/foxmind-rediseno/css/ui.css.
+   Mismas reglas que tokens.css: todo cuelga de .fmr y sólo usa variables --fmr-. */
+
+.fmr .fmr-solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fmr .fmr-enlace { padding: 0; border: 0; background: none; color: var(--fmr-brasa); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Casilla y opción */
+.fmr .fmr-marca { position: relative; display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 700; }
+.fmr .fmr-marca input { position: absolute; inset: 0 auto auto 0; width: 20px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+.fmr .fmr-marca-caja { display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: 6px; background: var(--fmr-sup); transition: background-color .12s, border-color .12s; }
+.fmr .fmr-marca-caja svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .18s var(--fmr-suave); }
+.fmr .fmr-marca-radio .fmr-marca-caja { border-radius: 50%; }
+.fmr .fmr-marca-radio .fmr-marca-caja::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; transform: scale(0); transition: transform .15s var(--fmr-suave); }
+.fmr .fmr-marca input:checked + .fmr-marca-caja { border-color: var(--fmr-brasa); background: var(--fmr-brasa); }
+.fmr .fmr-marca input:checked + .fmr-marca-caja svg { stroke-dashoffset: 0; }
+.fmr .fmr-marca input:checked + .fmr-marca-caja::after { transform: scale(1); }
+.fmr .fmr-marca input:focus-visible + .fmr-marca-caja { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
+.fmr .fmr-marca input:disabled ~ * { opacity: .55; cursor: not-allowed; }
+
+/* Pestañas */
+.fmr .fmr-pestanas { display: flex; gap: 4px; max-width: 100%; padding: 4px; overflow-x: auto; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-pestanas [role="tab"] { flex: 1 0 auto; min-height: 40px; padding: 8px 16px; border: 0; border-radius: var(--fmr-r-sm); background: none; color: var(--fmr-txt-2); font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.fmr .fmr-pestanas [role="tab"]:hover { color: var(--fmr-txt); }
+.fmr .fmr-pestanas [role="tab"][aria-selected="true"] { background: var(--fmr-sup); color: var(--fmr-brasa); box-shadow: var(--fmr-e1); }
+.fmr .fmr-pestanas [role="tab"]:focus-visible { box-shadow: var(--fmr-foco); }
+
+/* Vacío, carga y error */
+.fmr .fmr-estado { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: center; padding: 8px 4px; }
+.fmr .fmr-estado img { width: 110px; height: auto; }
+.fmr .fmr-estado h3 { margin-bottom: 4px; }
+.fmr .fmr-estado p { max-width: 46ch; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estado p + * { margin-top: 12px; }
+.fmr .fmr-estado-error { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); }
+.fmr .fmr-estado-error h3 { color: var(--fmr-error); }
+.fmr .fmr-carga { display: grid; gap: 10px; }
+.fmr .fmr-carga i { height: 56px; border-radius: var(--fmr-r-md); background: linear-gradient(90deg, var(--fmr-hundido) 25%, var(--fmr-hundido-2) 50%, var(--fmr-hundido) 75%) 0 0 / 300% 100%; animation: fmr-brilla 1.4s linear infinite; }
+@keyframes fmr-brilla { to { background-position: -300% 0; } }
+
+/* Avisos: flotan sobre el contenido y no lo desplazan */
+.fmr .fmr-avisos { position: fixed; z-index: 100; top: 18px; right: 18px; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 36px)); pointer-events: none; }
+.fmr .fmr-aviso { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 13px 12px 13px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-noche); color: var(--fmr-crema); box-shadow: var(--fmr-e2); pointer-events: auto; animation: fmr-entra-aviso .28s var(--fmr-suave); }
+.fmr .fmr-aviso strong { display: block; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-aviso p { color: #C6CFDB; font-size: var(--fmr-t-sm); }
+.fmr .fmr-aviso svg { width: 16px; height: 16px; }
+.fmr .fmr-aviso-sello { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fmr-pino); color: #fff; }
+.fmr .fmr-aviso-error .fmr-aviso-sello { background: var(--fmr-error); }
+.fmr .fmr-aviso-info .fmr-aviso-sello { background: var(--fmr-lago-2); }
+.fmr .fmr-aviso button { border: 0; background: none; font: inherit; cursor: pointer; }
+.fmr .fmr-aviso-accion { margin-top: 4px; padding: 0; color: var(--fmr-sol); font-size: var(--fmr-t-sm); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.fmr .fmr-aviso-cerrar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: #C6CFDB; }
+.fmr .fmr-aviso-cerrar:hover { color: #fff; }
+.fmr .fmr-aviso :focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
+@keyframes fmr-entra-aviso { from { opacity: 0; transform: translateX(24px); } }
+@keyframes fmr-sube-aviso { from { opacity: 0; transform: translateY(12px); } }
+/* En pantallas angostas entra desde abajo: de costado se saldría del ancho. */
+@media (max-width: 860px) {
+  .fmr .fmr-avisos { top: auto; right: 50%; bottom: 18px; transform: translateX(50%); }
+  .fmr .fmr-aviso { animation-name: fmr-sube-aviso; }
+}

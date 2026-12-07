@@ -56,6 +56,55 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 - La fuente incluye sólo el subconjunto latino, que cubre el español.
 - Implementado y verificado localmente. No integrado en `main` ni desplegado. La publicación de la rama y su pull request se informan en la conversación.
 
+## Parte 1b · Casilla y opción, pestañas, estados y avisos
+
+- **Rama:** `claude/rediseno-cimientos-componentes`, apilada sobre la de la parte 1a.
+
+### Qué se hizo
+
+- `apps/shared-ui/rediseno/teclado.ts`: movimiento con flechas, Inicio y Fin, y búsqueda por primera letra. Lo van a compartir pestañas, menú y desplegable.
+- `apps/shared-ui/rediseno/controles.tsx`: `Marca` (casilla y opción sobre el control nativo), `Pestanas` y `PanelPestana`, `EstadoVacio`, `EstadoCarga` y `EstadoError`.
+- `apps/shared-ui/rediseno/Avisos.tsx`: `ProveedorAvisos`, `useAvisos` y `Aviso`, con la cola como funciones puras.
+- `apps/shared-ui/rediseno/componentes.css`, importada después de `tokens.css`, y `index.ts` como entrada propia.
+- `tests/rediseno-components.test.mjs` (8 pruebas, grupo `fast`). La prueba de la parte 1a ahora revisa todas las hojas de la capa y suma tres reglas: clases y animaciones con prefijo `fmr-`, y ninguna variable de otra capa.
+- `tests/helpers/rediseno/`: galería, arnés y verificación en navegador.
+
+### Decisiones técnicas
+
+- **Estilos globales con prefijo, no módulos CSS.** Un módulo volvería local la clase `fmr` y obligaría a escribir `:global` en cada regla. Además el cargador de pruebas reemplaza los módulos por un objeto vacío. Con clases `fmr-` la hoja se prueba dentro de la cascada real.
+- **Los avisos se dibujan en su lugar.** La maqueta los cuelga de `body`; ahí no llegan las variables ni el aro de foco.
+- **El aviso se pausa también con el foco.** En la maqueta sólo se pausaba con el puntero y «Deshacer» podía cerrarse antes de llegar con el teclado.
+- **En pantallas angostas el aviso entra desde abajo.** De costado se salía 6 px del ancho durante la entrada; lo encontró la verificación en navegador.
+- **Pestañas con activación automática:** la flecha mueve el foco y elige. Sólo la pestaña activa recibe el Tab.
+
+### Evidencia
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test tests/rediseno-components.test.mjs` antes de implementar | 7 de 8 fallan porque no existe `apps/shared-ui/rediseno/index.ts` |
+| `node --test tests/rediseno-foundation.test.mjs tests/rediseno-components.test.mjs` | 16 pruebas, 16 pasan |
+| `node tests/helpers/rediseno/verificar.mjs` (primera corrida) | 28 de 30: dos fallas, ver «Fallos» |
+| `node tests/helpers/rediseno/verificar.mjs` | 31 de 31 comprobaciones pasan: sin desborde a 375, 1024 y 1440 px, fuente de títulos cargada, casilla y opción con teclado, pestañas con flechas, Inicio y Fin, aviso que no desplaza el contenido, pausa con foco, «Deshacer», tope de tres, cierre solo y consola sin errores |
+| `tsc --noEmit` sobre `apps/shared-ui/rediseno` y la galería (configuración temporal que extiende la de la web) | Sin errores, después de corregir uno |
+| `npx tsc --noEmit -p apps/web/tsconfig.json` | Sin errores |
+| `node scripts/check-frontend-architecture.mjs` y `node scripts/check-boundaries.mjs` | Pasan |
+| `npm run test:complete -- --group fast` | `Fast tests: 3463 passed, 0 failed, 0 skipped` |
+| `npm run docs:check` | `Checked 272 files and 1415 links; 0 issues.` |
+
+### Fallos y omisiones
+
+- El chequeo de tipos encontró que la cola de avisos devolvía una lista de sólo lectura donde el estado esperaba una mutable. Se corrigió el tipo del estado. `tsc -p apps/web` no lo habría visto: sólo revisa lo que la web importa, y estos archivos todavía no tienen consumidor.
+- Primera corrida en navegador, dos fallas. Una era de la verificación: leía el color de la casilla en mitad de la transición. La otra era real: el aviso se salía del ancho a 375 px mientras entraba.
+- `npm run lint:boundaries` sigue sin correr en este equipo, por la misma dependencia faltante. ESLint queda para el trabajo `verify` del pull request.
+- La verificación en navegador no está en ninguna suite: se corre a mano. Levanta un servidor de desarrollo y tarda cerca de un minuto.
+- La galería usa botones sin estilo: el botón del rediseño no está en este corte.
+
+### Límites
+
+- Ninguna pantalla usa todavía estos componentes. La evidencia de uso real, con ambos roles, llega con el primer corte de pantalla.
+- No se probó con un lector de pantalla; se comprobaron roles, nombres y foco.
+- Implementado y verificado localmente. No integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 1b: componentes compartidos del rediseño (TASK-002 del tablero), con pruebas primero, en su propio pull request.
+Parte 1c: panel lateral, menú, desplegable y zona para subir archivos (TASK-003 del tablero), en su propio pull request. Falta definir en qué corte entra el botón del rediseño.
