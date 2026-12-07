@@ -13,12 +13,13 @@ export const accountContent: Record<AccountView, { title: string; description: s
   settings: { title: 'Configuración de la cuenta', description: 'Administrá tu contraseña y el acceso a tu cuenta.' },
 };
 
-/** Decorative Expedición scene per entry view: painted landscape and the guide's line. */
-export const accountScene: Record<AccountEntryView, { scene: 'sunset' | 'river'; guide: string }> = {
-  'sign-in': { scene: 'sunset', guide: '¡Qué bueno verte de nuevo!' },
-  register: { scene: 'river', guide: '¡Arranquemos! Vamos de a un paso.' },
-  'verify-email': { scene: 'river', guide: 'Ya casi. Falta confirmar tu correo.' },
-  'forgot-password': { scene: 'sunset', guide: 'Tranqui, lo resolvemos juntos.' },
-  'recover-password': { scene: 'sunset', guide: 'Elegí una contraseña nueva y seguimos.' },
-  'cancel-account-deletion': { scene: 'river', guide: 'Si cambiaste de idea, lo deshacemos.' },
+/** Columna de Foxy de cada pantalla de acceso: la escena y su mensaje. `welcome` es la verificación ya confirmada. */
+export const accountSide: Record<AccountEntryView | 'welcome', { foxy: 'celu' | 'pensando' | 'puf' | 'sillon' | 'warm'; lema: string; texto: string }> = {
+  'sign-in': { foxy: 'sillon', lema: 'Tus aulas y tu estudio te están esperando.', texto: 'Entrá para seguir donde dejaste.' },
+  register: { foxy: 'warm', lema: 'Un lugar para enseñar y otro para estudiar.', texto: 'Las aulas las arma cada docente. Las carpetas de estudio son de cada estudiante, y privadas.' },
+  'verify-email': { foxy: 'celu', lema: 'Un paso más y ya entrás.', texto: 'Confirmamos tu correo para que nadie más pueda usar tu cuenta.' },
+  welcome: { foxy: 'puf', lema: 'Ya sos parte de FoxMind.', texto: 'Podés empezar ahora o volver cuando quieras: tu cuenta queda guardada.' },
+  'forgot-password': { foxy: 'pensando', lema: 'Recuperar el acceso lleva un minuto.', texto: 'Te mandamos un enlace a tu correo para que elijas una contraseña nueva.' },
+  'recover-password': { foxy: 'pensando', lema: 'Elegí una contraseña nueva y seguimos.', texto: 'Cuando la cambies, las sesiones abiertas se cierran.' },
+  'cancel-account-deletion': { foxy: 'sillon', lema: 'Tu cuenta te sigue esperando.', texto: 'Si cancelás el pedido, todo queda como estaba.' },
 };

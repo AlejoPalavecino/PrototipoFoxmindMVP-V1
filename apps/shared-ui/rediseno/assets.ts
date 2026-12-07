@@ -1,6 +1,6 @@
 // Escenas clay de Foxy del rediseño, copiadas sin cambios de design/foxmind-rediseno/assets/img/.
 // Cada una declara su tamaño para reservar el lugar antes de cargar.
-export type RediseñoFoxyKey = 'celu' | 'exito' | 'libros' | 'pensando' | 'pizarron' | 'puf' | 'sillon';
+export type RediseñoFoxyKey = 'celu' | 'exito' | 'libros' | 'pensando' | 'pizarron' | 'puf' | 'sillon' | 'warm';
 export type RediseñoAsset = { src: string; width: number; height: number };
 
 export const rediseñoFoxy: Record<RediseñoFoxyKey, RediseñoAsset> = {
@@ -11,6 +11,7 @@ export const rediseñoFoxy: Record<RediseñoFoxyKey, RediseñoAsset> = {
   pizarron: { src: '/rediseno/foxy-pizarron.webp', width: 560, height: 468 },
   puf: { src: '/rediseno/foxy-puf.webp', width: 560, height: 553 },
   sillon: { src: '/rediseno/foxy-sillon.webp', width: 475, height: 560 },
+  warm: { src: '/rediseno/foxy-warm.webp', width: 560, height: 560 },
 };
 
 // Clase que activa la capa del rediseño. La pantalla migrada la pone en su raíz.

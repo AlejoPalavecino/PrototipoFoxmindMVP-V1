@@ -78,11 +78,13 @@ test('marca: el acceso usa el logo horizontal oficial sobre claro y su versión 
   assert.match(render(FoxmindBrand, { variant: 'mark' }), /src="\/brand\/foxy-mark-256\.webp"/);
 });
 
-test('marca: el acceso Expedición muestra el logo horizontal oficial, no un wordmark escrito', () => {
-  const source = readFileSync('apps/web/src/screens/identity-screen.tsx', 'utf8');
-  const brand = source.match(/<Link className="xp-auth-brand"[^>]*>([\s\S]*?)<\/Link>/)[1];
-  assert.match(brand, /<img src="\/brand\/foxmind-logo-horizontal\.webp" alt="FoxMind"/);
+test('marca: el acceso del rediseño muestra la marca de Foxy y el wordmark oficial, no un texto escrito', () => {
+  const source = readFileSync('apps/web/src/features/identity/authentication/access-frame.tsx', 'utf8');
+  const brand = source.match(/<Link className=[^>]*href="\/sign-in">([\s\S]*?)<\/Link>/)[1];
+  assert.match(brand, /<img src="\/brand\/foxy-mark-128\.webp" alt=""/);
+  assert.match(brand, /<img src=\{`\/brand\/\$\{wordmark\}\.svg`\} alt="FoxMind"/);
   assert.doesNotMatch(brand, /foxy-logotipo-redondo|>FoxMind</);
+  for (const file of ['wordmark.svg', 'wordmark-crema.svg']) assert.ok(existsSync(`apps/web/public/brand/${file}`), file);
 });
 
 test('marca: la pestaña del navegador usa los favicons de la guía', () => {

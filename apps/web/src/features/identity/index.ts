@@ -1,10 +1,11 @@
 export { AccountError, createAccountClient, validateAccountFields } from './api/account-client';
 export type { AccountSession, AccountUser } from './api/account-client';
-export { accountContent, accountScene, proofViews } from './model/account-view';
+export { accountContent, accountSide, proofViews } from './model/account-view';
 export type { AccountView, AccountEntryView } from './model/account-view';
 export type { AccountSubmit } from './model/form-types';
 export { AccountField } from './controls/account-field';
 export { AccountFlowForms } from './authentication/account-flow-forms';
+export { AccessFrame } from './authentication/access-frame';
 export { AccountProfile } from './profile/account-profile';
 export { AccountSettings } from './settings/account-settings';
 export { default as accountSurface } from './controls/account-surface.module.css';

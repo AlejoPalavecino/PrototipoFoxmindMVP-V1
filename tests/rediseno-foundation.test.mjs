@@ -12,8 +12,10 @@ const sheets = appStylesheets();
 const sheetPath = sheets.find(file => file === resolve(SHEET));
 const css = sheetPath ? readFileSync(sheetPath, 'utf8') : '';
 const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-// Todas las hojas de la capa (variables y componentes) cumplen las mismas reglas de alcance y de prefijo.
-const layer = sheets.filter(file => file.replaceAll('\\', '/').includes('/apps/shared-ui/rediseno/'))
+// Todas las hojas de la capa cumplen las mismas reglas de alcance y de prefijo: las compartidas (variables y componentes)
+// y las de cada pantalla migrada, que viven en una carpeta `rediseno` dentro de los estilos de su funcionalidad.
+const layerFiles = sheets.map(file => file.replaceAll('\\', '/')).filter(file => file.includes('/rediseno/'));
+const layer = layerFiles
   .map(file => readFileSync(file, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const value = name => plain.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
 const hex = name => value(name)?.toLowerCase();
@@ -41,6 +43,7 @@ function* walk(dir) {
 test('rediseño: la capa de variables está en la cascada real y no le quita el último lugar a los banners', () => {
   assert.ok(sheetPath, `${SHEET} debe importarse desde product.css`);
   assert.ok(sheets.at(-1).endsWith('brand-banners.css'), 'brand-banners.css sigue cargando última');
+  assert.ok(layerFiles.some(file => file.endsWith('/features/identity/styles/rediseno/acceso.css')), 'la hoja de acceso entra en las reglas de la capa');
 });
 
 test('rediseño: ningún selector alcanza a una pantalla que no adoptó la capa', () => {
@@ -63,7 +66,7 @@ test('rediseño: todas las variables llevan prefijo propio y ninguna existía an
   assert.deepEqual(declared.filter(name => !name.startsWith('--fmr-')), []);
   const earlier = [...walk('apps/web/src'), ...walk('apps/web/styles'), ...walk('apps/shared-ui')]
     .filter(path => /--fmr-/.test(readFileSync(path, 'utf8')));
-  assert.deepEqual(earlier, [], 'nadie fuera de apps/shared-ui/rediseno usa todavía --fmr-*');
+  assert.deepEqual(earlier, [], 'nadie fuera de una carpeta rediseno usa --fmr-*');
 });
 
 test('rediseño: la paleta es la de la maqueta aprobada y coincide con la guía de marca', () => {
@@ -111,7 +114,7 @@ test('rediseño: los títulos usan Bricolage Grotesque servida por la app, con s
 
 test('rediseño: las escenas de Foxy que usa la maqueta existen en la app', () => {
   const { rediseñoFoxy } = loadTsModule('apps/shared-ui/rediseno/assets.ts');
-  assert.deepEqual(Object.keys(rediseñoFoxy).sort(), ['celu', 'exito', 'libros', 'pensando', 'pizarron', 'puf', 'sillon']);
+  assert.deepEqual(Object.keys(rediseñoFoxy).sort(), ['celu', 'exito', 'libros', 'pensando', 'pizarron', 'puf', 'sillon', 'warm']);
   for (const [name, asset] of Object.entries(rediseñoFoxy)) {
     assert.match(asset.src, /^\/rediseno\/foxy-[a-z]+\.webp$/, name);
     assert.ok(existsSync(join('apps/web/public', asset.src)), `${asset.src} existe`);

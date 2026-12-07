@@ -84,7 +84,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
     try {
       await t.test('register and unverified sign-in use real session gates', async () => {
         await page.goto(`${origin}/register`);
-        await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+        await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
         await fill(page, { Nombre: 'Ada', Apellido: 'Learner', 'Correo electrónico': email, 'Contraseña': original });
         await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo de verificación');
         assert.deepEqual(await state(page), { authenticated: false });
@@ -158,7 +158,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('expired verification and recovery links reject without changing credentials', async () => {
         await logout(page); await page.waitForURL('**/sign-in');
         const expiredEmail = `Expired${Date.now()}@example.test`;
-        await page.goto(`${origin}/register`); await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+        await page.goto(`${origin}/register`); await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
         await fill(page, { Nombre: 'Expiry', Apellido: 'Learner', 'Correo electrónico': expiredEmail, 'Contraseña': original });
         await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo');
         const [verify] = await capture(inbox, expiredEmail, 'verify-email');
@@ -191,7 +191,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         for (const mailbox of [`"Quoted Learner ${Date.now()}"@example.test`, `Élève${Date.now()}@bücher.example`]) {
           await logout(page); await page.waitForURL('**/sign-in');
           await page.goto(`${origin}/register`);
-          await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+          await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
           await fill(page, { Nombre: 'Élève', Apellido: 'Learner', 'Correo electrónico': mailbox, 'Contraseña': original });
           await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo');
           await capture(inbox, mailbox, 'verify-email');
@@ -203,15 +203,15 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         await logout(page); await page.waitForURL('**/sign-in');
         for (const width of [320, 375, 1280]) {
           await page.setViewportSize({ width, height: 900 }); await page.goto(`${origin}/register`); await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor();
-          await page.getByRole('button', { name: 'Continuar', exact: true }).waitFor({ state: 'visible' });
+          await page.getByRole('button', { name: 'Crear cuenta', exact: true }).waitFor({ state: 'visible' });
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
           await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement !== document.body));
           await page.screenshot({ path: `.test-artifacts/p3-register-${width}.png`, fullPage: true });
         }
         await page.route('**/api/v1/auth/session', route => route.abort()); await page.reload(); await visible(page, 'No se pudo comprobar tu sesión');
         await page.unroute('**/api/v1/auth/session'); await submit(page, 'Volver a intentar');
-        // Registration opens on the role stop, so the recovered form shows Continuar; Crear cuenta waits on the data stop.
-        await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor(); await page.getByRole('button', { name: 'Continuar', exact: true }).waitFor({ state: 'visible' });
+        // Registration is a single screen, so the recovered form shows Crear cuenta right away.
+        await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor(); await page.getByRole('button', { name: 'Crear cuenta', exact: true }).waitFor({ state: 'visible' });
         assert.equal((await state(page)).authenticated, false);
         assert.equal(external.length, 0, 'account documents fetch no third-party resources');
         assert.deepEqual(errors, [], 'no browser runtime exception');

@@ -287,7 +287,6 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           });
           await page.goto(`${origin}/register`);
           await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
-          await page.getByRole('button', { name: 'Continuar', exact: true }).click();
           await page.getByLabel('Nombre', { exact: true }).fill('Alumno');
           await page.getByLabel('Apellido', { exact: true }).fill('Prueba');
           await page.getByLabel('Correo electrónico', { exact: true }).fill('"Alumno prueba"@mañana.test');
@@ -297,7 +296,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await page.getByRole('heading', { name: 'Revisá tu correo', exact: true }).waitFor();
           assert.equal(await page.getByText(/Vas a poder volver a intentar en/).count(), 0);
           assert.equal(registerCalls, 1);
-          await page.locator('.after-form').getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
+          await page.locator('.fmr-acceso-otro').getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
           await page.waitForURL('**/sign-in');
           await page.getByLabel('Correo electrónico', { exact: true }).waitFor();
           await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);

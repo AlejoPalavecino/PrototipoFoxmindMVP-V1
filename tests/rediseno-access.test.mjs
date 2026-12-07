@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { appStylesheets } from './helpers/global-style-fixture.mjs';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
+
+// Corte 2 del rediseño, Acceso (odd/tasks/rediseno-acceso.md). Cambia cómo se ven las pantallas de entrada;
+// las rutas, los campos, los textos de los botones y las reglas de la cuenta son los vigentes.
+const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
+const router = pathname => ({ 'next/router': { useRouter: () => ({ pathname, isReady: true, query: {}, push: async () => true, events: { on() {}, off() {} } }) } });
+const screen = () => loadTsModule('apps/web/src/screens/identity-screen.tsx', { stubs: router('/sign-in') }).AccountScreen;
+const forms = () => loadTsModule('apps/web/src/features/identity/authentication/account-flow-forms.tsx').AccountFlowForms;
+const textOf = node => node == null || typeof node === 'boolean' ? '' : typeof node === 'string' || typeof node === 'number' ? String(node)
+  : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.props?.children);
+const ENTRY = ['sign-in', 'register', 'verify-email', 'forgot-password', 'recover-password', 'cancel-account-deletion'];
+const user = { id: 'u', firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test', emailVerified: false, accountRole: 'student' };
+const base = { session: { authenticated: false }, verified: false, classroomNext: null, nextAccountHref: target => `/${target}?next=%2Fagenda`,
+  locked: false, busy: false, hasToken: false, submit: () => () => {}, signOut: null, load: async () => {}, action: async () => {} };
+const names = html => [...html.matchAll(/<input[^>]* name="([^"]+)"/g)].map(match => match[1]).sort();
+
+test('armazón: las rutas de acceso salen del tema anterior y el resto de la app no cambia', () => {
+  const shell = pathname => render(loadTsModule('apps/web/src/application/shell/ApplicationShell.tsx', { stubs: router(pathname) }).ApplicationShell, { children: 'x' });
+  for (const path of ['/', ...ENTRY.map(view => `/${view}`)]) assert.equal(shell(path), '<div class="fmr">x</div>', path);
+  for (const path of ['/profile', '/settings', '/inicio', '/mis-aulas/[classroomId]'])
+    assert.equal(shell(path), '<div id="foxmind-product" class="fm3d-theme">x</div>', path);
+});
+
+for (const view of ENTRY) test(`acceso ${view}: marco nuevo con el título, la región y el salto al contenido vigentes`, () => {
+  const { accountContent } = loadTsModule('apps/web/src/features/identity/model/account-view.ts');
+  const html = render(screen(), { view });
+  const title = accountContent[view].title;
+  assert.match(html, /<a class="skip-link" href="#main">/);
+  assert.match(html, /<div class="fmr-acceso">/);
+  assert.match(html, new RegExp(`<main id="main"[^>]*>[\\s\\S]*<section class="fmr-acceso-caja" aria-label="${title}" aria-busy="true"><h1>${title}</h1>`));
+  assert.match(html, /<aside class="fmr-acceso-lado fmr-oscuro">/);
+  assert.equal((html.match(/<a class="fmr-acceso-logo[^"]*" href="\/sign-in">/g) ?? []).length, 2, 'el logo vuelve a iniciar sesión, en la columna y en el celular');
+  assert.match(html, /<img class="fmr-acceso-foxy" src="\/rediseno\/foxy-[a-z]+\.webp" alt=""/);
+  assert.match(html, /role="status"[^>]*>Cargando tu cuenta…/);
+  assert.equal((html.match(/<h1/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /xp-auth|entry-page|data-scene|foxy-saludo|fm3d|button-primary/);
+});
+
+test('perfil y configuración conservan su diseño hasta su corte', () => {
+  for (const view of ['profile', 'settings']) {
+    const html = render(screen(), { view });
+    assert.match(html, /class="entry-page [^"]*parity-account"/);
+    assert.doesNotMatch(html, /fmr-/);
+  }
+});
+
+test('iniciar sesión: mismos campos y enlaces, con los controles del rediseño', () => {
+  const html = render(forms(), { ...base, view: 'sign-in' });
+  assert.deepEqual(names(html), ['email', 'password']);
+  assert.match(html, /<form noValidate=""><fieldset>/);
+  assert.match(html, /<label for="email">Correo electrónico<\/label><input[^>]*autoComplete="username"[^>]*id="email" class="fmr-entrada"/);
+  assert.match(html, /<label for="password">Contraseña<\/label>[\s\S]*autoComplete="current-password"[\s\S]*aria-label="Mostrar contraseña"/);
+  assert.match(html, /<a class="fmr-enlace" href="\/forgot-password">Olvidé mi contraseña<\/a>/);
+  assert.match(html, /<button type="submit" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">Iniciar sesión/);
+  assert.match(html, /¿Todavía no tenés cuenta\? <a class="fmr-enlace" href="\/register\?next=%2Fagenda">Crear cuenta<\/a>/);
+  assert.doesNotMatch(html, /Recordarme/, 'AC-3 sigue abierta: no hay sesión recordada');
+  const open = render(forms(), { ...base, view: 'sign-in', session: { authenticated: true, user }, user, busy: true, locked: true });
+  assert.match(open, /Ya tenés una sesión abierta\. <a class="fmr-enlace" href="\/verify-email\?next=%2Fagenda">Continuar con mi cuenta<\/a>/);
+  assert.match(open, /<fieldset disabled="">[\s\S]*aria-busy="true">Iniciando sesión…/);
+});
+
+function registerView(overrides = {}) {
+  const { RegisterForm } = loadTsModule('apps/web/src/features/identity/authentication/register-form.tsx');
+  const calls = [];
+  const props = { locked: false, busy: false, message: undefined, nextAccountHref: target => `/${target}`,
+    submit: (path, success) => event => { calls.push({ path, success, event }); }, ...overrides };
+  return { view: hookView(RegisterForm, props), props, calls };
+}
+const roleControl = tree => descendants(tree, node => node.props?.name === 'accountRole')[0];
+const event = fields => ({ preventDefault() { this.prevented = true; }, currentTarget: { fields, querySelectorAll: () => [] } });
+
+test('registro: una sola pantalla con el rol, los dos nombres, el correo y la contraseña', () => {
+  const html = render(forms(), { ...base, view: 'register' });
+  assert.deepEqual(names(html), ['accountRole', 'accountRole', 'email', 'firstName', 'lastName', 'password']);
+  assert.doesNotMatch(html, /Continuar|Volver|xp-|checked=""/, 'no hay pasos intermedios ni rol elegido de antemano');
+  for (const [value, label] of [['teacher', 'Docente'], ['student', 'Estudiante']])
+    assert.match(html, new RegExp(`<input type="radio" id="account-role-${value}" aria-label="${label}" aria-describedby="account-role-${value}-desc" name="accountRole" value="${value}"/>`));
+  assert.match(html, /<legend>¿Cómo vas a usar FoxMind\?<\/legend>/);
+  assert.match(html, /No vas a poder cambiar el rol después\./);
+  assert.match(html, /id="password-ayuda">Entre 16 y 128 caracteres\. Podés usar espacios y cualquier idioma\./);
+  assert.match(html, /autoComplete="given-name"[\s\S]*autoComplete="family-name"[\s\S]*autoComplete="email"[\s\S]*autoComplete="new-password"/);
+  assert.match(html, /<button type="submit" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">Crear cuenta<\/button>/);
+  assert.match(html, /¿Ya tenés cuenta\? <a class="fmr-enlace" href="\/sign-in\?next=%2Fagenda">Iniciar sesión<\/a>/);
+  assert.doesNotMatch(html, /13 años|términos|privacidad|Alumno/i, 'AC-5 y AC-6 siguen abiertas');
+});
+
+test('registro: sin rol no envía y avisa; con rol usa el envío vigente y muestra «Revisá tu correo»', async () => {
+  const { view, props, calls } = registerView();
+  const previous = globalThis.FormData;
+  globalThis.FormData = class { constructor(form) { return Object.entries(form.fields); } };
+  try {
+    await view.flush();
+    const form = () => descendants(view.tree, node => node.type === 'form')[0];
+    const blocked = event({});
+    form().props.onSubmit(blocked); await view.flush();
+    assert.equal(calls.length, 0); assert.equal(blocked.prevented, true);
+    assert.match(textOf(descendants(view.tree, node => node.props?.role === 'alert')[0]), /Elegí si tu cuenta es docente o estudiante/);
+
+    roleControl(view.tree).props.onChange('teacher'); await view.flush();
+    assert.equal(roleControl(view.tree).props.value, 'teacher');
+    assert.equal(descendants(view.tree, node => node.props?.role === 'alert').length, 0);
+    props.message = { error: false, text: 'Si los datos son válidos para crear una cuenta, vas a recibir un correo de verificación.' };
+    form().props.onSubmit(event({ accountRole: 'teacher', firstName: 'Ada', lastName: 'Lovelace', email: ' ada@example.test ', password: 'una contraseña larga de prueba' })); await view.flush();
+    assert.deepEqual(calls.map(call => call.path), ['/auth/register']);
+    const sent = textOf(view.tree);
+    assert.match(sent, /Revisá tu correo/); assert.match(sent, /ada@example\.test/); assert.match(sent, /vas a recibir un correo de verificación/);
+    assert.equal(descendants(view.tree, node => node.type === 'form').length, 0, 'el formulario se reemplaza por el aviso');
+    assert.equal(descendants(view.tree, node => node.props?.id === 'register-sent-title')[0].props.tabIndex, -1, 'el título nuevo recibe el foco');
+  } finally { globalThis.FormData = previous; view.close(); }
+});
+
+test('verificación: los cuatro estados conservan sus textos, botones y destinos', () => {
+  const Forms = forms(), view = 'verify-email';
+  const token = render(Forms, { ...base, view, hasToken: true });
+  assert.match(token, /<h2>Confirmá tu dirección<\/h2>[\s\S]*<button type="submit" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">Confirmar verificación<\/button>/);
+  const pending = render(Forms, { ...base, view, session: { authenticated: true, user }, user, signOut: React.createElement('button', null, 'Cerrar sesión') });
+  assert.match(pending, /<h2>Revisá tu correo<\/h2>[\s\S]*<strong>ada@example\.test<\/strong>/);
+  for (const label of ['Reenviar correo', 'Actualizar estado', 'Cerrar sesión']) assert.match(pending, new RegExp(`<button[^>]*>${label}</button>`));
+  const done = { ...base, view, verified: true, session: { authenticated: true, user: { ...user, emailVerified: true } }, user: { ...user, emailVerified: true } };
+  assert.match(render(Forms, done), /<h2>Tu correo está verificado<\/h2>[\s\S]*<a class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/);
+  assert.match(render(Forms, { ...done, classroomNext: '/mis-aulas?invitacion=x' }), /href="\/mis-aulas\?invitacion=x">Ir a Mis Aulas<\/a>/);
+  assert.match(render(Forms, { ...done, classroomNext: '/settings' }), /href="\/settings">Ir a Configuración<\/a>/);
+  const anonymous = render(Forms, { ...base, view });
+  assert.match(anonymous, /Abrí el enlace original del correo/);
+  assert.match(anonymous, /href="\/sign-in\?next=%2Fagenda">Iniciar sesión<\/a>[\s\S]*href="\/register\?next=%2Fagenda">Crear cuenta<\/a>/);
+  assert.match(render(Forms, { ...base, view, message: { error: false, text: 'ok' } }), /Iniciá sesión para continuar con tu cuenta verificada\./);
+  assert.doesNotMatch(token + pending + anonymous, /código de 6 dígitos|Revisa tu correo/, 'AC-2: la verificación sigue siendo por enlace');
+});
+
+test('recuperación y cancelación del borrado: mismos campos, textos y enlaces', () => {
+  const Forms = forms();
+  const forgot = render(Forms, { ...base, view: 'forgot-password' });
+  assert.deepEqual(names(forgot), ['email']);
+  assert.match(forgot, /autoComplete="email"[\s\S]*>Enviar enlace de recuperación<\/button>[\s\S]*href="\/sign-in">Volver a iniciar sesión<\/a>/);
+  const recover = render(Forms, { ...base, view: 'recover-password', hasToken: true });
+  assert.deepEqual(names(recover), ['confirmPassword', 'newPassword']);
+  assert.match(recover, /<label for="newPassword">Nueva contraseña<\/label>[\s\S]*<label for="confirmPassword">Repetir contraseña<\/label>[\s\S]*>Confirmar nueva contraseña<\/button>/);
+  assert.equal((recover.match(/Entre 16 y 128 caracteres/g) ?? []).length, 1, 'la ayuda va en la contraseña nueva, no en la repetición');
+  assert.equal((recover.match(/data-password-field="true"/g) ?? []).length, 2, 'la pantalla borra las dos contraseñas después de enviar');
+  const stale = render(Forms, { ...base, view: 'recover-password' });
+  assert.match(stale, /abrí el enlace original del correo/); assert.deepEqual(names(stale), []);
+  assert.match(stale, /href="\/sign-in">Iniciar sesión<\/a>[\s\S]*href="\/forgot-password">Solicitar otro enlace<\/a>/);
+  const cancel = render(Forms, { ...base, view: 'cancel-account-deletion', hasToken: true });
+  assert.match(cancel, />Cancelar la eliminación<\/button>[\s\S]*href="\/sign-in">Iniciar sesión<\/a>/);
+  assert.match(render(Forms, { ...base, view: 'cancel-account-deletion' }), /Para cancelar la eliminación, abrí el enlace original/);
+  assert.doesNotMatch(render(Forms, { ...base, view: 'cancel-account-deletion', message: { error: false, text: 'ok' } }), /abrí el enlace original/);
+});
+
+test('estilos: la hoja de acceso sigue las reglas de la capa y el diseño anterior se retira', () => {
+  const sheets = appStylesheets().map(file => file.replaceAll('\\', '/'));
+  const sheet = sheets.findIndex(file => file.endsWith('/features/identity/styles/rediseno/acceso.css'));
+  assert.ok(sheet > sheets.findIndex(file => file.endsWith('/shared-ui/rediseno/componentes.css')), 'carga después de los componentes compartidos');
+  assert.ok(sheets.at(-1).endsWith('brand-banners.css'));
+  const css = readFileSync(sheets[sheet], 'utf8');
+  assert.match(css, /@media \(max-width: 900px\)[^{]*\{[\s\S]*\.fmr \.fmr-acceso-lado \{ display: none; \}/, 'en pantallas angostas queda sólo el formulario');
+  assert.equal(sheets.some(file => file.endsWith('expedition-auth.css')), false);
+  assert.doesNotMatch(readFileSync(sheets.at(-1), 'utf8'), /xp-auth/);
+  for (const gone of ['apps/web/src/features/identity/authentication/register-steps.tsx', 'apps/web/src/features/identity/styles/expedition-auth.css'])
+    assert.equal(existsSync(gone), false, gone);
+  assert.equal(loadTsModule('apps/web/src/features/identity/model/account-view.ts').accountScene, undefined);
+});

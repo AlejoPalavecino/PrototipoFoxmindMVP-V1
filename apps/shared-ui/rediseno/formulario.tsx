@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 
 type AspectoBoton = { variante?: 'primario' | 'plano'; tamano?: 'ch' | 'gr'; ancho?: boolean };
@@ -43,22 +43,28 @@ export function Campo({ id, label, ayuda, error, password = false, type = 'text'
 
 export type TarjetaOpcion = { value: string; titulo: string; desc?: string; icono?: ReactNode };
 
-/** Elección entre pocas opciones grandes (por ejemplo el rol). Son opciones nativas: flechas, Espacio y lector de pantalla funcionan solos. */
-export function TarjetasOpcion({ name, label, options, value, onChange, disabled }: {
-  name: string; label: string; options: readonly TarjetaOpcion[]; value: string; onChange: (value: string) => void; disabled?: boolean;
+/**
+ * Elección entre pocas opciones grandes (por ejemplo el rol). Son opciones nativas: flechas, Espacio y lector de pantalla funcionan solos.
+ * Cada opción se llama por su título y lleva la descripción aparte, para que el nombre sea corto. Sin `value` elegido no marca ninguna.
+ */
+export function TarjetasOpcion({ id, name, label, options, value, onChange, disabled, ayuda }: {
+  id?: string; name: string; label: string; options: readonly TarjetaOpcion[]; value: string; onChange: (value: string) => void; disabled?: boolean; ayuda?: ReactNode;
 }) {
+  const propio = useId(), base = id ?? propio;
   return (
-    <fieldset className="fmr-tarjetas" disabled={disabled}>
+    <fieldset className="fmr-tarjetas" disabled={disabled} aria-describedby={ayuda ? `${base}-ayuda` : undefined}>
       <legend>{label}</legend>
       <div>
         {options.map(option => (
           <label key={option.value} className="fmr-tarjeta">
-            <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
+            <input type="radio" id={`${base}-${option.value}`} aria-label={option.titulo} aria-describedby={option.desc ? `${base}-${option.value}-desc` : undefined}
+              name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
             {option.icono && <span className="fmr-tarjeta-ic" aria-hidden="true">{option.icono}</span>}
-            <span><strong>{option.titulo}</strong>{option.desc && <small>{option.desc}</small>}</span>
+            <span><strong>{option.titulo}</strong>{option.desc && <small id={`${base}-${option.value}-desc`}>{option.desc}</small>}</span>
           </label>
         ))}
       </div>
+      {ayuda && <p className="fmr-ayuda" id={`${base}-ayuda`}>{ayuda}</p>}
     </fieldset>
   );
 }

@@ -58,7 +58,6 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
   const sheet = name => readFileSync(sheets.find(file => file.endsWith(name)), 'utf8');
   const retired = {
     'expedition-home.css': /banner-docente|banner-alumno/,
-    'expedition-auth.css': /banner-docente|banner-alumno/,
     'expedition-agenda.css': /agenda-hero/,
     'expedition-classrooms.css': /hero-wide/,
     'expedition-collection.css': /welcome-learn/,
@@ -72,18 +71,16 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
 });
 
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
-  for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student', '.xp-auth', '.xp-auth[data-scene="river"]',
+  for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student',
     '.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
     ':has(.password-section) .page-heading', '.pf-account > span:first-child', '.class-builder-rail'])
     assert.ok(css.includes(selector), `brand-banners.css cubre ${selector}`);
 });
 
-test('banners: Foxy que saluda en Inicio y en el acceso es el clay oficial', () => {
+test('banners: Foxy que saluda en Inicio es el clay oficial', () => {
+  // El acceso ya usa las escenas del rediseño (tests/rediseno-access.test.mjs).
   const home = readFileSync('apps/web/src/features/home/dashboard/Home.tsx', 'utf8');
-  const access = readFileSync('apps/web/src/screens/identity-screen.tsx', 'utf8');
-  for (const source of [home, access]) {
-    assert.match(source, /\/brand\/foxy-saludo-640\.webp/);
-    assert.doesNotMatch(source, /foxy-bienvenida\.webp/);
-  }
+  assert.match(home, /\/brand\/foxy-saludo-640\.webp/);
+  assert.doesNotMatch(home, /foxy-bienvenida\.webp/);
   assert.ok(existsSync('apps/web/public/brand/foxy-saludo-640.webp'));
 });

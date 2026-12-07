@@ -8,12 +8,13 @@ import { authHref, safeDestination } from '../application/navigation/destination
 import { Button } from '../../../shared-ui/primitives/button';
 import { AccountNavbar } from '../application/navigation/account-navbar';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
-import { accountContent as content, accountScene, proofViews, type AccountView } from '../features/identity/index';
+import { accountContent as content, proofViews, type AccountView } from '../features/identity/index';
+import { Boton } from '../../../shared-ui/rediseno/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
 
 export { AccountField } from '../features/identity/index';
-import { AccountFlowForms } from '../features/identity/index';
+import { AccessFrame, AccountFlowForms } from '../features/identity/index';
 import { AccountProfile } from '../features/identity/index';
 import { AccountSettings } from '../features/identity/index';
 
@@ -170,41 +171,33 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       });
     };
   }
-  const signOut = <Button variant="outline" disabled={busy || loading} onClick={() => void action('/auth/logout', {}, 'Cerraste tu sesión.')}>Cerrar sesión</Button>;
+  // Las pantallas de acceso ya usan el rediseño; perfil y configuración conservan sus controles hasta su corte.
+  const entry = view !== 'profile' && view !== 'settings';
+  const leave = () => void action('/auth/logout', {}, 'Cerraste tu sesión.');
+  const signOut = entry ? <Boton variante="plano" disabled={busy || loading} onClick={leave}>Cerrar sesión</Boton>
+    : <Button variant="outline" disabled={busy || loading} onClick={leave}>Cerrar sesión</Button>;
   // A registration accepted by the server is announced inside the third stop, not twice,
   // and its resend cooldown has nothing to retry on that screen.
   const registered = view === 'register' && Boolean(message && !message.error);
   const notice = message && !registered
-    ? <div ref={status} tabIndex={-1} className={`notice ${message.error ? 'notice-error' : 'notice-success'}`} role={message.error ? 'alert' : 'status'}>{message.text}</div> : null;
+    ? <div ref={status} tabIndex={-1} role={message.error ? 'alert' : 'status'}
+      className={entry ? `fmr-acceso-nota ${message.error ? 'fmr-acceso-nota-error' : 'fmr-acceso-nota-ok'}` : `notice ${message.error ? 'notice-error' : 'notice-success'}`}>{message.text}</div> : null;
   const flow = <>
-    {loading ? <p role="status" className="loading">Cargando tu cuenta…</p> : null}
+    {loading ? <p role="status" className={entry ? 'fmr-acceso-espera' : 'loading'}>Cargando tu cuenta…</p> : null}
     {notice}
-    {waitSeconds > 0 && !registered ? <p className="cooldown" role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
-    {!loading && !session ? <div className="state"><p>No se pudo comprobar tu sesión.</p><Button disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Button></div> : null}
+    {waitSeconds > 0 && !registered ? <p className={entry ? 'fmr-acceso-espera' : 'cooldown'} role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
+    {!loading && !session ? <div className={entry ? 'fmr-acceso-pila' : 'state'}><p>No se pudo comprobar tu sesión.</p>
+      {entry ? <Boton variante="primario" disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Boton>
+      : <Button disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Button>}</div> : null}
     <AccountFlowForms view={view} session={session} user={user} verified={verified} classroomNext={classroomNext} nextAccountHref={nextAccountHref}
       locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action} />
   </>;
   const head = <Head><title>{`${content[view].title} · FoxMind`}</title><meta name="description" content="Accedé a tu cuenta FoxMind." /></Head>;
   if (view !== 'profile' && view !== 'settings') {
-    const { scene, guide } = accountScene[view];
     return <>
       {head}
       <a className="skip-link" href="#main">Saltar al contenido</a>
-      <div className={`xp-auth auth-${view}`} data-scene={scene}>
-        <header className="xp-auth-top">
-          <Link className="xp-auth-brand" href="/sign-in"><img src="/brand/foxmind-logo-horizontal.webp" alt="FoxMind" width="960" height="267" /></Link>
-          <p className="xp-auth-switch">{view === 'sign-in' ? <><span>¿Todavía no tenés cuenta?</span><Link href={nextAccountHref('register')}>Crear cuenta</Link></>
-            : view === 'register' ? <><span>¿Ya tenés cuenta?</span><Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link></>
-            : <Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link>}</p>
-        </header>
-        <main id="main" className="xp-auth-stage">
-          <section className="xp-auth-panel surface" aria-label={content[view].title} aria-busy={loading || busy}>
-            <div className="page-heading"><h1>{content[view].title}</h1><p>{content[view].description}</p></div>
-            {flow}
-          </section>
-          <div className="xp-auth-guide" aria-hidden="true"><p className="xp-auth-say">{guide}</p><img src="/brand/foxy-saludo-640.webp" alt="" width="640" height="640" /></div>
-        </main>
-      </div>
+      <AccessFrame view={view} welcome={view === 'verify-email' && verified} title={content[view].title} description={content[view].description} busy={loading || busy}>{flow}</AccessFrame>
     </>;
   }
   return <>

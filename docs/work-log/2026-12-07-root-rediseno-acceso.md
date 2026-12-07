@@ -48,6 +48,54 @@
 
 - Ninguna pantalla usa todavía estos controles: eso es la parte 2b. Implementado y verificado localmente; no integrado ni desplegado.
 
+## Parte 2b · Pantallas de acceso con el marco nuevo
+
+Rama `claude/rediseno-acceso-pantallas`, apilada sobre la 2a. Tarea TASK-002 de [odd/tasks/rediseno-acceso.md](../../odd/tasks/rediseno-acceso.md).
+
+### Qué se hizo
+
+- El armazón elige el contenedor según la ruta. Las siete rutas de acceso (`/`, `/sign-in`, `/register`, `/verify-email`, `/forgot-password`, `/recover-password`, `/cancel-account-deletion`) se dibujan dentro de `<div class="fmr">`, fuera de `#foxmind-product`. La lista está en `apps/web/src/application/shell/rediseno-routes.ts`. `/profile`, `/settings` y el resto de la app no cambian.
+- Marco nuevo (`access-frame.tsx`): columna de lago con logo, mensaje y escena de Foxy por pantalla a la izquierda; formulario de 440 px a la derecha. Por debajo de 900 px queda sólo el formulario con el logo arriba. Estilos en `features/identity/styles/rediseno/acceso.css`, con las reglas de la capa.
+- Formularios con `Boton`, `Campo` y `TarjetasOpcion`: mismas rutas, campos, nombres accesibles, textos de botones y mensajes. El registro es una sola pantalla (`register-form.tsx`), sin rol elegido de antemano.
+- `TarjetasOpcion` ahora nombra cada opción sólo por su título, deja la descripción aparte y acepta una ayuda debajo. Así los recorridos que buscan la opción «Docente» o «Estudiante» por nombre exacto siguen funcionando.
+- Se retiraron `register-steps.tsx`, `expedition-auth.css`, `accountScene` y las reglas `.xp-auth` de los banners. Se sumó la escena `foxy-warm` al catálogo, copiada de la maqueta.
+- Se actualizaron las pruebas que fijaban el diseño anterior (`expedition-access`, `brand-banners`, `brand-foundation`, `folder-platform`) y los recorridos de navegador que pasaban por «Continuar» en el registro (`p3-browser`, `p4-integration-helpers`, `p5-integration`, `entry-glass-browser`).
+- Documentación: guía de diseño (sección Acceso, tabla de cortes, componentes), identidad y capturas vigentes.
+
+### Decisiones
+
+- Se conservan las reglas vigentes: contraseña de 16 a 128, verificación por enlace, nombre y apellido separados. No hay «Recordarme» (AC-3), casilla de 13 años (AC-5) ni enlaces a términos (AC-6).
+- Los títulos y descripciones de cada pantalla son los actuales, no los de la maqueta, para no cambiar textos que ya leen las pruebas y la gente.
+- El diálogo de recuperación y la bienvenida por rol pasaron a TASK-003 (parte 2c): con ellos el pull request superaba con holgura el presupuesto de revisión. Hasta entonces `/forgot-password` sigue siendo una pantalla propia y la verificación confirmada muestra «Tu correo está verificado» con la escena de bienvenida.
+- Quedan reglas `.entry-auth-polish` y `.after-form` en `account-surface.module.css` que ya no alcanzan a ninguna pantalla de acceso. Se retiran en el corte de cierre, con el resto de las hojas anteriores.
+
+### Evidencia
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/rediseno-access.test.mjs` (antes de implementar) | 1 de 14: falla por falta del marco, del registro y de la hoja |
+| `node --test tests/rediseno-access.test.mjs` | 14 de 14 |
+| `node --test tests/rediseno-*.test.mjs` | 41 de 41 |
+| `node tests/helpers/rediseno/acceso.mjs` | 44 de 44: anchos 375, 1024 y 1440 en las seis pantallas, teclado, inicio fallido, demasiados intentos, sesión sin respuesta, registro sin rol y aceptado, verificación pendiente y confirmada, recuperación, perfil sin cambios y consola sin errores |
+| `node tests/helpers/rediseno/verificar.mjs` | 74 de 74 (revalida `TarjetasOpcion`) |
+| `node scripts/run-complete-suite.mjs --group fast` | `Fast tests: 3483 passed, 0 failed, 0 skipped` |
+| `npx tsc --noEmit -p apps/web/tsconfig.json` y sobre los ayudantes del rediseño | Sin errores |
+| `npm run web:build` | Compila |
+| `node scripts/check-frontend-architecture.mjs` y `check-boundaries.mjs` | Pasan (con la línea base de tamaño achicada) |
+| `npm run docs:check` | `0 issues` |
+
+### Fallos y omisiones
+
+- La primera corrida en navegador falló dos comprobaciones por la verificación, no por la pantalla. Next agrega su propio anunciador con `role="alert"` y la prueba lo tomaba por el aviso del formulario. Además, las páginas de cuenta no mandan Referer, así que el modo de la API sintética pasó a una cookie.
+- La revisión de tamaño marcó líneas de más de 200 caracteres en tres archivos. Se partieron.
+- Los recorridos con base y correo propios (`p3-browser`, `p4`, `p5`, `entry-glass-browser`, `login-inicio`) no se corrieron: Docker no está levantado en este equipo. Se actualizaron sus selectores, pero no están verificados. En CI tampoco corren solos: el grupo `owned-browser` es manual.
+- `npm run lint:boundaries` sigue sin correr acá; ESLint queda para el trabajo `verify` del pull request.
+- Sólo Chromium, sin lector de pantalla.
+
+### Límites
+
+Implementado y verificado localmente; no integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 2b: migrar las pantallas de acceso (TASK-002).
+Parte 2c: diálogo de recuperación y bienvenida por rol (TASK-003).
