@@ -85,6 +85,84 @@ try {
   await page.waitForTimeout(5800);
   check('sin foco ni puntero los avisos se cierran solos', await page.locator('.fmr-aviso').count() === 0);
 
+  // Panel: diálogo nativo dentro de la capa; Escape cierra y el foco vuelve a quien lo abrió.
+  const texto = selector => page.locator(selector).textContent();
+  const foco = () => page.evaluate(() => document.activeElement?.getAttribute('data-qa') ?? document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
+  await page.locator('[data-qa=abrir-panel]').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.fmr-panel[open]').waitFor();
+  check('el panel abre con el foco adentro', await page.evaluate(() => !!document.activeElement?.closest('.fmr-panel')));
+  check('dentro del panel llegan las variables de la capa', await css('.fmr-panel', 'background-color') === 'rgb(255, 255, 255)' && (await css('.fmr-panel h2', 'font-family')).includes('Bricolage'));
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+  check('el Tab no sale del panel', await page.evaluate(() => !!document.activeElement?.closest('.fmr-panel')));
+  await page.locator('.fmr-panel [role=combobox]').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  check('Escape en un desplegable abierto lo cierra sin cerrar el panel', await page.locator('.fmr-panel [role=listbox]').count() === 0 && await page.locator('.fmr-panel[open]').count() === 1);
+  await page.keyboard.press('Escape');
+  check('Escape cierra el panel', await page.locator('.fmr-panel').count() === 0);
+  check('el foco vuelve al botón que lo abrió', await foco() === 'abrir-panel');
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.locator('[data-qa=abrir-panel]').click();
+    await page.waitForTimeout(350);
+    const caja = await page.locator('.fmr-panel').boundingBox();
+    check(`a ${width} px el panel entra y queda a la derecha`, caja.x >= 0 && Math.round(caja.x + caja.width) === width && caja.height === 800, JSON.stringify(caja));
+    await page.locator('[data-qa=confirmar]').click();
+  }
+
+  // Menú: flechas, primera letra, Escape devuelve el foco, elegir ejecuta.
+  await page.locator('.fmr-menu > button').focus();
+  await page.keyboard.press('Enter');
+  check('el menú abre con el foco en la primera acción', await page.evaluate(() => document.activeElement?.textContent) === 'Editar');
+  await page.keyboard.press('ArrowUp');
+  check('la flecha arriba da la vuelta a la última', await page.evaluate(() => document.activeElement?.textContent) === 'Eliminar');
+  await page.keyboard.press('d');
+  check('la primera letra salta a la acción', (await page.evaluate(() => document.activeElement?.textContent)).startsWith('Duplicar'));
+  await page.keyboard.press('Escape');
+  check('Escape cierra el menú y devuelve el foco', await page.locator('[role=menu]').count() === 0 && await foco() === 'Más acciones');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  check('Enter ejecuta la acción y cierra', await texto('[data-qa=registro]') === 'eliminar' && await page.locator('[role=menu]').count() === 0);
+  await page.locator('.fmr-menu > button').click();
+  const menu = await page.locator('[role=menu]').boundingBox();
+  check('el menú se dibuja dentro de la capa y no se sale de la pantalla', await page.evaluate(() => !!document.querySelector('[role=menu]')?.closest('.fmr')) && menu.x >= 0 && menu.x + menu.width <= 1440);
+  await page.mouse.click(5, 5);
+  check('un clic afuera cierra el menú', await page.locator('[role=menu]').count() === 0);
+
+  // Desplegable: el foco se queda en el botón y la opción activa se anuncia.
+  const combo = page.locator('#vista-lista'), boton = page.locator('[aria-controls=vista-lista]');
+  await boton.focus();
+  await page.keyboard.press('ArrowDown');
+  check('la flecha abre el desplegable sobre la opción elegida', await combo.count() === 1 && await boton.getAttribute('aria-activedescendant') === 'vista-op-0');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  check('en la última opción se queda', await boton.getAttribute('aria-activedescendant') === 'vista-op-2');
+  await page.keyboard.press('s');
+  await page.keyboard.press('Enter');
+  check('la letra y Enter eligen la opción', await texto('[data-qa=vista]') === 'semana' && await combo.count() === 0 && await boton.textContent() === 'Semana');
+  check('el foco sigue en el botón del desplegable', await page.evaluate(() => document.activeElement?.getAttribute('role')) === 'combobox');
+  await boton.click();
+  await page.locator('#vista-op-2').click();
+  check('con el puntero también se elige', await texto('[data-qa=vista]') === 'dia');
+
+  // Zona de subida: selector nativo, filtro por tipo y tamaño, y arrastre.
+  const archivo = (name, bytes) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(bytes) });
+  await page.locator('#programa').setInputFiles(archivo('plan.pdf', 800));
+  check('un archivo válido llega a la pantalla', await texto('[data-qa=registro]') === 'subir:plan.pdf');
+  await page.locator('#programa').setInputFiles(archivo('enorme.pdf', 2000));
+  check('uno que pesa de más se rechaza y avisa', (await page.locator('.fmr-aviso').first().textContent()).includes('enorme.pdf: tamano') && await texto('[data-qa=registro]') === 'subir:plan.pdf');
+  await page.locator('#programa').evaluate(input => {
+    const datos = new DataTransfer(); datos.items.add(new File(['x'], 'arrastrado.docx'));
+    for (const tipo of ['dragenter', 'dragover', 'drop']) input.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: datos }));
+  });
+  check('un archivo arrastrado llega una sola vez', await texto('[data-qa=registro]') === 'subir:arrastrado.docx');
+  await page.locator('#programa').focus();
+  check('la zona muestra el foco del selector', (await css('.fmr-subida', 'box-shadow')).includes('rgb(27, 58, 82)'));
+  await page.waitForTimeout(5800);
+
   await page.setViewportSize({ width: 375, height: 800 });
   await page.locator('[data-qa=fallar]').click();
   const dentro = await page.locator('.fmr-aviso').evaluate(element => new Promise(resolve => { // se mide durante toda la entrada
@@ -95,7 +173,7 @@ try {
   const aviso = await page.locator('.fmr-aviso').boundingBox();
   check('a 375 px el aviso entra en pantalla', aviso.x >= 0 && aviso.x + aviso.width <= 375, `x ${aviso.x}, ancho ${aviso.width}`);
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
-  if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.screenshot({ path: process.argv[2], fullPage: true }); }
+  if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {
   await browser?.close();
   server.kill();

@@ -4,3 +4,5 @@ export { rediseñoFoxy, rediseñoScope, type RediseñoAsset, type RediseñoFoxyK
 export { moverIndice, buscarPorLetra } from './teclado';
 export { Aviso, ProveedorAvisos, useAvisos, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
 export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, type Pestana } from './controles';
+export { Panel, Menu, Desplegable, teclaDesplegable, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
+export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';

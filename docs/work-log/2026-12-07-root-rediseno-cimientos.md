@@ -106,6 +106,52 @@ No se cambió ningún valor ni prueba de Expedición, ningún componente ni ning
 - No se probó con un lector de pantalla; se comprobaron roles, nombres y foco.
 - Implementado y verificado localmente. No integrado ni desplegado.
 
+## Parte 1c · Panel lateral, menú, desplegable y zona para subir
+
+- **Rama:** `claude/rediseno-cimientos-capas`, apilada sobre la de la parte 1b.
+
+### Qué se hizo
+
+- `apps/shared-ui/rediseno/capas.tsx`: `Panel`, `Menu`, `Desplegable` y `teclaDesplegable` (qué hace cada tecla, como función pura).
+- `apps/shared-ui/rediseno/Subida.tsx`: `ZonaSubida` y `filtrarArchivos`.
+- Estilos sumados a `componentes.css`; exportaciones en `index.ts`.
+- `tests/rediseno-overlays.test.mjs` (6 pruebas, grupo `fast`). La galería y la verificación en navegador cubren los cuatro componentes.
+
+### Decisiones técnicas
+
+- **El panel usa `<dialog>` nativo con `openDialog`.** El navegador atrapa el foco y cierra con Escape; el diálogo sigue siendo descendiente de `.fmr`, así que recibe las variables. No se portó la trampa de foco a mano de la maqueta ni se reutilizó `Dialog`, que trae las clases anteriores.
+- **Menú y desplegable se dibujan junto a su botón**, no en `body`.
+- **Escape en un desplegable abierto no cierra el panel que lo contiene.**
+- **El desplegable deja el foco en el botón** y anuncia la opción con `aria-activedescendant`. Abre hacia arriba cuando abajo no hay lugar.
+- **La zona para subir no trae reglas de la maqueta.** Los 20 MB, el progreso simulado y el paso «comprobando que sea seguro» eran ficción de la maqueta. Tamaño, tipos y ayuda son parámetros obligatorios; el progreso y la lista de archivos son de cada pantalla. `filtrarArchivos` es un primer filtro para avisar rápido: la API valida de nuevo.
+
+### Evidencia
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test tests/rediseno-overlays.test.mjs` antes de implementar | 6 de 6 fallan: los componentes no existen |
+| `node --test` de las tres pruebas de la capa | 22 pruebas, 22 pasan |
+| `node tests/helpers/rediseno/verificar.mjs` | 56 de 56: panel (foco adentro, Tab atrapado, Escape, foco de vuelta, ancho completo a 375 px y a la derecha a 1440 px), menú (flechas, letra, Escape, clic afuera, dentro de `.fmr`), desplegable (flechas sin dar la vuelta, letra, Enter, puntero) y subida (archivo válido, rechazo por tamaño, arrastre que llega una sola vez, foco visible) |
+| `tsc --noEmit` sobre `apps/shared-ui/rediseno` y la galería | Sin errores |
+| `node scripts/check-frontend-architecture.mjs` y `node scripts/check-boundaries.mjs` | Pasan |
+| `npm run test:complete -- --group fast` | `Fast tests: 3469 passed, 0 failed, 0 skipped` |
+| `npm run web:build` | Compila |
+| `npm run docs:check` | `Checked 272 files and 1415 links; 0 issues.` |
+
+### Fallos y omisiones
+
+- Al sumar estos componentes a la galería apareció el desborde de las pestañas de la parte 1b. Se corrigió en su rama; el detalle está en esa parte.
+- La galería tenía un bloque dentro de un párrafo, que React marcó como error de consola. Era de la galería, no de un componente.
+- El arrastre se probó con un evento sintético, no arrastrando un archivo real desde el sistema.
+- `npm run lint:boundaries` sigue sin correr en este equipo; ESLint queda para el trabajo `verify` del pull request.
+- No se probó con lector de pantalla ni en Safari o Firefox: la verificación usa Chromium.
+
+### Límites
+
+- El menú no reacomoda su posición si su botón está pegado al borde izquierdo: se alinea a la derecha del botón. El desplegable sólo elige entre abrir hacia abajo o hacia arriba.
+- `contain: inline-size` y `:has()` necesitan navegadores de 2022 en adelante.
+- Ninguna pantalla usa todavía estos componentes. Implementado y verificado localmente; no integrado ni desplegado.
+
 ## Primer paso pendiente
 
-Parte 1c: panel lateral, menú, desplegable y zona para subir archivos (TASK-003 del tablero), en su propio pull request. Falta definir en qué corte entra el botón del rediseño.
+Con las partes 1a, 1b y 1c termina el corte 1. Falta el botón del rediseño, que no estaba en la lista del corte: conviene sumarlo al corte 2 (Acceso), que es la primera pantalla que lo usa. El corte 2 necesita la autorización del usuario.
