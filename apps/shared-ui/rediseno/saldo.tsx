@@ -41,14 +41,19 @@ export function usoPorHerramienta(s: SaldoSnapshot, nombre: (capacidad: string) 
 
 /** Decide si toca avisar y lo recuerda en el navegador: una vez por mes y por cuenta al 80 % y otra al 100 % (AR-6). Sin memoria no avisa, para no repetirlo en cada pantalla. */
 export function tomarAviso(s: SaldoSnapshot, memoria: Memoria | null): 80 | 100 | null {
+  const nivel = avisoPendiente(s, memoria);
+  try { if (nivel) memoria!.setItem(claveAviso(s), `${s.periodStart}|${nivel}`); } catch { return null; }
+  return nivel;
+}
+const claveAviso = (s: SaldoSnapshot) => `foxmind.saldo-ia.aviso.${s.subjectId}`;
+/** Sólo lee: sirve durante el render, antes de que el efecto lo recuerde. */
+function avisoPendiente(s: SaldoSnapshot, memoria: Memoria | null): 80 | 100 | null {
   const p = porcentajeUsado(s);
   if (p < 80 || !memoria) return null;
-  const nivel = p >= 100 ? 100 : 80, clave = `foxmind.saldo-ia.aviso.${s.subjectId}`;
+  const nivel = p >= 100 ? 100 : 80;
   try {
-    const [periodo, dado] = (memoria.getItem(clave) ?? '').split('|');
-    if (periodo === s.periodStart && Number(dado) >= nivel) return null;
-    memoria.setItem(clave, `${s.periodStart}|${nivel}`);
-    return nivel;
+    const [periodo, dado] = (memoria.getItem(claveAviso(s)) ?? '').split('|');
+    return periodo === s.periodStart && Number(dado) >= nivel ? null : nivel;
   } catch { return null; }
 }
 function memoriaNavegador(): Memoria | null {
@@ -59,16 +64,20 @@ function memoriaNavegador(): Memoria | null {
 export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, avisar, memoria }: {
   estado: EstadoSaldo; nombreHerramienta?: (capacidad: string) => string; avisar?: (aviso: Omit<AvisoDatos, 'id'>) => void; memoria?: Memoria | null;
 }) {
-  const [panel, setPanel] = useState(false), [tope, setTope] = useState(false);
-  const s = estado.snapshot, p = s ? porcentajeUsado(s) : 0;
-  const revisar = useEffectEvent(() => {
-    const nivel = s && tomarAviso(s, memoria === undefined ? memoriaNavegador() : memoria);
-    if (nivel === 100) setTope(true);
-    else if (nivel === 80) {
-      avisar?.({ tipo: 'info', titulo: `Ya usaste el ${p} % de tu saldo de IA`, texto: `Se renueva el ${renueva(s!)}.`, accion: { label: 'Ver detalle', fn: () => setPanel(true) } });
+  const [panel, setPanel] = useState(false), [tope, setTope] = useState(false), [revisada, setRevisada] = useState<string | null>(null);
+  const s = estado.snapshot, p = s ? porcentajeUsado(s) : 0, mem = memoria === undefined ? memoriaNavegador() : memoria;
+  // Cada cambio de cuenta, mes o nivel se revisa una vez. La ventana del 100 % se decide acá, al dibujar; el efecto lo recuerda y avisa al 80 %.
+  const clave = s && nivelSaldo(p) ? `${s.subjectId}|${s.periodStart}|${nivelSaldo(p)}` : null;
+  if (clave !== revisada) {
+    setRevisada(clave);
+    if (s && avisoPendiente(s, mem) === 100) setTope(true);
+  }
+  const recordar = useEffectEvent(() => {
+    if (s && tomarAviso(s, mem) === 80) {
+      avisar?.({ tipo: 'info', titulo: `Ya usaste el ${p} % de tu saldo de IA`, texto: `Se renueva el ${renueva(s)}.`, accion: { label: 'Ver detalle', fn: () => setPanel(true) } });
     }
   });
-  useEffect(() => { revisar(); }, [s?.subjectId, s?.periodStart, p]);
+  useEffect(() => { if (clave) recordar(); }, [clave]);
   const valor = s ? `${p} % usado` : estado.unavailable ? 'No disponible' : '…';
   const etiqueta = s ? `Saldo de IA: ${p} % usado${estado.connected ? '' : '. Actualizando saldo'}` : `Saldo de IA: ${estado.unavailable ? 'no disponible' : 'actualizando'}`;
   return <>

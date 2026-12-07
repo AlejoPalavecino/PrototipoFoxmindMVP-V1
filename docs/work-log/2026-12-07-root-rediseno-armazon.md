@@ -49,7 +49,8 @@ Rama `claude/rediseno-armazon-busqueda`, apilada sobre la 2c. Tarea TASK-001.
 ### Fallos, omisiones y límites
 
 - La paleta no se usa en ninguna pantalla todavía: se monta en la parte 3c.
-- `lint:boundaries` (ESLint) queda para CI. Sólo Chromium, sin lector de pantalla.
+- En CI, `lint:boundaries` falló en la primera versión: la paleta cambiaba el estado de forma sincrónica dentro del efecto de búsqueda (`react-hooks/set-state-in-effect`). Se corrigió: la carga ahora se deriva de la consulta actual, la opción activa vuelve a la primera al escribir y «Reintentar» muestra la carga desde el evento. Después, ESLint pasó limpio sobre `apps/shared-ui/rediseno` con el plugin instalado fuera del repositorio, las pruebas dieron 8 de 8 y la galería, 88 de 88.
+- Sólo Chromium, sin lector de pantalla.
 - Implementado y verificado localmente; no integrado ni desplegado.
 
 ## Parte 3b · Saldo de IA en porcentaje
@@ -76,6 +77,7 @@ Rama `claude/rediseno-armazon-saldo`, apilada sobre la 3a. Tarea TASK-002.
 
 - Se muestra 100 % sólo cuando no queda saldo. Con algo de saldo, el máximo es 99 %, para no anunciar el tope antes de tiempo.
 - El aviso y la ventana llegan por props (`avisar`), no por contexto: así el menú de la 3c decide dónde se dibujan y la lógica se prueba sin montar el proveedor.
+- La ventana del 100 % se decide al dibujar, con una lectura que no escribe. El efecto sólo la recuerda en el navegador y avisa al 80 %. Abrirla desde el efecto cambiaba el estado de forma sincrónica, y `react-hooks/set-state-in-effect` lo rechaza.
 
 ### Diferencias con la maqueta (se conservan las reglas vigentes)
 
@@ -90,6 +92,7 @@ Rama `claude/rediseno-armazon-saldo`, apilada sobre la 3a. Tarea TASK-002.
 |---|---|
 | `node --test tests/rediseno-shell.test.mjs` (antes de implementar) | 8 pasan (paleta), 7 fallan: el saldo no existe |
 | `node --test tests/rediseno-shell.test.mjs tests/rediseno-foundation.test.mjs` | 23 de 23 |
+| `npx eslint apps/shared-ui/rediseno` (plugin fuera del repositorio) | Sin problemas |
 | `node tests/helpers/rediseno/verificar.mjs` | 103 de 103, con 15 del saldo: porcentaje, panel con foco y sin montos, vuelta del foco, aviso al 82 % que no se repite, color de la barra, «Ver detalle», 375 px, ventana al 100 % y «Ver en qué lo usé», sin conexión, sin uso y no disponible |
 | `npx tsc --noEmit -p apps/web/tsconfig.json` y sobre `apps/shared-ui/rediseno` con la galería (configuración temporal, borrada) | Sin errores |
 | `node scripts/check-frontend-architecture.mjs` y `check-boundaries.mjs` | Pasan |
@@ -99,7 +102,8 @@ Rama `claude/rediseno-armazon-saldo`, apilada sobre la 3a. Tarea TASK-002.
 ### Fallos, omisiones y límites
 
 - El saldo no se usa en ninguna pantalla todavía: se monta en la parte 3c, que también le pasa los nombres de las herramientas.
-- ESLint no está instalado en esta máquina (falta `eslint-plugin-react-hooks`): las reglas de hooks se comprueban en CI. Sólo Chromium, sin lector de pantalla.
+- El proyecto no tiene `eslint-plugin-react-hooks` instalado en esta máquina. Se instaló fuera del repositorio, en el directorio temporal de la sesión, y `npx eslint apps/shared-ui/rediseno` pasó limpio. La primera versión del saldo no lo pasaba: corregida antes de publicar.
+- Sólo Chromium, sin lector de pantalla.
 - Implementado y verificado localmente; no integrado ni desplegado.
 
 ## Primer paso pendiente

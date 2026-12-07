@@ -70,7 +70,6 @@ export function PaletaBusqueda({ search, destinos, onNavigate, onClose }: PropsB
   useEffect(() => {
     const control = new AbortController();
     pagina.current?.abort(); pagina.current = null;
-    setResultado(vacio(query, Boolean(search))); setActiva(0);
     // Mientras se escribe se espera un poco: así no se consulta cada letra.
     const espera = setTimeout(() => {
       if (search) void search(query, null, control.signal)
@@ -100,6 +99,8 @@ export function PaletaBusqueda({ search, destinos, onNavigate, onClose }: PropsB
   const opciones = grupos.flatMap(grupo => grupo.opciones);
   const indice = Math.min(activa, Math.max(opciones.length - 1, 0)), elegida = opciones[indice];
   const idOpcion = (opcion: OpcionBusqueda) => `${base}-op-${opciones.indexOf(opcion)}`;
+  // Reintentar vuelve a mostrar la carga desde el evento: un efecto no debe cambiar el estado de forma sincrónica.
+  const reintentar = () => { setResultado(vacio(query, true)); setReintento(valor => valor + 1); };
   const abrir = (opcion?: OpcionBusqueda) => { if (!opcion) return; onNavigate(opcion.href); onClose(); };
   function alTeclear(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -114,7 +115,7 @@ export function PaletaBusqueda({ search, destinos, onNavigate, onClose }: PropsB
       <Icono name="search" />
       <input ref={campo} type="text" role="combobox" aria-label="Buscar en FoxMind" aria-autocomplete="list" aria-expanded="true"
         aria-controls={`${base}-lista`} aria-activedescendant={elegida ? idOpcion(elegida) : undefined} maxLength={120} autoComplete="off" spellCheck={false}
-        placeholder="Buscá un aula, tema, actividad o material" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={alTeclear} />
+        placeholder="Buscá un aula, tema, actividad o material" value={query} onChange={event => { setQuery(event.target.value); setActiva(0); }} onKeyDown={alTeclear} />
       <button type="button" className="fmr-icono" aria-label="Cerrar búsqueda" onClick={onClose}><Icono name="close" /></button>
     </div>
     <div className="fmr-paleta-res">
@@ -128,7 +129,7 @@ export function PaletaBusqueda({ search, destinos, onNavigate, onClose }: PropsB
         </div>)}
       </div>
       {actual.cargando && <p className="fmr-paleta-estado" role="status">Buscando en tu espacio…</p>}
-      {actual.error && <EstadoError titulo="No pudimos completar la búsqueda" onReintentar={() => setReintento(valor => valor + 1)}>Revisá tu conexión y volvé a intentar.</EstadoError>}
+      {actual.error && <EstadoError titulo="No pudimos completar la búsqueda" onReintentar={reintentar}>Revisá tu conexión y volvé a intentar.</EstadoError>}
       {!actual.cargando && !actual.error && opciones.length === 0 && <EstadoVacio foxy="pensando" titulo={query.trim() ? `No encontramos «${query.trim()}»` : 'Todavía no hay nada para mostrar'}>
         Probá con otra palabra o con menos letras. Buscamos en tus aulas, temas, actividades y materiales.</EstadoVacio>}
       {actual.nextCursor && <Boton variante="plano" ancho disabled={actual.cargando} onClick={verMas}>Ver más resultados</Boton>}
