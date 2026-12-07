@@ -2,6 +2,7 @@
 // tests/helpers/rediseno/harness.mjs la copia a una aplicación descartable en .test-artifacts/.
 import { useState } from 'react';
 import {
+  Boton, Campo, claseBoton, Dialogo, TarjetasOpcion,
   Desplegable, EstadoCarga, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, useAvisos, ZonaSubida,
 } from '../../../apps/shared-ui/rediseno';
 
@@ -15,6 +16,9 @@ function Contenido() {
   const [panel, setPanel] = useState(false);
   const [vista, setVista] = useState('mes');
   const [registro, setRegistro] = useState('nada');
+  const [dialogo, setDialogo] = useState(false);
+  const [rol, setRol] = useState('teacher');
+  const [falla, setFalla] = useState('');
   return (
     <main style={{ display: 'grid', gap: 28, maxWidth: 880, margin: '0 auto', padding: 20 }}>
       <h1>Componentes del rediseño</h1>
@@ -60,6 +64,29 @@ function Contenido() {
             <button type="button" data-qa="quitar-tema" onClick={() => { setRegistro('quitado'); avisar({ titulo: 'Tema quitado', accion: { label: 'Deshacer', fn: () => setRegistro('repuesto') } }); }}>Quitar tema</button>
             <div><Desplegable id="dificultad" label="Dificultad" options={[{ value: 'baja', label: 'Baja' }, { value: 'media', label: 'Media' }]} value="baja" onChange={() => {}} /></div>
           </Panel>
+        )}
+      </section>
+      <section>
+        <h2>Formulario</h2>
+        <form data-qa="form" noValidate style={{ display: 'grid', gap: 18, maxWidth: 440 }} onSubmit={event => {
+          event.preventDefault();
+          const correo = String(new FormData(event.currentTarget).get('correo'));
+          setFalla(correo.includes('@') ? '' : 'Revisá el correo');
+          if (correo.includes('@')) setRegistro(`enviado:${rol}`);
+        }}>
+          <TarjetasOpcion name="rol" label="¿Cómo vas a usar FoxMind?" value={rol} onChange={setRol}
+            options={[{ value: 'teacher', titulo: 'Soy docente', desc: 'Creo aulas y corrijo.' }, { value: 'student', titulo: 'Soy estudiante', desc: 'Entro a mis aulas y estudio.' }]} />
+          <Campo id="correo" name="correo" label="Correo electrónico" type="email" placeholder="nombre@ejemplo.com" error={falla || undefined} />
+          <Campo id="clave" name="clave" label="Contraseña" password ayuda="Entre 16 y 128 caracteres." autoComplete="new-password" />
+          <Boton type="submit" variante="primario" tamano="gr" ancho>Crear mi cuenta</Boton>
+          <div><Boton data-qa="abrir-dialogo" onClick={() => setDialogo(true)}>Abrir diálogo</Boton>{' '}<Boton variante="plano" disabled>Deshabilitado</Boton>{' '}
+            <a className={claseBoton({ tamano: 'ch' })} href="#formulario">Enlace con forma de botón</a></div>
+        </form>
+        {dialogo && (
+          <Dialogo titulo="Recuperá tu acceso" sub="Te mandamos un enlace para crear una contraseña nueva." onClose={() => setDialogo(false)}
+            pie={<><Boton variante="plano" onClick={() => setDialogo(false)}>Cancelar</Boton><Boton variante="primario" data-qa="enviar-enlace" onClick={() => setDialogo(false)}>Enviar enlace</Boton></>}>
+            <Campo id="correo-rec" name="correo-rec" label="Correo de tu cuenta" type="email" />
+          </Dialogo>
         )}
       </section>
       <section>

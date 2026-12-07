@@ -166,6 +166,39 @@ try {
   await page.locator('#vista-op-2').click();
   check('con el puntero también se elige', await texto('[data-qa=vista]') === 'dia');
 
+  // Formulario: tarjetas con flechas, contraseña visible, error enlazado, envío con Enter y diálogo centrado.
+  await page.locator('input[name=rol][value=teacher]').focus();
+  await page.keyboard.press('ArrowRight');
+  check('la flecha cambia de tarjeta', await page.locator('input[name=rol][value=student]').isChecked());
+  await page.waitForTimeout(300);
+  check('la tarjeta elegida se marca con brasa', (await css('.fmr-tarjeta:has(input:checked)', 'box-shadow')).includes('rgb(184, 66, 10)'));
+  await page.locator('#clave').fill('una contraseña larga de prueba');
+  await page.keyboard.press('Tab');
+  check('Tab llega al botón de mostrar la contraseña', await foco() === 'Mostrar contraseña');
+  await page.keyboard.press('Enter');
+  check('mostrar la contraseña no envía el formulario y cambia el tipo', await page.locator('#clave').getAttribute('type') === 'text' && await foco() === 'Ocultar contraseña' && await texto('[data-qa=registro]') !== 'enviado:student');
+  await page.locator('#correo').fill('sin-arroba');
+  await page.keyboard.press('Enter');
+  check('un error queda enlazado al campo', await page.locator('#correo').getAttribute('aria-invalid') === 'true' && await page.locator('#correo-error').textContent() === 'Revisá el correo');
+  await page.waitForTimeout(300);
+  check('el campo con error se bordea con el color de error', await css('#correo', 'border-color') === 'rgb(168, 38, 27)');
+  await page.locator('#correo').fill('ana@example.test');
+  await page.keyboard.press('Enter');
+  check('Enter en un campo envía el formulario', await texto('[data-qa=registro]') === 'enviado:student');
+  check('el botón primario es brasa con texto blanco', await css('[data-qa=form] .fmr-btn-primario', 'background-color') === 'rgb(184, 66, 10)' && await css('[data-qa=form] .fmr-btn-primario', 'color') === 'rgb(255, 255, 255)');
+  check('el botón enfocado conserva su forma de píldora', await page.locator('[data-qa=abrir-dialogo]').evaluate(boton => { boton.focus(); return parseFloat(getComputedStyle(boton).borderRadius) > 100; }));
+  await page.keyboard.press('Enter');
+  await page.locator('.fmr-dialogo[open]').waitFor();
+  check('el diálogo abre con el foco adentro', await page.evaluate(() => !!document.activeElement?.closest('.fmr-dialogo')));
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.waitForTimeout(300);
+    const caja = await page.locator('.fmr-dialogo').boundingBox();
+    check(`a ${width} px el diálogo entra y queda centrado`, caja.x >= 0 && caja.x + caja.width <= width && Math.abs(caja.x * 2 + caja.width - width) <= 2, JSON.stringify(caja));
+  }
+  await page.keyboard.press('Escape');
+  check('Escape cierra el diálogo y devuelve el foco', await page.locator('.fmr-dialogo').count() === 0 && await foco() === 'abrir-dialogo');
+
   // Zona de subida: selector nativo, filtro por tipo y tamaño, y arrastre.
   const archivo = (name, bytes) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(bytes) });
   await page.locator('#programa').setInputFiles(archivo('plan.pdf', 800));

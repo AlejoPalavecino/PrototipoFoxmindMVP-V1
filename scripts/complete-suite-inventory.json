@@ -379,6 +379,7 @@
     "tests/brand-foundation.test.mjs",
     "tests/brand-banners.test.mjs",
     "tests/rediseno-components.test.mjs",
+    "tests/rediseno-controls.test.mjs",
     "tests/rediseno-foundation.test.mjs",
     "tests/rediseno-overlays.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",

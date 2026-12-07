@@ -1,0 +1,64 @@
+'use client';
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { FoxmindIcon } from '../FoxmindIcon';
+
+type AspectoBoton = { variante?: 'primario' | 'plano'; tamano?: 'ch' | 'gr'; ancho?: boolean };
+
+/** Clases del botón, para que un enlace de navegación se vea igual que un botón sin dejar de ser un enlace. */
+export function claseBoton({ variante, tamano, ancho }: AspectoBoton = {}) {
+  return ['fmr-btn', variante && `fmr-btn-${variante}`, tamano && `fmr-btn-${tamano}`, ancho && 'fmr-btn-ancho'].filter(Boolean).join(' ');
+}
+
+/** Botón del rediseño. Es `type="button"` salvo que se pida otra cosa; `ocupado` lo bloquea y lo anuncia. */
+export function Boton({ variante, tamano, ancho, ocupado = false, type = 'button', disabled, className, children, ...resto }: AspectoBoton & {
+  ocupado?: boolean; children: ReactNode;
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const clase = claseBoton({ variante, tamano, ancho });
+  return <button {...resto} type={type} className={className ? `${clase} ${className}` : clase} disabled={disabled || ocupado} aria-busy={ocupado || undefined}>{children}</button>;
+}
+
+/** Campo de texto con su etiqueta, su ayuda y su error enlazados. Con `password`, suma el botón para mostrarla. */
+export function Campo({ id, label, ayuda, error, password = false, type = 'text', ...input }: {
+  id: string; label: string; ayuda?: ReactNode; error?: string; password?: boolean;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>) {
+  const [visible, setVisible] = useState(false);
+  const descripcion = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+  const control = <input {...input} id={id} className="fmr-entrada" type={password ? (visible ? 'text' : 'password') : type}
+    data-password-field={password || undefined} aria-invalid={error ? true : undefined} aria-describedby={descripcion} />;
+  return (
+    <div className="fmr-campo">
+      <label htmlFor={id}>{label}</label>
+      {password ? (
+        <div className="fmr-con-boton">
+          {control}
+          <button type="button" className="fmr-icono" aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${label.toLowerCase()}`} aria-pressed={visible} aria-controls={id}
+            onClick={() => setVisible(actual => !actual)}><FoxmindIcon name={visible ? 'eye-off' : 'eye'} /></button>
+        </div>
+      ) : control}
+      {ayuda && <p className="fmr-ayuda" id={`${id}-ayuda`}>{ayuda}</p>}
+      {error && <p className="fmr-falla" id={`${id}-error`}>{error}</p>}
+    </div>
+  );
+}
+
+export type TarjetaOpcion = { value: string; titulo: string; desc?: string; icono?: ReactNode };
+
+/** Elección entre pocas opciones grandes (por ejemplo el rol). Son opciones nativas: flechas, Espacio y lector de pantalla funcionan solos. */
+export function TarjetasOpcion({ name, label, options, value, onChange, disabled }: {
+  name: string; label: string; options: readonly TarjetaOpcion[]; value: string; onChange: (value: string) => void; disabled?: boolean;
+}) {
+  return (
+    <fieldset className="fmr-tarjetas" disabled={disabled}>
+      <legend>{label}</legend>
+      <div>
+        {options.map(option => (
+          <label key={option.value} className="fmr-tarjeta">
+            <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
+            {option.icono && <span className="fmr-tarjeta-ic" aria-hidden="true">{option.icono}</span>}
+            <span><strong>{option.titulo}</strong>{option.desc && <small>{option.desc}</small>}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

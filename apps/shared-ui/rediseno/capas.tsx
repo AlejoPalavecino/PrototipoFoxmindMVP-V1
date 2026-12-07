@@ -5,21 +5,28 @@ import { FoxmindIcon } from '../FoxmindIcon';
 import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
-/** Panel lateral sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
-export function Panel({ titulo, sub, children, pie, onClose }: { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void }) {
+type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void };
+
+/** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
+export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-panel" cerrar="Cerrar panel" />; }
+/** Diálogo centrado: para una decisión o un formulario corto. */
+export function Dialogo(props: PropsCapa) { return <Capa {...props} clase="fmr-dialogo" cerrar="Cerrar" />; }
+
+/** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
+function Capa({ titulo, sub, children, pie, onClose, clase, cerrar }: PropsCapa & { clase: string; cerrar: string }) {
   const ref = useRef<HTMLDialogElement>(null), tituloId = useId(), recibirAvisos = useAnfitrionAvisos();
   useEffect(() => openDialog(ref.current!), []);
   useEffect(() => recibirAvisos?.(ref.current!), [recibirAvisos]);
   return (
-    <dialog ref={ref} className="fmr-panel" aria-labelledby={tituloId}
+    <dialog ref={ref} className={clase} aria-labelledby={tituloId}
       onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
       onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="fmr-panel-caja">
+      <div className="fmr-capa-caja">
         <header>
           <div><h2 id={tituloId}>{titulo}</h2>{sub && <p>{sub}</p>}</div>
-          <button type="button" className="fmr-icono" aria-label="Cerrar panel" onClick={onClose}><FoxmindIcon name="close" /></button>
+          <button type="button" className="fmr-icono" aria-label={cerrar} onClick={onClose}><FoxmindIcon name="close" /></button>
         </header>
-        <div className="fmr-panel-cuerpo">{children}</div>
+        <div className="fmr-capa-cuerpo">{children}</div>
         {pie && <footer>{pie}</footer>}
       </div>
     </dialog>
