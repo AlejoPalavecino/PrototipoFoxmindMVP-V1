@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "4780", "--bind", "127.0.0.1", "--directory", "design/maqueta-demo"],
       "port": 4780
+    },
+    {
+      "name": "foxmind-rediseno",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4790", "--bind", "127.0.0.1", "--directory", "design/foxmind-rediseno"],
+      "port": 4790
     }
   ]
 }
