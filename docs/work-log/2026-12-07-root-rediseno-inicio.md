@@ -330,7 +330,61 @@ Implementado y verificado localmente con sesión real y proveedores sintéticos.
 
 El Inicio anterior (`features/home/dashboard`) queda sin ruta. Lo siguen usando `home-reference-dashboard`, `brujula-home-complete`, `foxmind-3d-client-lifecycle` y otras pruebas de componente; su retiro es TASK-008.
 
+## Parte 4d.3a: reglas del Inicio anterior cubiertas en las piezas nuevas
+
+El usuario autorizó el retiro del Inicio anterior («Sí, la 4d.3»). Rama `claude/rediseno-inicio-retiro-reglas`, apilada sobre la 4d.2. TASK-008.
+
+### Cómo se partió el retiro
+
+Antes de borrar se hicieron dos relevamientos de sólo lectura.
+
+- **Qué afirma cada prueba que toca el Inicio anterior:** unos 25 archivos. Cada prueba se clasificó en una de tres clases:
+  - una regla que sigue vigente;
+  - sólo el diseño viejo;
+  - algo ajeno que sobrevive.
+- **Qué selectores de sus hojas siguen en uso:**
+  - 7 hojas se borran enteras;
+  - `teacher-home.css` conserva el selector de aula;
+  - `home-warm-navigation.css` conserva la navegación `.fm-home-navigation`, que es global;
+  - `.entry-home` sigue vivo en el envoltorio anterior de Inicio y en las hojas de carpetas.
+
+El retiro tiene unas 1100 líneas de componentes, unas 1000 de CSS y unos 25 archivos de prueba, así que se parte en tres:
+
+- **4d.3a (esta parte):** cubrir en las piezas nuevas cada regla que sólo probaba el Inicio anterior.
+- **4d.3b (TASK-009):** borrar los componentes y adaptar las pruebas.
+- **4d.3c (TASK-010):** borrar los estilos, con capturas de las pantallas vivas antes y después.
+
+### Qué se hizo
+
+La mayoría de las reglas ya tenía prueba en el rediseño. Quedaban cinco huecos, y ahora cada uno tiene la suya:
+
+- `TusAulas`: el clic con Ctrl, Cmd, Shift, Alt o la rueda queda en manos del navegador; un plan sin temas no dibuja barra ni porcentaje.
+- `bandaEstudiante`: en ocho escenarios nunca ofrece acciones de docente.
+- `InicioEstudiante`: «Ver actividades del aula» no abre un aula archivada ni una de docente; va a Mis aulas.
+- `InicioEstudiante`: un `FORBIDDEN` al reintentar un módulo borra todo y deja el error global, sin la banda ni los módulos anteriores.
+- Pantalla: la lista de aulas del docente se pide una vez, con GET, y se cancela al salir de Inicio.
+
+### Verificación
+
+- El comportamiento ya existía, así que las pruebas nuevas pasan de entrada. No son RED/GREEN, sino pruebas que fijan lo vigente.
+- Para comprobar que detectan una regresión, se rompió a propósito cada regla, de a una, y se restauró el archivo:
+  - el clic modificado que se intercepta;
+  - el avance calculado sin temas;
+  - el filtro de aulas archivadas;
+  - `FORBIDDEN` fuera de los errores fatales del reintento;
+  - una acción `foxy` en la banda del estudiante;
+  - la cancelación quitada.
+  - Las seis roturas hicieron fallar su prueba.
+- Resultados:
+  - `rediseno-inicio` 10 de 10, `rediseno-inicio-docente` 17 de 17, `rediseno-inicio-estudiante` 14 de 14;
+  - suite `fast`: 3556 pasan, 0 fallan;
+  - `lint:boundaries`, tipos de la web, `complexity-guard` y `docs:check`: sin observaciones.
+
+### Límites
+
+Sólo cambian pruebas; el código de producto no se toca.
+
 ## Primer paso pendiente
 
-Parte 4d.3 (TASK-008): decidir con el usuario qué hacer con el Inicio anterior y las pruebas que todavía lo usan.
+Parte 4d.3b (TASK-009): borrar los componentes del Inicio anterior y adaptar sus pruebas.
 

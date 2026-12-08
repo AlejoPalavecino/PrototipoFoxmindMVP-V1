@@ -261,3 +261,43 @@ test('Inicio del estudiante armado: sin aulas activas sólo banda; con carpetas,
     assert.deepEqual(hechos, ['mis-aulas'], 'sin un aula activa de estudiante, «Ver actividades del aula» va a Mis aulas');
   } finally { sinAula.cerrar(); }
 });
+
+// ---- Parte 4d.3a: reglas del Inicio anterior que pasan a las piezas nuevas antes de retirarlo ----
+test('banda del estudiante: ningún escenario ofrece acciones de docente', () => {
+  const { bandaEstudiante } = piezas();
+  const docentes = new Set(['corregir', 'crear-actividad', 'crear-aula', 'foxy']);
+  const sinAulas = { participation: 'none', memberships: { study: 0, teach: 0, archived: 0 } };
+  const escenarios = [
+    inicio({ pending: ready([pendiente('1')]) }), inicio({ pending: ready([pendiente('1', { reception: 'closed' })]) }), inicio(), inicio({ pending: caida }),
+    inicio({}, sinAulas), inicio({}, { ...sinAulas, setup: { drafts: 0, invitations: 2 } }),
+    inicio({}, { ...sinAulas, memberships: { study: 0, teach: 0, archived: 1 } }), inicio({ study: ready([carpeta()]) }, sinAulas),
+  ];
+  for (const datos of escenarios) for (const accion of bandaEstudiante(datos, 'Valentina').acciones) assert.ok(!docentes.has(accion.id), accion.id);
+});
+
+test('Inicio del estudiante armado: «Ver actividades del aula» no abre un aula archivada ni una de docente', async () => {
+  const hechos = [];
+  const aula = (id, extra) => ({ id, title: id, classroom: room(id, extra), target: { kind: 'classroom', classroomId: id, section: 'plan' } });
+  const datos = inicio({ pending: ready([pendiente('1')]), classrooms: ready([aula('x', { archived: true }), aula('d', { role: 'teacher' })]) });
+  const { v, cerrar } = await armado({ onClassrooms: () => hechos.push('mis-aulas'), onOpenActivities: id => hechos.push(`actividades:${id}`) }, () => datos);
+  try {
+    nombres(v.tree, 'LoQueTenesAbierto')[0].props.onList();
+    assert.deepEqual(hechos, ['mis-aulas']);
+  } finally { cerrar(); }
+});
+
+test('Inicio del estudiante armado: si un reintento responde que la cuenta no puede ver el módulo, se borra todo y queda el error global', async () => {
+  const { InicioEstudiante } = piezas();
+  const previo = globalThis.window;
+  globalThis.window = new EventTarget();
+  const homeClient = { read: async () => inicio({ pending: caida, feedback: ready([devolucion('1')]) }),
+    page: async () => { throw Object.assign(new Error('Sin permiso'), { code: 'FORBIDDEN' }); } };
+  const v = hookView(InicioEstudiante, { displayName: 'Valentina', subjectId: 'alumna', homeClient, onAction() {}, onJoin() {}, onClassrooms() {}, onAgenda() {}, onOpenActivities() {} });
+  try {
+    await v.flush();
+    nombres(v.tree, 'LoQueTenesAbierto')[0].props.onRetry();
+    await v.flush();
+    assert.equal(nombres(v.tree, 'EstadoError')[0]?.props.titulo, 'No pudimos cargar tu inicio.');
+    for (const pieza of ['InicioBanda', 'DevolucionesNuevas', 'LoQueTenesAbierto']) assert.equal(nombres(v.tree, pieza).length, 0, pieza);
+  } finally { v.close(); globalThis.window = previo; }
+});

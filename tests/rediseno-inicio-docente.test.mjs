@@ -378,3 +378,21 @@ test('Inicio docente armado: piezas, semáforo de la pantalla y acciones de la b
     assert.deepEqual(hechos, ['crear-aula', 'mis-aulas']);
   } finally { cerrar(); }
 });
+
+// ---- Parte 4d.3a: reglas del Inicio anterior que pasan a las piezas nuevas antes de retirarlo ----
+test('tus aulas: el clic con modificador o con otro botón abre el enlace del navegador, y un plan sin temas no inventa avance', () => {
+  const { TusAulas } = piezas();
+  const abiertos = [];
+  const fila = { id: 'a', title: 'a', classroom: room('a', '3.° A'), target: { kind: 'classroom', classroomId: 'a', section: 'plan' }, planProgress: { taught: 0, total: 0 } };
+  const vista = TusAulas({ data: inicio({ classrooms: ready([fila]) }), onAction: target => abiertos.push(target.classroomId), onClassrooms() {}, onRetry() {} });
+  const enlace = descendants(vista, node => node.type === 'a')[0];
+  for (const evento of [{ button: 0, ctrlKey: true }, { button: 0, metaKey: true }, { button: 0, shiftKey: true }, { button: 0, altKey: true }, { button: 1 }]) {
+    let evitado = false;
+    enlace.props.onClick({ ...evento, preventDefault: () => { evitado = true; } });
+    assert.equal(evitado, false, JSON.stringify(evento));
+  }
+  assert.deepEqual(abiertos, [], 'el clic modificado queda en manos del navegador');
+  const salida = html(vista);
+  assert.doesNotMatch(salida, /role="progressbar"/, 'sin temas no hay barra de avance');
+  assert.doesNotMatch(salida, /NaN|Infinity/);
+});

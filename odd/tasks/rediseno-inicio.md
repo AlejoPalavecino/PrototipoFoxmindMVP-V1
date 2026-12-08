@@ -100,13 +100,35 @@ Se conservan por las reglas del mapa: semáforo de tres niveles (IN-1), selector
 - **Evidence:** {"command": "node --test tests/rediseno-inicio-estudiante.test.mjs tests/rediseno-inicio.test.mjs tests/rediseno-inicio-docente.test.mjs tests/home-study-module.test.mjs; owned-browser uno por uno (p9-home-integration, p9-home-recovery-integration, brujula-browser, brujula-complete-browser, entry-glass-browser, teacher-support-flow, teacher-support-sharing-flow, login-inicio-integration); node scripts/run-complete-suite.mjs --group fast; lint:boundaries; tsc web; complexity-guard; docs:check", "result": "montaje 3 casos en RED antes de implementar, 11 de 11 despues; rediseno-inicio 9/9, docente 16/16, home-study-module 9/9; navegador con sesion real y proveedores sinteticos: p9-home-integration 13/13 (fallo primero por un titulo buscado en la tarjeta nueva, corregido), p9-home-recovery 6/6 (fallo primero en /profile por el ayudante del menu anterior, repetida sin cambios), brujula 1/1 y 1/1, entry-glass 7/7, teacher-support 6/6 y 6/6, login-inicio 6/6; suite rapida 3551 pasan, 0 fallan; lint, tipos, complejidad y docs sin observaciones", "candidate": "sha256:c86955637a416f48a4f3d5b4e3790dc8dd26571dbf77df999e4c3e9ebbf4f0fa"}
 - **Blocker:** none
 
-### TASK-008 — Retiro del Inicio anterior sin uso
-- **State:** PLANNED
+### TASK-008 — Retiro 4d.3a: reglas del Inicio anterior cubiertas en las piezas nuevas
+- **State:** VERIFYING
 - **Depends on:** TASK-007
 - **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-003, REQ-004
+- **Verification:** tests/rediseno-inicio.test.mjs, tests/rediseno-inicio-docente.test.mjs, tests/rediseno-inicio-estudiante.test.mjs y una rotura a propósito por regla
+- **Acceptance:** Antes de borrar el Inicio anterior, cada regla suya que no tenía prueba en las piezas nuevas la tiene: «Tus aulas» deja al navegador el clic con modificador y no inventa avance sin temas; la banda del estudiante nunca ofrece acciones de docente; «Ver actividades del aula» no abre un aula archivada ni de docente; un FORBIDDEN al reintentar borra todo y deja el error global; la lista de aulas del docente se pide una vez con GET y se cancela al salir. Cada prueba falla si se rompe su regla.
+- **Scope:** ["tests/rediseno-inicio.test.mjs", "tests/rediseno-inicio-docente.test.mjs", "tests/rediseno-inicio-estudiante.test.mjs"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-009 — Retiro 4d.3b: componentes del Inicio anterior
+- **State:** PLANNED
+- **Depends on:** TASK-008
+- **Owner:** orchestrator
 - **Requirements:** REQ-001
-- **Verification:** suite fast y las pruebas que hoy usan el Inicio anterior
-- **Acceptance:** Se retira el código del Inicio anterior que quede sin ruta, con sus pruebas reescritas, sólo después de que el usuario decida qué hacer con home-reference-dashboard, brujula-home-complete y foxmind-3d-client-lifecycle.
+- **Verification:** suite fast, pruebas de componente afectadas y las de navegador de Mis aulas
+- **Acceptance:** Se borran `Home.tsx` y sus piezas sin uso (dashboard, queue, home-expedition, exportaciones muertas de model), `TeacherSupportWidget` si queda sin uso y la rama `home` de `ClassroomsApp` y `ClassroomsScreen`. Se conservan `use-home.ts`, `HomeRoomPicker`, `home-daily-agenda.ts` y `home-queue.ts`. Cada prueba del Inicio anterior se adapta, se recorta a lo que sigue vivo o se retira si sólo medía el diseño viejo, con su motivo en el registro.
 - **Scope:** ["apps/web/src/features/home/dashboard/Home.tsx"]
 - **Evidence:** pending
-- **Blocker:** Falta la decisión del usuario sobre las pruebas que usan el Inicio anterior.
+- **Blocker:** none
+
+### TASK-010 — Retiro 4d.3c: estilos del Inicio anterior
+- **State:** PLANNED
+- **Depends on:** TASK-009
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** capturas de Mis aulas, Agenda, Notificaciones y Perfil antes y después, y la galería del rediseño
+- **Acceptance:** Se borran las hojas del Inicio anterior que sólo lo estilaban y las reglas `.fm-home`/`.parity-home` sueltas en otras hojas. Lo que sigue vivo (selector de aula, navegación `.fm-home-navigation`, `.entry-home` del envoltorio anterior) se conserva o se muda. Las capturas antes y después de las pantallas vivas no cambian.
+- **Scope:** ["apps/web/src/features/home/dashboard/styles/parity-home.css"]
+- **Evidence:** pending
+- **Blocker:** none

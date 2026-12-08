@@ -77,8 +77,8 @@ function inicio({ role = 'teacher', authenticated = true } = {}) {
       session: async () => authenticated ? { authenticated: true, user: { id: 'a', emailVerified: true, accountRole: role, firstName: 'Ana', lastName: 'Paz' } } : { authenticated: false },
       mutate: async () => ({}),
     }) },
-    '../application/clients/classroom-client.ts': { createWebClassroomClient: () => ({ call: async (path, method) => {
-      calls.push([path, method]);
+    '../application/clients/classroom-client.ts': { createWebClassroomClient: () => ({ call: async (path, method, _body, signal) => {
+      calls.push([path, method, signal]);
       return path === '' ? { teach: [{ id: ROOM, name: 'Biología', archived: false, studentCount: 24 }], study: [] } : path === '/drafts' ? draft : [];
     } }) },
     '../features/participation/index.ts': { grantActivityResponse: (...args) => granted.push(args) },
@@ -165,4 +165,13 @@ test('cada rol ve su Inicio del rediseño y ninguno el anterior', () => {
   assert.match(pantalla, /accountRole === 'teacher'/);
   assert.match(pantalla, /<InicioEstudiante\b/);
   assert.doesNotMatch(pantalla, /<Home\b/, 'el estudiante ya no usa el Inicio anterior');
+});
+
+// ---- Parte 4d.3a: reglas del Inicio anterior que pasan a las piezas nuevas antes de retirarlo ----
+test('la lista de aulas del docente se pide una vez, sólo con GET, y se cancela al salir de Inicio', async () => {
+  const { view, calls } = inicio();
+  await view.flush();
+  view.close();
+  assert.deepEqual(calls.map(([path, method]) => [path, method]), [['', undefined]]);
+  assert.equal(calls[0][2]?.aborted, true, 'salir de Inicio cancela la lectura');
 });
