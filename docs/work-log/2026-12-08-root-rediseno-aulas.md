@@ -181,6 +181,40 @@ No cambia producto. Quedan fuera las reglas que la pantalla nueva ya no tiene po
   Cada cambio hizo fallar su prueba (12 de 14). Después se restauró el código.
 - `audit-complete-suite` y `rediseno-aulas-coleccion` siguen en verde: 35 de 35 junto con la nueva. La prueba nueva quedó inscripta en el inventario y las rutas de la suite.
 
+### Qué se hizo (TASK-006, parte 5b.2b)
+
+- **Componentes retirados.**
+  - Salen `ClassroomCollection`, `ClassroomCollectionCard`, `ClassroomCollectionFilters`, `ClassroomCollectionHero`, `PendingClassroomCard` y `PendingInvitations`.
+  - `InvitationPreview` todavía lo usa la revisión de avisos, así que pasó a un archivo propio (`enrollment/InvitationPreview.tsx`).
+  - Se conservan `collection-filter.ts`, las operaciones y los ganchos.
+- **`ClassroomsApp`.**
+  - Se retiran la rama de la colección vieja y sus diálogos viejos de ingreso con código y de borrado de borradores. La colección es sólo `ColeccionRediseno`.
+  - Si `ClassroomsApp` se monta sin la página migrada y sin aula ni asistente abiertos, muestra un aviso con «Ir a Mis aulas». Eso pasa un instante al salir de un aula hacia `/mis-aulas`, y siempre en el visor aislado `apps/p5-preview`.
+  - Detrás del asistente ya no se dibuja la colección vieja: queda el menú anterior hasta la 5h, que migra el asistente.
+  - La línea base de tamaño se achica: la línea más larga baja de 343 a 284 caracteres.
+- **Pruebas.**
+  - Se retiran `classroom-collection-workspace`, `classrooms-reference-controls` y `brujula-data-card`, que sólo describían la pantalla anterior. Sus reglas viven en `rediseno-aulas-coleccion-reglas` desde la 5b.2a.
+  - Se quitaron de `pending-classrooms`, `foxmind-3d-flows-collection`, `expedition-classrooms` y `product-parity-invitation-ui` las pruebas de la colección vieja. Quedan las de la API, el filtro, las portadas, el asistente y la pantalla.
+  - `classroom-creation-four-steps` y `rediseno-inicio` ahora montan la página migrada.
+  - `rediseno-aulas-rutas` revisa `ColeccionAulas` en vez de la tarjeta vieja.
+- **Documentación y arneses.**
+  - `docs/design/README.md` apunta a las pestañas nuevas.
+  - El arnés visual del asistente (`tests/helpers/wizard-reference/fixture.tsx`) usa `ColeccionAulas`.
+  - Los arneses manuales `classrooms-reference` y `platform-polish` ya importaban una ruta que no existe (`academic-Classrooms.tsx`). Se dejan como estaban: no corren en ninguna suite.
+
+### Verificación (TASK-006)
+
+- **Unitarias.** 105 de 105 en las pruebas que tocan la colección: reglas, colección, invitaciones, Inicio, asistente, borradores, flujos, portadas, rutas, regresiones 3D, navegación de Foxy, avisos proyectados, auditoría de la suite y filtro.
+- **Suite rápida completa.** 3500 pasan, 0 fallan.
+- **Navegador**, con el build del candidato:
+  - `rediseno-aulas-coleccion-browser` 7/7;
+  - `p5-integration` 13/13, `p9-home-integration` 13/13, `p9-home-recovery-integration` 6/6;
+  - `brujula-complete-browser` 1/1, `p7-notifications-integration` 5/5, `p7-authoring-integration` 7/7;
+  - `rediseno-aulas-rutas-browser` 7/7.
+- **Capturas** (fuera del repositorio): la colección en 375, 1024 y 1440 px, Borradores, el ingreso, y el asistente sobre el menú nuevo.
+- **Herramientas.** `tsc`, `lint:boundaries`, `check-frontend-architecture` (con la línea base achicada) y `docs:check` en verde.
+- **Tamaño.** Unas 930 líneas quitadas y unas 25 agregadas. Es casi todo baja: código, pruebas que describían la pantalla anterior y registro.
+
 ## Primer paso pendiente
 
-Parte 5b.2b (TASK-006): retirar los componentes de la colección anterior y la rama vieja de `ClassroomsApp`, y pasar a las piezas nuevas, o retirar, las pruebas que montan la pantalla anterior. Va con la misma autorización de la 5b.2.
+Parte 5b.2c (TASK-007): retirar las hojas y reglas de estilo que sólo servían a la colección anterior. Va con la misma autorización de la 5b.2.

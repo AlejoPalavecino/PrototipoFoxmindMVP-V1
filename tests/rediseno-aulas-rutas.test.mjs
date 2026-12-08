@@ -95,7 +95,7 @@ test('la página del aula existe y los enlaces a un aula usan la dirección nuev
   assert.match(pagina, /ClassroomsScreen/);
   assert.match(pagina, /aulaPageProps/);
   assert.match(fs.readFileSync('apps/web/pages/mis-aulas.tsx', 'utf8'), /misAulasProps/);
-  for (const archivo of ['apps/web/src/features/classrooms/collection/ClassroomCollectionCard.tsx', 'apps/web/src/features/home/inicio/TusAulas.tsx',
+  for (const archivo of ['apps/web/src/features/classrooms/collection/ColeccionAulas.tsx', 'apps/web/src/features/home/inicio/TusAulas.tsx',
     'apps/web/src/application/navigation/account-navbar.tsx', 'apps/web/src/application/navigation/menu-rediseno-datos.ts',
     'apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'apps/web/src/screens/classrooms-screen.tsx',
     'apps/web/src/screens/home-screen.tsx'])

@@ -49,17 +49,6 @@ test('portadas: cada una de las 7 del catálogo tiene su propia ilustración y l
   assert.equal(learningCover(undefined), learningCover('general'));
 });
 
-test('borradores: un solo nombre, «Borrador», con el paso visible y sin «pendiente» en acciones', () => {
-  const { PendingClassroomCard } = loadTsModule('apps/web/src/features/classrooms/collection/PendingClassroomCard.tsx');
-  const card = PendingClassroomCard({ draft: { id: 'd', revision: '1', publishedClassroomId: null, payload: { name: 'Química', subject: 'Química', division: '6.° A', wizardStep: 1 } },
-    busy: false, onContinue() {}, onDelete() {} });
-  const text = textOf(card);
-  assert.match(text, /Borrador/); assert.match(text, /Paso 2 de 4/);
-  assert.ok(descendants(card, node => node.props?.['aria-label'] === 'Eliminar borrador Química').length);
-  const leftovers = sources('apps/web/src').filter(path => /Eliminar pendiente|eliminar el pendiente|Pendiente de creación/.test(readFileSync(path, 'utf8')));
-  assert.deepEqual(leftovers, []);
-});
-
 test('asistente: la hoja Expedición está en la cascada, anclada, y el tilde de la portada elegida no desplaza su nombre', () => {
   const css = sheet('expedition-wizard.css');
   assertAnchored(css);

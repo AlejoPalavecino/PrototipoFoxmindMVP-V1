@@ -6,12 +6,11 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Draft, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
-import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import {
-  ClassroomCollection, ClassroomLoading, ClassroomCollectionHero, PendingInvitations, InvitationPreview,
+  ClassroomLoading,
   classroomExperienceStyles as experience, createClassroomCollectionOperations, useClassroomCollection,
-  collectionLabels, createEnrollmentOperations, useClassroomEnrollment,
+  createEnrollmentOperations, useClassroomEnrollment,
 } from '../../../features/classrooms/index.ts';
 import { Notifications } from '../../../features/notifications/index.ts';
 import { createTeacherSupportClient } from '../../transport/teacher-support-client.ts';
@@ -304,98 +303,11 @@ export function ClassroomsApp({
               onWallChanged={refreshNotifications}
             />
           </Suspense>
-        ) : (
-          <div className="parity-catalog">
-            <ClassroomCollectionHero accountRole={accountRole} busy={busy} activeCount={data.teach&&data.study?(accountRole==='teacher'?data.teach:data.study).filter(room=>!room.archived).length:undefined}
-              onJoin={() => { setJoin(true); setJoinError(''); setPreview(null); }}
-              onCreate={() => void action(async () => { setDraft(await operations.createDraft()); })} />
-            {notice || navigationNotice ? <div className="collection-notice" data-notice-kind={notice ? noticeKind : navigationFeedback?.kind ?? 'info'}><Notice>{notice || navigationNotice}</Notice></div> : null}
-            {error ? (
-              <Notice error>
-                {error}{' '}
-                <button onClick={() => void action(() => load())}>
-                  Volver a intentar
-                </button>
-              </Notice>
-            ) : null}
-            {!data.teach && !collectionErrors.rooms ? <Notice>Cargando tus aulas…</Notice> : null}
-            {(['rooms', 'drafts', 'invitations'] as const).map(part => collectionErrors[part] ? (
-              <Notice key={part} error>No pudimos cargar {collectionLabels[part]}.
-                {' '}<button onClick={() => void load(undefined, part)}>Volver a intentar</button>
-              </Notice>
-            ) : null)}
-            {data.invitations && pendingInvitationId && !data.invitations.some(item => item.id.toLowerCase() === pendingInvitationId) ? (
-              <Notice>Esta invitación no está pendiente para la cuenta actual. Puede haber vencido, haberse utilizado o corresponder a otro correo. Revisa tus invitaciones o cambia de cuenta desde tu perfil.</Notice>
-            ) : null}
-            {accountRole==='student' && data.invitations?.length ? <PendingInvitations items={data.invitations} requested={pendingInvitationId}
-              onAccept={invitation => respondToInvitation(invitation, 'accept')}
-              onDecline={invitation => respondToInvitation(invitation, 'decline')}/> : null}
-            {data.teach && data.study ? <ClassroomCollection key={`${collectionRevision}:${collectionState ?? navigationFeedback?.collectionState ?? 'active'}`} initialState={collectionState ?? navigationFeedback?.collectionState ?? 'active'} accountRole={accountRole} teach={data.teach} study={data.study} search={search} onSearch={setSearch}
-              onJoin={() => { setJoin(true); setJoinError(''); setPreview(null); }}
-              onCreate={() => void action(async () => { setDraft(await operations.createDraft()); })}
-              drafts={data.drafts} busy={busy} onContinue={id => void action(async () => setDraft(await operations.getDraft(id)))}
-              onDelete={item => { setDeleteError(''); setDeletingDraft(item); }}
-              onEnter={id => {
-                if (onEnterClassroom) { void action(async () => { await onEnterClassroom(id); }); return; }
-                setSharedCode(null); setClassroomId(id);
-              }} /> : null}
-          </div>
+        ) : draft ? null : (
+          // La colección vive en `/mis-aulas` con el rediseño (5b): fuera de esa página no tiene una versión anterior.
+          <Notice>{error || notice || navigationNotice || 'Tus aulas están en Mis aulas.'} <a href="/mis-aulas">Ir a Mis aulas</a></Notice>
         )}
       </main>
-      {deletingDraft ? <Dialog title="Eliminar borrador" onClose={() => { if (!deleting.current) setDeletingDraft(null); }}>
-        <p>Vas a eliminar «{deletingDraft.payload.name || 'Aula sin nombre'}». Se perderán los datos guardados de esta creación. Esta acción no se puede deshacer.</p>
-        {deleteError ? <Notice error>{deleteError}</Notice> : null}
-        <footer className="p5-form-footer">
-          <button type="button" disabled={busy} onClick={() => setDeletingDraft(null)}>Cancelar</button>
-          <button type="button" className="danger" disabled={busy} onClick={confirmarBorrado}>{busy ? 'Eliminando…' : 'Eliminar borrador'}</button>
-        </footer>
-      </Dialog> : null}
-      {join ? (
-        <Dialog
-          className={`parity-collection-dialog ${preview ? 'invitation-dialog' : 'collection-join-dialog'}`}
-          title={preview ? 'Hay un lugar para vos' : 'Un nuevo lugar para aprender'}
-          onClose={() => {
-            if (!busy) setJoin(false);
-          }}
-        >
-          <p className="collection-dialog-subtitle">{preview ? 'Revisá el grupo antes de sumarte.' : 'Ingresá el código que compartió tu docente.'}</p>
-          {joinError ? <Notice error>{joinError}</Notice> : null}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void enterCode();
-            }}
-          >
-            {preview ? <InvitationPreview classroom={preview.classroom}/> : (
-              <div className="collection-code-field"><label>Código del aula
-                <input required autoFocus placeholder="ABCD-EFGH" value={code} maxLength={16}
-                  autoCapitalize="characters" autoCorrect="off" spellCheck={false} aria-describedby="join-code-hint"
-                  onChange={event=>setCode(event.target.value.toUpperCase())} autoComplete="off"/>
-              </label><small id="join-code-hint">Son 8 letras y números. Los códigos anteriores de 6 dígitos también funcionan.</small></div>
-            )}
-            <footer className="p5-form-footer">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setJoin(false);
-                }}
-              >
-                {preview ? 'Ahora no' : 'Cancelar'}
-              </button>
-              <button className="primary" disabled={busy}>
-                {preview ? <FoxmindIcon name="arrow-right"/> : null}
-                {busy
-                  ? 'Consultando…'
-                  : preview
-                    ? 'Aceptar y unirme'
-                    : 'Ver aula'}
-                {!preview ? <FoxmindIcon name="arrow-right"/> : null}
-              </button>
-            </footer>
-          </form>
-        </Dialog>
-      ) : null}
     </div>
   );
   // Dentro de una página migrada, el asistente y el aula conservan el tema anterior hasta su propia parte.

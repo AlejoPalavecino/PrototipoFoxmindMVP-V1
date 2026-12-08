@@ -1,11 +1,6 @@
-export { PendingClassroomCard } from './collection/PendingClassroomCard.tsx';
-export { PendingInvitations, InvitationPreview } from './enrollment/PendingInvitations.tsx';
-export { ClassroomCard } from './collection/ClassroomCollectionCard.tsx';
-export { ClassroomCollectionFilters } from './collection/ClassroomCollectionFilters.tsx';
+export { InvitationPreview } from './enrollment/InvitationPreview.tsx';
 export { filterClassroomCards, type ClassroomFilterOptions, type ClassroomFilter } from './collection/collection-filter.ts';
 export { ClassroomLoading, ResourceNotice } from './workspace/ResourceNotice.tsx';
-export { ClassroomCollection } from './collection/ClassroomCollection.tsx';
-export { ClassroomCollectionHero } from './collection/ClassroomCollectionHero.tsx';
 export { ColeccionAulas } from './collection/ColeccionAulas.tsx';
 export { InvitacionesEnLinea } from './enrollment/InvitacionesEnLinea.tsx';
 export { IngresoConCodigo } from './enrollment/IngresoConCodigo.tsx';

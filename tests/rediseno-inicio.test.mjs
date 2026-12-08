@@ -34,7 +34,7 @@ test('el pedido a Mis aulas vale una vez, para la misma cuenta y el mismo destin
 function coleccion(props) {
   const { ClassroomsApp } = loadTsModule('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx');
   const calls = [];
-  const view = hookView(ClassroomsApp, { displayName: 'Docente sintético', accountRole: 'teacher', subjectId: 'a',
+  const view = hookView(ClassroomsApp, { displayName: 'Docente sintético', accountRole: 'teacher', subjectId: 'a', rediseno: { user: { id: 'a' }, onCerrarSesion() {} },
     api: { call: async (path, method) => { calls.push([path, method]); return path === '' ? { teach: [], study: [] } : []; } }, ...props });
   return { view, calls };
 }
@@ -54,7 +54,7 @@ test('Mis aulas abre el ingreso con código que pidió Inicio', async () => {
   const { view } = coleccion({ requestedIntent: { userId: 'a', destino: '/mis-aulas', kind: 'join' } });
   try {
     await view.flush();
-    assert.ok(descendants(view.tree, node => String(node.props?.className ?? '').includes('collection-join-dialog')).length);
+    assert.equal(componente(view, 'ColeccionRediseno').props.ingreso.abierto, true);
   } finally { view.close(); }
 });
 

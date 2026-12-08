@@ -121,7 +121,7 @@ Pestañas, calendarios y diálogos ajustan los controles compartidos a cada fluj
 
 | Elemento | Implementación |
 |---|---|
-| Selector Activas, Archivadas y Borradores | [Filtros de aulas](../../apps/web/src/features/classrooms/collection/ClassroomCollectionFilters.tsx) y [colección de carpetas](../../apps/web/src/features/study/folders/study-folder-collection.tsx) |
+| Selector Activas, Archivadas y Borradores | [Pestañas de Mis aulas](../../apps/web/src/features/classrooms/collection/ColeccionAulas.tsx) y [colección de carpetas](../../apps/web/src/features/study/folders/study-folder-collection.tsx) |
 | Navegación y chat | [AppNavbar](../../apps/shared-ui/AppNavbar.tsx) y [FoxyChatLayout](../../apps/shared-ui/FoxyChatLayout.tsx) |
 | Herramientas y espera | [FoxyToolPicker](../../apps/shared-ui/FoxyToolPicker.tsx) y [AsyncFeedback](../../apps/shared-ui/AsyncFeedback.tsx) |
 | Posición de lectura y mensajes nuevos | [useChatFollow](../../apps/shared-ui/use-chat-follow.ts) |

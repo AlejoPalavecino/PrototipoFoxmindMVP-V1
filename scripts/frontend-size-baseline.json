@@ -44,7 +44,7 @@
       "useState": 15
     },
     "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx": {
-      "lineLength": 343,
+      "lineLength": 284,
       "useState": 17
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
