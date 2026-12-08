@@ -122,6 +122,25 @@
 .fmr .fmr-inicio-pasos span { display: flex; flex-direction: column; }
 .fmr .fmr-inicio-pasos small { color: var(--fmr-txt-3); font-weight: 700; }
 
+/* Inicio del estudiante (parte 4d.1): lo abierto con su fecha, devoluciones y Mi estudio */
+.fmr .fmr-inicio-pend { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+.fmr .fmr-inicio-pend .fmr-inicio-crece { flex: 1 1 200px; }
+.fmr .fmr-inicio-pend .fmr-btn { min-height: 44px; }
+.fmr .fmr-inicio-fecha { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 58px; height: 62px; border-radius: 14px;
+  background: var(--fmr-hundido); line-height: 1.1; }
+.fmr .fmr-inicio-fecha b { font-size: var(--fmr-t-xl); font-weight: 900; }
+.fmr .fmr-inicio-fecha span { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-inicio-pend-cerca .fmr-inicio-fecha { background: var(--fmr-naranja-suave); }
+.fmr .fmr-inicio-pend-cerca .fmr-inicio-fecha :is(b, span) { color: var(--fmr-brasa); }
+.fmr .fmr-inicio-progreso { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }
+.fmr .fmr-inicio-crece .fmr-inicio-tarde { color: var(--fmr-aviso); }
+.fmr .fmr-inicio-nota { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--fmr-ok-suave); color: var(--fmr-pino);
+  font-size: var(--fmr-t-lg); font-weight: 900; }
+.fmr .fmr-inicio-estudio { display: flex; gap: 16px; align-items: flex-start; }
+.fmr .fmr-inicio-estudio .fmr-inicio-portada { width: 64px; height: 64px; }
+.fmr .fmr-inicio-estudio p { margin: 4px 0 10px; color: var(--fmr-txt-2); }
+.fmr .fmr-inicio-estudio .fmr-btn { align-self: flex-start; min-height: 44px; }
+
 @media (max-width: 1080px) {
   .fmr .fmr-inicio-dos { grid-template-columns: minmax(0, 1fr); }
   .fmr .fmr-inicio-foxy { right: 6px; height: 150px; }
@@ -136,4 +155,6 @@
   .fmr .fmr-inicio-foxy { right: auto; left: 14px; height: 124px; }
   .fmr .fmr-inicio-tarjeta { padding: 18px 16px; }
   .fmr .fmr-inicio-ir { display: none; }
+  /* El botón de cada pendiente baja a su renglón alineado con el texto, no con la fecha. */
+  .fmr .fmr-inicio-pend .fmr-btn { margin-left: 74px; }
 }

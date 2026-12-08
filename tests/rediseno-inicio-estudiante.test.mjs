@@ -1,0 +1,185 @@
+// Corte 4, parte 4d.1: piezas del Inicio del estudiante con el rediseño (banda, «Lo que tenés abierto»,
+// «Devoluciones nuevas» y «Seguí donde dejaste»). Sin red ni proveedores: el contrato de Inicio es sintético.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { descendants } from './agenda-ui-helpers.test.mjs';
+
+const piezas = () => loadTsModule('apps/web/src/features/home/inicio/index.ts');
+const html = element => renderToStaticMarkup(element);
+const NOW = '2026-12-05T13:30:00.000Z', ZONA = 'America/Argentina/Buenos_Aires';
+const room = (id, extra = {}) => ({ id, name: `Matemática ${id}`, division: '3.° A', subject: 'Matemática', role: 'student', coverKey: 'math', archived: false, timeZone: ZONA, ...extra });
+const ready = (items, extra = {}) => ({ status: 'ready', items, totalItems: items.length, nextCursor: null, ...extra });
+const caida = { status: 'error', code: 'SERVICE_UNAVAILABLE', retryable: true };
+const nada = { status: 'not-applicable' };
+const pendiente = (id, extra = {}) => ({ id, title: `TP ${id}`, classroom: room('a'), activityType: 'ASSIGNMENT', state: 'first-submission', attemptId: null,
+  deadlineAt: '2026-12-09T23:59:00.000Z', reception: 'open', late: false, target: { kind: 'activity', classroomId: 'a', activityId: `act-${id}` }, ...extra });
+const devolucion = (id, extra = {}) => ({ id, title: `Cuestionario ${id}`, classroom: room('a'), activityType: 'QUESTIONNAIRE', attemptNumber: 1, finalGrade: '8.5',
+  publishedAt: '2026-12-04T12:00:00.000Z', changedAt: '2026-12-04T12:00:00.000Z', availability: 'available',
+  target: { kind: 'grade', classroomId: 'a', activityId: `act-${id}`, attemptId: `int-${id}`, gradeId: `nota-${id}` }, ...extra });
+const carpeta = (extra = {}) => ({ id: 'c1', title: 'Ecuaciones', target: { kind: 'study-folder', folderId: 'c1' }, subject: 'Matemática', bannerKey: 'math',
+  lastPractice: { finalizedAt: '2026-12-04T15:00:00.000Z', questions: 5 }, suggestedTopic: { id: 't1', title: 'Denominadores', state: 'TO_REVIEW' }, ...extra });
+function inicio(modules = {}, extra = {}) {
+  return { version: 1, subjectId: 'alumna', generatedAt: NOW, timeZone: ZONA, participation: 'study',
+    memberships: { study: 2, teach: 0, archived: 0 }, setup: { drafts: 0, invitations: 0 },
+    modules: { pending: ready([]), drafts: ready([]), submitted: ready([]), review: nada, feedback: ready([]), agenda: ready([]), queries: nada,
+      materials: ready([]), classrooms: ready([]), study: ready([]), ...modules }, ...extra };
+}
+
+test('banda: cuenta lo abierto, nombra lo que cierra primero y lleva a seguirlo', () => {
+  const { bandaEstudiante } = piezas();
+  const banda = bandaEstudiante(inicio({ pending: ready([pendiente('1'), pendiente('2', { activityType: 'QUESTIONNAIRE' })], { totalItems: 4 }) }), 'Valentina Rodríguez');
+  assert.equal(banda.titulo, 'Hola, Valentina');
+  assert.equal(banda.escena, 'inicioEstudiante');
+  assert.equal(banda.foxy, 'libros');
+  assert.equal(banda.texto.fuerte, '4 actividades abiertas');
+  assert.match(banda.texto.resto, /^\. La que cierra primero es «TP 1»: vence el .+ a las \d\d:\d\d\.$/);
+  assert.deepEqual(banda.acciones.map(accion => [accion.id, accion.label, accion.primaria]),
+    [['seguir', 'Seguir con el trabajo práctico', true], ['mi-estudio', 'Repasar en Mi estudio', false]]);
+  assert.deepEqual(banda.acciones[0].target, { ...pendiente('1').target, mode: 'respond' }, 'abre la actividad para responder');
+  assert.equal(banda.acciones[1].href, '/carpetas-de-estudio');
+
+  const una = bandaEstudiante(inicio({ pending: ready([pendiente('1', { deadlineAt: null })]) }), 'Valentina');
+  assert.equal(una.texto.fuerte, '1 actividad abierta');
+  assert.equal(una.texto.resto, '. Es «TP 1», sin fecha de cierre.');
+  const cerrada = bandaEstudiante(inicio({ pending: ready([pendiente('1', { reception: 'closed' })]) }), 'Valentina');
+  assert.deepEqual(cerrada.acciones[0], { id: 'seguir', label: 'Consultar la actividad', primaria: true, target: pendiente('1').target }, 'con el plazo cerrado sólo se consulta');
+});
+
+test('banda: «Estás al día» sólo con pendientes listos y vacíos; con error, texto neutro', () => {
+  const { bandaEstudiante } = piezas();
+  const dia = bandaEstudiante(inicio(), 'Valentina');
+  assert.deepEqual(dia.texto, { fuerte: 'Estás al día:', resto: ' entregaste todo lo que tenías abierto. Buen momento para repasar a tu ritmo.' });
+  assert.equal(dia.foxy, 'exito');
+  assert.deepEqual(dia.acciones.map(accion => [accion.id, accion.primaria]), [['mi-estudio', true]]);
+  for (const pending of [caida, ready([], { totalItems: null })]) {
+    const neutra = bandaEstudiante(inicio({ pending }), 'Valentina');
+    assert.equal(neutra.texto.fuerte, undefined);
+    assert.doesNotMatch(neutra.texto.resto, /al día|0 actividades/);
+    assert.equal(neutra.acciones.some(accion => accion.id === 'seguir'), false);
+  }
+});
+
+test('banda: primera vez con código, invitaciones y sólo aulas archivadas', () => {
+  const { bandaEstudiante } = piezas();
+  const sinAulas = { participation: 'none', memberships: { study: 0, teach: 0, archived: 0 } };
+  const nueva = bandaEstudiante(inicio({ pending: nada, study: ready([]) }, sinAulas), 'Valentina');
+  assert.equal(nueva.titulo, 'Te damos la bienvenida, Valentina');
+  assert.equal(nueva.foxy, 'warm');
+  assert.deepEqual(nueva.acciones.map(accion => [accion.id, accion.label, accion.primaria]),
+    [['unirse', 'Ingresar con un código', true], ['crear-carpeta', 'Crear una carpeta de estudio', false]]);
+  assert.equal(nueva.acciones[1].href, '/carpetas-de-estudio?crear=1');
+  assert.equal(nueva.pasos.length, 3);
+  const invitada = bandaEstudiante(inicio({ pending: nada }, { ...sinAulas, setup: { drafts: 0, invitations: 1 } }), 'Valentina');
+  assert.deepEqual(invitada.acciones.map(accion => [accion.id, accion.label]), [['invitaciones', 'Ver invitaciones'], ['unirse', 'Ingresar con un código']]);
+  const conCarpeta = bandaEstudiante(inicio({ pending: nada, study: ready([carpeta()]) }, sinAulas), 'Valentina');
+  assert.equal(conCarpeta.titulo, 'Hola, Valentina', 'con una carpeta propia ya no es la primera vez');
+  assert.equal(conCarpeta.pasos, undefined);
+  const archivo = bandaEstudiante(inicio({ pending: nada }, { participation: 'none', memberships: { study: 0, teach: 0, archived: 2 } }), 'Valentina');
+  assert.equal(archivo.titulo, 'Hola, Valentina');
+  assert.deepEqual(archivo.acciones.map(accion => accion.id), ['mis-aulas', 'unirse']);
+});
+
+test('banda dibujada: la escena del estudiante y las acciones con destino propio son enlaces', () => {
+  const { bandaEstudiante, InicioBanda } = piezas();
+  const elegidas = [];
+  const vista = InicioBanda({ banda: bandaEstudiante(inicio({ pending: ready([pendiente('1')]) }), 'Valentina'), generadoEn: NOW, onAccion: accion => elegidas.push(accion.id) });
+  const salida = html(vista);
+  assert.match(salida, /background-image:url\(&#x27;\/rediseno\/inicio-estudiante-1200\.webp&#x27;\)/);
+  assert.match(salida, /<a class="fmr-btn fmr-btn-gr" href="\/carpetas-de-estudio">/);
+  assert.match(salida, /<img class="fmr-inicio-foxy" src="\/rediseno\/foxy-libros\.webp"/);
+  for (const boton of descendants(vista, node => node.type === 'button')) boton.props.onClick();
+  assert.deepEqual(elegidas, ['seguir']);
+  const { rediseñoEscenas } = loadTsModule('apps/shared-ui/rediseno/index.ts');
+  assert.deepEqual(fs.readFileSync(`apps/web/public${rediseñoEscenas.inicioEstudiante.src}`), fs.readFileSync('design/foxmind-rediseno/assets/img/inicio-estudiante-1200.webp'));
+});
+
+test('«Lo que tenés abierto»: fecha de cierre, estado, progreso del cuestionario y botón, sin cantidad de archivos', () => {
+  const { LoQueTenesAbierto } = piezas();
+  const abiertos = [], listas = [];
+  const items = [pendiente('1'), pendiente('2', { attemptId: 'int-2' }), pendiente('3', { activityType: 'QUESTIONNAIRE', attemptId: 'int-3', questionProgress: { answered: 3, total: 8 } }),
+    pendiente('4', { activityType: 'QUESTIONNAIRE', questionProgress: { answered: 0, total: 6 } }), pendiente('5', { reception: 'closed' }),
+    pendiente('6', { late: true }), pendiente('7', { state: 'resubmission', attemptId: 'int-7' }), pendiente('8', { deadlineAt: null })];
+  const vista = LoQueTenesAbierto({ data: inicio({ pending: ready(items) }), onAction: target => abiertos.push(target), onList: () => listas.push(true) });
+  const salida = html(vista);
+  assert.match(salida, /<h2 id="inicio-abierto-titulo">Lo que tenés abierto<\/h2>/);
+  assert.match(salida, /Ordenado por fecha de cierre/);
+  assert.equal((salida.match(/class="fmr-inicio-pend /g) ?? []).length, 8);
+  assert.match(salida, /class="fmr-inicio-pend fmr-inicio-pend-cerca"/, 'la primera se destaca');
+  assert.match(salida, /Todavía no subiste tu archivo/);
+  assert.match(salida, /Borrador guardado, falta entregar/);
+  assert.doesNotMatch(salida, /archivos? cargados?/, 'no se muestra la cantidad de archivos del borrador');
+  assert.match(salida, /role="progressbar" aria-label="Preguntas respondidas de TP 3" aria-valuenow="3" aria-valuemin="0" aria-valuemax="8"/);
+  assert.match(salida, /3 de 8 respondidas/);
+  assert.match(salida, /6 preguntas · todavía no empezaste/);
+  assert.match(salida, /Plazo cerrado/);
+  assert.match(salida, /Vencida · se recibe fuera de plazo/);
+  assert.match(salida, /Reentrega habilitada/);
+  assert.match(salida, /Sin fecha de cierre/);
+  const etiqueta = node => String(Array.isArray(node.props.children) ? node.props.children.at(-1) : node.props.children);
+  const botones = descendants(vista, node => node.type === 'button' && /^(Empezar|Continuar|Consultar)$/.test(etiqueta(node)));
+  assert.deepEqual(botones.map(etiqueta), ['Empezar', 'Continuar', 'Continuar', 'Empezar', 'Consultar', 'Empezar', 'Continuar', 'Empezar']);
+  botones[0].props.onClick(); botones[4].props.onClick();
+  assert.deepEqual(abiertos, [{ ...pendiente('1').target, mode: 'respond' }, pendiente('5').target]);
+  descendants(vista, node => node.type === 'button' && node.props.children === 'Ver actividades del aula')[0].props.onClick();
+  assert.equal(listas.length, 1);
+});
+
+test('«Lo que tenés abierto»: vacío al día, vacío sin actividades y error con reintento', () => {
+  const { LoQueTenesAbierto } = piezas();
+  const reintentos = [];
+  const props = { onAction() {}, onList() {}, onRetry: () => reintentos.push('pending') };
+  assert.match(html(LoQueTenesAbierto({ data: inicio(), ...props })), /No te queda nada por entregar/);
+  assert.match(html(LoQueTenesAbierto({ data: inicio({}, { participation: 'none', memberships: { study: 0, teach: 0, archived: 0 } }), ...props })), /Todavía no hay actividades/);
+  const fallo = LoQueTenesAbierto({ data: inicio({ pending: caida }), ...props });
+  const error = descendants(fallo, node => node.type?.name === 'EstadoError')[0];
+  assert.equal(error.props.titulo, 'No pudimos cargar tus actividades.');
+  assert.doesNotMatch(html(fallo), /No te queda nada/);
+  error.props.onReintentar();
+  assert.deepEqual(reintentos, ['pending']);
+});
+
+test('«Devoluciones nuevas»: nota, aula y devolución escrita; no aparece vacía', () => {
+  const { DevolucionesNuevas } = piezas();
+  const abiertas = [];
+  const vista = DevolucionesNuevas({ data: inicio({ feedback: ready([devolucion('1', { overallFeedback: 'Muy bien.' }), devolucion('2', { finalGrade: '10', activityType: 'ASSIGNMENT' })]) }),
+    onAction: target => abiertas.push(target), onRetry() {} });
+  const salida = html(vista);
+  assert.match(salida, /<h2 id="inicio-devoluciones-titulo">Devoluciones nuevas<\/h2>/);
+  assert.match(salida, /Lo que tu docente ya te corrigió/);
+  assert.match(salida, /<span class="fmr-inicio-nota" aria-label="Nota 8,5">8,5<\/span>/);
+  assert.match(salida, /Cuestionario · Matemática a · con devolución escrita/);
+  assert.match(salida, /Trabajo práctico · Matemática a<\/small>/);
+  descendants(vista, node => node.type === 'button')[0].props.onClick();
+  assert.deepEqual(abiertas, [devolucion('1').target]);
+  assert.equal(DevolucionesNuevas({ data: inicio(), onAction() {}, onRetry() {} }), null);
+  assert.equal(DevolucionesNuevas({ data: inicio({ feedback: nada }), onAction() {}, onRetry() {} }), null);
+  const fallo = DevolucionesNuevas({ data: inicio({ feedback: caida }), onAction() {}, onRetry() {} });
+  assert.equal(descendants(fallo, node => node.type?.name === 'EstadoError')[0].props.titulo, 'No pudimos cargar tus devoluciones.');
+});
+
+test('«Seguí donde dejaste»: preguntas practicadas sin aciertos, tema sugerido y vacío', () => {
+  const { SeguiDondeDejaste } = piezas();
+  const abiertas = [];
+  const vista = SeguiDondeDejaste({ data: inicio({ study: ready([carpeta()]) }), onAction: target => abiertas.push(target), onRetry() {} });
+  const salida = html(vista);
+  assert.match(salida, /<h2 id="inicio-estudio-titulo">Seguí donde dejaste<\/h2>/);
+  assert.match(salida, /Tu estudio en «Ecuaciones»/);
+  assert.match(salida, /<a class="fmr-enlace" href="\/carpetas-de-estudio">Mi estudio<\/a>/);
+  assert.match(salida, /Practicaste 5 preguntas el 4 de diciembre\./);
+  assert.match(salida, /Foxy te sugiere repasar «Denominadores»\./);
+  assert.doesNotMatch(salida, /acert|correct|puntaje|nota/i, 'nunca como nota (D2)');
+  descendants(vista, node => node.type === 'button')[0].props.onClick();
+  assert.deepEqual(abiertas, [carpeta().target]);
+  const sinPractica = html(SeguiDondeDejaste({ data: inicio({ study: ready([carpeta({ lastPractice: null, suggestedTopic: null })]) }), onAction() {}, onRetry() {} }));
+  assert.match(sinPractica, /Todavía no practicaste en esta carpeta\./);
+  assert.match(sinPractica, />Abrir la carpeta</);
+  const vacia = html(SeguiDondeDejaste({ data: inicio(), onAction() {}, onRetry() {} }));
+  assert.match(vacia, /Todavía no tenés carpetas de estudio/);
+  assert.match(vacia, /href="\/carpetas-de-estudio\?crear=1"/);
+  assert.equal(SeguiDondeDejaste({ data: inicio({ study: nada }), onAction() {}, onRetry() {} }), null);
+  const fallo = SeguiDondeDejaste({ data: inicio({ study: caida }), onAction() {}, onRetry() {} });
+  assert.equal(descendants(fallo, node => node.type?.name === 'EstadoError')[0].props.titulo, 'No pudimos cargar tu estudio.');
+});

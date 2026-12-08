@@ -219,7 +219,65 @@ Rama `claude/rediseno-inicio-docente-montaje`, apilada sobre la 4c.2. TASK-006.
 
 Implementado y verificado localmente con sesión real y proveedores sintéticos. Sólo Chromium, sin lector de pantalla. La ficha y el selector de aula siguen con el tema anterior. No se corrió el grupo `owned-browser` completo, sólo las pruebas que tocan `/inicio` del docente.
 
+## Parte 4d.1: piezas del Inicio del estudiante
+
+Rama `claude/rediseno-inicio-estudiante`, apilada sobre la 4c.3. TASK-004.
+
+La 4d se parte en tres, como la 4c:
+
+- 4d.1: las piezas y su galería.
+- 4d.2: el montaje en `/inicio` con las pruebas de navegador del estudiante (TASK-007).
+- 4d.3: el retiro del Inicio anterior que quede sin uso (TASK-008). Antes hay que decidir con el usuario qué pasa con las pruebas que hoy lo usan.
+
+### Qué se hizo
+
+- `banda-estudiante.ts` arma la banda del estudiante, igual que la del docente, sólo con el contrato de Inicio.
+  - **Hay pendientes:** cuenta lo abierto y nombra lo que cierra primero, con día y hora. «Seguir con…» abre la actividad para responder; si el plazo cerró, «Consultar la actividad».
+  - **No queda nada:** «Estás al día» aparece sólo si los pendientes llegaron y vinieron vacíos. Si fallaron o no traen el total, la banda queda con un texto neutro.
+  - **Primera vez:** ofrece «Ingresar con un código» y «Crear una carpeta de estudio», con los tres pasos. Con invitaciones, o con aulas sólo archivadas, lleva a Mis aulas.
+  - Usa la escena del estudiante de la maqueta (`inicio-estudiante-1200.webp`, sin cambios). Las acciones con destino propio son enlaces.
+- `LoQueTenesAbierto.tsx` lista los pendientes en el orden que da la API.
+  - Cada uno muestra fecha, aula y estado: «Todavía no subiste tu archivo», «Borrador guardado, falta entregar», «Reentrega habilitada», «Plazo cerrado» o «Vencida · se recibe fuera de plazo».
+  - Los cuestionarios muestran su avance en una barra accesible.
+  - El botón dice Empezar, Continuar o Consultar.
+  - Nunca muestra cuántos archivos tiene el borrador.
+  - «Ver actividades del aula» sigue llevando al listado.
+- `DevolucionesNuevas.tsx` (IN-2) muestra la nota publicada y si hay devolución escrita. Si no hay devoluciones, no aparece.
+- `SeguiDondeDejaste.tsx` (IN-3) lee el módulo `study` de la 4b.
+  - Dice cuántas preguntas practicó, nunca cuántas acertó (D2): la maqueta dice «acertaste 3» y rige la regla vigente.
+  - Muestra el tema que sugiere Foxy; sin carpetas, invita a crear una.
+- Cada tarjeta caída ofrece «Reintentar» con su propio mensaje, nunca un vacío.
+- `inicio.css`:
+  - bloque de fecha (el más cercano en naranja);
+  - nota, tarjeta de estudio y botones de 44 px;
+  - a 375 px el botón de cada pendiente baja alineado con el texto.
+  - Separación con espacio, sin rayas.
+- Galería `/inicio-estudiante` con los estados normal, al día, error y primera vez.
+
+### Verificación
+
+- `tests/rediseno-inicio-estudiante.test.mjs`: 0 de 8 antes de implementar (RED); 8 de 8 después. Las pruebas del Inicio docente siguen 16 de 16 y 9 de 9.
+- Galería: 198 de 198. Las 30 nuevas cubren:
+  - 375, 1024 y 1440 px sin desborde, con Foxy sin tapar texto y botones de 44 px;
+  - teclado en la banda;
+  - destinos, «al día», error con reintento por tarjeta y primera vez.
+  - La primera corrida falló por la comprobación, no por la pantalla: esperaba «jueves» y el 4 de diciembre de 2026 es viernes. También mostró que Intl escribe «viernes, 4 de diciembre», y la banda quita esa coma.
+- Las capturas mostraron un hueco en los botones: el ícono `play` no existe en el catálogo. Se quitó; en la maqueta esos botones no llevan ícono.
+- `lint:boundaries` marcó dos líneas de más de 200 caracteres, que se partieron. Después: sin observaciones. Tipos de la web, `complexity-guard`, `docs:check` y el ruteo de la suite: sin observaciones.
+- Suite `fast`: 3548 pasan, 0 fallan.
+- La banda y la hoja son compartidas con el docente. Se repitieron con sesión real y proveedores sintéticos `p9-home-integration` (13 de 13) y `login-inicio-integration` (6 de 6).
+
+### Tamaño
+
+Unas 540 líneas. Más de la mitad son la prueba unitaria y la galería; el código de producto ronda las 220. Separar las pruebas de lo que prueban rompería la verificación.
+
+### Límites
+
+Las piezas están implementadas y verificadas en la galería, sin sesión ni API. Sólo se probó en Chromium, sin lector de pantalla.
+
+El estudiante todavía ve el Inicio anterior. La especificación cambia con el montaje (4d.2), porque describe el comportamiento vigente: hoy dice «sin bloques adicionales en Inicio».
+
 ## Primer paso pendiente
 
-Parte 4d: Inicio del estudiante con el diseño nuevo (TASK-004).
+Parte 4d.2: montar el Inicio del estudiante en `/inicio` con «Hoy» y «Tus aulas», adaptar sus pruebas de navegador y actualizar la especificación (TASK-007).
 

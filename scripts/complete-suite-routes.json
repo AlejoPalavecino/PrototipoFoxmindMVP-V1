@@ -272,6 +272,7 @@
       "tests/rediseno-menu.test.mjs",
       "tests/rediseno-inicio.test.mjs",
       "tests/rediseno-inicio-docente.test.mjs",
+      "tests/rediseno-inicio-estudiante.test.mjs",
       "tests/home-study-module.test.mjs",
       "tests/rediseno-foundation.test.mjs",
       "tests/rediseno-overlays.test.mjs",

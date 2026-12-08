@@ -6,7 +6,7 @@ import type { AccionBanda, BandaDocente } from './banda-docente.ts';
 export function InicioBanda({ banda, generadoEn, onAccion }: { banda: BandaDocente; generadoEn: string; onAccion: (accion: AccionBanda) => void }) {
   const titulo = 'inicio-banda-titulo', pasos = 'inicio-pasos-titulo', foxy = rediseñoFoxy[banda.foxy];
   return <>
-    <section className="fmr-inicio-banda" aria-labelledby={titulo} style={{ backgroundImage: `url('${rediseñoEscenas.inicioDocente.src}')` }}>
+    <section className="fmr-inicio-banda" aria-labelledby={titulo} style={{ backgroundImage: `url('${rediseñoEscenas[banda.escena ?? 'inicioDocente'].src}')` }}>
       <div className="fmr-inicio-banda-txt">
         <p className="fmr-inicio-sobre"><time dateTime={generadoEn}>{banda.sobre}</time></p>
         <h1 id={titulo}>{banda.titulo}</h1>
@@ -16,8 +16,10 @@ export function InicioBanda({ banda, generadoEn, onAccion }: { banda: BandaDocen
             const clase = claseBoton({ variante: accion.primaria ? 'primario' : undefined, tamano: 'gr' });
             if (accion.id === 'foxy') return <a key={accion.id} className={clase} href="/foxy-ai">
               <img src="/brand/foxy-mark-128.webp" alt="" width="22" height="22" />{accion.label}</a>;
+            if (accion.href) return <a key={accion.id} className={clase} href={accion.href}>
+              <FoxmindIcon name="folder" />{accion.label}</a>;
             return <button key={accion.id} type="button" className={clase} onClick={() => onAccion(accion)}>
-              {accion.id === 'crear-actividad' || accion.id === 'crear-aula' ? <FoxmindIcon name="plus" /> : null}{accion.label}</button>;
+              {accion.id === 'crear-actividad' || accion.id === 'crear-aula' ? <FoxmindIcon name="plus" /> : accion.id === 'unirse' ? <FoxmindIcon name="key" /> : null}{accion.label}</button>;
           })}
         </div>
       </div>

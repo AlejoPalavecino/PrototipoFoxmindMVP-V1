@@ -2,13 +2,15 @@ import type { HomeResponse, HomeTarget } from '../../../../../../src/core/domain
 import type { RediseñoFoxyKey } from '../../../../../shared-ui/rediseno/index.ts';
 import { homeAgendaTime, homeGreetingDate } from '../model/home-presentation.ts';
 
+// Las acciones con `href` son enlaces a otra pantalla; las demás las resuelve quien monta la banda.
 export type AccionBanda = {
-  id: 'corregir' | 'crear-actividad' | 'crear-aula' | 'mis-aulas' | 'foxy';
-  label: string; primaria: boolean; target?: HomeTarget;
+  id: 'corregir' | 'crear-actividad' | 'crear-aula' | 'mis-aulas' | 'foxy' | 'seguir' | 'mi-estudio' | 'unirse' | 'invitaciones' | 'crear-carpeta';
+  label: string; primaria: boolean; target?: HomeTarget; href?: string;
 };
 export type BandaDocente = {
   sobre: string; titulo: string; texto: { fuerte?: string; resto: string };
   acciones: AccionBanda[]; foxy: RediseñoFoxyKey; pasos?: [string, string][];
+  escena?: 'inicioDocente' | 'inicioEstudiante';
 };
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;

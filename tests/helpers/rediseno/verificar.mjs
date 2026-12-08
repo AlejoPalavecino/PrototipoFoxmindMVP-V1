@@ -452,6 +452,52 @@ try {
   await page.setViewportSize({ width: 375, height: 800 });
   check('inicio: la primera vez a 375 px no desborda', await sinDesborde());
   if (capturas) await page.screenshot({ path: `${capturas}/inicio-docente-primera-375.png`, fullPage: true });
+  // Inicio del estudiante (/inicio-estudiante, parte 4d.1): banda, lo abierto, devoluciones y Mi estudio en los tres anchos.
+  for (const width of [375, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${url}inicio-estudiante`, { waitUntil: 'networkidle' });
+    check(`estudiante: a ${width} px no hay desborde`, await sinDesborde());
+    const foxy = await page.locator('.fmr-inicio-foxy').boundingBox();
+    const textos = await page.locator('.fmr-inicio-banda-txt > *').evaluateAll(nodos => nodos.map(nodo => { const caja = nodo.getBoundingClientRect(); return { x: caja.x, y: caja.y, width: caja.width, height: caja.height }; }));
+    check(`estudiante: a ${width} px Foxy no tapa el texto ni las acciones de la banda`, textos.every(caja => !cruza(caja, foxy)));
+    check(`estudiante: a ${width} px cada pendiente queda dentro de su tarjeta y su botón mide 44 px`, await page.locator('.fmr-inicio-pend').evaluateAll(filas => filas.every(fila =>
+      fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5 && fila.querySelector('.fmr-btn').getBoundingClientRect().height >= 44)));
+    check(`estudiante: a ${width} px el texto de cada fila tiene lugar para leerse`, await page.locator('.fmr-inicio-tarjeta .fmr-inicio-crece').evaluateAll(t => t.every(n => n.getBoundingClientRect().width >= 150)));
+    if (capturas) await page.screenshot({ path: `${capturas}/inicio-estudiante-${width}.png`, fullPage: true });
+  }
+  check('estudiante: la banda cuenta lo abierto y nombra lo que cierra primero', /^4 actividades abiertas\. La que cierra primero es «TP 3: Ecuaciones con paréntesis»: vence el viernes 4 de diciembre a las 23:59\.$/.test(await texto('.fmr-inicio-rec')));
+  check('estudiante: la banda usa la escena del estudiante', (await css('.fmr-inicio-banda', 'background-image')).includes('inicio-estudiante-1200.webp'));
+  await page.locator('.fmr-inicio-banda').getByRole('button', { name: 'Seguir con el trabajo práctico' }).focus();
+  await page.keyboard.press('Enter');
+  check('estudiante: Seguir se activa con Enter y va a responder', await texto('[data-qa=registro]') === 'accion:seguir');
+  await page.keyboard.press('Tab');
+  check('estudiante: Repasar en Mi estudio es el siguiente en el teclado y es un enlace', await page.evaluate(() => document.activeElement?.getAttribute('href')) === '/carpetas-de-estudio');
+  check('estudiante: la primera fila está marcada como la más cercana', await page.locator('.fmr-inicio-pend').first().evaluate(li => li.classList.contains('fmr-inicio-pend-cerca')));
+  check('estudiante: el progreso del cuestionario es una barra accesible', await page.getByRole('progressbar', { name: /^Preguntas respondidas de Cuestionario/ }).getAttribute('aria-valuenow') === '3');
+  check('estudiante: nunca dice cuántos archivos tiene el borrador', !/archivos? cargados?/.test(await texto('main')));
+  await page.getByRole('button', { name: 'Continuar: Cuestionario sobre «El Eternauta» con un título que ocupa dos renglones' }).click();
+  check('estudiante: Continuar abre la actividad para responder', await texto('[data-qa=registro]') === 'abrir:activity:respond');
+  await page.getByRole('button', { name: 'Ver actividades del aula' }).click();
+  check('estudiante: «Ver actividades del aula» lleva al listado', await texto('[data-qa=registro]') === 'listado');
+  check('estudiante: Seguí donde dejaste cuenta preguntas, nunca aciertos', /Practicaste 5 preguntas el 3 de diciembre\. Foxy te sugiere repasar «Denominadores»\./.test(await texto('[aria-labelledby=inicio-estudio-titulo]'))
+    && !/acert|correct|puntaje/i.test(await texto('[aria-labelledby=inicio-estudio-titulo]')));
+  check('estudiante: sin devoluciones nuevas no aparece la tarjeta', await page.locator('#inicio-devoluciones-titulo').count() === 0);
+  await page.goto(`${url}inicio-estudiante?estado=dia`, { waitUntil: 'networkidle' });
+  check('estudiante: al día lo dice y muestra la devolución con su nota', /^Estás al día:/.test(await texto('.fmr-inicio-rec')) && await page.getByLabel('Nota 8,5').isVisible());
+  await page.getByRole('button', { name: /TP 1: Números enteros/ }).click();
+  check('estudiante: una devolución se abre por su destino', await texto('[data-qa=registro]') === 'abrir:grade');
+  await page.goto(`${url}inicio-estudiante?estado=error`, { waitUntil: 'networkidle' });
+  check('estudiante: con pendientes caídos la banda no dice «al día» ni ofrece seguir', !/al día/.test(await texto('.fmr-inicio-rec')) && await page.getByRole('button', { name: /^Seguir con/ }).count() === 0);
+  check('estudiante: cada tarjeta caída ofrece reintentar, nunca un vacío', await page.getByText('No pudimos cargar tus actividades.').isVisible() && await page.getByText('No pudimos cargar tus devoluciones.').isVisible()
+    && await page.getByText('No pudimos cargar tu estudio.').isVisible() && await page.getByText('No te queda nada por entregar').count() === 0);
+  await page.locator('[aria-labelledby=inicio-abierto-titulo]').getByRole('button', { name: 'Reintentar' }).click();
+  check('estudiante: Reintentar pide sólo los pendientes', await texto('[data-qa=registro]') === 'reintentar:pending');
+  await page.goto(`${url}inicio-estudiante?estado=primera`, { waitUntil: 'networkidle' });
+  check('estudiante: la primera vez da la bienvenida, ofrece el código y una carpeta, y muestra los tres pasos', await page.getByRole('heading', { level: 1 }).textContent() === 'Te damos la bienvenida, Valentina'
+    && await page.getByRole('button', { name: 'Ingresar con un código' }).isVisible() && await page.getByRole('link', { name: 'Crear una carpeta de estudio' }).getAttribute('href') === '/carpetas-de-estudio?crear=1'
+    && await page.locator('.fmr-inicio-pasos li').count() === 3);
+  await page.setViewportSize({ width: 375, height: 800 });
+  check('estudiante: la primera vez a 375 px no desborda', await sinDesborde());
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {
