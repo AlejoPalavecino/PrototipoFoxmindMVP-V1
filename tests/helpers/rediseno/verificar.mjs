@@ -383,6 +383,12 @@ try {
     const pestanas = await page.locator('.fmr-inicio-cabeza .fmr-pestanas').boundingBox(), tarjeta = await page.locator('.fmr-inicio-tarjeta').first().boundingBox();
     check(`inicio: a ${width} px las pestañas tienen su ancho y quedan dentro de su tarjeta`, pestanas.width >= 240 && pestanas.x >= tarjeta.x && pestanas.x + pestanas.width <= tarjeta.x + tarjeta.width + 0.5, `ancho ${pestanas.width}`);
     check(`inicio: a ${width} px se leen las dos pestañas enteras`, await page.locator('.fmr-inicio-cabeza [role=tab]').evaluateAll(tabs => tabs.every(tab => tab.scrollWidth <= tab.clientWidth && tab.getBoundingClientRect().right <= tab.parentElement.getBoundingClientRect().right + 0.5)));
+    await page.locator('.fmr-inicio-sem-barra').waitFor();
+    check(`inicio: a ${width} px el semáforo dibuja tres niveles y «Hoy» cinco días con el de hoy marcado`, await page.locator('.fmr-inicio-sem-seg').count() === 3
+      && await page.locator('.fmr-inicio-semana a').count() === 5 && await page.locator('.fmr-inicio-semana a[aria-current=date]').textContent() === 'Vie4');
+    check(`inicio: a ${width} px las filas del semáforo y los eventos no se salen de su tarjeta`, await page.locator('#inicio-semaforo-lista li, .fmr-inicio-evento').evaluateAll(filas =>
+      filas.every(fila => fila.scrollWidth <= fila.clientWidth + 1 && fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5)));
+    check(`inicio: a ${width} px el texto de cada fila tiene lugar para leerse`, await page.locator('.fmr-inicio-tarjeta .fmr-inicio-crece').evaluateAll(textos => textos.every(t => t.getBoundingClientRect().width >= 150)));
     if (width === 375) check('inicio: a 375 px la escena empieza debajo de las acciones', await page.locator('.fmr-inicio-banda').evaluate(banda => {
       const caja = banda.getBoundingClientRect(), escena = caja.width * 500 / 1179, acciones = banda.querySelector('.fmr-inicio-acciones').getBoundingClientRect();
       return acciones.bottom <= caja.bottom - escena; }));
@@ -411,9 +417,30 @@ try {
   check('inicio: Tus aulas muestra tres de cuatro', await page.locator('.fmr-inicio-aula').count() === 3);
   await page.locator('.fmr-inicio-aula').first().click();
   check('inicio: un aula se abre por su destino', await texto('[data-qa=registro]') === 'abrir:classroom');
+  const filtro = page.getByRole('combobox', { name: 'Filtrar por aula' });
+  await filtro.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.locator('.fmr-inicio-sem-barra[aria-label^="1 con prioridad alta, 1"]').waitFor({ timeout: 3000 }).catch(() => {});
+  check('inicio: el filtro de aula se maneja con teclado y cambia totales y lista', await filtro.textContent() === 'Matemática 0'
+    && await page.locator('#inicio-semaforo-lista li').count() === 2 && await page.locator('.fmr-inicio-sem-seg').count() === 2);
+  const verFicha = page.getByRole('button', { name: 'Ver ficha de Tomás Ejemplo en Matemática 0' });
+  await verFicha.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('dialog.fmr-dialogo[open]').waitFor();
+  check('inicio: Ver ficha abre la ficha con el grupo', await page.locator('dialog.fmr-dialogo[open]').getByText('3.° A').isVisible());
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.fmr-dialogo').waitFor({ state: 'detached' });
+  check('inicio: Escape cierra la ficha y el foco vuelve a «Ver ficha»', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Ver ficha de Tomás Ejemplo en Matemática 0');
+  await page.getByRole('button', { name: 'Ver evento Clase con 3.° A' }).click();
+  check('inicio: un evento de hoy se abre por su destino', await texto('[data-qa=registro]') === 'abrir:private-event');
   await page.goto(`${url}inicio?estado=error`, { waitUntil: 'networkidle' });
   check('inicio: con Entregas caído la banda no dice «al día» ni ofrece corregir', !/al día/.test(await texto('.fmr-inicio-rec'))
     && await page.getByRole('button', { name: 'Corregir entregas' }).count() === 0);
+  await page.locator('#inicio-semaforo-titulo ~ *, [aria-labelledby=inicio-semaforo-titulo] [role=alert]').first().waitFor();
+  check('inicio: con el seguimiento y la agenda caídos se ofrece reintentar, nunca un vacío', await page.locator('[aria-labelledby=inicio-semaforo-titulo] [role=alert]').getByText('No pudimos cargar el seguimiento.').isVisible()
+    && await page.locator('[aria-labelledby=inicio-hoy-titulo] [role=alert]').getByText('No pudimos cargar tu agenda.').isVisible() && await page.getByText('No tenés nada agendado para hoy.').count() === 0);
   check('inicio: el contador de Entregas caído es «—»', await page.locator('#inicio-acompanar-tab-review').textContent() === 'Entregas —');
   await page.locator('#inicio-acompanar-panel-review').getByRole('button', { name: 'Reintentar' }).click();
   check('inicio: Reintentar pide sólo Entregas', await texto('[data-qa=registro]') === 'reintentar:review');

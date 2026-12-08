@@ -18,7 +18,9 @@ export function prepare(root = process.cwd()) {
   const armazon = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/armazon-galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'armazon.tsx'), armazon.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
   const inicio = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/inicio-galeria.tsx'), 'utf8');
-  fs.writeFileSync(path.join(pages, 'inicio.tsx'), inicio.replace("'../../../apps/web/src/features/home/inicio/index.ts'", "'../src/features/home/inicio/index.ts'"));
+  fs.writeFileSync(path.join(pages, 'inicio.tsx'), inicio.replace("'../../../apps/web/src/features/home/inicio/index.ts'", "'../src/features/home/inicio/index.ts'")
+    .replace("'../../../apps/web/src/features/teacher-support/SemaforoDocente.tsx'", "'../src/features/teacher-support/SemaforoDocente.tsx'")
+    .replace("'../../../apps/shared-ui/rediseno/index.ts'", "'../../shared-ui/rediseno/index.ts'"));
   fs.writeFileSync(path.join(pages, '_app.tsx'), `import '../src/application/shell/styles/product.css';
 export default function App({ Component, pageProps }: { Component: React.ComponentType; pageProps: object }) { return <Component {...pageProps} />; }\n`);
   fs.writeFileSync(path.join(dest, 'apps/web/package.json'), JSON.stringify({ private: true, type: 'module' }));

@@ -139,7 +139,48 @@ La 4c pasaba de las 400 líneas, y `p9-home-integration` mide la geometría del 
 
 Implementado y verificado localmente, sólo en la galería. Las piezas todavía no están en `/inicio`, así que no hay recorrido con sesión real hasta la 4c.3. Sólo Chromium, sin lector de pantalla.
 
+## Parte 4c.2: semáforo y «Hoy»
+
+Rama `claude/rediseno-inicio-docente-semaforo`, apilada sobre la 4c.1. TASK-005.
+
+### Qué se hizo
+
+- `apps/web/src/features/teacher-support/SemaforoDocente.tsx`: el semáforo con el diseño nuevo.
+  - Barra con tres niveles (alta, media y baja) y su leyenda. «Sin evidencia» no aparece: se consulta en Estudiantes, como fija la especificación.
+  - Filtro de aula con el desplegable del rediseño; cambia totales, barra y lista.
+  - Muestra de tres filas, «Ver todos» y «Cargar más» por páginas, sin repetir inscripciones.
+  - «Ver ficha» entrega la inscripción a quien monta el semáforo (`renderFicha`), con cerrar y volver a leer. En la 4c.3 la pantalla pasa ahí el diálogo de ficha vigente.
+  - Estados: carga, vacío, error con reintento y acceso retirado («Este seguimiento ya no está disponible», con «Actualizar»).
+  - Vive en `teacher-support`, la funcionalidad dueña, y no en `home`: la regla de límites no deja que una funcionalidad importe otra. Es el mismo arreglo que el widget vigente, que compone la pantalla.
+- `apps/web/src/features/home/inicio/InicioHoy.tsx`: «Hoy», compartido por los dos roles.
+  - Tira de cinco días con enlace a cada día de la agenda, el de hoy marcado y un punto en los días con eventos.
+  - Eventos del día con horario, tipo, duración, hora de fin y color; cada uno abre su destino.
+  - «Ver agenda» y «Crear evento». Un error nunca se muestra como día vacío; la sesión vencida avisa a la pantalla.
+- Los dos componentes deducen la carga de la lectura guardada para el pedido actual, en vez de poner «cargando» dentro del efecto, como pide la regla `react-hooks/set-state-in-effect`.
+- Estilos en `inicio.css`. A 375 px el texto de las filas del semáforo quedaba de una letra por renglón; ahora el texto toma su propio ancho y la etiqueta y el botón bajan.
+- Galería: el semáforo y la agenda falsos, con fecha fija en un viernes.
+
+### Verificación
+
+- `tests/rediseno-inicio-docente.test.mjs`: los cinco casos nuevos fallaban antes de implementar porque las piezas no existían; 14 de 14 después.
+- `tests/rediseno-foundation.test.mjs` y `tests/rediseno-access.test.mjs`: 23 de 23.
+- Galería (`node tests/helpers/rediseno/verificar.mjs`): 168 de 168. Las nuevas cubren:
+  - a 375, 1024 y 1440 px: tres segmentos, cinco días con el viernes marcado, filas dentro de su tarjeta y texto legible;
+  - teclado: filtro de aula, «Ver ficha» con Enter, Escape que cierra y devuelve el foco;
+  - destino de un evento;
+  - error: avisos del semáforo y de la agenda, nunca «No tenés nada agendado».
+- `lint:boundaries`, tipos de la web, `complexity-guard` y `docs:check`: sin observaciones. La primera corrida del lint marcó el cambio de estado dentro del efecto y la dependencia entre funcionalidades; los dos se corrigieron.
+- Suite `fast`: 3537 pasan, 0 fallan.
+
+### Tamaño
+
+Unas 430 líneas de autoría, la mitad pruebas y galería. Separar semáforo y «Hoy» daría dos cortes que tocan la misma galería y la misma hoja.
+
+### Límites
+
+Implementado y verificado localmente, sólo en la galería. Nada se monta todavía en `/inicio`. Sólo Chromium, sin lector de pantalla.
+
 ## Primer paso pendiente
 
-Parte 4c.2: semáforo de tres niveles y «Hoy» con el diseño nuevo.
+Parte 4c.3: montaje del Inicio docente en `/inicio`.
 

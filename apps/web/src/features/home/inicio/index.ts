@@ -3,3 +3,4 @@ export { bandaDocente, type AccionBanda, type BandaDocente } from './banda-docen
 export { InicioBanda } from './InicioBanda.tsx';
 export { PorAcompanar } from './PorAcompanar.tsx';
 export { TusAulas } from './TusAulas.tsx';
+export { InicioHoy } from './InicioHoy.tsx';

@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { descendants } from './agenda-ui-helpers.test.mjs';
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 
 const piezas = () => loadTsModule('apps/web/src/features/home/inicio/index.ts');
+const semaforo = () => loadTsModule('apps/web/src/features/teacher-support/SemaforoDocente.tsx');
 const html = element => renderToStaticMarkup(element);
 const NOW = '2026-12-05T13:30:00.000Z', ZONA = 'America/Argentina/Buenos_Aires';
 const room = (id, division = '3.° A', extra = {}) => ({ id, name: `Matemática ${id}`, division, subject: 'Matemática', role: 'teacher', coverKey: 'math', archived: false, timeZone: ZONA, ...extra });
@@ -177,4 +178,134 @@ test('la escena de Inicio docente es la de la maqueta, sin cambios', async () =>
   assert.equal(hash('apps/web/public/rediseno/inicio-docente-1200.webp'), hash('design/foxmind-rediseno/assets/img/inicio-docente-1200.webp'));
   const { rediseñoEscenas } = loadTsModule('apps/shared-ui/rediseno/assets.ts');
   assert.equal(rediseñoEscenas.inicioDocente.src, '/rediseno/inicio-docente-1200.webp');
+});
+
+// ---- Parte 4c.2: semáforo de tres niveles y «Hoy» ----
+const vista = async (Componente, props) => { const v = hookView(Componente, props); await v.flush(); return v; };
+const alumno = (id, priority, extra = {}) => ({ classroomId: 'a', classroomName: 'Matemática a', timeZone: ZONA, studentId: id, firstName: `Nombre${id}`, lastName: 'Apellido',
+  priority, pending: priority === 'low' ? [] : [{ activityId: 't1', title: 'TP 1', deadlineAt: '2026-11-20T12:00:00.000Z' }], ...extra });
+const lista = (items, extra = {}) => ({ classrooms: [{ id: 'a', name: 'Matemática a', division: '3.° A', coverKey: 'math' }, { id: 'b', name: 'Historia b', division: '4.° B', coverKey: 'general' }],
+  counts: { high: 2, medium: 3, low: 7 }, items, total: 12, page: 1, pageSize: 10, ...extra });
+
+test('semáforo: barra y leyenda de tres niveles, sin «Sin evidencia», y «Para mirar primero» con tres', async () => {
+  const { SemaforoDocente } = semaforo();
+  const pedidos = [];
+  const client = { list: async (room, page) => { pedidos.push([room, page]); return lista([alumno('1', 'high'), alumno('2', 'medium'), alumno('3', 'insufficient'), alumno('4', 'low'), alumno('5', 'low')]); } };
+  const v = await vista(SemaforoDocente, { client });
+  try {
+    const salida = html(v.tree);
+    assert.deepEqual(pedidos, [[null, 1]]);
+    assert.match(salida, /<h2 id="inicio-semaforo-titulo">Semáforo de acompañamiento<\/h2>/);
+    assert.match(salida, /role="img" aria-label="2 con prioridad alta, 3 con prioridad media, 7 con prioridad baja"/);
+    assert.equal((salida.match(/class="fmr-inicio-sem-seg /g) ?? []).length, 3);
+    assert.doesNotMatch(salida, /Sin evidencia|notas publicadas/, 'la regla vigente: sin evidencia se consulta en Estudiantes');
+    assert.match(salida, /<b>2<\/b> Alta/);
+    assert.match(salida, /12 inscripciones con prioridad/);
+    const fichas = descendants(v.tree, node => node.type === 'button' && /^Ver ficha de /.test(node.props['aria-label'] ?? ''));
+    assert.deepEqual(fichas.map(b => b.props['aria-label']), ['Ver ficha de Nombre1 Apellido en Matemática a', 'Ver ficha de Nombre2 Apellido en Matemática a', 'Ver ficha de Nombre4 Apellido en Matemática a']);
+    assert.match(salida, /3 de 12 inscripciones/);
+  } finally { v.close(); }
+});
+
+test('semáforo: el filtro de aula cambia totales y lista, «Ver ficha» abre la ficha y «Ver todos» pagina', async () => {
+  const { SemaforoDocente } = semaforo();
+  const pedidos = [], fichas = [];
+  const client = { list: async (room, page) => { pedidos.push([room, page]); return room === 'b' ? lista([alumno('9', 'high', { classroomId: 'b', classroomName: 'Historia b' })], { counts: { high: 1, medium: 0, low: 0 }, total: 1 })
+    : lista(Array.from({ length: 10 }, (_, i) => alumno(String(page * 10 + i), 'medium')), { page }); } };
+  const v = await vista(SemaforoDocente, { client, renderFicha: (alumnoElegido, cerrar) => { fichas.push([alumnoElegido.studentId, alumnoElegido.division]); return h('i', { id: 'ficha', onClick: cerrar }); } });
+  try {
+    const desplegable = descendants(v.tree, node => node.type?.name === 'Desplegable')[0];
+    assert.equal(desplegable.props.label, 'Filtrar por aula');
+    assert.deepEqual(desplegable.props.options.map(o => [o.value, o.label, o.sub]), [['', 'Todas mis aulas', '2 aulas activas'], ['a', 'Matemática a', '3.° A'], ['b', 'Historia b', '4.° B']]);
+    descendants(v.tree, node => node.props?.['aria-controls'] && /Ver todos/.test(String(node.props.children)))[0].props.onClick();
+    await v.flush();
+    descendants(v.tree, node => node.type === 'button' && node.props.children === 'Cargar más')[0].props.onClick();
+    await v.flush();
+    assert.deepEqual(pedidos, [[null, 1], [null, 2]]);
+    assert.equal(descendants(v.tree, node => /^Ver ficha de /.test(node.props?.['aria-label'] ?? '')).length, 20, 'la segunda página se suma a la primera');
+    desplegable.props.onChange('b');
+    await v.flush();
+    assert.deepEqual(pedidos.at(-1), ['b', 1], 'cambiar de aula vuelve a la primera página');
+    const salida = html(v.tree);
+    assert.match(salida, /aria-label="1 con prioridad alta, 0 con prioridad media, 0 con prioridad baja"/);
+    assert.equal((salida.match(/class="fmr-inicio-sem-seg /g) ?? []).length, 1, 'un nivel sin estudiantes no dibuja segmento');
+    descendants(v.tree, node => /^Ver ficha de /.test(node.props?.['aria-label'] ?? ''))[0].props.onClick();
+    await v.flush();
+    assert.deepEqual(fichas.at(-1), ['9', '4.° B']);
+    descendants(v.tree, node => node.props?.id === 'ficha')[0].props.onClick();
+    await v.flush();
+    assert.equal(descendants(v.tree, node => node.props?.id === 'ficha').length, 0, 'cerrar la ficha la retira');
+  } finally { v.close(); }
+});
+
+test('semáforo: carga, vacío, error con reintento y acceso retirado', async () => {
+  const { SemaforoDocente } = semaforo();
+  let pendiente;
+  const cargando = await vista(SemaforoDocente, { client: { list: () => new Promise(resolve => { pendiente = resolve; }) } });
+  assert.match(html(cargando.tree), /role="status"[\s\S]*Cargando el seguimiento/);
+  pendiente(lista([], { counts: { high: 0, medium: 0, low: 0 }, total: 0 }));
+  await cargando.flush();
+  assert.match(html(cargando.tree), /Todavía no hay estudiantes con prioridad asignada para esta selección/);
+  assert.doesNotMatch(html(cargando.tree), /role="img"/, 'sin estudiantes no hay barra');
+  cargando.close();
+  let veces = 0;
+  const fallo = await vista(SemaforoDocente, { client: { list: async () => { veces++; if (veces === 1) throw Object.assign(new Error('caída'), { status: 503 }); return lista([alumno('1', 'high')]); } } });
+  try {
+    assert.match(html(fallo.tree), /No pudimos cargar el seguimiento/);
+    descendants(fallo.tree, node => node.type?.name === 'EstadoError')[0].props.onReintentar();
+    await fallo.flush();
+    assert.match(html(fallo.tree), /Nombre1 Apellido/);
+  } finally { fallo.close(); }
+  const retirado = await vista(SemaforoDocente, { client: { list: async () => { throw Object.assign(new Error('fuera'), { status: 403 }); } } });
+  try {
+    const salida = html(retirado.tree);
+    assert.match(salida, /Este seguimiento ya no está disponible/);
+    assert.doesNotMatch(salida, /Ver ficha/);
+  } finally { retirado.close(); }
+});
+
+const VIERNES = '2026-12-04T13:30:00.000Z';
+const ocurrencia = (id, startAt, endAt, extra = {}) => ({ kind: 'PRIVATE_EVENT', occurrenceId: `${id}:2026-12-04`, occurrenceDate: '2026-12-04', startDate: '2026-12-04', endDateExclusive: '2026-12-05', startAt, endAt,
+  event: { id, title: `Evento ${id}`, category: 'CLASS', color: 'GREEN', schedule: { kind: 'TIMED', timeZone: ZONA } }, ...extra });
+
+test('hoy: tira de cinco días, eventos del día con horario, duración y color, y accesos a Agenda', async () => {
+  const { InicioHoy } = piezas();
+  const abiertos = [];
+  let agenda = 0;
+  const agendaClient = { list: async () => ({ items: [ocurrencia('clase', '2026-12-04T11:00:00.000Z', '2026-12-04T12:20:00.000Z'),
+    ocurrencia('lunes', '2026-11-30T11:00:00.000Z', '2026-11-30T12:00:00.000Z', { occurrenceId: 'lunes:2026-11-30', startDate: '2026-11-30', endDateExclusive: '2026-12-01' })], nextCursor: null }) };
+  const v = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient, onAction: t => abiertos.push(t), onAgenda: () => agenda++, onUnauthorized() {} });
+  try {
+    const salida = html(v.tree);
+    assert.match(salida, /<h2 id="inicio-hoy-titulo">Hoy<\/h2>/);
+    assert.equal((salida.match(/href="\/agenda\?date=2026-1[12]-\d\d&amp;view=day"/g) ?? []).length, 5);
+    assert.match(salida, /aria-current="date"[^>]*>[\s\S]*?<b>4<\/b>/);
+    assert.equal((salida.match(/fmr-inicio-dia-punto/g) ?? []).length, 2, 'el lunes y el viernes tienen eventos');
+    assert.match(salida, /<time>08:00<\/time>/);
+    assert.match(salida, /Evento clase/);
+    assert.match(salida, /Clase · 1 h 20 min · hasta las 09:20/);
+    assert.match(salida, /fmr-inicio-ev-green/);
+    assert.doesNotMatch(salida, /Evento lunes/, 'sólo los eventos de hoy');
+    assert.match(salida, /<a class="fmr-btn fmr-btn-ancho" href="\/agenda\?create=1">/);
+    descendants(v.tree, node => node.type === 'button' && node.props['aria-label'] === 'Ver evento Evento clase')[0].props.onClick();
+    descendants(v.tree, node => node.type === 'button' && node.props.children === 'Ver agenda')[0].props.onClick();
+    assert.deepEqual([abiertos[0].kind, abiertos[0].eventId, agenda], ['private-event', 'clase', 1]);
+  } finally { v.close(); }
+});
+
+test('hoy: día vacío, error con reintento y sesión vencida', async () => {
+  const { InicioHoy } = piezas();
+  const vacio = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient: { list: async () => ({ items: [], nextCursor: null }) }, onAction() {}, onAgenda() {}, onUnauthorized() {} });
+  assert.match(html(vacio.tree), /No tenés nada agendado para hoy/);
+  vacio.close();
+  let veces = 0, vencida = 0;
+  const fallo = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), onAction() {}, onAgenda() {}, onUnauthorized: () => vencida++,
+    agendaClient: { list: async () => { veces++; if (veces === 1) throw new Error('offline'); if (veces === 2) throw Object.assign(new Error('sesión'), { code: 'AUTH_REQUIRED' }); return { items: [], nextCursor: null }; } } });
+  try {
+    assert.match(html(fallo.tree), /role="alert"[\s\S]*No pudimos cargar tu agenda/);
+    assert.doesNotMatch(html(fallo.tree), /nada agendado/, 'un error nunca se muestra como día vacío');
+    descendants(fallo.tree, node => node.type?.name === 'EstadoError')[0].props.onReintentar();
+    await fallo.flush();
+    assert.equal(vencida, 1);
+  } finally { fallo.close(); }
 });
