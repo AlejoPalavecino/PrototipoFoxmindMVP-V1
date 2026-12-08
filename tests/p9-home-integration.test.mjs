@@ -154,7 +154,7 @@ async function assertPublicPlanCards(page, items, role = 'student') {
   assert.equal(await roomCards(page, role).count(), visibleRooms.length);
   for (const item of visibleRooms) {
     const card = roomCards(page, role).filter({ has: roomName(page, role, item.classroom.name) });
-    assert.match(await card.getAttribute('href'), new RegExp(`aula=${item.classroom.id}&section=plan$`));
+    assert.match(await card.getAttribute('href'), new RegExp(`/aulas/${item.classroom.id}/plan$`));
     const bar = card.getByRole('progressbar', { name: `Avance del plan de ${item.classroom.name}`, exact: true });
     assert.equal(await bar.getAttribute('aria-valuenow'), String(Math.round(item.planProgress.taught / item.planProgress.total * 100)));
     assert.equal(await bar.getAttribute('aria-valuemin'), '0'); assert.equal(await bar.getAttribute('aria-valuemax'), '100');
@@ -390,12 +390,12 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const activeTeacher = classrooms.filter(item => !item.classroom.archived);
         assert.deepEqual(activeTeacher.map(item => item.classroom.id), [roomA.id], 'Only the owned active classroom is eligible for teacher focus');
         await teach.waitFor();
-        assert.match(await teach.getAttribute('href'), new RegExp(`aula=${roomA.id}&section=plan$`));
+        assert.match(await teach.getAttribute('href'), new RegExp(`/aulas/${roomA.id}/plan$`));
         assert.equal(await roomCards(page, 'teacher').count(), 1, 'Only the owned active classroom is shown in the current cards');
         assert.equal(await region.getByText('P9 Studying B').count(), 0, 'Foreign classroom is absent from teacher focus');
         assert.equal(await region.getByText(/Archivada/).count(), 0, 'Archived history is outside the active focus');
         await study.waitFor();
-        assert.match(await study.getAttribute('href'), new RegExp(`aula=${roomB.id}&section=plan$`));
+        assert.match(await study.getAttribute('href'), new RegExp(`/aulas/${roomB.id}/plan$`));
         assert.equal(await page.getByRole('switch').count(), 0);
         const detail = waitRead(peer, `/api/v1/classrooms/${roomB.id}`);
         await study.click(); assert.equal((await detail).status(), 200);
@@ -563,7 +563,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await peer.getByRole('button', { name: /^Archivadas/ }).click();
         const archived = peer.locator('.class-card')
           .filter({ has: peer.getByRole('heading', { name: 'P9 Teaching A', exact: true }) });
-        assert.equal(await archived.getAttribute('href'), `/mis-aulas?aula=${roomA.id}`);
+        assert.equal(await archived.getAttribute('href'), `/aulas/${roomA.id}/plan`);
         await archived.getByText(/Archivada/).waitFor();
         await rejectSame(runtime.db, () => api(peer, 'POST', `/classrooms/notifications/${notification.id}/open`, {}), 403);
         const invited = await api(otherTeacher, 'POST', `/classrooms/${roomB.id}/invitations`, { email: peerEmail }); assert.equal(invited.status, 200);

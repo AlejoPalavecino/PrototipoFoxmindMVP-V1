@@ -7,7 +7,7 @@ export function ClassroomCard({ room, onEnter }: { room: Classroom; onEnter: (id
   return (
     <a
       className="class-card cl-course"
-      href={`/mis-aulas?aula=${encodeURIComponent(room.id)}`}
+      href={`/aulas/${encodeURIComponent(room.id)}/plan`}
       aria-label={`Entrar al aula ${room.name}${room.role === 'student' && room.teacher ? ` · Docente: ${room.teacher}` : ''}`}
       onClick={event => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {

@@ -162,7 +162,9 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
 
       await check('real code preview and explicit browser confirmation create one current membership', async () => {
         await studentPage.goto(`${origin}/mis-aulas`);
-        await studentPage.getByRole('button', { name: 'Unirme con código', exact: true }).click();
+        // Sin aulas, la colección anterior repite «Unirme con código» en su estado vacío; se usa el de la cabecera.
+        await studentPage.getByRole('region', { name: 'Tus aulas' }).waitFor();
+        await studentPage.getByRole('button', { name: 'Unirme con código', exact: true }).first().click();
         await studentPage.getByLabel('Código del aula', { exact: true }).fill(code);
         const previewed = studentPage.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/codes/preview');
         await studentPage.getByRole('button', { name: 'Ver aula', exact: true }).click();

@@ -34,7 +34,7 @@ test('menú: ítems por rol, sin Ayuda, con Notificaciones y su contador', () =>
 test('menú: todas las aulas activas con su grupo, sólo con el menú expandido', () => {
   const { aulasMenu } = datos();
   const aulas = aulasMenu([aula('a1'), aula('a2', true), aula('a3'), aula('a4'), aula('a5')]);
-  assert.deepEqual(aulas.map(item => item.href), ['/mis-aulas?aula=a1', '/mis-aulas?aula=a3', '/mis-aulas?aula=a4', '/mis-aulas?aula=a5'], 'sin archivadas y sin tope de tres');
+  assert.deepEqual(aulas.map(item => item.href), ['/aulas/a1/plan', '/aulas/a3/plan', '/aulas/a4/plan', '/aulas/a5/plan'], 'sin archivadas y sin tope de tres');
   const { MenuPrincipal } = ui();
   const abierto = html(h(MenuPrincipal, menu({ aulas })));
   assert.match(abierto, /<nav class="fmr-nav-aulas" aria-labelledby="[^"]+"><h2 id="[^"]+">Tus aulas<\/h2><ul>/);

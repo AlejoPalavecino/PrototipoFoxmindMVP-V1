@@ -157,7 +157,7 @@ test('tus aulas: hasta tres activas con avance del plan, «Ver todas» al catál
   assert.match(salida, /3\.° A · 24 estudiantes · 3 de 12 temas dados/);
   assert.match(salida, /role="progressbar" aria-label="Avance del plan de Matemática a" aria-valuenow="25"/);
   assert.match(salida, /3\.° A · Abrir el plan del aula/);
-  assert.match(salida, /href="\/mis-aulas\?aula=a&amp;section=plan"/);
+  assert.match(salida, /href="\/aulas\/a\/plan"/);
   const enlace = descendants(vista, node => node.type === 'a')[0];
   let evitado = false;
   enlace.props.onClick({ button: 0, preventDefault: () => { evitado = true; } });

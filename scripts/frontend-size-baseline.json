@@ -27,7 +27,7 @@
       "lineLength": 327
     },
     "apps/web/src/application/navigation/account-navbar.tsx": {
-      "lineLength": 268
+      "lineLength": 237
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
       "fileLines": 810
@@ -307,7 +307,7 @@
       "lineLength": 232
     },
     "apps/web/src/screens/classrooms-screen.tsx": {
-      "lineLength": 284
+      "lineLength": 228
     },
     "apps/web/src/screens/files-screen.tsx": {
       "lineLength": 269

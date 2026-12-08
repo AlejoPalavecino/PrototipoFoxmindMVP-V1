@@ -58,9 +58,8 @@ test('Mis aulas abre el ingreso con código que pidió Inicio', async () => {
   } finally { view.close(); }
 });
 
-test('Mis aulas abre las actividades del aula que eligió Inicio', async () => {
-  const { view } = coleccion({ accountRole: 'student', requestedTarget: { classroomId: ROOM, activityId: null },
-    requestedIntent: { userId: 'a', destino: `/mis-aulas?aula=${ROOM}`, kind: 'activities', classroomId: ROOM } });
+test('el aula abre en la pestaña de su dirección', async () => {
+  const { view } = coleccion({ accountRole: 'student', requestedTarget: { classroomId: ROOM, activityId: null }, requestedSection: 'activities' });
   try {
     await view.flush();
     assert.ok(descendants(view.tree, node => node.props?.initialSection === 'activities').length);
@@ -140,14 +139,13 @@ test('las acciones de Inicio navegan a su destino', async () => {
     const unirse = alumno.pedidos.verPedido('a', '/mis-aulas'); assert.equal(unirse?.kind, 'join'); alumno.pedidos.soltarPedido(unirse);
 
     home.props.onOpenActivities(ROOM); await alumno.view.flush();
-    assert.equal(alumno.routes.at(-1), `/mis-aulas?aula=${ROOM}`);
-    const actividades = alumno.pedidos.verPedido('a', `/mis-aulas?aula=${ROOM}`); assert.equal(actividades?.classroomId, ROOM); alumno.pedidos.soltarPedido(actividades);
+    assert.equal(alumno.routes.at(-1), `/aulas/${ROOM}/actividades`, 'la pestaña va en la dirección, sin pedido en memoria');
 
     home.props.onAction({ kind: 'activity', classroomId: ROOM, activityId: ROOM, mode: 'respond' }); await alumno.view.flush();
     assert.deepEqual(alumno.granted, [[ROOM, ROOM]]);
-    assert.equal(alumno.routes.at(-1), `/mis-aulas?aula=${ROOM}&destino=activity&activityId=${ROOM}&mode=respond`);
+    assert.equal(alumno.routes.at(-1), `/aulas/${ROOM}/actividades?destino=activity&activityId=${ROOM}&mode=respond`);
     docente.props.onAction({ kind: 'create-activity', classroomId: ROOM }); await view.flush();
-    assert.equal(routes.at(-1), `/mis-aulas?aula=${ROOM}&destino=create-activity`, 'crear actividad abre el aula elegida');
+    assert.equal(routes.at(-1), `/aulas/${ROOM}/actividades?destino=create-activity`, 'crear actividad abre el aula elegida');
     docente.props.onAction({ kind: 'private-event', eventId: 'e1', occurrenceId: 'o1', date: '2026-12-07' }); await view.flush();
     assert.equal(routes.at(-1), '/agenda?event=e1&date=2026-12-07');
     docente.props.onClassrooms(); docente.props.onAgenda(); await view.flush();

@@ -11,7 +11,8 @@ import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
 import { createWebHomeClient } from '../application/clients/home-client.ts';
 import { createTeacherSupportClient } from '../application/transport/teacher-support-client.ts';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
-import { authHref, classroomHomeHref } from '../application/navigation/destinations';
+import { authHref, aulaDesdeVieja, classroomHomeHref } from '../application/navigation/destinations';
+import { aulaHref } from '../application/navigation/aula-rutas.ts';
 import { dejarPedido, type PedidoColeccion } from '../application/navigation/pedido-coleccion.ts';
 import { InicioDocente, InicioEstudiante } from '../features/home/index.ts';
 import { SemaforoDocente, TeacherSupportDialog } from '../features/teacher-support/index.ts';
@@ -97,7 +98,8 @@ export function InicioScreen() {
     if (target.kind === 'private-event') { ir(`/agenda?event=${encodeURIComponent(target.eventId)}&date=${encodeURIComponent(target.date)}`); return; }
     if (target.kind === 'study-folder') { ir(`/carpetas-de-estudio/${encodeURIComponent(target.folderId)}`); return; }
     if (target.kind === 'activity' && target.mode === 'respond') grantActivityResponse(target.classroomId, target.activityId);
-    ir(classroomHomeHref(target));
+    const vieja = classroomHomeHref(target);
+    ir(aulaDesdeVieja(vieja) ?? vieja);
   };
 
   const temaAnterior = (hijos: ReactNode) => <div className="fm3d-theme">
@@ -118,7 +120,7 @@ export function InicioScreen() {
     : user ? principal(<InicioEstudiante key={user.id} displayName={`${user.firstName} ${user.lastName}`} subjectId={user.id}
       homeClient={home} agendaClient={agenda} ocupado={busy} onAction={abrir} onJoin={() => pedirA('/mis-aulas', { kind: 'join' })}
       onClassrooms={() => ir('/mis-aulas')} onAgenda={() => ir('/agenda')}
-      onOpenActivities={id => pedirA(`/mis-aulas?aula=${encodeURIComponent(id)}`, { kind: 'activities', classroomId: id })} />)
+      onOpenActivities={id => ir(aulaHref(id, 'activities'))} />)
       : <div id="foxmind-product" className="fm3d-theme"><div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application} entry-home`}>
         <main id="home-main" className="p5-main" tabIndex={-1}>{aviso}{!error ? <Notice>Comprobando tu sesión…</Notice> : null}</main>
       </div></div>;

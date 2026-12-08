@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 
@@ -37,4 +37,20 @@ export function useClassroomNavigation(tab: string, room: Detail | null, wallTar
     }
   }, [tab, teacher, rosterLoaded, memberCount]);
   return { tabs, roster };
+}
+
+/**
+ * La pestaña del aula y su dirección (`/aulas/<id>/<pestaña>`) se siguen: si la dirección cambia (atrás, adelante) el aula
+ * la toma, y cada cambio de pestaña se avisa para escribirla. Una pestaña que el estudiante no tiene cae en el plan
+ * y se avisa con `reemplazar`, para no dejar en el historial una dirección que vuelve a redirigir.
+ */
+export function usePestanaEnDireccion(tab: string, setTab: (tab: string) => void, estudiante: boolean,
+  seccion: string | undefined, avisar: ((tab: string, reemplazar: boolean) => void) | undefined) {
+  const reemplazar = useRef(false);
+  const seguir = useEffectEvent(() => { if (seccion && seccion !== tab) setTab(seccion); });
+  useEffect(() => { seguir(); }, [seccion]);
+  const avisarCambio = useEffectEvent(() => { avisar?.(tab, reemplazar.current); reemplazar.current = false; });
+  useEffect(() => { avisarCambio(); }, [tab]);
+  const corregir = useEffectEvent(() => { reemplazar.current = true; setTab('plan'); });
+  useEffect(() => { if (estudiante && (tab === 'history' || tab === 'settings')) corregir(); }, [estudiante, tab]);
 }

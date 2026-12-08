@@ -1,5 +1,6 @@
 import type { Classroom } from '../../../../../src/core/contracts/classrooms.ts';
 import type { AulaMenu, ItemMenu } from '../../../../shared-ui/rediseno/menu.tsx';
+import { aulaHref } from './aula-rutas.ts';
 
 type Rol = 'teacher' | 'student';
 
@@ -18,7 +19,7 @@ export function itemsMenu(rol: Rol, sinLeer: number): ItemMenu[] {
 /** Todas las aulas activas, sin tope: la lista se desplaza (AR-2). */
 export function aulasMenu(aulas: readonly Pick<Classroom, 'id' | 'name' | 'division' | 'coverKey' | 'archived'>[]): AulaMenu[] {
   return aulas.filter(aula => !aula.archived)
-    .map(aula => ({ id: aula.id, href: `/mis-aulas?aula=${encodeURIComponent(aula.id)}`, nombre: aula.name, grupo: aula.division, portada: aula.coverKey }));
+    .map(aula => ({ id: aula.id, href: aulaHref(aula.id), nombre: aula.name, grupo: aula.division, portada: aula.coverKey }));
 }
 
 /** Destinos «Ir a» de la búsqueda: los mismos del menú más Mi perfil. */

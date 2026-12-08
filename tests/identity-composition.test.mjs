@@ -26,7 +26,7 @@ test('application adapters expose their owning contracts and retired paths stay 
   for(const [file,legacy,name,type,extra=[]] of [
     ['apps/web/src/application/navigation/account-navbar.tsx','components/account-navbar.tsx','AccountNavbar','function'],
     ['apps/web/src/application/server/identity-proxy.ts','lib/account-proxy.ts','proxyAccountRequest','function'],
-    ['apps/web/src/application/server/account-page.ts','lib/page-server.ts','accountPageProps','function',['forgotPasswordRedirect']],
+    ['apps/web/src/application/server/account-page.ts','lib/page-server.ts','accountPageProps','function',['forgotPasswordRedirect','misAulasProps','aulaPageProps']],
     ['apps/web/src/application/server/token-capture.ts','lib/token-capture.ts','tokenCaptureScript','string'],
     ['apps/shared-ui/class-names.ts','lib/utils.ts','cn','function'],
   ]) {

@@ -21,6 +21,7 @@ import { createBrujulaSearchClient } from '../../../../../shared-ui/brujula-sear
 import { brujulaSearchDestination } from '../../../../../../src/core/domain/classrooms/brujula-search.ts';
 import { grantActivityResponse } from '../../../features/participation/index.ts';
 import { soltarPedido, type PedidoColeccion } from '../../navigation/pedido-coleccion.ts';
+import { aulaHref, rutaAula } from '../../navigation/aula-rutas.ts';
 const Wizard = lazy(() =>
   import('../classroom-creation/ClassroomWizard.tsx').then((module) => ({ default: module.Wizard })),
 );
@@ -52,6 +53,8 @@ export function ClassroomsApp({
   onSelectNotification,
   requestedHomeTarget,
   requestedIntent,
+  requestedSection,
+  onSectionChange,
 }: {
   api: ClassroomClient;
   displayName: string;
@@ -71,10 +74,12 @@ export function ClassroomsApp({
   /** Lo que pidió Inicio al navegar hasta acá; vale sólo para el primer dibujo. */
   requestedIntent?: PedidoColeccion;
   requestedTarget?: { classroomId: string; activityId: string | null };
+  /** La pestaña de la dirección del aula y el aviso de cada cambio, para escribirla de vuelta. */
+  requestedSection?: string;
+  onSectionChange?: (tab: string, reemplazar: boolean) => void;
   navigationNotice?: string;
   navigationFeedback?: CollectionDeparture;
 }) {
-  const [activitiesRoom,setActivitiesRoom]=useState<string|null>(requestedIntent?.kind==='activities'?requestedIntent.classroomId:null);
   useEffect(() => { if (requestedIntent) soltarPedido(requestedIntent); }, [requestedIntent]);
   const [resolvedInvitation, setResolvedInvitation] = useState<string>();
   const [collectionRevision, setCollectionRevision] = useState(0);
@@ -158,6 +163,14 @@ export function ClassroomsApp({
     setDraft(null); setSharedCode(null); setHomeTarget(null); setClassroomId(requestedTarget.classroomId);
     setWallTarget(requestedTarget.activityId ? { kind: 'activity', ...requestedTarget, activityId: requestedTarget.activityId, attemptId: null } : null);
   }, [requestedTarget]);
+  // Sin volver a montar el aula: otro destino dentro de la misma aula llega por la dirección y se abre al dibujar.
+  const [homeVisto, setHomeVisto] = useState(requestedHomeTarget);
+  if (requestedHomeTarget !== homeVisto) {
+    setHomeVisto(requestedHomeTarget);
+    if (requestedHomeTarget) {
+      setDraft(null); setSharedCode(null); setWallTarget(null); setHomeTarget(requestedHomeTarget); setClassroomId(requestedHomeTarget.classroomId);
+    }
+  }
   useEffect(() => {
     if (!requestedNotification) return;
     const controller = new AbortController();
@@ -194,7 +207,7 @@ export function ClassroomsApp({
       <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
       <AppNavbar avatarKey={avatarKey} logoHref="/inicio" displayName={displayName} accountEmail={accountEmail} accountRole={accountRole} search={searchContent}
         quotaIndicator={subjectId ? <AiQuotaIndicator key={subjectId} subjectId={subjectId} /> : undefined}
-        classroomLinks={[...(data.teach ?? []), ...(data.study ?? [])].filter(room => !room.archived).map(room => ({ href: `/mis-aulas?aula=${encodeURIComponent(room.id)}`, label: room.name,coverKey:room.coverKey, current: classroomId === room.id }))}
+        classroomLinks={[...(data.teach ?? []), ...(data.study ?? [])].filter(room => !room.archived).map(room => ({ href: aulaHref(room.id), label: room.name,coverKey:room.coverKey, current: classroomId === room.id }))}
         links={[{ href: '/inicio', label: 'Inicio', current: false },
             { href: '/mis-aulas', label: 'Mis aulas', current: true },
             ...(accountRole==='student'?[{href:'/carpetas-de-estudio',label:'Mi estudio'}]:[]),
@@ -204,8 +217,8 @@ export function ClassroomsApp({
           if (draft) return;
           const searchTarget = brujulaSearchDestination(href);
           if (searchTarget) { openHomeTarget(searchTarget); return; }
-          if (href.startsWith('/mis-aulas?aula=')) {
-            const targetId = new URL(href, window.location.origin).searchParams.get('aula');
+          if (href.startsWith('/aulas/')) {
+            const targetId = rutaAula(href)?.id;
             if (targetId) { if (onEnterClassroom) void action(async () => { await onEnterClassroom(targetId); }); else { setSharedCode(null); setClassroomId(targetId); } }
             return;
           }
@@ -251,7 +264,8 @@ export function ClassroomsApp({
                 setNotice(message); setNoticeKind('info');
                 showPresentation('classrooms', message);
               }}
-              initialSection={activitiesRoom===classroomId?'activities':undefined}
+              initialSection={requestedSection}
+              onSectionChange={onSectionChange}
               initialCode={sharedCode}
               wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
               homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}

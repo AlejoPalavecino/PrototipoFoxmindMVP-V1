@@ -144,3 +144,15 @@ El 2026-12-07, con el corte 3 (Armazón) publicado en pull requests, el usuario 
 - en «Seguí donde dejaste» se dice cuántas preguntas practicó, sin aciertos, por D2 («nunca como nota»); el tema propuesto es la sugerencia de Foxy de D2, la misma que se ve dentro de la carpeta.
 
 Por las reglas del mapa se conservan el semáforo de tres niveles, el selector que confirma el aula al crear una actividad, el orden ascendente o descendente de Entregas y Consultas, la muestra de aulas con enlace al catálogo y la mini agenda compartida por ambos roles. El cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-inicio.md y el registro, docs/work-log/2026-12-07-root-rediseno-inicio.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-08, con el corte 4 (Inicio) publicado en pull requests, el usuario autorizó el corte 5, Aulas («Sí, corte 5»). Decidió:
+- AU-3: se conservan las reglas del asistente (archivo, división y año obligatorios) y se ajusta el diseño;
+- entran como producto nuevo:
+  - AU-7, fijar en el muro: sólo el docente, una publicación por aula, y fijar otra desfija la anterior;
+  - AU-5, relacionar materiales y actividades con otros temas del plan;
+  - AU-10, «Pedir lectura» de Foxy a pedido del docente, con cupo y saldo; se apaga la generación automática y las lecturas ya generadas se siguen mostrando;
+  - AU-14, «Para reforzar» y «Lo que mejor te sale» en «Mi progreso» del estudiante, sólo de correcciones publicadas;
+- AU-2, AU-4, AU-6, AU-8, AU-9, AU-12, AU-13 y AU-16: las recomendaciones del mapa (color derivado de la portada, autoguardado del borrador, Progreso e Historial del docente se conservan, «Salir del aula» en un menú del estudiante, el muro conserva título, tipo, editar y borrar, se conservan portada, reactivar y búsqueda, y una URL por pestaña con redirección desde `/mis-aulas?aula=`);
+- AU-15: se retira la página `/files`; el endpoint y los datos de archivos se conservan.
+
+AU-1 (corrección con IA) no entra: va en su propio corte. Cada cambio de contrato va en su propia parte, con su migración aditiva; las migraciones llegan al entorno local del usuario sólo cuando él corre `local:up`. El tablero es odd/tasks/rediseno-aulas.md y el registro, docs/work-log/2026-12-08-root-rediseno-aulas.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

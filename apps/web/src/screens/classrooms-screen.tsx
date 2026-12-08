@@ -6,7 +6,8 @@ import { ClassroomsApp, type CollectionDeparture } from '../application/workflow
 import { Notice } from '../../../shared-ui/feedback';
 import { createAccountClient, type AccountUser } from '../features/identity/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
-import { authHref, safeDestination, classroomHomeDestination, classroomHomeHref } from '../application/navigation/destinations';
+import { authHref, safeDestination, classroomHomeDestination, classroomHomeHref, aulaDesdeVieja } from '../application/navigation/destinations';
+import { aulaHref, rutaAula } from '../application/navigation/aula-rutas.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
 import { verPedido } from '../application/navigation/pedido-coleccion.ts';
@@ -24,17 +25,32 @@ export function ClassroomsScreen() {
   const sessionRequest = useRef<AbortController | null>(null);
   const signingOut = useRef(false);
   const destination = safeDestination(router.asPath) ?? '/mis-aulas';
+  // En `/aulas/<id>/<pestaña>` los validadores de destino leen la misma aula con la forma vieja.
+  const ruta = rutaAula(destination);
+  const vieja = ruta?.vieja ?? destination;
   const currentDestination = useRef(destination);
   currentDestination.current = destination;
+  // Estable entre pestañas: si cambiara, los clientes se rehacen y el aula se vuelve a pedir.
+  const currentRouter = useRef(router);
+  currentRouter.current = router;
   const requireAccount = useCallback((code: string) => {
     sessionRequest.current?.abort();
     setUser(undefined);
-    void router.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', destination));
-  }, [router, destination]);
+    void currentRouter.current.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', currentDestination.current));
+  }, []);
   const api = useMemo(() => createWebClassroomClient(fetch, requireAccount), [requireAccount]);
   const agendaApi = useMemo(() => createWebAgendaClient(fetch, requireAccount), [requireAccount]);
-  const homeTarget = useMemo(() => classroomHomeDestination(destination), [destination]);
-  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : destination, user?.id);
+  const homeTarget = useMemo(() => classroomHomeDestination(vieja), [vieja]);
+  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : vieja, user?.id);
+  const aula = (path: string) => aulaDesdeVieja(path) ?? path;
+  // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
+  const cambiarPestana = (tab: string, reemplazar: boolean) => {
+    if (!ruta) return;
+    const href = aulaHref(ruta.id, tab, tab === ruta.tab ? ruta.consulta : '');
+    if (href === router.asPath) return;
+    const opciones = { shallow: true, scroll: false };
+    void (reemplazar ? router.replace(href, undefined, opciones) : router.push(href, undefined, opciones));
+  };
   const load = useCallback(async () => {
     if (signingOut.current) return;
     sessionRequest.current?.abort();
@@ -81,8 +97,10 @@ export function ClassroomsScreen() {
       {error ? <div className="p5-app p5-gate"><Notice error>{error}</Notice></div> : null}
       {target.requested && !target.target ? <div className="p5-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
-      <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} api={api} displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
-        onEnterClassroom={id => router.push(`/mis-aulas?aula=${encodeURIComponent(id)}`)}
+      <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} api={api}
+        displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
+        onEnterClassroom={id => router.push(aulaHref(id))}
+        requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;
           const pending = { userId: user.id, message, feedback: {kind:'success' as const, collectionState:'active' as const} };
@@ -91,7 +109,7 @@ export function ClassroomsScreen() {
           try { navigated = await router.replace('/mis-aulas'); return navigated; }
           finally { if (!navigated && departureNotice === pending) departureNotice = undefined; }
         } : undefined}
-        onOpenHomeTarget={value => router.push(classroomHomeHref(value))}
+        onOpenHomeTarget={value => router.push(aula(classroomHomeHref(value)))}
         onSelectNotification={id => router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)}
         requestedHomeTarget={homeTarget ?? undefined} requestedIntent={verPedido(user.id, destination)}
         requestedNotification={destination.startsWith('/mis-aulas?notificacion=') ? destination.split('=')[1] : undefined}

@@ -29,7 +29,7 @@ export function TusAulas({ data, estudiantes = {}, onAction, onClassrooms, onRet
           const detalle = [aula.division || aula.subject, cantidad === undefined ? '' : `${cantidad} ${cantidad === 1 ? 'estudiante' : 'estudiantes'}`,
             planProgress ? `${planProgress.taught} de ${planProgress.total} temas dados` : 'Abrir el plan del aula'].filter(Boolean).join(' · ');
           return <li key={aula.id}>
-            <a className="fmr-inicio-aula" href={`/mis-aulas?aula=${encodeURIComponent(aula.id)}&section=plan`}
+            <a className="fmr-inicio-aula" href={`/aulas/${encodeURIComponent(aula.id)}/plan`}
               onClick={event => { if (!clicSimple(event)) return; event.preventDefault(); onAction(target); }}>
               <img className="fmr-inicio-portada" src={learningCover(aula.coverKey)} alt="" width="52" height="52" />
               <span className="fmr-inicio-crece"><strong>{aula.name}</strong><small>{detalle}</small>

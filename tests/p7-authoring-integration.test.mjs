@@ -317,7 +317,9 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       const target = `${runtime.origin}/mis-aulas?aula=${room}&actividad=${id}`;
       // Activity previews are pages in the approved UI, not dismissible dialogs.
       const preview = page.getByRole('region', { name: 'Vista previa docente', exact: true });
-      await page.goto(target);
+      // Corte 5: la dirección vieja redirige a la pestaña de actividades del aula y conserva la actividad.
+      const redirected = `${runtime.origin}/aulas/${room}/actividades?actividad=${id}`;
+      await page.goto(target); assert.equal(page.url(), redirected);
       await preview.waitFor();
       await preview.getByText('Compará los ejemplos.', { exact: true }).waitFor();
       await page.reload();
@@ -333,7 +335,7 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       await exit.focus(); await exit.press('Enter');
       await page.waitForURL(`${runtime.origin}/mis-aulas`);
       await preview.waitFor({ state: 'hidden' });
-      await page.goBack(); await page.waitForURL(target); await preview.waitFor();
+      await page.goBack(); await page.waitForURL(redirected); await preview.waitFor();
       await page.goForward(); await page.waitForURL(`${runtime.origin}/mis-aulas`); await preview.waitFor({ state: 'hidden' });
       assert.deepEqual(errors, []);
       await t.test('short viewport leaves the topic clickable at the lower edge of the editor', async () => {

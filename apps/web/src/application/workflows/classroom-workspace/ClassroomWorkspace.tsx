@@ -32,7 +32,7 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import { type Summary } from '../../../../../../src/core/contracts/grading.ts';
 import { ClassroomMembers } from '../../../features/classrooms/index.ts';
 import { ClassroomLoading, ResourceNotice } from '../../../features/classrooms/index.ts';
-import { useClassroomNavigation } from './use-classroom-navigation.ts';
+import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-navigation.ts';
 import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
@@ -44,9 +44,8 @@ export function ClassroomView({
   onExit,
   onMembershipEnded,
   initialCode,
-  initialSection,
-  wallTarget,
-  homeTarget,
+  initialSection, onSectionChange,
+  wallTarget, homeTarget,
   onWallChanged,
 }: {
   api: ClassroomClient;
@@ -55,7 +54,7 @@ export function ClassroomView({
   onExit: () => void;
   onMembershipEnded: (confirmed: boolean) => void;
   initialCode: string | null;
-  initialSection?: 'activities';
+  initialSection?: string; onSectionChange?: (tab: string, reemplazar: boolean) => void; // ver usePestanaEnDireccion
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
@@ -100,6 +99,7 @@ export function ClassroomView({
     if (room?.accessCode !== undefined) setCode(room.accessCode);
   }, [room?.accessCode]);
   const teacher = room?.role === 'teacher';
+  usePestanaEnDireccion(tab, setTab, !!room && !teacher, initialSection, onSectionChange);
   const memberResource = useClassroomResource<Member[]>(api, `/${id}/members`, tab === 'members' && !!room);
   const historyResource = useClassroomResource<Member[]>(api, `/${id}/history`, tab === 'history' && !!teacher);
   const invitationResource = useClassroomResource<Invitation[]>(

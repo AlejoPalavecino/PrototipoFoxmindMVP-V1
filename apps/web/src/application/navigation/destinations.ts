@@ -1,5 +1,7 @@
 import { parseHomeTarget } from '../../../../../src/core/domain/home/target.ts';
 import { type HomeTarget } from '../../../../../src/core/domain/home/home.ts';
+import { homeClassroomTab } from '../workflows/classroom-workspace/classroom-home-target.ts';
+import { aulaHref, rutaAula } from './aula-rutas.ts';
 
 const invitationId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 type ClassroomHomeTarget = Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>;
@@ -21,6 +23,10 @@ export function classroomHomeDestination(value: string): ClassroomHomeTarget | n
 /** Only these literal local product destinations can cross an account flow. */
 export function safeDestination(value: string | string[] | undefined): string | null {
   if (typeof value !== 'string' || value.length > 350) return null;
+  if (value.startsWith('/aulas/')) {
+    const ruta = rutaAula(value);
+    return ruta && safeDestination(ruta.vieja) === ruta.vieja ? value : null;
+  }
   if (value === '/mis-aulas' || value === '/inicio' || value === '/agenda' || value === '/settings' || value === '/foxy-ai' || value === '/notificaciones') return value;
   if(value==='/carpetas-de-estudio')return value;
   const study=/^\/carpetas-de-estudio\/([^/?#]+)$/u.exec(value);
@@ -32,6 +38,15 @@ export function safeDestination(value: string | string[] | undefined): string | 
   if (notification && invitationId.test(notification[1])) return value;
   const match = /^\/mis-aulas\?invitacion=([^&?#]+)$/.exec(value);
   return match && invitationId.test(match[1]) ? `/mis-aulas?invitacion=${match[1]}` : null;
+}
+/** La dirección vieja de un aula (`/mis-aulas?aula=`) en la nueva, con la pestaña de su destino y el resto de la consulta. */
+export function aulaDesdeVieja(value: string): string | null {
+  if (!value.startsWith('/mis-aulas?aula=') || safeDestination(value) !== value) return null;
+  const params = new URLSearchParams(value.slice('/mis-aulas?'.length));
+  const id = params.get('aula')!;
+  const consulta = value.slice(`/mis-aulas?aula=${id}`.length).replace(/^&/, '');
+  const tab = params.has('actividad') ? 'activities' : homeClassroomTab(classroomHomeDestination(value));
+  return aulaHref(id, tab, consulta);
 }
 export function authHref(view: 'sign-in' | 'verify-email' | 'register', destination: string | null): string {
   const safe = safeDestination(destination ?? undefined);
