@@ -122,8 +122,13 @@ Autorizada por el usuario el 2026-12-08 («Sí, la 5b»). Rama `claude/rediseno-
   - `teacher-support-flow` 6/6, `teacher-support-sharing-flow` 6/6, `p8-progress` 7/7, `student-summary-scroll` 1/1.
   - En la primera corrida fallaron `p5`, `p9-home-recovery` y `brujula-complete`: el nombre del aula había quedado sin encabezado (ahora es `h3`, como en la maqueta) y una prueba esperaba el menú anterior al salir del asistente. Se corrigieron y se volvieron a correr.
 - **Capturas** (fuera del repositorio): colección del docente en 1440, 1024 y 375 px, borradores, el estudiante en 375 px con el ingreso, y el asistente con el tema anterior dentro de la página migrada.
-- **Herramientas.** `tsc`, `lint:boundaries` (con react-hooks) y `docs:check` en verde.
-- **Tamaño.** Unas 450 líneas de autoría entre código, estilos y pruebas nuevas, más unas 60 de pruebas existentes que cambiaron de textos. Pasa un poco las 400: separar los estilos o la prueba de navegador dejaría una parte sin su verificación.
+- **Herramientas.** `tsc`, `lint:boundaries` (con react-hooks), `check-frontend-architec- **Tamaño** (según `git show --numstat`; una primera cuenta de este registro decía unas 450 y se corrigió). La parte suma unas 766 líneas agregadas de autoría:
+  - 362 de código: 316 en archivos nuevos y el resto en `ClassroomsApp` y el cableado;
+  - 73 de estilos;
+  - 294 de las dos pruebas nuevas;
+  - 37 en pruebas existentes que cambiaron de textos.
+
+  Aparte quedan el registro, el tablero y la inscripción de las pruebas, unas 78. Casi duplica las 400. Ya se partió la 5b en dos, y la 5b.2 retira la colección anterior. Partirla más dejaría la colección o el ingreso sin su prueba de navegador, que recorre los dos roles en la misma ruta, o publicaría piezas sin usar. Por eso viaja junta. una parte sin su verificación.
 
 ## Primer paso pendiente
 
