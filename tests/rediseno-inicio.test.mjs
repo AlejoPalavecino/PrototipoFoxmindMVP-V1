@@ -88,7 +88,7 @@ function inicio({ role = 'teacher', authenticated = true } = {}) {
   return { view, routes, replaced, calls, granted, draft, pedidos };
 }
 
-test('Inicio se arma con el menú nuevo: el docente con el rediseño y el estudiante con el Inicio vigente', async () => {
+test('Inicio se arma con el menú nuevo y el rediseño de cada rol', async () => {
   for (const role of ['teacher', 'student']) {
     const { view, calls } = inicio({ role });
     try {
@@ -106,14 +106,13 @@ test('Inicio se arma con el menú nuevo: el docente con el rediseño y el estudi
         assert.equal(descendants(ficha, node => node.type?.name === 'TeacherSupportDialog').length, 1, 'la ficha es la vigente, con su tema');
         assert.match(ficha.props.className, /fm3d-theme/);
       } else {
-        const home = componente(view, 'Home');
-        assert.equal(home.props.accountRole, role);
-        assert.equal(home.props.displayName, 'Ana Paz');
-        assert.equal(home.props.teacherSupport, undefined);
-        assert.deepEqual(home.props.data.teach.map(room => room.id), [ROOM]);
+        const alumno = componente(view, 'InicioEstudiante');
+        assert.equal(componente(view, 'Home'), undefined, 'el estudiante ya no ve el Inicio anterior');
+        assert.equal(alumno.props.displayName, 'Ana Paz');
+        assert.equal(alumno.props.subjectId, 'a');
       }
       assert.ok(descendants(view.tree, node => node.props?.id === armazon.props.principalId).length, 'el destino de «Saltar al contenido» existe');
-      assert.deepEqual(calls.map(([path]) => path), ['']);
+      assert.deepEqual(calls.map(([path]) => path), role === 'teacher' ? [''] : [], 'la lista de aulas sólo se pide para contar estudiantes del docente');
     } finally { view.close(); }
   }
 });
@@ -135,7 +134,7 @@ test('las acciones de Inicio navegan a su destino', async () => {
     const creado = verPedido('a', '/mis-aulas');
     assert.equal(creado?.kind, 'draft'); assert.equal(creado.draft, draft); soltarPedido(creado);
 
-    const home = componente(alumno.view, 'Home');
+    const home = componente(alumno.view, 'InicioEstudiante');
     home.props.onJoin(); await alumno.view.flush();
     assert.equal(alumno.routes.at(-1), '/mis-aulas');
     const unirse = alumno.pedidos.verPedido('a', '/mis-aulas'); assert.equal(unirse?.kind, 'join'); alumno.pedidos.soltarPedido(unirse);
@@ -157,12 +156,13 @@ test('las acciones de Inicio navegan a su destino', async () => {
   } finally { view.close(); alumno.view.close(); }
 });
 
-test('el docente ve el Inicio del rediseño; el estudiante conserva el anterior hasta la 4d', () => {
+test('cada rol ve su Inicio del rediseño y ninguno el anterior', () => {
   const pantalla = fs.readFileSync('apps/web/src/screens/home-screen.tsx', 'utf8');
   assert.match(pantalla, /<InicioDocente\b/);
   assert.match(pantalla, /<SemaforoDocente\b/);
   assert.match(pantalla, /<TeacherSupportDialog\b/, 'la ficha sigue siendo la vigente');
   assert.doesNotMatch(pantalla, /TeacherSupportWidget/);
   assert.match(pantalla, /accountRole === 'teacher'/);
-  assert.match(pantalla, /<Home\b/, 'el estudiante sigue con el Inicio anterior');
+  assert.match(pantalla, /<InicioEstudiante\b/);
+  assert.doesNotMatch(pantalla, /<Home\b/, 'el estudiante ya no usa el Inicio anterior');
 });

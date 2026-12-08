@@ -15,8 +15,10 @@ const newsPath = '/api/v1/classrooms/notifications/page';
 const homePath = '/api/v1/home';
 const waitLists = page => Promise.all(listPaths.map(path => page.waitForResponse(response => new URL(response.url()).pathname === path && response.request().method() === 'GET')));
 const newsRegion = page => page.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });
-const homeCards = page => page.locator('.parity-home-rooms .class-card');
-const homeError = page => page.locator('.fm-home-global-error');
+// Inicio del rediseño (corte 4): cada aula es un enlace con su nombre en negrita y el error global es el del rediseño.
+const homeCards = page => page.locator('a.fmr-inicio-aula');
+const homeCard = (page, name) => homeCards(page).filter({ has: page.locator('strong').getByText(name, { exact: true }) });
+const homeError = page => page.locator('.fmr-inicio .fmr-estado-error');
 const waitHome = page => page.waitForResponse(response => new URL(response.url()).pathname === homePath && response.request().method() === 'GET');
 
 // Advance only the browser clock to exercise the existing 60-second focus refresh.
@@ -36,7 +38,7 @@ async function homeAlertOwners(page) {
       region: element.closest('section[aria-label]')?.getAttribute('aria-label') ?? null,
       owner: routeAnnouncement ? 'framework-route-announcement'
         : element.closest('[aria-label="Tu bandeja de notificaciones"]') ? 'news'
-          : element.closest('.fm-home-global-error,.parity-home-rooms,.fmr-inicio') ? 'classroom-lists'
+          : element.closest('.fmr-inicio') ? 'classroom-lists'
             : element.closest('.p5-gate') ? 'account-gate' : 'other',
       parentClass: element.parentElement?.className ?? '',
       visible: Boolean(element.getClientRects().length),
@@ -190,7 +192,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
           await retryHome.click();
           const home = await successfulJson(await pending, 'Home recovery');
           assert.ok(home.modules.classrooms.items.some(item => item.classroom.id === room.id && item.classroom.role === 'student'));
-          await homeCards(page).getByRole('heading', { name: roomName, exact: true }).waitFor();
+          await homeCard(page, roomName).waitFor();
           assert.equal(notificationRequests.length, 0, 'Home retry does not fetch the independently owned notifications');
         } finally { page.off('request', captureNotification); }
         const reopened = page.waitForResponse(response => new URL(response.url()).pathname === newsPath && response.request().method() === 'GET');
@@ -317,7 +319,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
           await anonymous.getByRole('button', { name: 'Iniciar sesión', exact: true }).click(); await anonymous.waitForURL('**/inicio');
           const home = await successfulJson(await homeRead, 'explicit Inicio');
           assert.ok(home.modules.classrooms.items.some(item => item.classroom.id === room.id && item.classroom.role === 'student'));
-          await homeCards(anonymous).getByRole('heading', { name: roomName, exact: true }).waitFor();
+          await homeCard(anonymous, roomName).waitFor();
           await drainReads(observation, homePath);
           assert.equal((await api(anonymous, 'POST', '/auth/logout')).status, 204, 'Logout clears the real session and returns the accepted no-content contract');
           const denied = await rejectSame(runtime.db, () => api(anonymous, 'GET', '/classrooms'), 401);

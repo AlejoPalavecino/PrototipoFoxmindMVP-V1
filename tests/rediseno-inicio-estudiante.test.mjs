@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { descendants } from './agenda-ui-helpers.test.mjs';
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 
 const piezas = () => loadTsModule('apps/web/src/features/home/inicio/index.ts');
 const html = element => renderToStaticMarkup(element);
@@ -182,4 +182,82 @@ test('«Seguí donde dejaste»: preguntas practicadas sin aciertos, tema sugerid
   assert.equal(SeguiDondeDejaste({ data: inicio({ study: nada }), onAction() {}, onRetry() {} }), null);
   const fallo = SeguiDondeDejaste({ data: inicio({ study: caida }), onAction() {}, onRetry() {} });
   assert.equal(descendants(fallo, node => node.type?.name === 'EstadoError')[0].props.titulo, 'No pudimos cargar tu estudio.');
+});
+
+// ---- Parte 4d.2: el Inicio del estudiante armado (carga, error global, piezas y acciones de la banda) ----
+async function armado(props, lectura) {
+  const previo = globalThis.window;
+  globalThis.window = new EventTarget();
+  const { InicioEstudiante } = piezas();
+  const llamadas = [];
+  const homeClient = { read: async () => { llamadas.push('read'); return lectura(llamadas.length); }, page: async () => { throw new Error('sin páginas'); } };
+  const v = hookView(InicioEstudiante, { displayName: 'Valentina Rodríguez', subjectId: 'alumna', homeClient,
+    onAction() {}, onJoin() {}, onClassrooms() {}, onAgenda() {}, onOpenActivities() {}, ...props });
+  await v.flush();
+  return { v, llamadas, cerrar() { v.close(); globalThis.window = previo; } };
+}
+const nombres = (tree, nombre) => descendants(tree, nodo => nodo.type?.name === nombre);
+
+test('Inicio del estudiante armado: carga con saludo y error global con reintento, sin el tema anterior', async () => {
+  let soltar;
+  const espera = await armado({}, () => new Promise(resolve => { soltar = resolve; }));
+  try {
+    const salida = html(espera.v.tree);
+    assert.match(salida, /<section class="fmr-inicio" aria-label="Inicio" aria-busy="true">/);
+    assert.match(salida, /<h1[^>]*>Hola, Valentina<\/h1>/);
+    assert.equal(nombres(espera.v.tree, 'EstadoCarga').length, 1);
+    assert.doesNotMatch(salida, /fm-home|parity-home|fm3d/);
+  } finally { soltar?.(inicio()); espera.cerrar(); }
+
+  const fallo = await armado({}, vez => { if (vez === 1) throw Object.assign(new Error('caída'), { code: 'SERVICE_UNAVAILABLE' }); return inicio(); });
+  try {
+    const error = nombres(fallo.v.tree, 'EstadoError')[0];
+    assert.equal(error?.props.titulo, 'No pudimos cargar tu inicio.');
+    assert.equal(nombres(fallo.v.tree, 'InicioBanda').length, 0, 'un error nunca se muestra como «al día»');
+    error.props.onReintentar();
+    await fallo.v.flush();
+    assert.deepEqual(fallo.llamadas, ['read', 'read']);
+    assert.equal(nombres(fallo.v.tree, 'InicioBanda').length, 1);
+  } finally { fallo.cerrar(); }
+});
+
+test('Inicio del estudiante armado: piezas, mini agenda y aulas compartidas, y acciones de la banda', async () => {
+  const abiertos = [], hechos = [];
+  const a = room('a'), datos = inicio({ pending: ready([pendiente('1')]), feedback: ready([devolucion('1')]), study: ready([carpeta()]),
+    classrooms: ready([{ id: 'a', title: 'Aula a', classroom: a, target: { kind: 'classroom', classroomId: 'a', section: 'plan' } }]) });
+  const { v, cerrar } = await armado({ onAction: target => abiertos.push(target), onJoin: () => hechos.push('unirse'), onClassrooms: () => hechos.push('mis-aulas'),
+    onOpenActivities: id => hechos.push(`actividades:${id}`) }, () => datos);
+  try {
+    for (const pieza of ['InicioBanda', 'LoQueTenesAbierto', 'DevolucionesNuevas', 'SeguiDondeDejaste', 'InicioHoy', 'TusAulas'])
+      assert.equal(nombres(v.tree, pieza).length, 1, pieza);
+    assert.equal(nombres(v.tree, 'PorAcompanar').length, 0);
+    const banda = nombres(v.tree, 'InicioBanda')[0];
+    assert.deepEqual(banda.props.banda.acciones.map(accion => accion.id), ['seguir', 'mi-estudio']);
+    banda.props.onAccion(banda.props.banda.acciones[0]);
+    assert.deepEqual(abiertos, [{ ...pendiente('1').target, mode: 'respond' }], '«Seguir» abre la actividad para responder');
+    banda.props.onAccion({ id: 'unirse' });
+    banda.props.onAccion({ id: 'invitaciones' });
+    banda.props.onAccion({ id: 'mis-aulas' });
+    nombres(v.tree, 'LoQueTenesAbierto')[0].props.onList();
+    assert.deepEqual(hechos, ['unirse', 'mis-aulas', 'mis-aulas', 'actividades:a'], '«Ver actividades del aula» abre las del aula del estudiante');
+  } finally { cerrar(); }
+});
+
+test('Inicio del estudiante armado: sin aulas activas sólo banda; con carpetas, también «Seguí donde dejaste»', async () => {
+  const hechos = [];
+  const vacio = await armado({ onClassrooms: () => hechos.push('mis-aulas') }, () => inicio({ study: ready([]) }, { participation: 'none', memberships: { study: 0, teach: 0, archived: 0 } }));
+  try {
+    assert.equal(nombres(vacio.v.tree, 'InicioBanda').length, 1);
+    for (const pieza of ['LoQueTenesAbierto', 'InicioHoy', 'TusAulas', 'SeguiDondeDejaste']) assert.equal(nombres(vacio.v.tree, pieza).length, 0, pieza);
+  } finally { vacio.cerrar(); }
+  const conCarpeta = await armado({}, () => inicio({ study: ready([carpeta()]) }, { participation: 'none', memberships: { study: 0, teach: 0, archived: 0 } }));
+  try {
+    assert.equal(nombres(conCarpeta.v.tree, 'SeguiDondeDejaste').length, 1);
+    assert.equal(nombres(conCarpeta.v.tree, 'LoQueTenesAbierto').length, 0);
+  } finally { conCarpeta.cerrar(); }
+  const sinAula = await armado({ onClassrooms: () => hechos.push('mis-aulas') }, () => inicio({ pending: ready([pendiente('1')]) }));
+  try {
+    nombres(sinAula.v.tree, 'LoQueTenesAbierto')[0].props.onList();
+    assert.deepEqual(hechos, ['mis-aulas'], 'sin un aula activa de estudiante, «Ver actividades del aula» va a Mis aulas');
+  } finally { sinAula.cerrar(); }
 });

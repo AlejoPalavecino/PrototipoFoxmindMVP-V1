@@ -97,7 +97,7 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
         await page.getByRole('button', { name: 'Ver actividades del aula', exact: true }).click();
         await page.getByRole('region', { name: 'Actividades del aula', exact: true }).waitFor();
         await page.goto(`${runtime.origin}/inicio`);
-        await page.getByRole('heading', { name: 'Tu próximo paso', exact: true }).waitFor();
+        await page.getByRole('heading', { name: 'Lo que tenés abierto', exact: true }).waitFor(); // Inicio del estudiante del rediseño (corte 4)
       }
       for (const width of [390, 768, 1280, 1440]) {
         await page.setViewportSize({ width, height: 900 });

@@ -151,7 +151,7 @@ test('Inicio abre la carpeta de estudio de la fila', async () => {
   const view = hookView(mod.InicioScreen, {});
   try {
     await view.flush();
-    const home = descendants(view.tree, node => node.type?.name === 'Home')[0];
+    const home = descendants(view.tree, node => node.type?.name === 'InicioEstudiante')[0];
     home.props.onAction({ kind: 'study-folder', folderId: FOLDER }); await view.flush();
     assert.equal(routes.at(-1), `/carpetas-de-estudio/${FOLDER}`);
   } finally { view.close(); }

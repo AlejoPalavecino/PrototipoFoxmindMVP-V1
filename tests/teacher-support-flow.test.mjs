@@ -239,6 +239,7 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await page.keyboard.press('Escape');
         await student.page.goto(origin + originalHome);
         await expect(student.page.getByRole('heading', { name: /Tomás/ }).first()).toBeVisible();
+        await expect(student.page.getByRole('heading', { name: 'Lo que tenés abierto' })).toBeVisible();
         await expect(student.page.getByRole('region', { name: 'Semáforo de acompañamiento' })).toHaveCount(0);
       });
 

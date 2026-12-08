@@ -277,7 +277,60 @@ Las piezas están implementadas y verificadas en la galería, sin sesión ni API
 
 El estudiante todavía ve el Inicio anterior. La especificación cambia con el montaje (4d.2), porque describe el comportamiento vigente: hoy dice «sin bloques adicionales en Inicio».
 
+## Parte 4d.2: montaje del Inicio del estudiante en `/inicio`
+
+Rama `claude/rediseno-inicio-estudiante-montaje`, apilada sobre la 4d.1. TASK-007.
+
+### Qué se hizo
+
+- `apps/web/src/features/home/inicio/InicioEstudiante.tsx` arma el Inicio del estudiante con las piezas de la 4d.1. Lee el contrato con el mismo `useHome` que el docente.
+  - **Carga:** saludo y esqueleto.
+  - **Error global:** «No pudimos cargar tu inicio.» con «Reintentar», sin banda.
+  - **Columnas:** a la izquierda, lo abierto, las devoluciones y Mi estudio; a la derecha, «Hoy» y «Tus aulas», las mismas piezas del docente (mini agenda compartida).
+  - **Acciones de la banda:**
+    - «Seguir» abre la actividad para responder;
+    - «Ingresar con un código» abre el ingreso en Mis aulas, con el pedido de una sola vez;
+    - «Ver invitaciones» y «Ver mis aulas» llevan a Mis aulas.
+  - «Ver actividades del aula» abre las del primer aula activa del estudiante y, sin aula, va a Mis aulas, como el Inicio anterior.
+  - **Sin aulas activas:** sólo la banda, y «Seguí donde dejaste» si tiene carpetas.
+- `apps/web/src/screens/home-screen.tsx`:
+  - los dos roles usan el Inicio del rediseño;
+  - la lista de aulas se pide sólo para el docente, que la usa para contar estudiantes;
+  - mientras se comprueba la sesión se conserva el envoltorio anterior.
+- `docs/foxmind-v1-functional-spec.md`: Inicio del estudiante muestra los pendientes por cierre sin la cantidad de archivos, las devoluciones nuevas (IN-2) y dónde dejó su estudio (IN-3), con las preguntas practicadas y nunca los aciertos.
+- Pruebas adaptadas al Inicio del estudiante nuevo.
+  - `rediseno-inicio` y `home-study-module` buscan `InicioEstudiante` en vez del Inicio anterior.
+  - `p9-home-integration`:
+    - los dos roles usan los selectores del rediseño;
+    - la bienvenida del estudiante sin aulas se acepta como saludo;
+    - «Ingresar con un código» abre el ingreso.
+    - La medición del estudiante en 320, 375 y 1280 px es ahora la misma de la banda del docente: sin desborde, Foxy entero dentro de la banda, texto y acciones sin tapar y dentro de la banda, con el texto esperado del escenario. Reemplaza la medición del encabezado anterior, que ya no existe (unas 90 líneas).
+  - `p9-home-recovery-integration`: tarjetas y error global del rediseño.
+  - `brujula-browser`: después de «Ver actividades del aula» se espera «Lo que tenés abierto».
+  - `brujula-complete-browser`: el pendiente se empieza desde su fila con «Empezar: título».
+  - `entry-glass-browser`: el aula del estudiante se busca por su nombre en negrita.
+  - `teacher-support-flow`: antes de comprobar que el estudiante no ve el semáforo, se espera su Inicio nuevo, así la comprobación no pasa sin que la pantalla haya cargado.
+
+### Verificación
+
+- `tests/rediseno-inicio-estudiante.test.mjs`: los tres casos del montaje fallaban antes de implementar; después, 11 de 11. `rediseno-inicio` 9 de 9, `rediseno-inicio-docente` 16 de 16, `home-study-module` 9 de 9.
+- Suite `fast`: 3551 pasan, 0 fallan.
+- `lint:boundaries`, tipos de la web, `complexity-guard` y `docs:check`: sin observaciones.
+- Pruebas de navegador con API, base, correo y proveedores sintéticos propios, una por una. Sin cambios después de la primera corrida:
+  - `brujula-browser` 1 de 1, `brujula-complete-browser` 1 de 1;
+  - `entry-glass-browser` 7 de 7;
+  - `teacher-support-flow` 6 de 6, `teacher-support-sharing-flow` 6 de 6;
+  - `login-inicio-integration` 6 de 6.
+- `p9-home-integration`: la primera corrida falló porque quedó una búsqueda de título sobre la tarjeta nueva. Corregida, 13 de 13.
+- `p9-home-recovery-integration`: la primera corrida falló en `/profile`, en el ayudante del menú anterior: a 1280 px el cajón abierto a 375 px se cerró solo antes del clic. `/profile` no cambia en este corte. Repetida sin cambios en el código ni en la prueba, 6 de 6. Se registra como inestabilidad del ayudante del menú anterior, no de Inicio.
+
+### Límites
+
+Implementado y verificado localmente con sesión real y proveedores sintéticos. Sólo se probó en Chromium, sin lector de pantalla. No se corrió el grupo `owned-browser` completo, sólo las pruebas que entran a `/inicio`.
+
+El Inicio anterior (`features/home/dashboard`) queda sin ruta. Lo siguen usando `home-reference-dashboard`, `brujula-home-complete`, `foxmind-3d-client-lifecycle` y otras pruebas de componente; su retiro es TASK-008.
+
 ## Primer paso pendiente
 
-Parte 4d.2: montar el Inicio del estudiante en `/inicio` con «Hoy» y «Tus aulas», adaptar sus pruebas de navegador y actualizar la especificación (TASK-007).
+Parte 4d.3 (TASK-008): decidir con el usuario qué hacer con el Inicio anterior y las pruebas que todavía lo usan.
 

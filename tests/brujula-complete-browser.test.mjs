@@ -139,8 +139,9 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.equal((await ok(S.page,'GET',`${root}/activities/${activity.id}/session`)).attempt,null,'Loading a response URL cannot start an attempt');
       await S.page.goto(`${runtime.origin}/inicio`);
       const homeStart=S.page.waitForResponse(response=>response.url().endsWith(`/${activity.id}/start`)&&response.request().method()==='POST');
-      const pendingCard = S.page.locator('article.learning-tile').filter({ has: S.page.getByRole('heading', { name: title, exact: true }) });
-      await pendingCard.getByRole('button', { name: 'Empezar', exact: true }).click();
+      // Corte 4: en «Lo que tenés abierto» cada pendiente tiene su botón, que nombra la actividad.
+      const pendingCard = S.page.locator('li.fmr-inicio-pend').filter({ has: S.page.locator('strong').getByText(title, { exact: true }) });
+      await pendingCard.getByRole('button', { name: `Empezar: ${title}`, exact: true }).click();
       assert.equal((await homeStart).status(),200);
       await S.page.getByLabel('Tu respuesta',{exact:true}).waitFor();
       const attemptId = (await ok(S.page, 'GET', `${root}/activities/${activity.id}/session`)).attempt.id;

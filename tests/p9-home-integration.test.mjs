@@ -93,9 +93,9 @@ async function completedListBodies(responses) {
 /** A displayed Home snapshot counts only after the real aggregate returns successfully. */
 async function settledHome(page, response, role) {
   if (response.status() === 429) {
-    // Corte 4: el docente tiene el Inicio del rediseño; el estudiante, el anterior hasta la 4d.
-    const failure = role === 'teacher' ? page.locator('.fmr-inicio .fmr-estado-error') : page.locator('.fm-home-global-error');
-    await (role === 'teacher' ? failure : failure.getByRole('alert')).waitFor();
+    // Corte 4: los dos roles tienen el Inicio del rediseño.
+    const failure = page.locator('.fmr-inicio .fmr-estado-error');
+    await failure.waitFor();
     await waitReadCooldown(response, '/api/v1/home');
     const retry = waitRead(page, '/api/v1/home');
     await failure.getByRole('button', { name: 'Reintentar', exact: true }).click();
@@ -106,15 +106,17 @@ async function settledHome(page, response, role) {
   const data = await response.json();
   assert.ok(data.subjectId && data.memberships && data.modules);
   await page.getByRole('region', { name: 'Inicio', exact: true }).waitFor();
-  await page.getByRole('heading', { name: role === 'teacher' ? 'Hola, Files' : 'Buen día, Files.', exact: true }).waitFor();
+  // El estudiante sin aulas ni carpetas recibe la bienvenida de la primera vez.
+  await page.getByRole('heading', { name: role === 'teacher' ? /^Hola, Files$/ : /^(Hola|Te damos la bienvenida), Files$/ }).waitFor();
   return data;
 }
 
-// «Tus aulas»: en el rediseño (docente) cada aula es un enlace con su nombre en negrita; en el anterior, una tarjeta con título.
-const roomsRegion = (page, role) => page.locator(role === 'teacher' ? 'section[aria-labelledby="inicio-aulas-titulo"]' : '.parity-home-rooms');
-const roomCards = (page, role) => roomsRegion(page, role).locator(role === 'teacher' ? 'a.fmr-inicio-aula' : '.class-card');
-const roomName = (page, role, name) => role === 'teacher' ? page.locator('strong').getByText(name, { exact: true }) : page.getByRole('heading', { name, exact: true });
-const anyRoomCard = '.parity-home-rooms .class-card, a.fmr-inicio-aula';
+// «Tus aulas» del rediseño, igual para los dos roles: cada aula es un enlace con su nombre en negrita.
+const roomsRegion = page => page.locator('section[aria-labelledby="inicio-aulas-titulo"]');
+const roomCards = page => roomsRegion(page).locator('a.fmr-inicio-aula');
+const roomName = (page, _role, name) => page.locator('strong').getByText(name, { exact: true });
+const roomCard = (page, name) => roomCards(page).filter({ has: roomName(page, null, name) });
+const anyRoomCard = 'a.fmr-inicio-aula';
 
 async function openHome(page, origin, role) {
   const pending = waitRead(page, '/api/v1/home');
@@ -161,14 +163,20 @@ async function assertPublicPlanCards(page, items, role = 'student') {
 }
 
 /**
- * Banda del Inicio docente (rediseño, corte 4) con datos reales: sin desborde, Foxy entero y dentro de la banda, sin
+ * Banda del Inicio de cada rol (rediseño, corte 4) con datos reales: sin desborde, Foxy entero y dentro de la banda, sin
  * tapar ninguna línea de texto ni acción, y el texto dentro de la banda. El docente sólo tiene aulas archivadas.
  */
-async function assertTeacherBand(page, width, artifacts) {
+// Banda del rediseño de cada rol con los datos de este escenario: el docente sólo tiene aulas archivadas y el
+// estudiante entregó todo lo abierto.
+const BANDA = {
+  teacher: { texto: 'Tus aulas anteriores siguen disponibles para consultar el recorrido y los materiales.', accion: band => band.getByRole('button', { name: 'Ver mis aulas', exact: true }) },
+  student: { texto: 'Estás al día: entregaste todo lo que tenías abierto. Buen momento para repasar a tu ritmo.', accion: band => band.getByRole('link', { name: 'Repasar en Mi estudio', exact: true }) },
+};
+async function assertBand(page, width, artifacts, role) {
   const band = page.locator('.fmr-inicio-banda');
   await band.getByRole('heading', { name: 'Hola, Files', exact: true }).waitFor();
-  assert.equal((await band.locator('.fmr-inicio-rec').innerText()).trim(), 'Tus aulas anteriores siguen disponibles para consultar el recorrido y los materiales.');
-  await band.getByRole('button', { name: 'Ver mis aulas', exact: true }).waitFor();
+  assert.equal((await band.locator('.fmr-inicio-rec').innerText()).trim(), BANDA[role].texto);
+  await BANDA[role].accion(band).waitFor();
   await page.locator('.fmr-inicio-foxy').evaluate(image => image.decode());
   await page.waitForTimeout(600); // Foxy entra con una animación corta
   const geometry = await page.evaluate(async () => {
@@ -198,10 +206,10 @@ async function assertTeacherBand(page, width, artifacts) {
       rects: { band: rect(band), fox: rect(fox), text } };
   });
   const { rects, ...checks } = geometry;
-  await writeFile(join(artifacts, `inicio-geometry-teacher-${width}.json`), JSON.stringify(geometry, null, 2));
+  await writeFile(join(artifacts, `inicio-geometry-${role}-${width}.json`), JSON.stringify(geometry, null, 2));
   if (checks.overflow || !checks.foxWhole || !checks.textClear || !checks.textInside)
-    await page.screenshot({ path: join(artifacts, `inicio-geometry-failure-teacher-${width}.png`), fullPage: true }).catch(() => {});
-  assert.deepEqual(checks, { overflow: false, foxWhole: true, textClear: true, textInside: true }, `teacher/${width}: ${JSON.stringify(rects)}`);
+    await page.screenshot({ path: join(artifacts, `inicio-geometry-failure-${role}-${width}.png`), fullPage: true }).catch(() => {});
+  assert.deepEqual(checks, { overflow: false, foxWhole: true, textClear: true, textInside: true }, `${role}/${width}: ${JSON.stringify(rects)}`);
 }
 
 async function capturedInvitation(inbox, email, id) {
@@ -325,15 +333,15 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const pending = waitRead(empty, '/api/v1/home');
         try {
           await empty.goto(`${runtime.origin}/inicio`);
-          await empty.locator('.fm-home[aria-busy="true"]').getByRole('status')
+          await empty.locator('.fmr-inicio[aria-busy="true"]').getByRole('status')
             .filter({ hasText: 'Estamos preparando tus próximos pasos…' }).waitFor();
-          assert.equal(await empty.locator('.parity-home-rooms .class-card').count(), 0);
+          assert.equal(await empty.locator(anyRoomCard).count(), 0);
         } finally { release(); }
         const data = await settledHome(empty, await pending, 'student');
         assert.equal(data.memberships.study, 0); assert.equal(data.memberships.teach, 0);
         await empty.unroute('**/api/v1/home?*', hold);
         assert.equal(await empty.getByRole('button', { name: /Crear.*aula/ }).count(), 0);
-        await empty.getByRole('button', { name: 'Unirme con código', exact: true }).click();
+        await empty.locator('.fmr-inicio-banda').getByRole('button', { name: 'Ingresar con un código', exact: true }).click();
         await empty.getByRole('dialog', { name: 'Un nuevo lugar para aprender', exact: true }).getByLabel('Código del aula').waitFor();
         await empty.getByRole('dialog', { name: 'Un nuevo lugar para aprender', exact: true })
           .getByRole('button', { name: 'Cerrar diálogo', exact: true }).click();
@@ -376,8 +384,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const region = roomsRegion(page, 'teacher');
         await region.getByRole('heading', { name: 'Tus aulas', exact: true }).waitFor();
         const teach = roomCards(page, 'teacher').filter({ has: roomName(page, 'teacher', 'P9 Teaching A') });
-        const study = peer.locator('.parity-home-rooms').getByRole('link')
-          .filter({ has: peer.getByRole('heading', { name: 'P9 Studying B', exact: true }) });
+        const study = roomCard(peer, 'P9 Studying B');
         assert.ok(classrooms.every(item => item.classroom.role === 'teacher'), 'Teacher aggregate never includes a foreign student scope');
         assert.ok(studentHome.modules.classrooms.items.every(item => item.classroom.role === 'student'), 'Student aggregate never includes teacher scope');
         const activeTeacher = classrooms.filter(item => !item.classroom.archived);
@@ -387,7 +394,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         assert.equal(await roomCards(page, 'teacher').count(), 1, 'Only the owned active classroom is shown in the current cards');
         assert.equal(await region.getByText('P9 Studying B').count(), 0, 'Foreign classroom is absent from teacher focus');
         assert.equal(await region.getByText(/Archivada/).count(), 0, 'Archived history is outside the active focus');
-        await study.getByRole('heading', { name: 'P9 Studying B', exact: true }).waitFor();
+        await study.waitFor();
         assert.match(await study.getAttribute('href'), new RegExp(`aula=${roomB.id}&section=plan$`));
         assert.equal(await page.getByRole('switch').count(), 0);
         const detail = waitRead(peer, `/api/v1/classrooms/${roomB.id}`);
@@ -576,7 +583,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const accepted = peer.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invited.body.id}/accept`);
         await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
         await openHome(peer, runtime.origin, 'student');
-        await peer.locator('.parity-home-rooms .class-card').getByRole('heading', { name: 'P9 Studying B', exact: true }).waitFor();
+        await roomCard(peer, 'P9 Studying B').waitFor();
       });
 
       await check('real offline failure conceals old cards and visible manual retry restores fresh successful lists', async () => {
@@ -584,8 +591,8 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await drainHomeReads('/api/v1/home');
         await peerContext.setOffline(true);
         await refreshHomeByFocus(peer);
-        await peer.locator('.fm-home-global-error').getByRole('button', { name: 'Reintentar', exact: true }).waitFor();
-        assert.equal(await peer.locator('.parity-home-rooms .class-card').count(), 0, 'Failed refresh must not present stale classroom cards as current');
+        await peer.locator('.fmr-inicio .fmr-estado-error').getByRole('button', { name: 'Reintentar', exact: true }).waitFor();
+        assert.equal(await peer.locator(anyRoomCard).count(), 0, 'Failed refresh must not present stale classroom cards as current');
         await peerContext.setOffline(false);
         const notificationRequests = [];
         const captureNotification = request => {
@@ -594,9 +601,9 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         peer.on('request', captureNotification);
         try {
           const homeResponse = waitRead(peer, '/api/v1/home');
-          await peer.locator('.fm-home-global-error').getByRole('button', { name: 'Reintentar', exact: true }).click();
+          await peer.locator('.fmr-inicio .fmr-estado-error').getByRole('button', { name: 'Reintentar', exact: true }).click();
           assert.equal((await homeResponse).status(), 200);
-          await peer.locator('.parity-home-rooms .class-card').getByRole('heading', { name: 'P9 Studying B', exact: true }).waitFor();
+          await roomCard(peer, 'P9 Studying B').waitFor();
           assert.equal(notificationRequests.length, 0, 'Home retry does not fetch independently owned notifications');
         } finally { peer.off('request', captureNotification); }
         const { inbox, data } = await openNotifications(peer);
@@ -635,97 +642,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
       await check('320/375/1280 Home remains keyboard reachable, focused and overflow free with real data', async () => {
         for (const [role, current] of [['teacher', page], ['student', peer]]) for (const width of [320, 375, 1280]) {
           await current.setViewportSize({ width, height: 900 });
-          if (role === 'teacher') await assertTeacherBand(current, width, artifacts);
-          else {
-          await current.locator('.home-fox').evaluate(image => image.decode());
-          assert.equal((await current.locator('.home-summary').innerText()).trim(), 'Tus actividades están al día. Seguí explorando a tu ritmo.');
-          const geometry = await current.evaluate(async () => {
-            await document.fonts.ready;
-            const heroElement = document.querySelector('.home-welcome'), hero = heroElement.getBoundingClientRect();
-            const img = document.querySelector('.home-fox'), image = img.getBoundingClientRect();
-            const illustrationElement = document.querySelector('.home-illustration'), illustration = illustrationElement.getBoundingClientRect();
-            const panel = document.querySelector('.home-welcome-copy'), copy = panel.getBoundingClientRect();
-            const focused = document.querySelector('.parity-home-rooms'), focusedHeader = focused.querySelector(':scope > header');
-            const focusedEmpty = document.querySelector('.parity-home > .parity-home-empty');
-            const headerBox = focusedHeader?.getBoundingClientRect(), emptyBox = focusedEmpty?.getBoundingClientRect();
-            const rect = value => ({ left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height });
-            // The Expedición fox keeps its own proportions (it is not square); this is its rendered content rectangle,
-            // without claiming opaque pixel bounds.
-            const imageStyle = getComputedStyle(img);
-            const scale = Math.min(image.width / img.naturalWidth, image.height / img.naturalHeight);
-            const paintedWidth = img.naturalWidth * scale, paintedHeight = img.naturalHeight * scale;
-            const painted = { left: image.left + (image.width - paintedWidth) / 2, right: image.right - (image.width - paintedWidth) / 2,
-              top: image.top + (image.height - paintedHeight) / 2, bottom: image.bottom - (image.height - paintedHeight) / 2 };
-            const visible = { left: Math.max(0, hero.left, illustration.left, painted.left), right: Math.min(innerWidth, hero.right, illustration.right, painted.right),
-              top: Math.max(0, hero.top, illustration.top, painted.top), bottom: Math.min(innerHeight, hero.bottom, illustration.bottom, painted.bottom) };
-            // The fox must be whole and undistorted: no horizontal clipping, its feet may sink at most 8 px into the
-            // hero edge (the desktop scene grounds it at -6 px), and it keeps a recognizable size at every width.
-            const expected = { minPaintedWidth: 80, groundTolerance: 8, aspect: img.naturalWidth / img.naturalHeight };
-            const textRects = [];
-            const summary = panel.querySelector('.home-summary');
-            for (const element of panel.querySelectorAll('time,h1,p,button,a')) {
-              const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-              let node;
-              while ((node = walker.nextNode())) {
-                const value = node.textContent ?? '', start = value.search(/\S/);
-                if (start < 0) continue;
-                const style = getComputedStyle(node.parentElement);
-                if (style.display === 'none' || style.visibility !== 'visible') continue;
-                const range = document.createRange();
-                range.setStart(node, start); range.setEnd(node, value.search(/\s*$/));
-                for (const box of range.getClientRects()) if (box.width > 0 && box.height > 0) {
-                  textRects.push({ element: element.tagName, summary: element === summary, ...rect(box) });
-                }
-              }
-            }
-            const disjoint = box => box.right <= visible.left || box.left >= visible.right || box.bottom <= visible.top || box.top >= visible.bottom;
-            const heroStyle = getComputedStyle(heroElement), copyStyle = getComputedStyle(panel);
-            const illustrationStyle = getComputedStyle(illustrationElement), summaryStyle = getComputedStyle(summary);
-            const stacking = { directSiblings: panel.parentElement === heroElement && illustrationElement.parentElement === heroElement,
-              heroPosition: heroStyle.position, heroIsolation: heroStyle.isolation, heroOpacity: heroStyle.opacity,
-              copyPosition: copyStyle.position, copyZ: copyStyle.zIndex, copyOpacity: copyStyle.opacity,
-              illustrationPosition: illustrationStyle.position, illustrationZ: illustrationStyle.zIndex,
-              decorationHidden: illustrationElement.getAttribute('aria-hidden'), decorationPointerEvents: illustrationStyle.pointerEvents,
-              summaryColor: summaryStyle.color, summaryOpacity: summaryStyle.opacity, summaryVisibility: summaryStyle.visibility,
-              copyVisibility: copyStyle.visibility, copyOverflow: copyStyle.overflow, copyClipPath: copyStyle.clipPath,
-              summaryDisplay: summaryStyle.display, summaryOverflow: summaryStyle.overflow, summaryClipPath: summaryStyle.clipPath,
-              summaryLineClamp: summaryStyle.webkitLineClamp, summaryText: summary.textContent.trim(), visibleText: summary.innerText.trim() };
-            // Mobile decoration is an intentional lower stacking layer, including its nested fox.
-            // Only the summary may use foreground painting instead of geometric disjunction.
-            const summaryForeground = stacking.directSiblings && stacking.heroPosition === 'relative' && stacking.heroIsolation === 'isolate'
-              && stacking.copyPosition === 'relative' && stacking.copyZ === '2' && stacking.copyOpacity === '1' && stacking.heroOpacity === '1'
-              && stacking.illustrationPosition === 'absolute' && stacking.illustrationZ === '1'
-              && stacking.decorationHidden === 'true' && stacking.decorationPointerEvents === 'none';
-            const summaryRects = textRects.filter(box => box.summary);
-            const summaryReadable = summaryRects.length > 0 && stacking.summaryText.length > 0 && stacking.summaryText === stacking.visibleText
-              && /^rgb\([^)]*\)$/.test(stacking.summaryColor) && stacking.summaryOpacity === '1' && stacking.summaryVisibility === 'visible'
-              && stacking.copyOpacity === '1' && stacking.heroOpacity === '1'
-              && stacking.copyVisibility === 'visible' && stacking.summaryDisplay !== 'none' && stacking.copyOverflow === 'visible'
-              && stacking.summaryOverflow === 'visible' && stacking.copyClipPath === 'none' && stacking.summaryClipPath === 'none'
-              && stacking.summaryLineClamp === 'none' && summaryRects.every(box => box.left >= copy.left && box.right <= copy.right
-                && box.top >= copy.top && box.bottom <= copy.bottom && (disjoint(box) || summaryForeground));
-            return { overflow: document.documentElement.scrollWidth > innerWidth,
-              foxInside: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0
-                && Math.abs((painted.right - painted.left) / (painted.bottom - painted.top) - expected.aspect) < 0.02
-                && painted.right - painted.left >= expected.minPaintedWidth
-                && Math.abs((visible.right - visible.left) - (painted.right - painted.left)) < 1
-                && visible.top - painted.top < 1 && painted.bottom - visible.bottom <= expected.groundTolerance,
-              textClear: textRects.some(box => !box.summary) && textRects.filter(box => !box.summary).every(disjoint),
-              summaryReadable,
-              copyInside: copy.top >= hero.top && copy.bottom <= hero.bottom && copy.left >= hero.left && copy.right <= hero.right,
-              emptyFocusClear: !emptyBox || !!headerBox && (headerBox.right <= emptyBox.left || headerBox.left >= emptyBox.right || headerBox.bottom <= emptyBox.top || headerBox.top >= emptyBox.bottom),
-              rects: { hero: rect(hero), image: rect(image), natural: { width: img.naturalWidth, height: img.naturalHeight }, painted, illustration: rect(illustration), visible, expected, copy: rect(copy), text: textRects, stacking,
-                focusedHeader: headerBox ? rect(headerBox) : null, focusedEmpty: emptyBox ? rect(emptyBox) : null } };
-          });
-          const { rects, ...geometryChecks } = geometry;
-          await writeFile(join(artifacts, `inicio-geometry-${role}-${width}.json`), JSON.stringify(geometry, null, 2));
-          if (geometryChecks.overflow || !geometryChecks.foxInside || !geometryChecks.textClear || !geometryChecks.summaryReadable || !geometryChecks.copyInside || !geometryChecks.emptyFocusClear) {
-            console.error('P9 Home geometry failure', JSON.stringify({ role, width, ...geometry }));
-            await current.screenshot({ path: join(artifacts, `inicio-geometry-failure-${role}-${width}.png`), fullPage: true })
-              .catch(error => console.error('P9 Home geometry screenshot unavailable', error.message));
-          }
-          assert.deepEqual(geometryChecks, { overflow: false, foxInside: true, textClear: true, summaryReadable: true, copyInside: true, emptyFocusClear: true }, `${role}/${width}: ${JSON.stringify(rects)}`);
-          }
+          await assertBand(current, width, artifacts, role);
           assert.equal(await current.getByRole('button', { name: 'Actualizar Inicio', exact: true }).count(), 0);
           assert.equal(await current.locator('.fm-home-resources,.fm3d-shell-location,.fm3d-shell-avatar').count(), 0);
           const homeButton = await navigationLink(current, 'Inicio');

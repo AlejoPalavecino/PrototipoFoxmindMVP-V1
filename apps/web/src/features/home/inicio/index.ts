@@ -9,3 +9,4 @@ export { bandaEstudiante, destinoPendiente } from './banda-estudiante.ts';
 export { LoQueTenesAbierto } from './LoQueTenesAbierto.tsx';
 export { DevolucionesNuevas } from './DevolucionesNuevas.tsx';
 export { SeguiDondeDejaste } from './SeguiDondeDejaste.tsx';
+export { InicioEstudiante } from './InicioEstudiante.tsx';
