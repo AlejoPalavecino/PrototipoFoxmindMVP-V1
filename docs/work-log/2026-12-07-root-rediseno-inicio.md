@@ -180,7 +180,46 @@ Unas 430 líneas de autoría, la mitad pruebas y galería. Separar semáforo y �
 
 Implementado y verificado localmente, sólo en la galería. Nada se monta todavía en `/inicio`. Sólo Chromium, sin lector de pantalla.
 
+## Parte 4c.3: montaje del Inicio docente en `/inicio`
+
+Rama `claude/rediseno-inicio-docente-montaje`, apilada sobre la 4c.2. TASK-006.
+
+### Qué se hizo
+
+- `apps/web/src/features/home/inicio/InicioDocente.tsx` arma el Inicio docente con las piezas de la 4c.1 y la 4c.2.
+  - Lee el contrato de Inicio con el mismo `useHome` del Inicio anterior: el mismo orden, los mismos reintentos por módulo y la misma lectura al volver a la pestaña.
+  - Carga: saludo y esqueleto. Error global: «No pudimos cargar tu inicio.» con «Reintentar», sin banda; un error nunca se presenta como «al día».
+  - Banda: «Corregir entregas» abre la primera entrega; «Crear actividad» abre el selector que confirma el aula (IN-4), que al elegir abre la actividad en esa aula; «Crear aula» y «Ver mis aulas» siguen yendo a Mis aulas.
+  - Primera vez y sólo aulas archivadas: banda (con «Cómo sigue» la primera vez) y nada más, sin columnas vacías.
+- `apps/web/src/screens/home-screen.tsx`: el docente ve `InicioDocente` dentro del menú nuevo; el estudiante conserva el Inicio anterior hasta la 4d.
+  - El semáforo lo compone la pantalla, porque es de `teacher-support`. «Ver ficha» abre la ficha vigente (`TeacherSupportDialog`).
+  - La ficha y el selector de aula conservan el tema anterior hasta su propio corte; la pantalla los envuelve con ese tema.
+  - «Tus aulas» muestra los estudiantes de cada aula con el `studentCount` que ya trae la lista de aulas, sin pedidos nuevos.
+  - `TeacherSupportWidget` sale de Inicio; Mis aulas lo sigue usando.
+- `inicio.css`: saludo de la carga y 44 px de superficie táctil para los enlaces de cabecera y pie («Ver todos», «Ver agenda», «Ver todas»). La segunda salió de `teacher-support-flow`, que mide esa superficie.
+- Pruebas de navegador adaptadas al Inicio docente nuevo, sin quitar comprobaciones:
+  - `p9-home-integration`: aulas como enlaces del rediseño, consultas en la pestaña «Consultas», error global del rediseño y, para el docente, una medición propia de la banda en 320, 375 y 1280 px (sin desborde, Foxy entero dentro de la banda y sin tapar texto ni acciones, texto dentro de la banda). El estudiante conserva la medición anterior.
+  - `login-inicio-integration`: un docente sin aulas ve «Te damos la bienvenida, Files».
+  - `brujula-complete-browser`: la entrega se abre desde su grupo por actividad.
+  - `entry-glass-browser`: el aula del docente se busca por su nombre dentro del enlace.
+  - `teacher-support-flow`: el filtro de aula es el desplegable del rediseño (lista de opciones, no diálogo).
+  - `p9-home-recovery-integration`: el diagnóstico atribuye las alertas del Inicio nuevo.
+
+### Verificación
+
+- `tests/rediseno-inicio-docente.test.mjs` y `tests/rediseno-inicio.test.mjs`: los tres casos nuevos fallaban antes de implementar; 16 de 16 y 9 de 9 después.
+- Pruebas de navegador con API, base, correo y proveedores sintéticos propios, una por una:
+  - `p9-home-integration` 13 de 13, `p9-home-recovery-integration` 6 de 6, `login-inicio-integration` 6 de 6, `brujula-browser` 1 de 1, `brujula-complete-browser` 1 de 1, `entry-glass-browser` 7 de 7, `teacher-support-flow` 6 de 6 y `teacher-support-sharing-flow` 6 de 6;
+  - la primera corrida de `teacher-support-flow` falló porque «Ver todos» medía menos de 44 px; tras el ajuste de la hoja se repitieron `teacher-support-flow`, `p9-home-integration` y `entry-glass-browser`.
+- Galería: 168 de 168 tras el ajuste de la hoja. Capa del rediseño: 23 de 23.
+- `lint:boundaries`, tipos de la web, `complexity-guard` y `docs:check`: sin observaciones. El lint marcó primero que la pantalla importaba la entrada interna de `home/inicio`; ahora usa la entrada pública de `home`.
+- Suite `fast`: 3540 pasan, 0 fallan.
+
+### Límites
+
+Implementado y verificado localmente con sesión real y proveedores sintéticos. Sólo Chromium, sin lector de pantalla. La ficha y el selector de aula siguen con el tema anterior. No se corrió el grupo `owned-browser` completo, sólo las pruebas que tocan `/inicio` del docente.
+
 ## Primer paso pendiente
 
-Parte 4c.3: montaje del Inicio docente en `/inicio`.
+Parte 4d: Inicio del estudiante con el diseño nuevo (TASK-004).
 

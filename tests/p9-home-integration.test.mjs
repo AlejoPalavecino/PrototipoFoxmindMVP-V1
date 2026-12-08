@@ -93,10 +93,12 @@ async function completedListBodies(responses) {
 /** A displayed Home snapshot counts only after the real aggregate returns successfully. */
 async function settledHome(page, response, role) {
   if (response.status() === 429) {
-    await page.locator('.fm-home-global-error').getByRole('alert').waitFor();
+    // Corte 4: el docente tiene el Inicio del rediseño; el estudiante, el anterior hasta la 4d.
+    const failure = role === 'teacher' ? page.locator('.fmr-inicio .fmr-estado-error') : page.locator('.fm-home-global-error');
+    await (role === 'teacher' ? failure : failure.getByRole('alert')).waitFor();
     await waitReadCooldown(response, '/api/v1/home');
     const retry = waitRead(page, '/api/v1/home');
-    await page.locator('.fm-home-global-error').getByRole('button', { name: 'Reintentar', exact: true }).click();
+    await failure.getByRole('button', { name: 'Reintentar', exact: true }).click();
     response = await retry;
   }
   assert.equal(response.status(), 200, 'Fresh actual Home response required');
@@ -104,9 +106,15 @@ async function settledHome(page, response, role) {
   const data = await response.json();
   assert.ok(data.subjectId && data.memberships && data.modules);
   await page.getByRole('region', { name: 'Inicio', exact: true }).waitFor();
-  await page.getByRole('heading', { name: role === 'teacher' ? 'Hola, Files.' : 'Buen día, Files.', exact: true }).waitFor();
+  await page.getByRole('heading', { name: role === 'teacher' ? 'Hola, Files' : 'Buen día, Files.', exact: true }).waitFor();
   return data;
 }
+
+// «Tus aulas»: en el rediseño (docente) cada aula es un enlace con su nombre en negrita; en el anterior, una tarjeta con título.
+const roomsRegion = (page, role) => page.locator(role === 'teacher' ? 'section[aria-labelledby="inicio-aulas-titulo"]' : '.parity-home-rooms');
+const roomCards = (page, role) => roomsRegion(page, role).locator(role === 'teacher' ? 'a.fmr-inicio-aula' : '.class-card');
+const roomName = (page, role, name) => role === 'teacher' ? page.locator('strong').getByText(name, { exact: true }) : page.getByRole('heading', { name, exact: true });
+const anyRoomCard = '.parity-home-rooms .class-card, a.fmr-inicio-aula';
 
 async function openHome(page, origin, role) {
   const pending = waitRead(page, '/api/v1/home');
@@ -138,19 +146,62 @@ async function openNotifications(page) {
   return { inbox, data: await response.json() };
 }
 
-async function assertPublicPlanCards(page, items) {
+async function assertPublicPlanCards(page, items, role = 'student') {
   const visibleRooms = items.filter(item => !item.classroom.archived).slice(0, 3);
   assert.ok(visibleRooms.length > 0, 'The populated fixture must exercise public plan cards');
-  assert.equal(await page.locator('.parity-home-rooms .class-card').count(), visibleRooms.length);
+  assert.equal(await roomCards(page, role).count(), visibleRooms.length);
   for (const item of visibleRooms) {
-    const card = page.locator('.parity-home-rooms .class-card')
-      .filter({ has: page.getByRole('heading', { name: item.classroom.name, exact: true }) });
+    const card = roomCards(page, role).filter({ has: roomName(page, role, item.classroom.name) });
     assert.match(await card.getAttribute('href'), new RegExp(`aula=${item.classroom.id}&section=plan$`));
     const bar = card.getByRole('progressbar', { name: `Avance del plan de ${item.classroom.name}`, exact: true });
     assert.equal(await bar.getAttribute('aria-valuenow'), String(Math.round(item.planProgress.taught / item.planProgress.total * 100)));
     assert.equal(await bar.getAttribute('aria-valuemin'), '0'); assert.equal(await bar.getAttribute('aria-valuemax'), '100');
     assert.ok(!/Private feedback|Rúbrica|Calificación|Promedio publicado/.test(await card.innerText()), 'Public plan cards never display private grading');
   }
+}
+
+/**
+ * Banda del Inicio docente (rediseño, corte 4) con datos reales: sin desborde, Foxy entero y dentro de la banda, sin
+ * tapar ninguna línea de texto ni acción, y el texto dentro de la banda. El docente sólo tiene aulas archivadas.
+ */
+async function assertTeacherBand(page, width, artifacts) {
+  const band = page.locator('.fmr-inicio-banda');
+  await band.getByRole('heading', { name: 'Hola, Files', exact: true }).waitFor();
+  assert.equal((await band.locator('.fmr-inicio-rec').innerText()).trim(), 'Tus aulas anteriores siguen disponibles para consultar el recorrido y los materiales.');
+  await band.getByRole('button', { name: 'Ver mis aulas', exact: true }).waitFor();
+  await page.locator('.fmr-inicio-foxy').evaluate(image => image.decode());
+  await page.waitForTimeout(600); // Foxy entra con una animación corta
+  const geometry = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const rect = value => ({ left: value.left, right: value.right, top: value.top, bottom: value.bottom });
+    const band = document.querySelector('.fmr-inicio-banda').getBoundingClientRect();
+    const img = document.querySelector('.fmr-inicio-foxy'), fox = img.getBoundingClientRect();
+    const text = [];
+    for (const element of document.querySelectorAll('.fmr-inicio-banda-txt :is(time,h1,p,button,a)')) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const value = node.textContent ?? '', start = value.search(/\S/);
+        if (start < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, start); range.setEnd(node, value.search(/\s*$/));
+        for (const box of range.getClientRects()) if (box.width > 0 && box.height > 0) text.push(rect(box));
+      }
+      if (element.matches('button,a')) text.push(rect(element.getBoundingClientRect()));
+    }
+    const apart = box => box.right <= fox.left || box.left >= fox.right || box.bottom <= fox.top || box.top >= fox.bottom;
+    return { overflow: document.documentElement.scrollWidth > innerWidth,
+      foxWhole: img.complete && img.naturalWidth > 0 && fox.width >= 80 && fox.left >= band.left - 0.5 && fox.right <= band.right + 0.5
+        && img.getAttribute('aria-hidden') === 'true' && img.alt === '',
+      textClear: text.length > 0 && text.every(apart),
+      textInside: text.every(box => box.left >= band.left && box.right <= band.right && box.top >= band.top && box.bottom <= band.bottom),
+      rects: { band: rect(band), fox: rect(fox), text } };
+  });
+  const { rects, ...checks } = geometry;
+  await writeFile(join(artifacts, `inicio-geometry-teacher-${width}.json`), JSON.stringify(geometry, null, 2));
+  if (checks.overflow || !checks.foxWhole || !checks.textClear || !checks.textInside)
+    await page.screenshot({ path: join(artifacts, `inicio-geometry-failure-teacher-${width}.png`), fullPage: true }).catch(() => {});
+  assert.deepEqual(checks, { overflow: false, foxWhole: true, textClear: true, textInside: true }, `teacher/${width}: ${JSON.stringify(rects)}`);
 }
 
 async function capturedInvitation(inbox, email, id) {
@@ -252,11 +303,11 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
       await check('signed-out and unverified Home gates keep the exact explicit destination', async () => {
         await anonymous.goto(`${runtime.origin}/inicio`);
         await anonymous.waitForURL(url => url.pathname === '/sign-in' && url.searchParams.get('next') === '/inicio');
-        assert.equal(await anonymous.locator('.parity-home-rooms .class-card').count(), 0);
+        assert.equal(await anonymous.locator(anyRoomCard).count(), 0);
         await account(page, runtime.origin, runtime.inbox, teacherEmail, async () => {
           await page.goto(`${runtime.origin}/inicio`);
           await page.waitForURL(url => url.pathname === '/verify-email' && url.searchParams.get('next') === '/inicio');
-          assert.equal(await page.locator('.parity-home-rooms .class-card').count(), 0);
+          assert.equal(await page.locator(anyRoomCard).count(), 0);
         }, 'teacher');
         await page.getByRole('link', { name: 'Ir a Inicio', exact: true }).click();
         await page.waitForURL('**/inicio');
@@ -322,18 +373,19 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const classrooms = home.modules.classrooms.items;
         assert.ok(classrooms.some(item => item.classroom.id === roomA.id && item.classroom.role === 'teacher'));
         assert.ok(studentHome.modules.classrooms.items.some(item => item.classroom.id === roomB.id && item.classroom.role === 'student'));
-        const region = page.locator('.parity-home-rooms');
+        const region = roomsRegion(page, 'teacher');
         await region.getByRole('heading', { name: 'Tus aulas', exact: true }).waitFor();
-        const teach = region.getByRole('link').filter({ has: page.getByRole('heading', { name: 'P9 Teaching A', exact: true }) });
+        const teach = roomCards(page, 'teacher').filter({ has: roomName(page, 'teacher', 'P9 Teaching A') });
         const study = peer.locator('.parity-home-rooms').getByRole('link')
           .filter({ has: peer.getByRole('heading', { name: 'P9 Studying B', exact: true }) });
         assert.ok(classrooms.every(item => item.classroom.role === 'teacher'), 'Teacher aggregate never includes a foreign student scope');
         assert.ok(studentHome.modules.classrooms.items.every(item => item.classroom.role === 'student'), 'Student aggregate never includes teacher scope');
         const activeTeacher = classrooms.filter(item => !item.classroom.archived);
         assert.deepEqual(activeTeacher.map(item => item.classroom.id), [roomA.id], 'Only the owned active classroom is eligible for teacher focus');
-        await teach.getByRole('heading', { name: 'P9 Teaching A', exact: true }).waitFor();
-        assert.equal(await region.locator('.class-card').count(), 1, 'Only the owned active classroom is shown in the current cards');
-        assert.equal(await region.getByRole('heading', { name: 'P9 Studying B', exact: true }).count(), 0, 'Foreign classroom is absent from teacher focus');
+        await teach.waitFor();
+        assert.match(await teach.getAttribute('href'), new RegExp(`aula=${roomA.id}&section=plan$`));
+        assert.equal(await roomCards(page, 'teacher').count(), 1, 'Only the owned active classroom is shown in the current cards');
+        assert.equal(await region.getByText('P9 Studying B').count(), 0, 'Foreign classroom is absent from teacher focus');
         assert.equal(await region.getByText(/Archivada/).count(), 0, 'Archived history is outside the active focus');
         await study.getByRole('heading', { name: 'P9 Studying B', exact: true }).waitFor();
         assert.match(await study.getAttribute('href'), new RegExp(`aula=${roomB.id}&section=plan$`));
@@ -432,16 +484,16 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
           await document.fonts.ready;
           await Promise.all([...document.images].filter(image => image.getClientRects().length).map(image => image.decode()));
         });
-        const populatedQueries = page.getByRole('group', { name: 'Pendientes docentes', exact: true }).getByRole('button', { name: /^Consultas/ });
+        const populatedQueries = page.getByRole('tablist', { name: 'Por acompañar', exact: true }).getByRole('tab', { name: /^Consultas/ });
         assert.match(await populatedQueries.innerText(), /Consultas\s*1$/, 'The populated screenshot must include the actual query counter');
         await page.screenshot({ path: join(artifacts, 'inicio-teacher-populated-1280.png'), fullPage: true });
-        await assertPublicPlanCards(page, teacherHome.modules.classrooms.items);
-        const queryWidget = page.locator('.home-teacher-queue');
+        await assertPublicPlanCards(page, teacherHome.modules.classrooms.items, 'teacher');
+        const queryWidget = page.locator('section[aria-labelledby="inicio-acompanar-titulo"]');
         await populatedQueries.click();
-        await queryWidget.getByText(question, { exact: true }).waitFor();
-        assert.equal(await queryWidget.locator('.home-question').count(), 1);
+        await queryWidget.locator('button.fmr-inicio-renglon').filter({ hasText: question }).waitFor();
+        assert.equal(await queryWidget.locator('button.fmr-inicio-renglon').count(), 1);
         const queryDetail = waitRead(page, `/api/v1/classrooms/${roomA.id}`);
-        await queryWidget.locator('button.home-question').filter({ hasText: question }).click();
+        await queryWidget.locator('button.fmr-inicio-renglon').filter({ hasText: question }).click();
         assert.equal((await queryDetail).status(), 200);
         await page.getByText(question, { exact: true }).waitFor();
         const learnerHome = await openHome(peer, runtime.origin, 'student');
@@ -459,9 +511,9 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         assert.ok(!answered.modules.queries.items.some(item => item.id === post.id));
         assert.equal(answered.modules.queries.totalItems, 0);
         await populatedQueries.click();
-        await queryWidget.getByRole('heading', { name: 'Estás al día', exact: true }).waitFor();
+        await queryWidget.getByText('Nadie dejó una consulta todavía.', { exact: true }).waitFor();
         assert.match(await populatedQueries.innerText(), /Consultas\s*0$/);
-        assert.equal(await queryWidget.locator('.home-question').count(), 0);
+        assert.equal(await queryWidget.locator('button.fmr-inicio-renglon').count(), 0);
         const reply = (await wall(page)).posts.find(item => item.id === post.id).replies.find(item => item.body === 'Repasemos con el plan.');
         await change(page, { action: 'removeReply', id: reply.id, confirm: true });
         const reopened = await openHome(page, runtime.origin, 'teacher');
@@ -583,11 +635,10 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
       await check('320/375/1280 Home remains keyboard reachable, focused and overflow free with real data', async () => {
         for (const [role, current] of [['teacher', page], ['student', peer]]) for (const width of [320, 375, 1280]) {
           await current.setViewportSize({ width, height: 900 });
+          if (role === 'teacher') await assertTeacherBand(current, width, artifacts);
+          else {
           await current.locator('.home-fox').evaluate(image => image.decode());
-          if (role === 'teacher') await current.locator('.parity-home > .parity-home-empty')
-            .getByRole('heading', { name: 'Tu historial sigue acá', exact: true }).waitFor();
-          assert.equal((await current.locator('.home-summary').innerText()).trim(), role === 'teacher'
-            ? 'Un espacio para tus ideas y tus próximos pasos.' : 'Tus actividades están al día. Seguí explorando a tu ritmo.');
+          assert.equal((await current.locator('.home-summary').innerText()).trim(), 'Tus actividades están al día. Seguí explorando a tu ritmo.');
           const geometry = await current.evaluate(async () => {
             await document.fonts.ready;
             const heroElement = document.querySelector('.home-welcome'), hero = heroElement.getBoundingClientRect();
@@ -674,6 +725,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
               .catch(error => console.error('P9 Home geometry screenshot unavailable', error.message));
           }
           assert.deepEqual(geometryChecks, { overflow: false, foxInside: true, textClear: true, summaryReadable: true, copyInside: true, emptyFocusClear: true }, `${role}/${width}: ${JSON.stringify(rects)}`);
+          }
           assert.equal(await current.getByRole('button', { name: 'Actualizar Inicio', exact: true }).count(), 0);
           assert.equal(await current.locator('.fm-home-resources,.fm3d-shell-location,.fm3d-shell-avatar').count(), 0);
           const homeButton = await navigationLink(current, 'Inicio');
@@ -786,14 +838,14 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await anonymous.getByLabel('Correo electrónico', { exact: true }).fill(teacherEmail);
         await anonymous.getByLabel('Contraseña', { exact: true }).fill(password);
         await anonymous.getByRole('button', { name: 'Iniciar sesión', exact: true }).click(); await anonymous.waitForURL('**/inicio');
-        await anonymous.getByRole('region', { name: 'Inicio', exact: true }).getByRole('heading', { name: 'Hola, Files.', exact: true }).waitFor();
+        await anonymous.getByRole('region', { name: 'Inicio', exact: true }).getByRole('heading', { name: 'Hola, Files', exact: true }).waitFor();
         assert.equal((await api(anonymous, 'POST', '/auth/logout')).status, 204, 'Logout clears the real session and returns the accepted no-content contract');
         const rejectedHome = waitRead(anonymous, '/api/v1/home');
         await refreshHomeByFocus(anonymous);
         const rejectedResponse = await rejectedHome;
         assert.equal(rejectedResponse.status(), 401); assert.equal((await rejectedResponse.json()).error.code, 'AUTH_REQUIRED');
         await anonymous.waitForURL(url => url.pathname === '/sign-in' && url.searchParams.get('next') === '/inicio');
-        assert.equal(await anonymous.locator('.parity-home-rooms .class-card').count(), 0);
+        assert.equal(await anonymous.locator(anyRoomCard).count(), 0);
       });
 
       await check('verified account navigation stays reachable without overflow at320/375/1280', async () => {

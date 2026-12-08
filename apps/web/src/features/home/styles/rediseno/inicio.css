@@ -13,6 +13,7 @@
 .fmr .fmr-inicio-banda-txt { position: relative; z-index: 2; max-width: 560px; }
 .fmr .fmr-inicio-sobre { color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-inicio-banda h1 { margin: 2px 0 8px; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-inicio-saludo { margin: 0; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.1; }
 .fmr .fmr-inicio-rec { max-width: 50ch; margin: 0 0 18px; color: var(--fmr-txt); font-size: 1.06rem; }
 .fmr .fmr-inicio-rec strong { font-weight: 900; }
 .fmr .fmr-inicio-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -86,6 +87,8 @@
 .fmr .fmr-inicio-etiqueta.fmr-inicio-sem-medium { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 .fmr .fmr-inicio-etiqueta.fmr-inicio-sem-low { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
 .fmr .fmr-inicio-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
+/* Los enlaces de cabecera y pie («Ver todos», «Ver agenda», «Ver todas») son botones: 44 px de superficie táctil. */
+.fmr .fmr-inicio :is(.fmr-inicio-pie, .fmr-inicio-cabeza) .fmr-enlace { min-height: 44px; }
 
 /* Hoy: tira de cinco días y horario */
 .fmr .fmr-inicio-semana { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; }

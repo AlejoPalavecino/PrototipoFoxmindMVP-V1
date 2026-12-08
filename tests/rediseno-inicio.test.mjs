@@ -79,7 +79,7 @@ function inicio({ role = 'teacher', authenticated = true } = {}) {
     }) },
     '../application/clients/classroom-client.ts': { createWebClassroomClient: () => ({ call: async (path, method) => {
       calls.push([path, method]);
-      return path === '' ? { teach: [{ id: ROOM, name: 'Biología', archived: false }], study: [] } : path === '/drafts' ? draft : [];
+      return path === '' ? { teach: [{ id: ROOM, name: 'Biología', archived: false, studentCount: 24 }], study: [] } : path === '/drafts' ? draft : [];
     } }) },
     '../features/participation/index.ts': { grantActivityResponse: (...args) => granted.push(args) },
     '../application/navigation/pedido-coleccion.ts': pedidos,
@@ -88,18 +88,30 @@ function inicio({ role = 'teacher', authenticated = true } = {}) {
   return { view, routes, replaced, calls, granted, draft, pedidos };
 }
 
-test('Inicio se arma con el menú nuevo y el Inicio vigente por rol', async () => {
+test('Inicio se arma con el menú nuevo: el docente con el rediseño y el estudiante con el Inicio vigente', async () => {
   for (const role of ['teacher', 'student']) {
     const { view, calls } = inicio({ role });
     try {
       await view.flush();
       const armazon = componente(view, 'ArmazonRediseno');
       assert.equal(armazon.props.actual, '/inicio');
-      const home = componente(view, 'Home');
-      assert.equal(home.props.accountRole, role);
-      assert.equal(home.props.displayName, 'Ana Paz');
-      assert.equal(Boolean(home.props.teacherSupport), role === 'teacher');
-      assert.deepEqual(home.props.data.teach.map(room => room.id), [ROOM]);
+      if (role === 'teacher') {
+        const docente = componente(view, 'InicioDocente');
+        assert.equal(componente(view, 'Home'), undefined, 'el docente ya no ve el Inicio anterior');
+        assert.equal(docente.props.displayName, 'Ana Paz');
+        assert.equal(docente.props.subjectId, 'a');
+        assert.deepEqual(docente.props.estudiantes, { [ROOM]: 24 }, '«Tus aulas» muestra los estudiantes que ya trae la lista de aulas');
+        assert.equal(docente.props.semaforo.type.name, 'SemaforoDocente');
+        const ficha = docente.props.semaforo.props.renderFicha({ classroomId: ROOM, studentId: 's', firstName: 'Tomás', lastName: 'Ejemplo' }, () => {}, () => {});
+        assert.equal(descendants(ficha, node => node.type?.name === 'TeacherSupportDialog').length, 1, 'la ficha es la vigente, con su tema');
+        assert.match(ficha.props.className, /fm3d-theme/);
+      } else {
+        const home = componente(view, 'Home');
+        assert.equal(home.props.accountRole, role);
+        assert.equal(home.props.displayName, 'Ana Paz');
+        assert.equal(home.props.teacherSupport, undefined);
+        assert.deepEqual(home.props.data.teach.map(room => room.id), [ROOM]);
+      }
       assert.ok(descendants(view.tree, node => node.props?.id === armazon.props.principalId).length, 'el destino de «Saltar al contenido» existe');
       assert.deepEqual(calls.map(([path]) => path), ['']);
     } finally { view.close(); }
@@ -113,30 +125,44 @@ test('sin sesión, Inicio manda a iniciar sesión y vuelve a Inicio', async () =
 
 test('las acciones de Inicio navegan a su destino', async () => {
   const { view, routes, calls, granted, draft, pedidos: { verPedido, soltarPedido } } = inicio();
+  const alumno = inicio({ role: 'student' });
   try {
-    await view.flush();
-    let home = componente(view, 'Home');
-    home.props.onCreate(); await view.flush();
+    await view.flush(); await alumno.view.flush();
+    const docente = componente(view, 'InicioDocente');
+    docente.props.onCreate(); await view.flush();
     assert.deepEqual(calls.filter(([path]) => path === '/drafts').map(([, method]) => method), ['POST']);
     assert.equal(routes.at(-1), '/mis-aulas');
     const creado = verPedido('a', '/mis-aulas');
     assert.equal(creado?.kind, 'draft'); assert.equal(creado.draft, draft); soltarPedido(creado);
 
-    home = componente(view, 'Home');
-    home.props.onJoin(); await view.flush();
-    assert.equal(routes.at(-1), '/mis-aulas');
-    const unirse = verPedido('a', '/mis-aulas'); assert.equal(unirse?.kind, 'join'); soltarPedido(unirse);
+    const home = componente(alumno.view, 'Home');
+    home.props.onJoin(); await alumno.view.flush();
+    assert.equal(alumno.routes.at(-1), '/mis-aulas');
+    const unirse = alumno.pedidos.verPedido('a', '/mis-aulas'); assert.equal(unirse?.kind, 'join'); alumno.pedidos.soltarPedido(unirse);
 
-    home.props.onOpenActivities(ROOM); await view.flush();
-    assert.equal(routes.at(-1), `/mis-aulas?aula=${ROOM}`);
-    const actividades = verPedido('a', `/mis-aulas?aula=${ROOM}`); assert.equal(actividades?.classroomId, ROOM); soltarPedido(actividades);
+    home.props.onOpenActivities(ROOM); await alumno.view.flush();
+    assert.equal(alumno.routes.at(-1), `/mis-aulas?aula=${ROOM}`);
+    const actividades = alumno.pedidos.verPedido('a', `/mis-aulas?aula=${ROOM}`); assert.equal(actividades?.classroomId, ROOM); alumno.pedidos.soltarPedido(actividades);
 
-    home.props.onAction({ kind: 'activity', classroomId: ROOM, activityId: ROOM, mode: 'respond' }); await view.flush();
-    assert.deepEqual(granted, [[ROOM, ROOM]]);
-    assert.equal(routes.at(-1), `/mis-aulas?aula=${ROOM}&destino=activity&activityId=${ROOM}&mode=respond`);
-    home.props.onAction({ kind: 'private-event', eventId: 'e1', occurrenceId: 'o1', date: '2026-12-07' }); await view.flush();
+    home.props.onAction({ kind: 'activity', classroomId: ROOM, activityId: ROOM, mode: 'respond' }); await alumno.view.flush();
+    assert.deepEqual(alumno.granted, [[ROOM, ROOM]]);
+    assert.equal(alumno.routes.at(-1), `/mis-aulas?aula=${ROOM}&destino=activity&activityId=${ROOM}&mode=respond`);
+    docente.props.onAction({ kind: 'create-activity', classroomId: ROOM }); await view.flush();
+    assert.equal(routes.at(-1), `/mis-aulas?aula=${ROOM}&destino=create-activity`, 'crear actividad abre el aula elegida');
+    docente.props.onAction({ kind: 'private-event', eventId: 'e1', occurrenceId: 'o1', date: '2026-12-07' }); await view.flush();
     assert.equal(routes.at(-1), '/agenda?event=e1&date=2026-12-07');
-    home.props.onClassrooms(); home.props.onAgenda(); await view.flush();
+    docente.props.onClassrooms(); docente.props.onAgenda(); await view.flush();
     assert.deepEqual(routes.slice(-2), ['/mis-aulas', '/agenda']);
-  } finally { view.close(); }
+    assert.deepEqual(granted, []);
+  } finally { view.close(); alumno.view.close(); }
+});
+
+test('el docente ve el Inicio del rediseño; el estudiante conserva el anterior hasta la 4d', () => {
+  const pantalla = fs.readFileSync('apps/web/src/screens/home-screen.tsx', 'utf8');
+  assert.match(pantalla, /<InicioDocente\b/);
+  assert.match(pantalla, /<SemaforoDocente\b/);
+  assert.match(pantalla, /<TeacherSupportDialog\b/, 'la ficha sigue siendo la vigente');
+  assert.doesNotMatch(pantalla, /TeacherSupportWidget/);
+  assert.match(pantalla, /accountRole === 'teacher'/);
+  assert.match(pantalla, /<Home\b/, 'el estudiante sigue con el Inicio anterior');
 });

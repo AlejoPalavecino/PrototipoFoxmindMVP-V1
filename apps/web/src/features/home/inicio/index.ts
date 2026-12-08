@@ -4,3 +4,4 @@ export { InicioBanda } from './InicioBanda.tsx';
 export { PorAcompanar } from './PorAcompanar.tsx';
 export { TusAulas } from './TusAulas.tsx';
 export { InicioHoy } from './InicioHoy.tsx';
+export { InicioDocente } from './InicioDocente.tsx';

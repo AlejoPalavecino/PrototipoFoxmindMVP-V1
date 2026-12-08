@@ -309,3 +309,72 @@ test('hoy: día vacío, error con reintento y sesión vencida', async () => {
     assert.equal(vencida, 1);
   } finally { fallo.close(); }
 });
+
+// ---- Parte 4c.3: el Inicio docente armado (carga, error global, banda y selector de aula) ----
+async function armado(props, lectura) {
+  const previo = globalThis.window;
+  globalThis.window = new EventTarget();
+  const { InicioDocente } = piezas();
+  const llamadas = [];
+  const homeClient = { read: async () => { llamadas.push('read'); return lectura(llamadas.length); }, page: async () => { throw new Error('sin páginas'); } };
+  const v = hookView(InicioDocente, { displayName: 'Ana Pérez', subjectId: 'docente', homeClient, semaforo: h('i', { id: 'semaforo' }),
+    onAction() {}, onCreate() {}, onClassrooms() {}, onAgenda() {}, ...props });
+  await v.flush();
+  return { v, llamadas, cerrar() { v.close(); globalThis.window = previo; } };
+}
+const nombres = (tree, nombre) => descendants(tree, nodo => nodo.type?.name === nombre);
+
+test('Inicio docente armado: carga con saludo y error global con reintento, sin el tema anterior', async () => {
+  let soltar;
+  const espera = await armado({}, () => new Promise(resolve => { soltar = resolve; }));
+  try {
+    const salida = html(espera.v.tree);
+    assert.match(salida, /<section class="fmr-inicio" aria-label="Inicio" aria-busy="true">/);
+    assert.match(salida, /<h1[^>]*>Hola, Ana<\/h1>/);
+    assert.equal(nombres(espera.v.tree, 'EstadoCarga').length, 1);
+    assert.doesNotMatch(salida, /fm-home|parity-home|fm3d/);
+  } finally { soltar?.(inicio()); espera.cerrar(); }
+
+  const fallo = await armado({}, vez => { if (vez === 1) throw Object.assign(new Error('caída'), { code: 'SERVICE_UNAVAILABLE' }); return inicio(); });
+  try {
+    const error = nombres(fallo.v.tree, 'EstadoError')[0];
+    assert.equal(error?.props.titulo, 'No pudimos cargar tu inicio.');
+    assert.equal(nombres(fallo.v.tree, 'InicioBanda').length, 0, 'un error nunca se muestra como «al día»');
+    error.props.onReintentar();
+    await fallo.v.flush();
+    assert.deepEqual(fallo.llamadas, ['read', 'read']);
+    assert.equal(nombres(fallo.v.tree, 'InicioBanda').length, 1);
+  } finally { fallo.cerrar(); }
+});
+
+test('Inicio docente armado: piezas, semáforo de la pantalla y acciones de la banda', async () => {
+  const abiertos = [], hechos = [];
+  const a = room('a'), datos = inicio({ review: ready([entrega('1', a)]),
+    classrooms: ready([{ id: 'a', title: 'Aula a', classroom: a, target: { kind: 'classroom', classroomId: 'a', section: 'plan' } }]) });
+  const { v, cerrar } = await armado({ estudiantes: { a: 28 }, onAction: target => abiertos.push(target), onCreate: () => hechos.push('crear-aula'),
+    onClassrooms: () => hechos.push('mis-aulas'), dialogo: contenido => h('div', { id: 'tema-anterior' }, contenido) }, () => datos);
+  try {
+    for (const pieza of ['InicioBanda', 'PorAcompanar', 'InicioHoy', 'TusAulas']) assert.equal(nombres(v.tree, pieza).length, 1, pieza);
+    assert.equal(descendants(v.tree, nodo => nodo.props?.id === 'semaforo').length, 1, 'el semáforo lo compone la pantalla');
+    assert.deepEqual(nombres(v.tree, 'TusAulas')[0].props.estudiantes, { a: 28 });
+    const banda = nombres(v.tree, 'InicioBanda')[0];
+    assert.deepEqual(banda.props.banda.acciones.map(accion => accion.id), ['corregir', 'crear-actividad', 'foxy']);
+    banda.props.onAccion(banda.props.banda.acciones[0]);
+    assert.deepEqual(abiertos, [entrega('1', a).target], '«Corregir entregas» abre la primera entrega');
+
+    banda.props.onAccion(banda.props.banda.acciones[1]);
+    await v.flush();
+    const selector = nombres(v.tree, 'HomeRoomPicker')[0];
+    assert.ok(selector, '«Crear actividad» abre el selector que confirma el aula');
+    assert.equal(selector.props.title, '¿En qué aula querés crear la actividad?');
+    assert.ok(descendants(v.tree, nodo => nodo.props?.id === 'tema-anterior').length, 'el selector conserva el tema anterior');
+    selector.props.onSelect({ classroom: a });
+    await v.flush();
+    assert.deepEqual(abiertos.at(-1), { kind: 'create-activity', classroomId: 'a' });
+    assert.equal(nombres(v.tree, 'HomeRoomPicker').length, 0);
+
+    banda.props.onAccion({ id: 'crear-aula' });
+    banda.props.onAccion({ id: 'mis-aulas' });
+    assert.deepEqual(hechos, ['crear-aula', 'mis-aulas']);
+  } finally { cerrar(); }
+});

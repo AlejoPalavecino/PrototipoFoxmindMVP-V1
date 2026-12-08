@@ -166,7 +166,8 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await page.goto(origin + originalHome);
         const widget = page.getByRole('region', { name: 'Semáforo de acompañamiento' });
         const originButton = widget.getByRole('button', { name: 'Ver ficha de Tomás Ejemplo en Taller de iluminación' });
-        const filter = widget.getByRole('button', { name: 'Filtrar por aula' });
+        // Corte 4: el semáforo del Inicio docente filtra con el desplegable del rediseño (lista de opciones, no diálogo).
+        const filter = widget.getByRole('combobox', { name: 'Filtrar por aula' });
         await expect(filter).toHaveText('Todas mis aulas');
         const expand = widget.getByRole('button', { name: 'Ver todos' });
         await expect(expand).toBeVisible({ timeout: 12000 });
@@ -175,7 +176,7 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await expect(originButton).toBeVisible();
         await expect(widget.getByText('Sin evidencia suficiente')).toHaveCount(0);
         assert.ok(await originButton.evaluate(button => {
-          const nameLabel = button.closest('article').querySelector('strong');
+          const nameLabel = button.closest('li').querySelector('strong');
           const name = nameLabel.getBoundingClientRect();
           const classroom = nameLabel.nextElementSibling.getBoundingClientRect();
           return classroom.top >= name.bottom - 1 || classroom.left >= name.right + 4;
@@ -183,14 +184,14 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await widget.scrollIntoViewIfNeeded();
         await page.screenshot({ path: join(scratch, 'desktop-dashboard.png'), animations: 'disabled' });
         await filter.click();
-        await expect(page.getByRole('dialog', { name: 'Filtrar por aula' })).toBeVisible();
+        await expect(widget.getByRole('listbox', { name: 'Filtrar por aula' })).toBeVisible();
         await page.screenshot({ path: join(scratch, 'desktop-classroom-picker.png'), animations: 'disabled' });
-        await page.getByRole('dialog').getByRole('button', { name: /^Taller sin actividad/ }).click();
+        await widget.getByRole('option', { name: /^Taller sin actividad/ }).click();
         await expect(widget.getByText(/no hay estudiantes con prioridad asignada/i)).toBeVisible();
         await expect(originButton).toHaveCount(0);
         await expect(filter).toHaveText('Taller sin actividad');
         await filter.click();
-        await page.getByRole('dialog').getByRole('button', { name: /^Taller de iluminación/ }).click();
+        await widget.getByRole('option', { name: /^Taller de iluminación/ }).click();
         await widget.getByRole('button', { name: 'Ver todos' }).click();
         await originButton.click();
         const dialog = page.getByRole('dialog');

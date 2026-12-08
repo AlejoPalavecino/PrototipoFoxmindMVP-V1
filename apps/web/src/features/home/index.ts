@@ -11,3 +11,4 @@ export { homeGreetingDate, homeReviewSummary, homeCalendarWeek, homeAgendaDate, 
 export { HomeAgendaRow, HomeRow } from './queue/HomeRow.tsx';
 export { HomeCover } from './dashboard/HomeCover.tsx';
 export { Home, type HomeProps } from './dashboard/Home.tsx';
+export { InicioDocente } from './inicio/index.ts';

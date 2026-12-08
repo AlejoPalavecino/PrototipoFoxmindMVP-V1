@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import surface from '../application/shell/styles/classrooms-surface.module.css';
 import { Notice } from '../../../shared-ui/feedback';
 import type { Classroom } from '../../../../src/core/contracts/classrooms.ts';
@@ -13,8 +13,8 @@ import { createTeacherSupportClient } from '../application/transport/teacher-sup
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { authHref, classroomHomeHref } from '../application/navigation/destinations';
 import { dejarPedido, type PedidoColeccion } from '../application/navigation/pedido-coleccion.ts';
-import { Home } from '../features/home/index.ts';
-import { TeacherSupportWidget } from '../features/teacher-support/index.ts';
+import { Home, InicioDocente } from '../features/home/index.ts';
+import { SemaforoDocente, TeacherSupportDialog } from '../features/teacher-support/index.ts';
 import { classroomExperienceStyles as experience, createClassroomCollectionOperations } from '../features/classrooms/index.ts';
 import { grantActivityResponse } from '../features/participation/index.ts';
 
@@ -25,8 +25,9 @@ type Pedido = PedidoColeccion extends infer P ? P extends unknown ? Omit<P, 'use
 
 /**
  * Inicio con el menú del rediseño (corte 4). Ya no vive dentro de la colección de aulas: crear un aula, unirse con
- * código y abrir las actividades llevan a Mis aulas con un pedido de una sola vez. El contenido conserva el tema
- * anterior hasta las partes de cada rol.
+ * código y abrir las actividades llevan a Mis aulas con un pedido de una sola vez. El docente ve el Inicio del
+ * rediseño (4c.3); sus diálogos (ficha y selector de aula) conservan el tema anterior hasta su propio corte. El
+ * estudiante conserva el Inicio anterior hasta la 4d.
  */
 export function InicioScreen() {
   const router = useRouter();
@@ -99,13 +100,26 @@ export function InicioScreen() {
     ir(classroomHomeHref(target));
   };
 
-  const contenido = <div id="foxmind-product" className="fm3d-theme">
+  const temaAnterior = (hijos: ReactNode) => <div className="fm3d-theme">
+    <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application} entry-home`}>{hijos}</div>
+  </div>;
+  const aviso = error ? <Notice error>{error} <button onClick={() => { setError(''); if (!user) setRetry(value => value + 1); }}>{user ? 'Cerrar aviso' : 'Reintentar'}</button></Notice> : null;
+  const docente = user?.accountRole === 'teacher' ? user : undefined;
+  const estudiantes = Object.fromEntries((aulas?.de === user?.id ? aulas?.teach ?? [] : []).map(aula => [aula.id, aula.studentCount]));
+
+  const contenido = docente ? <main id="home-main" className="fmr-inicio-principal" tabIndex={-1}>
+    {aviso ? temaAnterior(aviso) : null}
+    <InicioDocente key={docente.id} displayName={`${docente.firstName} ${docente.lastName}`} subjectId={docente.id}
+      homeClient={home} agendaClient={agenda} ocupado={busy} estudiantes={estudiantes} dialogo={temaAnterior}
+      semaforo={<SemaforoDocente key={docente.id} client={support} renderFicha={(alumno, cerrar, revalidar) =>
+        temaAnterior(<TeacherSupportDialog student={alumno} client={support} onClose={cerrar} onRevoked={revalidar} />)} />}
+      onAction={abrir} onCreate={() => void crearAula()} onClassrooms={() => ir('/mis-aulas')} onAgenda={() => ir('/agenda')} />
+  </main> : <div id="foxmind-product" className="fm3d-theme">
     <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application} entry-home`}>
       <main id="home-main" className="p5-main" tabIndex={-1}>
-        {error ? <Notice error>{error} <button onClick={() => { setError(''); if (!user) setRetry(value => value + 1); }}>{user ? 'Cerrar aviso' : 'Reintentar'}</button></Notice> : null}
+        {aviso}
         {user ? <Home key={user.id} accountRole={user.accountRole as 'teacher' | 'student'} displayName={`${user.firstName} ${user.lastName}`} subjectId={user.id}
           homeClient={home} agendaClient={agenda} api={api} busy={busy}
-          teacherSupport={user.accountRole === 'teacher' ? <TeacherSupportWidget key={user.id} client={support} /> : undefined}
           data={{ teach: aulas?.de === user.id ? aulas.teach : [], study: aulas?.de === user.id ? aulas.study : [], drafts: [], invitations: [] }}
           onAction={abrir} onCreate={() => void crearAula()} onJoin={() => pedirA('/mis-aulas', { kind: 'join' })}
           onClassrooms={() => ir('/mis-aulas')} onAgenda={() => ir('/agenda')}

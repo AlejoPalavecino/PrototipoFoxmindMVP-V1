@@ -36,7 +36,7 @@ async function homeAlertOwners(page) {
       region: element.closest('section[aria-label]')?.getAttribute('aria-label') ?? null,
       owner: routeAnnouncement ? 'framework-route-announcement'
         : element.closest('[aria-label="Tu bandeja de notificaciones"]') ? 'news'
-          : element.closest('.fm-home-global-error,.parity-home-rooms') ? 'classroom-lists'
+          : element.closest('.fm-home-global-error,.parity-home-rooms,.fmr-inicio') ? 'classroom-lists'
             : element.closest('.p5-gate') ? 'account-gate' : 'other',
       parentClass: element.parentElement?.className ?? '',
       visible: Boolean(element.getClientRects().length),

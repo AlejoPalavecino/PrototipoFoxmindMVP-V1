@@ -158,7 +158,8 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.equal((await ok(S.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).studentState,'SUBMITTED');
 
       await T.page.goto(`${runtime.origin}/inicio`);
-      const reviewGroup = T.page.locator('section.review-group').filter({ has: T.page.getByRole('heading', { name: title, exact: true }) });
+      // Corte 4: el Inicio docente del rediseño agrupa las entregas por actividad, una sección con el título de la actividad.
+      const reviewGroup = T.page.getByRole('region', { name: title, exact: true }).and(T.page.locator('section.fmr-inicio-grupo'));
       await reviewGroup.getByRole('button', { name: /^Revisar / }).click();
       const grading = T.page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
       await grading.getByText(practicalText,{exact:true}).waitFor();

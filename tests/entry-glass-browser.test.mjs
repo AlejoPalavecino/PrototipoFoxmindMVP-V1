@@ -130,7 +130,10 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           assert.equal(session.status, 200); assert.equal(session.body.authenticated, true);
           assert.equal(session.body.user.accountRole, kind === 'teach' ? 'teacher' : 'student');
           const home = actor.getByRole('region', { name: 'Inicio', exact: true });
-          const classroomCard = home.getByRole('link').filter({ has: actor.getByRole('heading', { name: 'Glass actual classroom', exact: true }) });
+          // Corte 4: en el Inicio docente del rediseño el nombre del aula va en negrita dentro del enlace, no como título.
+          const classroomCard = home.getByRole('link').filter({ has: kind === 'teach'
+            ? actor.locator('strong').getByText('Glass actual classroom', { exact: true })
+            : actor.getByRole('heading', { name: 'Glass actual classroom', exact: true }) });
           await classroomCard.waitFor();
           if (kind === 'teach') {
             await home.getByRole('button', { name: 'Crear actividad', exact: true }).waitFor();
