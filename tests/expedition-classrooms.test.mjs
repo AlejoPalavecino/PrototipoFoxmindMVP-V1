@@ -27,16 +27,6 @@ export function assertAnchored(css) {
 }
 const sources = dir => readdirSync(dir).flatMap(name => { const path = join(dir, name); return statSync(path).isDirectory() ? sources(path) : /\.(tsx?|mjs)$/.test(name) ? [path] : []; });
 
-test('Mis aulas: la hoja Expedición de la lista está en la cascada y cada regla se ancla con el id raíz duplicado', () => {
-  assertAnchored(sheet('expedition-classrooms.css'));
-});
-
-test('Mis aulas: el contador de cada pestaña centra su número dentro del círculo', () => {
-  const css = sheet('expedition-classrooms.css');
-  const rule = css.match(/\.collection-toolbar \.collection-count \{([^}]*)\}/)?.[1] ?? '';
-  for (const declaration of [/display:\s*inline-grid/, /place-items:\s*center/, /\/1 var/, /height:\s*24px/]) assert.match(rule, declaration);
-});
-
 test('portadas: cada una de las 7 del catálogo tiene su propia ilustración y las claves heredadas conservan un equivalente', () => {
   const { learningCover } = loadTsModule('apps/shared-ui/parity-assets.ts');
   const { coverCatalog } = loadTsModule('apps/shared-ui/academic-cover.tsx');

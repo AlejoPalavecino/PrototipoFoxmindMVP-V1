@@ -127,7 +127,7 @@
 .p5-main :is(.p5-invitations, .p5-drop) { border-color: var(--fm-line); background: #fff8f1; }
 .p5-main .p5-drop { border-color: var(--fm-control-line); }
 .p5-main .p5-file { background: var(--fm-lavender-soft); }
-.p5-main .p5-drafts > button { border-color: var(--fm-line); background: var(--fm-surface); }
+
 .p5-main .p5-steps li span { background: var(--fm-lavender-soft); }
 .p5-main .p5-steps li.active { color: var(--fm-link); }
 .p5-main .p5-steps li.active span { background: var(--fm-accent); color: var(--fm-ink); }

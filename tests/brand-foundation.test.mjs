@@ -44,7 +44,6 @@ test('marca: el fondo de las vistas privadas es crema', () => {
   const css = sheet('parity-foundation.css');
   assert.equal(token(css, '--fm-canvas'), '#fdf6ee');
   assert.match(css, /:has\(\.fm-navbar-private\) \.p5-app\[class\]\{background:var\(--fm-crema\)/);
-  assert.equal(token(sheet('parity-catalog-fidelity.css'), '--ground'), '#fdf6ee', 'parity-catalog-fidelity.css');
 });
 
 test('marca: no quedan los naranjas retirados en los estilos de la app', () => {

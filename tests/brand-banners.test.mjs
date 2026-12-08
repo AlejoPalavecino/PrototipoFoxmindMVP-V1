@@ -8,7 +8,8 @@ import { appStylesheets } from './helpers/global-style-fixture.mjs';
 const sheets = appStylesheets();
 const bannerSheet = sheets.find(file => file.endsWith('brand-banners.css'));
 const css = bannerSheet ? readFileSync(bannerSheet, 'utf8') : '';
-const BANNERS = ['agenda', 'aulas', 'notificaciones', 'estudio', 'perfil', 'configuracion'];
+// Mis aulas usa el rediseño desde el corte 5 (5b): su banner y sus escenas se retiraron en la 5b.2c.
+const BANNERS = ['agenda', 'notificaciones', 'estudio', 'perfil', 'configuracion'];
 
 test('banners: la hoja de banners está en la cascada real y carga última', () => {
   assert.ok(bannerSheet, 'brand-banners.css debe estar en la cascada real');
@@ -36,7 +37,7 @@ test('banners: la escena se ve entera y anclada a la derecha, sobre crema', () =
 
 test('banners: en celular la escena va como franja arriba del texto y sin velo', () => {
   const mobile = css.slice(css.indexOf('@media (max-width: 760px)'));
-  for (const selector of ['.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading', ':has(.password-section) .page-heading'])
+  for (const selector of ['.agenda-heading', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading', ':has(.password-section) .page-heading'])
     assert.ok(mobile.includes(`${selector}::before`), `${selector} quita el velo en celular`);
   assert.match(mobile, /--banner-strip:\s*\d+px/);
   assert.match(mobile, /padding-top:\s*calc\(var\(--banner-strip\)/);
@@ -58,7 +59,6 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
   const sheet = name => readFileSync(sheets.find(file => file.endsWith(name)), 'utf8');
   const retired = {
     'expedition-agenda.css': /agenda-hero/,
-    'expedition-classrooms.css': /hero-wide/,
     'expedition-collection.css': /welcome-learn/,
     'expedition-notifications.css': /welcome-sky/,
     'expedition-account.css': /scenes\/(profile|security)/,
@@ -68,12 +68,12 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
   for (const orphan of ['agenda-hero-1600', 'agenda-banner-1600', 'agenda-banner-800', 'agenda-foxy-note-640'])
     assert.ok(!existsSync(`apps/web/public/foxmind-3d/agenda-reference/${orphan}.webp`), `${orphan} no tiene uso`);
   // El Inicio del rediseño usa sus escenas de /rediseno/; las del Inicio anterior se retiraron (corte 4, 4d.3c).
-  for (const orphan of ['inicio-docente-1200', 'inicio-docente-2400', 'inicio-estudiante-1200', 'inicio-estudiante-2400'])
+  for (const orphan of ['aulas-1200', 'aulas-2400', 'inicio-docente-1200', 'inicio-docente-2400', 'inicio-estudiante-1200', 'inicio-estudiante-2400'])
     assert.ok(!existsSync(`apps/web/public/brand/banners/${orphan}.webp`), `${orphan} no tiene uso`);
 });
 
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
-  for (const selector of ['.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
+  for (const selector of ['.agenda-heading', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
     ':has(.password-section) .page-heading', '.pf-account > span:first-child', '.class-builder-rail'])
     assert.ok(css.includes(selector), `brand-banners.css cubre ${selector}`);
 });

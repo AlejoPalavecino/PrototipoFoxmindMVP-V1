@@ -1,8 +1,5 @@
 /* TASK-017: approved collection and join/invitation surfaces only. */
-#foxmind-product.fm3d-theme .p5-app .parity-catalog[class]{max-width:1200px;margin-inline:auto;font-weight:500}
-#foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .cl-catalog{display:block}
-#foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar{display:flex;justify-content:space-between;gap:16px;margin:0 0 20px;align-items:center}
-#foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar>.search-field{width:100%;max-width:310px;min-height:50px;margin:0}
+
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog{width:min(580px,calc(100vw - 32px));max-width:calc(100% - 2em - 6px);max-height:calc(100dvh - 74px);padding:0;border:0;border-radius:24px;background:#fff;color:#263746;font-family:'Nunito',ui-rounded,'Segoe UI',sans-serif;font-weight:500;overflow:hidden}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog[open]{display:flex;flex-direction:column}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog>header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:25px 27px 0;margin:0;border:0;flex:none;background:#fff}
@@ -11,10 +8,7 @@
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog>.brujula-dialog-body{padding:0;overflow:auto;overscroll-behavior:contain}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-dialog-subtitle{font-size:14px;line-height:1.5;margin:6px 27px 18px;color:#637180}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog form{margin:0;display:block}
-#foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field{padding:0 27px 24px}
-#foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field label{display:grid;gap:8px;font-size:13px;font-weight:800}
-#foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field input{width:100%;height:50px;border:1px solid #b9c8d6;border-radius:11px;background:#fff;color:#263746;font:500 16px/1.5 'Nunito',sans-serif;padding:11px 14px;letter-spacing:normal}
-#foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field p{margin:8px 0 0;font-size:12px;color:#637180}
+
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-cover{position:relative;height:145px;margin:0 26px;border-radius:16px;overflow:hidden}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-cover img{height:100%;width:100%;object-fit:cover;object-position:center 57%}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-cover>span{position:absolute;bottom:12px;left:14px;background:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800}
@@ -33,14 +27,11 @@
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-form-footer button.primary{background:#b8420a;border-color:#b8420a;color:#fff;box-shadow:none}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-form-footer button:disabled{opacity:.6;cursor:wait}
 #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-notice{margin:12px 27px}
-@media(max-width:1100px){
- #foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar{flex-wrap:wrap}
- #foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar>.search-field{max-width:none;flex:1;min-width:220px}
-}
+
 @media(max-width:760px){
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog>header{padding:22px 23px 0}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-dialog-subtitle{margin:6px 23px 16px}
- #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field{padding:0 23px 22px}
+
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-form-footer{padding:15px 23px 20px}
 }
 @media(max-width:520px){
@@ -48,12 +39,10 @@
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog>header{padding:23px 20px 0}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog>header h2{font-size:21px}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-dialog-subtitle{margin:6px 20px 17px}
- #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .collection-code-field{padding:0 20px 21px}
+
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-form-footer{padding:14px 20px 19px}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .p5-form-footer button{flex:1 1 0;min-width:0;width:auto;padding:10px 13px}
 
- #foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar{gap:12px;margin-bottom:16px}
- #foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-toolbar>.search-field{width:100%;min-width:0;min-height:46px}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-cover{margin:0 20px;height:125px}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-copy{padding:17px 20px}
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-copy h3{font-size:24px}
@@ -61,4 +50,4 @@
  #foxmind-product.fm3d-theme .p5-app dialog.p5-dialog.parity-collection-dialog .invite-detail-copy>p{font-size:12px}
 }
 /* Confirmed collection actions only; loading, informational and error notices retain their semantics. */
-#foxmind-product.fm3d-theme .p5-app .parity-catalog[class] .collection-notice[data-notice-kind=success] .p5-notice{background:#e2f2e8;border:1px solid #9bc8ad;color:#23583b;box-shadow:none}
+

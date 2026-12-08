@@ -1,28 +1,11 @@
-.fm3d-theme .fm3-classroom-collection { gap: 18px; }
+
 .fm3d-theme .fm3-plan-mobile-selection { display: none; }
 .fm3d-theme .fm-plan-management { margin-top: 20px; border: 1px solid var(--fm-border); background: white; border-radius: 12px; padding: 0 20px; }
 .fm3d-theme .fm-plan-management > summary { padding-block: 16px; cursor: pointer; font-weight: 650; font-size: 14px; min-height: 56px; }
 .fm3d-theme .fm-plan-management > summary span { color: var(--fm-muted); font-weight: 400; font-size: 12px; margin-left: 12px; }
 .fm3d-theme .fm-plan-management[open] { padding-bottom: 20px; }
 .fm3d-theme .fm-plan-management[open] > summary { margin-bottom: 16px; border-bottom: 1px solid var(--fm-border); }
-.fm3d-theme .fm3-classrooms .fm3-classroom-grid { gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.fm3d-theme .fm3-classrooms .fm3-classroom-card { display: grid; grid-template-columns: 108px minmax(0,1fr); padding: 0; border-radius: 14px; box-shadow: none; transition: border-color 160ms, box-shadow 160ms; }
-.fm3d-theme .fm3-classroom-card:hover { border-color: #b7c0cf; box-shadow: 0 4px 16px #202a3b0a; }
-.fm3d-theme .fm3-classrooms .fm3-classroom-card > .fm3-cover { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.fm3d-theme .fm3-classroom-card > .fm3-cover .folder-cover-art { height: 100%; aspect-ratio: auto; object-fit: cover; }
-.fm3d-theme .fm3-classroom-card-body { padding: 16px; gap: 8px; }
-.fm3d-theme .fm3-classrooms .p5-main .fm3-classroom-card h3 { font-size: 19px; letter-spacing: -.025em; }
-.fm3d-theme .fm3-membership { font-size: 11px; padding: 4px 8px; gap: 6px; border-radius: 6px; }
-.fm3d-theme .fm3-membership .entry-icon { width: 15px; height: 15px; }
-.fm3d-theme .fm3-classroom-facts { padding-top: 12px; }
-.fm3d-theme .fm3-classroom-facts > p { font-size: 12px; }
-.fm3d-theme .fm3-classroom-card-body > button.primary { background: #f6f7f9; border: 1px solid var(--fm-border); color: var(--fm-ink); justify-content: space-between; font-size: 13px; }
-.fm3d-theme .fm3-classroom-card-body > button.primary:hover:enabled { background: var(--fm-orange-soft); border-color: #e4b793; }
-.fm3d-theme .fm3-collection-toolbar { gap: 16px; }
-.fm3d-theme .fm3-classrooms.p5-app .p5-main label.fm3-collection-search { height: 46px; min-height: 46px; border-radius: 9px; }
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .fm3-collection-search > input { height: 44px; min-height: 44px; font-size: 14px; }
-.fm3d-theme .fm3-collection-filters { padding: 2px; border-radius: 9px; }
-.fm3d-theme .fm3-classrooms .p5-main .fm3-collection-filters button { font-size: 12px; padding: 8px 10px; }
+
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .p5-room-head.fm3-room-header { min-height: 108px; padding: 16px 20px; border-radius: 16px; margin-bottom: 16px; background: #eaf0e4; border: 1px solid #d6e0ce; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .fm3-room-header > .p5-room-cover { width: 28%; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .fm3-room-header > .fm3-room-heading { flex-basis: 74%; width: 74%; max-width: 74%; }
@@ -72,7 +55,7 @@
 .fm3d-theme .p5-main .p5-tag { font-size: 11px; border-radius: 6px; padding: 3px 8px; }
 @media(max-width:1023px) { .fm3d-theme .p5-wizard .p5-form-footer { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 @media(max-width:700px) {
-  .fm3d-theme .fm3-classrooms .fm3-classroom-grid { grid-template-columns: minmax(0,1fr); }
+
   .fm3d-theme .fm3-plan-mobile-selection { display: grid; gap: 6px; margin: 0; }
   .fm3d-theme .fm3-plan-workspace > .fm3-plan-navigation { display: none; }
   .fm3d-theme .fm3-plan-workspace { grid-template-columns: minmax(0,1fr); }
@@ -86,11 +69,10 @@
   .fm3d-theme .p5-wizard .p5-steps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:600px) {
-  .fm3d-theme .fm3-classrooms .fm3-classroom-card { grid-template-columns: 76px minmax(0,1fr); }
-  .fm3d-theme .fm3-classroom-card-body { padding: 16px; }
+
   .fm3d-theme .fm3-classrooms.p5-app .p5-main .fm3-room-header > .fm3-room-heading { width: 100%; max-width: 100%; flex-basis: 100%; }
   .fm3d-theme .fm3-classrooms.p5-app .p5-main .fm3-room-header > .p5-room-cover { display: none; }
-  .fm3d-theme .fm3-classrooms .p5-main .fm3-collection-filters button { flex: 1 1 0; padding-inline: 6px; font-size: 11px; white-space: normal; }
+
   .fm3d-theme .p5-wizard .p5-form-footer { gap: 8px; flex-direction: row; flex-wrap: nowrap; }
   .fm3d-theme .p5-wizard .p5-form-footer > button { flex: 1; width: auto; }
 }

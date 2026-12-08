@@ -215,6 +215,37 @@ No cambia producto. Quedan fuera las reglas que la pantalla nueva ya no tiene po
 - **Herramientas.** `tsc`, `lint:boundaries`, `check-frontend-architecture` (con la línea base achicada) y `docs:check` en verde.
 - **Tamaño.** Unas 930 líneas quitadas y unas 25 agregadas. Es casi todo baja: código, pruebas que describían la pantalla anterior y registro.
 
+### Qué se hizo (TASK-007, parte 5b.2c)
+
+- **Hoja y banner retirados.**
+  - Se retira `expedition-classrooms.css` entera. Todas sus reglas colgaban de `.parity-catalog`.
+  - Con ella salen el banner `.classrooms-welcome` de `brand-banners.css` y sus escenas `aulas-1200.webp` y `aulas-2400.webp`, que ya no tienen uso.
+- **Selectores retirados en otras hojas.** Un guion de esta parte quitó, en catorce hojas, sólo los selectores que nombran clases de la colección anterior:
+  - las clases: `.parity-catalog`, la barra y el contador de pestañas, el banner, las tarjetas `fm3-classroom-*`, los filtros `cl-*`, `fm3-collection-*`, `collection-hero`, `draft-nudge`, `p5-invitations`, `p5-drafts`, `folder-pending` y el campo y el aviso del ingreso viejo;
+  - antes de quitarlas, se comprobó con grep que ninguna aparece en el código TSX o TS de `apps/` y que ninguna se arma por plantilla;
+  - de una regla con varios selectores se quitan sólo los muertos, y los bloques `@media` que quedan vacíos se van con ellos;
+  - lo que va dentro de `:is()`, `:where()`, `:not()` y `:has()` no cuenta para decidir. Así se conservan listas mixtas como `:is(.p5-invitations, .p5-drop)` o `:is(.fm3-classroom-grid, .agenda-layout)`.
+- **Lo que se conserva.**
+  - las reglas del asistente (`dialog.parity-classroom-wizard`, portadas) en `parity-catalog-fidelity.css`;
+  - el diálogo de invitación que usa la revisión de avisos (`parity-collection-dialog`);
+  - `.collection-workspace-page`, `.entry-classrooms-reference` y `.fm3-cover`.
+- **Pruebas.**
+  - `brand-banners` deja de pedir el banner de Mis aulas y suma sus escenas a la lista de huérfanas.
+  - `brand-foundation` deja de leer la variable `--ground` de la hoja del catálogo. La regla del fondo crema sigue probada sobre `parity-foundation.css`.
+  - Se retiran de `expedition-classrooms` las dos pruebas de la hoja retirada.
+  - `rediseno-aulas-coleccion` suma una guarda: ninguna hoja de la cascada, ni los dos módulos del aula, vuelve a nombrar esas clases fuera de `:is()` y similares.
+
+### Verificación (TASK-007)
+
+- **RED y GREEN.** La guarda nueva de `rediseno-aulas-coleccion` falla sin el cambio, porque nombra `.parity-catalog` y la hoja retirada, y pasa con él. `brand-banners`, `brand-foundation` y `expedition-classrooms` dan 20 de 20.
+- **Suite rápida.** 3499 pasan y 0 fallan. Son dos pruebas menos (las de la hoja retirada) y una más (la guarda).
+- **Navegador**, con el build del candidato:
+  - `rediseno-aulas-coleccion-browser` 7/7, `p5-integration` 13/13;
+  - `p6-wall` 7/7, `p6-library` 5/5, `p6-plan` 1/1;
+  - `p7-authoring` 7/7, `p7-notifications` 5/5, `p8-progress` 7/7, `entry-glass` 7/7.
+- **Capturas** (fuera del repositorio): el interior del aula del docente en 1440 px y del estudiante en 375 px, Mi estudio en 375 px y el asistente. Se ven como antes. En esas pantallas, el DOM no tiene ninguna de las clases retiradas.
+- **Tamaño.** Unas 605 líneas quitadas y 85 agregadas. Muchas de las agregadas son líneas minificadas de las que sólo salió un selector.
+
 ## Primer paso pendiente
 
-Parte 5b.2c (TASK-007): retirar las hojas y reglas de estilo que sólo servían a la colección anterior. Va con la misma autorización de la 5b.2.
+La parte 5b queda completa en sus pull requests: 5b.1, 5b.2a, 5b.2b y 5b.2c. Sigue la parte 5c (cabecera y plan del aula), que necesita su «sí».

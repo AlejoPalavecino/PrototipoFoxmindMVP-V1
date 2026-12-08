@@ -7,13 +7,10 @@
 .fm3d-theme :is(input,textarea)::placeholder { color:#806b59; opacity:1; }
 .fm3d-theme :is(.p5-notice,.p7-check:has(input:checked)) { background:#fff0de; color:#674221; border-color:#dbb58e; }
 .fm3d-theme :is(.p5-tag,.fm3-membership) { background:#f5eee4; color:#674d38; }
-.fm3d-theme .fm3-membership.is-teacher { background:#fce5cf; color:#873715; }
+
 .fm3d-theme :is(.fm3-collection-filters button[aria-pressed='true'],.fm3-plan-navigation button[aria-current='true']) { background:#fce5cf; border-color:#d9a376; color:#873715; }
 .fm3d-theme .fm3-topic-state { display:grid; gap:6px; margin:16px 0; padding:14px; background:#fff4e5; border-radius:14px; max-width:420px; }
-.fm3d-theme .fm3-classroom-card { overflow:hidden; transition:transform 180ms ease,box-shadow 180ms ease; }
-.fm3d-theme .fm3-classroom-card:hover { transform:translateY(-3px); }
-.fm3d-theme .fm3-classroom-card-body { gap:12px; }
-.fm3d-theme .fm3-classroom-card-body h3 { line-height:1.25; overflow-wrap:anywhere; }
+
 .fm3d-theme .p5-main .p5-tabs { gap:4px; padding:6px; box-shadow:0 4px 16px #5e3b1406; scrollbar-width:thin; scrollbar-color:#d5b99c transparent; }
 .fm3d-theme .p5-main .p5-tabs button { min-height:44px; color:#6d5441; }
 .fm3d-theme .p5-wizard .p5-steps { gap:8px; }

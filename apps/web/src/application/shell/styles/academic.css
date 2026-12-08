@@ -247,34 +247,7 @@
   .p5-notice button {
     margin-left: 10px;
   }
-  .p5-invitations {
-    padding: 26px;
-    background: #fff3e5;
-    border: 1px solid #efd5b6;
-    border-radius: 18px;
-    margin: 24px 0;
-  }
-  .p5-invitations article {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding-top: 12px;
-  }
-  .p5-drafts {
-    margin: 26px 0;
-  }
-  .p5-drafts > button {
-    margin: 0 12px 12px 0;
-    text-align: left;
-    padding: 16px 22px;
-  }
-  .p5-drafts span {
-    display: block;
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
+
   .p5-link {
     border: 0 !important;
     box-shadow: none !important;
@@ -618,10 +591,7 @@
       padding: 10px 5px;
       font-size: 0.75rem;
     }
-    .p5-invitations article {
-      flex-direction: column;
-      align-items: start;
-    }
+
     .p5-review {
       grid-template-columns: 1fr;
     }

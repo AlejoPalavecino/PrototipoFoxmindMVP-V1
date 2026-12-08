@@ -1,13 +1,5 @@
 /* Classroom collection and shared interior match the approved learning surfaces. */
-#foxmind-product.fm3d-theme .parity-catalog-hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:1fr auto;align-items:center;position:relative;overflow:hidden;min-height:250px;padding:30px 32px;gap:18px 26px;background:#ffe5d3;border:1px solid #dfbca3;border-radius:28px;margin-bottom:26px}
-#foxmind-product.fm3d-theme .parity-catalog-hero.student{background:#deeee7;border-color:#b0cdbf}
-#foxmind-product.fm3d-theme .parity-catalog-hero .brujula-heading-copy{grid-column:1;z-index:1;max-width:600px}
-#foxmind-product.fm3d-theme .parity-catalog-hero .brujula-heading-actions{grid-column:1;justify-content:flex-start;z-index:1}
-#foxmind-product.fm3d-theme .parity-catalog-hero h1{font-size:42px;font-weight:900;line-height:1.14;margin:7px 0 11px}
-#foxmind-product.fm3d-theme .parity-catalog-hero .eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:#80451f}
-#foxmind-product.fm3d-theme .parity-catalog-hero p{font-size:16px;line-height:1.55;color:#624c3b;margin:0}
-#foxmind-product.fm3d-theme .parity-catalog-hero.student p{color:#345a46}
-.parity-catalog-art{position:absolute;width:270px;height:270px;right:22px;bottom:-8px;object-fit:cover;border-radius:50%;border:10px solid #ffffff70;transform:rotate(4deg)}
+
 #foxmind-product.fm3d-theme .parity-invitations{margin:0 0 26px;padding:22px;background:#fff9ed;border:1px solid #d9bc83;border-radius:23px}
 .parity-invitations>header{display:flex;align-items:center;gap:13px;margin-bottom:18px}
 #foxmind-product.fm3d-theme .parity-invitations h2{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:850;margin:0 0 3px}
@@ -32,7 +24,7 @@
 #foxmind-product.fm3d-theme .cl-course .cl-course-content h3{font-weight:850;font-size:24px;line-height:1.2;color:#202c3d}
 #foxmind-product.fm3d-theme .cl-course .cl-course-content p{font-size:13px;color:#485c73}
 #foxmind-product.fm3d-theme .cl-course .brujula-course-open{background:#b8420a;color:white;border:0;width:40px;height:40px;min-height:40px;border-radius:50%;padding:10px}
-#foxmind-product.fm3d-theme .cl-filter-bar :is(input,select){font-size:13px}
+
 #foxmind-product.fm3d-theme #classroom-main .class-mast{display:flex;align-items:center;gap:18px;min-height:148px;margin:0;border:1px solid #b6cdbf;background:#deeee5;border-radius:24px;overflow:hidden;isolation:isolate}
 #foxmind-product.fm3d-theme #classroom-main .class-mast-text{padding:24px;flex:1;min-width:0;width:auto;max-width:none;z-index:1}
 #foxmind-product.fm3d-theme #classroom-main .class-mast-text h1{font-size:32px;line-height:1.15;font-weight:900;margin:9px 0 10px}
@@ -56,10 +48,7 @@
 #foxmind-product.fm3d-theme .brujula-wizard-dialog .p5-covers>label>span{font-size:11px;padding-top:5px;gap:4px}
 @media(max-width:900px){.parity-invitation-grid{grid-template-columns:1fr}.parity-room-facts{gap:6px;padding:15px}.parity-room-facts>span{min-width:48px;padding:9px}#foxmind-product.fm3d-theme #classroom-main .class-mast-text h1{font-size:28px}}
 @media(max-width:650px){
- #foxmind-product.fm3d-theme .parity-catalog-hero{display:block;padding:24px;min-height:220px;border-radius:23px}
- #foxmind-product.fm3d-theme .parity-catalog-hero h1{font-size:34px;max-width:70%}#foxmind-product.fm3d-theme .parity-catalog-hero p{font-size:14px;max-width:90%}
- .parity-catalog-art{width:125px;height:125px;right:-12px;top:-20px;bottom:auto;opacity:.7}
- #foxmind-product.fm3d-theme .parity-catalog-hero .brujula-heading-actions{margin-top:18px}
+
  #foxmind-product.fm3d-theme .parity-invitations{padding:17px}#foxmind-product.fm3d-theme .parity-invitations h2{font-size:20px}
  #foxmind-product.fm3d-theme #classroom-main .class-mast{display:block;min-height:0}#foxmind-product.fm3d-theme #classroom-main .class-mast-text{padding:20px 20px 12px}
  #foxmind-product.fm3d-theme #classroom-main .class-mast-text h1{font-size:27px}.parity-room-facts{padding:0 20px 18px;gap:8px}.parity-room-facts>span{display:flex;align-items:center;gap:6px;padding:5px 9px;min-width:0;font-size:10px}.parity-room-facts b{font-size:16px}

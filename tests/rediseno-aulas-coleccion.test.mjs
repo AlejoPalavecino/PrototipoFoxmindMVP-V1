@@ -153,3 +153,18 @@ test('Mis aulas usa el rediseño; el asistente y el aula conservan el tema anter
   for (const regla of estilos.split('}').map(parte => parte.split('{')[0].trim()).filter(selector => selector && !selector.startsWith('@') && !/^(from|to|\d)/.test(selector)))
     for (const selector of regla.split(',')) assert.match(selector.trim(), /^\.fmr /, `regla fuera de la capa: ${selector}`);
 });
+
+test('los estilos de la colección anterior salieron de la cascada (5b.2c)', async () => {
+  const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
+  const hojas = [...appStylesheets(), 'apps/web/src/application/shell/styles/classrooms-surface.module.css',
+    'apps/web/src/features/classrooms/styles/classroom-experience.module.css'];
+  assert.equal(hojas.some(hoja => hoja.endsWith('expedition-classrooms.css')), false);
+  const retiradas = /\.(parity-catalog|cl-catalog|classrooms-welcome|collection-toolbar|collection-count|collection-code-field|collection-notice|collection-hero|collection-reference-hero|draft-nudge|p5-invitations|p5-drafts|folder-pending|cl-search|cl-filter-bar|fm3-classroom-card|fm3-collection-[\w-]+)(?![\w-])/;
+  for (const hoja of hojas) {
+    // Dentro de :is(), :where(), :not() o :has() una clase retirada no aplica nada por sí sola; se mira el resto del selector.
+    const css = fs.readFileSync(hoja, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:(is|where|not|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+    for (const selector of css.split('}').map(parte => parte.split('{').at(-2) ?? '').filter(Boolean))
+      assert.doesNotMatch(selector, retiradas, `${hoja.replaceAll('\\', '/').split('apps/').at(-1)}:${selector.trim().slice(0, 120)}`);
+  }
+  assert.equal(fs.existsSync('apps/web/public/brand/banners/aulas-2400.webp'), false, 'el banner anterior de Mis aulas no tiene uso');
+});

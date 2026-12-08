@@ -7,7 +7,7 @@
 .p5-app h2, .p5-app h3, .p5-app label { color: var(--fm-ink); }
 .p5-main h1 > span { color: var(--fm-accent); }
 .p5-app .folder-tab { margin: -69px 0 24px -29.5px; }
-.p5-app .folder-pending > .folder-tab { margin: -69px 0 24px -29.5px; }
+
 .p5-app button { color: var(--fm-ink); min-height: 48px; border-color: var(--fm-outline); border-radius: 9px; box-shadow: 1px 2px 0 #f4ead6; }
 .p5-app button.primary { color: var(--fm-ink); background: var(--fm-accent); border-color: var(--fm-outline); box-shadow: 2px 3px 0 #f6e1b8; }
 .p5-app button.primary:hover:enabled { background: var(--fm-accent-hover); }
@@ -19,10 +19,7 @@
 .p5-classroom-group .p5-grid { display: flex; flex-direction: column; gap: 0; }
 .p5-main .folder-row { background: white; border-radius: 0; box-shadow: none; border-left: 0; border-right: 0; border-top: 0; }
 .p5-main .folder-row > .folder-cover { padding: 0; flex: 0 0 96px; }
-.folder-pending { margin-top: 56px; }
-.folder-pending .p5-invitations { border: 0; border-radius: 0; background: white; padding: 0; }
-.folder-pending .p5-drafts { margin-bottom: 0; }
-.folder-pending .p5-drafts > button { background: white; padding: 14px; }
+
 .p5-main .p5-empty { background: #f8faf9; border-color: var(--fm-line); box-shadow: none; }
 .p5-app:not(.entry-home) .p5-room-head { border: 0; background: white; box-shadow: none; padding: 0; display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
 .p5-room-head > div:not(.p5-room-cover) { flex: 1; }
@@ -81,7 +78,7 @@
   .p5-app .folder-classroom-tools { flex: 0 1 auto; width: 100%; }
   .folder-classroom-tools .p5-actions { justify-content: flex-start; }
   .p5-app > .fm-navbar { margin: 15px auto 40px; }
-  .p5-app .folder-tab, .p5-app .folder-pending > .folder-tab { margin: -61px 0 20px -17.5px; }
+  .p5-app .folder-tab{ margin: -61px 0 20px -17.5px; }
   .p5-page-head, .p5-section-head { align-items: flex-start; flex-direction: column; gap: 16px; }
   .p5-classroom-group.folder-panel { padding: 20px 16px; }
   .p5-classroom-group.folder-panel > .folder-tab { margin: -61px 0 8px -17.5px; }
