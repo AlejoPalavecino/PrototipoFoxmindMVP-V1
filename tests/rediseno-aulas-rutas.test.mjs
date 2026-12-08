@@ -101,3 +101,12 @@ test('la página del aula existe y los enlaces a un aula usan la dirección nuev
     'apps/web/src/screens/home-screen.tsx'])
     assert.doesNotMatch(fs.readFileSync(archivo, 'utf8'), /mis-aulas\?aula=\$\{/, `${archivo} arma la dirección vieja`);
 });
+
+test('la página de archivos se retiró y el acceso a archivos se conserva (AU-15)', () => {
+  for (const retirado of ['apps/web/pages/files.tsx', 'apps/web/src/screens/files-screen.tsx', 'apps/web/src/application/workflows/private-files/PrivateFilePanel.tsx'])
+    assert.equal(fs.existsSync(retirado), false, retirado);
+  for (const conservado of ['apps/web/src/features/files/api/client.ts', 'apps/web/src/application/server/file-proxy.ts'])
+    assert.ok(fs.existsSync(conservado), conservado);
+  const { parseFileContext } = loadTsModule('apps/web/src/features/files/api/client.ts');
+  assert.equal(typeof parseFileContext, 'function');
+});

@@ -178,10 +178,11 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           await actor.evaluate(() => { document.documentElement.style.zoom = ''; });
         }
       });
-      await t.test('files and profile share account actions and real logout, companion shells remain usable', async () => {
+      await t.test('agenda and profile share account actions and real logout, companion shells remain usable', async () => {
         await page.setViewportSize({ width: 390, height: 900 });
-        const openProfileFromFiles = async () => {
-          await page.goto(`${runtime.origin}/files`);
+        // La página /files se retiró en el corte 5 (AU-15); Agenda usa el mismo menú de cuenta.
+        const openProfileFromAgenda = async () => {
+          await page.goto(`${runtime.origin}/agenda`);
           await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
           const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
           const link = drawer.getByRole('link', { name: /^Mi perfil(?: de .+)?$/ });
@@ -190,13 +191,13 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           await page.getByRole('heading', { name: 'Mi perfil', exact: true }).waitFor();
           await fit(page, 390);
         };
-        await openProfileFromFiles();
+        await openProfileFromAgenda();
         for (const route of ['forgot-password', 'recover-password', 'verify-email']) {
           await page.goto(`${runtime.origin}/${route}`);
           await page.locator('.fmr-acceso-caja').waitFor(); await fit(page, 390);
           await page.screenshot({ path: resolve(artifacts, `${route}-390.png`), fullPage: true });
         }
-        await openProfileFromFiles();
+        await openProfileFromAgenda();
         await page.getByRole('complementary', { name: 'Configuración de cuenta', exact: true })
           .getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
         await page.waitForURL('**/sign-in');

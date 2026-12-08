@@ -158,7 +158,7 @@ test('long content, mobile layouts and user accessibility preferences are retain
   rule(':disabled', 'cursor', 'not-allowed');
 });
 
-test('files route opts into shared presentation without a new behavioral wrapper', () => {
-  assert.match(read('apps/web/src/screens/files-screen.tsx'), /className="main profile-main platform-files"/);
+test('la página de archivos se retiró (AU-15); la regla compartida queda para carpetas y editores', () => {
+  assert.equal(existsSync('apps/web/pages/files.tsx'), false);
   rule('.platform-files', 'min-width', '0');
 });

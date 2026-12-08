@@ -38,13 +38,6 @@ for (const view of ['sign-in','register','verify-email','recover-password','prof
   fs.writeFileSync(path.join(pages, `${view}.tsx`), `import {useEffect,useState} from 'react'; import { AccountScreen } from '../src/screens/identity-screen.tsx';
     export default function Fixture(){const [ready,setReady]=useState(false);useEffect(()=>{if(location.search.includes('mode=token'))window.__foxmindTakeToken=()=> 'synthetic-fixture-proof';setReady(true)},[]);return ready?<AccountScreen view="${view}"/>:null}`);
 }
-const files = fs.readFileSync(path.join(source, 'apps/web/pages/files.tsx'), 'utf8');
-const filesFixtureProps = `export async function getServerSideProps({res}: {res: import('http').ServerResponse}) {
-  res.setHeader('Set-Cookie', 'foxmind_qa_fixture_view=files; Path=/api/v1; Max-Age=300; HttpOnly; SameSite=Strict');
-  res.setHeader('X-Foxmind-Fixture', 'true');
-  return {props:{}};
-}`;
-fs.writeFileSync(path.join(pages, 'files.tsx'), files.replace(/^export \{ accountPageProps.*$/m, filesFixtureProps));
 fs.writeFileSync(path.join(dest, 'apps/web/package.json'), JSON.stringify({private:true,type:'module'}));
 fs.writeFileSync(path.join(dest, 'apps/web/next.config.mjs'), 'export default {experimental:{externalDir:true},devIndicators:false,distDir:".next-platform"};');
 fs.copyFileSync(path.join(source, 'apps/web/tsconfig.json'), path.join(dest, 'apps/web/tsconfig.json'));

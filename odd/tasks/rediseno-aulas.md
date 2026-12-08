@@ -30,18 +30,18 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Verification:** tests/rediseno-aulas-rutas.test.mjs
 - **Acceptance:** `aulaHref` y la conversión de la dirección vieja cubren cada pestaña, ids inválidos, pestañas desconocidas y consultas con destino; `/mis-aulas?aula=` redirige del lado del servidor sin caché; `safeDestination` admite la dirección nueva sólo si su forma vieja es válida; en el navegador, cambiar de pestaña cambia la dirección sin perder lo escrito en el muro, atrás y recargar respetan la pestaña, un estudiante en `ajustes` ve el plan, y los enlaces del menú y de las tarjetas llevan a la dirección nueva.
 - **Scope:** ["tests/rediseno-aulas-rutas.test.mjs", "tests/rediseno-aulas-rutas-browser.test.mjs", "apps/web/src/application/navigation/aula-rutas.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/pages/aulas/[id]/[[...seccion]].tsx", "apps/web/pages/mis-aulas.tsx", "apps/web/src/screens/classrooms-screen.tsx", "apps/web/src/screens/home-screen.tsx", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/use-classroom-navigation.ts", "apps/web/src/application/navigation/account-navbar.tsx", "apps/web/src/application/navigation/menu-rediseno-datos.ts", "apps/web/src/application/navigation/pedido-coleccion.ts", "apps/web/src/features/classrooms/collection/ClassroomCollectionCard.tsx", "apps/web/src/features/home/inicio/TusAulas.tsx"]
-- **Evidence:** {"command": "node --test tests/rediseno-aulas-rutas.test.mjs; node scripts/run-complete-suite.mjs --group fast; navegador archivo por archivo", "result": "unitarias 7 de 7 (antes 0 de 7, RED); suite rapida 2774 pasan y el resto archivo por archivo en verde; navegador rediseno-aulas-rutas-browser 7/7 (con la falla puesta de requireAccount falla), p9-home 13/13, p7-authoring 7/7, p5 13/13, teacher-support 6/6 y 6/6, p6-wall 7/7, p6-plan 1/1, p6-library 5/5, login-inicio 6/6, brujula 1/1 y 1/1, p9-home-recovery 6/6", "candidate": "sha256:45eb4f7d3ae12ad67f0553b6891c488345a4f75830cd6860903bf641804270f7"}
+- **Evidence:** {"command": "node --test tests/rediseno-aulas-rutas.test.mjs; node scripts/run-complete-suite.mjs --group fast; navegador archivo por archivo", "result": "unitarias 7 de 7 (antes 0 de 7, RED); suite rapida 2774 pasan y el resto archivo por archivo en verde; navegador rediseno-aulas-rutas-browser 7/7 (con la falla puesta de requireAccount falla), p9-home 13/13, p7-authoring 7/7, p5 13/13, teacher-support 6/6 y 6/6, p6-wall 7/7, p6-plan 1/1, p6-library 5/5, login-inicio 6/6, brujula 1/1 y 1/1, p9-home-recovery 6/6; reverificado en TASK-002 tras sumar una prueba a rediseno-aulas-rutas: 8/8, suite rapida 3500 pasan, rediseno-aulas-rutas-browser 7/7", "candidate": "sha256:b7b0e474e0ae179b4be59052f0118b5700244abcfdadf1c679241bd815a25795"}
 - **Blocker:** none
 
 ### TASK-002 — Retiro de la página de archivos
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-aulas-rutas.test.mjs
 - **Acceptance:** `/files` responde 404; las reglas que hoy protegen `p4-web-client` y `p4-adapters` sobre la página se portan o se justifican antes de borrar; `features/files/api/client.ts`, el proxy y `pages/api` no cambian.
-- **Scope:** ["tests/rediseno-aulas-rutas.test.mjs"]
-- **Evidence:** pending
+- **Scope:** ["tests/rediseno-aulas-rutas.test.mjs", "tests/platform-glass.test.mjs", "tests/p4-integration.test.mjs", "tests/entry-glass-browser.test.mjs", "tests/helpers/platform-polish/index.tsx", "tests/helpers/platform-polish/harness.mjs", "tests/helpers/platform-polish/api-fixture.ts"]
+- **Evidence:** {"command": "node --test tests/rediseno-aulas-rutas.test.mjs tests/platform-glass.test.mjs; node scripts/run-complete-suite.mjs --group fast; navegador p4-integration, entry-glass-browser, rediseno-aulas-rutas-browser", "result": "unitarias 22 de 22; suite rapida 3500 pasan, 0 fallan; navegador p4-integration 9/9, entry-glass 7/7, rutas 7/7; tsc y lint en verde", "candidate": "sha256:7c366de07f6a041536988b348357f91a045e72c026cf3c62707ba3a870b06617"}
 - **Blocker:** none
 
 ### TASK-003 — Colección e ingreso

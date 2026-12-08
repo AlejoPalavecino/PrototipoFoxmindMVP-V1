@@ -60,3 +60,21 @@ Rama `claude/rediseno-aulas-rutas`, apilada sobre la 4d.3c. Tareas TASK-001 y TA
   - la búsqueda del menú anterior: `brujulaSearchHref`;
   - el pedido de borrador o ingreso.
 - `?invitacion=` y `?notificacion=` no llevan aula y no cambian, tampoco el enlace del correo de invitación. Al abrir una notificación, el aula se ve bajo la dirección de la colección hasta la parte del muro.
+
+### Retiro de `/files` (TASK-002, AU-15)
+
+- Se borraron `pages/files.tsx`, `screens/files-screen.tsx` y `PrivateFilePanel.tsx`, que sólo usaba esa página. Se conservan el cliente de archivos (`features/files/api/client.ts` y su barril), el proxy, `pages/api` y la API: el endpoint y los datos no cambian.
+- **Pruebas que usaban la página:**
+  - `p4-integration` sube, escanea, previsualiza y descarga por la API a través de Next, como lo hacen las pantallas. Dejó de cubrir el selector de archivo y la descarga desde la página, que ya no existen. Ahora también comprueba que `/files` responde 404.
+  - `entry-glass-browser` pasa por Agenda, que usa el mismo menú de cuenta.
+  - La galería sintética `platform-polish` ya no arma `/files`.
+  - `platform-glass` comprueba que la página no existe y conserva la regla compartida `.platform-files`, que usan las carpetas y los editores.
+- **Verificación:**
+  - `rediseno-aulas-rutas` 8/8, `platform-glass` y `p4-web-client` en verde.
+  - Suite rápida: 3500 pasan, 0 fallan.
+  - Navegador: `p4-integration` 9/9, `entry-glass-browser` 7/7 y `rediseno-aulas-rutas-browser` 7/7.
+  - `tsc`, `lint:boundaries` y `docs:check` en verde.
+
+## Primer paso pendiente
+
+Parte 5b, colección e ingreso (TASK-003), con su propia autorización de commit por parte ya concedida en el corte. Incluye quitar el «Unirme con código» repetido de la colección sin aulas.

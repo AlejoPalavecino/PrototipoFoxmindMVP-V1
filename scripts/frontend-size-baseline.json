@@ -63,9 +63,6 @@
       "lineLength": 331,
       "useState": 13
     },
-    "apps/web/src/application/workflows/private-files/PrivateFilePanel.tsx": {
-      "lineLength": 290
-    },
     "apps/web/src/features/activity-authoring/api.ts": {
       "lineLength": 232
     },
@@ -308,9 +305,6 @@
     },
     "apps/web/src/screens/classrooms-screen.tsx": {
       "lineLength": 228
-    },
-    "apps/web/src/screens/files-screen.tsx": {
-      "lineLength": 269
     },
     "apps/web/src/screens/foxy-screen.tsx": {
       "lineLength": 261
