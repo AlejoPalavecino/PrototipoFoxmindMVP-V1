@@ -66,13 +66,35 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Evidence:** pending
 - **Blocker:** none
 
-### TASK-005 — Retiro de la colección anterior
-- **State:** PLANNED
+### TASK-005 — Reglas de la colección anterior sobre las piezas nuevas
+- **State:** DONE
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
+- **Verification:** tests/rediseno-aulas-coleccion-reglas.test.mjs
+- **Acceptance:** parte 5b.2a. Las reglas vigentes que hoy protegen las pruebas de la colección anterior quedan probadas sobre `ColeccionRediseno`, `ColeccionAulas` e `InvitacionesEnLinea`, sin cambiar producto: aceptar una invitación del enlace o de la colección (sin abrir el aula, vuelve a Activas, limpia la búsqueda, avisa con éxito), un fallo conserva el enlace y la invitación, el enlace no distingue mayúsculas y un doble clic responde una vez, el diálogo de invitación con portada, docente y ciclo y sin «Rechazar», el código en dos pasos con reintento si falla la confirmación, Guardar y salir abre Borradores y publicar vuelve a Activas con recarga, el tipo de los avisos de otra pantalla, lo que pide Inicio (ingreso y borrador), Archivadas como vista explícita con «Archivada» en la tarjeta del estudiante, estudiantes en singular y plural, «Sin temas» y «Plan no disponible», sin selector ni filtros, y búsqueda sin resultados y por nombre de borrador. Cada prueba falla si se rompe la regla.
+- **Scope:** ["tests/rediseno-aulas-coleccion-reglas.test.mjs"]
+- **Evidence:** {"command":"node --test tests/rediseno-aulas-coleccion-reglas.test.mjs; con dos fallas puestas (sin «Archivada», sin guarda de doble clic); node --test tests/audit-complete-suite.test.mjs tests/rediseno-aulas-coleccion.test.mjs; docs:check","result":"14/14 sobre el código actual; 12/14 con las fallas puestas (cada una rompe su prueba); 35/35 con la auditoría de la suite; docs sin errores","candidate":"sha256:8c1eae058a84adb57614c4b4fb51d9a86e51748f915f070b2cd6b18d6bf33305"}
+- **Blocker:** none
+
+### TASK-006 — Retiro de los componentes y la rama de la colección anterior
+- **State:** PLANNED
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-aulas-coleccion-reglas.test.mjs
+- **Acceptance:** parte 5b.2b. Se retiran `ClassroomCollection`, `ClassroomCollectionCard`, `ClassroomCollectionFilters`, `ClassroomCollectionHero`, `PendingClassroomCard` y `PendingInvitations` (se conserva `InvitationPreview`, que usa la revisión de avisos), la rama de la colección vieja de `ClassroomsApp` y sus diálogos viejos de ingreso y borrado. Sin la página migrada, la colección muestra un aviso con el enlace a Mis aulas. Las pruebas de la colección anterior se retiran o pasan a las piezas nuevas; se conservan `collection-filter.ts`, las operaciones y los ganchos.
+- **Scope:** ["tests/rediseno-aulas-coleccion-reglas.test.mjs"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-007 — Retiro de los estilos de la colección anterior
+- **State:** PLANNED
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
 - **Verification:** tests/rediseno-aulas-coleccion.test.mjs
-- **Acceptance:** parte 5b.2. Se retiran `ClassroomCollectionHero`, la colección, las tarjetas y los filtros anteriores, la rama de la colección vieja en `ClassroomsApp` y sus estilos, después de portar a las pruebas nuevas las reglas que hoy protegen `classroom-collection-workspace`, `classrooms-reference-controls`, `classroom-creation-four-steps` y `foxy-navigation`. Se conservan `collection-filter.ts`, las operaciones y los ganchos.
+- **Acceptance:** parte 5b.2c. Se retiran las hojas y reglas que sólo servían a la colección anterior (`expedition-classrooms.css`, `.parity-catalog`, `.classrooms-welcome`, tarjetas, filtros y barra), conservando las del asistente, el aula y la revisión de avisos.
 - **Scope:** ["tests/rediseno-aulas-coleccion.test.mjs"]
 - **Evidence:** pending
 - **Blocker:** none

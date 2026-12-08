@@ -130,6 +130,57 @@ Autorizada por el usuario el 2026-12-08 («Sí, la 5b»). Rama `claude/rediseno-
 
   Aparte quedan el registro, el tablero y la inscripción de las pruebas, unas 78. Casi duplica las 400. Ya se partió la 5b en dos, y la 5b.2 retira la colección anterior. Partirla más dejaría la colección o el ingreso sin su prueba de navegador, que recorre los dos roles en la misma ruta, o publicaría piezas sin usar. Por eso viaja junta. una parte sin su verificación.
 
+## Parte 5b.2 · Retiro de la colección anterior
+
+Autorizada por el usuario el 2026-12-08 («Sí, la 5b.2»). El mapa de consumidores muestra que no entra en una sola parte de unas 400 líneas. Toca unas 600 líneas de componentes, ocho hojas de estilo y unas quince pruebas que montan `ClassroomsApp` sin la página migrada. Por eso se parte en tres, como la 4d.3, cada una con su rama y su pull request apilado:
+
+- **5b.2a (TASK-005).** Las reglas de la colección anterior quedan probadas sobre las piezas nuevas.
+- **5b.2b (TASK-006).** Se retiran los componentes, la rama vieja de `ClassroomsApp` y las pruebas que sólo describían la pantalla anterior.
+- **5b.2c (TASK-007).** Se retiran los estilos.
+
+Se decidió, sin cambiar reglas:
+
+- **Aviso «Una idea te espera».** Retomaba el borrador más reciente desde la colección anterior. No vuelve: no está en la especificación (§3 pide Borradores con continuar y eliminar) ni en la maqueta, y la pestaña Borradores ya lo cubre.
+- **Visor aislado `apps/p5-preview`.** No corre en CI. Sigue compilando, pero sin la página migrada ya no tiene una colección propia que mostrar.
+
+### Qué se hizo (TASK-005, parte 5b.2a)
+
+`tests/rediseno-aulas-coleccion-reglas.test.mjs` (14 pruebas) prueba sobre `ColeccionRediseno`, `ColeccionAulas` e `InvitacionesEnLinea` lo que protegían `product-parity-invitation-ui`, `classroom-collection-workspace`, `classrooms-reference-controls`, `pending-classrooms`, `foxmind-3d-flows-collection`, `brujula-data-card`, `classroom-creation-four-steps` y `rediseno-inicio` sobre la pantalla anterior:
+
+- **Invitaciones.**
+  - Aceptar desde el enlace o desde la colección no abre el aula, vuelve a Activas, limpia la búsqueda y avisa con éxito.
+  - Un fallo conserva el enlace y la invitación.
+  - El enlace no distingue mayúsculas y puede cambiar sin recargar.
+  - Un doble clic responde una sola vez.
+  - El diálogo muestra portada, docente y ciclo, y no tiene «Rechazar».
+- **Ingreso con código.** Primero se ve el aula y después se confirma. Un fallo al confirmar deja el diálogo abierto con lo escrito.
+- **Creación.**
+  - Guardar y salir abre Borradores con éxito y sin publicar.
+  - Publicar vuelve a Activas y recarga las aulas.
+- **Avisos que llegan de otra pantalla.** Conservan su tipo y su pestaña.
+- **Lo que pide Inicio.** Abre el ingreso, o el borrador sin crear otro.
+- **Colección.**
+  - Archivadas es una vista explícita, y la tarjeta archivada del estudiante lo dice y nombra al docente.
+  - Las tarjetas dicen estudiantes en singular o plural, «Sin temas» y «Plan no disponible».
+  - No hay selector, filtros ni cambio de vista.
+  - Una búsqueda sin resultados no dice que no hay aulas, y en Borradores filtra por nombre.
+
+No cambia producto. Quedan fuera las reglas que la pantalla nueva ya no tiene por decisión:
+
+- rechazar una invitación, que sigue como decisión abierta;
+- el aviso del borrador más reciente;
+- el formato «Paso N de 4», que pasó a «quedaste en el paso N».
+
+### Verificación (TASK-005)
+
+- `rediseno-aulas-coleccion-reglas` da 14 de 14 sobre el código actual.
+- Para comprobar que las pruebas detectan regresiones, se rompió el código a propósito dos veces:
+  - quitar «Archivada» de la tarjeta;
+  - quitar la guarda del doble clic en la invitación.
+
+  Cada cambio hizo fallar su prueba (12 de 14). Después se restauró el código.
+- `audit-complete-suite` y `rediseno-aulas-coleccion` siguen en verde: 35 de 35 junto con la nueva. La prueba nueva quedó inscripta en el inventario y las rutas de la suite.
+
 ## Primer paso pendiente
 
-Parte 5b.2 (TASK-005): retirar la colección anterior (`ClassroomCollectionHero`, `ClassroomCollection`, tarjetas, filtros y `PendingInvitations` si ya nada los usa), la rama vieja de `ClassroomsApp` y sus estilos, después de portar sus pruebas. Necesita su «sí» como cada parte.
+Parte 5b.2b (TASK-006): retirar los componentes de la colección anterior y la rama vieja de `ClassroomsApp`, y pasar a las piezas nuevas, o retirar, las pruebas que montan la pantalla anterior. Va con la misma autorización de la 5b.2.
