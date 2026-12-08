@@ -1,6 +1,9 @@
 // Rutas que ya adoptaron el rediseño (docs/verification/rediseno-migracion-mapa.md). Cada corte suma las suyas;
 // cuando estén todas, el armazón deja de elegir y este archivo se retira.
-const MIGRADAS: ReadonlySet<string> = new Set(['/', '/sign-in', '/register', '/verify-email', '/recover-password', '/cancel-account-deletion', '/notificaciones', '/inicio', '/mis-aulas']);
+const MIGRADAS: ReadonlySet<string> = new Set([
+  '/', '/sign-in', '/register', '/verify-email', '/recover-password', '/cancel-account-deletion',
+  '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]',
+]);
 
 /** `pathname` es la ruta de página de Next (por ejemplo `/mis-aulas/[classroomId]`), no la dirección visitada. */
 export const usaRediseno = (pathname: string) => MIGRADAS.has(pathname);

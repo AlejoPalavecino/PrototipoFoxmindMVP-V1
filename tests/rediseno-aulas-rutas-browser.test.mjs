@@ -7,9 +7,9 @@ import { account } from './p4-integration-helpers.mjs';
 import { classroom } from './p6-integration-helpers.mjs';
 
 const ruta = page => { const url = new URL(page.url()); return url.pathname + url.search; };
-const pestana = page => page.locator('.classroom-section-navigation [aria-current="page"]').getAttribute('data-section');
+const pestana = page => page.locator('[aria-label="Secciones del aula"] [aria-current="page"]').getAttribute('data-section');
 const esperarPestana = async (page, section) => {
-  await page.locator(`.classroom-section-navigation [data-section="${section}"][aria-current="page"]`).waitFor();
+  await page.locator(`[aria-label="Secciones del aula"] [data-section="${section}"][aria-current="page"]`).waitFor();
 };
 
 test('cada pestaña del aula tiene su dirección y las viejas redirigen', { timeout: 240000 }, async t => {

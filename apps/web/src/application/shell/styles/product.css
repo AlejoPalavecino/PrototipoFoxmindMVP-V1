@@ -40,4 +40,5 @@
 @import "../../../features/identity/styles/rediseno/acceso.css";
 @import "../../../features/home/styles/rediseno/inicio.css";
 @import "../../../features/classrooms/styles/rediseno/coleccion.css";
+@import "../../../features/classrooms/styles/rediseno/aula.css";
 @import "./brand-banners.css";

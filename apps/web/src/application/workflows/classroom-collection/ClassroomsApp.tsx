@@ -22,6 +22,8 @@ import { grantActivityResponse } from '../../../features/participation/index.ts'
 import { soltarPedido, type PedidoColeccion } from '../../navigation/pedido-coleccion.ts';
 import { aulaHref, rutaAula } from '../../navigation/aula-rutas.ts';
 import { ColeccionRediseno, type SesionRediseno } from './ColeccionRediseno.tsx';
+import { ArmazonRediseno } from '../../navigation/armazon-rediseno.tsx';
+import { EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
 const Wizard = lazy(() =>
   import('../classroom-creation/ClassroomWizard.tsx').then((module) => ({ default: module.Wizard })),
 );
@@ -233,6 +235,35 @@ export function ClassroomsApp({
     invitacion={{ requested: pendingInvitationId, onAccept: invitation => respondToInvitation(invitation, 'accept') }}
     ingreso={{ abierto: join, code, onCode: setCode, preview, error: joinError, onSubmit: () => void enterCode(), onClose: () => setJoin(false) }}
     borrado={{ borrador: deletingDraft, error: deleteError, onConfirm: confirmarBorrado, onCancel: () => setDeletingDraft(null) }} />;
+  const vista = classroomId ? (
+    <Suspense fallback={rediseno ? <EstadoCarga texto="Estamos abriendo tu aula" /> : <ClassroomLoading />}>
+      <ClassroomView
+        key={classroomId}
+        api={api}
+        id={classroomId}
+        supportClient={accountRole==='teacher' ? supportClient : undefined}
+        onExit={leaveView}
+        onMembershipEnded={confirmed => {
+          setData(current => ({ ...current, study: current.study?.filter(room => room.id !== classroomId) }));
+          const message = confirmed ? 'Saliste del aula' : 'Ya no tenés acceso al aula';
+          setNotice(message); setNoticeKind('info');
+          showPresentation('classrooms', message);
+        }}
+        initialSection={requestedSection}
+        onSectionChange={onSectionChange}
+        initialCode={sharedCode}
+        wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
+        homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}
+        onWallChanged={refreshNotifications}
+        rediseno={rediseno ? { isla: `p5-app fm3-classrooms ${surface.scope} ${experience.application} classroom-interior-reference` } : undefined}
+      />
+    </Suspense>
+  ) : null;
+  // Con el rediseño, el aula va en el menú nuevo (5c.1); el asistente sigue con el tema anterior hasta su parte.
+  if (rediseno && classroomId && !draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" aulaActual={classroomId} principalId="aula-principal"
+    onCerrarSesion={rediseno.onCerrarSesion} cerrando={rediseno.cerrando}>
+    <main id="aula-principal" className="fmr-aula-principal" tabIndex={-1}>{vista}</main>
+  </ArmazonRediseno>;
   const anterior = (
     <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application}${draft ? ' entry-wizard-reference entry-classrooms-reference collection-workspace-page' : !classroomId ? ' entry-classrooms-reference collection-workspace-page' : ' classroom-interior-reference'}`}>
       <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
@@ -281,35 +312,13 @@ export function ClassroomsApp({
             />
           </Suspense>
         ) : null}
-        {classroomId ? (
-          <Suspense fallback={<ClassroomLoading />}>
-            <ClassroomView
-              key={classroomId}
-              api={api}
-              id={classroomId}
-              supportClient={accountRole==='teacher' ? supportClient : undefined}
-              onExit={leaveView}
-              onMembershipEnded={confirmed => {
-                setData(current => ({ ...current, study: current.study?.filter(room => room.id !== classroomId) }));
-                const message = confirmed ? 'Saliste del aula' : 'Ya no tenés acceso al aula';
-                setNotice(message); setNoticeKind('info');
-                showPresentation('classrooms', message);
-              }}
-              initialSection={requestedSection}
-              onSectionChange={onSectionChange}
-              initialCode={sharedCode}
-              wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
-              homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}
-              onWallChanged={refreshNotifications}
-            />
-          </Suspense>
-        ) : draft ? null : (
+        {classroomId ? vista : draft ? null : (
           // La colección vive en `/mis-aulas` con el rediseño (5b): fuera de esa página no tiene una versión anterior.
           <Notice>{error || notice || navigationNotice || 'Tus aulas están en Mis aulas.'} <a href="/mis-aulas">Ir a Mis aulas</a></Notice>
         )}
       </main>
     </div>
   );
-  // Dentro de una página migrada, el asistente y el aula conservan el tema anterior hasta su propia parte.
+  // Dentro de una página migrada, el asistente conserva el tema anterior hasta su propia parte.
   return rediseno ? <div id="foxmind-product" className="fm3d-theme">{anterior}</div> : anterior;
 }

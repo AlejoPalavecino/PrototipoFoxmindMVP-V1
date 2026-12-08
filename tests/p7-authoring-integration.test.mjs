@@ -331,7 +331,7 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       assert.equal(await page.locator('[data-classroom-tab="activities"]').isVisible(), true);
       await page.getByRole('region', { name: 'Actividades del aula', exact: true }).getByRole('heading', { name: 'Ideas que se ponen en práctica', exact: true }).waitFor();
       await page.getByRole('article', { name: 'Actividad enlazada', exact: true }).waitFor();
-      const exit = page.getByRole('button', { name: 'Mis aulas', exact: true });
+      const exit = page.getByRole('button', { name: 'Volver a Mis aulas', exact: true });
       await exit.focus(); await exit.press('Enter');
       await page.waitForURL(`${runtime.origin}/mis-aulas`);
       await preview.waitFor({ state: 'hidden' });

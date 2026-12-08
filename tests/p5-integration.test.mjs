@@ -262,8 +262,9 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           assert.ok(layout.nameHeight <= 2 * layout.nameLineHeight + 1, 'Fixture name is not squeezed into vertical fragments');
           await page.screenshot({ path: `.test-artifacts/p5-integration/history-${width}.png`, fullPage: true });
         }
-        await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-        await page.getByRole('dialog', { name: 'Menú de navegación', exact: true })
+        // El aula ya usa el menú del rediseño (5c.1); el perfil sigue con el anterior hasta su corte.
+        await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Menú', exact: true })
           .getByRole('link', { name: /^Mi perfil de / }).click();
         await page.waitForURL('**/profile');
         await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
@@ -390,7 +391,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           });
           await page.goto(`${origin}/mis-aulas`);
           await page.getByRole('link', { name: 'Entrar al aula Aula de lectura', exact: true }).click();
-          await page.getByRole('navigation', { name: 'Ubicación', exact: true }).getByText('Aula de lectura', { exact: true }).waitFor();
+          await page.getByRole('heading', { name: 'Aula de lectura', level: 1 }).waitFor();
           await selectClassroomSection(page, 'history', 'Historial');
           await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
           const row = page.locator('.p5-roster li').filter({ hasText: 'Files Fixture' });

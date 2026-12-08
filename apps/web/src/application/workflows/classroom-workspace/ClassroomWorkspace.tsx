@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useEffectEvent, useMemo, useRef, type SetStateAction } from 'react';
+import { useState, useEffect, useEffectEvent, useMemo, useRef, type SetStateAction, type ReactNode } from 'react';
 import { ApiError, type ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import { type AcademicTarget, type NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import { type Detail, type Invitation, type Member } from '../../../../../../src/core/contracts/classrooms.ts';
@@ -8,6 +8,7 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { ClassroomHeader } from '../../../features/classrooms/index.ts';
 import { classroomExperienceStyles as experience } from '../../../features/classrooms/index.ts';
 import { ClassroomNavigation } from '../../../features/classrooms/index.ts';
+import { AulaSinDatos, EncabezadoAula, IslaAnterior } from './aula-rediseno.tsx';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
 import { Plan } from './ClassroomPlan.tsx';
@@ -47,6 +48,7 @@ export function ClassroomView({
   initialSection, onSectionChange,
   wallTarget, homeTarget,
   onWallChanged,
+  rediseno,
 }: {
   api: ClassroomClient;
   supportClient?: TeacherSupportReader;
@@ -58,6 +60,8 @@ export function ClassroomView({
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
+  /** Con el rediseño (5c.1): cabecera y pestañas nuevas; lo de cada pestaña va en la isla del tema anterior, con estas clases. */
+  rediseno?: { isla: string };
 }) {
   const materialsApi = useMemo(() => createMaterialsApi(api), [api]);
   const progressOperations = useMemo(() => createGradingProgressApi(api, id), [api, id]);
@@ -273,8 +277,13 @@ export function ClassroomView({
     );
     setTab('activities');
   }
+  if (rediseno && !room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
+  // Con el rediseño (5c.1), lo de cada pestaña va en la isla del tema anterior hasta su parte.
+  const isla = (contenido: ReactNode) => (rediseno ? <IslaAnterior clase={rediseno.isla}>{contenido}</IslaAnterior> : contenido);
   return (
     <>
+      {rediseno && room ? <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
+        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} /> : <>
       <nav className="brujula-breadcrumb parity-room-breadcrumb" aria-label="Ubicación">
         <button className="classroom-back" type="button" onClick={onExit}>
           Mis aulas
@@ -292,25 +301,13 @@ export function ClassroomView({
         </Notice>
       ) : null}
       {!room && detail.status !== 'error' ? <ClassroomLoading /> : null}
-      {room ? (
+      </>}
+      {room ? isla(
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
-          <ClassroomHeader
-            room={room}
-            onNavigate={setTab}
-            pendingCount={pendingActivityCount}
-            onInvite={() => setInviting(true)}
-          />
-          {room.archived ? (
-            <Notice>
-              Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.
-            </Notice>
-          ) : null}
-          {notice ? (
-            <div className="p5-notice classroom-success" role="status">
-              {notice}
-            </div>
-          ) : null}
-          <ClassroomNavigation teacher={!!teacher} selected={tab} onSelect={setTab} tabsRef={tabs} />
+          {rediseno ? null : <><ClassroomHeader room={room} onNavigate={setTab} pendingCount={pendingActivityCount} onInvite={() => setInviting(true)} />
+          {room.archived ? <Notice>Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</Notice> : null}
+          {notice ? <div className="p5-notice classroom-success" role="status">{notice}</div> : null}
+          <ClassroomNavigation teacher={!!teacher} selected={tab} onSelect={setTab} tabsRef={tabs} /></>}
           <section
             data-classroom-tab={tab}
             className={`p5-surface ${tab === 'plan' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}

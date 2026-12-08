@@ -158,8 +158,7 @@ export async function saveGradingWithReadRecovery(page, { roomId, roomName, acti
         await grading.getByRole('button', { name: 'Volver al historial', exact: true }).click();
         await page.getByRole('region', { name: 'Entregas e historial de intentos', exact: true })
           .getByLabel('Volver a actividades', { exact: true }).click();
-        await page.getByRole('navigation', { name: 'Ubicación', exact: true })
-          .getByRole('button', { name: 'Mis aulas', exact: true }).click();
+        await page.getByRole('button', { name: 'Volver a Mis aulas', exact: true }).click();
         await page.getByRole('link', { name: new RegExp(`^Entrar al aula ${RegExp.escape(roomName)}(?: · Docente: .+)?$`) }).click();
         const activities = await observedUiAction(page, () => selectClassroomSection(page, 'activities', 'Actividades'), activitiesRead);
         assert.equal(activities.status(), 200);

@@ -138,13 +138,13 @@ test('invitaciones: cada una en una tarjeta con vencimiento, «Ahora no» y «Su
   assert.equal(html(InvitacionesEnLinea, { items: [], onAccept: async () => {} }), '');
 });
 
-test('Mis aulas usa el rediseño; el asistente y el aula conservan el tema anterior adentro', () => {
+test('Mis aulas usa el rediseño; el asistente conserva el tema anterior adentro', () => {
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/mis-aulas'), true);
-  assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), false, 'el interior del aula llega en la 5c');
+  assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), true, 'el aula entra al menú nuevo en la 5c.1 (rediseno-aulas-cabecera)');
   const app = fs.readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'utf8');
   assert.match(app, /ColeccionRediseno/);
-  assert.match(app, /id="foxmind-product"/, 'el tema anterior envuelve al asistente y al aula dentro de la página migrada');
+  assert.match(app, /id="foxmind-product"/, 'el tema anterior envuelve al asistente dentro de la página migrada');
   const pantalla = fs.readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
   assert.match(pantalla, /usaRediseno\(router\.pathname\)/);
   const producto = fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8');

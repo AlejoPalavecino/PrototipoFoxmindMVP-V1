@@ -6,6 +6,8 @@ export { InvitacionesEnLinea } from './enrollment/InvitacionesEnLinea.tsx';
 export { IngresoConCodigo } from './enrollment/IngresoConCodigo.tsx';
 export { ClassroomHeader } from './workspace/ClassroomHeader.tsx';
 export { ClassroomNavigation, classroomSections } from './workspace/ClassroomNavigation.tsx';
+export { CabeceraAula, PestanasAula } from './workspace/CabeceraAula.tsx';
+export { colorAula, cifrasAula, texturaAula } from './workspace/cabecera-aula.ts';
 export { ClassroomSettings } from './settings/ClassroomSettings.tsx';
 export { ClassroomRoster } from './members/ClassroomRoster.tsx';
 export { ClassroomMembers } from './members/ClassroomMembers.tsx';

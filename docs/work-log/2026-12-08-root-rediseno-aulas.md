@@ -246,6 +246,79 @@ No cambia producto. Quedan fuera las reglas que la pantalla nueva ya no tiene po
 - **Capturas** (fuera del repositorio): el interior del aula del docente en 1440 px y del estudiante en 375 px, Mi estudio en 375 px y el asistente. Se ven como antes. En esas pantallas, el DOM no tiene ninguna de las clases retiradas.
 - **Tamaño.** Unas 605 líneas quitadas y 85 agregadas. Muchas de las agregadas son líneas minificadas de las que sólo salió un selector.
 
+## Parte 5c · Cabecera y plan del aula
+
+El usuario la autorizó el 2026-12-08 («Sí, la 5c»). Va en tres partes apiladas sobre la 5b.2c:
+
+- **5c.1:** el aula en el menú nuevo, con su cabecera y sus pestañas;
+- **5c.2:** el plan como recorrido;
+- **5c.3:** retiro de la cabecera, las pestañas y el plan anteriores.
+
+«Relacionar» (AU-5) necesita una tabla y un contrato nuevos, así que va en su propia parte. «Estudiar este tema con Foxy» necesita un parámetro de tema en Mi estudio, que hoy no existe: se conserva el enlace al aula entera.
+
+### Qué se hizo (TASK-008, parte 5c.1)
+
+Rama `claude/rediseno-aulas-plan`.
+
+- **El aula pasa al menú nuevo.**
+  - `/aulas/[id]/[[...seccion]]` entra en `MIGRADAS`.
+  - `ClassroomsApp` monta el aula dentro de `ArmazonRediseno`, con un solo `<main id="aula-principal">`. El menú marca «Mis aulas» y el aula abierta en «Tus aulas», como el menú anterior.
+  - El asistente sigue con el tema anterior hasta la 5h.
+- **La isla del tema anterior.**
+  - Lo de cada pestaña (incluido el plan hasta la 5c.2) se dibuja dentro de `IslaAnterior` (`aula-rediseno.tsx`).
+  - La isla reproduce `#foxmind-product.fm3d-theme`, las clases del aula y `#classroom-main.p5-main`, porque más de mil reglas del tema anterior cuelgan de `#classroom-main`.
+  - No agrega otro `<main>`, ni el menú viejo, ni un segundo salto al contenido.
+  - La primera prueba con `#classroom-main` en el `<main>` nuevo mostró las pestañas con bordes de las reglas viejas. Por eso el id quedó en la isla.
+- **Cabecera** (`CabeceraAula.tsx` y `cabecera-aula.ts`):
+  - **Color (AU-2).** Sale de la portada, con la misma equivalencia de claves viejas que su ilustración. Matemática, Arte y Literatura usan los colores de la maqueta. Biología (`#7BC47F`), Sociedad (`#D9A66B`), Ciencia (`#2F7F8F`) y General (`#1B3A52`) los elegí yo, porque la maqueta tiene tres colores para siete portadas.
+  - **Texto.** Es oscuro o blanco, el que más contrasta. Una prueba exige 4,5:1 sobre el color y 3:1 sobre el extremo oscurecido del degradado, en cada portada.
+  - **Textura.** Se arma con la semilla del aula, como en la maqueta.
+  - **Arriba.** «Materia · división · año», el nombre y la marca «Archivada».
+  - **Cifras.** Las del docente: estudiantes, «X de N temas dados» y «N entregas por corregir». Las del estudiante: docente, temas dados y «N actividades abiertas». Salen del mismo dato que antes y ya no navegan: para eso están las pestañas.
+  - **Acción.** «Invitar» (con el nombre accesible «Invitar estudiantes», deshabilitada en un aula archivada) o «Mi progreso».
+  - **«Volver a Mis aulas»** sale del aula como el enlace anterior.
+- **Pestañas** (`PestanasAula`):
+  - son las mismas de hoy (AU-6: Progreso e Historial del docente y Compañeros del estudiante se conservan);
+  - siguen siendo botones con `aria-current`, porque la dirección ya la lleva el aula desde la 5a;
+  - en celular van en una grilla de tres.
+- **Estilos.** Van en `features/classrooms/styles/rediseno/aula.css`. Todo empieza por `.fmr`. El color de la cabecera llega en línea, porque la capa no deja usar variables `--fmr-*` fuera de una carpeta `rediseno`.
+- **Lo que queda abierto, sin cambiar reglas:**
+  - la acción del estudiante en la cabecera sigue siendo «Mi progreso». «Mi carpeta» o «Estudiar esta aula» (D21 del anexo) no se decidió;
+  - «Salir del aula» sigue en Compañeros hasta la 5f, donde se ubica el menú del estudiante de AU-6.
+
+### Pruebas (TASK-008)
+
+- **Nuevas:**
+  - `tests/rediseno-aulas-cabecera.test.mjs`: color y contraste en todas las portadas, textura estable, cifras por rol, cabecera, pestañas, la isla y las reglas de la capa;
+  - `tests/rediseno-aulas-cabecera-browser.test.mjs`: un solo `<main>`, el aula marcada en el menú, cifras, cambio de pestaña con dirección y «atrás», invitar, volver, y el estudiante a 375 px sin desbordes.
+- **Ajustadas:**
+  - `rediseno-access` y `rediseno-aulas-coleccion`: el aula ya usa el menú nuevo;
+  - `rediseno-aulas-rutas-browser` busca las pestañas por su nombre accesible;
+  - `p5-integration` espera el título del aula;
+  - `p7-authoring` y `p8-current-ui-helpers` usan «Volver a Mis aulas».
+
+### Verificación (TASK-008)
+
+- **RED y GREEN.**
+  - Con un color de portada cambiado, la prueba de colores falla; con el bueno, pasa.
+  - Las reglas de la capa del rediseño marcaron dos cosas en el candidato, y se corrigieron:
+    - una variable `--fmr-*` usada fuera de una carpeta `rediseno`: el color de la cabecera pasó a ir en línea;
+    - un foco que cambiaba el redondeo de la pestaña.
+- **Suite rápida.** 3506 pasan y 0 fallan.
+- **Comprobaciones:** tsc, `lint:boundaries`, arquitectura del frontal y `docs:check`, todas en verde. `ClassroomWorkspace.tsx` baja de 669 a 666 líneas en la línea base: la cabecera, la isla y los avisos nuevos van en `aula-rediseno.tsx`.
+- **Navegador**, con el build del candidato:
+  - `rediseno-aulas-cabecera-browser` 6/6, `rediseno-aulas-rutas-browser` 7/7, `rediseno-aulas-coleccion-browser` 7/7;
+  - `p5-integration` 13/13, `p6-wall` 7/7, `p6-library` 5/5, `p6-plan` 1/1, `p6-mobile-navigation` 1/1;
+  - `p7-authoring` 7/7, `p7-notifications` 5/5, `p8-progress` 7/7;
+  - `p9-home` 13/13, `p9-membership-journey` 1/1, `student-summary-scroll` 1/1;
+  - `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser` y `brujula-material-agenda-browser` 1/1 cada una, `brujula-authoring-complete` 16/16.
+  - Siete de ellas corrieron antes del último ajuste del celular, que sólo toca estilos de las pestañas y las cifras: colección, plan, avisos, Inicio, membresías, y el scroll y las rutas, que después se repitieron.
+- **El fallo que apareció.** La primera tanda falló en seis suites por un desborde horizontal a 320 y 375 px: las tres pestañas por fila no entraban con el ícono al lado del nombre. Se pasó a ícono arriba y nombre abajo, con columnas que pueden encoger. La cabecera también encoge, y los nombres largos en las cifras cortan con guion.
+- **Capturas** (fuera del repositorio): el plan del docente a 1440 px y el estudiante a 320 y 375 px, sin desborde.
+- **Tamaño.** Unas 590 líneas agregadas y 65 quitadas. De las agregadas, 180 son pruebas y 50 son el registro.
+  - No se partió más porque la cabecera sin el menú nuevo no se puede probar en la aplicación.
+  - El retiro de lo anterior va aparte, en la 5c.3.
+
 ## Primer paso pendiente
 
-La parte 5b queda completa en sus pull requests: 5b.1, 5b.2a, 5b.2b y 5b.2c. Sigue la parte 5c (cabecera y plan del aula), que necesita su «sí».
+La parte 5c.1 queda en su pull request. Sigue la 5c.2, el plan como recorrido, con las reglas del plan anterior portadas primero.

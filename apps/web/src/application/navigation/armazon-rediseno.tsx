@@ -10,7 +10,7 @@ import { subscribeAiQuota } from '../clients/ai-quota-client.ts';
 import { aiCapabilityLabel } from './ai-quota-labels.ts';
 import { aulasMenu, destinosMenu, itemsMenu } from './menu-rediseno-datos.ts';
 
-type Props = { user: AccountUser; actual: string; principalId: string; onCerrarSesion: () => void; cerrando?: boolean; children: ReactNode };
+type Props = { user: AccountUser; actual: string; aulaActual?: string; principalId: string; onCerrarSesion: () => void; cerrando?: boolean; children: ReactNode };
 
 /** Menú del rediseño con sus fuentes: las mismas que `AccountNavbar` (aulas, avisos, búsqueda y saldo). La pantalla aporta sesión y salida. */
 export function ArmazonRediseno(props: Props) {
@@ -20,7 +20,7 @@ export function ArmazonRediseno(props: Props) {
 // La bandeja publica el contador en este evento cada vez que cambia.
 const eventoContador = 'foxmind:notification-count';
 
-function Conectado({ user, actual, principalId, onCerrarSesion, cerrando, children }: Props) {
+function Conectado({ user, actual, aulaActual, principalId, onCerrarSesion, cerrando, children }: Props) {
   const router = useRouter();
   const avisar = useAvisos();
   const api = useMemo(() => createWebClassroomClient(), []);
@@ -46,7 +46,7 @@ function Conectado({ user, actual, principalId, onCerrarSesion, cerrando, childr
   const ir = (href: string) => { void router.push(href); };
   const conSaldo = (boton: boolean) => <SaldoIA estado={saldo} nombreHerramienta={aiCapabilityLabel} avisar={avisar} boton={boton} />;
   return <Armazon principalId={principalId} avisosSaldo={conSaldo(false)} menu={{
-    items: itemsMenu(user.accountRole, sinLeer), actual, inicio: '/inicio',
+    items: itemsMenu(user.accountRole, sinLeer), actual, aulaActual, inicio: '/inicio',
     aulas: aulas?.de === user.id ? aulasMenu(aulas.items) : null,
     persona: { nombre: `${user.firstName} ${user.lastName}`, rol: user.accountRole === 'teacher' ? 'Docente' : 'Estudiante', avatarKey: user.avatarKey },
     buscar: <BotonBuscar search={search} destinos={destinosMenu(user.accountRole)} onNavigate={ir} />,
