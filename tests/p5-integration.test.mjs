@@ -107,8 +107,8 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await wizard.waitFor({ state: 'hidden' });
         await page.getByRole('heading', { name: 'Mis aulas', exact: true }).waitFor();
         await page.reload();
-        await page.getByRole('button', { name: /^Borradores(?:\s|$)/ }).click();
-        await page.getByRole('button', { name: 'Continuar creación', exact: true }).click();
+        await page.getByRole('tab', { name: /^Borradores(?:\s|$)/ }).click();
+        await page.getByRole('button', { name: 'Retomar', exact: true }).click();
         assert.equal(await wizard.getByLabel('Nombre del aula', { exact: true }).inputValue(), 'Integrated photography');
         await wizard.getByRole('button', { name: 'Cambiar', exact: true }).click();
         assert.equal(await timezone.count(), 1);
@@ -162,18 +162,17 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
 
       await check('real code preview and explicit browser confirmation create one current membership', async () => {
         await studentPage.goto(`${origin}/mis-aulas`);
-        // Sin aulas, la colección anterior repite «Unirme con código» en su estado vacío; se usa el de la cabecera.
-        await studentPage.getByRole('region', { name: 'Tus aulas' }).waitFor();
-        await studentPage.getByRole('button', { name: 'Unirme con código', exact: true }).first().click();
+        // Sin aulas, la colección tiene una sola acción de unirse: la de la cabecera (corte 5, parte 5b.1).
+        await studentPage.getByRole('button', { name: 'Ingresar con un código', exact: true }).click();
         await studentPage.getByLabel('Código del aula', { exact: true }).fill(code);
         const previewed = studentPage.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/codes/preview');
-        await studentPage.getByRole('button', { name: 'Ver aula', exact: true }).click();
+        await studentPage.getByRole('button', { name: 'Buscar aula', exact: true }).click();
         const preview = await (await previewed).json(); assert.ok(preview.confirmation);
         assert.equal((await db.query('SELECT count(*)::int AS n FROM enrollments')).rows[0].n, 0);
         await rejectSame(() => api(page, 'POST', '/classrooms/codes/confirm', { confirmation: preview.confirmation }));
         const confirmed = studentPage.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/codes/confirm');
-        await studentPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true })
-          .getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+        await studentPage.getByRole('dialog', { name: 'Ingresar a un aula', exact: true })
+          .getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click();
         assert.equal((await confirmed).status(), 200);
         assert.equal((await api(studentPage, 'GET', `/classrooms/${room}`)).status, 200);
         assert.equal((await api(studentPage, 'GET', `/files/${file}/content`)).digest, digest(bytes));
@@ -194,7 +193,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await studentPage.goto(link);
         const accepted = studentPage.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invited.body.id}/accept`);
         await studentPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true })
-          .getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
+          .getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click(); assert.equal((await accepted).status(), 200);
         assert.equal((await api(studentPage, 'GET', `/files/${file}/content`)).status, 200);
         const history = (await api(page, 'GET', `/classrooms/${room}/history`)).body;
         assert.ok(Array.isArray(history)); assert.equal((await db.query('SELECT count(*)::int AS n FROM membership_periods')).rows[0].n, 2);
@@ -223,7 +222,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         const recipientInvitation = recipientPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true });
         await recipientInvitation.getByRole('heading', { name: 'Integrated photography', exact: true }).waitFor();
         const accepted = recipientPage.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invitation}/accept`);
-        await recipientInvitation.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
+        await recipientInvitation.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click(); assert.equal((await accepted).status(), 200);
         assert.equal((await api(recipientPage, 'GET', `/files/${file}/content`)).digest, digest(bytes));
         assert.equal((await db.query('SELECT count(*)::int AS n FROM enrollments WHERE student_id=$1', [recipient.id])).rows[0].n, 1);
       });
@@ -356,16 +355,15 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await selected.getByRole('button', { name: 'Ahora no', exact: true }).click();
           await selected.waitFor({ state: 'hidden' });
           await page.setViewportSize({ width: 320, height: 900 });
-          await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-          const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
+          await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+          const drawer = page.getByRole('dialog', { name: 'Menú', exact: true });
           await drawer.getByRole('link', { name: /^Mi perfil de / }).waitFor();
-          await drawer.getByRole('button', { name: 'Cerrar menú de navegación', exact: true }).click();
+          await drawer.getByRole('button', { name: 'Cerrar menú', exact: true }).click();
           assert.equal(accepts, 0);
           assert.equal(tokens, 0);
           assert.equal(await page.getByText('Cambiar cuenta de prueba:').count(), 0);
           await page.getByRole('region', { name: 'Invitaciones pendientes', exact: true })
-            .getByRole('button', { name: 'Revisar invitación', exact: true }).click();
-          await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+            .getByRole('button', { name: 'Sumarme', exact: true }).click();
           await page.getByRole('status').filter({ hasText: 'Ya sos parte' }).waitFor();
           assert.equal(accepts, 1);
           assert.equal(tokens, 1);

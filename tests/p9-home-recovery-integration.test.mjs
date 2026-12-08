@@ -244,8 +244,8 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await page.waitForURL('**/mis-aulas'); await completedLists(await lists);
         const loaded = page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/drafts/${draft.body.id}` && response.request().method() === 'GET');
         void loaded.catch(() => {});
-        await page.getByRole('button', { name: /^Borradores/ }).click();
-        await page.getByRole('article').filter({ has: page.getByRole('heading', { name: draftName, exact: true }) }).getByRole('button', { name: 'Continuar creación', exact: true }).click();
+        await page.getByRole('tab', { name: /^Borradores/ }).click();
+        await page.locator('.fmr-coleccion-borrador').filter({ hasText: draftName }).getByRole('button', { name: 'Retomar', exact: true }).click();
         assert.equal((await successfulJson(await loaded, 'draft read')).id, draft.body.id);
         const wizard = page.getByRole('dialog', { name: 'Crear un aula', exact: true });
         await wizard.getByRole('heading', { name: 'Dale identidad a tu aula', exact: true }).waitFor();
@@ -296,10 +296,10 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await (await profileAction(page)).waitFor();
         const account = page.getByRole('dialog', { name: 'Mi cuenta', exact: true });
         if (await account.isVisible()) await account.getByRole('button', { name: 'Cerrar Mi cuenta', exact: true }).click();
-        const restored = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
-        await visibleNavigation(page);
+        // Al salir del asistente, Mis aulas vuelve con el menú del rediseño (corte 5, parte 5b.1).
+        const restored = await visibleNavigation(page);
         for (const name of ['Inicio', 'Mis aulas', 'Agenda']) await restored.getByRole('link', { name, exact: true }).waitFor();
-        await restored.getByRole('button', { name: 'Cerrar menú de navegación', exact: true }).click();
+        await page.locator('dialog.fmr-nav-movil').getByRole('button', { name: 'Cerrar menú', exact: true }).click();
       }, teacherContext);
 
       await check('ordinary login lands on Inicio while explicit Inicio and revocation preserve the exact gate', async () => {

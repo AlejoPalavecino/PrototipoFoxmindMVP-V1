@@ -75,6 +75,56 @@ Rama `claude/rediseno-aulas-rutas`, apilada sobre la 4d.3c. Tareas TASK-001 y TA
   - Navegador: `p4-integration` 9/9, `entry-glass-browser` 7/7 y `rediseno-aulas-rutas-browser` 7/7.
   - `tsc`, `lint:boundaries` y `docs:check` en verde.
 
+## Parte 5b.1 · Mis aulas e ingreso con código
+
+Autorizada por el usuario el 2026-12-08 («Sí, la 5b»). Rama `claude/rediseno-aulas-coleccion`, apilada sobre la 5a. La 5b se partió en dos para respetar el tamaño de cada corte: la 5b.1 estrena la colección y el ingreso; la 5b.2 (TASK-005) retira la colección anterior y sus estilos después de portar sus pruebas.
+
+### Qué se hizo (TASK-003)
+
+- **Dónde vive.** `/mis-aulas` pasa a la lista de rutas migradas. `ClassroomsApp` conserva el estado, la carga y las operaciones. Mientras no hay asistente ni aula abiertos, dibuja `ColeccionRediseno` dentro del menú del rediseño (`ArmazonRediseno`). El asistente y el aula que se abre desde un aviso (`?notificacion=`) siguen con el tema anterior, envuelto en `#foxmind-product.fm3d-theme` dentro de la página migrada, hasta sus partes (5h y 5e). Desde la dirección de un aula, volver a la colección siempre navega a `/mis-aulas`: la colección no se dibuja bajo `/aulas/…`, que todavía no migró.
+- **Colección** (`features/classrooms/collection/ColeccionAulas.tsx`):
+  - la cabecera dice «Mis aulas» con su resumen y tiene una sola acción principal: «Crear aula» para el docente o «Ingresar con un código» para el estudiante;
+  - ningún estado vacío repite esa acción. La maqueta suma un mosaico «Crear aula» en la grilla; se dejó afuera porque duplicaba la acción de la cabecera;
+  - el docente tiene las pestañas Activas, Borradores y Archivadas con su cantidad. El estudiante ve Activas y Archivadas sólo si tiene alguna archivada: la maqueta no le da pestañas, pero hoy puede consultar sus aulas archivadas;
+  - se conserva la búsqueda por nombre, materia o grupo (AU-13);
+  - las tarjetas siguen la maqueta, con portada, materia y grupo, temas dados, estudiantes o docente, y barra. Conservan el nombre accesible «Entrar al aula X» y la dirección de la 5a;
+  - los borradores son filas «Borrador · quedaste en el paso N, «paso»» con «Retomar» y eliminar a la vista. La maqueta lo esconde en un menú de «más opciones». Eliminar sigue pidiendo confirmación (especificación §3: la maqueta propone deshacer) y devuelve el foco a la pestaña Borradores. La maqueta dice «guardado ayer», pero el borrador no trae fecha en el contrato, así que no se muestra;
+  - se conserva el estado «Mostrando N de M aulas» para lectores de pantalla.
+- **Invitaciones** (`InvitacionesEnLinea.tsx`):
+  - cada invitación pendiente es una tarjeta con docente, materia, grupo y vencimiento;
+  - «Sumarme» la acepta. «Ahora no» sólo la oculta en esta visita: **no la rechaza**;
+  - un enlace `?invitacion=` sigue abriendo esa invitación en un diálogo, y sigue el aviso cuando ya no está pendiente.
+- **Ingreso con código** (`IngresoConCodigo.tsx`):
+  - conserva los dos pasos de la especificación §3 (ver el aula y después confirmar), ahora como «Buscar aula» y «Sumarme a esta aula»;
+  - el campo agrupa lo escrito como XXXX-XXXX (`agruparCodigo`). Es sólo presentación: un código anterior de 6 dígitos queda junto y la API sigue decidiendo;
+  - un error conserva lo escrito.
+- **Compartido:** el rótulo de `Pestanas` acepta contenido (para la cantidad). El borrado confirmado de un borrador quedó en una función de `ClassroomsApp` que usan el diálogo anterior y el nuevo.
+- **Pruebas que cambiaron de textos:**
+  - `p5-integration`, `p9-home-integration`, `p9-home-recovery-integration`, `p9-journey-helpers-current` y `p6-integration-helpers` usaban «Continuar creación», «Ver aula», «Aceptar y unirme», «Revisar invitación», las pestañas como botones o el reintento «Volver a intentar».
+  - `p5-integration` ya no necesita el `.first()` que agregó la 5a.
+
+### Decisiones abiertas que dejó la 5b.1
+
+- **Rechazar una invitación.** La especificación permite rechazarla, pero la colección anterior no lo ofrecía (`onDecline` no se llamaba). La maqueta usa «Ahora no» como rechazo con deshacer. Rechazar queda en el historial del docente y no se puede deshacer, así que «Ahora no» sólo la oculta. Falta decidir si se ofrece «Rechazar» y dónde.
+- **Mosaico «Crear aula» y «guardado ayer».** El mosaico se dejó afuera por duplicar la acción. «Guardado ayer» necesita la fecha del borrador en el contrato, lo que sería un cambio de contrato en su propia parte.
+
+### Verificación (TASK-003)
+
+- **Unitarias.** `rediseno-aulas-coleccion` 9/9 (antes 0 de 9, RED por falta de las piezas). `rediseno-access` se actualizó: `/mis-aulas` ya usa el rediseño y `/aulas/[id]/[[...seccion]]` todavía no. `p6-integration-controls` reintenta con «Reintentar».
+- **Suite rápida.** Se corrió completa y lo que quedó sin correr después de cada falla, en tres tramos: 2026, 1009 y 492 pasan, 0 fallan. Las dos fallas que encontró se corrigieron:
+  - `rediseno-access` esperaba `/mis-aulas` con el tema anterior;
+  - `rediseno-foundation` rechaza `outline: none` en la capa nueva, y la tarjeta lo tenía.
+- **Navegador, archivo por archivo con el build del candidato.**
+  - `rediseno-aulas-coleccion-browser` 7/7: docente y estudiante; 375, 1024 y 1440 px sin desborde; flechas en las pestañas; borrar con confirmación y foco devuelto; código agrupado, error que conserva lo escrito y dos pasos; «Ahora no» sin rechazar.
+  - `p5-integration` 13/13, `p9-home-integration` 13/13, `p9-home-recovery-integration` 6/6, `brujula-complete-browser` 1/1.
+  - `rediseno-aulas-rutas-browser` 7/7, `p6-wall` 7/7, `p6-library` 5/5, `p6-mobile-navigation` 1/1, `entry-glass` 7/7, `login-inicio` 6/6.
+  - `p7-authoring` 7/7, `p7-notifications` 5/5, `p7-consultation` 1/1, `p7-history` 5/5, `p7-participation` 5/5.
+  - `teacher-support-flow` 6/6, `teacher-support-sharing-flow` 6/6, `p8-progress` 7/7, `student-summary-scroll` 1/1.
+  - En la primera corrida fallaron `p5`, `p9-home-recovery` y `brujula-complete`: el nombre del aula había quedado sin encabezado (ahora es `h3`, como en la maqueta) y una prueba esperaba el menú anterior al salir del asistente. Se corrigieron y se volvieron a correr.
+- **Capturas** (fuera del repositorio): colección del docente en 1440, 1024 y 375 px, borradores, el estudiante en 375 px con el ingreso, y el asistente con el tema anterior dentro de la página migrada.
+- **Herramientas.** `tsc`, `lint:boundaries` (con react-hooks) y `docs:check` en verde.
+- **Tamaño.** Unas 450 líneas de autoría entre código, estilos y pruebas nuevas, más unas 60 de pruebas existentes que cambiaron de textos. Pasa un poco las 400: separar los estilos o la prueba de navegador dejaría una parte sin su verificación.
+
 ## Primer paso pendiente
 
-Parte 5b, colección e ingreso (TASK-003), con su propia autorización de commit por parte ya concedida en el corte. Incluye quitar el «Unirme con código» repetido de la colección sin aulas.
+Parte 5b.2 (TASK-005): retirar la colección anterior (`ClassroomCollectionHero`, `ClassroomCollection`, tarjetas, filtros y `PendingInvitations` si ya nada los usa), la rama vieja de `ClassroomsApp` y sus estilos, después de portar sus pruebas. Necesita su «sí» como cada parte.

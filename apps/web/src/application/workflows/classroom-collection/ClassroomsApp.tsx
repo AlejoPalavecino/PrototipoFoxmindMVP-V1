@@ -22,6 +22,7 @@ import { brujulaSearchDestination } from '../../../../../../src/core/domain/clas
 import { grantActivityResponse } from '../../../features/participation/index.ts';
 import { soltarPedido, type PedidoColeccion } from '../../navigation/pedido-coleccion.ts';
 import { aulaHref, rutaAula } from '../../navigation/aula-rutas.ts';
+import { ColeccionRediseno, type SesionRediseno } from './ColeccionRediseno.tsx';
 const Wizard = lazy(() =>
   import('../classroom-creation/ClassroomWizard.tsx').then((module) => ({ default: module.Wizard })),
 );
@@ -55,6 +56,7 @@ export function ClassroomsApp({
   requestedIntent,
   requestedSection,
   onSectionChange,
+  rediseno,
 }: {
   api: ClassroomClient;
   displayName: string;
@@ -77,6 +79,8 @@ export function ClassroomsApp({
   /** La pestaña de la dirección del aula y el aviso de cada cambio, para escribirla de vuelta. */
   requestedSection?: string;
   onSectionChange?: (tab: string, reemplazar: boolean) => void;
+  /** En una página migrada, la colección usa el rediseño y el asistente y el aula conservan el tema anterior adentro. */
+  rediseno?: SesionRediseno;
   navigationNotice?: string;
   navigationFeedback?: CollectionDeparture;
 }) {
@@ -137,7 +141,7 @@ export function ClassroomsApp({
     setWallTarget(null);
     setHomeTarget(null);
     setError('');
-    if ((requestedTarget || requestedHomeTarget || requestedNotification) && onNavigate) { onNavigate(next, departureNotice); return; }
+    if ((requestedTarget || requestedHomeTarget || requestedNotification || requestedSection) && onNavigate) { onNavigate(next, departureNotice); return; }
     void action(() => load());
   };
   const leaveView = () => showPresentation('classrooms');
@@ -201,8 +205,36 @@ export function ClassroomsApp({
     await load(undefined, joined ? undefined : 'invitations');
   }
 
+  function confirmarBorrado() {
+    if (deleting.current || !deletingDraft) return;
+    deleting.current = true; setBusy(true); setDeleteError('');
+    const item = deletingDraft;
+    void operations.deleteDraft(item.id, item.revision).then(async () => {
+      invalidate('drafts');
+      setData(current => ({ ...current, drafts: current.drafts?.filter(d => d.id !== item.id) }));
+      setDeletingDraft(null); setNoticeKind('success'); setNotice('Pendiente eliminado.');
+      await load(undefined, 'drafts');
+    }).catch(() => setDeleteError('No pudimos eliminar el borrador. Puede haber cambiado o ya estar creado. Cerrá este diálogo y actualizá la lista antes de volver a intentar.'))
+      .finally(() => { deleting.current = false; setBusy(false); });
+  }
+  const abrirIngreso = () => { setJoin(true); setJoinError(''); setPreview(null); };
+  const crearAula = () => void action(async () => { setDraft(await operations.createDraft()); });
+  const entrar = (id: string) => {
+    if (onEnterClassroom) { void action(async () => { await onEnterClassroom(id); }); return; }
+    setSharedCode(null); setClassroomId(id);
+  };
+  const estadoInicial = collectionState ?? navigationFeedback?.collectionState ?? 'active';
+
   if (accountRole !== 'teacher' && accountRole !== 'student') return <Notice error>No pudimos comprobar el rol de tu cuenta.</Notice>;
-  return (
+  if (rediseno && !draft && !classroomId) return <ColeccionRediseno sesion={rediseno} accountRole={accountRole} data={data} errors={collectionErrors}
+    onReload={part => void load(undefined, part)} error={error} onRetry={() => void action(() => load())}
+    aviso={notice || navigationNotice ? { texto: notice || navigationNotice!, tipo: notice ? noticeKind : navigationFeedback?.kind ?? 'info' } : undefined}
+    coleccion={{ key: `${collectionRevision}:${estadoInicial}`, initialState: estadoInicial, search, onSearch: setSearch, busy, onCreate: crearAula, onJoin: abrirIngreso,
+      onContinue: id => void action(async () => setDraft(await operations.getDraft(id))), onDelete: item => { setDeleteError(''); setDeletingDraft(item); }, onEnter: entrar }}
+    invitacion={{ requested: pendingInvitationId, onAccept: invitation => respondToInvitation(invitation, 'accept') }}
+    ingreso={{ abierto: join, code, onCode: setCode, preview, error: joinError, onSubmit: () => void enterCode(), onClose: () => setJoin(false) }}
+    borrado={{ borrador: deletingDraft, error: deleteError, onConfirm: confirmarBorrado, onCancel: () => setDeletingDraft(null) }} />;
+  const anterior = (
     <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application}${draft ? ' entry-wizard-reference entry-classrooms-reference collection-workspace-page' : !classroomId ? ' entry-classrooms-reference collection-workspace-page' : ' classroom-interior-reference'}`}>
       <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
       <AppNavbar avatarKey={avatarKey} logoHref="/inicio" displayName={displayName} accountEmail={accountEmail} accountRole={accountRole} search={searchContent}
@@ -315,18 +347,7 @@ export function ClassroomsApp({
         {deleteError ? <Notice error>{deleteError}</Notice> : null}
         <footer className="p5-form-footer">
           <button type="button" disabled={busy} onClick={() => setDeletingDraft(null)}>Cancelar</button>
-          <button type="button" className="danger" disabled={busy} onClick={() => {
-            if (deleting.current) return;
-            deleting.current = true; setBusy(true); setDeleteError('');
-            const item = deletingDraft;
-            void operations.deleteDraft(item.id, item.revision).then(async () => {
-              invalidate('drafts');
-              setData(current => ({ ...current, drafts: current.drafts?.filter(d => d.id !== item.id) }));
-              setDeletingDraft(null); setNoticeKind('success'); setNotice('Pendiente eliminado.');
-              await load(undefined, 'drafts');
-            }).catch(() => setDeleteError('No pudimos eliminar el borrador. Puede haber cambiado o ya estar creado. Cerrá este diálogo y actualizá la lista antes de volver a intentar.'))
-              .finally(() => { deleting.current = false; setBusy(false); });
-          }}>{busy ? 'Eliminando…' : 'Eliminar borrador'}</button>
+          <button type="button" className="danger" disabled={busy} onClick={confirmarBorrado}>{busy ? 'Eliminando…' : 'Eliminar borrador'}</button>
         </footer>
       </Dialog> : null}
       {join ? (
@@ -377,4 +398,6 @@ export function ClassroomsApp({
       ) : null}
     </div>
   );
+  // Dentro de una página migrada, el asistente y el aula conservan el tema anterior hasta su propia parte.
+  return rediseno ? <div id="foxmind-product" className="fm3d-theme">{anterior}</div> : anterior;
 }

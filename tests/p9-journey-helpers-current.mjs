@@ -34,7 +34,7 @@ export async function inviteExplicitly(world, actor = world.S) {
   const response = watchResponse(actor.page, r => r.request().method() === 'POST'
     && new URL(r.url()).pathname === `/api/v1/classrooms/invitations/${invitation.id}/accept`, 12000);
   try {
-    await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+    await selected.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click();
     const accepted = await response.value();
     assert.equal(accepted.status(), 200); await accepted.json();
     assert.equal(await membershipCount(), before + 1);

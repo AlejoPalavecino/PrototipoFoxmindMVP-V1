@@ -1,0 +1,73 @@
+/*
+ * Mis aulas con el rediseño (odd/tasks/rediseno-aulas.md, parte 5b.1): cabecera, pestañas, búsqueda, tarjetas, borradores,
+ * invitaciones y el ingreso con código. Sigue las reglas de la capa: todo empieza por .fmr, las clases llevan prefijo
+ * fmr- y sólo usa variables --fmr-*. Sin líneas de corte: las filas se separan con espacio.
+ */
+.fmr .fmr-coleccion-principal { display: flex; flex-direction: column; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-coleccion { display: flex; flex-direction: column; gap: 22px; }
+.fmr .fmr-coleccion-cabecera { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.fmr .fmr-coleccion-cabecera h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-coleccion-cabecera p { margin: 4px 0 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-coleccion-cabecera .fmr-btn svg { width: 18px; height: 18px; }
+.fmr .fmr-coleccion-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fmr .fmr-coleccion-crece { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-coleccion-crece strong { overflow-wrap: anywhere; }
+.fmr .fmr-coleccion-crece small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
+
+/* Avisos de la colección: van arriba y se leen sin moverse. */
+.fmr .fmr-coleccion-aviso { margin: 0; padding: 13px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-coleccion-aviso[data-tipo="success"] { background: var(--fmr-ok-suave); }
+
+/* Pestañas y búsqueda en un renglón; en pantallas angostas, una debajo de la otra. */
+.fmr .fmr-coleccion-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.fmr .fmr-coleccion-barra .fmr-pestanas { flex: 1 1 360px; max-width: 460px; }
+.fmr .fmr-coleccion-cuenta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; padding: 0 6px; border-radius: 11px;
+  background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 900; font-variant-numeric: tabular-nums; }
+.fmr .fmr-pestanas [aria-selected="true"] .fmr-coleccion-cuenta { background: var(--fmr-sol); color: var(--fmr-noche); }
+.fmr .fmr-coleccion-buscar { position: relative; flex: 1 1 260px; max-width: 360px; }
+.fmr .fmr-coleccion-buscar svg { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; color: var(--fmr-txt-3); transform: translateY(-50%); pointer-events: none; }
+.fmr .fmr-coleccion-buscar .fmr-entrada { padding-left: 42px; }
+
+/* Tarjetas de aula: portada arriba, datos abajo; la tarjeta entera es el enlace. */
+.fmr .fmr-coleccion-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+.fmr .fmr-aula-t { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); color: inherit; text-decoration: none;
+  box-shadow: var(--fmr-e1); transition: box-shadow .2s, transform .2s var(--fmr-suave); }
+.fmr .fmr-aula-t:hover { box-shadow: var(--fmr-e2); transform: translateY(-2px); }
+.fmr .fmr-aula-t img { width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; }
+.fmr .fmr-aula-t-cuerpo { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px 18px; }
+.fmr .fmr-aula-t-cuerpo small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-aula-t-cuerpo h3 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); line-height: 1.25; overflow-wrap: anywhere; }
+.fmr .fmr-aula-t-datos { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; margin-top: 12px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
+.fmr .fmr-aula-t-barra { display: block; height: 6px; margin-top: 6px; overflow: hidden; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido-2); }
+.fmr .fmr-aula-t-barra i { display: block; height: 100%; border-radius: inherit; background: var(--fmr-pino); }
+@media (prefers-reduced-motion: reduce) { .fmr .fmr-aula-t, .fmr .fmr-aula-t:hover { transform: none; transition: none; } }
+
+/* Borradores e invitaciones: renglones con su portada chica y las acciones a la vista. */
+.fmr .fmr-coleccion-borradores { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px; list-style: none; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-coleccion-borrador,
+.fmr .fmr-invitacion { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+.fmr .fmr-coleccion-borrador:hover { background: var(--fmr-hundido); }
+.fmr .fmr-coleccion-borrador > img,
+.fmr .fmr-invitacion > img,
+.fmr .fmr-vista-previa > img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.fmr .fmr-coleccion-icono { width: 40px; padding: 0; }
+.fmr .fmr-coleccion-icono svg { width: 18px; height: 18px; }
+.fmr .fmr-invitaciones { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-invitacion { padding: 16px 18px; background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-invitacion .fmr-btn { min-width: 112px; justify-content: center; }
+.fmr .fmr-invitacion-error { margin: 6px 0 0; color: var(--fmr-error); font-size: var(--fmr-t-sm); font-weight: 800; }
+
+/* Vista previa del aula antes de sumarse. */
+.fmr .fmr-vista-previa { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-vista-previa > img { width: 64px; height: 64px; }
+.fmr .fmr-vista-previa h3 { margin: 0; font-size: var(--fmr-t-lg); overflow-wrap: anywhere; }
+.fmr .fmr-coleccion-vacio { padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-btn-peligro { background: var(--fmr-error); border-color: var(--fmr-error); color: var(--fmr-sup); }
+.fmr .fmr-btn-peligro:hover { background: var(--fmr-error); filter: brightness(.94); }
+
+@media (max-width: 700px) {
+  .fmr .fmr-coleccion-cabecera { align-items: stretch; flex-direction: column; }
+  .fmr .fmr-coleccion-cabecera .fmr-btn { justify-content: center; }
+  .fmr .fmr-coleccion-barra .fmr-pestanas, .fmr .fmr-coleccion-buscar { flex-basis: 100%; max-width: none; }
+  .fmr .fmr-invitacion .fmr-btn { flex: 1 1 0; }
+}

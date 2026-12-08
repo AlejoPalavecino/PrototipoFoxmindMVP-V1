@@ -30,7 +30,7 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Verification:** tests/rediseno-aulas-rutas.test.mjs
 - **Acceptance:** `aulaHref` y la conversión de la dirección vieja cubren cada pestaña, ids inválidos, pestañas desconocidas y consultas con destino; `/mis-aulas?aula=` redirige del lado del servidor sin caché; `safeDestination` admite la dirección nueva sólo si su forma vieja es válida; en el navegador, cambiar de pestaña cambia la dirección sin perder lo escrito en el muro, atrás y recargar respetan la pestaña, un estudiante en `ajustes` ve el plan, y los enlaces del menú y de las tarjetas llevan a la dirección nueva.
 - **Scope:** ["tests/rediseno-aulas-rutas.test.mjs", "tests/rediseno-aulas-rutas-browser.test.mjs", "apps/web/src/application/navigation/aula-rutas.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/pages/aulas/[id]/[[...seccion]].tsx", "apps/web/pages/mis-aulas.tsx", "apps/web/src/screens/classrooms-screen.tsx", "apps/web/src/screens/home-screen.tsx", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/use-classroom-navigation.ts", "apps/web/src/application/navigation/account-navbar.tsx", "apps/web/src/application/navigation/menu-rediseno-datos.ts", "apps/web/src/application/navigation/pedido-coleccion.ts", "apps/web/src/features/classrooms/collection/ClassroomCollectionCard.tsx", "apps/web/src/features/home/inicio/TusAulas.tsx"]
-- **Evidence:** {"command": "node --test tests/rediseno-aulas-rutas.test.mjs; node scripts/run-complete-suite.mjs --group fast; navegador archivo por archivo", "result": "unitarias 7 de 7 (antes 0 de 7, RED); suite rapida 2774 pasan y el resto archivo por archivo en verde; navegador rediseno-aulas-rutas-browser 7/7 (con la falla puesta de requireAccount falla), p9-home 13/13, p7-authoring 7/7, p5 13/13, teacher-support 6/6 y 6/6, p6-wall 7/7, p6-plan 1/1, p6-library 5/5, login-inicio 6/6, brujula 1/1 y 1/1, p9-home-recovery 6/6; reverificado en TASK-002 tras sumar una prueba a rediseno-aulas-rutas: 8/8, suite rapida 3500 pasan, rediseno-aulas-rutas-browser 7/7", "candidate": "sha256:b7b0e474e0ae179b4be59052f0118b5700244abcfdadf1c679241bd815a25795"}
+- **Evidence:** {"command": "node --test tests/rediseno-aulas-rutas.test.mjs; node scripts/run-complete-suite.mjs --group fast; navegador archivo por archivo; reverificación de la 5b.1 (cambió classrooms-screen): suite rápida en tres tramos y navegador rediseno-aulas-rutas-browser, p9-home, p7-authoring, p5", "result": "unitarias 7 de 7 (antes 0 de 7, RED); suite rapida 2774 pasan y el resto archivo por archivo en verde; navegador rediseno-aulas-rutas-browser 7/7 (con la falla puesta de requireAccount falla), p9-home 13/13, p7-authoring 7/7, p5 13/13, teacher-support 6/6 y 6/6, p6-wall 7/7, p6-plan 1/1, p6-library 5/5, login-inicio 6/6, brujula 1/1 y 1/1, p9-home-recovery 6/6; reverificado en TASK-002 tras sumar una prueba a rediseno-aulas-rutas: 8/8, suite rapida 3500 pasan, rediseno-aulas-rutas-browser 7/7; con la 5b.1: suite rápida 2026+1009+492 pasan, 0 fallan; rutas 7/7, p9-home 13/13, p7-authoring 7/7, p5 13/13", "candidate": "sha256:f211ed4ca2f093d621e22e8d9719e9d6281337038812b5ae3e4d76a154140fbd"}
 - **Blocker:** none
 
 ### TASK-002 — Retiro de la página de archivos
@@ -45,14 +45,14 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Blocker:** none
 
 ### TASK-003 — Colección e ingreso
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-aulas-coleccion.test.mjs
-- **Acceptance:** se detalla al abrir la parte 5b; incluye que la colección sin aulas muestre una sola acción de unirse (hoy la cabecera y el estado vacío repiten «Unirme con código»).
-- **Scope:** ["tests/rediseno-aulas-coleccion.test.mjs"]
-- **Evidence:** pending
+- **Acceptance:** parte 5b.1. `/mis-aulas` usa el menú del rediseño. La cabecera dice «Mis aulas» con su resumen («N aulas activas · M estudiantes», «Estás en N aulas» o «Entrá con el código que te pasa tu docente») y una sola acción principal: «Crear aula» para el docente, «Ingresar con un código» para el estudiante; ningún estado vacío la repite. El docente tiene las pestañas Activas, Borradores y Archivadas con su cantidad; el estudiante ve Activas y Archivadas sólo si tiene alguna archivada. Se conserva la búsqueda por nombre, materia o grupo (AU-13), con «Limpiar búsqueda» cuando no hay resultados. Cada aula es una tarjeta «Entrar al aula X» con portada, materia y grupo, temas dados, estudiantes o docente y barra de avance. Cada borrador sin publicar es una fila «Borrador · quedaste en el paso N, «paso»» con «Retomar» y «Eliminar borrador X» a la vista; eliminar sigue pidiendo confirmación y devuelve el foco a la pestaña Borradores. El estudiante ve cada invitación pendiente en una tarjeta con su vencimiento, «Ahora no» (la oculta en esta visita, sin rechazarla) y «Sumarme» (la acepta). Un enlace `?invitacion=` abre esa invitación en un diálogo. El ingreso con código mantiene sus dos pasos (ver el aula y después confirmar): «Buscar aula» y «Sumarme a esta aula». El campo agrupa el código como XXXX-XXXX sin rechazar los códigos anteriores de 6 dígitos, y un error conserva lo escrito. El asistente y el aula abierta desde un aviso conservan el tema anterior dentro de la página migrada.
+- **Scope:** ["tests/rediseno-aulas-coleccion.test.mjs", "tests/rediseno-aulas-coleccion-browser.test.mjs"]
+- **Evidence:** {"command":"node --test tests/rediseno-aulas-coleccion.test.mjs (+ rediseno-access, rediseno-foundation); run-complete-suite --group fast en tres tramos; navegador por archivo (rediseno-aulas-coleccion-browser, p5, p9-home, p9-home-recovery, brujula-complete, p6/p7/p8 y apoyo docente); tsc; lint:boundaries; check-frontend-architecture; docs:check","result":"unitarias 32/32; suite rapida 2026+1009+492 pasan, 0 fallan; navegador todo en verde (coleccion 7/7, p5 13/13, p9-home 13/13, p9-home-recovery 6/6, brujula 1/1, resto en el registro); tsc, lint, arquitectura y docs sin errores","candidate":"sha256:a006195fc4cc1c91c23460914c570b02559db75f8c69cabba34d13b8607cc9e4"}
 - **Blocker:** none
 
 ### TASK-004 — Fijar en el muro
@@ -63,5 +63,16 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Verification:** tests/rediseno-aulas-fijar.test.mjs
 - **Acceptance:** se detalla al abrir su parte: sólo el docente fija, una publicación por aula, fijar otra desfija la anterior, con migración aditiva y respetando la revisión del aula.
 - **Scope:** ["tests/rediseno-aulas-fijar.test.mjs"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-005 — Retiro de la colección anterior
+- **State:** PLANNED
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-aulas-coleccion.test.mjs
+- **Acceptance:** parte 5b.2. Se retiran `ClassroomCollectionHero`, la colección, las tarjetas y los filtros anteriores, la rama de la colección vieja en `ClassroomsApp` y sus estilos, después de portar a las pruebas nuevas las reglas que hoy protegen `classroom-collection-workspace`, `classrooms-reference-controls`, `classroom-creation-four-steps` y `foxy-navigation`. Se conservan `collection-filter.ts`, las operaciones y los ganchos.
+- **Scope:** ["tests/rediseno-aulas-coleccion.test.mjs"]
 - **Evidence:** pending
 - **Blocker:** none

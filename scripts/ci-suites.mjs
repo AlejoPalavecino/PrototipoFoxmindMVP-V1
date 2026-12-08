@@ -189,6 +189,7 @@ export const suites = {
     'tests/p4-integration.test.mjs', 'tests/agenda-database.test.mjs',
     'tests/p6-wall-integration.test.mjs', 'tests/p7-authoring-integration.test.mjs',
     'tests/rediseno-aulas-rutas-browser.test.mjs',
+    'tests/rediseno-aulas-coleccion-browser.test.mjs',
     'tests/p8-grading-integration.test.mjs', 'tests/grading-ai-integration.test.mjs',
     'tests/audit-wall-database.test.mjs', 'tests/audit-notifications-database.test.mjs',
     'tests/audit-activity-ai-lock.test.mjs',

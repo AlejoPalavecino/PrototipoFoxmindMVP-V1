@@ -11,6 +11,7 @@ import { aulaHref, rutaAula } from '../application/navigation/aula-rutas.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
 import { verPedido } from '../application/navigation/pedido-coleccion.ts';
+import { usaRediseno } from '../application/shell/rediseno-routes.ts';
 
 const account = createAccountClient();
 let departureNotice: { userId: string; message: string; feedback?: CollectionDeparture } | undefined;
@@ -101,6 +102,7 @@ export function ClassroomsScreen() {
         displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={id => router.push(aulaHref(id))}
         requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
+        rediseno={usaRediseno(router.pathname) ? { user, onCerrarSesion: () => void logout(), cerrando: busy } : undefined}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;
           const pending = { userId: user.id, message, feedback: {kind:'success' as const, collectionState:'active' as const} };

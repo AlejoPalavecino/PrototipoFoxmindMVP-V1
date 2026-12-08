@@ -13,7 +13,7 @@ export function Marca({ radio = false, children, ...input }: { radio?: boolean; 
   );
 }
 
-export type Pestana = { id: string; label: string };
+export type Pestana = { id: string; label: ReactNode };
 
 /** Pestañas con activación automática: las flechas, Inicio y Fin mueven el foco y eligen. Sólo la activa recibe el Tab. */
 export function Pestanas({ id, label, tabs, value, onChange }: { id: string; label: string; tabs: readonly Pestana[]; value: string; onChange: (id: string) => void }) {

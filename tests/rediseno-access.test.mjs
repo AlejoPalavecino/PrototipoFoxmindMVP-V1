@@ -23,9 +23,9 @@ const names = html => [...html.matchAll(/<input[^>]* name="([^"]+)"/g)].map(matc
 
 test('armazón: las rutas de acceso salen del tema anterior y el resto de la app no cambia', () => {
   const shell = pathname => render(loadTsModule('apps/web/src/application/shell/ApplicationShell.tsx', { stubs: router(pathname) }).ApplicationShell, { children: 'x' });
-  // Notificaciones (corte 3) e Inicio (corte 4) ya adoptaron el menú nuevo.
-  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio']) assert.equal(shell(path), '<div class="fmr">x</div>', path);
-  for (const path of ['/profile', '/settings', '/mis-aulas', '/mis-aulas/[classroomId]'])
+  // Notificaciones (corte 3), Inicio (corte 4) y Mis aulas (corte 5, parte 5b.1) ya adoptaron el menú nuevo.
+  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio', '/mis-aulas']) assert.equal(shell(path), '<div class="fmr">x</div>', path);
+  for (const path of ['/profile', '/settings', '/aulas/[id]/[[...seccion]]'])
     assert.equal(shell(path), '<div id="foxmind-product" class="fm3d-theme">x</div>', path);
 });
 

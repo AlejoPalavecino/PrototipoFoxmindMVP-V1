@@ -6,6 +6,9 @@ export { filterClassroomCards, type ClassroomFilterOptions, type ClassroomFilter
 export { ClassroomLoading, ResourceNotice } from './workspace/ResourceNotice.tsx';
 export { ClassroomCollection } from './collection/ClassroomCollection.tsx';
 export { ClassroomCollectionHero } from './collection/ClassroomCollectionHero.tsx';
+export { ColeccionAulas } from './collection/ColeccionAulas.tsx';
+export { InvitacionesEnLinea } from './enrollment/InvitacionesEnLinea.tsx';
+export { IngresoConCodigo } from './enrollment/IngresoConCodigo.tsx';
 export { ClassroomHeader } from './workspace/ClassroomHeader.tsx';
 export { ClassroomNavigation, classroomSections } from './workspace/ClassroomNavigation.tsx';
 export { ClassroomSettings } from './settings/ClassroomSettings.tsx';

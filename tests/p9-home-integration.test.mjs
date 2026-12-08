@@ -342,9 +342,9 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await empty.unroute('**/api/v1/home?*', hold);
         assert.equal(await empty.getByRole('button', { name: /Crear.*aula/ }).count(), 0);
         await empty.locator('.fmr-inicio-banda').getByRole('button', { name: 'Ingresar con un código', exact: true }).click();
-        await empty.getByRole('dialog', { name: 'Un nuevo lugar para aprender', exact: true }).getByLabel('Código del aula').waitFor();
-        await empty.getByRole('dialog', { name: 'Un nuevo lugar para aprender', exact: true })
-          .getByRole('button', { name: 'Cerrar diálogo', exact: true }).click();
+        await empty.getByRole('dialog', { name: 'Ingresar a un aula', exact: true }).getByLabel('Código del aula').waitFor();
+        await empty.getByRole('dialog', { name: 'Ingresar a un aula', exact: true })
+          .getByRole('button', { name: 'Cerrar', exact: true }).click();
         assert.equal((await api(empty, 'GET', '/classrooms')).status, 200);
       });
 
@@ -560,9 +560,8 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         }
         assert.equal(admittedSession.status(), 200, `Archive collection requires an admitted session before its controls can mount: ${JSON.stringify({ path: new URL(admittedSession.url()).pathname, retryAfter: admittedSession.headers()['retry-after'] ?? null, admission: admissionSnapshot() })}`);
         await peer.getByRole('heading', { name: 'Mis aulas', exact: true }).waitFor();
-        await peer.getByRole('button', { name: /^Archivadas/ }).click();
-        const archived = peer.locator('.class-card')
-          .filter({ has: peer.getByRole('heading', { name: 'P9 Teaching A', exact: true }) });
+        await peer.getByRole('tab', { name: /^Archivadas/ }).click();
+        const archived = peer.getByRole('link', { name: /^Entrar al aula P9 Teaching A( · |$)/ });
         assert.equal(await archived.getAttribute('href'), `/aulas/${roomA.id}/plan`);
         await archived.getByText(/Archivada/).waitFor();
         await rejectSame(runtime.db, () => api(peer, 'POST', `/classrooms/notifications/${notification.id}/open`, {}), 403);
@@ -581,7 +580,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         assert.ok(!(await api(peer, 'GET', '/classrooms')).body.study.some(item => item.id === roomB.id),
           'Opening an invitation is not enrollment');
         const accepted = peer.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invited.body.id}/accept`);
-        await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
+        await selected.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click(); assert.equal((await accepted).status(), 200);
         await openHome(peer, runtime.origin, 'student');
         await roomCard(peer, 'P9 Studying B').waitFor();
       });
@@ -712,7 +711,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
           const waits = await Promise.all(limited.map(response => limitedReadSeconds(response, new URL(response.url()).pathname)));
           for (const [index, response] of responses.entries()) if (response.status() === 429) {
             const label = ['tus aulas', 'tus borradores', 'tus invitaciones'][index];
-            await page.locator('.parity-catalog').getByRole('alert').filter({ hasText: `No pudimos cargar ${label}.` }).waitFor();
+            await page.locator('.fmr-coleccion-principal').getByRole('alert').filter({ hasText: `No pudimos cargar ${label}.` }).waitFor();
           }
           const longest = waits.indexOf(Math.max(...waits));
           await waitReadCooldown(limited[longest], new URL(limited[longest].url()).pathname);
@@ -721,16 +720,16 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
             if (response.status() !== 429) continue;
             const retry = waitRead(page, listPaths[index]);
             const label = ['tus aulas', 'tus borradores', 'tus invitaciones'][index];
-            const alert = page.locator('.parity-catalog').getByRole('alert').filter({ hasText: `No pudimos cargar ${label}.` });
-            await alert.getByRole('button', { name: 'Volver a intentar', exact: true }).click();
+            const alert = page.locator('.fmr-coleccion-principal').getByRole('alert').filter({ hasText: `No pudimos cargar ${label}.` });
+            await alert.getByRole('button', { name: 'Reintentar', exact: true }).click();
             settled[index] = await retry;
             assert.equal(settled[index].status(), 200, `Retry for ${label}`);
             await alert.waitFor({ state: 'hidden' });
           }
           await completedListBodies(settled);
         } else await completedListBodies(responses);
-        await page.getByRole('button', { name: /^Borradores/ }).click();
-        await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Only my private draft', exact: true }) }).getByRole('button', { name: 'Continuar creación', exact: true }).click();
+        await page.getByRole('tab', { name: /^Borradores/ }).click();
+        await page.locator('.fmr-coleccion-borrador').filter({ hasText: 'Only my private draft' }).getByRole('button', { name: 'Retomar', exact: true }).click();
         const draftWizard = page.getByRole('dialog', { name: 'Crear un aula', exact: true });
         await draftWizard.getByRole('textbox', { name: 'Nombre del aula', exact: true }).waitFor();
         assert.equal(await draftWizard.getByRole('textbox', { name: 'Nombre del aula', exact: true }).inputValue(), 'Only my private draft');
