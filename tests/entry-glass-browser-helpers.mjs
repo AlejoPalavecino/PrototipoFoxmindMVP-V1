@@ -1,5 +1,24 @@
+// Menú del rediseño (corte 3): barra lateral por encima de 1000 px; por debajo, «Abrir menú» abre un diálogo.
+// Convive con el menú anterior hasta que todas las pantallas migren.
+const shells = 'aside.fmr-nav, header.fmr-tapa, header.fm3d-shell';
+async function redesignNavigation(page) {
+  const side = page.locator('aside.fmr-nav nav.fmr-nav-principal');
+  if (await side.isVisible()) return side;
+  const dialog = page.locator('dialog.fmr-nav-movil');
+  if (!await dialog.isVisible()) {
+    const open = page.locator('header.fmr-tapa').getByRole('button', { name: 'Abrir menú', exact: true });
+    if (!await open.isVisible()) return null;
+    await open.press('Enter');
+    await dialog.waitFor();
+  }
+  return dialog.getByRole('navigation', { name: 'Navegación principal', exact: true });
+}
+
 /** Exercise whichever real responsive navigation is currently visible. */
 export async function visibleNavigation(page) {
+  await page.locator(shells).first().waitFor();
+  const redesign = await redesignNavigation(page);
+  if (redesign) return redesign;
   const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
   const desktop = page.locator('header.fm3d-shell > nav.fm3d-shell-nav');
   if (await desktop.isVisible()) {
@@ -18,6 +37,11 @@ export async function navigationLink(page, label) {
   return (await visibleNavigation(page)).getByRole('link', { name: label, exact: true });
 }
 export async function profileAction(page) {
+  await page.locator(shells).first().waitFor();
+  if (await page.locator('aside.fmr-nav, header.fmr-tapa').first().isVisible()) {
+    await redesignNavigation(page);
+    return page.locator('aside.fmr-nav a.fmr-nav-yo, dialog.fmr-nav-movil a.fmr-nav-yo').first();
+  }
   const avatar = page.locator('header.fm3d-shell a.fm3d-shell-avatar');
   if (await avatar.isVisible()) return avatar;
   const profile = page.locator('header.fm3d-shell > .fm3d-shell-account > a[href="/profile"]');

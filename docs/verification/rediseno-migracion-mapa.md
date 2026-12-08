@@ -21,6 +21,7 @@ El usuario respondió estas decisiones después de aprobar el mapa. Prevalecen s
 | Corte 1 · Cimientos | **Autorizado,** con pull request por parte. No cambia ninguna pantalla existente |
 | AR-1 a AR-4 · Armazón (corte 3) | **Sin Ayuda** en el menú nuevo; **todas las aulas** en «Tus aulas», con desplazamiento; **Notificaciones como ítem** con contador; se estrena en Notificaciones. El quiebre sigue en 1000 px, como la especificación |
 | AR-5 y AR-6 (corte 3, por las reglas de arriba) | La búsqueda usa la consulta vigente: sumar estudiantes y carpetas cambia el contrato y va aparte. El aviso del 80 % se recuerda en el navegador |
+| IN-2, IN-3 y borrador (corte 4) | **Se muestra «Devoluciones nuevas»** en Inicio del estudiante y se actualiza la especificación; **«Seguí donde dejaste» entra en el corte 4** con un módulo `study` nuevo en `/home`, sólo estudiante y sin IA, en su propia parte; la tarjeta del pendiente **no muestra la cantidad de archivos** del borrador. «Seguí donde dejaste» dice **cuántas preguntas practicó, sin aciertos** (D2), y propone **el tema de la sugerencia de Foxy** (D2). IN-1, IN-4 y el orden de Entregas y Consultas se conservan |
 
 Siguen abiertas todas las demás decisiones de las partes 4.2 y 4.3, entre ellas DO-1 (motor del PDF), que se pregunta antes del corte de documentos.
 
@@ -78,6 +79,7 @@ La maqueta no se tocó. Estos puntos son errores de texto o contradicciones inte
 | `js/aula.js:200-221` | Análisis de escritura figura como «pronto» | La capacidad ya existe (`POST …/support/writing`) |
 | `README.md:83` contra `js/estudio.js:76` | El README y el código se contradicen sobre si Practicar tiene hoja en papel | Hay que elegir una |
 | `js/asistente.js` (alfabeto del código) | Incluye la letra U | El dominio la excluye |
+| `css/base.css:36` (`--linea-fuerte: #CDBBA5`) | Borde de campos, casillas, desplegables y tarjetas con 1,87:1 sobre blanco | Un borde de control necesita 3:1 (WCAG 1.4.11). La aplicación usa `#8F7A62` desde el corte 4a; lo detectó `entry-glass-browser` |
 
 ## 1. Pantallas
 

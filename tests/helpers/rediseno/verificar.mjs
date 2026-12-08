@@ -365,7 +365,8 @@ try {
   await page.goto(`${url}armazon?rol=student`, { waitUntil: 'networkidle' });
   check('armazón: a 375 px el aviso del saldo llega con el menú cerrado', await page.locator('.fmr-aviso', { hasText: 'Ya usaste el 82 %' }).count() === 1);
   await tapa.click(); await movil.waitFor();
-  check('armazón: con el menú abierto el aviso se dibuja adentro', await movil.locator('.fmr-aviso').count() === 1);
+  // El aviso se muda al menú en el efecto que sigue a abrirlo: se espera, sin contar antes de tiempo.
+  check('armazón: con el menú abierto el aviso se dibuja adentro', await movil.locator('.fmr-aviso').waitFor({ timeout: 3000 }).then(() => true, () => false));
   check('armazón: el menú de estudiante tiene Mi estudio y no Foxy AI', (await movil.locator('.fmr-nav-item .fmr-nav-txt').allTextContents()).join('|') === 'Inicio|Mis aulas|Mi estudio|Agenda|Notificaciones');
   await page.keyboard.press('Escape');
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));

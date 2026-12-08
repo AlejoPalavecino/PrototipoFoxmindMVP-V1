@@ -105,16 +105,17 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
         await page.screenshot({ path: join(scratch, `${role}-${width}.png`), fullPage: true, animations: 'disabled' });
       }
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-      const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
-      await drawer.getByRole('button', { name: /Buscar en FoxMind/ }).click();
+      // Inicio usa el menú del rediseño (corte 4): en el celular se abre en un diálogo y la búsqueda es una paleta.
+      await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+      const drawer = page.getByRole('dialog', { name: 'Menú', exact: true });
+      await drawer.getByRole('button', { name: 'Buscar en FoxMind', exact: true }).click();
       const search = page.getByRole('dialog', { name: 'Buscar en FoxMind', exact: true });
-      await search.getByRole('searchbox').fill('configuracion');
-      await search.getByRole('link', { name: /Configuración/ }).waitFor();
+      await search.getByRole('combobox', { name: 'Buscar en FoxMind', exact: true }).fill('perfil');
+      await search.getByRole('option', { name: /Mi perfil/ }).waitFor();
       await page.keyboard.press('Escape'); await search.waitFor({ state: 'hidden' });
       assert.equal(await drawer.isVisible(), true);
       await page.keyboard.press('Escape'); await drawer.waitFor({ state: 'hidden' });
-      assert.equal(await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).evaluate(el => el === document.activeElement), true);
+      assert.equal(await page.getByRole('button', { name: 'Abrir menú', exact: true }).evaluate(el => el === document.activeElement), true);
       const inboxResponse = () => page.waitForResponse(response =>
         new URL(response.url()).pathname === '/api/v1/classrooms/notifications/page' && response.request().method() === 'GET');
       let inbox = inboxResponse();

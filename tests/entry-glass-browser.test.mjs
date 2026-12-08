@@ -17,7 +17,7 @@ const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
 function contrast(first, second) { const a = luminance(rgb(first)), b = luminance(rgb(second)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
 async function fit(page, width) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Page overflow at${width}`);
-  const boxes = await page.locator('.fmr-acceso-caja, header.fm3d-shell').evaluate(element => {
+  const boxes = await page.locator('.fmr-acceso-caja, header.fm3d-shell, aside.fmr-nav, header.fmr-tapa').evaluate(element => {
     const header = element.getBoundingClientRect();
     return { width: header.width, left: header.left, right: header.right, height: header.height };
   });

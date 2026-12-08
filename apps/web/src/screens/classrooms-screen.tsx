@@ -10,6 +10,7 @@ import { authHref, safeDestination, classroomHomeDestination, classroomHomeHref 
 import { createWebAgendaClient } from '../application/clients/agenda-client';
 import { createWebHomeClient } from '../application/clients/home-client.ts';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
+import { verPedido } from '../application/navigation/pedido-coleccion.ts';
 
 const account = createAccountClient();
 let departureNotice: { userId: string; message: string; feedback?: CollectionDeparture } | undefined;
@@ -94,7 +95,7 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
         } : undefined}
         onOpenHomeTarget={value => router.push(classroomHomeHref(value))}
         onSelectNotification={id => router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)}
-        requestedHomeTarget={homeTarget ?? undefined}
+        requestedHomeTarget={homeTarget ?? undefined} requestedIntent={verPedido(user.id, destination)}
         requestedNotification={destination.startsWith('/mis-aulas?notificacion=') ? destination.split('=')[1] : undefined}
         initialPresentation={initialPresentation} navigationNotice={navigationNotice} navigationFeedback={navigationFeedback} onNavigate={(presentation, message, feedback) => {
           const pending = message ? { userId: user.id, message, feedback } : undefined;

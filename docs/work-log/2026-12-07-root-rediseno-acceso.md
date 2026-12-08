@@ -92,6 +92,8 @@ Rama `claude/rediseno-acceso-pantallas`, apilada sobre la 2a. Tarea TASK-002 de 
 - `npm run lint:boundaries` sigue sin correr acá; ESLint queda para el trabajo `verify` del pull request.
 - Sólo Chromium, sin lector de pantalla.
 
+- **Detectado después, en el corte 4a (2026-12-07):** con Docker arriba, `entry-glass-browser` falló porque el borde del campo de correo tenía 1,87:1 sobre blanco (`--fmr-linea-fuerte: #CDBBA5`, tomado de la maqueta); un borde de control necesita 3:1. Por decisión del usuario se corrigió en la parte 4a, no en esta rama: la variable pasa a `#8F7A62` y `tests/rediseno-foundation.test.mjs` lo exige sobre los cuatro fondos claros. Ver [el registro del corte 4](2026-12-07-root-rediseno-inicio.md).
+
 ### Límites
 
 Implementado y verificado localmente; no integrado ni desplegado.
@@ -133,6 +135,8 @@ Rama `claude/rediseno-acceso-recuperacion`, apilada sobre la 2b. El usuario resp
 
 - Primera corrida en navegador: 47 de 50. Las tres fallas eran del recorrido: buscaba un id que el botón no tiene y esperaba el foco en el correo al abrir. Además, a 375 px las acciones del diálogo quedaban desparejas; se apilaron.
 - Los recorridos con base y correo propios (`p3-browser`, `p4`, `entry-glass-browser`) se actualizaron pero no se corrieron: Docker no está levantado. `lint:boundaries` (ESLint) queda para CI. Sólo Chromium, sin lector de pantalla.
+
+- **Detectado después, en el corte 4a (2026-12-07):** con Docker arriba, `entry-glass-browser` falló porque el borde del campo de correo tenía 1,87:1 sobre blanco (`--fmr-linea-fuerte: #CDBBA5`, tomado de la maqueta); un borde de control necesita 3:1. Por decisión del usuario se corrigió en la parte 4a, no en esta rama: la variable pasa a `#8F7A62` y `tests/rediseno-foundation.test.mjs` lo exige sobre los cuatro fondos claros. Ver [el registro del corte 4](2026-12-07-root-rediseno-inicio.md).
 
 ### Límites
 

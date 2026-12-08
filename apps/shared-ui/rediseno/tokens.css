@@ -31,7 +31,7 @@
   --fmr-hundido: #F6ECDF;
   --fmr-hundido-2: #EFE2D2;
   --fmr-linea: #E6D9C8;
-  --fmr-linea-fuerte: #CDBBA5;
+  --fmr-linea-fuerte: #8F7A62; /* La maqueta usa #CDBBA5 (1,87:1 sobre blanco); los bordes de controles necesitan 3:1. */
   --fmr-txt: var(--fmr-noche);
   --fmr-txt-2: #4D5868;
   --fmr-txt-3: #68707C;

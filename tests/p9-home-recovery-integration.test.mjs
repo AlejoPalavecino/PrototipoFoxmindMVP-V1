@@ -195,7 +195,8 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         } finally { page.off('request', captureNotification); }
         const reopened = page.waitForResponse(response => new URL(response.url()).pathname === newsPath && response.request().method() === 'GET');
         void reopened.catch(() => {});
-        await page.locator('header.fm3d-shell .fm-brujula-nav-notices a[href="/notificaciones"]').press('Enter');
+        // Inicio usa el menú del rediseño: Notificaciones es un ítem con su contador.
+        await (await visibleNavigation(page)).getByRole('link', { name: /^Notificaciones/ }).press('Enter');
         await page.waitForURL('**/notificaciones');
         const reopenedPage = await successfulJson(await reopened, 'notifications reopen');
         assert.ok(reopenedPage.items.some(item => item.classroomId === room.id), 'Reopened page contains the actual classroom notification');

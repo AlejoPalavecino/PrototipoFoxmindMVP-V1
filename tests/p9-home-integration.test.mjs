@@ -119,9 +119,11 @@ async function openNotifications(page) {
   const desktop = page.locator('header.fm3d-shell .fm-brujula-nav-notices a[href="/notificaciones"]');
   let link = desktop;
   if (!await desktop.isVisible()) {
-    await visibleNavigation(page);
-    link = page.getByRole('dialog', { name: 'Menú de navegación', exact: true })
-      .getByRole('link', { name: /^Notificaciones/ });
+    const navigation = await visibleNavigation(page);
+    // En el menú del rediseño Notificaciones es un ítem más; en el anterior vive en el cajón.
+    link = await page.locator('aside.fmr-nav, dialog.fmr-nav-movil').count()
+      ? navigation.getByRole('link', { name: /^Notificaciones/ })
+      : page.getByRole('dialog', { name: 'Menú de navegación', exact: true }).getByRole('link', { name: /^Notificaciones/ });
   }
   const pending = waitRead(page, '/api/v1/classrooms/notifications/page');
   await link.press('Enter');
@@ -681,9 +683,9 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
           assert.equal(await (await navigationLink(current, 'Mis aulas')).evaluate(element => document.activeElement === element), true);
           if (width === 320) {
             await openNotifications(current);
-            const menu = current.getByRole('button', { name: 'Abrir menú de navegación', exact: true });
+            const menu = current.getByRole('button', { name: 'Abrir menú', exact: true });
             await menu.press('Enter');
-            const drawer = current.getByRole('dialog', { name: 'Menú de navegación', exact: true });
+            const drawer = current.getByRole('dialog', { name: 'Menú', exact: true });
             await drawer.waitFor();
             await current.keyboard.press('Escape');
             await drawer.waitFor({ state: 'hidden' });

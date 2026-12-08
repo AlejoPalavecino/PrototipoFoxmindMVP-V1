@@ -24,6 +24,7 @@ import { AiQuotaIndicator } from '../../navigation/ai-quota-indicator.tsx';
 import { createBrujulaSearchClient } from '../../../../../shared-ui/brujula-search-client.ts';
 import { brujulaSearchDestination } from '../../../../../../src/core/domain/classrooms/brujula-search.ts';
 import { grantActivityResponse } from '../../../features/participation/index.ts';
+import { soltarPedido, type PedidoColeccion } from '../../navigation/pedido-coleccion.ts';
 const Wizard = lazy(() =>
   import('../classroom-creation/ClassroomWizard.tsx').then((module) => ({ default: module.Wizard })),
 );
@@ -56,6 +57,7 @@ export function ClassroomsApp({
   onOpenHomeTarget,
   onSelectNotification,
   requestedHomeTarget,
+  requestedIntent,
 }: {
   api: ClassroomClient;
   displayName: string;
@@ -74,11 +76,14 @@ export function ClassroomsApp({
   onOpenHomeTarget?: (target: Exclude<HomeTarget, { kind: 'private-event' }>) => Promise<unknown>;
   onSelectNotification?: (id: string) => Promise<unknown>;
   requestedHomeTarget?: Exclude<HomeTarget, { kind: 'private-event' }>;
+  /** Lo que pidió Inicio al navegar hasta acá; vale sólo para el primer dibujo. */
+  requestedIntent?: PedidoColeccion;
   requestedTarget?: { classroomId: string; activityId: string | null };
   navigationNotice?: string;
   navigationFeedback?: CollectionDeparture;
 }) {
-  const [activitiesRoom,setActivitiesRoom]=useState<string|null>(null);
+  const [activitiesRoom,setActivitiesRoom]=useState<string|null>(requestedIntent?.kind==='activities'?requestedIntent.classroomId:null);
+  useEffect(() => { if (requestedIntent) soltarPedido(requestedIntent); }, [requestedIntent]);
   const [presentation, setPresentation] = useState(initialPresentation);
   const [resolvedInvitation, setResolvedInvitation] = useState<string>();
   const [collectionRevision, setCollectionRevision] = useState(0);
@@ -96,7 +101,7 @@ export function ClassroomsApp({
     [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false),
     [search, setSearch] = useState(''),
-    [draft, setDraft] = useState<Draft | null>(null),
+    [draft, setDraft] = useState<Draft | null>(requestedIntent?.kind === 'draft' ? requestedIntent.draft : null),
     [classroomId, setClassroomId] = useState<string | null>(requestedHomeTarget?.classroomId ?? null);
   const [deletingDraft, setDeletingDraft] = useState<Draft | null>(null), [deleteError, setDeleteError] = useState('');
   const deleting = useRef(false);
@@ -112,7 +117,7 @@ export function ClassroomsApp({
     setCollectionRevision(value => value + 1);
     refreshNotifications();
     await load();
-  });
+  }, requestedIntent?.kind === 'join');
   useEffect(() => {
     const controller = new AbortController();
     const homeOnly = initialPresentation === 'home' && !requestedTarget && !requestedHomeTarget;

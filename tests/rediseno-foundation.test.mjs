@@ -86,6 +86,9 @@ test('rediseño: los textos y los estados se leen sobre blanco y sobre crema', (
     for (const name of ['--fmr-brasa', '--fmr-txt-2', '--fmr-txt-3', '--fmr-aviso', '--fmr-error', '--fmr-pino', '--fmr-lago', '--fmr-noche'])
       assert.ok(contrast(hex(name), surface) >= 4.5, `${name} sobre ${surface}: ${contrast(hex(name), surface).toFixed(2)}`);
   }
+  // Borde de campos, casillas, desplegables y tarjetas: un componente se distingue con 3:1 (WCAG 1.4.11).
+  for (const surface of ['#ffffff', hex('--fmr-crema'), hex('--fmr-hundido'), hex('--fmr-hundido-2')])
+    assert.ok(contrast(hex('--fmr-linea-fuerte'), surface) >= 3, `borde de controles sobre ${surface}: ${contrast(hex('--fmr-linea-fuerte'), surface).toFixed(2)}`);
   assert.ok(contrast('#ffffff', hex('--fmr-brasa')) >= 4.5, 'texto blanco sobre el botón primario');
   assert.ok(contrast(hex('--fmr-crema'), hex('--fmr-lago')) >= 4.5, 'texto crema sobre el menú');
 });

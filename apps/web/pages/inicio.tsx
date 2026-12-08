@@ -1,3 +1,3 @@
-import { HomeScreen } from '../src/screens/home-screen';
+import { InicioScreen } from '../src/screens/home-screen';
 
-export default function HomePage() { return <HomeScreen />; }
+export default function HomePage() { return <InicioScreen />; }
