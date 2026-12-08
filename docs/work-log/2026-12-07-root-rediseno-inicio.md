@@ -90,7 +90,56 @@ Rama `claude/rediseno-inicio-estudio`, apilada sobre la 4a. Tarea TASK-002. No c
 
 Implementado y verificado localmente; no integrado ni desplegado. Sin pantalla, así que no hay recorrido de navegador en esta parte.
 
+Publicada como [pull request #49](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/pull/49), sobre la 4a.
+
+## Parte 4c.1 · Piezas del Inicio docente
+
+Rama `claude/rediseno-inicio-docente-piezas`, apilada sobre la 4b. Tarea TASK-003.
+
+La 4c pasaba de las 400 líneas, y `p9-home-integration` mide la geometría del Inicio docente anterior. Se parte en tres, como el corte 3: piezas con su galería (4c.1), semáforo y «Hoy» (4c.2) y el montaje en `/inicio` con las pruebas de navegador adaptadas (4c.3). Partir la pantalla montada en mitades dejaría una página con dos temas que no puede pasar los tres anchos. El tablero suma TASK-005 y TASK-006.
+
+### Qué se hizo
+
+- `apps/web/src/features/home/inicio/banda-docente.ts` arma el texto de la banda sólo con el contrato de Inicio:
+  - cuántas entregas esperan devolución (`totals.needsReview`, o el total del módulo);
+  - el grupo, sólo si todas las entregas visibles son de la misma aula y no hay más páginas;
+  - la fecha de la más antigua y la clase de hoy (categoría `CLASS`, que empieza hoy en la zona de la cuenta);
+  - «Estás al día» sólo con Entregas listo y vacío; con Entregas en error o sin total, un texto neutro sin cero y sin «Corregir entregas».
+  Primera vez, sólo aulas archivadas y docente sin aulas propias tienen su banda. «Crear actividad» se ofrece sólo con aulas propias; si no, «Crear aula».
+- Piezas en la misma carpeta:
+  - `InicioBanda`: escena de la maqueta, Foxy decorativo, acciones como botones y Foxy AI como enlace;
+  - `PorAcompanar`: las pestañas del rediseño con contador o «—», entregas agrupadas por actividad con «Revisar {estudiante}» hacia el intento, consultas, vacíos y reintento por módulo, sin control de orden;
+  - `TusAulas`: hasta tres aulas activas con avance del plan, estudiantes si se conocen y «Ver todas».
+  Todavía no se montan en `/inicio`: el Inicio vigente no cambia.
+- Diferencias con la maqueta por las reglas vigentes:
+  - «Tus aulas» es una muestra de tres, no la lista entera;
+  - «Crear actividad» no salta a la primera aula: avisa a la pantalla, que en la 4c.3 abre el selector que confirma el aula;
+  - cada entrega tiene su botón, porque la vista previa abre el intento correspondiente.
+- `inicio-docente-1200.webp` se copió sin cambios de la maqueta a `apps/web/public/rediseno/` y se registró en `rediseñoEscenas`. La prueba compara los dos archivos byte por byte.
+- Estilos en `apps/web/src/features/home/styles/rediseno/inicio.css`, cargado desde `product.css` y sujeto a las reglas de la capa. Las filas se separan con espacio, sin rayas.
+- Dos ajustes salieron de mirar la galería:
+  - la barra de pestañas compartida no toma ancho de su contenido (`contain: inline-size`) y en la cabecera quedaba casi en cero;
+  - a 375 px el borde de la escena cortaba el texto de la banda, así que en el celular la escena ocupa sólo la franja de abajo.
+- Galería: `tests/helpers/rediseno/inicio-galeria.tsx`, copiada como `/inicio` por el arnés, con los estados normal, error, «al día» y primera vez.
+
+### Verificación
+
+- `tests/rediseno-inicio-docente.test.mjs`: 0 de 9 antes de implementar, porque las piezas no existían; 9 de 9 después. Está registrada en el inventario y en la ruta `fast`.
+- `tests/rediseno-foundation.test.mjs` y `tests/rediseno-access.test.mjs`: 23 de 23. La primera corrida falló porque la hoja nueva apagaba el contorno de foco; se quitó esa regla.
+- Galería en navegador (`node tests/helpers/rediseno/verificar.mjs`): 154 de 154. Las de Inicio cubren:
+  - a 375, 1024 y 1440 px: sin desborde, Foxy sin tapar texto ni acciones, pestañas con su ancho dentro de la tarjeta;
+  - a 375 px: columnas apiladas y escena debajo de las acciones;
+  - teclado: Enter en las acciones, flechas entre pestañas y aro de foco visible;
+  - destinos de cada fila;
+  - Entregas caído: sin «al día», contador «—» y reintento por módulo;
+  - primera vez.
+- `lint:boundaries` (ESLint, límites, interpolación SQL y propiedad del frontend), tipos de la web, `complexity-guard` y `docs:check`: sin observaciones.
+
+### Límites
+
+Implementado y verificado localmente, sólo en la galería. Las piezas todavía no están en `/inicio`, así que no hay recorrido con sesión real hasta la 4c.3. Sólo Chromium, sin lector de pantalla.
+
 ## Primer paso pendiente
 
-Parte 4c: Inicio docente con el diseño nuevo.
+Parte 4c.2: semáforo de tres niveles y «Hoy» con el diseño nuevo.
 

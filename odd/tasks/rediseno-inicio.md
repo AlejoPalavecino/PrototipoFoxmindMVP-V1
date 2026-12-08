@@ -45,20 +45,42 @@ Se conservan por las reglas del mapa: semáforo de tres niveles (IN-1), selector
 - **Evidence:** {"command":"node --test tests/home-study-module.test.mjs (runner con build estricto); subconjunto owned-db de Inicio con sql-prepare-database; node scripts/run-complete-suite.mjs --group fast; npm run lint:boundaries; tsc web; npm run docs:check","result":"home-study-module 9 de 9 (antes falla: studyResumeItem no existia, RED); base 17 de 17 incluido PREPARE de las consultas nuevas; suite rapida 3523 pasan, 0 fallan; limites, ESLint, tipos y docs sin observaciones. La prueba con base se escribio despues de implementar","candidate":"sha256:91690f2ed065f007aa55bdbe4ca779d680518e4934861a4ad90a12c7f8f4ca29"}
 - **Blocker:** none
 
-### TASK-003 — Inicio docente con el diseño nuevo
-- **State:** PLANNED
+### TASK-003 — Inicio docente 4c.1: banda, «Por acompañar» y «Tus aulas»
+- **State:** VERIFYING
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
+- **Verification:** tests/rediseno-inicio-docente.test.mjs
+- **Acceptance:** Piezas del rediseño, todavía sin montar en `/inicio`. Banda con la fecha local, «Hola, {nombre}» y un texto armado sólo con datos: cuántas entregas esperan devolución (de qué grupo sólo si todas son del mismo), la más antigua y la clase de hoy; «Estás al día» sólo si Entregas está listo y vacío; con Entregas en error o sin total, texto neutro. Acciones: «Corregir entregas» abre la primera entrega; «Crear actividad» pide el aula cuando hay aulas propias y, si no, crea un aula; «Preparar con Foxy». Primera vez y sólo archivadas con su propia banda. «Por acompañar» con pestañas Entregas y Consultas, contador o «—» si no está listo, filas que abren el intento o la consulta, vacío y «Reintentar» por módulo, sin control de orden. «Tus aulas» con hasta tres aulas activas, avance del plan y «Ver todas» al catálogo. Galería en navegador a 375, 1024 y 1440 px sin desborde.
+- **Scope:** ["tests/rediseno-inicio-docente.test.mjs", "apps/web/src/features/home/inicio/banda-docente.ts", "apps/web/src/features/home/inicio/InicioBanda.tsx", "apps/web/src/features/home/inicio/PorAcompanar.tsx", "apps/web/src/features/home/inicio/TusAulas.tsx", "apps/web/src/features/home/inicio/index.ts", "apps/web/src/features/home/styles/rediseno/inicio.css", "apps/web/src/application/shell/styles/product.css", "apps/web/public/rediseno/inicio-docente-1200.webp", "apps/shared-ui/rediseno/assets.ts", "apps/shared-ui/rediseno/index.ts", "tests/helpers/rediseno/inicio-galeria.tsx", "tests/helpers/rediseno/harness.mjs", "tests/helpers/rediseno/verificar.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-005 — Inicio docente 4c.2: semáforo y «Hoy»
+- **State:** PLANNED
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-inicio-docente.test.mjs
+- **Acceptance:** Semáforo en una barra con tres niveles (alta, media y baja; sin «Sin evidencia», que se consulta en Estudiantes), filtro de aula que cambia totales y lista, «Ver ficha» que abre la ficha, estados de carga, error con reintento y acceso retirado. «Hoy» compartido por los dos roles: tira de cinco días, eventos del día con horario, duración y color, «Ver agenda» y «Crear evento», con error y reintento.
+- **Scope:** ["tests/rediseno-inicio-docente.test.mjs", "apps/web/src/features/home/inicio", "apps/web/src/features/home/styles/rediseno/inicio.css"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-006 — Inicio docente 4c.3: montaje en `/inicio`
+- **State:** PLANNED
+- **Depends on:** TASK-003, TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
 - **Verification:** tests/rediseno-inicio.test.mjs
-- **Acceptance:** Banda con fecha, saludo y texto según los datos; semáforo de tres niveles con filtro de aula; «Por acompañar» con pestañas, orden y reintento por módulo; mini agenda del día; muestra de aulas con enlace al catálogo; crear actividad abre el selector que confirma el aula; carga y error con reintento; 375, 1024 y 1440 px sin desborde.
-- **Scope:** ["tests/rediseno-inicio.test.mjs", "apps/web/src/features/home/dashboard/Home.tsx"]
+- **Acceptance:** `/inicio` del docente usa las piezas nuevas sin el tema anterior; carga y error global con reintento; crear actividad abre el selector que confirma el aula; las pruebas de navegador de Inicio docente se adaptan sin quitar comprobaciones; 375, 1024 y 1440 px sin desborde con sesión real y proveedores sintéticos.
+- **Scope:** ["tests/rediseno-inicio.test.mjs", "apps/web/src/screens/home-screen.tsx", "tests/p9-home-integration.test.mjs", "tests/p9-home-recovery-integration.test.mjs"]
 - **Evidence:** pending
 - **Blocker:** none
 
 ### TASK-004 — Inicio estudiante con el diseño nuevo
 - **State:** PLANNED
-- **Depends on:** TASK-001, TASK-002
+- **Depends on:** TASK-001, TASK-002, TASK-006
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-inicio.test.mjs

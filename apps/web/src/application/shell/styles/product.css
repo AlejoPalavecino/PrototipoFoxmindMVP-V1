@@ -41,4 +41,5 @@
 @import "../../../../../shared-ui/rediseno/componentes.css";
 @import "../../../../../shared-ui/rediseno/armazon.css";
 @import "../../../features/identity/styles/rediseno/acceso.css";
+@import "../../../features/home/styles/rediseno/inicio.css";
 @import "./brand-banners.css";

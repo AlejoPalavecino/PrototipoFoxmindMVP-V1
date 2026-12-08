@@ -1,0 +1,89 @@
+/*
+ * Inicio con el rediseño (odd/tasks/rediseno-inicio.md). Banda, tarjetas, «Por acompañar» y «Tus aulas».
+ * Sigue las reglas de la capa: todo empieza por .fmr, las clases llevan prefijo fmr- y sólo usa variables --fmr-*.
+ * Sin líneas de corte entre filas: se separan con espacio.
+ */
+.fmr .fmr-inicio { display: flex; flex-direction: column; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-inicio-dos { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.fmr .fmr-inicio-pila { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+/* Banda: paisaje de la escuela a la derecha, Foxy delante y el texto sobre crema. */
+.fmr .fmr-inicio-banda { position: relative; display: flex; align-items: center; min-height: 268px; padding: 30px 34px; overflow: hidden; border-radius: 28px;
+  background-color: var(--fmr-naranja-suave); background-position: right 58%; background-size: cover; background-repeat: no-repeat; box-shadow: var(--fmr-e1); }
+.fmr .fmr-inicio-banda-txt { position: relative; z-index: 2; max-width: 560px; }
+.fmr .fmr-inicio-sobre { color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-inicio-banda h1 { margin: 2px 0 8px; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-inicio-rec { max-width: 50ch; margin: 0 0 18px; color: var(--fmr-txt); font-size: 1.06rem; }
+.fmr .fmr-inicio-rec strong { font-weight: 900; }
+.fmr .fmr-inicio-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.fmr .fmr-inicio-banda .fmr-btn:not(.fmr-btn-primario) { background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-inicio-acciones img { width: 22px; height: 22px; }
+.fmr .fmr-inicio-foxy { position: absolute; z-index: 1; right: 30%; bottom: -10px; width: auto; height: 176px; filter: drop-shadow(0 10px 12px rgba(27, 58, 82, .22)); }
+@media (prefers-reduced-motion: no-preference) {
+  .fmr .fmr-inicio-foxy { animation: fmr-inicio-llega .5s var(--fmr-suave) both; }
+  @keyframes fmr-inicio-llega { from { transform: translateY(26px); opacity: 0; } }
+}
+
+/* Tarjetas */
+.fmr .fmr-inicio-tarjeta { min-width: 0; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-inicio-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-inicio-cabeza { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+/* La barra de pestañas no toma ancho de su contenido (contain): acá se le da uno, y baja de renglón si no entra. */
+.fmr .fmr-inicio-cabeza .fmr-pestanas { flex: 1 1 260px; max-width: 340px; }
+.fmr .fmr-inicio-pozo { display: flex; gap: 10px; align-items: center; margin: 0; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-inicio-pozo svg { flex: none; width: 20px; height: 20px; }
+
+/* Filas: el renglón ocupa todo el ancho y se resalta al pasar; ninguna raya entre filas. */
+.fmr .fmr-inicio-lista { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-inicio-renglon,
+.fmr .fmr-inicio-aula { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: var(--fmr-r-md);
+  background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.fmr .fmr-inicio-renglon:hover,
+.fmr .fmr-inicio-aula:hover { background: var(--fmr-hundido); }
+.fmr .fmr-inicio-renglon:disabled { cursor: progress; opacity: .6; }
+.fmr .fmr-inicio-crece { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-inicio-crece strong { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.fmr .fmr-inicio-crece small,
+.fmr .fmr-inicio-grupo header small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; overflow-wrap: anywhere; }
+.fmr .fmr-inicio-avatar { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fmr-info-suave); color: var(--fmr-lago); font-weight: 900; }
+.fmr .fmr-inicio-avatar svg { width: 20px; height: 20px; }
+.fmr .fmr-inicio-ir { display: inline-flex; flex: none; gap: 4px; align-items: center; color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-inicio-ir svg { width: 16px; height: 16px; }
+
+/* Entregas agrupadas por actividad */
+.fmr .fmr-inicio-grupo { padding: 12px; border-radius: var(--fmr-r-md); background: var(--fmr-fondo); }
+.fmr .fmr-inicio-grupo + .fmr-inicio-grupo { margin-top: 10px; }
+.fmr .fmr-inicio-grupo header { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 0 12px 6px; }
+.fmr .fmr-inicio-grupo header span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.fmr .fmr-inicio-grupo header strong { font-weight: 900; overflow-wrap: anywhere; }
+.fmr .fmr-inicio-cuenta { display: inline-grid; flex: none; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: var(--fmr-r-pill);
+  background: var(--fmr-sol); color: var(--fmr-noche); font-size: var(--fmr-t-xs); font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* Tus aulas */
+.fmr .fmr-inicio-portada { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.fmr .fmr-inicio-barra { display: block; height: 6px; margin-top: 6px; overflow: hidden; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido-2); }
+.fmr .fmr-inicio-barra i { display: block; height: 100%; border-radius: inherit; background: var(--fmr-pino); }
+
+/* Primera vez: los tres pasos */
+.fmr .fmr-inicio-pasos { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.fmr .fmr-inicio-pasos li { display: flex; gap: 14px; align-items: flex-start; }
+.fmr .fmr-inicio-pasos b { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-weight: 900; }
+.fmr .fmr-inicio-pasos li[aria-current="step"] b { background: var(--fmr-brasa); color: var(--fmr-sup); }
+.fmr .fmr-inicio-pasos span { display: flex; flex-direction: column; }
+.fmr .fmr-inicio-pasos small { color: var(--fmr-txt-3); font-weight: 700; }
+
+@media (max-width: 1080px) {
+  .fmr .fmr-inicio-dos { grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-inicio-foxy { right: 6px; height: 150px; }
+  .fmr .fmr-inicio-banda-txt { max-width: 62%; }
+}
+@media (max-width: 700px) {
+  .fmr .fmr-inicio { padding-top: 16px; }
+  /* La escena ocupa sólo la franja de abajo (1179 × 500 a todo el ancho), así su borde nunca corta el texto. */
+  .fmr .fmr-inicio-banda { padding: 22px 20px calc(42.4vw + 8px); background-position: center bottom; background-size: 100% auto; }
+  .fmr .fmr-inicio-banda-txt { max-width: none; }
+  .fmr .fmr-inicio-banda h1 { font-size: var(--fmr-t-2xl); }
+  .fmr .fmr-inicio-foxy { right: auto; left: 14px; height: 124px; }
+  .fmr .fmr-inicio-tarjeta { padding: 18px 16px; }
+  .fmr .fmr-inicio-ir { display: none; }
+}

@@ -1,0 +1,77 @@
+import type { HomeResponse, HomeTarget, ReviewItem } from '../../../../../../src/core/domain/home/home.ts';
+import { EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
+import { homeTime } from '../model/home-labels.ts';
+
+type Modulo = 'review' | 'queries';
+const TIPO = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
+const iniciales = (nombre: string) => nombre.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('');
+
+/** Entregas de una misma actividad en una sola tarjeta, en el orden que trae la API. */
+function porActividad(items: ReviewItem[]) {
+  const grupos = new Map<string, ReviewItem[]>();
+  for (const item of items) {
+    const clave = `${item.classroom.id}:${item.target.kind === 'submissions' ? item.target.activityId : item.title}`;
+    grupos.set(clave, [...(grupos.get(clave) ?? []), item]);
+  }
+  return [...grupos.values()];
+}
+
+/**
+ * «Por acompañar» (corte 4, parte 4c.1): Entregas y Consultas con su contador, o «—» si el módulo no está listo.
+ * Cada entrega abre su intento. El orden es el de la API (Entregas ascendente, Consultas descendente): Inicio no
+ * agrega un control de orden. Cada módulo reintenta por su cuenta.
+ */
+export function PorAcompanar({ data, tab, ocupado = false, onTab, onAction, onRetry }: {
+  data: HomeResponse; tab: Modulo; ocupado?: boolean;
+  onTab: (tab: Modulo) => void; onAction: (target: HomeTarget) => void; onRetry: (modulo: Modulo) => void;
+}) {
+  const cuenta = (modulo: Modulo) => { const page = data.modules[modulo]; return page.status === 'ready' && page.totalItems !== null ? String(page.totalItems) : '—'; };
+  const page = data.modules[tab];
+  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || undefined}>
+    <header className="fmr-inicio-cabeza">
+      <h2 id="inicio-acompanar-titulo">Por acompañar</h2>
+      <Pestanas id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
+        tabs={[{ id: 'review', label: `Entregas ${cuenta('review')}` }, { id: 'queries', label: `Consultas ${cuenta('queries')}` }]} />
+    </header>
+    <PanelPestana id="inicio-acompanar" tab={tab} value={tab}>
+      {page.status === 'error' ? <EstadoError titulo="No pudimos cargar esta sección." onReintentar={() => onRetry(tab)} />
+        : page.status !== 'ready' ? null
+          : !page.items.length ? <p className="fmr-inicio-pozo"><FoxmindIcon name={tab === 'review' ? 'check' : 'chat'} />{tab === 'review'
+            ? 'No hay entregas esperando tu devolución. Cuando alguien entregue, aparece acá.' : 'Nadie dejó una consulta todavía.'}</p>
+            : tab === 'review' ? entregas(data, page.items as ReviewItem[], ocupado, onAction)
+              : consultas(data, ocupado, onAction)}
+    </PanelPestana>
+  </section>;
+}
+
+// Sin estado propio: se llaman como funciones para que la lista quede en el mismo árbol.
+function entregas(data: HomeResponse, items: ReviewItem[], ocupado: boolean, onAction: (target: HomeTarget) => void) {
+  return <div className="fmr-inicio-lista">{porActividad(items).map(filas => {
+    const [primera] = filas, pendientes = filas.reduce((suma, fila) => suma + (fila.studentName ? 1 : fila.needsReview + fila.readyToPublish), 0);
+    return <section key={primera.id} className="fmr-inicio-grupo" aria-label={primera.title}>
+      <header>
+        <span><strong>{primera.title}</strong><small>{TIPO[primera.activityType]} · {primera.classroom.division || primera.classroom.name}</small></span>
+        <span className="fmr-inicio-cuenta" aria-label={`${pendientes} ${pendientes === 1 ? 'entrega' : 'entregas'}`}>{pendientes}</span>
+      </header>
+      {filas.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}
+        aria-label={`Revisar ${fila.studentName ?? fila.title}`}>
+        <span className="fmr-inicio-avatar" aria-hidden="true">{fila.studentName ? iniciales(fila.studentName) : <FoxmindIcon name="file" />}</span>
+        <span className="fmr-inicio-crece"><strong>{fila.studentName ?? 'Entregas de esta actividad'}</strong>
+          <small>Llegó el {homeTime(fila.oldestSubmittedAt, data.timeZone)}{fila.readyToPublish > 0 ? ' · Devolución guardada · privada' : ''}</small></span>
+        <span className="fmr-inicio-ir" aria-hidden="true">Revisar<FoxmindIcon name="chevron-right" /></span>
+      </button>)}
+    </section>;
+  })}</div>;
+}
+
+function consultas(data: HomeResponse, ocupado: boolean, onAction: (target: HomeTarget) => void) {
+  const page = data.modules.queries;
+  if (page.status !== 'ready') return null;
+  return <div className="fmr-inicio-lista">{page.items.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}>
+    <span className="fmr-inicio-avatar" aria-hidden="true">{fila.authorName ? iniciales(fila.authorName) : <FoxmindIcon name="users" />}</span>
+    <span className="fmr-inicio-crece"><strong>{fila.authorName ? `${fila.authorName} te consulta` : fila.title}</strong>
+      <small>{fila.authorName ? `«${fila.title}» · ` : ''}{fila.classroom.name} · {homeTime(fila.updatedAt, data.timeZone)}</small></span>
+    <span className="fmr-inicio-ir" aria-hidden="true">Responder<FoxmindIcon name="chevron-right" /></span>
+  </button>)}</div>;
+}

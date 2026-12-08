@@ -14,5 +14,10 @@ export const rediseñoFoxy: Record<RediseñoFoxyKey, RediseñoAsset> = {
   warm: { src: '/rediseno/foxy-warm.webp', width: 560, height: 560 },
 };
 
+// Escenas de fondo de las bandas de bienvenida, copiadas sin cambios de la maqueta.
+export const rediseñoEscenas = {
+  inicioDocente: { src: '/rediseno/inicio-docente-1200.webp', width: 1179, height: 500 },
+} satisfies Record<string, RediseñoAsset>;
+
 // Clase que activa la capa del rediseño. La pantalla migrada la pone en su raíz.
 export const rediseñoScope = 'fmr';

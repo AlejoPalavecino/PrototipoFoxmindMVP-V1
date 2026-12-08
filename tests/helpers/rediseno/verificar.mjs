@@ -369,6 +369,62 @@ try {
   check('armazón: con el menú abierto el aviso se dibuja adentro', await movil.locator('.fmr-aviso').waitFor({ timeout: 3000 }).then(() => true, () => false));
   check('armazón: el menú de estudiante tiene Mi estudio y no Foxy AI', (await movil.locator('.fmr-nav-item .fmr-nav-txt').allTextContents()).join('|') === 'Inicio|Mis aulas|Mi estudio|Agenda|Notificaciones');
   await page.keyboard.press('Escape');
+  // Inicio docente (/inicio, parte 4c.1): banda, «Por acompañar» y «Tus aulas» en los tres anchos, teclado y estados.
+  const cruza = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  for (const width of [375, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${url}inicio`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600); // Foxy entra con una animación corta
+    check(`inicio: a ${width} px no hay desborde`, await sinDesborde());
+    const foxy = await page.locator('.fmr-inicio-foxy').boundingBox();
+    const textos = await page.locator('.fmr-inicio-banda-txt > *').evaluateAll(nodos => nodos.map(nodo => { const caja = nodo.getBoundingClientRect(); return { x: caja.x, y: caja.y, width: caja.width, height: caja.height }; }));
+    check(`inicio: a ${width} px Foxy no tapa el texto ni las acciones de la banda`, textos.every(caja => !cruza(caja, foxy)));
+    const pestanas = await page.locator('.fmr-inicio-cabeza .fmr-pestanas').boundingBox(), tarjeta = await page.locator('.fmr-inicio-tarjeta').first().boundingBox();
+    check(`inicio: a ${width} px las pestañas tienen su ancho y quedan dentro de su tarjeta`, pestanas.width >= 240 && pestanas.x >= tarjeta.x && pestanas.x + pestanas.width <= tarjeta.x + tarjeta.width + 0.5, `ancho ${pestanas.width}`);
+    check(`inicio: a ${width} px se leen las dos pestañas enteras`, await page.locator('.fmr-inicio-cabeza [role=tab]').evaluateAll(tabs => tabs.every(tab => tab.scrollWidth <= tab.clientWidth && tab.getBoundingClientRect().right <= tab.parentElement.getBoundingClientRect().right + 0.5)));
+    if (width === 375) check('inicio: a 375 px la escena empieza debajo de las acciones', await page.locator('.fmr-inicio-banda').evaluate(banda => {
+      const caja = banda.getBoundingClientRect(), escena = caja.width * 500 / 1179, acciones = banda.querySelector('.fmr-inicio-acciones').getBoundingClientRect();
+      return acciones.bottom <= caja.bottom - escena; }));
+    if (width === 375) check('inicio: a 375 px las columnas se apilan', await page.locator('.fmr-inicio-dos').evaluate(grilla => getComputedStyle(grilla).gridTemplateColumns.split(' ').length === 1));
+    if (capturas) await page.screenshot({ path: `${capturas}/inicio-docente-${width}.png`, fullPage: true });
+  }
+  check('inicio: el título de la banda usa Bricolage Grotesque', (await css('.fmr-inicio-banda h1', 'font-family')).includes('Bricolage Grotesque'));
+  check('inicio: la banda nombra las entregas y la clase de hoy', /3 entregas esperan tu devolución; la más antigua llegó el 2 de diciembre\. Hoy tenés «Clase con 3\.° A» a las 15:00\./.test(await texto('.fmr-inicio-rec')));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('.fmr-inicio-banda').getByRole('button', { name: 'Corregir entregas' }).focus();
+  check('inicio: la acción principal enfocada muestra el aro', (await css('.fmr-inicio-banda .fmr-btn-primario', 'box-shadow')).includes('rgb(27, 58, 82)'));
+  await page.keyboard.press('Enter');
+  check('inicio: Corregir entregas se activa con Enter', await texto('[data-qa=registro]') === 'accion:corregir');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  check('inicio: Crear actividad sigue en el orden del teclado', await texto('[data-qa=registro]') === 'accion:crear-actividad');
+  check('inicio: Preparar con Foxy es un enlace a Foxy AI', await page.getByRole('link', { name: 'Preparar con Foxy' }).getAttribute('href') === '/foxy-ai');
+  await page.locator('#inicio-acompanar-tab-review').focus();
+  await page.keyboard.press('ArrowRight');
+  check('inicio: la flecha pasa a Consultas', await page.evaluate(() => document.activeElement?.id) === 'inicio-acompanar-tab-queries'
+    && await page.locator('#inicio-acompanar-panel-queries').getByText('Tomás Ejemplo te consulta').isVisible());
+  await page.keyboard.press('ArrowLeft');
+  check('inicio: dos actividades, tres entregas y cada una con su botón', await page.locator('.fmr-inicio-grupo').count() === 2 && await page.getByRole('button', { name: /^Revisar / }).count() === 3);
+  await page.getByRole('button', { name: 'Revisar Valentina Rodríguez Etcheverry' }).click();
+  check('inicio: Revisar abre la entrega', await texto('[data-qa=registro]') === 'abrir:submissions');
+  check('inicio: Tus aulas muestra tres de cuatro', await page.locator('.fmr-inicio-aula').count() === 3);
+  await page.locator('.fmr-inicio-aula').first().click();
+  check('inicio: un aula se abre por su destino', await texto('[data-qa=registro]') === 'abrir:classroom');
+  await page.goto(`${url}inicio?estado=error`, { waitUntil: 'networkidle' });
+  check('inicio: con Entregas caído la banda no dice «al día» ni ofrece corregir', !/al día/.test(await texto('.fmr-inicio-rec'))
+    && await page.getByRole('button', { name: 'Corregir entregas' }).count() === 0);
+  check('inicio: el contador de Entregas caído es «—»', await page.locator('#inicio-acompanar-tab-review').textContent() === 'Entregas —');
+  await page.locator('#inicio-acompanar-panel-review').getByRole('button', { name: 'Reintentar' }).click();
+  check('inicio: Reintentar pide sólo Entregas', await texto('[data-qa=registro]') === 'reintentar:review');
+  await page.locator('[aria-labelledby=inicio-aulas-titulo]').getByRole('button', { name: 'Reintentar' }).click();
+  check('inicio: Tus aulas reintenta por su cuenta', await texto('[data-qa=registro]') === 'reintentar:classrooms');
+  await page.goto(`${url}inicio?estado=primera`, { waitUntil: 'networkidle' });
+  check('inicio: la primera vez da la bienvenida y muestra los tres pasos', await page.getByRole('heading', { level: 1 }).textContent() === 'Te damos la bienvenida, Lucía'
+    && await page.locator('.fmr-inicio-pasos li').count() === 3);
+  await page.setViewportSize({ width: 375, height: 800 });
+  check('inicio: la primera vez a 375 px no desborda', await sinDesborde());
+  if (capturas) await page.screenshot({ path: `${capturas}/inicio-docente-primera-375.png`, fullPage: true });
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {
