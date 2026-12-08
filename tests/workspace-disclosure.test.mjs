@@ -47,57 +47,6 @@ test('focused topic progress uses the classroom revision and reloads after the a
   } finally { view.close(); }
 });
 
-for (const accountRole of ['teacher', 'student']) test(`Brújula keeps ${accountRole} work and permitted contextual navigation visible`, async () => {
-  const previousWindow = globalThis.window;
-  globalThis.window = { addEventListener() {}, removeEventListener() {} };
-  const { Home } = loadTsModule("apps/web/src/features/home/dashboard/Home.tsx");
-  const data = { subjectId: 'subject', version: 1, generatedAt: '2026-10-28T12:00:00Z', timeZone: 'UTC', participation: accountRole === 'teacher' ? 'teach' : 'study',
-    memberships: { teach: Number(accountRole === 'teacher'), study: Number(accountRole === 'student'), archived: 0 }, setup: { drafts: 0, invitations: 0 },
-    modules: Object.fromEntries(['pending','review','feedback','agenda','queries','materials','classrooms','drafts','submitted'].map(name => [name,
-      { status: 'ready', items: [], totalItems: 0, nextCursor: null }])) };
-  for (const name of accountRole === 'teacher' ? ['pending','feedback'] : ['review','queries']) data.modules[name] = { status:'not-applicable' };
-  const target = { kind: 'classroom', classroomId: 'allowed', section: 'plan' };
-  data.modules.classrooms.items.push({ id: 'allowed', target,
-    classroom: { id: 'allowed', name: 'Aula autorizada', role: accountRole, archived: false, subject: 'Ciencias', division: 'A' } });
-  data.modules.classrooms.totalItems = 1;
-  const actions = [];
-  const view = hookView(Home, { accountRole, displayName: 'Alex', subjectId: 'subject', homeClient: { read: async () => data },
-    onCreate: () => actions.push('create'), onJoin: () => actions.push('join'), onClassrooms: () => actions.push('classrooms'),
-    onAction: destination => actions.push(destination) });
-  try {
-    await view.flush();
-    const resources = descendants(view.tree, n => n.type === 'details' && n.props.className === 'fm-home-resources')[0];
-    assert.equal(resources, undefined, 'The previous resources disclosure was retired by the approved design');
-    const priorities = descendants(view.tree, node => node.type?.name === 'HomePriorities')[0];
-    assert.equal(priorities.props.teacher, accountRole === 'teacher');
-    const priorityTree = priorities.type(priorities.props);
-    assert.match(text(priorityTree), accountRole === 'teacher' ? /Por acompañar/ : /Tu próximo paso/);
-    assert.doesNotMatch(text(priorityTree), accountRole === 'teacher' ? /Ver todas las actividades/ : /Entregas.*Consultas/);
-    assert.equal(descendants(view.tree, node => node.type?.name === 'HomeModule' && node.props.name === 'materials').length, 0);
-    const classrooms = descendants(view.tree, node => node.type?.name === 'HomeClassCards')[0];
-    const cards = classrooms.type(classrooms.props);
-    const open = descendants(cards, node => node.type === 'a' && /Aula autorizada/.test(text(node)))[0];
-    const all = descendants(cards, node => node.type === 'button' && text(node).trim() === 'Ver mis aulas')[0];
-    assert.ok(open);
-    assert.ok(all);
-    assert.equal(open.props.href, '/mis-aulas?aula=allowed&section=plan');
-    assert.deepEqual(actions, [], 'rendering links does not navigate');
-    let defaultPrevented = false;
-    open.props.onClick({ button: 0, preventDefault() { defaultPrevented = true; } });
-    assert.equal(defaultPrevented, true);
-    all.props.onClick();
-    assert.deepEqual(actions, [target, 'classrooms']);
-    assert.equal(typeof classrooms.props.onRetry, 'function');
-    const agenda = descendants(view.tree, n => n.type?.name === 'HomeMiniagenda')[0];
-    assert.ok(agenda, 'The approved mixed miniagenda remains visible independently of work modules');
-    assert.equal(agenda.props.teacher, accountRole === 'teacher');
-    assert.equal(agenda.props.data, data);
-    assert.equal(typeof agenda.props.onRetry, 'function');
-    assert.equal(descendants(view.tree, n => n.type?.name === 'HomeFoxyNote').length, 0);
-
-  } finally { view.close(); if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; }
-});
-
 test('Compact topic chooser uses the same selected context without issuing writes', async () => {
   const { PlanWorkspace } = loadPlanWorkspace();
   const calls = [], extended = { ...room, units: [{ ...room.units[0], topics: [...room.units[0].topics, { id: 'second', name: 'Ecosistemas', status: 'PENDING' }] }] };

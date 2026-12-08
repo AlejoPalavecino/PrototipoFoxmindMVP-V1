@@ -6,7 +6,6 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Draft, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
-import type { HomeClient } from '../../../features/home/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import {
@@ -15,10 +14,7 @@ import {
   collectionLabels, createEnrollmentOperations, useClassroomEnrollment,
 } from '../../../features/classrooms/index.ts';
 import { Notifications } from '../../../features/notifications/index.ts';
-import { createWebAgendaClient } from '../../clients/agenda-client.ts';
 import { createTeacherSupportClient } from '../../transport/teacher-support-client.ts';
-import { TeacherSupportWidget } from '../../../features/teacher-support/index.ts';
-import { Home } from '../../../features/home/index.ts';
 import { AppNavbar } from '../../../../../shared-ui/AppNavbar.tsx';
 import { AiQuotaIndicator } from '../../navigation/ai-quota-indicator.tsx';
 import { createBrujulaSearchClient } from '../../../../../shared-ui/brujula-search-client.ts';
@@ -43,14 +39,12 @@ export function ClassroomsApp({
   avatarKey,
   accountRole,
   subjectId,
-  homeClient,
   accountActions,
   requestedInvitation,
   requestedNotification,
   requestedTarget,
   navigationNotice,
   navigationFeedback,
-  initialPresentation = 'classrooms',
   onNavigate,
   onEnterClassroom,
   onResolveInvitation,
@@ -65,11 +59,9 @@ export function ClassroomsApp({
   avatarKey?: string;
   accountRole?: 'teacher' | 'student';
   subjectId?: string;
-  homeClient?: HomeClient;
   accountActions?: ReactNode;
   requestedInvitation?: string;
   requestedNotification?: string;
-  initialPresentation?: 'home' | 'classrooms';
   onNavigate?: (presentation: 'home' | 'classrooms' | 'agenda', notice?: string, feedback?: CollectionDeparture) => void;
   onEnterClassroom?: (id: string) => Promise<unknown>;
   onResolveInvitation?: (message: string) => Promise<boolean>;
@@ -84,7 +76,6 @@ export function ClassroomsApp({
 }) {
   const [activitiesRoom,setActivitiesRoom]=useState<string|null>(requestedIntent?.kind==='activities'?requestedIntent.classroomId:null);
   useEffect(() => { if (requestedIntent) soltarPedido(requestedIntent); }, [requestedIntent]);
-  const [presentation, setPresentation] = useState(initialPresentation);
   const [resolvedInvitation, setResolvedInvitation] = useState<string>();
   const [collectionRevision, setCollectionRevision] = useState(0);
   const [collectionState, setCollectionState] = useState<'active' | 'pending'>();
@@ -92,7 +83,6 @@ export function ClassroomsApp({
   const requestedInvitationId = requestedInvitation?.toLowerCase();
   const pendingInvitationId = requestedInvitationId === resolvedInvitation ? undefined : requestedInvitationId;
   const supportClient = useMemo(() => createTeacherSupportClient(api), [api]);
-  const homeAgendaClient = useScopedValue(() => createWebAgendaClient(), [subjectId]);
   const searchContent = useScopedValue(() => createBrujulaSearchClient(api), [api, subjectId]);
   const operations = useMemo(() => createClassroomCollectionOperations(api), [api]);
   const enrollment = useMemo(() => createEnrollmentOperations(api), [api]);
@@ -120,10 +110,9 @@ export function ClassroomsApp({
   }, requestedIntent?.kind === 'join');
   useEffect(() => {
     const controller = new AbortController();
-    const homeOnly = initialPresentation === 'home' && !requestedTarget && !requestedHomeTarget;
-    void load(controller.signal, homeOnly ? 'rooms' : undefined);
+    void load(controller.signal);
     return () => controller.abort();
-  }, [load, initialPresentation, requestedTarget, requestedHomeTarget]);
+  }, [load]);
   async function action(task: () => Promise<void>) {
     setBusy(true);
     setError('');
@@ -136,25 +125,23 @@ export function ClassroomsApp({
     }
   }
   const showPresentation = (next: 'home' | 'classrooms', departureNotice?: string) => {
+    if (next === 'home') { if (onNavigate) onNavigate('home'); else window.location.assign('/inicio'); return; }
     setDraft(null);
     setClassroomId(null);
     setSharedCode(null);
     setWallTarget(null);
     setHomeTarget(null);
     setError('');
-    setPresentation(next);
-    if ((next !== initialPresentation || requestedTarget || requestedHomeTarget || requestedNotification) && onNavigate) { onNavigate(next, departureNotice); return; }
-    if (next === 'classrooms') void action(() => load());
+    if ((requestedTarget || requestedHomeTarget || requestedNotification) && onNavigate) { onNavigate(next, departureNotice); return; }
+    void action(() => load());
   };
   const leaveView = () => showPresentation('classrooms');
   const leaveSavedDraft = () => {
     const message = 'Borrador guardado. Podés retomarlo cuando quieras.';
     setNotice(message); setNoticeKind('success'); setSearch('');
     setCollectionState('pending'); setCollectionRevision(value => value + 1);
-    setDraft(null); setPresentation('classrooms');
-    if (initialPresentation !== 'classrooms' && onNavigate) {
-      onNavigate('classrooms', message, {kind:'success', collectionState:'pending'});
-    } else void action(() => load());
+    setDraft(null);
+    void action(() => load());
   };
   const openTarget = (target: NotificationTarget) => {
     setHomeTarget(null); setWallTarget(target); setSharedCode(null); setClassroomId(target.classroomId);
@@ -203,13 +190,13 @@ export function ClassroomsApp({
 
   if (accountRole !== 'teacher' && accountRole !== 'student') return <Notice error>No pudimos comprobar el rol de tu cuenta.</Notice>;
   return (
-    <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application}${draft ? ' entry-wizard-reference entry-classrooms-reference collection-workspace-page' : !classroomId ? presentation === 'home' ? ' entry-home' : ' entry-classrooms-reference collection-workspace-page' : ' classroom-interior-reference'}`}>
+    <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application}${draft ? ' entry-wizard-reference entry-classrooms-reference collection-workspace-page' : !classroomId ? ' entry-classrooms-reference collection-workspace-page' : ' classroom-interior-reference'}`}>
       <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
       <AppNavbar avatarKey={avatarKey} logoHref="/inicio" displayName={displayName} accountEmail={accountEmail} accountRole={accountRole} search={searchContent}
         quotaIndicator={subjectId ? <AiQuotaIndicator key={subjectId} subjectId={subjectId} /> : undefined}
         classroomLinks={[...(data.teach ?? []), ...(data.study ?? [])].filter(room => !room.archived).map(room => ({ href: `/mis-aulas?aula=${encodeURIComponent(room.id)}`, label: room.name,coverKey:room.coverKey, current: classroomId === room.id }))}
-        links={[{ href: '/inicio', label: 'Inicio', current: !classroomId && presentation === 'home' },
-            { href: '/mis-aulas', label: 'Mis aulas', current: presentation === 'classrooms' || Boolean(classroomId) },
+        links={[{ href: '/inicio', label: 'Inicio', current: false },
+            { href: '/mis-aulas', label: 'Mis aulas', current: true },
             ...(accountRole==='student'?[{href:'/carpetas-de-estudio',label:'Mi estudio'}]:[]),
             { href: '/agenda', label: 'Agenda' },
             ...(accountRole === 'teacher' ? [{ href: '/foxy-ai', label: 'Foxy AI' }] : [])]}
@@ -226,7 +213,6 @@ export function ClassroomsApp({
           if (href === '/agenda') { if (onNavigate) onNavigate('agenda'); else window.location.assign('/agenda'); return; }
           showPresentation(href === '/inicio' ? 'home' : 'classrooms');
         }}
-        homeNavigation={presentation === 'home' && !classroomId && !draft}
         notifications={(onSelectNotification
           ? <Notifications api={api} refresh={notificationRefresh} onSelect={id => void action(async () => { await onSelectNotification(id); })} />
           : <Notifications api={api} refresh={notificationRefresh} onOpen={openTarget} />)}
@@ -246,10 +232,6 @@ export function ClassroomsApp({
                 setCollectionRevision(value => value + 1);
                 setNoticeKind('success'); setCollectionState('active');
                 setNotice('Aula creada. Ya podés invitar a tus estudiantes.');
-                if (presentation !== 'classrooms') {
-                  setPresentation('classrooms');
-                  onNavigate?.('classrooms', 'Aula creada. Ya podés invitar a tus estudiantes.', {kind:'success',collectionState:'active'});
-                }
                 void load();
               }}
             />
@@ -276,15 +258,6 @@ export function ClassroomsApp({
               onWallChanged={refreshNotifications}
             />
           </Suspense>
-        ) : presentation === 'home' ? (
-          <>
-            {error ? <Notice error>{error} <button disabled={busy} onClick={() => setError('')}>Cerrar aviso</button></Notice> : null}
-            <Home teacherSupport={accountRole==='teacher' ? <TeacherSupportWidget key={subjectId} client={supportClient}/> : undefined} agendaClient={homeAgendaClient} data={{teach:data.teach??[],study:data.study??[],drafts:data.drafts??[],invitations:data.invitations??[]}} api={api} accountRole={accountRole} displayName={displayName} subjectId={subjectId} homeClient={homeClient} busy={busy}
-              onOpenActivities={id=>{setActivitiesRoom(id);setHomeTarget(null);setWallTarget(null);setClassroomId(id);}} onAction={openHomeTarget} onAgenda={() => { if (onNavigate) onNavigate('agenda'); else window.location.assign('/agenda'); }}
-              onCreate={() => void action(async () => { setDraft(await operations.createDraft()); })}
-              onJoin={() => { setJoin(true); setJoinError(''); setPreview(null); }}
-              onClassrooms={leaveView} />
-          </>
         ) : (
           <div className="parity-catalog">
             <ClassroomCollectionHero accountRole={accountRole} busy={busy} activeCount={data.teach&&data.study?(accountRole==='teacher'?data.teach:data.study).filter(room=>!room.archived).length:undefined}

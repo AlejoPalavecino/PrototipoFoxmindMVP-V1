@@ -8,14 +8,13 @@ import { createAccountClient, type AccountUser } from '../features/identity/inde
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { authHref, safeDestination, classroomHomeDestination, classroomHomeHref } from '../application/navigation/destinations';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
-import { createWebHomeClient } from '../application/clients/home-client.ts';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
 import { verPedido } from '../application/navigation/pedido-coleccion.ts';
 
 const account = createAccountClient();
 let departureNotice: { userId: string; message: string; feedback?: CollectionDeparture } | undefined;
 
-export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initialPresentation?: 'home' | 'classrooms' }) {
+export function ClassroomsScreen() {
   const router = useRouter();
   const [user, setUser] = useState<AccountUser>();
   const [error, setError] = useState('');
@@ -24,7 +23,7 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
   const [navigationFeedback, setNavigationFeedback] = useState<CollectionDeparture>();
   const sessionRequest = useRef<AbortController | null>(null);
   const signingOut = useRef(false);
-  const destination = safeDestination(router.asPath) ?? (initialPresentation === 'home' ? '/inicio' : '/mis-aulas');
+  const destination = safeDestination(router.asPath) ?? '/mis-aulas';
   const currentDestination = useRef(destination);
   currentDestination.current = destination;
   const requireAccount = useCallback((code: string) => {
@@ -34,7 +33,6 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
   }, [router, destination]);
   const api = useMemo(() => createWebClassroomClient(fetch, requireAccount), [requireAccount]);
   const agendaApi = useMemo(() => createWebAgendaClient(fetch, requireAccount), [requireAccount]);
-  const homeClient = useMemo(() => createWebHomeClient(fetch, requireAccount), [requireAccount]);
   const homeTarget = useMemo(() => classroomHomeDestination(destination), [destination]);
   const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : destination, user?.id);
   const load = useCallback(async () => {
@@ -78,12 +76,12 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
   }
   const invitation = destination.startsWith('/mis-aulas?invitacion=') ? destination.slice(destination.indexOf('=') + 1) : undefined;
   return <>
-    <Head><title>{`${initialPresentation === 'home' ? 'Inicio' : 'Mis aulas'} · FoxMind`}</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
+    <Head><title>Mis aulas · FoxMind</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
     {user ? <>
       {error ? <div className="p5-app p5-gate"><Notice error>{error}</Notice></div> : null}
       {target.requested && !target.target ? <div className="p5-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
-      <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} homeClient={homeClient} api={api} displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
+      <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} api={api} displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={id => router.push(`/mis-aulas?aula=${encodeURIComponent(id)}`)}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;
@@ -97,7 +95,7 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
         onSelectNotification={id => router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)}
         requestedHomeTarget={homeTarget ?? undefined} requestedIntent={verPedido(user.id, destination)}
         requestedNotification={destination.startsWith('/mis-aulas?notificacion=') ? destination.split('=')[1] : undefined}
-        initialPresentation={initialPresentation} navigationNotice={navigationNotice} navigationFeedback={navigationFeedback} onNavigate={(presentation, message, feedback) => {
+        navigationNotice={navigationNotice} navigationFeedback={navigationFeedback} onNavigate={(presentation, message, feedback) => {
           const pending = message ? { userId: user.id, message, feedback } : undefined;
           departureNotice = pending;
           void router.push(presentation === 'home' ? '/inicio' : presentation === 'agenda' ? '/agenda' : '/mis-aulas')

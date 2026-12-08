@@ -9,23 +9,6 @@ const data = {subjectId:'owner',timeZone:'UTC',generatedAt:'2026-11-11T12:00:00Z
 const text = node => typeof node==='string'?node:Array.isArray(node)?node.map(text).join(' '):text(node?.props?.children??'');
 const button = (view,label) => descendants(view.tree,node=>node.type==='button'&&text(node).trim()===label)[0];
 
-test('Each teacher action asks for an explicit destination and does not change focus',async()=>{
-  const {HomeTeacherTools}=loadTsModule('apps/web/src/features/home/dashboard/HomeShortcuts.tsx');
-  const calls=[];
-  const view=hookView(props=>{const tree=HomeTeacherTools(props);return tree.type?.name==='ClassroomActions'?tree.type(tree.props):tree;},{data,onAction:value=>calls.push(value),onSelected:()=>assert.fail('focus changed'),onClassrooms(){}});
-  try {
-    await view.flush();
-    for(const [label,kind] of [['Crear actividad','create-activity'],['Agregar material','upload-material'],['Publicar aviso','publish-notice'],['Ver progreso','classroom']]){
-      button(view,label).props.onClick();await view.flush();
-      assert.equal(calls.length,0);
-      const picker=descendants(view.tree,node=>node.type?.name==='HomeRoomPicker')[0];
-      assert.ok(picker,label);
-      picker.props.onSelect(room('second'));await view.flush();
-      assert.deepEqual(calls.pop(),{kind,classroomId:'second',...(kind==='classroom'?{section:'progress'}:{})});
-    }
-  }finally{view.close();}
-});
-
 test('Room picker loads more authorized classrooms, retries, and requires a selection',async()=>{
   const {HomeRoomPicker}=loadTsModule('apps/web/src/features/home/dashboard/HomeRoomPicker.tsx');
   const calls=[];let fail=true;
@@ -109,20 +92,6 @@ test('A refresh isolates a failed reordered module while keeping unrelated data'
     assert.equal(view.tree.data?.modules.review.status,'error');
     assert.equal(view.tree.orders.review,'desc');
   }finally{view.close();globalThis.window=previous;}
-});
-
-test('Transient pagination failure retains rows and retries with the same cursor and order',async()=>{
-  const {HomeModulePanel}=loadTsModule('apps/web/src/features/home/queue/HomeModulePanel.tsx');
-  let failure=true;const requests=[];
-  const view=hookView(HomeModulePanel,{name:'review',order:'desc',data:{...data,modules:{...data.modules,review:{...page([{id:'first'}]),nextCursor:'next'}}},onClose(){},onAction(){},onUnauthorized(){assert.fail();},
-    client:{page:async query=>{requests.push(query);if(failure)throw Error();return {subjectId:'owner',module:'review',page:page([{id:'second'}])};}}});
-  try{
-    await view.flush();button(view,'Cargar más').props.onClick();await view.flush();
-    assert.equal(descendants(view.tree,n=>n.type?.name==='HomeRow').length,1);
-    failure=false;button(view,'Reintentar').props.onClick();await view.flush();
-    assert.equal(descendants(view.tree,n=>n.type?.name==='HomeRow').length,2);
-    assert.deepEqual(requests.map(q=>[q.cursor,q.order]),[['next','desc'],['next','desc']]);
-  }finally{view.close();}
 });
 
 test('Refresh revalidates a focused classroom beyond the first page without stale data',async()=>{

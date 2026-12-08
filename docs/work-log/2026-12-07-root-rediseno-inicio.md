@@ -384,7 +384,73 @@ La mayoría de las reglas ya tenía prueba en el rediseño. Quedaban cinco hueco
 
 Sólo cambian pruebas; el código de producto no se toca.
 
+## Parte 4d.3b: retiro de los componentes del Inicio anterior
+
+Rama `claude/rediseno-inicio-retiro-componentes`, apilada sobre la 4d.3a. TASK-009.
+
+### Dos reglas que faltaban
+
+Al revisar las pruebas que fallaban aparecieron dos reglas vigentes sin prueba en el rediseño. Se cubrieron antes de borrar las viejas:
+
+- **Semáforo:** la respuesta tardía de un aula que ya se dejó no pisa la lista actual. Antes la probaba el widget viejo de acompañamiento.
+- **Inicio del estudiante:** una respuesta de `/home` de otra cuenta se rechaza y no dibuja banda ni módulos. Antes la probaba `Home`.
+
+Cada una se comprobó rompiendo su regla: el chequeo de cancelación en `SemaforoDocente` y el de cuenta en `use-home`. Las dos pruebas fallaron y los archivos se restauraron.
+
+### Qué se borró
+
+- **Componentes:**
+  - `Home.tsx`, `HomeClassCards`, `HomeCover`, `HomeFocus`, `HomeMiniagenda` y `HomeShortcuts`;
+  - `HomeModule`, `HomeModulePanel`, `HomePriorities`, `HomeRow` y `HomeWorkList`;
+  - `model/home-expedition.ts` y `TeacherSupportWidget`, que el semáforo reemplazó.
+- **Funciones de modelo sin uso:** de `home-presentation.ts` quedan `homeGreetingDate`, `homeCalendarWeek`, `homeAgendaTime` y `homeEventDuration`; de `home-labels.ts` queda `homeTime`.
+- **Rama `home` de Mis aulas:**
+  - `ClassroomsApp` deja de tener `initialPresentation`, `homeClient` y la presentación `home`;
+  - ir a Inicio desde Mis aulas navega a `/inicio`;
+  - `ClassroomsScreen` sólo atiende `/mis-aulas`.
+- **Se conservan:** `use-home.ts`, `HomeRoomPicker`, `home-daily-agenda.ts` y `home-queue.ts`, que usa el Inicio nuevo.
+- **Registros que se achican:** la línea base de tamaño (`shrinkFrontendSizeBaseline`), dos supresiones de ESLint de archivos borrados, el inventario de la suite y las listas de CI.
+- **Guía de Inicio:** `docs/engineering/home/README.md` describía el Inicio viejo y enlazaba `Home.tsx`; ahora describe las piezas nuevas.
+- **Sin tocar:** `docs/verification/frontend-cohesion-moves.json` y los registros y manifiestos anteriores, porque son historia.
+
+### Qué pasó con cada prueba
+
+- **Archivos retirados enteros:** sólo medían el diseño o el modelo viejos.
+  - `brujula-home-complete` y `home-by-role`;
+  - `home-reference-summary` y `home-refinement-copy`, que probaban funciones borradas;
+  - `foxmind-3d-flows-loading`, `expedition-home` y `home-parity-navigation`.
+- **Recortados a lo que sigue vivo:**
+  - `home-reference-dashboard` queda con la prueba de borradores privados dentro del aula;
+  - `home-miniagenda-reference` queda con `homeAgendaTime`;
+  - `home-polish-presentation` queda con el saludo según la zona.
+- **Retiradas por estar cubiertas en el rediseño:**
+  - el `D9` de `foxmind-3d-client-lifecycle`: el error global ya se prueba en el rediseño;
+  - el estudiante de `entry-glass-client` y la sidebar de `brujula-fidelity-navigation`: cubiertos en la 4d.3a;
+  - las acciones por rol de `folder-platform`: cubiertas por las bandas;
+  - la de `p9-home-client`: cubierta por la banda «sólo aulas archivadas».
+- **Retiradas porque la pieza ya no existe:**
+  - `workspace-disclosure` (recursos de `Home`);
+  - `teacher-home-polish`: las herramientas docentes de `HomeShortcuts` y la paginación de `HomeModulePanel`. Inicio ya no tiene esas acciones ni ese listado; crear actividad con selector está cubierto. `home-queue-complete` sigue probando la cola completa.
+  - `brand-banners` (el Foxy del saludo viejo);
+  - `teacher-support-ui` (el widget).
+- **Adaptadas:**
+  - `classroom-creation-four-steps` queda con la vuelta desde Mis aulas;
+  - `foxy-navigation` deja de pasar `initialPresentation`.
+
+### Verificación
+
+- Pruebas de componente afectadas: 18 archivos pasan completos, entre ellos:
+  - `rediseno-inicio-docente` 18/18 y `rediseno-inicio-estudiante` 15/15;
+  - `classroom-creation-four-steps` 14/14 y `teacher-home-polish` 8/8;
+  - `foxy-navigation` 4/4.
+- Tipos de la web, `lint:boundaries` (límites y tamaño), `complexity-guard` y `docs:check`: sin observaciones.
+- Suite `fast`: 3492 pasan, 0 fallan. Antes eran 3556: se retiraron las pruebas viejas y se sumaron dos.
+- Navegador, con la API y la web compiladas: `p9-home-integration` 13, `p9-home-recovery-integration` 6, `brujula-browser` 1, `brujula-complete-browser` 1, `entry-glass-browser` 7, `teacher-support-flow` 6, `login-inicio-integration` 6, `brujula-responsive-browser` 1 y `p5-integration` 13. Todas pasan y ninguna falla.
+
+### Tamaño
+
+49 archivos: 62 líneas agregadas y 3093 borradas. Casi todo es retiro.
+
 ## Primer paso pendiente
 
-Parte 4d.3b (TASK-009): borrar los componentes del Inicio anterior y adaptar sus pruebas.
-
+Parte 4d.3c (TASK-010): sacar capturas de Mis aulas, Agenda, Notificaciones y Perfil, borrar los estilos del Inicio anterior y comparar las capturas antes y después.

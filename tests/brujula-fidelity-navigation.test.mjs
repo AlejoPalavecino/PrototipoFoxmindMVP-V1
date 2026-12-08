@@ -145,23 +145,3 @@ test('el asistente conserva el tema del Plan en su unidad para la autoría manua
     } finally { editor?.close(); activities.close(); }
   }
 });
-
-test('Inicio carga solo el catálogo real para la sidebar de ambos roles y cancela al salir', async () => {
-  const { ClassroomsApp } = loadTsModule('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx');
-  for (const role of ['teacher', 'student']) {
-    const calls = [];
-    const room = { id: 'room', name: 'Aula real', coverKey:'biology', archived: false };
-    const archived = { id: 'archived', name: 'Aula archivada', archived: true };
-    const view = hookView(ClassroomsApp, { initialPresentation: 'home', accountRole: role, displayName: 'Prueba', api: { call: async (...args) => {
-      calls.push(args); return role === 'teacher' ? { teach: [room, archived], study: [] } : { teach: [], study: [room, archived] };
-    } } });
-    try {
-      await view.flush();
-      assert.deepEqual(calls.map(call => call[0]), ['']);
-      const navbar = descendants(view.tree, node => node.type?.name === 'AppNavbar')[0];
-      assert.deepEqual(navbar.props.classroomLinks, [{ href: '/mis-aulas?aula=room', label: 'Aula real', coverKey:'biology', current: false }]);
-      assert.equal(calls[0][3].aborted, false);
-    } finally { view.close(); }
-    assert.equal(calls[0][3].aborted, true);
-  }
-});

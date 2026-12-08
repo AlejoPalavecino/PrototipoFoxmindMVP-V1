@@ -44,8 +44,8 @@
       "useState": 15
     },
     "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx": {
-      "lineLength": 394,
-      "useState": 18
+      "lineLength": 343,
+      "useState": 17
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
       "fileLines": 643,
@@ -223,21 +223,6 @@
     "apps/web/src/features/grading/ui/brujula-grading-rubric.tsx": {
       "lineLength": 208
     },
-    "apps/web/src/features/home/dashboard/HomeClassCards.tsx": {
-      "lineLength": 353
-    },
-    "apps/web/src/features/home/dashboard/HomeFocus.tsx": {
-      "lineLength": 367
-    },
-    "apps/web/src/features/home/index.ts": {
-      "lineLength": 252
-    },
-    "apps/web/src/features/home/queue/HomePriorities.tsx": {
-      "lineLength": 222
-    },
-    "apps/web/src/features/home/queue/HomeWorkList.tsx": {
-      "lineLength": 386
-    },
     "apps/web/src/features/home/queue/home-queue.ts": {
       "lineLength": 255
     },
@@ -321,12 +306,8 @@
     "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {
       "lineLength": 232
     },
-    "apps/web/src/features/teacher-support/TeacherSupportWidget.tsx": {
-      "lineLength": 214,
-      "useState": 11
-    },
     "apps/web/src/screens/classrooms-screen.tsx": {
-      "lineLength": 308
+      "lineLength": 284
     },
     "apps/web/src/screens/files-screen.tsx": {
       "lineLength": 269

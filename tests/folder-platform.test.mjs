@@ -88,34 +88,6 @@ test('login client preserves raw credentials and fresh CSRF binding through sess
   assert.deepEqual(JSON.parse(seen[2].init.body), fields);
 });
 
-for (const accountRole of ['teacher', 'student']) test(`Home presents the ${accountRole} classroom and its permitted entry actions`, () => {
-  const room = { subject: 'Science', division: 'B', academicYear: 2026, coverKey: 'explore', teacher: 'Actual teacher' };
-  const data = homeFixture([{ ...room, role:accountRole, archived:false, id:'room', name:'Current classroom' }]);
-  data.participation = accountRole === 'teacher' ? 'teach' : 'study';
-  data.memberships = { study: Number(accountRole === 'student'), teach: Number(accountRole === 'teacher'), archived: 0 };
-  for (const module of accountRole === 'teacher' ? ['pending', 'feedback'] : ['review', 'queries']) data.modules[module] = { status: 'not-applicable' };
-  const { Home } = loadTsModule("apps/web/src/features/home/dashboard/Home.tsx", { stubs: {"./use-home.ts":{useHome: () => ({ loading:false, data, ordering:{}, orders:{review:'desc',queries:'desc'} })}} });
-  const html = render(Home, { accountRole, displayName: 'Learner', busy: false, onAction() {},
-    onCreate() {}, onJoin() {}, onClassrooms() {}, onEnter() {}, api: { call: async () => [] }, onOpenTarget() {},
-  });
-  assert.match(html, /<h3>Current classroom<\/h3>/);
-  assert.equal([...html.matchAll(/<a\b[^>]*href="\/mis-aulas\?aula=room&amp;section=plan"/g)].length, 1);
-  assert.ok(buttons(html).some(action => action.text.includes('Ver mis aulas')));
-  if (accountRole === 'student') {
-    assert.match(html, /<h2>Tu próximo paso<\/h2>/);
-    assert.match(html, /href="\/carpetas-de-estudio"/);
-    assert.doesNotMatch(html, /Pendientes docentes|Crear actividad|Crear aula|Preparar con Foxy/);
-  } else {
-    assert.match(html, /<h2>Por acompañar<\/h2>/);
-    assert.match(html, /aria-label="Pendientes docentes"/);
-    assert.ok(buttons(html).some(action => action.text === 'Crear actividad'));
-    assert.match(html, /href="\/foxy-ai"/);
-    assert.doesNotMatch(html, /Unirme con código|carpetas-de-estudio/);
-  }
-  assert.ok(buttons(html).every(action => !action.text.includes('Actualizar')));
-  assert.doesNotMatch(html, /Lo próximo/);
-});
-
 test('ClassroomView SSR retains exit/loading state without inventing server classroom data', () => {
   const { ClassroomView } = component("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
   let calls = 0;

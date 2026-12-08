@@ -301,3 +301,16 @@ test('Inicio del estudiante armado: si un reintento responde que la cuenta no pu
     for (const pieza of ['InicioBanda', 'DevolucionesNuevas', 'LoQueTenesAbierto']) assert.equal(nombres(v.tree, pieza).length, 0, pieza);
   } finally { v.close(); globalThis.window = previo; }
 });
+
+test('Inicio del estudiante armado: una respuesta de Inicio de otra cuenta se rechaza y no dibuja banda ni módulos', async () => {
+  const { InicioEstudiante } = piezas();
+  const previo = globalThis.window;
+  globalThis.window = new EventTarget();
+  const homeClient = { read: async () => inicio({ feedback: ready([devolucion('1')]) }, { subjectId: 'otra-cuenta' }) };
+  const v = hookView(InicioEstudiante, { displayName: 'Valentina', subjectId: 'alumna', homeClient, onAction() {}, onJoin() {}, onClassrooms() {}, onAgenda() {}, onOpenActivities() {} });
+  try {
+    await v.flush();
+    assert.equal(nombres(v.tree, 'EstadoError')[0]?.props.titulo, 'No pudimos cargar tu inicio.');
+    for (const pieza of ['InicioBanda', 'DevolucionesNuevas', 'LoQueTenesAbierto', 'TusAulas']) assert.equal(nombres(v.tree, pieza).length, 0, pieza);
+  } finally { v.close(); globalThis.window = previo; }
+});

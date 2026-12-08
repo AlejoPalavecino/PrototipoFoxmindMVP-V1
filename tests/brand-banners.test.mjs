@@ -76,11 +76,3 @@ test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
     ':has(.password-section) .page-heading', '.pf-account > span:first-child', '.class-builder-rail'])
     assert.ok(css.includes(selector), `brand-banners.css cubre ${selector}`);
 });
-
-test('banners: Foxy que saluda en Inicio es el clay oficial', () => {
-  // El acceso ya usa las escenas del rediseño (tests/rediseno-access.test.mjs).
-  const home = readFileSync('apps/web/src/features/home/dashboard/Home.tsx', 'utf8');
-  assert.match(home, /\/brand\/foxy-saludo-640\.webp/);
-  assert.doesNotMatch(home, /foxy-bienvenida\.webp/);
-  assert.ok(existsSync('apps/web/public/brand/foxy-saludo-640.webp'));
-});

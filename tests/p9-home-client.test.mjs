@@ -19,38 +19,3 @@ test('Inicio continuation is additive, literal and does not widen the closed des
     assert.equal(classroomAuthHref('sign-in', unsafe), '/sign-in');
   }
 });
-
-test('Home keeps verified identity and routes archived history to the collection without inventing active focus', async () => {
-  const { Home } = component('apps/web/src/features/home/dashboard/Home.tsx');
-  const id = '11111111-1111-4111-8111-111111111111';
-  const room = { id, name: 'Real classroom <script>', subject: 'Science', division: 'A', timeZone: 'UTC', coverKey: 'explore', archived: true, role: 'teacher' };
-  const empty = () => ({ status: 'ready', items: [], totalItems: null, nextCursor: null });
-  const aggregate = { version: 1, subjectId: id, generatedAt: '2026-10-25T12:00:00.000Z', timeZone: 'UTC', participation: 'none',
-    memberships: { teach: 0, study: 0, archived: 1 }, setup: { drafts: 0, invitations: 0 }, modules: {
-      pending: { status: 'not-applicable' }, review: { status: 'not-applicable' }, feedback: { status: 'not-applicable' },
-      queries: { status: 'not-applicable' }, agenda: empty(), materials: empty(), classrooms: { ...empty(), totalItems: 1,
-        items: [{ id, title: room.name, classroom: room, target: { kind: 'classroom', classroomId: id, section: 'plan' } }] },
-    } };
-  const previousWindow = globalThis.window; globalThis.window = new EventTarget();
-  let openedCollection = 0, created = 0;
-  const view = hookView(Home, { accountRole: 'teacher', displayName: 'Actual Learner', subjectId: id, homeClient: { read: async () => aggregate },
-    onCreate: () => created++, onJoin() {}, onClassrooms: () => openedCollection++, onAction() {} });
-  try {
-    await view.flush(); const html = renderToStaticMarkup(view.tree);
-    assert.match(html.replace(/<[^>]*>/g, ''), /Hola, Actual\./);
-    assert.match(html, /Tu historial sigue acá/);
-    assert.doesNotMatch(html, /Real classroom|Material reciente|Crear mi primera aula/);
-    const history = descendants(view.tree, node => node.props?.className === 'parity-home-empty')[0];
-    const collectionAction = descendants(history, node => node.type === 'button' && node.props.children === 'Ver mis aulas')[0];
-    assert.ok(collectionAction, 'Archived history has a direct collection action');
-    collectionAction.props.onClick();
-    assert.equal(openedCollection, 1);
-    assert.equal(created, 0);
-    const { ClassroomCard } = component('apps/web/src/features/classrooms/collection/ClassroomCollectionCard.tsx');
-    const archivedCard = renderToStaticMarkup(ClassroomCard({ room, onEnter() {} }));
-    assert.match(archivedCard, /Real classroom &lt;script&gt;/); assert.match(archivedCard, /Archivada/);
-    assert.doesNotMatch(archivedCard, /<script>/);
-    assert.doesNotMatch(html, /Cambiar rol|role="switch"|lucia@example|Nota promedio/);
-    assert.doesNotMatch(html, /Para entregar|Para revisar/, 'Archived history alone must not invent active participation');
-  } finally { view.close(); if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; }
-});

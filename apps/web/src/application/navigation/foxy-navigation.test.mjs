@@ -32,7 +32,7 @@ test('classroom navigation exposes and opens Foxy AI for teachers but not studen
   const capture=[], ports=navPorts(capture), {ClassroomsApp}=componentWithPorts("apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx",ports);
   const prior=globalThis.window, navigations=[]; globalThis.window={location:{assign:href=>navigations.push(href)}};
   try {for(const role of ['teacher','student']) {
-    renderToStaticMarkup(React.createElement(ClassroomsApp,{api:{},displayName:'Prueba',accountRole:role,initialPresentation:'home'}));
+    renderToStaticMarkup(React.createElement(ClassroomsApp,{api:{},displayName:'Prueba',accountRole:role}));
     const nav=capture.pop(),link=nav.links.find(x=>x.href==='/foxy-ai');
     if(role==='teacher'){assert.equal(link?.label,'Foxy AI');nav.onNavigate('/foxy-ai');assert.deepEqual(navigations,['/foxy-ai']);}
     else assert.equal(link,undefined);

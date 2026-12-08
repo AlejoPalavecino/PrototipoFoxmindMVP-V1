@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
+import { deferred, descendants, hookView } from './agenda-ui-helpers.test.mjs';
 
 const piezas = () => loadTsModule('apps/web/src/features/home/inicio/index.ts');
 const semaforo = () => loadTsModule('apps/web/src/features/teacher-support/SemaforoDocente.tsx');
@@ -395,4 +395,22 @@ test('tus aulas: el clic con modificador o con otro botón abre el enlace del na
   const salida = html(vista);
   assert.doesNotMatch(salida, /role="progressbar"/, 'sin temas no hay barra de avance');
   assert.doesNotMatch(salida, /NaN|Infinity/);
+});
+
+test('semáforo: la respuesta tardía de un aula que ya se dejó no pisa la lista actual', async () => {
+  const { SemaforoDocente } = semaforo();
+  const lenta = deferred();
+  const client = { list: async room => room === 'b' ? lenta.promise : lista([alumno('1', 'high')], { counts: { high: 1, medium: 0, low: 0 }, total: 1 }) };
+  const v = await vista(SemaforoDocente, { client });
+  try {
+    const filtro = () => descendants(v.tree, node => node.type?.name === 'Desplegable')[0];
+    filtro().props.onChange('b');
+    await v.flush();
+    filtro().props.onChange('');
+    await v.flush();
+    lenta.resolve(lista([alumno('9', 'high', { classroomId: 'b', classroomName: 'Historia b' })], { counts: { high: 1, medium: 0, low: 0 }, total: 1 }));
+    await v.flush();
+    const fichas = descendants(v.tree, node => /^Ver ficha de /.test(node.props?.['aria-label'] ?? '')).map(b => b.props['aria-label']);
+    assert.deepEqual(fichas, ['Ver ficha de Nombre1 Apellido en Matemática a']);
+  } finally { v.close(); }
 });

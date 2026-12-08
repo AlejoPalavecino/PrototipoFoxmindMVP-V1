@@ -154,11 +154,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/home/dashboard/HomeMiniagenda.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/home/dashboard/HomeRoomPicker.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -225,11 +220,6 @@
     }
   },
   "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/teacher-support/TeacherSupportWidget.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
