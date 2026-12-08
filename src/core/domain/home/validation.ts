@@ -21,7 +21,7 @@ export function parseHomeResponse(input: unknown): HomeResponse {
   const setup = homeObject(value.setup, ['drafts', 'invitations']);
   for (const count of Object.values(setup)) homeCount(count);
   const raw = value.modules;
-  const additive = ['drafts', 'submitted'];
+  const additive = ['drafts', 'submitted', 'study'];
   const source = homeObject(raw, HOME_MODULES.filter(name => !additive.includes(name) || !!raw && typeof raw === 'object' && name in raw));
   const modules = Object.fromEntries(HOME_MODULES.map(name => [name, parseHomePage(name, source[name] ?? { status: 'not-applicable' })])) as unknown as HomeModules;
   return { version: 1, subjectId: homeId(value.subjectId), generatedAt: homeInstant(value.generatedAt),

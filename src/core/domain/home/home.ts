@@ -2,7 +2,7 @@ import type { EventColor, EventKind } from '../agenda/types.ts';
 import { CodedError } from '../shared/coded-error.ts';
 
 export type Participation = 'study' | 'teach' | 'mixed' | 'none';
-export const HOME_MODULES = ['pending', 'review', 'feedback', 'agenda', 'queries', 'materials', 'classrooms', 'drafts', 'submitted'] as const;
+export const HOME_MODULES = ['pending', 'review', 'feedback', 'agenda', 'queries', 'materials', 'classrooms', 'drafts', 'submitted', 'study'] as const;
 export type HomeModuleName = typeof HOME_MODULES[number];
 export type HomeRole = 'teacher' | 'student';
 export type HomeActivityType = 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
@@ -18,7 +18,8 @@ export type HomeTarget =
   | { kind: 'wall'; classroomId: string; postId: string }
   | { kind: 'material'; classroomId: string; materialId: string }
   | { kind: 'create-activity' | 'upload-material' | 'publish-notice'; classroomId: string }
-  | { kind: 'private-event'; eventId: string; occurrenceId: string; date: string };
+  | { kind: 'private-event'; eventId: string; occurrenceId: string; date: string }
+  | { kind: 'study-folder'; folderId: string };
 export interface HomeItem { id: string; title: string; target: HomeTarget }
 export interface PendingItem extends HomeItem {
   classroom: HomeRoom; activityType: HomeActivityType;
@@ -50,6 +51,13 @@ export interface ClassroomItem extends HomeItem {
   planProgress?: { taught: number; total: number };
   nextTopic?: { unitId: string; unitName: string; topicId: string; topicName: string } | null;
 }
+/** «Seguí donde dejaste»: una carpeta de Mi estudio, sin aula. Cuenta preguntas, nunca aciertos (D2). */
+export interface StudyItem extends HomeItem {
+  target: { kind: 'study-folder'; folderId: string };
+  subject: string; bannerKey: string;
+  lastPractice: { finalizedAt: string; questions: number } | null;
+  suggestedTopic: { id: string; title: string; state: 'STRUGGLING' | 'TO_REVIEW' } | null;
+}
 export type HomePage<T> =
   | { status: 'ready'; items: T[]; totalItems: number | null; nextCursor: string | null }
   | { status: 'error'; code: 'SERVICE_UNAVAILABLE'; retryable: true }
@@ -59,7 +67,7 @@ export interface HomeModules {
   drafts: HomePage<DraftItem>; submitted: HomePage<SubmittedItem>;
   review: HomePage<ReviewItem> & { totals?: { attempts: number; needsReview: number; readyToPublish: number } };
   feedback: HomePage<FeedbackItem>; agenda: HomePage<AgendaItem> & {preview?:{personal:AgendaItem[];deadline:AgendaItem|null}}; queries: HomePage<QueryItem>;
-  materials: HomePage<MaterialItem>; classrooms: HomePage<ClassroomItem>;
+  materials: HomePage<MaterialItem>; classrooms: HomePage<ClassroomItem>; study: HomePage<StudyItem>;
 }
 export interface HomeResponse {
   version: 1; subjectId: string; generatedAt: string; timeZone: string; participation: Participation;

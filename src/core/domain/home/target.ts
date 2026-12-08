@@ -6,7 +6,7 @@ const fields: Record<HomeTarget['kind'], string[]> = {
   submissions: ['classroomId', 'activityId', 'filter'], grade: ['classroomId', 'activityId', 'attemptId', 'gradeId'],
   wall: ['classroomId', 'postId'], material: ['classroomId', 'materialId'],
   'create-activity': ['classroomId'], 'upload-material': ['classroomId'], 'publish-notice': ['classroomId'],
-  'private-event': ['eventId', 'occurrenceId', 'date'],
+  'private-event': ['eventId', 'occurrenceId', 'date'], 'study-folder': ['folderId'],
 };
 export function parseHomeTarget(input: unknown): HomeTarget {
   if (!isRecord(input) || !('kind' in input)) return homeInvalid();

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { HomeModuleName, HomeModules } from '../../../../../../src/core/domain/home/home.ts';
+import type { HomeModules } from '../../../../../../src/core/domain/home/home.ts';
+import type { HomeRowModule } from '../model/home-labels.ts';
 import { homeLabels, type HomeAction } from '../model/home-labels.ts';
 import { HomeAgendaRow, HomeRow } from './HomeRow.tsx';
 import { homeReviewSummary, homeCalendarWeek } from '../model/home-presentation.ts';
@@ -30,8 +31,8 @@ export function HomeModule({
   previewLimit,
   headerAction,
 }: {
-  name: HomeModuleName;
-  page: HomeModules[HomeModuleName];
+  name: HomeRowModule;
+  page: HomeModules[HomeRowModule];
   timeZone: string;
   onAction: HomeAction;
   onRetry: () => void;

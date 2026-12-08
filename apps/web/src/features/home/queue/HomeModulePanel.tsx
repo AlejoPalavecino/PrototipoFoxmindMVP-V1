@@ -1,11 +1,11 @@
 'use client';
 import { useEffect,useRef,useState } from 'react';
-import type { HomeModuleName, HomeModules, HomeResponse } from '../../../../../../src/core/domain/home/home.ts';
+import type { HomeModules, HomeResponse } from '../../../../../../src/core/domain/home/home.ts';
 import type { HomeClient } from '../api/home-api.ts';
 import { HomeRow } from './HomeRow.tsx';
-import { homeLabels, type HomeAction, type HomeRowItem } from '../model/home-labels.ts';
+import { homeLabels, type HomeAction, type HomeRowItem, type HomeRowModule } from '../model/home-labels.ts';
 export function HomeModulePanel({name,data,client,onClose,onAction,onUnauthorized,onRefresh,order}:{
-  name:HomeModuleName;data:HomeResponse;client:HomeClient;onClose:()=>void;onAction:HomeAction;onUnauthorized:()=>void;onRefresh?:()=>void;order?:'asc'|'desc';
+  name:HomeRowModule;data:HomeResponse;client:HomeClient;onClose:()=>void;onAction:HomeAction;onUnauthorized:()=>void;onRefresh?:()=>void;order?:'asc'|'desc';
 }) {
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{heading.current?.focus();},[]);
@@ -23,7 +23,7 @@ export function HomeModulePanel({name,data,client,onClose,onAction,onUnauthorize
       if(request.signal.aborted)return;
       if(result.subjectId!==data.subjectId) { onUnauthorized();return; }
       if(result.module!==name||result.page.status!=='ready')throw new Error('No pudimos cargar la siguiente página.');
-      const page=result.page as Extract<HomeModules[HomeModuleName],{status:'ready'}>;
+      const page=result.page as Extract<HomeModules[HomeRowModule],{status:'ready'}>;
       setItems(old=>[...old,...page.items.filter(item=>!old.some(previous=>previous.id===item.id))]);setCursor(page.nextCursor);
     }catch(failure){
       if(request.signal.aborted)return;

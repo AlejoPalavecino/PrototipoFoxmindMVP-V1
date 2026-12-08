@@ -73,9 +73,9 @@ export function ClassroomsApp({
   onNavigate?: (presentation: 'home' | 'classrooms' | 'agenda', notice?: string, feedback?: CollectionDeparture) => void;
   onEnterClassroom?: (id: string) => Promise<unknown>;
   onResolveInvitation?: (message: string) => Promise<boolean>;
-  onOpenHomeTarget?: (target: Exclude<HomeTarget, { kind: 'private-event' }>) => Promise<unknown>;
+  onOpenHomeTarget?: (target: Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>) => Promise<unknown>;
   onSelectNotification?: (id: string) => Promise<unknown>;
-  requestedHomeTarget?: Exclude<HomeTarget, { kind: 'private-event' }>;
+  requestedHomeTarget?: Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>;
   /** Lo que pidió Inicio al navegar hasta acá; vale sólo para el primer dibujo. */
   requestedIntent?: PedidoColeccion;
   requestedTarget?: { classroomId: string; activityId: string | null };
@@ -161,6 +161,7 @@ export function ClassroomsApp({
   };
   const openHomeTarget = (target: HomeTarget) => {
     if (target.kind === 'private-event') { window.location.assign(`/agenda?event=${encodeURIComponent(target.eventId)}&date=${encodeURIComponent(target.date)}`); return; }
+    if (target.kind === 'study-folder') { window.location.assign(`/carpetas-de-estudio/${encodeURIComponent(target.folderId)}`); return; }
     if(target.kind==='activity'&&target.mode==='respond')grantActivityResponse(target.classroomId,target.activityId);
     if (onOpenHomeTarget) { void action(async () => { await onOpenHomeTarget(target); }); return; }
     setDraft(null); setSharedCode(null); setWallTarget(null); setHomeTarget(target); setClassroomId(target.classroomId);

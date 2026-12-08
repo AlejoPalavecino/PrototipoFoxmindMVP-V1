@@ -25,7 +25,7 @@ function HomeWorkGroup({name,data,client,onAction,onUnauthorized}:{name:WorkModu
       if(controller.signal.aborted)return;
       if(result.subjectId!==data.subjectId){onUnauthorized();return;}
       if(result.page.status!=='ready')throw new Error();
-      const next=result.page;setItems(old=>[...old,...next.items.filter(item=>!old.some(previous=>previous.id===item.id))]);setCursor(next.nextCursor);
+      const next=result.page as {items:HomeRowItem[];nextCursor:string|null};setItems(old=>[...old,...next.items.filter(item=>!old.some(previous=>previous.id===item.id))]);setCursor(next.nextCursor);
     }catch(failure){if(controller.signal.aborted)return;if(['AUTH_REQUIRED','EMAIL_VERIFICATION_REQUIRED','FORBIDDEN'].includes((failure as {code?:string}).code??'')){onUnauthorized();return;}setError('No pudimos cargar esta lista. Intentá nuevamente.');}
     finally{if(!controller.signal.aborted)setBusy(false);}
   }

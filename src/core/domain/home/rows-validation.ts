@@ -13,7 +13,7 @@ const extras: Record<HomeModuleName, string[]> = {
   review: ['activityType', 'needsReview', 'readyToPublish', 'oldestSubmittedAt'],
   feedback: ['activityType', 'attemptNumber', 'finalGrade', 'publishedAt', 'changedAt', 'availability'],
   agenda: ['source', 'startAt', 'date', 'timeZone', 'allDay'], queries: ['updatedAt'],
-  materials: ['publishedAt', 'extension'], classrooms: [], drafts: ['activityType', 'updatedAt'], submitted: ['activityType', 'attemptNumber', 'submittedAt'],
+  materials: ['publishedAt', 'extension'], classrooms: [], drafts: ['activityType', 'updatedAt'], submitted: ['activityType', 'attemptNumber', 'submittedAt'], study: [],
 };
 function validateDetails(module: HomeModuleName, value: Record<string, unknown>): void {
   if (['pending', 'review', 'feedback', 'drafts', 'submitted'].includes(module)) homeEnum(value.activityType, ['ASSIGNMENT', 'QUESTIONNAIRE', 'EVALUATION']);
@@ -48,6 +48,28 @@ function validateDetails(module: HomeModuleName, value: Record<string, unknown>)
   if (module === 'queries') homeInstant(value.updatedAt);
   if (module === 'materials') { homeInstant(value.publishedAt); homeString(value.extension, 30); }
 }
+/** «Seguí donde dejaste»: sin aula ni aciertos; el destino es la misma carpeta. */
+function studyRow(input: unknown): unknown {
+  const value = homeObject(input, ['id', 'title', 'target', 'subject', 'bannerKey', 'lastPractice', 'suggestedTopic']);
+  const target = parseHomeTarget(value.target);
+  if (target.kind !== 'study-folder' || target.folderId !== homeId(value.id)) return homeInvalid();
+  homeString(value.title);
+  // Una carpeta puede no tener materia ni portada elegida: vacío es válido, nunca otro tipo ni caracteres de control.
+  for (const [text, max] of [[value.subject, 200], [value.bannerKey, 100]] as const) if (text !== '') homeString(text, max);
+  if (value.lastPractice !== null) {
+    const last = homeObject(value.lastPractice, ['finalizedAt', 'questions']);
+    homeInstant(last.finalizedAt); homeCount(last.questions);
+  }
+  if (value.suggestedTopic !== null) {
+    const topic = homeObject(value.suggestedTopic, ['id', 'title', 'state']);
+    homeString(topic.id, 200); homeString(topic.title); homeEnum(topic.state, ['STRUGGLING', 'TO_REVIEW']);
+  }
+  return { ...value };
+}
+/** Las filas de aula nunca llevan a una carpeta de Mi estudio. */
+function roomTarget(input: unknown): void {
+  if (parseHomeTarget(input).kind === 'study-folder') homeInvalid();
+}
 function row(module: HomeModuleName, input: unknown): unknown {
   const hasNext = module === 'classrooms' && !!input && typeof input === 'object' && 'nextTopic' in input;
   const hasProgress = module === 'classrooms' && !!input && typeof input === 'object' && 'planProgress' in input;
@@ -55,7 +77,7 @@ function row(module: HomeModuleName, input: unknown): unknown {
   const optionalFields=module==='pending'?['questionProgress']:module==='feedback'?['overallFeedback']:module==='agenda'?['color','category','endAt']:module==='queries'?['authorName']:[];
   const optional=optionalFields.filter(key=>!!input&&typeof input==='object'&&Object.hasOwn(input,key));
   const value = homeObject(input, ['id', 'title', 'target', 'classroom', ...extras[module],...optional, ...(hasNext ? ['nextTopic'] : []), ...(hasProgress ? ['planProgress'] : []), ...(hasAttempt ? ['studentName', 'attemptNumber'] : [])]);
-  homeId(value.id); homeString(value.title); parseHomeTarget(value.target);
+  homeId(value.id); homeString(value.title); roomTarget(value.target);
   const classroom = module === 'agenda' && value.classroom === null ? null : room(value.classroom);
   validateDetails(module, value);
   if (module === 'queries' && Object.hasOwn(value, 'authorName')) homeString(value.authorName);
@@ -86,7 +108,7 @@ export function parseHomePage<M extends HomeModuleName>(module: M, input: unknow
   const hasPreview=module==='agenda' && 'preview' in input;
   const value = homeObject(input, ['status', 'items', 'totalItems', 'nextCursor', ...(hasTotals ? ['totals'] : []),...(hasPreview?['preview']:[])]);
   if (!Array.isArray(value.items) || value.items.length > (module === 'agenda' ? 3 : 5)) return homeInvalid();
-  const items = value.items.map(item => row(module, item)); homeCursor(value.nextCursor);
+  const items = value.items.map(item => module === 'study' ? studyRow(item) : row(module, item)); homeCursor(value.nextCursor);
   if (value.totalItems !== null && homeCount(value.totalItems) < items.length) return homeInvalid();
   if (hasTotals) {
     const totals = homeObject(value.totals, ['attempts', 'needsReview', 'readyToPublish']);

@@ -59,7 +59,38 @@ Rama `claude/rediseno-inicio-pantalla`, apilada sobre la 3c. Tarea TASK-001.
 
 Implementado y verificado localmente; no integrado ni desplegado.
 
+Publicada como [pull request #48](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/pull/48), sobre la 3c.
+
+## Parte 4b · Módulo de estudio en `/home`
+
+Rama `claude/rediseno-inicio-estudio`, apilada sobre la 4a. Tarea TASK-002. No cambia ninguna pantalla: «Seguí donde dejaste» se dibuja en la 4d.
+
+### Qué se hizo
+
+- El contrato de Inicio suma el módulo `study` y el destino `study-folder`. Es aditivo, como `drafts` y `submitted`: una respuesta sin el módulo lo lee como no aplicable. La fila no tiene aula y su validación rechaza campos de más (aciertos, puntajes, respuestas o un aula), un tema sugerido que no sea «Te está costando» o «Para repasar» y un destino que no sea la misma carpeta. Los demás módulos rechazan el destino de carpeta.
+- `apps/api/src/modules/study/domain/resume.ts` proyecta la carpeta. Toma la cantidad de preguntas de la última práctica terminada y el tema de `studySuggestedTopic(studyTopicMap(...))`, con las mismas prácticas que usa la ficha compartida (D5). No sale ninguna respuesta, puntaje ni consigna.
+- `apps/api/src/modules/study/application/home-resume.ts` hace una sola consulta fija. Elige la carpeta propia y activa con la práctica terminada más reciente; sin prácticas, la que cambió último. Lee sólo los campos y las prácticas, y cuenta las carpetas activas. Está en la capa de aplicación del módulo, como los fragmentos SQL de Aulas, porque las reglas de límites no dejan publicar infraestructura.
+- El puerto de lectura de Inicio pregunta el rol de la cuenta: el docente recibe `not-applicable` sin leer carpetas. El estudiante lo recibe aunque no tenga aulas, porque Mi estudio no depende de ellas. Corre dentro del mismo punto de guardado que los otros módulos, así que una falla queda en el módulo.
+- La API y el proxy de la web aceptan `/home/modules/study`, sin orden ni páginas.
+- En la web, `HomeRowModule` separa los módulos de aula de `study`, y los dos lugares que abren destinos de Inicio llevan `study-folder` a `/carpetas-de-estudio/{id}`.
+- Tres pruebas fijaban la lista de módulos y se actualizaron sin quitar comprobaciones: `foxmind-3d-service`, y `foxmind-3d-client` y `foxmind-3d-contracts`, que ahora esperan `study` como no aplicable en una respuesta anterior.
+- Pruebas nuevas: `tests/home-study-module.test.mjs` (9, ruta `fast`) y `tests/home-study-module-database.test.mjs` (1, `owned-db`).
+- Documentación: sección «Módulo de estudio» en la [guía de Inicio](../engineering/home/README.md). La especificación funcional se actualiza en la 4d, cuando el bloque se vea.
+
+### Verificación
+
+- `tests/home-study-module.test.mjs`: falló antes de implementar porque `studyResumeItem` no existía; 9 de 9 después.
+- `tests/home-study-module-database.test.mjs` se escribió después de implementar y pasó de entrada, así que no tuvo rojo propio. Cubre la carpeta más reciente, la ajena, la borrada, la archivada, el borrador, el docente con carpetas y el estudiante sin carpetas ni aulas.
+- Pruebas con base de Inicio, más `sql-prepare-database` sobre las consultas nuevas: 17 de 17.
+- Pruebas rápidas que tocan Inicio, una por una: todas en verde tras actualizar las dos listas.
+- La primera corrida de la suite rápida se cortó en `complexity-guard`: la validación de filas (`row`) llegó a 38 con las ramas nuevas, sobre el tope de 30. No se subió el tope ni se agregó a la línea base. La fila de estudio se despacha antes de `row` y el destino de carpeta se rechaza en una función aparte.
+- `lint:boundaries` (ESLint, límites, interpolación SQL y propiedad del frontend), tipos completos de la web y de la API, y `docs:check`: sin observaciones.
+
+### Límites
+
+Implementado y verificado localmente; no integrado ni desplegado. Sin pantalla, así que no hay recorrido de navegador en esta parte.
+
 ## Primer paso pendiente
 
-Parte 4b: módulo de estudio en `/home`, con las decisiones ya tomadas (cuántas preguntas sin aciertos; tema de la sugerencia D2).
+Parte 4c: Inicio docente con el diseño nuevo.
 

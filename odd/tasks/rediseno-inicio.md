@@ -35,14 +35,14 @@ Se conservan por las reglas del mapa: semáforo de tres niveles (IN-1), selector
 - **Blocker:** none
 
 ### TASK-002 — Módulo de estudio en Inicio
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
-- **Verification:** tests/home-study-module.test.mjs
-- **Acceptance:** Cada campo del módulo sale de Mi estudio sin IA; el docente recibe `not-applicable`; un estudiante sin carpetas recibe una página vacía; nunca aparece la carpeta de otra cuenta ni una borrada; una falla del módulo deja el resto de Inicio; una respuesta sin el módulo sigue siendo válida. Los campos exactos se fijan con las decisiones de la parte 4b.
-- **Scope:** ["tests/home-study-module.test.mjs", "src/core/domain/home/home.ts", "src/core/domain/home/validation.ts", "apps/api/src/modules/home/dashboard/infrastructure/read-port.ts", "apps/web/src/application/server/home-proxy.ts"]
-- **Evidence:** pending
+- **Verification:** tests/home-study-module.test.mjs, tests/home-study-module-database.test.mjs
+- **Acceptance:** Cada campo del módulo sale de Mi estudio sin IA: nombre, materia, portada, fecha y cantidad de preguntas de la última práctica terminada y el tema que sugiere Foxy con la regla de la carpeta; nunca aciertos, puntajes, respuestas ni consignas. El docente recibe `not-applicable` aunque tenga carpetas; un estudiante sin carpetas recibe una página vacía; nunca aparece la carpeta de otra cuenta, una borrada, una archivada ni un borrador; una falla del módulo deja el resto de Inicio; una respuesta sin el módulo sigue siendo válida; el destino `study-folder` abre `/carpetas-de-estudio/{id}`.
+- **Scope:** ["tests/home-study-module.test.mjs", "tests/home-study-module-database.test.mjs", "tests/foxmind-3d-client.test.mjs", "tests/foxmind-3d-service.test.mjs", "tests/foxmind-3d-contracts.test.mjs", "src/core/domain/home/home.ts", "src/core/domain/home/validation.ts", "src/core/domain/home/rows-validation.ts", "src/core/domain/home/target.ts", "apps/api/src/modules/study/domain/resume.ts", "apps/api/src/modules/study/application/home-resume.ts", "apps/api/src/modules/study/public.ts", "apps/api/src/modules/home/dashboard/infrastructure/read-port.ts", "apps/api/src/modules/home/dashboard/infrastructure/sql-page.ts", "apps/api/src/modules/home/dashboard/presentation/http.ts", "apps/web/src/application/server/home-proxy.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/screens/home-screen.tsx", "apps/web/src/features/home/model/home-labels.ts", "apps/web/src/features/home/queue/HomeModule.tsx", "apps/web/src/features/home/queue/HomeModulePanel.tsx", "apps/web/src/features/home/queue/HomeWorkList.tsx", "docs/engineering/home/README.md"]
+- **Evidence:** {"command":"node --test tests/home-study-module.test.mjs (runner con build estricto); subconjunto owned-db de Inicio con sql-prepare-database; node scripts/run-complete-suite.mjs --group fast; npm run lint:boundaries; tsc web; npm run docs:check","result":"home-study-module 9 de 9 (antes falla: studyResumeItem no existia, RED); base 17 de 17 incluido PREPARE de las consultas nuevas; suite rapida 3523 pasan, 0 fallan; limites, ESLint, tipos y docs sin observaciones. La prueba con base se escribio despues de implementar","candidate":"sha256:91690f2ed065f007aa55bdbe4ca779d680518e4934861a4ad90a12c7f8f4ca29"}
 - **Blocker:** none
 
 ### TASK-003 — Inicio docente con el diseño nuevo

@@ -1,5 +1,7 @@
 import type { HomeModuleName, HomeModules, HomeTarget, HomeResponse } from '../../../../../../src/core/domain/home/home.ts';
-export type HomeRowItem = Extract<HomeModules[HomeModuleName],{status:'ready'}>['items'][number];
+/** Filas de aula: «Seguí donde dejaste» (study) no tiene aula y se dibuja aparte. */
+export type HomeRowModule = Exclude<HomeModuleName,'study'>;
+export type HomeRowItem = Extract<HomeModules[HomeRowModule],{status:'ready'}>['items'][number];
 export const homeLabels:Record<HomeModuleName,{title:string;empty:string;action:string}>={
   pending:{title:'Para entregar',empty:'Estás al día. No hay actividades pendientes de entrega.',action:'Ver actividad'},
   review:{title:'Para revisar',empty:'No hay entregas pendientes de revisión o publicación.',action:'Revisar entregas'},
@@ -10,6 +12,7 @@ export const homeLabels:Record<HomeModuleName,{title:string;empty:string;action:
   classrooms:{title:'Tus aulas',empty:'No hay aulas disponibles en esta vista.',action:'Entrar al aula'},
   drafts:{title:'Actividades en borrador',empty:'No tenés actividades en borrador en tus aulas activas.',action:'Continuar borrador'},
   submitted:{title:'Entregadas, en revisión',empty:'No tenés entregas esperando revisión.',action:'Ver entrega'},
+  study:{title:'Seguí donde dejaste',empty:'Cuando practiques en Mi estudio, tu última carpeta aparece acá.',action:'Abrir carpeta'},
 };
 export function homeTime(value:string,zone:string):string {
   return new Date(value).toLocaleString('es-AR',{timeZone:zone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});

@@ -94,6 +94,7 @@ export function InicioScreen() {
   }
   const abrir = (target: HomeTarget) => {
     if (target.kind === 'private-event') { ir(`/agenda?event=${encodeURIComponent(target.eventId)}&date=${encodeURIComponent(target.date)}`); return; }
+    if (target.kind === 'study-folder') { ir(`/carpetas-de-estudio/${encodeURIComponent(target.folderId)}`); return; }
     if (target.kind === 'activity' && target.mode === 'respond') grantActivityResponse(target.classroomId, target.activityId);
     ir(classroomHomeHref(target));
   };

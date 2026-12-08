@@ -2,7 +2,7 @@ import { parseHomeTarget } from '../../../../../src/core/domain/home/target.ts';
 import { type HomeTarget } from '../../../../../src/core/domain/home/home.ts';
 
 const invitationId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-type ClassroomHomeTarget = Exclude<HomeTarget, { kind: 'private-event' }>;
+type ClassroomHomeTarget = Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>;
 
 export function classroomHomeHref({ classroomId, kind, ...fields }: ClassroomHomeTarget): string {
   return `/mis-aulas?${new URLSearchParams({ aula: classroomId, destino: kind, ...fields })}`;
@@ -14,7 +14,7 @@ export function classroomHomeDestination(value: string): ClassroomHomeTarget | n
   if (!destino) return null;
   try {
     const target = parseHomeTarget({ ...fields, kind: destino, classroomId: aula });
-    return target.kind !== 'private-event' && classroomHomeHref(target) === value ? target : null;
+    return target.kind !== 'private-event' && target.kind !== 'study-folder' && classroomHomeHref(target) === value ? target : null;
   } catch { return null; }
 }
 

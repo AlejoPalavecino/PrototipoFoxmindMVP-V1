@@ -3,7 +3,7 @@ import { parseHomeResponse, parseHomeModuleResponse } from '../../../../../src/c
 import { apiDestination, forward, reject, rejectRequest, relayJson, requireNoBody, strictPath, upstreamHeaders } from './transport/api-transport.ts';
 
 const MAX_RESPONSE = 2 * 1024 * 1024, TIMEOUT_MS = 30_000;
-const modulePath = /^\/api\/v1\/home\/modules\/(pending|review|feedback|agenda|queries|materials|classrooms|drafts|submitted)$/;
+const modulePath = /^\/api\/v1\/home\/modules\/(pending|review|feedback|agenda|queries|materials|classrooms|drafts|submitted|study)$/;
 
 /** Transport only (F2): the API validates the query; the proxy still validates the API's 200 body before relaying it. */
 function route(request: IncomingMessage): { url: URL; module: boolean } {
