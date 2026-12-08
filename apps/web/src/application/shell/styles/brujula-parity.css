@@ -362,92 +362,19 @@
 #classroom-main .p5-roster small { font-size:12px; color:#60667d; margin:0; }
 #classroom-main .p5-roster button { border:0; background:none; color:#a9440d; padding:0; font-size:12px; font-weight:400; }
 #classroom-main .p5-roster button svg { width:15px; height:15px; margin-left:6px; }
-#classroom-main .fm-home .fm-home-row-action { display:inline-flex; align-items:center; gap:5px; border:0; border-radius:0; background:none; color:#a9440d; padding:0; min-height:25px; font-size:11px; font-weight:600; box-shadow:none; }
-#classroom-main .fm-home .fm-home-row-action svg { width:14px; height:14px; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-row-cover { height:85px; border-radius:0; padding:0; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-row--classrooms { display:block; padding:0 17px 16px; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-row-cover { width:calc(100% + 34px); max-width:none; margin:0 -17px 15px; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-row-copy { display:flex; align-items:center; justify-content:space-between; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-row-copy h3 { font-size:20px; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-home-room-label { background:#f0f2f8; border-radius:5px; padding:3px 6px; font-size:10px; }
-#classroom-main .fm-home .fm-home-plan-progress { position:relative; display:block; width:100%; padding:0; margin:13px 0; }
-#classroom-main .fm-home .fm-home-progress-ring { position:relative; min-height:0; height:26px; width:100%; flex:none; padding:17px 0 0; margin:0; border:0; border-radius:0; background:none; box-shadow:none; display:block; }
-#classroom-main .fm-home .fm-home-progress-ring strong { position:absolute; right:0; top:0; font-size:10px; line-height:15px; }
-#classroom-main .fm-home .fm-home-progress-ring::before { content:none; }
-#classroom-main .fm-home .fm-home-progress-ring .fm-brujula-progress-track { width:100%; max-width:none; }
-#classroom-main .fm-home .fm-home-plan-progress > span { font-size:10px; color:#60667d; }
-#classroom-main .fm-home .fm-brujula-plan-label { position:absolute; top:0; font-size:10px; color:#60667d; }
-#classroom-main .fm-home .fm-brujula-next-topic { margin:0; padding-top:10px; border-top:1px solid #e5e9f4; }
-#classroom-main .fm-home .fm-brujula-next-topic small { font-size:9px; }
-#classroom-main .fm-home .fm-brujula-next-topic strong { font-size:13px; }
-#classroom-main .fm-home .fm-home-module--classrooms .fm-brujula-row-end { align-items:start; margin-top:6px; }
-#classroom-main .fm-home .fm-home-module--drafts li.fm-home-row { grid-template-columns:30px minmax(0,1fr); column-gap:10px; row-gap:0; align-items:start; }
-#classroom-main .fm-home .fm-home-module--drafts .fm-brujula-row-end { grid-column:2; align-items:start; }
-#classroom-main .fm-home .fm-home-module--drafts h3 { font-size:13px; }
-#classroom-main .fm-home .fm-home-module--drafts .fm-home-row-detail { font-size:10px; }
-#classroom-main .fm-home .fm-home-module--drafts > header > svg:last-child { display:block; width:16px; height:16px; margin-left:auto; }
-#classroom-main .fm-home .fm-home-agenda-action { position:absolute; inset:0; grid-column:1/-1; grid-row:1/-1; opacity:0; width:auto; border:0; border-radius:0; background:none; }
-#classroom-main .fm-home .fm-home-row--agenda { position:relative; }
-#classroom-main .fm-home .fm-home-agenda-action:focus-visible { opacity:1; outline:2px solid #7c6ca5; background:transparent; }
-#classroom-main .fm-home .fm-home-agenda-action:focus-visible svg { visibility:hidden; }
-#classroom-main .fm-home .fm-brujula-rail-label { font-size:10px; font-weight:500; margin:0 0 7px; }
-#classroom-main .fm-home .fm-home-module--agenda .fm-home-row { grid-template-columns:34px minmax(0,1fr); min-height:57px; padding:7px 0; }
-#classroom-main .fm-home .fm-home-module--agenda .fm-home-row-copy h3 { font-size:12px; margin:0 0 2px; }
-#classroom-main .fm-home .fm-home-module--agenda .fm-home-agenda-time { font-size:10px; line-height:15px; }
-#classroom-main .fm-home .fm-home-module--agenda .fm-home-agenda-date { width:32px; min-height:40px; background:#f0effb; }
-#classroom-main .fm-home .fm-home-module--agenda .fm-home-agenda-date strong { font-size:16px; }
-#classroom-main .fm-home .fm-home-module--agenda ul + .fm-brujula-rail-label { border-top:1px solid #e5e9f4; padding-top:12px; margin-top:7px; }
-#classroom-main .fm-home .fm-home-module--agenda > header .fm-home-agenda-link { width:32px; height:32px; border:1px solid #e0e4f0; color:#60667d; border-radius:8px; padding:6px; }
-#classroom-main .fm-home .fm-home-module--drafts li.fm-home-row { display:grid; padding:12px 0 0; }
-#classroom-main .fm-home .fm-home-module--drafts .fm-home-row-copy > span { font-size:10px; }
-#classroom-main .fm-home .fm-home-module--drafts .fm-brujula-row-glyph { width:30px; height:30px; background:#eee9fa; color:#71628e; }
-#classroom-main .fm-home-pending-item { display:flex; align-items:center; gap:13px; padding:16px 0; border-bottom:1px solid #e4e8f3; }
-#classroom-main .fm-home-pending-item:last-child { border-bottom:0; }
-#classroom-main .fm-home-pending-icon { width:36px; height:36px; flex:none; display:grid; place-items:center; color:#7966ac; background:#eee8ff; border-radius:11px; }
-#classroom-main .fm-home-pending-icon svg { width:18px; height:18px; }
-#classroom-main .fm-home-pending-title { flex:1; min-width:0; }
-#classroom-main .fm-home-pending-title h3 { font-size:13px; margin:3px 0; }
-#classroom-main .fm-home-pending-title small { font-size:10px; color:#60667d; }
-#classroom-main .fm-home-pending-date { font-size:10px; color:#60667d; text-align:right; }
-#classroom-main .fm-home-pending-date > span { display:flex; align-items:center; gap:5px; }
-#classroom-main .fm-home-pending-date svg { width:13px; height:13px; }
-#classroom-main .fm-home-pending-date small { display:block; margin-top:5px; color:#7e6caa; }
-#classroom-main .fm-home-pending-actions { display:flex; align-items:center; gap:8px; }
-#classroom-main .fm-home-pending-actions button { border:0; background:none; color:#a9440e; font-size:11px; padding:0; min-height:30px; }
-#classroom-main .fm-home-pending-item.featured { display:grid; grid-template-columns:36px minmax(0,1fr); border:1px solid #e9d9c9; border-radius:14px; background:linear-gradient(115deg,#fff7eb,#fffdf9); padding:15px 17px; margin-bottom:12px; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-icon { width:36px; height:36px; background:#ffe4c3; color:#ab4d17; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-title h3 { font-size:22px; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-date,#classroom-main .fm-home-pending-item.featured .fm-home-pending-actions { grid-column:1/-1; text-align:left; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-date { display:flex; align-items:center; gap:15px; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-date small { margin:0; padding:4px 9px; border:1px solid #e3dcee; border-radius:20px; }
-#classroom-main .fm-home-pending-item.featured .fm-home-pending-actions button.primary { background:#b8420a; color:white; border:1px solid #b8420a; border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; gap:7px; }
 #classroom-main .fm-brujula-feedback p { font-size:12px; line-height:1.55; color:#535d67; border-left:2px solid #b4d5c2; padding-left:10px; margin:10px 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 #classroom-main .fm-brujula-feedback-icon { margin-left:auto; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#e7f4e9; color:#427660; }
 #classroom-main .fm-brujula-feedback-icon svg { display:block; width:19px; height:19px; }
-#classroom-main .fm-home-student-shortcuts button:nth-child(1) { background:#e2f3ec; color:#245c4f; }
-#classroom-main .fm-home-student-shortcuts button:nth-child(2) { background:#eee9fb; color:#584581; }
-#classroom-main .fm-home-module--agenda .fm-home-agenda-meta { display:block; color:#60667d; font-size:10px; line-height:1.4; margin:0; }
-#classroom-main .fm-home .fm-home-agenda-link { min-height:32px; width:32px; padding:6px; }
-#classroom-main .fm-home .fm-home-agenda-link svg { width:17px; height:17px; }
 #classroom-main .fm-brujula-rail-label:first-of-type::before { background:#579c87; }
 #classroom-main .fm-brujula-rail-label:not(:first-of-type)::before { background:#d27940; }
-#classroom-main .fm-home-module--drafts > header > svg:last-child { color:#716984; background:none; padding:0; width:17px; height:17px; }
 .fm3d-theme .fm-home-navigation .fm-brujula-search,.fm3d-theme .fm-home-navigation .p6-notifications-toggle { font-weight:400; }
 .fm3d-theme .fm-home-navigation .p6-notifications-toggle[aria-current=page] { font-weight:700; }
 .fm-brujula-classroom-links a[data-cover] i { background:#459980; box-shadow:0 0 0 3px #e7f3ee; }
 .fm-brujula-classroom-links a[data-cover=math] i { background:#9b7ccb; box-shadow:0 0 0 3px #f0eaff; }
 .fm-brujula-classroom-links a[data-cover=literature] i { background:#d77b99; box-shadow:0 0 0 3px #fbe9ef; }
-@media(min-width:1550px){
- #classroom-main .fm-brujula-home-main,#classroom-main .fm-brujula-home-rail { gap:19px; }
- #classroom-main .fm-home :is(.fm-home-module,.fm-home-teacher-tools,.fm-brujula-attention) { padding:22px 23px; }
- #classroom-main .fm-home .fm-home-module--classrooms { padding:0; }
- #classroom-main .fm-home .fm-home-row--classrooms .fm-home-row-cover { height:110px; }
-}
-#classroom-main .fm-home-following-heading { font-size:12px; margin:20px 0 0; color:#60667d; }
-#classroom-main .fm-home-module--feedback > header > svg:last-child { display:block; margin-left:auto; width:17px; height:17px; }
 #classroom-main .fm-brujula-attention > header { position:relative; }
 #classroom-main .fm-brujula-attention-scope { position:absolute; right:0; bottom:5px; color:#60667d; font-size:10px; }
-@media(max-width:600px){#classroom-main .fm-brujula-attention-scope{display:none;}#classroom-main .fm-home-pending-item:not(.featured){flex-wrap:wrap;}#classroom-main .fm-home-pending-item:not(.featured) .fm-home-pending-date{margin-left:49px;}}
+@media(max-width:600px){#classroom-main .fm-brujula-attention-scope{display:none;}}
 @media(min-width:1580px) {
  .fm3d-theme:has(.fm-navbar-private) { --fm-sidebar:240px; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class],.fm3d-theme:has(.fm-navbar-private) .p5-app.collection-workspace-page[class],.fm3d-theme:has(.fm-navbar-private) .p5-app.entry-home[class] { padding:32px 38px 36px; }

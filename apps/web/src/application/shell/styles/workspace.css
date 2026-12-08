@@ -1,7 +1,6 @@
 /* Shared product presentation: warm learning concept, responsive tasks and controls. */
 @import './workspace-foundation.css';
 @import '../../navigation/styles/workspace-navigation.css';
-@import '../../../features/home/dashboard/styles/workspace-home.css';
 @import '../../../features/classrooms/styles/workspace-learning.css';
 @import './workspace-editors.css';
 @import '../../../features/identity/styles/workspace-account.css';
@@ -9,15 +8,11 @@
 @import './education-controls.css';
 @import './education-flows.css';
 @import './sky-theme.css';
-@import '../../../features/home/dashboard/styles/sky-home.css';
 @import './warm-polish.css';
 /* Student submissions and feedback keep the warm palette and compact hierarchy. */
 @import '../../../features/participation/styles/student-journey.css';
-@import '../../../features/home/dashboard/styles/home-reference.css';
 @import '../../../features/home/dashboard/styles/home-reference-shell.css';
 @import './workspace-desk.css';
-@import '../../../features/home/dashboard/styles/home-warm.css';
-@import '../../../features/home/dashboard/styles/home-warm-widgets.css';
 @import '../../../features/home/dashboard/styles/home-warm-navigation.css';
 @import '../../../features/notifications/inbox/styles/notifications.css';
 @import '../../../features/classrooms/styles/classroom-workspace.css';

@@ -7,7 +7,6 @@
 @import "./foxmind-3d.css";
 @import "./workspace.css";
 @import "./parity-foundation.css";
-@import "../../../features/home/dashboard/styles/parity-home.css";
 @import "../../../features/classrooms/styles/parity-classrooms.css";
 @import "../../../features/classrooms/styles/parity-catalog-fidelity.css";
 @import "../../../features/classrooms/styles/parity-classroom-fidelity.css";
@@ -22,7 +21,6 @@
 /* Expedición: tokens y pantallas migradas. Van al final para no depender del orden de las hojas anteriores. */
 @import "./expedition-tokens.css";
 @import "../../navigation/styles/expedition-navigation.css";
-@import "../../../features/home/dashboard/styles/expedition-home.css";
 @import "../../../features/classrooms/styles/expedition-classrooms.css";
 @import "../../../features/classrooms/styles/expedition-wizard.css";
 @import "../../../features/classrooms/styles/expedition-room.css";

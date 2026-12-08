@@ -7,7 +7,7 @@
 .p5-app h2, .p5-app h3, .p5-app label { color: var(--fm-ink); }
 .p5-main h1 > span { color: var(--fm-accent); }
 .p5-app .folder-tab { margin: -69px 0 24px -29.5px; }
-.p5-app .folder-pending > .folder-tab, .p5-app .p9-home-news > .folder-tab { margin: -69px 0 24px -29.5px; }
+.p5-app .folder-pending > .folder-tab { margin: -69px 0 24px -29.5px; }
 .p5-app button { color: var(--fm-ink); min-height: 48px; border-color: var(--fm-outline); border-radius: 9px; box-shadow: 1px 2px 0 #f4ead6; }
 .p5-app button.primary { color: var(--fm-ink); background: var(--fm-accent); border-color: var(--fm-outline); box-shadow: 2px 3px 0 #f6e1b8; }
 .p5-app button.primary:hover:enabled { background: var(--fm-accent-hover); }
@@ -55,17 +55,7 @@
 .p5-tag { background: var(--fm-mint); color: var(--fm-ink); border-radius: 6px; padding: 4px 10px; }
 .p5-dialog { border: 1.5px solid var(--fm-outline); border-radius: 14px; box-shadow: var(--fm-paper-shadow); }
 .p5-dialog::backdrop { background: #20252266; backdrop-filter: none; }
-.folder-home-greeting, .entry-home-greeting { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-.folder-home-greeting > div { flex: 1; }
-.folder-home-foxy { width: 170px; height: 170px; object-fit: contain; }
-.entry-home-lead { font-size: 22px; }
 .entry-classrooms { background: white; padding: 0; border: 0; box-shadow: none; }
-.p9-home-news { margin-top: 64px; }
-.p9-home-news ul { list-style: none; padding: 0; }
-.p9-home-news li { display: flex; justify-content: space-between; gap: 24px; padding: 20px 0; border-bottom: 1px dashed #cbd4d0; }
-.p9-home-news li:last-child { border: 0; }
-.p9-home-news h3 { margin-bottom: 4px; }
-.p9-home-pending { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 24px 0; padding: 20px; border: 1px solid var(--fm-line); border-radius: 10px; }
 .platform-files { max-width: 1100px; }
 .platform-files .surface { background: white; border: 1.5px solid var(--fm-outline); box-shadow: var(--fm-paper-shadow); }
 .p5-app:not(.entry-home) .p5-main .folder-row { border: 0; border-bottom: 1px dashed #cbd4d0; border-radius: 0; box-shadow: none; background: white; }
@@ -91,7 +81,7 @@
   .p5-app .folder-classroom-tools { flex: 0 1 auto; width: 100%; }
   .folder-classroom-tools .p5-actions { justify-content: flex-start; }
   .p5-app > .fm-navbar { margin: 15px auto 40px; }
-  .p5-app .folder-tab, .p5-app .folder-pending > .folder-tab, .p5-app .p9-home-news > .folder-tab { margin: -61px 0 20px -17.5px; }
+  .p5-app .folder-tab, .p5-app .folder-pending > .folder-tab { margin: -61px 0 20px -17.5px; }
   .p5-page-head, .p5-section-head { align-items: flex-start; flex-direction: column; gap: 16px; }
   .p5-classroom-group.folder-panel { padding: 20px 16px; }
   .p5-classroom-group.folder-panel > .folder-tab { margin: -61px 0 8px -17.5px; }
@@ -106,9 +96,4 @@
   .p5-steps li { padding: 10px; font-size: 13px; }
   .p5-actions, .p5-form-footer { gap: 10px; }
   .p5-actions button { white-space: normal; }
-  .p9-home-news li, .p9-home-pending { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .folder-home-foxy { width: 90px; height: 110px; }
-  .folder-home-greeting h1 { font-size: 30px; }
-  .folder-home-greeting { gap: 12px; }
-  .entry-home-lead { font-size: 17px; }
 }

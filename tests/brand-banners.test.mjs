@@ -8,7 +8,7 @@ import { appStylesheets } from './helpers/global-style-fixture.mjs';
 const sheets = appStylesheets();
 const bannerSheet = sheets.find(file => file.endsWith('brand-banners.css'));
 const css = bannerSheet ? readFileSync(bannerSheet, 'utf8') : '';
-const BANNERS = ['inicio-docente', 'inicio-estudiante', 'agenda', 'aulas', 'notificaciones', 'estudio', 'perfil', 'configuracion'];
+const BANNERS = ['agenda', 'aulas', 'notificaciones', 'estudio', 'perfil', 'configuracion'];
 
 test('banners: la hoja de banners está en la cascada real y carga última', () => {
   assert.ok(bannerSheet, 'brand-banners.css debe estar en la cascada real');
@@ -57,7 +57,6 @@ test('banners: el riel del asistente muestra la escena entre los pasos y la vist
 test('banners: las hojas Expedición ya no pintan las escenas que brand-banners reemplaza', () => {
   const sheet = name => readFileSync(sheets.find(file => file.endsWith(name)), 'utf8');
   const retired = {
-    'expedition-home.css': /banner-docente|banner-alumno/,
     'expedition-agenda.css': /agenda-hero/,
     'expedition-classrooms.css': /hero-wide/,
     'expedition-collection.css': /welcome-learn/,
@@ -68,11 +67,13 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
   for (const [name, pattern] of Object.entries(retired)) assert.doesNotMatch(sheet(name), pattern, name);
   for (const orphan of ['agenda-hero-1600', 'agenda-banner-1600', 'agenda-banner-800', 'agenda-foxy-note-640'])
     assert.ok(!existsSync(`apps/web/public/foxmind-3d/agenda-reference/${orphan}.webp`), `${orphan} no tiene uso`);
+  // El Inicio del rediseño usa sus escenas de /rediseno/; las del Inicio anterior se retiraron (corte 4, 4d.3c).
+  for (const orphan of ['inicio-docente-1200', 'inicio-docente-2400', 'inicio-estudiante-1200', 'inicio-estudiante-2400'])
+    assert.ok(!existsSync(`apps/web/public/brand/banners/${orphan}.webp`), `${orphan} no tiene uso`);
 });
 
 test('banners: cubre cada banner que hoy pinta una escena Expedición', () => {
-  for (const selector of ['.fm-home .home-welcome', '.fm-home .home-welcome.for-student',
-    '.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
+  for (const selector of ['.agenda-heading', '.classrooms-welcome', '.nt-intro', '.study-collection-banner', '.entry-profile .page-heading',
     ':has(.password-section) .page-heading', '.pf-account > span:first-child', '.class-builder-rail'])
     assert.ok(css.includes(selector), `brand-banners.css cubre ${selector}`);
 });

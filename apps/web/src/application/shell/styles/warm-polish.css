@@ -9,19 +9,6 @@
 .fm3d-theme :is(.p5-tag,.fm3-membership) { background:#f5eee4; color:#674d38; }
 .fm3d-theme .fm3-membership.is-teacher { background:#fce5cf; color:#873715; }
 .fm3d-theme :is(.fm3-collection-filters button[aria-pressed='true'],.fm3-plan-navigation button[aria-current='true']) { background:#fce5cf; border-color:#d9a376; color:#873715; }
-.fm3d-theme .fm-home .fm-home-greeting { min-height:270px; background:linear-gradient(110deg,#fbedda,#f7dfbd); overflow:hidden; }
-.fm3d-theme .fm-home .fm-home-greeting > div { width:62%; position:relative; z-index:1; }
-.fm3d-theme .fm-home .fm-home-greeting .fm-home-hero { inset:auto 6px 0 auto; width:42%; height:100%; max-width:310px; pointer-events:none; }
-.fm3d-theme .fm-home .fm-home-greeting .fm-home-hero img { object-fit:contain; object-position:center bottom; mask-image:none; }
-.fm3d-theme .fm-home .fm-home-greeting h1 { font-size:clamp(26px,2.4vw,36px); }
-.fm3d-theme .fm-home .fm-home-toolbar { justify-content:flex-end; }
-.fm3d-theme .fm-home .fm-home-toolbar button { color:#735a44; font-size:12px; background:transparent; border:0; }
-.fm3d-theme .fm-home .fm-home-work .fm-home-module--classrooms { background:#fffdfa; }
-.fm3d-theme .fm-home :is(.fm-home-row-detail,.fm-home-room-label,.fm-home-agenda-time,.fm-home-agenda-meta,.fm-home-hint,.fm-home-count) { color:#73533b; }
-.fm3d-theme .fm-home .fm-home-module--classrooms > ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.fm3d-theme .fm-home .fm-home-module--classrooms .fm-home-row { grid-template-columns:48px minmax(0,1fr); border:1px solid #eadfce; padding:12px; border-radius:14px; }
-.fm3d-theme .fm-home .fm-home-module--classrooms .fm-home-row-cover { width:48px; height:48px; }
-.fm3d-theme .fm-home .fm-home-work .fm-home-module--classrooms li .fm-home-row-action { grid-column:2; grid-row:auto; justify-self:start; }
 .fm3d-theme .fm3-topic-state { display:grid; gap:6px; margin:16px 0; padding:14px; background:#fff4e5; border-radius:14px; max-width:420px; }
 .fm3d-theme .fm3-classroom-card { overflow:hidden; transition:transform 180ms ease,box-shadow 180ms ease; }
 .fm3d-theme .fm3-classroom-card:hover { transform:translateY(-3px); }
@@ -99,19 +86,10 @@
 @media(prefers-reduced-motion:no-preference) {
   .fm3d-theme :is(.folder-panel,.agenda-selected,.agenda-period,.p5-dialog,.education-generation-setup > fieldset) { animation:fox-enter 220ms ease-out both; }
   .fm3d-theme .education-ai-progress .fm3d-illustration { animation:fox-breathe 3s ease-in-out infinite; }
-  .fm3d-theme .fm-home-skeleton { animation:fox-breathe 2s ease-in-out infinite; }
 }
 @keyframes fox-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @keyframes fox-breathe { 0%,100% { transform:translateY(0); opacity:1; } 50% { transform:translateY(-4px); opacity:.85; } }
 @media(max-width:600px) {
-  .fm3d-theme .fm-home .fm-home-module--classrooms > ul { grid-template-columns:1fr; }
-  .fm3d-theme .fm-home .fm-home-greeting { min-height:240px; padding:22px; }
-  .fm3d-theme .fm-home .fm-home-greeting > div { width:100%; }
-  .fm3d-theme .fm-home .fm-home-greeting h1 { max-width:100%; font-size:27px; }
-  .fm3d-theme .fm-home .fm-home-greeting p { max-width:23ch; }
-  .fm3d-theme .fm-home .fm-home-greeting .fm-home-hero { width:128px; height:128px; right:-7px; bottom:0; opacity:.9; }
-  .fm3d-theme .fm-home .fm-home-greeting .fm-home-hero img { position:static; width:100%; height:100%; object-fit:contain; }
-  .fm3d-theme .fm-home .fm-sky-hero-action { max-width:calc(100% - 75px); font-size:12px; padding-inline:14px; }
   .fm3d-theme .agenda-week-days { grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
   .fm3d-theme .agenda-week-days > button { align-items:center; padding:8px 2px; min-height:82px; font-size:11px; }
   .fm3d-theme .agenda-week-days small { display:none; }

@@ -451,6 +451,56 @@ Cada una se comprobó rompiendo su regla: el chequeo de cancelación en `Semafor
 
 49 archivos: 62 líneas agregadas y 3093 borradas. Casi todo es retiro.
 
+## Parte 4d.3c: retiro de los estilos del Inicio anterior
+
+Rama `claude/rediseno-inicio-retiro-estilos`, apilada sobre la 4d.3b. TASK-010.
+
+### Criterio
+
+Sólo se borra una regla cuyo selector exige una clase que ya no emite ningún componente. Un selector así no puede coincidir con nada, así que quitarlo no cambia ninguna pantalla.
+
+- El analizador lee todos los `.ts`, `.tsx`, `.js` y `.mjs` de `apps/`, sin contar pruebas, y junta las clases que aparecen.
+- Las clases armadas con plantilla (`fm-home-room-dialog--${tono}`) cuentan como vivas por su prefijo.
+- Lo que está dentro de `:not()`, `:is()`, `:where()` o `:has()` no se exige. Es el caso dudoso, y en ese caso se conserva la regla.
+- En las hojas compartidas sólo se quitaron selectores cuya clase faltante es del Inicio anterior (contiene `home`). Los otros selectores muertos de la app (unos 3000) quedan fuera de este corte.
+
+### Qué se borró
+
+- **Hojas sin ninguna regla viva:** `expedition-home`, `home-reference`, `home-warm`, `home-warm-widgets`, `parity-home`, `sky-home` y `workspace-home`, con sus `@import` en `product.css` y `workspace.css`.
+- **Hojas que se conservan recortadas:**
+  - `teacher-home.css` queda sólo con el diálogo del selector de aula, que sigue en uso;
+  - `home-warm-navigation.css` pierde 3 reglas y conserva la navegación `.fm-home-navigation` y el envoltorio `.entry-home`;
+  - `home-reference-shell.css` queda entera, porque todas sus reglas siguen vivas.
+- **Reglas sueltas en 11 hojas compartidas:** 381 selectores, en `brujula`, `brujula-fidelity`, `brujula-parity`, `academic`, `warm-polish`, `workspace-desk`, `folders-academic`, `education-flows`, `parity-catalog-fidelity`, `brand-banners` y `brujula-controls`.
+- **Imágenes:** las cuatro `brand/banners/inicio-*` quedaron sin uso; el Inicio nuevo usa las de `/rediseno/`.
+- **Pruebas:** `brand-banners` ahora comprueba que esas imágenes no existan y ya no exige las escenas del Inicio viejo; `brand-foundation` deja de leer `parity-home.css`.
+
+### Verificación
+
+- **Capturas:** 72, antes y después, con `brujula-responsive-browser`. Recorre los dos roles, Mis aulas, Agenda, Perfil, Ajustes, Notificaciones, Foxy AI y cada sección del aula en varios anchos.
+  - 39 son idénticas píxel a píxel.
+  - Las otras 33 también cambian entre dos corridas del mismo código. Son pantallas capturadas mientras cargaban o en medio de un fundido, y fechas y horas generadas.
+  - Sólo dos cambiaron entre antes y después y no entre las dos de después. Vistas una al lado de la otra, el contenido visible es igual; cambia hasta dónde había cargado la página.
+  - Las capturas, solas, no alcanzaban para afirmarlo.
+- **Coincidencias en el navegador:** una prueba temporal, que no entra al repositorio, cargó la app real.
+  - Abrió 80 vistas: los dos roles, `/inicio`, las pantallas de arriba y las secciones del aula, en varios anchos.
+  - En cada una contó los elementos que coinciden con los 1011 selectores retirados. El resultado fue 0 en todas.
+- **Suites y comprobaciones:**
+  - suite `fast`: 3492 pasan, 0 fallan;
+  - navegador: `p9-home-integration` 13, `teacher-support-flow` 6, `entry-glass-browser` 7 y `brujula-responsive-browser` 1, todas en verde;
+  - galería del rediseño: 198 de 198;
+  - `brand-banners` 7 de 7 y `brand-foundation` 9 de 9;
+  - `lint:boundaries` y `docs:check`: sin observaciones.
+
+### Límites
+
+- La comprobación de coincidencias no abrió los diálogos que el Inicio nuevo monta con el tema anterior: el selector de aula y la ficha de acompañamiento. Sus reglas (`.fm-home-room-*`, `.entry-home`) se conservaron, porque siguen vivas.
+- Los selectores muertos ajenos al Inicio anterior quedan como deuda.
+
+### Tamaño
+
+28 archivos: 16 líneas agregadas y 1488 borradas.
+
 ## Primer paso pendiente
 
-Parte 4d.3c (TASK-010): sacar capturas de Mis aulas, Agenda, Notificaciones y Perfil, borrar los estilos del Inicio anterior y comparar las capturas antes y después.
+El corte 4 (Inicio) quedó completo en PR apilados, de #48 a la 4d.3c. Sigue la revisión y la integración de esos PR por parte del usuario. El corte 5 necesita su propia autorización.

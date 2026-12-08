@@ -4,18 +4,6 @@
 .fm3d-theme .p5-dialog .p8-grading { padding: 0; border: 0; background: transparent; margin-top: 12px; }
 .fm3d-theme .p5-dialog .p8-grading > article { padding: 16px; border: 1px solid var(--fm-border); border-radius: 10px; background: #f6f8f3; margin-block: 16px; }
 .fm3d-theme .agenda-main .agenda-deadline-content > h3 { margin-block: 8px 4px; }
-.fm3d-theme .fm-home > .fm-home-greeting .fm-home-hero { inset: 0 0 0 auto; width: 30%; height: 100%; }
-.fm3d-theme .fm-home-greeting::after { background: linear-gradient(90deg,#fff3dc 45%,#fff3dc00 85%); }
-.fm3d-theme .fm-home .fm-home-setup { padding: 10px 14px; border-color: #dce4dd; border-radius: 10px; background: #eeeee5; }
-.fm3d-theme .fm-home .fm-home-setup p { margin: 0; font-size: 12px; }
-.fm3d-theme .fm-home .fm-home-setup button { font-size: 12px; }
-.fm3d-theme .fm-home .fm-home-row-action { background: var(--fm-accent); color: #fff; border: 0; }
-.fm3d-theme .fm-home .fm-home-row--agenda .fm-home-agenda-action { background: #edf3ed; color: var(--fm-accent); border-radius: 50%; }
-.fm3d-theme .fm-home-module:has(> .fm-home-empty) { padding-block: 14px; }
-.fm3d-theme .fm-home-module > .fm-home-empty { padding-block: 0; margin: 0; font-size: 12px; }
-.fm3d-theme .fm-home .fm-home-row--agenda { padding-block: 12px; }
-.fm3d-theme .fm-home .fm-home-agenda-meta { font-size: 10px; }
-.fm3d-theme .fm-home .fm-home-agenda-zone { font-size: 10px; }
 .fm3d-theme .p5-main .p5-tabs { position: sticky; top: 64px; z-index: 4; }
 .fm3d-theme .fm3-classrooms .p5-main .p5-tabs button[aria-current='page'] { background: var(--fm-accent); color: #fff; }
 .fm3d-theme .p5-main .p7-create { padding: 14px; border: 1px solid var(--fm-border); background: #f1f5ef; border-radius: 12px; gap: 10px; }
@@ -72,13 +60,6 @@
 @keyframes education-wait { from { transform: translateX(-50%); } to { transform: translateX(210%); } }
 @media(max-width:1023px) { .fm3d-theme .education-generation-setup .p5-form-footer { bottom: calc(78px + env(safe-area-inset-bottom)); } }
 @media(max-width:700px) {
-  .fm3d-theme .fm-home > .fm-home-greeting { min-height: 132px; padding: 16px; }
-  .fm3d-theme .fm-home > .fm-home-greeting > div { width: 78%; }
-  .fm3d-theme .fm-home > .fm-home-greeting .fm-home-hero { width: 45%; opacity: .3; }
-  .fm3d-theme .fm-home > .fm-home-greeting .fm-home-hero img { object-position: right center; }
-  .fm3d-theme .fm-home > .fm-home-greeting h1 { font-size: 24px; }
-  .fm3d-theme .fm-home > .fm-home-greeting p { font-size: 13px; margin-bottom: 0; }
-  .fm3d-theme .fm-home > .fm-home-greeting time { display: none; }
   .fm3d-theme .p5-main .p7-activity-list > .folder-row { grid-template-columns: minmax(0,1fr); }
   .fm3d-theme .p5-main .p7-activity-list .folder-row-actions { max-width: none; justify-content: flex-start; }
   .fm3d-theme .education-steps { gap: 4px; }

@@ -24,10 +24,7 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button.primary {background:#b8420a;border-color:#b8420a;color:white;}
 .fm3d-theme dialog.p5-dialog>header .p5-close {display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#5d607a;font-size:22px;line-height:1;}
 .fm-brujula-next-topic small {font-size:10px;color:#60667d;}.fm-brujula-next-topic strong {font-size:13px;}
-.fm3d-theme .fm-home.fm-home--warm .fm-brujula-rail-label {font-size:10px;letter-spacing:.03em;color:#60667d;display:flex;align-items:center;gap:6px;margin:12px 0 4px;}
 .fm-brujula-rail-label::before {content:'';width:6px;height:6px;border-radius:50%;background:#9380bd;}
-.fm3d-theme .fm-home.fm-home--warm .fm-home-module>header .fm-brujula-work-list-link {display:inline-flex;align-items:center;gap:5px;margin-left:auto;min-height:32px;padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#93400f;font:500 11px/1.4 'Brújula',sans-serif;white-space:nowrap;}
-.fm3d-theme .fm-home.fm-home--warm .fm-home-module>header .fm-brujula-work-list-link svg {width:14px;height:14px;}
 .fm-brujula-work-list {width:min(850px,calc(100vw - 32px));}.fm-brujula-work-group {padding:12px 0;border-bottom:1px solid #e5e8f1;}
 .fm-brujula-work-group ul {list-style:none;margin:0;padding:0;}.fm-brujula-work-group h3 {font-size:15px;margin:10px 0;}
 .fm3d-theme .fm-brujula-inbox {max-width:920px;border:1px solid #dfe4f0;border-radius:18px;background:white;padding:20px 24px;}
