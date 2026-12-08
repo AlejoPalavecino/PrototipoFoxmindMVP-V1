@@ -274,7 +274,7 @@ Rama `claude/rediseno-aulas-plan`.
   - **Texto.** Es oscuro o blanco, el que más contrasta. Una prueba exige 4,5:1 sobre el color y 3:1 sobre el extremo oscurecido del degradado, en cada portada.
   - **Textura.** Se arma con la semilla del aula, como en la maqueta.
   - **Arriba.** «Materia · división · año», el nombre y la marca «Archivada».
-  - **Cifras.** Las del docente: estudiantes, «X de N temas dados» y «N entregas por corregir». Las del estudiante: docente, temas dados y «N actividades abiertas». Salen del mismo dato que antes y ya no navegan: para eso están las pestañas.
+  - **Cifras.** Ya no navegan como las de la cabecera anterior: para eso están las pestañas. Es un cambio de la maqueta que queda señalado. Las del docente: estudiantes, «X de N temas dados» y «N entregas por corregir». Las del estudiante: docente, temas dados y «N actividades abiertas». Salen del mismo dato que antes.
   - **Acción.** «Invitar» (con el nombre accesible «Invitar estudiantes», deshabilitada en un aula archivada) o «Mi progreso».
   - **«Volver a Mis aulas»** sale del aula como el enlace anterior.
 - **Pestañas** (`PestanasAula`):
@@ -312,9 +312,9 @@ Rama `claude/rediseno-aulas-plan`.
   - `p7-authoring` 7/7, `p7-notifications` 5/5, `p8-progress` 7/7;
   - `p9-home` 13/13, `p9-membership-journey` 1/1, `student-summary-scroll` 1/1;
   - `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser` y `brujula-material-agenda-browser` 1/1 cada una, `brujula-authoring-complete` 16/16.
-  - Siete de ellas corrieron antes del último ajuste del celular, que sólo toca estilos de las pestañas y las cifras: colección, plan, avisos, Inicio, membresías, y el scroll y las rutas, que después se repitieron.
+  - Siete de ellas corrieron antes del arreglo de las pestañas en celular, que sólo toca estilos: colección, plan, avisos, Inicio y membresías, más el scroll y las rutas, que después se repitieron. El guionado de las cifras llegó al final: después de él se repitieron `rediseno-aulas-cabecera-browser` (6/6), la suite rápida y las capturas.
 - **El fallo que apareció.** La primera tanda falló en seis suites por un desborde horizontal a 320 y 375 px: las tres pestañas por fila no entraban con el ícono al lado del nombre. Se pasó a ícono arriba y nombre abajo, con columnas que pueden encoger. La cabecera también encoge, y los nombres largos en las cifras cortan con guion.
-- **Capturas** (fuera del repositorio): el plan del docente a 1440 px y el estudiante a 320 y 375 px, sin desborde.
+- **Capturas** (fuera del repositorio): el plan del docente a 1440 px y el estudiante a 320 y 375 px, sin desborde. También el diálogo «Invitar alumnos» a 1440 px y «Salir del aula» a 375 px: se dibujan dentro de la isla y conservan sus estilos.
 - **Tamaño.** Unas 590 líneas agregadas y 65 quitadas. De las agregadas, 180 son pruebas y 50 son el registro.
   - No se partió más porque la cabecera sin el menú nuevo no se puede probar en la aplicación.
   - El retiro de lo anterior va aparte, en la 5c.3.
