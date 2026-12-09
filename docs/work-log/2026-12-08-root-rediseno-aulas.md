@@ -504,6 +504,20 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
   - Una prueba nueva lo cubre: falla si se quita el aviso y pasa con él.
   - Con build nuevo, `p9-teaching-remainder`, `p6-library` y `brujula-material-agenda` pasan.
 
+### Qué se hizo (TASK-016, parte 5d.3)
+
+- Biblioteca: `relateTopic` deja relacionados con un tema exactamente los materiales pedidos, en `material_topics` (5d.1). Las operaciones simples de la biblioteca (`relate`, `relateTopic`, `delete`) pasan a una tabla con sus claves exactas; la función baja a 42 de complejidad.
+- Actividades: `relateTopic` suma el tema al final de `activity_topics` de cada actividad pedida y lo quita de las demás. `relatedTopicList` decide la lista nueva y rechaza relacionar el tema donde nace.
+- Sin migraciones. `library.md` y la especificación (§4) describen las dos operaciones.
+
+### Verificación (TASK-016)
+
+- `tests/rediseno-aulas-relacionar-tema-database.test.mjs` (owned-db, con envoltorios de `initdb`):
+  - en verde junto con `rediseno-aulas-relacionar-database`, `sql-prepare-database`, `row-types-database` y `backend-authoring-repository`: 27 de 27;
+  - una mutación que dejaba quitar el tema donde nace una actividad no hacía fallar la prueba. La lectura de la actividad repone el tema desde la columna `topic_id`, así que el error no se veía. Se agregó una aserción sobre las filas de `activity_topics` y ahora la mutación falla.
+- Suite rápida, sobre la 5d.2 final: 3527 pasan y 0 fallan.
+- Sin navegador en esta parte: no cambia ninguna pantalla.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
