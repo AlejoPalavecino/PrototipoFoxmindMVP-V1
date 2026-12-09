@@ -1,6 +1,6 @@
 // Database invariants not expressible here live in the custom migration.
 // Partial unique indexes (B8): Prisma does not model them; they exist only in the SQL migrations. Reviewed list in
-// tests/partial-unique-indexes-database.test.mjs: attempts_one_draft, classroom_codes_one_live, foxy_publications_visual_editorial_unique, foxy_turns_one_active, grading_ai_jobs_auto_attempt_unique, invitations_one_pending, membership_periods_one_open, topics_one_next.
+// tests/partial-unique-indexes-database.test.mjs: attempts_one_draft, classroom_codes_one_live, foxy_publications_visual_editorial_unique, foxy_turns_one_active, grading_ai_jobs_auto_attempt_unique, invitations_one_pending, membership_periods_one_open, topics_one_next, wall_posts_one_pinned.
 
 generator client {
   provider = "prisma-client"
@@ -860,6 +860,8 @@ model WallPost {
   edited_at     DateTime?      @db.Timestamptz(6)
   removed_at    DateTime?      @db.Timestamptz(6)
   removed_by_id String?        @db.Uuid
+  // AU-7: una sola fijada por aula (índice parcial wall_posts_one_pinned).
+  pinned_at     DateTime?      @db.Timestamptz(6)
   author        User           @relation("WallPost_author_id", fields: [author_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   removed_by    User?          @relation("WallPost_removed_by_id", fields: [removed_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   classroom     Classroom      @relation("WallPost_classroom", fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)

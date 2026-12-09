@@ -15,6 +15,7 @@ const REVIEWED = {
   invitations_one_pending: ['invitations', '((accepted_at IS NULL) AND (revoked_at IS NULL) AND (declined_at IS NULL))'],
   membership_periods_one_open: ['membership_periods', '(ended_at IS NULL)'],
   topics_one_next: ['topics', `(status = 'NEXT'::"TopicStatus")`],
+  wall_posts_one_pinned: ['wall_posts', '(pinned_at IS NOT NULL)'],
 };
 
 test('PostgreSQL: partial unique indexes match the reviewed list (B8)', { timeout: 120000 }, async () => {

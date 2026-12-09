@@ -25,6 +25,37 @@ test('editing another author is forbidden before persistence or revision', async
  assert.deepEqual(f.events, ['classroom-lock', 'target-lock']);
 });
 
+function pinFixture(actor: string, target: { removed_at: Date | null; pinned_at: Date | null }) {
+ const events: string[] = [];
+ const context = { run: async (_: unknown, _write: boolean, action: Function) => action({}, { id: actor }),
+  classroom: async () => { events.push('classroom-lock'); return { revision: 1n, teacher_id: 'teacher' }; } };
+ const repository = { lockTarget: async () => { events.push('target-lock'); return [{ id, author_id: 'student', ...target }]; },
+  unpinPosts: async (_: unknown, input: unknown) => { assert.deepEqual(input, { classroomId: 'room' }); events.push('unpin'); },
+  pinPost: async (_: unknown, input: unknown) => { assert.deepEqual(input, { postId: id }); events.push('pin'); } };
+ const advanceRevision = async () => { events.push('revision'); return { revision: '2' }; };
+ return { events, service: new WallService(context as any, { advanceRevision }, repository as any, {} as any, () => id) };
+}
+test('AU-7: pinning first unpins the classroom post, then pins the target, then advances the revision', async () => {
+ const f = pinFixture('teacher', { removed_at: null, pinned_at: null });
+ assert.deepEqual(await f.service.changeWall({}, 'room', { revision: '1', operation: { action: 'pin', id } }), { revision: '2' });
+ assert.deepEqual(f.events, ['classroom-lock', 'target-lock', 'unpin', 'pin', 'revision']);
+ const g = pinFixture('teacher', { removed_at: null, pinned_at: new Date() });
+ await g.service.changeWall({}, 'room', { revision: '1', operation: { action: 'unpin', id } });
+ assert.deepEqual(g.events, ['classroom-lock', 'target-lock', 'unpin', 'revision']);
+});
+test('AU-7: only the teacher pins; removed posts and unpinning a post that is not pinned conflict', async () => {
+ const student = pinFixture('student', { removed_at: null, pinned_at: null });
+ await assert.rejects(student.service.changeWall({}, 'room', { revision: '1', operation: { action: 'pin', id } }), { code: 'FORBIDDEN' });
+ assert.deepEqual(student.events, ['classroom-lock']);
+ const removed = pinFixture('teacher', { removed_at: new Date(), pinned_at: null });
+ await assert.rejects(removed.service.changeWall({}, 'room', { revision: '1', operation: { action: 'pin', id } }), { code: 'CONFLICT' });
+ const loose = pinFixture('teacher', { removed_at: null, pinned_at: null });
+ await assert.rejects(loose.service.changeWall({}, 'room', { revision: '1', operation: { action: 'unpin', id } }), { code: 'CONFLICT' });
+ assert.deepEqual(loose.events, ['classroom-lock', 'target-lock']);
+ for (const operation of [{ action: 'pin' }, { action: 'pin', id, body: 'x' }, { action: 'unpin', id: 'nope' }])
+  await assert.rejects(async () => loose.service.changeWall({}, 'room', { revision: '1', operation }), { code: 'INVALID_INPUT' });
+});
+
 import type { WallRepository } from './wall-repository.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 function verifyWallTypes(repository: WallRepository, tx: Transaction) {

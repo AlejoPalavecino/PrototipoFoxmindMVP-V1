@@ -47,7 +47,8 @@ export class WallService {
     return this.run(request, true, async (tx, actor) => {
       const classroom = await this.classroom(tx, actor, classroomId, true);
       if (classroom.revision.toString() !== expected) return fail('CONFLICT');
-      if (op.action === 'publish') {
+      if (op.action === 'pin' || op.action === 'unpin') await this.pin(tx, actor, classroom, classroomId, op.id, op.action === 'pin');
+      else if (op.action === 'publish') {
         const id = this.newId(), teacher = isClassroomTeacher(classroom, actor.id);
         await this.repository.createPost(tx, { postId: id, classroomId, authorId: actor.id, type: teacher ? 'NOTICE' : 'QUERY', body: op.body, title: op.title ?? null });
         await this.notify(tx, actor, classroomId, classroom.teacher_id, teacher ? 'WALL_NOTICE' : 'WALL_QUERY', id, null, teacher ? null : classroom.teacher_id);
@@ -70,6 +71,15 @@ export class WallService {
       }
       return this.advanceRevision(tx, classroomId, classroom.revision);
     });
+  }
+
+  /** AU-7: sólo el docente; una fijada por aula, así que fijar otra primero desfija la anterior. */
+  private async pin(tx: Transaction, actor: Actor, classroom: Parameters<typeof isClassroomTeacher>[0], classroomId: string, id: string, pin: boolean) {
+    if (!isClassroomTeacher(classroom, actor.id)) return fail('FORBIDDEN');
+    const target = await this.wallTarget(tx, classroomId, id, false);
+    if (target.removed_at || (!pin && !target.pinned_at)) return fail('CONFLICT');
+    await this.repository.unpinPosts(tx, { classroomId });
+    if (pin) await this.repository.pinPost(tx, { postId: target.id });
   }
 
   private async wallTarget(tx: Transaction, classroomId: string, id: string, reply: boolean) {

@@ -6,8 +6,9 @@ import type { WallPageQuery } from '../../../../../../../src/core/domain/communi
 type Room = { revision: bigint; teacher_id: string; archived_at: Date | null };
 interface Row {
   title?: string | null; id: string; author_id: string; body: string | null; createdAt: Date; editedAt: Date | null; removedAt: Date | null;
-  authorName: string; first_name: string; last_name: string; type?: 'NOTICE' | 'QUERY'; stamp: string;
+  authorName: string; first_name: string; last_name: string; type?: 'NOTICE' | 'QUERY'; stamp: string; pinnedAt?: Date | null;
 }
+const postFields = `x.type,x.title,x.pinned_at AS "pinnedAt"`;
 const fields = `x.id,x.author_id,x.body,x.created_at AS "createdAt",x.edited_at AS "editedAt",x.removed_at AS "removedAt",
  concat(u.first_name,' ',u.last_name) AS "authorName",u.first_name,u.last_name,
  to_char(x.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS stamp`;
@@ -55,7 +56,8 @@ export async function postView(tx: Transaction, actor: Actor, room: Room, key: B
   const [count] = await tx.query<{ count: bigint }>('SELECT count(*) AS count FROM wall_replies WHERE classroom_id=$1::uuid AND post_id=$2::uuid', classroomId, row.id);
   const page = await repliesPage(tx, actor, room, key, classroomId, row.id, { limit: anchor ? 20 : 2 }, anchor);
   return { ...view(row, room, actor), title: row.removedAt ? null : row.title ?? null, type: row.type, replies: page.replies, replyCount: Number(count.count),
-    repliesNextCursor: page.nextCursor, repliesPreviousCursor: page.previousCursor };
+    repliesNextCursor: page.nextCursor, repliesPreviousCursor: page.previousCursor, pinnedAt: row.pinnedAt ?? null,
+    canPin: !room.archived_at && !row.removedAt && isClassroomTeacher(room, actor.id) };
 }
 export async function feed(tx: Transaction, actor: Actor, room: Room, key: Buffer, classroomId: string, query: WallPageQuery = {}) {
   const limit = query.limit ?? 10;
@@ -63,7 +65,7 @@ export async function feed(tx: Transaction, actor: Actor, room: Room, key: Buffe
   const cursor = query.cursor ? readWallCursor(key, query.cursor, 'feed', classroomId) : undefined;
   if (query.type!==undefined && query.type!=='NOTICE' && query.type!=='QUERY')return fail('INVALID_INPUT');
   if (cursor && cursor.filter!==query.type)return fail('INVALID_INPUT');
-  const rows = await tx.query<Row>(`SELECT ${fields},x.type,x.title FROM wall_posts x JOIN users u ON u.id=x.author_id
+  const rows = await tx.query<Row>(`SELECT ${fields},${postFields} FROM wall_posts x JOIN users u ON u.id=x.author_id
     WHERE x.classroom_id=$1::uuid AND ($2::timestamptz IS NULL OR x.created_at < $2::timestamptz OR (x.created_at=$2::timestamptz AND x.id>$3::uuid))
     AND ($4::timestamptz IS NULL OR x.created_at < $4::timestamptz OR (x.created_at=$4::timestamptz AND x.id >= $5::uuid))
     AND ($7::text IS NULL OR x.type::text=$7)
@@ -71,11 +73,15 @@ export async function feed(tx: Transaction, actor: Actor, room: Room, key: Buffe
     cursor?.high?.timestamp ?? null, cursor?.high?.id ?? null, limit + 1,query.type??null);
   const page = rows.slice(0, limit), high = cursor?.high ?? (page[0] ? position(page[0]) : undefined), last = page[page.length - 1];
   const posts = []; for (const row of page) posts.push(await postView(tx, actor, room, key, classroomId, row));
-  return { revision: room.revision.toString(), posts, nextCursor: rows.length > limit && last && high
+  // AU-7: la fijada encabeza sólo la primera página; sigue también en su lugar de la lista.
+  const [pinnedRow] = cursor ? [] : await tx.query<Row>(`SELECT ${fields},${postFields} FROM wall_posts x JOIN users u ON u.id=x.author_id
+    WHERE x.classroom_id=$1::uuid AND x.pinned_at IS NOT NULL AND ($2::text IS NULL OR x.type::text=$2)`, classroomId, query.type ?? null);
+  const pinned = pinnedRow ? await postView(tx, actor, room, key, classroomId, pinnedRow) : null;
+  return { revision: room.revision.toString(), posts, pinned, nextCursor: rows.length > limit && last && high
     ? signWallCursor(key, { v: 1, kind: 'feed', room: classroomId, direction: 'after', position: position(last), high,filter:query.type }) : null };
 }
 export async function thread(tx: Transaction, actor: Actor, room: Room, key: Buffer, classroomId: string, postId: string, anchor?: string) {
-  const [row] = await tx.query<Row>(`SELECT ${fields},x.type,x.title FROM wall_posts x JOIN users u ON u.id=x.author_id
+  const [row] = await tx.query<Row>(`SELECT ${fields},${postFields} FROM wall_posts x JOIN users u ON u.id=x.author_id
     WHERE x.classroom_id=$1::uuid AND x.id=$2::uuid`, classroomId, postId);
   if (!row) return fail('FORBIDDEN');
   return { revision: room.revision.toString(), post: await postView(tx, actor, room, key, classroomId, row, anchor) };

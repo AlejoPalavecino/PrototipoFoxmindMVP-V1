@@ -18,7 +18,7 @@ const summaryScenario = new URLSearchParams(window.location.search).get('scenari
 let releaseRemoval;
 const detail = (id = roomId) => ({ id, name: id === roomId ? 'Aula sintética' : 'Aula segunda', subject: 'Matemática', division: 'A', academicYear: 2026, timezone: 'UTC', coverKey: 'explore', archived: false, teacher: 'Docente Fixture', role: state.role, revision: state.revision, units: [], plans: [] });
 const content = (id, body) => ({ id, body, authorName: 'Persona Fixture', initials: 'PF', createdAt: '2026-01-01T00:00:00Z', editedAt: null, removedAt: null, canEdit: false, canRemove: false });
-const post = { ...content(postId, 'Hilo sintético objetivo'), type: 'NOTICE', replies: [content(replyId, 'Respuesta objetivo lejana')], replyCount: 45, repliesNextCursor: null, repliesPreviousCursor: 'earlier' };
+const post = { ...content(postId, 'Hilo sintético objetivo'), type: 'NOTICE', replies: [content(replyId, 'Respuesta objetivo lejana')], replyCount: 45, repliesNextCursor: null, repliesPreviousCursor: 'earlier', pinnedAt: null, canPin: false };
 const api = { fileUrl: () => '#', call: async (path, method, body, signal) => {
   state.calls.push({ path, method: method ?? 'GET', body });
   if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
@@ -43,7 +43,7 @@ const api = { fileUrl: () => '#', call: async (path, method, body, signal) => {
   if (path.endsWith('/settings')) { if (state.conflict) throw Object.assign(new Error('Conflicto sintético'), { code: 'CONFLICT', status: 409 }); state.revision = '2'; return { revision: '2' }; }
   if (path.includes('/wall/') && !path.includes('/replies')) return { revision: '1', post };
   if (path.includes('/wall') && path.includes('/replies')) return { revision: '1', postId, replies: post.replies, nextCursor: null, previousCursor: null };
-  if (path.includes('/wall')) return { revision: '1', posts: [], nextCursor: null };
+  if (path.includes('/wall')) return { revision: '1', posts: [], nextCursor: null, pinned: null };
   throw new Error(`Ruta sintética no implementada: ${path}`);
 } };
 function SummaryApp() {

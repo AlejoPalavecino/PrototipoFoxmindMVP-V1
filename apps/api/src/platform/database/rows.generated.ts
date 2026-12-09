@@ -1012,6 +1012,7 @@ export interface WallPostsRow {
   removed_at: Date | null;
   removed_by_id: string | null;
   title: string | null;
+  pinned_at: Date | null;
 }
 export interface WallRepliesRow {
   id: string;

@@ -7,8 +7,11 @@ export interface WallContent {
 export interface WallPost extends WallContent {
   title?: string | null; type: 'NOTICE' | 'QUERY'; replies: WallContent[]; replyCount: number;
   repliesNextCursor: string | null; repliesPreviousCursor: string | null;
+  /** AU-7: cuándo la fijó el docente; null si no está fijada. canPin: el lector puede fijarla o desfijarla. */
+  pinnedAt: string | null; canPin: boolean;
 }
-export interface WallData { revision: string; posts: WallPost[]; nextCursor: string | null }
+/** pinned: la publicación fijada del aula, sólo en la primera página y si coincide con el filtro; también sigue en posts. */
+export interface WallData { revision: string; posts: WallPost[]; nextCursor: string | null; pinned: WallPost | null }
 export interface WallRepliesPage {
   revision: string; postId: string; replies: WallContent[]; nextCursor: string | null; previousCursor: string | null;
 }
@@ -44,14 +47,16 @@ function post(value: unknown): WallPost {
   const item = record(value); content(item);
   if (!['NOTICE', 'QUERY'].includes(String(item.type)) || !Array.isArray(item.replies) || item.replies.length > 20 ||
     !Number.isSafeInteger(item.replyCount) || Number(item.replyCount) < item.replies.length ||
-    !nullableString(item.repliesNextCursor) || !nullableString(item.repliesPreviousCursor)) throw new Error('INVALID_INPUT');
+    !nullableString(item.repliesNextCursor) || !nullableString(item.repliesPreviousCursor) ||
+    !nullableString(item.pinnedAt) || typeof item.canPin !== 'boolean') throw new Error('INVALID_INPUT');
   if (item.title !== undefined && !nullableString(item.title)) throw new Error('INVALID_INPUT');
   item.replies.forEach(content); return item as unknown as WallPost;
 }
 export function parseWallData(value: unknown): WallData {
   const data = record(value);
-  if (typeof data.revision !== 'string' || !Array.isArray(data.posts) || data.posts.length > 10 || !nullableString(data.nextCursor)) throw new Error('INVALID_INPUT');
-  data.posts.forEach(post); return data as unknown as WallData;
+  if (typeof data.revision !== 'string' || !Array.isArray(data.posts) || data.posts.length > 10 || !nullableString(data.nextCursor) ||
+    data.pinned === undefined) throw new Error('INVALID_INPUT');
+  data.posts.forEach(post); if (data.pinned !== null) post(data.pinned); return data as unknown as WallData;
 }
 export function parseWallThreadData(value: unknown): WallThreadData {
   const data = record(value);
@@ -68,13 +73,15 @@ import { contractObject, contractRevision, contractUuid } from '../classrooms/co
 export type WallOperation =
   | { action: 'publish'; title?: string | null; body: string } | { action: 'reply'; postId: string; body: string }
   | { action: 'editPost'; id: string; title?: string | null; body: string } | { action: 'editReply'; id: string; body: string }
-  | { action: 'removePost' | 'removeReply'; id: string; confirm: true };
+  | { action: 'removePost' | 'removeReply'; id: string; confirm: true }
+  | { action: 'pin' | 'unpin'; id: string };
 export function parseWallMutation(value: unknown): { revision: string; operation: WallOperation } {
   const input = contractObject(value, ['revision', 'operation']);
   if (Object.keys(input).length !== 2) throw new Error('INVALID_INPUT');
   const op = contractObject(input.operation), shapes: Record<string, string[]> = {
     publish: ['action', 'body'], reply: ['action', 'postId', 'body'], editPost: ['action', 'id', 'body'],
-    editReply: ['action', 'id', 'body'], removePost: ['action', 'id', 'confirm'], removeReply: ['action', 'id', 'confirm'] };
+    editReply: ['action', 'id', 'body'], removePost: ['action', 'id', 'confirm'], removeReply: ['action', 'id', 'confirm'],
+    pin: ['action', 'id'], unpin: ['action', 'id'] };
   const keys = typeof op.action === 'string' && Object.hasOwn(shapes, op.action) ? shapes[op.action] : undefined;
   const optionalTitle = (op.action === 'publish' || op.action === 'editPost') && Object.hasOwn(op, 'title');
   if (optionalTitle && op.title !== null && (typeof op.title !== 'string' || !op.title.trim() || [...op.title].length > 120 || /[\u0000-\u001f\u007f-\u009f]/u.test(op.title))) throw new Error('INVALID_INPUT');
