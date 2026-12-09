@@ -153,5 +153,36 @@ Rama `claude/rediseno-actividades-crear-a-mano`, apilada sobre la 7a.3a. Tarea T
 
 ### Límites
 
-- La propuesta de Foxy todavía tiene su diseño anterior: es la 7a.4.
+- La propuesta de Foxy todavía tenía su diseño anterior: lo cambia la 7a.4.
 - El encabezado y las pestañas del aula siguen ocultos mientras se edita, igual que antes.
+
+## Parte 7a.4 · «Crear con Foxy» con el diseño nuevo
+
+Rama `claude/rediseno-actividades-crear-con-foxy`, apilada sobre la 7a.3b. Tarea TASK-006.
+
+### Qué se hizo
+
+- **Dos pasos a la vista:** «Pedido a Foxy» y «Revisá la propuesta», con la misma cabecera, el mismo recorrido y el mismo pie que «Crear a mano».
+  - El pedido agrupa en tarjetas el alcance, el tipo, «Tu idea para Foxy», el material y nivel, las fuentes y la extensión.
+  - Mientras Foxy trabaja se ve a Foxy pensando junto al progreso real.
+- **La revisión:**
+  - un aviso dice cuántos materiales leyó Foxy, contados desde la evidencia de la propuesta;
+  - la consigna, las preguntas y la rúbrica se editan en una tarjeta;
+  - las fuentes de cada ítem y la vista del estudiante siguen a un botón antes de usarla (AT-9).
+- **El pie:** «Generaciones recientes» y «Actualizar fuentes y generaciones» quedan en el pie, junto a «Usar propuesta revisada como borrador».
+- **Ventanas:** usan el diálogo del rediseño (historial, lectura de fuentes, información faltante, fuentes por ítem, vista del estudiante y salir).
+- **Reglas que no cambian:**
+  - la propuesta desactualizada no se puede usar;
+  - regenerar tras un resultado incierto pide confirmar el posible cargo;
+  - reemplazar ediciones pide confirmación;
+  - la generación sólo empieza con «Generar propuesta».
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-crear-con-foxy.test.mjs`.
+- Se ajustaron dos pruebas que reconocían el diálogo anterior o la clase exacta de la sección de ajustes.
+
+### Límites
+
+- «Material y nivel» y «Extensión» conservan sus campos y textos actuales. La maqueta tiene menos campos, pero quitarlos cambiaría lo que se le pide a Foxy.
+- El aviso de que Foxy terminó fuera de la pantalla (AT-8) no entra en este corte.

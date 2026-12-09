@@ -39,5 +39,5 @@ test('explicit generation opens its ready proposal once as a private draft in th
  }}}});
  const input={unitIds:['u1'],topicIds:['t3'],teacherBrief:'Comparar',type:'ASSIGNMENT'};
  const view=hookView(ActivityGeneration,authoringFixtureProps('ActivityGeneration', {api:{},room:{id:'aula',role:'teacher',units:[]},initialRequest:input,onApplied:async()=>{},onClose(){}}));
- try{await view.flush();await view.flush();assert.deepEqual(requests,[input]);assert.deepEqual(applied,[{id:'job',value:proposal}]);assert.equal(descendants(view.tree,node=>node.type==='section'&&node.props.className==='education-generation-settings')[0].props.hidden,true);}finally{view.close();}
+ try{await view.flush();await view.flush();assert.deepEqual(requests,[input]);assert.deepEqual(applied,[{id:'job',value:proposal}]);assert.equal(descendants(view.tree,node=>node.type==='section'&&node.props.className?.split(' ').includes('education-generation-settings'))[0].props.hidden,true);}finally{view.close();}
 });

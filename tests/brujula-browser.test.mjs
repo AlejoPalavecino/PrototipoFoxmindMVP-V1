@@ -14,7 +14,14 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     await T.page.locator('.act-heading').getByRole('button', { name: 'Crear actividad', exact: true }).click();
     const editor = T.page.getByRole('region', { name: 'Editar actividad', exact: true });
     const paths = T.page.getByRole('dialog', { name: 'Nueva actividad', exact: true });
-    await paths.getByRole('button', { name: /^Crear con Foxy/ }).waitFor();
+    await paths.getByRole('button', { name: /^Crear con Foxy/ }).click();
+    const foxy = T.page.getByRole('region', { name: 'Generar actividad con IA', exact: true });
+    await foxy.getByRole('heading', { level: 1, name: 'Crear con Foxy', exact: true }).waitFor();
+    assert.equal(await foxy.getByRole('listitem').filter({ hasText: 'Pedido a Foxy' }).getAttribute('aria-current'), 'step');
+    await foxy.getByRole('button', { name: 'Generar propuesta', exact: true }).waitFor();
+    assert.equal((await ok(T.page, 'GET', `${root}/activities`)).activities.length, before);
+    await foxy.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
+    await T.page.locator('.act-heading').getByRole('button', { name: 'Crear actividad', exact: true }).click();
     await paths.getByRole('button', { name: /^Crear a mano/ }).click();
     await editor.waitFor();
     assert.equal((await ok(T.page, 'GET', `${root}/activities`)).activities.length, before);

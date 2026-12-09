@@ -16,7 +16,19 @@
 
 ## Con Foxy
 
-«Crear con Foxy» abre la propuesta de Foxy, que pide alcance e idea docente. «Ajustes y fuentes» permite ajustar la generación sin iniciar una solicitud. «Generar propuesta» es la acción explícita; al terminar, la propuesta se aplica una sola vez como borrador privado y abre el editor. El docente revisa consigna, preguntas y rúbrica en el mismo editor y confirma la publicación. Si cambia el alcance o la idea, hace falta generar una propuesta actualizada. Las claves y los puntos se conservan privados. El diseño nuevo de este camino es la parte 7a.4.
+«Crear con Foxy» abre la propuesta de Foxy, que pide alcance e idea docente. «Ajustes y fuentes» permite ajustar la generación sin iniciar una solicitud. «Generar propuesta» es la acción explícita; al terminar, la propuesta se aplica una sola vez como borrador privado y abre el editor. El docente revisa consigna, preguntas y rúbrica en el mismo editor y confirma la publicación. Si cambia el alcance o la idea, hace falta generar una propuesta actualizada. Las claves y los puntos se conservan privados.
+
+Desde la parte 7a.4 tiene el diseño nuevo, con dos pasos a la vista: «Pedido a Foxy» y «Revisá la propuesta».
+
+- **Pedido a Foxy:** alcance, tipo, «Tu idea para Foxy», material y nivel, fuentes (hasta 6) y extensión, en tarjetas.
+- **Espera:** Foxy pensando junto al progreso real del trabajo, sin porcentajes inventados.
+- **Revisá la propuesta:**
+  - un aviso «Propuesta de Foxy» dice cuántos materiales leyó, contados desde la evidencia de la propuesta;
+  - la consigna, las preguntas y la rúbrica se editan en la misma tarjeta;
+  - las fuentes de cada consigna o pregunta y la vista del estudiante están a un botón (AT-9).
+- **Siempre a mano:** «Generaciones recientes» y «Actualizar fuentes y generaciones» quedan en el pie, junto a «Usar propuesta revisada como borrador». Al usarla se abre el editor, donde siguen la corrección y la entrega.
+
+Las ventanas usan el diálogo del rediseño. No cambia el contrato ni la regla de cuándo se puede usar una propuesta.
 
 La ficha de actividad separa «Qué tenés que hacer», contexto, materiales y plazo, y muestra las entregas por intento. El modo IA agrega selección de fuentes y progreso del trabajo. [Regresión del editor](../../work-log/2026-11-17-root-classroom-audit-fixes.md).
 

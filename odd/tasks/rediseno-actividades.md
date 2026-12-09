@@ -76,3 +76,14 @@ La parte 7.0 sólo mueve la dirección. `aula-rutas.ts` acepta un detalle en Act
 - **Scope:** ["apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx", "apps/web/src/features/activity-authoring/drafting/NuevaActividad.tsx", "apps/web/src/features/activity-authoring/drafting/PasoActividad.tsx", "apps/web/src/features/activity-authoring/drafting/PasoEntrega.tsx", "apps/web/src/features/activity-authoring/drafting/AuthoringDialogs.tsx", "apps/web/src/features/activity-authoring/styles/rediseno/crear.css", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/application/workflows/activity-session/use-activity-editor-state.ts", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx", "tests/rediseno-actividades-crear-a-mano.test.mjs"]
 - **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; navegador: p7-authoring-integration, brujula-browser, brujula-complete-browser, rediseno-aulas-cabecera-browser, brujula-integration, brujula-fidelity-navigation", "result": "fast 3585 pass / 0 fail; tsc sin errores; las seis pruebas de navegador en verde", "candidate": "sha256:6a2f2e5f443976f36c2830d1081360ef10604937d417656b8719a6665e9f47ee"}
 - **Blocker:** none
+
+### TASK-006 — «Crear con Foxy» con el diseño nuevo
+- **State:** DONE
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-actividades-crear-con-foxy.test.mjs
+- **Acceptance:** parte 7a.4. «Crear con Foxy» se dibuja con el diseño nuevo, en dos pasos: «Pedido a Foxy» (alcance, tipo, idea, material, fuentes y extensión) y «Revisá la propuesta». La espera muestra a Foxy con el progreso real. La revisión dice cuántos materiales leyó Foxy, deja editar consigna, preguntas y rúbrica, y conserva las fuentes de cada ítem y la vista del estudiante antes de usarla (AT-9). «Generaciones recientes», regenerar con confirmación de cargo, reemplazar ediciones y la regla que impide usar una propuesta desactualizada no cambian. Las ventanas usan el diálogo del rediseño. Sin cambios de contrato ni de API.
+- **Scope:** ["apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx", "apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx", "apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx", "apps/web/src/features/activity-authoring/generation/GenerationSetup.tsx", "apps/web/src/features/activity-authoring/styles/rediseno/crear.css", "tests/rediseno-actividades-crear-con-foxy.test.mjs"]
+- **Evidence:** pendiente
+- **Blocker:** none

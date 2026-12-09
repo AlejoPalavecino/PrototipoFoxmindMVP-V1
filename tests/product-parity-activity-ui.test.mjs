@@ -269,11 +269,11 @@ test('consultar las fuentes de una propuesta conserva lo editado y vuelve a la m
     select(view, node => node.type === 'input').props.onChange({ target: { value: 'Propuesta editada' } });
     await view.flush();
     click(view, 'Fuentes de cada consigna o pregunta'); await view.flush();
-    const modal = component(view, 'Dialog');
-    assert.equal(modal.props.title, 'Fuentes de cada consigna o pregunta');
+    const modal = component(view, 'Dialogo');
+    assert.equal(modal.props.titulo, 'Fuentes de cada consigna o pregunta');
     assert.match(text(modal), /Contexto docente/);
     modal.props.onClose(); await view.flush();
-    assert.equal(component(view, 'Dialog'), undefined);
+    assert.equal(component(view, 'Dialogo'), undefined);
     assert.equal(select(view, node => node.type === 'input').props.value, 'Propuesta editada');
   } finally { view.close(); }
 });
