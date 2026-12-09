@@ -447,16 +447,52 @@ Rama `claude/rediseno-aulas-retiro-estilos`, apilada sobre la 5c.3b. La retomó 
   - la base de firmas del escáner (ClamAV) de la imagen fijada tiene más de 7 días y `clamd` no arranca con `FailIfCvdOlderThan 7`; `freshclam` no llega por el proxy de la sesión. Se bajó una base actualizada con el certificado del proxy y se montó en `/var/lib/clamav` con un parche local de `p4-services.mjs` y `p5-services.mjs` que **no se commitea**;
   - la versión de Playwright del proyecto pide la revisión 1248 del navegador y el contenedor trae la 1243: se enlazó una a la otra fuera del repositorio.
 
+## Parte 5d · Biblioteca y temas relacionados (AU-5)
+
+### Qué se hizo (TASK-014, parte 5d.1)
+
+Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo contrato, sin cambios de pantalla.
+
+- Migración aditiva `202612090001_material_topics`: tabla `material_topics(material_id, topic_id, unit_id, classroom_id, created_at)`.
+  - Clave primaria `(material_id, topic_id)`.
+  - Claves foráneas compuestas hacia `materials(id, classroom_id)` y `topics(id, unit_id, classroom_id)`, con `ON DELETE RESTRICT`, como `activity_topics`: la base rechaza relacionar con un tema de otra aula.
+  - Ninguna ruta borra materiales ni temas (el material se marca borrado), así que el `RESTRICT` no bloquea nada vigente.
+- `POST /:id/library` admite `{action: 'relate', id, topicIds}`:
+  - sólo el docente de un aula activa, con la revisión vigente, que avanza;
+  - deja relacionados exactamente esos temas: hasta 50, uuid, sin repetidos, todos del aula y sin el de origen; una lista vacía los quita;
+  - material borrado o reemplazado por una revisión: `CONFLICT`; tema de otra aula: `FORBIDDEN`.
+- `GET /:id/library` devuelve `relatedTopicIds` en el orden del plan, para ambos roles.
+- Reglas al cambiar el material:
+  - una revisión de un apunte copia las relaciones a la versión nueva;
+  - organizar o editar hacia un tema relacionado lo saca de los relacionados;
+  - borrar el material borra sus relaciones.
+- `rows.generated.ts` regenerado desde una base migrada; la prueba de SQL fijo suma las consultas nuevas.
+- La función de operaciones de la biblioteca pasaba de 44 a 50 de complejidad: `relate` y el borrado salieron a métodos propios y quedó en 43; la línea base baja a 43.
+- `docs/engineering/teaching/library.md` y la especificación (§4) describen los temas relacionados.
+
+### Verificación (TASK-014)
+
+- `tests/rediseno-aulas-relacionar-database.test.mjs` (owned-db), contra la base migrada:
+  - caminos negativos: estudiante, ajeno, tema de otra aula, tema de origen, repetidos, valor que no es lista, 51 temas, campo faltante, claves de más, material desconocido, revisión vieja, aula archivada, material borrado;
+  - orden del plan y visibilidad para el estudiante; reemplazar, organizar hacia un relacionado, vaciar y borrar;
+  - la clave foránea rechaza un insert entre aulas (23503).
+  - Una mutación que quita la regla del tema de origen hace fallar la prueba.
+- Suite rápida: 3512 pasan y 0 fallan (la primera corrida marcó el tope de complejidad; se corrigió y se volvió a correr).
+- `tsc` del web, `build-api`, `lint:boundaries` (incluye límites del frontend y la guarda de SQL) y `docs:check` en verde.
+- Suite con base propia (owned-db): 978 pasan y 1 falla por el entorno: `study-shared-strategy-db` llama a `initdb`, que se niega a correr como root, y la suite se detuvo ahí. Con envoltorios locales de `initdb` y `pg_ctl` que corren como el usuario `postgres` (fuera del repositorio, por `FOXMIND_TEST_POSTGRES_BIN`), ese archivo y los tres que no llegaron a correr pasan: 11 de 11. Entre las 978 están la prueba nueva (2/2), `sql-prepare-database` (3/3), `row-types-database` (1/1) y `partial-unique-indexes-database` (2/2).
+- Sin navegador en esta parte: no cambia ninguna pantalla. La lista nueva la recorre `p6-library-integration` en la 5d.2.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
 
-La cadena de ramas sigue con `claude/rediseno-aulas-retiro-estilos` (5c.3c). La parte siguiente sale de ésa.
+La cadena de ramas sigue con `claude/rediseno-aulas-biblioteca-contrato` (5d.1). La parte siguiente sale de ésa.
 
-**Siguiente: 5d, biblioteca.** Se parte en dos:
+**Siguiente: 5d.2 a 5d.4, la pantalla de la biblioteca y relacionar.**
 
-- 5d.1, contrato: tabla `material_topics` (migración aditiva), acción `relate` en `POST /:id/library` con `{id, topicIds}` sólo para el docente, con la revisión del aula; `Material.relatedTopicIds`. El tema de origen sigue en `materials.topic_id`.
-- 5d.2, pantalla: la biblioteca con el diseño nuevo fuera de la isla, «También en», relacionar desde el material y desde el tema del plan; las actividades se relacionan con la acción `metadata` que ya existe.
+- 5d.2: la biblioteca con el diseño nuevo fuera de la isla, con «También en» y relacionar desde el material.
+- 5d.3: contrato para relacionar desde un tema del plan (`relateTopic`, para materiales y actividades).
+- 5d.4: «Relacionar» en el tema del plan.
 
 **Después**, cada parte con su autorización ya dada y cada cambio de contrato en su propia parte, con migración aditiva:
 
@@ -467,4 +503,4 @@ La cadena de ramas sigue con `claude/rediseno-aulas-retiro-estilos` (5c.3c). La 
 
 AU-1 (corrección con IA) no entra en el corte 5.
 
-**Entorno.** En un contenedor nuevo, el navegador necesita la base de ClamAV actualizada y la revisión de Chromium que pide Playwright: ver «Verificación (TASK-013)».
+**Entorno.** En un contenedor que corre como root, las pruebas que levantan un PostgreSQL nativo (`initdb`) necesitan envoltorios que corran como el usuario `postgres`, indicados con `FOXMIND_TEST_POSTGRES_BIN` (ver «Verificación (TASK-014)»). En un contenedor nuevo, el navegador necesita la base de ClamAV actualizada y la revisión de Chromium que pide Playwright: ver «Verificación (TASK-013)».
