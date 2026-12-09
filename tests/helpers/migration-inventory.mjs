@@ -56,4 +56,5 @@ export const migrationInventory = Object.freeze([
   '202612090001_material_topics',
   '202612090002_wall_pinned_post',
   '202612090003_wall_reply_to',
+  '202612090004_activity_grading_mode',
 ]);

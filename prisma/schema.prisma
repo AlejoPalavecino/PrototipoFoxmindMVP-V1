@@ -61,6 +61,12 @@ enum ActivityType {
   EVALUATION
 }
 
+enum GradingMode {
+  RUBRIC
+  GRADE
+  UNGRADED
+}
+
 enum ActivityStatus {
   DRAFT
   PUBLISHED
@@ -591,6 +597,7 @@ model Activity {
   deadline_at            DateTime?                 @db.Timestamptz(6)
   allow_late_submissions Boolean                   @default(false)
   first_started_at       DateTime?                 @db.Timestamptz(6)
+  grading_mode           GradingMode               @default(GRADE)
   classroom              Classroom                 @relation("Activity_classroom", fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   unit                   Unit?                     @relation("Activity_unit", fields: [unit_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   topic                  Topic?                    @relation("Activity_topic", fields: [topic_id, unit_id, classroom_id], references: [id, unit_id, classroom_id], onDelete: Restrict, onUpdate: NoAction)

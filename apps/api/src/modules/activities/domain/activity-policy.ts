@@ -3,6 +3,12 @@ import { activityTopics } from './topic-selection.ts';
 import { parseEvaluationRubric, type EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 
 export type ActivityType = 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
+/** «Cómo se corrige» (corte 7, AT-12): con rúbrica, con nota o sin nota. */
+export type GradingMode = 'RUBRIC' | 'GRADE' | 'UNGRADED';
+export function gradingMode(value: unknown): GradingMode {
+  if (typeof value !== 'string' || !['RUBRIC', 'GRADE', 'UNGRADED'].includes(value)) return fail('INVALID_INPUT');
+  return value as GradingMode;
+}
 export interface AuthoringQuestion {
   type: 'DEVELOPMENT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
   prompt: string; points: string; scoringRule: 'EXACT' | 'PARTIAL' | null;
@@ -13,6 +19,7 @@ export interface ActivityPayload {
   title: string | null; unitId: string | null; unitIds?: string[]; topicId: string | null; topicIds: string[]; instructions: string | null;
   attachmentRequired: boolean; instructionFileIds: string[]; materialIds: string[];
   questions: AuthoringQuestion[]; deadline: unknown; allowLate: boolean; aiGradingRubric?: string; evaluationRubric?: EvaluationRubric;
+  gradingMode?: GradingMode;
 }
 export function activityType(value: unknown): ActivityType {
   if (typeof value !== 'string' || !['ASSIGNMENT', 'QUESTIONNAIRE', 'EVALUATION'].includes(value)) return fail('INVALID_INPUT');
@@ -49,11 +56,12 @@ export function authoringQuestion(input: unknown): AuthoringQuestion {
 }
 export function activityPayload(input: unknown, type: ActivityType, published: boolean): ActivityPayload {
   const keys = ['title', 'instructions', 'attachmentRequired', 'instructionFileIds', 'materialIds', 'questions', 'deadline', 'allowLate'];
-  const p = object(input, [...keys, 'unitId', 'unitIds', 'teacherBrief', 'topicId', 'topicIds', 'aiGradingRubric', 'evaluationRubric', 'objective', 'teacherComment']);
+  const p = object(input, [...keys, 'unitId', 'unitIds', 'teacherBrief', 'topicId', 'topicIds', 'aiGradingRubric', 'evaluationRubric', 'objective', 'teacherComment', 'gradingMode']);
   if (keys.some(key => !Object.hasOwn(p, key))) return fail('INVALID_INPUT');
   const aiGradingRubric = Object.hasOwn(p, 'aiGradingRubric') ? multiline(p.aiGradingRubric, 5000) : '';
   let evaluationRubric: EvaluationRubric = [];
   try { if (Object.hasOwn(p, 'evaluationRubric')) evaluationRubric = parseEvaluationRubric(p.evaluationRubric); } catch { return fail('INVALID_INPUT'); }
+  const mode = Object.hasOwn(p, 'gradingMode') ? gradingMode(p.gradingMode) : undefined;
   const selection = activityTopics(p, published);
   if (typeof p.attachmentRequired !== 'boolean' || typeof p.allowLate !== 'boolean' || !Array.isArray(p.questions)) return fail('INVALID_INPUT');
   const title = text(p.title, 200, published) || null;
@@ -67,7 +75,8 @@ export function activityPayload(input: unknown, type: ActivityType, published: b
     ...(Object.hasOwn(p, 'teacherBrief') ? { teacherBrief: p.teacherBrief === null ? null : multiline(p.teacherBrief, 1200).trim() || null } : {}),
     ...(Object.hasOwn(p, 'objective') ? { objective: p.objective === null ? null : multiline(p.objective, 1400) || null } : {}),
     ...(Object.hasOwn(p, 'teacherComment') ? { teacherComment: p.teacherComment === null ? null : multiline(p.teacherComment, 5000) || null } : {}), attachmentRequired: p.attachmentRequired,
-    instructionFileIds, materialIds, questions, deadline: p.deadline, allowLate: p.allowLate, aiGradingRubric, evaluationRubric };
+    instructionFileIds, materialIds, questions, deadline: p.deadline, allowLate: p.allowLate, aiGradingRubric, evaluationRubric,
+    ...(mode ? { gradingMode: mode } : {}) };
 }
 
 /** AU-5 desde el plan (5d.3): el tema y hasta 100 actividades, uuid y sin repetidos. */
@@ -78,20 +87,24 @@ function relatedActivityIds(op: Record<string, unknown>) {
 }
 
 export function activityOperation(input: unknown) {
-  const op = object(input, ['action', 'id', 'type', 'payload', 'title', 'unitId', 'unitIds', 'topicId', 'topicIds', 'deadline', 'allowLate', 'activityIds']);
+  const op = object(input, ['action', 'id', 'type', 'payload', 'title', 'unitId', 'unitIds', 'topicId', 'topicIds', 'deadline', 'allowLate', 'activityIds', 'gradingMode']);
   const shapes: Record<string, string[]> = {
     create: ['action', 'type'], save: ['action', 'id', 'payload'], publish: ['action', 'id'], withdraw: ['action', 'id'],
     metadata: ['action', 'id', 'title'], deadline: ['action', 'id', 'deadline', 'allowLate'], relateTopic: ['action', 'topicId', 'activityIds'],
+    gradingMode: ['action', 'id', 'gradingMode'],
   };
-  const shape = typeof op.action === 'string' && Object.hasOwn(shapes, op.action) ? shapes[op.action] : undefined;
+  const base = typeof op.action === 'string' && Object.hasOwn(shapes, op.action) ? shapes[op.action] : undefined;
+  // Al crear, «Cómo se corrige» es opcional: sin él, la actividad nace con nota (AT-12).
+  const shape = base && op.action === 'create' && Object.hasOwn(op, 'gradingMode') ? [...base, 'gradingMode'] : base;
   if (!shape) return fail('INVALID_INPUT');
   if (op.action === 'metadata') {
     object(op, [...shape, 'unitId', 'unitIds', 'topicId', 'topicIds']);
     if (shape.some(key => !Object.hasOwn(op, key))) return fail('INVALID_INPUT');
     activityTopics(op, false);
   } else exactActivityObject(op, shape);
-  if (op.action === 'create') activityType(op.type);
+  if (op.action === 'create') { activityType(op.type); if (Object.hasOwn(op, 'gradingMode')) gradingMode(op.gradingMode); }
   else if (op.action === 'relateTopic') relatedActivityIds(op);
   else if (!uuid(op.id)) return fail('INVALID_INPUT');
+  if (op.action === 'gradingMode') gradingMode(op.gradingMode);
   return op;
 }

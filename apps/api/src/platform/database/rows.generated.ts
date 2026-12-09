@@ -7,6 +7,7 @@ export type AttemptStatusEnum = 'DRAFT' | 'SUBMITTED';
 export type EligibilityReasonEnum = 'INITIAL_ENROLLMENT' | 'REENTRY' | 'TEACHER_AUTHORIZATION';
 export type EndReasonEnum = 'LEFT' | 'REMOVED';
 export type EntryMethodEnum = 'CODE' | 'INVITATION';
+export type GradingModeEnum = 'RUBRIC' | 'GRADE' | 'UNGRADED';
 export type JobStatusEnum = 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 export type PostTypeEnum = 'NOTICE' | 'QUERY';
 export type QuestionTypeEnum = 'DEVELOPMENT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
@@ -59,6 +60,7 @@ export interface ActivitiesRow {
   objective: string | null;
   teacher_comment: string | null;
   teacher_brief: string | null;
+  grading_mode: GradingModeEnum;
 }
 export interface ActivityAiGenerationsRow {
   id: string;

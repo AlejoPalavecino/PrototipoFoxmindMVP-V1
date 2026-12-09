@@ -5,7 +5,7 @@ import type { ClassroomFileOperations } from '../../../materials/public.ts';
 import { isVerifiedRead, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { revision } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
-import { activityOperation, activityPayload, activityType, exactActivityObject, type ActivityPayload, type ActivityType } from '../../domain/activity-policy.ts';
+import { activityOperation, activityPayload, activityType, exactActivityObject, gradingMode, type ActivityPayload, type ActivityType } from '../../domain/activity-policy.ts';
 import { relatedTopicList } from '../../domain/topic-selection.ts';
 import { deadlineChoices, resolveDeadline } from '../../domain/activity-time.ts';
 import { requireReady } from '../../../files/public.ts';
@@ -15,6 +15,8 @@ import type { ActivityRow } from './authoring-records.ts';
 export type { ActivityRow } from './authoring-records.ts';
 import { studentActivityState } from '../../domain/activity-list-state.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+
+type Room = Awaited<ReturnType<AcademicFeatureContext['classroom']>>;
 
 /** All authoring and future attempt-start operations serialize on the existing classroom lock. */
 export class ActivityAuthoringService {
@@ -105,7 +107,8 @@ export class ActivityAuthoringService {
       let id: string;
       if (op.action === 'create') {
         id = this.operations.randomUUID();
-        await this.repository.createDraft(tx, { activityId: id, now: actor.now, classroomId, type: activityType(op.type) });
+        await this.repository.createDraft(tx, { activityId: id, now: actor.now, classroomId, type: activityType(op.type),
+          gradingMode: Object.hasOwn(op, 'gradingMode') ? gradingMode(op.gradingMode) : 'GRADE' });
       } else {
         id = op.id;
         const row = await this.activity(tx, classroomId, id);
@@ -122,47 +125,73 @@ export class ActivityAuthoringService {
           await this.repository.updateDeadline(tx, { activityId: id, deadline, allowLate: op.allowLate, now: actor.now });
           if (row.status === 'PUBLISHED' && this.operations.deadlineChanged(row.deadline_at, deadline, row.allow_late_submissions, op.allowLate))
             await this.operations.activityEvent(tx, classroomId, id, 'ACTIVITY_DEADLINE_CHANGED');
-        } else if (op.action === 'save') {
-          // Reject all content saves after participation, even an apparently identical payload.
-          // Metadata and deadline have separate, narrower commands and never rebuild question identities.
-          if (row.first_started_at) return fail('CONFLICT');
-          const payload = activityPayload(op.payload, row.type, row.status === 'PUBLISHED');
-          const deadline = resolveDeadline(room.timezone, payload.deadline);
-          const scope = await this.operations.resolveActivityTopics(tx, classroomId, payload, row.status === 'PUBLISHED');
-          await this.validateLinks(tx, request, row, payload);
-          await this.repository.saveContent(tx, { activityId: id, title: payload.title, unitId: scope.unitId, topicId: scope.topics[0]?.id ?? null,
-            instructions: payload.instructions, attachmentRequired: payload.attachmentRequired, deadline, allowLate: payload.allowLate, now: actor.now,
-            aiGradingRubric: Object.hasOwn(op.payload, 'aiGradingRubric') ? payload.aiGradingRubric : null,
-            evaluationRubric: Object.hasOwn(op.payload, 'evaluationRubric') ? JSON.stringify(payload.evaluationRubric) : null,
-            hasObjective: Object.hasOwn(op.payload, 'objective'), objective: payload.objective ?? null,
-            hasTeacherComment: Object.hasOwn(op.payload, 'teacherComment'), teacherComment: payload.teacherComment ?? null,
-            hasTeacherBrief: Object.hasOwn(op.payload, 'teacherBrief'), teacherBrief: payload.teacherBrief ?? null });
-          await this.operations.replaceActivityTopics(tx, id, classroomId, scope.topics);
-          await this.operations.replaceActivityContent(tx, row, payload);
-          if (row.status === 'PUBLISHED' && this.operations.deadlineChanged(row.deadline_at, deadline, row.allow_late_submissions, payload.allowLate))
-            await this.operations.activityEvent(tx, classroomId, id, 'ACTIVITY_DEADLINE_CHANGED');
-        } else if (op.action === 'publish') {
-          if (row.first_started_at || row.status === 'PUBLISHED') return fail('CONFLICT');
-          const view = await this.activityView(tx, row, room.timezone, true);
-          const payload = activityPayload({ title: view.title ?? '', unitIds: [], topicIds: view.topicIds,
-            instructions: view.instructions ?? '', attachmentRequired: view.attachmentRequired,
-            instructionFileIds: view.instructionFiles.map(f => f.id), materialIds: view.materials.map(m => m.id),
-            questions: view.questions.map(q => ({ type: q.type, prompt: q.prompt, points: q.points, scoringRule: q.scoringRule,
-              options: q.options.map(o => ({ text: o.text, correct: o.correct })) })),
-            deadline: null, allowLate: view.allowLate, evaluationRubric: view.evaluationRubric }, row.type, true);
-          await this.operations.resolveActivityTopics(tx, classroomId, payload, true);
-          await this.validateLinks(tx, request, row, payload);
-          await this.ports.validateActivityGeneration?.(tx, request, id);
-          await this.repository.publishActivity(tx, { activityId: id, now: actor.now });
-          await this.operations.recordActivityEligibility(tx, classroomId, { publication: id });
-          await this.operations.activityEvent(tx, classroomId, id, 'ACTIVITY_PUBLISHED');
-        } else if (op.action === 'withdraw') {
+        } else if (op.action === 'save') await this.saveContent(tx, request, room, row, op.payload, actor.now);
+        else if (op.action === 'publish') await this.publish(tx, request, room, row, actor.now);
+        else if (op.action === 'gradingMode') await this.changeGradingMode(tx, row, op.gradingMode, actor.now);
+        else if (op.action === 'withdraw') {
           if (row.first_started_at || row.status !== 'PUBLISHED') return fail('CONFLICT');
           await this.repository.withdrawActivity(tx, { activityId: id, now: actor.now });
         } else return fail('INVALID_INPUT');
       }
       return { ...await this.advanceRevision(tx, classroomId, room.revision), id };
     });
+  }
+
+  private async saveContent(tx: Transaction, request: RequestContext, room: Room, row: ActivityRow, input: unknown, now: Date) {
+    const id = row.id, classroomId = row.classroom_id, body = input as Record<string, unknown>;
+    // Reject all content saves after participation, even an apparently identical payload.
+    // Metadata and deadline have separate, narrower commands and never rebuild question identities.
+    if (row.first_started_at) return fail('CONFLICT');
+    const payload = activityPayload(body, row.type, row.status === 'PUBLISHED');
+    const rubric = Object.hasOwn(body, 'evaluationRubric') ? payload.evaluationRubric ?? [] : row.evaluation_rubric ?? [];
+    if (row.status === 'PUBLISHED' && (payload.gradingMode ?? row.grading_mode) === 'RUBRIC' && !rubric.length) return fail('INVALID_INPUT');
+    const deadline = resolveDeadline(room.timezone, payload.deadline);
+    const scope = await this.operations.resolveActivityTopics(tx, classroomId, payload, row.status === 'PUBLISHED');
+    await this.validateLinks(tx, request, row, payload);
+    await this.repository.saveContent(tx, { activityId: id, title: payload.title, unitId: scope.unitId, topicId: scope.topics[0]?.id ?? null,
+      instructions: payload.instructions, attachmentRequired: payload.attachmentRequired, deadline, allowLate: payload.allowLate, now: now,
+      aiGradingRubric: Object.hasOwn(body, 'aiGradingRubric') ? payload.aiGradingRubric : null,
+      evaluationRubric: Object.hasOwn(body, 'evaluationRubric') ? JSON.stringify(payload.evaluationRubric) : null,
+      hasObjective: Object.hasOwn(body, 'objective'), objective: payload.objective ?? null,
+      hasTeacherComment: Object.hasOwn(body, 'teacherComment'), teacherComment: payload.teacherComment ?? null,
+      hasTeacherBrief: Object.hasOwn(body, 'teacherBrief'), teacherBrief: payload.teacherBrief ?? null,
+      gradingMode: payload.gradingMode ?? null });
+    await this.operations.replaceActivityTopics(tx, id, classroomId, scope.topics);
+    await this.operations.replaceActivityContent(tx, row, payload);
+    if (row.status === 'PUBLISHED' && this.operations.deadlineChanged(row.deadline_at, deadline, row.allow_late_submissions, payload.allowLate))
+      await this.operations.activityEvent(tx, classroomId, id, 'ACTIVITY_DEADLINE_CHANGED');
+  }
+
+  private async publish(tx: Transaction, request: RequestContext, room: Room, row: ActivityRow, now: Date) {
+    const id = row.id, classroomId = row.classroom_id;
+    if (row.first_started_at || row.status === 'PUBLISHED') return fail('CONFLICT');
+    const view = await this.activityView(tx, row, room.timezone, true);
+    const payload = activityPayload({ title: view.title ?? '', unitIds: [], topicIds: view.topicIds,
+      instructions: view.instructions ?? '', attachmentRequired: view.attachmentRequired,
+      instructionFileIds: view.instructionFiles.map(f => f.id), materialIds: view.materials.map(m => m.id),
+      questions: view.questions.map(q => ({ type: q.type, prompt: q.prompt, points: q.points, scoringRule: q.scoringRule,
+        options: q.options.map(o => ({ text: o.text, correct: o.correct })) })),
+      deadline: null, allowLate: view.allowLate, evaluationRubric: view.evaluationRubric }, row.type, true);
+    // Con rúbrica, la rúbrica es obligatoria al publicar; con nota o sin nota, no (AT-12).
+    if (row.grading_mode === 'RUBRIC' && !view.evaluationRubric.length) return fail('INVALID_INPUT');
+    await this.operations.resolveActivityTopics(tx, classroomId, payload, true);
+    await this.validateLinks(tx, request, row, payload);
+    await this.ports.validateActivityGeneration?.(tx, request, id);
+    await this.repository.publishActivity(tx, { activityId: id, now: now });
+    await this.operations.recordActivityEligibility(tx, classroomId, { publication: id });
+    await this.operations.activityEvent(tx, classroomId, id, 'ACTIVITY_PUBLISHED');
+  }
+
+  private async changeGradingMode(tx: Transaction, row: ActivityRow, value: unknown, now: Date) {
+    const id = row.id;
+    // «Cómo se corrige» se cambia hasta la primera entrega; después queda fijo (AT-12). Una actividad publicada
+    // sólo pasa a «con rúbrica» si ya tiene rúbrica.
+    if (row.status === 'WITHDRAWN') return fail('CONFLICT');
+    const mode = gradingMode(value);
+    const [state] = await this.repository.hasSubmission(tx, { activityId: id });
+    if (state?.submitted) return fail('CONFLICT');
+    if (mode === 'RUBRIC' && row.status === 'PUBLISHED' && !(row.evaluation_rubric ?? []).length) return fail('INVALID_INPUT');
+    await this.repository.updateGradingMode(tx, { activityId: id, gradingMode: mode, now });
   }
 
   protected checkDeadlineChange(row: ActivityRow, deadline: Date | null, allowLate: boolean) {
@@ -191,7 +220,7 @@ export class ActivityAuthoringService {
   activitySummary(row: ActivityRow, zone: string) {
     return { id: row.id, type: row.type, title: row.title, unitId: row.unit_id, topicId: row.topic_id, topicIds: row.topic_id ? [row.topic_id] : [],
       status: row.status, publishedAt: row.published_at, deadlineAt: row.deadline_at, allowLate: row.allow_late_submissions,
-      locked: row.first_started_at !== null, zone };
+      locked: row.first_started_at !== null, gradingMode: row.grading_mode, zone };
   }
 
   async activityView(tx: Transaction, row: ActivityRow, zone: string, teacher: boolean) {
@@ -200,7 +229,9 @@ export class ActivityAuthoringService {
     const instructionFiles = await this.repository.listInstructionFiles(tx, { activityId: row.id });
     const materials = await this.repository.listMaterials(tx, { activityId: row.id });
     // Explicit DTO construction: never spread SQL rows or expose answer keys/private grade/editor state to students.
-    return { ...this.activitySummary(row, zone), evaluationRubric: row.evaluation_rubric ?? [], ...(teacher ? { aiGradingRubric: row.ai_grading_rubric ?? '', teacherBrief: row.teacher_brief ?? null } : {}), ...await this.operations.readActivityTopicScope(tx, row.id, row.unit_id, row.topic_id), objective: row.objective ?? null, teacherComment: row.teacher_comment ?? null, instructions: row.instructions_text, attachmentRequired: row.attachments_required,
+    // El docente ve si «Cómo se corrige» ya quedó fijo por una entrega (AT-12).
+    const fixed = teacher ? (await this.repository.hasSubmission(tx, { activityId: row.id }))[0]?.submitted === true : false;
+    return { ...this.activitySummary(row, zone), evaluationRubric: row.evaluation_rubric ?? [], ...(teacher ? { aiGradingRubric: row.ai_grading_rubric ?? '', teacherBrief: row.teacher_brief ?? null, gradingModeLocked: fixed } : {}), ...await this.operations.readActivityTopicScope(tx, row.id, row.unit_id, row.topic_id), objective: row.objective ?? null, teacherComment: row.teacher_comment ?? null, instructions: row.instructions_text, attachmentRequired: row.attachments_required,
       instructionFiles, materials, questions: questions.map(q => ({ id: q.id, type: q.type, prompt: q.prompt, points: q.points,
         ...(teacher ? { scoringRule: q.scoringRule } : {}), options: options.filter(o => o.question_id === q.id)
           .map(o => ({ id: o.id, text: o.text, ...(teacher ? { correct: o.correct } : {}) })) })) };

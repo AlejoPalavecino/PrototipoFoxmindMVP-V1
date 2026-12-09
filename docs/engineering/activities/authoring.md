@@ -16,13 +16,25 @@ Al pasar a Revisión, el editor comprueba la consigna, los puntos y, en pregunta
 
 ## Contrato y compatibilidad
 
-El transporte del aula usa POST /classrooms/:id/activities con revisión y operación create/save/publish/withdraw/metadata/deadline. La UI envía `unitIds`, `topicIds`, `objective`, `teacherComment` y `evaluationRubric` además del contenido, archivos, materiales, preguntas y plazo. El servicio valida forma/revisión/permisos; el proxy no los sustituye.
+El transporte del aula usa POST /classrooms/:id/activities con revisión y operación create/save/publish/withdraw/metadata/deadline/gradingMode. La UI envía `unitIds`, `topicIds`, `objective`, `teacherComment` y `evaluationRubric` además del contenido, archivos, materiales, preguntas y plazo. El servicio valida forma/revisión/permisos; el proxy no los sustituye.
 
 En escrituras con `unitIds`, cada unidad se expande a sus temas actuales dentro de la transacción. `topicIds` agrega temas individuales de la misma aula; se deduplican los cruces entre ambas selecciones. El orden empieza por temas explícitos, seguido por los temas de cada unidad en orden curricular. El alcance confirmado admite hasta 100 temas. Dos ids que difieren sólo en mayúsculas son el mismo (Postgres compara uuid sin distinguirlas): repetidos así en `unitIds` o `topicIds` se rechazan con 400 `INVALID_INPUT`. Los DTO devuelven `topicIds` ya expandidos y `unitIds` derivados de los temas guardados. `unitId` y `topicId` conservan la referencia al primer tema. Si se edita una selección ya confirmada, enviar sus temas explícitos con `unitIds: []` para conservar el alcance.
 
 La API conserva compatibilidad con escrituras `unitId` + `topicId` o `topicIds` de una sola unidad, y con actividades existentes sin objetivo/rúbrica. `teacherBrief` es la idea privada de generación, de hasta 1200 caracteres, disponible en el detalle docente y separada de `objective`. Omitirla al guardar conserva el valor existente. En un TP puede aceptar instrucciones escritas o archivo aprobado. Los requisitos del editor nuevo no son una migración retroactiva ni permiso para endurecer contratos sin aprobación.
 
 Desarrollo no tiene opciones. Selección simple requiere al menos dos opciones y una correcta; múltiple, dos o más correctas y regla EXACT/PARTIAL admitida. El estudiante no recibe claves ni reglas privadas de puntuación.
+
+## Cómo se corrige
+
+Cada actividad guarda `gradingMode` (corte 7, AT-12): `RUBRIC` (con rúbrica), `GRADE` (con nota) o `UNGRADED` (sin nota). La columna `activities.grading_mode` llega con la migración aditiva `202612090004_activity_grading_mode`. Las actividades que ya tenían rúbrica quedaron con rúbrica y las demás, con nota.
+
+- **Elegirlo.** Se elige al crear (`create` con `gradingMode` opcional; sin él, con nota) o al guardar el contenido (`save` con `gradingMode` en el contenido). Una propuesta de Foxy o de la generación nace con rúbrica si trae rúbrica; si no, con nota.
+- **Cambiarlo.** El guardado del contenido se rechaza desde el primer intento. Por eso, entre el primer intento y la primera entrega, el modo se cambia con su propio comando, `gradingMode`.
+- **Cuándo queda fijo.** Desde la primera entrega el comando responde CONFLICT. El disparador `preserve_grading_mode_after_submission` lo impide también escribiendo directo en la base. Sólo rechaza cambiar el modo, nunca borrados.
+- **Rúbrica.** Es obligatoria sólo con rúbrica: publicar con rúbrica sin criterios responde INVALID_INPUT. Una actividad publicada pasa a «con rúbrica» sólo si ya tiene rúbrica.
+- **Qué ve cada uno.** El resumen y el detalle traen `gradingMode`. Sólo el detalle docente trae `gradingModeLocked`.
+
+Publicar una devolución sin nota es la parte 7a.2.
 
 ## Bloqueo y plazos
 

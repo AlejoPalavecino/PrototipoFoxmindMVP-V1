@@ -11,7 +11,7 @@ export interface GradingQuestion {
 export interface GradingActivity {
   id: string; type: GradingActivityType; title: string | null; unitId: string | null; topicId: string | null; topicIds: string[];
   status: 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN'; publishedAt: string | null; deadlineAt: string | null;
-  allowLate: boolean; locked: boolean; zone: string; aiGradingRubric?: string; evaluationRubric?: import('./evaluation-rubric.ts').EvaluationRubric; instructions: string | null;
+  allowLate: boolean; locked: boolean; zone: string; gradingMode?: 'RUBRIC' | 'GRADE' | 'UNGRADED'; aiGradingRubric?: string; evaluationRubric?: import('./evaluation-rubric.ts').EvaluationRubric; instructions: string | null;
   objective?: string | null; teacherComment?: string | null; attachmentRequired: boolean; instructionFiles: (GradeAttachment & { extension: string })[];
   materials: { id: string; title: string; fileId: string; extension: string }[]; questions: GradingQuestion[];
 }

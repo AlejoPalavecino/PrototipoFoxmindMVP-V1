@@ -27,3 +27,29 @@ Rama `claude/rediseno-actividades-rutas`, apilada sobre la 5k. Tarea TASK-001.
 
 - Abrir o cerrar una actividad desde la lista todavía no cambia la dirección: pasa lo mismo que con `?actividad=`. Va con la 7b, que rehace esa vista.
 - Las subvistas de entregas y corrección se agregan con sus partes.
+
+## Parte 7a.1 · «Cómo se corrige» en la actividad
+
+Rama `claude/rediseno-actividades-correccion`, apilada sobre la 7.0. Tarea TASK-002. Sólo la API y el contrato: el editor lo usa en la 7a.3 y publicar sin nota es la 7a.2.
+
+### Qué se hizo
+
+- **Migración aditiva `202612090004_activity_grading_mode`:**
+  - tipo `GradingMode` y columna `activities.grading_mode`, no nula, con nota por defecto;
+  - lo que ya tenía rúbrica pasa a con rúbrica;
+  - el disparador `preserve_grading_mode_after_submission` rechaza cambiar el modo cuando hay una entrega. Es sólo `BEFORE UPDATE OF grading_mode`, así que no interfiere con la retención ni con el borrado de cuenta.
+- `schema.prisma` y `rows.generated.ts` (regenerado con `scripts/generate-row-types.mjs`) siguen a la migración.
+- **API:**
+  - `create` acepta `gradingMode` opcional;
+  - `save` lo acepta dentro del contenido;
+  - el comando nuevo `gradingMode` cubre el tramo entre el primer intento, que ya bloquea el guardado, y la primera entrega;
+  - publicar con rúbrica exige rúbrica;
+  - las propuestas generadas nacen con rúbrica si la traen.
+- `changeActivities` superaba el tope de complejidad (30): guardar, publicar y cambiar el modo pasaron a métodos propios, sin cambiar su orden ni sus SQL.
+- **Contrato:** `ActivitySummary.gradingMode`, `ActivityDetail.gradingModeLocked` (sólo docente) y `GradingActivity.gradingMode` opcional en el lector de corrección.
+- **Documentación:** se actualizaron la especificación §6 (la rúbrica se exige sólo con rúbrica) y `engineering/activities/authoring.md`.
+
+### Límites
+
+- El editor web todavía exige siempre la rúbrica y crea con nota: cambia en la 7a.3. Hasta entonces la API admite más de lo que ofrece la pantalla, como ya pasaba con las actividades sin rúbrica.
+- «Sin nota» todavía no se puede publicar: es la 7a.2.

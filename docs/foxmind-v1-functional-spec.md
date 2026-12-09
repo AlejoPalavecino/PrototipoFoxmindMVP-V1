@@ -84,7 +84,7 @@ Sólo uploads incompletos abandonados pueden limpiarse tras 24 horas de inactivi
 
 Tipos: TP, cuestionario y evaluación. Los dos últimos admiten desarrollo, selección simple y múltiple. Opciones: al menos dos; simple una correcta; múltiple al menos dos correctas y regla EXACT/PARTIAL admitida.
 
-Manual tiene dos etapas: Preparar actividad → Revisar y asignar. El editor actual exige tipo, temas de una o más unidades de la misma aula, título, objetivo, consignas y rúbrica válida con pesos enteros que suman 100 %. Pide preguntas cuando corresponda. Permite comentario, materiales y plazo/configuración de entrega. Guardar borrador no asigna; Asignar al aula es explícito.
+Manual tiene dos etapas: Preparar actividad → Revisar y asignar. El editor actual exige tipo, temas de una o más unidades de la misma aula, título, objetivo y consignas. «Cómo se corrige» es con rúbrica, con nota o sin nota (AT-12). Se elige al crear y se puede cambiar hasta la primera entrega. La rúbrica válida, con pesos enteros que suman 100 %, se exige sólo con rúbrica. Pide preguntas cuando corresponda. Permite comentario, materiales y plazo/configuración de entrega. Guardar borrador no asigna; Asignar al aula es explícito.
 
 La generación con IA parte de una idea docente privada y del contexto temático elegido. La propuesta es editable y sólo crea un borrador privado al aplicarla. El docente revisa claves, puntajes y evidencia antes de asignar. La idea se conserva en la autoría docente y queda fuera de las vistas del estudiante.
 
