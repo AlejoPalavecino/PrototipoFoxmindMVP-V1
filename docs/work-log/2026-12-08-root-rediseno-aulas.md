@@ -681,7 +681,8 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 
 - `rediseno-aulas-ajustes` (nueva): 3 de 3.
 - Suite rápida: 3558 pasan y 0 fallan. `lint:boundaries` (con la línea base de `ClassroomWorkspace` en 538), `tsc` del web y `docs:check` en verde.
-- Navegador sobre el commit, con base propia: ver la evidencia de TASK-024.
+- Navegador sobre el commit, con base propia: `p5-integration`, `p5-international-invitations`, `rediseno-aulas-cabecera-browser`, `rediseno-aulas-rutas-browser`, `rediseno-aulas-coleccion-browser`, `p3-browser`, `brujula-responsive-browser` y `brujula-material-agenda-browser` en verde.
+- `p9-home-integration` falló una vez y pasó al repetirlo solo. La aserción que falló espera un aviso del muro en la bandeja, que 5g no toca.
 
 ## Primer paso pendiente
 
