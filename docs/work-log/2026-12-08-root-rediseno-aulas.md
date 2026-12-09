@@ -649,6 +649,21 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
   - `student-summary-scroll` pide el canal `chromium` de la versión de Playwright del repositorio, que este contenedor no trae. Para correrlo se enlazó en el contenedor la versión instalada; es un límite del entorno, no del producto.
 - No hay prueba de navegador que pida una lectura de punta a punta. Lo cubren la prueba de componente y la de base de la 5f.1.
 
+### Qué se hizo (TASK-023, parte 5f.4)
+
+- `TemasDelEstudiante` (grading) muestra los temas de la 5f.2 en «Mi progreso», debajo del avance del plan. Va en su archivo para no pasar el tope de tamaño de `Progress.tsx`.
+- `CabeceraAula` suma, sólo para el estudiante, el menú «Más acciones del aula» con «Salir del aula».
+- La vista arma la confirmación de siempre (`pedirSalida`) y retira el pie de Compañeros.
+- `.fmr-aula-cab` deja de ocultar lo que desborda; la textura se recorta con `clip-path`.
+- Pruebas ajustadas: `foxmind-3d-flows` sale desde la cabecera, y `p8-publication-tp-integration` usa el menú y comprueba que el foco vuelve a su botón al cancelar.
+
+### Verificación (TASK-023)
+
+- `rediseno-aulas-mi-progreso` (nueva): 2 de 2. Una mutación que cruza las listas la hace fallar.
+- Suite rápida: 3555 pasan y 0 fallan. `lint:boundaries`, `tsc` del web y `docs:check` en verde.
+- Navegador sobre el commit, con base propia: `p8-publication-tp-integration`, `rediseno-aulas-cabecera-browser` y `p8-progress-integration`, 3 de 3.
+- Ninguna prueba de navegador siembra temas relacionados con notas publicadas. El bloque lo cubren la prueba de componente y la de base de la 5f.2.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
