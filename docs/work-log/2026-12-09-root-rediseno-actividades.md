@@ -218,3 +218,35 @@ Rama `claude/rediseno-actividades-ver`, apilada sobre la 7a.4. Tarea TASK-007.
 
 - Resolver como estudiante (7c), consultar un intento y corregir (7d) siguen en la isla con su estilo anterior.
 - Los estilos anteriores de la lista quedan sin uso y se retiran en 7e.
+
+## Parte 7c · Resolver como estudiante con el diseño nuevo
+
+Rama `claude/rediseno-actividades-resolver`, apilada sobre la 7b. Tarea TASK-008.
+
+### Qué se hizo
+
+- **La pantalla de trabajo:**
+  - se dibuja fuera de la isla del tema anterior, con su hoja `resolver.css`;
+  - tiene una barra con volver, el título, el aula y las herramientas: consigna y criterios, materiales, actualizar;
+  - antes de empezar, la consigna y el contexto quedan uno al lado del otro.
+- **Trabajo práctico:** una zona para subir archivos, la lista de archivos con su estado y la respuesta escrita.
+- **Cuestionario:** la navegación por preguntas marca las respondidas y la actual. Las opciones se resaltan al elegirlas y el texto para desarrollar usa el campo del rediseño.
+- **Pie de trabajo:** el estado del guardado y las acciones quedan fijos abajo mientras se trabaja.
+- **Diálogos:** usan el del rediseño la revisión antes de entregar, la respuesta escrita, «Ver lo que entregué», la consigna, los materiales y la salida con cambios sin guardar.
+- **Comprobante:** confirma la entrega con la hora de recepción, el contenido y si llegó a tiempo.
+- **Lo que no cambia:**
+  - el guardado explícito y la transferencia entre pestañas;
+  - el límite de caracteres;
+  - la confirmación de entrega incompleta;
+  - la hora del servidor como referencia del plazo.
+- Se retiró `Participation.module.css`, que quedó sin uso.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-resolver.test.mjs`.
+- Se ajustaron las pruebas que reconocían el diálogo anterior o la marca exacta del botón «Comenzar».
+
+### Límites
+
+- Consultar un intento ya entregado y corregir siguen en la isla hasta 7d.
+- «Habilitar primera entrega», del docente, se pasa al diseño nuevo en 7d.
