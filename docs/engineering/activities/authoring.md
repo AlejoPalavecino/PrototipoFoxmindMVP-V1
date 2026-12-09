@@ -33,6 +33,11 @@ Cada actividad guarda `gradingMode` (corte 7, AT-12): `RUBRIC` (con rúbrica), `
 - **Cuándo queda fijo.** Desde la primera entrega el comando responde CONFLICT. El disparador `preserve_grading_mode_after_submission` lo impide también escribiendo directo en la base. Sólo rechaza cambiar el modo, nunca borrados.
 - **Rúbrica.** Es obligatoria sólo con rúbrica: publicar con rúbrica sin criterios responde INVALID_INPUT. Una actividad publicada pasa a «con rúbrica» sólo si ya tiene rúbrica.
 - **Qué ve cada uno.** El resumen y el detalle traen `gradingMode`. Sólo el detalle docente trae `gradingModeLocked`.
+- **En el editor.** La pestaña «Corrección» tiene el selector ([`GradingModeChoice`](../../../apps/web/src/features/activity-authoring/drafting/GradingModeChoice.tsx)). Una actividad nueva arranca con rúbrica, como en la maqueta. El editor de rúbrica aparece sólo con rúbrica, y el borrador envía la rúbrica sólo en ese modo; cambiar de modo no borra la que estaba escrita hasta guardar. Con la actividad iniciada, «Guardar organización» manda el modo con su comando aparte, y con `gradingModeLocked` el selector queda deshabilitado. Con el contenido bloqueado y sin rúbrica, «Con rúbrica» no se ofrece.
+
+## Verdadero o falso
+
+Es un atajo del editor, no un tipo nuevo (AT-2). «Agregar verdadero o falso» crea una pregunta de selección simple con las opciones «Verdadero» (correcta) y «Falso». El docente puede cambiar cuál es la correcta, como en cualquier selección simple. La API y el estudiante la ven como una selección simple más.
 
 Publicar una devolución sin nota es la parte 7a.2.
 

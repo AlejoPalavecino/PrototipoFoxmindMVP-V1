@@ -97,3 +97,32 @@ Publicar sin nota exige una devolución escrita. No lo decidió el usuario: sin 
 
 - La mesa de corrección todavía no ofrece publicar sin nota: es la 7d.
 - Rectificar no aplica a una devolución sin nota, porque exige una nota con motivo.
+
+## Parte 7a.3a · «Cómo se corrige» y verdadero o falso en el editor
+
+Rama `claude/rediseno-actividades-editor-correccion`, apilada sobre la 7a.2. Tarea TASK-004. El pedido «seguí con la 7a.3» se partió en tres, porque el editor actual tiene 843 líneas y 17 archivos de prueba dependen de sus textos:
+
+- 7a.3a: lo funcional en el editor actual;
+- 7a.3b: el diseño nuevo de «Crear a mano»;
+- 7a.4: el de «Crear con Foxy».
+
+### Qué se hizo
+
+- **«Cómo se corrige»:**
+  - la pestaña «Rúbrica» pasa a llamarse «Corrección» y tiene el selector con los textos de la maqueta;
+  - una actividad nueva arranca con rúbrica, como en la maqueta;
+  - la rúbrica se exige y se envía sólo con rúbrica;
+  - con la actividad iniciada, el modo se cambia con el comando `gradingMode` hasta la primera entrega.
+- **Verdadero o falso:** «Agregar verdadero o falso» crea una selección simple con esas dos opciones.
+- **Guardado explícito (AT-22):** ya lo era; el editor no autoguarda.
+- **Tamaño:** el índice de preguntas pasó a `QuestionsWorkspace`. El editor quedó en 826 líneas y bajó su tope.
+- **Pruebas:** cuatro pruebas que abrían «Rúbrica» ahora abren «Corrección» y eligen «Con rúbrica». Un fixture de borrador con rúbrica declara su modo.
+
+### Defecto encontrado y corregido
+
+Con una actividad que no trae `gradingMode`, el editor comparaba contra `undefined` y mandaba el comando aunque no hubiera cambio. Lo mostró `frontend-authoring-cases`. Ahora compara contra el valor por defecto de la API, con nota.
+
+### Límites
+
+- No hay una prueba de navegador que elija «Sin nota» de punta a punta. El modo está cubierto por las unitarias del borrador y por las pruebas de base de la 7a.1.
+- La mesa de corrección todavía no publica sin nota: es la 7d.
