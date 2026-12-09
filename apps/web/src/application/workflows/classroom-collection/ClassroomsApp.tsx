@@ -71,7 +71,7 @@ export function ClassroomsApp({
   requestedInvitation?: string;
   requestedNotification?: string;
   onNavigate?: (presentation: 'home' | 'classrooms' | 'agenda', notice?: string, feedback?: CollectionDeparture) => void;
-  onEnterClassroom?: (id: string) => Promise<unknown>;
+  onEnterClassroom?: (id: string, tab?: 'settings') => Promise<unknown>;
   onResolveInvitation?: (message: string) => Promise<boolean>;
   onOpenHomeTarget?: (target: Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>) => Promise<unknown>;
   onSelectNotification?: (id: string) => Promise<unknown>;
@@ -84,7 +84,7 @@ export function ClassroomsApp({
   onSectionChange?: (tab: string, reemplazar: boolean) => void;
   requestedStudent?: string;
   onStudentChange?: (studentId: string | null) => void;
-  /** En una página migrada, la colección usa el rediseño y el asistente y el aula conservan el tema anterior adentro. */
+  /** En una página migrada, la colección, el asistente y el aula usan el rediseño; el aula conserva su isla del tema anterior. */
   rediseno?: SesionRediseno;
   navigationNotice?: string;
   navigationFeedback?: CollectionDeparture;
@@ -228,6 +228,18 @@ export function ClassroomsApp({
     if (onEnterClassroom) { void action(async () => { await onEnterClassroom(id); }); return; }
     setSharedCode(null); setClassroomId(id);
   };
+  // Con el rediseño, el aula recién creada se abre en Ajustes, donde está su código para invitar (5h).
+  const publicada = (id: string) => {
+    setDraft(null);
+    if (rediseno && onEnterClassroom) { void action(async () => { await onEnterClassroom(id, 'settings'); }); return; }
+    setClassroomId(null);
+    setSharedCode(null);
+    setSearch('');
+    setCollectionRevision(value => value + 1);
+    setNoticeKind('success'); setCollectionState('active');
+    setNotice('Aula creada. Ya podés invitar a tus estudiantes.');
+    void load();
+  };
   const estadoInicial = collectionState ?? navigationFeedback?.collectionState ?? 'active';
 
   if (accountRole !== 'teacher' && accountRole !== 'student') return <Notice error>No pudimos comprobar el rol de tu cuenta.</Notice>;
@@ -265,7 +277,15 @@ export function ClassroomsApp({
       />
     </Suspense>
   ) : null;
-  // Con el rediseño, el aula va en el menú nuevo (5c.1); el asistente sigue con el tema anterior hasta su parte.
+  // Con el rediseño, el asistente (5h) y el aula (5c.1) van en el menú nuevo.
+  if (rediseno && draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" principalId="aula-principal"
+    onCerrarSesion={rediseno.onCerrarSesion} cerrando={rediseno.cerrando}>
+    <main id="aula-principal" className="fmr-aula-principal" tabIndex={-1}>
+      <Suspense fallback={<EstadoCarga texto="Estamos abriendo el asistente" />}>
+        <Wizard api={api} draft={draft} onExit={leaveSavedDraft} onPublished={publicada} />
+      </Suspense>
+    </main>
+  </ArmazonRediseno>;
   if (rediseno && classroomId && !draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" aulaActual={classroomId} principalId="aula-principal"
     onCerrarSesion={rediseno.onCerrarSesion} cerrando={rediseno.cerrando}>
     <main id="aula-principal" className="fmr-aula-principal" tabIndex={-1}>{vista}</main>
@@ -305,16 +325,7 @@ export function ClassroomsApp({
               api={api}
               draft={draft}
               onExit={leaveSavedDraft}
-              onPublished={() => {
-                setDraft(null);
-                setClassroomId(null);
-                setSharedCode(null);
-                setSearch('');
-                setCollectionRevision(value => value + 1);
-                setNoticeKind('success'); setCollectionState('active');
-                setNotice('Aula creada. Ya podés invitar a tus estudiantes.');
-                void load();
-              }}
+              onPublished={publicada}
             />
           </Suspense>
         ) : null}
@@ -325,6 +336,5 @@ export function ClassroomsApp({
       </main>
     </div>
   );
-  // Dentro de una página migrada, el asistente conserva el tema anterior hasta su propia parte.
-  return rediseno ? <div id="foxmind-product" className="fm3d-theme">{anterior}</div> : anterior;
+  return anterior;
 }

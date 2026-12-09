@@ -48,7 +48,7 @@
       "useState": 17
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
-      "fileLines": 643,
+      "fileLines": 618,
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
@@ -112,7 +112,7 @@
       "lineLength": 238
     },
     "apps/web/src/features/classrooms/creation/WizardReview.tsx": {
-      "lineLength": 334
+      "lineLength": 200
     },
     "apps/web/src/features/classrooms/creation/use-classroom-plan-file.ts": {
       "lineLength": 292

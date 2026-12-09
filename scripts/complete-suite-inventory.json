@@ -392,6 +392,7 @@
     "tests/rediseno-aulas-biblioteca.test.mjs",
     "tests/rediseno-aulas-muro.test.mjs",
     "tests/rediseno-aulas-ajustes.test.mjs",
+    "tests/rediseno-aulas-asistente.test.mjs",
     "tests/rediseno-aulas-mi-progreso.test.mjs",
     "tests/rediseno-aulas-estudiantes.test.mjs",
     "tests/rediseno-aulas-relacionar-plan.test.mjs",

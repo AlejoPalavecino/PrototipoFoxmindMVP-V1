@@ -29,7 +29,7 @@ test('Mis aulas con el rediseño: colección, borradores, ingreso con código e 
         await page.goto(`${origin}/mis-aulas`);
         await page.getByRole('heading', { name: 'Mis aulas', level: 1 }).waitFor();
         assert.equal(await page.locator('.fmr').count() > 0, true, 'la página usa la capa del rediseño');
-        assert.equal(await page.locator('#foxmind-product').count(), 0, 'sin el tema anterior mientras no hay asistente');
+        assert.equal(await page.locator('#foxmind-product').count(), 0, 'sin el tema anterior');
         assert.equal(await page.getByRole('button', { name: 'Crear aula', exact: true }).count(), 1);
         assert.match(await page.locator('.fmr-coleccion-cabecera p').innerText(), /^1 aula activa/);
         const tarjeta = page.getByRole('link', { name: 'Entrar al aula Aula de la colección', exact: true });
@@ -46,11 +46,13 @@ test('Mis aulas con el rediseño: colección, borradores, ingreso con código e 
         assert.equal(await desborda(page), false);
       });
 
-      await t.test('crear abre el asistente con el tema anterior y «Guardar y salir» vuelve a Borradores', async () => {
+      await t.test('crear abre el asistente con el rediseño y «Guardar y salir» vuelve a Borradores', async () => {
         await page.getByRole('button', { name: 'Crear aula', exact: true }).click();
         const asistente = page.getByRole('dialog', { name: 'Crear un aula', exact: true });
         await asistente.waitFor();
-        assert.equal(await page.locator('#foxmind-product.fm3d-theme').count(), 1, 'el asistente conserva el tema anterior');
+        assert.equal(await page.locator('#foxmind-product').count(), 0, 'el asistente ya no usa el tema anterior (5h)');
+        assert.equal(await page.locator('.fmr dialog.fmr-asist').count(), 1, 'el asistente va en la capa del rediseño');
+        assert.equal(await asistente.getByRole('list', { name: 'Pasos para crear el aula' }).getByRole('button').count(), 4);
         await asistente.getByLabel('Nombre del aula', { exact: true }).fill('Borrador de la colección');
         await asistente.getByRole('button', { name: 'Guardar y salir', exact: true }).click();
         await asistente.waitFor({ state: 'hidden' });

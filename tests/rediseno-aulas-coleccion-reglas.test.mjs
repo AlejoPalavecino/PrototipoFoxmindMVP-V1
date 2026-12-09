@@ -33,7 +33,7 @@ async function aulas({ accountRole = 'student', requestedInvitation, linked = fa
   const view = hookView(ClassroomsApp, {
     displayName: 'QA', accountRole, rediseno: sesion, requestedInvitation,
     onResolveInvitation: linked ? async (...args) => { resolved.push(args); return false; } : undefined,
-    onEnterClassroom: async id => { entered.push(id); return true; },
+    onEnterClassroom: async (id, tab) => { entered.push(tab ? `${id}#${tab}` : id); return true; },
     api: api ?? { call: async (path, method) => {
       calls.push([path, method]);
       if (method === 'POST') {
@@ -125,10 +125,10 @@ test('el código se consulta y después se confirma, sin entrar al aula; un fall
   } finally { view.close(); }
 });
 
-test('Guardar y salir abre Borradores con éxito sin publicar; publicar vuelve a Activas', async () => {
+test('Guardar y salir abre Borradores con éxito sin publicar; publicar abre el aula en Ajustes (5h)', async () => {
   const calls = [];
   const draft = { id: 'saved-draft', revision: 1, payload: { name: 'Mi borrador' } };
-  const { view } = await aulas({ accountRole: 'teacher', api: { call: async (path, method) => {
+  const { view, entered } = await aulas({ accountRole: 'teacher', api: { call: async (path, method) => {
     calls.push([path, method]);
     return path === '' ? { teach: [], study: [] } : path === '/drafts' && method === 'POST' ? draft : path === '/drafts' ? [draft] : [];
   } } });
@@ -145,7 +145,23 @@ test('Guardar y salir abre Borradores con éxito sin publicar; publicar vuelve a
     coleccion(view).coleccion.onContinue(draft.id); await view.flush();
     wizard = element(view, node => typeof node.props.onPublished === 'function');
     const cargas = calls.filter(([path]) => path === '').length;
-    wizard.props.onPublished(); await view.flush();
+    wizard.props.onPublished(classroomId, 'CODIGO12'); await view.flush();
+    assert.deepEqual(entered, [`${classroomId}#settings`], 'el aula nueva se abre en Ajustes, donde está su código');
+    assert.equal(element(view, node => typeof node.props.onPublished === 'function'), undefined, 'el asistente se cierra');
+  } finally { view.close(); }
+});
+
+test('sin una página que abra el aula, publicar vuelve a Activas y lo avisa', async () => {
+  const calls = [];
+  const draft = { id: 'saved-draft', revision: 1, payload: { name: 'Mi borrador' } };
+  const { view } = await aulas({ accountRole: 'teacher', onEnterClassroom: undefined, api: { call: async (path, method) => {
+    calls.push([path, method]);
+    return path === '' ? { teach: [], study: [] } : path === '/drafts' && method === 'POST' ? draft : path === '/drafts' ? [draft] : [];
+  } } });
+  try {
+    coleccion(view).coleccion.onCreate(); await view.flush();
+    const cargas = calls.filter(([path]) => path === '').length;
+    element(view, node => typeof node.props.onPublished === 'function').props.onPublished(classroomId, 'CODIGO12'); await view.flush();
     assert.equal(coleccion(view).coleccion.initialState, 'active');
     assert.deepEqual(coleccion(view).aviso, { texto: 'Aula creada. Ya podés invitar a tus estudiantes.', tipo: 'success' });
     assert.ok(calls.filter(([path]) => path === '').length > cargas, 'vuelve a cargar las aulas');

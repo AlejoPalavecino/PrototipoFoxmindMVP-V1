@@ -105,7 +105,7 @@ export function ClassroomsScreen() {
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
       <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} api={api}
         displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
-        onEnterClassroom={id => router.push(aulaHref(id))}
+        onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
         requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
         requestedStudent={ruta?.estudiante} onStudentChange={ruta ? cambiarFicha : undefined}
         rediseno={usaRediseno(router.pathname) ? { user, onCerrarSesion: () => void logout(), cerrando: busy } : undefined}

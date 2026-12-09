@@ -33,7 +33,7 @@ export function WizardPlanSource(props: PlanSourceProps) {
     <section
       aria-label="Archivo del plan de estudio"
       aria-busy={props.uploading}
-      className={`program-file${file?.ready ? ' ready' : ''}`}
+      className={`program-file fmr-asist-programa${file?.ready ? ' ready fmr-asist-listo' : ''}`}
       onDragOver={event => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();
       }}
@@ -53,7 +53,7 @@ export function WizardPlanSource(props: PlanSourceProps) {
         <p>{file?.name ?? 'PDF, Word o PowerPoint · Hasta 20 MB'}</p>
         {file && !file.ready ? <p>El archivo debe aprobar la revisión antes de continuar.</p> : null}
       </div>
-      <label className="program-picker">
+      <label className="program-picker fmr-asist-elegir">
         {file ? 'Cambiar archivo' : 'Elegir archivo'}
         <input
           ref={props.inputRef}
@@ -91,17 +91,17 @@ function ClassroomCurriculum({
   const change = (index: number, unit: CurriculumUnit) => units.map((item, i) => (i === index ? unit : item));
   const total = units.reduce((n, unit) => n + unit.topics.length, 0);
   return (
-    <div data-curriculum-editor className="class-curriculum">
+    <div data-curriculum-editor className="class-curriculum fmr-asist-plan">
       {onUndo ? (
         <button type="button" data-curriculum-undo onClick={onUndo}>
           Deshacer
         </button>
       ) : null}
-      <div className="class-unit-list">
+      <div className="class-unit-list fmr-asist-unidades">
         {units.map((unit, index) => (
-          <section className="class-unit-editor" key={index} data-edit-unit>
+          <section className="class-unit-editor fmr-asist-unidad" key={index} data-edit-unit>
             <header>
-              <span className="unit-number">{String(index + 1).padStart(2, '0')}</span>
+              <span className="unit-number fmr-asist-unidad-n">{String(index + 1).padStart(2, '0')}</span>
               <label htmlFor={`class-unit-${index}`}>Unidad {index + 1}</label>
               {units.length > 1 ? (
                 <button
@@ -123,7 +123,7 @@ function ClassroomCurriculum({
               value={unit.name}
               onChange={event => onUnits(change(index, { ...unit, name: event.target.value.replace(/[\r\n]+/g, ' ') }))}
             />
-            <div className="class-topic-list">
+            <div className="class-topic-list fmr-asist-temas">
               {unit.topics.map((topic, topicIndex) => (
                 <div key={topicIndex}>
                   <span aria-hidden="true" />
