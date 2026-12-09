@@ -396,6 +396,81 @@ Rama `claude/rediseno-aulas-retiro-pruebas`, sólo pruebas. Porta lo que proteg�
 - Las dos pruebas pasan: 29/29. Quitar la condición de vista previa hace fallar la lectura real.
 - Suite rápida: 3528 pasan y 0 fallan.
 
+### Qué se hizo (TASK-012, parte 5c.3b)
+
+En la rama `claude/rediseno-aulas-retiro-codigo`, el aula queda sólo con el rediseño:
+
+- `ClassroomView` exige `rediseno`. Sin aula muestra `AulaSinDatos`; con aula, la cabecera nueva, el plan como recorrido fuera de la isla y el resto en la isla.
+- Se retiran las migas, la cabecera (`ClassroomHeader`) y las pestañas (`ClassroomNavigation`) anteriores. Queda `classroomSections`, que usan las pestañas nuevas.
+- Se retira el plan anterior: `Plan`, `PlanWorkspace` y `plan.module.css`. `ResourcePresentation` pasa a `recorrido.ts`.
+- Se borran las pruebas que sólo protegían lo retirado: `classroom-plan-filters`, `classroom-curriculum-workspace`, `foxmind-3d-flows-plan`, `workspace-disclosure`, `classroom-workspace-shell` y `helpers/plan-workspace.mjs`, más los casos del plan en `classroom-interior-redesign` y `classroom-plan-library-exact` y el de la cabecera en `expedition-classrooms`. Sus reglas ya están en las pruebas nuevas (TASK-011).
+- Las pruebas que montan el aula pasan el rediseño y buscan `PlanRecorrido` y `EncabezadoAula`.
+- Mientras el aula carga, ya no tiene un botón «Mis aulas» propio: se sale por el menú nuevo (5c.1).
+- La especificación técnica del plan (`docs/engineering/teaching/plan.md`) describe el recorrido.
+- Los dos arneses manuales (`tests/helpers/platform-polish/classroom.tsx` y `classroom-interior-reference/classroom.tsx`) ya importaban una ruta que no existe; quedan como estaban.
+- Los estilos anteriores quedan para la parte siguiente.
+
+### Verificación (TASK-012)
+
+- Suite rápida: 3507 pasan y 0 fallan. Son menos que antes porque se borraron las pruebas retiradas.
+- `tsc` sin errores. Límites del frontend, lint de límites y `docs:check` en verde. La línea base de tamaño se achicó con `--shrink-size-baseline`.
+- Navegador, con la API y Next recompilados y Docker propio: 63/63.
+  - `rediseno-aulas-cabecera` 7/7, `rediseno-aulas-rutas` 7/7, `entry-glass` 7/7.
+  - `p5-integration` 13/13, `p6-plan-integration` 1/1, `p6-library-integration` 5/5, `p6-mobile-navigation` 1/1.
+  - `p8-progress-integration` 7/7, `p9-home-integration` 13/13, `p9-teaching-remainder-integration` 1/1.
+  - `brujula-material-agenda` 1/1.
+
 ## Primer paso pendiente
 
-La 5c.3a queda en su pull request. Sigue la 5c.3b: retirar la cabecera, las pestañas y el plan anteriores, con sus pruebas.
+El 2026-12-09 el usuario pidió parar después de la 5c.3b y dejar el avance en Git para que un agente en la nube lo retome. Rigen las mismas reglas del corte 5 en AGENTS.md:
+
+- un pull request por parte, apilado sobre el anterior;
+- sin push a main, merge ni despliegue;
+- sin leer `.env` ni usar proveedores reales.
+
+La cadena de ramas es `claude/rediseno-aulas-foco` (#65) → `claude/rediseno-aulas-retiro-pruebas` (#66) → `claude/rediseno-aulas-retiro-codigo` (5c.3b). La parte siguiente sale de la última.
+
+**Siguiente: 5c.3c, estilos anteriores del aula.** Ningún `.ts` ni `.tsx` usa ya estas clases:
+
+`class-mast`, `bb-class`, `parity-room-header`, `parity-room-identification`, `parity-room-identity`, `parity-room-miniature`, `parity-room-pending`, `parity-room-primary-action`, `parity-room-quick-links`, `parity-room-breadcrumb`, `brujula-breadcrumb`, `classroom-back`, `class-tabs`, `brujula-class-tabs`, `parity-room-navigation` y `classroom-section-navigation`.
+
+**Cómo quitarlas.** Con `postcss` (ya está en `node_modules`), recorrer las reglas. En las que tienen varios selectores, se quitan sólo los que nombran una clase retirada; si no queda ninguno, se quita la regla. Después se quitan los `@media` que quedan vacíos.
+
+**Archivos y cuánto se quita.** Una pasada en seco dio 242 reglas:
+
+- `brujula-parity.css` 11 y `brujula-workspaces.css` 50, en `application/shell/styles`;
+- `activity-session.module.css`: 2 selectores, ninguna regla entera;
+- en `features/classrooms/styles`:
+  - `classroom-experience.module.css` 11;
+  - `classroom-interior-redesign.css` 1;
+  - `classroom-workspace.css` 1;
+  - `expedition-room.css` 41;
+  - `parity-classroom-fidelity.css` 65;
+  - `parity-classroom-interior-exact.css` 55;
+  - `parity-classrooms.css` 7.
+
+**Prueba a ajustar.** `tests/expedition-classrooms.test.mjs`, en «la hoja está en la cascada», exige `.parity-room-header::before`: hay que quitar esa aserción.
+
+**No borrar** `.p5-section-head`, `.cl-section`, `.classroom-inline-empty` ni `fm3-plan-surface`: siguen en uso.
+
+**Para verificar:**
+
+- la suite rápida;
+- las mismas once pruebas de navegador de TASK-012;
+- capturas a 375 y 320 px sin desbordes.
+
+**Después**, cada parte con su autorización ya dada (ver AGENTS.md, corte 5) y cada cambio de contrato en su propia parte, con migración aditiva:
+
+- 5d: biblioteca, más relacionar con otros temas (AU-5, `material_topics`);
+- 5e: muro, más fijar (AU-7, `pinned_at`) y «a quién responde» con `authorRole`;
+- 5f: estudiantes y ficha como página, con:
+  - «Pedir lectura» (AU-10, con cupo y saldo, apagando la generación automática);
+  - «Para reforzar» y «Lo que mejor te sale» (AU-14), sólo de correcciones publicadas;
+  - «Salir del aula» en el menú del estudiante (AU-6);
+- 5g: ajustes;
+- 5h: asistente (AU-3), y retiro de `ClassroomsApp` y `ClassroomWorkspace`.
+
+AU-1 (corrección con IA) no entra en el corte 5.
+
+**Dato útil.** Para mutar un archivo con CRLF desde Node, normalizar a `
+` y restaurar al escribir. Las expresiones regulares con barras invertidas conviene editarlas con un editor y no por heredoc.

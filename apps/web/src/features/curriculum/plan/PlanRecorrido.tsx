@@ -6,7 +6,7 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, EstadoVacio, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import type { ResourcePresentation } from './PlanWorkspace.tsx';
+import type { ResourcePresentation } from './recorrido.ts';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
 import { avance, dado, estadoTema, estadoUnidad, recursosDelTema, resumenRecursos, temaActual, textoEstadoTema, textoEstadoUnidad } from './recorrido.ts';
 import { usePlanProgress } from './use-plan-progress.ts';

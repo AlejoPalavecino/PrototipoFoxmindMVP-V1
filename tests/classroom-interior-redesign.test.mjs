@@ -2,7 +2,6 @@ import { libraryFixtureView } from './helpers/frontend-feature-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { loadPlanWorkspace } from './helpers/plan-workspace.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 import React from 'react';
 
@@ -19,60 +18,8 @@ const room = { id:'room', name:'Ciencias', revision:'4', role:'teacher', archive
 const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
 const activity = { id:'a', title:'Una actividad', type:'ASSIGNMENT', status:'PUBLISHED', topicId:'cell', topicIds:['cell'], unitId:'unit', zone:'UTC' };
 const draft = { ...activity, status:'DRAFT' };
-function loadWorkspace() {
-  return loadPlanWorkspace({stubs:{"./use-plan-workspace.ts":{usePlanWorkspace:()=>({data:{materials:[],activities:[activity]}})}}}).PlanWorkspace;
-}
-test('teaching state stays independent from topic selection, opening activities and preparing a contextual upload', async()=>{
-  const writes=[],opened=[],uploads=[],selected=[];
-  const view=hookView(loadWorkspace(),{api:{},room,onOpenActivity:id=>opened.push(id),onTopicState:(...args)=>writes.push(args),
-    onAddMaterial:ctx=>uploads.push(ctx),onSelectTopic:id=>selected.push(id)});
-  try {
-    await view.flush();
-    const find=fn=>descendants(view.tree,fn)[0];
-    const choose=id=>find(n=>n.type==='button'&&n.props['data-topic-choice']===id).props.onClick();
-    choose('food'); await view.flush();
-    assert.equal(find(n=>n.type==='button'&&text(n)==='Marcar como pendiente').props['aria-pressed'],true);
-    assert.equal(find(n=>n.type==='button'&&n.props['aria-label']==='Abrir actividad: Una actividad'),undefined);
-    choose('cell'); await view.flush();
-    assert.deepEqual(selected,['food','cell']);
-    assert.deepEqual([writes,opened,uploads],[[],[],[]]);
-    find(n=>n.type==='button'&&n.props['aria-label']==='Abrir actividad: Una actividad').props.onClick();
-    find(n=>n.type==='button'&&n.props['aria-label']==='Subir archivo para La célula').props.onClick();
-    assert.deepEqual(opened,['a']);
-    assert.deepEqual(uploads,[{unitId:'unit',topicIds:['cell']}]);
-    assert.deepEqual(writes,[]);
-    find(n=>n.type==='button'&&text(n)==='Marcar como dado').props.onClick();
-    assert.deepEqual(writes,[['cell','TAUGHT']]);
-  }finally{view.close();}
-});
-for(const override of [{role:'student'},{archived:true}])test(`read-only plan does not offer writing controls: ${JSON.stringify(override)}`,async()=>{
-  const view=hookView(loadWorkspace(),{api:{},room:{...room,...override},onOpenActivity(){},onTopicState(){},onAddMaterial(){}});
-  try{
-    await view.flush();
-    const buttons=descendants(view.tree,n=>n.type==='button');
-    assert.ok(buttons.some(n=>n.props['aria-label']==='Abrir actividad: Una actividad'));
-    assert.ok(!buttons.some(n=>n.props['aria-pressed']!==undefined || n.props['aria-label']?.startsWith('Subir archivo para')));
-  }finally{view.close();}
-});
-test('teaching undo exists only after confirmed save and restores NEXT without migrating other topics',async()=>{
-  const calls=[];let revision=4;
-  const props={api:{call:async(path,method,payload)=>{calls.push({path,method,payload});}},room:structuredClone(room),reload:async()=>{props.room={...props.room,revision:String(++revision)};}};
-  const {Plan}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomPlan.tsx');const view=hookView(Plan,props);
-  try{
-    await view.flush();const workspace=()=>descendants(view.tree,n=>n.type?.name==='PlanWorkspace')[0];
-    await workspace().props.onTopicState('cell','TAUGHT');await view.flush();
-    const undo=descendants(view.tree,n=>n.type==='button'&&n.props.children==='Deshacer avance')[0];assert.ok(undo);
-    await undo.props.onClick();await view.flush();
-    assert.deepEqual(calls.map(c=>[c.payload.revision,c.payload.operation]),[
-      ['4',{action:'setTopicState',id:'cell',status:'TAUGHT'}],['5',{action:'setTopicState',id:'cell',status:'NEXT'}],
-    ]);
-  }finally{view.close();}
-});
-test('failed teaching save shows error and offers no false undo',async()=>{
-  const {Plan}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomPlan.tsx');
-  const view=hookView(Plan,{api:{call:async()=>{throw Error('Conflicto de revisión');}},room,reload:async()=>{throw Error('must not reload');}});
-  try{await view.flush();await descendants(view.tree,n=>n.type?.name==='PlanWorkspace')[0].props.onTopicState('cell','TAUGHT');await view.flush();assert.equal(descendants(view.tree,n=>n.type==='button'&&n.props.children==='Deshacer avance').length,0);assert.ok(descendants(view.tree,n=>n.type?.name==='Notice'&&n.props.error).length);}finally{view.close();}
-});
+const rediseno = { isla:'p5-app' };
+// Las reglas del plan (marcar, sólo lectura, deshacer a NEXT y fallo sin deshacer) pasaron a rediseno-aulas-plan (5c.3).
 test('retained activities discard a late preview from an earlier visible section',async()=>{
   let resolve;const response=new Promise(done=>{resolve=done;});
   const {Activities}=loadTsModule('apps/web/src/application/workflows/activity-session/Activities.tsx');
@@ -138,14 +85,14 @@ test('new contextual creation asks before replacing a retained editor',async()=>
 
 test('equivalent home destinations retain identity while unrelated classroom resources rerender',async()=>{
  const {ClassroomView}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx'),target={kind:'activity',classroomId:room.id,activityId:'activity',mode:'respond'};
- const view=controlledView(ClassroomView,{api:{call:async path=>path===`/${room.id}`?room:[]},id:room.id,initialCode:null,onExit(){},homeTarget:target});
+ const view=controlledView(ClassroomView,{api:{call:async path=>path===`/${room.id}`?room:[]},id:room.id,initialCode:null,onExit(){},homeTarget:target,rediseno});
  try{await view.flush();const current=()=>descendants(view.tree,n=>n.type?.name==='Activities')[0].props.target;const first=current();view.update({homeTarget:{...target}});await view.flush();assert.equal(current(),first);}finally{view.close();}
 });
 test('late student follow-up does not open over a different classroom section',async()=>{
   let resolve;const response=new Promise(done=>{resolve=done;});
   const {ClassroomView}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx');
-  const view=hookView(ClassroomView,{api:{call:async path=>path==='/room'?room:path==='/room/members/s'?response:[]},id:'room',initialCode:null,onExit(){}});
-  try{await view.flush();const nav=()=>descendants(view.tree,n=>n.type?.name==='ClassroomNavigation')[0];nav().props.onSelect('progress');await view.flush();descendants(view.tree,n=>n.type?.name==='Progress')[0].props.onOpenStudent('s');await view.flush();nav().props.onSelect('plan');await view.flush();resolve({firstName:'Alumno',lastName:'Sintético',attempts:[]});await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='ClassroomDialogs')[0].props.summary,null);}finally{view.close();}
+  const view=hookView(ClassroomView,{api:{call:async path=>path==='/room'?room:path==='/room/members/s'?response:[]},id:'room',initialCode:null,onExit(){},rediseno});
+  try{await view.flush();const nav=()=>descendants(view.tree,n=>n.type?.name==='EncabezadoAula')[0];nav().props.onSelect('progress');await view.flush();descendants(view.tree,n=>n.type?.name==='Progress')[0].props.onOpenStudent('s');await view.flush();nav().props.onSelect('plan');await view.flush();resolve({firstName:'Alumno',lastName:'Sintético',attempts:[]});await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='ClassroomDialogs')[0].props.summary,null);}finally{view.close();}
 });
 test('new upload context cannot silently reset a file metadata draft',async()=>{
   const {Library}=loadTsModule('apps/web/src/features/materials/catalog/Library.tsx');

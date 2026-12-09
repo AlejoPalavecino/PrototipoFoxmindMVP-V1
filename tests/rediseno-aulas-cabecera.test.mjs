@@ -157,7 +157,10 @@ test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tem
   assert.match(app, /if \(rediseno && classroomId && !draft\) return <ArmazonRediseno[^>]*aulaActual=\{classroomId\} principalId="aula-principal"/);
   assert.match(app, /<main id="aula-principal" className="fmr-aula-principal"/);
   const aula = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
-  assert.match(aula, /if \(rediseno && !room\) return <AulaSinDatos /);
+  assert.match(aula, /if \(!room\) return <AulaSinDatos /);
+  // Desde la 5c.3 el aula sólo existe con el rediseño: sin la cabecera, las pestañas ni las migas anteriores.
+  assert.match(aula, /rediseno: \{ isla: string \};/);
+  assert.doesNotMatch(aula, /<ClassroomHeader|<ClassroomNavigation|brujula-breadcrumb/);
   assert.match(aula, /<IslaAnterior clase=\{rediseno\.isla\}>/);
   const isla = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx', 'utf8');
   // Más de mil reglas del tema anterior cuelgan de #foxmind-product y de #classroom-main: la isla los reproduce, sin un segundo <main>.

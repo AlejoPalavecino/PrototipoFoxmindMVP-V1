@@ -7,7 +7,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const room = { id, role: 'teacher', revision: '2', archived: false, name: 'Contextual', subject: 'Ciencias',
   division: 'A', academicYear: 2026, teacher: 'Synthetic', timezone: 'UTC', coverKey: 'explore', units: [], plans: [] };
 for (const [kind, extra, component, expected] of [
-  ['classroom', { section: 'plan' }, 'Plan', {}],
+  ['classroom', { section: 'plan' }, 'PlanRecorrido', {}],
   ['material', { materialId: id }, 'Library', { targetMaterialId: id }],
   ['upload-material', {}, 'Library', { openUpload: true }],
   ['create-activity', {}, 'Activities', { openAuthoring: true }],
@@ -15,7 +15,7 @@ for (const [kind, extra, component, expected] of [
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],
 ]) test(`D9 Home ${kind} opens the real contextual ${component} without automatic mutation`, async () => {
   const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
-  const calls = [], view = hookView(ClassroomView, { id, initialCode: null, onExit() {},
+  const calls = [], view = hookView(ClassroomView, { id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
     homeTarget: { kind, classroomId: id, ...extra },
     api: { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room : []; } } });
   try {

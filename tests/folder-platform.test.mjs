@@ -91,11 +91,12 @@ test('login client preserves raw credentials and fresh CSRF binding through sess
 test('ClassroomView SSR retains exit/loading state without inventing server classroom data', () => {
   const { ClassroomView } = component("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
   let calls = 0;
-  const html = render(ClassroomView, { id: 'not-loaded', initialCode: null, onExit() {}, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
+  const html = render(ClassroomView, { id: 'not-loaded', initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' }, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
   assert.equal(calls, 0);
   assert.match(html, /role="status"/);
   assert.match(html, /Estamos abriendo tu aula/);
-  assert.ok(buttons(html).some(button => /Mis aulas/.test(button.text)));
+  // Con el rediseño (5c.1), mientras carga se sale por el menú nuevo del armazón, no desde el aula.
+  assert.doesNotMatch(html, /id="classroom-main"/, 'sin aula no se abre la isla del tema anterior');
   assert.doesNotMatch(html, /Invitar estudiante|Configuración|Historial/);
 });
 

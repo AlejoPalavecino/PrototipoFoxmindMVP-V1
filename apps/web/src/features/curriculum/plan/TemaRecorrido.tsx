@@ -5,7 +5,7 @@ import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
-import type { ResourcePresentation } from './PlanWorkspace.tsx';
+import type { ResourcePresentation } from './recorrido.ts';
 import { dado, pesoArchivo } from './recorrido.ts';
 
 export type RecursosTema = { materials: Material[]; activities: ActivitySummary[] } | undefined;

@@ -19,7 +19,7 @@ const field = (tree, pattern, kind) => descendants(tree, node => node.type === '
 async function roomView(role) {
   const { ClassroomView } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx');
   const calls = [], api = { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room(role) : []; } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {} }); await view.flush();
+  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' } }); await view.flush();
   return { view, calls };
 }
 

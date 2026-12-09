@@ -53,7 +53,7 @@
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
       "lineLength": 202,
-      "fileLines": 661,
+      "fileLines": 634,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -123,15 +123,9 @@
     "apps/web/src/features/classrooms/enrollment/InvitationBatchDialog.tsx": {
       "lineLength": 304
     },
-    "apps/web/src/features/classrooms/workspace/ClassroomNavigation.tsx": {
-      "lineLength": 215
-    },
     "apps/web/src/features/communication/ui/Wall.tsx": {
       "fileLines": 566,
       "useState": 11
-    },
-    "apps/web/src/features/curriculum/plan/Plan.tsx": {
-      "lineLength": 345
     },
     "apps/web/src/features/files/api/client.ts": {
       "lineLength": 222

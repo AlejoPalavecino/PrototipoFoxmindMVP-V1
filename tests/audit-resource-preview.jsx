@@ -56,12 +56,12 @@ function SummaryApp() {
   };
   return <div className="fm3d-theme" data-qa-fixture="true"><div className={`p5-app fm3-classrooms classroom-interior-reference ${surface.scope}`}>
     <AppNavbar logoHref="/mis-aulas" displayName="Docente Fixture" links={[{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas', current: true }, { href: '/agenda', label: 'Agenda' }]} />
-    <main id="classroom-main" className="p5-main"><ClassroomView api={api} id={roomId} initialCode={null} onExit={() => {}} /></main>
+    <main id="classroom-main" className="p5-main"><ClassroomView api={api} id={roomId} initialCode={null} onExit={() => {}} rediseno={{ isla: "p5-app" }} /></main>
   </div></div>;
 }
 function App() {
   const [variant, setVariant] = useState(0), [target, setTarget] = useState(null), [currentRoom, setCurrentRoom] = useState(roomId);
   window.auditControl = { setRoom: id => setCurrentRoom(id), releasePending: () => state.pending.splice(0).forEach(fn => fn()), showTeacher: () => { state.role = 'teacher'; setTarget(null); setVariant(x => x + 1); }, showStudent: () => { state.role = 'student'; setTarget(null); setVariant(x => x + 1); }, showTarget: () => { setTarget({ classroomId: roomId, postId, replyId }); setVariant(x => x + 1); }, refresh: () => setVariant(x => x + 1) };
-  return <div className={`fm3d-theme ${surface.scope}`}><ClassroomView key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} /></div>;
+  return <div className={`fm3d-theme ${surface.scope}`}><ClassroomView key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} rediseno={{ isla: "p5-app" }} /></div>;
 }
 createRoot(document.getElementById('root')).render(summaryScenario ? <SummaryApp /> : <App />);

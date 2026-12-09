@@ -25,10 +25,10 @@ test('D2 settings is the only new literal auth continuation; unsafe variants sta
 for (const role of ['teacher', 'student']) test(`D3 ordinary ${role} classroom entry opens Plan without an academic write`, async () => {
   const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
   const calls = [], api = { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room(role) : []; } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {} });
+  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' } });
   try {
     await view.flush();
-    assert.equal(descendants(view.tree, node => node.type?.name === 'Plan').length, 1);
+    assert.equal(descendants(view.tree, node => node.type?.name === 'PlanRecorrido').length, 1);
     assert.equal(descendants(view.tree, node => node.type?.name === 'Activities').length, 0);
     assert.ok(calls.every(([, method]) => !method || method === 'GET'), 'Opening Plan never creates an attempt or saves anything');
   } finally { view.close(); }
@@ -42,10 +42,10 @@ test('a confirmed archived departure cannot navigate after the classroom view un
     if (path.endsWith('/leave')) return new Promise(resolve => { finish = resolve; });
     return path === `/${id}` ? { ...room('student'), archived: true } : [];
   } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {},
+  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
     onMembershipEnded: confirmed => departures.push(confirmed) });
   await view.flush();
-  const [navigation] = descendants(view.tree, node => node.type?.name === 'ClassroomNavigation');
+  const [navigation] = descendants(view.tree, node => node.type?.name === 'EncabezadoAula');
   navigation.props.onSelect('members');
   await view.flush();
   const [leave] = descendants(view.tree, node => node.type === 'button' && node.props.children === 'Salir de esta aula');
@@ -65,12 +65,12 @@ for (const [name, destination, component] of [
   ['result', { kind: 'GRADE', classroomId: id, activityId: id, attemptId: id, gradeId: id }, 'Activities'],
 ]) test(`D3 explicit ${name} destination retains priority over ordinary Plan`, async () => {
   const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
-  const view = hookView(ClassroomView, { api: { call: async path => path === `/${id}` ? room('student') : [] },
+  const view = hookView(ClassroomView, { rediseno: { isla: 'p5-app' }, api: { call: async path => path === `/${id}` ? room('student') : [] },
     id, initialCode: null, wallTarget: destination, onExit() {} });
   try {
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type?.name === component).length, 1);
-    assert.equal(descendants(view.tree, node => node.type?.name === 'Plan').length, 0);
+    assert.equal(descendants(view.tree, node => node.type?.name === 'PlanRecorrido').length, 0);
   } finally { view.close(); }
 });
 

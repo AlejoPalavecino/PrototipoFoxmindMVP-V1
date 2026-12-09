@@ -2,6 +2,12 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 
+/** Lo que la aplicación le presta al plan para mostrar recursos: qué se puede previsualizar y el nombre de cada tipo de actividad. */
+export interface ResourcePresentation {
+  canPreviewMaterial: (material: Pick<Material, 'extension' | 'ready' | 'deleted'>) => boolean;
+  activityTypeLabels: Record<ActivitySummary['type'], string>;
+}
+
 /**
  * El plan como recorrido (odd/tasks/rediseno-aulas.md, parte 5c.2): reglas puras, sin pantalla.
  * Los filtros de materiales y actividades son los del plan anterior (PlanWorkspace), portados tal cual.

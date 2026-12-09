@@ -5,13 +5,11 @@ import { type AcademicTarget, type NotificationTarget } from '../../../../../../
 import { type Detail, type Invitation, type Member } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { ClassroomHeader } from '../../../features/classrooms/index.ts';
 import { classroomExperienceStyles as experience } from '../../../features/classrooms/index.ts';
-import { ClassroomNavigation } from '../../../features/classrooms/index.ts';
 import { AulaSinDatos, EncabezadoAula, IslaAnterior } from './aula-rediseno.tsx';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
-import { Plan, PlanRecorrido } from './ClassroomPlan.tsx';
+import { PlanRecorrido } from './ClassroomPlan.tsx';
 import { Library } from '../../../features/materials/index.ts';
 import { createMaterialsApi } from '../../../features/materials/api.ts';
 import { Wall } from '../../../features/communication/index.ts';
@@ -60,8 +58,8 @@ export function ClassroomView({
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
-  /** Con el rediseño (5c.1): cabecera y pestañas nuevas; lo de cada pestaña va en la isla del tema anterior, con estas clases. */
-  rediseno?: { isla: string };
+  /** Cabecera y pestañas del rediseño (5c.1); lo de cada pestaña va en la isla del tema anterior, con estas clases, hasta su parte. */
+  rediseno: { isla: string };
 }) {
   const materialsApi = useMemo(() => createMaterialsApi(api), [api]);
   const progressOperations = useMemo(() => createGradingProgressApi(api, id), [api, id]);
@@ -277,13 +275,11 @@ export function ClassroomView({
     );
     setTab('activities');
   }
-  if (rediseno && !room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
-  // Con el rediseño (5c.1), lo de cada pestaña va en la isla del tema anterior hasta su parte.
-  const PlanDelAula = rediseno ? PlanRecorrido : Plan; // con el rediseño, el plan como recorrido (5c.2), con las mismas fuentes y acciones
-  // Con el rediseño, el plan ya es una pieza nueva: va fuera de la isla, donde no lo alcanzan las reglas de `#classroom-main`.
-  const planDelAula = room && retained('plan') ? (
+  if (!room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
+  // El plan como recorrido (5c.2) es una pieza nueva: va fuera de la isla, donde no lo alcanzan las reglas de `#classroom-main`.
+  const planDelAula = retained('plan') ? (
     <div hidden={tab !== 'plan'} key={`${id}-plan`}>
-      <PlanDelAula
+      <PlanRecorrido
         api={api} room={room} reload={load}
         selectedTopicId={selectedTopic?.roomId === id ? selectedTopic.id : undefined}
         onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
@@ -298,36 +294,14 @@ export function ClassroomView({
       />
     </div>
   ) : null;
-  const isla = (contenido: ReactNode) => (rediseno ? <IslaAnterior clase={rediseno.isla}>{contenido}</IslaAnterior> : contenido);
   return (
     <>
-      {rediseno && room ? <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
-        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} /> : <>
-      <nav className="brujula-breadcrumb parity-room-breadcrumb" aria-label="Ubicación">
-        <button className="classroom-back" type="button" onClick={onExit}>
-          Mis aulas
-        </button>
-        {room ? (
-          <>
-            <FoxmindIcon name="chevron-right" />
-            <span aria-current="page">{room.name}</span>
-          </>
-        ) : null}
-      </nav>
-      {detail.error ? (
-        <Notice error>
-          {detail.error} <button onClick={() => void load()}>Actualizar aula</button>
-        </Notice>
-      ) : null}
-      {!room && detail.status !== 'error' ? <ClassroomLoading /> : null}
-      </>}
-      {rediseno ? planDelAula : null}
-      {room ? isla(
+      <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
+        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} />
+      {planDelAula}
+      {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
+      <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
-          {rediseno ? null : <><ClassroomHeader room={room} onNavigate={setTab} pendingCount={pendingActivityCount} onInvite={() => setInviting(true)} />
-          {room.archived ? <Notice>Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</Notice> : null}
-          {notice ? <div className="p5-notice classroom-success" role="status">{notice}</div> : null}
-          <ClassroomNavigation teacher={!!teacher} selected={tab} onSelect={setTab} tabsRef={tabs} /></>}
           <section
             data-classroom-tab={tab}
             className={`p5-surface ${tab === 'plan' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
@@ -427,7 +401,6 @@ export function ClassroomView({
                   ) : null}
                 </>
               ) : null}
-              {rediseno ? null : planDelAula}
               {tab === 'progress' ? (
                 <Progress
                   operations={progressOperations}
@@ -655,7 +628,7 @@ export function ClassroomView({
             />
           </section>
         </div>
-      ) : null}
+      </IslaAnterior>
     </>
   );
 }

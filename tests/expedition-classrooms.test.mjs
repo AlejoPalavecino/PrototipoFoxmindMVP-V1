@@ -53,13 +53,4 @@ test('interior del aula: la hoja está en la cascada y suma #classroom-main al a
   assert.match(css, /\.parity-room-header::before \{[^}]*display: block/);
 });
 
-test('interior del aula: el encabezado conserva identidad, accesos y acción por rol sobre la portada', () => {
-  const { ClassroomHeader } = loadTsModule('apps/web/src/features/classrooms/workspace/ClassroomHeader.tsx');
-  const room = role => ({ id: 'r', name: 'Biología 3.° B', subject: 'Biología', division: '3.° B', academicYear: 2026, timezone: 'UTC', coverKey: 'biology', archived: false,
-    teacher: 'Lucía Demo', role, revision: '1', studentCount: 24, units: [{ name: 'La célula', topics: [{ name: 'A', status: 'TAUGHT' }, { name: 'B', status: 'PENDING' }] }], plans: [] });
-  const teacher = ClassroomHeader({ room: room('teacher'), pendingCount: 5 });
-  assert.equal(descendants(teacher, node => node.type === 'img')[0].props.src, '/foxmind-3d/covers/biology-640.webp');
-  assert.match(textOf(teacher), /5por revisar/); assert.match(textOf(teacher), /1 \/ 2temas trabajados/);
-  assert.ok(descendants(teacher, node => node.props?.['aria-label'] === 'Invitar estudiantes').length);
-  assert.ok(descendants(ClassroomHeader({ room: room('student') }), node => node.props?.['aria-label'] === 'Mi progreso').length);
-});
+// La cabecera del aula pasó al rediseño (5c.1); sus reglas están en rediseno-aulas-cabecera (5c.3).

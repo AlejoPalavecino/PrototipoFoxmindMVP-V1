@@ -255,7 +255,7 @@ export function ClassroomsApp({
         wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
         homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}
         onWallChanged={refreshNotifications}
-        rediseno={rediseno ? { isla: `p5-app fm3-classrooms ${surface.scope} ${experience.application} classroom-interior-reference` } : undefined}
+        rediseno={{ isla: `p5-app fm3-classrooms ${surface.scope} ${experience.application} classroom-interior-reference` }}
       />
     </Suspense>
   ) : null;
