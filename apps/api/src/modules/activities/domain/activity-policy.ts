@@ -70,11 +70,18 @@ export function activityPayload(input: unknown, type: ActivityType, published: b
     instructionFileIds, materialIds, questions, deadline: p.deadline, allowLate: p.allowLate, aiGradingRubric, evaluationRubric };
 }
 
+/** AU-5 desde el plan (5d.3): el tema y hasta 100 actividades, uuid y sin repetidos. */
+function relatedActivityIds(op: Record<string, unknown>) {
+  const ids = op.activityIds;
+  if (!uuid(op.topicId) || !Array.isArray(ids) || ids.length > 100 || !ids.every(uuid)
+    || new Set(ids.map(id => id.toLowerCase())).size !== ids.length) return fail('INVALID_INPUT');
+}
+
 export function activityOperation(input: unknown) {
-  const op = object(input, ['action', 'id', 'type', 'payload', 'title', 'unitId', 'unitIds', 'topicId', 'topicIds', 'deadline', 'allowLate']);
+  const op = object(input, ['action', 'id', 'type', 'payload', 'title', 'unitId', 'unitIds', 'topicId', 'topicIds', 'deadline', 'allowLate', 'activityIds']);
   const shapes: Record<string, string[]> = {
     create: ['action', 'type'], save: ['action', 'id', 'payload'], publish: ['action', 'id'], withdraw: ['action', 'id'],
-    metadata: ['action', 'id', 'title'], deadline: ['action', 'id', 'deadline', 'allowLate'],
+    metadata: ['action', 'id', 'title'], deadline: ['action', 'id', 'deadline', 'allowLate'], relateTopic: ['action', 'topicId', 'activityIds'],
   };
   const shape = typeof op.action === 'string' && Object.hasOwn(shapes, op.action) ? shapes[op.action] : undefined;
   if (!shape) return fail('INVALID_INPUT');
@@ -84,6 +91,7 @@ export function activityOperation(input: unknown) {
     activityTopics(op, false);
   } else exactActivityObject(op, shape);
   if (op.action === 'create') activityType(op.type);
+  else if (op.action === 'relateTopic') relatedActivityIds(op);
   else if (!uuid(op.id)) return fail('INVALID_INPUT');
   return op;
 }

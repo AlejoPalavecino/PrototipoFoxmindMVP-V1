@@ -29,6 +29,11 @@ export type MaterialChange = ({
     id: string;
     topicIds: string[];
 } | {
+    /** AU-5 desde el plan: deja relacionados con el tema exactamente estos materiales. */
+    action: 'relateTopic';
+    topicId: string;
+    materialIds: string[];
+} | {
     action: 'delete';
     id: string;
     confirm: true;

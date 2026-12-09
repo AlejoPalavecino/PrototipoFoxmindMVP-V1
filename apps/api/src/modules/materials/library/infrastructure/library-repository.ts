@@ -1,5 +1,5 @@
 import type { Transaction } from '../../../classrooms/public.ts';
-import type { LibraryActivityLink, LibraryRepository, MaterialListItem, MaterialRecord, RevisionReplay, Existence, MaterialIdentity, ClassroomTopic, MaterialTopicLink } from '../application/library-repository.ts';
+import type { LibraryActivityLink, LibraryRepository, MaterialListItem, MaterialRecord, RevisionReplay, Existence, MaterialIdentity, ClassroomTopic, MaterialTopicLink, TopicMaterial } from '../application/library-repository.ts';
 export function createLibraryRepository(): LibraryRepository { return {
 activitiesForLinks(tx, classroomId, materialId, activityIds) {
   return tx.query<LibraryActivityLink>(`SELECT a.id,a.status,a.first_started_at,(link.material_id IS NOT NULL) AS linked
@@ -76,6 +76,18 @@ async copyRelatedTopics(tx, input) { return tx.query<MaterialTopicLink>(`INSERT 
     SELECT $2::uuid,mt.topic_id,mt.unit_id,mt.classroom_id FROM material_topics mt JOIN materials m ON m.id=$2::uuid
     WHERE mt.material_id=$1::uuid AND mt.classroom_id=m.classroom_id AND mt.topic_id IS DISTINCT FROM m.topic_id
     ON CONFLICT (material_id,topic_id) DO NOTHING RETURNING topic_id`, input.previousId, input.currentId); },
+async lockTopicMaterials(tx, input) { return tx.query<TopicMaterial>(`SELECT m.id,m.topic_id,m.deleted_at,
+    EXISTS(SELECT 1 FROM material_revisions r WHERE r.previous_id=m.id) AS superseded FROM materials m
+    WHERE m.classroom_id=$1::uuid AND (m.id=ANY($3::uuid[]) OR m.id IN (SELECT mt.material_id FROM material_topics mt WHERE mt.topic_id=$2::uuid AND mt.classroom_id=$1::uuid))
+    ORDER BY m.id FOR UPDATE OF m`, input.classroomId, input.topicId, input.materialIds); },
+async replaceTopicMaterials(tx, input) {
+  await tx.query(`DELETE FROM material_topics WHERE topic_id=$1::uuid AND classroom_id=$2::uuid AND NOT (material_id=ANY($3::uuid[]))`,
+    input.topic.id, input.classroomId, input.materialIds);
+  return tx.query<MaterialIdentity>(`INSERT INTO material_topics(material_id,topic_id,unit_id,classroom_id)
+    SELECT picked,$1::uuid,$2::uuid,$3::uuid FROM unnest($4::uuid[]) AS picked
+    ON CONFLICT (material_id,topic_id) DO NOTHING RETURNING material_id AS id`,
+    input.topic.id, input.topic.unit_id, input.classroomId, input.materialIds);
+},
 async removeRelatedTopic(tx, input) { return tx.query<MaterialTopicLink>(`DELETE FROM material_topics WHERE material_id=$1::uuid
     AND ($2::uuid IS NULL OR topic_id=$2::uuid) RETURNING topic_id`, input.materialId, input.topicId); }
 }; }

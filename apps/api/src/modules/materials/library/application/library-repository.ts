@@ -28,10 +28,14 @@ updateDescription(tx: Transaction, id: string, description: string | null): Prom
   copyRelatedTopics(tx: Transaction, input: { previousId: string; currentId: string }): Promise<MaterialTopicLink[]>;
   /** Saca el tema de origen de los relacionados, si estaba; y todos al borrar el material (topicId null). */
   removeRelatedTopic(tx: Transaction, input: { materialId: string; topicId: string | null }): Promise<MaterialTopicLink[]>;
+  /** Los materiales pedidos y los que hoy están relacionados con el tema, bloqueados, con su estado (5d.3). */
+  lockTopicMaterials(tx: Transaction, input: { classroomId: string; topicId: string; materialIds: string[] }): Promise<TopicMaterial[]>;
+  replaceTopicMaterials(tx: Transaction, input: { classroomId: string; topic: ClassroomTopic; materialIds: string[] }): Promise<MaterialIdentity[]>;
 }
 
 export interface ClassroomTopic { id: string; unit_id: string }
 export interface MaterialTopicLink { topic_id: string }
+export interface TopicMaterial { id: string; topic_id: string | null; deleted_at: Date | null; superseded: boolean }
 
 export interface MaterialIdentity { id: string }
 export interface Existence { '?column?': number }

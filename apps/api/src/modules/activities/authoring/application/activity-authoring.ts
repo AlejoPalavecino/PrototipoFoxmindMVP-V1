@@ -6,6 +6,7 @@ import { isVerifiedRead, isClassroomTeacher } from '../../../classrooms/public.t
 import { revision } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
 import { activityOperation, activityPayload, activityType, exactActivityObject, type ActivityPayload, type ActivityType } from '../../domain/activity-policy.ts';
+import { relatedTopicList } from '../../domain/topic-selection.ts';
 import { deadlineChoices, resolveDeadline } from '../../domain/activity-time.ts';
 import { requireReady } from '../../../files/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
@@ -70,9 +71,34 @@ export class ActivityAuthoringService {
     });
   }
 
+  /**
+   * AU-5 desde el plan (5d.3): deja relacionadas con el tema exactamente estas actividades, de cualquier unidad. Relacionar
+   * suma el tema al final de los temas de la actividad; quitar lo saca. El tema donde nace (el primero) no se toca.
+   */
+  private relateTopic(request: RequestContext, classroomId: string, expected: string, topicId: string, activityIds: string[]) {
+    const id = topicId.toLowerCase(), picked = new Set(activityIds.map(item => item.toLowerCase()));
+    return this.run(request, true, async (tx, actor) => {
+      const room = await this.classroom(tx, actor, classroomId, true, true);
+      if (room.revision.toString() !== expected) return fail('CONFLICT');
+      await this.operations.resolveActivityTopics(tx, classroomId, { unitId: null, unitIds: [], topicIds: [id] }, true);
+      const rows = await this.repository.lockTopicActivities(tx, { classroomId, topicId: id, activityIds: [...picked] });
+      if (rows.filter(row => picked.has(row.id)).length !== picked.size) return fail('FORBIDDEN');
+      for (const row of rows) {
+        const topics = (await this.operations.readActivityTopicScope(tx, row.id, row.unit_id, row.topic_id)).topicIds;
+        const next = relatedTopicList(topics, id, picked.has(row.id));
+        if (!next) continue;
+        const scope = await this.operations.resolveActivityTopics(tx, classroomId, { unitId: null, unitIds: [], topicIds: next }, false);
+        if (!topics.length) await this.repository.updateMetadata(tx, { activityId: row.id, title: row.title, unitId: scope.unitId, topicId: id, now: actor.now });
+        await this.operations.replaceActivityTopics(tx, row.id, classroomId, scope.topics);
+      }
+      return this.advanceRevision(tx, classroomId, room.revision);
+    });
+  }
+
   changeActivities(request: RequestContext, classroomId: string, input: unknown) {
     const body = exactActivityObject(input, ['revision', 'operation']), expected = revision(body.revision);
     const op = activityOperation(body.operation);
+    if (op.action === 'relateTopic') return this.relateTopic(request, classroomId, expected, op.topicId as string, op.activityIds as string[]);
     return this.run(request, true, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId, true, true);
       if (room.revision.toString() !== expected) return fail('CONFLICT');

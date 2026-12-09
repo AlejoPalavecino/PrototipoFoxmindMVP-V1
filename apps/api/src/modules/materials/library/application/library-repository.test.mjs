@@ -240,6 +240,24 @@ const cases = [
       "materialId",
       "topicId"
     ]
+  },
+  {
+    "name": "lockTopicMaterials",
+    "input": {
+      "classroomId": "classroomId",
+      "topicId": "topicId",
+      "materialIds": [
+        "materialId"
+      ]
+    },
+    "sql": "SELECT m.id,m.topic_id,m.deleted_at,\n    EXISTS(SELECT 1 FROM material_revisions r WHERE r.previous_id=m.id) AS superseded FROM materials m\n    WHERE m.classroom_id=$1::uuid AND (m.id=ANY($3::uuid[]) OR m.id IN (SELECT mt.material_id FROM material_topics mt WHERE mt.topic_id=$2::uuid AND mt.classroom_id=$1::uuid))\n    ORDER BY m.id FOR UPDATE OF m",
+    "args": [
+      "classroomId",
+      "topicId",
+      [
+        "materialId"
+      ]
+    ]
   }
 ];
 for (const scenario of cases) {
@@ -267,4 +285,18 @@ test('library replaceRelatedTopics removes the topics that left and inserts the 
   assert.match(calls[1].sql, /^INSERT INTO material_topics\(material_id,topic_id,unit_id,classroom_id\)/);
   assert.match(calls[1].sql, /ON CONFLICT \(material_id,topic_id\) DO NOTHING RETURNING topic_id$/);
   assert.deepEqual(calls[1].args, ['material', 'room', ['a', 'b'], ['u1', 'u2']]);
+});
+
+test('library replaceTopicMaterials removes the materials that left the topic and inserts the new ones in one transaction', async () => {
+  const calls = [], rows = [{ id: 'b' }];
+  const tx = { query: async function (sql, ...args) { assert.equal(this, tx); calls.push({ sql, args }); return rows; } };
+  const result = await createLibraryRepository().replaceTopicMaterials(tx, { classroomId: 'room', topic: { id: 'topic', unit_id: 'unit' },
+    materialIds: ['a', 'b'] });
+  assert.equal(result, rows);
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].sql, /^DELETE FROM material_topics WHERE topic_id=\$1::uuid AND classroom_id=\$2::uuid AND NOT \(material_id=ANY\(\$3::uuid\[\]\)\)/);
+  assert.deepEqual(calls[0].args, ['topic', 'room', ['a', 'b']]);
+  assert.match(calls[1].sql, /^INSERT INTO material_topics\(material_id,topic_id,unit_id,classroom_id\)/);
+  assert.match(calls[1].sql, /ON CONFLICT \(material_id,topic_id\) DO NOTHING RETURNING material_id AS id$/);
+  assert.deepEqual(calls[1].args, ['topic', 'unit', 'room', ['a', 'b']]);
 });

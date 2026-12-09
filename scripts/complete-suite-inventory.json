@@ -565,6 +565,7 @@
     "tests/postgres-image-pin.test.mjs",
     "tests/library-parity-database.test.mjs",
     "tests/rediseno-aulas-relacionar-database.test.mjs",
+    "tests/rediseno-aulas-relacionar-tema-database.test.mjs",
     "tests/local-api-build.test.mjs",
     "tests/local-app-environment.test.mjs",
     "tests/login-inicio-integration.test.mjs",

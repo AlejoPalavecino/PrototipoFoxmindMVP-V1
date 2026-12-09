@@ -16,6 +16,9 @@ async listStudentActivityStates(tx, input) { return tx.query<StudentActivityList
         LEFT JOIN LATERAL(SELECT a.* FROM attempts a WHERE a.student_activity_id=sa.id ORDER BY a.attempt_number DESC LIMIT 1)t ON true
         LEFT JOIN attempt_grades g ON g.attempt_id=t.id WHERE sa.classroom_id=$1::uuid AND e.student_id=$2::uuid`, input.classroomId, input.studentId); },
 async createDraft(tx, input) { return tx.query<ActivityIdentity>(`INSERT INTO activities(id,updated_at,classroom_id,type) VALUES($1::uuid,$2,$3::uuid,$4::"ActivityType") RETURNING id`, input.activityId, input.now, input.classroomId, input.type); },
+async lockTopicActivities(tx, input) { return tx.query<ActivityRow>(`SELECT * FROM activities WHERE classroom_id=$1::uuid
+        AND (id=ANY($3::uuid[]) OR id IN (SELECT at.activity_id FROM activity_topics at WHERE at.topic_id=$2::uuid AND at.classroom_id=$1::uuid))
+        ORDER BY id FOR UPDATE`, input.classroomId, input.topicId, input.activityIds); },
 async updateMetadata(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,updated_at=$5 WHERE id=$1::uuid RETURNING id`, input.activityId, input.title, input.unitId, input.topicId, input.now); },
 async updateDeadline(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET deadline_at=$2,allow_late_submissions=$3,updated_at=$4 WHERE id=$1::uuid RETURNING id`, input.activityId, input.deadline, input.allowLate, input.now); },
 async saveContent(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,instructions_text=$5,

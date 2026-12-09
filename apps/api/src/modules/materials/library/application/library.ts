@@ -22,6 +22,19 @@ function relatedTopicIds(value: unknown): string[] {
   return ids;
 }
 
+/** La entrada propia de un registro por su nombre, o undefined (sin heredar de Object). */
+function ownEntry<T>(entries: Record<string, T>, name: unknown): T | undefined {
+  return typeof name === 'string' && Object.hasOwn(entries, name) ? entries[name] : undefined;
+}
+
+/** Los materiales que se relacionan con un tema desde el plan (5d.3): hasta 200, uuid y sin repetidos. */
+function topicMaterialIds(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 200 || !value.every(uuid)) return fail('INVALID_INPUT');
+  const ids = value.map(id => id.toLowerCase());
+  if (new Set(ids).size !== ids.length) return fail('INVALID_INPUT');
+  return ids;
+}
+
 function materialActivityIds(value: unknown): string[] {
   if (!Array.isArray(value) || !value.every(uuid)) return fail('INVALID_INPUT');
   const ids = value.map(id => id.toLowerCase());
@@ -52,7 +65,7 @@ export class LibraryService {
 
   changeLibrary(request: RequestContext, classroomId: string, input: unknown) {
     const body = object(input, ['revision', 'operation']), expected = revision(body.revision);
-    const op = object(body.operation, ['action', 'id', 'title', 'fileId', 'unitId', 'topicId', 'confirm', 'body', 'resourceUse', 'contentKind', 'description', 'activityIds', 'topicIds']);
+    const op = object(body.operation, ['action', 'id', 'title', 'fileId', 'unitId', 'topicId', 'confirm', 'body', 'resourceUse', 'contentKind', 'description', 'activityIds', 'topicIds', 'materialIds']);
     const metadataKeys = ['body','resourceUse','contentKind'].filter(key => Object.hasOwn(op,key));
     const publishMetadata = ['description', 'activityIds'].filter(key => Object.hasOwn(op, key));
     const description = publishMetadata.includes('description') ? materialText(op.description, 2000)?.trim() || null : undefined;
@@ -100,9 +113,16 @@ export class LibraryService {
         object(op, ['action', ...keys]);
         if (keys.some(key => !Object.hasOwn(op, key))) return fail('INVALID_INPUT');
       };
-      if (op.action === 'relate') {
-        exact(['id', 'topicIds']);
-        await this.relate(tx, classroomId, op.id, op.topicIds);
+      // Relacionar (AU-5) y borrar: sus claves exactas y su método.
+      const simple: Record<string, [string[], () => Promise<void>]> = {
+        relate: [['id', 'topicIds'], () => this.relate(tx, classroomId, op.id, op.topicIds)],
+        relateTopic: [['topicId', 'materialIds'], () => this.relateTopic(tx, classroomId, op.topicId, op.materialIds)],
+        delete: [['id', 'confirm'], () => this.deleteMaterial(tx, classroomId, op.id, op.confirm)],
+      };
+      const operation = ownEntry(simple, op.action);
+      if (operation) {
+        exact(operation[0]);
+        await operation[1]();
       } else if (['publish', 'edit', 'organize'].includes(op.action)) {
         exact([...(op.action === 'publish' ? ['title', 'fileId', 'unitId', 'topicId'] : ['id', 'title', 'unitId', 'topicId']),...metadataKeys, ...publishMetadata]);
         const title = text(op.title, 200);
@@ -130,9 +150,6 @@ export class LibraryService {
           if (activityIds !== undefined) await this.updateActivityLinks(tx, classroomId, previous.id, activityIds,
             () => this.readyFile(tx, request, classroomId, previous.file_id, 'material'));
         }
-      } else if (op.action === 'delete') {
-        exact(['id', 'confirm']);
-        await this.deleteMaterial(tx, classroomId, op.id, op.confirm);
       } else return fail('INVALID_INPUT');
       return this.advanceRevision(tx, classroomId, classroom.revision);
     });
@@ -147,6 +164,20 @@ export class LibraryService {
     const topics = await this.repository.findClassroomTopics(tx, { classroomId, topicIds });
     if (topics.length !== topicIds.length) return fail('FORBIDDEN');
     await this.repository.replaceRelatedTopics(tx, { classroomId, materialId: material.id, topics });
+  }
+
+  // AU-5 desde el plan (5d.3): deja relacionados con el tema exactamente estos materiales. El que nace en el tema no se repite.
+  private async relateTopic(tx: Transaction, classroomId: string, topicId: unknown, value: unknown) {
+    if (!uuid(topicId)) return fail('INVALID_INPUT');
+    const materialIds = topicMaterialIds(value), id = topicId.toLowerCase();
+    const [topic] = await this.repository.findClassroomTopics(tx, { classroomId, topicIds: [id] });
+    if (!topic) return fail('FORBIDDEN');
+    const rows = await this.repository.lockTopicMaterials(tx, { classroomId, topicId: id, materialIds });
+    const picked = rows.filter(row => materialIds.includes(row.id));
+    if (picked.length !== materialIds.length) return fail('FORBIDDEN');
+    if (picked.some(row => row.topic_id === id)) return fail('INVALID_INPUT');
+    if (picked.some(row => row.deleted_at || row.superseded)) return fail('CONFLICT');
+    await this.repository.replaceTopicMaterials(tx, { classroomId, topic, materialIds });
   }
 
   private async deleteMaterial(tx: Transaction, classroomId: string, id: unknown, confirm: unknown) {

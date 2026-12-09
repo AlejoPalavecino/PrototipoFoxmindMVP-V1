@@ -10,6 +10,8 @@ export interface AuthoringRepository {
   listPendingReviews(tx: Transaction, input: { classroomId: string }): Promise<PendingReviewRow[]>;
   listStudentActivityStates(tx: Transaction, input: { classroomId: string; studentId: string }): Promise<StudentActivityListRow[]>;
   createDraft(tx: Transaction, input: { activityId: string; now: Date; classroomId: string; type: ActivityType }): Promise<ActivityIdentity[]>;
+  /** Las actividades pedidas y las que hoy nombran el tema, bloqueadas (AU-5 desde el plan, 5d.3). */
+  lockTopicActivities(tx: Transaction, input: { classroomId: string; topicId: string; activityIds: string[] }): Promise<ActivityRow[]>;
   updateMetadata(tx: Transaction, input: { activityId: string; title: string | null; unitId: string | null; topicId: string | null; now: Date }): Promise<ActivityIdentity[]>;
   updateDeadline(tx: Transaction, input: { activityId: string; deadline: Date | null; allowLate: boolean; now: Date }): Promise<ActivityIdentity[]>;
   saveContent(tx: Transaction, input: { activityId: string; title: string | null; unitId: string | null; topicId: string | null; instructions: string | null; attachmentRequired: boolean; deadline: Date | null; allowLate: boolean; now: Date; aiGradingRubric: string | null | undefined; evaluationRubric: string | null; hasObjective: boolean; objective: string | null; hasTeacherComment: boolean; teacherComment: string | null; hasTeacherBrief: boolean; teacherBrief: string | null }): Promise<ActivityIdentity[]>;
