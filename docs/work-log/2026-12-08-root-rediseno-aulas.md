@@ -629,6 +629,26 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - `lint:boundaries`, `tsc` del web y `docs:check` en verde.
 - Sin navegador: la pantalla llega en la 5f.4.
 
+### Qué se hizo (TASK-022, parte 5f.3)
+
+- `EstudiantesRediseno` (classrooms) dibuja la tabla. `EstudiantesAula` (workspace) junta el plantel, el progreso del aula y el semáforo, y abre la ficha.
+- `aula-rutas` acepta `/aulas/<id>/estudiantes/<estudiante>`, sólo en Estudiantes y sólo con un id válido. La pantalla de aulas pasa la ficha a la vista y escribe la dirección.
+- `TeacherSupportDialog` suma `presentation="page"`. Dentro del aula la ficha es una página sin «Cerrar ficha», con «Volver a Estudiantes» arriba. En Inicio sigue siendo un diálogo.
+- `StudentAiSummary` suma «Pedir lectura» con `request()` de la 5f.1, y avisa que usa saldo de IA.
+- Código e invitaciones siguen en Estudiantes, en la isla, hasta 5g.
+- El aviso que acerca la primera ficha al entrar con la página desplazada sigue funcionando sobre la tabla.
+- Pruebas ajustadas al botón «Ver ficha de …», a la ficha como página y a la región «Estudiantes del aula». El escenario sintético de `audit-resource-preview` responde el progreso.
+
+### Verificación (TASK-022)
+
+- `rediseno-aulas-estudiantes` (nueva): 5 de 5. Cubre la dirección, las filas, la tabla, «Pedir lectura» y la ficha como página.
+  - Una mutación que muestra «Pedir lectura» con la lectura ya pedida la hace fallar.
+- Suite rápida: 3553 pasan y 0 fallan. `lint:boundaries` (con la línea base de tamaño, que baja), `tsc` del web y `docs:check` en verde.
+- Navegador, sobre el commit de la parte, con base propia: 7 de 7.
+  - Pruebas: `student-summary-scroll`, `teacher-support-flow`, `teacher-support-sharing-flow`, `p8-progress-integration`, `rediseno-aulas-cabecera-browser`, `rediseno-aulas-rutas-browser` y `p5-integration`.
+  - `student-summary-scroll` pide el canal `chromium` de la versión de Playwright del repositorio, que este contenedor no trae. Para correrlo se enlazó en el contenedor la versión instalada; es un límite del entorno, no del producto.
+- No hay prueba de navegador que pida una lectura de punta a punta. Lo cubren la prueba de componente y la de base de la 5f.1.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
