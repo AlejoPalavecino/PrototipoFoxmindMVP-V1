@@ -54,7 +54,13 @@ Rama `claude/rediseno-actividades-correccion`, apilada sobre la 7.0. Tarea TASK-
 - **Qué pasó:** la suite de base propia (`owned-db`), corrida localmente para esta parte, falló en `foxy-shared-admission`: 9 pruebas del candidato «student».
 - **Origen:** la parte 5f.1 (`6902c2f`, «Pedir lectura», AU-10) hizo que el worker genere sólo la lectura que el docente pidió. El control positivo de la prueba no tenía pedido y quedaba vacío.
 - **Comprobación:** falla igual sobre la 7.0, sin la migración de esta parte. El CI de los pull requests no corre ese archivo, por eso no se vio antes.
-- **Corrección:** la prueba crea el pedido en cola como lo hace «Pedir lectura», y `reset` lo repone. Pasa 30 de 30. No cambia código de producto.
+- **Corrección:** las pruebas crean el pedido en cola como lo hace «Pedir lectura», y `reset` lo repone. No cambia código de producto.
+  - `foxy-shared-admission`: 30 de 30.
+  - `foxy-visual-cross-admission` tenía el mismo control y la misma falla; también se corrigió.
+- **Suite de base propia completa:** corrió en tres tramos, porque se detiene en la primera falla. Pasan los 181 archivos:
+  - 297 pruebas antes de la primera falla;
+  - 138 hasta la segunda;
+  - 596 desde la segunda hasta el final, con las dos correcciones.
 
 ### Límites
 

@@ -32,7 +32,11 @@ async function candidate(kind,f,query,database,options){
   const {createGradingAiSqlQueue}=await import("../../../../grading/assistance/infrastructure/grading-ai/sql-queue.ts"),queue=createGradingAiSqlQueue({database,configuration:options});return {claim:()=>queue.claim(),reset:()=>query("UPDATE grading_ai_jobs SET state='QUEUED',lease_nonce=NULL,lease_until=NULL WHERE id=$1",id)};
  }
  const {StudentAiWorker}=await import("../../../../grading/student-analysis/infrastructure/student-ai/worker.ts"),worker=new StudentAiWorker({database,progressView:async()=>progress,configuration:options,provider:{}}),member={enrollment_id:f.rooms.teach.enrollment,classroom_id:f.rooms.teach.id,student_id:f.pupil,owner_id:f.teacherActor};
- return {claim:()=>worker.claim({query},member),reset:()=>query('DELETE FROM student_ai_reports WHERE enrollment_id=$1',member.enrollment_id)};
+ // AU-10 (5f.1): el worker sólo genera la lectura que el docente pidió; el control positivo parte de un pedido en cola.
+ const request=()=>query(`INSERT INTO student_ai_reports(id,enrollment_id,classroom_id,owner_id,evidence_hash,state,reference_map)
+   VALUES(gen_random_uuid(),$1::uuid,$2::uuid,$3::uuid,'pedido','QUEUED','{}'::jsonb)`,member.enrollment_id,member.classroom_id,member.owner_id);
+ await request();
+ return {claim:()=>worker.claim({query},member),reset:async()=>{await query('DELETE FROM student_ai_reports WHERE enrollment_id=$1',member.enrollment_id);await request();}};
 }
 async function activeVisual(query,database,owner,{expired=false}={}){
  const [{createFoxyConversationRepository},{createFoxyPrivateAssetRepository},{createFoxyVisualRepository},{createFoxyVisualService},{createFoxyUnitOfWork},{createFoxyVisualQueue},{createFoxyVisualBudget}]=await Promise.all([import("../../../conversations/infrastructure/conversation-repository.ts"),import("../../../private-assets/infrastructure/private-asset-repository.ts"),import("../visual-repository.ts"),import("../../../../../bootstrap/foxy-service-factories.ts"),import("../../../conversations/infrastructure/unit-of-work.ts"),import("../../../../../bootstrap/foxy-service-factories.ts"),import("../visual-budget.ts")]);
