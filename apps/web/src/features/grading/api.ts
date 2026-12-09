@@ -41,5 +41,6 @@ export function createGradingProgressApi(transport: GradingTransport, roomId: st
   return { load: (studentId, signal) => transport.call(studentId ? `/${roomId}/members/${studentId}/progress` : `/${roomId}/progress`, undefined, undefined, signal) };
 }
 export function createStudentSummaryApi(transport: GradingTransport, roomId: string, studentId: string): StudentSummaryOperations {
-  return { load: signal => transport.call(`/${roomId}/members/${studentId}/ai-summary`, undefined, undefined, signal) };
+  const path = `/${roomId}/members/${studentId}/ai-summary`;
+  return { load: signal => transport.call(path, undefined, undefined, signal), request: () => transport.call(path, 'POST', {}) };
 }

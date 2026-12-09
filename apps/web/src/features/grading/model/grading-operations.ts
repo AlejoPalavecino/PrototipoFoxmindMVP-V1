@@ -33,7 +33,8 @@ export interface GradingProgressOperations {
 }
 export interface StudentSummaryFinding { text: string; evidenceRefs: string[] }
 export interface StudentSummary {
-  state: 'PENDING' | 'RUNNING' | 'READY' | 'INSUFFICIENT_EVIDENCE' | 'STALE' | 'FAILED' | 'DISABLED';
+  /** AVAILABLE: no hay pedido para la evidencia actual (AU-10); PENDING: pedida, en cola. */
+  state: 'AVAILABLE' | 'PENDING' | 'RUNNING' | 'READY' | 'INSUFFICIENT_EVIDENCE' | 'STALE' | 'FAILED' | 'DISABLED';
   generatedAt: string | null;
   evidenceHash: string | null;
   evidenceReferences?: { ref: string; title: string }[];
@@ -48,4 +49,6 @@ export interface StudentSummary {
 }
 export interface StudentSummaryOperations {
   load(signal?: AbortSignal): Promise<StudentSummary>;
+  /** AU-10: «Pedir lectura», con el saldo del docente. */
+  request(): Promise<StudentSummary>;
 }

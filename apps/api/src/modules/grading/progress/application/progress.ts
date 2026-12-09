@@ -85,9 +85,17 @@ export class ProgressService {
     });
   }
   getStudentAiReport(request: RequestContext, classroomId: string, studentId: string) {
+    return this.studentAiReport(request, classroomId, studentId, false);
+  }
+  /** AU-10: «Pedir lectura». Sólo el docente de un aula activa; con saldo, la encola y devuelve el mismo estado que la lectura. */
+  requestStudentAiReport(request: RequestContext, classroomId: string, studentId: string) {
+    return this.studentAiReport(request, classroomId, studentId, true);
+  }
+  private studentAiReport(request: RequestContext, classroomId: string, studentId: string, ask: boolean) {
     if (!uuid(studentId)) return fail('FORBIDDEN');
-    return this.run(request, false, async (tx, actor) => {
-      await this.classroom(tx, actor, classroomId, false, true);
+    return this.run(request, ask, async (tx, actor) => {
+      // Pedir escribe: el aula tiene que estar activa (un aula archivada responde CONFLICT, como toda escritura).
+      await this.classroom(tx, actor, classroomId, ask, true);
       const [member] = await this.repository.member(tx, { classroomId: classroomId, studentId: studentId });
       if (!member) return fail('FORBIDDEN');
       const empty = (state: string) => ({ state, report: null, generatedAt: null, evidenceHash: null, error: null });
@@ -96,6 +104,8 @@ export class ProgressService {
       const snapshot = this.repository.studentSnapshot(progress);
       if (!snapshot) return empty('INSUFFICIENT_EVIDENCE');
       const digest = snapshot.hash;
+      if (ask && !await this.repository.requestReport(tx, { enrollmentId: member.id, classroomId, ownerId: actor.id, evidenceHash: digest,
+        references: snapshot.references })) return { ...empty('FAILED'), evidenceHash: digest, error: 'AI_MONTHLY_BUDGET_EXCEEDED' };
       const [record] = await this.repository.report(tx, { enrollmentId: member.id, evidenceHash: digest });
       if (record?.state === 'READY') {
         const evidenceReferences = this.repository.displayReferences(snapshot, record.reference_map, progress);
@@ -103,9 +113,14 @@ export class ProgressService {
         return { state: record.state, report: record.report, generatedAt: record.updated_at.toISOString(),
           evidenceHash: digest, error: null, evidenceReferences };
       }
-      return record ? { state: record.state, report: record.state === 'READY' ? record.report : null,
-        generatedAt: record.state === 'READY' ? record.updated_at.toISOString() : null, evidenceHash: digest,
-        error: record.state === 'FAILED' ? record.error_code : null } : { ...empty('PENDING'), evidenceHash: digest };
+      if (!record || record.state === 'STALE') {
+        // Sin pedido para esta evidencia: se ofrece pedirla y la última lectura generada se sigue mostrando, como desactualizada.
+        const [previous] = await this.repository.latestReady(tx, { enrollmentId: member.id });
+        return previous ? { state: 'STALE', report: previous.report, generatedAt: previous.updated_at.toISOString(), evidenceHash: digest,
+          error: null } : { ...empty('AVAILABLE'), evidenceHash: digest };
+      }
+      const state = record.state === 'QUEUED' ? 'PENDING' : record.state;
+      return { state, report: null, generatedAt: null, evidenceHash: digest, error: record.state === 'FAILED' ? record.error_code : null };
     });
   }
 }
@@ -120,5 +135,7 @@ export interface ProgressRepository {
  member(tx: Transaction, input: { classroomId: string; studentId: string }): Promise<({ id: string })[]>;
  /** D5: lo que los estudiantes comparten de su estudio; sin él, no hay vista del grupo. */
  sharedStudy?: ReadSharedStudy;
+ latestReady(tx: Transaction, input: { enrollmentId: string }): Promise<({ report: unknown; updated_at: Date })[]>;
+ requestReport(tx: Transaction, input: { enrollmentId: string; classroomId: string; ownerId: string; evidenceHash: string; references: unknown }): Promise<boolean>;
  report(tx: Transaction, input: { enrollmentId: string; evidenceHash: string }): Promise<({ state: string; report: unknown; updated_at: Date; error_code: string | null; reference_map: unknown })[]>;
 }

@@ -7,7 +7,8 @@ import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../..
 type Finding = StudentSummaryFinding;
 type Summary = StudentSummary;
 const messages: Record<Summary['state'], string> = {
-  PENDING: 'El análisis está pendiente de generación.',
+  AVAILABLE: 'Todavía no se pidió una lectura con la evidencia actual.',
+  PENDING: 'La lectura está pedida y se va a generar en unos minutos.',
   RUNNING: 'El análisis se está generando.',
   READY: 'Análisis disponible.',
   INSUFFICIENT_EVIDENCE: 'Todavía no hay evidencia suficiente para generar un análisis.',

@@ -59,13 +59,16 @@ export function createReviewRoutes(operations: ReviewHttpOperations): AcademicRo
         },
         {
             order: 45,
-            async handle({ request: req, method, path, headers }) {
+            async handle({ request: req, method, path, headers, exact }) {
                 let value: unknown;
                 if (path.length === 4 && path[1] === 'members' && path[3] === 'ai-summary') {
-                    if (method !== 'GET' || !uuid(path[0]) || !uuid(path[2])
+                    if ((method !== 'GET' && method !== 'POST') || !uuid(path[0]) || !uuid(path[2])
                         || headers['x-attempt-editor'] !== undefined || headers['x-attempt-epoch'] !== undefined)
                         return fail('INVALID_INPUT');
-                    value = await operations.getStudentAiReport(req, path[0], path[2]);
+                    // AU-10: POST pide la lectura, sin cuerpo; GET la lee.
+                    if (method === 'POST') exact([]);
+                    value = method === 'POST' ? await operations.requestStudentAiReport(req, path[0], path[2])
+                        : await operations.getStudentAiReport(req, path[0], path[2]);
                 }
                 else if ((path.length === 2 && path[1] === 'progress')
                     || (path.length === 4 && path[1] === 'members' && path[3] === 'progress')) {

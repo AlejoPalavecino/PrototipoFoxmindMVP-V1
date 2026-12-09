@@ -101,7 +101,8 @@ const methodOwners = {
   "progressView": "progress",
   "getProgress": "progress",
   "getStudentProgress": "progress",
-  "getStudentAiReport": "progress"
+  "getStudentAiReport": "progress",
+  "requestStudentAiReport": "progress"
 } as const satisfies Record<string, keyof FixtureServices>;
 
 type ValidOwners<T extends Record<string, keyof FixtureServices>> = {

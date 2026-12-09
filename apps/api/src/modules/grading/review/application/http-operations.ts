@@ -11,6 +11,7 @@ export interface ReviewHttpOperations {
     getAttemptGrading(request: RequestContext, classroomId: string, attemptId: string): Promise<unknown>;
     saveAttemptGrading(request: RequestContext, classroomId: string, attemptId: string, input: unknown): Promise<unknown>;
     getStudentAiReport(request: RequestContext, classroomId: string, studentId: string): Promise<unknown>;
+    requestStudentAiReport(request: RequestContext, classroomId: string, studentId: string): Promise<unknown>;
     getProgress(request: RequestContext, classroomId: string): Promise<unknown>;
     getStudentProgress(request: RequestContext, classroomId: string, studentId: string): Promise<unknown>;
 }

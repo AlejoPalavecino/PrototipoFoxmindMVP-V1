@@ -16,12 +16,13 @@ const contracts = [
   {"method":"updatePublishedGrade","fields":[{"name":"gradeId","type":"string"},{"name":"newGrade","type":"string"}],"write":false},
   {"method":"notifyCorrection","fields":[{"name":"studentId","type":"string"},{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"attemptId","type":"string"},{"name":"gradeId","type":"string"}],"write":false}
  ] },
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"6430dbd5443e8e01685497d46ea5f98eeabb91a4cd4dac28ff350ec7f7b71547"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"01b0a332bf1987e2be4e3f6b0fd1a554c8d8156a2981c64277a7883fd377c0d8"}, methods: [
   {"method":"progressRows","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"students","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"topics","fields":[{"name":"classroomId","type":"string"}],"write":false},
   {"method":"units","fields":[{"name":"classroomId","type":"string"}],"write":false},
   {"method":"member","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string"}],"write":false},
+  {"method":"latestReady","fields":[{"name":"enrollmentId","type":"string"}],"write":false},
   {"method":"report","fields":[{"name":"enrollmentId","type":"string"},{"name":"evidenceHash","type":"string"}],"write":false}
  ] },
  { ...{"domain":"grading","file":"apps/api/src/modules/grading/publication/application/grade-publication.ts","repoFile":"apps/api/src/modules/grading/publication/infrastructure/grade-publication-repository.ts","repoName":"GradePublicationRepository","exportName":"grade_publicationRepository","sqlHash":"e288984198f6e32f08c1f68ea495b7888d1ad46782d64017bcb193de7f166279"}, methods: [
