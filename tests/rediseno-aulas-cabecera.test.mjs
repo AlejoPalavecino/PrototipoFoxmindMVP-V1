@@ -174,3 +174,18 @@ test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tem
   assert.doesNotMatch(estilos, /var\(--(?!fmr-)/, 'sólo variables del rediseño');
   assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /classrooms\/styles\/rediseno\/aula\.css/);
 });
+
+test('los estilos de la cabecera, las pestañas y las migas anteriores salieron de la cascada (5c.3c)', async () => {
+  const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
+  const hojas = [...appStylesheets(), 'apps/web/src/features/classrooms/styles/classroom-experience.module.css',
+    'apps/web/src/application/workflows/activity-session/activity-session.module.css'];
+  const retiradas = /\.(class-mast(?:-art|-text)?|bb-class|parity-room-(?:header|identification|identity|miniature|pending|primary-action|quick-links|breadcrumb|navigation)|brujula-breadcrumb|classroom-back|(?:brujula-)?class-tabs|classroom-section-navigation)(?![\w-])/;
+  for (const hoja of hojas) {
+    const css = fs.readFileSync(hoja, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const selector of css.split('}').map(parte => parte.split('{').at(-2) ?? '').filter(Boolean))
+      assert.doesNotMatch(selector, retiradas, `${hoja.replaceAll('\\', '/').split('apps/').at(-1)}:${selector.trim().slice(0, 120)}`);
+  }
+  // Lo que sigue en uso dentro del aula no se retira con ellas.
+  const todo = hojas.map(hoja => fs.readFileSync(hoja, 'utf8')).join('\n');
+  for (const clase of ['p5-section-head', 'cl-section', 'classroom-inline-empty']) assert.match(todo, new RegExp(`\\.${clase}(?![\\w-])`), clase);
+});

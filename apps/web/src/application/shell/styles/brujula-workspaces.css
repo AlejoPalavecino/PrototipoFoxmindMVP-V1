@@ -35,10 +35,6 @@
 .fm3d-theme:has(.fm-navbar-private) dialog.p5-dialog :is(input,select,textarea) { border-color: #d4d9e9; background: white; color: #292d47; }
 
 /* Fidelity: original academic selectors from the approved HTML, scoped to classrooms. */
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast h1{font-size:clamp(29px,3.05vw,43px);margin:5px 0 6px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast{position:relative;isolation:isolate;overflow:hidden;background:#f3f2e8;border:1px solid var(--line);border-radius:14px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-art{position:absolute;inset:0 0 0 30%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 63%)}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-art .course-art{object-position:right center}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text{padding:21px 25px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text h1{font-size:31px;margin:4px 0 9px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text p{display:flex;align-items:center;gap:7px;font-size:12px;color:#555e4c}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text .eyebrow{color:#586d54}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{display:flex;gap:clamp(9px,1.35vw,22px);margin:13px 0 21px;border-bottom:1px solid var(--line);white-space:nowrap;overflow-x:auto}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{padding:9px 1px 11px;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;line-height:1.4}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button:hover,
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button[aria-current=page]{color:#97431c}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button[aria-current=page]{border-color:var(--orange);font-weight:700}
-@media(max-width:1100px){.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{gap:14px}}
-@media(max-width:590px){.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text{padding:16px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text h1{font-size:26px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text p{font-size:10px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{margin:7px 0 15px;gap:16px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs a{font-size:11px}}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{scrollbar-width:thin;scrollbar-color:#c8cdbf transparent}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body{color:var(--ink,#242921);min-width:0}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body{padding:22px 0 8px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-section{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-section h2,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body h2{font-size:clamp(21px,2.1vw,28px);line-height:1.22;letter-spacing:-.06em;font-weight:650;margin:0}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-section p,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-intro{color:var(--muted,#696b61);font-size:14px;line-height:1.55;margin:7px 0 0}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-intro{margin:0 0 16px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body h3,
@@ -271,25 +267,11 @@
 @media(max-width:700px){.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-review{grid-template-columns:1fr}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-destination{grid-template-columns:1fr 1fr}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-destination>.aw-preview-label,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-destination>h3{grid-column:1/-1}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-title-row{flex-wrap:wrap}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-steps li{font-size:10px;gap:4px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-steps li+li:before{width:10px;margin:0 3px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-section{padding:17px 15px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-rubric-lead{align-items:flex-start}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-pair{grid-template-columns:1fr}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-weight-row{grid-template-columns:minmax(0,1fr) 67px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-method{padding:12px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-foot{gap:9px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-question,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-criterion{padding:10px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-steps{flex-wrap:wrap;row-gap:7px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-review-foot .act-controls{flex-wrap:wrap}}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course{--course-surface:#deefe8;--course-ink:#245f54;--course-progress:#22836a}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class.theme-mat,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course.theme-mat{--course-surface:#e6ebff;--course-ink:#434b8d;--course-progress:#6877be}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class.theme-lit,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course.theme-lit{--course-surface:#f6e6f1;--course-ink:#783e70;--course-progress:#ac6493}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class.class-mast{border:1px solid var(--bb-stroke);border-radius:22px;min-height:160px;background:var(--course-surface);display:flex;align-items:center;box-shadow:var(--bb-card-shadow)}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-art{inset:0 0 0 42%;mask-image:linear-gradient(90deg,transparent 0%,#000 29%);opacity:1}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 54%}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text{padding:22px clamp(20px,2.8vw,34px);width:58%;min-width:0}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text h1{margin:8px 0 10px;font-size:clamp(28px,3.1vw,47px);letter-spacing:-.045em;color:var(--bb-ink);overflow-wrap:anywhere}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-course-label{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:#ffffffcf;color:var(--course-ink);font-size:11px;font-weight:650;line-height:1.45}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-course-label b{padding-left:5px;border-left:1px solid #8894a4}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text p{display:flex;align-items:center;gap:7px 14px;flex-wrap:wrap;color:var(--bb-ink);font-size:12px;font-weight:500}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text p span{display:inline-flex;align-items:center;gap:5px}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{display:flex;align-items:center;gap:4px;padding:6px;overflow-x:auto;margin:14px 0 8px;border:1px solid var(--bb-stroke);border-radius:16px;background:#fff;scrollbar-width:thin;scrollbar-color:#b7beda transparent}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1 0 auto;padding:8px 9px;border:0;border-radius:11px;color:var(--bb-copy);font-size:12px;font-weight:550;white-space:nowrap}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button:hover{color:var(--bb-action);background:#fff6ed}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button[aria-current=page]{color:var(--bb-orange-ink);background:var(--bb-orange-soft);font-weight:700;border:0}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body{padding-top:17px}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-section h2,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body h2,
@@ -437,17 +419,8 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-text-link:focus-visible,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-unit-head:focus-visible,
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-topic:focus-visible{outline:2px solid #6a56a6;outline-offset:2px}
-@media(min-width:1250px){.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{gap:5px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{padding:8px 12px}}
-@media(max-width:1080px) and (min-width:651px){.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{padding:8px 6px;gap:4px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button .icon{display:none}}
 @media(max-width:650px){
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class.class-mast{min-height:124px;border-radius:18px}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-art{inset:0 0 0 39%;opacity:.88;mask-image:linear-gradient(90deg,transparent 0%,#000 48%)}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text{padding:16px;width:65%}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text h1{font-size:clamp(25px,5.5vw,31px)}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-class .class-mast-text p{align-items:start;gap:4px 10px;font-size:10px}
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-course-label{font-size:10px;padding:3px 7px}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;overflow:visible;white-space:normal;border-radius:15px;margin:9px 0 3px}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{min-height:35px;padding:4px 1px;font-size:11px;line-height:1.35;white-space:normal;word-break:normal;text-align:center;border-radius:10px}
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-body{padding-top:13px}.fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-section h2{font-size:23px}
 
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-courses:not(.as-list) .cl-cover{height:115px}
@@ -457,7 +430,6 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-reading{border-radius:15px}
 }
 @media(max-width:365px){
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button{font-size:10px}
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-art-choices{gap:4px}
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .aw-steps{flex-wrap:wrap}
 }
@@ -482,18 +454,8 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course h3 {color:#252646;font-weight:700;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course .brujula-course-open {position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:18px;background:transparent;box-shadow:none;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .cl-course .brujula-course-open svg {position:absolute;right:11px;top:11px;width:29px;height:29px;padding:6px;border-radius:50%;background:#fffc;border:1px solid #fff9;color:var(--course-ink);}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast {position:relative;overflow:hidden;isolation:isolate;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-art {position:absolute;z-index:-1;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-art :is(.fm3-cover,.fm3d-illustration) {display:block;width:100%;height:100%;min-height:0;aspect-ratio:auto!important;border:0;border-radius:0;padding:0;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast .class-mast-text {position:relative;z-index:1;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast .class-mast-text h1 {font-weight:700;line-height:1.22;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .bb-course-label svg {width:14px;height:14px;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast-text p svg {width:15px;height:15px;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-mast .classroom-context-details {margin-top:8px;font-size:11px;color:#515971;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .classroom-section-navigation {min-width:0;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .classroom-mobile-section {display:none;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button {background:transparent;box-shadow:none;line-height:1.55;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button svg {width:15px;height:15px;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign {gap:0;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign>.p5-surface {border:0;border-radius:0;padding:17px 0 8px;background:transparent;box-shadow:none;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .p5-section-head {padding:0;margin:0 0 20px;border:0;background:transparent;box-shadow:none;}
@@ -536,8 +498,6 @@
 @media(max-width:780px){.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .cl-plan {grid-template-columns:minmax(175px,.75fr) minmax(0,1fr);gap:10px;}}
 @media(max-width:650px){
  .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading {flex-wrap:wrap;align-items:flex-start;}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs:has(button:nth-child(8)) {grid-template-columns:repeat(4,minmax(0,1fr));}
- .fm3d-theme .fm3-classrooms.p5-app .p5-main .class-tabs>button svg {display:none;}
  .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .cl-plan {grid-template-columns:1fr;gap:14px;}
  .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .fm3-plan-mobile-selection {display:none;}
  .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .fm3-plan-navigation {display:block;}
@@ -598,7 +558,6 @@
 .fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog.brujula-activity-choice .brujula-manual-type {display:flex;align-items:center;gap:12px;justify-content:space-between;margin:18px 0 0;padding:14px 0 0;border:0;border-top:1px solid #e0e4f0;background:none;color:#515971;font-family:'Brújula',sans-serif;font-size:12px;font-weight:400;}
 .fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog.brujula-activity-choice .brujula-manual-type select {flex:0 1 230px;width:auto;min-width:0;min-height:39px;padding:8px 30px 8px 10px;margin:0;border:1px solid #cdd4e7;border-radius:11px;background-color:#fff;box-shadow:none;font:400 13px/1.55 'Brújula',sans-serif;color:#252646;}
 /* Preserve the reference tab grid on compact screens, without the previous duplicate selector. */
-.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .classroom-section-navigation>.classroom-mobile-section {display:none;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .fm-plan-management {padding:18px 20px;border:1px solid #dce1ef;border-radius:18px;background:#fff;box-shadow:0 5px 20px #454b8008;color:#252646;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .fm-plan-management>summary {background:none;color:#59428a;font-size:13px;}
 .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .fm-plan-management :is(fieldset,.p5-unit,.folder-disclosure) {background:#f6f8ff;border-color:#dce1ef;color:#252646;box-shadow:none;}
@@ -629,14 +588,3 @@
  .fm3d-theme .fm3-classrooms.p5-app .fm3d-shell.fm-navbar-private.fm-home-navigation[data-private=true]>.fm3d-shell-brand {padding-inline:0;}
 }
 /* Use the approved compact tab grid without inherited oversized buttons or midword breaks. */
-.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs>button {min-width:0;margin:0;border:0;box-shadow:none;border-radius:11px;background:transparent;color:#515971;font-size:12px;line-height:1.55;font-weight:550;overflow-wrap:normal;word-break:normal;hyphens:none;}
-.fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs>button[aria-current=page] {background:#fff0e2;color:#903700;font-weight:700;border:0;}
-@media(max-width:650px){
- .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;margin:9px 0 3px;overflow:visible;border:1px solid #dce1ef;border-radius:15px;background:#fff;}
- .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs:has(button:nth-child(8)) {grid-template-columns:repeat(4,minmax(0,1fr));}
- .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs>button {display:flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:35px;height:auto;padding:4px 1px;font-size:11px;line-height:1.35;white-space:normal;word-break:normal;overflow-wrap:normal;text-align:center;border-radius:10px;}
- .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs>button svg {display:none;}
-}
-@media(max-width:365px){
- .fm3d-theme .fm3-classrooms.p5-app.classroom-interior-reference .p5-main .classroom-workspace.classroom-redesign .brujula-class-tabs>button {font-size:10px;}
-}

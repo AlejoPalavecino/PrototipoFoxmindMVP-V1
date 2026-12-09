@@ -420,57 +420,51 @@ En la rama `claude/rediseno-aulas-retiro-codigo`, el aula queda sólo con el red
   - `p8-progress-integration` 7/7, `p9-home-integration` 13/13, `p9-teaching-remainder-integration` 1/1.
   - `brujula-material-agenda` 1/1.
 
+### Qué se hizo (TASK-013, parte 5c.3c)
+
+Rama `claude/rediseno-aulas-retiro-estilos`, apilada sobre la 5c.3b. La retomó el 2026-12-09 una sesión en la nube, con la autorización del usuario de seguir el corte 5 («avanzá, tratá de terminar todo el corte 5»).
+
+- Salieron de la cascada 270 reglas enteras y 5 selectores sueltos, en diez hojas:
+  - en `application/shell/styles`: `brujula-parity.css` (19) y `brujula-workspaces.css` (62 y 3 selectores);
+  - `activity-session.module.css`: 2 selectores del modo foco anterior, sin reglas enteras;
+  - en `features/classrooms/styles`: `classroom-experience.module.css` 11, `classroom-interior-redesign.css` 1, `classroom-workspace.css` 1, `expedition-room.css` 41, `parity-classroom-fidelity.css` 65, `parity-classroom-interior-exact.css` 55 y `parity-classrooms.css` 15.
+- Son más que las 242 de la pasada en seco porque también salieron `class-mast-art` y `class-mast-text`: son partes de `class-mast` y ningún `.ts`, `.tsx`, `.mjs` ni la maqueta las usa (28 reglas).
+- Cómo: con `postcss`, recorriendo las reglas. Si una regla tiene varios selectores, se quitan sólo los que nombran una clase retirada, como token completo; si no queda ninguno, se quita la regla. Después se quitan los `@media` vacíos. Las hojas conservan su formato y sus finales de línea.
+- Se conservan `.p5-section-head`, `.cl-section`, `.classroom-inline-empty` y `fm3-plan-surface`, que siguen en uso.
+- `tests/expedition-classrooms.test.mjs` deja de exigir `.parity-room-header::before`.
+- `tests/rediseno-aulas-cabecera.test.mjs` suma una guarda: ninguna hoja de la cascada (más los dos módulos del aula) nombra una clase retirada, y siguen las que están en uso.
+
+### Verificación (TASK-013)
+
+- Guarda nueva: falla con las hojas anteriores y pasa con las nuevas. `rediseno-aulas-cabecera` y `expedition-classrooms` en verde.
+- Suite rápida: 3508 pasan y 0 fallan.
+- `tsc` del web sin errores; límites del frontend y `docs:check` en verde.
+- Navegador, con la API y Next recompilados y Docker propio, archivo por archivo: los once de TASK-012 en verde.
+  - `rediseno-aulas-cabecera` 7/7, con el estudiante a 375 px sin desborde; `rediseno-aulas-rutas`, `entry-glass`, `p5-integration`, `p6-plan`, `p6-library`, `p6-mobile-navigation`, `p8-progress`, `p9-teaching-remainder` y `brujula-material-agenda` en verde.
+  - `p9-home-integration` falló dos veces seguidas en «real offline failure…»: la lista de avisos no traía el `WALL_NOTICE` del aula B. Pasó sobre la 5c.3b sin el cambio y después, recompilado, pasó dos veces con el cambio. Un cambio sólo de CSS no altera esa respuesta de la API: se registra como intermitente y queda para revisar.
+  - No se tomaron capturas a 320 px aparte: el cambio sólo quita reglas sin uso.
+- **Entorno de esta sesión.** Para correr el navegador hubo que resolver dos cosas del contenedor, sin tocar el repositorio:
+  - la base de firmas del escáner (ClamAV) de la imagen fijada tiene más de 7 días y `clamd` no arranca con `FailIfCvdOlderThan 7`; `freshclam` no llega por el proxy de la sesión. Se bajó una base actualizada con el certificado del proxy y se montó en `/var/lib/clamav` con un parche local de `p4-services.mjs` y `p5-services.mjs` que **no se commitea**;
+  - la versión de Playwright del proyecto pide la revisión 1248 del navegador y el contenedor trae la 1243: se enlazó una a la otra fuera del repositorio.
+
 ## Primer paso pendiente
 
-El 2026-12-09 el usuario pidió parar después de la 5c.3b y dejar el avance en Git para que un agente en la nube lo retome. Rigen las mismas reglas del corte 5 en AGENTS.md:
+El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
 
-- un pull request por parte, apilado sobre el anterior;
-- sin push a main, merge ni despliegue;
-- sin leer `.env` ni usar proveedores reales.
+La cadena de ramas sigue con `claude/rediseno-aulas-retiro-estilos` (5c.3c). La parte siguiente sale de ésa.
 
-La cadena de ramas es `claude/rediseno-aulas-foco` (#65) → `claude/rediseno-aulas-retiro-pruebas` (#66) → `claude/rediseno-aulas-retiro-codigo` (5c.3b). La parte siguiente sale de la última.
+**Siguiente: 5d, biblioteca.** Se parte en dos:
 
-**Siguiente: 5c.3c, estilos anteriores del aula.** Ningún `.ts` ni `.tsx` usa ya estas clases:
+- 5d.1, contrato: tabla `material_topics` (migración aditiva), acción `relate` en `POST /:id/library` con `{id, topicIds}` sólo para el docente, con la revisión del aula; `Material.relatedTopicIds`. El tema de origen sigue en `materials.topic_id`.
+- 5d.2, pantalla: la biblioteca con el diseño nuevo fuera de la isla, «También en», relacionar desde el material y desde el tema del plan; las actividades se relacionan con la acción `metadata` que ya existe.
 
-`class-mast`, `bb-class`, `parity-room-header`, `parity-room-identification`, `parity-room-identity`, `parity-room-miniature`, `parity-room-pending`, `parity-room-primary-action`, `parity-room-quick-links`, `parity-room-breadcrumb`, `brujula-breadcrumb`, `classroom-back`, `class-tabs`, `brujula-class-tabs`, `parity-room-navigation` y `classroom-section-navigation`.
+**Después**, cada parte con su autorización ya dada y cada cambio de contrato en su propia parte, con migración aditiva:
 
-**Cómo quitarlas.** Con `postcss` (ya está en `node_modules`), recorrer las reglas. En las que tienen varios selectores, se quitan sólo los que nombran una clase retirada; si no queda ninguno, se quita la regla. Después se quitan los `@media` que quedan vacíos.
-
-**Archivos y cuánto se quita.** Una pasada en seco dio 242 reglas:
-
-- `brujula-parity.css` 11 y `brujula-workspaces.css` 50, en `application/shell/styles`;
-- `activity-session.module.css`: 2 selectores, ninguna regla entera;
-- en `features/classrooms/styles`:
-  - `classroom-experience.module.css` 11;
-  - `classroom-interior-redesign.css` 1;
-  - `classroom-workspace.css` 1;
-  - `expedition-room.css` 41;
-  - `parity-classroom-fidelity.css` 65;
-  - `parity-classroom-interior-exact.css` 55;
-  - `parity-classrooms.css` 7.
-
-**Prueba a ajustar.** `tests/expedition-classrooms.test.mjs`, en «la hoja está en la cascada», exige `.parity-room-header::before`: hay que quitar esa aserción.
-
-**No borrar** `.p5-section-head`, `.cl-section`, `.classroom-inline-empty` ni `fm3-plan-surface`: siguen en uso.
-
-**Para verificar:**
-
-- la suite rápida;
-- las mismas once pruebas de navegador de TASK-012;
-- capturas a 375 y 320 px sin desbordes.
-
-**Después**, cada parte con su autorización ya dada (ver AGENTS.md, corte 5) y cada cambio de contrato en su propia parte, con migración aditiva:
-
-- 5d: biblioteca, más relacionar con otros temas (AU-5, `material_topics`);
 - 5e: muro, más fijar (AU-7, `pinned_at`) y «a quién responde» con `authorRole`;
-- 5f: estudiantes y ficha como página, con:
-  - «Pedir lectura» (AU-10, con cupo y saldo, apagando la generación automática);
-  - «Para reforzar» y «Lo que mejor te sale» (AU-14), sólo de correcciones publicadas;
-  - «Salir del aula» en el menú del estudiante (AU-6);
+- 5f: estudiantes y ficha como página, con «Pedir lectura» (AU-10), «Para reforzar» y «Lo que mejor te sale» (AU-14) y «Salir del aula» en el menú del estudiante (AU-6);
 - 5g: ajustes;
 - 5h: asistente (AU-3), y retiro de `ClassroomsApp` y `ClassroomWorkspace`.
 
 AU-1 (corrección con IA) no entra en el corte 5.
 
-**Dato útil.** Para mutar un archivo con CRLF desde Node, normalizar a `
-` y restaurar al escribir. Las expresiones regulares con barras invertidas conviene editarlas con un editor y no por heredoc.
+**Entorno.** En un contenedor nuevo, el navegador necesita la base de ClamAV actualizada y la revisión de Chromium que pide Playwright: ver «Verificación (TASK-013)».

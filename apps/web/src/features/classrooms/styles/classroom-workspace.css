@@ -1,6 +1,5 @@
 /* Approved course workspace: compact identity, one section rail, readable surfaces. */
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace { --classroom-edge:#e5d6c3; --classroom-muted:#716050; min-width:0; display:grid; gap:20px; font-family:'Segoe UI',sans-serif; color:#3d2a20; }
-.fm3d-theme .p5-main > .classroom-back { display:inline-flex; align-items:center; min-height:44px; margin:0 0 12px; padding:8px 0; border:0; background:transparent; color:#7a3c20; font:600 14px/20px 'Segoe UI',sans-serif; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace .fm3-room-header { display:flex; align-items:center; gap:20px; min-height:0; height:auto; margin:0; padding:20px 24px; border:1px solid var(--classroom-edge); border-radius:20px; background:#fffaf2; box-shadow:0 3px 0 #eadbc780; overflow:visible; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace .fm3-room-header::before,.fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace .fm3-room-header::after { content:none; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace .fm3-room-header .classroom-identity-cover { position:static; width:112px; height:96px; flex:0 0 112px; margin:0; border:1px solid #ead9c0; border-radius:16px; overflow:hidden; }

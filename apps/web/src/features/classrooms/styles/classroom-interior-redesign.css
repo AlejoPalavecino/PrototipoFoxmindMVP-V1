@@ -114,7 +114,6 @@
 
 /* Each retained section stays inside the interior grid, including tablet navigation. */
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace.classroom-redesign { grid-template-columns:minmax(0,1fr); max-width:100%; }
-.fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace.classroom-redesign .classroom-section-navigation { min-width:0; max-width:100%; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace.classroom-redesign .fm3-plan-resource { min-height:0; height:auto; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace.classroom-redesign .fm3-plan-context .fm3-plan-step > span { width:auto; min-width:20px; height:auto; flex:0 0 auto; padding:0; background:transparent; border-radius:0; color:#7c5536; }
 .fm3d-theme .p5-app.classroom-interior-reference .classroom-workspace.classroom-redesign .classroom-workspace-tabs > button:not([aria-current='page']) { background:transparent; border-color:transparent; box-shadow:none; }

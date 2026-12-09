@@ -49,8 +49,6 @@ test('interior del aula: la hoja está en la cascada y suma #classroom-main al a
   const css = sheet('expedition-room.css');
   assertAnchored(css);
   for (const selector of selectorsOf(css)) assert.match(selector, /^#foxmind-product#foxmind-product\.fm3d-theme #classroom-main /, selector);
-  // Una regla heredada oculta el ::before del encabezado; el banner necesita mostrarlo para oscurecer la portada.
-  assert.match(css, /\.parity-room-header::before \{[^}]*display: block/);
 });
 
 // La cabecera del aula pasó al rediseño (5c.1); sus reglas están en rediseno-aulas-cabecera (5c.3).

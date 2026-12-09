@@ -179,8 +179,6 @@
   min-height: 100dvh;
 }
 :global(.p5-app.classroom-interior-reference):has(.activityWorkspace[data-activity-focus]) > :global(.fm3d-shell),
-:global(#classroom-main):has(.activityWorkspace[data-activity-focus]) > :global(.brujula-breadcrumb),
-:global(.classroom-workspace[data-active-section='activities']):has(.activityWorkspace[data-activity-focus]) > :global(:is(.class-mast, .classroom-section-navigation)),
 :global(section[data-classroom-tab='activities']):has(.activityWorkspace[data-activity-focus]) > :global(.classroom-section-title) {
   display: none !important;
 }

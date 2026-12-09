@@ -34,24 +34,11 @@
 @media(max-width: 520px) {
   .fm3d-theme dialog.p5-dialog > header .fm-dialog-close-label span { display: none; }
 }
-.brujula-breadcrumb { display:flex; align-items:center; gap:10px; height:16px; min-height:16px; margin:0 0 15px; color:#60667d; font-size:11px; line-height:16px; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-crumb { margin-bottom:12px; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-catalog-heading button svg { width:15px; height:15px; }
 .fm3d-theme:has(.fm-navbar-private) :is(input,textarea,select):focus-visible { outline:1px solid #d77536; outline-offset:1px; box-shadow:0 0 0 3px #ffead9; }
 .fm3d-theme .fm3-classrooms.p5-app .p5-main .brujula-wizard .brujula-wizard-keep { border-color:transparent; background:transparent; color:#b8420a; font-weight:400; box-shadow:none; padding-inline:6px; }
-#classroom-main .brujula-breadcrumb :is(a,button) { display:inline; width:auto; min-height:0; margin:0; padding:0; border:0; background:none; color:inherit; font-size:inherit; font-weight:400; box-shadow:none; }
 #classroom-main .classroom-redesign { display:grid; gap:14px; }
-#classroom-main .class-mast { min-height:160px; height:auto; border:1px solid #dbe1f0; border-radius:22px; margin:0; }
-#classroom-main .class-mast-text { padding:22px 34px; }
-#classroom-main .class-mast-text h1 { font-size:47px; line-height:1.22; margin:8px 0 10px; letter-spacing:-.045em; }
-#classroom-main .class-mast-text p { display:flex; gap:16px; margin:0; color:#252646; font-size:12px; }
-#classroom-main .class-mast-text p > span { display:inline-flex; align-items:center; gap:6px; }
-#classroom-main .class-mast-art { inset:0 0 0 30%; }
-#classroom-main .class-mast-art :is(.folder-cover,.fm3d-illustration,img) { width:100%; height:100%; max-height:none; object-fit:cover; object-position:right center; }
-#classroom-main .brujula-class-tabs { margin:0; padding:5px; gap:5px; border:1px solid #dbe1f0; border-radius:16px; background:#fff; }
-#classroom-main .brujula-class-tabs > button { padding:10px 12px; min-height:39px; border:0; border-radius:11px; font-size:12px; font-weight:400; background:none; color:#505775; }
-#classroom-main .brujula-class-tabs > button[aria-current=page] { background:#fff0e1; color:#a13e0a; font-weight:600; }
-#classroom-main .brujula-class-tabs svg { width:15px; height:15px; }
 #classroom-main .classroom-redesign > .p5-surface { padding:15px 0 0; border:0; border-radius:0; box-shadow:none; background:transparent; }
 #classroom-main .p5-section-head { margin:0 0 20px; padding:0; gap:16px; background:none; border:0; }
 #classroom-main .p5-section-head::before { content:none; }
@@ -385,9 +372,6 @@
 }
 #classroom-main .brujula-activity-screen { display:grid; gap:20px; }
 #notifications-main { position:relative; }
-#notifications-main>.brujula-breadcrumb { margin-bottom:23px; }
-#notifications-main>.brujula-breadcrumb a { color:#60667d; text-decoration:none; }
-#notifications-main>.brujula-breadcrumb svg { width:13px; height:13px; }
 #notifications-main>header { margin-bottom:24px; }
 #notifications-main>header>small { font-size:9px; color:#7657a4; letter-spacing:1.75px; font-weight:700; }
 #notifications-main>header>h1 { font-size:43px; line-height:1.22; margin:8px 0 7px; letter-spacing:-.045em; }
@@ -418,7 +402,7 @@
 #notifications-main .notification-open:focus-visible { outline:2px solid #b8420a; outline-offset:2px; border-radius:8px; }
 #notifications-main .notification-read { grid-column:3; grid-row:1/5; align-self:center; z-index:1; width:32px; height:32px; min-height:32px; padding:8px; border:0; border-radius:50%; background:#f5f4fb; color:#74748e; }
 #notifications-main .notification-read svg { width:16px; height:16px; }
-@media(max-width:700px){#notifications-main .notification-mark-all{position:static;margin:12px 0;}#notifications-main>.brujula-breadcrumb{margin-top:8px;}#notifications-main>header>h1{font-size:32px;}#notifications-main .fm-brujula-inbox{padding:14px;}}
+@media(max-width:700px){#notifications-main .notification-mark-all{position:static;margin:12px 0;}#notifications-main>header>h1{font-size:32px;}#notifications-main .fm-brujula-inbox{padding:14px;}}
 #classroom-main .brujula-activity-back { justify-self:start; border:0; background:transparent; color:var(--fm-muted); padding:0; }
 #classroom-main .brujula-activity-options { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
 #classroom-main .br-authoring .brujula-authoring-back { display:inline-flex; align-items:center; gap:8px; border:0; padding:0; min-height:20px; margin:0 0 20px; background:none; color:#684b98; }
@@ -525,8 +509,6 @@
  #classroom-main .brujula-progress-metrics { grid-template-columns:minmax(0,1fr); }
  #classroom-main .brujula-progress-activities li { flex-wrap:wrap; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app.collection-workspace-page[class] { padding:14px 16px 35px; }
- #classroom-main .class-mast-text { padding:20px; }
- #classroom-main .class-mast-text h1 { font-size:34px; }
  #classroom-main .classroom-redesign { gap:12px; }
  #classroom-main .fm3-plan-workspace { grid-template-columns:minmax(0,1fr); }
  #classroom-main .cl-detail { padding:18px; }
