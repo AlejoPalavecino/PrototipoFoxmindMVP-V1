@@ -87,3 +87,14 @@ La parte 7.0 sólo mueve la dirección. `aula-rutas.ts` acepta un detalle en Act
 - **Scope:** ["apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx", "apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx", "apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx", "apps/web/src/features/activity-authoring/generation/GenerationSetup.tsx", "apps/web/src/features/activity-authoring/styles/rediseno/crear.css", "tests/rediseno-actividades-crear-con-foxy.test.mjs"]
 - **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; navegador: brujula-browser, p7-authoring-integration, brujula-complete-browser, rediseno-aulas-cabecera-browser, brujula-integration, brujula-fidelity-navigation", "result": "fast 3588 pass / 0 fail; tsc sin errores; las seis pruebas de navegador en verde, con brujula-browser recorriendo el primer paso de «Crear con Foxy»", "candidate": "sha256:57363190cc775c6b5763e920cff0002075a4da9db2eb22c27b80a430c1239064"}
 - **Blocker:** none
+
+### TASK-007 — Lista de actividades y vista con consigna y entregas
+- **State:** IN_PROGRESS
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-actividades-ver.test.mjs
+- **Acceptance:** parte 7b. La lista del aula y la vista de una actividad se dibujan con el diseño nuevo, fuera de la isla del tema anterior. La lista conserva los filtros del docente (compartidas, borradores privados, retiradas), y cada fila dice su estado: «N sin corregir» o «Compartida» para el docente, y la situación del estudiante. La vista tiene pestañas «Consigna» y «Entregas» (o «Mis intentos»). La consigna dice qué se va a valorar según cómo se corrige: rúbrica, nota o sin nota. Las entregas muestran el semáforo de tres niveles y los filtros vigentes. La dirección del aula sigue a la actividad abierta (`/aulas/<id>/actividades/<actividad>`), y atrás y adelante la abren o la cierran. Resolver, consultar un intento y corregir siguen con su estilo hasta 7c y 7d. Sin cambios de contrato ni de API.
+- **Scope:** ["apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/application/workflows/activity-session/ListaActividades.tsx", "apps/web/src/application/workflows/activity-session/destino-por-ruta.ts", "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx", "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/screens/classrooms-screen.tsx", "apps/web/src/features/activity-authoring/styles/rediseno/actividades.css", "tests/rediseno-actividades-ver.test.mjs"]
+- **Evidence:** pendiente
+- **Blocker:** none

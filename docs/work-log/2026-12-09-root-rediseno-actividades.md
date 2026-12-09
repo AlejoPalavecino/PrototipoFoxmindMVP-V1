@@ -186,3 +186,35 @@ Rama `claude/rediseno-actividades-crear-con-foxy`, apilada sobre la 7a.3b. Tarea
 
 - «Material y nivel» y «Extensión» conservan sus campos y textos actuales. La maqueta tiene menos campos, pero quitarlos cambiaría lo que se le pide a Foxy.
 - El aviso de que Foxy terminó fuera de la pantalla (AT-8) no entra en este corte.
+
+## Parte 7b · Lista de actividades y vista con consigna y entregas
+
+Rama `claude/rediseno-actividades-ver`, apilada sobre la 7a.4. Tarea TASK-007.
+
+### Qué se hizo
+
+- **La lista:**
+  - se dibuja fuera de la isla del tema anterior, con su hoja `actividades.css`;
+  - el docente filtra por compartidas, borradores privados y retiradas, con la cantidad de cada una;
+  - cada fila muestra el tipo, el cierre, las entregas y el estado. El docente ve «Sólo vos · Borrador», «Retirada», «N sin corregir» o «Compartida»; el estudiante, su situación.
+- **La vista de una actividad:**
+  - cabecera con estado, título, fecha y las acciones vigentes;
+  - pestañas «Consigna» y «Entregas» (el estudiante ve «Mis intentos»), que reemplazan al botón «Ver entregas» / «Ver la consigna» del pie anterior.
+- **La consigna:**
+  - muestra «Para qué lo hacemos», «Tu desafío» y el material de la actividad;
+  - al costado, «Qué se va a valorar» según cómo se corrige (rúbrica, nota o sin nota) y el plazo;
+  - las referencias de respuesta de las preguntas siguen visibles sólo para el docente.
+- **Las entregas:** el semáforo de tres niveles (con devolución, por corregir, sin entregar), los filtros vigentes y «En camino».
+- **La dirección:** sigue a la actividad abierta (`/aulas/<id>/actividades/<actividad>`), y atrás y adelante la abren o la cierran. Las actividades abiertas adentro del aula no vuelven a pasar por la comprobación de acceso de la agenda.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-ver.test.mjs`.
+- Se ajustaron:
+  - las pruebas que reconocían la estructura, los tonos o las clases anteriores de la lista y del historial;
+  - las pruebas de navegador que tocaban «Ver entregas», que ahora usan la pestaña «Entregas».
+
+### Límites
+
+- Resolver como estudiante (7c), consultar un intento y corregir (7d) siguen en la isla con su estilo anterior.
+- Los estilos anteriores de la lista quedan sin uso y se retiran en 7e.

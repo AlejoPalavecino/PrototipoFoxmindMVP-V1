@@ -382,8 +382,8 @@ export function AttemptHistory({
             {attempt.submittedAt ? ` · ${new Date(attempt.submittedAt).toLocaleString('es', { timeZone: room.timezone })} · ${room.timezone}` : ''}
             {attempt.submittedLate ? ' · Entrega tardía' : ''}
             {teacher && !attempt.currentMember ? ' · Estudiante anterior' : ''}
-            {teacher && !allAttempts && pendingResubmissions.has(attempt.studentId) ? ' · Reentrega pendiente' : ''}
           </small>
+          {teacher && !allAttempts && pendingResubmissions.has(attempt.studentId) ? <small className="fmr-act-reentrega">Reentrega pendiente</small> : null}
         </div>
       </div>
       <span className="fmr-act-etq" data-tono={tono}><i />{estadoFila}</span>
