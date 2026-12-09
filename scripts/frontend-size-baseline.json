@@ -44,8 +44,7 @@
       "useState": 15
     },
     "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx": {
-      "lineLength": 284,
-      "useState": 17
+      "useState": 16
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
       "fileLines": 618,
@@ -298,7 +297,7 @@
       "lineLength": 232
     },
     "apps/web/src/screens/classrooms-screen.tsx": {
-      "lineLength": 228
+      "lineLength": 202
     },
     "apps/web/src/screens/foxy-screen.tsx": {
       "lineLength": 261

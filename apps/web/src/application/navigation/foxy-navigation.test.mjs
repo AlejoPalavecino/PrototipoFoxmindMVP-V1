@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { componentWithPorts } from "../../../../../tests/foxmind-3d-flows-loader.test.mjs";
 import { loadTsModule } from "../../../../../tests/helpers/load-ts-module.mjs";
 
@@ -28,15 +29,15 @@ test('account navigation exposes Foxy AI only for verified teachers and navigate
   }
 });
 
+// 5i: Mis aulas y el aula usan el menú del rediseño; la colección ya no monta el menú anterior.
 test('classroom navigation exposes and opens Foxy AI for teachers but not students',()=>{
-  const capture=[], ports=navPorts(capture), {ClassroomsApp}=componentWithPorts("apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx",ports);
-  const prior=globalThis.window, navigations=[]; globalThis.window={location:{assign:href=>navigations.push(href)}};
-  try {for(const role of ['teacher','student']) {
-    renderToStaticMarkup(React.createElement(ClassroomsApp,{api:{},displayName:'Prueba',accountRole:role}));
-    const nav=capture.pop(),link=nav.links.find(x=>x.href==='/foxy-ai');
-    if(role==='teacher'){assert.equal(link?.label,'Foxy AI');nav.onNavigate('/foxy-ai');assert.deepEqual(navigations,['/foxy-ai']);}
-    else assert.equal(link,undefined);
-  }} finally {if(prior===undefined) delete globalThis.window;else globalThis.window=prior;}
+  const {itemsMenu}=loadTsModule('apps/web/src/application/navigation/menu-rediseno-datos.ts');
+  for(const role of ['teacher','student']) {
+    const link=itemsMenu(role,0).find(x=>x.href==='/foxy-ai');
+    if(role==='teacher') assert.equal(link?.label,'Foxy AI'); else assert.equal(link,undefined);
+  }
+  const app=readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx','utf8');
+  assert.match(app,/<ArmazonRediseno user=\{rediseno\.user\}/); assert.doesNotMatch(app,/AppNavbar/);
 });
 
 test('login continuation accepts only exact local Foxy route and rejects redirect variants',()=>{

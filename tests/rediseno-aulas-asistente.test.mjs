@@ -65,7 +65,7 @@ test('el asistente usa el diseño nuevo y guarda o sale con los botones de siemp
 
 test('Mis aulas abre el asistente en el menú nuevo y la hoja respeta la capa del rediseño', () => {
   const app = fs.readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'utf8');
-  assert.match(app, /if \(rediseno && draft\) return <ArmazonRediseno/);
+  assert.match(app, /if \(draft\) return <ArmazonRediseno/);
   assert.doesNotMatch(app, /id="foxmind-product" className="fm3d-theme"/, 'el asistente ya no usa el tema anterior');
   assert.match(app, /onEnterClassroom\(id, 'settings'\)/);
   const hoja = fs.readFileSync('apps/web/src/features/classrooms/styles/rediseno/asistente.css', 'utf8')

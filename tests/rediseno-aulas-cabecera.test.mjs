@@ -154,7 +154,7 @@ test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tem
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), true);
   const app = fs.readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'utf8');
-  assert.match(app, /if \(rediseno && classroomId && !draft\) return <ArmazonRediseno[^>]*aulaActual=\{classroomId\} principalId="aula-principal"/);
+  assert.match(app, /return <ArmazonRediseno[^>]*aulaActual=\{classroomId \?\? undefined\} principalId="aula-principal"/);
   assert.match(app, /<main id="aula-principal" className="fmr-aula-principal"/);
   const aula = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
   assert.match(aula, /if \(!room\) return <AulaSinDatos /);

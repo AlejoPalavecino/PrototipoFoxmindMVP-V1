@@ -146,7 +146,11 @@ test('Mis aulas usa el rediseño, también en el asistente (5h)', () => {
   assert.match(app, /ColeccionRediseno/);
   assert.doesNotMatch(app, /id="foxmind-product"/, 'el asistente ya no usa el tema anterior (rediseno-aulas-asistente)');
   const pantalla = fs.readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
-  assert.match(pantalla, /usaRediseno\(router\.pathname\)/);
+  // 5i: la pantalla sólo se monta en páginas migradas y siempre le pasa la sesión del rediseño.
+  assert.match(pantalla, /rediseno=\{\{ user, onCerrarSesion: \(\) => void logout\(\), cerrando: busy \}\}/);
+  assert.doesNotMatch(pantalla, /usaRediseno|accountActions/);
+  assert.match(app, /rediseno: SesionRediseno;/);
+  assert.doesNotMatch(app, /AppNavbar|const anterior|<Notifications /, 'sin el menú ni la colección anteriores (5i)');
   const producto = fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8');
   assert.match(producto, /classrooms\/styles\/rediseno\/coleccion\.css/);
   const estilos = fs.readFileSync('apps/web/src/features/classrooms/styles/rediseno/coleccion.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

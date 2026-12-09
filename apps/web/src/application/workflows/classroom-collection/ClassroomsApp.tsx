@@ -1,26 +1,17 @@
 'use client';
 import surface from '../../shell/styles/classrooms-surface.module.css';
-import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense, type ReactNode } from 'react';
-import { useScopedValue } from '../../../shared/use-scoped-value.ts';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Draft, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import {
-  ClassroomLoading,
   classroomExperienceStyles as experience, createClassroomCollectionOperations, useClassroomCollection,
   createEnrollmentOperations, useClassroomEnrollment,
 } from '../../../features/classrooms/index.ts';
-import { Notifications } from '../../../features/notifications/index.ts';
 import { createTeacherSupportClient } from '../../transport/teacher-support-client.ts';
-import { AppNavbar } from '../../../../../shared-ui/AppNavbar.tsx';
-import { AiQuotaIndicator } from '../../navigation/ai-quota-indicator.tsx';
-import { createBrujulaSearchClient } from '../../../../../shared-ui/brujula-search-client.ts';
-import { brujulaSearchDestination } from '../../../../../../src/core/domain/classrooms/brujula-search.ts';
-import { grantActivityResponse } from '../../../features/participation/index.ts';
 import { soltarPedido, type PedidoColeccion } from '../../navigation/pedido-coleccion.ts';
-import { aulaHref, rutaAula } from '../../navigation/aula-rutas.ts';
 import { ColeccionRediseno, type SesionRediseno } from './ColeccionRediseno.tsx';
 import { ArmazonRediseno } from '../../navigation/armazon-rediseno.tsx';
 import { EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
@@ -37,12 +28,7 @@ export interface CollectionDeparture { kind?: 'success' | 'info'; collectionStat
 
 export function ClassroomsApp({
   api,
-  displayName,
-  accountEmail,
-  avatarKey,
   accountRole,
-  subjectId,
-  accountActions,
   requestedInvitation,
   requestedNotification,
   requestedTarget,
@@ -51,8 +37,6 @@ export function ClassroomsApp({
   onNavigate,
   onEnterClassroom,
   onResolveInvitation,
-  onOpenHomeTarget,
-  onSelectNotification,
   requestedHomeTarget,
   requestedIntent,
   requestedSection,
@@ -62,19 +46,12 @@ export function ClassroomsApp({
   rediseno,
 }: {
   api: ClassroomClient;
-  displayName: string;
-  accountEmail?: string;
-  avatarKey?: string;
   accountRole?: 'teacher' | 'student';
-  subjectId?: string;
-  accountActions?: ReactNode;
   requestedInvitation?: string;
   requestedNotification?: string;
   onNavigate?: (presentation: 'home' | 'classrooms' | 'agenda', notice?: string, feedback?: CollectionDeparture) => void;
   onEnterClassroom?: (id: string, tab?: 'settings') => Promise<unknown>;
   onResolveInvitation?: (message: string) => Promise<boolean>;
-  onOpenHomeTarget?: (target: Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>) => Promise<unknown>;
-  onSelectNotification?: (id: string) => Promise<unknown>;
   requestedHomeTarget?: Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>;
   /** Lo que pidió Inicio al navegar hasta acá; vale sólo para el primer dibujo. */
   requestedIntent?: PedidoColeccion;
@@ -84,8 +61,8 @@ export function ClassroomsApp({
   onSectionChange?: (tab: string, reemplazar: boolean) => void;
   requestedStudent?: string;
   onStudentChange?: (studentId: string | null) => void;
-  /** En una página migrada, la colección, el asistente y el aula usan el rediseño; el aula conserva su isla del tema anterior. */
-  rediseno?: SesionRediseno;
+  /** La colección, el asistente y el aula usan el rediseño; el aula conserva su isla del tema anterior. */
+  rediseno: SesionRediseno;
   navigationNotice?: string;
   navigationFeedback?: CollectionDeparture;
 }) {
@@ -97,7 +74,6 @@ export function ClassroomsApp({
   const requestedInvitationId = requestedInvitation?.toLowerCase();
   const pendingInvitationId = requestedInvitationId === resolvedInvitation ? undefined : requestedInvitationId;
   const supportClient = useMemo(() => createTeacherSupportClient(api), [api]);
-  const searchContent = useScopedValue(() => createBrujulaSearchClient(api), [api, subjectId]);
   const operations = useMemo(() => createClassroomCollectionOperations(api), [api]);
   const enrollment = useMemo(() => createEnrollmentOperations(api), [api]);
   const { data, setData, errors: collectionErrors, load, invalidate } = useClassroomCollection(operations);
@@ -109,9 +85,8 @@ export function ClassroomsApp({
     [classroomId, setClassroomId] = useState<string | null>(requestedHomeTarget?.classroomId ?? null);
   const [deletingDraft, setDeletingDraft] = useState<Draft | null>(null), [deleteError, setDeleteError] = useState('');
   const deleting = useRef(false);
-  const [wallTarget, setWallTarget] = useState<NotificationTarget | null>(null), [notificationRefresh, setNotificationRefresh] = useState(0);
+  const [wallTarget, setWallTarget] = useState<NotificationTarget | null>(null);
   const [homeTarget, setHomeTarget] = useState<HomeTarget | null>(requestedHomeTarget ?? null);
-  const refreshNotifications = useCallback(() => setNotificationRefresh(value => value + 1), []);
   const [sharedCode, setSharedCode] = useState<string | null>(null);
   const { join, setJoin, code, setCode, preview, setPreview, joinError, setJoinError, enterCode } = useClassroomEnrollment(enrollment, setBusy, async confirmed => {
     setSharedCode(null);
@@ -119,7 +94,6 @@ export function ClassroomsApp({
     setNotice(`Ya sos parte de ${confirmed.classroom.name}. La encontrás en tus aulas.`);
     setSearch('');
     setCollectionRevision(value => value + 1);
-    refreshNotifications();
     await load();
   }, requestedIntent?.kind === 'join');
   useEffect(() => {
@@ -160,13 +134,7 @@ export function ClassroomsApp({
   const openTarget = (target: NotificationTarget) => {
     setHomeTarget(null); setWallTarget(target); setSharedCode(null); setClassroomId(target.classroomId);
   };
-  const openHomeTarget = (target: HomeTarget) => {
-    if (target.kind === 'private-event') { window.location.assign(`/agenda?event=${encodeURIComponent(target.eventId)}&date=${encodeURIComponent(target.date)}`); return; }
-    if (target.kind === 'study-folder') { window.location.assign(`/carpetas-de-estudio/${encodeURIComponent(target.folderId)}`); return; }
-    if(target.kind==='activity'&&target.mode==='respond')grantActivityResponse(target.classroomId,target.activityId);
-    if (onOpenHomeTarget) { void action(async () => { await onOpenHomeTarget(target); }); return; }
-    setDraft(null); setSharedCode(null); setWallTarget(null); setHomeTarget(target); setClassroomId(target.classroomId);
-  };
+
   useEffect(() => {
     if (!requestedTarget) return;
     setDraft(null); setSharedCode(null); setHomeTarget(null); setClassroomId(requestedTarget.classroomId);
@@ -184,10 +152,10 @@ export function ClassroomsApp({
     if (!requestedNotification) return;
     const controller = new AbortController();
     void api.call<NotificationTarget>(`/notifications/${requestedNotification}/open`, 'POST', {}, controller.signal)
-      .then(target => { if (!controller.signal.aborted) { openTarget(target); refreshNotifications(); } })
+      .then(target => { if (!controller.signal.aborted) openTarget(target); })
       .catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
     return () => controller.abort();
-  }, [api, requestedNotification, refreshNotifications]);
+  }, [api, requestedNotification]);
   async function respondToInvitation(invitation: Invitation, decision: 'accept' | 'decline') {
     await enrollment.respondInvitation(invitation.id, decision);
     const joined = decision === 'accept';
@@ -202,7 +170,6 @@ export function ClassroomsApp({
       setCollectionState('active'); setSearch('');
       setCollectionRevision(value => value + 1);
     }
-    refreshNotifications();
     if (linked && onResolveInvitation) {
       try { if (await onResolveInvitation(message)) return; }
       catch { /* Keep the confirmed response visible if navigation fails. */ }
@@ -231,7 +198,7 @@ export function ClassroomsApp({
   // Con el rediseño, el aula recién creada se abre en Ajustes, donde está su código para invitar (5h).
   const publicada = (id: string) => {
     setDraft(null);
-    if (rediseno && onEnterClassroom) { void action(async () => { await onEnterClassroom(id, 'settings'); }); return; }
+    if (onEnterClassroom) { void action(async () => { await onEnterClassroom(id, 'settings'); }); return; }
     setClassroomId(null);
     setSharedCode(null);
     setSearch('');
@@ -243,7 +210,7 @@ export function ClassroomsApp({
   const estadoInicial = collectionState ?? navigationFeedback?.collectionState ?? 'active';
 
   if (accountRole !== 'teacher' && accountRole !== 'student') return <Notice error>No pudimos comprobar el rol de tu cuenta.</Notice>;
-  if (rediseno && !draft && !classroomId) return <ColeccionRediseno sesion={rediseno} accountRole={accountRole} data={data} errors={collectionErrors}
+  if (!draft && !classroomId) return <ColeccionRediseno sesion={rediseno} accountRole={accountRole} data={data} errors={collectionErrors}
     onReload={part => void load(undefined, part)} error={error} onRetry={() => void action(() => load())}
     aviso={notice || navigationNotice ? { texto: notice || navigationNotice!, tipo: notice ? noticeKind : navigationFeedback?.kind ?? 'info' } : undefined}
     coleccion={{ key: `${collectionRevision}:${estadoInicial}`, initialState: estadoInicial, search, onSearch: setSearch, busy, onCreate: crearAula, onJoin: abrirIngreso,
@@ -252,7 +219,7 @@ export function ClassroomsApp({
     ingreso={{ abierto: join, code, onCode: setCode, preview, error: joinError, onSubmit: () => void enterCode(), onClose: () => setJoin(false) }}
     borrado={{ borrador: deletingDraft, error: deleteError, onConfirm: confirmarBorrado, onCancel: () => setDeletingDraft(null) }} />;
   const vista = classroomId ? (
-    <Suspense fallback={rediseno ? <EstadoCarga texto="Estamos abriendo tu aula" /> : <ClassroomLoading />}>
+    <Suspense fallback={<EstadoCarga texto="Estamos abriendo tu aula" />}>
       <ClassroomView
         key={classroomId}
         api={api}
@@ -272,13 +239,12 @@ export function ClassroomsApp({
         initialCode={sharedCode}
         wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
         homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}
-        onWallChanged={refreshNotifications}
         rediseno={{ isla: `p5-app fm3-classrooms ${surface.scope} ${experience.application} classroom-interior-reference` }}
       />
     </Suspense>
   ) : null;
   // Con el rediseño, el asistente (5h) y el aula (5c.1) van en el menú nuevo.
-  if (rediseno && draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" principalId="aula-principal"
+  if (draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" principalId="aula-principal"
     onCerrarSesion={rediseno.onCerrarSesion} cerrando={rediseno.cerrando}>
     <main id="aula-principal" className="fmr-aula-principal" tabIndex={-1}>
       <Suspense fallback={<EstadoCarga texto="Estamos abriendo el asistente" />}>
@@ -286,55 +252,8 @@ export function ClassroomsApp({
       </Suspense>
     </main>
   </ArmazonRediseno>;
-  if (rediseno && classroomId && !draft) return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" aulaActual={classroomId} principalId="aula-principal"
+  return <ArmazonRediseno user={rediseno.user} actual="/mis-aulas" aulaActual={classroomId ?? undefined} principalId="aula-principal"
     onCerrarSesion={rediseno.onCerrarSesion} cerrando={rediseno.cerrando}>
     <main id="aula-principal" className="fmr-aula-principal" tabIndex={-1}>{vista}</main>
   </ArmazonRediseno>;
-  const anterior = (
-    <div className={`p5-app fm3-classrooms ${surface.scope} ${experience.application}${draft ? ' entry-wizard-reference entry-classrooms-reference collection-workspace-page' : !classroomId ? ' entry-classrooms-reference collection-workspace-page' : ' classroom-interior-reference'}`}>
-      <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
-      <AppNavbar avatarKey={avatarKey} logoHref="/inicio" displayName={displayName} accountEmail={accountEmail} accountRole={accountRole} search={searchContent}
-        quotaIndicator={subjectId ? <AiQuotaIndicator key={subjectId} subjectId={subjectId} /> : undefined}
-        classroomLinks={[...(data.teach ?? []), ...(data.study ?? [])].filter(room => !room.archived).map(room => ({ href: aulaHref(room.id), label: room.name,coverKey:room.coverKey, current: classroomId === room.id }))}
-        links={[{ href: '/inicio', label: 'Inicio', current: false },
-            { href: '/mis-aulas', label: 'Mis aulas', current: true },
-            ...(accountRole==='student'?[{href:'/carpetas-de-estudio',label:'Mi estudio'}]:[]),
-            { href: '/agenda', label: 'Agenda' },
-            ...(accountRole === 'teacher' ? [{ href: '/foxy-ai', label: 'Foxy AI' }] : [])]}
-        onNavigate={href => {
-          if (draft) return;
-          const searchTarget = brujulaSearchDestination(href);
-          if (searchTarget) { openHomeTarget(searchTarget); return; }
-          if (href.startsWith('/aulas/')) {
-            const targetId = rutaAula(href)?.id;
-            if (targetId) { if (onEnterClassroom) void action(async () => { await onEnterClassroom(targetId); }); else { setSharedCode(null); setClassroomId(targetId); } }
-            return;
-          }
-          if (href === '/profile' || href === '/settings' || (href === '/foxy-ai' && accountRole === 'teacher') || (href==='/carpetas-de-estudio'&&accountRole==='student')) { window.location.assign(href); return; }
-          if (href === '/agenda') { if (onNavigate) onNavigate('agenda'); else window.location.assign('/agenda'); return; }
-          showPresentation(href === '/inicio' ? 'home' : 'classrooms');
-        }}
-        notifications={(onSelectNotification
-          ? <Notifications api={api} refresh={notificationRefresh} onSelect={id => void action(async () => { await onSelectNotification(id); })} />
-          : <Notifications api={api} refresh={notificationRefresh} onOpen={openTarget} />)}
-        accountActions={accountActions} />
-      <main id="classroom-main" className="p5-main">
-        {draft ? (
-          <Suspense fallback={<Notice>Cargando asistente…</Notice>}>
-            <Wizard
-              api={api}
-              draft={draft}
-              onExit={leaveSavedDraft}
-              onPublished={publicada}
-            />
-          </Suspense>
-        ) : null}
-        {classroomId ? vista : draft ? null : (
-          // La colección vive en `/mis-aulas` con el rediseño (5b): fuera de esa página no tiene una versión anterior.
-          <Notice>{error || notice || navigationNotice || 'Tus aulas están en Mis aulas.'} <a href="/mis-aulas">Ir a Mis aulas</a></Notice>
-        )}
-      </main>
-    </div>
-  );
-  return anterior;
 }
