@@ -53,6 +53,16 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<Summary | null>(null), [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // AU-10: la lectura sólo se genera a pedido del docente, con su saldo de IA.
+  const ask = () => {
+    setAsking(true); setError('');
+    void operations.request()
+      .then(value => setData(value))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setAsking(false));
+  };
+  const canAsk = !!data && (data.state === 'AVAILABLE' || data.state === 'STALE' || (data.state === 'FAILED' && !isAiBudgetRejectionCode(data.error)));
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setData(null); setError('');
@@ -62,11 +72,13 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [operations, classroomId, studentId, refresh]);
-  return <section aria-label="Análisis individual con IA" aria-busy={loading}>
+  return <section aria-label="Análisis individual con IA" aria-busy={loading || asking}>
     <h3>Análisis individual con IA</h3>
     {loading ? <Notice>Cargando análisis…</Notice> : null}
     {error ? <Notice error>No se pudo cargar el análisis. <button type="button" onClick={() => setRefresh(value => value + 1)}>Reintentar</button></Notice> : null}
     {data ? <Analysis data={data} /> : null}
-    <button type="button" disabled={loading} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
+    {canAsk ? <p><small>Foxy resume la ficha y sugiere por dónde empezar. Usa parte de tu saldo mensual de IA.</small></p> : null}
+    {canAsk ? <button type="button" disabled={loading || asking} onClick={ask}>{asking ? 'Pidiendo la lectura…' : 'Pedir lectura'}</button> : null}
+    <button type="button" disabled={loading || asking} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
   </section>;
 }

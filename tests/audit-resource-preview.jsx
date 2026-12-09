@@ -38,6 +38,7 @@ const api = { fileUrl: () => '#', call: async (path, method, body, signal) => {
     { studentId: 'student-1', firstName: 'Ada', lastName: 'Prueba', periods: [] },
     ...(summaryScenario && state.removed ? [{ studentId: 'student-2', firstName: 'Bea', lastName: 'Prueba', periods: [] }] : []),
   ];
+  if (path.endsWith('/progress')) return { revision: state.revision, archived: false, scope: 'classroom', studentCount: 1, students: [], plan: { total: 0, taught: 0, percentage: null } };
   if (path.endsWith('/history')) return [{ studentId: 'student-2', firstName: 'Bea', lastName: 'Historial', periods: [] }];
   if (path.endsWith('/invitations')) { if (state.inviteFail) throw new Error('Invitaciones temporalmente no disponibles'); return []; }
   if (path.endsWith('/settings')) { if (state.conflict) throw Object.assign(new Error('Conflicto sintético'), { code: 'CONFLICT', status: 409 }); state.revision = '2'; return { revision: '2' }; }

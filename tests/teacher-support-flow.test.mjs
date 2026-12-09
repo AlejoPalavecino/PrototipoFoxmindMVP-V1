@@ -220,9 +220,10 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`${origin}/mis-aulas?aula=${room.id}`);
         await selectClassroomSection(page, 'members', 'Estudiantes');
-        const row = page.getByRole('listitem').filter({ hasText: 'Tomás Ejemplo' });
-        await row.getByRole('button', { name: 'Ver ficha', exact: true }).click();
-        const dialog = page.getByRole('dialog');
+        // Dentro del aula la ficha es una página con su dirección (5f.3).
+        await page.getByRole('button', { name: 'Ver ficha de Tomás Ejemplo', exact: true }).click();
+        const dialog = page.locator('[data-support-page]');
+        await page.waitForURL(/\/aulas\/[^/]+\/estudiantes\/[0-9a-f-]{36}$/);
         await expect(dialog.getByRole('heading', { name: 'Tomás Ejemplo' })).toBeVisible();
         await expect(dialog.getByRole('region', { name: 'Notas por actividad' }).getByRole('meter')).toHaveCount(2);
         await expectNoOverflow(dialog);
@@ -236,7 +237,8 @@ test('Acompañamiento real desde Inicio y Estudiantes con controles de acceso y 
         await dialog.getByRole('button', { name: 'Volver a la ficha' }).click();
         await expect(dialog.getByRole('heading', { name: 'Tomás Ejemplo' })).toBeVisible();
         await expectNoOverflow(dialog);
-        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Volver a Estudiantes', exact: true }).click();
+        await page.getByRole('region', { name: 'Estudiantes del aula', exact: true }).waitFor();
         await student.page.goto(origin + originalHome);
         await expect(student.page.getByRole('heading', { name: /Tomás/ }).first()).toBeVisible();
         await expect(student.page.getByRole('heading', { name: 'Lo que tenés abierto' })).toBeVisible();

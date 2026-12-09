@@ -16,12 +16,10 @@ import { MuroRediseno } from '../../../features/communication/index.ts';
 import { Activities } from '../activity-session/Activities.tsx';
 import { Progress, StudentAiSummary } from '../../../features/grading/index.ts';
 import {
-  SupportPriority,
-  TeacherSupportDialog,
   useRosterSupport,
   type TeacherSupportReader,
-  type SupportStudent,
 } from '../../../features/teacher-support/index.ts';
+import { EstudiantesAula } from './EstudiantesAula.tsx';
 import { createGradingProgressApi, createStudentSummaryApi } from '../../../features/grading/api.ts';
 import { useClassroomResource } from './use-classroom-resource.ts';
 import { ClassroomSettings } from '../../../features/classrooms/index.ts';
@@ -44,6 +42,7 @@ export function ClassroomView({
   onMembershipEnded,
   initialCode,
   initialSection, onSectionChange,
+  requestedStudent, onStudentChange,
   wallTarget, homeTarget,
   onWallChanged,
   rediseno,
@@ -55,6 +54,8 @@ export function ClassroomView({
   onMembershipEnded: (confirmed: boolean) => void;
   initialCode: string | null;
   initialSection?: string; onSectionChange?: (tab: string, reemplazar: boolean) => void; // ver usePestanaEnDireccion
+  /** La ficha abierta en la dirección (`/aulas/<id>/estudiantes/<estudiante>`, 5f.3) y cómo cambiarla. */
+  requestedStudent?: string; onStudentChange?: (studentId: string | null) => void;
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
@@ -121,11 +122,11 @@ export function ClassroomView({
       .join(','),
     supportRevision,
   );
-  const [supportStudent, setSupportStudent] = useState<SupportStudent | null>(null);
-  const analysisOperations = useMemo(
-    () => createStudentSummaryApi(api, id, supportStudent?.studentId ?? ''),
-    [api, id, supportStudent?.studentId],
-  );
+  // La ficha es una página con su dirección (5f.3); sin dirección (pruebas, Inicio) se recuerda acá.
+  const [fichaLocal, setFichaLocal] = useState<string | null>(null);
+  const fichaId = tab !== 'members' ? null : onStudentChange ? (requestedStudent ?? null) : fichaLocal;
+  const abrirFicha = (studentId: string | null) => (onStudentChange ? onStudentChange(studentId) : setFichaLocal(studentId));
+  const analysisOperations = useMemo(() => createStudentSummaryApi(api, id, fichaId ?? ''), [api, id, fichaId]);
   const refreshRoster = () => {
     setSupportRevision(value => value + 1);
     return memberResource.reload();
@@ -146,7 +147,7 @@ export function ClassroomView({
   }, []);
   const settingsOperation = useRef(0);
   const isCurrentRoom = () => mounted.current && identity.current === activeIdentity;
-  const { tabs, roster } = useClassroomNavigation(tab, room, activeWallTarget, rosterLoaded, members.length);
+  const { tabs, roster, tabla } = useClassroomNavigation(tab, room, activeWallTarget, rosterLoaded, members.length);
   const [planActivity, setPlanActivity] = useState<AcademicTarget | null>(null);
   const [planMaterial, setPlanMaterial] = useState<{ roomId: string; id: string } | null>(null);
   useEffect(() => {
@@ -188,7 +189,7 @@ export function ClassroomView({
   const { settings, setSettings, settingsRevision, setSettingsRevision, settingsConflict, setSettingsConflict } =
     useClassroomSettings(id, room);
   useEffect(() => {
-    setSupportStudent(null);
+    setFichaLocal(null);
     setConfirm(null);
     setInviting(false);
     setSummary(null);
@@ -200,7 +201,7 @@ export function ClassroomView({
     setUpload(null);
   }, [id, initialCode]);
   useEffect(() => {
-    setSupportStudent(null);
+    if (tab !== 'members') setFichaLocal(null);
     setConfirm(null);
     setInviting(false);
     setSummary(null);
@@ -270,7 +271,6 @@ export function ClassroomView({
     settings: 'Ajustes',
   };
   function openProgressActivity(activityId?: string, attemptId?: string) {
-    setSupportStudent(null);
     setSummary(null);
     setPlanActivity(
       activityId
@@ -309,6 +309,32 @@ export function ClassroomView({
     <MuroRediseno api={api} room={room} reload={load} active={tab === 'wall'} target={destination && 'postId' in destination ? destination : null}
       onChanged={onWallChanged} openComposer={activeHomeTarget?.kind === 'publish-notice'} />
   </div> : null;
+  // Código e invitaciones siguen en Estudiantes, con el tema anterior, hasta que se mudan a Ajustes (5g).
+  const miembros = (part: 'code' | 'invitations') => <ClassroomMembers part={part} api={api} id={id} room={room} busy={busy}
+    code={code} setCode={setCode} setNotice={setNotice} setConfirm={setConfirm} isCurrentRoom={isCurrentRoom}
+    invitations={invitations} invitationAction={invitationAction} invitationResource={invitationResource} action={action} />;
+  const accesoDelAula = <>{miembros('code')}{miembros('invitations')}</>;
+  const darDeBaja = (studentId: string) => setConfirm({
+    title: 'Dar de baja del aula',
+    text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
+    run: async () => {
+      await api.call(`/${id}/members/${studentId}/remove`, 'POST', {});
+      abrirFicha(null);
+      await Promise.all([refreshRoster(), historyResource.reload(), load()]);
+    },
+  });
+  // Estudiantes del docente con el rediseño (5f.3), fuera de la isla: la tabla o la ficha como página.
+  const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
+    room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
+    progress={progressOperations} vuelta={supportRevision} fichaId={fichaId} abrirFicha={abrirFicha}
+    onInvitar={() => setInviting(true)} onRevoked={() => void refreshRoster()} onRemove={darDeBaja}
+    onRegistros={member => void action(async () => {
+      const result = await api.call<Summary>(`/${id}/members/${member.studentId}`);
+      if (isCurrentRoom()) setSummary({ ...result, email: member.email, division: room.division, progress: false, studentId: member.studentId! });
+    })}
+    fichaProgreso={studentId => <Progress operations={progressOperations} classroomId={id} studentId={studentId}
+      onOpenActivity={openProgressActivity} onReview={openProgressActivity} />}
+    fichaLectura={studentId => <StudentAiSummary operations={analysisOperations} classroomId={id} studentId={studentId} />} /> : null;
   return (
     <>
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
@@ -316,6 +342,7 @@ export function ClassroomView({
       {planDelAula}
       {bibliotecaDelAula}
       {muroDelAula}
+      {estudiantesDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
@@ -329,7 +356,7 @@ export function ClassroomView({
             </h2>
             <div hidden={!!summary}>
               {error ? <Notice error>{error}</Notice> : null}
-              {tab === 'members' || tab === 'history' ? (
+              {(tab === 'members' && !teacher) || tab === 'history' ? (
                 <ResourceNotice
                   resource={tab === 'history' ? historyResource : memberResource}
                   loadingTitle={
@@ -337,7 +364,8 @@ export function ClassroomView({
                   }
                 />
               ) : null}
-              {tab === 'members' || tab === 'history' ? (
+              {teacher && tab === 'members' && !fichaId ? accesoDelAula : null}
+              {(tab === 'members' && !teacher) || tab === 'history' ? (
                 <>
                   <ClassroomRoster
                     tab={tab}
@@ -351,71 +379,14 @@ export function ClassroomView({
                     roster={roster}
                     api={api}
                     id={id}
-                    access={
-                      teacher && tab === 'members' ? (
-                        <ClassroomMembers
-                          part="code"
-                          api={api}
-                          id={id}
-                          room={room}
-                          busy={busy}
-                          code={code}
-                          setCode={setCode}
-                          setNotice={setNotice}
-                          setConfirm={setConfirm}
-                          isCurrentRoom={isCurrentRoom}
-                          invitations={invitations}
-                          invitationAction={invitationAction}
-                          invitationResource={invitationResource}
-                          action={action}
-                        />
-                      ) : undefined
-                    }
                     isCurrentRoom={isCurrentRoom}
                     setInviting={setInviting}
                     setSummary={value => {
                       if (navigation.current === currentNavigation) setSummary(value);
                     }}
-                    onRecord={
-                      activeSupport
-                        ? member => {
-                            if (member.studentId)
-                              setSupportStudent({
-                                classroomId: id,
-                                studentId: member.studentId,
-                                firstName: member.firstName,
-                                lastName: member.lastName,
-                                division: room.division,
-                                email: member.email,
-                              });
-                          }
-                        : undefined
-                    }
-                    priorityBadge={studentId => {
-                      const value = supportByMember?.get(studentId)?.priority;
-                      return value ? <SupportPriority value={value} /> : null;
-                    }}
                     setConfirm={setConfirm}
                     action={action}
                   />
-                  {teacher && tab === 'members' ? (
-                    <ClassroomMembers
-                      part="invitations"
-                      api={api}
-                      id={id}
-                      room={room}
-                      busy={busy}
-                      code={code}
-                      setCode={setCode}
-                      setNotice={setNotice}
-                      setConfirm={setConfirm}
-                      isCurrentRoom={isCurrentRoom}
-                      invitations={invitations}
-                      invitationAction={invitationAction}
-                      invitationResource={invitationResource}
-                      action={action}
-                    />
-                  ) : null}
                 </>
               ) : null}
               {tab === 'progress' ? (
@@ -543,45 +514,6 @@ export function ClassroomView({
                 </footer>
               ) : null}
             </div>
-            {activeSupport && supportStudent?.classroomId === id ? (
-              <TeacherSupportDialog
-                key={supportStudent.studentId}
-                client={activeSupport}
-                student={supportStudent}
-                onClose={() => setSupportStudent(null)}
-                onRevoked={() => {
-                  void refreshRoster();
-                }}
-                progress={
-                  <Progress
-                    operations={progressOperations}
-                    classroomId={id}
-                    studentId={supportStudent.studentId}
-                    onOpenActivity={openProgressActivity}
-                    onReview={openProgressActivity}
-                  />
-                }
-                analysis={
-                  <StudentAiSummary
-                    operations={analysisOperations}
-                    classroomId={id}
-                    studentId={supportStudent.studentId}
-                  />
-                }
-                onRemove={() => {
-                  const studentId = supportStudent.studentId;
-                  setSupportStudent(null);
-                  setConfirm({
-                    title: 'Dar de baja del aula',
-                    text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
-                    run: async () => {
-                      await api.call(`/${id}/members/${studentId}/remove`, 'POST', {});
-                      await Promise.all([refreshRoster(), historyResource.reload(), load()]);
-                    },
-                  });
-                }}
-              />
-            ) : null}
             <ClassroomDialogs
               api={api}
               id={id}

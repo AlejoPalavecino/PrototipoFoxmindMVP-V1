@@ -52,6 +52,11 @@ export function ClassroomsScreen() {
     const opciones = { shallow: true, scroll: false };
     void (reemplazar ? router.replace(href, undefined, opciones) : router.push(href, undefined, opciones));
   };
+  // La ficha de un estudiante es una dirección propia dentro de Estudiantes (5f.3); volver deja la tabla.
+  const cambiarFicha = (estudiante: string | null) => {
+    if (!ruta) return;
+    void router.push(aulaHref(ruta.id, 'members', '', estudiante ?? undefined), undefined, { shallow: true, scroll: false });
+  };
   const load = useCallback(async () => {
     if (signingOut.current) return;
     sessionRequest.current?.abort();
@@ -102,6 +107,7 @@ export function ClassroomsScreen() {
         displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={id => router.push(aulaHref(id))}
         requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
+        requestedStudent={ruta?.estudiante} onStudentChange={ruta ? cambiarFicha : undefined}
         rediseno={usaRediseno(router.pathname) ? { user, onCerrarSesion: () => void logout(), cerrando: busy } : undefined}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;

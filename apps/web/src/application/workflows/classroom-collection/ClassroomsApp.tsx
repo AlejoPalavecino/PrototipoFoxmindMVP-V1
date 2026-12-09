@@ -57,6 +57,8 @@ export function ClassroomsApp({
   requestedIntent,
   requestedSection,
   onSectionChange,
+  requestedStudent,
+  onStudentChange,
   rediseno,
 }: {
   api: ClassroomClient;
@@ -80,6 +82,8 @@ export function ClassroomsApp({
   /** La pestaña de la dirección del aula y el aviso de cada cambio, para escribirla de vuelta. */
   requestedSection?: string;
   onSectionChange?: (tab: string, reemplazar: boolean) => void;
+  requestedStudent?: string;
+  onStudentChange?: (studentId: string | null) => void;
   /** En una página migrada, la colección usa el rediseño y el asistente y el aula conservan el tema anterior adentro. */
   rediseno?: SesionRediseno;
   navigationNotice?: string;
@@ -251,6 +255,8 @@ export function ClassroomsApp({
         }}
         initialSection={requestedSection}
         onSectionChange={onSectionChange}
+        requestedStudent={requestedStudent}
+        onStudentChange={onStudentChange}
         initialCode={sharedCode}
         wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
         homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}

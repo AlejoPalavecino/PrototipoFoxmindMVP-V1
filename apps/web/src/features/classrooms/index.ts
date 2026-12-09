@@ -9,6 +9,7 @@ export { CabeceraAula, PestanasAula } from './workspace/CabeceraAula.tsx';
 export { colorAula, cifrasAula, texturaAula } from './workspace/cabecera-aula.ts';
 export { ClassroomSettings } from './settings/ClassroomSettings.tsx';
 export { ClassroomRoster } from './members/ClassroomRoster.tsx';
+export { EstudiantesRediseno, type FilaEstudiante } from './members/EstudiantesRediseno.tsx';
 export { ClassroomMembers } from './members/ClassroomMembers.tsx';
 export { InvitationBatchDialog } from './enrollment/InvitationBatchDialog.tsx';
 export { default as classroomExperienceStyles } from './styles/classroom-experience.module.css';

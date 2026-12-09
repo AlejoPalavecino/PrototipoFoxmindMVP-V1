@@ -203,7 +203,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
       await check('durable pending invitation survives real data/API restart, then a new verified recipient accepts explicitly', async () => {
         await runtime.stopInvitationDelivery();
         await selectClassroomSection(page, 'members', 'Estudiantes');
-        await page.getByRole('region', { name: 'Integrantes del aula', exact: true })
+        await page.getByRole('region', { name: 'Estudiantes del aula', exact: true })
           .getByRole('button', { name: 'Invitar estudiantes', exact: true }).click();
         const dialog = page.getByRole('dialog', { name: 'Invitar alumnos', exact: true });
         await dialog.getByLabel('Correos electrónicos', { exact: true }).fill(recipientEmail);
