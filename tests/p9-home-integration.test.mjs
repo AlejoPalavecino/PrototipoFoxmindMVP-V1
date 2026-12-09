@@ -11,10 +11,11 @@ import { account, api, password } from './p4-integration-helpers.mjs';
 import { classroom, rejectSame } from './p6-integration-helpers.mjs';
 
 const listPaths = ['/api/v1/classrooms', '/api/v1/classrooms/drafts', '/api/v1/classrooms/invitations'];
-function waitRead(page, path) {
+function waitRead(page, path, match = () => true) {
   const initiated = new WeakSet();
   const capture = request => {
-    if (request.method() === 'GET' && new URL(request.url()).pathname === path) initiated.add(request);
+    const url = new URL(request.url());
+    if (request.method() === 'GET' && url.pathname === path && match(url)) initiated.add(request);
   };
   page.on('request', capture);
   const pending = page.waitForResponse(response => response.request().method() === 'GET'
@@ -135,7 +136,8 @@ async function openNotifications(page) {
       ? navigation.getByRole('link', { name: /^Notificaciones/ })
       : page.getByRole('dialog', { name: 'Menú de navegación', exact: true }).getByRole('link', { name: /^Notificaciones/ });
   }
-  const pending = waitRead(page, '/api/v1/classrooms/notifications/page');
+  // El contador del menú nuevo pide la misma ruta con `unread=true`; la bandeja abre con todas.
+  const pending = waitRead(page, '/api/v1/classrooms/notifications/page', url => url.searchParams.get('unread') === 'false');
   await link.press('Enter');
   await page.waitForURL('**/notificaciones');
   const response = await pending;
