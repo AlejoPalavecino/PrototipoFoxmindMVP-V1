@@ -66,7 +66,8 @@
 .fmr .fmr-crear-campos { gap: 14px; }
 .fmr .fmr-crear-titulo { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 700; }
 .fmr .fmr-crear-multi { white-space: pre-wrap; }
-.fmr .fmr-crear-datos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.fmr .fmr-crear-datos { display: grid; gap: 10px; margin: 0; }
+.fmr .fmr-crear-datos > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .fmr .fmr-crear-datos dt { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-crear-datos dd { margin: 0; }
 
@@ -88,3 +89,21 @@
 .fmr .fmr-crear-pie > :first-child:not(:only-child) { margin-right: auto; }
 @media (max-width: 640px) { .fmr .fmr-crear-pie > * { flex: 1 1 100%; } }
 .fmr .fmr-crear-datos dd > span { display: block; }
+
+/* Rúbrica: el editor se comparte con Foxy; aquí sólo toma el aspecto del rediseño. */
+.fmr .fmr-crear .fmr-rubrica { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+.fmr .fmr-crear .fmr-rubrica > p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-crear .fmr-rubrica-criterio { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; margin: 0; padding: 14px 16px;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-crear .fmr-rubrica-criterio > header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+.fmr .fmr-crear .fmr-rubrica-criterio > header button { width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--fmr-r-sm); background: none;
+  color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-lg); cursor: pointer; }
+.fmr .fmr-crear .fmr-rubrica-criterio > label { display: grid; gap: 6px; min-width: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-crear .fmr-rubrica-criterio > label:last-child { grid-column: 1 / -1; }
+.fmr .fmr-crear .fmr-rubrica-criterio :is(input, textarea) { width: 100%; min-height: 40px; padding: 8px 12px; font-weight: 700; }
+.fmr .fmr-crear .fmr-rubrica-criterio textarea { min-height: 76px; resize: vertical; }
+.fmr .fmr-crear .fmr-rubrica-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-crear .fmr-rubrica-acciones button { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup);
+  box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); color: var(--fmr-txt); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; cursor: pointer; }
+.fmr .fmr-crear .fmr-rubrica-acciones button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) { .fmr .fmr-crear .fmr-rubrica-criterio { grid-template-columns: 1fr; } }
