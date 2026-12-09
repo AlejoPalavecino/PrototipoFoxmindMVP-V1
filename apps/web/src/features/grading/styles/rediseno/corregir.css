@@ -26,7 +26,7 @@
 .fmr .fmr-cor-campo :is(input, select), .fmr .fmr-cor-devolucion textarea, .fmr .fmr-cor-pregunta textarea { min-height: 44px; padding: 10px 12px;
   border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; }
 .fmr .fmr-cor-devolucion textarea, .fmr .fmr-cor-pregunta textarea { width: 100%; min-height: 76px; resize: vertical; }
-.fmr .fmr-corregir :is(input, select, textarea):focus-visible { outline: none; box-shadow: var(--fmr-foco); }
+.fmr .fmr-corregir :is(input, select, textarea):focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-corregir [aria-invalid='true'] { border-color: var(--fmr-error); }
 
 /* Pestañas «Rúbrica y nota» y «Devolución». */
@@ -55,7 +55,7 @@
 .fmr .fmr-cor-niveles button small { font-size: var(--fmr-t-xs); font-weight: 700; opacity: 0.8; }
 .fmr .fmr-cor-niveles button:hover { background: var(--fmr-hundido-2); }
 .fmr .fmr-cor-niveles button[aria-checked='true'] { background: var(--fmr-noche); color: #fff; box-shadow: none; }
-.fmr .fmr-cor-niveles button:focus-visible { outline: none; box-shadow: var(--fmr-foco); }
+.fmr .fmr-cor-niveles button:focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-cor-niveles button:disabled { cursor: default; opacity: 0.6; }
 .fmr .fmr-cor-anterior { color: var(--fmr-aviso); font-weight: 700; }
 .fmr .fmr-cor-sugerida { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px;
@@ -77,7 +77,7 @@
 .fmr .fmr-cor-resultado { display: flex; flex-direction: column; gap: 14px; }
 .fmr .fmr-cor-resultado > .fmr-btn { align-self: flex-start; }
 .fmr .fmr-cor-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
-.fmr .fmr-foco-intento .p7-history-detail > .fmr-btn { align-self: flex-start; }
+.fmr .fmr-foco-intento > .fmr-res-cuerpo > .fmr-btn { align-self: flex-start; }
 
 @media (max-width: 900px) {
   .fmr .fmr-cor-columnas { grid-template-columns: 1fr; }
