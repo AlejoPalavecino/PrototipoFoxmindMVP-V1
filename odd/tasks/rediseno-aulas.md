@@ -165,3 +165,14 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Evidence:** {"command": "node --test tests/rediseno-aulas-cabecera.test.mjs con las hojas anteriores y con las nuevas; tests/expedition-classrooms.test.mjs; run-complete-suite --group fast; tsc -p apps/web; check-frontend-architecture; docs:check; navegador por archivo con build (cabecera, rutas, entry-glass, p5, p6-plan, p6-library, p6-mobile, p8-progress, p9-home, p9-teaching, brujula-material-agenda)", "result": "guarda RED con las hojas anteriores y GREEN con las nuevas; fast 3508/0; tsc, límites y docs en verde; navegador 11 de 11 archivos en verde (cabecera 7/7 incluido el estudiante a 375 px sin desborde); p9-home falló dos veces seguidas en una aserción de la API de avisos (WALL_NOTICE del aula B) y pasó en las dos corridas siguientes con el mismo código, y también sobre la 5c.3b: se registra como intermitente", "candidate": "sha256:3eb4de619f5304b0546c068cd4648114e0098d2f8cf4c447271fa84a7c9ec0de"}
 - **Blocker:** none
 
+### TASK-014 — Relacionar un material con otros temas (contrato)
+- **State:** DONE
+- **Depends on:** TASK-013
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-aulas-relacionar-database.test.mjs
+- **Acceptance:** parte 5d.1 (AU-5), sólo contrato. Migración aditiva `material_topics(material_id, topic_id, unit_id, classroom_id, created_at)` con claves compuestas hacia el material y el tema del mismo aula. `POST /:id/library` admite `{action: 'relate', id, topicIds}`: sólo el docente de un aula activa, con la revisión vigente, que avanza; deja relacionados exactamente esos temas (hasta 50, sin repetidos, sin el de origen, todos del aula); vacío los quita. Material borrado o reemplazado: `CONFLICT`. `GET /:id/library` devuelve `relatedTopicIds` en el orden del plan, para ambos roles. Cambiar el tema de origen a uno relacionado lo saca de los relacionados; una revisión de un apunte los conserva; borrar el material los quita. Sin cambios de pantalla.
+- **Scope:** ["prisma/migrations/202612090001_material_topics/migration.sql", "prisma/schema.prisma", "apps/api/src/platform/database/rows.generated.ts", "apps/api/src/modules/materials/library/application/library.ts", "apps/api/src/modules/materials/library/application/library-repository.ts", "apps/api/src/modules/materials/library/infrastructure/library-repository.ts", "apps/api/src/modules/materials/library/application/library-repository.test.mjs", "src/core/contracts/materials.ts", "apps/web/src/features/materials/model/materials-operations.ts", "tests/rediseno-aulas-relacionar-database.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/engineering/teaching/library.md", "docs/foxmind-v1-functional-spec.md"]
+- **Evidence:** pending
+- **Blocker:** none
+

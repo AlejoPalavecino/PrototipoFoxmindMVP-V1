@@ -58,7 +58,7 @@ Archivar conserva datos y bloquea inscripciones/mutaciones académicas; mantiene
 
 Plan organiza unidades y temas, con acceso a sus recursos y actividades autorizados. El docente marca dado o pendiente y puede deshacer. El estudiante consulta. Estados internos PENDING/NEXT/TAUGHT no prometen botones o reestructuración del plan publicado que la UI actual no expone.
 
-Biblioteca admite archivos aprobados y recursos escritos. Ambos tienen título, descripción opcional, organización por unidad o tema, uso y vínculos opcionales (`activityIds`) a actividades elegibles de la misma aula. El estudiante sólo ve vínculos a actividades publicadas. Los cambios de metadatos y vínculos comparten la revisión del aula.
+Biblioteca admite archivos aprobados y recursos escritos. Ambos tienen título, descripción opcional, organización por unidad o tema, uso y vínculos opcionales (`activityIds`) a actividades elegibles de la misma aula. El estudiante sólo ve vínculos a actividades publicadas. Los cambios de metadatos y vínculos comparten la revisión del aula. Además de su tema de origen, el docente puede relacionar un material con otros temas del plan, de cualquier unidad del aula (AU-5); ambos roles ven esos temas.
 
 TEXT genera un DOCX validado y escaneado. Revisar título o cuerpo crea material y archivo nuevos. Una actividad con participación iniciada conserva su vínculo al material original y rechaza pedidos de quitar o agregar ese vínculo. Al enviar una selección de actividades, los vínculos elegibles pueden pasar a la nueva revisión. FILE conserva los bytes y admite edición de metadatos. [Reglas de Biblioteca](engineering/teaching/library.md).
 

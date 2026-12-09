@@ -24,6 +24,11 @@ export type MaterialChange = ({
     action: 'organize';
     id: string;
 } & Partial<MaterialMetadata>) | {
+    /** AU-5: deja relacionados exactamente estos temas, además del de origen. */
+    action: 'relate';
+    id: string;
+    topicIds: string[];
+} | {
     action: 'delete';
     id: string;
     confirm: true;

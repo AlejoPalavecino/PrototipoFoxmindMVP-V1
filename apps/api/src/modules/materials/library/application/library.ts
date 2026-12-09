@@ -14,6 +14,14 @@ function materialText(value: unknown, max = 20000): string | null {
   return value||null;
 }
 
+/** Temas relacionados (AU-5): una lista sin repetidos, de hasta 50 temas. */
+function relatedTopicIds(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 50 || !value.every(uuid)) return fail('INVALID_INPUT');
+  const ids = value.map(id => id.toLowerCase());
+  if (new Set(ids).size !== ids.length) return fail('INVALID_INPUT');
+  return ids;
+}
+
 function materialActivityIds(value: unknown): string[] {
   if (!Array.isArray(value) || !value.every(uuid)) return fail('INVALID_INPUT');
   const ids = value.map(id => id.toLowerCase());
@@ -44,7 +52,7 @@ export class LibraryService {
 
   changeLibrary(request: RequestContext, classroomId: string, input: unknown) {
     const body = object(input, ['revision', 'operation']), expected = revision(body.revision);
-    const op = object(body.operation, ['action', 'id', 'title', 'fileId', 'unitId', 'topicId', 'confirm', 'body', 'resourceUse', 'contentKind', 'description', 'activityIds']);
+    const op = object(body.operation, ['action', 'id', 'title', 'fileId', 'unitId', 'topicId', 'confirm', 'body', 'resourceUse', 'contentKind', 'description', 'activityIds', 'topicIds']);
     const metadataKeys = ['body','resourceUse','contentKind'].filter(key => Object.hasOwn(op,key));
     const publishMetadata = ['description', 'activityIds'].filter(key => Object.hasOwn(op, key));
     const description = publishMetadata.includes('description') ? materialText(op.description, 2000)?.trim() || null : undefined;
@@ -83,6 +91,7 @@ export class LibraryService {
           const detach = eligible.filter(item => item.linked).map(item => item.id);
           if (detach.length) await this.repository.removeActivityLinks(tx, classroomId, previous.id, detach);
         }
+        await this.repository.copyRelatedTopics(tx, { previousId: op.id, currentId: result.materialId });
         await this.repository.recordRevision(tx, { previousId: op.id, currentId: result.materialId, classroomId: classroomId, classroomRevision: result.classroomRevision, commandHash: commandHash });
         return {revision:result.classroomRevision,materialId:result.materialId};
       }
@@ -91,7 +100,10 @@ export class LibraryService {
         object(op, ['action', ...keys]);
         if (keys.some(key => !Object.hasOwn(op, key))) return fail('INVALID_INPUT');
       };
-      if (['publish', 'edit', 'organize'].includes(op.action)) {
+      if (op.action === 'relate') {
+        exact(['id', 'topicIds']);
+        await this.relate(tx, classroomId, op.id, op.topicIds);
+      } else if (['publish', 'edit', 'organize'].includes(op.action)) {
         exact([...(op.action === 'publish' ? ['title', 'fileId', 'unitId', 'topicId'] : ['id', 'title', 'unitId', 'topicId']),...metadataKeys, ...publishMetadata]);
         const title = text(op.title, 200);
         if (op.action === 'publish') {
@@ -112,22 +124,40 @@ export class LibraryService {
           const legacyDescription = nextKind === 'FILE' && Object.hasOwn(op, 'body') && description === undefined;
           if (metadataKeys.length) await this.repository.updateContentMetadata(tx, { materialId: op.id, body: nextBody, resourceUse: Object.hasOwn(op,'resourceUse') ? resourceUse : previous.resource_use, contentKind: nextKind, clearDescription: legacyDescription });
           await this.repository.updateOrganization(tx, { materialId: op.id, title: title, unitId: op.unitId, topicId: op.topicId });
+          // Si el material pasa a tener de origen un tema que estaba relacionado, deja de figurar dos veces.
+          if (op.topicId !== null) await this.repository.removeRelatedTopic(tx, { materialId: previous.id, topicId: op.topicId });
           if (description !== undefined) await this.repository.updateDescription(tx, previous.id, description);
           if (activityIds !== undefined) await this.updateActivityLinks(tx, classroomId, previous.id, activityIds,
             () => this.readyFile(tx, request, classroomId, previous.file_id, 'material'));
         }
       } else if (op.action === 'delete') {
         exact(['id', 'confirm']);
-        if (op.confirm !== true) return fail('INVALID_INPUT');
-        const material = await this.material(tx, classroomId, op.id);
-        if((await this.repository.findSuccessorForDeletion(tx, { materialId: op.id })).length)return fail('CONFLICT');
-        const [linked] = await this.repository.findFileReferences(tx, { materialId: material.id, fileId: material.file_id });
-        if (linked) return fail('CONFLICT');
-        // Immediate durable denial, not abandoned-upload cleanup. Quota remains until confirmed object removal.
-        await this.repository.markDeleted(tx, { materialId: material.id });
+        await this.deleteMaterial(tx, classroomId, op.id, op.confirm);
       } else return fail('INVALID_INPUT');
       return this.advanceRevision(tx, classroomId, classroom.revision);
     });
+  }
+
+  // AU-5: el docente relaciona el material con otros temas del plan, de cualquier unidad. El de origen no se repite.
+  private async relate(tx: Transaction, classroomId: string, id: unknown, value: unknown) {
+    const topicIds = relatedTopicIds(value);
+    const material = await this.material(tx, classroomId, id);
+    if (material.topic_id && topicIds.includes(material.topic_id)) return fail('INVALID_INPUT');
+    if ((await this.repository.findSuccessorForEdit(tx, { materialId: material.id })).length) return fail('CONFLICT');
+    const topics = await this.repository.findClassroomTopics(tx, { classroomId, topicIds });
+    if (topics.length !== topicIds.length) return fail('FORBIDDEN');
+    await this.repository.replaceRelatedTopics(tx, { classroomId, materialId: material.id, topics });
+  }
+
+  private async deleteMaterial(tx: Transaction, classroomId: string, id: unknown, confirm: unknown) {
+    if (confirm !== true) return fail('INVALID_INPUT');
+    const material = await this.material(tx, classroomId, id);
+    if((await this.repository.findSuccessorForDeletion(tx, { materialId: material.id })).length)return fail('CONFLICT');
+    const [linked] = await this.repository.findFileReferences(tx, { materialId: material.id, fileId: material.file_id });
+    if (linked) return fail('CONFLICT');
+    // Immediate durable denial, not abandoned-upload cleanup. Quota remains until confirmed object removal.
+    await this.repository.markDeleted(tx, { materialId: material.id });
+    await this.repository.removeRelatedTopic(tx, { materialId: material.id, topicId: null });
   }
 
   private async material(tx: Transaction, classroomId: string, id: unknown) {

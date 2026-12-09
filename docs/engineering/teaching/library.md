@@ -22,6 +22,18 @@ La operación de eliminación exige confirmación y que el material no esté vin
 
 Los archivos legados muestran la descripción guardada originalmente en el cuerpo. Omitir la descripción conserva el texto completo, incluso cuando supera los 2000 caracteres. Para reemplazarlo, usá hasta 2000 caracteres. Vaciar ese campo elimina la descripción. En materiales escritos, descripción y cuerpo conservan sus funciones independientes.
 
+## Temas relacionados (AU-5)
+
+Además de su tema de origen (`topicId`), un material puede relacionarse con otros temas del plan, de cualquier unidad del aula. La operación es `relate` en `POST /:id/library`, con `{id, topicIds}`:
+
+- sólo la usa el docente del aula, con un aula activa y la revisión vigente; avanza la revisión;
+- deja relacionados exactamente esos temas: hasta 50, sin repetidos, sin el tema de origen y todos del aula (si no, `INVALID_INPUT` o `FORBIDDEN`); `topicIds: []` los quita todos;
+- un material borrado o ya reemplazado por una revisión responde `CONFLICT`.
+
+El listado devuelve `relatedTopicIds` en el orden del plan, para ambos roles. Si `organize` o `edit` cambian el tema de origen a uno relacionado, ése deja de figurar como relacionado. Una revisión de un apunte conserva los temas relacionados. Borrar el material los quita.
+
+Los guarda la tabla `material_topics` (migración `202612090001_material_topics`, aditiva). Sus claves compuestas impiden relacionar un material con un tema de otra aula aunque se escriba directo en la base. Las actividades ya admiten varios temas con la acción `metadata`; no usan esta tabla.
+
 ## Leer
 
 Ambos roles autorizados pueden buscar y abrir un recurso. El diálogo muestra su ficha, asociaciones autorizadas y las acciones de lectura o descarga disponibles. Puede abrirse desde Biblioteca o desde Plan.

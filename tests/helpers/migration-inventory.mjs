@@ -53,4 +53,5 @@ export const migrationInventory = Object.freeze([
   '202611300001_account_deletion',
   '202611300002_study_linked_classroom',
   '202612030001_study_progress_sharing',
+  '202612090001_material_topics',
 ]);

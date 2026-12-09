@@ -72,7 +72,7 @@
   {
     "file": "apps/api/src/modules/materials/library/application/library.ts",
     "name": "<anonymous>",
-    "complexity": 44
+    "complexity": 43
   },
   {
     "file": "apps/api/src/modules/participation/attempts/presentation/academic-routes.ts",

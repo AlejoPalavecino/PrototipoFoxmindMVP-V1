@@ -699,6 +699,13 @@ export interface MaterialRevisionsRow {
   command_hash: string;
   created_at: Date;
 }
+export interface MaterialTopicsRow {
+  material_id: string;
+  topic_id: string;
+  unit_id: string;
+  classroom_id: string;
+  created_at: Date;
+}
 export interface MaterialsRow {
   id: string;
   created_at: Date;
