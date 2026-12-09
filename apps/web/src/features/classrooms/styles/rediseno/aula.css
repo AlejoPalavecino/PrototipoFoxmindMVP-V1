@@ -53,3 +53,15 @@
 
 /* La isla del tema anterior: sin el armazón viejo alrededor, ocupa el ancho de la columna. */
 .fmr .fmr-aula-isla { display: block; min-width: 0; }
+
+/*
+ * Modo foco de actividades: al responder, corregir o editar una actividad, la actividad ocupa la pantalla, como en el aula
+ * anterior (activity-session.module.css). Se ocultan el menú, «Volver a Mis aulas», la cabecera y las pestañas; los avisos
+ * del aula quedan. La actividad trae su propia salida.
+ */
+.fmr .fmr-app.fmr-app:has([data-activity-focus]) { grid-template-columns: minmax(0, 1fr); }
+.fmr .fmr-app:has([data-activity-focus]) > .fmr-nav,
+.fmr .fmr-app:has([data-activity-focus]) > .fmr-tapa,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-volver,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-cab,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-pestanas { display: none; }

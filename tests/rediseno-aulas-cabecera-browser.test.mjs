@@ -57,6 +57,17 @@ test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anteri
         await page.keyboard.press('Escape');
       });
 
+      await t.test('crear una actividad ocupa la pantalla: sin menú, cabecera ni pestañas hasta volver', async () => {
+        await page.goto(`${origin}/aulas/${room.id}/actividades`);
+        const activities = page.getByRole('region', { name: 'Actividades del aula', exact: true });
+        await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
+        await page.locator('[data-activity-focus]').waitFor();
+        for (const zona of ['.fmr-nav', '.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);
+        await page.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
+        await pestanas(page).waitFor();
+        for (const zona of ['.fmr-nav', '.fmr-aula-cab']) assert.equal(await page.locator(zona).isVisible(), true, zona);
+      });
+
       await t.test('«Volver a Mis aulas» sale del aula', async () => {
         await page.getByRole('button', { name: 'Volver a Mis aulas', exact: true }).click();
         await page.waitForURL('**/mis-aulas');

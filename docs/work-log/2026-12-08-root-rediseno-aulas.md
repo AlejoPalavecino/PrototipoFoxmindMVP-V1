@@ -368,6 +368,18 @@ Rama `claude/rediseno-aulas-plan`, apilada sobre la 5c.1.
 - **Capturas** (fuera del repositorio): docente a 1440 px antes y después de marcar, y a 320 px; estudiante a 375 y 320 px. No hay desborde horizontal. A 320 px, «Unidad 1 · En curso» parte la línea sin desbordar.
 - **Hallazgo de la 5c.1, sin verificar en navegador:** el modo foco de actividades (`activity-session.module.css:181-184`) oculta el menú, la cabecera y las pestañas viejas al responder o editar. No hay una regla equivalente para el menú, la cabecera y las pestañas nuevas.
 
+### Qué se hizo (TASK-010, parte 5c.2b)
+
+Rama `claude/rediseno-aulas-foco`, apilada sobre la 5c.2. El usuario pidió el arreglo el 2026-12-09 («Sí, arreglalo»).
+
+- **El problema.** En la 5c.1 se notó que el modo foco de actividades (`activity-session.module.css:181-184`) oculta el menú, la cabecera y las pestañas **viejas** al crear, editar, responder o corregir una actividad. Para las nuevas no había regla, así que seguían a la vista.
+- **El arreglo.** Una regla en `aula.css`: con `[data-activity-focus]` en la página, el armazón pasa a una sola columna y se ocultan el menú (de escritorio y de celular), «Volver a Mis aulas», la cabecera y las pestañas. Los avisos del aula quedan. La actividad trae su propia salida.
+
+### Verificación (TASK-010)
+
+- **RED y GREEN.** El caso nuevo de `rediseno-aulas-cabecera-browser` crea una actividad y comprueba que el menú, «Volver», la cabecera y las pestañas no se ven. Al cerrar el editor, vuelven. Sin la regla falla, porque el menú sigue a la vista; con ella pasa 7/7.
+- `p7-authoring` 7/7. `rediseno-foundation` y `rediseno-aulas-cabecera`, en verde.
+
 ## Primer paso pendiente
 
-La 5c.2 queda en su pull request. Sigue decidir el modo foco de actividades con el rediseño y la 5c.3, el retiro de lo anterior, con su inventario ya relevado.
+La 5c.2b queda en su pull request. El 2026-12-09 el usuario pidió terminar todo el corte 5 y parar ahí. Sigue la 5c.3, el retiro de lo anterior, con su inventario ya relevado.
