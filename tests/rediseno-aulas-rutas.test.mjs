@@ -38,7 +38,7 @@ test('la dirección nueva se lee con su pestaña y su forma vieja', () => {
 test('la dirección vieja se convierte en la nueva con la pestaña de su destino', () => {
   const { aulaDesdeVieja } = destinos();
   assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}`), `/aulas/${R}/plan`);
-  assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}&actividad=${A}`), `/aulas/${R}/actividades?actividad=${A}`);
+  assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}&actividad=${A}`), `/aulas/${R}/actividades/${A}`);
   assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}&destino=material&materialId=${A}`),
     `/aulas/${R}/biblioteca?destino=material&materialId=${A}`);
   assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}&destino=classroom&section=members`),

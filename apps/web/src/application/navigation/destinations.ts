@@ -45,8 +45,9 @@ export function aulaDesdeVieja(value: string): string | null {
   const params = new URLSearchParams(value.slice('/mis-aulas?'.length));
   const id = params.get('aula')!;
   const consulta = value.slice(`/mis-aulas?aula=${id}`.length).replace(/^&/, '');
-  const tab = params.has('actividad') ? 'activities' : homeClassroomTab(classroomHomeDestination(value));
-  return aulaHref(id, tab, consulta);
+  const actividad = params.get('actividad');
+  if (actividad) return aulaHref(id, 'activities', '', actividad);
+  return aulaHref(id, homeClassroomTab(classroomHomeDestination(value)), consulta);
 }
 export function authHref(view: 'sign-in' | 'verify-email' | 'register', destination: string | null): string {
   const safe = safeDestination(destination ?? undefined);

@@ -8,6 +8,7 @@ import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
 import { authHref } from '../application/navigation/destinations';
+import { aulaHref } from '../application/navigation/aula-rutas.ts';
 import { parseAgendaEventTarget, parseAgendaViewTarget } from '../application/navigation/agenda-target.ts';
 
 const account = createAccountClient();
@@ -110,9 +111,7 @@ export function AgendaScreen() {
               else if (router.query.event) void router.push('/agenda', undefined, { shallow: true });
             }}
             onOpen={target => {
-              void router.push(
-                `/mis-aulas?aula=${target.classroomId}${target.activityId ? `&actividad=${target.activityId}` : ''}`,
-              );
+              void router.push(aulaHref(target.classroomId, 'activities', '', target.activityId ?? undefined));
             }}
           />
         </>

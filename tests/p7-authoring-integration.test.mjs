@@ -317,8 +317,10 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       const target = `${runtime.origin}/mis-aulas?aula=${room}&actividad=${id}`;
       // Activity previews are pages in the approved UI, not dismissible dialogs.
       const preview = page.getByRole('region', { name: 'Vista previa docente', exact: true });
-      // Corte 5: la dirección vieja redirige a la pestaña de actividades del aula y conserva la actividad.
-      const redirected = `${runtime.origin}/aulas/${room}/actividades?actividad=${id}`;
+      // Corte 7 (AT-1): la dirección vieja, y la que dejaba la redirección del corte 5, llegan a la dirección de la actividad.
+      const redirected = `${runtime.origin}/aulas/${room}/actividades/${id}`;
+      await page.goto(`${runtime.origin}/aulas/${room}/actividades?actividad=${id}`); assert.equal(page.url(), redirected);
+      await preview.waitFor();
       await page.goto(target); assert.equal(page.url(), redirected);
       await preview.waitFor();
       await preview.getByText('Compará los ejemplos.', { exact: true }).waitFor();

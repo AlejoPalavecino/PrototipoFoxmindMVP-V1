@@ -1,0 +1,34 @@
+# Feature: Actividades con el rediseño
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Corte 7 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa.md), autorizado por el usuario el 2026-12-09 («Sí, autorizo el corte 7»). Un pull request por parte, sin merge ni despliegue. Las decisiones están en `AGENTS.md` y en el [registro](../../docs/work-log/2026-12-09-root-rediseno-actividades.md).
+
+## Especificacion
+
+- **REQ-001:** Cada actividad tiene su dirección dentro del aula: `/aulas/<id>/actividades/<actividad>` (AT-1). Las direcciones viejas `/mis-aulas?aula=<id>&actividad=<actividad>` y `/aulas/<id>/actividades?actividad=<actividad>` redirigen del lado del servidor, sin caché. Una actividad con id inválido cae en Actividades del aula. La agenda abre la actividad con la dirección nueva.
+- **REQ-002:** «Cómo se corrige» (AT-12): con rúbrica, con nota o sin nota, guardado en la actividad con una migración aditiva. Se elige al crear y se puede cambiar hasta la primera entrega. Sin nota, la devolución se publica sin nota y cuenta para el cumplimiento, pero no para promedios, «Para reforzar» ni la distribución de notas, y nunca cuenta como cero. La rúbrica es obligatoria sólo con rúbrica. Se detalla al abrir su parte.
+- **REQ-003:** Crear con Foxy o a mano con el diseño nuevo, con los tres tipos de pregunta y el atajo de verdadero o falso (AT-2), guardado explícito (AT-22) y las reglas vigentes (AT-5, AT-9). Se detalla al abrir su parte.
+- **REQ-004:** Ver la actividad y sus entregas, resolverla como estudiante y corregirla con el diseño nuevo, con la rúbrica por niveles (AT-13) y las reglas vigentes (AT-7, AT-14, AT-15, AT-17, AT-18, D-P4). Se detalla al abrir cada parte.
+- **REQ-005:** Al terminar, se retiran la isla de estilos anteriores, `ClassroomWorkspace` y los estilos de actividades que queden sin uso.
+
+## Diseno tecnico
+
+La parte 7.0 sólo mueve la dirección. `aula-rutas.ts` acepta un detalle en Actividades, igual que la ficha de Estudiantes, y su forma vieja es `/mis-aulas?aula=<id>&actividad=<actividad>`: la pantalla se la pasa a `useAgendaTarget`, que ya abre la actividad, así que `Activities.tsx` no cambia. `aulaDesdeVieja` y `aulaPageProps` mandan las formas viejas a la nueva. Cambiar a la misma pestaña conserva la actividad de la dirección. Que la dirección siga a la actividad que se abre o se cierra dentro de la lista va con la parte que rehace esa vista (7b), porque ahí cambia el estado que la abre.
+
+## Tasks
+
+### TASK-001 — Una dirección por actividad, con redirección
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-actividades-rutas.test.mjs
+- **Acceptance:** `aulaHref` y `rutaAula` leen y arman `/aulas/<id>/actividades/<actividad>` con su forma vieja; rechazan ids inválidos, consultas y segmentos de más; `safeDestination` la admite; `/mis-aulas?aula=…&actividad=…` y `/aulas/<id>/actividades?actividad=…` redirigen del lado del servidor sin caché; la agenda usa la dirección nueva; quedarse en Actividades no descarta la actividad de la dirección.
+- **Scope:** ["tests/rediseno-actividades-rutas.test.mjs", "tests/rediseno-aulas-rutas.test.mjs", "apps/web/src/application/navigation/aula-rutas.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/src/screens/classrooms-screen.tsx", "apps/web/src/screens/agenda-screen.tsx"]
+- **Evidence:** pendiente
+- **Blocker:** none

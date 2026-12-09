@@ -45,7 +45,9 @@ export function ClassroomsScreen() {
   // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
   const cambiarPestana = (tab: string, reemplazar: boolean) => {
     if (!ruta) return;
-    const href = aulaHref(ruta.id, tab, tab === ruta.tab ? ruta.consulta : '');
+    // La actividad abierta (AT-1) se conserva mientras se siga en Actividades.
+    const misma = tab === ruta.tab;
+    const href = aulaHref(ruta.id, tab, misma ? ruta.consulta : '', misma ? ruta.actividad : undefined);
     if (href === router.asPath) return;
     const opciones = { shallow: true, scroll: false };
     void (reemplazar ? router.replace(href, undefined, opciones) : router.push(href, undefined, opciones));

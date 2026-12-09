@@ -30,6 +30,12 @@ export async function misAulasProps({ res, resolvedUrl }: Pedido) {
 /** `/aulas/<id>/<pestaña>`: una pestaña o una consulta que no se admiten caen en el plan; un id inválido, en la colección. */
 export async function aulaPageProps({ res, resolvedUrl }: Pedido) {
   privada(res);
+  // `/aulas/<id>/actividades?actividad=<actividad>` (la redirección de la 5a) pasa a la dirección propia de la actividad.
+  const ruta = rutaAula(resolvedUrl);
+  if (ruta?.tab === 'activities' && !ruta.actividad && /^actividad=[^&]+$/.test(ruta.consulta)) {
+    const nueva = aulaDesdeVieja(ruta.vieja);
+    if (nueva) return redirigir(nueva);
+  }
   if (safeDestination(resolvedUrl) === resolvedUrl) return { props: {} };
   const [, id, nombre = 'plan'] = /^\/aulas\/([^/?#]+)(?:\/([^/?#]+))?/.exec(resolvedUrl) ?? [];
   if (!id || !rutaAula(`/aulas/${id}`)) return redirigir('/mis-aulas');
