@@ -256,3 +256,42 @@ Rama `claude/rediseno-actividades-resolver`, apilada sobre la 7b. Tarea TASK-008
 
 - Consultar un intento ya entregado y corregir siguen en la isla hasta 7d.
 - «Habilitar primera entrega», del docente, se pasa al diseño nuevo en 7d.
+
+## Parte 7d · Corregir con la rúbrica por niveles y publicar sin nota
+
+Rama `claude/rediseno-actividades-corregir`, apilada sobre la 7c. Tarea TASK-009.
+
+### Qué se hizo
+
+- **Fuera de la isla:** la corrección y el intento consultado se abren en el lugar de la actividad, con el marco del rediseño. Se retiró `ActivityScreen`, que quedó sin uso.
+- **Rúbrica por niveles (AT-13):**
+  - cada criterio se califica Logrado, En proceso o Inicial;
+  - se guardan como 10, 6,5 y 3 en `rubricMarks`, sin cambiar el contrato;
+  - un puntaje anterior que no coincide con un nivel se muestra como número, con el aviso de que se reemplaza al elegir un nivel;
+  - la rúbrica publicada muestra el nombre del nivel junto al puntaje.
+- **Nota final:** sigue de 0 a 10 (AT-14), y la sugerencia ponderada sólo se aplica con «Usar nota sugerida».
+- **Sin nota (AT-12):**
+  - la corrección es sólo la devolución: no hay rúbrica, nota ni pestañas, y la devolución general deja de ser opcional;
+  - al guardar no se manda nota, rúbrica ni nota a mano, como exige la API de 7a.2;
+  - «Publicar devolución» se habilita con la devolución guardada;
+  - la confirmación muestra «Sin nota» y aclara que no cuenta para promedios.
+- **Lo que no cambia:** publicar pide confirmación, y una nota publicada se corrige con motivo y no se despublica (AT-15). La propuesta de corrección con IA queda como estaba, salvo en las actividades sin nota, donde no se ofrece; la corrección a pedido es el corte 14.
+- **Diálogos:** usan el del rediseño la consigna, la confirmación de publicación, los cambios sin guardar, «Confirmar nuevo intento», «Habilitar primera entrega» y las respuestas del resultado publicado.
+- Hoja nueva: `features/grading/styles/rediseno/corregir.css`.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-corregir.test.mjs`.
+- Se ajustaron:
+  - las pruebas que reconocían el diálogo anterior por su nombre;
+  - la del widget de rúbrica;
+  - las de navegador que llenaban puntajes a mano: ahora eligen niveles, y la nota sugerida pasa de 6,80 a 8,60.
+
+### Resultados
+
+- Suite rápida: 3600 pruebas pasan y ninguna falla; `tsc` sin errores.
+- Navegador: pasan las 9 pruebas: brujula-browser, brujula-complete-browser, corrección, publicación (cuestionario y trabajo práctico), historial y las tres de correcciones publicadas.
+
+### Límites
+
+- La biblioteca, los diálogos del aula y la isla en sí se retiran en 7e.
