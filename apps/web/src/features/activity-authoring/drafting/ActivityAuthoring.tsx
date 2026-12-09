@@ -16,6 +16,8 @@ import { selectAuthoringDeadline } from '../publication/authoring-deadline.ts';
 import { PasoActividad } from './PasoActividad.tsx';
 import { PasoEntrega } from './PasoEntrega.tsx';
 import { ConfirmarPublicacion, SalirDelEditor, VistaPrevia } from './AuthoringDialogs.tsx';
+// Las piezas que se conservan (tipo, alcance, preguntas, rúbrica) siguen colgando de `.editor` en su módulo.
+import styles from './ActivityAuthoring.module.css';
 
 export const activityTypeLabels = {
   ASSIGNMENT: 'Trabajo práctico',
@@ -127,7 +129,7 @@ export function ActivityAuthoring({ api, room, data, materials, onSaved, onClose
   const nuevo = !activity.id && !persisted;
   const saveLabel = activity.locked ? 'Guardar organización' : activity.status === 'DRAFT' ? 'Guardar borrador' : 'Guardar actividad';
   return (
-    <section className="fmr-crear" aria-label="Editar actividad">
+    <section className={`fmr-crear ${styles.editor}`} aria-label="Editar actividad">
       <button type="button" className="fmr-crear-volver" aria-label="Cerrar editor" disabled={busy}
         onClick={() => (dirty ? setVentana('salir') : onClose())}>
         <FoxmindIcon name="arrow-left" />

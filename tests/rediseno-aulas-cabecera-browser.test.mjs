@@ -62,7 +62,9 @@ test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anteri
         const activities = page.getByRole('region', { name: 'Actividades del aula', exact: true });
         await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
         await page.getByRole('dialog', { name: 'Nueva actividad', exact: true }).getByRole('button', { name: /^Crear a mano/ }).click();
-        await page.locator('[data-activity-focus]').waitFor();
+        // 7a.3b: el editor se dibuja fuera de la isla; la sección de Actividades queda en modo de foco, vacía.
+        await page.getByRole('region', { name: 'Editar actividad', exact: true }).waitFor();
+        assert.equal(await page.locator('[data-activity-focus]').count(), 1);
         for (const zona of ['.fmr-nav', '.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);
         await page.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
         await pestanas(page).waitFor();
