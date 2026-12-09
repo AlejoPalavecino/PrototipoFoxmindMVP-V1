@@ -81,7 +81,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await selectClassroomSection(teacher, 'library', 'Biblioteca');
     const library = teacher.getByRole('region', { name: 'Biblioteca del aula', exact: true });
     const bytes = await planPdf('P9 remaining immutable material'), expectedDigest = digest(bytes);
-    await library.getByRole('button', { name: 'Subir archivo', exact: true }).click();
+    await library.getByRole('button', { name: 'Subir material', exact: true }).click();
     const materialForm = teacher.getByRole('dialog', { name: 'Subir archivo', exact: true });
     await (await unique(materialForm.getByLabel('Archivo del material', { exact: true }))).setInputFiles({
       name: 'remaining-material.pdf', mimeType: 'application/pdf', buffer: bytes });
@@ -132,7 +132,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     const studentLibrary = student.getByRole('region', { name: 'Biblioteca del aula', exact: true });
     const card = studentLibrary.getByRole('article', { name: reorganized.title, exact: true }); await card.waitFor();
     assert.equal(await studentLibrary.getByLabel('Archivo del material', { exact: true }).count(), 0);
-    assert.equal(await studentLibrary.getByRole('button', { name: 'Subir archivo', exact: true }).count(), 0);
+    assert.equal(await studentLibrary.getByRole('button', { name: 'Subir material', exact: true }).count(), 0);
     await card.getByRole('button', { name: `Abrir material: ${reorganized.title}`, exact: true }).click();
     const studentReader = student.getByRole('region', { name: `Lectura de ${reorganized.title}`, exact: true });
     await studentReader.getByText('Sin unidad ni tema', { exact: true }).waitFor();

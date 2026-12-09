@@ -1,0 +1,69 @@
+'use client';
+import { useEffect, useState } from 'react';
+import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
+import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
+import type { Material } from '../../../../../../src/core/contracts/materials.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
+import { Boton, Panel, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { canPreviewMaterial } from '../api/material-preview.ts';
+import { materialSize } from '../model/material-presentation.ts';
+import type { MaterialsOperations } from '../model/materials-operations.ts';
+import { temasRelacionados, textoLugar, tipoMaterial, usoMaterial } from '../catalog/biblioteca.ts';
+
+/**
+ * El material abierto desde la biblioteca con el rediseño (parte 5d.2): su ficha, dónde está («También en»), en qué actividades
+ * se usa y cómo leerlo. Las reglas de lectura son las del lector anterior (MaterialReader): abrir el archivo sólo si se puede
+ * previsualizar, descargar si está listo y sin borrar, y las actividades vinculadas autorizadas. El docente de un aula activa,
+ * además, lo relaciona con otros temas.
+ */
+export function LectorMaterial({ api, room, material, onClose, onRelate }: {
+  api: MaterialsOperations; room: Detail; material: Material; onClose: () => void; onRelate?: () => void;
+}) {
+  const [reintento, setReintento] = useState(0);
+  // Lo leído vale sólo para el material y el intento actuales; el estado cambia sólo cuando responde la red.
+  const clave = `${material.id}|${(material.activityIds ?? []).join(',')}|${reintento}`;
+  const [lectura, setLectura] = useState<{ clave: string; actividades: ActivitySummary[]; error: string } | null>(null);
+  const actividades = lectura?.clave === clave ? lectura.actividades : [];
+  const errorActividades = lectura?.clave === clave ? lectura.error : '';
+  useEffect(() => {
+    if (!material.activityIds?.length) return;
+    const controller = new AbortController();
+    void api.listActivities(room.id, controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted) setLectura({ clave, actividades: result.filter(item => material.activityIds?.includes(item.id)), error: '' });
+      })
+      .catch(() => { if (!controller.signal.aborted) setLectura({ clave, actividades: [], error: 'No pudimos cargar las actividades vinculadas.' }); });
+    return () => controller.abort();
+  }, [api, room.id, clave, material.activityIds]);
+  const textual = material.contentKind === 'TEXT';
+  const descripcion = material.description ?? (textual ? null : material.body);
+  const relacionados = temasRelacionados(material, room);
+  const disponible = material.ready && !material.deleted;
+  return <Panel titulo={material.title} sub={room.name} onClose={onClose}>
+    <section className="fmr-bib-lector" aria-label={`Lectura de ${material.title}`}>
+      <div className="fmr-bib-archivo">
+        <span className="fmr-tipo" data-ext={material.extension?.toLowerCase()}>{tipoMaterial(material)}</span>
+        <span className="fmr-mini-txt"><strong>{material.fileName || material.title}</strong>
+          <small>{materialSize(material.sizeBytes) || material.extension?.toUpperCase()}</small></span>
+      </div>
+      {descripcion ? <p>{descripcion}</p> : null}
+      <dl className="fmr-bib-datos">
+        <div><dt>Ubicación</dt><dd>{textoLugar(material, room)}</dd></div>
+        {material.resourceUse ? <div><dt>Uso</dt><dd>{usoMaterial[material.resourceUse]}</dd></div> : null}
+        {relacionados.length ? <div><dt>También en</dt><dd><ul>{relacionados.map(tema => <li key={tema.id}>{tema.nombre} <small>{tema.unidad}</small></li>)}</ul></dd></div> : null}
+        {actividades.length ? <div><dt>Se usa en</dt><dd><ul>{actividades.map(item => <li key={item.id}>{item.title || 'Borrador sin título'}</li>)}</ul></dd></div> : null}
+      </dl>
+      {errorActividades ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{errorActividades}
+        <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Reintentar</Boton></p> : null}
+      {textual && material.body ? <article className="fmr-bib-vista"><h3>Vista previa</h3><p>{material.body}</p></article> : null}
+      <footer className="fmr-bib-acciones">
+        {!textual && disponible && canPreviewMaterial(material) && material.previewable
+          ? <a className={claseBoton({ variante: 'primario' })} href={api.fileUrl(material.fileId, true)} target="_blank" rel="noreferrer"><FoxmindIcon name="eye" />Abrir archivo</a> : null}
+        {disponible ? <a className={claseBoton()} href={api.fileUrl(material.fileId)} aria-label="Descargar material" target="_blank" rel="noreferrer">
+          <FoxmindIcon name="download" />Descargar</a> : null}
+        {onRelate && disponible ? <Boton onClick={onRelate}><FoxmindIcon name="link" />Relacionar con otros temas</Boton> : null}
+        <Boton variante="plano" onClick={onClose}>Cerrar</Boton>
+      </footer>
+    </section>
+  </Panel>;
+}

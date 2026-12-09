@@ -10,7 +10,7 @@ import { AulaSinDatos, EncabezadoAula, IslaAnterior } from './aula-rediseno.tsx'
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
 import { PlanRecorrido } from './ClassroomPlan.tsx';
-import { Library } from '../../../features/materials/index.ts';
+import { BibliotecaRediseno, Library } from '../../../features/materials/index.ts';
 import { createMaterialsApi } from '../../../features/materials/api.ts';
 import { Wall } from '../../../features/communication/index.ts';
 import { Activities } from '../activity-session/Activities.tsx';
@@ -154,7 +154,9 @@ export function ClassroomView({
   }, [activeHomeTarget]);
   const [selectedTopic, setSelectedTopic] = useState<{ roomId: string; id: string } | null>(null);
   const [creationContext, setCreationContext] = useState<ClassroomCreationContext | null>(null);
-  const [uploadContext, setUploadContext] = useState<ClassroomCreationContext | null>(null);
+  // Subir con el diálogo de siempre, dentro de la isla: desde un tema del plan (con su destino) o desde la biblioteca nueva
+  // (5d.2), que también puede pedir Inicio.
+  const [upload, setUpload] = useState<{ tab: 'plan' | 'library'; context: ClassroomCreationContext | null } | null>(null);
   const [visited, setVisited] = useState({ roomId: id, tabs: [tab] });
   useEffect(() => {
     setVisited(previous => ({
@@ -195,7 +197,7 @@ export function ClassroomView({
     setCode(initialCode);
     setPlanActivity(null);
     setCreationContext(null);
-    setUploadContext(null);
+    setUpload(null);
   }, [id, initialCode]);
   useEffect(() => {
     setSupportStudent(null);
@@ -203,9 +205,11 @@ export function ClassroomView({
     setInviting(false);
     setSummary(null);
     setPlanMaterial(null);
-    setUploadContext(null);
+    setUpload(actual => (actual?.tab === tab ? actual : null));
     setRoomNotice('');
   }, [tab]);
+  // Después del reinicio por pestaña: Inicio puede pedir subir a la biblioteca.
+  useEffect(() => setUpload(activeHomeTarget?.kind === 'upload-material' ? { tab: 'library', context: null } : null), [activeHomeTarget]);
   const openInitialTab = useEffectEvent(() =>
     setTab(
       activeWallTarget
@@ -285,7 +289,7 @@ export function ClassroomView({
         onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
         onCreateActivity={room.role === 'teacher' && !room.archived
           ? context => { setPlanActivity(null); setCreationContext(context); setTab('activities'); } : undefined}
-        onAddMaterial={room.role === 'teacher' && !room.archived ? setUploadContext : undefined}
+        onAddMaterial={room.role === 'teacher' && !room.archived ? context => setUpload({ tab: 'plan', context }) : undefined}
         onOpenMaterial={materialId => setPlanMaterial({ roomId: id, id: materialId })}
         onOpenActivity={activityId => {
           setPlanActivity({ kind: 'activity', classroomId: id, activityId, attemptId: null });
@@ -294,17 +298,24 @@ export function ClassroomView({
       />
     </div>
   ) : null;
+  // La biblioteca con el rediseño (5d.2), también fuera de la isla.
+  const bibliotecaDelAula = retained('library') ? <div hidden={tab !== 'library'} key={`${id}-library`}>
+    <BibliotecaRediseno api={materialsApi} room={room} reload={load} active={tab === 'library'}
+      targetMaterialId={activeHomeTarget?.kind === 'material' ? activeHomeTarget.materialId : undefined}
+      onUpload={teacher && !room.archived ? () => setUpload({ tab: 'library', context: null }) : undefined} />
+  </div> : null;
   return (
     <>
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
         onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} />
       {planDelAula}
+      {bibliotecaDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
           <section
             data-classroom-tab={tab}
-            className={`p5-surface ${tab === 'plan' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
+            className={`p5-surface ${tab === 'plan' || tab === 'library' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
             aria-labelledby="classroom-section-title"
           >
             <h2 id="classroom-section-title" className="classroom-section-title">
@@ -429,18 +440,6 @@ export function ClassroomView({
                   }
                 />
               ) : null}
-              {retained('library') ? (
-                <div hidden={tab !== 'library'} key={`${id}-library`}>
-                  <Library
-                    api={materialsApi}
-                    room={room}
-                    reload={load}
-                    active={tab === 'library'}
-                    targetMaterialId={activeHomeTarget?.kind === 'material' ? activeHomeTarget.materialId : undefined}
-                    openUpload={activeHomeTarget?.kind === 'upload-material'}
-                  />
-                </div>
-              ) : null}
               {tab === 'plan' && planMaterial?.roomId === id ? (
                 <Library
                   api={materialsApi}
@@ -452,15 +451,15 @@ export function ClassroomView({
                   onReaderClose={() => setPlanMaterial(null)}
                 />
               ) : null}
-              {tab === 'plan' && uploadContext && teacher && !room.archived ? (
+              {upload?.tab === tab && teacher && !room.archived ? (
                 <Library
                   api={materialsApi}
                   room={room}
                   reload={load}
                   active
                   presentation="upload"
-                  uploadContext={uploadContext}
-                  onUploadClose={() => setUploadContext(null)}
+                  uploadContext={upload.context}
+                  onUploadClose={() => setUpload(null)}
                 />
               ) : null}
               {tab === 'wall' ? (

@@ -49,12 +49,12 @@ export const textoEstadoTema: Record<EstadoTema, string> = { dado: 'Dado', ahora
 export const avance = (unit: Unit) => (unit.topics.length ? unit.topics.filter(dado).length / unit.topics.length : 0);
 
 /**
- * Lo que va con un tema. Materiales: listos, sin borrar, sin reemplazo, del tema o de su unidad sin tema.
+ * Lo que va con un tema. Materiales: listos, sin borrar, sin reemplazo, del tema, de su unidad sin tema o relacionados con él (AU-5).
  * Actividades: las que nombran el tema entre sus temas (también las de otra unidad).
  */
 export function recursosDelTema(data: { materials: Material[]; activities: ActivitySummary[] }, unit: Unit | undefined, topic: Topic) {
   const materials = data.materials.filter(item => item.ready && !item.deleted && !item.supersededBy
-    && (item.topicId === topic.id || (!item.topicId && item.unitId === unit?.id)));
+    && (item.topicId === topic.id || (!item.topicId && item.unitId === unit?.id) || Boolean(topic.id && item.relatedTopicIds?.includes(topic.id))));
   const activities = data.activities.filter(item => (item.topicIds ?? [item.topicId]).includes(topic.id ?? ''));
   return { materials, activities };
 }

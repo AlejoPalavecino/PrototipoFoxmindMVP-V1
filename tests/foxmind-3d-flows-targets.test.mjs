@@ -8,8 +8,9 @@ const room = { id, role: 'teacher', revision: '2', archived: false, name: 'Conte
   division: 'A', academicYear: 2026, teacher: 'Synthetic', timezone: 'UTC', coverKey: 'explore', units: [], plans: [] };
 for (const [kind, extra, component, expected] of [
   ['classroom', { section: 'plan' }, 'PlanRecorrido', {}],
-  ['material', { materialId: id }, 'Library', { targetMaterialId: id }],
-  ['upload-material', {}, 'Library', { openUpload: true }],
+  // Parte 5d.2 del rediseño: el material va a la biblioteca nueva y subir abre el diálogo de subida de siempre.
+  ['material', { materialId: id }, 'BibliotecaRediseno', { targetMaterialId: id }],
+  ['upload-material', {}, 'Library', { presentation: 'upload' }],
   ['create-activity', {}, 'Activities', { openAuthoring: true }],
   ['publish-notice', {}, 'Wall', {}],
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],
