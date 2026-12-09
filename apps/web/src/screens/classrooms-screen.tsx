@@ -41,7 +41,10 @@ export function ClassroomsScreen() {
   const api = useMemo(() => createWebClassroomClient(fetch, requireAccount), [requireAccount]);
   const agendaApi = useMemo(() => createWebAgendaClient(fetch, requireAccount), [requireAccount]);
   const homeTarget = useMemo(() => classroomHomeDestination(vieja), [vieja]);
-  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : vieja, user?.id);
+  // Las actividades que se abren adentro del aula ya están autorizadas: su dirección no se vuelve a comprobar (7b).
+  const adentro = useRef(new Set<string>());
+  const sinComprobar = ruta?.actividad && adentro.current.has(ruta.actividad) ? `/mis-aulas?${new URLSearchParams({ aula: ruta.id })}` : vieja;
+  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : sinComprobar, user?.id);
   // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
   const cambiarPestana = (tab: string, reemplazar: boolean) => {
     if (!ruta) return;
@@ -56,6 +59,13 @@ export function ClassroomsScreen() {
   const cambiarFicha = (estudiante: string | null) => {
     if (!ruta) return;
     void router.push(aulaHref(ruta.id, 'members', '', estudiante ?? undefined), undefined, { shallow: true, scroll: false });
+  };
+  // La actividad abierta es una dirección propia dentro de Actividades (7b); cerrarla vuelve a la lista.
+  const cambiarActividad = (actividad: string | null) => {
+    if (!ruta || ruta.tab !== 'activities') return;
+    for (const id of [ruta.actividad, actividad]) if (id) adentro.current.add(id);
+    const href = aulaHref(ruta.id, 'activities', '', actividad ?? undefined);
+    if (href !== router.asPath) void router.push(href, undefined, { shallow: true, scroll: false });
   };
   const load = useCallback(async () => {
     if (signingOut.current) return;
@@ -108,6 +118,7 @@ export function ClassroomsScreen() {
         onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
         requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
         requestedStudent={ruta?.estudiante} onStudentChange={ruta ? cambiarFicha : undefined}
+        requestedActivity={ruta?.actividad} onActivityChange={ruta ? cambiarActividad : undefined}
         rediseno={{ user, onCerrarSesion: () => void logout(), cerrando: busy }}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;

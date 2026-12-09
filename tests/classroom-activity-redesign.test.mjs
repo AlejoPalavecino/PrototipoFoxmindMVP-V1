@@ -9,7 +9,7 @@ const room = {id:'room', revision:'r1',role:'teacher',archived:false,units:[
  {id:'unit2',name:'Geometría',topics:[{id:'t3',name:'Triángulos'}]},
 ]};
 const context = {unitId:'unit',topicIds:['t1','t2']};
-const prepareAction=detail=>descendants(detail.props.actions,n=>n.type==='button'&&n.props.className==='primary')[0].props.onClick();
+const prepareAction=detail=>descendants(detail.props.actions,n=>n.type==='button'&&String(n.props.className).split(' ').includes('fmr-btn-primario'))[0].props.onClick();
 
 test('explicit practical instruction opening preserves the confirmed editor for later preparation without submitting',async()=>{
  const {Activities}=loadTsModule('apps/web/src/application/workflows/activity-session/Activities.tsx');let starts=0;

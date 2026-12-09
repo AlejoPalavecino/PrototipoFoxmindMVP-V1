@@ -156,7 +156,7 @@ test('P8 actual all-type student delivery -> teacher private correction -> reloa
         const previewHash = await gradeHash(); await ok(teacher, 'GET', path); assert.equal(await gradeHash(), previewHash);
         await openClassroom(teacher, runtime.origin, name); await selectClassroomSection(teacher, 'activities', 'Actividades');
         await openTeacherActivity(teacher, activity.title);
-        await teacher.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await teacher.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         await teacher.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
         const region = teacher.getByRole('region', { name: 'Corrección privada del intento', exact: true });
         await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();

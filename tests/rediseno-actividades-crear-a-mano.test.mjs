@@ -70,7 +70,9 @@ test('el editor se dibuja fuera de la isla del tema anterior y con su hoja del r
   const workspace = readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
   const lugar = workspace.indexOf('className="fmr-actividad-lugar"'), isla = workspace.indexOf('<IslaAnterior');
   assert.ok(lugar > 0 && lugar < isla, 'el lugar del editor está antes y fuera de la isla');
-  assert.match(workspace, /editorHost=\{editor\.lugar\} onEditorChange=\{editor\.setAbierto\}/);
+  // 7b: la lista y la vista también se dibujan afuera, así que la sección de Actividades siempre cede su lugar.
+  assert.match(workspace, /editorHost=\{editor\.lugar\}/);
+  assert.match(workspace, /data-fuera=\{tab === 'activities' \? 'actividades' : undefined\}/);
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
   assert.match(activities, /createPortal\(node, editorHost\)/);
   assert.match(activities, /\{editing \? inHost\(/);

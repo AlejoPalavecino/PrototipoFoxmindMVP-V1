@@ -43,7 +43,7 @@ export async function inviteExplicitly(world, actor = world.S) {
 }
 
 export async function openFirstDeliveryForGrading(page) {
-  await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+  await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
   await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
 }
 

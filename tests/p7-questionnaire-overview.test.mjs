@@ -42,7 +42,7 @@ test('consultation preserves individual deadlines, explicit no deadline and gene
    [undefined, /1 jun 2026, 15:00/],
  ]) {
    const html=preview(effective);
-   const heading=html.match(/<header class="parity-participation-heading[^"]*"[^>]*>(.*?)<\/header>/s)?.[1];
+   const heading=html.match(/<header class="fmr-act-cab[^"]*"[^>]*>(.*?)<\/header>/s)?.[1];
    assert.ok(heading,'Deadline belongs to the consultation heading');
    assert.match(heading,label);
    assert.match(heading,/America\/Argentina\/Buenos_Aires/);

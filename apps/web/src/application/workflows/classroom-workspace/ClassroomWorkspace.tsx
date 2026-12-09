@@ -35,14 +35,11 @@ import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 
 export function ClassroomView({
-  api,
-  supportClient,
-  id,
-  onExit,
-  onMembershipEnded,
+  api, supportClient, id,
+  onExit, onMembershipEnded,
   initialCode,
   initialSection, onSectionChange,
-  requestedStudent, onStudentChange,
+  requestedStudent, onStudentChange, requestedActivity, onActivityChange,
   wallTarget, homeTarget,
   onWallChanged,
   rediseno,
@@ -54,8 +51,9 @@ export function ClassroomView({
   onMembershipEnded: (confirmed: boolean) => void;
   initialCode: string | null;
   initialSection?: string; onSectionChange?: (tab: string, reemplazar: boolean) => void; // ver usePestanaEnDireccion
-  /** La ficha abierta en la dirección (`/aulas/<id>/estudiantes/<estudiante>`, 5f.3) y cómo cambiarla. */
+  /** La ficha (5f.3) y la actividad (7b) abiertas en la dirección del aula, y cómo cambiarlas. */
   requestedStudent?: string; onStudentChange?: (studentId: string | null) => void;
+  requestedActivity?: string; onActivityChange?: (activityId: string | null) => void;
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
@@ -408,7 +406,7 @@ export function ClassroomView({
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
           <section
-            data-classroom-tab={tab} data-editor={editor.abierto && tab === 'activities' ? 'abierto' : undefined}
+            data-classroom-tab={tab} data-fuera={tab === 'activities' ? 'actividades' : undefined}
             className={`p5-surface ${tab === 'plan' || tab === 'library' || tab === 'wall' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
             aria-labelledby="classroom-section-title"
           >
@@ -445,7 +443,8 @@ export function ClassroomView({
                     api={api}
                     room={room}
                     reload={load}
-                    active={tab === 'activities'} editorHost={editor.lugar} onEditorChange={editor.setAbierto}
+                    active={tab === 'activities'} editorHost={editor.lugar} onActivityRoute={onActivityChange}
+                    activityRoute={onActivityChange ? (requestedActivity ?? null) : undefined}
                     target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
                     creationContext={creationContext}
                     onCreationContextConsumed={() => setCreationContext(null)}

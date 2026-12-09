@@ -163,7 +163,7 @@ export async function saveGradingWithReadRecovery(page, { roomId, roomName, acti
         const activities = await observedUiAction(page, () => selectClassroomSection(page, 'activities', 'Actividades'), activitiesRead);
         assert.equal(activities.status(), 200);
         await openTeacherActivity(page, activityTitle);
-        await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         reopenGrading = () => page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
       }
       const restored = await observedUiAction(page, reopenGrading,
@@ -261,7 +261,7 @@ export async function openTeacherActivity(page, title) {
 
 export async function openTeacherGrading(page, title) {
   await openTeacherActivity(page, title);
-  await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+  await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
   await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
   return page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
 }

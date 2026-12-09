@@ -30,13 +30,13 @@
       "lineLength": 237
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
-      "fileLines": 808
+      "fileLines": 634
     },
     "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx": {
-      "lineLength": 302
+      "lineLength": 268
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 748,
+      "fileLines": 596,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {
@@ -52,7 +52,7 @@
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
       "lineLength": 200,
-      "fileLines": 506,
+      "fileLines": 505,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {

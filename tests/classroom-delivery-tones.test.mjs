@@ -14,7 +14,7 @@ test('student activity cards distinguish received work from published feedback',
   try {
     await view.flush();
     const cards = descendants(view.tree, node => node.type === 'article');
-    assert.deepEqual(cards.map(card => descendants(card, node => node.type === 'span' && 'data-tone' in node.props)[0].props['data-tone']), ['informational', undefined, 'informational', 'confirmed']);
+    assert.deepEqual(cards.map(card => descendants(card, node => node.type === 'span' && 'data-tono' in node.props)[0].props['data-tono']), ['aviso', 'aviso', 'info', 'ok']);
   } finally { view.close(); }
 });
 for (const role of ['teacher', 'student']) test(`delivery tones reflect ${role} visibility`, async () => {
@@ -26,8 +26,8 @@ for (const role of ['teacher', 'student']) test(`delivery tones reflect ${role} 
     await view.flush();
     const rows = descendants(view.tree, node => node.type === 'li');
     assert.equal(rows.length, 3);
-    assert.deepEqual(rows.map(row => descendants(row, node => node.type === 'span' && 'data-tone' in node.props)[0].props['data-tone']),
-      role === 'teacher' ? ['pending', 'saved', 'confirmed'] : ['confirmed', 'confirmed', 'confirmed']);
+    assert.deepEqual(rows.map(row => descendants(row, node => node.type === 'span' && 'data-tono' in node.props)[0].props['data-tono']),
+      role === 'teacher' ? ['aviso', 'info', 'ok'] : ['ok', 'ok', 'ok']);
     if (role === 'student') assert.doesNotMatch(text(view.tree), /Revisión privada guardada|Por revisar/);
   } finally { view.close(); }
 });

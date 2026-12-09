@@ -38,9 +38,9 @@ export function IslaAnterior({ clase, children }: { clase: string; children: Rea
 
 /**
  * Lugar del editor de actividades con el rediseño (corte 7, 7a.3b), fuera de la isla del tema anterior: la isla cuelga
- * más de mil reglas de #foxmind-product. Actividades dibuja ahí el editor y «Nueva actividad» con un portal.
+ * más de mil reglas de #foxmind-product. Actividades dibuja ahí el editor, «Nueva actividad», la lista y la vista de cada actividad con un portal (7b).
  */
 export function useLugarEditor() {
-  const [lugar, setLugar] = useState<HTMLDivElement | null>(null), [abierto, setAbierto] = useState(false);
-  return { lugar, setLugar, abierto, setAbierto };
+  const [lugar, setLugar] = useState<HTMLDivElement | null>(null);
+  return { lugar, setLugar };
 }
