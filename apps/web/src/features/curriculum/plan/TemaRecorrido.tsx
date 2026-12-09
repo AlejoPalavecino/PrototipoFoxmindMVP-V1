@@ -5,19 +5,22 @@ import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
-import type { ResourcePresentation } from './recorrido.ts';
+import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { dado, pesoArchivo } from './recorrido.ts';
 
 export type RecursosTema = { materials: Material[]; activities: ActivitySummary[] } | undefined;
 
 /** Lo que se abre debajo de un tema del recorrido: sus materiales, sus actividades y, para el docente, marcarlo. */
 export function TemaRecorrido({ api, topic, recursos, error, onRetry, teacher, writable, busy, creationContext, canPreviewMaterial, activityTypeLabels,
-  onOpenMaterial, onOpenActivity, onAddMaterial, onCreateActivity, onTopicState }: ResourcePresentation & {
+  onOpenMaterial, onOpenActivity, onAddMaterial, onCreateActivity, onTopicState, onRelate }: ResourcePresentation & {
   api: ClassroomClient; topic: Topic; recursos: RecursosTema; error: string; onRetry: () => void; teacher: boolean; writable: boolean; busy: boolean;
   creationContext: ClassroomCreationContext | null; onOpenMaterial?: (id: string) => void; onOpenActivity: (id: string) => void;
   onAddMaterial?: (context: ClassroomCreationContext) => void; onCreateActivity?: (context: ClassroomCreationContext) => void;
   onTopicState?: (id: string, status: 'PENDING' | 'TAUGHT') => void | Promise<void>;
+  /** AU-5 (5d.4): relacionar con el tema materiales o actividades que ya existen. */
+  onRelate?: (tipo: TipoRelacion) => void;
 }) {
+  const relacionar = writable && topic.id && onRelate ? onRelate : null;
   const subir = writable && creationContext && onAddMaterial ? creationContext : null;
   const crear = writable && creationContext && onCreateActivity ? creationContext : null;
   const recursosTema = error
@@ -28,13 +31,21 @@ export function TemaRecorrido({ api, topic, recursos, error, onRetry, teacher, w
           <h4>Materiales</h4>
           {recursos.materials.length ? <ul>{recursos.materials.map(material => <li key={material.id}>{filaMaterial(api, material, canPreviewMaterial, onOpenMaterial)}</li>)}</ul>
             : <p className="fmr-paso-vacio">{teacher ? 'Todavía no tiene materiales.' : 'Tu docente todavía no sumó materiales.'}</p>}
-          {subir ? <Boton tamano="ch" disabled={busy} aria-label={`Subir archivo para ${topic.name}`} onClick={() => onAddMaterial!(subir)}><FoxmindIcon name="upload" />Subir</Boton> : null}
+          <div className="fmr-paso-botones">
+            {subir ? <Boton tamano="ch" disabled={busy} aria-label={`Subir archivo para ${topic.name}`} onClick={() => onAddMaterial!(subir)}><FoxmindIcon name="upload" />Subir</Boton> : null}
+            {relacionar ? <Boton tamano="ch" disabled={busy} aria-label={`Relacionar un material de la biblioteca con ${topic.name}`} onClick={() => relacionar('materiales')}>
+              <FoxmindIcon name="link" />Relacionar</Boton> : null}
+          </div>
         </div>
         <div>
           <h4>Actividades</h4>
           {recursos.activities.length ? <ul>{recursos.activities.map(activity => <li key={activity.id}>{filaActividad(activity, activityTypeLabels, onOpenActivity)}</li>)}</ul>
             : <p className="fmr-paso-vacio">{teacher ? 'Todavía no tiene actividades.' : 'No hay actividades por ahora.'}</p>}
-          {crear ? <Boton tamano="ch" disabled={busy} aria-label={`Crear una actividad para ${topic.name}`} onClick={() => onCreateActivity!(crear)}><FoxmindIcon name="plus" />Crear</Boton> : null}
+          <div className="fmr-paso-botones">
+            {crear ? <Boton tamano="ch" disabled={busy} aria-label={`Crear una actividad para ${topic.name}`} onClick={() => onCreateActivity!(crear)}><FoxmindIcon name="plus" />Crear</Boton> : null}
+            {relacionar ? <Boton tamano="ch" disabled={busy} aria-label={`Relacionar una actividad ya creada con ${topic.name}`} onClick={() => relacionar('actividades')}>
+              <FoxmindIcon name="link" />Relacionar</Boton> : null}
+          </div>
         </div>
       </div>;
   return <>

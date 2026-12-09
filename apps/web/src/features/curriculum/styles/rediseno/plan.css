@@ -73,7 +73,7 @@
 .fmr .fmr-paso-cols > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
 .fmr .fmr-paso-cols h4 { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 900; }
 .fmr .fmr-paso-cols ul { align-self: stretch; }
-.fmr .fmr-paso-cols .fmr-btn { margin-top: 8px; }
+.fmr .fmr-paso-cols .fmr-paso-botones { margin-top: 8px; }
 .fmr .fmr-paso-vacio { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-mini { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--fmr-txt);
   font: inherit; font-size: var(--fmr-t-sm); text-align: left; text-decoration: none; cursor: pointer; }
@@ -87,6 +87,19 @@
 .fmr .fmr-tipo[data-ext="docx"] { background: #2B5FA8; }
 .fmr .fmr-tipo[data-ext="png"] { background: var(--fmr-pino); }
 .fmr .fmr-paso-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-paso-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-paso-botones:empty { display: none; }
+
+/* Relacionar con un tema (AU-5, 5d.4), en el panel lateral. */
+.fmr .fmr-rel { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-rel p { margin: 0; }
+.fmr .fmr-rel-buscar { position: relative; display: block; }
+.fmr .fmr-rel-buscar svg { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; color: var(--fmr-txt-3); transform: translateY(-50%); pointer-events: none; }
+.fmr .fmr-rel-buscar .fmr-entrada { width: 100%; padding-left: 42px; }
+.fmr .fmr-rel-lista { display: flex; flex-direction: column; gap: 6px; }
+.fmr .fmr-rel-vacio { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-rel-vacio p + p { margin-top: 4px; color: var(--fmr-txt-3); font-weight: 600; }
+.fmr .fmr-rel-cuenta { flex: 1; align-self: center; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
 
 @media (max-width: 800px) {
   .fmr .fmr-paso-cols { grid-template-columns: minmax(0, 1fr); }

@@ -75,3 +75,38 @@ export function resumenRecursos(cantidad: { materials: number; activities: numbe
   return [materials ? `${materials} ${materials === 1 ? 'material' : 'materiales'}` : '',
     activities ? `${activities} ${activities === 1 ? 'actividad' : 'actividades'}` : ''].filter(Boolean).join(' · ');
 }
+
+export type TipoRelacion = 'materiales' | 'actividades';
+export type Candidato = { id: string; nombre: string; detalle: string; propio: boolean };
+
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-AR');
+const unidadDe = (units: Unit[], unitId: string | null | undefined) => {
+  const index = units.findIndex(unit => unit.id && unit.id === unitId);
+  return index < 0 ? 'Sin unidad' : `Unidad ${index + 1}`;
+};
+const temasDeActividad = (activity: ActivitySummary) => activity.topicIds ?? (activity.topicId ? [activity.topicId] : []);
+
+/**
+ * Lo que se puede relacionar con un tema desde el plan (AU-5, parte 5d.4): materiales vigentes de la biblioteca o actividades
+ * creadas, de cualquier unidad. El que nace en el tema se muestra como propio y no se elige. La búsqueda mira el nombre.
+ */
+export function candidatosRelacion(tipo: TipoRelacion, data: { materials: Material[]; activities: ActivitySummary[] }, units: Unit[],
+  topicId: string, labels: ResourcePresentation['activityTypeLabels'], busqueda = ''): Candidato[] {
+  const buscada = normalizar(busqueda.trim());
+  const todos: Candidato[] = tipo === 'materiales'
+    ? data.materials.filter(item => !item.deleted && !item.supersededBy).map(item => ({ id: item.id, nombre: item.title,
+      detalle: [unidadDe(units, item.unitId), item.contentKind === 'TEXT' ? 'Lectura' : item.extension?.toUpperCase() || 'Archivo'].join(' · '),
+      propio: item.topicId === topicId }))
+    : data.activities.map(item => ({ id: item.id, nombre: item.title ?? 'Borrador sin título',
+      detalle: [unidadDe(units, units.find(unit => unit.topics.some(topic => topic.id === temasDeActividad(item)[0]))?.id ?? item.unitId),
+        `${labels[item.type]}${item.status === 'DRAFT' ? ' · borrador' : item.status === 'WITHDRAWN' ? ' · retirada' : ''}`].join(' · '),
+      propio: temasDeActividad(item)[0] === topicId }));
+  return todos.filter(item => !buscada || normalizar(item.nombre).includes(buscada));
+}
+
+/** Los que hoy están relacionados con el tema, sin contar los que nacen en él. */
+export function relacionadosConTema(tipo: TipoRelacion, data: { materials: Material[]; activities: ActivitySummary[] }, topicId: string) {
+  return new Set(tipo === 'materiales'
+    ? data.materials.filter(item => !item.deleted && !item.supersededBy && item.relatedTopicIds?.includes(topicId)).map(item => item.id)
+    : data.activities.filter(item => temasDeActividad(item).indexOf(topicId) > 0).map(item => item.id));
+}

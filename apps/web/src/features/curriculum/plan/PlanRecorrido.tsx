@@ -6,7 +6,8 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, EstadoVacio, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import type { ResourcePresentation } from './recorrido.ts';
+import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
+import { RelacionarConTema } from './RelacionarConTema.tsx';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
 import { avance, dado, estadoTema, estadoUnidad, recursosDelTema, resumenRecursos, temaActual, textoEstadoTema, textoEstadoUnidad } from './recorrido.ts';
 import { usePlanProgress } from './use-plan-progress.ts';
@@ -17,6 +18,13 @@ type Props = ResourcePresentation & {
   selectedTopicId?: string; onSelectTopic?: (id: string) => void;
   onCreateActivity?: (context: ClassroomCreationContext) => void; onAddMaterial?: (context: ClassroomCreationContext) => void;
 };
+
+/** «2 materiales relacionados · 1 relación quitada con «Tema».», o nada si no cambió nada. */
+function avisoDeRelacion(tipo: TipoRelacion, { mas, menos }: { mas: number; menos: number }, tema: string) {
+  const nombre = tipo === 'materiales' ? (mas === 1 ? 'material relacionado' : 'materiales relacionados') : (mas === 1 ? 'actividad relacionada' : 'actividades relacionadas');
+  const partes = [mas ? `${mas} ${nombre}` : '', menos ? `${menos} ${menos === 1 ? 'relación quitada' : 'relaciones quitadas'}` : ''].filter(Boolean);
+  return partes.length ? `${partes.join(' · ')} con «${tema}».` : '';
+}
 
 const claveUnidad = (unit: Unit, index: number) => unit.id ?? `u${index}`;
 const claveTema = (topic: Topic, unit: number, index: number) => topic.id ?? `t${unit}-${index}`;
@@ -65,6 +73,10 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
       cabecera?.scrollIntoView({ behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     }, 0);
   };
+  // Relacionar con un tema (AU-5, 5d.4): qué tema y qué tipo se está eligiendo, y el aviso de lo que cambió.
+  const [relacion, setRelacion] = useState<{ topicId: string; tipo: TipoRelacion } | null>(null);
+  const [avisoRelacion, setAvisoRelacion] = useState('');
+  const temaRelacion = relacion ? lugares.find(lugar => lugar.topic.id === relacion.topicId)?.topic : undefined;
   const plegar = (clave: string) => setTocadas(actuales => new Map(actuales).set(clave, !unidadVisible(clave)));
 
   if (!total) return <section className="fmr-plan" aria-label="Plan de estudio">
@@ -95,6 +107,14 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
       {progreso.notice ? <p role="status"><span>{progreso.notice}</span>{progreso.undo ? <> <strong>{progreso.undo.name}</strong></> : null}</p> : null}
       {progreso.undo && progreso.writable ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.undoChange()}>Deshacer avance</Boton> : null}
     </div> : null}
+    {avisoRelacion ? <p className="fmr-plan-aviso" data-tipo="ok" role="status">{avisoRelacion}</p> : null}
+    {relacion && temaRelacion?.id && recursos.data && progreso.writable ? <RelacionarConTema api={api} room={room} topic={{ ...temaRelacion, id: temaRelacion.id }}
+      tipo={relacion.tipo} data={recursos.data} activityTypeLabels={activityTypeLabels} onClose={() => setRelacion(null)}
+      onSaved={async cambios => {
+        setAvisoRelacion(avisoDeRelacion(relacion.tipo, cambios, temaRelacion.name));
+        setRelacion(null);
+        await reload();
+      }} /> : null}
     <div className="fmr-plan-rec">
       {room.units.map((unit, u) => {
         const clave = claveUnidad(unit, u), estado = estadoUnidad(unit, actual), plegada = !unidadVisible(clave);
@@ -126,7 +146,8 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
                   {TemaRecorrido({ api, topic, recursos: propios, error: recursos.error, onRetry: recursos.retry, teacher, writable: progreso.writable,
                     busy: progreso.busy || progreso.reloadNeeded, creationContext: unit.id && topic.id ? { unitId: unit.id, topicIds: [topic.id] } : null,
                     canPreviewMaterial, activityTypeLabels, onOpenMaterial, onOpenActivity: onOpenActivity ?? (() => {}),
-                    onAddMaterial, onCreateActivity, onTopicState: marcar(lugar) || undefined })}
+                    onAddMaterial, onCreateActivity, onTopicState: marcar(lugar) || undefined,
+                    onRelate: topic.id && recursos.data ? tipo => { setAvisoRelacion(''); setRelacion({ topicId: topic.id!, tipo }); } : undefined })}
                 </div> : null}
               </li>;
             })}</ol> : <p className="fmr-paso-vacio">Todavía no hay temas en esta unidad.</p>}
