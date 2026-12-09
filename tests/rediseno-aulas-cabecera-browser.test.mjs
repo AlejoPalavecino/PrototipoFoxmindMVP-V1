@@ -8,7 +8,7 @@ import { classroom } from './p6-integration-helpers.mjs';
 
 const desborda = page => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 
-test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anterior en su isla', { timeout: 300000 }, async t => {
+test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el tema anterior', { timeout: 300000 }, async t => {
   await withP4IntegrationRuntime(async runtime => {
     const browser = await chromium.launch({ headless: true });
     try {
@@ -28,7 +28,8 @@ test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anteri
         assert.equal(await page.locator('main').count(), 1, 'un solo <main>');
         assert.equal(await page.locator('#aula-principal').count(), 1);
         assert.equal(await page.locator('.fm-navbar-private').count(), 0, 'sin el menú anterior');
-        assert.equal(await page.locator('#foxmind-product #classroom-main').count(), 1, 'el contenido anterior va en su isla');
+        // 7e: el aula ya no tiene isla con el tema anterior.
+        assert.equal(await page.locator('#foxmind-product, #classroom-main, .fmr-aula-isla').count(), 0, 'sin la isla del tema anterior');
         const aula = page.getByRole('navigation', { name: 'Tus aulas' }).getByRole('link', { name: /Aula con cabecera/ });
         assert.equal(await aula.getAttribute('aria-current'), 'page', 'el menú marca el aula abierta');
         // Las entregas por corregir llegan con el resumen de actividades: hasta entonces se ve «—», como antes.
@@ -62,7 +63,7 @@ test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anteri
         const activities = page.getByRole('region', { name: 'Actividades del aula', exact: true });
         await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
         await page.getByRole('dialog', { name: 'Nueva actividad', exact: true }).getByRole('button', { name: /^Crear a mano/ }).click();
-        // 7a.3b: el editor se dibuja fuera de la isla; la sección de Actividades queda en modo de foco, vacía.
+        // El editor ocupa el lugar de Actividades, en modo de foco.
         await page.getByRole('region', { name: 'Editar actividad', exact: true }).waitFor();
         assert.equal(await page.locator('[data-activity-focus]').count(), 1);
         for (const zona of ['.fmr-nav', '.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);

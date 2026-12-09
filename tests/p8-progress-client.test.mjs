@@ -21,7 +21,7 @@ test('progress client reads self/class and explicit teacher member paths with no
 });
 test('progress extends existing shell, captures member identity separately and clears stale data on refresh failure', async () => {
   const source = flat(await readFile(new URL('../apps/web/src/features/grading/progress/Progress.tsx', import.meta.url), 'utf8'));
-  const shell = flat(await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', import.meta.url), 'utf8'));
+  const shell = flat(await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/Aula.tsx', import.meta.url), 'utf8'));
   const dialogs = await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/ClassroomDialogs.tsx', import.meta.url), 'utf8');
   for (const label of ['Cumplimiento de entregas', 'Rendimiento académico', 'Avance del plan', 'Reintentar progreso']) assert.ok(source.includes(label));
   assert.match(source, /setLoading\(true\); setData\(null\); setError\(''\)/);

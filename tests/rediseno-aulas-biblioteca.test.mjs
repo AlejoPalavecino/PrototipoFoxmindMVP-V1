@@ -211,10 +211,9 @@ test('relacionar: un conflicto de revisión se explica y no se da por guardado',
   } finally { view.close(); }
 });
 
-test('la biblioteca nueva va fuera de la isla, subir sigue con el diálogo anterior y su hoja cumple las reglas de la capa', () => {
-  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
-  const fuera = aulaFuente.indexOf('{bibliotecaDelAula}'), isla = aulaFuente.indexOf('<IslaAnterior clase=');
-  assert.ok(fuera > 0 && fuera < isla);
+test('la biblioteca nueva usa la capa del rediseño, subir abre el diálogo nuevo y su hoja cumple las reglas de la capa', () => {
+  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
+  assert.ok(aulaFuente.indexOf('{bibliotecaDelAula}') > 0 && !aulaFuente.includes('IslaAnterior'));
   assert.match(aulaFuente, /<BibliotecaRediseno\b/);
   assert.match(aulaFuente, /upload\?\.tab === tab && teacher && !room\.archived \? \(\s*<Library[\s\S]*?presentation="upload"/);
   assert.match(aulaFuente, /onUpload=\{teacher && !room\.archived \? \(\) => setUpload\(\{ tab: 'library', context: null \}\)/);

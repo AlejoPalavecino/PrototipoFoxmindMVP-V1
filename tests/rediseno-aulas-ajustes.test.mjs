@@ -55,7 +55,7 @@ test('el ciclo lectivo es de sólo lectura y archivar o reactivar pide confirmac
 });
 
 test('la vista pasa código e invitaciones a Ajustes y ya no los dibuja en Estudiantes', () => {
-  const vista = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
+  const vista = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
   assert.match(vista, /acceso=\{accesoDelAula\}/);
   assert.equal(vista.match(/\{accesoDelAula\}/g)?.length, 1, 'el acceso sólo se monta dentro de Ajustes');
   assert.match(vista, /tab === 'settings'/);

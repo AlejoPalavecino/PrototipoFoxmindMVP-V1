@@ -63,3 +63,16 @@
   .fmr .fmr-bib-fila { flex-wrap: wrap; }
   .fmr .fmr-bib-fila-acc { flex-basis: 100%; max-width: none; }
 }
+
+/* Subir un material (corte 7, 7e): elegir entre un archivo o un apunte, ya fuera de la isla del tema anterior. */
+.fmr .fmr-material-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+.fmr .fmr-material-tipo legend { margin: 0 0 8px; padding: 0; font-weight: 800; }
+.fmr .fmr-material-tipo label { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 14px; border-radius: var(--fmr-r-md);
+  background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); cursor: pointer; }
+.fmr .fmr-material-tipo input { position: absolute; opacity: 0; pointer-events: none; }
+.fmr .fmr-material-tipo label > svg { flex: none; width: 22px; height: 22px; }
+.fmr .fmr-material-tipo label > span { display: grid; gap: 2px; }
+.fmr .fmr-material-tipo small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-material-tipo label:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-material-tipo label:has(input:focus-visible) { box-shadow: var(--fmr-foco); }
+@media (max-width: 520px) { .fmr .fmr-material-tipo { grid-template-columns: 1fr; } }

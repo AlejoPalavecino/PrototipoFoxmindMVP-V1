@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
 import { CabeceraAula, PestanasAula } from '../../../features/classrooms/index.ts';
@@ -26,21 +26,4 @@ export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef
     {notice ? <p className="fmr-aula-aviso" data-tipo="success" role="status">{notice}</p> : null}
     <PestanasAula teacher={room.role === 'teacher'} selected={tab} onSelect={onSelect} tabsRef={tabsRef} />
   </>;
-}
-
-/**
- * Isla del tema anterior para el contenido de cada pestaña, hasta su parte. Reproduce los ancestros que esperan sus hojas
- * (más de mil reglas cuelgan de #foxmind-product y de #classroom-main), sin su menú ni un segundo <main>.
- */
-export function IslaAnterior({ clase, children }: { clase: string; children: ReactNode }) {
-  return <div id="foxmind-product" className="fm3d-theme fmr-aula-isla"><div className={clase}><div id="classroom-main" className="p5-main">{children}</div></div></div>;
-}
-
-/**
- * Lugar del editor de actividades con el rediseño (corte 7, 7a.3b), fuera de la isla del tema anterior: la isla cuelga
- * más de mil reglas de #foxmind-product. Actividades dibuja ahí el editor, «Nueva actividad», la lista y la vista de cada actividad con un portal (7b).
- */
-export function useLugarEditor() {
-  const [lugar, setLugar] = useState<HTMLDivElement | null>(null);
-  return { lugar, setLugar };
 }

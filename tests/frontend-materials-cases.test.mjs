@@ -83,7 +83,7 @@ test('independent reader reuses an injected material collection without catalog 
   const view = hookView(MaterialReaderWorkspace, { api: operationPorts(), room, materials: [material], targetMaterialId: 'material', active: true });
   try {
     await view.flush();
-    const reader = descendants(view.tree, node => node.type?.name === 'MaterialReader')[0];
+    const reader = descendants(view.tree, node => node.type?.name === 'LectorMaterial')[0];
     assert.equal(reader.props.material, material);
   } finally { view.close(); }
 });

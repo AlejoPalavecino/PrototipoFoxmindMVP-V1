@@ -288,10 +288,10 @@ test('con la lectura real: pide materiales y actividades sólo con GET, abre el 
 });
 
 test('el aula con el rediseño usa el recorrido y su hoja cumple las reglas de la capa', () => {
-  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
+  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
   // El plan nuevo va fuera de la isla del tema anterior: las reglas de #classroom-main le pisaban colores y botones.
-  const fuera = aulaFuente.indexOf('{planDelAula}'), isla = aulaFuente.indexOf('<IslaAnterior clase=');
-  assert.ok(fuera > 0 && fuera < isla);
+  // 7e: la isla se retiró del todo.
+  assert.ok(aulaFuente.indexOf('{planDelAula}') > 0 && !aulaFuente.includes('IslaAnterior'));
   assert.equal(aulaFuente.split('{planDelAula}').length, 2, 'el plan se dibuja una sola vez');
   assert.match(aulaFuente, /<PlanRecorrido\b/);
   const hoja = fs.readFileSync('apps/web/src/features/curriculum/styles/rediseno/plan.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

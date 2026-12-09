@@ -166,10 +166,10 @@ test('fijar, responder a una respuesta y un error del servidor que pide actualiz
 });
 
 test('el aula monta el muro nuevo fuera de la isla y la hoja respeta la capa del rediseño', () => {
-  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
+  const aulaFuente = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
   assert.match(aulaFuente, /<MuroRediseno api=\{api\} room=\{room\} reload=\{load\} active=\{tab === 'wall'\}/);
   assert.doesNotMatch(aulaFuente, /<Wall\b/, 'el muro anterior ya no se monta en el aula');
-  assert.ok(aulaFuente.indexOf('{muroDelAula}') < aulaFuente.indexOf('<IslaAnterior'), 'va fuera de la isla');
+  assert.ok(aulaFuente.indexOf('{muroDelAula}') > 0 && !aulaFuente.includes('IslaAnterior'), 'el aula ya no tiene isla (7e)');
   const hoja = fs.readFileSync('apps/web/src/features/communication/styles/rediseno/muro.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const selectores = [...hoja.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map(m => m[2].trim()).filter(Boolean);
   assert.ok(selectores.length > 20);

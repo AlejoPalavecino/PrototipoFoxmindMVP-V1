@@ -67,12 +67,12 @@ test('new contextual creation asks before replacing a retained editor',async()=>
     assert.equal(editorId(),'a');
     const context={unitId:'unit',topicIds:['food']};
     view.update({creationContext:context}); await view.flush();
-    assert.ok(find(n=>n.type?.name==='Dialog'&&n.props.title==='Preparar otra actividad'));
+    assert.ok(find(n=>n.type?.name==='Dialogo'&&n.props.titulo==='Preparar otra actividad'));
     assert.equal(editorId(),'a');
     find(n=>n.type==='button'&&n.props.children==='Volver a la actividad abierta').props.onClick();
     await view.flush();
     assert.equal(editorId(),'a');
-    assert.equal(find(n=>n.type?.name==='Dialog'&&n.props.title==='Preparar otra actividad'),undefined);
+    assert.equal(find(n=>n.type?.name==='Dialogo'&&n.props.titulo==='Preparar otra actividad'),undefined);
     view.update({creationContext:structuredClone(context)}); await view.flush();
     find(n=>n.type==='button'&&n.props.children==='Descartar cambios locales y continuar').props.onClick();
     await view.flush();
@@ -87,18 +87,18 @@ test('new contextual creation asks before replacing a retained editor',async()=>
 });
 
 test('equivalent home destinations retain identity while unrelated classroom resources rerender',async()=>{
- const {ClassroomView}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx'),target={kind:'activity',classroomId:room.id,activityId:'activity',mode:'respond'};
- const view=controlledView(ClassroomView,{api:{call:async path=>path===`/${room.id}`?room:[]},id:room.id,initialCode:null,onExit(){},homeTarget:target,rediseno});
+ const {Aula}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/Aula.tsx'),target={kind:'activity',classroomId:room.id,activityId:'activity',mode:'respond'};
+ const view=controlledView(Aula,{api:{call:async path=>path===`/${room.id}`?room:[]},id:room.id,initialCode:null,onExit(){},homeTarget:target,rediseno});
  try{await view.flush();const current=()=>descendants(view.tree,n=>n.type?.name==='Activities')[0].props.target;const first=current();view.update({homeTarget:{...target}});await view.flush();assert.equal(current(),first);}finally{view.close();}
 });
 test('late student follow-up does not open over a different classroom section',async()=>{
   let resolve;const response=new Promise(done=>{resolve=done;});
-  const {ClassroomView}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx');
-  const view=hookView(ClassroomView,{api:{call:async path=>path==='/room'?room:path==='/room/members/s'?response:[]},id:'room',initialCode:null,onExit(){},rediseno});
+  const {Aula}=loadTsModule('apps/web/src/application/workflows/classroom-workspace/Aula.tsx');
+  const view=hookView(Aula,{api:{call:async path=>path==='/room'?room:path==='/room/members/s'?response:[]},id:'room',initialCode:null,onExit(){},rediseno});
   try{await view.flush();const nav=()=>descendants(view.tree,n=>n.type?.name==='EncabezadoAula')[0];nav().props.onSelect('progress');await view.flush();descendants(view.tree,n=>n.type?.name==='Progress')[0].props.onOpenStudent('s');await view.flush();nav().props.onSelect('plan');await view.flush();resolve({firstName:'Alumno',lastName:'Sintético',attempts:[]});await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='ClassroomDialogs')[0].props.summary,null);}finally{view.close();}
 });
 test('new upload context cannot silently reset a file metadata draft',async()=>{
   const {Library}=loadTsModule('apps/web/src/features/materials/catalog/Library.tsx');
   const view=libraryFixtureView(Library,{room,api:{call:async()=>[],uploadClassroom:async()=>({id:'f',name:'guia.pdf',ready:true})},reload:async()=>{},uploadContext:{unitId:'unit',topicIds:['cell']}});
-  try{await view.flush();descendants(view.tree,n=>n.type==='input'&&n.props.type==='file')[0].props.onChange({target:{files:[{name:'guia.pdf'}],value:''}});await view.flush();const form=()=>descendants(view.tree,n=>n.type?.name==='MaterialForm')[0];const key=form().key;view.update({uploadContext:{unitId:'unit',topicIds:['food']}});await view.flush();assert.equal(form().key,key,'metadata form remains mounted with its local title');assert.ok(descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Cambiar el destino del material').length);}finally{view.close();}
+  try{await view.flush();descendants(view.tree,n=>n.type==='input'&&n.props.type==='file')[0].props.onChange({target:{files:[{name:'guia.pdf'}],value:''}});await view.flush();const form=()=>descendants(view.tree,n=>n.type?.name==='MaterialForm')[0];const key=form().key;view.update({uploadContext:{unitId:'unit',topicIds:['food']}});await view.flush();assert.equal(form().key,key,'metadata form remains mounted with its local title');assert.ok(descendants(view.tree,n=>n.type?.name==='Dialogo'&&n.props.titulo==='Cambiar el destino del material').length);}finally{view.close();}
 });

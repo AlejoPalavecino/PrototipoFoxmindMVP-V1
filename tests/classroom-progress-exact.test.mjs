@@ -96,11 +96,13 @@ test('individual journey opens latest review directly and returns to progress wi
   const view = hookView(StudentRecord, gradingFixtureProps('StudentRecord', { api: {}, classroomId: 'room', summary, onBack: () => calls.push('back'), onOpenActivity: (...args) => calls.push(args) }));
   await view.flush();
   try {
-    const dialog = descendants(view.tree, node => node.type?.name === 'Dialog')[0];
-    assert.equal(dialog.props.title, 'El recorrido de Ana Prueba');
+    const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
+    assert.equal(dialog.props.titulo, 'El recorrido de Ana Prueba');
     const progress = descendants(view.tree, node => node.type?.name === 'Progress')[0];
     progress.props.onReview('activity', 'latest');
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Volver al progreso')[0].props.onClick();
+    // 7e: «Volver al progreso» va en el pie del diálogo del rediseño.
+    assert.equal(text(dialog.props.pie), 'Volver al progreso');
+    dialog.props.pie.props.onClick();
     assert.deepEqual(calls, [['activity', 'latest'], 'back']);
   } finally { view.close(); }
 });

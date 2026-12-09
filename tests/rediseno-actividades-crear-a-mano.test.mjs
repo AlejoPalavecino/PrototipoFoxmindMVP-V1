@@ -66,16 +66,14 @@ test('la vista previa muestra lo del grupo y, aparte, la clave docente', () => {
   assert.match(text(clave), /Verdadero.*Correcta/);
 });
 
-test('el editor se dibuja fuera de la isla del tema anterior y con su hoja del rediseño', () => {
-  const workspace = readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
-  const lugar = workspace.indexOf('className="fmr-actividad-lugar"'), isla = workspace.indexOf('<IslaAnterior');
-  assert.ok(lugar > 0 && lugar < isla, 'el lugar del editor está antes y fuera de la isla');
-  // 7b: la lista y la vista también se dibujan afuera, así que la sección de Actividades siempre cede su lugar.
-  assert.match(workspace, /editorHost=\{editor\.lugar\}/);
-  assert.match(workspace, /data-fuera=\{tab === 'activities' \? 'actividades' : undefined\}/);
+test('el editor se dibuja en el lugar de Actividades, sin isla ni portal, y con su hoja del rediseño', () => {
+  const workspace = readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
+  // 7e: sin la isla del tema anterior, Actividades se dibuja directamente en su lugar y ya no necesita un portal.
+  assert.ok(workspace.indexOf('className="fmr-actividad-lugar"') > 0 && !workspace.includes('IslaAnterior'));
+  assert.doesNotMatch(workspace, /editorHost|data-fuera/);
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
-  assert.match(activities, /createPortal\(node, editorHost\)/);
-  assert.match(activities, /\{editing \? inHost\(/);
+  assert.doesNotMatch(activities, /createPortal|inHost|editorHost/);
+  assert.match(activities, /\{editing \? \(\s*<ActivityAuthoring\b/);
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /activity-authoring\/styles\/rediseno\/crear\.css/);
   const css = readFileSync('apps/web/src/features/activity-authoring/styles/rediseno/crear.css', 'utf8');
   for (const clase of ['.fmr-crear', '.fmr-tramo', '.fmr-na-caminos', '.fmr-crear-pie']) assert.ok(css.includes(clase), clase);

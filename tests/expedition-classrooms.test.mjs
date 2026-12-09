@@ -45,10 +45,5 @@ test('asistente: la hoja Expedición está en la cascada, anclada, y el tilde de
   assert.match(css, /\.class-cover-option:has\(input:checked\) svg \{[^}]*position: absolute/);
 });
 
-test('interior del aula: la hoja está en la cascada y suma #classroom-main al anclaje para ganarle a las hojas del aula', () => {
-  const css = sheet('expedition-room.css');
-  assertAnchored(css);
-  for (const selector of selectorsOf(css)) assert.match(selector, /^#foxmind-product#foxmind-product\.fm3d-theme #classroom-main /, selector);
-});
-
+// El interior del aula se retiró en 7e junto con la isla: lo cubre rediseno-actividades-isla.
 // La cabecera del aula pasó al rediseño (5c.1); sus reglas están en rediseno-aulas-cabecera (5c.3).

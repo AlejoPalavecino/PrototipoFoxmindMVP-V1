@@ -1,5 +1,4 @@
 'use client';
-import surface from '../../shell/styles/classrooms-surface.module.css';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Draft, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
@@ -7,7 +6,7 @@ import type { NotificationTarget } from '../../../../../../src/core/contracts/no
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import {
-  classroomExperienceStyles as experience, createClassroomCollectionOperations, useClassroomCollection,
+  createClassroomCollectionOperations, useClassroomCollection,
   createEnrollmentOperations, useClassroomEnrollment,
 } from '../../../features/classrooms/index.ts';
 import { createTeacherSupportClient } from '../../transport/teacher-support-client.ts';
@@ -18,9 +17,9 @@ import { EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
 const Wizard = lazy(() =>
   import('../classroom-creation/ClassroomWizard.tsx').then((module) => ({ default: module.Wizard })),
 );
-const ClassroomView = lazy(() =>
-  import('../classroom-workspace/ClassroomWorkspace.tsx').then((module) => ({
-    default: module.ClassroomView,
+const Aula = lazy(() =>
+  import('../classroom-workspace/Aula.tsx').then((module) => ({
+    default: module.Aula,
   })),
 );
 
@@ -224,7 +223,7 @@ export function ClassroomsApp({
     borrado={{ borrador: deletingDraft, error: deleteError, onConfirm: confirmarBorrado, onCancel: () => setDeletingDraft(null) }} />;
   const vista = classroomId ? (
     <Suspense fallback={<EstadoCarga texto="Estamos abriendo tu aula" />}>
-      <ClassroomView
+      <Aula
         key={classroomId}
         api={api}
         id={classroomId}
@@ -245,7 +244,6 @@ export function ClassroomsApp({
         initialCode={sharedCode}
         wallTarget={wallTarget?.classroomId === classroomId ? wallTarget : null}
         homeTarget={homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId === classroomId ? homeTarget : null}
-        rediseno={{ isla: `p5-app fm3-classrooms ${surface.scope} ${experience.application} classroom-interior-reference` }}
       />
     </Suspense>
   ) : null;

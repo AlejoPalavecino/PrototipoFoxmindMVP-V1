@@ -30,13 +30,13 @@
       "lineLength": 237
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
-      "fileLines": 634
+      "fileLines": 624
     },
     "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx": {
       "lineLength": 268
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 594,
+      "fileLines": 592,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {
@@ -50,9 +50,9 @@
       "fileLines": 618,
       "useState": 11
     },
-    "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
+    "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
       "lineLength": 200,
-      "fileLines": 505,
+      "fileLines": 500,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -202,7 +202,7 @@
       "fileLines": 686
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
-      "lineLength": 291
+      "lineLength": 221
     },
     "apps/web/src/features/grading/results/PublishedResult.tsx": {
       "lineLength": 238

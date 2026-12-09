@@ -120,3 +120,13 @@
 .fmr .fmr-prog strong > small, .fmr .fmr-prog b > small, .fmr .fmr-prog dd > small { display: inline; margin-left: 2px; color: var(--fmr-txt-3); font-size: 0.6em; }
 /* El encabezado de las devoluciones no envuelve título y texto en un bloque: van uno debajo del otro. */
 .fmr .fmr-prog-devoluciones > header { flex-direction: column; gap: 4px; }
+
+/* Registro de un estudiante desde Historial o Progreso (corte 7, 7e), ya fuera de la isla del tema anterior. */
+.fmr .fmr-prog-reg { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.fmr .fmr-prog-reg-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.fmr .fmr-prog-reg-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
+.fmr .fmr-prog-reg-tarjeta :is(p, small) { margin: 0; color: var(--fmr-txt-2); }
+.fmr .fmr-prog-reg-datos { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 4px 0; }
+.fmr .fmr-prog-reg-datos div { display: flex; flex-direction: column-reverse; }
+.fmr .fmr-prog-reg-datos dt { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-reg-datos dd { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 800; }

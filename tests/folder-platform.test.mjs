@@ -88,10 +88,10 @@ test('login client preserves raw credentials and fresh CSRF binding through sess
   assert.deepEqual(JSON.parse(seen[2].init.body), fields);
 });
 
-test('ClassroomView SSR retains exit/loading state without inventing server classroom data', () => {
-  const { ClassroomView } = component("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
+test('Aula SSR retains exit/loading state without inventing server classroom data', () => {
+  const { Aula } = component("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
   let calls = 0;
-  const html = render(ClassroomView, { id: 'not-loaded', initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' }, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
+  const html = render(Aula, { id: 'not-loaded', initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' }, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
   assert.equal(calls, 0);
   assert.match(html, /role="status"/);
   assert.match(html, /Estamos abriendo tu aula/);
@@ -100,7 +100,7 @@ test('ClassroomView SSR retains exit/loading state without inventing server clas
   assert.doesNotMatch(html, /Invitar estudiante|Configuración|Historial/);
 });
 
-test('ClassroomView retains the complete navigation definition and teacher-only tab guards', () => {
+test('Aula retains the complete navigation definition and teacher-only tab guards', () => {
   const {classroomSections}=loadTsModule("apps/web/src/features/classrooms/workspace/ClassroomNavigation.tsx");
   assert.deepEqual(classroomSections(true).map(item=>item.key),['plan','wall','library','activities','progress','members','history','settings']);
   const student=classroomSections(false);
@@ -108,5 +108,5 @@ test('ClassroomView retains the complete navigation definition and teacher-only 
   assert.ok(!student.some(item=>item.key==='history'||item.key==='settings'));
   assert.equal(student.find(item=>item.key==='members').label,'Compañeros');
   assert.equal(student.find(item=>item.key==='progress').label,'Mi progreso');
-  assert.match(read("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx"),/teacher && tab === 'settings'|tab === 'settings' && teacher/);
+  assert.match(read("apps/web/src/application/workflows/classroom-workspace/Aula.tsx"),/teacher && tab === 'settings'|tab === 'settings' && teacher/);
 });

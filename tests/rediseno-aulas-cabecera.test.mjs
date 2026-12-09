@@ -150,24 +150,22 @@ test('los avisos del aula: archivada, éxito y error con «Actualizar aula»; si
     assert.doesNotMatch(marcadoSinDatos, /Secciones del aula/);
 });
 
-test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tema anterior en una isla', () => {
+test('el aula usa el menú nuevo y, desde 7e, ya no conserva la isla del tema anterior', () => {
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), true);
   const app = fs.readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'utf8');
   assert.match(app, /return <ArmazonRediseno[^>]*aulaActual=\{classroomId \?\? undefined\} principalId="aula-principal"/);
   assert.match(app, /<main id="aula-principal" className="fmr-aula-principal"/);
-  const aula = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
+  const aula = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
   assert.match(aula, /if \(!room\) return <AulaSinDatos /);
   // Desde la 5c.3 el aula sólo existe con el rediseño: sin la cabecera, las pestañas ni las migas anteriores.
-  assert.match(aula, /rediseno: \{ isla: string \};/);
-  assert.doesNotMatch(aula, /<ClassroomHeader|<ClassroomNavigation|brujula-breadcrumb/);
-  assert.match(aula, /<IslaAnterior clase=\{rediseno\.isla\}>/);
-  const isla = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx', 'utf8');
-  // Más de mil reglas del tema anterior cuelgan de #foxmind-product y de #classroom-main: la isla los reproduce, sin un segundo <main>.
-  assert.match(isla, /<div id="foxmind-product" className="fm3d-theme fmr-aula-isla"><div className=\{clase\}><div id="classroom-main" className="p5-main">/);
-  assert.doesNotMatch(isla.replace(/\/\*[\s\S]*?\*\//g, ''), /<main/, 'la isla no abre otro <main>');
-  assert.match(isla, /<CabeceraAula /);
-  assert.match(isla, /<PestanasAula /);
+  assert.doesNotMatch(aula, /<ClassroomHeader|<ClassroomNavigation|brujula-breadcrumb|IslaAnterior|rediseno: \{/);
+  const piezas = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx', 'utf8');
+  // 7e: sin la isla ya no se reproducen #foxmind-product ni #classroom-main dentro del aula.
+  assert.doesNotMatch(piezas, /IslaAnterior|foxmind-product|classroom-main|fmr-aula-isla/);
+  assert.doesNotMatch(piezas.replace(/\/\*[\s\S]*?\*\//g, ''), /<main/);
+  assert.match(piezas, /<CabeceraAula /);
+  assert.match(piezas, /<PestanasAula /);
   const estilos = fs.readFileSync('apps/web/src/features/classrooms/styles/rediseno/aula.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const regla of estilos.split('}').map(parte => parte.split('{').at(-2) ?? '').map(s => s.trim()).filter(s => s && !s.startsWith('@')))
     for (const selector of regla.split(',')) assert.match(selector.trim(), /^\.fmr /, `regla fuera de la capa: ${selector}`);
@@ -177,8 +175,8 @@ test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tem
 
 test('los estilos de la cabecera, las pestañas y las migas anteriores salieron de la cascada (5c.3c)', async () => {
   const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
-  const hojas = [...appStylesheets(), 'apps/web/src/features/classrooms/styles/classroom-experience.module.css',
-    'apps/web/src/application/workflows/activity-session/activity-session.module.css'];
+  // activity-session.module.css se retiró en 7e junto con la isla.
+  const hojas = [...appStylesheets(), 'apps/web/src/features/classrooms/styles/classroom-experience.module.css'];
   const retiradas = /\.(class-mast(?:-art|-text)?|bb-class|parity-room-(?:header|identification|identity|miniature|pending|primary-action|quick-links|breadcrumb|navigation)|brujula-breadcrumb|classroom-back|(?:brujula-)?class-tabs|classroom-section-navigation)(?![\w-])/;
   for (const hoja of hojas) {
     const css = fs.readFileSync(hoja, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

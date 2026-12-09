@@ -3,10 +3,8 @@ import { useState, useEffect, useEffectEvent, useMemo, useRef, type SetStateActi
 import { ApiError, type ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import { type AcademicTarget, type NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import { type Detail, type Invitation, type Member } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { classroomExperienceStyles as experience } from '../../../features/classrooms/index.ts';
-import { AulaSinDatos, EncabezadoAula, IslaAnterior, useLugarEditor } from './aula-rediseno.tsx';
+import { AulaSinDatos, EncabezadoAula } from './aula-rediseno.tsx';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
 import { PlanRecorrido } from './ClassroomPlan.tsx';
@@ -34,7 +32,7 @@ import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 
-export function ClassroomView({
+export function Aula({
   api, supportClient, id,
   onExit, onMembershipEnded,
   initialCode,
@@ -42,7 +40,6 @@ export function ClassroomView({
   requestedStudent, onStudentChange, requestedActivity, onActivityChange,
   wallTarget, homeTarget,
   onWallChanged,
-  rediseno,
 }: {
   api: ClassroomClient;
   supportClient?: TeacherSupportReader;
@@ -57,8 +54,6 @@ export function ClassroomView({
   wallTarget?: NotificationTarget | null;
   homeTarget?: HomeTarget | null;
   onWallChanged?: () => void;
-  /** Cabecera y pestañas del rediseño (5c.1); lo de cada pestaña va en la isla del tema anterior, con estas clases, hasta su parte. */
-  rediseno: { isla: string };
 }) {
   const materialsApi = useMemo(() => createMaterialsApi(api), [api]);
   const progressOperations = useMemo(() => createGradingProgressApi(api, id), [api, id]);
@@ -75,7 +70,7 @@ export function ClassroomView({
   const [actionStates, setActionStates] = useState<Record<string, { error: string; busy: boolean }>>({});
   const { error = '', busy = false } = actionStates[tab] ?? {};
   const invitationAction = actionStates.invitations ?? { error: '', busy: false };
-  const [notice, setRoomNotice] = useState(''), editor = useLugarEditor();
+  const [notice, setRoomNotice] = useState('');
   const navigation = useRef({ id, tab });
   if (navigation.current.id !== id || navigation.current.tab !== tab) navigation.current = { id, tab };
   const currentNavigation = navigation.current;
@@ -153,7 +148,7 @@ export function ClassroomView({
   }, [activeHomeTarget]);
   const [selectedTopic, setSelectedTopic] = useState<{ roomId: string; id: string } | null>(null);
   const [creationContext, setCreationContext] = useState<ClassroomCreationContext | null>(null);
-  // Subir con el diálogo de siempre, dentro de la isla: desde un tema del plan (con su destino) o desde la biblioteca nueva
+  // Subir con el diálogo del rediseño: desde un tema del plan (con su destino) o desde la biblioteca nueva
   // (5d.2), que también puede pedir Inicio.
   const [upload, setUpload] = useState<{ tab: 'plan' | 'library'; context: ClassroomCreationContext | null } | null>(null);
   const [visited, setVisited] = useState({ roomId: id, tabs: [tab] });
@@ -258,16 +253,6 @@ export function ClassroomView({
     setSettingsConflict,
     setActionStates,
   });
-  const tabLabels: Record<string, string> = {
-    members: teacher ? 'Estudiantes' : 'Compañeros',
-    history: 'Historial',
-    plan: 'Plan',
-    library: 'Biblioteca',
-    activities: 'Actividades',
-    progress: teacher ? 'Progreso' : 'Mi progreso',
-    wall: 'Muro',
-    settings: 'Ajustes',
-  };
   function openProgressActivity(activityId?: string, attemptId?: string) {
     setSummary(null);
     setPlanActivity(
@@ -278,7 +263,7 @@ export function ClassroomView({
     setTab('activities');
   }
   if (!room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
-  // El plan como recorrido (5c.2) es una pieza nueva: va fuera de la isla, donde no lo alcanzan las reglas de `#classroom-main`.
+  // El plan como recorrido (5c.2) es una pieza nueva.
   const planDelAula = retained('plan') ? (
     <div hidden={tab !== 'plan'} key={`${id}-plan`}>
       <PlanRecorrido
@@ -296,13 +281,13 @@ export function ClassroomView({
       />
     </div>
   ) : null;
-  // La biblioteca con el rediseño (5d.2), también fuera de la isla.
+  // La biblioteca con el rediseño (5d.2).
   const bibliotecaDelAula = retained('library') ? <div hidden={tab !== 'library'} key={`${id}-library`}>
     <BibliotecaRediseno api={materialsApi} room={room} reload={load} active={tab === 'library'}
       targetMaterialId={activeHomeTarget?.kind === 'material' ? activeHomeTarget.materialId : undefined}
       onUpload={teacher && !room.archived ? () => setUpload({ tab: 'library', context: null }) : undefined} />
   </div> : null;
-  // El muro con el rediseño (5e.3), fuera de la isla; queda montado al cambiar de pestaña para no perder lo escrito.
+  // El muro con el rediseño (5e.3); queda montado al cambiar de pestaña para no perder lo escrito.
   const muroDelAula = retained('wall') ? <div hidden={tab !== 'wall'} key={`${id}-wall`}>
     <MuroRediseno api={api} room={room} reload={load} active={tab === 'wall'} target={destination && 'postId' in destination ? destination : null}
       onChanged={onWallChanged} openComposer={activeHomeTarget?.kind === 'publish-notice'} />
@@ -346,13 +331,13 @@ export function ClassroomView({
       await Promise.all([refreshRoster(), historyResource.reload(), load()]);
     },
   });
-  // Ajustes con el rediseño (5g), fuera de la isla: datos, corrección asistida, portada, código e invitaciones y estado.
+  // Ajustes con el rediseño (5g): datos, corrección asistida, portada, código e invitaciones y estado.
   const ajustesDelAula = teacher && tab === 'settings' ? <ClassroomSettings key={`${id}-settings`} api={api} id={id} room={room}
     settings={settings} setSettings={setSettings} settingsRevision={settingsRevision} setSettingsRevision={setSettingsRevision}
     settingsConflict={settingsConflict} setSettingsConflict={setSettingsConflict} reloadSettings={reloadSettings}
     isCurrentRoom={isCurrentRoom} busy={busy} load={load} action={action} setNotice={setNotice} setConfirm={setConfirm}
     acceso={accesoDelAula} onInvite={() => setInviting(true)} /> : null;
-  // Compañeros del estudiante e Historial del docente con el rediseño (5j), fuera de la isla. Los registros se abren en la isla.
+  // Compañeros del estudiante e Historial del docente con el rediseño (5j). Los registros se abren como página.
   const enGrupo = (tab === 'members' && !teacher) || tab === 'history';
   const grupoDelAula = enGrupo && !summary ? <GrupoRediseno key={`${id}-${tab}`} modo={tab === 'history' ? 'historial' : 'companeros'}
     aula={room.name} personas={tab === 'history' ? history : members} ocupado={busy}
@@ -363,7 +348,7 @@ export function ClassroomView({
       if (isCurrentRoom() && navigation.current === currentNavigation)
         setSummary({ ...result, email: persona.email, division: room.division, progress: true, studentId: persona.studentId! });
     }) : undefined} /> : null;
-  // Progreso del docente y «Mi progreso» del estudiante con el rediseño (5k), fuera de la isla.
+  // Progreso del docente y «Mi progreso» del estudiante con el rediseño (5k).
   // Con un registro abierto queda montado y oculto, como antes: al volver no se pide de nuevo.
   const progresoDelAula = tab === 'progress' ? <div hidden={!!summary}>
     <Progress
@@ -383,7 +368,7 @@ export function ClassroomView({
       }) : undefined}
     />
   </div> : null;
-  // Estudiantes del docente con el rediseño (5f.3), fuera de la isla: la tabla o la ficha como página.
+  // Estudiantes del docente con el rediseño (5f.3): la tabla o la ficha como página.
   const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
     room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
     progress={progressOperations} vuelta={supportRevision} fichaId={fichaId} abrirFicha={abrirFicha}
@@ -401,105 +386,91 @@ export function ClassroomView({
         onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()}
         onLeave={teacher ? undefined : pedirSalida} />
       {planDelAula}{bibliotecaDelAula}{muroDelAula}{estudiantesDelAula}{grupoDelAula}{progresoDelAula}{ajustesDelAula}
-      <div ref={editor.setLugar} className="fmr-actividad-lugar" hidden={tab !== 'activities'} />
-      {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
-      <IslaAnterior clase={rediseno.isla}>
-        <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
-          <section
-            data-classroom-tab={tab} data-fuera={tab === 'activities' ? 'actividades' : undefined}
-            className={`p5-surface ${tab === 'plan' || tab === 'library' || tab === 'wall' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
-            aria-labelledby="classroom-section-title"
-          >
-            <h2 id="classroom-section-title" className="classroom-section-title">
-              {tabLabels[tab]}
-            </h2>
-            <div hidden={!!summary}>
-              {error ? <Notice error>{error}</Notice> : null}
-              {tab === 'plan' && planMaterial?.roomId === id ? (
-                <Library
-                  api={materialsApi}
-                  room={room}
-                  reload={load}
-                  active
-                  presentation="reader"
-                  targetMaterialId={planMaterial.id}
-                  onReaderClose={() => setPlanMaterial(null)}
-                />
-              ) : null}
-              {upload?.tab === tab && teacher && !room.archived ? (
-                <Library
-                  api={materialsApi}
-                  room={room}
-                  reload={load}
-                  active
-                  presentation="upload"
-                  uploadContext={upload.context}
-                  onUploadClose={() => setUpload(null)}
-                />
-              ) : null}
-              {retained('activities') ? (
-                <div hidden={tab !== 'activities'} key={`${id}-activities`}>
-                  <Activities
-                    api={api}
-                    room={room}
-                    reload={load}
-                    active={tab === 'activities'} editorHost={editor.lugar} onActivityRoute={onActivityChange}
-                    activityRoute={onActivityChange ? (requestedActivity ?? null) : undefined}
-                    target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
-                    creationContext={creationContext}
-                    onCreationContextConsumed={() => setCreationContext(null)}
-                    openAuthoring={activeHomeTarget?.kind === 'create-activity'}
-                    submissionFilter={activeHomeTarget?.kind === 'submissions' ? 'unpublished' : undefined}
-                    onChanged={() => {
-                      void activitySummary.reload();
-                      onWallChanged?.();
-                    }}
-                  />
-                </div>
-              ) : null}
-            </div>
-            <ClassroomDialogs
+      {/* Corte 7, 7e: el aula ya no tiene la isla del tema anterior; todo lo de cada pestaña usa la capa .fmr. */}
+      <div hidden={!!summary}>
+        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+        {tab === 'plan' && planMaterial?.roomId === id ? (
+          <Library
+            api={materialsApi}
+            room={room}
+            reload={load}
+            active
+            presentation="reader"
+            targetMaterialId={planMaterial.id}
+            onReaderClose={() => setPlanMaterial(null)}
+          />
+        ) : null}
+        {upload?.tab === tab && teacher && !room.archived ? (
+          <Library
+            api={materialsApi}
+            room={room}
+            reload={load}
+            active
+            presentation="upload"
+            uploadContext={upload.context}
+            onUploadClose={() => setUpload(null)}
+          />
+        ) : null}
+        {retained('activities') ? (
+          <div className="fmr-actividad-lugar" hidden={tab !== 'activities'} key={`${id}-activities`}>
+            <Activities
               api={api}
-              id={id}
-              tab={tab}
-              inviting={inviting}
-              setInviting={setInviting}
-              onInvitationsChanged={invitationResource.reload}
-              actionStates={actionStates}
-              confirm={confirm}
-              setConfirm={setConfirm}
-              isCurrentRoom={isCurrentRoom}
-              summary={summary}
-              setSummary={setSummary}
-              action={action}
-              onOpenActivity={(activityId, attemptId) => {
-                setSummary(null);
-                setPlanActivity({
-                  kind: attemptId ? 'submission' : 'activity',
-                  classroomId: id,
-                  activityId,
-                  attemptId: attemptId ?? null,
-                });
-                setTab('activities');
+              room={room}
+              reload={load}
+              active={tab === 'activities'} onActivityRoute={onActivityChange}
+              activityRoute={onActivityChange ? (requestedActivity ?? null) : undefined}
+              target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
+              creationContext={creationContext}
+              onCreationContextConsumed={() => setCreationContext(null)}
+              openAuthoring={activeHomeTarget?.kind === 'create-activity'}
+              submissionFilter={activeHomeTarget?.kind === 'submissions' ? 'unpublished' : undefined}
+              onChanged={() => {
+                void activitySummary.reload();
+                onWallChanged?.();
               }}
-              onRemoveStudent={
-                summary && !room.archived && members.some(member => member.studentId === summary.studentId)
-                  ? () =>
-                      setConfirm({
-                        title: 'Dar de baja del aula',
-                        text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
-                        run: async () => {
-                          await api.call(`/${id}/members/${summary.studentId}/remove`, 'POST', {});
-                          await Promise.all([memberResource.reload(), historyResource.reload(), load()]);
-                          setSummary(null);
-                        },
-                      })
-                  : undefined
-              }
             />
-          </section>
-        </div>
-      </IslaAnterior>
+          </div>
+        ) : null}
+      </div>
+      <ClassroomDialogs
+        api={api}
+        id={id}
+        tab={tab}
+        inviting={inviting}
+        setInviting={setInviting}
+        onInvitationsChanged={invitationResource.reload}
+        actionStates={actionStates}
+        confirm={confirm}
+        setConfirm={setConfirm}
+        isCurrentRoom={isCurrentRoom}
+        summary={summary}
+        setSummary={setSummary}
+        action={action}
+        onOpenActivity={(activityId, attemptId) => {
+          setSummary(null);
+          setPlanActivity({
+            kind: attemptId ? 'submission' : 'activity',
+            classroomId: id,
+            activityId,
+            attemptId: attemptId ?? null,
+          });
+          setTab('activities');
+        }}
+        onRemoveStudent={
+          summary && !room.archived && members.some(member => member.studentId === summary.studentId)
+            ? () =>
+                setConfirm({
+                  title: 'Dar de baja del aula',
+                  text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
+                  run: async () => {
+                    await api.call(`/${id}/members/${summary.studentId}/remove`, 'POST', {});
+                    await Promise.all([memberResource.reload(), historyResource.reload(), load()]);
+                    setSummary(null);
+                  },
+                })
+            : undefined
+        }
+      />
     </>
   );
 }

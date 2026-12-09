@@ -1,10 +1,8 @@
 /* Crear y editar una actividad con el rediseño (corte 7, 7a.3b): diálogo «Nueva actividad», los dos pasos del editor
-   y su pie. El editor se dibuja fuera de la isla del tema anterior; las piezas que conservan su módulo de estilos
+   y su pie. El editor se dibuja en el lugar de Actividades del aula; las piezas que conservan su módulo de estilos
    (tipo, alcance, preguntas, rúbrica) sólo reciben aquí el marco y los controles genéricos. */
 
-/* Mientras el editor está abierto, la sección de Actividades del aula cede su lugar. */
-.fmr .fmr-aula-isla section[data-fuera="actividades"] { display: contents; }
-.fmr .fmr-aula-isla section[data-fuera="actividades"] > h2 { display: none; }
+/* El lugar de Actividades no ocupa espacio en las otras pestañas. */
 .fmr .fmr-actividad-lugar:empty { display: none; }
 
 /* Diálogo «Nueva actividad». */

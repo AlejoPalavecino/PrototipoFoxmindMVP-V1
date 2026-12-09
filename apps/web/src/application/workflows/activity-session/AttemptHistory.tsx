@@ -66,7 +66,6 @@ export function AttemptHistory({
   effectiveDeadlineAt,
   instructionsLocked,
   initialView,
-  enLugar,
 }: {
   api: ClassroomClient;
   room: Detail;
@@ -83,7 +82,6 @@ export function AttemptHistory({
   instructionsLocked?: boolean;
   initialView?: 'overview' | 'history';
   /** Dibuja la vista con el rediseño fuera de la isla del tema anterior (7b). */
-  enLugar?: (node: ReactNode) => ReactNode;
 }) {
   const teacher = room.role === 'teacher',
     path = `/${room.id}/activities/${activityId}`;
@@ -499,8 +497,8 @@ export function AttemptHistory({
     </section> : null;
   return (
     <>
-    {enLugar ? enLugar(vista) : vista}
-    {foco && enLugar ? enLugar(foco) : foco}
+    {vista}
+    {foco}
       {reopening ? (
         <Dialogo
           titulo="Confirmar nuevo intento"

@@ -16,8 +16,8 @@ for (const [kind, extra, component, expected] of [
   ['publish-notice', {}, 'MuroRediseno', { openComposer: true }],
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],
 ]) test(`D9 Home ${kind} opens the real contextual ${component} without automatic mutation`, async () => {
-  const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
-  const calls = [], view = hookView(ClassroomView, { id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
+  const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
+  const calls = [], view = hookView(Aula, { id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
     homeTarget: { kind, classroomId: id, ...extra },
     api: { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room : []; } } });
   try {

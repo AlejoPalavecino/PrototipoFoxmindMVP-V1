@@ -68,7 +68,7 @@ test('lector aislado abre ID real sobre Plan sin mostrar Biblioteca y cierra por
   const view=libraryFixtureView(Library,{room,api:{call:async()=>[material]},reload:async()=>{},targetMaterialId:'m',presentation:'reader',onReaderClose:()=>closed++});
   try {
     await view.flush();
-    assert.equal(view.tree.type.name,'MaterialReader');
+    assert.equal(view.tree.type.name,'LectorMaterial');
     assert.equal(view.tree.props.material.id,'m');
     assert.equal(descendants(view.tree,n=>n.type==='input'&&n.props.type==='search').length,0);
     view.tree.props.onClose(); await view.flush();
@@ -83,20 +83,20 @@ test('carga aislada conserva tema, protege descarte y publica antes de cerrar el
   const props={room,api:{call:async (...args)=>{if(args[1]==='POST')writes.push(args);return [];},uploadClassroom:async()=>({id:'f',name:'Guía.pdf',ready:true})},reload:async()=>{reloads++;},uploadContext:{unitId:'u',topicIds:['t']},presentation:'upload',onUploadClose:()=>closed++};
   const view=libraryFixtureView(Library,props);
   const form=()=>descendants(view.tree,n=>n.type?.name==='MaterialForm')[0];
-  const dialog=()=>descendants(view.tree,n=>n.type?.name==='Dialog')[0];
+  const dialog=()=>descendants(view.tree,n=>n.type?.name==='Dialogo')[0];
   try {
     await view.flush();
     assert.equal(descendants(view.tree,n=>n.type==='input'&&n.props.type==='search').length,0);
     assert.deepEqual(form().props.initial,{title:'',unitId:'u',topicId:'t'});
     descendants(view.tree,n=>n.type==='input'&&n.props.type==='file')[0].props.onChange({target:{files:[{name:'Guía.pdf'}],value:''}});await view.flush();
     dialog().props.onClose();await view.flush();
-    assert.equal(dialog().props.title,'Descartar el material sin publicar');assert.equal(closed,0);
+    assert.equal(dialog().props.titulo,'Descartar el material sin publicar');assert.equal(closed,0);
     descendants(view.tree,n=>n.type==='button'&&n.props.children==='Seguir editando')[0].props.onClick();await view.flush();
     const metadata={title:'Guía',unitId:'u',topicId:'t'};
     await form().props.onContinue(metadata);await view.flush();assert.equal(writes.length,0);
     await form().props.onSave(metadata);await view.flush();
     assert.equal(writes.length,1);assert.equal(writes[0][2].operation.topicId,'t');assert.equal(closed,1);assert.equal(reloads,1);
-    assert.equal(descendants(view.tree,n=>n.type?.name==='Dialog').length,0);
+    assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,0);
   } finally {view.close();}
 });
 

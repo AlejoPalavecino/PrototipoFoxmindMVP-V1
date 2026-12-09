@@ -4,7 +4,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { MaterialChange, MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
 import { type Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { type FileState, type Material } from '../../../../../../src/core/contracts/materials.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 import { createTextDocument } from '../../../../../shared-ui/text-document';
@@ -22,7 +22,7 @@ function fileFeedback(file: FileState, busy: boolean, onReview: () => void) {
     <div><strong>{file.name}</strong><p>{file.ready ? 'Archivo aprobado. Ya podés publicarlo.' : file.rejectionCode || file.validation === 'REJECTED' || ['ERROR', 'REJECTED'].includes(file.scan)
             ? 'El archivo no está aprobado. Elegí otro archivo o volvé a consultar la revisión.'
             : 'Archivo en revisión. Todavía no está disponible para publicar ni descargar.'}</p></div>
-    {!file.ready ? <button type="button" disabled={busy} onClick={onReview}>Consultar revisión del material</button> : null}
+    {!file.ready ? <button className={plano} type="button" disabled={busy} onClick={onReview}>Consultar revisión del material</button> : null}
   </div>;
 }
 export interface PublishingControls {
@@ -51,6 +51,8 @@ interface PublishingProps {
     onUploadClose?: () => void;
     children?: (controls: PublishingControls) => ReactNode;
 }
+const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
+
 export function MaterialPublishing({ api, room, reload, refresh, onPublished, onDeleted, openUpload, uploadContext, onUploadContextConsumed, active = true, presentation = 'library', onUploadClose, children }: PublishingProps) {
     const [uploadInitial, setUploadInitial] = useState<Metadata | undefined>();
     const [uploadExpanded, setUploadExpanded] = useState(Boolean(openUpload) || presentation === 'upload');
@@ -219,22 +221,22 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
         else
             discardUpload();
     };
-    const uploadDialog = writable && active && uploadExpanded ? <Dialog className={styles.dialog} title={uploadPublished ? 'Material publicado' : confirmDiscard ? 'Descartar el material sin publicar' : kind === 'TEXT' ? 'Escribir un apunte' : 'Subir archivo'} onClose={closeUpload}>
+    const uploadDialog = writable && active && uploadExpanded ? <Dialogo titulo={uploadPublished ? 'Material publicado' : confirmDiscard ? 'Descartar el material sin publicar' : kind === 'TEXT' ? 'Escribir un apunte' : 'Subir archivo'} onClose={closeUpload}>
       {uploadPublished ? <div className={styles.upload}>
         <p role="status">El material ya está publicado en el aula.</p>
-        {error ? <Notice error>{error}</Notice> : busy ? <p role="status">Actualizando el Plan…</p> : null}
-        <footer className="p5-form-footer"><button type="button" disabled={busy} onClick={discardUpload}>Cerrar</button>
-          <button type="button" disabled={busy} onClick={() => void run(async () => { await Promise.all([reload(), refresh?.()]); discardUpload(); })}>Actualizar Plan y cerrar</button></footer>
+        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : busy ? <p role="status">Actualizando el Plan…</p> : null}
+        <footer className="fmr-res-acciones"><button className={plano} type="button" disabled={busy} onClick={discardUpload}>Cerrar</button>
+          <button className={plano} type="button" disabled={busy} onClick={() => void run(async () => { await Promise.all([reload(), refresh?.()]); discardUpload(); })}>Actualizar Plan y cerrar</button></footer>
       </div> : confirmDiscard ? <div className={styles.upload}>
         <p>Los cambios de este formulario se perderán si salís. El material todavía no se publicó.</p>
-        <footer className="p5-form-footer">
-          <button type="button" autoFocus onClick={() => setConfirmDiscard(false)}>Seguir editando</button>
-          <button type="button" onClick={discardUpload}>Descartar material</button>
+        <footer className="fmr-res-acciones">
+          <button className={plano} type="button" autoFocus onClick={() => setConfirmDiscard(false)}>Seguir editando</button>
+          <button className={plano} type="button" onClick={discardUpload}>Descartar material</button>
         </footer>
       </div> : <div className={styles.upload}>
-      {error ? <Notice error>{error}</Notice> : null}
+      {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
       <ol className={styles.steps} aria-label="Pasos de carga"><li aria-current={uploadStep === 'details' ? 'step' : undefined}>{kind === 'TEXT' ? '1. Apunte y detalles' : '1. Archivo y detalles'}</li><li aria-current={uploadStep === 'organization' ? 'step' : undefined}>2. Organización</li></ol>
-      {uploadStep === 'details' ? <fieldset className="material-kind-choice" disabled={busy}><legend>¿Qué querés compartir?</legend>
+      {uploadStep === 'details' ? <fieldset className="fmr-material-tipo" disabled={busy}><legend>¿Qué querés compartir?</legend>
         {([['FILE', 'upload', 'Subir un archivo', 'PDF, Word, PowerPoint, imágenes, Excel o ZIP.'], ['TEXT', 'edit', 'Escribir un apunte', 'Un texto breve que tu grupo lee en la app.']] as const).map(([value, icon, label, detail]) =>
           <label key={value}><input type="radio" name="material-kind" value={value} checked={kind === value} onChange={() => { setKind(value); setError(''); }}/><FoxmindIcon name={icon}/><span><b>{label}</b><small>{detail}</small></span></label>)}
       </fieldset> : null}
@@ -291,11 +293,11 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
                 }
             })}/>
     </div>}
-    </Dialog> : null;
-    const contextDialog = active && pendingUploadContext ? <Dialog title="Cambiar el destino del material" onClose={() => { setPendingUploadContext(null); onUploadContextConsumed?.(); }}>
+    </Dialogo> : null;
+    const contextDialog = active && pendingUploadContext ? <Dialogo titulo="Cambiar el destino del material" onClose={() => { setPendingUploadContext(null); onUploadContextConsumed?.(); }}>
       <p>Ya tenés un material sin publicar. Podés volver al formulario y conservar sus datos. Si cambiás el destino, se descartan los datos que escribiste en el formulario.</p>
-      <button disabled={busy} onClick={() => { setPendingUploadContext(null); onUploadContextConsumed?.(); }}>Conservar el formulario abierto</button>
-      <button disabled={busy} onClick={() => {
+      <button className={plano} disabled={busy} onClick={() => { setPendingUploadContext(null); onUploadContextConsumed?.(); }}>Conservar el formulario abierto</button>
+      <button className={plano} disabled={busy} onClick={() => {
             const unit = room.units.find(item => item.id === pendingUploadContext.unitId);
             if (!unit?.id)
                 return;
@@ -308,24 +310,24 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
             setPendingUploadContext(null);
             onUploadContextConsumed?.();
         }}>Descartar datos locales y cambiar destino</button>
-    </Dialog> : null;
+    </Dialogo> : null;
     if (presentation === 'upload' && !active)
         return null;
     if (presentation === 'upload' && !writable)
-        return <Dialog title="No podés publicar material" onClose={discardUpload}><p>No podés publicar material en esta aula con tus permisos actuales.</p><button type="button" onClick={discardUpload}>Cerrar</button></Dialog>;
+        return <Dialogo titulo="No podés publicar material" onClose={discardUpload}><p>No podés publicar material en esta aula con tus permisos actuales.</p><button className={plano} type="button" onClick={discardUpload}>Cerrar</button></Dialogo>;
     return <>
     {children?.({ busy, error, notice, publishedFileId, showError: !uploadExpanded && !editing && !deleting,
             open: () => setUploadExpanded(true), edit: material => { setRevisionSource(undefined); setEditing(material); },
             remove: setDeleting, retry: () => run(async () => { await Promise.all([reload(), refresh?.()]); }),
         })}
     {uploadDialog}
-    {active && editing ? <Dialog className={styles.dialog} title="Editar material" onClose={() => !busy && setEditing(null)}>
+    {active && editing ? <Dialogo titulo="Editar material" onClose={() => !busy && setEditing(null)}>
       <div className={styles.upload}>
         {editing.contentKind === 'TEXT' && editing.linked ? <p>Si cambiás el contenido, las actividades que ya tienen respuestas conservan la versión anterior. La nueva versión estará disponible en Biblioteca.</p> : null}
         {revisionSource && !revisionSource.file.ready ? fileFeedback(revisionSource.file, busy, () => void run(async () => {
                 setRevisionSource({ ...revisionSource, file: await api.fileStatus(revisionSource.file.id) });
             })) : null}
-        {error ? <Notice error>{error}</Notice> : null}
+        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
         <MaterialForm api={api} key={editing.id} room={room} initial={editing} editing kind={editing.contentKind ?? 'FILE'} busy={busy} label="Guardar datos del material" onCancel={() => { setEditing(null); setError(''); }} onSave={metadata => run(async () => {
                 const onSaved = () => { setEditing(null); setRevisionSource(undefined); setNotice('Datos del material guardados.'); };
                 if (editing.contentKind === 'TEXT' && (metadata.title !== editing.title || metadata.body !== editing.body)) {
@@ -338,19 +340,19 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
                     await change({ action: 'edit', id: editing.id, ...metadata, contentKind: editing.contentKind ?? 'FILE' }, onSaved);
             })}/>
       </div>
-    </Dialog> : null}
+    </Dialogo> : null}
     {contextDialog}
-    {active && deleting ? <Dialog title="Eliminar material" onClose={() => !busy && setDeleting(null)}>
+    {active && deleting ? <Dialogo titulo="Eliminar material" onClose={() => !busy && setDeleting(null)}>
       <p>¿Eliminar «{deleting.title}»? Dejará de estar disponible. Solo se elimina si no está vinculado a actividades ni comparte su archivo. El espacio se libera cuando se confirme el borrado del archivo.</p>
-      {error ? <Notice error>{error}</Notice> : null}
-      <button disabled={busy} onClick={() => void run(async () => {
+      {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      <button className={plano} disabled={busy} onClick={() => void run(async () => {
                 await change({ action: 'delete', id: deleting.id, confirm: true }, () => {
                     setDeleting(null);
                     onDeleted?.(deleting.id);
                     setNotice('Material eliminado. El cupo se libera al confirmar el borrado del archivo.');
                 });
             })}>Confirmar eliminación del material</button>
-      <button disabled={busy} onClick={() => setDeleting(null)}>Cancelar</button>
-    </Dialog> : null}
+      <button className={plano} disabled={busy} onClick={() => setDeleting(null)}>Cancelar</button>
+    </Dialogo> : null}
   </>;
 }

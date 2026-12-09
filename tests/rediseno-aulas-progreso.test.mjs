@@ -6,16 +6,16 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 
-const aula = 'apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx';
+const aula = 'apps/web/src/application/workflows/classroom-workspace/Aula.tsx';
 const hoja = 'apps/web/src/features/grading/styles/rediseno/progreso.css';
 
-test('el aula dibuja Progreso fuera de la isla y lo conserva montado mientras hay un registro abierto', () => {
+test('el aula dibuja Progreso con el rediseño y lo conserva montado mientras hay un registro abierto', () => {
   const fuente = fs.readFileSync(aula, 'utf8');
   assert.match(fuente, /const progresoDelAula = tab === 'progress' \? <div hidden=\{!!summary\}>\n    <Progress\n/);
-  const isla = fuente.slice(fuente.indexOf('<IslaAnterior'));
-  assert.ok(fuente.indexOf('{progresoDelAula}') > 0 && fuente.indexOf('{progresoDelAula}') < fuente.indexOf('<IslaAnterior'));
-  assert.doesNotMatch(isla, /<Progress\b/, 'la isla ya no tiene Progreso');
-  assert.match(isla, /<Activities\b/, 'Actividades sigue en la isla hasta el corte 7');
+  assert.ok(fuente.indexOf('{progresoDelAula}') > 0);
+  // 7e: Actividades salió de la isla, y la isla se retiró.
+  assert.doesNotMatch(fuente, /IslaAnterior/);
+  assert.match(fuente, /<div className="fmr-actividad-lugar" hidden=\{tab !== 'activities'\}[^>]*>\s*<Activities\b/);
 });
 
 test('cada vista de Progreso lleva las clases de la capa nueva junto a las anteriores', () => {

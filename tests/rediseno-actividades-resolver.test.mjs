@@ -54,9 +54,9 @@ test('el trabajo práctico ofrece subir archivos y revisar la entrega con el di�
   } finally { view.close(); }
 });
 
-test('la pantalla de resolver se dibuja fuera de la isla con su hoja del rediseño', () => {
+test('la pantalla de resolver se dibuja en el lugar de Actividades con su hoja del rediseño', () => {
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
-  assert.match(activities, /\{session \? inHost\(\s*<div hidden=\{!active\}>\s*<AttemptSession/);
+  assert.match(activities, /\{session \? \(\s*<div hidden=\{!active\}>\s*<AttemptSession/);
   const sesion = readFileSync('apps/web/src/application/workflows/activity-session/AttemptSession.tsx', 'utf8');
   assert.match(sesion, /className="brujula-activity-screen fmr-resolver"/);
   assert.doesNotMatch(sesion, /ActivityScreen/);

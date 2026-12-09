@@ -34,7 +34,7 @@ test('contexto de material sobrevive al escaneo y precarga el formulario sin pub
   const view = libraryFixtureView(Library, props); await view.flush();
   try {
     const upload = nodes(view, n => n.type === 'input' && n.props.type === 'file')[0];
-    assert.ok(nodes(view, n => n.type?.name === 'Dialog' && n.props.title === 'Subir archivo')[0], 'Context opens the approved upload dialog');
+    assert.ok(nodes(view, n => n.type?.name === 'Dialogo' && n.props.titulo === 'Subir archivo')[0], 'Context opens the approved upload dialog');
     upload.props.onChange({ target: { files: [{ name: 'guia.pdf' }], value: 'guia.pdf' } }); await view.flush();
     assert.equal(nodes(view, n => n.type?.name === 'MaterialForm')[0].props.busy,true,'Pending security scan disables publication and retains editable metadata');
     assert.equal(writes.filter(([, method]) => method === 'POST').length, 0);

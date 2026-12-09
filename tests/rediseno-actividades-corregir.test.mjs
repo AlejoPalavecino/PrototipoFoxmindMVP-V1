@@ -78,7 +78,9 @@ test('la corrección y el intento consultado se abren con el marco del rediseño
   const historial = readFileSync('apps/web/src/application/workflows/activity-session/AttemptHistory.tsx', 'utf8');
   assert.equal(existsSync('apps/web/src/application/workflows/activity-session/ActivityScreen.tsx'), false);
   assert.doesNotMatch(historial, /ActivityScreen|activity-session\.module\.css|shared-ui\/feedback/);
-  assert.match(historial, /\{foco && enLugar \? enLugar\(foco\) : foco\}/);
+  // 7e: sin isla, la vista y el foco se dibujan en su lugar, sin portal.
+  assert.match(historial, /\{vista\}\s*\{foco\}/);
+  assert.doesNotMatch(historial, /enLugar/);
   for (const archivo of ['apps/web/src/features/grading/editing/GradingEditor.tsx', 'apps/web/src/features/grading/results/PublishedResult.tsx',
     'apps/web/src/features/grading/ui/brujula-grading-rubric.tsx']) {
     assert.doesNotMatch(readFileSync(archivo, 'utf8'), /grading\.module\.css|shared-ui\/feedback/, archivo);

@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 
-const aula = 'apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx';
+const aula = 'apps/web/src/application/workflows/classroom-workspace/Aula.tsx';
 const persona = (nombre, extra = {}) => ({ enrollmentId: nombre, studentId: nombre, firstName: nombre, lastName: 'Prueba', ...extra });
 
 test('Compañeros e Historial muestran el grupo, su estado y los períodos sin datos ajenos', () => {
@@ -35,14 +35,14 @@ test('Compañeros e Historial muestran el grupo, su estado y los períodos sin d
   assert.match(error, /role="alert"/); assert.match(error, /No pudimos cargar tu grupo/); assert.match(error, /Sin conexión/); assert.match(error, /Reintentar/);
 });
 
-test('el aula dibuja Compañeros e Historial fuera de la isla y retira la lista anterior', () => {
+test('el aula dibuja Compañeros e Historial con el rediseño y retira la lista anterior', () => {
   const fuente = fs.readFileSync(aula, 'utf8');
   assert.match(fuente, /const enGrupo = \(tab === 'members' && !teacher\) \|\| tab === 'history';/);
   assert.match(fuente, /const grupoDelAula = enGrupo && !summary \? <GrupoRediseno /);
-  const isla = fuente.slice(fuente.indexOf('<IslaAnterior'));
-  assert.ok(fuente.indexOf('{grupoDelAula}') > 0 && fuente.indexOf('{grupoDelAula}') < fuente.indexOf('<IslaAnterior'), 'el grupo va antes de la isla');
-  assert.doesNotMatch(isla, /ClassroomRoster|ResourceNotice/);
-  // Los registros de quien dejó el aula se siguen abriendo con la misma lectura, como página en la isla.
+  // 7e: el aula ya no tiene isla del tema anterior.
+  assert.equal(fuente.split('{grupoDelAula}').length, 2, 'el grupo se dibuja una sola vez');
+  assert.doesNotMatch(fuente, /IslaAnterior|ClassroomRoster|ResourceNotice/);
+  // Los registros de quien dejó el aula se siguen abriendo con la misma lectura, como página.
   assert.match(fuente, /api\.call<Summary>\(`\/\$\{id\}\/members\/\$\{persona\.studentId\}`\)/);
   for (const retirado of ['apps/web/src/features/classrooms/members/ClassroomRoster.tsx', 'apps/web/src/features/classrooms/styles/classroom-secondary.module.css'])
     assert.equal(fs.existsSync(retirado), false, retirado);

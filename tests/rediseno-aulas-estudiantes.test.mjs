@@ -92,7 +92,7 @@ test('la ficha dentro del aula es una página; en Inicio sigue siendo un diálog
   assert.match(aula, />Volver a Estudiantes</);
   const inicio = fs.readFileSync('apps/web/src/screens/home-screen.tsx', 'utf8');
   assert.doesNotMatch(inicio, /presentation="page"/);
-  const vista = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', 'utf8');
+  const vista = fs.readFileSync('apps/web/src/application/workflows/classroom-workspace/Aula.tsx', 'utf8');
   assert.match(vista, /\{estudiantesDelAula\}/);
   assert.doesNotMatch(vista, /TeacherSupportDialog/, 'la ficha ya no se abre como diálogo dentro del aula');
 });

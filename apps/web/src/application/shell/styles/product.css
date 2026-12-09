@@ -22,10 +22,6 @@
 @import "./expedition-tokens.css";
 @import "../../navigation/styles/expedition-navigation.css";
 @import "../../../features/classrooms/styles/expedition-wizard.css";
-@import "../../../features/classrooms/styles/expedition-room.css";
-@import "../../../features/classrooms/styles/expedition-library.css";
-@import "../../../features/classrooms/styles/expedition-settings.css";
-@import "../../../features/classrooms/styles/expedition-activities.css";
 @import "../../../features/agenda/styles/expedition-agenda.css";
 @import "../../../features/notifications/inbox/styles/expedition-notifications.css";
 @import "../../../features/identity/styles/expedition-account.css";

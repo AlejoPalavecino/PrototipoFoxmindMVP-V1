@@ -60,7 +60,6 @@ test('abrir una actividad avisa a la dirección y la lista cede su lugar a la vi
     assert.deepEqual(rutas, ['a1']);
     const vista = descendants(view.tree, node => node.type?.name === 'AttemptHistory')[0];
     assert.equal(vista.props.activityId, 'a1');
-    assert.equal(typeof vista.props.enLugar, 'function');
     assert.equal(descendants(view.tree, node => node.type === 'article').length, 0, 'la lista cede su lugar a la vista');
     vista.props.onClose(); await view.flush();
     assert.deepEqual(rutas, ['a1', null], 'cerrar la vista también lo avisa');
@@ -99,10 +98,10 @@ test('la consigna dice cómo se corrige según el modo elegido', () => {
   assert.match(html('GRADE'), /Plazo estricto/);
 });
 
-test('la lista y la vista se dibujan fuera de la isla con su hoja del rediseño', () => {
+test('la lista y la vista se dibujan en su lugar, sin portal, con su hoja del rediseño', () => {
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
-  assert.match(activities, /\{inHost\(\s*<section className="fmr-acts" aria-label="Actividades del aula"/);
-  assert.match(activities, /enLugar=\{inHost\}/);
+  assert.match(activities, /<section className="fmr-acts" aria-label="Actividades del aula" hidden=\{!active\}>/);
+  assert.doesNotMatch(activities, /inHost|enLugar|createPortal/);
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /activity-authoring\/styles\/rediseno\/actividades\.css/);
   const css = readFileSync('apps/web/src/features/activity-authoring/styles/rediseno/actividades.css', 'utf8');
   for (const clase of ['.fmr-acts-fila', '.fmr-acts-filtros', '.fmr-act-pest', '.fmr-act-consigna', '.fmr-act-semaforo', '.fmr-act-lista'])

@@ -1,24 +1,22 @@
 'use client';
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { AcademicTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { ActivityData, ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import { ActivityAuthoring } from '../../../features/activity-authoring/index.ts';
 import { ActivityGeneration, NuevaActividad } from '../../../features/activity-authoring/index.ts';
 import { createActivityAuthoringApi } from '../../../features/activity-authoring/api.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
-import styles from './activity-session.module.css';
 import { listaActividades, type TeacherView } from './ListaActividades.tsx';
 import { useDestinoPorRuta } from './destino-por-ruta.ts';
 import { AttemptHistory } from './AttemptHistory.tsx';
 import { AttemptSession, FirstSubmissionAuthorization } from './AttemptSession.tsx';
 import { openActivitySession } from '../../../features/participation/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { localActivityDraft } from '../../../features/activity-authoring/index.ts';
 import { consumeActivityResponse } from '../../../features/participation/index.ts';
 import { useActivityList, useDeliveryCounts } from './use-activity-list.ts';
@@ -35,7 +33,6 @@ export function Activities({
   creationContext,
   onCreationContextConsumed,
   active = true,
-  editorHost,
   activityRoute,
   onActivityRoute,
 }: {
@@ -49,13 +46,11 @@ export function Activities({
   creationContext?: ClassroomCreationContext | null;
   onCreationContextConsumed?: () => void;
   active?: boolean;
-  editorHost?: HTMLElement | null; // fuera de la isla del tema anterior (7a.3b; la lista y la vista desde 7b)
   /** La actividad de la dirección (AT-1), cuando el aula es dueña de la dirección; `null` es la lista. */
   activityRoute?: string | null;
   onActivityRoute?: (activityId: string | null) => void;
 }) {
   const authoringApi = useMemo(() => createActivityAuthoringApi(api, room.id), [api, room.id]);
-  const inHost = (node: ReactNode) => (editorHost ? createPortal(node, editorHost) : node);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
@@ -379,23 +374,21 @@ export function Activities({
     editorOrigin = visibility.current;
   return (
     <div
-      className={`p7-activities act-page ${styles.activityWorkspace}${editing || generating ? ' education-task-active' : ''}`}
+      className="fmr-actividades"
       data-activity-focus={active && (editing || generating || detailOpen) ? '' : undefined}
     >
-      {inHost(
-        <section className="fmr-acts" aria-label="Actividades del aula" hidden={!active}>
-          {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error} Los cambios no confirmados no se consideran guardados.</p> : null}
-          {notice && !editing ? <p className="fmr-acts-aviso" role="status">{notice}</p> : null}
-          {!loaded && !error ? <p className="fmr-acts-aviso" role="status">Cargando actividades…</p> : null}
-          {openAuthoring && !writable ? <p className="fmr-acts-aviso">No podés crear actividades en esta aula con tus permisos actuales.</p> : null}
-          {active && choosing ? <p className="fmr-acts-aviso" role="status">Preparando tu espacio de trabajo…</p> : null}
-          {!editing && !generating && !detailOpen ? (
-            listaActividades({ room, activities, loaded, view, setView, deliveryCounts, busy, writable,
-              onCreate: () => { cancelResponse(); setNotice(''); setCreating(true); },
-              onOpen: activity => void run(() => abrir(activity)) })
-          ) : null}
-        </section>,
-      )}
+      <section className="fmr-acts" aria-label="Actividades del aula" hidden={!active}>
+        {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error} Los cambios no confirmados no se consideran guardados.</p> : null}
+        {notice && !editing ? <p className="fmr-acts-aviso" role="status">{notice}</p> : null}
+        {!loaded && !error ? <p className="fmr-acts-aviso" role="status">Cargando actividades…</p> : null}
+        {openAuthoring && !writable ? <p className="fmr-acts-aviso">No podés crear actividades en esta aula con tus permisos actuales.</p> : null}
+        {active && choosing ? <p className="fmr-acts-aviso" role="status">Preparando tu espacio de trabajo…</p> : null}
+        {!editing && !generating && !detailOpen ? (
+          listaActividades({ room, activities, loaded, view, setView, deliveryCounts, busy, writable,
+            onCreate: () => { cancelResponse(); setNotice(''); setCreating(true); },
+            onOpen: activity => void run(() => abrir(activity)) })
+        ) : null}
+      </section>
       {generating && writable ? (
         <ActivityGeneration
           api={authoringApi.generation}
@@ -413,9 +406,9 @@ export function Activities({
           }}
         />
       ) : null}
-      {creating && writable ? inHost(<NuevaActividad aula={room.name} onClose={() => (setCreating(false), onCreationContextConsumed?.())}
-        onFoxy={() => (setCreating(false), setGenerating(true), onCreationContextConsumed?.())} onMano={() => (setCreating(false), setChoosing(true))} />) : null}
-      {editing ? inHost(
+      {creating && writable ? <NuevaActividad aula={room.name} onClose={() => (setCreating(false), onCreationContextConsumed?.())}
+        onFoxy={() => (setCreating(false), setGenerating(true), onCreationContextConsumed?.())} onMano={() => (setCreating(false), setChoosing(true))} /> : null}
+      {editing ? (
         <ActivityAuthoring
           key={editing.activity.id}
           api={authoringApi}
@@ -445,7 +438,7 @@ export function Activities({
             setEditing(current => (current === editing ? null : current));
             setEditorContext(null);
           }}
-        />,
+        />
       ) : null}
       {active && history ? (
         <AttemptHistory
@@ -456,7 +449,6 @@ export function Activities({
           attemptId={history.attemptId}
           filter={teacher ? history.filter : undefined}
           initialView={history.initialView}
-          enLugar={inHost}
           activityPreview={preview?.activity ?? consultation?.activity}
           instructionsLocked={
             !teacher && consultation?.activity.type === 'ASSIGNMENT' && consultation.canStart && !consultation.attempt
@@ -528,7 +520,7 @@ export function Activities({
           onResume={setSession}
         />
       ) : null}
-      {session ? inHost(
+      {session ? (
         <div hidden={!active}>
           <AttemptSession
             active={active}
@@ -543,7 +535,7 @@ export function Activities({
               setSession(null);
             }}
           />
-        </div>,
+        </div>
       ) : null}
       {active && authorization ? (
         <FirstSubmissionAuthorization
@@ -555,8 +547,8 @@ export function Activities({
         />
       ) : null}
       {active && pendingCreationContext ? (
-        <Dialog
-          title="Preparar otra actividad"
+        <Dialogo
+          titulo="Preparar otra actividad"
           onClose={() => {
             setPendingCreationContext(null);
             onCreationContextConsumed?.();
@@ -566,8 +558,8 @@ export function Activities({
             Ya tenés una actividad abierta. Para conservar sus cambios locales, volvé y guardalos antes de preparar
             otra. Los borradores ya guardados y las generaciones iniciadas se conservan.
           </p>
-          <button
-            disabled={busy}
+          <footer className="fmr-res-acciones">
+          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
             onClick={() => {
               setPendingCreationContext(null);
               onCreationContextConsumed?.();
@@ -575,8 +567,7 @@ export function Activities({
           >
             Volver a la actividad abierta
           </button>
-          <button
-            disabled={busy}
+          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
             onClick={() => {
               setEditing(null);
               setGenerating(false);
@@ -591,11 +582,12 @@ export function Activities({
           >
             Descartar cambios locales y continuar
           </button>
-        </Dialog>
+          </footer>
+        </Dialogo>
       ) : null}
       {active && confirm ? (
-        <Dialog
-          title={confirm.action === 'publish' ? 'Publicar actividad' : 'Retirar actividad'}
+        <Dialogo
+          titulo={confirm.action === 'publish' ? 'Publicar actividad' : 'Retirar actividad'}
           onClose={() => !busy && setConfirm(null)}
         >
           <p>
@@ -603,14 +595,12 @@ export function Activities({
               ? 'La actividad guardada será visible para los estudiantes. Los cambios que no hayas guardado en el editor no se publicarán.'
               : 'La actividad dejará de estar visible para estudiantes. Solo se permite antes de la primera participación.'}
           </p>
-          {error ? <Notice error>{error}</Notice> : null}
-          <footer className="p5-form-footer">
-            <button disabled={busy} onClick={() => setConfirm(null)}>
+          {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error}</p> : null}
+          <footer className="fmr-res-acciones">
+            <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => setConfirm(null)}>
               Cancelar
             </button>
-            <button
-              className="primary"
-              disabled={busy}
+            <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={busy}
               onClick={() =>
                 void run(async () => {
                   await api.call(`/${room.id}/activities`, 'POST', {
@@ -627,7 +617,7 @@ export function Activities({
               {confirm.action === 'publish' ? 'Confirmar publicación' : 'Confirmar retiro'}
             </button>
           </footer>
-        </Dialog>
+        </Dialogo>
       ) : null}
     </div>
   );
