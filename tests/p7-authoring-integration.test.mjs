@@ -24,7 +24,8 @@ async function prepareManualActivity(page, type, title) {
   await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
   await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill('Justificar las respuestas con evidencia.');
   const content = editor.getByRole('group', { name: 'Secciones del contenido', exact: true });
-  await content.getByRole('button', { name: /^Rúbrica/ }).click();
+  await content.getByRole('button', { name: /^Corrección/ }).click();
+  await editor.getByRole('radio', { name: /^Con rúbrica/ }).check();
   await editor.getByLabel('Criterio 1', { exact: true }).fill('Evidencia y claridad');
   await editor.getByLabel('Descripción del criterio 1', { exact: true }).fill('Explicaciones fundamentadas y comprensibles.');
   await editor.getByLabel('Ponderación del criterio 1 (%)', { exact: true }).fill('100');

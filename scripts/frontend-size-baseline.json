@@ -66,7 +66,7 @@
       "lineLength": 232
     },
     "apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx": {
-      "fileLines": 843
+      "fileLines": 826
     },
     "apps/web/src/features/activity-authoring/drafting/EvaluationRubric.tsx": {
       "lineLength": 320

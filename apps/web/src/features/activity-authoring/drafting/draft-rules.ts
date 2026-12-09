@@ -1,4 +1,4 @@
-import type { ActivityQuestion, ActivityType } from '../../../../../../src/core/contracts/activities.ts';
+import type { ActivityQuestion, ActivityType, GradingMode } from '../../../../../../src/core/contracts/activities.ts';
 import { parseEvaluationRubric, type EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { ActivityDeadline, ActivityDraftPayload } from '../model/authoring-operations.ts';
 import type { ActivityScope } from '../model/activity-scope.ts';
@@ -13,6 +13,7 @@ export interface ActivityDraftValues {
   attachmentRequired: boolean;
   aiGradingRubric: string;
   evaluationRubric: EvaluationRubric;
+  gradingMode: GradingMode;
   files: { id: string }[];
   materialIds: string[];
   allowLate: boolean;
@@ -40,16 +41,25 @@ function questionProblem(question: ActivityQuestion): string | null {
   return null;
 }
 
+/** Verdadero o falso (AT-2) es un atajo: crea una pregunta de selección simple con esas dos opciones. */
+export function trueFalseQuestion(): ActivityQuestion {
+  return { type: 'SINGLE_CHOICE', prompt: '', points: '1', scoringRule: 'EXACT',
+    options: [{ text: 'Verdadero', correct: true }, { text: 'Falso', correct: false }] };
+}
+
 export function activityReviewProblem(draft: ActivityDraftValues): DraftProblem | null {
   if (!draft.objective.trim()) return { message: 'Escribí el objetivo de aprendizaje.', tab: 'instructions' };
   if (!draft.title.trim() || !draft.instructions.trim())
     return { message: 'Completá el título y las consignas de la actividad.', tab: 'instructions' };
   if (draft.type !== 'ASSIGNMENT' && !draft.questions.length)
     return { message: 'Agregá al menos una pregunta.', tab: 'questions' };
-  if (!draft.evaluationRubric.length || draft.evaluationRubric.some(row => !row.name.trim() || !row.description.trim()))
-    return { message: 'Completá cada criterio de la rúbrica, la evidencia esperada y su peso.', tab: 'rubric' };
-  try { parseEvaluationRubric(draft.evaluationRubric); }
-  catch { return { message: 'Revisá los criterios y comprobá que sus pesos sumen 100 %.', tab: 'rubric' }; }
+  // La rúbrica se exige sólo cuando se corrige con rúbrica (AT-12).
+  if (draft.gradingMode === 'RUBRIC') {
+    if (!draft.evaluationRubric.length || draft.evaluationRubric.some(row => !row.name.trim() || !row.description.trim()))
+      return { message: 'Completá cada criterio de la rúbrica, la evidencia esperada y su peso.', tab: 'rubric' };
+    try { parseEvaluationRubric(draft.evaluationRubric); }
+    catch { return { message: 'Revisá los criterios y comprobá que sus pesos sumen 100 %.', tab: 'rubric' }; }
+  }
   if (draft.type !== 'ASSIGNMENT') {
     for (const [questionIndex, question] of draft.questions.entries()) {
       const message = questionProblem(question);
@@ -57,6 +67,11 @@ export function activityReviewProblem(draft: ActivityDraftValues): DraftProblem 
     }
   }
   return null;
+}
+
+/** Sólo con rúbrica se guarda la rúbrica; con nota o sin nota se envía vacía. */
+export function draftRubric(draft: Pick<ActivityDraftValues, 'gradingMode' | 'evaluationRubric'>): EvaluationRubric {
+  return draft.gradingMode === 'RUBRIC' ? draft.evaluationRubric : [];
 }
 
 export function assertDraftRubric(rubric: EvaluationRubric) {
@@ -71,7 +86,7 @@ export function buildActivityDraftPayload(draft: ActivityDraftValues, deadline: 
     title: draft.title, objective: draft.objective || null, teacherComment: draft.teacherComment || null,
     ...draft.scope, instructions: draft.instructions,
     attachmentRequired: draft.type === 'ASSIGNMENT' && draft.attachmentRequired,
-    aiGradingRubric: draft.aiGradingRubric, evaluationRubric: draft.evaluationRubric,
+    aiGradingRubric: draft.aiGradingRubric, evaluationRubric: draftRubric(draft), gradingMode: draft.gradingMode,
     instructionFileIds: draft.files.map(file => file.id), materialIds: draft.materialIds,
     deadline, allowLate: draft.allowLate,
     questions: draft.type === 'ASSIGNMENT' ? [] : draft.questions.map(question => ({

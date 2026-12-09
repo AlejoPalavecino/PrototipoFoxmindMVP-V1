@@ -159,9 +159,11 @@ test('manual flow exposes scope, content and deadline before a read-only review'
   const fieldset = find(view, node => node.type === 'fieldset' && node.props['aria-label'] === label)[0];
   assert.equal(Boolean(fieldset.props.hidden), false, label);
  }
- const rubric = find(view, node => node.type === 'button' && text(node).trim().startsWith('Rúbrica'))[0];
+ const rubric = find(view, node => node.type === 'button' && text(node).trim().startsWith('Corrección'))[0];
  assert.ok(rubric);
  rubric.props.onClick();
+ await view.flush();
+ find(view, node => node.type?.name === 'GradingModeChoice')[0].props.update('RUBRIC');
  await view.flush();
  assert.deepEqual(find(view, node => node.type?.name === 'EvaluationRubricEditor')[0].props.criteria, draft.evaluationRubric);
  await clickButton(view, 'Continuar a revisión');

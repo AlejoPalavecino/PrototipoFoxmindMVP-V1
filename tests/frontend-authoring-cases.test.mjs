@@ -99,7 +99,7 @@ test('draft payload keeps files and rubric while stripping question identity and
   const draft = {
     title: 'Title', objective: 'Objective', teacherComment: '', scope: { unitIds: [], topicIds: ['topic'] },
     instructions: 'Instructions', type: 'QUESTIONNAIRE', attachmentRequired: true, aiGradingRubric: 'Private',
-    evaluationRubric: [{ name: 'Evidence', description: 'Clear', weight: 100 }],
+    evaluationRubric: [{ name: 'Evidence', description: 'Clear', weight: 100 }], gradingMode: 'RUBRIC',
     files: [{ id: 'file' }], materialIds: ['material'], allowLate: true,
     questions: [{ id: 'question', type: 'SINGLE_CHOICE', prompt: 'Question', points: '2', options: [{ id: 'option', text: 'Option' }] }],
   };

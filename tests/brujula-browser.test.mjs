@@ -26,7 +26,8 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     await card.getByRole('button', { name: `Abrir ${activity.title}`, exact: true }).click();
     await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
     await editor.getByLabel('Objetivo de aprendizaje',{exact:true}).fill('Relacionar los conceptos con evidencia.');
-    await editor.getByRole('button', { name: /Rúbrica/ }).click();
+    await editor.getByRole('button', { name: /^Corrección/ }).click();
+    await editor.getByRole('radio', { name: /^Con rúbrica/ }).check();
     if (!await editor.getByLabel('Criterio 1', { exact: true }).count()) {
       await editor.getByRole('button', { name: /Agregar criterio/ }).click();
     }

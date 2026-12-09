@@ -58,12 +58,12 @@ test('review opens the first invalid question without saving or publishing', asy
     descendants(view.tree, node => node.type === 'button' && text(node) === 'Continuar a revisión')[0].props.onClick();
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 1);
-    const editor = descendants(view.tree, node => node.type?.name === 'QuestionEditor')[0];
-    assert.equal(editor.props.index, 1);
-    assert.equal(descendants(view.tree, node => node.type === 'fieldset' && node.props['aria-label'] === 'Preguntas')[0].props.hidden, false);
+    const workspace = descendants(view.tree, node => node.type?.name === 'QuestionsWorkspace')[0];
+    assert.equal(workspace.props.index, 1);
+    assert.equal(workspace.props.hidden, false);
     assert.match(text(view.tree), /Pregunta 2/);
     assert.deepEqual(writes, []);
-    editor.props.update(valid);
+    workspace.props.update([valid, valid]);
     await view.flush();
     descendants(view.tree, node => node.type === 'button' && text(node) === 'Continuar a revisión')[0].props.onClick();
     await view.flush();

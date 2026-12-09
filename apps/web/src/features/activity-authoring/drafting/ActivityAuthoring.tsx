@@ -18,7 +18,9 @@ import {
   teacherBriefLimit,
   type GenerationFormValue,
 } from '../generation/ActivityGenerationForm.tsx';
-import { activityReviewProblem, assertDraftRubric, buildActivityDraftPayload } from './draft-rules.ts';
+import { activityReviewProblem, assertDraftRubric, buildActivityDraftPayload, draftRubric } from './draft-rules.ts';
+import { QuestionsWorkspace } from './QuestionsWorkspace.tsx';
+import { GradingModeChoice, gradingModeLabels } from './GradingModeChoice.tsx';
 import { createAuthoringPersistence } from '../publication/authoring-persistence.ts';
 import { useActivityDraft } from './use-activity-draft.ts';
 import { useGenerationRequest } from './use-generation-request.ts';
@@ -32,7 +34,6 @@ export const activityTypeLabels = {
 };
 
 export { QuestionEditor } from './QuestionEditor.tsx';
-import { QuestionEditor } from './QuestionEditor.tsx';
 
 export function ActivityAuthoring({
   api,
@@ -61,7 +62,7 @@ export function ActivityAuthoring({
   const {
     draft, title, setTitle, scope, setScope, instructions, setInstructions, attachmentRequired, setRequired,
     objective, setObjective, teacherComment, setTeacherComment, draftType, setDraftType, typeChosen, setTypeChosen,
-    evaluationRubric, setEvaluationRubric, questions, setQuestions, materialIds, setMaterialIds,
+    evaluationRubric, setEvaluationRubric, gradingMode, setGradingMode, questions, setQuestions, materialIds, setMaterialIds,
     local, setLocal, allowLate, setLate, offset, setOffset,
   } = useActivityDraft(activity, room, creationContext);
   const selectedUnits = selectedActivityTopics(room.units, scope);
@@ -82,7 +83,6 @@ export function ActivityAuthoring({
   const [questionIndex, setQuestionIndex] = useState(0);
   const [publishDialog, setPublishDialog] = useState(false);
   const [reference, setReference] = useState<'idea' | 'answers' | null>(null);
-  const selectedQuestion = questions[questionIndex];
   const generationRequested = useRef(false);
   const stageHeading = useRef<HTMLHeadingElement>(null);
   const errorNotice = useRef<HTMLDivElement>(null);
@@ -147,10 +147,14 @@ export function ActivityAuthoring({
   async function saveDraft() {
     if (!typeChosen) throw new Error('Elegí un tipo de actividad.');
     try {
-      if (activity.locked) await persistence.current.metadata(draftType, { title, ...scope });
-      else {
+      if (activity.locked) {
+        await persistence.current.metadata(draftType, { title, ...scope });
+        // Con la actividad iniciada, «Cómo se corrige» se cambia aparte hasta la primera entrega (AT-12).
+        if (gradingMode !== (activity.gradingMode ?? 'GRADE') && !activity.gradingModeLocked)
+          await persistence.current.gradingMode(draftType, gradingMode);
+      } else {
         try {
-          assertDraftRubric(evaluationRubric);
+          assertDraftRubric(draftRubric(draft));
         } catch (error) {
           setStep(1);
           setContentTab('rubric');
@@ -383,7 +387,12 @@ export function ActivityAuthoring({
             ) : null}
             <button type="button" aria-pressed={contentTab === 'rubric'} onClick={() => setContentTab('rubric')}>
               <FoxmindIcon name="progress" />
-              Rúbrica <span>{evaluationRubric.reduce((sum, item) => sum + item.weight, 0)} %</span>
+              Corrección{' '}
+              <span>
+                {gradingMode === 'RUBRIC'
+                  ? `${evaluationRubric.reduce((sum, item) => sum + item.weight, 0)} %`
+                  : gradingModeLabels[gradingMode]}
+              </span>
             </button>
           </div>
           <div className={styles.instructionsLayout} hidden={contentTab !== 'instructions'}>
@@ -535,69 +544,41 @@ export function ActivityAuthoring({
             </fieldset>
           </div>
           {draftType !== 'ASSIGNMENT' ? (
-            <fieldset
-              className={styles.itemWorkspace}
+            <QuestionsWorkspace
               hidden={contentTab !== 'questions'}
               disabled={busy || locked}
-              aria-label="Preguntas"
-            >
-              <nav className={styles.itemIndex} aria-label="Preguntas de la actividad">
-                {questions.map((question, index) => (
-                  <button
-                    key={question.id ?? index}
-                    type="button"
-                    aria-current={questionIndex === index ? 'true' : undefined}
-                    onClick={() => setQuestionIndex(index)}
-                  >
-                    <span>{index + 1}</span>
-                    {question.prompt.trim() || 'Pregunta sin consigna'}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={questions.length >= 30}
-                  onClick={() => {
-                    setQuestionIndex(questions.length);
-                    setQuestions([
-                      ...questions,
-                      { type: 'DEVELOPMENT', prompt: '', points: '1', scoringRule: null, options: [] },
-                    ]);
-                    mark();
-                  }}
-                >
-                  Agregar pregunta
-                </button>
-              </nav>
-              {selectedQuestion ? (
-                <QuestionEditor
-                  key={questionIndex}
-                  question={selectedQuestion}
-                  index={questionIndex}
-                  update={value => {
-                    setQuestions(questions.map((old, index) => (index === questionIndex ? value : old)));
-                    mark();
-                  }}
-                  remove={() => {
-                    setQuestions(questions.filter((_, index) => index !== questionIndex));
-                    setQuestionIndex(Math.max(0, questionIndex - 1));
-                    mark();
-                  }}
-                />
-              ) : (
-                <p>Agregá la primera pregunta para empezar.</p>
-              )}
-            </fieldset>
-          ) : null}
-          <div className={styles.rubric} hidden={contentTab !== 'rubric'}>
-            <EvaluationRubricEditor
-              compact
-              criteria={evaluationRubric}
-              disabled={busy || locked}
-              onChange={value => {
-                setEvaluationRubric(value);
+              questions={questions}
+              index={questionIndex}
+              select={setQuestionIndex}
+              update={value => {
+                setQuestions(value);
                 mark();
               }}
             />
+          ) : null}
+          <div className={styles.rubric} hidden={contentTab !== 'rubric'}>
+            <GradingModeChoice
+              value={gradingMode}
+              type={draftType}
+              disabled={busy || room.archived}
+              locked={activity.gradingModeLocked}
+              rubricLocked={locked && !evaluationRubric.length}
+              update={mode => {
+                setGradingMode(mode);
+                mark();
+              }}
+            />
+            {gradingMode === 'RUBRIC' ? (
+              <EvaluationRubricEditor
+                compact
+                criteria={evaluationRubric}
+                disabled={busy || locked}
+                onChange={value => {
+                  setEvaluationRubric(value);
+                  mark();
+                }}
+              />
+            ) : null}
           </div>
         </div>
         {step === 2 ? (
@@ -639,7 +620,7 @@ export function ActivityAuthoring({
                 </ol>
               </div>
             ) : null}
-            <EvaluationRubric criteria={evaluationRubric} />
+            <EvaluationRubric criteria={draftRubric(draft)} />
           </section>
         ) : null}
         {step === 2 ? (
@@ -650,6 +631,8 @@ export function ActivityAuthoring({
             </h3>
             <h4>Tipo de actividad</h4>
             <p>{activityTypeLabels[draftType]}</p>
+            <h4>Cómo se corrige</h4>
+            <p>{gradingModeLabels[gradingMode]}</p>
             <h4>Alcance en el plan</h4>
             <ul>
               {selectedUnits.map(unit => (
