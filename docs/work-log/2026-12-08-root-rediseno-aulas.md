@@ -534,6 +534,22 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite rápida: 3533 pasan y 0 fallan. `lint:boundaries` y `tsc` del web en verde.
 - Navegador con build en el árbol principal, 5 de 5 archivos en verde: `p6-plan`, `p6-library`, `rediseno-aulas-cabecera-browser`, `p9-teaching-remainder` y `p6-mobile-navigation`.
 
+## Parte 5e · Muro (AU-7 y AU-8)
+
+### Qué se hizo (TASK-004, parte 5e.1)
+
+- Migración `202612090002_wall_pinned_post`: columna `pinned_at` y el índice único parcial `wall_posts_one_pinned` (una publicación fijada por aula). Está en la lista de índices parciales del esquema y de su prueba.
+- El dominio del muro suma las operaciones `pin` y `unpin`. El servicio valida al docente, desfija lo que haya y fija la pedida, en la transacción del aula.
+- La lectura devuelve `pinned` en la primera página, y `pinnedAt` y `canPin` en cada publicación. Borrar una publicación fijada la desfija.
+- `wall.md` («Fijar (AU-7)») y la especificación (§67) lo describen.
+- La guarda de `teacher_id` fuera de aulas marcó un uso nuevo: el tipo del aula sale de `isClassroomTeacher` y el conteo queda en 5.
+
+### Verificación (TASK-004)
+
+- `tests/rediseno-aulas-fijar-database.test.mjs` (owned-db, con envoltorios de `initdb`): pasa junto con `sql-prepare-database`, `row-types-database`, `foreign-key-indexes-database`, `partial-unique-indexes-database`, `audit-wall-database` y `audit-wall-http-database` (11 de 11). Si se quita el control del docente, la prueba falla.
+- Suite rápida: 3537 pasan y 0 fallan. La primera corrida se detuvo en la guarda de `teacher_id`; se corrigió y se volvió a correr.
+- Sin navegador en esta parte: no cambia ninguna pantalla. La pantalla nueva del muro (5e.3) recorre fijar en `p6-wall-integration`.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.

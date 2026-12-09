@@ -56,14 +56,14 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Blocker:** none
 
 ### TASK-004 — Fijar en el muro
-- **State:** PLANNED
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
-- **Verification:** tests/rediseno-aulas-fijar.test.mjs
-- **Acceptance:** se detalla al abrir su parte: sólo el docente fija, una publicación por aula, fijar otra desfija la anterior, con migración aditiva y respetando la revisión del aula.
-- **Scope:** ["tests/rediseno-aulas-fijar.test.mjs"]
-- **Evidence:** {"command": "node --test tests/rediseno-aulas-cabecera.test.mjs con las hojas anteriores y con las nuevas; tests/expedition-classrooms.test.mjs; run-complete-suite --group fast; tsc -p apps/web; check-frontend-architecture; docs:check; navegador por archivo con build (cabecera, rutas, entry-glass, p5, p6-plan, p6-library, p6-mobile, p8-progress, p9-home, p9-teaching, brujula-material-agenda)", "result": "guarda RED con las hojas anteriores y GREEN con las nuevas; fast 3508/0; tsc, límites y docs en verde; navegador 11 de 11 archivos en verde (cabecera 7/7 incluido el estudiante a 375 px sin desborde); p9-home falló dos veces seguidas en una aserción de la API de avisos (WALL_NOTICE del aula B) y pasó en las dos corridas siguientes con el mismo código, y también sobre la 5c.3b: se registra como intermitente", "candidate": "sha256:3eb4de619f5304b0546c068cd4648114e0098d2f8cf4c447271fa84a7c9ec0de"}
+- **Verification:** tests/rediseno-aulas-fijar-database.test.mjs
+- **Acceptance:** parte 5e.1 (AU-7), sólo contrato. Migración aditiva: `wall_posts.pinned_at` y un índice único parcial que admite una sola publicación fijada por aula. `POST /:id/wall` admite `{action: 'pin', id}` y `{action: 'unpin', id}`: sólo el docente de un aula activa, con la revisión vigente, que avanza. Fijar otra desfija la anterior. Una publicación borrada no se fija, y desfijar una que no está fijada es `CONFLICT`. Borrar una publicación fijada la desfija. `GET /:id/wall` devuelve `pinned` (sólo en la primera página, respetando el filtro por tipo), y cada publicación trae `pinnedAt` y `canPin`. Sin cambios de pantalla.
+- **Scope:** ["apps/api/src/modules/communication/wall/application/read-ports.ts", "apps/api/src/modules/communication/wall/application/wall-repository.ts", "apps/api/src/modules/communication/wall/application/wall.test.ts", "apps/api/src/modules/communication/wall/application/wall.ts", "apps/api/src/modules/communication/wall/infrastructure/wall-read.ts", "apps/api/src/modules/communication/wall/infrastructure/wall-repository.ts", "apps/api/src/modules/home/notifications/infrastructure/repository.test.ts", "apps/api/src/platform/database/rows.generated.ts", "docs/engineering/teaching/wall.md", "docs/foxmind-v1-functional-spec.md", "prisma/migrations/202612090002_wall_pinned_post/migration.sql", "prisma/schema.prisma", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "src/core/domain/communication/wall.ts", "tests/audit-resource-preview.jsx", "tests/classroom-people-wall-exact.test.mjs", "tests/helpers/classroom-interior-reference/redesign-client.ts", "tests/helpers/migration-inventory.mjs", "tests/helpers/platform-polish/classroom-data.ts", "tests/partial-unique-indexes-database.test.mjs", "tests/rediseno-aulas-fijar-database.test.mjs"]
+- **Evidence:** {"command": "node --test (build de la API) tests/rediseno-aulas-fijar-database.test.mjs con y sin la mutación del control del docente, junto con sql-prepare, row-types, foreign-key-indexes, partial-unique-indexes, audit-wall y audit-wall-http (base propia); run-complete-suite --group fast", "result": "11/11; la mutación hace fallar la prueba nueva; fast 3537/0", "candidate": "sha256:e6044258e54f1705697c16900281a50c1f55151c8da0c130c562f6f74f05d940"}
 - **Blocker:** none
 
 ### TASK-005 — Reglas de la colección anterior sobre las piezas nuevas
