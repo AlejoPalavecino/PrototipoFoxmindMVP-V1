@@ -108,7 +108,7 @@ export function ClassroomView({
   const invitationResource = useClassroomResource<Invitation[]>(
     api,
     `/${id}/invitations`,
-    tab === 'members' && !!teacher,
+    tab === 'settings' && !!teacher,
   );
   const members = memberResource.data ?? [];
   const activeSupport = teacher && !room?.archived && tab === 'members' ? supportClient : undefined;
@@ -334,7 +334,7 @@ export function ClassroomView({
       if (isCurrentRoom()) onMembershipEnded(true);
     },
   });
-  // Código e invitaciones siguen en Estudiantes, con el tema anterior, hasta que se mudan a Ajustes (5g).
+  // Código e invitaciones, en Ajustes desde la 5g.
   const miembros = (part: 'code' | 'invitations') => <ClassroomMembers part={part} api={api} id={id} room={room} busy={busy}
     code={code} setCode={setCode} setNotice={setNotice} setConfirm={setConfirm} isCurrentRoom={isCurrentRoom}
     invitations={invitations} invitationAction={invitationAction} invitationResource={invitationResource} action={action} />;
@@ -348,6 +348,12 @@ export function ClassroomView({
       await Promise.all([refreshRoster(), historyResource.reload(), load()]);
     },
   });
+  // Ajustes con el rediseño (5g), fuera de la isla: datos, corrección asistida, portada, código e invitaciones y estado.
+  const ajustesDelAula = teacher && tab === 'settings' ? <ClassroomSettings key={`${id}-settings`} api={api} id={id} room={room}
+    settings={settings} setSettings={setSettings} settingsRevision={settingsRevision} setSettingsRevision={setSettingsRevision}
+    settingsConflict={settingsConflict} setSettingsConflict={setSettingsConflict} reloadSettings={reloadSettings}
+    isCurrentRoom={isCurrentRoom} busy={busy} load={load} action={action} setNotice={setNotice} setConfirm={setConfirm}
+    acceso={accesoDelAula} onInvite={() => setInviting(true)} /> : null;
   // Estudiantes del docente con el rediseño (5f.3), fuera de la isla: la tabla o la ficha como página.
   const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
     room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
@@ -369,6 +375,7 @@ export function ClassroomView({
       {bibliotecaDelAula}
       {muroDelAula}
       {estudiantesDelAula}
+      {ajustesDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
@@ -390,7 +397,6 @@ export function ClassroomView({
                   }
                 />
               ) : null}
-              {teacher && tab === 'members' && !fichaId ? accesoDelAula : null}
               {(tab === 'members' && !teacher) || tab === 'history' ? (
                 <>
                   <ClassroomRoster
@@ -483,26 +489,6 @@ export function ClassroomView({
                     }}
                   />
                 </div>
-              ) : null}
-              {tab === 'settings' && teacher ? (
-                <ClassroomSettings
-                  api={api}
-                  id={id}
-                  room={room}
-                  settings={settings}
-                  setSettings={setSettings}
-                  settingsRevision={settingsRevision}
-                  setSettingsRevision={setSettingsRevision}
-                  settingsConflict={settingsConflict}
-                  setSettingsConflict={setSettingsConflict}
-                  reloadSettings={reloadSettings}
-                  isCurrentRoom={isCurrentRoom}
-                  busy={busy}
-                  load={load}
-                  action={action}
-                  setNotice={setNotice}
-                  setConfirm={setConfirm}
-                />
               ) : null}
             </div>
             <ClassroomDialogs

@@ -93,3 +93,40 @@
   .fmr .fmr-est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; }
   .fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 0 8px; }
 }
+
+/* Ajustes (parte 5g): datos, corrección asistida, portada, código e invitaciones, y estado del aula. */
+.fmr .fmr-ajustes { display: flex; flex-direction: column; gap: 16px; max-width: 920px; }
+.fmr .fmr-ajustes h2, .fmr .fmr-ajustes h3, .fmr .fmr-ajustes p { margin: 0; }
+.fmr .fmr-ajustes h2 { font-size: var(--fmr-t-lg); }
+.fmr .fmr-ajustes-tarjeta { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-ajustes-tarjeta fieldset { display: flex; flex-direction: column; gap: 18px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ajustes-tenue { color: var(--fmr-txt-2); }
+.fmr .fmr-ajustes-fila { flex-direction: row; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+.fmr .fmr-ajustes-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 14px; }
+.fmr .fmr-ajustes-anio p { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ajustes-anio span, .fmr .fmr-ajustes-anio small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ajustes-ia { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ajustes-ia > div { display: flex; flex: 1 1 320px; flex-direction: column; gap: 6px; }
+.fmr .fmr-interruptor { display: inline-flex; gap: 10px; align-items: center; min-height: 40px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; cursor: pointer; }
+.fmr .fmr-interruptor span { position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--fmr-linea); transition: background .15s; }
+.fmr .fmr-interruptor span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--fmr-sup); transition: transform .15s; }
+.fmr .fmr-interruptor[aria-checked="true"] span { background: var(--fmr-ok); }
+.fmr .fmr-interruptor[aria-checked="true"] span::after { transform: translateX(18px); }
+.fmr .fmr-interruptor:disabled { cursor: not-allowed; opacity: .6; }
+.fmr .fmr-ajustes-portadas { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-ajustes-portadas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.fmr .fmr-ajustes-portadas label { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); font-weight: 700; cursor: pointer; }
+.fmr .fmr-ajustes-portadas label:has(input:checked) { border-color: var(--fmr-brasa-borde); box-shadow: 0 0 0 3px var(--fmr-foco-color); }
+.fmr .fmr-ajustes-portadas input { position: absolute; opacity: 0; pointer-events: none; }
+.fmr .fmr-ajustes-portadas label:has(input:focus-visible) { outline: 3px solid var(--fmr-foco-color); }
+.fmr .fmr-ajustes-guardar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-ajustes-guardar p { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-acceso { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-acceso-codigo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fmr .fmr-acceso-codigo code { padding: 8px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-size: var(--fmr-t-lg); font-weight: 800; letter-spacing: .08em; }
+.fmr .fmr-acceso-invitaciones { display: flex; flex-direction: column; gap: 8px; }
+.fmr .fmr-acceso-invitaciones ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-acceso-invitaciones li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-acceso-invitaciones li > span { display: flex; flex-direction: column; gap: 2px; font-weight: 700; overflow-wrap: anywhere; }
+.fmr .fmr-acceso-invitaciones small { color: var(--fmr-txt-2); font-weight: 600; }
+.fmr .fmr-acceso-acciones { display: flex; gap: 8px; }

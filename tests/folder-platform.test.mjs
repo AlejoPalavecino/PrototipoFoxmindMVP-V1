@@ -108,5 +108,5 @@ test('ClassroomView retains the complete navigation definition and teacher-only 
   assert.ok(!student.some(item=>item.key==='history'||item.key==='settings'));
   assert.equal(student.find(item=>item.key==='members').label,'Compañeros');
   assert.equal(student.find(item=>item.key==='progress').label,'Mi progreso');
-  assert.match(read("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx"),/tab === 'settings' && teacher/);
+  assert.match(read("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx"),/teacher && tab === 'settings'|tab === 'settings' && teacher/);
 });
