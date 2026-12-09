@@ -220,8 +220,8 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
         wallRead = await retry;
       }
       assert.equal(wallRead.status(), 200);
-      await wallRegion.getByRole('button', { name: 'Publicar aviso', exact: true }).click();
-      const wall = T.page.getByRole('dialog', { name: 'Una idea para tu grupo', exact: true });
+      // 5e.3: publicar va en línea, dentro del muro.
+      const wall = wallRegion;
       await wall.getByRole('textbox', { name: 'Título', exact: true }).fill('Título real del aviso');
       await wall.getByRole('textbox', { name: 'Tu mensaje', exact: true }).fill('Contenido del aviso para el grupo.');
       await runAdmittedAction({
@@ -231,9 +231,9 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
           return (path === wallPath && response.request().method() === 'POST')
             || (path === '/api/v1/auth/csrf' && response.status() !== 200);
         }, 12000),
-        action: () => wall.getByRole('button', { name: 'Publicar mensaje', exact: true }).click(),
+        action: () => wall.getByRole('button', { name: 'Publicar', exact: true }).click(),
         wait: delay,
-        onLimited: () => wall.getByRole('alert').waitFor(),
+        onLimited: () => wall.getByRole('alert').first().waitFor(),
       });
       assert.ok((await ok(S.page, 'GET', `${root}/wall`)).posts.some(post => post.title === 'Título real del aviso' && post.body === 'Contenido del aviso para el grupo.'));
       const teacherReads = (await ok(T.page, 'GET', '/classrooms/notifications')).map(item => [item.id, item.readAt]);

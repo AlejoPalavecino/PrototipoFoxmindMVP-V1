@@ -6,7 +6,7 @@ Las acciones de autoría/moderación permiten editar o eliminar sólo cuando la 
 
 Las consultas y respuestas alimentan avisos y el seguimiento docente de Inicio. Abrir una notificación revalida el destino; el identificador recibido en UI no es autoridad de acceso.
 
-El Muro comparte tarjetas, autoría, fecha y respuestas anidadas entre docente y estudiante. Publicar y responder abren diálogos; una publicación exige título y cuerpo. Los estados de carga, vacío y error se distinguen junto al contexto. Si el POST confirma y el refresco falla, se ofrece recuperar la lectura sin repetir la publicación ya guardada.
+El Muro comparte tarjetas, autoría, fecha y respuestas anidadas entre docente y estudiante. Desde la parte 5e.3 del rediseño (`MuroRediseno`, fuera de la isla del aula y montado aunque se cambie de pestaña, para no perder lo escrito) publicar va en línea arriba del muro y responder, en línea al final del hilo; editar y eliminar siguen pidiendo un diálogo. Una publicación exige título y cuerpo. Cada mensaje muestra su tipo (aviso o consulta), «Docente» si lo escribió el docente, «Editado» y, en la fijada, «Fijado»; la fijada encabeza el muro. Responder a una respuesta la nombra («→ Nombre»). El docente fija y desfija desde la publicación. Los estados de carga, vacío y error se distinguen junto al contexto. Si el POST confirma y el refresco falla, se ofrece recuperar la lectura sin repetir la publicación ya guardada.
 
 ### Fijar (AU-7)
 
@@ -20,4 +20,4 @@ Cada publicación y respuesta trae `authorRole` (`teacher` si la escribió el do
 
 La columna `wall_replies.reply_to_id` (migración `202612090003_wall_reply_to`, aditiva) tiene una clave foránea compuesta `(reply_to_id, post_id)` hacia `wall_replies(id, post_id)`, así que la base rechaza apuntar a otro hilo aunque se escriba directo.
 
-Fuentes: [Wall](../../../apps/web/src/features/communication/ui/Wall.tsx), [servicios académicos](../../../apps/api/src/modules/communication/). [Flujos actuales](../../verification/flows.md): aviso docente, respuesta estudiantil, consulta y respuesta docente.
+Fuentes: [MuroRediseno](../../../apps/web/src/features/communication/muro/MuroRediseno.tsx), [Wall anterior](../../../apps/web/src/features/communication/ui/Wall.tsx), [servicios académicos](../../../apps/api/src/modules/communication/). [Flujos actuales](../../verification/flows.md): aviso docente, respuesta estudiantil, consulta y respuesta docente.

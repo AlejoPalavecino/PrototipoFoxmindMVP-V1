@@ -41,7 +41,7 @@ test('El aula con el rediseño: menú, cabecera, pestañas y el contenido anteri
       await t.test('cambiar de pestaña cambia la dirección y muestra el contenido de esa pestaña', async () => {
         await pestanas(page).getByRole('button', { name: 'Muro', exact: true }).click();
         await page.waitForURL(`**/aulas/${room.id}/muro`);
-        await page.locator('[data-classroom-tab="wall"]').waitFor();
+        await page.getByRole('region', { name: 'Muro del aula', exact: true }).waitFor();
         assert.equal(await pestanas(page).getByRole('button', { name: 'Muro', exact: true }).getAttribute('aria-current'), 'page');
         await pestanas(page).getByRole('button', { name: 'Ajustes', exact: true }).click();
         await page.waitForURL(`**/aulas/${room.id}/ajustes`);

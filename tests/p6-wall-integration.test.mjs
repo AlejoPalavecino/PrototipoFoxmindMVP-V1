@@ -34,10 +34,12 @@ test('P6 actual Muro, scoped notifications, moderation and retained history', { 
       await check('real teacher notice and student query select classroom roles and render literal text', async () => {
         await openClassroom(page, runtime.origin);
         await page.getByRole('button', { name: 'Muro', exact: true }).click();
-        await page.getByRole('button', { name: 'Publicar aviso', exact: true }).click();
-        await page.getByRole('dialog', { name: 'Una idea para tu grupo', exact: true }).getByLabel('Título', { exact: true }).fill('Aviso de prueba');
-        await page.getByRole('dialog', { name: 'Una idea para tu grupo', exact: true }).getByRole('textbox', { name: 'Tu mensaje', exact: true }).fill(noticeBody);
-        await page.getByRole('dialog', { name: 'Una idea para tu grupo', exact: true }).getByRole('button', { name: 'Publicar mensaje', exact: true }).click();
+        // 5e.3: publicar va en línea, arriba del muro, con título y mensaje.
+        const teacherWall = page.getByRole('region', { name: 'Muro del aula', exact: true });
+        await teacherWall.getByText('Lo ve toda el aula.', { exact: true }).waitFor();
+        await teacherWall.getByLabel('Título', { exact: true }).fill('Aviso de prueba');
+        await teacherWall.getByRole('textbox', { name: 'Tu mensaje', exact: true }).fill(noticeBody);
+        await teacherWall.getByRole('button', { name: 'Publicar', exact: true }).click();
         await page.getByText('Aviso publicado en el aula.', { exact: true }).waitFor();
         notice = (await wall(page)).posts.find(post => post.body === noticeBody);
         assert.ok(notice); assert.equal(notice.type, 'NOTICE');
@@ -45,10 +47,11 @@ test('P6 actual Muro, scoped notifications, moderation and retained history', { 
         assert.equal(await page.evaluate(() => window.__p6executed), undefined);
         await openClassroom(student, runtime.origin);
         await student.getByRole('button', { name: 'Muro', exact: true }).click();
-        await student.getByRole('button', { name: 'Hacer una consulta', exact: true }).click();
-        await student.getByRole('dialog', { name: 'Tu pregunta tiene lugar', exact: true }).getByLabel('Título', { exact: true }).fill('Consulta de prueba');
-        await student.getByRole('dialog', { name: 'Tu pregunta tiene lugar', exact: true }).getByRole('textbox', { name: 'Tu mensaje', exact: true }).fill(queryBody);
-        await student.getByRole('dialog', { name: 'Tu pregunta tiene lugar', exact: true }).getByRole('button', { name: 'Publicar mensaje', exact: true }).click();
+        const studentWall = student.getByRole('region', { name: 'Muro del aula', exact: true });
+        await studentWall.getByText('Lo ven tu docente y tu grupo.', { exact: true }).waitFor();
+        await studentWall.getByLabel('Título', { exact: true }).fill('Consulta de prueba');
+        await studentWall.getByRole('textbox', { name: 'Tu mensaje', exact: true }).fill(queryBody);
+        await studentWall.getByRole('button', { name: 'Publicar', exact: true }).click();
         await student.getByText('Consulta publicada en el aula.', { exact: true }).waitFor();
         const result = await wall(student);
         query = result.posts.find(post => post.body === queryBody);
@@ -62,9 +65,9 @@ test('P6 actual Muro, scoped notifications, moderation and retained history', { 
       await check('grouped UI replies notify the publication author only and preserve ordering', async () => {
         const thread = student.locator(`[data-wall-id="${notice.id}"]`);
         await thread.getByRole('button', { name: 'Responder publicación', exact: true }).click();
-        const replyEditor = student.getByRole('dialog', { name: 'Continuar la conversación', exact: true });
-        await replyEditor.getByRole('textbox', { name: 'Tu respuesta', exact: true }).fill('Student reply to notice');
-        await replyEditor.getByRole('button', { name: 'Publicar mensaje', exact: true }).click();
+        // 5e.3: la respuesta va en línea, al final del hilo, nombrando a quién se contesta.
+        await thread.getByRole('textbox', { name: /^Tu respuesta a / }).fill('Student reply to notice');
+        await thread.getByRole('button', { name: 'Responder', exact: true }).click();
         await student.getByText('Respuesta publicada.', { exact: true }).waitFor();
         assert.equal((await change(page, { action: 'reply', postId: notice.id, body: 'Teacher self reply' })).status, 200);
         assert.equal((await change(page, { action: 'reply', postId: query.id, body: 'Teacher reply to query' })).status, 200);
@@ -76,6 +79,31 @@ test('P6 actual Muro, scoped notifications, moderation and retained history', { 
         assert.equal((await notifications(student)).length, 2);
         assert.equal((await runtime.db.query('SELECT count(*)::int AS n FROM notifications WHERE recipient_id=$1', [teacher.id])).rows[0].n, 2);
         assert.equal((await runtime.db.query('SELECT count(*)::int AS n FROM notifications WHERE recipient_id=$1', [learner.id])).rows[0].n, 2);
+      });
+      await check('5e: the teacher pins from the wall and a student answers a reply by name', async () => {
+        await openClassroom(page, runtime.origin);
+        await page.getByRole('button', { name: 'Muro', exact: true }).click();
+        const pinned = page.locator(`[data-wall-id="${query.id}"]`);
+        await pinned.getByRole('button', { name: 'Fijar publicación', exact: true }).click();
+        await page.getByText('Fijamos la publicación arriba del muro.', { exact: true }).waitFor();
+        await pinned.getByText('Fijado', { exact: true }).waitFor();
+        assert.equal((await wall(student)).pinned.id, query.id);
+        assert.equal(await page.locator('[data-wall-id]').first().getAttribute('data-wall-id'), query.id, 'la fijada encabeza el muro');
+        assert.equal(await page.locator(`[data-wall-id="${notice.id}"]`).getByRole('button', { name: /^(Fijar|Desfijar) publicación$/ }).count(), 1);
+        await openClassroom(student, runtime.origin);
+        await student.getByRole('button', { name: 'Muro', exact: true }).click();
+        const studentThread = student.locator(`[data-wall-id="${query.id}"]`);
+        await studentThread.getByText('Docente', { exact: true }).first().waitFor();
+        assert.equal(await studentThread.getByRole('button', { name: /^(Fijar|Desfijar) publicación$/ }).count(), 0, 'el estudiante no fija');
+        await student.locator(`[data-wall-id="${teacherReply.id}"]`).getByRole('button', { name: /^Responder a / }).click();
+        await studentThread.getByRole('textbox', { name: /^Tu respuesta a / }).fill('Student answer to teacher reply');
+        await studentThread.getByRole('button', { name: 'Responder', exact: true }).click();
+        await student.getByText('Respuesta publicada.', { exact: true }).waitFor();
+        const answer = (await api(student, 'GET', `/classrooms/${room.id}/wall/${query.id}/replies?limit=20`)).body.replies.find(reply => reply.body === 'Student answer to teacher reply');
+        assert.equal(answer.replyToId, teacherReply.id);
+        assert.equal(answer.replyToName, teacherReply.authorName);
+        assert.equal(answer.authorRole, 'student');
+        assert.equal(teacherReply.authorRole, 'teacher');
       });
       await check('notification center marks read and opens the authorized real thread', async () => {
         const inbox = actor => actor.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });

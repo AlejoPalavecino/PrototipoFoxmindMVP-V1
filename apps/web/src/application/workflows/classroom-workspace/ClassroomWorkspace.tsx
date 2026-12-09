@@ -12,7 +12,7 @@ import { homeClassroomTab, homeNotificationTarget } from './classroom-home-targe
 import { PlanRecorrido } from './ClassroomPlan.tsx';
 import { BibliotecaRediseno, Library } from '../../../features/materials/index.ts';
 import { createMaterialsApi } from '../../../features/materials/api.ts';
-import { Wall } from '../../../features/communication/index.ts';
+import { MuroRediseno } from '../../../features/communication/index.ts';
 import { Activities } from '../activity-session/Activities.tsx';
 import { Progress, StudentAiSummary } from '../../../features/grading/index.ts';
 import {
@@ -304,18 +304,24 @@ export function ClassroomView({
       targetMaterialId={activeHomeTarget?.kind === 'material' ? activeHomeTarget.materialId : undefined}
       onUpload={teacher && !room.archived ? () => setUpload({ tab: 'library', context: null }) : undefined} />
   </div> : null;
+  // El muro con el rediseño (5e.3), fuera de la isla; queda montado al cambiar de pestaña para no perder lo escrito.
+  const muroDelAula = retained('wall') ? <div hidden={tab !== 'wall'} key={`${id}-wall`}>
+    <MuroRediseno api={api} room={room} reload={load} active={tab === 'wall'} target={destination && 'postId' in destination ? destination : null}
+      onChanged={onWallChanged} openComposer={activeHomeTarget?.kind === 'publish-notice'} />
+  </div> : null;
   return (
     <>
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
         onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} />
       {planDelAula}
       {bibliotecaDelAula}
+      {muroDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
           <section
             data-classroom-tab={tab}
-            className={`p5-surface ${tab === 'plan' || tab === 'library' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
+            className={`p5-surface ${tab === 'plan' || tab === 'library' || tab === 'wall' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
             aria-labelledby="classroom-section-title"
           >
             <h2 id="classroom-section-title" className="classroom-section-title">
@@ -460,16 +466,6 @@ export function ClassroomView({
                   presentation="upload"
                   uploadContext={upload.context}
                   onUploadClose={() => setUpload(null)}
-                />
-              ) : null}
-              {tab === 'wall' ? (
-                <Wall
-                  api={api}
-                  room={room}
-                  reload={load}
-                  target={destination && 'postId' in destination ? destination : null}
-                  onChanged={onWallChanged}
-                  openComposer={activeHomeTarget?.kind === 'publish-notice'}
                 />
               ) : null}
               {retained('activities') ? (

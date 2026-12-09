@@ -60,7 +60,7 @@ test('a confirmed archived departure cannot navigate after the classroom view un
 });
 
 for (const [name, destination, component] of [
-  ['wall', { classroomId: id, postId: id }, 'Wall'],
+  ['wall', { classroomId: id, postId: id }, 'MuroRediseno'],
   ['activity', { kind: 'ACTIVITY', classroomId: id, activityId: id }, 'Activities'],
   ['result', { kind: 'GRADE', classroomId: id, activityId: id, attemptId: id, gradeId: id }, 'Activities'],
 ]) test(`D3 explicit ${name} destination retains priority over ordinary Plan`, async () => {

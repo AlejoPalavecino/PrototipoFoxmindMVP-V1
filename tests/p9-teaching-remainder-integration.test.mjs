@@ -145,11 +145,10 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
 
     await confirmed(teacher, `${root}/wall`, 'GET', () => selectClassroomSection(teacher, 'wall', 'Muro'));
     const teacherWall = teacher.getByRole('region', { name: 'Muro del aula', exact: true });
-    await teacherWall.getByRole('button', { name: 'Publicar aviso', exact: true }).click();
-    const noticeComposer = teacher.getByRole('dialog', { name: 'Una idea para tu grupo', exact: true });
-    await noticeComposer.getByLabel('Título', { exact: true }).fill('Remaining teacher notice');
-    await noticeComposer.getByLabel('Tu mensaje', { exact: true }).fill('Remaining teacher notice');
-    await confirmed(teacher, `${root}/wall`, 'POST', () => noticeComposer.getByRole('button', { name: 'Publicar mensaje', exact: true }).click());
+    // 5e.3: publicar y responder van en línea, dentro del muro.
+    await teacherWall.getByLabel('Título', { exact: true }).fill('Remaining teacher notice');
+    await teacherWall.getByLabel('Tu mensaje', { exact: true }).fill('Remaining teacher notice');
+    await confirmed(teacher, `${root}/wall`, 'POST', () => teacherWall.getByRole('button', { name: 'Publicar', exact: true }).click());
     await teacherWall.getByText('Aviso publicado en el aula.', { exact: true }).waitFor();
     const notice = (await ok(student, 'GET', `${root}/wall`)).posts[0];
     assert.equal(notice.type, 'NOTICE'); assert.ok(notice.authorName && notice.initials); assert.equal(Object.hasOwn(notice, 'email'), false);
@@ -157,15 +156,12 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     const studentWall = student.getByRole('region', { name: 'Muro del aula', exact: true });
     const noticeThread = studentWall.locator(`[data-wall-id="${notice.id}"]`);
     await noticeThread.getByRole('button', { name: 'Responder publicación', exact: true }).click();
-    const replyComposer = student.getByRole('dialog', { name: 'Continuar la conversación', exact: true });
-    await replyComposer.getByLabel('Tu respuesta', { exact: true }).fill('Remaining student reply');
-    await confirmed(student, `${root}/wall`, 'POST', () => replyComposer.getByRole('button', { name: 'Publicar mensaje', exact: true }).click());
+    await noticeThread.getByLabel(/^Tu respuesta a /).fill('Remaining student reply');
+    await confirmed(student, `${root}/wall`, 'POST', () => noticeThread.getByRole('button', { name: 'Responder', exact: true }).click());
     await studentWall.getByText('Respuesta publicada.', { exact: true }).waitFor();
-    await studentWall.getByRole('button', { name: 'Hacer una consulta', exact: true }).click();
-    const queryComposer = student.getByRole('dialog', { name: 'Tu pregunta tiene lugar', exact: true });
-    await queryComposer.getByLabel('Título', { exact: true }).fill('Remaining student query');
-    await queryComposer.getByLabel('Tu mensaje', { exact: true }).fill('Remaining student query');
-    await confirmed(student, `${root}/wall`, 'POST', () => queryComposer.getByRole('button', { name: 'Publicar mensaje', exact: true }).click());
+    await studentWall.getByLabel('Título', { exact: true }).fill('Remaining student query');
+    await studentWall.getByLabel('Tu mensaje', { exact: true }).fill('Remaining student query');
+    await confirmed(student, `${root}/wall`, 'POST', () => studentWall.getByRole('button', { name: 'Publicar', exact: true }).click());
     await studentWall.getByText('Consulta publicada en el aula.', { exact: true }).waitFor();
     const currentWall = await ok(teacher, 'GET', `${root}/wall`), query = currentWall.posts[0];
     assert.equal(query.type, 'QUERY'); assert.deepEqual(currentWall.posts.map(post => post.id), [query.id, notice.id]);
