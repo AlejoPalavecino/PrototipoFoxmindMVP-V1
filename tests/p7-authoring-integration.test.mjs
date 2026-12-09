@@ -329,7 +329,8 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
       await preview.waitFor({ state: 'hidden' });
-      assert.equal(await page.locator('[data-classroom-tab="activities"]').isVisible(), true);
+      // 7b: la sección del tema anterior cede su lugar; la lista del rediseño es la que queda a la vista.
+      assert.equal(await page.getByRole('region', { name: 'Actividades del aula', exact: true }).isVisible(), true);
       await page.getByRole('region', { name: 'Actividades del aula', exact: true }).getByRole('heading', { name: 'Ideas que se ponen en práctica', exact: true }).waitFor();
       await page.getByRole('article', { name: 'Actividad enlazada', exact: true }).waitFor();
       const exit = page.getByRole('button', { name: 'Volver a Mis aulas', exact: true });
