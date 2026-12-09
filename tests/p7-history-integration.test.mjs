@@ -182,7 +182,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await student.getByRole('button', { name: 'Quitar revised-work.pdf', exact: true }).waitFor();
           await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
           const confirmation = student.getByRole('region', { name: 'Confirmar entrega del trabajo práctico', exact: true });
-          const submit = confirmation.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
+          const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
           const mutationPath = `${attemptPath}/submit-practical`;
           const isSubmission = request => request.method() === 'POST' && new URL(request.url()).pathname === mutationPath;
           let submissions = 0;
