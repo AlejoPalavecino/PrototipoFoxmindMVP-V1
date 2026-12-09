@@ -49,6 +49,13 @@ Rama `claude/rediseno-actividades-correccion`, apilada sobre la 7.0. Tarea TASK-
 - **Contrato:** `ActivitySummary.gradingMode`, `ActivityDetail.gradingModeLocked` (sólo docente) y `GradingActivity.gradingMode` opcional en el lector de corrección.
 - **Documentación:** se actualizaron la especificación §6 (la rúbrica se exige sólo con rúbrica) y `engineering/activities/authoring.md`.
 
+### Regresión del corte 5 encontrada aquí
+
+- **Qué pasó:** la suite de base propia (`owned-db`), corrida localmente para esta parte, falló en `foxy-shared-admission`: 9 pruebas del candidato «student».
+- **Origen:** la parte 5f.1 (`6902c2f`, «Pedir lectura», AU-10) hizo que el worker genere sólo la lectura que el docente pidió. El control positivo de la prueba no tenía pedido y quedaba vacío.
+- **Comprobación:** falla igual sobre la 7.0, sin la migración de esta parte. El CI de los pull requests no corre ese archivo, por eso no se vio antes.
+- **Corrección:** la prueba crea el pedido en cola como lo hace «Pedir lectura», y `reset` lo repone. Pasa 30 de 30. No cambia código de producto.
+
 ### Límites
 
 - El editor web todavía exige siempre la rúbrica y crea con nota: cambia en la 7a.3. Hasta entonces la API admite más de lo que ofrece la pantalla, como ya pasaba con las actividades sin rúbrica.
