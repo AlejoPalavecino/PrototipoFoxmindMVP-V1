@@ -263,7 +263,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             assert.equal(sent.confirm, true); assert.equal(sent.confirmIncomplete, false); assert.equal(sent.revision, ack.revision);
           } catch (error) {
             const confirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
-            const buttons = await confirmation.getByRole('button').allTextContents();
+            const buttons = await student.getByRole('dialog').getByRole('button').evaluateAll(elements => elements.map(element => element.getAttribute('aria-label') ?? element.textContent ?? ''));
             const errorFlags = await student.getByRole('alert').evaluateAll(elements => {
               const visible = elements.filter(element => element.getClientRects().length).map(element => element.textContent ?? '');
               return { rateLimit: visible.some(text => /límite|espera antes/i.test(text)),
