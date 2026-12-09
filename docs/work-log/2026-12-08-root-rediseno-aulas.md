@@ -708,6 +708,27 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
   - Mostraron el asistente limitado a 560 px por la regla genérica `.p5-dialog`.
   - El asistente y su ventana de procesamiento fijan ahora su propio ancho máximo.
 
+## Parte 5i · Retiro del menú y la colección anteriores
+
+### Qué se hizo (TASK-026, parte 5i)
+
+- `ClassroomsScreen` sólo se monta en `/mis-aulas` y en `/aulas/<id>/<pestaña>`, y las dos rutas ya usan el rediseño. La rama anterior de `ClassroomsApp` ya no se alcanzaba en la aplicación: sólo la recorrían las pruebas que no le pasaban la sesión.
+- `rediseno` pasa a ser obligatoria. Sale la rama anterior:
+  - el menú `AppNavbar` con sus enlaces duplicados (mapa, «El menú es una sola pieza»);
+  - el panel de notificaciones, el buscador y el indicador de cupo;
+  - las acciones de cuenta y el aviso «Tus aulas están en Mis aulas».
+- Salen las props que sólo usaba esa rama: `displayName`, `accountEmail`, `avatarKey`, `subjectId`, `accountActions`, `onSelectNotification` y `onOpenHomeTarget`. El menú nuevo ya tiene sus equivalentes: perfil, búsqueda, notificaciones y cupo.
+- `ClassroomsApp` baja de 17 a 16 `useState` y deja de tener líneas largas. Se actualiza la línea base de tamaños.
+- JD01 (`foxmind-3d-regressions`) comprobaba que el menú anterior de la colección llevara Mi perfil y Ajustes a sus páginas. Ahora comprueba que la colección no monta ese menú ni cambia de presentación. Los enlaces de cuenta del menú nuevo ya tienen su prueba en `rediseno-menu`.
+- El aula conserva su isla para Compañeros, Historial, Progreso docente y Actividades. `ClassroomWorkspace` sigue hasta que esas pestañas tengan su diseño.
+
+### Verificación (TASK-026)
+
+- Pruebas que montan `ClassroomsApp` (colección, reglas, rutas, asistente, cabecera, invitaciones, cliente web e Inicio): en verde, con sus comprobaciones de fuente actualizadas.
+- `foxy-navigation` comprobaba Foxy AI en el menú anterior de la colección. Ahora lo comprueba en los ítems del menú nuevo (sólo docentes) y verifica que la colección ya no monta `AppNavbar`.
+- Suite rápida: 3563 pasan y 0 fallan. `lint:boundaries`, `tsc` del web y `docs:check` en verde.
+- Navegador con base propia sobre 97c3cc1, todo en verde: `rediseno-aulas-coleccion-browser`, `p5-integration`, `brujula-complete-browser`, `rediseno-aulas-rutas-browser`, `p9-home-integration` y `rediseno-aulas-cabecera-browser`.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
