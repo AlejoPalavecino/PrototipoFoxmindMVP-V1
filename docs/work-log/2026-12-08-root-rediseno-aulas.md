@@ -482,6 +482,28 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite con base propia (owned-db): 978 pasan y 1 falla por el entorno: `study-shared-strategy-db` llama a `initdb`, que se niega a correr como root, y la suite se detuvo ahí. Con envoltorios locales de `initdb` y `pg_ctl` que corren como el usuario `postgres` (fuera del repositorio, por `FOXMIND_TEST_POSTGRES_BIN`), ese archivo y los tres que no llegaron a correr pasan: 11 de 11. Entre las 978 están la prueba nueva (2/2), `sql-prepare-database` (3/3), `row-types-database` (1/1) y `partial-unique-indexes-database` (2/2).
 - Sin navegador en esta parte: no cambia ninguna pantalla. La lista nueva la recorre `p6-library-integration` en la 5d.2.
 
+### Qué se hizo (TASK-015, parte 5d.2)
+
+- `BibliotecaRediseno` reemplaza a la biblioteca anterior en el aula, fuera de la isla del tema anterior. `biblioteca.ts` arma el filtro (unidad o tema, con los relacionados), la búsqueda y «También en» en el orden del plan, descartando temas que ya no están.
+- `LectorMaterial` es el panel lateral: lee las actividades que usan el material, con «Reintentar» si falla.
+- `RelacionarTemas` es el diálogo para relacionar (AU-5) con la operación `relate` de la 5d.1.
+- Subir sigue con el diálogo anterior, abierto con «Subir material».
+- `recorrido.ts` suma en cada tema del plan los materiales relacionados con él.
+- Las pruebas de navegador que tocaban la biblioteca anterior (`p6-library`, `brujula-material-agenda`, `p9-teaching-remainder`) usan la nueva.
+
+### Verificación (TASK-015)
+
+- `tests/rediseno-aulas-biblioteca.test.mjs`: 12 pruebas (fast).
+- Suite rápida, con la versión final: 3524 pasan y 0 fallan. `lint:boundaries`, `docs:check`, `tsc` del web y `eslint` en verde.
+- Navegador con build, en el árbol principal, por archivo:
+  - en verde: `p6-library`, `p6-plan`, `rediseno-aulas-cabecera-browser`, `rediseno-aulas-rutas-browser`, `p6-mobile-navigation` y `p9-home`;
+  - `brujula-material-agenda` y `p9-teaching-remainder` fallaron la primera vez porque buscaban el botón «Subir archivo». Pasaron a «Subir material»; el diálogo conserva su nombre;
+  - con eso, `p9-teaching-remainder` mostró un hueco real: la biblioteca nueva no decía «Material publicado.», que la anterior sí mostraba.
+- Arreglo del aviso:
+  - Cuando la lectura del docente trae un material que antes no estaba, la biblioteca lo avisa. La primera lectura y la del estudiante no avisan.
+  - Una prueba nueva lo cubre: falla si se quita el aviso y pasa con él.
+  - Con build nuevo, `p9-teaching-remainder`, `p6-library` y `brujula-material-agenda` pasan.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
