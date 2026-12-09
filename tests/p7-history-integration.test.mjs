@@ -107,7 +107,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await originalAttempt.getByRole('button', { name: 'Ver respuestas y orientación por pregunta', exact: true }).click();
           const answers = student.getByRole('dialog', { name: 'Respuestas y orientación por pregunta', exact: true });
           await answers.getByText('Original answer', { exact: false }).waitFor();
-          await answers.getByRole('button', { name: 'Cerrar', exact: true }).click();
+          await answers.getByRole('button', { name: 'Cerrar diálogo', exact: true }).click();
         }
         await originalAttempt.getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();
         journey.setStage('student', activity.type, 'transfer');
