@@ -116,3 +116,7 @@
 .fmr .fmr-prog-metrica { display: flex; flex-direction: column; gap: 6px; }
 .fmr .fmr-prog-metrica h3 { display: flex; gap: 8px; align-items: center; }
 .fmr .fmr-prog-metrica > strong { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); }
+/* Los denominadores («/ 10», «/ 2») acompañan al número en la misma línea. */
+.fmr .fmr-prog strong > small, .fmr .fmr-prog b > small, .fmr .fmr-prog dd > small { display: inline; margin-left: 2px; color: var(--fmr-txt-3); font-size: 0.6em; }
+/* El encabezado de las devoluciones no envuelve título y texto en un bloque: van uno debajo del otro. */
+.fmr .fmr-prog-devoluciones > header { flex-direction: column; gap: 4px; }
