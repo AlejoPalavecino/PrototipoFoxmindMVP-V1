@@ -313,3 +313,19 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Scope:** ["apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/features/classrooms/members/ClassroomMembers.tsx", "apps/web/src/features/classrooms/settings/ClassroomSettings.tsx", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/folder-platform.test.mjs", "tests/rediseno-aulas-ajustes.test.mjs"]
 - **Evidence:** {"command": "node --test tests/rediseno-aulas-ajustes.test.mjs; run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check; navegador sobre f5d72b1 (base propia): p5-integration, p5-international-invitations, rediseno-aulas-cabecera-browser, rediseno-aulas-rutas-browser, rediseno-aulas-coleccion-browser, p9-home-integration, p3-browser, brujula-responsive-browser, brujula-material-agenda-browser", "result": "ajustes 3/3; fast 3558/0; comprobaciones en verde; navegador 9 de 9 archivos en verde; p9-home-integration falló una vez en una notificación del muro (fuera del alcance de 5g) y pasó al repetirlo solo", "candidate": "sha256:d1deef3f2729e1ee1742ba54d4f5c7d00e19000e5bba8bda81597fc63847257a"}
 - **Blocker:** none
+
+### TASK-025 — El asistente de aula con el diseño nuevo
+- **State:** DONE
+- **Depends on:** TASK-024
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-aulas-asistente.test.mjs
+- **Acceptance:** parte 5h (AU-3), sin cambios de contrato.
+  - El asistente para crear un aula va en el menú nuevo, con el diseño nuevo: riel con los pasos, la vista previa del aula y el aviso de privacidad, cuerpo con el paso, y pie con «Guardar y salir», «Atrás» y la acción del paso.
+  - Las reglas se conservan (AU-3): archivo aprobado, división y año obligatorios, zona fija al crear, autoguardado del borrador (AU-4), análisis aceptado sólo al aplicarlo.
+  - El riel deja ir a cualquier paso ya alcanzado. Saltar hacia adelante exige que los pasos intermedios sigan siendo válidos, así que no esquiva ninguna regla.
+  - Al crear el aula, se abre en Ajustes, donde está su código para invitar. Sin una página que abra el aula, vuelve a Activas con el aviso de siempre.
+  - Las piezas internas suman clases `fmr-asist-*` junto a las anteriores. El asistente de carpetas de Mi estudio conserva su tema hasta su corte.
+- **Scope:** ["apps/web/src/application/shell/styles/product.css", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx", "apps/web/src/features/classrooms/creation/ClassroomProcessing.tsx", "apps/web/src/features/classrooms/creation/ClassroomWizardCover.tsx", "apps/web/src/features/classrooms/creation/RielAsistente.tsx", "apps/web/src/features/classrooms/creation/WizardGeneral.tsx", "apps/web/src/features/classrooms/creation/WizardReview.tsx", "apps/web/src/features/classrooms/index.ts", "apps/web/src/features/classrooms/styles/rediseno/asistente.css", "apps/web/src/features/curriculum/extraction/ExtractionEditor.tsx", "apps/web/src/features/curriculum/extraction/WizardSuggestions.tsx", "apps/web/src/features/curriculum/plan/WizardPlan.tsx", "apps/web/src/screens/classrooms-screen.tsx", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/helpers/wizard-reference/component-harness.mjs", "tests/rediseno-aulas-asistente.test.mjs", "tests/rediseno-aulas-coleccion-reglas.test.mjs", "tests/rediseno-aulas-coleccion.test.mjs"]
+- **Evidence:** {}
+- **Blocker:** none

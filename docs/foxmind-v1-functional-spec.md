@@ -40,9 +40,9 @@ Crear aula tiene cuatro pasos:
 3. Revisar/editar unidades y temas.
 4. Revisión editable y Confirmar y crear aula.
 
-Al confirmar se publica y vuelve a Mis aulas. Guardar borrador conserva una creación privada recuperable, sin crear aula visible a alumnos. El auxiliar manual de texto prepara estructura editable; no es una llamada al proveedor.
+Al confirmar se publica y se abre el aula en Ajustes, con su código para invitar. El riel deja ir a un paso ya alcanzado; saltar hacia adelante exige que los pasos intermedios sigan siendo válidos. Guardar borrador conserva una creación privada recuperable, sin crear aula visible a alumnos. El auxiliar manual de texto prepara estructura editable; no es una llamada al proveedor.
 
-Aulas y Carpetas de estudio comparten presentación de cuatro pasos, selector de portadas y estados de colección. Conservan sus campos y reglas independientes. El plan se edita en tarjetas visibles de unidades y temas y la revisión presenta el resumen antes de confirmar. La extracción IA muestra la espera y presenta un único editor de propuesta antes de aplicarla. [Asistentes vigentes](design/README.md#crear-y-entrar)
+Aulas y Carpetas de estudio comparten presentación de cuatro pasos, selector de portadas y estados de colección. Conservan sus campos y reglas independientes. Hasta el corte de Mi estudio, sólo el asistente de aula usa el diseño nuevo. El plan se edita en tarjetas visibles de unidades y temas y la revisión presenta el resumen antes de confirmar. La extracción IA muestra la espera y presenta un único editor de propuesta antes de aplicarla. [Asistentes vigentes](design/README.md#crear-y-entrar)
 
 Mis aulas docente separa Activas, Archivadas y Borradores con contador. Cada borrador sin publicar aparece en Borradores, incluso sin nombre. Permite continuar o eliminar con confirmación de pérdida de datos. Sólo el dueño puede eliminar; una revisión desactualizada o un borrador ya publicado impide la operación. La baja lógica retira el acceso y conserva referencias internas, sin restauración disponible. Las invitaciones permanecen separadas. Al confirmar creación, pasa a Activas.
 

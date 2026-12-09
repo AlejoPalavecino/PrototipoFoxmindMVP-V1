@@ -684,6 +684,25 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Navegador sobre el commit, con base propia: `p5-integration`, `p5-international-invitations`, `rediseno-aulas-cabecera-browser`, `rediseno-aulas-rutas-browser`, `rediseno-aulas-coleccion-browser`, `p3-browser`, `brujula-responsive-browser` y `brujula-material-agenda-browser` en verde.
 - `p9-home-integration` falló una vez y pasó al repetirlo solo. La aserción que falló espera un aviso del muro en la bandeja, que 5g no toca.
 
+### Qué se hizo (TASK-025, parte 5h)
+
+- Con el rediseño, `ClassroomsApp` monta el asistente dentro del menú nuevo (`ArmazonRediseno`). Ya no queda ninguna parte de `/mis-aulas` envuelta en el tema anterior. El aula conserva su isla para las pestañas que faltan (Compañeros, Historial, Progreso docente y Actividades).
+- `ClassroomWizard` arma el diseño nuevo con `RielAsistente` (riel, vista previa y privacidad) y los botones del rediseño. Toda la lógica sigue igual: validación, autoguardado, archivo, análisis, procesamiento y publicación.
+- El riel recuerda el paso más lejano alcanzado, en el mismo estado del paso para no sumar otro `useState`. Un salto hacia adelante revisa los pasos intermedios con las mismas validaciones de «Continuar».
+- Al publicar, la pantalla abre el aula en Ajustes (`onEnterClassroom(id, 'settings')`). Sin esa página, se conserva la vuelta a Activas con el aviso.
+- La hoja nueva es `asistente.css`, en la capa `.fmr`. Las piezas internas suman clases `fmr-asist-*` junto a las anteriores, porque la regla de la capa no admite otras clases. Las hojas anteriores del asistente quedan para el asistente de carpetas, que comparte nombres.
+- Pruebas ajustadas:
+  - el arnés del asistente expande `RielAsistente`;
+  - `rediseno-aulas-coleccion-reglas` comprueba que publicar abre Ajustes, y que sin página que abra el aula se vuelve a Activas;
+  - `rediseno-aulas-coleccion` dice ahora que el asistente ya no usa el tema anterior.
+
+### Verificación (TASK-025)
+
+- `rediseno-aulas-asistente` (nueva): 4 de 4. Si `puedeIr` deja pasar todo, la prueba de reglas falla.
+- Pruebas del asistente que ya existían (cuatro pasos, archivo, navegación, sugerencias, procesamiento, estado del borrador): en verde.
+- Suite rápida: 3563 pasan y 0 fallan. `lint:boundaries`, `tsc` del web y `docs:check` en verde.
+- Navegador sobre el commit, con base propia: ver la evidencia de TASK-025.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
