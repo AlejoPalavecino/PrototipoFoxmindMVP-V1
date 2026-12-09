@@ -10,7 +10,7 @@ import type { ReadSharedStudy } from './teacher-support.ts';
 
 interface ProgressStudent { studentId: string; firstName: string; lastName: string; currentMember: boolean }
 interface ProgressActivity {
-  studentId: string; id: string; title: string; type: string; expected: boolean;
+  studentId: string; id: string; title: string; type: string; gradingMode?: string; expected: boolean;
   firstSubmission: { id: string; number: number; submittedAt: string; appliedDeadlineAt: string | null; late: boolean } | null;
   pendingResubmission: boolean; grade: string | null; confirmedAttempts: number;
   publishedAttemptId?: string | null;

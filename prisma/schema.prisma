@@ -805,6 +805,7 @@ model AttemptGrade {
   calculated_grade Decimal? @db.Decimal
   graded_by_id        String            @db.Uuid
   published_at        DateTime?         @db.Timestamptz(6)
+  ungraded            Boolean           @default(false)
   is_published        Boolean           @default(false)
   graded_by           User              @relation("AttemptGrade_graded_by_id", fields: [graded_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   attempt             Attempt           @relation("Grade_attempt", fields: [attempt_id, student_activity_id, activity_id], references: [id, student_activity_id, activity_id], onDelete: Restrict, onUpdate: NoAction)

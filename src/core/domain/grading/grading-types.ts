@@ -29,9 +29,10 @@ export interface GradeCorrectionsData {
   corrections: { id: string; previousGrade: string; newGrade: string; reason: string; actor: { id: string; firstName: string; lastName: string }; correctedAt: string }[];
 }
 export type PublishedResultData = { status: 'pending'; attemptId: string } | {
-  status: 'published'; activity: { id: string; title: string; type: GradingActivityType };
+  status: 'published'; activity: { id: string; title: string; type: GradingActivityType; gradingMode?: 'RUBRIC' | 'GRADE' | 'UNGRADED' };
   attempt: { id: string; number: number; submittedAt: string };
-  grade: RubricGradeFields & { id: string; finalGrade: string; publishedAt: string; overallFeedback: string | null; isEffective: boolean };
+  /** `finalGrade` es nulo sólo en una devolución sin nota (AT-12). */
+  grade: RubricGradeFields & { id: string; finalGrade: string | null; publishedAt: string; overallFeedback: string | null; isEffective: boolean };
   questions: { id: string; type: GradingQuestionType; prompt: string; points: string;
     answer: { text: string | null; selectedOptions: GradeOption[] }; earned: GradeRational; feedback: string | null }[];
   attachments: GradeAttachment[];

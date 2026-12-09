@@ -128,7 +128,7 @@ test('S0 rejects private nested fields and malformed row data rather than silent
   for (const [name, patch] of [
     ['pending', { correctAnswers: ['private'] }], ['pending', { activityType: 'EXAM' }],
     ['pending', { deadlineAt: 'yesterday' }], ['pending', { late: 'true' }],
-    ['review', { needsReview: -1 }], ['feedback', { finalGrade: null }],
+    ['review', { needsReview: -1 }], ['feedback', { finalGrade: 'diez' }],
     ['feedback', { attemptNumber: 0 }], ['feedback', { availability: 'read' }],
     ['agenda', { description: 'Private full event description' }], ['agenda', { date: '2026-02-30' }],
     ['agenda', { timeZone: 'Imaginary/Zone' }], ['queries', { updatedAt: 'invalid' }],

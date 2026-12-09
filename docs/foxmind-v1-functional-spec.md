@@ -114,6 +114,8 @@ El estudiante sólo ve resultados propios publicados, criterios/devolución auto
 
 Puntos disponibles positivos; cero ganado o nota final cero válidos. Entradas manuales admiten como máximo dos decimales. Conservar fracciones exactas y redondear half-up sólo al resultado/presentación final; no validar entradas redondeándolas. Notas numéricas0–10, sin umbral automático aprobado de aprobación/reprobación.
 
+Una actividad sin nota (AT-12) se corrige con devolución escrita y sin nota: guardar rechaza nota, nota a mano y rúbrica, y publicar exige la devolución. El resultado publicado dice «Sin nota»; cuenta para el cumplimiento, pero no para promedios, «Para reforzar», lo que mejor sale ni la distribución de notas, y nunca como cero.
+
 Rectificación publicada exige motivo y auditoría; no borra respuestas, recepción o historia. Reentrega publicada puede reemplazar la nota efectiva sin borrar anteriores.
 
 Tres medidas independientes: cumplimiento de entregas, rendimiento y avance de temas. Promedio individual: igual peso de actividades con nota efectiva publicada. Promedio de clase: media de promedios individuales exactos de alumnos actuales con nota. Pendiente/privado/ausente se excluye, no es cero. No promediar cifras ya redondeadas ni mezclar intentos como actividades distintas. Sin denominador, informar ausencia. En Mi progreso, el estudiante ve los temas que mejor le salen y los que conviene reforzar, calculados sólo con sus notas publicadas; son una orientación, no un umbral de aprobación.

@@ -34,7 +34,8 @@ export interface ReviewItem extends HomeItem {
 }
 export interface FeedbackItem extends HomeItem {
   classroom: HomeRoom; activityType: HomeActivityType; attemptNumber: number;
-  finalGrade: string; publishedAt: string; changedAt: string; availability: 'available';
+  /** Nulo en una devolución sin nota (AT-12). */
+  finalGrade: string | null; publishedAt: string; changedAt: string; availability: 'available';
   overallFeedback?:string|null;
 }
 export interface QueryItem extends HomeItem { classroom: HomeRoom; updatedAt: string; authorName?: string }

@@ -66,3 +66,34 @@ Rama `claude/rediseno-actividades-correccion`, apilada sobre la 7.0. Tarea TASK-
 
 - El editor web todavía exige siempre la rúbrica y crea con nota: cambia en la 7a.3. Hasta entonces la API admite más de lo que ofrece la pantalla, como ya pasaba con las actividades sin rúbrica.
 - «Sin nota» todavía no se puede publicar: es la 7a.2.
+
+## Parte 7a.2 · Publicar sin nota
+
+Rama `claude/rediseno-actividades-sin-nota`, apilada sobre la 7a.1. Tarea TASK-003. Sólo la API, el contrato y la lectura web del resultado: la mesa de corrección lo ofrece en la 7d.
+
+### Qué se hizo
+
+- **Migración aditiva `202612090005_ungraded_feedback`:**
+  - columna `attempt_grades.ungraded`, no nula, falsa por defecto;
+  - `grade_publication_check` se rehízo para admitir una publicada sin nota (`NOT VALID` y después `VALIDATE`);
+  - `ungraded_without_grade_check`: una calificación sin nota no tiene nota final, nota a mano ni sugerida;
+  - el disparador `ungraded_matches_activity` exige, al publicar, que `ungraded` coincida con la forma de la actividad.
+- **API:**
+  - guardar la corrección de una actividad sin nota rechaza nota, nota a mano y rúbrica (INVALID_INPUT), y guarda la devolución y los puntos por pregunta;
+  - la vista de corrección no calcula nota y queda pendiente hasta tener devolución;
+  - publicar exige la devolución (CONFLICT si falta) y deja la nota final nula;
+  - la bandeja de Inicio considera lista una corrección sin nota cuando tiene devolución;
+  - la corrección con IA no se encola para estas actividades;
+  - Mi progreso lee las devoluciones sin nota publicadas, sin sumarlas al rendimiento ni a «Para reforzar».
+- **Contrato:** `finalGrade` del resultado publicado y de «Devoluciones nuevas» puede ser nulo; el resultado y las filas de progreso traen `gradingMode` opcional. `validateDetails` superaba el tope de complejidad y separó `validateFeedback`; su entrada de la línea base se quitó.
+- **Web:** el resultado del estudiante, «Devoluciones nuevas» y Mi progreso muestran «Sin nota».
+- **Documentación:** especificación §8, `engineering/grading/README.md` y `progress.md`.
+
+### Decisión a confirmar
+
+Publicar sin nota exige una devolución escrita. No lo decidió el usuario: sin nota ni devolución, la publicación no le diría nada al estudiante. Se señala en el pull request.
+
+### Límites
+
+- La mesa de corrección todavía no ofrece publicar sin nota: es la 7d.
+- Rectificar no aplica a una devolución sin nota, porque exige una nota con motivo.

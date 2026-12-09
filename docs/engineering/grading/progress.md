@@ -10,6 +10,8 @@ A tiempo/tarde usa la primera recepción confirmada y su plazo aplicado; no el p
 
 El promedio individual pesa por igual actividades con calificación efectiva publicada. El promedio de clase es la media de los promedios individuales exactos de alumnos actuales con nota; no agrupar filas de notas ni promediar valores ya redondeados. Redondear sólo al presentar.
 
+En una actividad sin nota (AT-12), la entrega cuenta para el cumplimiento como cualquier otra, y la devolución publicada aparece entre las devoluciones de Mi progreso con «Sin nota». No entra en el rendimiento, el promedio, «Para reforzar», lo que mejor sale ni la distribución de notas: no tiene nota efectiva y no se trata como cero.
+
 Sin denominador aplicable se informa ausencia, no un porcentaje inventado. Un publicado0 es distinto de no tener nota.
 
 El docente ve clase/alumnos actuales e historia preservada separada; el estudiante sólo su progreso. Reingreso no multiplica obligaciones por cada período de membresía. Lecturas no crean intentos, obligaciones o notas.

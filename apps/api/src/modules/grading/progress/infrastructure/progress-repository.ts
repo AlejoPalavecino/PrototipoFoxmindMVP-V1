@@ -3,7 +3,7 @@ import { readAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
 export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayReferences'> = {
 
 
- progressRows(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['progressRows']>>[number]>(`SELECT e.student_id AS "studentId",a.id,a.title,a.type::text,sa.is_expected AS expected,
+ progressRows(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['progressRows']>>[number]>(`SELECT e.student_id AS "studentId",a.id,a.title,a.type::text,a.grading_mode::text AS "gradingMode",sa.is_expected AS expected,
       CASE WHEN first.id IS NULL THEN NULL ELSE jsonb_build_object('id',first.id,'number',first.attempt_number,
         'submittedAt',first.submitted_at,'appliedDeadlineAt',first.applied_deadline_at,'late',first.submitted_late) END AS "firstSubmission",
       (SELECT count(*)::int FROM attempts attempt WHERE attempt.student_activity_id=sa.id AND attempt.activity_id=a.id
@@ -21,7 +21,7 @@ export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayRe
         AND attempt.activity_id=a.id AND attempt.status='SUBMITTED'
         ORDER BY attempt.attempt_number DESC,attempt.submitted_at DESC,attempt.id DESC LIMIT 1) latest ON true
       LEFT JOIN attempt_grades review ON review.attempt_id=latest.id AND review.student_activity_id=sa.id AND review.activity_id=a.id
-      LEFT JOIN attempt_grades g ON g.id=sa.effective_grade_id AND g.is_published AND g.final_grade IS NOT NULL
+      LEFT JOIN attempt_grades g ON g.id=sa.effective_grade_id AND g.is_published AND (g.final_grade IS NOT NULL OR g.ungraded)
         AND g.published_at IS NOT NULL AND EXISTS(SELECT 1 FROM attempts graded WHERE graded.id=g.attempt_id
           AND graded.student_activity_id=sa.id AND graded.activity_id=a.id AND graded.status='SUBMITTED')
       WHERE sa.classroom_id=$1::uuid AND (($2::uuid IS NOT NULL AND e.student_id=$2::uuid)

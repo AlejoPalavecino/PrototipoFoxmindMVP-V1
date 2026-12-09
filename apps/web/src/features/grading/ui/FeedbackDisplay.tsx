@@ -3,12 +3,13 @@ import { feedbackSections, parseFeedback } from './overall-feedback.ts';
 import styles from './grading.module.css';
 
 export function FeedbackGrade({ grade, title, children }: {
-  grade: string; title: string; children?: ReactNode;
+  /** Nula en una devolución sin nota (AT-12): se muestra «Sin nota», nunca un cero. */
+  grade: string | null; title: string; children?: ReactNode;
 }) {
   return <header className={`${styles.resultHeading} parity-result-heading`}>
     <div><h4>Tu calificación y devolución</h4>{children}</div>
     <div className={`p8-final-grade ${styles.gradeBadge}`}><span>{title}</span>
-      <strong>{grade.replace('.', ',')} <small>/ 10</small></strong></div>
+      {grade === null ? <strong>Sin nota</strong> : <strong>{grade.replace('.', ',')} <small>/ 10</small></strong>}</div>
   </header>;
 }
 

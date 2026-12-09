@@ -11,7 +11,10 @@ export interface CompletionProgress {
 export interface ProgressActivity {
   id: string; title: string; type: ActivityType; expected: boolean;
   firstSubmission: { id: string; number: number; submittedAt: string; appliedDeadlineAt: string | null; late: boolean } | null;
-  pendingResubmission: boolean; grade: string | null;
+  pendingResubmission: boolean;
+  /** Nula sin corrección publicada y en una devolución sin nota (AT-12), que nunca entra en promedios. */
+  grade: string | null;
+  gradingMode?: import('./activities.ts').GradingMode;
   /** Attempt that produced the effective published grade; null without a published result. */
   publishedAttemptId?: string | null;
   /** Teacher-only status of the latest confirmed submission. Never a private grade. */

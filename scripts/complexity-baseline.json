@@ -111,11 +111,6 @@
   },
   {
     "file": "src/core/domain/home/rows-validation.ts",
-    "name": "validateDetails",
-    "complexity": 32
-  },
-  {
-    "file": "src/core/domain/home/rows-validation.ts",
     "name": "row",
     "complexity": 36
   },

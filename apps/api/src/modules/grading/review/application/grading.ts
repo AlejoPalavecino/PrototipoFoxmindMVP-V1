@@ -43,6 +43,8 @@ export class GradingService {
 
   async gradingView(tx: Transaction, context: Awaited<ReturnType<GradingService['gradingContext']>>) {
     const { room, activity, attempt, grade } = context;
+    // Sin nota (AT-12): la corrección nunca calcula ni muestra una nota; está lista cuando tiene devolución.
+    const ungraded = activity.grading_mode === 'UNGRADED';
     const view = await this.activityView(tx, activity, room.timezone, true);
     const answers = await this.repository.answers(tx, { attemptId: attempt.id });
     const saved = grade ? await this.repository.savedQuestionGrades(tx, { gradeId: grade.id }) : [];
@@ -58,12 +60,12 @@ export class GradingService {
     // Legacy rows had only final_grade; an explicit override must never become their base.
     const storedCalculated = grade?.calculated_grade == null && grade?.final_grade_override == null
       ? grade?.final_grade : grade?.calculated_grade;
-    const calculated = grade?.is_published || activity.type === 'ASSIGNMENT'
+    const calculated = ungraded ? null : grade?.is_published || activity.type === 'ASSIGNMENT'
       ? storedCalculated == null ? null : fixedHundredths(hundredths(storedCalculated))
       : finalGrade(questions.map(question => question.earned === null ? null
         : { numerator: BigInt(question.earned.numerator), denominator: BigInt(question.earned.denominator) }), questions.map(question => question.points));
     const override = grade?.final_grade_override == null ? null : fixedHundredths(hundredths(grade.final_grade_override));
-    const final = grade?.is_published ? fixedHundredths(hundredths(grade.final_grade!)) : override ?? calculated;
+    const final = ungraded ? null : grade?.is_published ? fixedHundredths(hundredths(grade.final_grade!)) : override ?? calculated;
     const attachments = await this.repository.attachments(tx, { attemptId: attempt.id });
     return { revision: room.revision.toString(), archived: !!room.archived_at, canSave: !room.archived_at && !grade?.is_published,
       activity: { ...view, questions }, attempt: { id: attempt.id, number: attempt.attempt_number, submittedAt: attempt.submitted_at,
@@ -72,7 +74,8 @@ export class GradingService {
         rubricSnapshot: grade?.rubric_snapshot ?? null, rubricMarks: grade?.rubric_marks ?? [],
         suggestedGrade: grade?.suggested_grade == null ? null : fixedHundredths(hundredths(grade.suggested_grade)), finalGradeOverride: override, calculatedGrade: calculated,
         finalGrade: final, overallFeedback: grade?.overall_feedback ?? null,
-        pending: final === null || (activity.type !== 'ASSIGNMENT' && questions.some(question => question.earned === null)) } };
+        pending: (ungraded ? !grade?.overall_feedback?.trim() : final === null)
+          || (activity.type !== 'ASSIGNMENT' && questions.some(question => question.earned === null)) } };
   }
 
   getAttemptGrading(request: RequestContext, classroomId: string, attemptId: string) {
@@ -91,6 +94,7 @@ export class GradingService {
     context: Awaited<ReturnType<GradingService['gradingContext']>>, body: PrivateGradingInput) {
     const { room, attempt, activity } = context;
       if (room.revision.toString() !== body.revision || context.grade?.is_published) return fail('CONFLICT');
+      if (activity.grading_mode === 'UNGRADED') return this.saveUngraded(tx, actor, classroomId, context, body);
       const view = await this.gradingView(tx, context);
       const scored = this.scoreCorrection(view, body);
       const snapshot = context.grade?.rubric_snapshot ?? (body.rubricMarks === undefined ? null : activity.evaluation_rubric ?? []);
@@ -104,6 +108,21 @@ export class GradingService {
       for (const row of scored.questions) await this.repository.saveQuestionGrade(tx, { id: this.repository.newId(), gradeId: grade.id, activityId: activity.id, questionId: row.questionId, numerator: row.score?.numerator.toString() ?? null, denominator: row.score?.denominator.toString() ?? null, feedback: row.feedback });
       await this.advanceRevision(tx, classroomId, room.revision);
       return this.gradingView(tx, { ...context, grade, room: { ...room, revision: room.revision + 1n } });
+  }
+
+  /** Sin nota (AT-12): no admite nota, nota a mano ni rúbrica; guarda la devolución y los puntos de cada pregunta. */
+  private async saveUngraded(tx: Transaction, actor: Actor, classroomId: string,
+    context: Awaited<ReturnType<GradingService['gradingContext']>>, body: PrivateGradingInput) {
+    const { room, attempt, activity } = context;
+    if (body.overallGrade !== null || (body.finalGradeOverride ?? null) !== null || body.rubricMarks?.length) return fail('INVALID_INPUT');
+    const scored = this.scoreCorrection(await this.gradingView(tx, context), body);
+    const [grade] = await this.repository.savePrivateGrade(tx, { id: this.repository.newId(), attemptId: attempt.id, obligationId: attempt.student_activity_id,
+      activityId: activity.id, finalGrade: null, overallFeedback: body.overallFeedback, actorId: actor.id, rubricSnapshot: null, rubricMarks: '[]',
+      suggestedGrade: null, finalGradeOverride: null, calculatedGrade: null });
+    if (!grade) return fail('CONFLICT');
+    for (const row of scored.questions) await this.repository.saveQuestionGrade(tx, { id: this.repository.newId(), gradeId: grade.id, activityId: activity.id, questionId: row.questionId, numerator: row.score?.numerator.toString() ?? null, denominator: row.score?.denominator.toString() ?? null, feedback: row.feedback });
+    await this.advanceRevision(tx, classroomId, room.revision);
+    return this.gradingView(tx, { ...context, grade, room: { ...room, revision: room.revision + 1n } });
   }
 
   scoreCorrection(view: Awaited<ReturnType<GradingService['gradingView']>>, body: PrivateGradingInput) {

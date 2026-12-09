@@ -16,7 +16,7 @@ const contracts = [
   {"method":"updatePublishedGrade","fields":[{"name":"gradeId","type":"string"},{"name":"newGrade","type":"string"}],"write":false},
   {"method":"notifyCorrection","fields":[{"name":"studentId","type":"string"},{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"attemptId","type":"string"},{"name":"gradeId","type":"string"}],"write":false}
  ] },
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"78ab87d1ca982440ec5c05fc4cbb92647ddacb8da08540b97b2c922652a071cc"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"91ac6b73fba810b992509dacd4c5c728f11212bdb05158927d4ba9885ce5596c"}, methods: [
   {"method":"progressRows","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"students","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"topics","fields":[{"name":"classroomId","type":"string"}],"write":false},
@@ -25,9 +25,9 @@ const contracts = [
   {"method":"latestReady","fields":[{"name":"enrollmentId","type":"string"}],"write":false},
   {"method":"report","fields":[{"name":"enrollmentId","type":"string"},{"name":"evidenceHash","type":"string"}],"write":false}
  ] },
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/publication/application/grade-publication.ts","repoFile":"apps/api/src/modules/grading/publication/infrastructure/grade-publication-repository.ts","repoName":"GradePublicationRepository","exportName":"grade_publicationRepository","sqlHash":"e288984198f6e32f08c1f68ea495b7888d1ad46782d64017bcb193de7f166279"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/publication/application/grade-publication.ts","repoFile":"apps/api/src/modules/grading/publication/infrastructure/grade-publication-repository.ts","repoName":"GradePublicationRepository","exportName":"grade_publicationRepository","sqlHash":"55976532beaa63e6bf55c47fc6bc4809ca65e36efccba3417ad7cf7df83c315d"}, methods: [
   {"method":"lockQuestionGrades","fields":[{"name":"gradeId","type":"string"},{"name":"activityId","type":"string"}],"write":false},
-  {"method":"publishGrade","fields":[{"name":"gradeId","type":"string"},{"name":"finalGrade","type":"string"}],"write":false},
+  {"method":"publishGrade","fields":[{"name":"gradeId","type":"string"},{"name":"finalGrade","type":"string"},{"name":"ungraded","type":"boolean"}],"write":false},
   {"method":"updateQuestionGrade","fields":[{"name":"gradeId","type":"string"},{"name":"questionId","type":"string"},{"name":"numerator","type":"string"},{"name":"denominator","type":"string"}],"write":false},
   {"method":"setEffectiveGrade","fields":[{"name":"obligationId","type":"string"},{"name":"gradeId","type":"string"}],"write":false},
   {"method":"notifyPublication","fields":[{"name":"studentId","type":"string"},{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"attemptId","type":"string"},{"name":"gradeId","type":"string"}],"write":false},

@@ -69,9 +69,10 @@ export function parsePublishedGradeResult(value: unknown): PublishedResultData {
   if (data.status === 'pending') return { status: 'pending', attemptId: string(data.attemptId) };
   if (data.status !== 'published') throw new Error('INVALID_INPUT');
   const a = contractObject(data.activity), attempt = contractObject(data.attempt), g = contractObject(data.grade);
-  return { status: 'published', activity: { id: string(a.id), title: string(a.title), type: choice(a.type, activityTypes) },
+  return { status: 'published', activity: { id: string(a.id), title: string(a.title), type: choice(a.type, activityTypes),
+      ...(a.gradingMode === undefined ? {} : { gradingMode: choice(a.gradingMode, ['RUBRIC', 'GRADE', 'UNGRADED'] as const) }) },
     attempt: { id: string(attempt.id), number: number(attempt.number), submittedAt: string(attempt.submittedAt) },
-    grade: { ...rubricFields(g), id: string(g.id), finalGrade: grade(g.finalGrade), publishedAt: string(g.publishedAt), overallFeedback: nullable(g.overallFeedback), isEffective: bool(g.isEffective) },
+    grade: { ...rubricFields(g), id: string(g.id), finalGrade: g.finalGrade === null ? null : grade(g.finalGrade), publishedAt: string(g.publishedAt), overallFeedback: nullable(g.overallFeedback), isEffective: bool(g.isEffective) },
     questions: array(data.questions).map(resultQuestion), attachments: array(data.attachments).map(attachment) };
 }
 export function parseGradeCorrectionsView(value: unknown): GradeCorrectionsData {

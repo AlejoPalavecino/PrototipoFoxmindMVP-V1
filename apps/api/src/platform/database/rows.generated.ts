@@ -256,6 +256,7 @@ export interface AttemptGradesRow {
   suggested_grade: string | null;
   final_grade_override: string | null;
   calculated_grade: string | null;
+  ungraded: boolean;
 }
 export interface AttemptsRow {
   id: string;

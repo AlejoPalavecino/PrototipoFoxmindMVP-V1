@@ -63,7 +63,8 @@ function StudentOverview({
   onOpenResult?: (activityId: string, attemptId: string) => void;
 }) {
   const percentage = data.completion.percentage === null ? null : Math.round(bounded(data.completion.percentage));
-  const published = data.activities.filter(item => item.grade !== null);
+  // Una devolución sin nota (AT-12) también está publicada.
+  const published = data.activities.filter(item => item.grade !== null || (item.gradingMode === 'UNGRADED' && !!item.publishedAttemptId));
   const resubmission = data.archived
     ? undefined
     : data.activities.find(item => item.expected && item.pendingResubmission);
@@ -153,10 +154,7 @@ function StudentOverview({
                 <h4>{activity.title}</h4>
                 <small>{progressType[activity.type]}</small>
               </div>
-              <strong>
-                {decimal(activity.grade)}
-                <small> / 10</small>
-              </strong>
+              <strong>{activity.grade === null ? 'Sin nota' : <>{decimal(activity.grade)}<small> / 10</small></>}</strong>
               {onOpenResult && activity.publishedAttemptId ? (
                 <button className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => onOpenResult(activity.id, activity.publishedAttemptId!)}>
                   <FoxmindIcon name="chat" />

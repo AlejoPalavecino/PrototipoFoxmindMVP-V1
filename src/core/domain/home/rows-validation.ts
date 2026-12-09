@@ -25,12 +25,7 @@ function validateDetails(module: HomeModuleName, value: Record<string, unknown>)
     if(Object.hasOwn(value,'questionProgress')&&value.questionProgress!==null){const progress=homeObject(value.questionProgress,['answered','total']);if(homeCount(progress.answered)>homeCount(progress.total))homeInvalid();}
   }
   if (module === 'review') { homeCount(value.needsReview); homeCount(value.readyToPublish); homeInstant(value.oldestSubmittedAt); }
-  if (module === 'feedback') {
-    if (homeCount(value.attemptNumber) < 1) homeInvalid();
-    if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(homeString(value.finalGrade, 40))) homeInvalid();
-    homeInstant(value.publishedAt); homeInstant(value.changedAt); homeEnum(value.availability, ['available']);
-    if(Object.hasOwn(value,'overallFeedback')&&value.overallFeedback!==null&&(typeof value.overallFeedback!=='string'||[...value.overallFeedback].length>5000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value.overallFeedback)))homeInvalid();
-  }
+  if (module === 'feedback') validateFeedback(value);
   if (module === 'agenda') {
     homeEnum(value.source, ['PRIVATE_EVENT', 'ACADEMIC_DEADLINE']); homeDate(value.date);
     if (value.startAt !== null) homeInstant(value.startAt);
@@ -121,4 +116,12 @@ export function parseHomePage<M extends HomeModuleName>(module: M, input: unknow
     if(preview.deadline!==null){row('agenda',preview.deadline);if((preview.deadline as {source:string}).source!=='ACADEMIC_DEADLINE')return homeInvalid();}
   }
   return { ...value, items } as unknown as HomeModules[M];
+}
+
+/** Devoluciones nuevas: la nota es nula sólo en una devolución sin nota (AT-12). */
+function validateFeedback(value: Record<string, unknown>) {
+  if (homeCount(value.attemptNumber) < 1) homeInvalid();
+  if (value.finalGrade !== null && !/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(homeString(value.finalGrade, 40))) homeInvalid();
+  homeInstant(value.publishedAt); homeInstant(value.changedAt); homeEnum(value.availability, ['available']);
+  if(Object.hasOwn(value,'overallFeedback')&&value.overallFeedback!==null&&(typeof value.overallFeedback!=='string'||[...value.overallFeedback].length>5000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value.overallFeedback)))homeInvalid();
 }
