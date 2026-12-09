@@ -13,8 +13,10 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     const before = (await ok(T.page, 'GET', `${root}/activities`)).activities.length;
     await T.page.locator('.act-heading').getByRole('button', { name: 'Crear actividad', exact: true }).click();
     const editor = T.page.getByRole('region', { name: 'Editar actividad', exact: true });
-    await editor.getByRole('radio', { name: /Manualmente/ }).waitFor();
-    await editor.getByRole('radio', { name: /Con ayuda de Foxy/ }).waitFor();
+    const paths = T.page.getByRole('dialog', { name: 'Nueva actividad', exact: true });
+    await paths.getByRole('button', { name: /^Crear con Foxy/ }).waitFor();
+    await paths.getByRole('button', { name: /^Crear a mano/ }).click();
+    await editor.waitFor();
     assert.equal((await ok(T.page, 'GET', `${root}/activities`)).activities.length, before);
     await editor.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
     const activity = await createActivity(world, 'ASSIGNMENT', { publish: false, title: 'Brújula con rúbrica' });
@@ -24,9 +26,8 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     await T.page.getByRole('button', { name: /Borradores privados/ }).click();
     const card = T.page.getByRole('article', { name: activity.title, exact: true });
     await card.getByRole('button', { name: `Abrir ${activity.title}`, exact: true }).click();
-    await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
     await editor.getByLabel('Objetivo de aprendizaje',{exact:true}).fill('Relacionar los conceptos con evidencia.');
-    await editor.getByRole('button', { name: /^Corrección/ }).click();
+    await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
     await editor.getByRole('radio', { name: /^Con rúbrica/ }).check();
     if (!await editor.getByLabel('Criterio 1', { exact: true }).count()) {
       await editor.getByRole('button', { name: /Agregar criterio/ }).click();

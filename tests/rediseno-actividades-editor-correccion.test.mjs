@@ -71,13 +71,16 @@ test('con la actividad iniciada, el modo se cambia con su propio comando', async
 
 test('el editor ofrece «Cómo se corrige», el atajo y el cambio aparte con la actividad iniciada', () => {
   const editor = readFileSync('apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx', 'utf8');
-  assert.match(editor, /<GradingModeChoice/);
-  assert.match(editor, /locked=\{activity\.gradingModeLocked\}/);
+  // 7a.3b: «Cómo se corrige» vive en el paso «Corrección y entrega» y las preguntas, en «La actividad».
+  const delivery = readFileSync('apps/web/src/features/activity-authoring/drafting/PasoEntrega.tsx', 'utf8');
+  const content = readFileSync('apps/web/src/features/activity-authoring/drafting/PasoActividad.tsx', 'utf8');
+  assert.match(delivery, /<GradingModeChoice/);
+  assert.match(delivery, /locked=\{activity\.gradingModeLocked\}/);
   assert.match(editor, /gradingMode !== \(activity\.gradingMode \?\? 'GRADE'\) && !activity\.gradingModeLocked/);
-  assert.match(editor, /<QuestionsWorkspace/);
+  assert.match(content, /<QuestionsWorkspace/);
   const workspace = readFileSync('apps/web/src/features/activity-authoring/drafting/QuestionsWorkspace.tsx', 'utf8');
   assert.match(workspace, /add\(trueFalseQuestion\(\)\)[^]*Agregar verdadero o falso/);
-  assert.match(editor, /\{gradingMode === 'RUBRIC' \? \(\s*<EvaluationRubricEditor/);
+  assert.match(delivery, /\{gradingMode === 'RUBRIC' \? \([^]*?<EvaluationRubricEditor/);
   const choice = readFileSync('apps/web/src/features/activity-authoring/drafting/GradingModeChoice.tsx', 'utf8');
   for (const label of ['Con rúbrica', 'Con nota y comentario', 'Sin nota', 'Cómo se corrige']) assert.ok(choice.includes(label), label);
 });

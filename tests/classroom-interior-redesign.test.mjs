@@ -76,6 +76,9 @@ test('new contextual creation asks before replacing a retained editor',async()=>
     view.update({creationContext:structuredClone(context)}); await view.flush();
     find(n=>n.type==='button'&&n.props.children==='Descartar cambios locales y continuar').props.onClick();
     await view.flush();
+    assert.equal(editor(),undefined,'7a.3b: primero se elige el camino en «Nueva actividad»');
+    find(n=>n.type==='button'&&descendants(n,item=>item.type==='strong'&&text(item)==='Crear a mano').length).props.onClick();
+    await view.flush();
     assert.ok(editor());
     assert.notEqual(editorId(),'a');
     assert.deepEqual(editor().props.creationContext,context);

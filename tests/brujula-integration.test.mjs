@@ -18,15 +18,16 @@ test('Assigning from review saves then publishes only after an explicit assignme
   try {
     await view.flush();
     const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : text(node?.props?.children ?? '');
-    for (const label of ['Continuar', 'Continuar a revisión', 'Publicar actividad']) {
-      const action = descendants(view.tree, node => node.type === 'button' && text(node).trim() === label)[0];
+    const action = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
+    for (const label of ['Continuar', 'Publicar actividad']) {
+      const action = descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === label)[0];
       assert.ok(action, label);
       action.props.onClick();
       await view.flush();
       assert.deepEqual(calls, []);
       assert.deepEqual(confirmations, []);
     }
-    const assign = descendants(view.tree,n=>n.type==='button'&&text(n)==='Asignar al aula')[0];
+    const assign = action('Asignar al aula');
     assert.equal(assign.props.disabled,false);
     assign.props.onClick();
     await view.flush();

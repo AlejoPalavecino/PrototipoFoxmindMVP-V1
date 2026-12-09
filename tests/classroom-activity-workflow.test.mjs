@@ -6,7 +6,7 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
 const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : text(node?.props?.children ?? '');
-const button = (view, label) => descendants(view.tree, n => n.type === 'button' && text(n).trim() === label)[0];
+const button = (view, label) => descendants(view.tree, n => (n.type === 'button' || n.type?.name === 'Boton') && text(n).trim() === label)[0];
 const room = { id: 'room', name: 'Biología', revision: '1', role: 'teacher', timezone: 'UTC', units: [] };
 const activity = { id: 'draft', type: 'ASSIGNMENT', status: 'DRAFT', title: 'Ecosistemas',
   instructions: 'Compará dos ambientes.', questions: [], instructionFiles: [], materials: [], deadlineAt: null };

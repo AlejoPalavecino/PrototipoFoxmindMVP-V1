@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { AcademicTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { ActivityData, ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
@@ -8,7 +9,7 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import { ActivityAuthoring, activityTypeLabels } from '../../../features/activity-authoring/index.ts';
-import { ActivityGeneration } from '../../../features/activity-authoring/index.ts';
+import { ActivityGeneration, NuevaActividad } from '../../../features/activity-authoring/index.ts';
 import { createActivityAuthoringApi } from '../../../features/activity-authoring/api.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 import styles from './activity-session.module.css';
@@ -48,6 +49,8 @@ export function Activities({
   creationContext,
   onCreationContextConsumed,
   active = true,
+  editorHost,
+  onEditorChange,
 }: {
   api: ClassroomClient;
   room: Detail;
@@ -59,8 +62,11 @@ export function Activities({
   creationContext?: ClassroomCreationContext | null;
   onCreationContextConsumed?: () => void;
   active?: boolean;
+  editorHost?: HTMLElement | null; // fuera de la isla del tema anterior (7a.3b)
+  onEditorChange?: (open: boolean) => void;
 }) {
   const authoringApi = useMemo(() => createActivityAuthoringApi(api, room.id), [api, room.id]);
+  const inHost = (node: ReactNode) => (editorHost ? createPortal(node, editorHost) : node);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
@@ -75,17 +81,18 @@ export function Activities({
     setPendingCreationContext,
     generating,
     setGenerating,
-    generationStart,
-    setGenerationStart,
     editorContent,
     setEditorContent,
     choosing,
     setChoosing,
+    creating,
+    setCreating,
     editing,
     setEditing,
     materials,
     setMaterials,
   } = useActivityEditorState(creationContext);
+  useEffect(() => onEditorChange?.(Boolean(editing)), [editing, onEditorChange]);
   const seenCreationContext = useRef<ClassroomCreationContext | null>(null);
   const { activities, loaded, load } = useActivityList(api, room.id, setError);
   const [preview, setPreview] = useState<ActivityData | null>(null);
@@ -142,9 +149,9 @@ export function Activities({
     if (editing || generating) setPendingCreationContext(creationContext);
     else {
       setAssignment({ ...creationContext, topicIds: [...creationContext.topicIds] });
-      setChoosing(true);
+      setCreating(true); // 7a.3b: desde el Plan también se elige primero el camino, y los dos conservan el tema
     }
-  }, [creationContext, editing, generating, setAssignment, setChoosing, setPendingCreationContext]);
+  }, [creationContext, editing, generating, setAssignment, setCreating, setPendingCreationContext]);
   const libraryDraftContext = useEffectEvent(() => ({ assignment, room, consumed: onCreationContextConsumed }));
   useEffect(() => {
     if (!choosing || !writable || !active) return;
@@ -184,8 +191,8 @@ export function Activities({
     setMaterials,
   ]);
   useEffect(() => {
-    if (active && openAuthoring && writable) setChoosing(true);
-  }, [active, openAuthoring, writable, setChoosing]);
+    if (active && openAuthoring && writable) setCreating(true);
+  }, [active, openAuthoring, writable, setCreating]);
   useEffect(() => {
     if (!target) {
       handledTarget.current = null;
@@ -367,7 +374,7 @@ export function Activities({
                 onClick={() => {
                   cancelResponse();
                   setNotice('');
-                  setChoosing(true);
+                  setCreating(true);
                 }}
               >
                 <FoxmindIcon name="plus" />
@@ -389,25 +396,21 @@ export function Activities({
           api={authoringApi.generation}
           room={room}
           creationContext={assignment}
-          initialRequest={generationStart ?? undefined}
           onClose={() => {
             setGenerating(false);
-            setGenerationStart(null);
           }}
           onApplied={async (id, signal) => {
             await refresh(signal);
             if (signal.aborted) return;
             setEditorContext(null);
             await edit(id, signal);
-            if (!signal.aborted) {
-              setEditorContent(true);
-              setGenerating(false);
-              setGenerationStart(null);
-            }
+            if (!signal.aborted) (setEditorContent(true), setGenerating(false));
           }}
         />
       ) : null}
-      {editing ? (
+      {creating && writable ? inHost(<NuevaActividad aula={room.name} onClose={() => (setCreating(false), onCreationContextConsumed?.())}
+        onFoxy={() => (setCreating(false), setGenerating(true), onCreationContextConsumed?.())} onMano={() => (setCreating(false), setChoosing(true))} />) : null}
+      {editing ? inHost(
         <ActivityAuthoring
           key={editing.activity.id}
           api={authoringApi}
@@ -417,11 +420,6 @@ export function Activities({
           creationContext={editorContext}
           initialReview={editorReview}
           initialContent={editorContent}
-          onGenerate={value => {
-            setGenerationStart(value);
-            setEditing(null);
-            setGenerating(true);
-          }}
           onSaved={async (assigned, id) => {
             if (editorEpoch !== responseEpoch.current || editorOrigin !== visibility.current || !editorOrigin.active)
               return;
@@ -442,7 +440,7 @@ export function Activities({
             setEditing(current => (current === editing ? null : current));
             setEditorContext(null);
           }}
-        />
+        />,
       ) : null}
       {teacher && loaded && !editing && !generating && !detailOpen ? (
         <div className="fm-desk-activity-filters" role="group" aria-label="Filtrar actividades por estado">
@@ -477,7 +475,7 @@ export function Activities({
                   : 'Tu docente va a compartir las actividades en este espacio.'}
             </p>
             {writable && view !== 'WITHDRAWN' ? (
-              <button className="primary" onClick={() => setChoosing(true)}>
+              <button className="primary" onClick={() => setCreating(true)}>
                 <FoxmindIcon name="plus" />
                 Crear actividad
               </button>
@@ -756,7 +754,7 @@ export function Activities({
             onClick={() => {
               setEditing(null);
               setGenerating(false);
-              setChoosing(true);
+              setCreating(true);
               setEditorContext(null);
               setAssignment(pendingCreationContext);
               setPendingCreationContext(null);

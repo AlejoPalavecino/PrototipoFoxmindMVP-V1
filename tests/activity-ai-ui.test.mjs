@@ -26,24 +26,26 @@ test('A5 only a teacher in an active classroom can choose manual or Foxy authori
     await view.flush();
     button(view, 'Crear actividad').props.onClick();
     await view.flush();
-    const editor = descendants(view.tree, node => node.type?.name === 'ActivityAuthoring')[0];
-    assert.ok(editor, 'Creating opens the scope step in the shared editor');
-    const wizard = hookView(editor.type, editor.props);
+    // 7a.3b: «Crear actividad» abre «Nueva actividad», que ofrece los dos caminos antes de cualquier editor.
+    assert.equal(descendants(view.tree, node => node.type?.name === 'NuevaActividad').length, 0, 'el diálogo se expande como presentación');
+    assert.equal(descendants(view.tree, node => node.type?.name === 'ActivityAuthoring' || node.type?.name === 'ActivityGeneration').length, 0);
+    button(view, 'Crear con Foxy').props.onClick();
+    await view.flush();
+    const generation = descendants(view.tree, node => node.type?.name === 'ActivityGeneration')[0];
+    assert.ok(generation, 'Crear con Foxy abre la propuesta de Foxy');
+    const wizard = hookView(generation.type, generation.props);
     try {
       await wizard.flush();
-      const choices = descendants(wizard.tree, node => node.type === 'label' &&
-        descendants(node, input => input.type === 'input' && input.props.name === 'activity-method').length);
-      assert.equal(choices.length, 2);
-      assert.match(textOf(choices[0]), /Manualmente/);
-      assert.match(textOf(choices[1]), /Con ayuda de Foxy/);
-      descendants(choices[1], node => node.type === 'input')[0].props.onChange();
-      await wizard.flush();
-      assert.ok(descendants(wizard.tree, node => node.type === 'label' && textOf(node).includes('Tu idea para Foxy')).length);
-      button(wizard, 'Ajustes y fuentes').props.onClick();
-      await wizard.flush();
       assert.ok(calls.some(([path, method]) => path.endsWith('/activity-generations/sources') && method === 'GET'));
-      assert.ok(calls.every(([, method]) => method === 'GET'), 'Opening and choosing Foxy with optional settings never starts generation');
+      assert.ok(calls.every(([, method]) => method === 'GET'), 'Opening and choosing Foxy never starts generation');
     } finally { wizard.close(); }
+    generation.props.onClose();
+    await view.flush();
+    button(view, 'Crear actividad').props.onClick();
+    await view.flush();
+    button(view, 'Crear a mano').props.onClick();
+    await view.flush();
+    assert.ok(descendants(view.tree, node => node.type?.name === 'ActivityAuthoring')[0], 'Crear a mano opens the shared editor');
   } finally { view.close(); }
   for (const scope of [{ ...room, role: 'student' }, { ...room, archived: true }]) {
     const denied = hookView(Activities, { ...props, room: scope, openAuthoring: true });

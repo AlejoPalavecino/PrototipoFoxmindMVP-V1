@@ -23,7 +23,7 @@ const draft = {
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
 const select = (view, predicate) => descendants(view.tree, predicate)[0];
 const component = (view, name) => select(view, node => node.type?.name === name);
-const button = (view, name) => select(view, node => node.type === 'button' && text(node).trim() === name);
+const button = (view, name) => select(view, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === name);
 const click = (view, name) => button(view, name).props.onClick();
 
 test('E03 conserva alcance multitema y exige confirmación separada antes de publicar', async () => {
@@ -44,9 +44,7 @@ test('E03 conserva alcance multitema y exige confirmación separada antes de pub
     await view.flush();
     click(view, 'Continuar');
     await view.flush();
-    click(view, 'Continuar a revisión');
-    await view.flush();
-    assert.match(text(view.tree), /Unidad uno.*Tema uno · Tema dos.*Unidad dos.*Tema tres/);
+    assert.match(text(select(view, node => node.type === 'dl')), /Unidad uno.*Tema uno · Tema dos.*Unidad dos.*Tema tres/);
     click(view, 'Publicar actividad');
     await view.flush();
     assert.deepEqual(calls, []);

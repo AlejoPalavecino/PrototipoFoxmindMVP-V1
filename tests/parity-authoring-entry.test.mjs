@@ -5,21 +5,21 @@ import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
-test('focused scope requires a method and private idea; one explicit click requests generation', async () => {
+test('the manual editor no longer chooses a method: Foxy is chosen before it, and Continuar checks the first step', async () => {
  const {ActivityAuthoring}=loadTsModule('apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx');
- const generated=[],writes=[];
- const view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {room:{id:'room',name:'Aula',role:'teacher',timezone:'UTC',units:[{id:'u',name:'Unidad',topics:[{id:'t',name:'Tema'}]}]},materials:[],data:{revision:'1',activity:{id:'',title:'',instructions:'',type:'ASSIGNMENT',questions:[],materials:[],instructionFiles:[],attachmentRequired:false,allowLate:false}},api:{call:async(...args)=>{if(args[1]===undefined||args[1]==='GET')return {sources:[]};writes.push(args);}},onSaved:async()=>{},onClose(){},onGenerate:value=>generated.push(value)}));
+ const writes=[];
+ const view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {room:{id:'room',name:'Aula',role:'teacher',timezone:'UTC',units:[{id:'u',name:'Unidad',topics:[{id:'t',name:'Tema'}]}]},materials:[],data:{revision:'1',activity:{id:'',title:'',instructions:'',type:'ASSIGNMENT',questions:[],materials:[],instructionFiles:[],attachmentRequired:false,allowLate:false}},api:{call:async(...args)=>{if(args[1]===undefined||args[1]==='GET')return {sources:[]};writes.push(args);}},onSaved:async()=>{},onClose(){}}));
  const find=predicate=>descendants(view.tree,predicate)[0];
- const click=label=>find(node=>node.type==='button'&&text(node)===label).props.onClick();
+ const click=label=>find(node=>node.type?.name==='Boton'&&text(node).includes(label)).props.onClick();
  try {await view.flush();
+ assert.equal(descendants(view.tree,node=>node.type==='input'&&node.props.name==='activity-method').length,0,'«Crear con Foxy» se elige en «Nueva actividad»');
+ assert.doesNotMatch(text(view.tree),/Generar propuesta/);
+ click('Continuar');await view.flush();assert.match(text(view.tree),/Elegí un tipo de actividad/);
  find(node=>node.type?.name==='ActivityAssignment').props.update({unitIds:[],topicIds:['t']});
  find(node=>node.type?.name==='ActivityTypeChoice').props.update('QUESTIONNAIRE');await view.flush();
- click('Continuar');await view.flush();assert.match(text(view.tree),/Elegí si querés prepararla/);assert.deepEqual(generated,[]);
- const choices=descendants(view.tree,node=>node.type==='input'&&node.props.name==='activity-method');choices[1].props.onChange();await view.flush();
- click('Generar propuesta');await view.flush();assert.match(text(view.tree),/Escribí una idea/);assert.deepEqual(generated,[]);
- click('Ajustes y fuentes (opcional)');await view.flush();assert.deepEqual(generated,[]);click('Listo');await view.flush();assert.deepEqual(generated,[]);
- find(node=>node.type==='textarea'&&node.props.placeholder?.startsWith('Contale')).props.onChange({target:{value:'Comparar dos situaciones con luz.'}});await view.flush();
- click('Generar propuesta');click('Generar propuesta');await view.flush();assert.equal(generated.length,1);assert.deepEqual(generated[0].topicIds,['t']);assert.equal(generated[0].type,'QUESTIONNAIRE');assert.deepEqual(writes,[]);
+ click('Continuar');await view.flush();
+ assert.equal(find(node=>node.type==='form').props['data-authoring-step'],0,'sin título ni consignas no pasa al paso 2');
+ assert.deepEqual(writes,[]);
  }finally{view.close();}
 });
 

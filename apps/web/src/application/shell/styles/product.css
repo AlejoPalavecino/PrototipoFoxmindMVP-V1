@@ -46,4 +46,5 @@
 @import "../../../features/materials/styles/rediseno/biblioteca.css";
 @import "../../../features/communication/styles/rediseno/muro.css";
 @import "../../../features/grading/styles/rediseno/progreso.css";
+@import "../../../features/activity-authoring/styles/rediseno/crear.css";
 @import "./brand-banners.css";

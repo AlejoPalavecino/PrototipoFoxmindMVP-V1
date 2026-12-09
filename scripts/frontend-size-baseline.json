@@ -30,7 +30,7 @@
       "lineLength": 237
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
-      "fileLines": 810
+      "fileLines": 808
     },
     "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx": {
       "lineLength": 302
@@ -52,7 +52,7 @@
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
       "lineLength": 200,
-      "fileLines": 511,
+      "fileLines": 506,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -64,9 +64,6 @@
     },
     "apps/web/src/features/activity-authoring/api.ts": {
       "lineLength": 232
-    },
-    "apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx": {
-      "fileLines": 826
     },
     "apps/web/src/features/activity-authoring/drafting/EvaluationRubric.tsx": {
       "lineLength": 320

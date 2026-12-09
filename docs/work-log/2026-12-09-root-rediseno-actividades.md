@@ -126,3 +126,32 @@ Con una actividad que no trae `gradingMode`, el editor comparaba contra `undefin
 
 - No hay una prueba de navegador que elija «Sin nota» de punta a punta. El modo está cubierto por las unitarias del borrador y por las pruebas de base de la 7a.1.
 - La mesa de corrección todavía no publica sin nota: es la 7d.
+
+## Parte 7a.3b · «Crear a mano» con el diseño nuevo
+
+Rama `claude/rediseno-actividades-crear-a-mano`, apilada sobre la 7a.3a. Tarea TASK-005.
+
+### Qué se hizo
+
+- **«Nueva actividad»:** «Crear actividad» abre un diálogo con «Crear con Foxy» y «Crear a mano», como en la maqueta. También lo abren el Plan, la biblioteca e Inicio. Antes, esos lugares abrían el editor directo y la elección de Foxy estaba dentro del editor.
+  - Desde el Plan, los dos caminos conservan el tema: Foxy lo recibe preseleccionado y no genera hasta que se pida.
+  - «Crear con Foxy» abre la propuesta de Foxy actual hasta la 7a.4.
+- **El editor, en dos pasos:**
+  - «La actividad»: tipo, temas, consigna, preguntas, materiales y comentario docente.
+  - «Corrección y entrega»: «Cómo se corrige», la rúbrica, el plazo y un resumen («Antes de publicar») con la vista previa.
+  - Desaparece el paso «Revisión». La vista previa pasa a un diálogo que separa lo que ve el grupo de la clave docente.
+- **Reglas que no cambian:** tipo, temas, título, objetivo y consignas siguen siendo obligatorios para avanzar, y las preguntas inválidas abren la primera con problema. La rúbrica se pide al publicar, no al avanzar, porque vive en el segundo paso. Guardar sigue siendo explícito en los dos pasos (AT-22) y publicar pide confirmación.
+- **Fuera de la isla:** el editor se dibuja en un lugar del aula que está fuera de la isla del tema anterior, con su hoja `crear.css`. Mientras está abierto, la sección de Actividades cede su título.
+- **Código retirado:** `use-generation-request.ts`, que sólo usaba el editor anterior para elegir Foxy dentro de él.
+- **Tamaño:** el editor quedó en 224 líneas y salió de la línea base. `Activities.tsx` y `ClassroomWorkspace.tsx` bajaron sus topes.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-crear-a-mano.test.mjs`.
+- El renderizador de prueba expande las piezas sin estado nuevas, y busca los botones de los diálogos y paneles del rediseño también en su pie.
+- Se actualizaron las pruebas que recorrían los pasos «Alcance», «Contenido» y «Revisión», las que elegían el método dentro del editor y las de navegador que creaban a mano.
+
+### Límites
+
+- La propuesta de Foxy todavía tiene su diseño anterior: es la 7a.4.
+- El encabezado y las pestañas del aula siguen ocultos mientras se edita, igual que antes.

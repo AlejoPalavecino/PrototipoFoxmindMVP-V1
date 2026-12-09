@@ -65,8 +65,11 @@ export function descendants(node, predicate) {
     'StudyHistoryPanel', 'StudyConversation', 'StudyChatWelcome', 'StudyMessageList',
     'StudyChatProgress', 'StudyChatComposer', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
+    'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
-  return [...(predicate(node) ? [node] : []), ...descendants(node.props.children, predicate)];
+  // The redesign's dialogs and panels draw their actions from `pie`, outside children.
+  const pie = ['Dialogo', 'Panel'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
+  return [...(predicate(node) ? [node] : []), ...descendants(node.props.children, predicate), ...pie];
 }
 export function deferred() {
   let resolve, reject;

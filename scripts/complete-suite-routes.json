@@ -274,6 +274,7 @@
       "tests/rediseno-aulas-rutas.test.mjs",
       "tests/rediseno-actividades-rutas.test.mjs",
       "tests/rediseno-actividades-editor-correccion.test.mjs",
+      "tests/rediseno-actividades-crear-a-mano.test.mjs",
       "tests/rediseno-aulas-coleccion.test.mjs",
       "tests/rediseno-aulas-coleccion-reglas.test.mjs",
       "tests/rediseno-aulas-cabecera.test.mjs",

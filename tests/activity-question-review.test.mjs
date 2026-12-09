@@ -55,9 +55,9 @@ test('review opens the first invalid question without saving or publishing', asy
   }));
   try {
     await view.flush();
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Continuar a revisión')[0].props.onClick();
+    descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === 'Continuar')[0].props.onClick();
     await view.flush();
-    assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 1);
+    assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 0, 'las preguntas están en «La actividad»');
     const workspace = descendants(view.tree, node => node.type?.name === 'QuestionsWorkspace')[0];
     assert.equal(workspace.props.index, 1);
     assert.equal(workspace.props.hidden, false);
@@ -65,9 +65,9 @@ test('review opens the first invalid question without saving or publishing', asy
     assert.deepEqual(writes, []);
     workspace.props.update([valid, valid]);
     await view.flush();
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Continuar a revisión')[0].props.onClick();
+    descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === 'Continuar')[0].props.onClick();
     await view.flush();
-    assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 2);
+    assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 1);
     assert.deepEqual(writes, []);
   } finally { view.close(); }
 });

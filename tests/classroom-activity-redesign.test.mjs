@@ -18,29 +18,31 @@ test('explicit practical instruction opening preserves the confirmed editor for 
  const view=hookView(Activities,{room:{...room,role:'student'},reload:async()=>{},api:{call:async path=>path.endsWith('/session')?session:{activities:[activity]},attempt:async()=>{starts++;return opened;}}});
  try{await view.flush();descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Campo')[0].props.onClick();await view.flush();const detail=()=>descendants(view.tree,n=>n.type?.name==='AttemptHistory')[0];descendants(detail().props.actions,n=>n.type==='button'&&text(n)==='Ver consigna')[0].props.onClick();await view.flush();assert.equal(starts,1);assert.equal(detail().props.activityPreview.instructions,'Consigna confirmada');assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession').length,0);prepareAction(detail());await view.flush();assert.equal(starts,1);assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession')[0].props.initial.editor,opened.editor);}finally{view.close();}
 });
-test('Plan context opens focused scope and remains editable before explicit generation without writes', async () => {
+test('Plan context opens focused scope and remains editable without writes', async () => {
  const { Activities } = loadTsModule('apps/web/src/application/workflows/activity-session/Activities.tsx');
  const calls = [], api = { call: async (...args) => { calls.push(args); return args[0].endsWith('/library') ? [] : args[0].endsWith('/sources') ? { sources: [] } : { activities: [] }; } };
  const view = hookView(Activities, { api, room, reload: async () => {}, creationContext: context });
  let editorView;
  try {
   await view.flush();
+  // 7a.3b: el Plan abre «Nueva actividad» y «Crear a mano» lleva al editor con el tema elegido.
+  descendants(view.tree, node => node.type === 'button' && descendants(node, item => item.type === 'strong' && text(item) === 'Crear a mano').length)[0].props.onClick();
+  await view.flush();
   const editor = descendants(view.tree, node => node.type?.name === 'ActivityAuthoring')[0];
-  assert.ok(editor, 'Creating from Plan opens scope without a second Create gesture');
+  assert.ok(editor, 'Crear a mano opens scope with the Plan topic');
   assert.deepEqual(editor.props.creationContext, context);
   editorView = hookView(editor.type, editor.props); await editorView.flush();
   const scope = () => descendants(editorView.tree, node => node.type?.name === 'ActivityAssignment')[0];
   assert.deepEqual(scope().props.value, { unitIds: [], topicIds: context.topicIds });
   scope().props.update({ unitIds: [], topicIds: ['t2', 't3'] }); await editorView.flush();
   assert.deepEqual(scope().props.value.topicIds, ['t2', 't3']);
-  descendants(editorView.tree, node => node.type === 'input' && node.props.name === 'activity-method')[1].props.onChange();
-  await editorView.flush();
-  assert.match(text(editorView.tree), /Generar propuesta/);
-  assert.ok(calls.every(call => call[1] === 'GET'), 'Opening scope and choosing AI never saves, generates or publishes');
+  // 7a.3b: Foxy se elige en «Nueva actividad»; el editor abierto desde el Plan es el manual.
+  assert.equal(descendants(editorView.tree, node => node.type === 'input' && node.props.name === 'activity-method').length, 0);
+  assert.ok(calls.every(call => call[1] === 'GET'), 'Opening scope never saves, generates or publishes');
  } finally { editorView?.close(); view.close(); }
 });
 
-test('Manual editor preloads the topics, supports interunit edits and keeps all three stages local',async()=>{
+test('Manual editor preloads the topics, supports interunit edits and keeps both stages local',async()=>{
  const {ActivityAuthoring}=loadTsModule('apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx');const calls=[];
  const activity={id:'a',type:'ASSIGNMENT',status:'DRAFT',title:null,unitId:null,topicIds:[],instructions:'',attachmentRequired:false,questions:[],instructionFiles:[],materials:[],deadlineAt:null,allowLate:false,locked:false};
  const view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {api:{call:async(...a)=>calls.push(a)},room:{...room,timezone:'UTC'},data:{activity,revision:'r1'},materials:[],creationContext:context,onSaved:async()=>{},onClose(){}}));
@@ -48,8 +50,8 @@ test('Manual editor preloads the topics, supports interunit edits and keeps all 
   assignment.props.update({unitIds:['unit2'],topicIds:['t2']});await view.flush();
   assert.deepEqual(descendants(view.tree,n=>n.type?.name==='ActivityAssignment')[0].props.value,{unitIds:['unit2'],topicIds:['t2']});
   const stages=descendants(view.tree,n=>n.type==='ol'&&n.props['aria-label']==='Etapas de edición')[0];
-  assert.equal(descendants(stages,n=>n.type==='li').length,3);
-  assert.match(text(stages),/Alcance.*Contenido.*Revisión/);assert.equal(calls.length,0);}finally{view.close();}
+  assert.equal(descendants(stages,n=>n.type==='li').length,2);
+  assert.match(text(stages),/La actividad.*Corrección y entrega/);assert.equal(calls.length,0);}finally{view.close();}
 });
 test('Assignment lets the teacher edit topics and add a whole unit without losing specific topics',async()=>{
  const {ActivityAssignment}=loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');const changes=[];
@@ -73,10 +75,10 @@ test('Saving manual contextual activity sends all selected topics without public
  try{await view.flush();
   descendants(view.tree,n=>n.type?.name==='ActivityAssignment')[0].props.update({unitIds:['unit2'],topicIds:context.topicIds});
   await view.flush();
-  for (const label of ['Continuar','Continuar a revisión']) {
-   descendants(view.tree,n=>n.type==='button'&&text(n)===label)[0].props.onClick();
-   await view.flush();
-  }
+  descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).trim()==='Continuar')[0].props.onClick();
+  await view.flush();
+  descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).trim()==='Atrás')[0].props.onClick();
+  await view.flush();
   assert.equal(calls.length,0);
  descendants(view.tree,n=>n.type==='form')[0].props.onSubmit({preventDefault(){}});await view.flush();assert.equal(calls.length,1);assert.equal(calls[0][2].operation.action,'save');assert.deepEqual(calls[0][2].operation.payload.topicIds,['t1','t2']);assert.deepEqual(calls[0][2].operation.payload.unitIds,['unit2']);
  }finally{view.close();}

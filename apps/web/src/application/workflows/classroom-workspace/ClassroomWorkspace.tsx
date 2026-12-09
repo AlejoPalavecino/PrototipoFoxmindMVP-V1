@@ -6,7 +6,7 @@ import { type Detail, type Invitation, type Member } from '../../../../../../src
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { classroomExperienceStyles as experience } from '../../../features/classrooms/index.ts';
-import { AulaSinDatos, EncabezadoAula, IslaAnterior } from './aula-rediseno.tsx';
+import { AulaSinDatos, EncabezadoAula, IslaAnterior, useLugarEditor } from './aula-rediseno.tsx';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
 import { PlanRecorrido } from './ClassroomPlan.tsx';
@@ -77,7 +77,7 @@ export function ClassroomView({
   const [actionStates, setActionStates] = useState<Record<string, { error: string; busy: boolean }>>({});
   const { error = '', busy = false } = actionStates[tab] ?? {};
   const invitationAction = actionStates.invitations ?? { error: '', busy: false };
-  const [notice, setRoomNotice] = useState('');
+  const [notice, setRoomNotice] = useState(''), editor = useLugarEditor();
   const navigation = useRef({ id, tab });
   if (navigation.current.id !== id || navigation.current.tab !== tab) navigation.current = { id, tab };
   const currentNavigation = navigation.current;
@@ -402,18 +402,13 @@ export function ClassroomView({
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
         onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()}
         onLeave={teacher ? undefined : pedirSalida} />
-      {planDelAula}
-      {bibliotecaDelAula}
-      {muroDelAula}
-      {estudiantesDelAula}
-      {grupoDelAula}
-      {progresoDelAula}
-      {ajustesDelAula}
+      {planDelAula}{bibliotecaDelAula}{muroDelAula}{estudiantesDelAula}{grupoDelAula}{progresoDelAula}{ajustesDelAula}
+      <div ref={editor.setLugar} className="fmr-actividad-lugar" hidden={tab !== 'activities'} />
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
           <section
-            data-classroom-tab={tab}
+            data-classroom-tab={tab} data-editor={editor.abierto && tab === 'activities' ? 'abierto' : undefined}
             className={`p5-surface ${tab === 'plan' || tab === 'library' || tab === 'wall' ? 'fm3-plan-surface' : 'folder-panel tone-coral'}`}
             aria-labelledby="classroom-section-title"
           >
@@ -450,7 +445,7 @@ export function ClassroomView({
                     api={api}
                     room={room}
                     reload={load}
-                    active={tab === 'activities'}
+                    active={tab === 'activities'} editorHost={editor.lugar} onEditorChange={editor.setAbierto}
                     target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
                     creationContext={creationContext}
                     onCreationContextConsumed={() => setCreationContext(null)}
