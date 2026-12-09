@@ -518,6 +518,22 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite rápida, sobre la 5d.2 final: 3527 pasan y 0 fallan.
 - Sin navegador en esta parte: no cambia ninguna pantalla.
 
+### Qué se hizo (TASK-017, parte 5d.4)
+
+- `RelacionarConTema` es el panel «Relacionar» de cada tema del plan, junto a «Subir» y «Crear», sólo para el docente de un aula activa.
+- `recorrido.ts` arma los candidatos (`candidatosRelacion`) y lo ya relacionado (`relacionadosConTema`):
+  - lista materiales vigentes o actividades, con su unidad y su tipo;
+  - lo que nace en el tema se ve fijo.
+- «Confirmar» usa `relateTopic` (5d.3) y avisa cuántos se sumaron y quitaron.
+- El plan suma en cada tema las actividades relacionadas con él.
+- `p6-plan-integration` relaciona un material desde el tema con la interfaz real.
+
+### Verificación (TASK-017)
+
+- `tests/rediseno-aulas-relacionar-plan.test.mjs`: 6 de 6. Una mutación que ofrece materiales reemplazados hace fallar 2.
+- Suite rápida: 3533 pasan y 0 fallan. `lint:boundaries` y `tsc` del web en verde.
+- Navegador con build en el árbol principal, 5 de 5 archivos en verde: `p6-plan`, `p6-library`, `rediseno-aulas-cabecera-browser`, `p9-teaching-remainder` y `p6-mobile-navigation`.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
