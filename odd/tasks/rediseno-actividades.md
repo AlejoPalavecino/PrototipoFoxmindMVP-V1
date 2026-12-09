@@ -100,12 +100,12 @@ La parte 7.0 sólo mueve la dirección. `aula-rutas.ts` acepta un detalle en Act
 - **Blocker:** none
 
 ### TASK-008 — Resolver una actividad como estudiante con el diseño nuevo
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-007
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-actividades-resolver.test.mjs
 - **Acceptance:** parte 7c. La pantalla para resolver se dibuja con el diseño nuevo, fuera de la isla del tema anterior. Tiene una barra con volver, el título, el aula y las herramientas (consigna y criterios, materiales, actualizar). El trabajo práctico tiene la zona para subir archivos, la lista de archivos con su estado y la respuesta escrita. El cuestionario tiene la navegación por preguntas, opciones que se marcan al elegirlas y el texto para desarrollar. El pie de trabajo muestra el estado del guardado y las acciones, siempre a mano. La revisión antes de entregar, la respuesta escrita, «Ver lo que entregué» y la salida con cambios sin guardar usan el diálogo del rediseño. El comprobante confirma la entrega. Se conservan el guardado explícito, la transferencia entre pestañas, el límite de caracteres, la confirmación de entrega incompleta y la hora del servidor (AT-7, AT-17, AT-18). Sin cambios de contrato ni de API.
 - **Scope:** ["apps/web/src/application/workflows/activity-session/AttemptSession.tsx", "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx", "apps/web/src/features/participation/practical/PracticalAttempt.tsx", "apps/web/src/features/participation/questionnaire/QuestionnaireAttempt.tsx", "apps/web/src/features/participation/receipts/AttemptReceipt.tsx", "apps/web/src/features/participation/review/AttemptAnswers.tsx", "apps/web/src/features/participation/styles/rediseno/resolver.css", "tests/rediseno-actividades-resolver.test.mjs"]
-- **Evidence:** pendiente
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; navegador: p7-participation, p7-practical, p7-questionnaire, p7-questionnaire-recovery, p7-practical-timing, p7-consultation, p7-history, p7-questionnaire-overview, brujula-browser, brujula-complete-browser, p8-publication, p8-grading", "result": "fast 3596 pass / 0 fail; tsc sin errores; las 12 pruebas de navegador pasan, tres después de ajustar el cierre y la confirmación al diálogo nuevo", "candidate": "sha256:a19843bf2a6ded0ba5f44e1b4c89e203d0165410539c783ffe06e9e6fe2c08c5"}
 - **Blocker:** none
