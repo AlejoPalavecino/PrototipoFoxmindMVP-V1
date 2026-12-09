@@ -361,3 +361,21 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Evidence:** {"command": "node --test tests/rediseno-aulas-grupo.test.mjs; run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check; navegador sobre 6254591 (base propia): p5-integration, p8-progress-integration, brujula-responsive-browser, p9-home-integration, student-summary-scroll, rediseno-aulas-cabecera-browser", "result": "3/3; fast 3566/0; comprobaciones en verde; navegador 6 de 6 archivos en verde; Historial sin desborde a 320, 375 y 1280 px", "candidate": "sha256:70cab065e1e42e55c01fe57d3b81a8bad663b8c6b6f01e236c4d0b0924b9cdb2"}
 - **Blocker:** none
 
+### TASK-028 — Progreso con el diseño nuevo
+- **State:** DONE
+- **Depends on:** TASK-027
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-aulas-progreso.test.mjs
+- **Acceptance:** parte 5k (AU-6 y AU-14), sin cambios de contrato.
+  - Progreso del docente y «Mi progreso» del estudiante salen de la isla del tema anterior y usan la capa `.fmr` (`progreso.css`). El progreso de la ficha usa la misma hoja.
+  - Se conservan la información, los textos y las acciones de cada vista:
+    - el docente ve los indicadores, las entregas por actividad, las notas publicadas, el próximo acompañamiento y el recorrido de cada estudiante;
+    - el estudiante ve su avance de entregas, su promedio, sus devoluciones, el camino de la clase, y «Para reforzar» y «Lo que mejor te sale».
+  - El error con «Reintentar progreso» y el aviso «Historial académico conservado.» usan los avisos del rediseño.
+  - La pestaña queda montada y oculta mientras hay un registro abierto, como antes: al volver no se pide de nuevo.
+  - Actividades sigue en la isla hasta el corte 7.
+- **Scope:** ["apps/web/src/application/shell/styles/product.css", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/features/grading/progress/Progress.tsx", "apps/web/src/features/grading/progress/SharedStudyGroupPanel.tsx", "apps/web/src/features/grading/progress/TemasDelEstudiante.tsx", "apps/web/src/features/grading/styles/rediseno/progreso.css", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/classroom-progress-exact.test.mjs", "tests/rediseno-aulas-progreso.test.mjs"]
+- **Evidence:** pendiente
+- **Blocker:** none
+

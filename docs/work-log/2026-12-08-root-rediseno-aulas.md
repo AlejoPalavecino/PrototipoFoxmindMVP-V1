@@ -752,24 +752,41 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Navegador con base propia sobre 6254591, todo en verde: `p5-integration` (Historial a 320, 375 y 1280 px, sin desborde), `p8-progress-integration`, `brujula-responsive-browser`, `p9-home-integration`, `student-summary-scroll` y `rediseno-aulas-cabecera-browser`.
 - Captura del Historial a 375 px: la acción baja debajo del texto y el nombre no se parte.
 
+## Parte 5k · Progreso (AU-6 y AU-14)
+
+### Qué se hizo (TASK-028, parte 5k)
+
+- Progreso del docente y «Mi progreso» del estudiante se dibujan fuera de la isla, con la hoja nueva `progreso.css` en la capa `.fmr`. El progreso de la ficha, que ya estaba fuera de la isla, toma la misma hoja.
+- Se usó la misma técnica que en el asistente (5h). `Progress`, `TemasDelEstudiante` y `SharedStudyGroupPanel` suman clases `fmr-prog-*` junto a las anteriores, que siguen leyendo las pruebas, y los botones usan `claseBoton`. No cambia la lógica ni los textos.
+- El error con «Reintentar progreso» y «Historial académico conservado.» dejan el aviso anterior (`Notice`) por los avisos del rediseño, con el mismo rol (`alert` y `status`).
+- La pestaña queda montada y oculta mientras hay un registro abierto, como cuando estaba dentro de la isla, para no volver a pedir el progreso al cerrarlo.
+- `classroom-progress-exact` buscaba los paneles por su clase exacta. Ahora busca la clase dentro de la lista.
+- En la isla queda sólo Actividades, que corresponde al corte 7, junto con lo que se abre desde ahí: el lector y la subida desde el plan, y los registros y diálogos del aula.
+
+### Verificación (TASK-028)
+
+- `rediseno-aulas-progreso` (nueva): 3 de 3. Comprueba Progreso fuera de la isla, montado y oculto con un registro abierto, Actividades todavía en la isla, las clases nuevas y la capa de la hoja.
+- `classroom-progress-exact`, `p8-progress`, `p8-progress-client`, `parity-progress-fidelity`, `classroom-progress-data`, `platform-glass` y `rediseno-aulas-mi-progreso`: en verde.
+- Suite rápida sobre c11e2a9: 3569 pasan y 0 fallan. `lint:boundaries` (con la línea base achicada), `tsc` del web y `docs:check` en verde.
+- Navegador con base propia sobre c11e2a9, todo en verde: `p8-progress-integration`, `brujula-responsive-browser`, `p9-membership-journey-integration`, `p9-teaching-remainder-integration`, `student-summary-scroll`, `rediseno-aulas-cabecera-browser` y `p5-integration`.
+- Capturas de `p8-progress-integration`: Progreso del docente a 1280 px y «Mi progreso» a 375 px. Mostraron los denominadores («/ 10», «/ 1») en otra línea y el encabezado de «Tus devoluciones» partido en columnas a 375 px.
+  - ee6c71f los corrige, sólo en la hoja.
+  - `p8-progress-integration` volvió a pasar sobre ee6c71f, y la captura nueva ya no tiene esos defectos.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
 
-La cadena de ramas sigue con `claude/rediseno-aulas-biblioteca-contrato` (5d.1). La parte siguiente sale de ésa.
+**Estado.** Las partes 5a a 5k están en pull requests apilados contra main, cada una sobre la anterior. La última rama es `claude/rediseno-aulas-progreso` (5k). Ninguna está integrada.
 
-**Siguiente: 5d.2 a 5d.4, la pantalla de la biblioteca y relacionar.**
+**Lo que queda del corte 5, fuera de esta autorización:**
 
-- 5d.2: la biblioteca con el diseño nuevo fuera de la isla, con «También en» y relacionar desde el material.
-- 5d.3: contrato para relacionar desde un tema del plan (`relateTopic`, para materiales y actividades).
-- 5d.4: «Relacionar» en el tema del plan.
+- **Actividades sigue en la isla del tema anterior.** También lo que se abre desde ahí: el lector y la subida desde el plan, y los registros y diálogos del aula. La lista y el detalle son del corte 7 (Actividades) del mapa, que necesita su propia autorización.
+- **Retirar `ClassroomWorkspace`, la isla y las hojas del aula anterior** se puede recién cuando Actividades tenga su diseño. `ClassroomsApp` ya no tiene el menú ni la colección anteriores (5i).
+- **Para decidir:** los umbrales de «Para reforzar» (menos de 6) y «Lo que mejor te sale» (8 o más). Están fijados en TASK-021 y quedaron señalados para decidir en el pull request #78.
+- **Falta cobertura:** ninguna prueba de navegador recorre «Pedir lectura» de punta a punta.
 
-**Después**, cada parte con su autorización ya dada y cada cambio de contrato en su propia parte, con migración aditiva:
-
-- 5e: muro, más fijar (AU-7, `pinned_at`) y «a quién responde» con `authorRole`;
-- 5f: estudiantes y ficha como página, con «Pedir lectura» (AU-10), «Para reforzar» y «Lo que mejor te sale» (AU-14) y «Salir del aula» en el menú del estudiante (AU-6);
-- 5g: ajustes;
-- 5h: asistente (AU-3), y retiro de `ClassroomsApp` y `ClassroomWorkspace`.
+**Primer paso:** revisar e integrar la cadena de pull requests en orden. Después, pedir la autorización del corte 7.
 
 AU-1 (corrección con IA) no entra en el corte 5.
 
