@@ -585,6 +585,30 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
   - en verde: `p6-wall`, `p9-teaching-remainder`, `brujula-complete`, `entry-glass`, `p9-home`, `p6-mobile-navigation`, `rediseno-aulas-rutas-browser` y `p7-notifications`;
   - `rediseno-aulas-cabecera-browser` esperaba el muro anterior en la isla. Pasó a la región «Muro del aula» y quedó en verde.
 
+## Parte 5f · Estudiantes, ficha y Mi progreso (AU-6, AU-10 y AU-14)
+
+### Qué se hizo (TASK-020, parte 5f.1)
+
+- `ProgressService.requestStudentAiReport`, con la misma lectura que `getStudentAiReport` (`studentAiReport`).
+- El repositorio:
+  - `requestReport` mira el saldo con `readAiMonthlyBudget` y encola (`QUEUED`) con el perfil de análisis activo;
+  - `latestReady` da la última lectura lista.
+- El worker filtra por pedidos en cola, toma el pedido con `FOR UPDATE` y marca `STALE` los pedidos de otra evidencia. El `ON CONFLICT` sólo retoma filas pedidas (`QUEUED`) o que fallaron sin llegar al proveedor.
+- La ruta acepta `POST` sin cuerpo, el proxy web lo deja pasar, y la operación web `request` queda lista para la ficha (5f.3).
+- Pruebas ajustadas:
+  - las huellas del SQL de progreso cambian;
+  - el arnés suma la operación (76);
+  - `student-ai-integration` pide la lectura antes de cada generación y suma el caso de «Pedir lectura».
+- `student-analysis.md` («Pedir lectura (AU-10)») y la especificación (§9) lo describen.
+
+### Verificación (TASK-020)
+
+- `student-ai-integration`, `classroom-attempt-api-database`, `ai-execution-policy-database`, `sql-prepare-database`, `row-types-database` y `teacher-writing-backend-db` (owned-db, con envoltorios): 36 de 36.
+- Una mutación que vuelve a generar sin pedido hace fallar 2 casos.
+- Suite rápida: 3548 pasan y 0 fallan. En el camino marcó las huellas de SQL y el conteo de operaciones del arnés; se actualizaron.
+- `lint:boundaries`, `tsc` del web y `docs:check` en verde.
+- Sin navegador: la pantalla de la ficha llega en la 5f.3.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
