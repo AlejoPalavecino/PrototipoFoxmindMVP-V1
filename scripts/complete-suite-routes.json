@@ -278,6 +278,7 @@
       "tests/rediseno-actividades-crear-con-foxy.test.mjs",
       "tests/rediseno-actividades-ver.test.mjs",
       "tests/rediseno-actividades-resolver.test.mjs",
+      "tests/rediseno-actividades-corregir.test.mjs",
       "tests/rediseno-aulas-coleccion.test.mjs",
       "tests/rediseno-aulas-coleccion-reglas.test.mjs",
       "tests/rediseno-aulas-cabecera.test.mjs",

@@ -8,7 +8,7 @@ import type {
 } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -22,8 +22,6 @@ import {
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers, AttemptReceipt } from '../../../features/participation/index.ts';
 import { createAttemptReadingApi } from '../../../features/participation/api.ts';
-import { ActivityScreen } from './ActivityScreen.tsx';
-import styles from './activity-session.module.css';
 import { ActivityPreview } from './ActivityPreview.tsx';
 
 const TIPO = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
@@ -412,16 +410,12 @@ export function AttemptHistory({
       </div>
     </li>;
   }
-  return (
-    <>
-    {enLugar ? enLugar(vista) : vista}
-    {grading || selected ? <ActivityScreen
-      label={label}
-      focused
-      subtitle={room.name}
-      title={grading ? undefined : titulo}
-      onClose={grading ? undefined : onClose}
-    >
+  // La corrección y el intento consultado se abren en el lugar de la actividad (7d), con el marco del rediseño.
+  const foco = grading || selected ? <section className="brujula-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
+      {grading ? null : <header className="fmr-res-barra">
+        <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={onClose}><FoxmindIcon name="arrow-left" /></button>
+        <div><strong>{titulo}</strong><small>{room.name}</small></div>
+      </header>}
       {grading ? (
         <GradingEditor
           key={grading}
@@ -431,10 +425,7 @@ export function AttemptHistory({
           corrections={gradingOperations.corrections}
           roomId={room.id}
           attemptId={grading}
-          onClose={() => {
-            setGrading(null);
-            setView('history');
-          }}
+          onClose={() => { setGrading(null); setView('history'); }}
           onReopen={
             gradingAttempt && canReopenAttempt(gradingAttempt)
               ? () => {
@@ -458,14 +449,14 @@ export function AttemptHistory({
           }
           onPrevious={previousGrade ? () => setGrading(previousGrade.id) : undefined}
           onNext={nextGrade ? () => setGrading(nextGrade.id) : undefined}
-          onChanged={async () => {
-            await Promise.all([load(), onChanged()]);
-          }}
+          onChanged={async () => { await Promise.all([load(), onChanged()]); }}
         />
       ) : null}
       {selected?.attempt ? (
-        <section className="p7-history-detail" aria-label="Intento histórico confirmado">
+        <section className="p7-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
           <button
+            type="button"
+            className={claseBoton({ variante: 'plano', tamano: 'ch' })}
             onClick={() => {
               setSelected(null);
               setView('history');
@@ -473,7 +464,7 @@ export function AttemptHistory({
           >
             {teacher ? 'Volver al historial' : 'Volver a mis intentos'}
           </button>
-          <h3 ref={detailHeading} tabIndex={-1} className="sr-only">
+          <h3 ref={detailHeading} tabIndex={-1} className="fmr-solo-lector">
             Intento {selected.attempt.number}
           </h3>
           {selected.attempt.status === 'DRAFT' ? (
@@ -505,10 +496,14 @@ export function AttemptHistory({
           )}
         </section>
       ) : null}
-    </ActivityScreen> : null}
+    </section> : null;
+  return (
+    <>
+    {enLugar ? enLugar(vista) : vista}
+    {foco && enLugar ? enLugar(foco) : foco}
       {reopening ? (
-        <Dialog
-          title="Confirmar nuevo intento"
+        <Dialogo
+          titulo="Confirmar nuevo intento"
           onClose={() => {
             if (!busy) setReopening(null);
           }}
@@ -521,7 +516,7 @@ export function AttemptHistory({
             su calificación se conservan. El estudiante debe transferir explícitamente la edición y confirmar una nueva
             entrega.
           </p>
-          <label>
+          <label className="fmr-cor-campo">
             Plazo individual opcional · {room.timezone}
             <input
               aria-label="Plazo individual de reentrega"
@@ -540,6 +535,8 @@ export function AttemptHistory({
             individual futuro.
           </p>
           <button
+            type="button"
+            className={claseBoton({ variante: 'plano', tamano: 'ch' })}
             disabled={busy || !local}
             onClick={() =>
               void run(async () => {
@@ -550,7 +547,7 @@ export function AttemptHistory({
             Verificar plazo de reentrega
           </button>
           {resolution?.reason === 'AMBIGUOUS' ? (
-            <label>
+            <label className="fmr-cor-campo">
               Ocurrencia del plazo de reentrega
               <select
                 aria-label="Ocurrencia del plazo de reentrega"
@@ -566,12 +563,13 @@ export function AttemptHistory({
               </select>
             </label>
           ) : null}
-          <footer className="p5-form-footer">
-            <button disabled={busy} onClick={() => setReopening(null)}>
+          <footer className="fmr-res-acciones">
+            <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => setReopening(null)}>
               Cancelar nuevo intento
             </button>
             <button
-              className="primary"
+              type="button"
+              className={claseBoton({ variante: 'primario' })}
               disabled={busy || !data}
               onClick={() =>
                 void run(async () => {
@@ -589,7 +587,7 @@ export function AttemptHistory({
               Confirmar nuevo intento
             </button>
           </footer>
-        </Dialog>
+        </Dialogo>
       ) : null}
     </>
   );

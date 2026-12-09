@@ -9,7 +9,6 @@ import { QuestionnaireAttempt } from '../../../features/participation/index.ts';
 import { createQuestionnaireAttemptApi, createPracticalAttemptApi, createAttemptAttachmentsApi, createAttemptReadingApi } from '../../../features/participation/api.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
@@ -161,22 +160,22 @@ export function FirstSubmissionAuthorization({ api, room, activityId, onClose, o
     return offset === null ? { local } : { local, offsetMinutes: offset };
   }
   async function run(action: () => Promise<void>) { setBusy(true); setError(''); try { await action(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
-  return <Dialog title="Habilitar primera entrega" onClose={onClose}><form onSubmit={e => { e.preventDefault(); void run(async () => {
+  return <Dialogo titulo="Habilitar primera entrega" onClose={onClose}><form className="fmr-cor-form" onSubmit={e => { e.preventDefault(); void run(async () => {
     if (!roster) return;
     await api.call(`/${room.id}/activities/${activityId}/authorize-first`, 'POST', { revision: roster.revision, studentId: student, deadline: await deadline() });
     await onChanged(); onClose();
   }); }}>
     <p>Solo estudiantes actuales con actividad de consulta. Esta autorización crea una obligación inicial con un plazo futuro; no crea una entrega ni un intento adicional.</p>
-    {error ? <Notice error>{error}</Notice> : null}
-    <label>Estudiante para primera entrega<select aria-label="Estudiante para primera entrega" value={student} onChange={e => setStudent(e.target.value)} required>
+    {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
+    <label className="fmr-cor-campo">Estudiante para primera entrega<select aria-label="Estudiante para primera entrega" value={student} onChange={e => setStudent(e.target.value)} required>
       <option value="">Selecciona un estudiante</option>{roster?.students.filter(member => !member.expected && member.reason !== null).map(member => <option key={member.studentId} value={member.studentId}>{member.lastName}, {member.firstName}</option>)}</select></label>
-    <label>Plazo individual futuro · {room.timezone}<input aria-label="Plazo individual futuro" type="datetime-local" step={60} required value={local}
+    <label className="fmr-cor-campo">Plazo individual futuro · {room.timezone}<input aria-label="Plazo individual futuro" type="datetime-local" step={60} required value={local}
       onChange={e => { setLocal(e.target.value); setResolution(null); setOffset(null); }} /></label>
-    <button type="button" disabled={busy || !local} onClick={() => void run(async () => { await deadline(); })}>Verificar plazo individual</button>
-    {resolution?.reason === 'AMBIGUOUS' ? <label>Ocurrencia del plazo individual<select aria-label="Ocurrencia del plazo individual" value={offset ?? ''}
+    <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy || !local} onClick={() => void run(async () => { await deadline(); })}>Verificar plazo individual</button>
+    {resolution?.reason === 'AMBIGUOUS' ? <label className="fmr-cor-campo">Ocurrencia del plazo individual<select aria-label="Ocurrencia del plazo individual" value={offset ?? ''}
       onChange={e => setOffset(e.target.value === '' ? null : Number(e.target.value))}><option value="">Selecciona una ocurrencia</option>
       {resolution.choices.map(choice => <option key={choice.instant} value={choice.offsetMinutes}>{choice.offset} · {choice.instant}</option>)}</select></label> : null}
-    <footer className="p5-form-footer"><button type="button" disabled={busy} onClick={onClose}>Cancelar autorización</button>
-      <button className="primary" disabled={busy || !student || !local || !roster?.published}>Confirmar primera entrega</button></footer>
-  </form></Dialog>;
+    <footer className="fmr-res-acciones"><button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={onClose}>Cancelar autorización</button>
+      <button className={claseBoton({ variante: 'primario' })} disabled={busy || !student || !local || !roster?.published}>Confirmar primera entrega</button></footer>
+  </form></Dialogo>;
 }

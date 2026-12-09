@@ -165,12 +165,13 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await reviewGroup.getByRole('button', { name: /^Revisar / }).click();
       const grading = T.page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
       await grading.getByText(practicalText,{exact:true}).waitFor();
-      await grading.getByRole('textbox', { name: 'Puntaje de Evidencia', exact: true }).fill('8');
-      await grading.getByRole('textbox', { name: 'Puntaje de Claridad', exact: true }).fill('5');
-      assert.equal(await grading.locator('output').innerText(), '6,80');
+      // Corte 7 (AT-13): cada criterio se califica por nivel; Logrado y En proceso se guardan como 10 y 6,5.
+      await grading.getByRole('radiogroup', { name: 'Nivel de Evidencia', exact: true }).getByRole('radio', { name: /^Logrado/ }).click();
+      await grading.getByRole('radiogroup', { name: 'Nivel de Claridad', exact: true }).getByRole('radio', { name: /^En proceso/ }).click();
+      assert.equal(await grading.locator('output').innerText(), '8,60');
       assert.equal(await grading.getByRole('textbox', { name: 'Nota final', exact: true }).inputValue(), '', 'A suggestion must never silently become the final grade');
       await grading.getByRole('button', { name: 'Usar nota sugerida', exact: true }).click();
-      assert.equal(await grading.getByRole('textbox', { name: 'Nota final', exact: true }).inputValue(), '6,80');
+      assert.equal(await grading.getByRole('textbox', { name: 'Nota final', exact: true }).inputValue(), '8,60');
       await grading.getByRole('textbox', { name: 'Nota final', exact: true }).fill('9,25');
       await grading.getByRole('button', { name: 'Devolución', exact: true }).click();
       await grading.getByRole('textbox', { name: 'Devolución general opcional', exact: true }).fill('Devolución publicada explícitamente.');
@@ -178,7 +179,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await grading.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click();
       const privateResponse = await privateSave; assert.equal(privateResponse.status(), 200);
       const privateData = await privateResponse.json();
-      assert.equal(privateData.grade.suggestedGrade, '6.80'); assert.equal(privateData.grade.finalGradeOverride, '9.25');
+      assert.equal(privateData.grade.suggestedGrade, '8.60'); assert.equal(privateData.grade.finalGradeOverride, '9.25');
       assert.equal(privateData.grade.isPublished, false);
       assert.deepEqual(await ok(S.page, 'GET', `${root}/attempts/${attemptId}/result`), { status: 'pending', attemptId });
       assert.ok(!(await ok(S.page, 'GET', '/classrooms/notifications')).some(item => item.activityId === activity.id && item.eventType === 'GRADE_PUBLISHED'));
@@ -189,9 +190,9 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.equal((await ok(T.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).pendingReviewCount,0);
       assert.equal((await ok(S.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).studentState,'REVIEWED');
       const { data: result, region } = await openOwnResult(world, activity, attemptId);
-      assert.equal(result.grade.finalGrade, '9.25'); assert.equal(result.grade.suggestedGrade, '6.80');
+      assert.equal(result.grade.finalGrade, '9.25'); assert.equal(result.grade.suggestedGrade, '8.60');
       assert.deepEqual(result.grade.rubricSnapshot, persisted.evaluationRubric);
-      assert.deepEqual(result.grade.rubricMarks.map(mark => Number(mark.score)), [8, 5]);
+      assert.deepEqual(result.grade.rubricMarks.map(mark => Number(mark.score)), [10, 6.5]);
       await region.getByRole('region', { name: 'Evaluación por criterios publicada', exact: true }).getByText('Evidencia', { exact: true }).waitFor();
       assert.doesNotMatch(await region.innerText(), /Instrucción exclusivamente docente/);
 

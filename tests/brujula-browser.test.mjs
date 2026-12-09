@@ -67,13 +67,13 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     await T.page.goto(`${runtime.origin}/inicio`);
     await T.page.getByRole('button', { name: `Revisar ${pending.studentName}`, exact: true }).click();
     await T.page.getByRole('region', { name: 'Corrección privada del intento', exact: true }).waitFor();
-    const scoring = T.page.getByRole('group', { name: 'Corrección con rúbrica', exact: true });
+    const scoring = T.page.getByRole('group', { name: 'Rúbrica', exact: true });
     await scoring.getByText('Evidencias y claridad', { exact: true }).waitFor();
     await scoring.getByText('100%', { exact: true }).waitFor();
-    assert.equal(await scoring.getByRole('textbox', { name: 'Puntaje de Evidencias y claridad', exact: true }).isEditable(), true);
+    assert.equal(await scoring.getByRole('radiogroup', { name: 'Nivel de Evidencias y claridad', exact: true }).getByRole('radio', { name: /^Logrado/ }).isEnabled(), true);
     for (const width of [390,768,1280,1440]) {
       await T.page.setViewportSize({width,height:900});
-      const geometry=await scoring.evaluate(element=>({width:element.querySelector('label').getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth}));
+      const geometry=await scoring.evaluate(element=>({width:element.querySelector('.fmr-cor-criterio').getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth}));
       assert.ok(geometry.width>80,`Criterion label must remain readable at ${width}: ${JSON.stringify(geometry)}`);
       assert.equal(geometry.overflow,false);
       await T.page.screenshot({path:join(scratch,`grading-${width}.png`),fullPage:true,animations:'disabled'});

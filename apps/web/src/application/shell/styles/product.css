@@ -49,4 +49,5 @@
 @import "../../../features/activity-authoring/styles/rediseno/crear.css";
 @import "../../../features/activity-authoring/styles/rediseno/actividades.css";
 @import "../../../features/participation/styles/rediseno/resolver.css";
+@import "../../../features/grading/styles/rediseno/corregir.css";
 @import "./brand-banners.css";

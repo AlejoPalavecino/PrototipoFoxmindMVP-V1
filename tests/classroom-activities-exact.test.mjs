@@ -125,7 +125,7 @@ for (const scenario of [
     if (scenario.allowed) {
       grading.props.onReopen(); await view.flush();
       assert.equal(writes.length, 0, 'abrir confirmación nunca crea un intento');
-      assert.ok(select(view, node => node.type?.name === 'Dialog' && node.props.title === 'Confirmar nuevo intento'));
+      assert.ok(select(view, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Confirmar nuevo intento'));
       select(view, node => node.type === 'button' && text(node) === 'Confirmar nuevo intento').props.onClick(); await view.flush();
       assert.deepEqual(writes, [{ path: '/room/activities/activity/reopen', payload: { revision: '7', studentId: 'student', deadline: null, confirm: true } }]);
     }
@@ -156,7 +156,7 @@ test('reabrir desde corrección protege cambios privados antes de habilitar el i
     select(view, node => node.type === 'textarea' && node.props['aria-label'] === 'Devolución general opcional').props.onChange({ target: { value: 'Cambio privado sin guardar' } }); await view.flush();
     await click('Habilitar otro intento');
     assert.equal(opened, 0);
-    assert.ok(select(view, node => node.type?.name === 'Dialog' && node.props.title === 'Tenés cambios sin guardar'));
+    assert.ok(select(view, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Tenés cambios sin guardar'));
     await click('Volver a la corrección');
     assert.equal(select(view, node => node.type === 'textarea' && node.props['aria-label'] === 'Devolución general opcional').props.value, 'Cambio privado sin guardar');
     await click('Habilitar otro intento'); await click('Descartar cambios');

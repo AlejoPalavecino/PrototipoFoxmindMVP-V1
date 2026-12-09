@@ -27,7 +27,9 @@ test('criteria scoring calculates exact suggestion and saves final override sepa
 test('weighted criteria widget labels all scores and preserves valid zero/pending states',()=>{
  const {BrujulaRubricScoring}=loadTsModule('apps/web/src/features/grading/ui/brujula-grading-rubric.tsx');
  const html=renderToStaticMarkup(BrujulaRubricScoring({criteria,marks:{0:'0',1:'10'},disabled:false,onChange(){}}));
- assert.match(html,/Contenido/);assert.match(html,/60%/);assert.match(html,/4,00/);assert.match(html,/Puntaje de Contenido/);
+ assert.match(html,/Contenido/);assert.match(html,/60%/);assert.match(html,/4,00/);assert.match(html,/Nivel de Contenido/);
+ assert.match(html,/Puntaje anterior: 0 \/ 10/); // un puntaje anterior que no coincide con un nivel se muestra como número
+ assert.match(html,/aria-label="Nivel de Claridad"><button type="button" role="radio" aria-checked="true">Logrado/);
  const pending=renderToStaticMarkup(BrujulaRubricScoring({criteria,marks:{0:'0',1:''},disabled:true,onChange(){}}));assert.match(pending,/Completá los criterios/);assert.doesNotMatch(pending,/4,00/);
 });
 test('published results show stored rubric snapshot and never current/private activity criteria',async()=>{

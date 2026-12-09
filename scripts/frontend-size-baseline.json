@@ -36,7 +36,7 @@
       "lineLength": 268
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 596,
+      "fileLines": 594,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {
@@ -196,7 +196,7 @@
       "lineLength": 336
     },
     "apps/web/src/features/grading/editing/GradingEditor.tsx": {
-      "lineLength": 274
+      "lineLength": 248
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
       "fileLines": 686
@@ -205,10 +205,7 @@
       "lineLength": 291
     },
     "apps/web/src/features/grading/results/PublishedResult.tsx": {
-      "lineLength": 369
-    },
-    "apps/web/src/features/grading/ui/brujula-grading-rubric.tsx": {
-      "lineLength": 208
+      "lineLength": 238
     },
     "apps/web/src/features/home/queue/home-queue.ts": {
       "lineLength": 255
