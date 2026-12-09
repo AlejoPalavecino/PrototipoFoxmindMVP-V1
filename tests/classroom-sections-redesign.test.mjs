@@ -58,16 +58,22 @@ test('contexto de material sobrevive al escaneo y precarga el formulario sin pub
 });
 
 test('alumnos e historial muestran filas de referencia sin búsqueda ni consultas incidentales', async () => {
-  const { ClassroomRoster } = componentWithPorts('apps/web/src/features/classrooms/members/ClassroomRoster.tsx', ports);
+  const { GrupoRediseno } = componentWithPorts('apps/web/src/features/classrooms/members/GrupoRediseno.tsx', ports);
   const members = [{ enrollmentId: 'e1', studentId: 's1', firstName: 'Lucía', lastName: 'Pérez' }, { enrollmentId: 'e2', studentId: 's2', firstName: 'Mateo', lastName: 'Díaz' }];
-  const props = { tab: 'members', teacher: true, room: {}, members, history: [members[1]], memberResource: { status: 'ready' }, historyResource: { status: 'ready' } };
-  const view = hookView(ClassroomRoster, props); await view.flush();
+  const opened = [], props = { modo: 'companeros', aula: 'Biología', personas: members, estado: 'ready', onReintentar() {} };
+  const view = hookView(GrupoRediseno, props); await view.flush();
   try {
     assert.equal(nodes(view, n => n.type === 'input' && n.props.type === 'search').length, 0);
     assert.equal(nodes(view, n => n.type === 'li').length, 2); assert.match(text(view.tree), /Pérez/);
-    const historical = hookView(ClassroomRoster, {...props,tab:'history'});
-    try { await historical.flush(); assert.match(text(historical.tree), /Historial/); assert.equal(nodes(historical, n => n.type === 'li').length, 1); }
-    finally { historical.close(); }
+    const historical = hookView(GrupoRediseno, { ...props, modo: 'historial', personas: [members[1]], onRegistros: persona => opened.push(persona.studentId) });
+    try {
+      await historical.flush(); assert.match(text(historical.tree), /dejaron el aula/); assert.equal(nodes(historical, n => n.type === 'li').length, 1);
+      nodes(historical, n => n.props?.['data-open-summary'] !== undefined)[0].props.onClick(); assert.deepEqual(opened, ['s2']);
+    } finally { historical.close(); }
+    for (const [estado, texto] of [['loading', /Estamos buscando a tu grupo/], ['error', /No pudimos cargar tu grupo/]]) {
+      const other = hookView(GrupoRediseno, { ...props, estado, error: 'sin red' }); await other.flush();
+      try { assert.equal(nodes(other, n => texto.test(n.props?.texto ?? n.props?.titulo ?? '')).length, 1); } finally { other.close(); }
+    }
   } finally { view.close(); }
 });
 

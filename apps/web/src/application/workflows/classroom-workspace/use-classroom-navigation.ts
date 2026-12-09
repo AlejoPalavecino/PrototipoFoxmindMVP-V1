@@ -5,7 +5,6 @@ import type { NotificationTarget } from '../../../../../../src/core/contracts/no
 export function useClassroomNavigation(tab: string, room: Detail | null, wallTarget: NotificationTarget | null | undefined,
   rosterLoaded: boolean, memberCount: number) {
   const tabs = useRef<HTMLElement>(null);
-  const roster = useRef<HTMLUListElement>(null);
   // La tabla de Estudiantes con el rediseño (5f.3) ocupa el lugar del plantel del docente.
   const tabla = useRef<HTMLDivElement>(null);
   const rosterRevealPending = useRef(true);
@@ -31,14 +30,14 @@ export function useClassroomNavigation(tab: string, room: Detail | null, wallTar
     rosterRevealPending.current = false;
     // Keep the heading and tabs stable when entering from the top of the classroom.
     if (window.scrollY <= 1) return;
-    const button = (tabla.current ?? roster.current)?.querySelector<HTMLButtonElement>('[data-open-summary]');
+    const button = tabla.current?.querySelector<HTMLButtonElement>('[data-open-summary]');
     if (!button) return;
     const bounds = button.getBoundingClientRect();
     if (bounds.top < 140 || bounds.bottom > window.innerHeight - 100) {
       button.scrollIntoView({ block: 'center', inline: 'nearest' });
     }
   }, [tab, teacher, rosterLoaded, memberCount]);
-  return { tabs, roster, tabla };
+  return { tabs, tabla };
 }
 
 /**

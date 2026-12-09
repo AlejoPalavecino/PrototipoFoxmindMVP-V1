@@ -274,7 +274,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(current.completion.expected, 0); assert.equal(current.completion.percentage, null); assert.equal(current.performance.average, null);
         await teacher.setViewportSize({ width: 375, height: 812 });
         await selectClassroomSection(teacher, 'history', 'Historial');
-        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: 'Ver registros', exact: true }).click());
+        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: /^Ver registros de / }).click());
         assert.equal(historical.currentMember, false); assert.deepEqual(historical.completion, expectedOwn.completion);
         assert.equal(historical.performance.average, '8.35');
         await region(teacher).getByText('Historial académico conservado.', { exact: true }).waitFor();

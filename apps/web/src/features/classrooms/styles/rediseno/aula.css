@@ -94,6 +94,21 @@
   .fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 0 8px; }
 }
 
+/* Compañeros del estudiante e Historial del docente (parte 5j). */
+.fmr .fmr-grupo { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-grupo-sub { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-grupo-lista { display: flex; flex-direction: column; margin: 0; padding: 4px 10px; list-style: none;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-grupo-fila { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 10px 2px; }
+.fmr .fmr-grupo-fila + .fmr-grupo-fila { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-grupo-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--fmr-info-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-grupo-persona { display: flex; flex: 1 1 200px; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-grupo-persona strong { overflow-wrap: anywhere; }
+.fmr .fmr-grupo-vos { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--fmr-info-suave);
+  font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-grupo-periodo { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+
 /* Ajustes (parte 5g): datos, corrección asistida, portada, código e invitaciones, y estado del aula. */
 .fmr .fmr-ajustes { display: flex; flex-direction: column; gap: 16px; max-width: 920px; }
 .fmr .fmr-ajustes h2, .fmr .fmr-ajustes h3, .fmr .fmr-ajustes p { margin: 0; }

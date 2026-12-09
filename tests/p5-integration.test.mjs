@@ -252,8 +252,9 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         for (const width of [375, 320]) {
           await page.setViewportSize({ width, height: 900 });
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-          const layout = await page.locator('.p5-roster li').first().evaluate(row => {
-            const text = row.querySelector('div:not(.p5-actions)'), actions = row.querySelector('.p5-actions');
+          // Historial con el rediseño (5j): la persona y su acción en la misma fila.
+          const layout = await page.locator('.fmr-grupo-fila').first().evaluate(row => {
+            const text = row.querySelector('.fmr-grupo-persona'), actions = row.querySelector(':scope > button');
             const strong = text.querySelector('strong'), rect = text.getBoundingClientRect();
             return { textWidth: rect.width, textBottom: rect.bottom, actionTop: actions.getBoundingClientRect().top,
               nameHeight: strong.getBoundingClientRect().height, nameLineHeight: parseFloat(getComputedStyle(strong).lineHeight) };
@@ -395,14 +396,14 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await page.getByRole('heading', { name: 'Aula de lectura', level: 1 }).waitFor();
           await selectClassroomSection(page, 'history', 'Historial');
           await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
-          const row = page.locator('.p5-roster li').filter({ hasText: 'Files Fixture' });
+          const row = page.locator('.fmr-grupo-fila').filter({ hasText: 'Files Fixture' });
           for (const width of [320, 375, 1280]) {
             await page.setViewportSize({ width, height: 1000 });
-            await row.getByRole('button', { name: 'Ver registros', exact: true }).waitFor();
+            await row.getByRole('button', { name: /^Ver registros de / }).waitFor();
             const metrics = await row.evaluate(element => {
-              const text = element.querySelector(':scope > div:not(.p5-actions)');
+              const text = element.querySelector(':scope > .fmr-grupo-persona');
               const name = text.querySelector('strong');
-              const actions = element.querySelector(':scope > .p5-actions');
+              const actions = element.querySelector(':scope > button');
               const textBox = text.getBoundingClientRect();
               const nameBox = name.getBoundingClientRect();
               const actionBox = actions.getBoundingClientRect();

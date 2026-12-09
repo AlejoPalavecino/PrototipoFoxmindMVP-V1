@@ -54,16 +54,18 @@ test('reply dialog preserves permissions and closes after confirmed save even if
   } finally {view.close(); globalThis.requestAnimationFrame=previous;}
 });
 
+// 5j: Compañeros del estudiante e Historial del docente con el rediseño; el docente ve a su grupo en Estudiantes (rediseno-aulas-estudiantes).
 test('people match role rows, hide incidental search/email, and mark self only from explicit identity', () => {
-  const { ClassroomRoster } = loadTsModule('apps/web/src/features/classrooms/members/ClassroomRoster.tsx');
+  const { GrupoRediseno } = loadTsModule('apps/web/src/features/classrooms/members/GrupoRediseno.tsx');
   const members = [{ firstName:'Alex', lastName:'Prueba', studentId:'one', email:'synthetic@example.test', isSelf:false },
     { firstName:'Alex', lastName:'Prueba', studentId:'two', isSelf:true }];
-  const teacher = renderToStaticMarkup(React.createElement(ClassroomRoster, {...props,members}));
-  assert.match(teacher, /Aprendemos en grupo/); assert.match(teacher, /Ver ficha/);
-  assert.doesNotMatch(teacher, /type="search"|synthetic@example/);
-  const student = renderToStaticMarkup(React.createElement(ClassroomRoster, {...props,members,teacher:false}));
-  assert.match(student, /Tu grupo/); assert.equal((student.match(/<small>Vos<\/small>/g)||[]).length,1);
-  assert.doesNotMatch(student, /Ver ficha|Invitar estudiantes|synthetic@example/);
+  const base = { aula:'Biología', personas:members, estado:'ready', onReintentar(){} };
+  const student = renderToStaticMarkup(React.createElement(GrupoRediseno, {...base, modo:'companeros'}));
+  assert.match(student, /2 estudiantes en Biología/); assert.equal((student.match(/>Vos<\/small>/g)||[]).length,1);
+  assert.doesNotMatch(student, /type="search"|Ver ficha|Ver registros|Invitar estudiantes|synthetic@example/);
+  const history = renderToStaticMarkup(React.createElement(GrupoRediseno, {...base, modo:'historial', onRegistros(){}}));
+  assert.match(history, /Sus registros académicos se conservan/); assert.equal((history.match(/>Ver registros</g)||[]).length,2);
+  assert.doesNotMatch(history, />Vos<|type="search"|synthetic@example/);
 });
 
 test('settings offer the full cover catalog and preserve the read-only year and AI state when saving', async () => {

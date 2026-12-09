@@ -24,11 +24,11 @@ import { createGradingProgressApi, createStudentSummaryApi } from '../../../feat
 import { useClassroomResource } from './use-classroom-resource.ts';
 import { ClassroomSettings } from '../../../features/classrooms/index.ts';
 import { ClassroomDialogs } from './ClassroomDialogs.tsx';
-import { ClassroomRoster } from '../../../features/classrooms/index.ts';
+import { GrupoRediseno } from '../../../features/classrooms/index.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import { type Summary } from '../../../../../../src/core/contracts/grading.ts';
 import { ClassroomMembers } from '../../../features/classrooms/index.ts';
-import { ClassroomLoading, ResourceNotice } from '../../../features/classrooms/index.ts';
+import { ClassroomLoading } from '../../../features/classrooms/index.ts';
 import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-navigation.ts';
 import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
@@ -147,7 +147,7 @@ export function ClassroomView({
   }, []);
   const settingsOperation = useRef(0);
   const isCurrentRoom = () => mounted.current && identity.current === activeIdentity;
-  const { tabs, roster, tabla } = useClassroomNavigation(tab, room, activeWallTarget, rosterLoaded, members.length);
+  const { tabs, tabla } = useClassroomNavigation(tab, room, activeWallTarget, rosterLoaded, members.length);
   const [planActivity, setPlanActivity] = useState<AcademicTarget | null>(null);
   const [planMaterial, setPlanMaterial] = useState<{ roomId: string; id: string } | null>(null);
   useEffect(() => {
@@ -354,6 +354,17 @@ export function ClassroomView({
     settingsConflict={settingsConflict} setSettingsConflict={setSettingsConflict} reloadSettings={reloadSettings}
     isCurrentRoom={isCurrentRoom} busy={busy} load={load} action={action} setNotice={setNotice} setConfirm={setConfirm}
     acceso={accesoDelAula} onInvite={() => setInviting(true)} /> : null;
+  // Compañeros del estudiante e Historial del docente con el rediseño (5j), fuera de la isla. Los registros se abren en la isla.
+  const enGrupo = (tab === 'members' && !teacher) || tab === 'history';
+  const grupoDelAula = enGrupo && !summary ? <GrupoRediseno key={`${id}-${tab}`} modo={tab === 'history' ? 'historial' : 'companeros'}
+    aula={room.name} personas={tab === 'history' ? history : members} ocupado={busy}
+    estado={(tab === 'history' ? historyResource : memberResource).status} error={(tab === 'history' ? historyResource : memberResource).error}
+    onReintentar={() => void (tab === 'history' ? historyResource : memberResource).reload()}
+    onRegistros={tab === 'history' ? persona => void action(async () => {
+      const result = await api.call<Summary>(`/${id}/members/${persona.studentId}`);
+      if (isCurrentRoom() && navigation.current === currentNavigation)
+        setSummary({ ...result, email: persona.email, division: room.division, progress: true, studentId: persona.studentId! });
+    }) : undefined} /> : null;
   // Estudiantes del docente con el rediseño (5f.3), fuera de la isla: la tabla o la ficha como página.
   const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
     room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
@@ -375,6 +386,7 @@ export function ClassroomView({
       {bibliotecaDelAula}
       {muroDelAula}
       {estudiantesDelAula}
+      {grupoDelAula}
       {ajustesDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
@@ -389,38 +401,6 @@ export function ClassroomView({
             </h2>
             <div hidden={!!summary}>
               {error ? <Notice error>{error}</Notice> : null}
-              {(tab === 'members' && !teacher) || tab === 'history' ? (
-                <ResourceNotice
-                  resource={tab === 'history' ? historyResource : memberResource}
-                  loadingTitle={
-                    tab === 'history' ? 'Estamos buscando los movimientos del aula' : 'Estamos buscando a tu grupo'
-                  }
-                />
-              ) : null}
-              {(tab === 'members' && !teacher) || tab === 'history' ? (
-                <>
-                  <ClassroomRoster
-                    tab={tab}
-                    teacher={!!teacher}
-                    room={room}
-                    busy={busy}
-                    members={members}
-                    history={history}
-                    memberResource={memberResource}
-                    historyResource={historyResource}
-                    roster={roster}
-                    api={api}
-                    id={id}
-                    isCurrentRoom={isCurrentRoom}
-                    setInviting={setInviting}
-                    setSummary={value => {
-                      if (navigation.current === currentNavigation) setSummary(value);
-                    }}
-                    setConfirm={setConfirm}
-                    action={action}
-                  />
-                </>
-              ) : null}
               {tab === 'progress' ? (
                 <Progress
                   operations={progressOperations}
