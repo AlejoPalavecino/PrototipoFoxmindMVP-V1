@@ -245,6 +245,12 @@ Rama `claude/rediseno-actividades-resolver`, apilada sobre la 7b. Tarea TASK-008
 
 - Nueva: `tests/rediseno-actividades-resolver.test.mjs`.
 - Se ajustaron las pruebas que reconocían el diálogo anterior o la marca exacta del botón «Comenzar».
+- En el navegador, tres pruebas buscaban el diálogo anterior: el botón «Cerrar diálogo» y la confirmación dentro de la región. Ahora cierran con «Cerrar» y confirman desde el pie del diálogo.
+
+### Resultados
+
+- Suite rápida: 3596 pruebas pasan y ninguna falla; `tsc` sin errores.
+- Navegador: pasan las 12 pruebas, entre ellas participación, trabajo práctico, cuestionario y su recuperación, plazos, consulta, historial, vista previa, brujula-browser, brujula-complete-browser, publicación y corrección.
 
 ### Límites
 
