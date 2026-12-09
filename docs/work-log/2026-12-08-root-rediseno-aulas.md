@@ -565,6 +565,26 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite rápida: 3539 pasan y 0 fallan. La primera corrida marcó el tope de complejidad; se corrigió y se volvió a correr.
 - Sin navegador en esta parte: no cambia ninguna pantalla.
 
+### Qué se hizo (TASK-019, parte 5e.3)
+
+- `MuroRediseno` reemplaza a `Wall` en el aula, fuera de la isla. Se conserva oculto al cambiar de pestaña para no perder lo escrito.
+- Piezas:
+  - `PublicacionMuro`: una publicación o respuesta, con «Docente», «Fijado» y a quién responde;
+  - `ComponerMuro`: el redactor en línea, con título y mensaje;
+  - `muro.ts`: orden con la fijada primero, páginas, textos de tiempo y color del avatar.
+- Editar y borrar usan los diálogos del rediseño.
+- Pruebas actualizadas al flujo en línea:
+  - `p6-wall-integration` suma fijar y responder a una respuesta;
+  - también `p9-teaching-remainder`, `brujula-complete` y `foxmind-3d-flows(-targets)`.
+
+### Verificación (TASK-019)
+
+- `tests/rediseno-aulas-muro.test.mjs`: 7 de 7. Una mutación que muestra «Fijar» sin `canPin` hace fallar 1.
+- Suite rápida: 3546 pasan y 0 fallan. La primera corrida marcó `foxmind-3d-flows`, que buscaba el componente `Wall`; se actualizó a `MuroRediseno`.
+- Navegador con build, en el árbol principal:
+  - en verde: `p6-wall`, `p9-teaching-remainder`, `brujula-complete`, `entry-glass`, `p9-home`, `p6-mobile-navigation`, `rediseno-aulas-rutas-browser` y `p7-notifications`;
+  - `rediseno-aulas-cabecera-browser` esperaba el muro anterior en la isla. Pasó a la región «Muro del aula» y quedó en verde.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
