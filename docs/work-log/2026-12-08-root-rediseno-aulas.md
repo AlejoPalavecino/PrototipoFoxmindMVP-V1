@@ -550,6 +550,21 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite rápida: 3537 pasan y 0 fallan. La primera corrida se detuvo en la guarda de `teacher_id`; se corrigió y se volvió a correr.
 - Sin navegador en esta parte: no cambia ninguna pantalla. La pantalla nueva del muro (5e.3) recorre fijar en `p6-wall-integration`.
 
+### Qué se hizo (TASK-018, parte 5e.2)
+
+- Migración `202612090003_wall_reply_to`:
+  - índice único `(id, post_id)` en `wall_replies`;
+  - columna `reply_to_id`, con clave foránea compuesta hacia una respuesta del mismo hilo y su índice.
+- Responder admite `replyToId`. El servicio busca esa respuesta en el mismo hilo con `FOR SHARE` y la rechaza si no existe o si está borrada.
+- La lectura suma `authorRole` y, en las respuestas, `replyToId` y `replyToName`. El nombre se toma de la respuesta citada y de su autor.
+- La complejidad de `parseWallMutation` pasaba el tope (31). El control de la clave opcional pasó a `optionalWallKeys`.
+
+### Verificación (TASK-018)
+
+- `tests/rediseno-aulas-respuestas-database.test.mjs` (owned-db, con envoltorios): pasa junto con `rediseno-aulas-fijar-database`, `sql-prepare`, `row-types`, `foreign-key-indexes`, `partial-unique-indexes`, `audit-wall` y `audit-wall-http` (12 de 12). Si se deja responder a una respuesta borrada, la prueba falla.
+- Suite rápida: 3539 pasan y 0 fallan. La primera corrida marcó el tope de complejidad; se corrigió y se volvió a correr.
+- Sin navegador en esta parte: no cambia ninguna pantalla.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
