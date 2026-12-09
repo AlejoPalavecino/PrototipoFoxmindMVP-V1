@@ -3,8 +3,9 @@ export function createWallRepository(): WallRepository { return {
  async findPost(tx, input) { return tx.query<{ id: string }>('SELECT id FROM wall_posts WHERE classroom_id=$1::uuid AND id=$2::uuid', input.classroomId, input.postId); },
  async createPost(tx, input) { return tx.query<{ id: string }>(`INSERT INTO wall_posts(id,updated_at,classroom_id,author_id,type,body,title)
           VALUES($1::uuid,clock_timestamp(),$2::uuid,$3::uuid,$4::"PostType",$5,$6) RETURNING id`, input.postId, input.classroomId, input.authorId, input.type, input.body, input.title); },
- async createReply(tx, input) { return tx.query<{ id: string }>(`INSERT INTO wall_replies(id,updated_at,post_id,classroom_id,author_id,body)
-          VALUES($1::uuid,clock_timestamp(),$2::uuid,$3::uuid,$4::uuid,$5) RETURNING id`, input.replyId, input.postId, input.classroomId, input.authorId, input.body); },
+ async createReply(tx, input) { return tx.query<{ id: string }>(`INSERT INTO wall_replies(id,updated_at,post_id,classroom_id,author_id,body,reply_to_id)
+          VALUES($1::uuid,clock_timestamp(),$2::uuid,$3::uuid,$4::uuid,$5,$6::uuid) RETURNING id`, input.replyId, input.postId, input.classroomId, input.authorId, input.body, input.replyToId); },
+ async findReply(tx, input) { return tx.query<{ id: string; removed_at: Date | null }>('SELECT id,removed_at FROM wall_replies WHERE id=$1::uuid AND post_id=$2::uuid AND classroom_id=$3::uuid FOR SHARE', input.replyId, input.postId, input.classroomId); },
  async updatePostTitle(tx, input) { return tx.query<{ id: string }>('UPDATE wall_posts SET title=$2 WHERE id=$1::uuid RETURNING id', input.postId, input.title); },
  async editContent(tx, input) { return tx.query<{ id: string }>(`UPDATE ${input.target === 'reply' ? 'wall_replies' : 'wall_posts'} SET body=$2,edited_at=clock_timestamp(),updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING id`, input.id, input.body); },
  async removeContent(tx, input) { return tx.query<{ id: string }>(`UPDATE ${input.target === 'reply' ? 'wall_replies' : 'wall_posts'} SET ${input.target === 'reply' ? '' : 'title=NULL,pinned_at=NULL,'}body=NULL,removed_at=clock_timestamp(),removed_by_id=$2::uuid,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING id`, input.id, input.actorId); },

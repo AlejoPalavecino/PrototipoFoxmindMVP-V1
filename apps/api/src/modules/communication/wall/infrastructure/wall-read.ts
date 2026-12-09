@@ -7,8 +7,13 @@ type Room = { revision: bigint; teacher_id: string; archived_at: Date | null };
 interface Row {
   title?: string | null; id: string; author_id: string; body: string | null; createdAt: Date; editedAt: Date | null; removedAt: Date | null;
   authorName: string; first_name: string; last_name: string; type?: 'NOTICE' | 'QUERY'; stamp: string; pinnedAt?: Date | null;
+  replyToId?: string | null; replyToName?: string | null;
 }
 const postFields = `x.type,x.title,x.pinned_at AS "pinnedAt"`;
+// Parte 5e.2: a quién contesta una respuesta (otra respuesta del mismo hilo) y su autor.
+const replyFields = `x.reply_to_id AS "replyToId",CASE WHEN tu.id IS NULL THEN NULL ELSE concat(tu.first_name,' ',tu.last_name) END AS "replyToName"`;
+const replyFrom = `wall_replies x JOIN users u ON u.id=x.author_id
+    LEFT JOIN wall_replies t ON t.id=x.reply_to_id AND t.post_id=x.post_id LEFT JOIN users tu ON tu.id=t.author_id`;
 const fields = `x.id,x.author_id,x.body,x.created_at AS "createdAt",x.edited_at AS "editedAt",x.removed_at AS "removedAt",
  concat(u.first_name,' ',u.last_name) AS "authorName",u.first_name,u.last_name,
  to_char(x.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS stamp`;
@@ -17,6 +22,8 @@ function view(row: Row, room: Room, actor: Actor) {
   return { id: row.id, authorName: row.authorName,
     initials: [row.first_name, row.last_name].map(name => [...name.trim()][0] ?? '').join('').toLocaleUpperCase(),
     body: row.removedAt ? null : row.body, createdAt: row.createdAt, editedAt: row.editedAt, removedAt: row.removedAt,
+    authorRole: isClassroomTeacher(room, row.author_id) ? 'teacher' as const : 'student' as const,
+    replyToId: row.replyToId ?? null, replyToName: row.replyToName ?? null,
     canEdit: !room.archived_at && !row.removedAt && row.author_id === actor.id,
     canRemove: !room.archived_at && !row.removedAt && (row.author_id === actor.id || isClassroomTeacher(room, actor.id)) };
 }
@@ -29,14 +36,14 @@ export async function repliesPage(tx: Transaction, actor: Actor, room: Room, key
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) return fail('INVALID_INPUT');
   let pos = cursor?.position;
   if (anchor) {
-    const [target] = await tx.query<Row>(`SELECT ${fields} FROM wall_replies x JOIN users u ON u.id=x.author_id
+    const [target] = await tx.query<Row>(`SELECT ${fields},${replyFields} FROM ${replyFrom}
       WHERE x.classroom_id=$1::uuid AND x.post_id=$2::uuid AND x.id=$3::uuid`, classroomId, postId, anchor);
     if (!target) return fail('FORBIDDEN');
     pos = position(target);
   }
   const before = cursor?.direction === 'before';
   const comparator = before ? '<' : anchor ? '>=' : '>';
-  const rows = await tx.query<Row>(`SELECT ${fields} FROM wall_replies x JOIN users u ON u.id=x.author_id
+  const rows = await tx.query<Row>(`SELECT ${fields},${replyFields} FROM ${replyFrom}
     WHERE x.classroom_id=$1::uuid AND x.post_id=$2::uuid AND ($3::timestamptz IS NULL OR (x.created_at,x.id) ${comparator} ($3::timestamptz,$4::uuid))
     ORDER BY x.created_at ${before ? 'DESC' : 'ASC'},x.id ${before ? 'DESC' : 'ASC'} LIMIT $5`, classroomId, postId, pos?.timestamp ?? null, pos?.id ?? null, limit + 1);
   const extra = rows.length > limit; const page = rows.slice(0, limit); if (before) page.reverse();

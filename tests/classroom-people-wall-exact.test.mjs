@@ -39,7 +39,7 @@ test('wall composing opens the reference role dialog and posting action', async 
 test('reply dialog preserves permissions and closes after confirmed save even if refresh fails', async () => {
   const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
   const post={id:'post',authorName:'Docente sintético',initials:'DS',body:'Mensaje',createdAt:'2026-11-16T12:00:00Z',editedAt:null,removedAt:null,
-    canEdit:false,canRemove:false,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:false};
+    canEdit:false,canRemove:false,authorRole:'teacher',replyToId:null,replyToName:null,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:false};
   const calls=[];
   const previous=globalThis.requestAnimationFrame; globalThis.requestAnimationFrame=fn=>fn();
   const view=hookView(Wall,{room:{...room,role:'student'},api:{call:async(path,method,body)=>{calls.push({method,body});return {revision:'1',posts:[post],nextCursor:null,pinned:null};}},reload:async()=>{throw Error('refresh unavailable');}});

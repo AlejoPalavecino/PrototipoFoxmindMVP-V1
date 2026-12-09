@@ -16,6 +16,9 @@ type ContentView = {
     removedAt: Date | null;
     canEdit: boolean;
     canRemove: boolean;
+    authorRole: 'teacher' | 'student';
+    replyToId: string | null;
+    replyToName: string | null;
 };
 type PostView = ContentView & {
     title: string | null;

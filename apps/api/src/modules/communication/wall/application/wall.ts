@@ -55,8 +55,9 @@ export class WallService {
       } else if (op.action === 'reply') {
         const post = await this.wallTarget(tx, classroomId, op.postId, false);
         if (post.removed_at) return fail('CONFLICT');
+        const replyToId = op.replyToId ? await this.replyTarget(tx, classroomId, post.id, op.replyToId) : null;
         const id = this.newId();
-        await this.repository.createReply(tx, { replyId: id, postId: post.id, classroomId, authorId: actor.id, body: op.body });
+        await this.repository.createReply(tx, { replyId: id, postId: post.id, classroomId, authorId: actor.id, body: op.body, replyToId });
         await this.notify(tx, actor, classroomId, classroom.teacher_id, 'WALL_REPLY', post.id, id, post.author_id);
       } else {
         const reply = op.action === 'editReply' || op.action === 'removeReply';
@@ -80,6 +81,14 @@ export class WallService {
     if (target.removed_at || (!pin && !target.pinned_at)) return fail('CONFLICT');
     await this.repository.unpinPosts(tx, { classroomId });
     if (pin) await this.repository.pinPost(tx, { postId: target.id });
+  }
+
+  /** Parte 5e.2: la respuesta a la que se contesta tiene que ser del mismo hilo y seguir sin borrar. */
+  private async replyTarget(tx: Transaction, classroomId: string, postId: string, replyId: string) {
+    const [reply] = await this.repository.findReply(tx, { classroomId, postId, replyId });
+    if (!reply) return fail('FORBIDDEN');
+    if (reply.removed_at) return fail('CONFLICT');
+    return reply.id;
   }
 
   private async wallTarget(tx: Transaction, classroomId: string, id: string, reply: boolean) {

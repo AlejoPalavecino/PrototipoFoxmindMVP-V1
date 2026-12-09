@@ -56,6 +56,35 @@ test('AU-7: only the teacher pins; removed posts and unpinning a post that is no
   await assert.rejects(async () => loose.service.changeWall({}, 'room', { revision: '1', operation }), { code: 'INVALID_INPUT' });
 });
 
+function replyFixture(found: { id: string; removed_at: Date | null } | undefined) {
+ const events: unknown[] = [];
+ const context = { run: async (_: unknown, _write: boolean, action: Function) => action({}, { id: 'student' }),
+  classroom: async () => ({ revision: 1n, teacher_id: 'teacher' }) };
+ const repository = { lockTarget: async () => [{ id, author_id: 'teacher', removed_at: null, pinned_at: null }],
+  findReply: async (_: unknown, input: unknown) => { events.push(['find', input]); return found ? [found] : []; },
+  createReply: async (_: unknown, input: { replyToId: string | null }) => { events.push(['reply', input.replyToId]); },
+  createWallNotifications: async () => { events.push('notify'); } };
+ const advanceRevision = async () => { events.push('revision'); return { revision: '2' }; };
+ return { events, service: new WallService(context as any, { advanceRevision }, repository as any, {} as any, () => id) };
+}
+test('5e.2: a reply names the reply it answers only inside the same thread and only while it stands', async () => {
+ const other = '22222222-2222-4222-8222-222222222222';
+ const ok = replyFixture({ id: other, removed_at: null });
+ await ok.service.changeWall({}, 'room', { revision: '1', operation: { action: 'reply', postId: id, body: 'Sí', replyToId: other } });
+ assert.deepEqual(ok.events, [['find', { classroomId: 'room', postId: id, replyId: other }], ['reply', other], 'notify', 'revision']);
+ const direct = replyFixture(undefined);
+ await direct.service.changeWall({}, 'room', { revision: '1', operation: { action: 'reply', postId: id, body: 'Sí' } });
+ assert.deepEqual(direct.events, [['reply', null], 'notify', 'revision']);
+ const elsewhere = replyFixture(undefined);
+ await assert.rejects(elsewhere.service.changeWall({}, 'room', { revision: '1', operation: { action: 'reply', postId: id, body: 'Sí', replyToId: other } }), { code: 'FORBIDDEN' });
+ const removed = replyFixture({ id: other, removed_at: new Date() });
+ await assert.rejects(removed.service.changeWall({}, 'room', { revision: '1', operation: { action: 'reply', postId: id, body: 'Sí', replyToId: other } }), { code: 'CONFLICT' });
+ assert.equal(removed.events.length, 1, 'nothing is written');
+ for (const operation of [{ action: 'reply', postId: id, body: 'Sí', replyToId: 'nope' }, { action: 'reply', postId: id, body: 'Sí', replyToId: null },
+  { action: 'publish', body: 'Sí', replyToId: other }])
+  await assert.rejects(async () => removed.service.changeWall({}, 'room', { revision: '1', operation }), { code: 'INVALID_INPUT' });
+});
+
 import type { WallRepository } from './wall-repository.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 function verifyWallTypes(repository: WallRepository, tx: Transaction) {

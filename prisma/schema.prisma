@@ -888,9 +888,15 @@ model WallReply {
   removed_by    User?          @relation("WallReply_removed_by_id", fields: [removed_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   post          WallPost       @relation("Reply_post", fields: [post_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   notifications Notification[] @relation("Notification_reply")
+  // Parte 5e.2: la respuesta a la que contesta, siempre del mismo hilo.
+  reply_to_id   String?        @db.Uuid
+  reply_to      WallReply?     @relation("Reply_reply_to", fields: [reply_to_id, post_id], references: [id, post_id], onDelete: Restrict, onUpdate: NoAction)
+  answers       WallReply[]    @relation("Reply_reply_to")
 
   @@unique([id, classroom_id])
+  @@unique([id, post_id])
   @@index([post_id, created_at])
+  @@index([reply_to_id, post_id])
   @@map("wall_replies")
 }
 

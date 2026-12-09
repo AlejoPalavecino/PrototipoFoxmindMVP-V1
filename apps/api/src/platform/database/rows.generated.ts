@@ -1025,4 +1025,5 @@ export interface WallRepliesRow {
   edited_at: Date | null;
   removed_at: Date | null;
   removed_by_id: string | null;
+  reply_to_id: string | null;
 }

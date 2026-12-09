@@ -14,4 +14,10 @@ El docente fija una publicación del muro con la operación `pin` y la suelta co
 
 La columna `wall_posts.pinned_at` guarda cuándo se fijó (migración `202612090002_wall_pinned_post`, aditiva). El índice único parcial `wall_posts_one_pinned` impide dos fijadas en la misma aula aunque se escriba directo en la base. Cada publicación devuelve `pinnedAt` y `canPin` (docente, aula activa, publicación sin borrar). La primera página del muro trae además `pinned`, la publicación fijada si coincide con el filtro de tipo, que sigue también en su lugar de la lista; las páginas con cursor traen `pinned: null`.
 
+### Rol del autor y a quién responde
+
+Cada publicación y respuesta trae `authorRole` (`teacher` si la escribió el docente del aula, `student` si no). Una respuesta puede contestar a otra respuesta del mismo hilo: la operación `reply` admite `replyToId`. Si esa respuesta es de otro hilo o no existe, `FORBIDDEN`; si está borrada, `CONFLICT`. La lectura devuelve `replyToId` y `replyToName` (el autor de la respuesta contestada; `null` en publicaciones y respuestas directas), y lo conserva aunque después se borre la respuesta contestada. Los avisos no cambian: el de respuesta sigue yendo al autor de la publicación.
+
+La columna `wall_replies.reply_to_id` (migración `202612090003_wall_reply_to`, aditiva) tiene una clave foránea compuesta `(reply_to_id, post_id)` hacia `wall_replies(id, post_id)`, así que la base rechaza apuntar a otro hilo aunque se escriba directo.
+
 Fuentes: [Wall](../../../apps/web/src/features/communication/ui/Wall.tsx), [servicios académicos](../../../apps/api/src/modules/communication/). [Flujos actuales](../../verification/flows.md): aviso docente, respuesta estudiantil, consulta y respuesta docente.

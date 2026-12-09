@@ -10,7 +10,7 @@ export function redesignClient(): ClassroomClient {
   const drafts = new Map<string, ActivityDetail>();
   const batches = new Map<string, InvitationBatchReceipt>();
   const correction = grading();
-  const posts: WallPost[] = [{id:'11111111-1111-4111-8111-111111111112',authorName:'Alex Sintético',initials:'AS',title:'Una semana para observar',body:'Traigan sus preguntas sobre la célula. Vamos a trabajar juntos con ejemplos cotidianos.',createdAt:'2026-11-11T12:00:00Z',editedAt:null,removedAt:null,canEdit:true,canRemove:true,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:true}];
+  const posts: WallPost[] = [{id:'11111111-1111-4111-8111-111111111112',authorName:'Alex Sintético',initials:'AS',title:'Una semana para observar',body:'Traigan sus preguntas sobre la célula. Vamos a trabajar juntos con ejemplos cotidianos.',createdAt:'2026-11-11T12:00:00Z',editedAt:null,removedAt:null,canEdit:true,canRemove:true,authorRole:'teacher',replyToId:null,replyToName:null,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:true}];
   correction.attempt.practicalResponse = 'La membrana regula el intercambio de sustancias. El núcleo contiene la información genética y las mitocondrias transforman nutrientes en energía.';
   const writes: { path: string; action: string }[] = [];
   let sequence = 0;
@@ -20,7 +20,7 @@ export function redesignClient(): ClassroomClient {
     const operation = (body as { operation?: Record<string, unknown> } | undefined)?.operation;
     if (path.split('?')[0] === `/${id}/wall`) {
       if (method === 'POST' && operation) {
-        const content = {id:crypto.randomUUID(),authorName:'Alex Sintético',initials:'AS',body:String(operation.body??''),createdAt:new Date().toISOString(),editedAt:null,removedAt:null,canEdit:true,canRemove:true};
+        const content = {id:crypto.randomUUID(),authorName:'Alex Sintético',initials:'AS',body:String(operation.body??''),createdAt:new Date().toISOString(),editedAt:null,removedAt:null,canEdit:true,canRemove:true,authorRole:'teacher' as const,replyToId:null,replyToName:null};
         if(operation.action==='publish') posts.unshift({...content,title:String(operation.title??''),type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:true});
         else if(operation.action==='reply') { const post=posts.find(item=>item.id===operation.postId)!;post.replies.push(content);post.replyCount++; }
         else if(operation.action==='editPost') Object.assign(posts.find(item=>item.id===operation.id)!,{body:operation.body,title:operation.title,editedAt:new Date().toISOString()});

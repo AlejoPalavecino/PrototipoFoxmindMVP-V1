@@ -17,7 +17,7 @@ const state = window.auditFixture = { calls: [], role: 'teacher', inviteFail: tr
 const summaryScenario = new URLSearchParams(window.location.search).get('scenario') === 'summary';
 let releaseRemoval;
 const detail = (id = roomId) => ({ id, name: id === roomId ? 'Aula sintética' : 'Aula segunda', subject: 'Matemática', division: 'A', academicYear: 2026, timezone: 'UTC', coverKey: 'explore', archived: false, teacher: 'Docente Fixture', role: state.role, revision: state.revision, units: [], plans: [] });
-const content = (id, body) => ({ id, body, authorName: 'Persona Fixture', initials: 'PF', createdAt: '2026-01-01T00:00:00Z', editedAt: null, removedAt: null, canEdit: false, canRemove: false });
+const content = (id, body) => ({ id, body, authorName: 'Persona Fixture', initials: 'PF', createdAt: '2026-01-01T00:00:00Z', editedAt: null, removedAt: null, canEdit: false, canRemove: false, authorRole: 'teacher', replyToId: null, replyToName: null });
 const post = { ...content(postId, 'Hilo sintético objetivo'), type: 'NOTICE', replies: [content(replyId, 'Respuesta objetivo lejana')], replyCount: 45, repliesNextCursor: null, repliesPreviousCursor: 'earlier', pinnedAt: null, canPin: false };
 const api = { fileUrl: () => '#', call: async (path, method, body, signal) => {
   state.calls.push({ path, method: method ?? 'GET', body });

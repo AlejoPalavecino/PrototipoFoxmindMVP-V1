@@ -64,7 +64,7 @@ TEXT genera un DOCX validado y escaneado. Revisar título o cuerpo crea material
 
 La colección oculta versiones reemplazadas. Eliminar exige confirmación, ausencia de vínculos/compartición impeditivos y borrado confirmado de bytes para liberar espacio. El estudiante lee y descarga recursos disponibles; no administra materiales.
 
-Muro: avisos docentes, consultas estudiantiles y respuestas autorizadas. Son conversaciones de aula, no mensajería privada. Autoría/moderación controlan editar/eliminar y conservación; archivo de aula restringe mutaciones. Avisos y consultas alimentan Inicio/notificaciones. El docente puede fijar una publicación (AU-7): una por aula, fijar otra desfija la anterior, borrarla la desfija y no genera aviso.
+Muro: avisos docentes, consultas estudiantiles y respuestas autorizadas. Son conversaciones de aula, no mensajería privada. Autoría/moderación controlan editar/eliminar y conservación; archivo de aula restringe mutaciones. Avisos y consultas alimentan Inicio/notificaciones. El docente puede fijar una publicación (AU-7): una por aula, fijar otra desfija la anterior, borrarla la desfija y no genera aviso. Cada mensaje dice si lo escribió el docente; una respuesta puede contestar a otra del mismo hilo y nombra a su autor.
 
 ## 5. Archivos, límites y conservación
 
