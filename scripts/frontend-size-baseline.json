@@ -78,7 +78,7 @@
       "lineLength": 231
     },
     "apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx": {
-      "lineLength": 362
+      "lineLength": 264
     },
     "apps/web/src/features/activity-authoring/model/authoring-operations.ts": {
       "lineLength": 215
