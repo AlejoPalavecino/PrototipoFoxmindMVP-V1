@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react';
 import type { GradingProgressOperations } from '../model/grading-operations.ts';
 import type { ProgressData } from '../../../../../../src/core/contracts/grading.ts';
+import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -595,7 +595,7 @@ export function Progress({
               </div>
             </div>
           )}
-          {data.scope === 'self' ? <UnitProgress plan={data.plan} /> : null}
+          {data.scope === 'self' ? <><UnitProgress plan={data.plan} />{data.topics ? <TemasDelEstudiante temas={data.topics} /> : null}</> : null}
           {data.scope !== 'self' ? (
             <div className="brujula-progress-summary">
               <span>

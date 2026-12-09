@@ -52,7 +52,7 @@ Código: Ver aula presenta el destino y Confirmar inscripción incorpora/abre. L
 
 Salida voluntaria o remoción revoca acceso actual, conserva registros y requiere invitación nueva para reingresar. Código no readmite a quien salió/fue removido. El docente ve historia de exalumnos separada de alumnos actuales; reingreso no duplica obligaciones por períodos anteriores.
 
-Archivar conserva datos y bloquea inscripciones/mutaciones académicas; mantiene consulta autorizada. El estudiante puede confirmar salida aún archivada. Reactivar no borra historia ni extiende plazos; readmitir exige invitación nueva. No hay eliminación permanente del aula.
+Archivar conserva datos y bloquea inscripciones/mutaciones académicas; mantiene consulta autorizada. El estudiante sale del aula desde el menú de la cabecera («Salir del aula») y puede confirmar la salida aún archivada. Reactivar no borra historia ni extiende plazos; readmitir exige invitación nueva. No hay eliminación permanente del aula.
 
 ## 4. Plan, materiales y conversaciones
 

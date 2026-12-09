@@ -15,12 +15,12 @@ export function AulaSinDatos({ error, fallo, onReload }: { error?: string; fallo
 }
 
 /** Lo de arriba del aula con el rediseño (parte 5c.1): cabecera, avisos del aula y pestañas. */
-export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef, onExit, onInvite, onSelect, onReload }: {
+export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef, onExit, onInvite, onSelect, onReload, onLeave }: {
   room: Detail; error?: string; notice: string; pendingCount?: number; tab: string; tabsRef: RefObject<HTMLElement | null>;
-  onExit: () => void; onInvite: () => void; onSelect: (tab: string) => void; onReload: () => void;
+  onExit: () => void; onInvite: () => void; onSelect: (tab: string) => void; onReload: () => void; onLeave?: () => void;
 }) {
   return <>
-    <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} onNavigate={onSelect} />
+    <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} onNavigate={onSelect} onLeave={onLeave} />
     {error ? <ErrorAula error={error} onReload={onReload} /> : null}
     {room.archived ? <p className="fmr-aula-aviso">Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</p> : null}
     {notice ? <p className="fmr-aula-aviso" data-tipo="success" role="status">{notice}</p> : null}

@@ -201,17 +201,19 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         await archive(true);
         assert.equal((await request(student, 'POST', `${roomPath}/leave`, {}, { 'x-csrf-token': 'invalid' })).status, 403);
         await openClassroom(student, runtime.origin, name, 'archived');
-        await selectClassroomSection(student, 'members', 'Compañeros');
-        const leave = student.getByRole('button', { name: 'Salir de esta aula', exact: true });
-        await leave.focus();
+        // «Salir del aula» está en el menú del estudiante, en la cabecera (AU-6).
+        const menu = student.getByRole('button', { name: 'Más acciones del aula', exact: true });
+        await menu.focus();
         await student.keyboard.press('Enter');
+        await student.getByRole('menuitem', { name: 'Salir del aula' }).press('Enter');
         const dialog = student.getByRole('dialog', { name: 'Salir del aula' });
         await dialog.getByText(/Tus entregas confirmadas se conservarán/).waitFor();
         await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
         await dialog.waitFor({ state: 'hidden' });
-        await student.waitForFunction(() => document.activeElement?.textContent?.trim() === 'Salir de esta aula');
+        await student.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Más acciones del aula');
         assert.equal((await ok(student, 'GET', roomPath)).archived, true);
-        await leave.click();
+        await menu.click();
+        await student.getByRole('menuitem', { name: 'Salir del aula' }).click();
         const confirmLeave = dialog.getByRole('button', { name: 'Confirmar salida', exact: true });
         let releaseLeave;
         const release = new Promise(resolve => { releaseLeave = resolve; });

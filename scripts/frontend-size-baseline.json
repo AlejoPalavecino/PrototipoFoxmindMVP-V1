@@ -52,8 +52,8 @@
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
-      "lineLength": 202,
-      "fileLines": 561,
+      "lineLength": 200,
+      "fileLines": 552,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {

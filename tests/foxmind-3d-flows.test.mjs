@@ -45,11 +45,9 @@ test('a confirmed archived departure cannot navigate after the classroom view un
   const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
     onMembershipEnded: confirmed => departures.push(confirmed) });
   await view.flush();
+  // «Salir del aula» está en el menú del estudiante, en la cabecera (AU-6).
   const [navigation] = descendants(view.tree, node => node.type?.name === 'EncabezadoAula');
-  navigation.props.onSelect('members');
-  await view.flush();
-  const [leave] = descendants(view.tree, node => node.type === 'button' && node.props.children === 'Salir de esta aula');
-  leave.props.onClick();
+  navigation.props.onLeave();
   await view.flush();
   const [dialogs] = descendants(view.tree, node => node.type?.name === 'ClassroomDialogs');
   const departure = dialogs.props.confirm.run();

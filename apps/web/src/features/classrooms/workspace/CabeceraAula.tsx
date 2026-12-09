@@ -2,7 +2,7 @@ import type { CSSProperties, RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
-import { Boton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Menu } from '../../../../../shared-ui/rediseno/index.ts';
 import { classroomSections } from './ClassroomNavigation.tsx';
 import { cifrasAula, colorAula, colorOscurecido, texturaAula, type Forma } from './cabecera-aula.ts';
 
@@ -22,8 +22,10 @@ function FormaTextura({ forma, color }: { forma: Forma; color: string }) {
  * Cabecera del aula con el rediseño (parte 5c.1): color de la portada (AU-2), textura propia del aula, cifras y la acción
  * principal. Las cifras se leen, no navegan: las pestañas están debajo.
  */
-export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate }: {
+export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate, onLeave }: {
   room: Detail; pendingCount?: number; onExit: () => void; onInvite: () => void; onNavigate: (section: string) => void;
+  /** «Salir del aula», en el menú del estudiante (AU-6). */
+  onLeave?: () => void;
 }) {
   const teacher = room.role === 'teacher', { fondo, texto, oscuro } = colorAula(room.coverKey);
   // El degradado termina en el mismo oscurecido que miden las pruebas de contraste.
@@ -46,7 +48,11 @@ export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate 
         <img className="fmr-aula-foto" src={learningCover(room.coverKey)} alt="" width={640} height={427} />
         {teacher
           ? <Boton tamano="ch" aria-label="Invitar estudiantes" disabled={room.archived} onClick={onInvite}><FoxmindIcon name="users" />Invitar</Boton>
-          : <Boton tamano="ch" onClick={() => onNavigate('progress')}><FoxmindIcon name="progress" />Mi progreso</Boton>}
+          : <div className="fmr-aula-acciones">
+            <Boton tamano="ch" onClick={() => onNavigate('progress')}><FoxmindIcon name="progress" />Mi progreso</Boton>
+            {onLeave ? <Menu label="Más acciones del aula" items={[{ id: 'salir', label: 'Salir del aula', peligro: true, onSelect: onLeave }]}>
+              <FoxmindIcon name="more" /></Menu> : null}
+          </div>}
       </div>
     </header>
   </>;

@@ -309,6 +309,31 @@ export function ClassroomView({
     <MuroRediseno api={api} room={room} reload={load} active={tab === 'wall'} target={destination && 'postId' in destination ? destination : null}
       onChanged={onWallChanged} openComposer={activeHomeTarget?.kind === 'publish-notice'} />
   </div> : null;
+  // «Salir del aula» del estudiante, desde el menú de la cabecera (AU-6).
+  const pedirSalida = () => setConfirm({
+    title: 'Salir del aula',
+    text: room.archived
+      ? 'Perderás acceso a esta aula y a sus archivos. Tus entregas confirmadas se conservarán. Para volver, el docente tendrá que reactivar el aula y enviarte una invitación nueva.'
+      : 'Perderás acceso al aula. Tu historial se conserva y para volver necesitarás una invitación nueva del docente.',
+    confirmLabel: room.archived ? 'Confirmar salida' : undefined,
+    run: async () => {
+      try {
+        await api.call(`/${id}/leave`, 'POST', {});
+      } catch (error) {
+        if (!isCurrentRoom()) throw error;
+        // A failed response may follow a committed departure, or be a rejected request.
+        try {
+          await api.call(`/${id}`);
+        } catch (accessError) {
+          if (!(accessError instanceof ApiError) || accessError.code !== 'FORBIDDEN') throw error;
+          if (isCurrentRoom()) onMembershipEnded(false);
+          return;
+        }
+        throw error;
+      }
+      if (isCurrentRoom()) onMembershipEnded(true);
+    },
+  });
   // Código e invitaciones siguen en Estudiantes, con el tema anterior, hasta que se mudan a Ajustes (5g).
   const miembros = (part: 'code' | 'invitations') => <ClassroomMembers part={part} api={api} id={id} room={room} busy={busy}
     code={code} setCode={setCode} setNotice={setNotice} setConfirm={setConfirm} isCurrentRoom={isCurrentRoom}
@@ -338,7 +363,8 @@ export function ClassroomView({
   return (
     <>
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
-        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()} />
+        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()}
+        onLeave={teacher ? undefined : pedirSalida} />
       {planDelAula}
       {bibliotecaDelAula}
       {muroDelAula}
@@ -477,41 +503,6 @@ export function ClassroomView({
                   setNotice={setNotice}
                   setConfirm={setConfirm}
                 />
-              ) : null}
-              {!teacher && tab === 'members' ? (
-                <footer className="p5-student-footer">
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      setConfirm({
-                        title: 'Salir del aula',
-                        text: room.archived
-                          ? 'Perderás acceso a esta aula y a sus archivos. Tus entregas confirmadas se conservarán. Para volver, el docente tendrá que reactivar el aula y enviarte una invitación nueva.'
-                          : 'Perderás acceso al aula. Tu historial se conserva y para volver necesitarás una invitación nueva del docente.',
-                        confirmLabel: room.archived ? 'Confirmar salida' : undefined,
-                        run: async () => {
-                          try {
-                            await api.call(`/${id}/leave`, 'POST', {});
-                          } catch (error) {
-                            if (!isCurrentRoom()) throw error;
-                            // A failed response may follow a committed departure, or be a rejected request.
-                            try {
-                              await api.call(`/${id}`);
-                            } catch (accessError) {
-                              if (!(accessError instanceof ApiError) || accessError.code !== 'FORBIDDEN') throw error;
-                              if (isCurrentRoom()) onMembershipEnded(false);
-                              return;
-                            }
-                            throw error;
-                          }
-                          if (isCurrentRoom()) onMembershipEnded(true);
-                        },
-                      })
-                    }
-                  >
-                    Salir de esta aula
-                  </button>
-                </footer>
               ) : null}
             </div>
             <ClassroomDialogs
