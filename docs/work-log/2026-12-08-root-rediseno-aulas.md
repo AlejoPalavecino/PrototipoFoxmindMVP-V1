@@ -319,6 +319,55 @@ Rama `claude/rediseno-aulas-plan`.
   - No se partió más porque la cabecera sin el menú nuevo no se puede probar en la aplicación.
   - El retiro de lo anterior va aparte, en la 5c.3.
 
+### Qué se hizo (TASK-009, parte 5c.2)
+
+Rama `claude/rediseno-aulas-plan`, apilada sobre la 5c.1.
+
+- **El plan como recorrido** (`PlanRecorrido.tsx`). En el aula con el rediseño, `ClassroomWorkspace` elige `PlanRecorrido` en lugar de `Plan` y lo dibuja **fuera de la isla**. Dentro de la isla, las reglas del tema anterior que cuelgan de `#classroom-main` (por ejemplo `brujula-parity.css:3`, que pega a todos los botones) le pisaban colores y botones, y ninguna regla `.fmr` les gana sin un id. Los diálogos que abre el plan (subir y leer un material) siguen en la isla con sus estilos.
+- **La tarjeta de arriba.**
+  - Dice «Tu grupo va por» (docente) o «Ahora están viendo» (estudiante), con el tema actual y su unidad. Con todo dado dice «Plan completo».
+  - Muestra el avance por unidad y «X de N temas dados».
+  - «Ir a ese tema» abre el tema y lleva el foco a su cabecera.
+- **Tema actual («Estamos acá», D6).** Se deriva en el cliente, sin cambiar el contrato: el tema que quedó como siguiente (NEXT) o, si no hay, el primero sin dar en el orden del plan. Está en `recorrido.ts`, un modelo sin React.
+- **Unidades y temas.** Las unidades se pliegan. Cada tema se abre en su lugar con sus materiales y actividades (`TemaRecorrido.tsx`). Al entrar se abre el tema actual; el plan anterior abría el primero. Un tema elegido desde afuera (por ejemplo, desde Inicio) se abre aunque no sea el actual.
+- **Reglas portadas del plan anterior:**
+  - los mismos filtros de materiales (listos, sin borrar ni reemplazar, del tema o de su unidad sin tema) y de actividades (las que nombran el tema);
+  - sólo el docente de un aula activa marca dado o pendiente, con la revisión del aula, una operación a la vez;
+  - «Deshacer avance» restaura el estado anterior, incluido NEXT;
+  - si el avance se guardó y el aula no se pudo volver a leer, «Actualizar Plan» recupera sin reenviar, y mientras tanto no se marca ni se sube nada;
+  - elegir, abrir o plegar no escribe.
+  La lógica de guardar salió de `Plan.tsx` a `use-plan-progress.ts`, y la usan los dos planes.
+- **Cambios de comportamiento, señalados:**
+  - el resumen de un tema no dice «Sin recursos todavía» mientras carga, y un error de lectura se muestra con «Reintentar»;
+  - el docente tiene «Crear» actividad para el tema: usa el `onCreateActivity` que el aula ya tenía y el plan anterior ignoraba;
+  - marcar un tema lo deja abierto aunque «Estamos acá» pase al siguiente;
+  - el botón de marcar ya no usa `aria-pressed`: dice «Marcar como dado en clase» o «Volver a pendiente»;
+  - una unidad sin temas lo dice, y el avance no divide por cero.
+- **Se conserva** el enlace del estudiante «Crear carpeta de estudio».
+- **Queda afuera:** «Relacionar» (AU-5), «Estudiar este tema con Foxy» y el tema en la dirección.
+- **Estilos.** Van en `features/curriculum/styles/rediseno/plan.css`, portados de la maqueta con el prefijo `.fmr`.
+
+### Pruebas (TASK-009)
+
+- **Nueva:** `tests/rediseno-aulas-plan.test.mjs`, 17 casos: el tema actual, los filtros, el resumen mientras carga, abrir y cerrar sin escribir (también con la pantalla que recuerda el tema elegido), marcar y deshacer con la revisión, un cambio a la vez, el error al guardar, «Actualizar Plan», subir y crear con su contexto, estudiante y aula archivada sin escritura, el error de lectura, el aula y la unidad sin temas, y las reglas de la capa.
+- **Ajustadas** para el recorrido: `entry-glass-browser`, `p5-integration`, `p6-plan-integration`, `p9-home-integration` y `p9-teaching-remainder-integration`.
+
+### Verificación (TASK-009)
+
+- **RED.** Quitar el filtro de materiales reemplazados, dejar marcar mientras falta actualizar y no fijar el tema marcado hacen fallar, cada uno, su prueba. Con el código bueno pasan las 17.
+- **Suite rápida.** 3522 pasan y 0 fallan. Siguen pasando las pruebas del plan anterior, que usa la misma lógica de guardar.
+- **Comprobaciones:** tsc, `lint:boundaries`, arquitectura del frontal y `docs:check`, en verde. `ClassroomWorkspace.tsx` baja a 665 líneas en la línea base.
+- **Tamaño.** Unas 740 líneas agregadas y 57 quitadas sin contar el registro. De las agregadas, 290 son pruebas y unas 150 son la hoja de estilos portada de la maqueta. No se partió más: el recorrido sin sus reglas portadas no se puede probar, y el retiro del plan anterior va en la 5c.3.
+- **Navegador**, con el build del candidato:
+  - `p5-integration` 13/13, `p6-plan` 1/1, `p6-library` 5/5, `p6-mobile-navigation` 1/1, `p8-progress` 7/7;
+  - `p9-home` 13/13, `p9-teaching-remainder` 1/1, `entry-glass-browser` 7/7;
+  - `rediseno-aulas-cabecera-browser` 6/6, `rediseno-aulas-rutas-browser` 7/7, `brujula-material-agenda-browser` 1/1.
+- **Lo que encontró el navegador:**
+  - el aviso «Tema marcado como dado.» iba en el mismo elemento que el nombre del tema y no se encontraba exacto. Ahora va en su propio elemento, con una prueba de unidad que falla sin el arreglo;
+  - las capturas mostraron la tarjeta oscura ilegible y los botones de los temas con los estilos viejos. Por eso el plan salió de la isla (ver arriba). `entry-glass` esperaba la sección vieja de la pestaña y ahora espera la región del plan.
+- **Capturas** (fuera del repositorio): docente a 1440 px antes y después de marcar, y a 320 px; estudiante a 375 y 320 px. No hay desborde horizontal. A 320 px, «Unidad 1 · En curso» parte la línea sin desbordar.
+- **Hallazgo de la 5c.1, sin verificar en navegador:** el modo foco de actividades (`activity-session.module.css:181-184`) oculta el menú, la cabecera y las pestañas viejas al responder o editar. No hay una regla equivalente para el menú, la cabecera y las pestañas nuevas.
+
 ## Primer paso pendiente
 
-La parte 5c.1 queda en su pull request. Sigue la 5c.2, el plan como recorrido, con las reglas del plan anterior portadas primero.
+La 5c.2 queda en su pull request. Sigue decidir el modo foco de actividades con el rediseño y la 5c.3, el retiro de lo anterior, con su inventario ya relevado.

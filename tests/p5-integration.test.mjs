@@ -139,8 +139,9 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         assert.equal((await api(page, 'GET', `/files/${file}/content`)).digest, digest(bytes));
         await openClassroom(page, origin, 'Integrated photography');
         await selectClassroomSection(page, 'plan', 'Plan');
-        await page.getByRole('region', { name: 'Plan de estudio', exact: true }).getByRole('navigation', { name: 'Unidades del plan', exact: true }).getByText('Light', { exact: true }).waitFor();
-        await page.getByRole('region', { name: 'Plan de estudio', exact: true }).getByRole('heading', { name: 'Exposure', exact: true }).waitFor();
+        const plan = page.getByRole('region', { name: 'Plan de estudio', exact: true });
+        await plan.locator('.fmr-unidad-cab').filter({ hasText: 'Light' }).waitFor();
+        await plan.getByRole('region', { name: 'Exposure', exact: true }).waitFor();
         const replay = await api(page, 'POST', `/classrooms/drafts/${draft.id}/publish`, { revision: draft.revision });
         assert.equal(replay.status, 200); assert.equal(replay.body.id, room);
         assert.equal((await db.query('SELECT count(*)::int AS n FROM classrooms')).rows[0].n, 1);

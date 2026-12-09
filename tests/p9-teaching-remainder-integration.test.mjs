@@ -64,12 +64,13 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await openClassroom(teacher, runtime.origin, 'P9 teaching-remainder classroom');
     await selectClassroomSection(teacher, 'plan', 'Plan');
     const plan = teacher.getByRole('region', { name: 'Plan de estudio', exact: true });
-    const selectedTopic = plan.getByRole('region', { name: 'Tema seleccionado', exact: true });
-    await selectedTopic.getByRole('heading', { name: topic.name, exact: true }).waitFor();
-    const state = await unique(selectedTopic.getByRole('button', { name: 'Marcar como dado', pressed: false, exact: true }));
+    // El plan como recorrido (5c.2) abre el tema que quedó como siguiente; marcarlo lo deja abierto.
+    const selectedTopic = plan.getByRole('region', { name: topic.name, exact: true });
+    await selectedTopic.waitFor();
+    const state = await unique(selectedTopic.getByRole('button', { name: 'Marcar como dado en clase', exact: true }));
     await confirmed(teacher, `${root}/plan`, 'POST', () => state.click());
     await plan.getByText('Tema marcado como dado.', { exact: true }).waitFor();
-    await selectedTopic.getByRole('button', { name: 'Marcar como pendiente', pressed: true, exact: true }).waitFor();
+    await selectedTopic.getByRole('button', { name: 'Volver a pendiente', exact: true }).waitFor();
     const taught = await detail(teacher, room);
     assert.equal(taught.units[0].topics[0].id, topic.id); assert.equal(taught.units[0].topics[0].status, 'TAUGHT');
     assert.equal(taught.units.flatMap(row => row.topics).filter(row => row.status === 'NEXT').length, 0);
@@ -122,10 +123,9 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     assert.equal(reorganized.unitId, null); assert.equal(reorganized.topicId, null); assert.equal(reorganized.linked, true);
     await openClassroom(student, runtime.origin, 'P9 teaching-remainder classroom');
     await selectClassroomSection(student, 'plan', 'Plan');
-    await student.getByRole('region', { name: 'Plan de estudio', exact: true }).getByRole('heading', { name: 'Plan de estudio', exact: true }).waitFor();
     const studentPlan = student.getByRole('region', { name: 'Plan de estudio', exact: true });
-    await studentPlan.getByRole('region', { name: 'Tema seleccionado', exact: true }).waitFor();
-    assert.equal(await studentPlan.getByRole('button', { name: /^Marcar como (dado|pendiente)$/ }).count(), 0);
+    await studentPlan.getByText(/Ahora están viendo|Plan completo/).waitFor();
+    assert.equal(await studentPlan.getByRole('button', { name: /^(Marcar como dado en clase|Volver a pendiente)$/ }).count(), 0);
     assert.equal(await studentPlan.getByText('Administrar plan', { exact: false }).count(), 0);
     assert.equal(await studentPlan.getByLabel('Archivo del plan (PDF o DOCX)', { exact: true }).count(), 0);
     await confirmed(student, `${root}/library`, 'GET', () => selectClassroomSection(student, 'library', 'Biblioteca'));

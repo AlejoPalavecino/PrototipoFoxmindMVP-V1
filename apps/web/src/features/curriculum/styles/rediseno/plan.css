@@ -1,0 +1,100 @@
+/*
+ * El plan como recorrido (odd/tasks/rediseno-aulas.md, parte 5c.2). Reglas de la capa: todo empieza por .fmr, las clases
+ * llevan prefijo fmr- y sólo usa variables --fmr-*. Va dentro de la isla del aula, así que fija lo que las hojas
+ * anteriores podrían heredarle (márgenes, listas y botones).
+ */
+.fmr .fmr-plan { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-plan :is(h3, h4, p, ol, ul) { margin: 0; }
+.fmr .fmr-plan :is(ol, ul) { padding: 0; list-style: none; }
+.fmr .fmr-plan > .fmr-btn { align-self: flex-start; }
+
+/* Dónde está el grupo hoy, con el avance por unidad. */
+.fmr .fmr-plan-hoy { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-lago); color: #fff; }
+.fmr .fmr-plan-hoy-txt { flex: 1 1 220px; min-width: 0; }
+.fmr .fmr-plan-hoy-txt p { color: #B3C6D6; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-plan-hoy-txt h3 { margin: 2px 0; color: #fff; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; overflow-wrap: anywhere; }
+.fmr .fmr-plan-av { flex: 1 1 240px; max-width: 380px; }
+.fmr .fmr-plan-av p { margin-top: 8px; color: #DCE7F0; font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-plan-av b { color: #fff; font-variant-numeric: tabular-nums; }
+.fmr .fmr-plan-seg { display: flex; gap: 4px; }
+.fmr .fmr-plan-seg i { flex-basis: 0; height: 10px; overflow: hidden; border-radius: var(--fmr-r-pill); background: rgba(255, 255, 255, .2); }
+.fmr .fmr-plan-seg b { display: block; height: 100%; border-radius: var(--fmr-r-pill); background: var(--fmr-sol); }
+.fmr .fmr-plan-hoy .fmr-btn { background: rgba(255, 255, 255, .94); box-shadow: none; }
+
+.fmr .fmr-plan-aviso { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-plan-aviso[data-tipo="ok"] { background: var(--fmr-ok-suave); }
+.fmr .fmr-plan-aviso[data-tipo="error"] { background: var(--fmr-error-suave); }
+
+/* Unidades plegables. */
+.fmr .fmr-plan-rec { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-unidad { padding: 6px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-unidad-titulo { font: inherit; }
+.fmr .fmr-unidad-cab { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--fmr-r-md); background: none; color: var(--fmr-txt);
+  font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-unidad-cab:hover { background: var(--fmr-hundido); }
+.fmr .fmr-unidad-cab > svg { flex: none; color: var(--fmr-txt-3); transition: transform .15s; }
+.fmr .fmr-unidad-cab[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.fmr .fmr-unidad-n { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-weight: 900; }
+.fmr .fmr-unidad[data-estado="terminada"] .fmr-unidad-n { background: var(--fmr-pino); color: #fff; }
+.fmr .fmr-unidad[data-estado="en-curso"] .fmr-unidad-n { background: var(--fmr-sol); color: var(--fmr-noche); }
+.fmr .fmr-unidad-txt { flex: 1; min-width: 0; }
+.fmr .fmr-unidad-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-unidad-txt strong { display: block; font-size: var(--fmr-t-md); line-height: 1.25; overflow-wrap: anywhere; }
+.fmr .fmr-unidad-prog { display: flex; flex: none; flex-direction: column; gap: 4px; align-items: flex-end; }
+.fmr .fmr-unidad-prog small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fmr .fmr-barra { display: block; width: 120px; height: 8px; overflow: hidden; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido-2); }
+.fmr .fmr-barra i { display: block; height: 100%; border-radius: var(--fmr-r-pill); background: var(--fmr-pino); }
+
+/* El recorrido de temas: un sendero punteado con un punto por tema. */
+.fmr .fmr-recorrido { position: relative; margin: 2px 8px 10px 14px; padding-left: 18px; }
+.fmr .fmr-recorrido::before { content: ''; position: absolute; top: 20px; bottom: 26px; left: 17px; border-left: 3px dotted var(--fmr-sendero); }
+.fmr .fmr-paso { position: relative; }
+.fmr .fmr-paso-cab { position: relative; display: flex; gap: 14px; align-items: center; width: 100%; min-height: 56px; padding: 8px 12px 8px 26px; border: 0; border-radius: var(--fmr-r-md);
+  background: none; color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-paso-cab:hover { background: var(--fmr-hundido); }
+.fmr .fmr-paso-cab > svg { flex: none; color: var(--fmr-txt-3); transition: transform .15s; }
+.fmr .fmr-paso-cab[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.fmr .fmr-paso-p { position: absolute; left: -11px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fmr-sup);
+  box-shadow: inset 0 0 0 3px var(--fmr-sendero); color: #fff; }
+.fmr .fmr-paso-p svg { width: 14px; height: 14px; }
+.fmr .fmr-paso[data-estado="dado"] .fmr-paso-p { background: var(--fmr-pino); box-shadow: none; }
+.fmr .fmr-paso[data-estado="ahora"] .fmr-paso-p { background: var(--fmr-naranja); box-shadow: 0 0 0 5px var(--fmr-naranja-suave); }
+.fmr .fmr-paso-txt { flex: 1; min-width: 0; }
+.fmr .fmr-paso-txt strong { display: block; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.fmr .fmr-paso:is([data-estado="ahora"], [data-abierto]) .fmr-paso-txt strong { font-weight: 900; }
+.fmr .fmr-paso-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-etq { flex: none; padding: 3px 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; white-space: nowrap; }
+.fmr .fmr-etq[data-tipo="dado"] { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
+.fmr .fmr-etq[data-tipo="ahora"] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
+
+/* Lo que se abre debajo de un tema. */
+.fmr .fmr-paso-cuerpo { display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 2px 0 12px 26px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-paso-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.fmr .fmr-paso-cols > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.fmr .fmr-paso-cols h4 { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 900; }
+.fmr .fmr-paso-cols ul { align-self: stretch; }
+.fmr .fmr-paso-cols .fmr-btn { margin-top: 8px; }
+.fmr .fmr-paso-vacio { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-mini { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--fmr-txt);
+  font: inherit; font-size: var(--fmr-t-sm); text-align: left; text-decoration: none; cursor: pointer; }
+.fmr .fmr-mini:hover strong { text-decoration: underline; }
+.fmr .fmr-mini > svg { flex: none; color: var(--fmr-txt-3); }
+.fmr .fmr-mini-txt { min-width: 0; }
+.fmr .fmr-mini-txt strong { display: block; font-weight: 800; overflow-wrap: anywhere; }
+.fmr .fmr-mini-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-tipo { flex: none; min-width: 38px; padding: 3px 6px; border-radius: 6px; background: var(--fmr-lago); color: #fff; font-size: .62rem; font-weight: 900; text-align: center; }
+.fmr .fmr-tipo[data-ext="pdf"] { background: #A8261B; }
+.fmr .fmr-tipo[data-ext="docx"] { background: #2B5FA8; }
+.fmr .fmr-tipo[data-ext="png"] { background: var(--fmr-pino); }
+.fmr .fmr-paso-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 800px) {
+  .fmr .fmr-paso-cols { grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-barra { width: 64px; }
+  .fmr .fmr-paso-cab .fmr-etq { display: none; }
+  .fmr .fmr-plan-hoy { align-items: flex-start; }
+  .fmr .fmr-paso-cuerpo { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fmr :is(.fmr-unidad-cab, .fmr-paso-cab) > svg { transition: none; }
+}

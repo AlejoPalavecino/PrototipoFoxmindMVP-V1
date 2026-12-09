@@ -149,11 +149,12 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           assert.equal(authorizedRoom.role, kind === 'teach' ? 'teacher' : 'student');
           const topic = detail.units[0].topics[0];
           assert.ok(authorizedRoom.units.some(unit => unit.topics.some(item => item.id === topic.id)));
-          await actor.locator('[data-classroom-tab="plan"]').waitFor();
-          await actor.getByRole('region', { name: 'Tema seleccionado', exact: true }).getByRole('heading', { name: topic.name, exact: true }).waitFor();
-          const selectedTopic = actor.getByRole('navigation', { name: 'Unidades del plan', exact: true })
-            .getByRole('button', { name: topic.name });
-          assert.equal(await selectedTopic.getAttribute('aria-current'), 'true');
+          // El plan del rediseño va fuera de la sección de la pestaña (5c.2).
+          await actor.getByRole('region', { name: 'Plan de estudio', exact: true }).waitFor();
+          // El plan como recorrido (5c.2) abre el tema actual en su lugar.
+          await actor.getByRole('region', { name: topic.name, exact: true }).waitFor();
+          const selectedTopic = actor.getByRole('region', { name: 'Plan de estudio', exact: true }).locator(`[data-topic-choice="${topic.id}"]`);
+          assert.equal(await selectedTopic.getAttribute('aria-expanded'), 'true');
           await actor.goto(`${runtime.origin}/inicio`);
           await classroomCard.waitFor();
           for (const width of [320, 390, 768, 1024, 1440, 1448]) {

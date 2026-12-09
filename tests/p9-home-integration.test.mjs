@@ -411,11 +411,11 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         const teachingRoom = await teachingResponse.json();
         assert.equal(teachingRoom.id, roomA.id);
         assert.ok(teachingRoom.units.some(unit => unit.id === nextTopic.unitId && unit.topics.some(topic => topic.id === nextTopic.topicId)), 'Next topic belongs to the freshly authorized classroom detail');
-        const topicChoice = page.getByRole('navigation', { name: 'Unidades del plan', exact: true })
+        // El plan como recorrido (5c.2) abre solo el tema siguiente, el mismo que propone Inicio.
+        const topicChoice = page.getByRole('region', { name: 'Plan de estudio', exact: true })
           .locator(`[data-topic-choice="${nextTopic.topicId}"]`);
-        await topicChoice.click();
-        await page.getByRole('region', { name: 'Tema seleccionado', exact: true }).getByRole('heading', { name: nextTopic.topicName, exact: true }).waitFor();
-        assert.equal(await topicChoice.getAttribute('aria-current'), 'true', 'Current plan navigation preserves the exact topic identifier');
+        await page.getByRole('region', { name: nextTopic.topicName, exact: true }).waitFor();
+        assert.equal(await topicChoice.getAttribute('aria-expanded'), 'true', 'Current plan navigation preserves the exact topic identifier');
         await page.getByRole('button', { name: 'Ajustes', exact: true }).waitFor();
         await (await navigationLink(page, 'Mis aulas')).click(); await page.waitForURL('**/mis-aulas');
         await page.getByRole('heading', { name: 'Mis aulas', exact: true }).waitFor();

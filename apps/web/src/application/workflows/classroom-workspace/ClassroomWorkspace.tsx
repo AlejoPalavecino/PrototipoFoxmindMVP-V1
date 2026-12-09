@@ -11,7 +11,7 @@ import { ClassroomNavigation } from '../../../features/classrooms/index.ts';
 import { AulaSinDatos, EncabezadoAula, IslaAnterior } from './aula-rediseno.tsx';
 import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
-import { Plan } from './ClassroomPlan.tsx';
+import { Plan, PlanRecorrido } from './ClassroomPlan.tsx';
 import { Library } from '../../../features/materials/index.ts';
 import { createMaterialsApi } from '../../../features/materials/api.ts';
 import { Wall } from '../../../features/communication/index.ts';
@@ -279,6 +279,25 @@ export function ClassroomView({
   }
   if (rediseno && !room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
   // Con el rediseño (5c.1), lo de cada pestaña va en la isla del tema anterior hasta su parte.
+  const PlanDelAula = rediseno ? PlanRecorrido : Plan; // con el rediseño, el plan como recorrido (5c.2), con las mismas fuentes y acciones
+  // Con el rediseño, el plan ya es una pieza nueva: va fuera de la isla, donde no lo alcanzan las reglas de `#classroom-main`.
+  const planDelAula = room && retained('plan') ? (
+    <div hidden={tab !== 'plan'} key={`${id}-plan`}>
+      <PlanDelAula
+        api={api} room={room} reload={load}
+        selectedTopicId={selectedTopic?.roomId === id ? selectedTopic.id : undefined}
+        onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
+        onCreateActivity={room.role === 'teacher' && !room.archived
+          ? context => { setPlanActivity(null); setCreationContext(context); setTab('activities'); } : undefined}
+        onAddMaterial={room.role === 'teacher' && !room.archived ? setUploadContext : undefined}
+        onOpenMaterial={materialId => setPlanMaterial({ roomId: id, id: materialId })}
+        onOpenActivity={activityId => {
+          setPlanActivity({ kind: 'activity', classroomId: id, activityId, attemptId: null });
+          setTab('activities');
+        }}
+      />
+    </div>
+  ) : null;
   const isla = (contenido: ReactNode) => (rediseno ? <IslaAnterior clase={rediseno.isla}>{contenido}</IslaAnterior> : contenido);
   return (
     <>
@@ -302,6 +321,7 @@ export function ClassroomView({
       ) : null}
       {!room && detail.status !== 'error' ? <ClassroomLoading /> : null}
       </>}
+      {rediseno ? planDelAula : null}
       {room ? isla(
         <div className={`classroom-workspace classroom-redesign ${experience.scope}`} data-active-section={tab}>
           {rediseno ? null : <><ClassroomHeader room={room} onNavigate={setTab} pendingCount={pendingActivityCount} onInvite={() => setInviting(true)} />
@@ -407,32 +427,7 @@ export function ClassroomView({
                   ) : null}
                 </>
               ) : null}
-              {retained('plan') ? (
-                <div hidden={tab !== 'plan'} key={`${id}-plan`}>
-                  <Plan
-                    api={api}
-                    room={room}
-                    reload={load}
-                    selectedTopicId={selectedTopic?.roomId === id ? selectedTopic.id : undefined}
-                    onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
-                    onCreateActivity={
-                      room.role === 'teacher' && !room.archived
-                        ? context => {
-                            setPlanActivity(null);
-                            setCreationContext(context);
-                            setTab('activities');
-                          }
-                        : undefined
-                    }
-                    onAddMaterial={room.role === 'teacher' && !room.archived ? setUploadContext : undefined}
-                    onOpenMaterial={materialId => setPlanMaterial({ roomId: id, id: materialId })}
-                    onOpenActivity={activityId => {
-                      setPlanActivity({ kind: 'activity', classroomId: id, activityId, attemptId: null });
-                      setTab('activities');
-                    }}
-                  />
-                </div>
-              ) : null}
+              {rediseno ? null : planDelAula}
               {tab === 'progress' ? (
                 <Progress
                   operations={progressOperations}

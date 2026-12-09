@@ -388,6 +388,7 @@
     "tests/rediseno-aulas-coleccion.test.mjs",
     "tests/rediseno-aulas-coleccion-reglas.test.mjs",
     "tests/rediseno-aulas-cabecera.test.mjs",
+    "tests/rediseno-aulas-plan.test.mjs",
     "tests/rediseno-inicio-docente.test.mjs",
     "tests/rediseno-inicio-estudiante.test.mjs",
     "tests/home-study-module.test.mjs",
