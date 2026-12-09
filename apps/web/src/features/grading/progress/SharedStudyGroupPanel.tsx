@@ -6,7 +6,7 @@ export function SharedStudyGroupPanel({ group }: { group: SharedStudyGroup | nul
   if (!group) return null;
   const sharing = group.sharingStudents;
   return (
-    <section className="parity-progress-panel shared-study-group" aria-label="Temas que le cuestan al grupo">
+    <section className="parity-progress-panel shared-study-group fmr-prog-panel fmr-prog-grupo" aria-label="Temas que le cuestan al grupo">
       <header>
         <div>
           <h3>Temas que le cuestan al grupo</h3>
@@ -23,7 +23,7 @@ export function SharedStudyGroupPanel({ group }: { group: SharedStudyGroup | nul
             </li>
           ))}
         </ul>
-      ) : <p className="classroom-inline-empty">Ahora no hay temas que les estén costando.</p>}
+      ) : <p className="classroom-inline-empty fmr-prog-tenue">Ahora no hay temas que les estén costando.</p>}
     </section>
   );
 }

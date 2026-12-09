@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import type { GradingProgressOperations } from '../model/grading-operations.ts';
 import type { ProgressData } from '../../../../../../src/core/contracts/grading.ts';
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -30,7 +31,7 @@ function Metric({
   tone: string;
 }) {
   return (
-    <section className={styles.metric} data-tone={tone} aria-label={title}>
+    <section className={`${styles.metric} fmr-prog-metrica`} data-tone={tone} aria-label={title}>
       <h3>
         <FoxmindIcon name={icon} />
         {title}
@@ -79,10 +80,10 @@ function StudentOverview({
         : null;
   return (
     <>
-      <div className="parity-own-progress">
-        <section className="parity-progress-panel parity-own-summary">
+      <div className="parity-own-progress fmr-prog-propio">
+        <section className="parity-progress-panel parity-own-summary fmr-prog-panel fmr-prog-resumen">
           <div
-            className="parity-progress-ring"
+            className="parity-progress-ring fmr-prog-anillo"
             role="img"
             aria-label={
               percentage === null
@@ -91,13 +92,13 @@ function StudentOverview({
             }
           >
             <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="50" className="parity-ring-track" />
+              <circle cx="60" cy="60" r="50" className="parity-ring-track fmr-prog-pista" />
               {percentage !== null && percentage > 0 ? (
                 <circle
                   cx="60"
                   cy="60"
                   r="50"
-                  className="parity-ring-fill"
+                  className="parity-ring-fill fmr-prog-relleno"
                   strokeDasharray={`${percentage * Math.PI} ${100 * Math.PI}`}
                 />
               ) : null}
@@ -116,14 +117,14 @@ function StudentOverview({
             </p>
             {guidance ? <p>{guidance}</p> : null}
             {onShowActivities || (onOpen && next) ? (
-              <button onClick={() => (onShowActivities ? onShowActivities() : next && onOpen?.(next.id))}>
+              <button className={claseBoton({ variante: 'primario', tamano: 'ch' })} onClick={() => (onShowActivities ? onShowActivities() : next && onOpen?.(next.id))}>
                 <FoxmindIcon name="arrow-right" />
                 Seguir con mis actividades
               </button>
             ) : null}
           </div>
         </section>
-        <section className="parity-progress-panel parity-own-grade">
+        <section className="parity-progress-panel parity-own-grade fmr-prog-panel fmr-prog-nota">
           <FoxmindIcon name="chat" />
           <p>Tu promedio publicado</p>
           <b>
@@ -137,7 +138,7 @@ function StudentOverview({
           </span>
         </section>
       </div>
-      <section className="parity-progress-panel parity-feedback">
+      <section className="parity-progress-panel parity-feedback fmr-prog-panel fmr-prog-devoluciones">
         <header>
           <h3>Tus devoluciones</h3>
           <p>Una pista para reconocer tus avances y seguir aprendiendo.</p>
@@ -145,7 +146,7 @@ function StudentOverview({
         {published.length ? (
           published.map(activity => (
             <article key={activity.id}>
-              <span className="parity-feedback-icon">
+              <span className="parity-feedback-icon fmr-prog-icono">
                 <FoxmindIcon name="edit" />
               </span>
               <div>
@@ -157,7 +158,7 @@ function StudentOverview({
                 <small> / 10</small>
               </strong>
               {onOpenResult && activity.publishedAttemptId ? (
-                <button onClick={() => onOpenResult(activity.id, activity.publishedAttemptId!)}>
+                <button className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => onOpenResult(activity.id, activity.publishedAttemptId!)}>
                   <FoxmindIcon name="chat" />
                   Ver devolución
                 </button>
@@ -174,7 +175,7 @@ function StudentOverview({
 
 function UnitProgress({ plan }: { plan: ProgressData['plan'] }) {
   return (
-    <section className="parity-progress-panel parity-unit-progress" aria-label="Avance del plan">
+    <section className="parity-progress-panel parity-unit-progress fmr-prog-panel fmr-prog-unidades" aria-label="Avance del plan">
       <header>
         <div>
           <h3>El camino de la clase</h3>
@@ -198,7 +199,7 @@ function UnitProgress({ plan }: { plan: ProgressData['plan'] }) {
           </article>
         ))
       ) : (
-        <p className="classroom-inline-empty">Todavía no hay unidades para mostrar.</p>
+        <p className="classroom-inline-empty fmr-prog-tenue">Todavía no hay unidades para mostrar.</p>
       )}
     </section>
   );
@@ -239,8 +240,8 @@ function TeacherOverview({
     new Map(work.filter(activity => activity.expected).map(activity => [activity.id, activity])).values(),
   );
   return (
-    <div className="parity-teacher-progress">
-      <div className="parity-teacher-metrics">
+    <div className="parity-teacher-progress fmr-prog-docente">
+      <div className="parity-teacher-metrics fmr-prog-metricas">
         <section data-tone="peach">
           <span>
             <FoxmindIcon name="chat" />
@@ -276,8 +277,8 @@ function TeacherOverview({
           </div>
         </section>
       </div>
-      <div className="parity-teacher-charts">
-        <section className="parity-progress-panel">
+      <div className="parity-teacher-charts fmr-prog-graficos">
+        <section className="parity-progress-panel fmr-prog-panel">
           <header>
             <div>
               <h3>Cómo vienen las entregas</h3>
@@ -285,13 +286,13 @@ function TeacherOverview({
             </div>
             <FoxmindIcon name="layers" />
           </header>
-          <div className="parity-chart-legend">
+          <div className="parity-chart-legend fmr-prog-leyenda">
             <span data-kind="waiting">{hasReviewData ? 'Por revisar' : 'Sin devolución'}</span>
             {hasReviewData ? <span data-kind="saved">Revisión privada</span> : null}
             <span data-kind="published">Publicada</span>
             <span data-kind="missing">Sin entrega</span>
           </div>
-          <div className="parity-chart-bars">
+          <div className="parity-chart-bars fmr-prog-barras">
             {activities.map(activity => {
               const rows = work.filter(item => item.id === activity.id && item.expected);
               const delivered = rows.filter(item => item.firstSubmission).length;
@@ -307,7 +308,7 @@ function TeacherOverview({
                 <article key={activity.id}>
                   <div>
                     {onOpenActivity ? (
-                      <button onClick={() => onOpenActivity(activity.id)}>
+                      <button className="fmr-prog-enlace" onClick={() => onOpenActivity(activity.id)}>
                         {activity.title}
                         <FoxmindIcon name="chevron-right" />
                       </button>
@@ -320,7 +321,7 @@ function TeacherOverview({
                     </strong>
                   </div>
                   <div
-                    className="parity-chart-bar"
+                    className="parity-chart-bar fmr-prog-barra"
                     role="img"
                     aria-label={
                       hasReviewData
@@ -348,7 +349,7 @@ function TeacherOverview({
               );
             })}
             {!activities.length ? (
-              <p className="classroom-inline-empty">
+              <p className="classroom-inline-empty fmr-prog-tenue">
                 {data.students.length
                   ? 'Las actividades que compartas van a aparecer acá.'
                   : 'Invitá a tu grupo para empezar a ver sus entregas.'}
@@ -356,7 +357,7 @@ function TeacherOverview({
             ) : null}
           </div>
         </section>
-        <section className="parity-progress-panel">
+        <section className="parity-progress-panel fmr-prog-panel">
           <header>
             <div>
               <h3>Resultados publicados</h3>
@@ -366,7 +367,7 @@ function TeacherOverview({
           </header>
           {grades.length ? (
             <>
-              <div className="parity-grade-summary">
+              <div className="parity-grade-summary fmr-prog-promedio">
                 <b>
                   {decimal(data.performance.average)}
                   <small> / 10</small>
@@ -377,7 +378,7 @@ function TeacherOverview({
                 </span>
               </div>
               <div
-                className="parity-grade-histogram"
+                className="parity-grade-histogram fmr-prog-histograma"
                 role="img"
                 aria-label={`Distribución de notas: ${ranges.map((range, index) => `${range.label}: ${counts[index]}`).join('; ')}`}
               >
@@ -391,10 +392,10 @@ function TeacherOverview({
                   </div>
                 ))}
               </div>
-              <p className="parity-chart-note">Cantidad de calificaciones por rango.</p>
+              <p className="parity-chart-note fmr-prog-aclara">Cantidad de calificaciones por rango.</p>
             </>
           ) : (
-            <div className="parity-grade-empty">
+            <div className="parity-grade-empty fmr-prog-vacio">
               <FoxmindIcon name="progress" />
               <h4>Todavía no hay notas publicadas</h4>
               <p>Cuando compartas una devolución, su nota se suma a esta gráfica.</p>
@@ -402,7 +403,7 @@ function TeacherOverview({
           )}
         </section>
       </div>
-      <section className="parity-review-queue">
+      <section className="parity-review-queue fmr-prog-siguiente">
         <div>
           <span>
             <FoxmindIcon name={next ? 'chat' : 'check'} />
@@ -417,18 +418,18 @@ function TeacherOverview({
           </div>
         </div>
         {next && onReview ? (
-          <button className="primary" onClick={() => onReview(next.activity.id, next.activity.review!.attemptId)}>
+          <button className={`primary ${claseBoton({ variante: 'primario' })}`} onClick={() => onReview(next.activity.id, next.activity.review!.attemptId)}>
             Revisar entrega
             <FoxmindIcon name="arrow-right" />
           </button>
         ) : onShowActivities ? (
-          <button onClick={onShowActivities}>
+          <button className={claseBoton({})} onClick={onShowActivities}>
             Ver actividades
             <FoxmindIcon name="layers" />
           </button>
         ) : null}
       </section>
-      <section className="parity-progress-panel parity-student-paths">
+      <section className="parity-progress-panel parity-student-paths fmr-prog-panel fmr-prog-recorridos">
         <header>
           <div>
             <h3>Cada estudiante, su recorrido</h3>
@@ -437,7 +438,7 @@ function TeacherOverview({
         </header>
         {data.students.map(student => (
           <article key={student.studentId}>
-            <div className="parity-progress-person">
+            <div className="parity-progress-person fmr-prog-persona">
               <span>
                 {student.firstName.charAt(0)}
                 {student.lastName.charAt(0)}
@@ -460,7 +461,7 @@ function TeacherOverview({
               </div>
             </dl>
             {onOpenStudent ? (
-              <button onClick={() => onOpenStudent(student.studentId)}>
+              <button className="fmr-prog-enlace" onClick={() => onOpenStudent(student.studentId)}>
                 Ver recorrido
                 <FoxmindIcon name="chevron-right" />
               </button>
@@ -529,12 +530,12 @@ export function Progress({
         : 'Tu recorrido, paso a paso';
   return (
     <section
-      className={`p8-progress brujula-progress parity-progress-exact ${styles.progressWorkspace}`}
+      className={`p8-progress brujula-progress parity-progress-exact ${styles.progressWorkspace} fmr-prog`}
       data-progress-scope={scope}
       aria-label="Seguimiento del aprendizaje"
       aria-busy={loading}
     >
-      <header className="p5-section-head">
+      <header className="p5-section-head fmr-prog-cab">
         <div>
           <h2>{title}</h2>
           <p>
@@ -546,34 +547,32 @@ export function Progress({
           </p>
         </div>
         {data?.scope === 'classroom' ? (
-          <span className="parity-progress-live">
+          <span className="parity-progress-live fmr-prog-vivo">
             <FoxmindIcon name="check" />
             Datos de esta aula
           </span>
         ) : null}
       </header>
       {loading ? (
-        <div className="classroom-loading classroom-loading--compact">
+        <div className="classroom-loading classroom-loading--compact fmr-prog-carga">
           <AsyncFeedback title="Cargando progreso…" compact showDelay />
         </div>
       ) : null}
       {error ? (
-        <Notice error>
+        <p className="fmr-aula-aviso" data-tipo="error" role="alert">
           {error}{' '}
-          <button type="button" onClick={() => setRefresh(value => value + 1)}>
-            Reintentar progreso
-          </button>
-        </Notice>
+          <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRefresh(value => value + 1)}>Reintentar progreso</button>
+        </p>
       ) : null}
       {data && data.scope === 'classroom' ? (
-        <section aria-label="Estudiantes actuales" className="parity-progress-content">
+        <section aria-label="Estudiantes actuales" className="parity-progress-content fmr-prog-contenido">
           <TeacherOverview data={data} onOpenActivity={onOpenActivity} onOpenStudent={onOpenStudent} onReview={onReview} onShowActivities={onShowActivities} />
           <SharedStudyGroupPanel group={data.studyGroup} />
         </section>
       ) : null}
       {data && data.scope !== 'classroom' ? (
         <>
-          {data.scope === 'member' && !data.currentMember ? <Notice>Historial académico conservado.</Notice> : null}
+          {data.scope === 'member' && !data.currentMember ? <p className="fmr-aula-aviso" role="status">Historial académico conservado.</p> : null}
           {data.scope === 'self' ? (
             <StudentOverview
               data={data}
@@ -582,8 +581,8 @@ export function Progress({
               onOpenResult={onOpenResult}
             />
           ) : (
-            <div className="parity-person-summary">
-              <span className="parity-person-avatar" aria-hidden="true">
+            <div className="parity-person-summary fmr-prog-panel fmr-prog-ficha">
+              <span className="parity-person-avatar fmr-prog-av" aria-hidden="true">
                 {data.firstName?.charAt(0)}
                 {data.lastName?.charAt(0)}
               </span>
@@ -597,7 +596,7 @@ export function Progress({
           )}
           {data.scope === 'self' ? <><UnitProgress plan={data.plan} />{data.topics ? <TemasDelEstudiante temas={data.topics} /> : null}</> : null}
           {data.scope !== 'self' ? (
-            <div className="brujula-progress-summary">
+            <div className="brujula-progress-summary fmr-prog-conteo">
               <span>
                 <i />
                 {data.completion.onTime ?? 0} a tiempo
@@ -613,14 +612,14 @@ export function Progress({
             </div>
           ) : null}
           {data.scope === 'member' ? (
-            <section className="brujula-progress-register" aria-label="Actividades del seguimiento">
+            <section className="brujula-progress-register fmr-prog-panel fmr-prog-registro" aria-label="Actividades del seguimiento">
               <h3>Registro de actividades</h3>
               {!data.activities.length ? (
-                <p className="classroom-inline-empty">
+                <p className="classroom-inline-empty fmr-prog-tenue">
                   Sin registros académicos. Los resultados publicados se reunirán acá.
                 </p>
               ) : (
-                <ul className="brujula-progress-activities">
+                <ul className="brujula-progress-activities fmr-prog-actividades">
                   {data.activities.map(activity => (
                     <li key={activity.id}>
                       <div>
@@ -642,12 +641,12 @@ export function Progress({
                       </div>
                       <span>{activity.grade === null ? '' : `${decimal(activity.grade)} / 10`}</span>
                       {activity.review && onReview ? (
-                        <button className="p5-link" onClick={() => onReview(activity.id, activity.review!.attemptId)}>
+                        <button className="p5-link fmr-prog-enlace" onClick={() => onReview(activity.id, activity.review!.attemptId)}>
                           {activity.review.state === 'published' ? 'Consultar' : 'Revisar'}
                           <FoxmindIcon name="chevron-right" />
                         </button>
                       ) : onOpenActivity && activity.id ? (
-                        <button className="p5-link" onClick={() => onOpenActivity(activity.id)}>
+                        <button className="p5-link fmr-prog-enlace" onClick={() => onOpenActivity(activity.id)}>
                           Ver actividad <span aria-hidden="true">›</span>
                         </button>
                       ) : null}
@@ -660,7 +659,7 @@ export function Progress({
             <>
               <button
                 type="button"
-                className={styles.secondaryAction}
+                className={`${styles.secondaryAction} ${claseBoton({ tamano: 'ch' })}`}
                 aria-haspopup="dialog"
                 onClick={() => setPlanOpen(true)}
               >

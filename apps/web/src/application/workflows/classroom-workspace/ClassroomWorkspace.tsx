@@ -365,6 +365,26 @@ export function ClassroomView({
       if (isCurrentRoom() && navigation.current === currentNavigation)
         setSummary({ ...result, email: persona.email, division: room.division, progress: true, studentId: persona.studentId! });
     }) : undefined} /> : null;
+  // Progreso del docente y «Mi progreso» del estudiante con el rediseño (5k), fuera de la isla.
+  // Con un registro abierto queda montado y oculto, como antes: al volver no se pide de nuevo.
+  const progresoDelAula = tab === 'progress' ? <div hidden={!!summary}>
+    <Progress
+      operations={progressOperations}
+      classroomId={id}
+      expectedScope={teacher ? 'classroom' : 'self'}
+      onOpenActivity={openProgressActivity}
+      onReview={teacher ? openProgressActivity : undefined}
+      onOpenResult={!teacher ? (activityId, attemptId) => {
+        setPlanActivity({ kind: 'grade', classroomId: id, activityId, attemptId });
+        setTab('activities');
+      } : undefined}
+      onShowActivities={() => openProgressActivity()}
+      onOpenStudent={teacher ? studentId => void action(async () => {
+        const result = await api.call<Summary>(`/${id}/members/${studentId}`);
+        if (isCurrentRoom() && navigation.current === currentNavigation) setSummary({ ...result, progress: true, studentId });
+      }) : undefined}
+    />
+  </div> : null;
   // Estudiantes del docente con el rediseño (5f.3), fuera de la isla: la tabla o la ficha como página.
   const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
     room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
@@ -387,6 +407,7 @@ export function ClassroomView({
       {muroDelAula}
       {estudiantesDelAula}
       {grupoDelAula}
+      {progresoDelAula}
       {ajustesDelAula}
       {/* Lo de cada pestaña va en la isla del tema anterior hasta su parte (5c.1). */}
       <IslaAnterior clase={rediseno.isla}>
@@ -401,34 +422,6 @@ export function ClassroomView({
             </h2>
             <div hidden={!!summary}>
               {error ? <Notice error>{error}</Notice> : null}
-              {tab === 'progress' ? (
-                <Progress
-                  operations={progressOperations}
-                  classroomId={id}
-                  expectedScope={teacher ? 'classroom' : 'self'}
-                  onOpenActivity={openProgressActivity}
-                  onReview={teacher ? openProgressActivity : undefined}
-                  onOpenResult={
-                    !teacher
-                      ? (activityId, attemptId) => {
-                          setPlanActivity({ kind: 'grade', classroomId: id, activityId, attemptId });
-                          setTab('activities');
-                        }
-                      : undefined
-                  }
-                  onShowActivities={() => openProgressActivity()}
-                  onOpenStudent={
-                    teacher
-                      ? studentId =>
-                          void action(async () => {
-                            const result = await api.call<Summary>(`/${id}/members/${studentId}`);
-                            if (isCurrentRoom() && navigation.current === currentNavigation)
-                              setSummary({ ...result, progress: true, studentId });
-                          })
-                      : undefined
-                  }
-                />
-              ) : null}
               {tab === 'plan' && planMaterial?.roomId === id ? (
                 <Library
                   api={materialsApi}

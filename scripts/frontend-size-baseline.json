@@ -52,7 +52,7 @@
     },
     "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx": {
       "lineLength": 200,
-      "fileLines": 518,
+      "fileLines": 511,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -202,7 +202,7 @@
       "lineLength": 274
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 689
+      "fileLines": 688
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 291
