@@ -337,7 +337,11 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       await exit.focus(); await exit.press('Enter');
       await page.waitForURL(`${runtime.origin}/mis-aulas`);
       await preview.waitFor({ state: 'hidden' });
+      // 7b: la dirección sigue a la actividad abierta, así que volver a la lista también quedó en el historial.
+      await page.goBack(); await page.waitForURL(`${runtime.origin}/aulas/${room}/actividades`);
+      await page.getByRole('article', { name: 'Actividad enlazada', exact: true }).waitFor();
       await page.goBack(); await page.waitForURL(redirected); await preview.waitFor();
+      await page.goForward(); await page.waitForURL(`${runtime.origin}/aulas/${room}/actividades`); await preview.waitFor({ state: 'hidden' });
       await page.goForward(); await page.waitForURL(`${runtime.origin}/mis-aulas`); await preview.waitFor({ state: 'hidden' });
       assert.deepEqual(errors, []);
       await t.test('short viewport leaves the topic clickable at the lower edge of the editor', async () => {
