@@ -247,3 +247,19 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Scope:** ["apps/api/src/bootstrap/academic-http-services.ts", "apps/api/src/modules/grading/progress/application/progress.ts", "apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts", "apps/api/src/modules/grading/review/application/http-operations.ts", "apps/api/src/modules/grading/review/application/repository-contracts.test.mjs", "apps/api/src/modules/grading/review/presentation/academic-routes.ts", "apps/api/src/modules/grading/student-analysis/infrastructure/student-ai/worker.ts", "apps/web/src/application/server/classroom-proxy.ts", "apps/web/src/features/grading/api.ts", "apps/web/src/features/grading/model/grading-operations.ts", "apps/web/src/features/grading/progress/StudentAiSummary.tsx", "docs/engineering/ai/student-analysis.md", "docs/foxmind-v1-functional-spec.md", "tests/backend-academic-routes.test.mjs", "tests/backend-academic-runtime.test.mjs", "tests/grading-participation-modules.test.mjs", "tests/helpers/academic-fixture.ts", "tests/student-ai-integration.test.mjs"]
 - **Evidence:** {"command": "node --test (build de la API) tests/student-ai-integration.test.mjs con y sin la mutación de la generación automática, junto con classroom-attempt-api, ai-execution-policy, sql-prepare, row-types y teacher-writing-backend-db (base propia); run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check", "result": "36/36; la mutación hace fallar 2; fast 3548/0; comprobaciones en verde", "candidate": "sha256:b0c3d153ba5dd76695b659a2fe3dfcfd9d0358a40b73b75354fbf0e41e05033f"}
 - **Blocker:** none
+
+### TASK-021 — «Para reforzar» y «Lo que mejor te sale» del estudiante (contrato)
+- **State:** DONE
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-aulas-para-reforzar-database.test.mjs
+- **Acceptance:** parte 5f.2 (AU-14), sólo contrato y sin migraciones.
+  - La proyección propia de `getProgress` suma `topics: { best, reinforce }`. Cada entrada tiene `topicId`, `name`, `average` y `graded`.
+  - Sólo cuentan las notas efectivas publicadas; una corrección guardada sin publicar no entra. Cada actividad aporta su nota a todos sus temas relacionados (`activity_topics`, con el tema de origen como respaldo).
+  - Por tema se promedia con la regla exacta de rendimiento y se redondea half-up al presentar.
+  - `best`: promedio de 8 o más, de mayor a menor. `reinforce`: menos de 6, de menor a mayor. Los empates siguen el orden del plan, y cada lista muestra hasta 3 temas.
+  - Los cortes son orientativos, no una aprobación. El docente (`classroom`) y la ficha (`member`) no reciben el campo.
+- **Scope:** ["apps/api/src/modules/grading/domain/progress-calculation.ts", "apps/api/src/modules/grading/progress/application/progress.ts", "apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts", "apps/api/src/modules/grading/review/application/repository-contracts.test.mjs", "docs/engineering/grading/progress.md", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "src/core/contracts/grading.ts", "tests/classroom-progress-exact.test.mjs", "tests/grading-participation-modules.test.mjs", "tests/rediseno-aulas-para-reforzar-database.test.mjs"]
+- **Evidence:** {"command": "node --test (build de la API) tests/rediseno-aulas-para-reforzar-database.test.mjs con y sin la mutación del corte de reforzar (base propia); classroom-progress-exact; run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check", "result": "1/1; la mutación la hace fallar; fast 3548/0; comprobaciones en verde", "candidate": "sha256:ade56adea3521d1f4e004ba903fd5eeceb6f268a386799275a2cb60b7394a5f8"}
+- **Blocker:** none

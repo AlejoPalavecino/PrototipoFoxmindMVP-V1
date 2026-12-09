@@ -609,6 +609,26 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - `lint:boundaries`, `tsc` del web y `docs:check` en verde.
 - Sin navegador: la pantalla de la ficha llega en la 5f.3.
 
+### Qué se hizo (TASK-021, parte 5f.2)
+
+- `topicHighlights` (dominio de progreso) agrupa por tema las notas publicadas, promedia con `gradeMean` y separa:
+  - «Lo que mejor te sale»: promedio de 8 o más;
+  - «Para reforzar»: menos de 6;
+  - hasta 3 temas por lista; los empates siguen el orden del plan.
+- `activityTopics` (repositorio) lee los temas relacionados de cada actividad del aula, con el tema de origen como respaldo y la posición del plan.
+- `getProgress` devuelve `topics` sólo en la proyección propia del estudiante. El contrato separa los alcances `self` y `member`.
+- Los cortes de 8 y 6 no estaban fijados ni en la maqueta ni en el mapa. Se eligieron como orientación y quedan escritos en `progress.md` y en la especificación (§8): no son una aprobación.
+
+### Verificación (TASK-021)
+
+- Prueba de base propia nueva `rediseno-aulas-para-reforzar-database`: 1 de 1.
+  - Cubre: temas con varias actividades, una actividad con dos temas, una nota guardada sin publicar que no cuenta, y el docente y la ficha sin el campo.
+  - Una mutación del corte de «Para reforzar» (6 → 7) la hace fallar.
+- `classroom-progress-exact` (servicio con repositorio simulado) comprueba `topics` del estudiante y su ausencia para el docente.
+- Suite rápida: 3548 pasan y 0 fallan, tras actualizar las huellas del SQL de progreso.
+- `lint:boundaries`, `tsc` del web y `docs:check` en verde.
+- Sin navegador: la pantalla llega en la 5f.4.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
