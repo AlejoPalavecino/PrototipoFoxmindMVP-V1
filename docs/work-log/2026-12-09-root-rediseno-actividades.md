@@ -143,7 +143,7 @@ Rama `claude/rediseno-actividades-crear-a-mano`, apilada sobre la 7a.3a. Tarea T
 - **Reglas que no cambian:** tipo, temas, título, objetivo y consignas siguen siendo obligatorios para avanzar, y las preguntas inválidas abren la primera con problema. La rúbrica se pide al publicar, no al avanzar, porque vive en el segundo paso. Guardar sigue siendo explícito en los dos pasos (AT-22) y publicar pide confirmación.
 - **Fuera de la isla:** el editor se dibuja en un lugar del aula que está fuera de la isla del tema anterior, con su hoja `crear.css`. Mientras está abierto, la sección de Actividades cede su título.
 - **Código retirado:** `use-generation-request.ts`, que sólo usaba el editor anterior para elegir Foxy dentro de él.
-- **Tamaño:** el editor quedó en 224 líneas y salió de la línea base. `Activities.tsx` y `ClassroomWorkspace.tsx` bajaron sus topes.
+- **Tamaño:** el editor quedó en 226 líneas y salió de la línea base. `Activities.tsx` y `ClassroomWorkspace.tsx` bajaron sus topes.
 
 ### Pruebas
 

@@ -29,7 +29,7 @@ export function PasoActividad({ campos, activity, room, materials, hidden, busy,
   const disponibles = materials.filter(m => !m.deleted && m.ready && (!m.supersededBy || materialIds.includes(m.id)));
   return (
     <div className="fmr-crear-paso" hidden={hidden}>
-      <section className="fmr-crear-tarjeta">
+      <section className="fmr-crear-pieza">
         <ActivityTypeChoice
           value={typeChosen ? draftType : ''}
           disabled={persisted || busy || room.archived}
@@ -71,7 +71,7 @@ export function PasoActividad({ campos, activity, room, materials, hidden, busy,
             select={selectQuestion} update={value => { setQuestions(value); mark(); }} />
         </section>
       ) : null}
-      <section className="fmr-crear-tarjeta">
+      <section className="fmr-crear-pieza">
         <ActivityAssignment room={room} value={scope} disabled={busy || room.archived}
           update={value => { setScope(value); mark(); }} />
       </section>

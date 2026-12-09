@@ -30,7 +30,7 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
   return (
     <div className="fmr-crear-dos" hidden={hidden}>
       <div className="fmr-crear-pila">
-        <section className="fmr-crear-tarjeta">
+        <section className="fmr-crear-pieza">
           <GradingModeChoice value={gradingMode} type={draftType} disabled={busy || room.archived} locked={activity.gradingModeLocked}
             rubricLocked={locked && !evaluationRubric.length} update={mode => { setGradingMode(mode); mark(); }} />
         </section>
