@@ -701,7 +701,12 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - `rediseno-aulas-asistente` (nueva): 4 de 4. Si `puedeIr` deja pasar todo, la prueba de reglas falla.
 - Pruebas del asistente que ya existían (cuatro pasos, archivo, navegación, sugerencias, procesamiento, estado del borrador): en verde.
 - Suite rápida: 3563 pasan y 0 fallan. `lint:boundaries`, `tsc` del web y `docs:check` en verde.
-- Navegador sobre el commit, con base propia: ver la evidencia de TASK-025.
+- Navegador con base propia, todo en verde: `p5-integration`, `brujula-complete-browser`, `p9-home-recovery-integration`, `p7-questionnaire-integration`, `p7-questionnaire-recovery-integration` y `rediseno-aulas-rutas-browser`.
+- Después de actualizar sus pruebas, también `rediseno-aulas-coleccion-browser` (ahora espera el asistente en la capa nueva) y `p9-home-integration`.
+- `p9-home-integration` fallaba a veces desde el corte 3. Al entrar a la bandeja esperaba la primera lectura de `/notifications/page`, y el contador del menú nuevo pide la misma ruta con `unread=true`. Si esa respuesta llegaba primero, faltaba el aviso del muro ya leído. Ahora espera la lectura de la bandeja (`unread=false`).
+- Capturas a 1440, 375 y 320 px, sin desborde.
+  - Mostraron el asistente limitado a 560 px por la regla genérica `.p5-dialog`.
+  - El asistente y su ventana de procesamiento fijan ahora su propio ancho máximo.
 
 ## Primer paso pendiente
 
