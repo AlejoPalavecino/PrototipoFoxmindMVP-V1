@@ -295,3 +295,47 @@ Rama `claude/rediseno-actividades-corregir`, apilada sobre la 7c. Tarea TASK-009
 ### Límites
 
 - La biblioteca, los diálogos del aula y la isla en sí se retiran en 7e.
+
+## Parte 7e · Retirar la isla, ClassroomWorkspace y los estilos sin uso
+
+Rama `claude/rediseno-actividades-isla`, apilada sobre la 7d. Tarea TASK-010. Cierra el corte 7.
+
+### Qué se hizo
+
+- **Sin isla:** el aula ya no reproduce `#foxmind-product` ni `#classroom-main` para el contenido de las pestañas. Todo lo de cada pestaña usa la capa `.fmr`.
+- **`ClassroomWorkspace` pasa a llamarse `Aula`.** `ClassroomsApp` deja de armar las clases de la isla.
+- **Actividades sin portal:** la lista, la vista, el editor, la pantalla para resolver y la corrección se dibujan directamente en el lugar de Actividades. Ya no hacen falta `editorHost`, `inHost` ni `enLugar`.
+- **Al diálogo y los botones del rediseño pasan:**
+  - el lector de un material del plan, que ahora es el mismo `LectorMaterial` de la Biblioteca nueva;
+  - subir un material, con su elección de archivo o apunte;
+  - el registro de un estudiante desde Historial o Progreso, y su recorrido;
+  - invitar estudiantes y las confirmaciones del aula;
+  - «Preparar otra actividad», «Publicar actividad» y «Retirar actividad».
+- **Estilos retirados:**
+  - `activity-session.module.css`;
+  - `expedition-room`, `expedition-library`, `expedition-settings` y `expedition-activities`, que sólo alcanzaban el interior de la isla;
+  - las reglas de `crear.css` y `aula.css` que preparaban la isla.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-actividades-isla.test.mjs`.
+- Se retiró `tests/expedition-activities.test.mjs`, que sólo revisaba la hoja retirada, y las pruebas de hoja de `expedition-library` y `expedition-classrooms`.
+- Se ajustaron:
+  - las pruebas que comprobaban el orden respecto de la isla: ahora comprueban que la isla no existe;
+  - las que buscaban el portal de Actividades;
+  - las que reconocían el diálogo anterior o el lector anterior por su nombre;
+  - la prueba de navegador de la cabecera, que ahora comprueba que el aula no tiene isla.
+- En el navegador, dos pruebas dependían de la isla y se ajustaron:
+  - `p5-integration` esperaba el título oculto de la sección; ahora espera la lista de Historial. También cierra el diálogo de invitar con el «Cerrar» del pie, porque el diálogo del rediseño suma su propio botón para cerrar;
+  - `student-summary-scroll` esperaba la sección con `data-classroom-tab`; ahora espera que la pestaña elegida quede marcada.
+
+### Resultados
+
+- Suite rápida: 3600 pruebas pasan y ninguna falla; `tsc` sin errores; la revisión de límites del frontend pasa.
+- Navegador: pasan las 15 pruebas. Son las de cabecera, direcciones y colección del aula, p5-integration, la biblioteca, student-summary-scroll, progreso, historial, participación, trabajo práctico, brujula-browser y brujula-complete-browser, corrección, publicación y correcciones publicadas. Las dos que dependían de la isla pasan después del ajuste.
+- Con esta parte termina el corte 7. El corte 8 necesita su propia autorización.
+
+### Límites
+
+- `MaterialCatalog` y `MaterialReader` siguen en el código, pero el aula no los usa. Retirarlos, junto con otras reglas anteriores ancladas en `#classroom-main`, queda para una limpieza aparte.
+- Mis aulas conserva `<main id="classroom-main">`, así que las reglas anteriores que sólo dependen de ese id se revisan en esa limpieza.

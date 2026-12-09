@@ -211,7 +211,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await dialog.getByRole('button', { name: 'Invitar a 1 persona', exact: true }).click();
         const invitedResponse = await invited; assert.equal(invitedResponse.status(), 200); invitation = (await invitedResponse.json()).invitationId;
         assert.ok(invitation);
-        await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click(); // 7e: el diálogo del rediseño también tiene su botón para cerrar
         const jobs = await db.query("SELECT count(*)::int AS n FROM background_jobs WHERE type='p5.invitation' AND status='PENDING'");
         assert.ok(jobs.rows[0].n > 0);
         await runtime.restartData(); db = runtime.db;
@@ -246,7 +246,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
       await check('actual responsive classroom views, profile navigation and logout keep P3 boundaries', async () => {
         await openClassroom(page, origin, 'Integrated photography');
         await selectClassroomSection(page, 'history', 'Historial');
-        await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
+        await page.getByRole('list', { name: 'Inscripciones anteriores', exact: true }).waitFor(); // 7e: sin el título oculto de la isla
         await mkdir('.test-artifacts/p5-integration', { recursive: true });
         await page.screenshot({ path: '.test-artifacts/p5-integration/history-1280.png', fullPage: true });
         for (const width of [375, 320]) {
@@ -395,7 +395,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await page.getByRole('link', { name: 'Entrar al aula Aula de lectura', exact: true }).click();
           await page.getByRole('heading', { name: 'Aula de lectura', level: 1 }).waitFor();
           await selectClassroomSection(page, 'history', 'Historial');
-          await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
+          await page.getByRole('list', { name: 'Inscripciones anteriores', exact: true }).waitFor(); // 7e: sin el título oculto de la isla
           const row = page.locator('.fmr-grupo-fila').filter({ hasText: 'Files Fixture' });
           for (const width of [320, 375, 1280]) {
             await page.setViewportSize({ width, height: 1000 });
