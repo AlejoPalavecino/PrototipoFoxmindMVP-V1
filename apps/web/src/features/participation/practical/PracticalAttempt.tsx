@@ -2,9 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptAttachmentOperations, PracticalAttemptOperations } from '../model/participation-operations.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
-import styles from '../ui/Participation.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
 import { AttemptReceipt } from '../receipts/AttemptReceipt.tsx';
@@ -99,7 +98,7 @@ export function PracticalAttempt({
   if (!attempt || !delivery) return null;
   if (submitted)
     return (
-      <div className="parity-receipt-screen">
+      <div className="parity-receipt-screen fmr-res-recibo">
         <AttemptReceipt
           delivery={delivery}
           title={data.activity.title}
@@ -109,10 +108,10 @@ export function PracticalAttempt({
             files.length ? `${files.length} archivos` : response.trim() ? 'Respuesta escrita' : 'Entrega sin archivos'
           }
         />
-        <div className="parity-receipt-actions">
+        <div className="parity-receipt-actions fmr-res-acciones">
           <AttemptAnswers operations={attachments} data={data} />
           {onClose ? (
-            <button className="primary" onClick={onClose}>
+            <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onClose}>
               Volver a actividades
             </button>
           ) : null}
@@ -120,15 +119,15 @@ export function PracticalAttempt({
       </div>
     );
   return (
-    <section className={`p7-practical ${styles.practical}`} aria-label="Archivos y entrega del trabajo práctico">
+    <section className="p7-practical fmr-res-tp" aria-label="Archivos y entrega del trabajo práctico">
       {error ? (
-        <Notice error>
+        <p className="fmr-res-aviso" data-tipo="error" role="alert">
           {error} {submitted ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.' : null}
-        </Notice>
+        </p>
       ) : null}
       {submitted ? (
         <>
-          <p role="status" className="sr-only">
+          <p role="status" className="fmr-solo-lector">
             Entrega confirmada.{delivery.submittedLate ? ' Entrega fuera de plazo.' : ''}
           </p>
           <AttemptReceipt
@@ -146,7 +145,7 @@ export function PracticalAttempt({
           />
         </>
       ) : (
-        <header className={styles.uploadHeading}>
+        <header className="fmr-res-tp-cab">
           <span>
             <FoxmindIcon name="attach" />
           </span>
@@ -162,8 +161,8 @@ export function PracticalAttempt({
       )}
       {editable ? (
         <>
-          <label className={styles.filePicker}>
-            <span className={styles.uploadGlyph}>
+          <label className="fmr-res-subir">
+            <span className="fmr-res-glifo">
               <FoxmindIcon name="upload" />
             </span>
             <span>
@@ -186,7 +185,7 @@ export function PracticalAttempt({
             />
           </label>
           {file ? (
-            <div className={styles.selectedFile} aria-live="polite">
+            <div className="fmr-res-elegido" aria-live="polite">
               <p>
                 {file.name} ·{' '}
                 {phase === 'selected'
@@ -196,6 +195,8 @@ export function PracticalAttempt({
                     : 'Error · carga no confirmada'}
               </p>
               <button
+                type="button"
+                className={claseBoton({ variante: 'plano', tamano: 'ch' })}
                 disabled={busy}
                 onClick={() => {
                   setFile(null);
@@ -205,6 +206,8 @@ export function PracticalAttempt({
                 Descartar selección local
               </button>
               <button
+                type="button"
+                className={claseBoton({ variante: 'primario', tamano: 'ch' })}
                 disabled={busy || files.length >= 5}
                 onClick={() =>
                   void run(async () => {
@@ -228,10 +231,10 @@ export function PracticalAttempt({
         </>
       ) : null}
       {files.length ? (
-        <ul className={`p7-attachment-list ${styles.uploaded}`}>
+        <ul className="p7-attachment-list fmr-res-archivos">
           {files.map(item => (
             <li key={item.id}>
-              <span className={styles.uploadGlyph}>
+              <span className="fmr-res-glifo">
                 <FoxmindIcon name="file" />
               </span>
               <div>
@@ -265,6 +268,7 @@ export function PracticalAttempt({
               {editable ? (
                 <button
                   type="button"
+                  className={claseBoton({ variante: 'plano', tamano: 'ch' })}
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -279,16 +283,16 @@ export function PracticalAttempt({
           ))}
         </ul>
       ) : !submitted ? (
-        <p>No hay archivos confirmados.</p>
+        <p className="fmr-res-nota">No hay archivos confirmados.</p>
       ) : null}
       {submitted ? (
         response.trim() ? (
-          <button type="button" aria-haspopup="dialog" onClick={() => setResponseOpen(true)}>
+          <button type="button" className={claseBoton({})} aria-haspopup="dialog" onClick={() => setResponseOpen(true)}>
             Ver respuesta escrita
           </button>
         ) : null
       ) : (
-        <label>
+        <label className="fmr-res-campo">
           {data.activity.attachmentRequired ? 'Comentario (opcional)' : 'Tu respuesta'}
           <textarea
             rows={4}
@@ -304,10 +308,10 @@ export function PracticalAttempt({
           />
         </label>
       )}
-      {invalidResponse ? <Notice error>La respuesta puede tener hasta 5.000 caracteres.</Notice> : null}
+      {invalidResponse ? <p className="fmr-res-aviso" data-tipo="error" role="alert">La respuesta puede tener hasta 5.000 caracteres.</p> : null}
       {editable ? (
-        <footer className={`${styles.workFooter} parity-work-footer`}>
-          <p className={styles.answerStatus} role="status">
+        <footer className="parity-work-footer fmr-res-pie">
+          <p className="fmr-res-estado" role="status">
             <FoxmindIcon name={file || response !== savedResponse ? 'clock' : 'check'} />
             {file
               ? 'Archivo seleccionado sin subir'
@@ -315,8 +319,10 @@ export function PracticalAttempt({
                 ? 'Cambios pendientes de guardar'
                 : 'Borrador guardado'}
           </p>
-          <div className={styles.workActions}>
+          <div className="fmr-res-acciones">
             <button
+              type="button"
+              className={claseBoton({})}
               disabled={busy || invalidResponse || response === savedResponse}
               onClick={() =>
                 void run(async () => {
@@ -327,7 +333,8 @@ export function PracticalAttempt({
               Guardar borrador
             </button>
             <button
-              className="primary"
+              type="button"
+              className={claseBoton({ variante: 'primario' })}
               disabled={busy || !canSubmit}
               onClick={() =>
                 void run(async () => {
@@ -342,21 +349,42 @@ export function PracticalAttempt({
         </footer>
       ) : null}
       {responseOpen && submitted ? (
-        <Dialog title="Respuesta escrita" onClose={() => setResponseOpen(false)}>
+        <Dialogo titulo="Respuesta escrita" onClose={() => setResponseOpen(false)}>
           <p className="p7-multiline">{response}</p>
-        </Dialog>
+        </Dialogo>
       ) : null}
       {confirm && editable ? (
-        <Dialog
-          title="Revisá antes de entregar"
-          className={styles.reviewDialog}
+        <Dialogo
+          titulo="Revisá antes de entregar"
+          sub={`Intento ${attempt.number} · ${data.activity.title ?? 'Actividad'}`}
           onClose={() => {
             if (!busy) setConfirm(false);
           }}
+          pie={
+            <>
+              <button type="button" className={claseBoton({ variante: 'plano' })} aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(false)}>
+                Volver a editar
+              </button>
+              <button
+                type="button"
+                className={claseBoton({ variante: 'primario' })}
+                disabled={busy || !canSubmit}
+                onClick={() =>
+                  void run(async () => {
+                    const revision = await saveResponse();
+                    const result = await operations.submitPractical(revision!);
+                    setReceipt(result);
+                    setConfirm(false);
+                  })
+                }
+                aria-label="Confirmar envío del trabajo"
+              >
+                Confirmar entrega
+              </button>
+            </>
+          }
         >
-          <section className="p7-submit-confirm" aria-label="Confirmar entrega del trabajo práctico">
-            <small>Intento {attempt.number}</small>
-            <h4>{data.activity.title}</h4>
+          <section className="p7-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega del trabajo práctico">
             <p>
               {files.length
                 ? `Vas a entregar ${files.length === 1 ? '1 archivo aprobado' : `${files.length} archivos aprobados`}.`
@@ -377,27 +405,9 @@ export function PracticalAttempt({
                 <p className="p7-multiline">{response}</p>
               </section>
             ) : null}
-            {error ? <Notice error>{error}</Notice> : null}
-            <button aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(false)}>
-              Volver a editar
-            </button>
-            <button
-              className="primary"
-              disabled={busy || !canSubmit}
-              onClick={() =>
-                void run(async () => {
-                  const revision = await saveResponse();
-                  const result = await operations.submitPractical(revision!);
-                  setReceipt(result);
-                  setConfirm(false);
-                })
-              }
-              aria-label="Confirmar envío del trabajo"
-            >
-              Confirmar entrega
-            </button>
+            {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
           </section>
-        </Dialog>
+        </Dialogo>
       ) : null}
     </section>
   );

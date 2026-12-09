@@ -5,7 +5,6 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { ActivityDetail } from '../../../../../../src/core/contracts/activities.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import styles from './activity-session.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { ActivityCurriculum } from './ActivityCurriculum.tsx';
 
@@ -63,14 +62,14 @@ function ActivityDeadline({ activity, effectiveDeadlineAt }: { activity: Activit
 }
 
 export function ActivityContext({api,activity,room,effectiveDeadlineAt}:{api:ClassroomClient;activity:ActivityDetail;room?:Detail;effectiveDeadlineAt?:string|null}){
- return <aside className={`brujula-activity-context ${styles.context}`}><ActivityDeadline activity={activity} effectiveDeadlineAt={effectiveDeadlineAt}/><ActivityCurriculum room={room} activity={activity} split/>
+ return <aside className="brujula-activity-context fmr-act-tarjeta fmr-res-contexto"><ActivityDeadline activity={activity} effectiveDeadlineAt={effectiveDeadlineAt}/><ActivityCurriculum room={room} activity={activity} split/>
       {activity.materials.length?<><h4>Material de consulta</h4><ul>{activity.materials.map(m => <li key={m.id}><a href={api.fileUrl(m.fileId)} target="_blank" rel="noreferrer">{m.title}</a></li>)}</ul></>:null}
     </aside>;
 }
 
 
 export function ActivityMaterials({ api, activity, includeLibrary = true }: { api: ClassroomClient; activity: ActivityDetail; includeLibrary?: boolean }) {
-  return activity.instructionFiles.length || (includeLibrary && activity.materials.length) ? <ul className={styles.materialList}>
+  return activity.instructionFiles.length || (includeLibrary && activity.materials.length) ? <ul className="fmr-act-materiales">
     {activity.instructionFiles.map(file => <li key={file.id}><FoxmindIcon name="file"/>
       {file.ready ? <a href={api.fileUrl(file.id)} target="_blank" rel="noreferrer">Descargar {file.name}</a>
         : <span>{file.name} · No disponible por revisión de seguridad</span>}

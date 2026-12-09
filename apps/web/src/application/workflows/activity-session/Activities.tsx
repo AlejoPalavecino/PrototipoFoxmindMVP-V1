@@ -528,7 +528,7 @@ export function Activities({
           onResume={setSession}
         />
       ) : null}
-      {session ? (
+      {session ? inHost(
         <div hidden={!active}>
           <AttemptSession
             active={active}
@@ -543,7 +543,7 @@ export function Activities({
               setSession(null);
             }}
           />
-        </div>
+        </div>,
       ) : null}
       {active && authorization ? (
         <FirstSubmissionAuthorization

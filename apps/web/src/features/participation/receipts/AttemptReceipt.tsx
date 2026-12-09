@@ -1,14 +1,13 @@
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
-import styles from '../ui/Participation.module.css';
 
 export type ReceiptData = { submittedAt: string | null; submittedLate: boolean | null; appliedDeadlineAt: string | null };
 
 export function AttemptReceipt({ delivery, title, zone, number, content, children }: {
   delivery: ReceiptData; title: string | null; zone: string; number: number; content: string; children?: React.ReactNode;
 }) {
-  return <section className={styles.receipt} aria-label="Comprobante de entrega">
-    <header><span className={styles.receiptIcon}><FoxmindIcon name="check"/></span><div>
+  return <section className="fmr-res-comprobante" aria-label="Comprobante de entrega">
+    <header><span className="fmr-res-comprobante-ic"><FoxmindIcon name="check"/></span><div>
       <p>Entrega confirmada</p><h3 tabIndex={-1} aria-label="Comprobante de entrega">Listo, tu trabajo llegó.</h3>
       <p>Podés cerrar esta pantalla. Tu entrega quedó confirmada.</p>
     </div></header>

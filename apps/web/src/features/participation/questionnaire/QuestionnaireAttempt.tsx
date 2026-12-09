@@ -3,9 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptReadingOperations, QuestionnaireAttemptOperations } from '../model/participation-operations.ts';
 import { QuestionnaireDraft } from './questionnaire-draft.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
-import styles from '../ui/Participation.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
 import { AttemptReceipt } from '../receipts/AttemptReceipt.tsx';
@@ -138,7 +137,7 @@ export function QuestionnaireAttempt({
   const submitted = attempt.status === 'SUBMITTED' || receipt !== null;
   const reviewAnswer = reviewed ? draft.get(reviewed.id!).value : null;
   const nav = (selected: number, select: (value: number) => void, label: string) => (
-    <nav className={styles.questionNav} aria-label={label}>
+    <nav className="fmr-res-navegar" aria-label={label}>
       {questions.map((item, position) => (
         <button
           key={item.id}
@@ -157,7 +156,7 @@ export function QuestionnaireAttempt({
   );
   if (submitted)
     return (
-      <div className="parity-receipt-screen">
+      <div className="parity-receipt-screen fmr-res-recibo">
         <AttemptReceipt
           delivery={receipt ?? attempt}
           title={data.activity.title}
@@ -165,7 +164,7 @@ export function QuestionnaireAttempt({
           number={attempt.number}
           content={`${count} ${count === 1 ? 'respuesta' : 'respuestas'}`}
         />
-        <div className="parity-receipt-actions">
+        <div className="parity-receipt-actions fmr-res-acciones">
           <AttemptAnswers
             operations={reading}
             data={{
@@ -184,7 +183,7 @@ export function QuestionnaireAttempt({
             }}
           />
           {onClose ? (
-            <button className="primary" onClick={onClose}>
+            <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onClose}>
               Volver a actividades
             </button>
           ) : null}
@@ -192,14 +191,14 @@ export function QuestionnaireAttempt({
       </div>
     );
   return (
-    <section className={`p7-questionnaire ${styles.questionnaire}`} aria-label="Respuestas y entrega">
+    <section className="p7-questionnaire fmr-res-cuestionario" aria-label="Respuestas y entrega">
       {error || draft.error ? (
-        <Notice error>
+        <p className="fmr-res-aviso" data-tipo="error" role="alert">
           {error || draft.error}{' '}
           {submitted
             ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.'
             : 'Tus respuestas siguen en pantalla. Podés reintentar el guardado.'}
-        </Notice>
+        </p>
       ) : null}
       {submitted ? (
         <AttemptReceipt
@@ -211,7 +210,7 @@ export function QuestionnaireAttempt({
         />
       ) : null}
       {questions.length ? (
-        <div className={styles.questionProgress}>
+        <div className="fmr-res-progreso">
           <p role="status">
             {count} de {questions.length} respondidas
           </p>
@@ -219,8 +218,8 @@ export function QuestionnaireAttempt({
         </div>
       ) : null}
       {question && entry ? (
-        <article className={`brujula-answer-question ${styles.question}`} aria-label={`Pregunta ${index + 1}`}>
-          <div className={styles.questionPosition}>
+        <article className="brujula-answer-question fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
+          <div className="fmr-res-posicion">
             <span>
               Pregunta {index + 1} de {questions.length}
             </span>
@@ -238,7 +237,7 @@ export function QuestionnaireAttempt({
             {question.prompt}
           </h3>
           <fieldset disabled={!editable || busy}>
-            <legend className="sr-only">Respuesta a la pregunta {index + 1}</legend>
+            <legend className="fmr-solo-lector">Respuesta a la pregunta {index + 1}</legend>
             {question.type === 'DEVELOPMENT' ? (
               <label>
                 Tu respuesta
@@ -262,7 +261,7 @@ export function QuestionnaireAttempt({
             ) : (
               <>
                 {question.options.map(option => (
-                  <label key={option.id} className="p7-choice">
+                  <label key={option.id} className="p7-choice fmr-res-opcion">
                     <input
                       type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'}
                       name={`question-${question.id}`}
@@ -285,6 +284,7 @@ export function QuestionnaireAttempt({
                 {editable && entry.value.optionIds.length ? (
                   <button
                     type="button"
+                    className={claseBoton({ variante: 'plano', tamano: 'ch' })}
                     onClick={() => {
                       draft.edit({ ...entry.value, optionIds: [] });
                       setConfirm(null);
@@ -298,11 +298,11 @@ export function QuestionnaireAttempt({
           </fieldset>
         </article>
       ) : (
-        <Notice>Esta actividad todavía no tiene preguntas.</Notice>
+        <p className="fmr-res-aviso" role="status">Esta actividad todavía no tiene preguntas.</p>
       )}
       {editable ? (
-        <footer ref={measureFooter} className={`${styles.workFooter} parity-work-footer`}>
-          <p className={styles.answerStatus} role="status" data-error={!!draft.error || undefined}>
+        <footer ref={measureFooter} className="parity-work-footer fmr-res-pie">
+          <p className="fmr-res-estado" role="status" data-error={!!draft.error || undefined}>
             <FoxmindIcon name={draft.error ? 'warning' : 'check'} />
             {draft.error
               ? states.error
@@ -312,9 +312,10 @@ export function QuestionnaireAttempt({
                   ? states.pending
                   : 'Borrador guardado'}
           </p>
-          <div className={styles.workActions}>
+          <div className="fmr-res-acciones">
             <button
               type="button"
+              className={claseBoton({})}
               disabled={busy}
               onClick={() =>
                 void run(async () => {
@@ -326,18 +327,18 @@ export function QuestionnaireAttempt({
               {retryingSave ? 'Reintentar guardado' : onClose ? 'Guardar y salir' : 'Guardar borrador'}
             </button>
             {index > 0 ? (
-              <button type="button" disabled={busy} onClick={() => goTo(index - 1)}>
+              <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => goTo(index - 1)}>
                 Anterior
               </button>
             ) : null}
             {index < questions.length - 1 ? (
-              <button type="button" disabled={busy} onClick={() => goTo(index + 1)}>
+              <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => goTo(index + 1)}>
                 Siguiente
               </button>
             ) : null}
             <button
               type="button"
-              className="primary"
+              className={claseBoton({ variante: 'primario' })}
               disabled={busy || !questions.length}
               onClick={() =>
                 void run(async () => {
@@ -353,26 +354,50 @@ export function QuestionnaireAttempt({
         </footer>
       ) : null}
       {confirm !== null && editable ? (
-        <Dialog
-          title="Revisá antes de entregar"
-          className={styles.reviewDialog}
+        <Dialogo
+          titulo="Revisá antes de entregar"
+          sub={`Intento ${attempt.number} · ${data.activity.title ?? 'Actividad'}`}
           onClose={() => {
             if (!busy) setConfirm(null);
           }}
+          pie={
+            <>
+              <button type="button" className={claseBoton({ variante: 'plano' })} aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(null)}>
+                Volver a editar
+              </button>
+              <button
+                type="button"
+                className={claseBoton({ variante: 'primario' })}
+                disabled={busy || draft.dirty || draft.saving}
+                onClick={() =>
+                  void run(async () => {
+                    await draft.flush();
+                    const result = await operations.submitAnswers(draft.revision, confirm > 0);
+                    draft.invalidate();
+                    setReceipt(result);
+                    setConfirm(null);
+                    await refresh();
+                  })
+                }
+                aria-label={confirm > 0 ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas'}
+              >
+                Confirmar entrega
+              </button>
+            </>
+          }
         >
-          <section className="p7-submit-confirm" aria-label="Confirmar entrega de respuestas">
-            <small>
-              Intento {attempt.number} · {data.activity.title}
-            </small>
+          <section className="p7-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega de respuestas">
             <h4>
               {count} de {questions.length} preguntas respondidas
             </h4>
             {confirm > 0 ? (
-              <Notice>{`Quedan ${confirm} ${confirm === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}</Notice>
+              <p className="fmr-res-aviso" data-tipo="aviso" role="status">
+                {`Quedan ${confirm} ${confirm === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}
+              </p>
             ) : null}
             {nav(reviewIndex, setReviewIndex, 'Revisar respuestas')}
             {reviewed && reviewAnswer ? (
-              <article className={styles.reviewAnswer}>
+              <article className="fmr-res-repaso">
                 <small>
                   Pregunta {reviewIndex + 1} de {questions.length}
                 </small>
@@ -385,35 +410,15 @@ export function QuestionnaireAttempt({
                         .map(option => option.text)
                         .join(' · ')) || 'Sin responder'}
                 </p>
-                <button type="button" disabled={busy} onClick={() => goTo(reviewIndex)}>
+                <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => goTo(reviewIndex)}>
                   Editar esta respuesta
                 </button>
               </article>
             ) : null}
             <p>Al confirmar, tu docente recibe las respuestas y el intento queda disponible para consultar.</p>
-            {error ? <Notice error>{error}</Notice> : null}
-            <button aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(null)}>
-              Volver a editar
-            </button>
-            <button
-              className="primary"
-              disabled={busy || draft.dirty || draft.saving}
-              onClick={() =>
-                void run(async () => {
-                  await draft.flush();
-                  const result = await operations.submitAnswers(draft.revision, confirm > 0);
-                  draft.invalidate();
-                  setReceipt(result);
-                  setConfirm(null);
-                  await refresh();
-                })
-              }
-              aria-label={confirm > 0 ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas'}
-            >
-              Confirmar entrega
-            </button>
+            {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
           </section>
-        </Dialog>
+        </Dialogo>
       ) : null}
     </section>
   );

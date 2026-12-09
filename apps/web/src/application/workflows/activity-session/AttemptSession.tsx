@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ActivityEligibilityData, AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { DeadlineResolution } from '../../../../../../src/core/contracts/activities.ts';
@@ -11,10 +11,9 @@ import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
-import styles from './activity-session.module.css';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import { ActivityScreen } from './ActivityScreen.tsx';
+import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Capabilities live only in this mounted tab's memory, never URLs, cookies or shared storage. */
 export function AttemptSession({ api, room, initial, onClose, onChanged, onViewResult, active = true }: {
@@ -70,71 +69,81 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
     else onClose();
   }
   const deadline = activityDate(data.reception.deadlineAt, activity.zone);
-  const guide = <div className={styles.brief}>
-    <section className={styles.instruction}><h3>Qué tenés que hacer</h3><p className="p7-multiline">{activity.instructions || 'Sin consigna adicional.'}</p></section>
-    {activity.objective ? <section><h3>Objetivo de aprendizaje</h3><p className="p7-multiline">{activity.objective}</p></section> : null}
+  const guide = <div className="fmr-res-guia">
+    <section><h3>Qué tenés que hacer</h3><p className="p7-multiline">{activity.instructions || 'Sin consigna adicional.'}</p></section>
+    {activity.objective ? <section><h3>Para qué lo hacemos</h3><p className="p7-multiline">{activity.objective}</p></section> : null}
     {activity.teacherComment ? <section><h3>Comentario docente</h3><p className="p7-multiline">{activity.teacherComment}</p></section> : null}
     <EvaluationRubric criteria={activity.evaluationRubric}/>
   </div>;
-  const tools = <div className={styles.focusTools}>
-    <button type="button" onClick={() => setTool('guide')}><FoxmindIcon name="book"/>Consigna y criterios</button>
-    <button type="button" onClick={() => setTool('materials')}><FoxmindIcon name="folder"/>Materiales</button>
-    <button type="button" disabled={busy} aria-label="Actualizar estado confirmado" onClick={() => {
+  const tools = <div className="fmr-res-herramientas">
+    <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setTool('guide')}><FoxmindIcon name="book"/>Consigna y criterios</button>
+    <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setTool('materials')}><FoxmindIcon name="folder"/>Materiales</button>
+    <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} aria-label="Actualizar estado confirmado" onClick={() => {
       if (!exitRef.current?.busy) void run(refresh);
     }}><FoxmindIcon name="refresh"/>Actualizar</button>
   </div>;
-  return <ActivityScreen title={activity.title ?? 'Actividad'} label={activity.title ?? 'Actividad'} kicker={activityTypeLabels[activity.type]}
-    metadata={deadline} subtitle={room.name} onClose={requestClose} actions={attempt?.status === 'DRAFT' ? tools : undefined} overview={attempt?.status === 'SUBMITTED'} focused>
-    <div className={attempt ? styles.focusSolver : `brujula-solver-layout ${styles.solver}`}>
-    <section className="p7-attempt" aria-label={activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad'}>
+  const aviso = (texto: ReactNode, tipo?: 'error') => <p className="fmr-res-aviso" data-tipo={tipo} role={tipo ? 'alert' : 'status'}>{texto}</p>;
+  // Resolver con el rediseño (7c), fuera de la isla del tema anterior: la pantalla deja sólo la actividad a la vista.
+  return <section className="brujula-activity-screen fmr-resolver" aria-label={activity.title ?? 'Actividad'} data-focused>
+    <header className="fmr-res-barra">
+      <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={requestClose}><FoxmindIcon name="arrow-left"/></button>
+      <div><strong>{activity.title ?? 'Actividad'}</strong><small>{room.name}</small></div>
+      {attempt?.status === 'DRAFT' ? tools : null}
+    </header>
+    {attempt?.status !== 'SUBMITTED' ? <div className="fmr-res-cab">
+      <span className="fmr-act-etq">{activityTypeLabels[activity.type]}</span>
+      <h1>{activity.title ?? 'Actividad'}</h1>
+      <p><FoxmindIcon name="calendar"/>{deadline}</p>
+    </div> : null}
+    <div className={attempt ? 'fmr-res-cuerpo' : 'brujula-solver-layout fmr-res-cuerpo fmr-res-con-lado'}>
+    <section className="p7-attempt fmr-res-trabajo" aria-label={activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad'}>
       {!attempt ? guide : null}
-      {attempt?.status === 'SUBMITTED' && onViewResult ? <button className="parity-result-link" onClick={() => onViewResult(attempt.id)}>Consultar devolución</button> : null}
-      {error ? <Notice error>{error} No se confirmaron cambios. Vuelve a consultar el estado antes de continuar.</Notice> : null}
-      {controlWarning && attempt?.status === 'DRAFT' ? <Notice>Recuperamos tus respuestas guardadas. Los cambios sin guardar de otra pestaña no se transfieren.</Notice> : null}
-      {!data.expected ? <Notice>Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.</Notice> : null}
-      {data.archived ? <Notice>Aula archivada: solo consulta.</Notice> : !data.reception.open ? <Notice>Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.</Notice> : null}
-      {attempt ? <><p className="sr-only">Intento {attempt.number} · {attempt.status === 'SUBMITTED' ? 'Entregado · solo consulta' : 'Borrador · todavía sin entregar'}</p>
-        {attempt.status === 'DRAFT' && !ownsEditor && data.canTransfer ? <div className="student-resume"><p>Tu borrador guardado está listo. Para seguir trabajando, activá la edición en esta pestaña.</p>
-          <button className="primary" disabled={busy} onClick={() => setConfirm(true)}>Continuar en esta pestaña</button></div> : null}
-      </> : data.canStart ? <p>{activity.type === 'ASSIGNMENT' ? 'Abrir las instrucciones inicia el primer intento y bloquea su contenido.' : 'Consultar no inicia un intento. Presiona Comenzar cuando quieras iniciarlo.'}</p> : null}
-      {confirm && attempt ? <section className="p7-transfer-confirm" aria-label="Confirmar transferencia de edición">
+      {attempt?.status === 'SUBMITTED' && onViewResult ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => onViewResult(attempt.id)}>Consultar devolución</button> : null}
+      {error ? aviso(<>{error} No se confirmaron cambios. Vuelve a consultar el estado antes de continuar.</>, 'error') : null}
+      {controlWarning && attempt?.status === 'DRAFT' ? aviso('Recuperamos tus respuestas guardadas. Los cambios sin guardar de otra pestaña no se transfieren.') : null}
+      {!data.expected ? aviso('Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.') : null}
+      {data.archived ? aviso('Aula archivada: solo consulta.') : !data.reception.open ? aviso('Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.') : null}
+      {attempt ? <><p className="fmr-solo-lector">Intento {attempt.number} · {attempt.status === 'SUBMITTED' ? 'Entregado · solo consulta' : 'Borrador · todavía sin entregar'}</p>
+        {attempt.status === 'DRAFT' && !ownsEditor && data.canTransfer ? <div className="fmr-res-retomar"><p>Tu borrador guardado está listo. Para seguir trabajando, activá la edición en esta pestaña.</p>
+          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => setConfirm(true)}>Continuar en esta pestaña</button></div> : null}
+      </> : data.canStart ? <p className="fmr-res-nota">{activity.type === 'ASSIGNMENT' ? 'Abrir las instrucciones inicia el primer intento y bloquea su contenido.' : 'Consultar no inicia un intento. Presiona Comenzar cuando quieras iniciarlo.'}</p> : null}
+      {confirm && attempt ? <section className="fmr-res-transferir" aria-label="Confirmar transferencia de edición">
         <h4>Continuar con tus respuestas guardadas</h4><p>La otra pestaña o dispositivo dejará de poder guardar y entregar. Recuperarás el último borrador guardado; los cambios sin guardar de la otra sesión no se transfieren.</p>
-        <div className="p5-actions"><button disabled={busy} onClick={() => setConfirm(false)}>Cancelar transferencia</button>
-          <button className="primary" disabled={busy} onClick={() => void run(async () => {
+        <div className="fmr-res-acciones"><button type="button" className={claseBoton({})} disabled={busy} onClick={() => setConfirm(false)}>Cancelar transferencia</button>
+          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => void run(async () => {
             if (!api.attempt) throw new Error('El flujo de intentos no está disponible.');
             accept(await api.attempt<AttemptSessionData>(`/${room.id}/attempts/${attempt.id}/transfer`, { revision: attempt.revision }));
             setControlWarning(false);
             setConfirm(false);
           })}>Confirmar transferencia</button></div>
       </section> : null}
-      {data.canStart ? <button className="primary" disabled={busy} onClick={() => void run(async () => {
+      {data.canStart ? <button type="button" className={claseBoton({ variante: 'primario', tamano: 'gr' })} disabled={busy} onClick={() => void run(async () => {
         if (!api.attempt) throw new Error('El flujo de intentos no está disponible.');
         accept(await api.attempt<AttemptSessionData>(`${path}/start`, {})); await onChanged();
-      })}>{activity.type === 'ASSIGNMENT' ? 'Abrir instrucciones e iniciar intento' : 'Comenzar'}</button> : null}
-      {!attempt ? activity.questions.map((question, index) => <article key={question.id ?? index}>
+      })}>{activity.type === 'ASSIGNMENT' ? 'Abrir instrucciones e iniciar intento' : 'Comenzar'}<FoxmindIcon name="arrow-right"/></button> : null}
+      {!attempt ? activity.questions.map((question, index) => <article key={question.id ?? index} className="fmr-res-pregunta-previa">
         <h4>Pregunta {index + 1} · {question.points} puntos</h4><p className="p7-multiline">{question.prompt}</p>
         <ul>{question.options.map(option => <li key={option.id ?? option.text}>{option.text}</li>)}</ul>
       </article>) : null}
       {activity.type === 'ASSIGNMENT' ? <PracticalAttempt key={`${attempt?.id}:${attempt?.epoch}`} operations={attemptOperations.practical} attachments={attemptOperations.attachments} data={data} editor={activeEditor} refresh={refresh} exitRef={exitRef} onClose={onClose} />
         : attempt ? <QuestionnaireAttempt key={`${attempt.id}:${attempt.epoch}:${ownsEditor ? 'edit' : 'view'}`} operations={attemptOperations.questionnaire} reading={readingOperations}
           data={data} editor={ownsEditor ? editor : null} refresh={refresh} exitRef={exitRef} onClose={onClose} /> : null}
-      {!attempt && error ? <button className={styles.refreshAttempt} disabled={busy} onClick={() => void run(refresh)}>Actualizar estado confirmado</button> : null}
+      {!attempt && error ? <button type="button" className={claseBoton({})} disabled={busy} onClick={() => void run(refresh)}>Actualizar estado confirmado</button> : null}
     </section>{!attempt ? <ActivityContext api={api} activity={activity} room={room} effectiveDeadlineAt={data.reception.deadlineAt}/> : null}</div>
-    {tool ? <Dialog title={tool === 'guide' ? 'Consigna y criterios' : 'Materiales de la actividad'} onClose={() => setTool(null)}>
+    {tool ? <Dialogo titulo={tool === 'guide' ? 'Consigna y criterios' : 'Materiales de la actividad'} onClose={() => setTool(null)}>
       {tool === 'guide' ? guide : <ActivityMaterials api={api} activity={activity}/>}
-    </Dialog> : null}
-    {leaving ? <Dialog title="Volver a actividades" onClose={() => { if (!busy) setLeaving(false); }}>
+    </Dialogo> : null}
+    {leaving ? <Dialogo titulo="Volver a actividades" onClose={() => { if (!busy) setLeaving(false); }} pie={<>
+      <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => setLeaving(false)}>Seguir trabajando</button>
+      <button type="button" className={claseBoton({})} disabled={busy} onClick={onClose}>Descartar cambios</button>
+      {exitRef.current?.save ? <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => void run(async () => {
+        await exitRef.current?.save?.(); onClose();
+      })}>Guardar borrador y salir</button> : null}
+    </>}>
       <p>Hay cambios sin guardar. Podés seguir trabajando o salir con el último borrador guardado.</p>
-      {error ? <Notice error>{error}</Notice> : null}
-      <footer className="p5-form-footer">
-        <button type="button" disabled={busy} onClick={() => setLeaving(false)}>Seguir trabajando</button>
-        <button type="button" disabled={busy} onClick={onClose}>Descartar cambios</button>
-        {exitRef.current?.save ? <button type="button" className="primary" disabled={busy} onClick={() => void run(async () => {
-          await exitRef.current?.save?.(); onClose();
-        })}>Guardar borrador y salir</button> : null}
-      </footer>
-    </Dialog> : null}
-  </ActivityScreen>;
+      {error ? aviso(error, 'error') : null}
+    </Dialogo> : null}
+  </section>;
 }
 
 export function FirstSubmissionAuthorization({ api, room, activityId, onClose, onChanged }: {

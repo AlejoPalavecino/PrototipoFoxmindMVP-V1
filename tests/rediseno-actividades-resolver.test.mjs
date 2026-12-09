@@ -1,0 +1,69 @@
+// Corte 7 · parte 7c: resolver una actividad como estudiante con el diseño nuevo, fuera de la isla del tema anterior.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { participationFixtureProps } from './helpers/frontend-feature-fixtures.mjs';
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
+
+const text = node => typeof node === 'string' || typeof node === 'number' ? String(node)
+  : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
+const clases = node => String(node.props.className ?? '').split(' ');
+
+test('el cuestionario usa la navegación, las opciones y el pie del rediseño', async () => {
+  const { QuestionnaireAttempt } = loadTsModule('apps/web/src/features/participation/questionnaire/QuestionnaireAttempt.tsx');
+  const view = hookView(QuestionnaireAttempt, participationFixtureProps('QuestionnaireAttempt', { classroomId: 'room', editor: { epoch: '1' },
+    refresh: async () => {}, api: {},
+    data: { canTransfer: true, activity: { title: 'Repaso', questions: [
+      { id: 'q1', type: 'SINGLE_CHOICE', prompt: '¿Verdadero o falso?', options: [{ id: 'v', text: 'Verdadero' }, { id: 'f', text: 'Falso' }] },
+      { id: 'q2', type: 'DEVELOPMENT', prompt: 'Explicá', options: [] }] },
+    attempt: { id: 'attempt', number: 1, status: 'DRAFT', revision: '1', epoch: '1', answers: [] } } }));
+  try {
+    await view.flush();
+    const nav = descendants(view.tree, node => node.type === 'nav' && node.props['aria-label'] === 'Preguntas')[0];
+    assert.deepEqual(clases(nav), ['fmr-res-navegar']);
+    const opciones = descendants(view.tree, node => node.type === 'label' && clases(node).includes('fmr-res-opcion'));
+    assert.deepEqual(opciones.map(text), ['Verdadero', 'Falso']);
+    const pie = descendants(view.tree, node => node.type === 'footer')[0];
+    assert.ok(clases(pie).includes('fmr-res-pie'));
+    const revisar = descendants(pie, node => node.type === 'button' && text(node) === 'Revisar entrega')[0];
+    assert.ok(clases(revisar).includes('fmr-btn-primario'));
+    revisar.props.onClick(); await view.flush();
+    const dialogo = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
+    assert.equal(dialogo.props.titulo, 'Revisá antes de entregar');
+    assert.equal(dialogo.props.sub, 'Intento 1 · Repaso');
+    assert.match(text(dialogo), /Quedan 2 preguntas sin responder/);
+  } finally { view.close(); }
+});
+
+test('el trabajo práctico ofrece subir archivos y revisar la entrega con el diálogo del rediseño', async () => {
+  const { PracticalAttempt } = loadTsModule('apps/web/src/features/participation/practical/PracticalAttempt.tsx');
+  const view = hookView(PracticalAttempt, participationFixtureProps('PracticalAttempt', { classroomId: 'room', editor: { epoch: '1', token: 'memoria' },
+    refresh: async () => {}, api: { attempt: async () => ({ revision: '2', text: 'Mi respuesta' }) },
+    data: { canTransfer: true, activity: { title: 'Campo', attachmentRequired: false, zone: 'UTC' },
+      attempt: { id: 'attempt', number: 1, status: 'DRAFT', revision: '1', epoch: '1', attachments: [], practicalResponse: 'Mi respuesta' } } }));
+  try {
+    await view.flush();
+    const subir = descendants(view.tree, node => node.type === 'label' && clases(node).includes('fmr-res-subir'))[0];
+    assert.ok(descendants(subir, node => node.type === 'input' && node.props['aria-label'] === 'Seleccionar archivo del trabajo').length);
+    descendants(view.tree, node => node.type === 'button' && text(node) === 'Revisar entrega')[0].props.onClick();
+    await view.flush();
+    const dialogo = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
+    assert.equal(dialogo.props.titulo, 'Revisá antes de entregar');
+    assert.ok(descendants(dialogo, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío del trabajo').length);
+  } finally { view.close(); }
+});
+
+test('la pantalla de resolver se dibuja fuera de la isla con su hoja del rediseño', () => {
+  const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
+  assert.match(activities, /\{session \? inHost\(\s*<div hidden=\{!active\}>\s*<AttemptSession/);
+  const sesion = readFileSync('apps/web/src/application/workflows/activity-session/AttemptSession.tsx', 'utf8');
+  assert.match(sesion, /className="brujula-activity-screen fmr-resolver"/);
+  assert.doesNotMatch(sesion, /ActivityScreen/);
+  assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /participation\/styles\/rediseno\/resolver\.css/);
+  const css = readFileSync('apps/web/src/features/participation/styles/rediseno/resolver.css', 'utf8');
+  for (const clase of ['.fmr-resolver', '.fmr-res-pie', '.fmr-res-navegar', '.fmr-res-opcion', '.fmr-res-subir', '.fmr-res-comprobante'])
+    assert.ok(css.includes(clase), clase);
+  for (const archivo of ['apps/web/src/features/participation/practical/PracticalAttempt.tsx', 'apps/web/src/features/participation/questionnaire/QuestionnaireAttempt.tsx'])
+    assert.doesNotMatch(readFileSync(archivo, 'utf8'), /shared-ui\/feedback|Participation\.module\.css|className="primary"/, archivo);
+});

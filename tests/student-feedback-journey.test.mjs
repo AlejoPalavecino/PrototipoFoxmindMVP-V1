@@ -97,8 +97,8 @@ for (const [component, endpoint, type] of [
       const delivered = hookView(answers.type, answers.props);
       try {
         await delivered.flush(); button(delivered, 'Ver lo que entregué').props.onClick(); await delivered.flush();
-        const dialog = descendants(delivered.tree, n => n.type?.name === 'Dialog')[0];
-        assert.equal(dialog?.props.title, 'Tu entrega');
+        const dialog = descendants(delivered.tree, n => n.type?.name === 'Dialogo')[0];
+        assert.equal(dialog?.props.titulo, 'Tu entrega');
         assert.match(text(dialog), /Respuesta guardada/);
       } finally { delivered.close(); }
       button(view, 'Volver a actividades').props.onClick(); await view.flush();
