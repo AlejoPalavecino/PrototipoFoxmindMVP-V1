@@ -275,7 +275,7 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
   - Cada fila abre la ficha como página, en `/aulas/<id>/estudiantes/<estudiante>`. Una dirección con un estudiante que no es un id válido no abre nada. «Volver a Estudiantes» deja la tabla.
   - En Inicio la ficha sigue siendo un diálogo. En un aula archivada «Ver ficha» abre los registros de siempre.
   - La lectura de Foxy se pide desde la ficha con «Pedir lectura». El botón aparece sólo con algo para pedir: sin pedido para la evidencia actual, con la evidencia cambiada o con un fallo que no sea de saldo.
-  - Código e invitaciones siguen en Estudiantes, con el tema anterior, hasta 5g. Compañeros del estudiante e Historial no cambian.
+  - Código e invitaciones siguen en Estudiantes, con el tema anterior, hasta 5g (TASK-024 los muda a Ajustes). Compañeros del estudiante e Historial no cambian.
 - **Scope:** ["apps/web/src/application/navigation/aula-rutas.ts", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/EstudiantesAula.tsx", "apps/web/src/application/workflows/classroom-workspace/use-classroom-navigation.ts", "apps/web/src/features/classrooms/index.ts", "apps/web/src/features/classrooms/members/EstudiantesRediseno.tsx", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "apps/web/src/features/grading/progress/StudentAiSummary.tsx", "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx", "apps/web/src/features/teacher-support/teacher-support.module.css", "apps/web/src/screens/classrooms-screen.tsx", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/audit-resource-preview.jsx", "tests/p5-integration.test.mjs", "tests/p8-progress-integration.test.mjs", "tests/rediseno-aulas-estudiantes.test.mjs", "tests/teacher-support-flow.test.mjs", "tests/teacher-support-sharing-flow.test.mjs"]
 - **Evidence:** {"command": "node --test tests/rediseno-aulas-estudiantes.test.mjs con y sin la mutación de «Pedir lectura»; run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check; navegador sobre el commit (base propia): student-summary-scroll, teacher-support-flow, teacher-support-sharing-flow, p8-progress-integration, rediseno-aulas-cabecera-browser, rediseno-aulas-rutas-browser, p5-integration", "result": "5/5; la mutación la hace fallar; fast 3553/0; comprobaciones en verde; navegador 7/7", "candidate": "sha256:0ad76baaa467c3982132fb932f18418e19621a1c10718ead3515fdbccc2e4888"}
 - **Blocker:** none
@@ -293,4 +293,23 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
   - La cabecera ya no oculta lo que desborda, para que el menú se vea entero; la textura se recorta sola.
 - **Scope:** ["apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "apps/web/src/features/classrooms/workspace/CabeceraAula.tsx", "apps/web/src/features/grading/progress/Progress.tsx", "apps/web/src/features/grading/progress/TemasDelEstudiante.tsx", "apps/web/src/features/grading/ui/grading.module.css", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/foxmind-3d-flows.test.mjs", "tests/p8-publication-tp-integration.test.mjs", "tests/rediseno-aulas-mi-progreso.test.mjs"]
 - **Evidence:** {"command": "node --test tests/rediseno-aulas-mi-progreso.test.mjs con y sin la mutación de las listas; run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check; navegador sobre el commit (base propia): p8-publication-tp-integration, rediseno-aulas-cabecera-browser, p8-progress-integration", "result": "2/2; la mutación la hace fallar; fast 3555/0; comprobaciones en verde; navegador 3/3", "candidate": "sha256:3cb4bfd4ef79c29159897a1fca4bfab4eac6242485c329e7572e523541462e3a"}
+- **Blocker:** none
+
+### TASK-024 — Ajustes del aula con el diseño nuevo
+- **State:** DONE
+- **Depends on:** TASK-022
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-aulas-ajustes.test.mjs
+- **Acceptance:** parte 5g, sin cambios de contrato.
+  - Ajustes va fuera de la isla del tema anterior, en tarjetas: datos del aula, corrección asistida con interruptor, portada, código de acceso con invitaciones, y estado del aula.
+  - Las reglas no cambian:
+    - el ciclo lectivo es de sólo lectura y se define al crear;
+    - la corrección asistida sólo se apaga cuando el servicio no está disponible;
+    - un conflicto conserva el borrador y ofrece «Recargar configuración»;
+    - archivar y reactivar piden confirmación;
+    - un aula archivada no edita ni invita.
+  - El código y las invitaciones se mudan de Estudiantes a Ajustes, con «Invitar por correo». Estudiantes conserva «Invitar estudiantes» en un aula activa.
+- **Scope:** ["apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/features/classrooms/members/ClassroomMembers.tsx", "apps/web/src/features/classrooms/settings/ClassroomSettings.tsx", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/folder-platform.test.mjs", "tests/rediseno-aulas-ajustes.test.mjs"]
+- **Evidence:** {}
 - **Blocker:** none

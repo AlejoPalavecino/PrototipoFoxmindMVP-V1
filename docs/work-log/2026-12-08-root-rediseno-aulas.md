@@ -664,6 +664,25 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Navegador sobre el commit, con base propia: `p8-publication-tp-integration`, `rediseno-aulas-cabecera-browser` y `p8-progress-integration`, 3 de 3.
 - Ninguna prueba de navegador siembra temas relacionados con notas publicadas. El bloque lo cubren la prueba de componente y la de base de la 5f.2.
 
+### Qué se hizo (TASK-024, parte 5g)
+
+- `ClassroomSettings` pasa al diseño nuevo en tarjetas: datos del aula, corrección asistida con interruptor (`role="switch"`), portada, código de acceso y estado del aula.
+  - Conserva los nombres accesibles, los textos y las reglas:
+    - el ciclo lectivo es de sólo lectura;
+    - la IA no se activa sin servicio;
+    - el conflicto conserva el borrador;
+    - archivar y reactivar se confirman.
+- La vista monta Ajustes fuera de la isla del tema anterior. Le pasa el código y las invitaciones (`ClassroomMembers`, con el diseño nuevo) y «Invitar por correo».
+- Estudiantes deja de mostrar el código y las invitaciones.
+- Las invitaciones se cargan también al abrir Ajustes.
+- `folder-platform` acepta la guarda de Ajustes escrita en el otro orden (`teacher && tab === 'settings'`), que es la misma regla.
+
+### Verificación (TASK-024)
+
+- `rediseno-aulas-ajustes` (nueva): 3 de 3.
+- Suite rápida: 3558 pasan y 0 fallan. `lint:boundaries` (con la línea base de `ClassroomWorkspace` en 538), `tsc` del web y `docs:check` en verde.
+- Navegador sobre el commit, con base propia: ver la evidencia de TASK-024.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
