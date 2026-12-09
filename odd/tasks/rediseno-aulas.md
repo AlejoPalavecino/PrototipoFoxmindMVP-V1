@@ -344,3 +344,20 @@ La parte 5a mueve la dirección, no las pantallas. `apps/web/src/application/nav
 - **Scope:** ["apps/web/src/application/navigation/foxy-navigation.test.mjs", "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx", "apps/web/src/screens/classrooms-screen.tsx", "scripts/frontend-size-baseline.json", "tests/foxmind-3d-regressions.test.mjs", "tests/rediseno-aulas-asistente.test.mjs", "tests/rediseno-aulas-cabecera.test.mjs", "tests/rediseno-aulas-coleccion.test.mjs"]
 - **Evidence:** {"command": "run-complete-suite --group fast; lint:boundaries; tsc -p apps/web; docs:check; navegador sobre 97c3cc1 (base propia): rediseno-aulas-coleccion-browser, p5-integration, brujula-complete-browser, rediseno-aulas-rutas-browser, p9-home-integration, rediseno-aulas-cabecera-browser", "result": "fast 3563/0; comprobaciones en verde; navegador 6 de 6 archivos en verde", "candidate": "sha256:4da9c16ceccf7e8476ec19515c84d2e3ee022a7375032b40e9a46ec155dce502"}
 - **Blocker:** none
+
+### TASK-027 — Compañeros e Historial con el diseño nuevo
+- **State:** DONE
+- **Depends on:** TASK-026
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-aulas-grupo.test.mjs
+- **Acceptance:** parte 5j (AU-6), sin cambios de contrato.
+  - Compañeros (estudiante) e Historial (docente) salen de la isla del tema anterior y usan la capa `.fmr`. La maqueta no los dibuja; se conservan con la misma información.
+  - Compañeros dice «N estudiantes en «aula»» y marca con «Vos» sólo la fila propia. No muestra correos ni acciones.
+  - Historial explica que los registros se conservan y lista cada período: ingreso, salida y si fue voluntaria o por el docente, o «Actualmente inscripto». «Ver registros de «nombre»» abre la ficha conservada con la misma lectura de antes.
+  - Carga, error con «Reintentar» y vacío usan los estados del rediseño.
+  - Se retiran `ClassroomRoster`, su hoja `classroom-secondary.module.css` y `ResourceNotice`.
+- **Scope:** ["apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx", "apps/web/src/application/workflows/classroom-workspace/use-classroom-navigation.ts", "apps/web/src/features/classrooms/index.ts", "apps/web/src/features/classrooms/members/GrupoRediseno.tsx", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "apps/web/src/features/classrooms/workspace/ResourceNotice.tsx", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "tests/classroom-people-wall-exact.test.mjs", "tests/classroom-sections-redesign.test.mjs", "tests/p5-integration.test.mjs", "tests/p8-progress-client.test.mjs", "tests/p8-progress-integration.test.mjs", "tests/rediseno-aulas-grupo.test.mjs"]
+- **Evidence:** pendiente
+- **Blocker:** none
+

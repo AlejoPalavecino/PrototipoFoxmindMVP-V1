@@ -729,6 +729,29 @@ Rama `claude/rediseno-aulas-biblioteca-contrato`, apilada sobre la 5c.3c. Sólo 
 - Suite rápida: 3563 pasan y 0 fallan. `lint:boundaries`, `tsc` del web y `docs:check` en verde.
 - Navegador con base propia sobre 97c3cc1, todo en verde: `rediseno-aulas-coleccion-browser`, `p5-integration`, `brujula-complete-browser`, `rediseno-aulas-rutas-browser`, `p9-home-integration` y `rediseno-aulas-cabecera-browser`.
 
+## Parte 5j · Compañeros e Historial (AU-6)
+
+### Qué se hizo (TASK-027, parte 5j)
+
+- `GrupoRediseno` dibuja Compañeros del estudiante e Historial del docente con el rediseño, fuera de la isla. La maqueta no los dibuja (AU-6). Se conservan la información y las acciones de antes:
+  - el total del grupo;
+  - «Vos» sólo en la fila propia, según la identidad explícita;
+  - los períodos con su motivo de salida;
+  - «Ver registros», que abre la ficha conservada con la misma lectura.
+- Los registros siguen abriéndose como página dentro de la isla (`StudentRecord`), y mientras están abiertos el grupo no se dibuja.
+- El botón dice ahora «Ver registros de «nombre»», como «Ver ficha de «nombre»» en Estudiantes. Las dos pruebas de navegador que lo buscaban por el nombre exacto se actualizaron.
+- Carga, error con «Reintentar» y vacío usan los estados del rediseño.
+- Se retiran `ClassroomRoster`, su hoja `classroom-secondary.module.css`, `ResourceNotice` y la referencia `roster` de la navegación del aula, que ya no se usaban.
+- Las pruebas de la lista anterior (`classroom-people-wall-exact`, `classroom-sections-redesign`, `p8-progress-client`) comprueban ahora las mismas reglas sobre la pieza nueva. `p5-integration` mide el Historial a 320, 375 y 1280 px con las clases nuevas.
+
+### Verificación (TASK-027)
+
+- `rediseno-aulas-grupo` (nueva): 3 de 3. Comprueba la pieza, su lugar fuera de la isla, el retiro de la lista anterior y la capa de la hoja.
+- `classroom-people-wall-exact`, `classroom-sections-redesign` y `p8-progress-client`: en verde sobre la pieza nueva.
+- Suite rápida: 3566 pasan y 0 fallan. `lint:boundaries` (con la línea base achicada), `tsc` del web y `docs:check` en verde.
+- Navegador con base propia sobre 6254591, todo en verde: `p5-integration` (Historial a 320, 375 y 1280 px, sin desborde), `p8-progress-integration`, `brujula-responsive-browser`, `p9-home-integration`, `student-summary-scroll` y `rediseno-aulas-cabecera-browser`.
+- Captura del Historial a 375 px: la acción baja debajo del texto y el nombre no se parte.
+
 ## Primer paso pendiente
 
 El 2026-12-09 el usuario pidió seguir el corte 5 hasta terminarlo («avanzá, tratá de terminar todo el corte 5»), con las mismas reglas de AGENTS.md: un pull request por parte, apilado sobre el anterior; sin push a main, merge ni despliegue; sin leer `.env` ni usar proveedores reales.
