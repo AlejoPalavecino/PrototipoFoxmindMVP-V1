@@ -38,6 +38,13 @@ export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayRe
       count(t.id)::int AS total,count(t.id) FILTER(WHERE t.status='TAUGHT')::int AS taught
       FROM units u LEFT JOIN topics t ON t.unit_id=u.id AND t.classroom_id=u.classroom_id
       WHERE u.classroom_id=$1::uuid GROUP BY u.id,u.name,u.position ORDER BY u.position,u.id`, input.classroomId);},
+ activityTopics(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['activityTopics']>>[number]>(`SELECT l.activity_id AS "activityId",
+        t.id AS "topicId",t.name,(dense_rank() OVER (ORDER BY u.position,t.position,t.id))::int AS position
+      FROM (SELECT at.activity_id,at.topic_id FROM activity_topics at WHERE at.classroom_id=$1::uuid
+        UNION SELECT a.id,a.topic_id FROM activities a WHERE a.classroom_id=$1::uuid AND a.topic_id IS NOT NULL
+          AND NOT EXISTS(SELECT 1 FROM activity_topics x WHERE x.activity_id=a.id)) l
+      JOIN topics t ON t.id=l.topic_id AND t.classroom_id=$1::uuid JOIN units u ON u.id=t.unit_id AND u.classroom_id=t.classroom_id
+      ORDER BY position,l.activity_id`, input.classroomId);},
  member(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['member']>>[number]>(`SELECT e.id FROM enrollments e
         JOIN membership_periods m ON m.enrollment_id=e.id AND m.ended_at IS NULL
         WHERE e.classroom_id=$1::uuid AND e.student_id=$2::uuid FOR SHARE OF e,m`, input.classroomId, input.studentId);},

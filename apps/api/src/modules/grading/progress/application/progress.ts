@@ -1,6 +1,6 @@
 import type { StudentProgress, StudentSnapshot } from '../../student-analysis/public.ts';
 import type { AcademicFeatureContext } from '../../../classrooms/public.ts';
-import { completion, gradeMean, meanScore, performance, taughtProgress } from '../../domain/progress-calculation.ts';
+import { completion, gradeMean, meanScore, performance, taughtProgress, topicHighlights, type TopicLink } from '../../domain/progress-calculation.ts';
 import { roundHalfUp } from '../../domain/scoring.ts';
 import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
@@ -71,8 +71,11 @@ export class ProgressService {
       // D5: «Temas que le cuestan al grupo», sólo para el docente y con tres estudiantes o más que comparten.
       const studyGroup = teacher && this.repository.sharedStudy
         ? sharedStudyGroup(await this.repository.sharedStudy(tx, { teacherId: actor.id, classroomIds: [classroomId] }, new Date())) : null;
+      // AU-14: el estudiante ve, de sus notas publicadas, los temas que mejor le salen y los que conviene reforzar.
+      const topics = teacher ? null : topicHighlights((view as { activities: { id: string; grade: string | null }[] }).activities,
+        await this.repository.activityTopics(tx, { classroomId }));
       return { scope: teacher ? 'classroom' as const : 'self' as const, revision: room.revision.toString(), archived: !!room.archived_at,
-        ...view, ...(teacher ? { studyGroup } : {}) };
+        ...view, ...(teacher ? { studyGroup } : { topics }) };
     });
   }
 
@@ -132,6 +135,7 @@ export interface ProgressRepository {
  students(tx: Transaction, input: { classroomId: string; studentId: string | null }): Promise<(ProgressStudent)[]>;
  topics(tx: Transaction, input: { classroomId: string }): Promise<({ total: number; taught: number })[]>;
  units(tx: Transaction, input: { classroomId: string }): Promise<({ id: string; name: string; total: number; taught: number })[]>;
+ activityTopics(tx: Transaction, input: { classroomId: string }): Promise<TopicLink[]>;
  member(tx: Transaction, input: { classroomId: string; studentId: string }): Promise<({ id: string })[]>;
  /** D5: lo que los estudiantes comparten de su estudio; sin él, no hay vista del grupo. */
  sharedStudy?: ReadSharedStudy;

@@ -73,7 +73,8 @@ test('progress service removes teacher review metadata from self and AI projecti
   let actorId = 'teacher'; const authorization = [];
   const context = { ports: {}, run: async (_request, write, fn) => { assert.equal(write, false); return fn({}, { id: actorId }); },
     classroom: async (_tx, actor, _room, _write, teacherOnly) => { authorization.push(teacherOnly); if (teacherOnly && actor.id !== 'teacher') throw new Error('FORBIDDEN'); return { teacher_id: 'teacher', revision: 1n }; } };
-  const repository = { students: async () => [{ studentId: 'student', firstName: 'Ana', lastName: 'Prueba', currentMember: true }], progressRows: async () => [privateRow], topics: async () => [{ total: 2, taught: 1 }], units: async () => plan.units };
+  const repository = { students: async () => [{ studentId: 'student', firstName: 'Ana', lastName: 'Prueba', currentMember: true }], progressRows: async () => [privateRow], topics: async () => [{ total: 2, taught: 1 }], units: async () => plan.units,
+    activityTopics: async () => [{ activityId: 'activity', topicId: 'topic', name: 'Un tema', position: 1 }] };
   const service = new ProgressService(context, repository);
   const teacher = await service.getProgress({}, 'room');
   assert.deepEqual(teacher.students[0].activities[0].review, privateRow.review);
@@ -82,6 +83,8 @@ test('progress service removes teacher review metadata from self and AI projecti
   actorId = 'student'; const own = await service.getProgress({}, 'room');
   assert.equal(Object.hasOwn(own.activities[0], 'review'), false);
   assert.equal(own.activities[0].grade, '0');
+  assert.deepEqual(own.topics, { best: [], reinforce: [{ topicId: 'topic', name: 'Un tema', average: '0.00', graded: 1 }] });
+  assert.equal(Object.hasOwn(teacher, 'topics'), false);
   assert.equal(Object.hasOwn((await service.progressView({}, 'room', 'student')).activities[0], 'review'), false);
   await assert.rejects(service.getStudentProgress({}, 'room', 'a1111111-1111-4111-8111-111111111111'), /FORBIDDEN/);
   assert.equal(authorization.at(-1), true);

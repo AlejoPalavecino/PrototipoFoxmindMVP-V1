@@ -116,7 +116,7 @@ Puntos disponibles positivos; cero ganado o nota final cero válidos. Entradas m
 
 Rectificación publicada exige motivo y auditoría; no borra respuestas, recepción o historia. Reentrega publicada puede reemplazar la nota efectiva sin borrar anteriores.
 
-Tres medidas independientes: cumplimiento de entregas, rendimiento y avance de temas. Promedio individual: igual peso de actividades con nota efectiva publicada. Promedio de clase: media de promedios individuales exactos de alumnos actuales con nota. Pendiente/privado/ausente se excluye, no es cero. No promediar cifras ya redondeadas ni mezclar intentos como actividades distintas. Sin denominador, informar ausencia.
+Tres medidas independientes: cumplimiento de entregas, rendimiento y avance de temas. Promedio individual: igual peso de actividades con nota efectiva publicada. Promedio de clase: media de promedios individuales exactos de alumnos actuales con nota. Pendiente/privado/ausente se excluye, no es cero. No promediar cifras ya redondeadas ni mezclar intentos como actividades distintas. Sin denominador, informar ausencia. En Mi progreso, el estudiante ve los temas que mejor le salen y los que conviene reforzar, calculados sólo con sus notas publicadas; son una orientación, no un umbral de aprobación.
 
 ## 9. Asistencias con IA
 
