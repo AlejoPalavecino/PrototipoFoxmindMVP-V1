@@ -380,6 +380,22 @@ Rama `claude/rediseno-aulas-foco`, apilada sobre la 5c.2. El usuario pidió el a
 - **RED y GREEN.** El caso nuevo de `rediseno-aulas-cabecera-browser` crea una actividad y comprueba que el menú, «Volver», la cabecera y las pestañas no se ven. Al cerrar el editor, vuelven. Sin la regla falla, porque el menú sigue a la vista; con ella pasa 7/7.
 - `p7-authoring` 7/7. `rediseno-foundation` y `rediseno-aulas-cabecera`, en verde.
 
+## Parte 5c.3 · Retiro de la cabecera, las pestañas y el plan anteriores
+
+El 2026-12-09 el usuario pidió terminar todo el corte 5 («Termina con toda la 5 y detente ahí»). Una sesión de sólo lectura relevó qué se retira. En el producto ya no se llega al aula sin rediseño: `/mis-aulas` y `/aulas/…` están en `MIGRADAS`, así que `ClassroomsScreen` siempre pasa `rediseno`. La rama vieja sólo sigue viva en pruebas y en dos arneses manuales. La 5c.3 va en partes: primero las pruebas, después el código, después los estilos.
+
+### Qué se hizo (TASK-011, parte 5c.3a)
+
+Rama `claude/rediseno-aulas-retiro-pruebas`, sólo pruebas. Porta lo que protegían las pruebas del aula anterior y no cubrían las nuevas:
+
+- **`rediseno-aulas-plan`**, con la lectura real y sin stub: pide `/library` y `/activities` sólo con GET; muestra el error y reintenta. Sin `onOpenMaterial`, el material es un enlace al archivo protegido, con vista previa sólo si se puede. Viene de `foxmind-3d-flows-plan`. El envoltorio de la prueba ahora conserva el mismo cliente entre dibujos, como la aplicación: uno nuevo volvía a disparar la lectura en cada dibujo.
+- **`rediseno-aulas-cabecera`**: cada pestaña lleva a su sección, en orden y por rol; «Invitar» invita; la portada es su ilustración con `alt=""`; los avisos del aula y el aula sin datos. Viene de `classroom-workspace-shell` y `classroom-interior-redesign`.
+
+### Verificación (TASK-011)
+
+- Las dos pruebas pasan: 29/29. Quitar la condición de vista previa hace fallar la lectura real.
+- Suite rápida: 3528 pasan y 0 fallan.
+
 ## Primer paso pendiente
 
-La 5c.2b queda en su pull request. El 2026-12-09 el usuario pidió terminar todo el corte 5 y parar ahí. Sigue la 5c.3, el retiro de lo anterior, con su inventario ya relevado.
+La 5c.3a queda en su pull request. Sigue la 5c.3b: retirar la cabecera, las pestañas y el plan anteriores, con sus pruebas.

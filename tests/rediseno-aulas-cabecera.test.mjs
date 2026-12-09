@@ -105,6 +105,51 @@ test('las pestañas son las de hoy (AU-6), como botones con aria-current', () =>
   assert.deepEqual(etiquetas(estudiante), ['Plan', 'Muro', 'Biblioteca', 'Actividades', 'Mi progreso', 'Compañeros']);
 });
 
+// Portadas de classroom-workspace-shell y classroom-interior-redesign (5c.3).
+for (const teacher of [true, false]) test(`cada pestaña lleva a su sección, en orden (${teacher ? 'docente' : 'estudiante'})`, () => {
+  const { PestanasAula } = vista();
+  const pedidos = [];
+  const botones = descendants(PestanasAula({ teacher, selected: 'plan', onSelect: s => pedidos.push(s), tabsRef: { current: null } }), n => n.type === 'button');
+  for (const boton of botones) boton.props.onClick();
+  assert.deepEqual(pedidos, teacher ? ['plan', 'wall', 'library', 'activities', 'progress', 'members', 'history', 'settings']
+    : ['plan', 'wall', 'library', 'activities', 'progress', 'members']);
+});
+
+test('«Invitar» invita y la portada es su ilustración, decorativa', async () => {
+  const { CabeceraAula } = vista();
+  let invitaciones = 0;
+  const view = hookView(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: () => { invitaciones++; }, onNavigate: nada });
+  try {
+    await view.flush();
+    descendants(view.tree, n => n.props?.['aria-label'] === 'Invitar estudiantes')[0].props.onClick();
+    assert.equal(invitaciones, 1);
+  } finally { view.close(); }
+  const { learningCover } = loadTsModule('apps/shared-ui/parity-assets.ts');
+  const marcado = html(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: nada, onNavigate: nada });
+  assert.ok(marcado.includes(`src="${learningCover('biology')}"`));
+  assert.match(marcado, /<img class="fmr-aula-foto"[^>]*alt=""/);
+});
+
+test('los avisos del aula: archivada, éxito y error con «Actualizar aula»; sin datos, carga o error sin inventar pestañas', async () => {
+  const { EncabezadoAula, AulaSinDatos } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx');
+  const props = { room: room({ archived: true }), notice: 'Aula guardada.', error: 'No pudimos leer el aula.', tab: 'plan', tabsRef: { current: null },
+    onExit: nada, onInvite: nada, onSelect: nada, onReload: nada };
+  const marcado = html(EncabezadoAula, props);
+  assert.match(marcado, /Aula archivada · Podés consultar el contenido/);
+  assert.match(marcado, /role="status"[^>]*>Aula guardada\./);
+  assert.match(marcado, /role="alert"[^>]*>No pudimos leer el aula\.[\s\S]*Actualizar aula/);
+  assert.doesNotMatch(html(EncabezadoAula, { ...props, room: room(), notice: '', error: '' }), /fmr-aula-aviso/);
+  let recargas = 0;
+  const error = AulaSinDatos({ error: 'Sin conexión', fallo: true, onReload: () => { recargas++; } });
+  const aviso = error.type(error.props);
+  descendants(aviso, n => typeof n.props?.onClick === 'function')[0].props.onClick();
+  assert.equal(recargas, 1);
+  assert.match(html(AulaSinDatos, { fallo: false, onReload: nada }), /Estamos abriendo tu aula/);
+  assert.equal(html(AulaSinDatos, { fallo: true, onReload: nada }), '', 'un error sin mensaje no muestra nada');
+  for (const marcadoSinDatos of [html(AulaSinDatos, { error: 'x', fallo: true, onReload: nada }), html(AulaSinDatos, { fallo: false, onReload: nada })])
+    assert.doesNotMatch(marcadoSinDatos, /Secciones del aula/);
+});
+
 test('el aula usa el menú nuevo y el contenido de las pestañas conserva el tema anterior en una isla', () => {
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), true);

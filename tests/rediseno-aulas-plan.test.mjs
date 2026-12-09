@@ -16,7 +16,9 @@ const { activityTypeLabels } = loadTsModule('apps/web/src/features/activity-auth
 function cargar(datos) {
   const stubs = datos === undefined ? undefined : { './use-plan-workspace.ts': { usePlanWorkspace: () => datos } };
   const { PlanRecorrido } = loadTsModule('apps/web/src/features/curriculum/plan/PlanRecorrido.tsx', stubs ? { stubs } : undefined);
-  return props => PlanRecorrido({ canPreviewMaterial, activityTypeLabels, reload: async () => {}, ...props, api: { fileUrl: id => `/archivos/${id}`, ...props.api } });
+  return props => PlanRecorrido({ canPreviewMaterial, activityTypeLabels, reload: async () => {}, ...props,
+    // El mismo cliente en cada dibujo, como en la aplicación: uno nuevo volvería a disparar la lectura.
+    api: props.api.fileUrl ? props.api : Object.assign(props.api, { fileUrl: id => `/archivos/${id}` }) });
 }
 const unidades = () => [
   { id: 'u1', name: 'Seres vivos', topics: [{ id: 'cel', name: 'La célula', status: 'TAUGHT' }, { id: 'nut', name: 'Nutrición', status: 'PENDING' }] },
@@ -258,6 +260,30 @@ test('sin temas: el aula lo dice; una unidad vacía también, y con todo dado el
     assert.match(text(view.tree), /Todavía no hay temas en esta unidad/);
     assert.match(text(view.tree), /Sin temas todavía/);
     assert.doesNotMatch(JSON.stringify(view.tree), /NaN/);
+  } finally { view.close(); }
+});
+
+// Portada de foxmind-3d-flows-plan (5c.3): con el gancho real, el plan sólo lee, y el error de lectura se puede reintentar.
+test('con la lectura real: pide materiales y actividades sólo con GET, abre el archivo protegido y reintenta tras un error', async () => {
+  const calls = []; let falla = true;
+  const api = { fileUrl: (id, preview) => `/protegido/${id}?preview=${preview}`, call: async (path, method) => {
+    calls.push([path, method ?? 'GET']);
+    if (falla) throw new Error('Lectura no disponible');
+    return path.endsWith('/library') ? [
+      { ...material, id: 'visible', title: 'Documento visible', fileId: 'archivo' },
+      { ...material, id: 'no-previsualizable', title: 'Planilla', fileId: 'planilla', previewable: false },
+    ] : { activities: [actividad] };
+  } };
+  const view = hookView(cargar(undefined), { api, room: aula() });
+  try {
+    await view.flush();
+    assert.match(text(descendants(view.tree, n => n.props?.role === 'alert')[0]), /Lectura no disponible/);
+    falla = false;
+    porTexto(view, /^Reintentar materiales y actividades$/).props.onClick(); await view.flush(); await view.flush();
+    assert.deepEqual(calls.map(c => c.join(' ')), ['/aula/library GET', '/aula/activities GET', '/aula/library GET', '/aula/activities GET']);
+    const enlaces = descendants(view.tree, n => n.type === 'a' && /^Abrir material:/.test(n.props['aria-label'] ?? ''));
+    assert.deepEqual(enlaces.map(n => n.props.href), ['/protegido/archivo?preview=true', '/protegido/planilla?preview=false'], 'sin onOpenMaterial, el material es un enlace');
+    assert.ok(boton(view, n => n.props['aria-label'] === 'Abrir actividad: Informe'));
   } finally { view.close(); }
 });
 
