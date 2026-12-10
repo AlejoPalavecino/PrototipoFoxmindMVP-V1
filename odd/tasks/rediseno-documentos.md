@@ -39,8 +39,15 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-documentos-hoja.test.mjs
-- **Acceptance:** Parte 10a. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10a, en `apps/shared-ui/foxmind-pdf.ts`:
+  - la hoja 1 lleva la franja de 17 mm con el color de la materia (pino si no hay), las curvas de nivel en blanco, la marca y el tipo con su número; se retira la banda tricolor y las curvas sobre el papel;
+  - las hojas siguientes muestran el tipo a la izquierda y el título en el color de la materia;
+  - el pie lleva la marca, el título, «FoxMind» y «Hoja n de N»;
+  - un bloque rotulado que entra en una hoja no se parte: pasa entero a la siguiente; uno más largo sigue en la siguiente con su rótulo y «sigue»;
+  - las notas del glosario van en una columna al margen, a la altura del primer bloque que usa el término; el texto de esa sección se angosta;
+  - se conservan el justificado, la sangría y la división silábica;
+  - una traza opcional registra qué se escribió en cada hoja, para las pruebas; no cambia el PDF.
+- **Scope:** ["apps/shared-ui/foxmind-pdf.ts", "tests/rediseno-documentos-hoja.test.mjs", "docs/foxmind-v1-functional-spec.md", "docs/engineering/study/README.md"]
 - **Evidence:** none
 - **Blocker:** none
 

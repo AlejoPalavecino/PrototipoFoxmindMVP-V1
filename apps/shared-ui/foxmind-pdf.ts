@@ -5,7 +5,6 @@ import {
   type FoxMindBlock, type FoxMindDocument, type FoxMindDocumentMeta,
 } from '../../src/core/domain/documents/foxmind-document.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
-import { foxMindTopoPaths } from './foxmind-topo.ts';
 import { spanishHyphenationPoints } from '../../src/core/domain/documents/spanish-hyphenation.ts';
 
 /**
@@ -21,6 +20,9 @@ export type FoxMindPdfAssets = {
   logoPng?: Uint8Array; watermarkPng?: Uint8Array;
 };
 
+/** Lo que se escribió en cada hoja, para las pruebas: no cambia el PDF. */
+export type FoxMindPdfTrace = { page: number; text: string; x: number; y: number };
+
 type FontKey = 'sans' | 'sansHeavy' | 'read' | 'readStrong' | 'readItalic';
 type Style = { font: FontKey; size: number; color: string };
 type Segment = { text: string; style: Style; x: number };
@@ -34,6 +36,15 @@ const contentWidth = pageWidth - left - right;
 const top = 74;
 const bottom = 70;
 
+const bandHeight = 48; // 17 mm, la franja de la maqueta
+const marginColumn = 150; // columna de notas al margen, con su separación
+const noteWidth = 130;
+/** Curvas de nivel de la franja (maqueta, viewBox 400×120): se dibujan en blanco, tenues. */
+const bandTopoPaths = [
+  'M180 130c20-50 70-40 90-70s60-50 140-40', 'M210 130c18-36 60-32 82-58s52-40 118-32', 'M244 130c14-24 46-24 66-44s46-30 100-24',
+  'M282 130c10-14 30-16 46-28s40-20 82-16', 'M324 130c8-8 18-8 30-14s28-10 56-8',
+];
+
 const substitutes: Readonly<Record<string, string>> = { ' ': ' ', ' ': ' ', ' ': ' ', '‑': '-', '→': '->', '←': '<-', '­': '' };
 
 function color(value: string) {
@@ -41,7 +52,7 @@ function color(value: string) {
   return rgb(channels[0]!, channels[1]!, channels[2]!);
 }
 
-export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets): Promise<Uint8Array> {
+export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets, trace?: FoxMindPdfTrace[]): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(document.title);
   pdf.setAuthor('FoxMind');
@@ -138,35 +149,48 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   let page: PDFPage;
   let y = 0; // distancia desde el borde superior
   const pages: PDFPage[] = [];
+  let marginBottom = 0; // hasta dónde llegan las notas al margen en la hoja actual
   function newPage(first: boolean) {
     page = pdf.addPage([pageWidth, pageHeight]);
     pages.push(page);
+    marginBottom = 0;
     if (watermark) {
       const w = 270, h = w * watermark.height / watermark.width;
       for (let at = 160; at < pageHeight - 60; at += h + 120) page.drawImage(watermark, { x: pageWidth - w + 36, y: pageHeight - at - h, width: w, height: h });
     }
+    const kind = meta.kindLabel;
+    const label = meta.serial ? `${kind} · N.º ${meta.serial}` : kind;
     if (first) {
-      page.drawRectangle({ x: 0, y: pageHeight - 8, width: pageWidth * 0.74, height: 8, color: color(subject) });
-      page.drawRectangle({ x: pageWidth * 0.74, y: pageHeight - 8, width: pageWidth * 0.13, height: 8, color: color(foxMindPalette.sun) });
-      page.drawRectangle({ x: pageWidth * 0.87, y: pageHeight - 8, width: pageWidth * 0.13, height: 8, color: color(foxMindPalette.orange) });
+      // Franja de la maqueta con el color de la materia (DO-2): curvas de nivel, marca y tipo.
+      page.drawRectangle({ x: 0, y: pageHeight - bandHeight, width: pageWidth, height: bandHeight, color: color(subject) });
+      const scale = pageWidth / 400;
+      for (const path of bandTopoPaths) page.drawSvgPath(path, { x: 0, y: pageHeight + (60 * scale - bandHeight / 2), scale, borderColor: rgb(1, 1, 1), borderWidth: 1.2, borderOpacity: 0.22 });
+      text('FoxMind', left, bandHeight / 2 + 5, { font: 'sansHeavy', size: 15, color: '#fff4e0' });
+      const style: Style = { font: 'sansHeavy', size: 8.5, color: '#ffffff' };
+      text(label, pageWidth - right - width(label, style), bandHeight / 2 + 3, style);
+    } else {
+      // Hojas siguientes: tipo a la izquierda y título en el color de la materia.
+      const kindStyle: Style = { font: 'sansHeavy', size: 8.5, color: foxMindPalette.muted };
+      const titleStyle: Style = { font: 'sansHeavy', size: 8.5, color: subject };
+      text(label, left, 40, kindStyle);
+      const room = contentWidth - width(label, kindStyle) - 24;
+      const title = fit(document.title, titleStyle, room);
+      text(title, pageWidth - right - width(title, titleStyle), 40, titleStyle);
     }
-    // Encabezado: marca y tipo de documento.
-    let brandX = left;
-    if (logo) { const h = 18, w = h * logo.width / logo.height; page.drawImage(logo, { x: left, y: pageHeight - 38 - h / 2, width: w, height: h }); brandX += w + 6; }
-    text('FoxMind', brandX, 42, { font: 'sansHeavy', size: 11, color: foxMindPalette.lake });
-    const kind = meta.kindLabel.toLocaleUpperCase('es');
-    const serial = meta.serial ? ` · ${meta.serial.toLocaleUpperCase('es')}` : '';
-    const kindStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.orangeInk };
-    const serialStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.faint };
-    const total = spaced(kind, kindStyle) + spaced(serial, serialStyle);
-    text(kind, pageWidth - right - total, 42, kindStyle, 0.7);
-    if (serial) text(serial, pageWidth - right - spaced(serial, serialStyle), 42, serialStyle, 0.7);
-    y = first ? 64 : top;
+    y = first ? bandHeight + 22 : top;
+  }
+  /** Recorta con puntos suspensivos lo que no entra en `room`. */
+  function fit(value: string, style: Style, room: number) {
+    if (width(value, style) <= room) return value;
+    let cut = value;
+    while (cut.length > 1 && width(cut + '…', style) > room) cut = cut.slice(0, -1);
+    return cut.trimEnd() + '…';
   }
   const spaced = (value: string, style: Style, spacing = 0.7) => width(value, style) + Math.max(0, [...value].length - 1) * spacing;
   function text(value: string, x: number, baseline: number, style: Style, characterSpacing = 0) {
     const content = clean(value, style.font);
     if (!content) return;
+    trace?.push({ page: pages.indexOf(page) + 1, text: content, x, y: baseline });
     if (!characterSpacing) { page.drawText(content, { x, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) }); return; }
     let at = x;
     for (const char of content) {
@@ -206,11 +230,6 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
 
   // ---- Cabecera del documento.
   newPage(true);
-  // Curvas de nivel del color de la materia.
-  // Se desvanecen hacia la izquierda, antes del texto: las curvas exteriores van más tenues.
-  foxMindTopoPaths.forEach((path, index) => {
-    page!.drawSvgPath(path, { x: pageWidth - 330, y: pageHeight + 10, scale: 0.78, borderColor: color(subject), borderWidth: 0.9, borderOpacity: 0.2 - index * 0.022 });
-  });
   if (meta.trail.length) {
     let x = left;
     meta.trail.forEach((step, index) => {
@@ -276,6 +295,26 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   }
 
   // ---- Secciones.
+  /** Ancho del texto: se angosta en las secciones con notas, que van al margen. */
+  let columnWidth = contentWidth;
+  const blockText = (block: FoxMindBlock) => block.type === 'list' ? block.items.join(' ') : block.type === 'check' ? `${block.question} ${block.answer}`
+    : block.type === 'definition' ? `${block.term} ${block.text}` : block.text;
+  /** Dibuja las notas en la columna del margen, a la altura del bloque que usa el término. */
+  function placeNotes(notes: readonly FoxMindDocument['sections'][number]['notes'][number][]) {
+    const x = pageWidth - right - noteWidth;
+    const resume = y;
+    for (const note of notes) {
+      const laid = layout([...uniform(`${note.term}  `, ink('sansHeavy', 8.5)),
+        ...tokens(note.text, ink('sans', 8.5, foxMindPalette.muted), ink('sansHeavy', 8.5, foxMindPalette.muted), ink('sans', 8.5, foxMindPalette.muted))], noteWidth - 9, { leading: 1.45, hyphenate: false });
+      const height = laid.lines.reduce((sum, line) => sum + line.height, 0);
+      const at = Math.max(top, Math.min(Math.max(resume, marginBottom + 8), pageHeight - bottom - height));
+      page!.drawRectangle({ x, y: pageHeight - at - height, width: 1.6, height, color: color(foxMindPalette.trail) });
+      y = at;
+      drawLines(laid, x + 9, noteWidth - 9);
+      marginBottom = at + height;
+    }
+    y = resume;
+  }
   document.sections.forEach((section, index) => {
     if (section.heading) {
       const headingLaid = layout(uniform(section.heading, ink('sansHeavy', 15)), contentWidth - 30, { leading: 1.25, hyphenate: false });
@@ -285,49 +324,55 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
       drawLines(headingLaid, left + 26, contentWidth - 26);
       y += 8;
     }
+    // Cada nota va junto al primer bloque que usa su término; si ninguno lo usa, junto al primero.
+    columnWidth = section.notes.length ? contentWidth - marginColumn : contentWidth;
+    const anchored = new Map<number, typeof section.notes>();
     for (const note of section.notes) {
-      const laid = layout([...uniform(`${note.term}  `, ink('sansHeavy', 8.5)),
-        ...tokens(note.text, ink('sans', 8.5, foxMindPalette.muted), ink('sansHeavy', 8.5, foxMindPalette.muted), ink('sans', 8.5, foxMindPalette.muted))], 190, { leading: 1.45, hyphenate: false });
-      const height = laid.lines.reduce((sum, line) => sum + line.height, 0);
-      ensure(height + 6);
-      const x = pageWidth - right - 200;
-      page!.drawRectangle({ x, y: pageHeight - y - height, width: 1.6, height, color: color(foxMindPalette.trail) });
-      drawLines(laid, x + 9, 190);
-      y += 6;
+      const found = section.blocks.findIndex(block => blockText(block).toLocaleLowerCase('es').includes(note.term.toLocaleLowerCase('es')));
+      const at = Math.max(0, found);
+      anchored.set(at, [...(anchored.get(at) ?? []), note]);
     }
     let previous: FoxMindBlock['type'] | 'start' = 'start';
-    for (const block of section.blocks) {
+    section.blocks.forEach((block, blockIndex) => {
+      const notes = anchored.get(blockIndex) ?? [];
       if (block.type === 'paragraph') {
         block.text.split(/\n{2,}/u).forEach((part, at) => {
           const indent = previous === 'paragraph' || at > 0 ? 16 : 0;
-          const laid = layout(tokens(part, body, term, italic), contentWidth, { indent, leading: 1.62 });
+          const laid = layout(tokens(part, body, term, italic), columnWidth, { indent, leading: 1.62 });
           ensure(laid.lines[0]!.height * Math.min(2, laid.lines.length));
+          if (!at) placeNotes(notes);
           // La sangría vive en la posición del primer segmento.
-          drawLines(laid, left, contentWidth, { justify: true });
+          drawLines(laid, left, columnWidth, { justify: true });
           y += 2;
         });
       } else if (block.type === 'list') {
         y += 4;
         block.items.forEach((item, at) => {
-          const laid = layout(tokens(item, body, term, italic), contentWidth - 22, { leading: 1.55 });
+          const laid = layout(tokens(item, body, term, italic), columnWidth - 22, { leading: 1.55 });
           ensure(laid.lines[0]!.height);
+          if (!at) placeNotes(notes);
           const marker = block.ordered ? `${at + 1}.` : '•';
           text(marker, left + 4, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 10, color: foxMindPalette.orange });
-          drawLines(laid, left + 22, contentWidth - 22);
+          drawLines(laid, left + 22, columnWidth - 22);
           y += 2;
         });
         y += 4;
       } else {
-        drawBlock(block);
+        drawBlock(block, () => placeNotes(notes));
       }
       previous = block.type;
-    }
+    });
+    // El texto que sigue a la sección no se cruza con sus notas.
+    if (section.notes.length && marginBottom > y && pages.at(-1) === page) y = marginBottom + 6;
+    columnWidth = contentWidth;
   });
 
-  function drawBlock(block: Exclude<FoxMindBlock, { type: 'paragraph' | 'list' }>) {
+  /** Un bloque rotulado no se parte entre hojas; si es más largo que una hoja, sigue en la siguiente con «sigue» (DO-4). */
+  function drawBlock(block: Exclude<FoxMindBlock, { type: 'paragraph' | 'list' }>, anchor: () => void = () => {}) {
     const style = foxMindBlockStyles[block.type];
     const pad = 11;
-    const inner = contentWidth - pad * 2 - 4;
+    const blockWidth = columnWidth;
+    const inner = blockWidth - pad * 2 - 4;
     const labelText = (block.type === 'definition' ? `${foxMindBlockLabels.definition} · ${block.term}` : foxMindBlockLabels[block.type]).toLocaleUpperCase('es');
     const blockBody: Style = { font: 'read', size: 10, color: foxMindPalette.ink };
     const blockTerm: Style = { font: 'sansHeavy', size: 10, color: style.accent };
@@ -342,13 +387,13 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     const textHeight = parts.reduce((sum, part) => sum + part.lines.reduce((acc, line) => acc + line.height, 0), 0);
     const total = pad + labelHeight + textHeight + pad - 4;
     y += 6;
-    ensure(Math.min(total, 120));
     const firstLine = parts[0]?.lines[0]?.height ?? 0;
-    ensure(pad + labelHeight + firstLine);
+    ensure(total <= pageHeight - top - bottom ? total : pad + labelHeight + firstLine);
+    anchor();
     const drawBackground = (from: number, to: number) => {
       const height = to - from;
       if (height <= 0) return;
-      page!.drawRectangle({ x: left, y: pageHeight - to, width: contentWidth, height, color: color(style.fill),
+      page!.drawRectangle({ x: left, y: pageHeight - to, width: blockWidth, height, color: color(style.fill),
         borderColor: style.border ? color(style.border) : undefined, borderWidth: style.border ? 0.6 : 0 });
       if (!style.border) page!.drawRectangle({ x: left, y: pageHeight - to, width: 3, height, color: color(style.accent) });
     };
@@ -357,18 +402,17 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     let cursor = y, segmentStart = y;
     cursor += pad + labelHeight;
     for (const part of parts) for (const line of part.lines) {
-      if (cursor + line.height > pageHeight - bottom) { segments.push([segmentStart, cursor]); cursor = top; segmentStart = top; }
+      if (cursor + line.height > pageHeight - bottom) { segments.push([segmentStart, cursor]); cursor = top + pad + labelHeight; segmentStart = top; }
       cursor += line.height;
     }
     cursor += pad - 4;
     segments.push([segmentStart, cursor]);
     let next = 0;
     const paint = () => { const segment = segments[next++]; if (segment) drawBackground(segment[0], segment[1]); };
+    const label = (value: string) => { y += pad; text(value, left + pad + 4, y + 8, { font: 'sansHeavy', size: 7.5, color: style.accent }, 0.8); y += labelHeight; };
     paint();
-    y += pad;
-    text(labelText, left + pad + 4, y + 8, { font: 'sansHeavy', size: 7.5, color: style.accent }, 0.8);
-    y += labelHeight;
-    for (const part of parts) drawLines(part, left + pad + 4, inner, { onPageBreak: paint });
+    label(labelText);
+    for (const part of parts) drawLines(part, left + pad + 4, inner, { onPageBreak: () => { paint(); label(`${labelText} · SIGUE`); } });
     y = segments.at(-1)![1];
     y += 8;
   }
@@ -409,17 +453,22 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     });
   }
 
-  // ---- Pie con número de página.
-  const topic = meta.trail.at(-1) ?? document.title;
+  // ---- Pie de la maqueta: marca, título, FoxMind y «Hoja n de N».
   pages.forEach((sheet, index) => {
     page = sheet;
+    const baseline = pageHeight - bottom + 41;
     sheet.drawLine({ start: { x: left, y: bottom - 22 }, end: { x: pageWidth - right, y: bottom - 22 }, thickness: 0.6, color: color(foxMindPalette.line) });
     let x = left;
     if (logo) { const h = 13, w = h * logo.width / logo.height; sheet.drawImage(logo, { x, y: bottom - 44, width: w, height: h }); x += w + 7; }
-    text(topic, x, pageHeight - bottom + 41, { font: 'sansHeavy', size: 8, color: foxMindPalette.muted });
-    const label = `Página ${index + 1} de ${pages.length}`;
-    const style: Style = { font: 'sans', size: 8, color: foxMindPalette.muted };
-    text(label, pageWidth - right - width(label, style), pageHeight - bottom + 41, style);
+    const counter = `Hoja ${index + 1} de ${pages.length}`;
+    const counterStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.ink };
+    const brandStyle: Style = { font: 'sans', size: 8, color: foxMindPalette.muted };
+    const counterX = pageWidth - right - width(counter, counterStyle);
+    const brandX = counterX - 14 - width('FoxMind', brandStyle);
+    const titleStyle: Style = { font: 'sansHeavy', size: 8, color: foxMindPalette.ink };
+    text(fit(document.title, titleStyle, brandX - 14 - x), x, baseline, titleStyle);
+    text('FoxMind', brandX, baseline, brandStyle);
+    text(counter, counterX, baseline, counterStyle);
   });
   return pdf.save();
 }

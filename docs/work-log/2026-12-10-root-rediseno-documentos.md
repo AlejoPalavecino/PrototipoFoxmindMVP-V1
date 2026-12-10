@@ -31,3 +31,29 @@ Rama `claude/rediseno-documentos-registro`, apilada sobre la 9g. Sin código.
 ### Primer paso pendiente
 
 Parte 10a (TASK-001): la hoja FoxMind de la maqueta.
+
+## Parte 10a · La hoja FoxMind de la maqueta
+
+Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
+
+### Qué se hizo
+
+- **Franja (DO-2):** la hoja 1 abre con la franja de 17 mm de la maqueta, con el color de la materia (pino si no hay). Lleva las curvas de nivel en blanco, la marca y el tipo con su número. Se retiran la banda tricolor de 8 pt, el logo repetido en cada hoja y las curvas de color sobre el papel (`foxmind-topo.ts`, que ya no usa nadie).
+- **Hojas siguientes:** el tipo a la izquierda y el título en el color de la materia, como `hoja-cab2`.
+- **Pie:** la marca, el título, «FoxMind» y «Hoja n de N».
+- **Bloques sin partir (DO-4):** un bloque rotulado que entra en una hoja pasa entero a la siguiente. Uno más largo que una hoja sigue en la siguiente, con su rótulo y «sigue». El modelo limita cada bloque a 2400 caracteres, así que esto sólo pasa con Markdown guardado.
+- **Notas al margen (DO-4):** van en una columna de 130 pt, a la altura del primer bloque que usa el término, o del primero de la sección. El texto de esa sección se angosta para no invadirla.
+- **Se conservan** el justificado, la sangría y la división silábica (D7).
+- **Traza:** `createFoxMindPdf` acepta una lista opcional donde registra cada texto con su hoja y su posición. Sirve a las pruebas, porque el texto del PDF va con tipografías en subconjunto y no se puede leer de vuelta.
+- **Especificación y guía de Estudio:** la hoja nueva.
+
+### Pruebas
+
+- `tests/rediseno-documentos-hoja.test.mjs`, nueva, con 5 pruebas:
+  - la franja, la cabecera de las hojas siguientes y el pie;
+  - un bloque que pasa entero a la hoja siguiente;
+  - un bloque más largo que una hoja, con «sigue»;
+  - las notas al margen;
+  - el color de la materia y el justificado.
+- `tests/foxmind-document.test.mjs` sigue pasando sin cambios.
+- Revisión visual: se compuso un documento de prueba de tres hojas y se miró como imagen.
