@@ -204,3 +204,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
   - `study-workbench-ui` y `frontend-study-cases` pasan a leer la ventana.
   - `descendants` recorre también el `pie` de `TarjetaResultado`.
 
+### Resultados
+
+- `tests/rediseno-estudio-practica.test.mjs` (4), `study-workbench-ui`, `frontend-study-cases`, `frontend-study-workspace-views`, `study-exact-generation-ui`, `rediseno-foundation` y `complexity-guard`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre d62f72e: 3741 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa. Web `tsc --noEmit` sin errores. Pasa `check-documentation`. `study-workspace.tsx` baja a 678 líneas en la línea base de tamaño.
+- **Revisión visual de las dos tarjetas a 1280 y 390 px:** se leen bien y el informe pasa a una columna en el teléfono. Los íconos no cargan en la captura estática, que abre el sprite desde un archivo local.
+- **Lo que queda sin revisar:** la ventana de la práctica no se revisó en el navegador con la aplicación levantada. Dentro de la ventana se dibuja la misma vista que antes iba al costado.
+- **Ajuste:** `rediseno-foundation` rechazó un selector de la capa nueva sobre una clase anterior. La ventana usa su propia clase, `fmr-practica-ventana`.
