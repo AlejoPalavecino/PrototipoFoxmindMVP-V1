@@ -181,3 +181,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - El redactor queda siempre como `RedactorChat`; el panel acoplado (`StudyToolDock`) y el modo herramienta del redactor anterior quedan sin uso hasta su retiro en 11n.
 - Revisión visual a 1280 y 390 px: en el celular, la ventana se salía de la pantalla porque la columna de `.fmr-capa-caja` tomaba el ancho mínimo del contenido. Se fija `grid-template-columns: minmax(0, 1fr)` en el diálogo común.
 - Pruebas: `rediseno-estudio-herramientas` (5) nueva; `study-tool-drafts-ui`, `study-exact-generation-ui` y `study-workbench-ui` pasan a leer la ventana en lugar del panel.
+
+### Resultados
+
+- `tests/rediseno-estudio-herramientas.test.mjs` (5), `study-tool-drafts-ui`, `study-exact-generation-ui` y `study-workbench-ui`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre b077a95: 3737 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa. Web `tsc --noEmit` sin errores. Pasan `check-documentation` y `complexity-guard`.
+- Revisión visual a 1280 y 390 px. A 390 px la ventana se desbordaba; se corrigió con la columna mínima de `.fmr-capa-caja`.

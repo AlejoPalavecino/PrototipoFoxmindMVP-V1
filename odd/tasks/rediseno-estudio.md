@@ -117,14 +117,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-009 — Herramientas en ventana
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-008
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-estudio-herramientas.test.mjs
 - **Acceptance:** Parte 11i. Las herramientas (menos «Organizar mi repaso», que conserva su planificador) se abren en `VentanaHerramienta` con los campos de la maqueta: tema, «Cómo te lo explico» (ES-9), tipo de esquema, imagen con tema opcional y único, y en las prácticas, cantidad, corrección (no en el simulacro), dificultad y tipos. Empiezan con lo último elegido o con el pedido que se vuelve a preparar, salen como el `GENERATE` de siempre, no envían sin materiales (ES-6) ni practican sin temas (ES-8), y el borrador queda si el pedido falla. Sin cambios de contrato.
 - **Scope:** ["apps/web/src/features/study/tools/study-tool-window.tsx", "apps/web/src/features/study/ui/study-workspace.tsx", "apps/web/src/features/study/model/study-practice-options.ts", "apps/shared-ui/rediseno/componentes.css", "tests/rediseno-estudio-herramientas.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast", "result": "3737 pasan, 0 fallan", "candidate": "sha256:3c915fb09ee17ac61cc9cf6e5b438b3d80a8b1f9c07ec7e423d202bb66e125b1"}
 - **Blocker:** none
 
 ### TASK-010 — Práctica en ventana e informe en el chat
