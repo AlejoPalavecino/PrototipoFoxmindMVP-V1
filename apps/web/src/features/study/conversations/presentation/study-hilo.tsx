@@ -7,8 +7,7 @@ import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice, StudyConvers
 import type { StudyGenerationPresentation, StudyChatPresentation } from '../../workspace/study-chat-presentation';
 import { studySuggestedTopic, studyTopicMap } from '../../../../../../../src/core/domain/study/topic-map.ts';
 import type { StudyRecoveryStep } from '../../workspace/study-struggles.tsx';
-import { gruposEstudio, SugerenciaEstudio } from '../../workspace/study-carpeta';
-import type { StudyWelcomeSuggestion } from './study-chat-welcome';
+import { gruposEstudio, SugerenciaEstudio, type StudyWelcomeSuggestion } from '../../workspace/study-carpeta';
 import { StudyMessageList } from './study-message-list';
 import type { NombresFuentes } from './study-turn-actions';
 import { StudyChatProgress } from './study-chat-progress';

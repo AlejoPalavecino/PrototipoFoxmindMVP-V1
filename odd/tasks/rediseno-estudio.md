@@ -177,7 +177,7 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** tests/rediseno-estudio-retiro.test.mjs
-- **Acceptance:** Parte 11n. Se retiran el dock, el riel, los paneles de historial y creaciones y las opciones anteriores, con sus hojas y pruebas.
-- **Scope:** []
+- **Acceptance:** Parte 11n. Se retiran el dock, el panel de herramientas, la conversación y el redactor anteriores, los paneles de historial y creaciones, la bienvenida anterior y el riel plegado, con sus estilos y pruebas. Se conservan `StudyRail` (panel de temas) y `StudyFolderOptions` (archivar, reactivar y eliminar, ES-7), que siguen en uso.
+- **Scope:** ["apps/web/src/features/study/tools/study-tool-dock.tsx", "apps/web/src/features/study/tools/study-tools-panel.tsx", "apps/web/src/features/study/conversations/presentation/study-conversation.tsx", "apps/web/src/features/study/conversations/presentation/study-chat-composer.tsx", "apps/web/src/features/study/conversations/presentation/study-history-panel.tsx", "apps/web/src/features/study/conversations/presentation/study-chat-welcome.tsx", "apps/web/src/features/study/creations/presentation/study-creations-panel.tsx", "apps/web/src/features/study/workspace/study-rail.tsx", "apps/web/src/features/study/workspace/study-carpeta.tsx", "apps/web/src/features/study/conversations/presentation/study-hilo.tsx", "apps/web/src/features/study/styles/expedition-desk.css", "apps/web/src/features/study/styles/expedition-practice.css", "apps/web/src/features/study/styles/parity-study-exact.css", "apps/web/src/application/shell/styles/parity-ai-fidelity.css", "tests/rediseno-estudio-retiro.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none

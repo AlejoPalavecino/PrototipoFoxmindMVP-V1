@@ -132,16 +132,16 @@ test('F2: el repaso prioriza lo que cuesta y Foxy sugiere por dónde seguir (D2)
   assert.equal(studySuggestedTopic(studyTopicMap(plan, [], now)), undefined, 'sin evidencia no sugiere nada');
 
   const { loadTsModule } = await import('./helpers/load-ts-module.mjs');
-  const { descendants } = await import('./agenda-ui-helpers.test.mjs');
   const { renderToStaticMarkup } = await import('react-dom/server');
-  const { StudyChatWelcome } = loadTsModule('apps/web/src/features/study/conversations/presentation/study-chat-welcome.tsx');
-  const tree = StudyChatWelcome({ disabled: false, onTool() {}, suggestion: { topicTitle: 'Color', state: 'STRUGGLING', onAccept() {} } });
-  const [card] = descendants(tree, node => node.type?.name === 'Suggestion');
-  const html = renderToStaticMarkup(card);
+  const { createElement } = await import('react');
+  // 11g: la sugerencia vive en la bienvenida del chat común (SugerenciaEstudio); 11n retiró la bienvenida anterior.
+  const { SugerenciaEstudio } = loadTsModule('apps/web/src/features/study/workspace/study-carpeta.tsx');
+  const { sugerenciaCarpeta } = loadTsModule('apps/web/src/features/study/conversations/presentation/study-hilo.tsx');
+  const sugerencia = (topicTitle, state) => renderToStaticMarkup(createElement(SugerenciaEstudio, { sugerencia: { topicTitle, state, onAccept() {} }, deshabilitado: false }));
+  const html = sugerencia('Color', 'STRUGGLING');
   assert.match(html, /La última vez te costó Color\. ¿Arrancamos por ahí\?/);
   assert.match(html, /Ahora no/);
-  assert.doesNotMatch(html, /nota|%|\d+ de \d+/u, 'nunca aparece como nota');
-  const review = renderToStaticMarkup(StudyChatWelcome({ disabled: false, onTool() {}, suggestion: { topicTitle: 'Lente', state: 'TO_REVIEW', onAccept() {} } }));
-  assert.match(review, /Hace un tiempo que no repasás Lente/);
-  assert.doesNotMatch(renderToStaticMarkup(StudyChatWelcome({ disabled: false, onTool() {} })), /study-welcome-suggestion/);
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ''), /nota|%|\d+ de \d+/u, 'nunca aparece como nota');
+  assert.match(sugerencia('Lente', 'TO_REVIEW'), /Hace un tiempo que no repasás Lente/);
+  assert.equal(sugerenciaCarpeta({ practices: [], folder: { units: [{ topics: [{ id: 'color', title: 'Color' }] }] } }, () => {}), undefined, 'sin evidencia no hay sugerencia');
 });

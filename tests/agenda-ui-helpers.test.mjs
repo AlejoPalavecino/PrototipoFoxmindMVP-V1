@@ -73,9 +73,9 @@ export function descendants(node, predicate) {
   // Expand shared, stateless presentation just as the DOM renderer does.
   if ([
     'AgendaToolbar',
-    'StudyToolsPanel', 'StudyMaterialAlert', 'StudyCreationsPanel', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
-    'StudyHistoryPanel', 'StudyConversation', 'StudyChatWelcome', 'StudyMessageList',
-    'StudyChatProgress', 'StudyChatComposer', 'StudySourcesDialog', 'StudyRenameDialog',
+    'StudyMaterialAlert', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
+    'StudyMessageList',
+    'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);

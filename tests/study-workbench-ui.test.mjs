@@ -170,12 +170,6 @@ test('la colección vacía ofrece Crear carpeta y los temas del diálogo tienen 
   creates[0].props.onClick();
   assert.equal(created,1);
  }finally{view.close();}
- const {StudyChatComposer}=componentWithPorts('apps/web/src/features/study/conversations/presentation/study-chat-composer.tsx',{});
- const dropped=[];
- const composer=StudyChatComposer({text:'',pending:null,busy:false,active:true,generationBlocked:false,attachmentsBusy:false,sourceCount:1,folderName:'F',topics:units[0].topics.slice(0,2),onDropTopic:id=>dropped.push(id),onText(){},onSend:async()=>{},onLibrary(){},onAttach:async()=>{}});
- const chips=descendants(composer,node=>node.type==='button'&&String(node.props['aria-label']).startsWith('Quitar '));
- assert.deepEqual(chips.map(node=>node.props['aria-label']),['Quitar Exposición','Quitar Contraste']);
- chips[1].props.onClick();assert.deepEqual(dropped,['t2']);
 });
 
 test('la colección muestra el avance real, si se comparte y la última actividad de cada carpeta (11d)',async()=>{

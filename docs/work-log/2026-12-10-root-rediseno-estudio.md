@@ -273,3 +273,24 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `npm run lint:boundaries` pasa. Compilación de la API sin errores. Web `tsc --noEmit` sin errores. Pasa `check-documentation`.
 - **Fallo en el camino:** expandir `AccionesMensaje` en el ayudante `descendants` rompió `rediseno-foxy-resultado`, que lo busca por sus props. Se quitó de la lista.
 - **Límite:** si el aviso se descarta porque llegan más de tres, el `DELETE` sale recién al salir de Mi estudio.
+
+## Parte 11n · Retiro de lo anterior
+
+- Rama `claude/rediseno-estudio-retiro`, sobre la 11m. Sin cambios de contrato ni de comportamiento.
+- **Se borraron** siete archivos que la aplicación ya no importaba desde 11g a 11m:
+  - `study-tool-dock.tsx` y `study-tools-panel.tsx`;
+  - `study-conversation.tsx` y `study-chat-composer.tsx`;
+  - `study-history-panel.tsx` y `study-creations-panel.tsx`;
+  - `study-chat-welcome.tsx`.
+
+  También se borró `StudyRailMini` de `study-rail.tsx`. El tipo de la sugerencia de D2 pasó a `study-carpeta.tsx`.
+- **Se conservan** `StudyRail`, que arma el panel de temas, y `StudyFolderOptions`, que lleva archivar, reactivar y eliminar (ES-7). Las dos siguen en uso.
+- **Estilos:** se quitaron o recortaron 118 reglas con clases que sólo usaban esos componentes, en `expedition-desk.css`, `expedition-practice.css`, `parity-study-exact.css` y `parity-ai-fidelity.css`.
+  - Una regla con varios selectores conserva los que siguen vivos.
+  - `study.module.css` queda como está, con reglas del chat anterior (`.chat`, `.composer`, `.messages`). Mezcla reglas compactas, `studySurface` la exporta, y podarla pide revisarla aparte.
+- **Pruebas:** `rediseno-estudio-retiro` (3) es nueva.
+  - Se quitaron las pruebas de los componentes retirados: el redactor, la conversación, el dock, los paneles y los chips de temas del redactor.
+  - Lo vigente ya estaba cubierto en las pruebas de la ventana (11i) y de la tarjeta de práctica (11j).
+  - La prueba de la sugerencia de D2 pasó a `SugerenciaEstudio`.
+  - En `expedition-desk`, el mínimo de reglas de la hoja bajó de 40 a 25 por el retiro.
+

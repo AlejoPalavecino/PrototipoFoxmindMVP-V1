@@ -3,7 +3,6 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { IconKey } from '../../../../../shared-ui/foxmind-assets';
 import { Boton, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
 import { availableStudyTools, studyToolGroups } from '../tools/study-tool-catalog.ts';
-import type { StudyWelcomeSuggestion } from '../conversations/presentation/study-chat-welcome';
 
 // La carpeta con el chat común (corte 11, parte 11g, odd/tasks/rediseno-estudio.md), tomada de design/foxmind-rediseno/js/estudio.js.
 
@@ -44,6 +43,9 @@ export function BotonTemas({ practicados, total, deshabilitado, onAbrir }: { pra
     <FoxmindIcon name="list-checks" /><span>Temas</span>{total > 0 && <b className="fmr-estudio-av" aria-hidden="true">{`${practicados}/${total}`}</b>}
   </Boton>;
 }
+
+/** D2: la sugerencia de Foxy al abrir la carpeta: el tema, si cuesta o conviene repasarlo, y qué hacer al aceptarla. */
+export type StudyWelcomeSuggestion = { topicTitle: string; state: 'STRUGGLING' | 'TO_REVIEW'; onAccept: () => void };
 
 /** D2: la sugerencia de Foxy al abrir la carpeta. Se puede ignorar y nunca muestra una nota. */
 export function SugerenciaEstudio({ sugerencia, deshabilitado }: { sugerencia: StudyWelcomeSuggestion; deshabilitado: boolean }) {

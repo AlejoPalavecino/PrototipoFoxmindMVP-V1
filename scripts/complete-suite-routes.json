@@ -330,6 +330,7 @@
       "tests/rediseno-estudio-fuentes.test.mjs",
       "tests/rediseno-estudio-guardar-apunte.test.mjs",
       "tests/rediseno-estudio-acciones.test.mjs",
+      "tests/rediseno-estudio-retiro.test.mjs",
       "tests/brand-clay-states-covers.test.mjs",
       "tests/brujula-agenda-account-complete.test.mjs",
       "tests/brujula-auth-parity.test.mjs",

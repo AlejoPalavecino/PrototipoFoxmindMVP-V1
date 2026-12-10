@@ -72,8 +72,6 @@
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-achieved { border-color: #a9d6c4; background: var(--xp-pine-soft); }
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-partial { border-color: #f1dc9b; background: #fff8e1; }
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-evaluation.is-review { border-color: #ecd2ad; background: #fdf3e6; }
-#foxmind-product#foxmind-product.fm3d-theme .study-tool-field-note { margin: 0; font-weight: 700; color: var(--xp-muted, #4d6170); }
-#foxmind-product#foxmind-product.fm3d-theme .study-tool-field small { display: block; margin-top: 4px; font-weight: 600; }
 /* F1: informe de la práctica. */
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-report { display: grid; gap: 10px; margin-top: 18px; padding: 16px 18px; border: 1px solid #d3dee6; border-radius: 18px; background: #fff; font-family: var(--xp-font); }
 #foxmind-product#foxmind-product.fm3d-theme .study-practice-report h3 { margin: 0; color: var(--xp-ink); font: 900 17px/1.25 var(--xp-font); }
