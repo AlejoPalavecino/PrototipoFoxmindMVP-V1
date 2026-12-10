@@ -417,6 +417,13 @@ Rama `claude/rediseno-foxy-resultado`, apilada sobre la 9e. Primera mitad de TAS
   - el hilo de Foxy y «Otra versión».
 - Ajustes intencionales: `foxy-workbench` y `foxy-workspace.test` buscan la tarjeta nueva y comprueban que mostrarla no crea el recurso.
 
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3662 pruebas, ninguna falla.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- Fallo en el camino: la primera versión no mostraba las fuentes numeradas con su extracto, que pide REQ-005. Se sumaron antes de publicar.
+
 ### Primer paso pendiente
 
 Parte 9f.2: sumar el plan a la agenda (FX-8).
