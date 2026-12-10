@@ -43,7 +43,8 @@ export function studyPracticeSheet(practice: StudyPractice, topics: readonly Top
     } else if (!choice(question) && question.criteria?.length) answers.push(`**${index + 1}.** Para revisar: ${question.criteria.join('; ')}.`);
   });
   const sections: FoxMindSheetSection[] = [{ heading: 'Preguntas', notes: [], blocks }];
-  if (answers.length) sections.push({ heading: 'Respuestas', breakBefore: true, notes: [], blocks: [answers.length > 1 ? { type: 'list', ordered: false, items: answers } : { type: 'paragraph', text: answers[0]! }] });
+  const answerBlock: FoxMindSheetBlock = answers.length > 1 ? { type: 'list', ordered: false, items: answers } : { type: 'paragraph', text: answers[0] ?? '' };
+  if (answers.length) sections.push({ heading: 'Respuestas', breakBefore: true, notes: [], blocks: [answerBlock] });
   const topicNames = topics.filter(topic => practice.questions.some(question => question.topicId === topic.id)).map(topic => topic.title);
   return { ...base(practice.title ?? 'Práctica personal'), ...(topicNames.length ? { dek: `Temas: ${topicNames.join(', ')}.` } : {}), sections,
     facts: [['Preguntas', String(practice.questions.length)], ['Respuestas', answers.length ? 'Al final, aparte' : 'Al corregir en FoxMind']] };
