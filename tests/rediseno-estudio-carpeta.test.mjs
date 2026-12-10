@@ -110,8 +110,6 @@ test('el redactor es el del chat común, con el saldo, las fuentes y adjuntar', 
 });
 
 test('la ruta entra al menú del rediseño, el saldo llega del menú y los estilos son de la capa', () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/carpetas-de-estudio/[id]'), true);
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.match(screen, /function CarpetaConSaldo[\s\S]*useSaldoCompartido\(\)/u);
   assert.match(screen, /compartida=\{collection\.items\.find\(item => item\.id === id\)\?\.progressShared === true\}/u);

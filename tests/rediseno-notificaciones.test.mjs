@@ -103,8 +103,6 @@ test('páginas, vacíos, error y contenido que ya no está (NO-1)', () => {
 });
 
 test('la pantalla y la revisión usan sólo el rediseño, sin el tema anterior ni la capa propia', () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/notificaciones'), true);
   const pantalla = fs.readFileSync('apps/web/src/screens/notifications-screen.tsx', 'utf8');
   assert.doesNotMatch(pantalla, /foxmind-product|fm3d-theme|p5-app|Notice/);
   assert.match(pantalla, /ArmazonRediseno/);

@@ -9,7 +9,6 @@ import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx');
 const modelo = loadTsModule('apps/web/src/features/agenda/rediseno/modelo.ts');
 const { AgendaClientError } = loadTsModule('apps/web/src/features/agenda/api/api.ts');
-const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
 
 const HOY = Date.parse('2026-12-10T12:00:00.000Z');
 const fechas = { createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', revision: '1' };
@@ -46,7 +45,6 @@ function montar(props = {}, { items = [ocurrencia, temprano, repaso, cierre], op
 }
 
 test('la pantalla vive en el armazón del rediseño y conserva su descripción', () => {
-  assert.equal(usaRediseno('/agenda'), true);
   const pantalla = readFileSync('apps/web/src/screens/agenda-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno[^>]*actual="\/agenda"[^>]*principalId="agenda"/);
   assert.match(pantalla, /<AgendaRediseno/);

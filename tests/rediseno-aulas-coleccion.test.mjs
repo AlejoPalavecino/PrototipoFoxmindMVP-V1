@@ -139,9 +139,6 @@ test('invitaciones: cada una en una tarjeta con vencimiento, «Ahora no» y «Su
 });
 
 test('Mis aulas usa el rediseño, también en el asistente (5h)', () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/mis-aulas'), true);
-  assert.equal(usaRediseno('/aulas/[id]/[[...seccion]]'), true, 'el aula entra al menú nuevo en la 5c.1 (rediseno-aulas-cabecera)');
   const app = fs.readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx', 'utf8');
   assert.match(app, /ColeccionRediseno/);
   assert.doesNotMatch(app, /id="foxmind-product"/, 'el asistente ya no usa el tema anterior (rediseno-aulas-asistente)');

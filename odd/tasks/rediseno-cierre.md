@@ -13,7 +13,9 @@ Corte 16 del [mapa de migración](../../docs/verification/rediseno-migracion-map
 - **REQ-001:** Una sola rama con todo el rediseño (16.0):
   - une la cadena de los cortes 8 a 11 (`claude/rediseno-estudio-retiro`) con la de los cortes 12 a 15 (`claude/rediseno-tope-ia`), que salieron del 7e;
   - no agrega comportamiento: sólo resuelve los conflictos de la unión.
-- **REQ-002:** Un solo armazón: toda página usa el rediseño y deja de existir la lista de rutas migradas (16a).
+- **REQ-002:** Un solo armazón: toda página usa el rediseño y deja de existir la lista de rutas migradas (16a):
+  - `ApplicationShell` envuelve toda página en `.fmr`, también las de error, y se retira `rediseno-routes.ts`;
+  - las islas del tema anterior que montan las propias pantallas (el espacio de Foxy, la carpeta de Mi estudio, avisos y diálogos de Inicio) no cambian.
 - **REQ-003:** Se retira lo que ninguna pantalla usa: componentes del menú anterior, hojas y reglas de las capas Brújula, Paridad, Expedición y 3D, sus variables, la tipografía Fredoka y las imágenes `*-reference`, con las pruebas que leían esas piezas (16b en adelante):
   - cada retiro se apoya en una búsqueda que no encuentra consumidores;
   - se conserva `public/brujula/` (sprite, mascota y avatares) y no se tocan datos persistidos.
@@ -36,4 +38,15 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Acceptance:** parte 16.0. Las suites pasan sobre la unión.
 - **Scope:** ["AGENTS.md", "apps/shared-ui/rediseno/", "apps/web/src/application/navigation/", "apps/web/src/application/shell/", "tests/agenda-ui-helpers.test.mjs", "tests/rediseno-foxy-agenda.test.mjs"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3782/0, pure 1183/0, transport 153/0; owned-db y navegador en la CI","candidate":"sha256:6cdcefdda454b8ba94cfa484a68bfb9eff6b1608e637f333738715c41717ec58"}
+- **Blocker:** none
+
+### TASK-002 — Un solo armazón
+- **State:** DONE
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** tests/rediseno-cierre.test.mjs
+- **Acceptance:** parte 16a. Ninguna ruta cae en el tema anterior por el armazón, y las pruebas dejan de leer la lista de rutas.
+- **Scope:** ["apps/web/src/application/shell/", "tests/rediseno-cierre.test.mjs", "tests/rediseno-access.test.mjs", "tests/identity-composition.test.mjs", "tests/rediseno-", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/design/README.md"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3784/0, pure 1183/0, transport 153/0","candidate":"sha256:ec6854522f657c349ce134803b3bf36d93ac6fed2b518028011b9a40c7b55fe6"}
 - **Blocker:** none

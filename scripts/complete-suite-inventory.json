@@ -390,6 +390,7 @@
     "tests/rediseno-agenda-repeticiones.test.mjs",
     "tests/rediseno-notificaciones.test.mjs",
     "tests/rediseno-perfil.test.mjs",
+    "tests/rediseno-cierre.test.mjs",
     "tests/rediseno-correccion-ia.test.mjs",
     "tests/rediseno-aulas-coleccion.test.mjs",
     "tests/rediseno-aulas-coleccion-reglas.test.mjs",

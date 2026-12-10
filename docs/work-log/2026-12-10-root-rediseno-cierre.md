@@ -18,3 +18,23 @@
   - `tests/agenda-ui-helpers.test.mjs`: se quitan de la lista los componentes que retiraron las dos cadenas.
 - **Conflicto de comportamiento:** `tests/rediseno-foxy-agenda.test.mjs` (9f.2) esperaba `color: 'GREEN'` al sumar el plan a la agenda. Desde 12c (AG-5) un evento sin color propio toma el de su tipo, y el alta ya no lo manda. Se ajusta la expectativa; el evento sigue siendo una Clase.
 - **Resultados:** `tsc` de API y web, `eslint`, `lint:boundaries` (después de partir una exportación que superaba 200 columnas) y `docs:check` sin errores; fast 3782/0, pure 1183/0, transport 153/0. La suite con base y la de navegador quedan para la CI.
+
+## Hallazgo: el tema anterior sigue vivo en islas
+
+Todas las páginas ya pasan por el armazón nuevo, pero tres pantallas envuelven parte de su contenido en `#foxmind-product.fm3d-theme`:
+- el espacio de Foxy (`foxy-screen.tsx`): todo el contenido del chat;
+- la carpeta de Mi estudio (`study-screen.tsx`): diálogos y respuestas que no migraron;
+- Inicio (`home-screen.tsx`): los avisos de error, los diálogos y la ficha del semáforo docente.
+
+Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición y 3D. Por la regla del mapa, el cierre retira sólo lo que no tiene consumidores. Retirar las capas enteras necesita antes migrar lo que queda en las islas, y eso es trabajo de pantalla, no de cierre. Se informa al usuario.
+
+## 16a · Un solo armazón
+
+- **Rama:** `claude/rediseno-cierre-armazon`, pull request contra `claude/rediseno-integracion`.
+- `ApplicationShell` envuelve toda página en `<div class="fmr">`, incluidas las de error. Se retira `rediseno-routes.ts`.
+- **Pruebas:**
+  - `tests/rediseno-cierre.test.mjs` (nueva) comprueba el armazón único y que cada página monta una pantalla o redirige;
+  - se quitan de diez pruebas `rediseno-*` las afirmaciones sobre la lista de rutas;
+  - `rediseno-access` y `identity-composition` esperan `.fmr` en toda ruta.
+- **Documentación:** `docs/design/README.md` describe el armazón único y las islas.
+- **Resultados:** `tsc` de web, `eslint`, `lint:boundaries` y `docs:check` sin errores; fast 3784/0, pure 1183/0, transport 153/0.

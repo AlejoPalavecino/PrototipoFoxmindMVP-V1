@@ -11,8 +11,6 @@ const ROOM = '11111111-1111-4111-8111-111111111111';
 const componente = (view, name) => descendants(view.tree, node => node.type?.name === name)[0];
 
 test('Inicio es una ruta del rediseño con su propia pantalla', () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/inicio'), true);
   const pagina = fs.readFileSync('apps/web/pages/inicio.tsx', 'utf8');
   assert.match(pagina, /InicioScreen/);
   assert.doesNotMatch(pagina, /ClassroomsScreen|HomeScreen/);

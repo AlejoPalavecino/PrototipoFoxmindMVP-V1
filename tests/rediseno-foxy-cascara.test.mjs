@@ -22,7 +22,6 @@ test('Foxy se dibuja dentro del armazón del rediseño, con su isla y sin el men
   assert.match(pantalla, /id="foxmind-product" className="fm3d-theme fmr-foxy-isla"/);
   assert.match(pantalla, /<main id="foxy-main" className="fmr-foxy-principal" tabIndex=\{-1\}>/);
   assert.doesNotMatch(pantalla, /AccountNavbar/);
-  assert.match(fs.readFileSync('apps/web/src/application/shell/rediseno-routes.ts', 'utf8'), /'\/foxy-ai\/\[\[\.\.\.conversacion\]\]'/);
   // El chat lee el saldo que ya escucha el menú: no abre otra conexión.
   assert.match(fs.readFileSync('apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx', 'utf8'), /useSaldoCompartido\(\)/);
   assert.match(fs.readFileSync('apps/web/src/application/navigation/armazon-rediseno.tsx', 'utf8'), /<ContextoSaldo\.Provider value=\{compartido\}>/);

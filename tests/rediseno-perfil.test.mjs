@@ -92,8 +92,6 @@ test('saldo de IA: el mismo dato que el menú, sin prometer nada sobre el tope (
 });
 
 test('una sola pantalla: /profile dentro del armazón y /settings redirige desde el servidor (PE-3)', async () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/profile'), true);
   const pantalla = fs.readFileSync('apps/web/src/screens/identity-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno key=\{user\.id\} user=\{shown\} actual="\/profile" principalId="profile-main"/);
   assert.match(pantalla, /useSaldoArmazon\(\)/, 'el saldo sale del armazón, sin otra suscripción');

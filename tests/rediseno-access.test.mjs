@@ -21,13 +21,10 @@ const base = { session: { authenticated: false }, verified: false, classroomNext
   locked: false, busy: false, hasToken: false, submit: () => () => {}, signOut: null, load: async () => {}, action: async () => {} };
 const names = html => [...html.matchAll(/<input[^>]* name="([^"]+)"/g)].map(match => match[1]).sort();
 
-test('armazón: las rutas de acceso salen del tema anterior y el resto de la app no cambia', () => {
+test('armazón: toda ruta usa el rediseño, también las que antes quedaban en el tema anterior (16a)', () => {
   const shell = pathname => render(loadTsModule('apps/web/src/application/shell/ApplicationShell.tsx', { stubs: router(pathname) }).ApplicationShell, { children: 'x' });
-  // Notificaciones (corte 3), Inicio (corte 4), Mis aulas (corte 5, parte 5b.1) y el aula (5c.1) ya adoptaron el menú nuevo.
-  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]', '/profile']) assert.equal(shell(path), '<div class="fmr">x</div>', path);
-  // Mi perfil se sumó en la 13b; /settings ya sólo redirige a /profile desde el servidor.
-  for (const path of ['/foxy-ai'])
-    assert.equal(shell(path), '<div id="foxmind-product" class="fm3d-theme">x</div>', path);
+  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]', '/profile', '/foxy-ai', '/_error'])
+    assert.equal(shell(path), '<div class="fmr">x</div>', path);
 });
 
 for (const view of ENTRY) test(`acceso ${view}: marco nuevo con el título, la región y el salto al contenido vigentes`, () => {

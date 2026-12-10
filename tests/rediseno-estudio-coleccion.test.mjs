@@ -99,9 +99,6 @@ test('the screen mounts the collection and, since 11g, the folder in the redesig
   assert.match(screen, /onStudyClassroom=\{\(classroomId\) => \{\s*setEntryClassroomId\(classroomId\);\s*setEntryPreview\(true\);\s*setWizard\(true\);/u);
   assert.match(screen, /<div id="foxmind-product" className="fm3d-theme fmr-estudio-isla">/u);
   assert.doesNotMatch(screen, /collectionStatus/u);
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/carpetas-de-estudio'), true);
-  assert.equal(usaRediseno('/carpetas-de-estudio/[id]'), true, 'la carpeta por dentro entra en 11g');
   assert.match(read('apps/web/src/application/shell/styles/product.css'), /@import "..\/..\/..\/features\/study\/styles\/rediseno\/coleccion-estudio\.css";/u);
   const css = read('apps/web/src/features/study/styles/rediseno/coleccion-estudio.css');
   for (const rule of css.match(/^[^@/\s*}][^{]*\{/gmu) ?? []) assert.match(rule, /^\.fmr /u, `la regla «${rule}» empieza por .fmr`);

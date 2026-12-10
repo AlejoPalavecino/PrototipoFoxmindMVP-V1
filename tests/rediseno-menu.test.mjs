@@ -116,11 +116,7 @@ test('armazón: en escritorio el menú va al costado; en el celular, una barra a
   } finally { globalThis.window = previo; }
 });
 
-test('notificaciones: estrena el armazón; las demás pantallas siguen con el menú anterior', () => {
-  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
-  assert.equal(usaRediseno('/notificaciones'), true);
-  assert.equal(usaRediseno('/profile'), true, 'Mi perfil se sumó en la 13b');
-  assert.equal(usaRediseno('/foxy-ai'), false, 'Foxy sigue con el menú anterior hasta su corte');
+test('notificaciones: estrena el armazón', () => {
   const pantalla = readFileSync('apps/web/src/screens/notifications-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno /);
   assert.doesNotMatch(pantalla, /AccountNavbar/);
