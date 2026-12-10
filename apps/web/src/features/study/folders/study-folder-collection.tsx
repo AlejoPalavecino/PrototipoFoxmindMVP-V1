@@ -6,6 +6,7 @@ import type { StudyCollection, StudyFolderSummary } from '../model/study-contrac
 import { studyDraftOperations } from './study-folder-persistence.ts';
 import { aulasSinCarpeta, avanceCarpeta, cuandoFue, pasoCarpeta, seccionesColeccion, temasDelPlan } from './coleccion-estudio.ts';
 import { VistaPlanAula } from './vista-plan-aula';
+import { olvidarAnalisis, useAnalisisEnCurso, type EstadoAnalisis } from './analisis-en-curso.ts';
 
 type Aula = StudyCollection['classrooms'][number];
 const api = studyDraftOperations;
@@ -26,6 +27,7 @@ export function StudyCollectionView({ catalog, onCreate, onEnter, onStudyClassro
   const [busqueda, setBusqueda] = useState(''), [quitados, setQuitados] = useState<string[]>([]);
   const [borrar, setBorrar] = useState<StudyFolderSummary>(), [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
   const [vista, setVista] = useState<Aula>();
+  const analisis = useAnalisisEnCurso();
   const items = catalog.items.filter(item => !quitados.includes(item.id));
   const buscando = Boolean(busqueda.trim());
   const { activas, borradores, archivadas } = seccionesColeccion(items, busqueda);
@@ -61,8 +63,10 @@ export function StudyCollectionView({ catalog, onCreate, onEnter, onStudyClassro
     {borradores.length ? <Seccion titulo="Carpetas a medio crear">
       <ul className="fmr-coleccion-borradores">{borradores.map(carpeta => <li key={carpeta.id} className="fmr-coleccion-borrador">
         <img src={learningCover(carpeta.bannerKey)} alt="" width="52" height="52" />
-        <span className="fmr-coleccion-crece"><strong>{carpeta.name || 'Carpeta sin nombre'}</strong><small>{pasoCarpeta(carpeta, ahora)}</small></span>
-        <Boton tamano="ch" onClick={() => onEnter(carpeta.id)}>Retomar</Boton>
+        <span className="fmr-coleccion-crece"><strong>{carpeta.name || 'Carpeta sin nombre'}</strong>
+          <small>{pasoCarpeta(carpeta, ahora)}</small><EstadoAnalisisBorrador estado={analisis.get(carpeta.id)} /></span>
+        <Boton tamano="ch" variante={analisis.get(carpeta.id) === 'listo' ? 'primario' : undefined} disabled={analisis.get(carpeta.id) === 'analizando'}
+          onClick={() => { olvidarAnalisis(carpeta.id); onEnter(carpeta.id); }}>Retomar</Boton>
         <Boton tamano="ch" variante="plano" className="fmr-coleccion-icono" aria-label={`Eliminar borrador ${carpeta.name || 'sin nombre'}`}
           onClick={() => { setError(''); setBorrar(carpeta); }}><FoxmindIcon name="trash" /></Boton>
       </li>)}</ul>
@@ -119,4 +123,13 @@ function TarjetaCarpeta({ carpeta, ahora, onEnter }: { carpeta: StudyFolderSumma
       </span>
     </span>
   </button>;
+}
+
+/** 11e.2: el análisis de Foxy que sigue en segundo plano, en el renglón de su borrador. */
+function EstadoAnalisisBorrador({ estado }: { estado?: EstadoAnalisis }) {
+  if (!estado) return null;
+  return <small className="fmr-estudio-analisis" data-estado={estado} role="status">
+    {estado === 'analizando' ? <><span className="fmr-asist-giro" aria-hidden="true" />Foxy está organizando tu programa…</>
+      : estado === 'listo' ? 'Tu recorrido está listo para revisar.' : 'No pudimos organizar el programa. Retomá para intentarlo de nuevo.'}
+  </small>;
 }

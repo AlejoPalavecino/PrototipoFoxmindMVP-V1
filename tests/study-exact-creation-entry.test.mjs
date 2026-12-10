@@ -13,7 +13,7 @@ test('volver de una carpeta activa y crear durante la recarga abre un borrador v
  const {StudyScreen}=componentWithPorts('apps/web/src/screens/study-screen.tsx',{
   'next/router':{useRouter:()=>router},
   '../features/identity/index.ts':{createAccountClient:()=>({session:async()=>({authenticated:true,user:{emailVerified:true,accountRole:'student',firstName:'Cuenta',lastName:'Prueba'}})})},
-  '../features/study/index.ts':{useStudyFolders,StudyCollectionView,StudyWizard,StudyWorkspace,studySurface:{root:''}},
+  '../features/study/index.ts':{useStudyFolders,StudyCollectionView,StudyWizard,StudyWorkspace,studySurface:{root:''},alTerminarAnalisis:()=>()=>{}},
   '../features/study/api.ts':{StudyError:class extends Error{},createStudyClient:()=>({list:async()=>++lists===1?catalog:loading.promise,get:async()=>structuredClone(active)}),createStudyRevisionController:()=>({replace(){}})},
  });
  const view=hookView(StudyScreen,{});

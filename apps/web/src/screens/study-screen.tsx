@@ -11,7 +11,7 @@ import { StudyError } from '../features/study/api.ts';
 import { Notice } from '../../../shared-ui/feedback';
 import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
-import { useStudyFolders, StudyCollectionView, StudyWizard } from '../features/study/index.ts';
+import { useStudyFolders, StudyCollectionView, StudyWizard, alTerminarAnalisis } from '../features/study/index.ts';
 import { StudyWorkspace } from '../features/study/index.ts';
 import { studySurface as s } from '../features/study/index.ts';
 export function StudyScreen() {
@@ -36,6 +36,8 @@ export function StudyScreen() {
       );
   }
   const folders = useStudyFolders({ folderId: id, onAccessError });
+  // 11e.2: cuando termina un análisis que siguió en segundo plano, se recarga la colección para ver el borrador al día.
+  useEffect(() => alTerminarAnalisis(() => setRetry(value => value + 1)), []);
   const { collection, detail, error, busy, setError, run } = folders;
   useEffect(() => {
     if (!router.isReady || id || !collection || router.query.crear !== '1') return;

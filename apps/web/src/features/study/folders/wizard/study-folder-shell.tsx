@@ -4,8 +4,9 @@ import { AiProgress } from '../../../../../../shared-ui/AiProgress';
 import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 /** Asistente de carpetas con el diseño del asistente de aulas (11e): riel a la izquierda y el paso a la derecha. */
-export function renderStudyFolderShell({ step, blocked, heading, headingText, description, error, leave, analyzing, working, status, onClose, onAdvance, onResume, onDiscard, sidebar, content, footer }: {
-step: number; blocked: boolean; heading: RefObject<HTMLHeadingElement | null>; headingText: string; description: string; error: string; leave: boolean; analyzing: boolean; working: boolean; status: string; onClose: () => void; onAdvance: () => void; onResume: () => void; onDiscard: () => void; sidebar: ReactNode; content: ReactNode; footer: ReactNode;
+export function renderStudyFolderShell({ step, blocked, heading, headingText, description, error, leave, analyzing, working, status, onBackground, onClose, onAdvance, onResume, onDiscard, sidebar, content, footer }: {
+step: number; blocked: boolean; heading: RefObject<HTMLHeadingElement | null>; headingText: string; description: string; error: string;
+leave: boolean; analyzing: boolean; working: boolean; status: string; onBackground: () => void; onClose: () => void; onAdvance: () => void; onResume: () => void; onDiscard: () => void; sidebar: ReactNode; content: ReactNode; footer: ReactNode;
 }) {
   const estado = status === 'Borrador guardado' && !working ? 'saved' : 'pending';
   return (<Dialog title="Crear una carpeta" className="fmr-asist parity-study-wizard study-exact-wizard" onClose={onClose}>
@@ -38,7 +39,13 @@ step: number; blocked: boolean; heading: RefObject<HTMLHeadingElement | null>; h
             </button>
           </div>)}
           <div key={step} className="class-step-content fmr-asist-contenido">
-            {analyzing ? (<AiProgress state="RUNNING" task="plan" hint="Vas a poder revisar y ajustar las unidades antes de crear tu carpeta." />) : (<fieldset disabled={blocked || leave}>
+            {analyzing ? (<div className="fmr-asist-fondo-estudio">
+              <AiProgress state="RUNNING" task="plan" hint="Vas a poder revisar y ajustar las unidades antes de crear tu carpeta." />
+              <div className="fmr-asist-fondo" role="note">
+                <p>Podés seguir en Mi estudio mientras Foxy organiza tu programa. Te avisamos ahí cuando esté listo.</p>
+                <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={onBackground}>Seguir en Mi estudio</button>
+              </div>
+            </div>) : (<fieldset disabled={blocked || leave}>
               {content}
             </fieldset>)}
           </div>

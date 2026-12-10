@@ -228,7 +228,7 @@
       "useState": 17
     },
     "apps/web/src/features/study/folders/wizard/study-folder-shell.tsx": {
-      "lineLength": 353
+      "lineLength": 243
     },
     "apps/web/src/features/study/index.ts": {
       "lineLength": 223

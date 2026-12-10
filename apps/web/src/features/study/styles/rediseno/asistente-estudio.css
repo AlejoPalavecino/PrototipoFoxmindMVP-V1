@@ -23,3 +23,7 @@
 @media (max-width: 860px) {
   .fmr .fmr-asist-metodos.fmr-asist-origen { grid-template-columns: minmax(0, 1fr); }
 }
+.fmr .fmr-asist-fondo-estudio { display: grid; gap: 14px; }
+.fmr .fmr-estudio-analisis { display: inline-flex; gap: 6px; align-items: center; margin-top: 2px; color: var(--fmr-lago); font-weight: 800; }
+.fmr .fmr-estudio-analisis[data-estado="fallo"] { color: var(--fmr-error); }
+.fmr .fmr-estudio-analisis .fmr-asist-giro { width: 12px; height: 12px; }

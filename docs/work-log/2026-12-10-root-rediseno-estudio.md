@@ -111,3 +111,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - La pantalla dibuja el asistente dentro de un `.fmr`: sobre la colección, en el menú del rediseño, y al retomar un borrador en `/carpetas-de-estudio/[id]`, que sigue en el tema anterior hasta 11g.
 - «Crear mi carpeta con este plan» abre el asistente con `fromPreview`: crea el borrador con el nombre, la materia, la portada y el año del aula, copia el plan (`IMPORT_CLASSROOM_PLAN`) y abre en la revisión. La carpeta se activa al confirmar la revisión, como siempre. Si el aula no tiene materia, empieza por el primer paso. La entrada desde el aula (`?crear=1&aula=`) no cambia.
 - Se conservan las reglas (ES-1 a ES-8): materia libre, año numérico, compartir apagado por defecto y declaración de edad.
+
+## Parte 11e.2 · Análisis del programa en segundo plano
+
+- Rama `claude/rediseno-estudio-analisis`, sobre la 11e.1. Sin cambios de contrato (ES-10).
+- `analisis-en-curso.ts` sigue el análisis de Foxy de cada borrador mientras la página está abierta: `analizando`, `listo` o `fallo`. No es una cola del servidor. El `GENERATE` del plan es el de siempre; al terminar, el asistente guarda `wizardStep: 2` para que el borrador se retome en El recorrido.
+- Mientras analiza, el asistente ofrece «Seguir en Mi estudio», que cierra sin cortar la petición ni preguntar por cambios sin guardar. En la colección, el borrador muestra «Foxy está organizando tu programa…» con «Retomar» desactivado; al terminar, «Tu recorrido está listo para revisar» o el aviso de falla, y la pantalla recarga la colección.
+- `study-exact-creation-entry` sustituye el índice de Mi estudio: suma `useAnalisisEnCurso` a su sustituto.

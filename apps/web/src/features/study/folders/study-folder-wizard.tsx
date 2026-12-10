@@ -9,6 +9,7 @@ import { steps } from './wizard/study-folder-steps.ts';
 import { StudyFolderSharing, type StudyFolderSharingChoice } from './wizard/study-folder-sharing.tsx';
 import { STUDY_PROGRESS_SHARING_CONSENT_VERSION } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import { studyDraftOperations } from './study-folder-persistence.ts';
+import { seguirAnalisis } from './analisis-en-curso.ts';
 import { useEffect, useRef, useState } from 'react';
 
 import { type EditorUnit } from '../../../../../shared-ui/academic-plan';
@@ -259,7 +260,9 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
             revision: current.revision,
             planFileId: planId
           })).folder;
-        const result = await api.analyzePlan(current.id, draft.current!.revision);
+        // 11e.2: el análisis sigue aunque el estudiante vuelva a Mi estudio; al terminar, el borrador queda en El recorrido.
+        const result = await seguirAnalisis(current.id, api.analyzePlan(current.id, draft.current!.revision)
+          .then(analyzed => api.save(analyzed.folder.id, { revision: analyzed.folder.revision, wizardStep: 2 })));
         draft.current = result.folder;
         setUnits(result.folder.units);
       }
@@ -361,6 +364,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
         : 'La carpeta se activa sólo al confirmar.';
   return (renderStudyFolderShell({
 step, blocked, heading, headingText: steps[step].heading, description: steps[step].description, error, leave, analyzing: operation === 'analyze', working: !!operation, status,
+onBackground: () => (onSaved ?? onClose)(),
 onClose: () => {
     if (!lock.current) {
       if (dirty)
