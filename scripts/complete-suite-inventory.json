@@ -426,6 +426,7 @@
     "tests/rediseno-documentos-hoja.test.mjs",
     "tests/rediseno-documentos-vista-previa.test.mjs",
     "tests/rediseno-documentos-plan-rubrica.test.mjs",
+    "tests/rediseno-documentos-estudio.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",
     "tests/brujula-agenda-account-complete.test.mjs",
     "tests/brujula-auth-parity.test.mjs",

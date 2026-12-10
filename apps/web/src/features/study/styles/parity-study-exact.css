@@ -422,3 +422,10 @@ dialog.study-exact-library-dialog{width:min(540px,calc(100vw - 32px));max-width:
 .study-folder-sharing label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .study-folder-sharing details ul { margin: 6px 0; padding-left: 1.2em; }
 .study-folder-sharing details p { margin: 4px 0; }
+/* Corte 10, parte 10d: «Ver el PDF» del plan de repaso y de la práctica. */
+.study-exact-plan-print{display:flex;justify-content:flex-end;margin:-8px 0 14px}
+.study-exact-plan-print>button,.study-practice-print>button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid #c2cfdb;border-radius:11px;background:#fff;color:#344e64;font:inherit;font-size:13px;font-weight:800}
+.study-exact-plan-print svg,.study-practice-print>button svg{width:16px;height:16px}
+.study-practice-print{flex:none}
+.study-practice-source-button+.study-practice-print{margin-left:8px}
+.study-exact-practice-heading>.study-practice-print:not(.study-practice-source-button+*){margin-left:auto}

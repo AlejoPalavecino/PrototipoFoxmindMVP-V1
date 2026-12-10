@@ -70,3 +70,17 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
     {preview && <VistaPreviaPdf titulo={title} nombre={title} crear={pdfBytes} onClose={() => setPreview(false)} />}
   </>;
 }
+
+/** Sólo PDF, en la hoja FoxMind: el plan de repaso y la práctica de Mi estudio (corte 10, parte 10d). */
+export function SheetPdfButton({ sheet, kind, meta }: { sheet: () => FoxMindSheetDocument; kind: string; meta?: Partial<FoxMindDocumentMeta> }) {
+  const [preview, setPreview] = useState<FoxMindSheetDocument>();
+  async function pdfBytes(): Promise<Uint8Array> {
+    const files = await import('./foxmind-document-files');
+    return files.createFoxMindPdfBytes(preview!, { kindLabel: kind, trail: [], date: files.foxMindToday(), ...meta });
+  }
+  return <>
+    <button type="button" aria-haspopup="dialog" onClick={() => setPreview(sheet())}><FoxmindIcon name="download" />Ver el PDF</button>
+    {preview && <VistaPreviaPdf titulo={preview.title} nombre={preview.title} crear={pdfBytes} onClose={() => setPreview(undefined)} />}
+  </>;
+}
+

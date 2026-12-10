@@ -99,3 +99,13 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
 - Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
 - Revisión visual de la rúbrica y el plan compuestos como imagen.
+
+## Parte 10d · Plan de repaso y práctica en hoja
+
+- Rama `claude/rediseno-documentos-estudio`, sobre la 10c.
+- El dibujo de la tabla pasa a apps/shared-ui/foxmind-pdf-sheet.ts (`drawSheetBlock`), junto con dos bloques nuevos: opciones con casilla (`choices`) y renglones (`lines`). La tabla puede llevar una casilla por fila. Una sección puede empezar en hoja nueva (`breakBefore`).
+- `studyReviewSheet` y `studyPracticeSheet` (apps/web/src/features/study/model/study-sheets.ts) arman las hojas. `SheetPdfButton` en document-downloads.tsx abre la vista previa sin Word.
+- La práctica muestra sólo las respuestas que el cliente ya tiene: si la corrección es al final y todavía no llegaron, no hay hoja de respuestas y los datos dicen «Al corregir en FoxMind».
+- Pendiente fuera de esta parte: ninguna pantalla pasa todavía el color de la materia a la hoja (`subjectColor`), así que la franja usa pino.
+- Revisión visual: se compusieron una práctica de cinco preguntas (tres hojas) y un plan de tres sesiones, y se miraron como imagen.
+

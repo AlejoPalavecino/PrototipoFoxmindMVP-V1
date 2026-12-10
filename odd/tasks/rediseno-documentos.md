@@ -84,8 +84,11 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-documentos-estudio.test.mjs
-- **Acceptance:** Parte 10d. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10d. En Mi estudio, «Ver el PDF» (`SheetPdfButton`, sólo PDF, con la vista previa de la 10b) aparece en el plan de repaso y en la práctica (DO-8). La hoja se arma sin IA con lo que ya muestra la pantalla:
+  - el plan de repaso: la evaluación como bajada; la tabla de sesiones con una casilla por fila, cuándo (en la zona horaria del plan), temas y actividad, y minutos; el consejo de Foxy; los datos muestran sesiones y minutos en total;
+  - la práctica: cada pregunta con casillas para las opciones (con letra; «Marcá todas las que correspondan» en la de varias respuestas) o renglones para desarrollar (4 para la corta y 10 para la larga); las respuestas ya conocidas (opciones correctas con su explicación, o los criterios de un desarrollo) en una hoja aparte; sin respuestas conocidas no hay hoja de respuestas;
+  - las casillas, los renglones y el salto de hoja viven sólo en el PDF.
+- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/document-downloads.tsx, apps/web/src/features/study/model/study-sheets.ts, apps/web/src/features/study/practice/exam-planning/StudyExamPlanner.tsx, apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx, apps/web/src/features/study/styles/parity-study-exact.css, tests/rediseno-documentos-estudio.test.mjs]
 - **Evidence:** none
 - **Blocker:** none
 

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { StudyPractice, StudySource } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { Notice } from '../../../../../../shared-ui/feedback';
+import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
+import { studyPracticeSheet } from '../../model/study-sheets.ts';
 import { StudyConfirmation } from '../../ui/study-confirmation';
 import { StudyReferencedMaterialsDialog } from '../../ui/study-referenced-materials-dialog';
 import { renderStudyPracticeQuestion } from './study-practice-question.tsx';
@@ -238,6 +240,7 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
           </div>
           {!!sources?.items.length && <button type="button" className="study-practice-source-button" aria-haspopup="dialog"
             onClick={() => setSourcesOpen(true)}><FoxmindIcon name="book" />{sources.items.length === 1 ? 'Ver apunte' : 'Ver fuentes'}</button>}
+          <span className="study-practice-print"><SheetPdfButton kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} /></span>
         </div>
         {error && (<Notice error>
           {error}
