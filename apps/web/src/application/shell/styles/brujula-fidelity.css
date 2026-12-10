@@ -1,6 +1,6 @@
 /* Measures from the approved HTML's final Brújula rules, after its historical themes. */
 .fm3d-theme:has(.fm-navbar-private) { font-family:'Brújula',sans-serif; font-synthesis:weight; font-size:14px; line-height:1.55; background:radial-gradient(ellipse at 52% 0,#edf2ff 0,transparent 55%),#f4f7fe; }
-.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.profile-main,.fm3d-shell,.fm-home,.fm3d-drawer,dialog) { --fm-font-body:'Brújula',sans-serif; --fm-font-heading:'Brújula',sans-serif; --fm-ink:#252646; --fm-muted:#60667d; font-family:'Brújula',sans-serif; }
+.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.fm3d-shell,.fm-home,.fm3d-drawer,dialog) { --fm-font-body:'Brújula',sans-serif; --fm-font-heading:'Brújula',sans-serif; --fm-ink:#252646; --fm-muted:#60667d; font-family:'Brújula',sans-serif; }
 .fm3d-theme:has(.fm-navbar-private) :is(h1,h2,h3,h4) { font-family:'Brújula',sans-serif; font-weight:700; color:#252646; letter-spacing:-.038em; }
 .fm3d-theme:has(.fm-navbar-private) :is(button,input,select,textarea,strong,b,label,legend,small,h1,h2,h3,h4,p) { font-family:var(--fm-font-body) !important; }
 .fm-brujula-foxy { right:10.5%; bottom:5.5%; height:87%; filter:drop-shadow(0 3px 2px #422f2428); }
@@ -73,7 +73,7 @@
  .fm3d-theme .fm3d-shell.fm-navbar-private.fm-home-navigation[data-private=true] .fm3d-shell-toggle { display:inline-flex; align-items:center; gap:7px; width:auto; min-height:44px; padding:7px 12px; border:1px solid #dce2ed; border-radius:13px; background:white; font:600 12px 'Brújula',sans-serif; color:#40435f; }
  .fm3d-theme .fm3d-shell-toggle svg { width:18px; height:18px; color:#9c4a1b; }
  .fm-brujula-drawer-classrooms { display:grid; gap:5px; margin-top:15px; }.fm-brujula-drawer-classrooms a { padding:9px 14px; color:#50566e; font-size:12px; }
- .fm3d-theme .entry-profile .fm-navbar-private { margin:12px 16px 0 !important; }
+
 }
 @media(max-width:700px) {
  .fm-brujula-foxy { right:6%; height:83%; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import { Armazon, BotonBuscar, ProveedorAvisos, SaldoIA, useAvisos, type EstadoSaldo } from '../../../../shared-ui/rediseno/index.ts';
 import { createBrujulaSearchClient } from '../../../../shared-ui/brujula-search-client.ts';
@@ -16,6 +16,10 @@ type Props = { user: AccountUser; actual: string; aulaActual?: string; principal
 export function ArmazonRediseno(props: Props) {
   return <ProveedorAvisos><Conectado {...props} /></ProveedorAvisos>;
 }
+
+const SaldoArmazon = createContext<EstadoSaldo | null>(null);
+/** El saldo que ya sigue el menú, para la pantalla que lo muestra (Mi perfil, D-P7) sin abrir otra suscripción. */
+export const useSaldoArmazon = () => useContext(SaldoArmazon);
 
 // La bandeja publica el contador en este evento cada vez que cambia.
 const eventoContador = 'foxmind:notification-count';
@@ -51,5 +55,5 @@ function Conectado({ user, actual, aulaActual, principalId, onCerrarSesion, cerr
     persona: { nombre: `${user.firstName} ${user.lastName}`, rol: user.accountRole === 'teacher' ? 'Docente' : 'Estudiante', avatarKey: user.avatarKey },
     buscar: <BotonBuscar search={search} destinos={destinosMenu(user.accountRole)} onNavigate={ir} />,
     saldo: conSaldo(true), onNavigate: ir, onCerrarSesion, cerrando,
-  }}>{children}</Armazon>;
+  }}><SaldoArmazon.Provider value={saldo}>{children}</SaldoArmazon.Provider></Armazon>;
 }

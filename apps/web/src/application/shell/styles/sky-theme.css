@@ -40,12 +40,12 @@
 .fm3d-theme .education-indeterminate { background: #edcfb1; }
 .fm3d-theme :is(.p5-main,.p5-dialog) :is(.p7-generation,.p5-extraction) > .education-ai-progress { background: #fff4e5; border-color: #e8ceb3; }
 .fm3d-theme .p5-dialog .p8-grading > article { background: #fff8ee; border-color: #ead9c6; }
-.fm3d-theme .agenda-main .fm3d-agenda-card, .fm3d-theme .entry-profile .fm3d-account-card { border-radius: 20px; border-color: #e9ddcf; }
+.fm3d-theme .agenda-main .fm3d-agenda-card { border-radius: 20px; border-color: #e9ddcf; }
 .fm3d-theme .agenda-main .agenda-calendar .agenda-day[aria-pressed='true'] { background: #ffead7; border-color: #a44820; }
 .fm3d-theme .agenda-main .agenda-day-number { color: #684c39; }
 .fm3d-theme .entry-auth-polish .auth-story { background: #ffedd8; }
 .fm3d-theme .entry-auth-polish .auth-eyebrow { color: #9a3d18; }
-.fm3d-theme .entry-profile .fm3d-account-art .fm3d-illustration { border-radius: 20px; }
+
 .fm3d-theme select option { color: #38271f; }
 .fm3d-theme select:disabled { background: #f3ece3; color: #766555; }
 @supports(appearance:base-select) {

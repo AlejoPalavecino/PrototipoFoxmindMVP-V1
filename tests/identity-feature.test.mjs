@@ -8,9 +8,12 @@ import * as canonicalApi from '../apps/web/src/features/identity/api/account-cli
 
 test('identity public entry exposes account UI, model and browser client without server transport', async () => {
   const feature = loadTsModule('apps/web/src/features/identity/index.ts');
-  for (const name of ['AccountError', 'createAccountClient', 'validateAccountFields', 'AccountField', 'AccountFlowForms', 'AccountProfile', 'AccountSettings']) assert.equal(typeof feature[name], 'function');
+  for (const name of ['AccountError', 'createAccountClient', 'validateAccountFields', 'AccountFlowForms', 'AccountProfile', 'AccountSettings', 'SaldoPerfil']) assert.equal(typeof feature[name], 'function');
   assert.equal(feature.accountContent['sign-in'].title, 'Volvé a tu espacio');
-  assert.ok(feature.accountSurface.scope);
+  // El campo y la superficie de cuenta anteriores se retiraron con la 13b: perfil y acceso usan los del rediseño.
+  for (const retired of ['AccountField', 'accountSurface']) assert.equal(feature[retired], undefined, retired);
+  for (const file of ['controls/account-field.tsx', 'controls/account-surface.module.css', 'profile/account-profile.module.css'])
+    assert.equal(existsSync(`apps/web/src/features/identity/${file}`), false, file);
   const client = feature.createAccountClient(async () => Response.json({ error: { code: 'RATE_LIMITED' } }, { status: 429, headers: { 'Retry-After': '7' } }));
   await assert.rejects(client.session(), error => error instanceof feature.AccountError && error.retryAfter === 7);
   function inspect(path) {

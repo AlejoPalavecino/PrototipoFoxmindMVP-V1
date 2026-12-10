@@ -12,8 +12,7 @@ async function submit(page, name) { const button = page.getByRole('button', { na
 function logoutButton(page) {
   const path = new URL(page.url()).pathname;
   const container = path === '/verify-email' ? page.getByRole('region', { name: 'Verificá tu correo', exact: true })
-    : path === '/settings' ? page.getByRole('region', { name: 'Configuración de la cuenta', exact: true })
-    : path === '/profile' ? page.getByRole('complementary', { name: 'Configuración de cuenta', exact: true }) : page;
+    : path === '/profile' ? page.getByRole('region', { name: 'Tu cuenta', exact: true }) : page;
   return container.getByRole('button', { name: 'Cerrar sesión', exact: true });
 }
 async function logout(page) {
@@ -95,7 +94,8 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         assert.equal(await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).isEnabled(), true);
         await submit(page, 'Iniciar sesión'); await page.waitForURL('**/verify-email'); await visible(page, 'Revisá tu correo');
         const active = await state(page); assert.equal(active.authenticated, true); assert.equal(active.user.emailVerified, false);
-        await page.goto(`${origin}/profile`); await visible(page, 'Primero verifica tu correo');
+        // Desde la 13b, Mi perfil sin el correo verificado lleva a verificarlo, sin guardar un destino.
+        await page.goto(`${origin}/profile`); await page.waitForURL(url => url.pathname === '/verify-email' && !url.search);
         assert.equal(await page.getByRole('button', { name: 'Guardar cambios', exact: true }).count(), 0);
       });
       let verification;
@@ -118,7 +118,9 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         await fill(page, { Nombre: 'Ada María', Apellido: 'Lovelace' }); await submit(page, 'Guardar cambios');
         await visible(page, 'Guardaste los cambios');
         assert.equal(await page.getByLabel('Correo electrónico', { exact: true }).getAttribute('readonly'), '');
-        assert.equal(await page.getByLabel('Rol', { exact: true }).getAttribute('readonly'), '');
+        // El rol se lee en la tarjeta de presentación: no hay un campo para cambiarlo.
+        assert.equal(await page.getByLabel('Rol', { exact: true }).count(), 0);
+        await page.getByRole('region', { name: 'Vista previa de tu perfil', exact: true }).getByText(/^(Docente|Estudiante) · /).waitFor();
         assert.equal(await page.getByRole('combobox').count(), 0);
         await restartApi(); await page.reload(); await page.getByLabel('Nombre', { exact: true }).waitFor();
         assert.equal(await page.getByLabel('Nombre', { exact: true }).inputValue(), 'Ada María');
@@ -127,7 +129,8 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('password change renews current session and revokes another real browser session', async () => {
         await login(second, origin, email, original); await second.waitForURL('**/inicio');
         const before = (await context.cookies()).find(cookie => cookie.name === 'foxmind_session');
-        await page.goto(`${origin}/settings`);
+        // /settings se retiró en la 13b: redirige a Mi perfil, donde está la contraseña.
+        await page.goto(`${origin}/settings`); await page.waitForURL('**/profile');
         await fill(page, { 'Contraseña actual': original, 'Nueva contraseña': changed, 'Repetir contraseña': changed }); await submit(page, 'Cambiar contraseña');
         await visible(page, 'Tu sesión continúa');
         const after = (await context.cookies()).find(cookie => cookie.name === 'foxmind_session');

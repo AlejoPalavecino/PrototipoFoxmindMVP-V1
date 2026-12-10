@@ -771,9 +771,9 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await peer.goto(`${runtime.origin}/profile`);
         let accountResponse = await current;
         if (accountResponse.status() === 429) {
-          const owner = peer.locator('.parity-account-surface');
+          const owner = peer.locator('#profile-main');
           await owner.getByRole('alert').filter({ hasText: 'Se alcanzó el límite de intentos.' }).waitFor();
-          const retryButton = owner.locator('.state').filter({ hasText: 'No pudimos cargar tus datos.' })
+          const retryButton = owner.locator('.fmr-pf-error').filter({ hasText: 'No pudimos cargar tus datos.' })
             .getByRole('button', { name: 'Volver a intentar', exact: true });
           await retryButton.waitFor();
           await waitReadCooldown(accountResponse, '/api/v1/account');

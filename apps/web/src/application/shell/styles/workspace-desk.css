@@ -16,11 +16,6 @@
   box-shadow: inset 0 -2px 0 var(--fm-desk-edge);
 }
 
-.fm3d-theme .entry-profile .fm3d-account-card {
-  border-color: var(--fm-desk-edge);
-  box-shadow: var(--fm-desk-lift);
-}
-
 .fm3d-theme .fm-desk-activities-heading {
   padding: 16px;
   border: 1px solid var(--fm-desk-edge);

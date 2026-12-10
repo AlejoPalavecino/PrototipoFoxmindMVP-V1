@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 
 type AspectoBoton = { variante?: 'primario' | 'plano'; tamano?: 'ch' | 'gr'; ancho?: boolean };
@@ -20,6 +20,8 @@ export function Boton({ variante, tamano, ancho, ocupado = false, type = 'button
 /** Campo de texto con su etiqueta, su ayuda y su error enlazados. Con `password`, suma el botón para mostrarla. */
 export function Campo({ id, label, ayuda, error, password = false, type = 'text', ...input }: {
   id: string; label: string; ayuda?: ReactNode; error?: string; password?: boolean;
+  /** React 19 lo pasa como una prop más: llega al campo junto con el resto. */
+  ref?: Ref<HTMLInputElement>;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>) {
   const [visible, setVisible] = useState(false);
   const descripcion = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;

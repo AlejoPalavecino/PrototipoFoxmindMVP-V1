@@ -66,14 +66,7 @@ export function ShellAccount({
       {notifications ? <div className="fm3d-shell-notifications">{notifications}</div> : null}
       {privateShell && !homeNavigation ? (
         <>
-          <a
-            href="/settings"
-            aria-current={currentPath === '/settings' ? 'page' : undefined}
-            onClick={event => follow(event, '/settings')}
-          >
-            <FoxmindIcon name="settings" />
-            Configuración
-          </a>
+          {/* Configuración es parte de Mi perfil desde la 13b (PE-3). */}
           {!homeNavigation ? (
             <a
               href="/profile"

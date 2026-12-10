@@ -28,16 +28,9 @@
 .entry-page .page-footer { grid-column: 1 / -1; color: var(--fm-muted); margin: 12px auto; }
 .entry-page .auth-verification { display: block; max-width: 760px; margin-top: 80px; }
 .verification-foxy { display: block; object-fit: contain; width: 140px; height: 140px; margin: 0 auto 24px; }
-.entry-profile .profile-main { max-width: 1040px; width: calc(100% - 64px); margin: 32px auto; }
-.entry-profile .profile-account { border: 0; box-shadow: none; padding: 0; }
-.entry-profile .profile-details, .entry-profile .password-section { padding: 28px; margin-top: 64px; }
-.entry-profile .profile-details > .folder-tab, .entry-profile .password-section > .folder-tab { margin: -69px 0 24px -29.5px; }
-.entry-profile .profile-summary { margin: 0 0 40px; }
-.entry-profile .initials { background: var(--fm-mint); color: var(--fm-ink); border: 1.5px solid var(--fm-outline); box-shadow: none; }
-.entry-profile .profile-verified { color: var(--fm-success); }
-.entry-profile .password-section form { max-width: none; }
+
 .breadcrumbs { margin-bottom: 24px; color: var(--fm-muted); }
-.entry-profile .signout-row { border: 0; }
+
 @media (max-width: 900px) {
   .entry-page .auth-main { width: calc(100% - 48px); gap: 28px; }
   .entry-story h2 { font-size: 42px; }
@@ -56,9 +49,7 @@
   .entry-page .surface > .folder-tab { margin-left: -21.5px; margin-top: -65px; }
   .entry-page h1 { font-size: 28px; }
   .entry-page .field-grid { grid-template-columns: 1fr; gap: 0; }
-  .entry-profile .profile-main { width: calc(100% - 32px); }
-  .entry-profile .profile-details, .entry-profile .password-section { padding: 20px 16px; }
-  .entry-profile .profile-details > .folder-tab, .entry-profile .password-section > .folder-tab { margin: -61px 0 20px -17.5px; }
+
   .account-steps { gap: 6px; }
   .verification-foxy { width: 100px; height: 100px; }
 }

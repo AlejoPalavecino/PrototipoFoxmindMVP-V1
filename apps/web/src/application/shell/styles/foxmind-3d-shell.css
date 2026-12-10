@@ -42,9 +42,9 @@
 .fm3d-shell-name { margin: 0; padding: 8px 14px; overflow-wrap: anywhere; font-size: 14px; color: var(--fm-muted); }
 .fm3d-shell .fm3d-shell-toggle { display: none; }
 .fm3d-shell button { cursor: pointer; font: inherit; min-height: 44px; border-radius: 12px; }
-.fm3d-shell-account .p5-actions, .fm3d-shell-account .fm-profile-actions { display: grid; gap: 8px; }
-.fm3d-shell-account :is(.p5-actions, .fm-profile-actions) > a[href='/profile'] { display: none; }
-.fm3d-shell-account :is(.p5-actions, .fm-profile-actions) > button { background: none; color: var(--fm-ink); border: 1px solid var(--fm-border); }
+.fm3d-shell-account .p5-actions { display: grid; gap: 8px; }
+.fm3d-shell-account :is(.p5-actions) > a[href='/profile'] { display: none; }
+.fm3d-shell-account :is(.p5-actions) > button { background: none; color: var(--fm-ink); border: 1px solid var(--fm-border); }
 .fm3d-drawer {
   inset: 0 auto 0 0;
   margin: 0;
@@ -118,7 +118,7 @@
     background: var(--fm-canvas);
     z-index: 11;
   }
-  .fm3d-shell[data-private='true'] > .fm3d-shell-account :is(.fm3d-shell-name, .p5-account-actions, .fm-profile-actions) { display: none; }
+  .fm3d-shell[data-private='true'] > .fm3d-shell-account :is(.fm3d-shell-name, .p5-account-actions) { display: none; }
   .fm3d-theme:has(.fm3d-shell[data-private='true']) .p5-app {
     padding: calc(var(--fm-toolbar-height) + 16px) 12px 48px;
     max-width: none;
@@ -129,12 +129,7 @@
     max-width: none;
     margin: 0;
   }
-  .fm3d-theme:has(.fm3d-shell[data-private='true']) .profile-main {
-    width: calc(100% - 24px);
-    max-width: none;
-    margin: 0 12px;
-    padding-top: calc(var(--fm-toolbar-height) + 16px);
-  }
+
 }
 @media (max-width: 1023px) {
   .fm3d-theme .fm3d-shell { padding: 16px; gap: 12px; }

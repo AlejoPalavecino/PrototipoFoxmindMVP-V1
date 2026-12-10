@@ -8,13 +8,15 @@ const id = '11111111-1111-4111-8111-111111111111';
 const room = role => ({ id, revision: '2', role, archived: false, name: 'Ciencias', subject: 'Ciencias',
   division: 'A', academicYear: 2026, teacher: 'Docente sintético', timezone: 'UTC', coverKey: 'explore', plans: [], units: [] });
 
-test('D2 settings is the only new literal auth continuation; unsafe variants stay closed', () => {
+test('D2 Mi perfil es la continuación literal de la cuenta; /settings lleva ahí y las variantes inseguras siguen cerradas', () => {
   const { classroomDestination, classroomAuthHref } = ({...loadTsModule("apps/web/src/application/clients/classroom-client.ts"),classroomDestination:loadTsModule('apps/web/src/application/navigation/destinations.ts').safeDestination,classroomAuthHref:loadTsModule('apps/web/src/application/navigation/destinations.ts').authHref,classroomHomeHref:loadTsModule('apps/web/src/application/navigation/destinations.ts').classroomHomeHref,classroomHomeDestination:loadTsModule('apps/web/src/application/navigation/destinations.ts').classroomHomeDestination});
-  assert.equal(classroomDestination('/settings'), '/settings');
+  assert.equal(classroomDestination('/profile'), '/profile');
+  // Configuración pasó a ser parte de Mi perfil (PE-3, 13b): un destino viejo sigue llevando ahí.
+  assert.equal(classroomDestination('/settings'), '/profile');
   for (const view of ['sign-in', 'register', 'verify-email'])
-    assert.equal(classroomAuthHref(view, '/settings'), `/${view}?next=%2Fsettings`);
+    for (const target of ['/profile', '/settings']) assert.equal(classroomAuthHref(view, target), `/${view}?next=%2Fprofile`);
   for (const unsafe of ['/settings/', '/settings?tab=password', '/settings#token=x', '//settings',
-    'https://example.test/settings', '/%73ettings', '/profile', ['/settings']]) {
+    'https://example.test/settings', '/%73ettings', '/profile/', '/profile?tab=password', ['/profile']]) {
     assert.equal(classroomDestination(unsafe), null, String(unsafe));
     assert.equal(classroomAuthHref('sign-in', unsafe), '/sign-in');
   }

@@ -61,7 +61,7 @@ function Login({ user, verified, classroomNext, nextAccountHref, locked, busy, s
 }
 
 function Verification({ user, verified, classroomNext, nextAccountHref, locked, busy, hasToken, submit, message, signOut, load, action }: FlowProps) {
-  const destino = classroomNext === '/settings' ? 'Ir a Configuración' : classroomNext === '/agenda' ? 'Ir a Agenda' : classroomNext && classroomNext !== '/inicio' ? 'Ir a Mis Aulas' : 'Ir a Inicio';
+  const destino = classroomNext === '/profile' ? 'Ir a Mi perfil' : classroomNext === '/agenda' ? 'Ir a Agenda' : classroomNext && classroomNext !== '/inicio' ? 'Ir a Mis Aulas' : 'Ir a Inicio';
   return <div className="fmr-acceso-pila">
     {hasToken ? <><h2>Confirmá tu dirección</h2><p>Al continuar se usa el enlace que abriste desde tu correo. El enlace vence después de una hora.</p>
       <form noValidate onSubmit={submit('/auth/email-verification/confirm', 'Tu correo está verificado. Ya podés continuar con tu cuenta.')}><Enviar busy={busy} locked={locked}>{busy ? 'Verificando…' : 'Confirmar verificación'}</Enviar></form></> : null}

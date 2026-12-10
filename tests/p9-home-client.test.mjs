@@ -14,7 +14,7 @@ test('Inicio continuation is additive, literal and does not widen the closed des
   assert.equal(classroomDestination('/mis-aulas'), '/mis-aulas');
   assert.equal(classroomDestination(invitation), invitation);
   assert.equal(classroomAuthHref('sign-in', invitation), `/sign-in?next=${encodeURIComponent(invitation)}`);
-  for (const unsafe of [undefined, ['/inicio'], '/inicio/', '/inicio?x=1', '/inicio#token=x', '/%69nicio', '//inicio', 'https://example.test/inicio', '/profile', '/mis-aulas?invitacion=bad', `${invitation}&next=/inicio`]) {
+  for (const unsafe of [undefined, ['/inicio'], '/inicio/', '/inicio?x=1', '/inicio#token=x', '/%69nicio', '//inicio', 'https://example.test/inicio', '/files', '/mis-aulas?invitacion=bad', `${invitation}&next=/inicio`]) {
     assert.equal(classroomDestination(unsafe), null, String(unsafe));
     assert.equal(classroomAuthHref('sign-in', unsafe), '/sign-in');
   }

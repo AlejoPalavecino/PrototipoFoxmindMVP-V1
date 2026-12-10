@@ -27,7 +27,9 @@ export function safeDestination(value: string | string[] | undefined): string | 
     const ruta = rutaAula(value);
     return ruta && safeDestination(ruta.vieja) === ruta.vieja ? value : null;
   }
-  if (value === '/mis-aulas' || value === '/inicio' || value === '/agenda' || value === '/settings' || value === '/foxy-ai' || value === '/notificaciones') return value;
+  if (value === '/mis-aulas' || value === '/inicio' || value === '/agenda' || value === '/profile' || value === '/foxy-ai' || value === '/notificaciones') return value;
+  // Configuración pasó a ser parte de Mi perfil (PE-3): un destino viejo, como el de un enlace ya enviado, sigue llevando ahí.
+  if (value === '/settings') return '/profile';
   if(value==='/carpetas-de-estudio')return value;
   const study=/^\/carpetas-de-estudio\/([^/?#]+)$/u.exec(value);
   if(study&&invitationId.test(study[1]))return value;

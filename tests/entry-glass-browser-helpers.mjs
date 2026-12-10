@@ -10,6 +10,8 @@ async function redesignNavigation(page) {
     if (!await open.isVisible()) return null;
     await open.press('Enter');
     await dialog.waitFor();
+    // El diálogo entra deslizándose; se mide recién cuando termina la animación.
+    await dialog.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
   }
   return dialog.getByRole('navigation', { name: 'Navegación principal', exact: true });
 }

@@ -193,9 +193,6 @@
     "apps/web/src/features/identity/authentication/account-flow-forms.tsx": {
       "lineLength": 273
     },
-    "apps/web/src/features/identity/controls/account-field.tsx": {
-      "lineLength": 256
-    },
     "apps/web/src/features/materials/publishing/MaterialPublishing.tsx": {
       "lineLength": 296,
       "useState": 18
@@ -274,7 +271,6 @@
       "lineLength": 261
     },
     "apps/web/src/screens/identity-screen.tsx": {
-      "lineLength": 268,
       "useState": 11
     }
   }

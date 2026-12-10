@@ -65,3 +65,72 @@ Todo local, sobre el candidato de la 13a; nada se integró en main ni se despleg
 - Suite rápida completa (`run-complete-suite --group fast`): la primera corrida se cortó en `rediseno-menu`. Ya ajustada, terminó con 3607 pasadas y 0 fallas.
 - CI del pull request: `verify` falló porque `scripts/ci-suites.mjs` todavía nombraba `tests/expedition-notifications.test.mjs`, que esta parte retiró. Se quitó de la lista; con eso las suites `pure` (1188 pasadas, 0 fallas) y `transport` (153 pasadas, 0 fallas) y las pruebas de las listas de suites (25/25) pasan localmente.
 - Límites: el navegador corre con `scripts/p4-services.mjs` modificado sólo en el entorno (sin `FailIfCvdOlderThan 7`) y restaurado después; ese cambio no entra al candidato. No se probó con datos reales ni con el proveedor de IA real.
+
+## Parte 13b · El perfil unificado
+
+Rama `claude/rediseno-perfil`, sobre la 13a. Sin cambios de contrato, API ni migraciones.
+
+### Qué cambió
+
+- Perfil y Configuración son una sola pantalla, `/profile`, dentro del armazón del rediseño (PE-3). `/profile` se sumó a las rutas migradas.
+- `/settings` redirige a `/profile` desde el servidor, y un destino `next=/settings` se lee como `/profile`. El menú anterior, que sigue en las pantallas sin migrar, ya no ofrece «Configuración» aparte.
+- La pantalla es una columna de tarjetas, como `#/perfil` de la maqueta:
+  - la presentación de la cuenta (avatar, nombre, rol y correo) con «Cambiar avatar»;
+  - «Tus datos», con nombre y apellido separados (AC-4, PE-5) y el correo de sólo lectura (PE-1);
+  - «Saldo de IA», con el mismo detalle que el panel del menú (D-P7);
+  - «Contraseña», con las reglas vigentes (16 a 128 caracteres, repetirla);
+  - «Tu cuenta», con cerrar sesión y, sólo con `ACCOUNT_DELETION_ENABLED=true`, el pedido de eliminación.
+- El avatar se elige en un `Dialogo` con el catálogo: iniciales y cuatro Foxy, sin subir fotos (PE-2).
+- La eliminación conserva sus reglas, sus textos y su bandera; sólo cambia la presentación (PE-6). Se pide desde un diálogo, que muestra adentro la respuesta de la API. Un pedido aceptado deja una página propia, sin menú.
+- El saldo es el que ya sigue el menú: el armazón lo comparte por contexto (`useSaldoArmazon`), sin otra suscripción. `DetalleSaldoIA` y `fechaRenovacion` salen de `saldo.tsx`. No dice nada del tope diario: eso es del corte 15 (AR-7).
+- Sin sesión, `/profile` lleva a iniciarla y después vuelve. Sin el correo verificado, lleva a `/verify-email` sin guardar un destino, como el enlace del aviso que mostraba antes.
+- `Campo` acepta `ref`, que React 19 pasa como una prop más.
+- No entran los avisos por correo ni el resumen semanal (PE-4).
+
+### Lo que se retiró
+
+- La vista `settings` de `AccountScreen` y su contenido.
+- `AccountField`, que ya nada usaba: acceso y perfil usan `Campo`.
+- La superficie de cuenta anterior (`account-surface.module.css`), el módulo de estilos del perfil (`account-profile.module.css`), la hoja Expedición de cuenta (`expedition-account.css`) y su prueba (`tests/expedition-profile.test.mjs`).
+- Las reglas de perfil y configuración de las hojas compartidas: `.entry-profile`, `.profile-main`, `.profile-account`, `.parity-account*`, `.br-account-*`, `.br-avatar-*`, `.pf-*`, `.password-section`, `.fm3d-account-card` y `.fm-profile-actions`. Se quitaron con el mismo script de la 13a; los restos dentro de `:is()` y el bloque `@media` de `parity-agenda-account-fidelity.css` se quitaron a mano.
+- Los banners de Mi perfil y Configuración (`perfil-*.webp` y `configuracion-*.webp`) y la escena de la tarjeta de cuenta en `brand-banners.css`.
+- La excepción de tamaño de `account-field.tsx`. `identity-screen.tsx` ya no necesita la de largo de línea.
+
+### Pruebas que se ajustaron
+
+- `account-deletion-web` abre el diálogo antes de buscar los campos y comprueba que el botón del pie envía el formulario del diálogo.
+- `foxmind-3d-flows-account` y `brujula-auth-parity` buscan datos y seguridad en la misma pantalla (`view: 'profile'`).
+- `brujula-agenda-account-complete` encuentra contraseña y sesión en `AccountSettings`, sin enlace a `/settings`.
+- `foxmind-3d-flows` acepta `/profile` como destino y lee `/settings` como `/profile`.
+- `p9-home-client` usa `/files` en lugar de `/profile` como destino rechazado.
+- `p5-web-client` acepta `/profile` como destino y lee `/settings` como `/profile`; usa `/files`, página retirada, como ejemplo de destino rechazado.
+- `scripts/ci-suites.mjs` deja de nombrar `tests/expedition-profile.test.mjs`, retirada en esta parte.
+- `rediseno-access` y `rediseno-menu` cuentan `/profile` entre las rutas migradas y usan `/foxy-ai` como ejemplo de las que no.
+- `identity-feature` ya no espera `AccountField` ni `accountSurface`, y comprueba que sus archivos no estén.
+- `brand-banners` deja sólo el banner de estudio y comprueba que los de perfil y configuración no estén.
+- Se quitaron de `folder-platform` y `entry-glass-client` las pruebas del campo retirado. El botón para mostrar la contraseña lo cubren las pruebas de `Campo`.
+- Navegador:
+  - `p3-browser`: espera la redirección a verificar el correo (sin destino), lee el rol en la tarjeta y abre `/settings` para comprobar la redirección antes de cambiar la contraseña;
+  - `entry-glass-browser` y `p5-integration`: usan el menú nuevo y la región «Tu cuenta»;
+  - `p9-home-integration` y `p9-home-recovery-integration`: buscan `#profile-main`, `.fmr-pf-error` y el formulario «Tus datos».
+  - `entry-glass-browser-helpers`: espera a que termine de entrar el menú del celular antes de medirlo, porque se desliza desde el costado. Sin eso, a 320 px medía los enlaces fuera de la pantalla.
+
+### Verificación
+
+Todo local, sobre el candidato de la 13b apoyado en la 13a con su arreglo de CI (456d17d); nada se integró en main ni se desplegó.
+
+- Unitarias de la parte: `rediseno-perfil` 6/6, `rediseno-menu` 7/7, `rediseno-access` 15/15, `identity-feature` 2/2, `brand-banners` 7/7, `folder-platform` 6/6, `entry-glass-client` 3/3, `account-avatar-selection` 2/2, `product-parity-profile-ui` 1/1, `account-deletion-web` 3/3, `foxmind-3d-flows-account` 1/1, `brujula-auth-parity` 2/2, `brujula-agenda-account-complete` 4/4, `foxmind-3d-flows` 10/10, `foxmind-3d-regressions` 9/9, `rediseno-notificaciones` 6/6, `rediseno-shell` 15/15, `p5-web-client` 12/12 y `p9-home-client` con `home-warm-navigation` 10/10.
+- `npx tsc -p apps/web --noEmit`, ESLint de los archivos tocados, `lint:boundaries`, `check-frontend-architecture` y `docs:check` (272 archivos, 1442 enlaces, 0 problemas): sin errores.
+- Compilación de la API y de la web: correctas.
+- Navegador, con la web compilada y cuentas sintéticas:
+  - `rediseno-perfil-browser` 1/1, `p5-integration` 13/13, `p9-membership-journey-integration` 1/1 y `login-inicio-integration` 6/6;
+  - la primera corrida de `p3-browser`, `entry-glass-browser`, `p9-home-integration` y `p9-home-recovery-integration` falló:
+    - `p3-browser`: el desvío a verificar el correo guardaba `next=/profile` en el almacenamiento de la sesión;
+    - `entry-glass-browser`: el nombre accesible del ítem separa el contador con un espacio;
+    - las dos de `p9`: medían el menú del celular mientras entraba deslizándose;
+  - con el desvío sin destino y las pruebas ajustadas pasaron 10/10, 7/7, 13/13 y 6/6.
+- Capturas a 390, 768 y 1280 px del estudiante y del docente, el diálogo del avatar a 390 px y el menú a 320 px, revisadas: sin desborde.
+- Suite rápida completa (`run-complete-suite --group fast`):
+  - la primera corrida se cortó en `p5-web-client` y la segunda en `p9-home-client`, que listaban `/profile` como destino rechazado;
+  - ya ajustadas, terminó con 3608 pasadas y 0 fallas.
+- Límites: el navegador corre con `scripts/p4-services.mjs` modificado sólo en el entorno (sin `FailIfCvdOlderThan 7`) y restaurado después; ese cambio no entra al candidato. El borrado de cuenta se probó con la bandera encendida sólo en las pruebas; sigue apagado. No se probó con datos reales ni con el proveedor de IA real.

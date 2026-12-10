@@ -16,6 +16,8 @@ export type UsoHerramienta = { id: string; nombre: string; texto: string; ancho:
 
 const fecha = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
 const renueva = (s: SaldoSnapshot) => fecha.format(new Date(s.renewsAt));
+/** Día y mes en que se renueva el saldo, en la hora de Buenos Aires. */
+export const fechaRenovacion = renueva;
 const parte = (micro: number, limite: number) => (limite > 0 ? Math.floor(micro * 100 / limite) : 0);
 const textoParte = (micro: number, limite: number) => { const p = parte(micro, limite); return p === 0 && micro > 0 ? 'menos de 1 %' : `${p} %`; };
 
@@ -99,6 +101,11 @@ export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, av
       </div>
     </Dialogo>}
   </>;
+}
+
+/** El detalle del panel del menú, para mostrarlo también en Mi perfil (D-P7) con la misma consulta. */
+export function DetalleSaldoIA({ s, nombre }: { s: SaldoSnapshot; nombre: (capacidad: string) => string }) {
+  return <DetalleSaldo s={s} p={porcentajeUsado(s)} nombre={nombre} />;
 }
 
 function DetalleSaldo({ s, p, nombre }: { s: SaldoSnapshot; p: number; nombre: (capacidad: string) => string }) {

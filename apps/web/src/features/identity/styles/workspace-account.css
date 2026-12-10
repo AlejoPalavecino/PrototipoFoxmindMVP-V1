@@ -28,23 +28,18 @@
 .fm3d-theme .entry-page:not(.entry-auth-polish) .surface { border-radius: 14px; padding: 24px; }
 .fm3d-theme .entry-page:not(.entry-auth-polish) .auth-main .surface { margin-top: 0; }
 .fm3d-theme .entry-page > .fm3d-shell[data-private='false'] { max-width: 1160px; margin-inline: auto; }
-.fm3d-theme .entry-profile .profile-main { grid-template-columns: minmax(0,1fr) 280px; gap: 24px; }
-.fm3d-theme .entry-profile .fm3d-account-card { border-radius: 14px; padding: 22px; margin-top: 16px; }
-.fm3d-theme .entry-profile .profile-account > .page-heading h1 { font-size: 30px; }
-.fm3d-theme .entry-profile .fm3d-account-card h2 { font-size: 18px; }
-.fm3d-theme .entry-profile .fm3d-account-card p { font-size: 14px; }
+
 .fm3d-theme .fm3d-account-art { padding-top: 64px; }
 .fm3d-theme .fm3d-account-art .fm3d-illustration { max-height: 200px; border-radius: 14px; overflow: hidden; }
 .fm3d-theme .entry-page:not(.entry-auth-polish) .field { margin-bottom: 18px; }
 .fm3d-theme .entry-page:not(.entry-auth-polish) .input { height: 46px; }
 .fm3d-theme .entry-page:not(.entry-auth-polish) .field-label { font-size: 13px; }
 .fm3d-theme .entry-page:not(.entry-auth-polish) .field-help { font-size: 12px; }
-.fm3d-theme .entry-profile .breadcrumbs { font-size: 12px; margin-bottom: 14px; }
+
 .fm3d-theme .entry-page:not(.entry-auth-polish) .page-footer { font-size: 11px; }
-.fm3d-theme .entry-profile .password-section { margin-top: 24px; padding-top: 22px; }
-.fm3d-theme .entry-profile .form-actions { margin-top: 18px; padding-top: 18px; }
+
 @media(max-width:900px) {
-  .fm3d-theme .entry-profile .profile-main { grid-template-columns: minmax(0,1fr); }
+
   .fm3d-theme .entry-auth-polish:is(.auth-register,.auth-sign-in) .surface { padding: 28px; }
   .fm3d-theme .entry-auth-polish .auth-story-copy { padding: 24px; }
 }
@@ -59,6 +54,5 @@
   .fm3d-theme .entry-auth-polish .auth-story { display: none; }
   .fm3d-theme .entry-auth-polish:is(.auth-register,.auth-sign-in) .surface { padding: 28px 22px; }
   .fm3d-theme .entry-auth-polish h1 { font-size: 28px; }
-  .fm3d-theme .entry-profile .profile-main { width: calc(100% - 28px); margin: 24px 14px; }
-  .fm3d-theme .entry-profile .fm3d-account-card { padding: 18px; }
+
 }

@@ -24,8 +24,9 @@ const names = html => [...html.matchAll(/<input[^>]* name="([^"]+)"/g)].map(matc
 test('armazón: las rutas de acceso salen del tema anterior y el resto de la app no cambia', () => {
   const shell = pathname => render(loadTsModule('apps/web/src/application/shell/ApplicationShell.tsx', { stubs: router(pathname) }).ApplicationShell, { children: 'x' });
   // Notificaciones (corte 3), Inicio (corte 4), Mis aulas (corte 5, parte 5b.1) y el aula (5c.1) ya adoptaron el menú nuevo.
-  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]']) assert.equal(shell(path), '<div class="fmr">x</div>', path);
-  for (const path of ['/profile', '/settings'])
+  for (const path of ['/', ...ENTRY.map(view => `/${view}`), '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]', '/profile']) assert.equal(shell(path), '<div class="fmr">x</div>', path);
+  // Mi perfil se sumó en la 13b; /settings ya sólo redirige a /profile desde el servidor.
+  for (const path of ['/foxy-ai'])
     assert.equal(shell(path), '<div id="foxmind-product" class="fm3d-theme">x</div>', path);
 });
 
@@ -44,12 +45,11 @@ for (const view of ENTRY) test(`acceso ${view}: marco nuevo con el título, la r
   assert.doesNotMatch(html, /xp-auth|entry-page|data-scene|foxy-saludo|fm3d|button-primary/);
 });
 
-test('perfil y configuración conservan su diseño hasta su corte', () => {
-  for (const view of ['profile', 'settings']) {
-    const html = render(screen(), { view });
-    assert.match(html, /class="entry-page [^"]*parity-account"/);
-    assert.doesNotMatch(html, /fmr-/);
-  }
+test('Mi perfil ya usa el rediseño (13b): mientras comprueba la sesión no muestra el menú ni el tema anterior', () => {
+  const html = render(screen(), { view: 'profile' });
+  assert.match(html, /<main id="profile-main" class="fmr-pf-pantalla" tabindex="-1" aria-busy="true"><header class="fmr-pf-cab"><h1>Mi perfil<\/h1>/i);
+  assert.match(html, /Cargando tu cuenta…/);
+  assert.doesNotMatch(html, /entry-page|parity-account|fm3d|skip-link/);
 });
 
 test('iniciar sesión: mismos campos y enlaces, con los controles del rediseño', () => {
@@ -132,7 +132,7 @@ test('verificación: los cuatro estados conservan sus textos, botones y destinos
   const teacher = { ...user, emailVerified: true, accountRole: 'teacher' };
   assert.match(render(Forms, { ...done, session: { authenticated: true, user: teacher }, user: teacher }), /<h2>Tu cuenta está lista, Ada<\/h2>[\s\S]*<p>Lo primero es armar un aula/);
   assert.match(render(Forms, { ...done, classroomNext: '/mis-aulas?invitacion=x' }), /href="\/mis-aulas\?invitacion=x">Ir a Mis Aulas<\/a>/);
-  assert.match(render(Forms, { ...done, classroomNext: '/settings' }), /href="\/settings">Ir a Configuración<\/a>/);
+  assert.match(render(Forms, { ...done, classroomNext: '/profile' }), /href="\/profile">Ir a Mi perfil<\/a>/);
   const anonymous = render(Forms, { ...base, view });
   assert.match(anonymous, /Abrí el enlace original del correo/);
   assert.match(anonymous, /href="\/sign-in\?next=%2Fagenda">Iniciar sesión<\/a>[\s\S]*href="\/register\?next=%2Fagenda">Crear cuenta<\/a>/);

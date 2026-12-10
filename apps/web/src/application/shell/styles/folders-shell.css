@@ -23,7 +23,7 @@
 .fm-account-menu { position: absolute; top: calc(100% + 12px); right: 0; width: min(320px, 100%); padding: 16px; background: white; border: 1.5px solid var(--fm-outline); border-radius: 12px; box-shadow: var(--fm-paper-shadow); }
 .fm-account-menu a, .fm-account-menu button { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; width: 100%; border-radius: 8px; }
 .fm-account-menu a:hover { background: var(--fm-yellow); }
-.fm-account-menu .p5-actions, .fm-profile-actions { display: grid; gap: 8px; margin: 0; }
+.fm-account-menu .p5-actions { display: grid; gap: 8px; margin: 0; }
 .fm-menu-name { margin: 0 0 12px; padding: 0 12px 12px; border-bottom: 1px solid var(--fm-line); overflow-wrap: anywhere; }
 .fm-mobile-links { display: none; }
 .fm-navbar :focus-visible { outline: 3px solid var(--fm-focus); outline-offset: 3px; }

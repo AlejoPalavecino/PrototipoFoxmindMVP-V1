@@ -34,25 +34,36 @@ test('the cancel link is a one-time proof taken from the fragment like the other
   assert.equal(context.window.__foxmindTakeToken(), null);
 });
 
-test('Settings offers account deletion only with the flag, with the teacher note for teachers', async () => {
+test('Mi perfil offers account deletion only with the flag, in a dialog, with the teacher note for teachers', async () => {
   const feature = loadTsModule('apps/web/src/features/identity/index.ts');
   assert.deepEqual([...feature.proofViews], ['verify-email', 'recover-password', 'cancel-account-deletion']);
   assert.ok(feature.accountContent['cancel-account-deletion'].title);
   const user = { id: 'u', firstName: 'Ana', lastName: 'Pérez', email: 'ana@example.test', emailVerified: true, accountRole: 'teacher' };
   const submit = () => () => undefined;
   const render = async props => { const view = hookView(feature.AccountSettings, { user, locked: false, busy: false, submit, signOut: null, ...props }); await view.flush(); return view; };
-  const fields = tree => descendants(tree, node => typeof node.props.name === 'string').map(node => node.props.name);
+  const fields = tree => descendants(tree, node => node.type?.name === 'Campo').map(node => node.props.name);
   const texts = tree => JSON.stringify(descendants(tree, node => node.type === 'p').map(node => node.props.children));
   const section = tree => descendants(tree, node => node.type?.name === 'AccountDeletion')[0];
   const off = await render({});
   assert.equal(section(off.tree), undefined, 'hidden without the flag');
   off.close();
+  // Cerrado (13b) muestra sólo el renglón con el botón que abre el diálogo; abrirlo es decisión de la pantalla.
+  const opened = [];
+  const closed = await render({ accountDeletion: true, onDeletionOpen: open => opened.push(open) });
+  const row = section(closed.tree), rowView = hookView(row.type, row.props); await rowView.flush();
+  assert.deepEqual(fields(rowView.tree), []);
+  descendants(rowView.tree, node => node.type === 'button' && node.props['aria-haspopup'] === 'dialog')[0].props.onClick();
+  assert.deepEqual(opened, [true]);
+  rowView.close(); closed.close();
   for (const [role, note] of [['teacher', true], ['student', false]]) {
-    const on = await render({ accountDeletion: true, user: { ...user, accountRole: role } });
+    const on = await render({ accountDeletion: true, deletionOpen: true, user: { ...user, accountRole: role } });
     const found = section(on.tree);
     assert.ok(found, 'shown with the flag');
     const inner = hookView(found.type, found.props); await inner.flush();
     assert.deepEqual(fields(inner.tree), ['password', 'confirmation']);
+    const confirm = descendants(inner.tree, node => node.type === 'button' && node.props.type === 'submit')[0];
+    assert.equal(confirm.props.form, 'account-deletion-form', 'el botón del pie envía el formulario del diálogo');
+    assert.ok(descendants(inner.tree, node => node.type === 'form' && node.props.id === 'account-deletion-form').length);
     assert.match(texts(inner.tree), /14 días/u);
     assert.equal(/archivalas antes/u.test(texts(inner.tree)), note, 'the classroom note is for teachers only');
     inner.close(); on.close();

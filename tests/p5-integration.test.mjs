@@ -264,13 +264,14 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           assert.ok(layout.nameHeight <= 2 * layout.nameLineHeight + 1, 'Fixture name is not squeezed into vertical fragments');
           await page.screenshot({ path: `.test-artifacts/p5-integration/history-${width}.png`, fullPage: true });
         }
-        // El aula ya usa el menú del rediseño (5c.1); el perfil sigue con el anterior hasta su corte.
+        // El aula ya usa el menú del rediseño (5c.1) y Mi perfil también desde la 13b; Mis aulas se abre desde ese menú.
         await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
         await page.getByRole('dialog', { name: 'Menú', exact: true })
           .getByRole('link', { name: /^Mi perfil de / }).click();
         await page.waitForURL('**/profile');
-        await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-        await page.getByRole('dialog', { name: 'Menú de navegación', exact: true }).getByRole('navigation', { name: 'Navegación principal', exact: true })
+        await page.getByRole('heading', { name: 'Mi perfil', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Menú', exact: true }).getByRole('navigation', { name: 'Navegación principal', exact: true })
           .getByRole('link', { name: 'Mis aulas', exact: true }).click(); await page.waitForURL('**/mis-aulas');
         assert.equal((await api(page, 'POST', '/auth/logout', {})).status, 204);
         assert.equal((await rejectSame(() => api(page, 'GET', `/classrooms/${room}`))).status, 401);

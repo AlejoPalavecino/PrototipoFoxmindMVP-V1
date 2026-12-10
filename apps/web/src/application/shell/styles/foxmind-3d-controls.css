@@ -81,10 +81,10 @@
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fm3d-theme :is(.fm-home-greeting, .fm-home-columns, .fm3-classroom-grid, .fm3d-account-card, .agenda-layout) {
+  .fm3d-theme :is(.fm-home-greeting, .fm-home-columns, .fm3-classroom-grid, .agenda-layout) {
     animation: fm3d-enter 160ms ease-out;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fm3d-theme :is(.fm-home-greeting, .fm-home-columns, .fm3-classroom-grid, .fm3d-account-card, .agenda-layout) { animation: none; }
+  .fm3d-theme :is(.fm-home-greeting, .fm-home-columns, .fm3-classroom-grid, .agenda-layout) { animation: none; }
 }

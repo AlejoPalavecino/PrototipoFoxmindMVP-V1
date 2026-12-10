@@ -58,12 +58,12 @@ El perfil nuevo vive en `apps/web/src/features/identity/rediseno/` y se arma con
 - **Blocker:** none
 
 ### TASK-002 — Perfil unificado
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-004, REQ-005
 - **Verification:** tests/rediseno-perfil.test.mjs, tests/rediseno-perfil-browser.test.mjs
 - **Acceptance:** parte 13b. Lo que piden REQ-004 y REQ-005, sin cambios de contrato ni de API.
 - **Scope:** ["apps/web/src/features/identity/", "apps/web/src/screens/identity-screen.tsx", "apps/web/pages/profile.tsx", "apps/web/pages/settings.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/application/shell/styles/", "tests/rediseno-perfil.test.mjs", "tests/rediseno-perfil-browser.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/foxmind-v1-functional-spec.md", "docs/engineering/identity/README.md"]
-- **Evidence:** pending
+- **Evidence:** {"command":"node --test tests/rediseno-perfil.test.mjs tests/rediseno-perfil-browser.test.mjs; node scripts/run-complete-suite.mjs --group fast","result":"unit 6/6, browser 1/1 plus 8 affected browser files green, fast 3608 passed 0 failed","candidate":"sha256:b35472531b9d76de1f4bb1dadf4436a397ff15eda229cb47a62a9c5c54fd0a41"}
 - **Blocker:** none

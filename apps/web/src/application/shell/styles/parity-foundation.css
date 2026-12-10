@@ -8,7 +8,7 @@
  --fm-error:#a02626;--fm-error-soft:#fff0ef;--fm-success:#24623e;--fm-success-soft:#e3f1e7;--fm-font-sans:Nunito,system-ui,sans-serif;--fm-font-body:Nunito,system-ui,sans-serif;--fm-font-heading:Nunito,system-ui,sans-serif;
  background:var(--fm-canvas);color:var(--fm-ink);font-family:var(--fm-font-body);line-height:1.5;
 }
-#foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.profile-main,.fm3d-shell,.fm-home,.fm3d-drawer,dialog){
+#foxmind-product.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.fm3d-shell,.fm-home,.fm3d-drawer,dialog){
  --fm-ink:#202c3d;--fm-muted:#485c73;--fm-border:#c6d3e1;--fm-canvas:#fdf6ee;--fm-font-body:Nunito,system-ui,sans-serif;--fm-font-heading:Nunito,system-ui,sans-serif;--ink:#202c3d;--muted:#485c73;
  font-family:var(--fm-font-body);color:var(--fm-ink);
 }
@@ -41,7 +41,7 @@
 .fm-sidebar-collapse{display:none}
 @media(min-width:1001px){
  #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app[class]{margin-left:0;width:100%;padding:30px 36px 48px}
- #foxmind-product.fm3d-theme:has(.fm-navbar-private) .profile-main{margin-left:0;padding:30px 36px 48px;width:100%}
+
  #foxmind-product.fm3d-theme .fm-navbar-private.fm-home-navigation{position:fixed;inset:0 auto 0 0;width:var(--fm-sidebar);height:100dvh;display:flex;flex-direction:column;align-items:stretch;padding:23px 16px 16px;gap:10px;margin:0;background:#fcfdff;border:0;border-right:1px solid #d8e0ea;z-index:30;overflow-y:auto;overflow-x:hidden;box-shadow:none}
  #foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-brand{padding:0 5px;min-height:48px;width:100%;margin-bottom:13px}
  #foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-tools{display:none}
@@ -203,17 +203,7 @@
 }
 /* The private main starts at the shell inset; legacy classroom skins added 23 px. */
 #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app>main.p5-main:not(:has(.parity-ai-chat)){padding-top:0}
-/* Account pages mount the shell outside p5-app, without the academic gutter. */
-#foxmind-product.fm3d-theme .entry-profile{width:100%;max-width:none;min-width:0;margin:0;padding:0}
-@media(min-width:1001px){
- #foxmind-product.fm3d-theme .entry-profile>.fm3d-shell.fm-navbar-private.fm-home-navigation[data-private=true]:not([data-collapsed=true]){padding:22px 16px 16px;gap:20px;background:#fdfdfd;border-right:1px solid #cbd3df}
-}
-@media(max-width:1000px){
- #foxmind-product.fm3d-theme .entry-profile>.fm3d-shell.fm-navbar-private.fm-home-navigation[data-private=true]{width:100%;margin:0!important;padding:10px 22px;height:64px;min-height:64px;border-radius:0;box-sizing:border-box}
-}
-@media(max-width:520px){
- #foxmind-product.fm3d-theme .entry-profile>.fm3d-shell.fm-navbar-private.fm-home-navigation[data-private=true]{padding:8px 15px;height:60px;min-height:60px}
-}
+/* Account pages mount the shell outside p5-app{width:100%;max-width:none;min-width:0;margin:0;padding:0}
 /* Reference mobile header and aside; the dialog retains modal focus and Escape. */
 @media(max-width:1000px){
  #foxmind-product.fm3d-theme .fm-navbar-private .fm3d-shell-toggle,#foxmind-product.fm3d-theme .fm-navbar-private>.fm-brujula-search-slot>.fm-brujula-search{background:#f7f9fb;color:#47566a;border-radius:12px}

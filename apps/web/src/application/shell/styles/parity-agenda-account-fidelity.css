@@ -1,48 +1,4 @@
 /* Approved iter17 geometry and type, scoped to account and notification surfaces. */
 
-body .profile-main { width: 100%; max-width: 1104px; margin-inline: auto; }
-body .profile-main .profile-account { padding: 0; border: 0; background: transparent; box-shadow: none; }
-body .profile-main .breadcrumbs, body .profile-main .br-account-eyebrow { display: none; }
-body .profile-main .page-heading { margin: 0 0 26px; padding: 0; }
-body .profile-main .page-heading h1 { font-size: 32px; line-height: 1.2; font-weight: 850; letter-spacing: -.8px; margin: 0 0 8px; }
-body .profile-main .page-heading p { font-size: 16px; color: #47566a; }
-body .profile-main .password-section input { font-size: 16px; min-height: 48px; }
-body .profile-main .password-section h2, body .profile-main .br-account-session h2 { font-weight: 800; }
-@media (max-width: 700px) {
-  body .profile-main .page-heading h1 { font-size: 28px; }
-}
-
-/* Stable account hooks keep the approved surface independent of CSS-module order. */
-#foxmind-product .parity-account .parity-account-main { display: block; width: 100%; min-width: 0; max-width: 1104px; margin: 0 auto; padding: 30px 32px 48px; box-sizing: border-box; }
-#foxmind-product .parity-account .parity-account-surface { width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
-#foxmind-product .parity-account .breadcrumbs, #foxmind-product .parity-account .br-account-eyebrow { display: none; }
-#foxmind-product .parity-account .page-heading { margin: 0 0 26px; padding: 0; }
-#foxmind-product .parity-account .page-heading h1 { margin: 0 0 8px; font-size: 32px; font-weight: 850; line-height: 1.2; }
-#foxmind-product .parity-account .page-heading p { font-size: 16px; }
-#foxmind-product .parity-account .pf-layout { min-width: 0; grid-template-columns: minmax(0, 2.15fr) minmax(220px, 1fr); gap: 20px; }
-#foxmind-product .parity-account .pf-layout h2 { font-size: 20px; font-weight: 800; }
-#foxmind-product .parity-account .pf-display-name { font-size: 27px; font-weight: 850; color: #202c3d; }
-#foxmind-product .parity-account .pf-fields { gap: 16px; }
-#foxmind-product .parity-account .pf-fields label { font-size: 16px; font-weight: 650; }
-#foxmind-product .parity-account .pf-fields input { width: 100%; min-width: 0; min-height: 48px !important; font-size: 16px; padding: 12px 14px; border-color: #b4c0ce; border-radius: 12px; box-sizing: border-box; }
-#foxmind-product .parity-account .pf-content > p, #foxmind-product .parity-account .pf-footer p { font-size: 13px; }
-#foxmind-product .parity-account .pf-actions button, #foxmind-product .parity-account .pf-identity button { font-size: 14px; font-weight: 800; }
-#foxmind-product .parity-account .pf-actions button[type=submit]:disabled { color: #47566a; background: #edf0f4; border: 1px solid #cbd3df; }
-#foxmind-product .parity-account .pf-actions button[type=button]:disabled { background: transparent; border-color: transparent; }
-#foxmind-product .parity-account .pf-session { min-width: 0; }
-#foxmind-product .parity-account .pf-session > button { display: flex; margin-top: 8px; }
-@media (max-width: 850px) { #foxmind-product .parity-account .pf-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 700px) {
-  #foxmind-product .parity-account .parity-account-main { padding: 22px 16px 36px; max-width: 100%; }
-  #foxmind-product .parity-account .page-heading h1 { font-size: 28px; }
-  #foxmind-product .parity-account .page-heading p { font-size: 14px; }
-  #foxmind-product .parity-account .pf-display-name { font-size: 22px; }
-}
-
 #foxmind-product .fm-navbar-private .nt-nav-link { border-radius: 12px; }
 
-/* Center the 1040px account surface in the shell's available content track. */
-@media (min-width: 1001px) {
-  #foxmind-product.fm3d-theme .parity-account .parity-account-main { width: 100%; max-width: none; margin-inline: 0; padding-inline: 36px; }
-  #foxmind-product.fm3d-theme .parity-account .parity-account-surface { max-width: 1040px; margin-inline: auto; }
-}

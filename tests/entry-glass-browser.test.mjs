@@ -91,7 +91,9 @@ test('glass actual account, shared navigation, authorized news and responsive vi
       assert.equal((await api(page, 'POST', `/classrooms/${room.id}/wall`, { revision: detail.revision, operation: { action: 'publish', body: 'Glass actual notification destination' } })).status, 200);
       await t.test('profile notifications retain actual unread count and open a freshly authorized academic destination', async () => {
         await peer.goto(`${runtime.origin}/profile`);
-        const bell = peer.getByRole('link', { name: /^Notificaciones:.*sin leer/ });
+        // Mi perfil usa el menú del rediseño desde la 13b: el ítem dice cuántos avisos quedan sin leer
+        // (el nombre accesible separa el texto del contador con un espacio).
+        const bell = peer.getByRole('navigation', { name: 'Navegación principal', exact: true }).getByRole('link', { name: /^Notificaciones\s*, [1-9]\d* sin leer$/ });
         await bell.waitFor();
         const notificationRead = peer.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/notifications/page' && response.request().method() === 'GET');
         await bell.click();
@@ -199,7 +201,7 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           await page.screenshot({ path: resolve(artifacts, `${route}-390.png`), fullPage: true });
         }
         await openProfileFromAgenda();
-        await page.getByRole('complementary', { name: 'Configuración de cuenta', exact: true })
+        await page.getByRole('region', { name: 'Tu cuenta', exact: true })
           .getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
         await page.waitForURL('**/sign-in');
         assert.deepEqual((await api(page, 'GET', '/auth/session')).body, { authenticated: false });

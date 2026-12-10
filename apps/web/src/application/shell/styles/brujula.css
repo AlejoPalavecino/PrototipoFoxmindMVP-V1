@@ -6,7 +6,7 @@
   --fm-font-body: 'Brújula', sans-serif; --fm-font-heading: 'Brújula', sans-serif;
   color: var(--fm-ink); background: var(--fm-canvas); min-height: 100dvh;
 }
-.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.profile-main,.fm3d-shell,.fm-home,.fm3d-drawer,dialog) {
+.fm3d-theme:has(.fm-navbar-private) :is(.p5-app,.fm3d-shell,.fm-home,.fm3d-drawer,dialog) {
   --fm-ink: #252646; --fm-muted: #60667d; --fm-border: #e0e4f0; --fm-canvas: #f4f7fe;
   --fm-font-body: 'Brújula', sans-serif; --fm-font-heading: 'Brújula', sans-serif;
   font-family: var(--fm-font-body); color: var(--fm-ink);
@@ -63,7 +63,7 @@
   .fm3d-theme .fm-home-navigation[data-private='true'] a[aria-current='page'] { color: #9b3b0a; background: #ffeadb; font-weight: 700; }
   .fm3d-theme .fm-home-navigation .fm3d-shell-tools { display: none; }
   .fm3d-theme:has(.fm-navbar-private) .p5-app[class],.fm3d-theme:has(.fm-navbar-private) .p5-app.entry-home[class] { padding: 24px 32px 40px; background: #f4f7fe; }
-  .fm3d-theme:has(.fm-navbar-private) .profile-main { padding-top: 24px; }
+
 }
 @media(max-width:1023px) {
   .fm3d-theme .fm-brujula-search-slot { display: none; }

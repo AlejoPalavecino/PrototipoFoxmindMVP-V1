@@ -368,7 +368,7 @@
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #classroom-main { width:100%; max-width:1474px; margin-inline:auto; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #agenda-main { width:100%; max-width:1474px; margin-inline:auto; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #foxy-main { width:100%; max-width:1474px; margin-inline:auto; }
- .fm3d-theme:has(.fm-navbar-private) .entry-profile .profile-main { padding:32px 38px 36px; }
+
 }
 #classroom-main .brujula-activity-screen { display:grid; gap:20px; }
 

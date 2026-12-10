@@ -23,7 +23,7 @@ test('Mi perfil is an accessible direct link for both account roles',()=>{
  }
 });
 
-test('Mi perfil follows the real callback from the drawer and offers Configuración on arrival',async()=>{
+test('Mi perfil follows the real callback from the drawer and offers password and session on arrival',async()=>{
  const {AppNavbar}=loadTsModule('apps/shared-ui/AppNavbar.tsx');
  const previous=globalThis.window;globalThis.window=new EventTarget();const calls=[];
  const view=hookView(AppNavbar,{logoHref:'/inicio',links:[{href:'/mis-aulas',label:'Mis aulas'}],displayName:'Nombre',onNavigate:href=>calls.push(href)});
@@ -40,16 +40,17 @@ test('Mi perfil follows the real callback from the drawer and offers Configuraci
   assert.deepEqual(calls,['/profile']);assert.equal(prevented,1);
   assert.equal(descendants(view.tree,n=>n.type?.name==='NavbarDrawer').length,0);
  }finally{view.close();globalThis.window=previous;}
- const {AccountProfile}=loadTsModule('apps/web/src/features/identity/profile/account-profile.tsx');
+ // Desde la 13b, Configuración es parte de Mi perfil: la contraseña y la sesión están en la misma pantalla, sin otro enlace.
+ const {AccountSettings}=loadTsModule('apps/web/src/features/identity/settings/account-settings.tsx');
  const signOut=React.createElement('button',{onClick:()=>calls.push('logout')},'Cerrar sesión');
- const profile=hookView(AccountProfile,{profile:{id:'account',firstName:'Nombre',lastName:'Real',email:'synthetic@example.test',accountRole:'teacher'},firstName:'Nombre',lastName:'Real',signOut});
+ const settings=hookView(AccountSettings,{user:{id:'account',firstName:'Nombre',lastName:'Real',email:'synthetic@example.test',accountRole:'teacher'},locked:false,busy:false,submit:()=>()=>{},signOut});
  try{
-  await profile.flush();
-  const settings=descendants(profile.tree,n=>n.props.href==='/settings')[0];assert.ok(settings);
-  assert.match(text(settings),/Configuración/);
-  const logout=descendants(profile.tree,n=>n===signOut)[0];assert.ok(logout);logout.props.onClick();
+  await settings.flush();
+  assert.equal(descendants(settings.tree,n=>n.props.href==='/settings').length,0);
+  assert.ok(descendants(settings.tree,n=>n.props.name==='newPassword').length);
+  const logout=descendants(settings.tree,n=>n===signOut)[0];assert.ok(logout);logout.props.onClick();
   assert.deepEqual(calls,['/profile','logout']);
- }finally{profile.close();}
+ }finally{settings.close();}
 });
 
 test('changing selected day aborts prior future query and never reveals its delayed private items',async()=>{

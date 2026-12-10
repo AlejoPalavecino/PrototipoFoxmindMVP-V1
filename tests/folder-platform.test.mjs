@@ -56,19 +56,6 @@ test('account SSR preserves loading, the redesigned access frame and entry navig
   assert.match(ready, /Iniciar sesión/);
 });
 
-test('password controls remain labelled non-submit buttons with explicit field association', () => {
-  const { AccountField } = component('apps/web/src/features/identity/controls/account-field.tsx');
-  const html = render(AccountField, { name: 'password', label: 'Contraseña', password: true, autoComplete: 'current-password' });
-  assert.match(html, /<label\b[^>]*for="password"/);
-  assert.match(html, /<input\b[^>]*type="password"/);
-  assert.match(html, /autocomplete="current-password"/i);
-  const toggle = buttons(html).find(button => /aria-label="Mostrar contraseña"/.test(button.attributes));
-  assert.ok(toggle);
-  assert.match(toggle.attributes, /type="button"/);
-  assert.match(toggle.attributes, /aria-controls="password"/);
-  assert.match(toggle.attributes, /aria-pressed="false"/);
-  assert.doesNotMatch(html, /Entre 16 y 128/);
-});
 
 test('login client preserves raw credentials and fresh CSRF binding through session rotation', async () => {
   const { createAccountClient } = component("apps/web/src/features/identity/api.ts");

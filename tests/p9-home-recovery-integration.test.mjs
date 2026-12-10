@@ -251,7 +251,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await wizard.getByRole('heading', { name: 'Dale identidad a tu aula', exact: true }).waitFor();
         for (const width of [1280, 375]) {
           await page.setViewportSize({ width, height: 812 });
-          for (const name of ['Inicio', 'Mis aulas', 'Agenda', 'Mi perfil', 'Configuración', 'FoxMind']) {
+          for (const name of ['Inicio', 'Mis aulas', 'Agenda', 'Mi perfil', 'FoxMind']) {
             for (const control of await page.getByRole('link', { name, exact: true }).all()) {
               await control.evaluate(element => element.focus());
               assert.equal(await wizard.evaluate(element => element.contains(document.activeElement)), true, `Modal blocks focus on ${name} at ${width}`);
@@ -338,7 +338,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
       await check('verified account navigation320/375/1280 stays visible and keyboard reachable', async page => {
         const ready = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/account' && response.request().method() === 'GET');
         await page.goto(`${runtime.origin}/profile`); await successfulJson(await ready, 'account navigation');
-        const profile = page.getByRole('form', { name: 'Datos de perfil', exact: true });
+        const profile = page.getByRole('form', { name: 'Tus datos', exact: true });
         await profile.getByText('Files Fixture', { exact: true }).waitFor();
         // Responsive navigation is resolved anew after each viewport change.
         for (const width of [320, 375, 1280]) {

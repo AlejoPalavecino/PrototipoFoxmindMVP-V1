@@ -1,15 +1,10 @@
-import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ACCOUNT_AVATARS, accountAvatar, type AccountAvatarKey } from '../../../../../../src/core/domain/identity/account-avatar.ts';
 import { AccountAvatar } from '../../../../../shared-ui/AccountAvatar';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
-import { Button } from '../../../../../shared-ui/primitives/button';
-import { Input } from '../../../../../shared-ui/primitives/input';
-import { Label } from '../../../../../shared-ui/primitives/label';
+import { Campo, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index';
 import type { AccountUser } from '../api/account-client';
 import type { AccountSubmit } from '../model/form-types';
-import styles from './account-profile.module.css';
 
 function nameError(value: string, name: 'nombre' | 'apellido') {
   if (!value.trim()) return `Completá tu ${name}.`;
@@ -18,9 +13,13 @@ function nameError(value: string, name: 'nombre' | 'apellido') {
   return '';
 }
 
-export function AccountProfile({ profile, firstName, lastName, locked, busy, signOut, onFirstName, onLastName, submit }: {
+/**
+ * Mi perfil, corte 13b: la tarjeta con cómo te ven en las aulas y «Tus datos».
+ * El nombre sigue en dos campos (AC-4, PE-5), el correo es sólo de lectura (PE-1) y la imagen sale del catálogo de avatares (PE-2).
+ */
+export function AccountProfile({ profile, firstName, lastName, locked, busy, onFirstName, onLastName, submit }: {
   profile: AccountUser; firstName: string; lastName: string; locked: boolean; busy: boolean;
-  onFirstName: (value: string) => void; onLastName: (value: string) => void; submit: AccountSubmit; signOut?: ReactNode;
+  onFirstName: (value: string) => void; onLastName: (value: string) => void; submit: AccountSubmit;
 }) {
   const savedAvatar = profile.avatarKey ?? 'initials';
   const [avatarKey, setAvatarKey] = useState<AccountAvatarKey>(savedAvatar);
@@ -52,74 +51,51 @@ export function AccountProfile({ profile, firstName, lastName, locked, busy, sig
     setValidate(false);
     firstField.current?.focus();
   }
-  return <div className={`pf-layout ${styles.layout}`}>
-    <form className={`pf-form ${styles.details}`} aria-labelledby="profile-details-heading" noValidate onSubmit={handleSubmit}>
-      <fieldset disabled={locked} className={styles.fieldsWrap}>
-        <div className={`pf-identity ${styles.identity}`} aria-label="Vista previa de tu perfil">
-          <AccountAvatar className={styles.portrait} avatarKey={avatarKey} initials={initials}/>
-          <div><small>Vista previa</small><p className={`pf-display-name ${styles.displayName}`}>{displayName}</p>
-            <Button type="button" variant="outline" onClick={() => setPicker(avatarKey)}><FoxmindIcon name="edit"/>Cambiar avatar</Button>
-          </div>
-        </div>
-        <div className={`pf-content ${styles.content}`}>
-          <h2 id="profile-details-heading">Datos de perfil</h2>
-          <p id="profile-name-help">Hasta 80 caracteres por nombre y apellido.</p>
+  return <>
+    <form className="fmr-pf-datos" aria-labelledby="profile-details-heading" noValidate onSubmit={handleSubmit}>
+      <fieldset disabled={locked}>
+        <section className="fmr-pf-tarjeta fmr-pf-yo" aria-label="Vista previa de tu perfil">
+          <AccountAvatar className="fmr-pf-av" avatarKey={avatarKey} initials={initials}/>
+          <div className="fmr-pf-yo-texto"><p className="fmr-pf-nombre">{displayName}</p><p>{`${role} · ${profile.email}`}</p></div>
+          <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPicker(avatarKey)}>
+            <FoxmindIcon name="edit"/>Cambiar avatar</button>
+        </section>
+        <section className="fmr-pf-tarjeta">
+          <h2 id="profile-details-heading">Tus datos</h2>
           <input type="hidden" name="avatarKey" value={avatarKey}/>
-          <div className={`pf-fields ${styles.fields}`}>
-            <div>
-              <Label htmlFor="firstName">Nombre</Label>
-              <Input ref={firstField} id="firstName" name="firstName" autoComplete="given-name" required value={firstName}
-                aria-invalid={validate && !!errors[0] || undefined}
-                aria-describedby={validate && errors[0] ? 'profile-name-help profile-first-error' : 'profile-name-help'}
-                onChange={event => onFirstName(event.target.value)}/>
-              {validate && errors[0] ? <p id="profile-first-error" className={styles.fieldError}>{errors[0]}</p> : null}
-            </div>
-            <div>
-              <Label htmlFor="lastName">Apellido</Label>
-              <Input ref={lastField} id="lastName" name="lastName" autoComplete="family-name" required value={lastName}
-                aria-invalid={validate && !!errors[1] || undefined}
-                aria-describedby={validate && errors[1] ? 'profile-name-help profile-last-error' : 'profile-name-help'}
-                onChange={event => onLastName(event.target.value)}/>
-              {validate && errors[1] ? <p id="profile-last-error" className={styles.fieldError}>{errors[1]}</p> : null}
-            </div>
-            <div><Label htmlFor="profile-email">Correo electrónico</Label><Input id="profile-email" value={profile.email} readOnly autoComplete="email"/></div>
-            <div><Label htmlFor="profile-role">Rol</Label><Input id="profile-role" value={role} readOnly/></div>
+          <div className="fmr-pf-campos">
+            <Campo ref={firstField} id="firstName" name="firstName" label="Nombre" autoComplete="given-name" required value={firstName}
+              ayuda="Hasta 80 caracteres." error={validate && errors[0] ? errors[0] : undefined} onChange={event => onFirstName(event.target.value)}/>
+            <Campo ref={lastField} id="lastName" name="lastName" label="Apellido" autoComplete="family-name" required value={lastName}
+              ayuda="Hasta 80 caracteres." error={validate && errors[1] ? errors[1] : undefined} onChange={event => onLastName(event.target.value)}/>
+            <Campo id="profile-email" label="Correo electrónico" value={profile.email} readOnly autoComplete="email"
+              ayuda="Es el correo con el que entrás. No se cambia desde acá."/>
           </div>
-          <footer className={`pf-footer ${styles.footer}`}>
+          <footer className="fmr-pf-pie">
             <p role="status">{busy ? 'Guardando tu perfil…' : dirty ? 'Tenés cambios sin guardar.' : 'Tu perfil está al día.'}</p>
-            <div className={`pf-actions ${styles.actions}`}>
-              <Button type="button" variant="outline" disabled={!dirty} onClick={discard}>Descartar cambios</Button>
-              <Button type="submit" disabled={!dirty}>{busy ? 'Guardando…' : 'Guardar cambios'}</Button>
+            <div className="fmr-pf-acciones">
+              <button type="button" className={claseBoton({ variante: 'plano' })} disabled={!dirty} onClick={discard}>Descartar cambios</button>
+              <button type="submit" className={claseBoton({ variante: 'primario' })} disabled={!dirty}>{busy ? 'Guardando…' : 'Guardar cambios'}</button>
             </div>
           </footer>
-        </div>
+        </section>
       </fieldset>
     </form>
-    <aside className={`pf-account ${styles.account}`} aria-labelledby="profile-config-heading">
-      <span className={styles.shield}><FoxmindIcon name="shield"/></span>
-      <h2 id="profile-config-heading">Configuración de cuenta</h2>
-      <div className={`pf-session ${styles.session}`}><strong><FoxmindIcon name="lock"/>Contraseña y sesión</strong>
-        <p>Podés cambiar tu contraseña y gestionar tu sesión desde Configuración.</p>
-        <Link href="/settings">Abrir Configuración</Link>
-        {signOut}
+    {picker !== null ? <Dialogo titulo="Elegí tu avatar" sub="El cambio se aplica cuando guardás el perfil." onClose={() => setPicker(null)} pie={<>
+      <button type="button" className={claseBoton({ variante: 'plano' })} onClick={() => setPicker(null)}>Cancelar</button>
+      <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => { setAvatarKey(picker); setPicker(null); }}>Usar este avatar</button>
+    </>}>
+      <div className="fmr-pf-elegido">
+        <AccountAvatar className="fmr-pf-av" avatarKey={picker} initials={initials}/>
+        <strong>{accountAvatar(picker).label}</strong>
       </div>
-    </aside>
-    {picker !== null ? <Dialog title="Elegí tu avatar" className={styles.picker} onClose={() => setPicker(null)}>
-      <div className={styles.pickerPreview}>
-        <AccountAvatar className={styles.portrait} avatarKey={picker} initials={initials}/>
-        <div><strong>{accountAvatar(picker).label}</strong><p>El cambio se aplica cuando guardás el perfil.</p></div>
-      </div>
-      <fieldset className={styles.options}><legend className="sr-only">Opciones de avatar</legend>
-        {ACCOUNT_AVATARS.map(avatar => <label key={avatar.key} className={styles.option}>
+      <fieldset className="fmr-pf-avatares"><legend className="fmr-solo-lector">Opciones de avatar</legend>
+        {ACCOUNT_AVATARS.map(avatar => <label key={avatar.key} className="fmr-pf-avatar">
           <input type="radio" name="profile-preview-avatar" value={avatar.key} checked={picker === avatar.key} onChange={() => setPicker(avatar.key)}/>
-          <AccountAvatar className={styles.optionAvatar} avatarKey={avatar.key} initials={initials}/>
+          <AccountAvatar className="fmr-pf-av-chico" avatarKey={avatar.key} initials={initials}/>
           <span>{avatar.label}</span>
         </label>)}
       </fieldset>
-      <div className={`pf-actions ${styles.actions}`}>
-        <Button type="button" variant="outline" onClick={() => setPicker(null)}>Cancelar</Button>
-        <Button type="button" onClick={() => { setAvatarKey(picker); setPicker(null); }}>Usar este avatar</Button>
-      </div>
-    </Dialog> : null}
-  </div>;
+    </Dialogo> : null}
+  </>;
 }

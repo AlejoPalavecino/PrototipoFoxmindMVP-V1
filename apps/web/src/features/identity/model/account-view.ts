@@ -1,15 +1,14 @@
-export type AccountView = 'sign-in' | 'register' | 'verify-email' | 'recover-password' | 'cancel-account-deletion' | 'profile' | 'settings';
+export type AccountView = 'sign-in' | 'register' | 'verify-email' | 'recover-password' | 'cancel-account-deletion' | 'profile';
 /** Views that redeem a one-time proof opened from an email fragment. */
 export const proofViews: readonly AccountView[] = ['verify-email', 'recover-password', 'cancel-account-deletion'];
-export type AccountEntryView = Exclude<AccountView, 'profile' | 'settings'>;
+export type AccountEntryView = Exclude<AccountView, 'profile'>;
 export const accountContent: Record<AccountView, { title: string; description: string }> = {
   'sign-in': { title: 'Volvé a tu espacio', description: 'Ingresá con el correo de tu cuenta.' },
   register: { title: 'Creá tu cuenta', description: 'Te va a llevar menos de un minuto.' },
   'verify-email': { title: 'Verificá tu correo', description: 'La verificación habilita el acceso a tus aulas.' },
   'recover-password': { title: 'Nueva contraseña', description: 'Restablecé tu acceso con el enlace que recibiste por correo. Vence a los 15 minutos y se usa una sola vez.' },
   'cancel-account-deletion': { title: 'Cancelar la eliminación', description: 'Usá el enlace que recibiste por correo para conservar tu cuenta.' },
-  profile: { title: 'Mi perfil', description: 'Revisá tus datos y elegí cómo aparece tu nombre en las aulas.' },
-  settings: { title: 'Configuración de la cuenta', description: 'Administrá tu contraseña y el acceso a tu cuenta.' },
+  profile: { title: 'Mi perfil', description: 'Tus datos, tu saldo de IA y la seguridad de tu cuenta, en un solo lugar.' },
 };
 
 /** Columna de Foxy de cada pantalla de acceso: la escena y su mensaje. `welcome` es la verificación ya confirmada. */
