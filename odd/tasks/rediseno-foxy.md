@@ -146,7 +146,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-006 — Extracto en las fuentes citadas
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
@@ -157,7 +157,7 @@ Las demás partes se detallan al abrirlas.
   - se guarda en `source_report`, sin migración, y `GET …/citations` lo devuelve como `excerpt`, en `null` si la cita no es válida o la fuente ya no está disponible;
   - el panel «Fuentes de esta respuesta» lo muestra entre comillas, con la advertencia de la maqueta.
 - **Scope:** ["apps/api/src/platform/ai/execution-snapshot.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-prompt.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-adapter.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-response.ts", "apps/api/src/modules/foxy/turns/infrastructure/worker-output.ts", "apps/api/src/modules/foxy/citations/infrastructure/citation-mapping.ts", "apps/api/src/modules/foxy/citations/application/citation-service.ts", "apps/web/src/features/foxy/api/foxy-client.ts", "apps/web/src/features/foxy/context/foxy-source-report.tsx", "apps/shared-ui/rediseno/chat.css", "tests/rediseno-foxy-extracto.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && --group fast; browser brujula-responsive-browser brujula-browser p9-home-integration", "result": "CHECK=0; fast 3658 passed 0 failed; browser 3/3 exit=0", "candidate": "sha256:47ac540ad23768dad915118770f20169bb84fcc162c6bc3eb8e78d269f2fb23f"}
 - **Blocker:** none
 
 ### TASK-007 — Resultado en el hilo, Copiar y Otra versión, recurso en la primera acción, agenda

@@ -375,6 +375,9 @@ Rama `claude/rediseno-foxy-extracto`, apilada sobre la 9d. Tarea TASK-006. Es un
 
 - `tsc` de la web, sin errores. Compilación de la API, sin errores. Límites del frontend, en verde.
 - Pruebas de turnos, citas y adaptador de Foxy: pasan, salvo dos que necesitan Docker (`P4 Docker inspect unavailable`), propias del entorno.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3658 pruebas, ninguna falla.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- Fallo en el camino: el primer intento duplicaba la regla `.fmr-extracto`, que ya existía en `chat.css`. Se dejó sólo lo nuevo y se repitió la suite.
 
 ### Límites
 
