@@ -23,9 +23,11 @@ const materialDesc: Readonly<Record<TeacherMaterialFormat, string>> = {
   apunte: 'Lo esencial', 'guia-teorica': 'Por secciones', 'guia-lectura': 'Antes, durante y después', ficha: 'Para repasar rápido',
 };
 const includeDesc: Readonly<Record<PlanInclude, string>> = { act: 'Para que el grupo trabaje', exp: 'Formas de presentar el tema', din: 'Cómo organizar la clase' };
+// FX-3: «Mixto» combina los cuatro formatos y es el que se propone; el mixto anterior (opción única y verdadero o falso) ya no se ofrece.
 export const quizFormats: readonly { valor: FoxyQuizFormat; label: string; desc?: string }[] = [
-  { valor: 'CHOICE', label: 'Opción única' }, { valor: 'MULTIPLE', label: 'Selección múltiple' }, { valor: 'TRUE_FALSE', label: 'Verdadero o falso' },
-  { valor: 'DEVELOPMENT', label: 'Desarrollo', desc: 'Con criterios' }, { valor: 'MIXED', label: 'Mixto', desc: 'Opción única y verdadero o falso' },
+  { valor: 'ALL_FORMATS', label: 'Mixto', desc: 'Combina los cuatro formatos' }, { valor: 'CHOICE', label: 'Opción única' },
+  { valor: 'MULTIPLE', label: 'Selección múltiple' }, { valor: 'TRUE_FALSE', label: 'Verdadero o falso' },
+  { valor: 'DEVELOPMENT', label: 'Desarrollo', desc: 'Con criterios' },
 ];
 
 export const foxyVentanas: Readonly<Record<FoxyVentanaId, Ventana>> = {
@@ -72,7 +74,9 @@ export function valoresIniciales(id: FoxyVentanaId, pedido: string, temaIds: rea
   if (id === 'NOTE') return { ...base, formato: foxyMaterialFormat(pedido) ?? 'apunte' };
   if (id === 'PLAN') return { ...base, dur: plan?.minutes ?? '80', modo: plan?.mode ?? 'parejas', incluye: plan?.include ?? [...planIncludes] };
   if (id === 'RUBRIC') return { ...base, para: rubrica?.target ?? 'tp', niveles: rubrica?.levels ?? '4', criterios: rubrica?.criteria ?? 4 };
-  return { ...base, formato: foxyQuizFormat(pedido), cantidad: cantidad ?? 3 };
+  // Un quiz con el mixto anterior vuelve como «Mixto»: el que se ofrece ahora.
+  const formato = cantidad === null ? 'ALL_FORMATS' : foxyQuizFormat(pedido);
+  return { ...base, formato: formato === 'MIXED' ? 'ALL_FORMATS' : formato, cantidad: cantidad ?? 3 };
 }
 
 /** La regla propia de las ventanas: la nota no pasa del largo de un pedido. */

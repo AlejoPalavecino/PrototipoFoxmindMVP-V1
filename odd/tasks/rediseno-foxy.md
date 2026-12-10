@@ -130,13 +130,18 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-005 — Quiz mixto con cuatro formatos
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-foxy-quiz-mixto.test.mjs
-- **Acceptance:** Parte 9d: FX-3. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9d, FX-3:
+  - «Mixto» combina opción única, selección múltiple, verdadero o falso y desarrollo en un mismo quiz, y es el formato que propone la ventana;
+  - el pedido lleva su propia línea (`ALL_FORMATS`); el esquema admite las tres formas de pregunta y la instrucción nombra los cuatro formatos;
+  - el mixto anterior (opción única y verdadero o falso) sigue leyéndose con su instrucción y su esquema, ya no se ofrece, y «Volver a preparar» lo abre como «Mixto»;
+  - la cantidad pedida sigue rigiendo, y cada pregunta se lleva al aula con su tipo;
+  - el texto libre del quiz es opcional (ya lo es desde 9c.2).
+- **Scope:** ["src/core/domain/foxy/foxy-quiz.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-prompt.ts", "apps/web/src/features/foxy/tools/foxy-ventanas.ts", "apps/web/src/features/foxy/conversations/foxy-request-display.ts", "tests/rediseno-foxy-quiz-mixto.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

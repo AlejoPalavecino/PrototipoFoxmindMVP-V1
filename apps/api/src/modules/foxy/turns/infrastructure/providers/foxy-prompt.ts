@@ -103,19 +103,22 @@ export function foxyQuizResponseSchema(count: number, format: FoxyQuizFormat = '
     properties: { text: str, correct: { type: 'boolean' }, feedback: str } };
   // True or false is enforced by the schema: exactly the statement's two options.
   const options = { type: 'array', minItems: format === 'MULTIPLE' ? 3 : 2, maxItems: format === 'TRUE_FALSE' ? 2 : 5, items: option };
-  const question = format === 'DEVELOPMENT' ? { type: 'object', additionalProperties: false, required: ['type', 'prompt', 'options', 'criteria'],
+  const development = { type: 'object', additionalProperties: false, required: ['type', 'prompt', 'options', 'criteria'],
     properties: { type: { type: 'string', enum: ['DEVELOPMENT'] }, prompt: str, options: { type: 'array', maxItems: 0, items: option },
-      criteria: { type: 'array', minItems: 1, maxItems: 5, items: str } } }
-    : format === 'MULTIPLE' ? { type: 'object', additionalProperties: false, required: ['type', 'prompt', 'options'],
-      properties: { type: { type: 'string', enum: ['MULTIPLE'] }, prompt: str, options } }
-    : { type: 'object', additionalProperties: false, required: ['prompt', 'options'], properties: { prompt: str, options } };
+      criteria: { type: 'array', minItems: 1, maxItems: 5, items: str } } };
+  const multiple = { type: 'object', additionalProperties: false, required: ['type', 'prompt', 'options'],
+    properties: { type: { type: 'string', enum: ['MULTIPLE'] }, prompt: str, options: { ...options, minItems: 3 } } };
+  const single = { type: 'object', additionalProperties: false, required: ['prompt', 'options'], properties: { prompt: str, options } };
+  // FX-3: «Mixto» admite las tres formas de pregunta; verdadero o falso es una de opción única con dos opciones.
+  const question = format === 'DEVELOPMENT' ? development : format === 'MULTIPLE' ? multiple
+    : format === 'ALL_FORMATS' ? { anyOf: [single, multiple, development] } : single;
   const quiz = { type: 'object', additionalProperties: false, required: ['objective', 'instructions', 'questions'],
     properties: { objective: str, instructions: str, questions: { type: 'array', minItems: count, maxItems: count, items: question } } };
   return { ...foxyResponseSchema, required: [...foxyResponseSchema.required, 'quiz'],
     properties: { ...foxyResponseSchema.properties, quiz: { anyOf: [quiz, { type: 'null' }] } } };
 }
 
-const quizFormatInstruction: Record<Exclude<FoxyQuizFormat, 'MULTIPLE' | 'DEVELOPMENT'>, string> = {
+const quizFormatInstruction: Record<Exclude<FoxyQuizFormat, 'MULTIPLE' | 'DEVELOPMENT' | 'ALL_FORMATS'>, string> = {
   CHOICE: '',
   TRUE_FALSE: ' Write every question as a statement with exactly two options, «Verdadero» and «Falso», in that order.',
   MIXED: ' Mix formats: write about half of the questions as true-or-false statements with exactly two options, «Verdadero» and «Falso», and the rest with three or four options.',
@@ -124,6 +127,7 @@ const quizClosing = 'Avoid duplicate questions, answer clues and references to m
 const quizIntro = (count: number, kind: string) => `For this activity prepare a ${kind} quiz with exactly ${count} questions. Fill quiz.objective with the learning goal and quiz.instructions with student-facing directions without answers.`;
 export function foxyQuizInstruction(count: number, format: FoxyQuizFormat = 'CHOICE') {
   if (format === 'MULTIPLE') return `${quizIntro(count, 'multiple-answer')} Set type to MULTIPLE. Each question has three to five options; two or more are correct and at least one is not. Tell students in the prompt to mark every correct option. Give individual feedback for every option, explaining why it is or is not correct. ${quizClosing}`;
+  if (format === 'ALL_FORMATS') return `${quizIntro(count, 'mixed-format')} Combine four formats, using as many different ones as the number of questions allows and each at least once when there are four or more questions: single answer (no type, three or four options, one correct), multiple answer (type MULTIPLE, three to five options, two or more correct and at least one not; tell students in the prompt to mark every correct option), true or false (no type, a statement with exactly two options, «Verdadero» and «Falso», in that order) and open answer (type DEVELOPMENT, options empty, one to five observable grading criteria and no model answer). Give individual feedback for every option, explaining why it is or is not correct. ${quizClosing}`;
   if (format === 'DEVELOPMENT') return `${quizIntro(count, 'open-answer')} Set type to DEVELOPMENT and options to an empty list. Each prompt asks for a short written explanation the student can answer in a few sentences. In criteria, list one to five observable criteria the teacher will use to grade the answer, each a single sentence about what a complete answer shows. Do not write model answers. ${quizClosing}`;
   // Single-answer formats keep the exact v8 text, so turns queued before F3 are prompted the same.
   return `For this activity prepare a single-answer quiz with exactly ${count} questions.${quizFormatInstruction[format]} Fill quiz.objective with the learning goal and quiz.instructions with student-facing directions without answers. Each question needs one correct choice, plausible distinct distractors, and individual feedback for every option. Explain why each option works or which misconception it reveals. ${quizClosing}`;

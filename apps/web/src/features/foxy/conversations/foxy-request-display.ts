@@ -10,6 +10,7 @@ export function foxyRequestDisplay(message: string): { label: string | null; tex
   if (tool) return { label: tool, text: foxyToolBrief(message) };
   const count = foxyQuizQuestionCount(message);
   if (count === null) return { label: null, text: message };
-  const format = { CHOICE: '', TRUE_FALSE: ' · Verdadero o falso', MIXED: ' · Mixto', MULTIPLE: ' · Selección múltiple', DEVELOPMENT: ' · Desarrollo con criterios' }[foxyQuizFormat(message)];
+  const format = { CHOICE: '', TRUE_FALSE: ' · Verdadero o falso', MIXED: ' · Mixto', MULTIPLE: ' · Selección múltiple', DEVELOPMENT: ' · Desarrollo con criterios',
+    ALL_FORMATS: ' · Mixto, cuatro formatos' }[foxyQuizFormat(message)];
   return { label: `Quiz · ${count} ${count === 1 ? 'pregunta' : 'preguntas'}${format}`, text: foxyQuizBrief(message) };
 }

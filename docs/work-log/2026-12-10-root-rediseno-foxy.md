@@ -296,3 +296,30 @@ Rama `claude/rediseno-foxy-ventanas`, apilada sobre la 9c.1. Tarea TASK-004, seg
 ### Primer paso pendiente
 
 Parte 9d: el quiz mixto con cuatro formatos (FX-3, TASK-005).
+
+## Parte 9d · El quiz mixto con cuatro formatos (FX-3)
+
+Rama `claude/rediseno-foxy-quiz-mixto`, apilada sobre la 9c.2. Tarea TASK-005.
+
+### Qué se hizo
+
+- **Formato nuevo (`foxy-quiz.ts`):** `ALL_FORMATS` es el «Mixto» que se ofrece ahora. Combina opción única, selección múltiple, verdadero o falso y desarrollo en un mismo quiz. Lleva su propia línea en el pedido y acepta cualquier tipo de pregunta; la cantidad pedida sigue rigiendo.
+- **API (`foxy-prompt.ts`):**
+  - el esquema de respuesta admite las tres formas de pregunta;
+  - la instrucción pide los cuatro formatos, cada uno al menos una vez desde cuatro preguntas.
+  - El verdadero o falso es una pregunta de opción única con «Verdadero» y «Falso».
+  - Los formatos anteriores conservan su instrucción y su esquema, así que un turno en cola se pide igual.
+- **Mixto anterior:**
+  - `MIXED` (opción única y verdadero o falso) se sigue leyendo, pero ya no se ofrece;
+  - «Volver a preparar» lo abre como «Mixto»;
+  - el mensaje lo sigue mostrando con su etiqueta.
+- **Ventana:** «Mixto · Combina los cuatro formatos» es el primero y el que se propone. El texto del docente ya era opcional desde 9c.2.
+- **Especificación:** el mixto combina los cuatro formatos y el texto del docente es opcional.
+
+### Pruebas
+
+- `tests/rediseno-foxy-quiz-mixto.test.mjs`, nueva, con 4 pruebas:
+  - el pedido y su lectura, también del mixto anterior;
+  - el quiz con los cuatro formatos y su paso al aula;
+  - el esquema y la instrucción;
+  - la ventana y la etiqueta.
