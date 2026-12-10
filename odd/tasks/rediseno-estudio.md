@@ -73,14 +73,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-005 — Asistente y análisis del programa en segundo plano
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** tests/rediseno-estudio-asistente.test.mjs, tests/rediseno-estudio-analisis.test.mjs
 - **Acceptance:** Parte 11e, en dos PR. 11e.1: el asistente de carpetas con el diseño y el riel del asistente de aulas (riel movido a `apps/shared-ui/rediseno/`), dibujado con el rediseño sobre la colección y al retomar un borrador; «Crear mi carpeta con este plan» crea el borrador con los datos del aula, copia el plan y abre en la revisión (sin materia, empieza por el primer paso). Se conservan las reglas: materia libre, año numérico, compartir apagado y declaración de edad. 11e.2: «Seguir en Mi estudio» mientras Foxy analiza el programa; el borrador muestra el estado en la colección, queda en El recorrido al terminar y, si falla, se retoma para reintentar.
 - **Scope:** ["apps/shared-ui/rediseno/riel-asistente.tsx", "apps/web/src/features/study/folders/study-folder-wizard.tsx", "apps/web/src/features/study/folders/wizard/study-folder-shell.tsx", "apps/web/src/features/study/styles/rediseno/asistente-estudio.css", "apps/web/src/screens/study-screen.tsx", "tests/rediseno-estudio-asistente.test.mjs", "apps/web/src/features/study/folders/analisis-en-curso.ts", "apps/web/src/features/study/folders/study-folder-collection.tsx", "tests/rediseno-estudio-analisis.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check; node scripts/run-complete-suite.mjs --group fast; node tests/rediseno-estudio-coleccion-browser; npm run lint:boundaries", "result": "3720 pass, 0 fail; navegador pasa; límites pasan", "candidate": "sha256:ca3a3eb6f83b089ecced581ca33c0ef5cf62e03884e4c7e47b75ab272afeb5ad"}
 - **Blocker:** none
 
 ### TASK-006 — `createdAt` en turnos y creaciones
