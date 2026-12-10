@@ -244,3 +244,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - **Web:** `StudyTurn.noteId` y el tipo del comando. El botón llega en 11m.
 - **Pruebas:** `rediseno-estudio-guardar-apunte` (4) es nueva.
 
+### Resultados
+
+- `tests/rediseno-estudio-guardar-apunte.test.mjs` (4): pasa.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre b3438b8: 3749 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa. Compilación de la API sin errores. Pasa `check-documentation`.
+- **Sin IA:** el comando no llama a ningún proveedor; no gasta saldo.
+- **Fuera de 11l:** en CI de #137 (11k), `integration-owned` falló una vez en `p7-authoring-integration` (ARQ-07, enlace de actividad) con `Failed to fetch` en mitad de una navegación. Ese código no se tocó en este corte; se relanzó el trabajo.

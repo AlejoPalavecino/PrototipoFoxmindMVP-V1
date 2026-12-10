@@ -150,14 +150,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-012 — Comando `SAVE_TURN_AS_NOTE`
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-011
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-estudio-guardar-apunte.test.mjs
 - **Acceptance:** Parte 11l. Contrato (ES-10): `SAVE_TURN_AS_NOTE {conversationId, turnId}` guarda una respuesta de Foxy con texto o una explicación como apunte (`NOTE`), sin IA, con sus fuentes; la respuesta guarda `noteId` y repetir no duplica. Rechaza el mensaje del estudiante, prácticas y planes.
 - **Scope:** ["apps/api/src/modules/study/conversations/application/commands.ts", "apps/api/src/modules/study/conversations/domain/turn-note.ts", "apps/api/src/modules/study/domain/command-policy.ts", "apps/api/src/modules/study/domain/state.ts", "apps/api/src/modules/study/folders/application/commands.ts", "apps/web/src/features/study/model/study-commands.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-guardar-apunte.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast", "result": "3749 pasan, 0 fallan", "candidate": "sha256:ff6f675167aa85546de62a653d5d1e6dc5d4f0c9ef040a0dda374f8f1348e22c"}
 - **Blocker:** none
 
 ### TASK-013 — «Se apoyó en», «Guardar como apunte» y «Deshacer»
