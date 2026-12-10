@@ -76,3 +76,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - El proxy web acepta la ruta sólo con `GET`; el cliente suma `readStudyClassroomPlan` y el contrato `StudyClassroomPlanPreview`. La pantalla lo usa en 11e.
 - SQL fijo: la prueba de `PREPARE` contra la base migrada pasa.
 - Con la ruta nueva, el manejador de Mi estudio pasaba el tope de complejidad (41 contra 38 congelado). La imagen de una creación pasa a su propia función, `imageRoute`; el manejador queda en 34 y la línea base baja a ese valor.
+
+### Resultados
+
+- `tests/rediseno-estudio-plan-aula.test.mjs` (4), con `import-classroom-plan`, `draft-plan-replacement` y `PREPARE` contra la base migrada: 9 pasan.
+- `study-image-database` y `complexity-guard` tras separar `imageRoute`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 7248396: 3708 pasan, 0 fallan. La primera corrida se detuvo en `complexity-guard` (el manejador en 41); se corrigió antes de publicar.
+- Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
