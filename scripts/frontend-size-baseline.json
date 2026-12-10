@@ -151,9 +151,6 @@
     "apps/web/src/features/foxy/resources/foxy-resource-controller.ts": {
       "lineLength": 234
     },
-    "apps/web/src/features/foxy/tools/foxy-tool-dialog.tsx": {
-      "lineLength": 373
-    },
     "apps/web/src/features/foxy/tools/foxy-tool-options.ts": {
       "lineLength": 348
     },
@@ -176,7 +173,7 @@
       "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 885
+      "fileLines": 867
     },
     "apps/web/src/features/grading/ai-review/GradingAiReview.tsx": {
       "lineLength": 372

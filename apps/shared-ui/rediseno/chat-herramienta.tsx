@@ -56,11 +56,13 @@ export const ajustarNumero = (actual: number, paso: number, min: number, max: nu
  * Ventana de una herramienta: etapas numeradas, campos tipados, validación al avanzar y un pie con el contexto.
  * El error se muestra en el campo y queda anunciado; el último paso entrega los valores con `onEnviar`.
  */
-export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok, temas, valida, onEnviar, onClose }: {
+export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok, temas, valida, ocupado = false, error, onEnviar, onClose }: {
   nombre: string; sub?: string; etapas: readonly EtapaHerramienta[]; inicial: ValoresHerramienta; contexto: string; ok: string;
   /** Temas del plan del aula o la carpeta. Sin plan, el tema se escribe. */
   temas?: readonly OpcionCampo[];
   valida?: (valores: ValoresHerramienta, etapa: number) => string | null; onEnviar: (valores: ValoresHerramienta) => void; onClose: () => void;
+  /** Mientras la pantalla envía: el pie no se repite ni se cierra. `error` es la falla del envío, con los valores intactos. */
+  ocupado?: boolean; error?: string | null;
 }) {
   const [valores, setValores] = useState<ValoresHerramienta>(inicial), [etapa, setEtapa] = useState(0);
   const [falla, setFalla] = useState<{ k: string | null; mensaje: string } | null>(null), [aviso, setAviso] = useState('');
@@ -76,7 +78,7 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
       return;
     }
     if (!ultima) { setEtapa(etapa + 1); enfocarCampos(); return; }
-    onEnviar(valores);
+    if (!ocupado) onEnviar(valores);
   }
   function retroceder() {
     if (!etapa) return onClose();
@@ -84,10 +86,10 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
   }
   const pie = <>
     <span className="fmr-hz-ctx"><FoxmindIcon name="book" /><span>{contexto}</span></span>
-    <Boton onClick={retroceder}>{etapa ? 'Atrás' : 'Cancelar'}</Boton>
-    <Boton variante="primario" onClick={avanzar}>{ultima ? ok : 'Siguiente'}<FoxmindIcon name="arrow-right" /></Boton>
+    <Boton onClick={retroceder} disabled={ocupado}>{etapa ? 'Atrás' : 'Cancelar'}</Boton>
+    <Boton variante="primario" ocupado={ocupado} onClick={avanzar}>{ultima ? ok : 'Siguiente'}<FoxmindIcon name="arrow-right" /></Boton>
   </>;
-  return <Dialogo ancho titulo={nombre} sub={sub} pie={pie} onClose={onClose}>
+  return <Dialogo ancho titulo={nombre} sub={sub} pie={pie} onClose={() => { if (!ocupado) onClose(); }}>
     {etapas.length > 1 && <ol className="fmr-hz-etapas" aria-label="Etapas">
       {etapas.map((item, indice) => <li key={item.titulo} data-estado={indice < etapa ? 'hecha' : indice === etapa ? 'ahora' : 'falta'} aria-current={indice === etapa ? 'step' : undefined}>
         <b aria-hidden="true">{indice < etapa ? <FoxmindIcon name="check" /> : indice + 1}</b><span>{item.titulo}</span>
@@ -98,6 +100,7 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
         error={falla?.k === campo.k ? falla.mensaje : undefined} onCambio={valor => poner(campo.k, valor)} onAviso={setAviso} />)}
     </div>
     {falla && falla.k === null && <p className="fmr-falla" role="alert">{falla.mensaje}</p>}
+    {error && !falla && <p className="fmr-falla" role="alert">{error}</p>}
     <p className="fmr-solo-lector" role="status">{falla?.k ? falla.mensaje : aviso}</p>
   </Dialogo>;
 }

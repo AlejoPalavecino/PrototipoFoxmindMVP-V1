@@ -35,13 +35,6 @@
 #foxmind-product#foxmind-product.fm3d-theme .parity-foxy-recent > button b { display: block; color: var(--xp-ink); font: 800 14px/1.3 var(--xp-font); }
 #foxmind-product#foxmind-product.fm3d-theme .parity-foxy-recent > button small { color: var(--xp-muted); font: 600 12px/1.3 var(--xp-font); }
 
-/* Formulario acoplado donde estaba el composer */
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool { border: 1.5px solid var(--xp-lake-soft); border-radius: 18px; background: #f7fbfd; font-family: var(--xp-font); box-shadow: none; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool > header strong { color: var(--xp-ink); font: 900 16px/1.25 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool .parity-foxy-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 0; border-radius: 12px; background: #dfe9ef; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool .parity-foxy-seg label { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: #3b5163; font: 800 14px/1 var(--xp-font); box-shadow: none; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool .parity-foxy-seg input:checked + label { background: var(--xp-lake); color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-inlineTool .parity-foxy-inlineActions .p5-primary { border-color: var(--xp-orange-button); background: var(--xp-orange-button); color: #fff; font-weight: 900; }
 
 @media (max-width: 650px) {
   #foxmind-product#foxmind-product.fm3d-theme .parity-foxy-intents { grid-template-columns: 1fr; }

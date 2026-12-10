@@ -61,7 +61,7 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
     turns: [], activeTurn: null, nextAfterSequence: null, pending: null, error: null, busy: false };
   const calls = [], controller = { async send(...args) { calls.push(args); return 'accepted'; } };
   const { FoxyWorkspace } = componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx", {});
-  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
+  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onOpenVisual() {} });
   try {
     await view.flush();
     const buttons = chatToolButtons(view.tree);
@@ -69,25 +69,29 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
       assert.ok(buttons.some(n => renderToStaticMarkup(n).includes(label)));
     buttons.find(n => renderToStaticMarkup(n).includes('Pensar una rúbrica')).props.onClick(); await view.flush();
     assert.equal(descendants(view.tree, n => n.type === 'select').length, 0);
-    const setup=descendants(view.tree,n=>n.type?.name==='FoxyToolDialog')[0];assert.ok(setup);assert.equal(calls.length,0);
-    await setup.props.onPrepare('Evaluar una exposición',[]);await view.flush();
+    const setup=descendants(view.tree,n=>n.type?.name==='FoxyVentana')[0];assert.ok(setup);assert.equal(setup.props.id,'RUBRIC');assert.equal(calls.length,0);
+    await setup.props.onPreparar('Evaluar una exposición',[]);await view.flush();
     assert.equal(calls[0][0], 'RUBRIC'); assert.equal(calls[0][1], 'Evaluar una exposición');
   } finally { view.close(); }
 });
 
-test('diagram mode sends to the real visual callback and never to text chat', async () => {
+test('diagram mode opens the visual workspace and never the text chat; without it the tool is not offered', async () => {
   const current = { id: randomUUID(), title: 'Clase', context: { kind: 'GENERAL' } };
   const state = { capabilities: { textGeneration: { enabled: true }, diagramGeneration: { enabled: true } }, conversations: [current], current,
     turns: [], activeTurn: null, nextAfterSequence: null, pending: null, error: null, busy: false };
-  const sent = [], diagrams = [], controller = { async send(...args) { sent.push(args); } };
+  const sent = [], opened = [], controller = { async send(...args) { sent.push(args); } };
   const { FoxyWorkspace } = componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx", {});
-  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onCreateDiagram: async prompt => { diagrams.push(prompt); return true; } });
+  const sinVisual = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
+  try {
+    await sinVisual.flush();
+    assert.ok(!chatToolButtons(sinVisual.tree).some(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')));
+  } finally { sinVisual.close(); }
+  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onOpenVisual: (...args) => opened.push(args) });
   try {
     await view.flush();
     chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
-    assert.equal(diagrams.length,0);assert.equal(sent.length,0);
-    await descendants(view.tree,n=>n.type?.name==='FoxyToolDialog')[0].props.onPrepare('Relacionar agua y plantas',[]);await view.flush();
-    assert.deepEqual(diagrams, ['Relacionar agua y plantas']); assert.equal(sent.length, 0);
+    assert.equal(opened.length, 1); assert.equal(sent.length, 0);
+    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyVentana').length, 0);
   } finally { view.close(); }
 });
 

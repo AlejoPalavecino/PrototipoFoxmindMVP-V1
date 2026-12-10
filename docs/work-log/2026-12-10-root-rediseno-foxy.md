@@ -249,3 +249,29 @@ Rama `claude/rediseno-foxy-actividad`, apilada sobre la 9b.2. Tarea TASK-004, pr
 ### Primer paso pendiente
 
 Parte 9c.2: las herramientas en la ventana, con plan y rúbrica con campos propios (FX-1).
+## Parte 9c.2 · Las herramientas en la ventana, con plan y rúbrica con campos (FX-1)
+
+Rama `claude/rediseno-foxy-ventanas`, apilada sobre la 9c.1. Tarea TASK-004, segunda entrega.
+
+### Qué se hizo
+
+- **Ventana (`foxy-ventana.tsx`, `foxy-ventanas.ts`):** «Preparar un apunte», «Planificar una clase», «Pensar una rúbrica» y «Crear un quiz» se abren en `VentanaHerramienta` del chat común, tomada de `DEFS` de la maqueta. Cada una pide los temas del plan (sin plan, el tema se escribe) y un texto opcional.
+  - **Plan:** duración (40, 60 u 80 minutos), cómo trabaja el grupo y qué incluir.
+  - **Rúbrica:** qué se evalúa, 3 o 4 niveles de logro y de 3 a 5 criterios.
+  - **Apunte y quiz:** los formatos vigentes (FX-3 es TASK-005).
+- **Línea legible (`src/core/domain/foxy/foxy-tool-lines.ts`):** el plan y la rúbrica anteponen una línea al pedido, como el formato del apunte y la cantidad del quiz. No cambia el contrato del turno ni los perfiles guardados. El mensaje del docente la muestra como etiqueta («Plan de clase · 60 min · en grupos»).
+- **Temas:** el pedido suma una línea «Temas: …» con los nombres, que también titula la conversación nueva.
+- **«Volver a preparar»:** abre la misma ventana con la línea, los temas y el texto. Un pedido anterior sin línea abre con los valores de siempre y su texto como nota. Un quiz vuelve a su ventana; un trabajo práctico va a Actividades (9c.1).
+- **`VentanaHerramienta`** suma `ocupado` y `error`: mientras se envía, no se repite ni se cierra, y la falla queda a la vista con lo elegido.
+- **Imágenes y esquemas** se ofrece sólo con su espacio propio (`onOpenVisual`). La sesión siempre lo crea; el atajo que mandaba el esquema desde el formulario de texto sólo lo usaban las pruebas.
+- **Retiro:** `FoxyToolDialog`, la tarjeta acoplada al redactor (`toolInline`) y sus estilos en `parity-ai-fidelity.css` y `expedition-foxy.css`.
+- **Especificación:** las herramientas de Foxy docente en la ventana y sus campos.
+
+### Pruebas
+
+- `tests/rediseno-foxy-herramientas.test.mjs` suma 4 pruebas:
+  - la línea del plan y la rúbrica, de ida y de vuelta, y su etiqueta;
+  - el pedido de las ventanas y «Volver a preparar»;
+  - la ventana mientras envía y con falla;
+  - las cuatro herramientas en Foxy con los temas del plan.
+- **Ajustadas al cambio de formulario a ventana:** `foxy-exact-tools`, `foxy-workspace-start`, `foxy-workbench`, `foxy-quiz-types` y `foxy-teacher-material`. Se quitó la prueba del trabajo práctico armado en Foxy, que ya va a Actividades.

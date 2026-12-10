@@ -118,8 +118,14 @@ Las demás partes se detallan al abrirlas.
     - «Ir a Actividades» abre «Crear con Foxy» en Actividades de esa aula, con el destino `create-activity` y el modo `foxy`; sin el modo, se abre «Nueva actividad» como hasta ahora;
     - el aula archivada o sin permiso no abre la creación;
     - «Volver a preparar» un trabajo práctico anterior pide el aula de la misma forma; el quiz sigue en Foxy;
-  - 9c.2, plan y rúbrica con campos propios en la ventana de herramienta (FX-1).
-- **Scope:** ["src/core/domain/home/home.ts", "src/core/domain/home/target.ts", "apps/web/src/application/workflows/classroom-workspace/Aula.tsx", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/features/foxy/tools/foxy-elegir-aula.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "tests/rediseno-foxy-herramientas.test.mjs"]
+  - 9c.2, las herramientas en la ventana del chat común, con plan y rúbrica con campos propios (FX-1):
+    - apunte, plan, rúbrica y quiz se abren en `VentanaHerramienta`, con los temas del plan (o el tema escrito sin plan) y un texto opcional de hasta 1500 caracteres;
+    - el plan pide duración (40, 60 u 80 minutos), cómo trabaja el grupo y qué incluir; la rúbrica, qué se evalúa, 3 o 4 niveles y de 3 a 5 criterios;
+    - esos campos viajan en una línea legible por código al principio del pedido (`foxy-tool-lines.ts`), sin tocar el contrato del turno ni los perfiles; el mensaje los muestra como etiqueta;
+    - «Volver a preparar» abre la misma ventana con lo elegido; un pedido anterior sin línea abre con los valores de siempre;
+    - si el envío falla, la ventana sigue abierta con lo elegido; mientras envía, no se repite ni se cierra;
+    - se retiran `FoxyToolDialog`, la tarjeta acoplada al redactor y sus estilos.
+- **Scope:** ["src/core/domain/home/home.ts", "src/core/domain/home/target.ts", "apps/web/src/application/workflows/classroom-workspace/Aula.tsx", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/features/foxy/tools/foxy-elegir-aula.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "tests/rediseno-foxy-herramientas.test.mjs", "src/core/domain/foxy/foxy-tool-lines.ts", "apps/web/src/features/foxy/tools/foxy-ventanas.ts", "apps/web/src/features/foxy/tools/foxy-ventana.tsx", "apps/shared-ui/rediseno/chat-herramienta.tsx", "apps/web/src/features/foxy/conversations/foxy-request-display.ts"]
 - **Evidence:** none
 - **Blocker:** none
 
