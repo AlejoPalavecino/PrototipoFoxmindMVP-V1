@@ -31,7 +31,7 @@ async function main() {
   try {
     await record({ stage: 'CREATED' });
     if (!synthetic) loadEnvFile('.env.foxy-test');
-    const ai = synthetic ? {dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10} : readAiConfiguration(process.env);
+    const ai = synthetic ? {dailyBudgetUsd:1,dailyGlobalRequests:10} : readAiConfiguration(process.env);
     const profiles = synthetic ? {
       IMAGE:{kind:'IMAGE',model:'gemini-3.1-flash-lite-image',profileVersion:'foxy-gemini-image-v1',maxInputTokens:65536,maxOutputTokens:4096,inputUsdPerMillion:'0.25',outputUsdPerMillion:'30',textOutputUsdPerMillion:'1.5',imageOutputUsdPerMillion:'30'},
       DIAGRAM:{kind:'DIAGRAM',model:'synthetic-text',profileVersion:'foxy-diagram-provider-v1',maxInputTokens:1000,maxOutputTokens:500,inputUsdPerMillion:'0.25',outputUsdPerMillion:'1.5'},
@@ -54,7 +54,7 @@ async function main() {
         for (const m of (await readdir('prisma/migrations')).filter(x=>/^\d+_/.test(x)).sort()) await pool.query(await readFile(`prisma/migrations/${m}/migration.sql`,'utf8'));
         const database=transactionDatabase(pool), query=async(sql,...args)=>(await pool.query(sql,args)).rows;
         const files=new FileService({database,access:createFileAccess({authenticate:async(_tx,req)=>req.id,authorizeAttemptWrite:async()=>{throw new Error('FORBIDDEN');}}),storage,scanner,draftQuotaBytes:0n});
-        runtime=createFoxyRuntime({database,authenticate:async(_tx,req)=>req.id,classrooms:{run:async()=>{},classroom:async()=>{}},files,storage,configuration:null,provider:null,visualConfiguration:host.configuration,visualProviders:adapters,visualBudgetLimits:{dailyBudgetUsd:ai.dailyBudgetUsd,dailyActorRequests:ai.dailyActorRequests,dailyGlobalRequests:ai.dailyGlobalRequests}});
+        runtime=createFoxyRuntime({database,authenticate:async(_tx,req)=>req.id,classrooms:{run:async()=>{},classroom:async()=>{}},files,storage,configuration:null,provider:null,visualConfiguration:host.configuration,visualProviders:adapters,visualBudgetLimits:{dailyBudgetUsd:ai.dailyBudgetUsd,dailyGlobalRequests:ai.dailyGlobalRequests}});
         for(const kind of ['IMAGE','DIAGRAM']) await journey({kind,runtime,query,files,storage,record});
       } finally { try { await runtime?.onModuleDestroy(); } finally { try { await storage.drain(); } finally { await pool.end(); } } }
     });

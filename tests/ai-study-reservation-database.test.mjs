@@ -19,8 +19,7 @@ test('PostgreSQL: concurrent Study generation and feedback use one slot per owne
       finally { client.release(); }
     } };
     const configuration = { backend: 'gemini-developer', apiKey: 'synthetic-only', model: 'synthetic-model',
-      maxInputTokens: 100, maxOutputTokens: 50, deadlineMs: 8000, maxConcurrency: 2,
-      dailyActorRequests: 10, dailyGlobalRequests: 20, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
+      maxInputTokens: 100, maxOutputTokens: 50, deadlineMs: 8000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
     const request = { system: 'Synthetic', messages: [{ role: 'user', parts: [{ kind: 'text', text: 'Synthetic' }] }] };
     const result = { text: '{}', finish: 'stop', usage: { inputTokens: 10, outputTokens: 5, reasoningTokens: null, cachedInputTokens: null } };
     const started = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
@@ -71,8 +70,7 @@ test('PostgreSQL: expired Study waits for reservation commit before releasing it
       finally { client.release(); }
     } };
     const configuration = { backend: 'gemini-developer', apiKey: 'synthetic-only', model: 'synthetic-model',
-      maxInputTokens: 100, maxOutputTokens: 50, deadlineMs: 1000, maxConcurrency: 2,
-      dailyActorRequests: 10, dailyGlobalRequests: 20, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
+      maxInputTokens: 100, maxOutputTokens: 50, deadlineMs: 1000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
     const transport = { provider: 'gemini', async count() { return 10; }, async generate() { generates++; throw new Error('must not generate'); } };
     const locker = await pool.connect();
     await locker.query('BEGIN');

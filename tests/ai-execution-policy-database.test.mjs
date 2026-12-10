@@ -12,7 +12,7 @@ const { snapshotForTask, configurationForJob } = loadTsModule('apps/api/src/plat
 const { reserveAiTextBudget, settleAiTextBudget } = loadTsModule('apps/api/src/platform/ai/text-budget.ts');
 const configuration = () => ({ backend: 'gemini-developer', model: 'synthetic-gemini', apiKey: 'synthetic-never-persist',
   maxInputTokens: 1000, maxOutputTokens: 100, deadlineMs: 5000, maxConcurrency: 2, maxDispatches: 1, maxJobAgeMs: 60000,
-  inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 10, dailyActorRequests: 100, dailyGlobalRequests: 100 });
+  inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 10, dailyGlobalRequests: 100 });
 
 test('policy startup initializes idempotently through the real generated Prisma client', { timeout: 120000 }, async () => {
   await import('reflect-metadata');

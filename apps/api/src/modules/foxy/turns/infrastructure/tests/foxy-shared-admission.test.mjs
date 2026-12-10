@@ -5,7 +5,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { withAgendaDatabase } from "../../../../../../../../tests/agenda-database-helpers.test.mjs";
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
-const cfg = { maxConcurrency: 1, deadlineMs: 30000, dailyActorRequests: 5, dailyGlobalRequests: 20,
+const cfg = { maxConcurrency: 1, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
 const metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
 const fakeProgress = { completion: { expected: 1, delivered: 1, pending: 0, onTime: 1, late: 0, pendingResubmissions: 0, percentage: '100' },

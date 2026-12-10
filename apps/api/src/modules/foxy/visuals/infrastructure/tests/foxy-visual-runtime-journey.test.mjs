@@ -51,7 +51,8 @@ for(const [kind,classroom,local] of [['IMAGE',false,null],['DIAGRAM',true,null],
     const next=await runtime.services.visuals.start(owner,nextChat.conversation.id,{...input,requestId:randomUUID()});
     assert.equal(await runtime.visualWorker.runOnce(),true);
     const exceeded=await runtime.services.visuals.get(owner,nextChat.conversation.id,next.job.id);
-    assert.equal(exceeded.state,'FAILED');assert.equal(exceeded.errorCode,local==='global'?'AI_GLOBAL_DAILY_BUDGET_EXCEEDED':'AI_BUDGET_EXCEEDED');
+    // AR-7: an old per-person setting no longer limits; only the global daily cap does.
+    if(local==='global'){assert.equal(exceeded.state,'FAILED');assert.equal(exceeded.errorCode,'AI_GLOBAL_DAILY_BUDGET_EXCEEDED');}else assert.equal(exceeded.state,'READY');
    }
    await runtime.onModuleDestroy();const restarted=createFoxyRuntime(options);
    try{const loaded=await restarted.services.visuals.get(owner,conversation.id,job.id);assert.equal(loaded.state,'READY');const again=await restarted.services.privateAssetReader.readFile(owner,loaded.assetId,'download',new AbortController().signal);assert.equal(sha(again.bytes),asset.digest);assert.equal(events.filter(x=>x===`${kind}:generate`).length,local?0:1);}

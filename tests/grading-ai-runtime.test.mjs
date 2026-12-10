@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { withP5Database } from '../scripts/p5-database.mjs';
 import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const result = { schemaVersion: 'grading-proposal-v1', overallGrade: null, overallFeedback: 'Devolución sintética',
   questions: [{ ref: 'Q1', points: '1.00', feedback: 'Bien' }], warnings: [] };

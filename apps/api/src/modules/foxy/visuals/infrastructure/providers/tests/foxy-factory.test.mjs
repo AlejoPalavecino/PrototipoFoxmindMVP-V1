@@ -2,7 +2,7 @@ import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 const config={backend:'gemini-developer',apiKey:'synthetic-not-secret',model:'synthetic-model',maxInputTokens:1000,maxOutputTokens:100,
-  deadlineMs:12000,maxConcurrency:1,maxJobAgeMs:300000,dailyActorRequests:5,dailyGlobalRequests:20,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1,maxDispatches:1};
+  deadlineMs:12000,maxConcurrency:1,maxJobAgeMs:300000,dailyGlobalRequests:20,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1,maxDispatches:1};
 
 test('production factory constructs Gemini SDK with a single attempt and no network calls', async () => {
   const construction=[], calls=[];

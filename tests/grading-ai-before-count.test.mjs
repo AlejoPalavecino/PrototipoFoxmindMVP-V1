@@ -5,7 +5,7 @@ import { withP5Database } from '../scripts/p5-database.mjs';
 import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const output = { schemaVersion: 'grading-proposal-v1', overallGrade: '7.00', overallFeedback: 'Buen trabajo', questions: [], warnings: [] };
 const digest = 'a'.repeat(64);

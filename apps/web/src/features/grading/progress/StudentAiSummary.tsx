@@ -19,7 +19,7 @@ const messages: Record<Summary['state'], string> = {
 const budgetMessages: Record<AiBudgetRejectionCode, string> = {
   AI_MONTHLY_BUDGET_EXCEEDED: 'El saldo mensual de IA disponible no alcanza para este análisis. Revisá tu cuota en la cabecera.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 'FoxMind alcanzó su límite diario general de IA. Volvé a consultar más tarde.',
-  AI_BUDGET_EXCEEDED: 'Alcanzaste tu límite diario de IA. Volvé a consultar más tarde.',
+  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido. Volvé a consultar más tarde.',
 };
 
 function Findings({ title, items, references }: { title: string; items: Finding[]; references: Map<string, string> }) {

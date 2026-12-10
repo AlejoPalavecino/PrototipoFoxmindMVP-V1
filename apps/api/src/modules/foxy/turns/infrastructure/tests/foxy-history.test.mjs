@@ -22,7 +22,7 @@ async function fixture(pool,{classroom=false,count=3,breakAt=-1,snapshotChangeAt
     if(i===snapshotChangeAt){const old=structuredClone(snapshot);old.curriculum.units[0].name='Nombre anterior';await query('UPDATE foxy_turns SET snapshot=$2::jsonb WHERE id=$1::uuid',turn.id,JSON.stringify(old));}
   }
   const {turn}=await turns.enqueue(tx,f.teacherActor,conversation.id,{requestId:randomUUID(),revision:String(count),purpose:'CHAT',text:'Actual',selection},snapshot,hash,metadata);
-  const queue=createFoxyTurnQueue({database,configuration:{maxConcurrency:1,deadlineMs:30000,maxJobAgeMs:300000,dailyActorRequests:5,dailyGlobalRequests:20,maxOutputTokens:100,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1}});
+  const queue=createFoxyTurnQueue({database,configuration:{maxConcurrency:1,deadlineMs:30000,maxJobAgeMs:300000,dailyGlobalRequests:20,maxOutputTokens:100,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1}});
   const lease=await queue.claim();assert.equal(lease.turnId,turn.id);
   return {f,query,database,reader:createFoxyClaimedTurnReader({database,maxJobAgeMs:300000}),lease,ids};
 }

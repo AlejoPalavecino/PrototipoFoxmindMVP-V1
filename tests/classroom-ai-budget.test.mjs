@@ -35,7 +35,7 @@ test('C3 input token limit and worst-case monetary reservation fail closed befor
   });
 });
 
-test('C3 actor daily request quota persists across worker/service instances and distinct sources', { timeout: 120000 }, async () => {
+test('AR-7 a personal daily request count no longer limits across worker/service instances and distinct sources', { timeout: 120000 }, async () => {
   const { ClassroomAiService, ClassroomAiWorker } = await ai();
   await withAiDatabase(async ({ pool, database }) => {
     const f = await aiFixture(pool), second = await aiFixture(pool, { ownerId: f.ownerId }), p = ports(database, { dailyActorRequests: 1 });
@@ -44,10 +44,12 @@ test('C3 actor daily request quota persists across worker/service instances and 
     assert.equal((await new ClassroomAiService(p).get(f.request, f.draftId, first.view.id)).state, 'READY');
     const next = await new ClassroomAiService(p).start(f.request, second.draftId, second.start);
     await new ClassroomAiWorker(p).runOnce();
-    const denied = await new ClassroomAiService(p).get(f.request, second.draftId, next.view.id);
-    assert.equal(denied.state, 'FAILED'); assert.equal(denied.error, 'AI_BUDGET_EXCEEDED');
-    assert.equal(p.calls.filter(x => x === 'extract').length, 1);
-    assert.ok((await pool.query('SELECT count(*)::int n FROM ai_usage_daily')).rows[0].n > 0);
+    const admitted = await new ClassroomAiService(p).get(f.request, second.draftId, next.view.id);
+    assert.equal(admitted.state, 'READY');
+    assert.equal(p.calls.filter(x => x === 'extract').length, 2);
+    // The owner's row still records both requests, for history; it simply no longer caps them.
+    const owner = await pool.query('SELECT request_count FROM ai_usage_daily WHERE scope=$1', [f.ownerId]);
+    assert.deepEqual(owner.rows, [{ request_count: 2 }]);
   });
 });
 

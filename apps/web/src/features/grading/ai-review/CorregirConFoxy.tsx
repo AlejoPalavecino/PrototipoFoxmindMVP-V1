@@ -9,7 +9,7 @@ import { useCorregirConFoxy } from './use-corregir-con-foxy.ts';
 const motivos: Record<AiBudgetRejectionCode | 'AI_TIMEOUT' | 'AI_INPUT_LIMIT' | 'AI_CANCELLED', string> = {
   AI_MONTHLY_BUDGET_EXCEEDED: 'Tu saldo de IA de este mes no alcanza para corregir esta entrega.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 'FoxMind alcanzó su límite diario general de IA.',
-  AI_BUDGET_EXCEEDED: 'Alcanzaste tu límite diario de IA.',
+  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido.',
   AI_TIMEOUT: 'Foxy tardó demasiado en corregir esta entrega.',
   AI_INPUT_LIMIT: 'La entrega es demasiado extensa para que Foxy la corrija.',
   AI_CANCELLED: 'El pedido se canceló antes de terminar.',

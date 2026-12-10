@@ -9,7 +9,7 @@ import type { RequestContext } from '../../../../../../../src/core/contracts/req
 export interface ClassroomAiConfiguration extends AiExecutionSettings {
  model: string; maxConcurrency: number; maxDispatches: number; deadlineMs: number; maxJobAgeMs: number;
  maxInputTokens: number; maxOutputTokens: number; inputUsdPerMillion: number; outputUsdPerMillion: number;
- dailyBudgetUsd: number; dailyActorBudgetUsd?: number; dailyActorRequests: number; dailyGlobalRequests: number;
+ dailyBudgetUsd: number; dailyGlobalRequests: number;
 }
 export interface ApprovedPlanSnapshot { fileId: string; digest: string; extension: DocumentExtension; sizeBytes: number }
 export interface AiPlanSource extends ApprovedPlanReader {

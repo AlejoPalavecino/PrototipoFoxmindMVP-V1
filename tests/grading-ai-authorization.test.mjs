@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { withP5Database } from '../scripts/p5-database.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 
-const configuration={maxConcurrency:2,deadlineMs:30000,dailyActorRequests:20,dailyGlobalRequests:20,maxInputTokens:10000,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:5};
+const configuration={maxConcurrency:2,deadlineMs:30000,dailyGlobalRequests:20,maxInputTokens:10000,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:5};
 async function fixture(pool) {
  const teacher=randomUUID(),student=randomUUID(),room=randomUUID(),activity=randomUUID(),enrollment=randomUUID(),obligation=randomUUID(),attempt=randomUUID(),job=randomUUID(),nonce=randomUUID(),file=randomUUID();
  for(const id of [teacher,student]) await pool.query(`INSERT INTO users(id,updated_at,email,email_normalized,first_name,last_name,password_hash,email_verified_at,account_role)

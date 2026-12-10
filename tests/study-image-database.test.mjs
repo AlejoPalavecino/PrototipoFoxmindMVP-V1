@@ -44,7 +44,7 @@ test('Study images persist privately, settle both quotas and replay the receipt 
     const scans = [], prompts = [];
     let damaged = false, counts = 0;
     const images = createStudyImages(database, { async scan(bytes) { scans.push(bytes); } }, {
-      ai: { dailyActorRequests: 3, dailyGlobalRequests: 10, dailyBudgetUsd: 10 }, studyQuotaBytes: 2_000_000n,
+      ai: { dailyGlobalRequests: 10, dailyBudgetUsd: 10 }, studyQuotaBytes: 2_000_000n,
       foxyVisual: { imageProviderDeadlineMs: 5000, configuration: { enabled: { IMAGE: true }, maxConcurrency: 1, profiles: {
         IMAGE: { kind: 'IMAGE', model: 'gemini-3.1-flash-lite-image', profileVersion: 'foxy-gemini-image-v4', maxInputTokens: 100,
           maxOutputTokens: 100, inputUsdPerMillion: '1', outputUsdPerMillion: '30', textOutputUsdPerMillion: '2', imageOutputUsdPerMillion: '30' },
@@ -141,10 +141,11 @@ test('Study images persist privately, settle both quotas and replay the receipt 
         assert.deepEqual(receipt.quota, monthly.quota);
         assert.deepEqual(await daily(), { request_count: 2, consumed_microusd: '258' });
 
+        // AR-7: a high personal request count no longer stops the request; only the monthly balance answers.
         await pool.query('UPDATE ai_usage_daily SET request_count=3 WHERE scope=$1', [owner]);
         const operational = await request(commands, { ...command, requestId: randomUUID(), revision: afterMonthly.folder.revision });
         assert.equal(operational.status, 429);
-        assert.equal((await operational.json()).error.code, 'AI_BUDGET_EXCEEDED');
+        assert.equal((await operational.json()).error.code, 'AI_MONTHLY_BUDGET_EXCEEDED');
         const afterOperational = await (await request(route)).json();
         await pool.query("UPDATE ai_usage_daily SET request_count=CASE WHEN scope='global' THEN 10 ELSE 2 END");
         const global = await request(commands, { ...command, requestId: randomUUID(), revision: afterOperational.folder.revision });

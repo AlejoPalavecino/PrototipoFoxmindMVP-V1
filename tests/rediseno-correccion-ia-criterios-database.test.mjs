@@ -6,7 +6,7 @@ import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/inf
 
 // Corte 14b (D-C1, AT-13): con rúbrica, el pedido congela los criterios, el proveedor los recibe y usar
 // la propuesta guarda un nivel por criterio como 10, 6,5 y 3, sin publicar. PostgreSQL efímero, IA sintética.
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const reader = { read: async () => { throw new Error('fixture sin archivos'); } };
 const rubric = [{ name: 'Argumento', description: 'Justifica cada paso', weight: 60 }, { name: 'Fuentes', description: 'Cita lo que usa', weight: 40 }];

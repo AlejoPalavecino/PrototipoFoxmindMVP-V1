@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {withAgendaDatabase} from "../../../../../../../../tests/agenda-database-helpers.test.mjs";
 import {homeFixture} from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
-const cfg={maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000,dailyActorRequests:5,dailyGlobalRequests:20,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:1};
+const cfg={maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000,dailyGlobalRequests:20,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:1};
 const profile={kind:'IMAGE',model:'gemini-3.1-flash-lite-image',profileVersion:'foxy-gemini-image-v1',maxInputTokens:65536,maxOutputTokens:4096,inputUsdPerMillion:'0.25',outputUsdPerMillion:'30',textOutputUsdPerMillion:'1.5',imageOutputUsdPerMillion:'30'};
 const visualConfig={enabled:{IMAGE:true,DIAGRAM:false},profiles:{IMAGE:profile,DIAGRAM:null},privateQuotaBytes:10485760n,maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000};
 const progress={completion:{expected:1,delivered:1,pending:0,onTime:1,late:0,pendingResubmissions:0,percentage:'100'},performance:{graded:0,average:null},activities:[{id:randomUUID(),title:'Sintética',type:'ASSIGNMENT',expected:true,firstSubmission:{late:false},pendingResubmission:false,grade:null}]};
@@ -45,7 +45,7 @@ async function activeVisual(query,database,owner,{expired=false}={}){
  const jobs=createFoxyVisualRepository({assets:createFoxyPrivateAssetRepository(),privateQuotaBytes:10485760n}),service=createFoxyVisualService({uow,conversations,jobs,configuration:visualConfig});
  await service.start(request,conversation.id,{requestId:randomUUID(),revision:'0',kind:'IMAGE',prompt:'Sintético',selection:{topicIds:[],sourceIds:[]},aspectRatio:'1:1'});
  const queueDatabase=expired?{$transaction:fn=>database.$transaction(raw=>fn({$queryRawUnsafe:(sql,...args)=>raw.$queryRawUnsafe(sql.includes("clock_timestamp()+interval '90 seconds' AS until")?sql.replace("interval '90 seconds'","interval '-1 second'"):sql,...args)}))}:database;
- const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:20}}),queue=createFoxyVisualQueue({database:queueDatabase,configuration:visualConfig,budget}),lease=await queue.claim();assert.ok(lease);return lease;
+ const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:20}}),queue=createFoxyVisualQueue({database:queueDatabase,configuration:visualConfig,budget}),lease=await queue.claim();assert.ok(lease);return lease;
 }
 test('all existing AI claimers count live visual work globally and per owner', {timeout:120000},async t=>{
  await withAgendaDatabase(async({transaction})=>{for(const kind of ['foxy','extraction','activity','student','grading'])for(const scope of ['global','owner'])await t.test(`${kind}: ${scope}`,()=>transaction(async({query})=>{

@@ -111,7 +111,7 @@ test('admisión IA compartida: revalida tras preflight y deduplica gasto sin pro
  await withAgendaDatabase(async({pool})=>{
   const owner=randomUUID();await pool.query(`INSERT INTO users(id,updated_at,email,email_normalized,first_name,last_name,password_hash,email_verified_at,account_role) VALUES($1,now(),$2,$2,'Synthetic','Study','no-login',now(),'student')`,[owner,`${owner}@example.invalid`]);
   const database={$transaction:async operation=>{const c=await pool.connect();await c.query('BEGIN');try{const result=await operation({$queryRawUnsafe:async(sql,...v)=>(await c.query(sql,v)).rows});await c.query('COMMIT');return result;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}};
-  const config={backend:'gemini-developer',model:'synthetic',apiKey:'not-a-key',dailyActorRequests:20,dailyGlobalRequests:30,maxInputTokens:1000,maxOutputTokens:100,dailyBudgetUsd:1,inputUsdPerMillion:1,outputUsdPerMillion:1,deadlineMs:5000,maxConcurrency:2,maxDispatches:1,maxJobAgeMs:60000};
+  const config={backend:'gemini-developer',model:'synthetic',apiKey:'not-a-key',dailyGlobalRequests:30,maxInputTokens:1000,maxOutputTokens:100,dailyBudgetUsd:1,inputUsdPerMillion:1,outputUsdPerMillion:1,deadlineMs:5000,maxConcurrency:2,maxDispatches:1,maxJobAgeMs:60000};
   // Exercise the installed SDK serializer; a hand-written countTokens double
   // previously accepted options rejected by the Developer API client.
   let countBody;

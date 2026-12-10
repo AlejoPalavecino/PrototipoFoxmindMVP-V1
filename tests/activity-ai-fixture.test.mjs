@@ -4,7 +4,7 @@ import { FileStore } from '../.build/api/apps/api/src/modules/files/custody/infr
 import { createActivityAiAccess } from '../.build/api/apps/api/src/modules/activities/generation/infrastructure/activity-ai/database.js';
 import { ClassroomService } from './helpers/academic-fixture.ts';
 export const configuration = { model: 'gemini-test-fixture', maxInputTokens: 100000, maxOutputTokens: 16384,
-  deadlineMs: 1000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyActorRequests: 5,
+  deadlineMs: 1000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2,
   dailyGlobalRequests: 20, dailyBudgetUsd: 10, inputUsdPerMillion: 1, outputUsdPerMillion: 2 };
 export async function fixture(local, overrides = {}) {
   const teacher = randomUUID(), stranger = randomUUID(), student = randomUUID(), room = randomUUID(), fileId = randomUUID();

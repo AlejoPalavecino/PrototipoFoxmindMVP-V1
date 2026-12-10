@@ -191,3 +191,9 @@ El 2026-12-10, con el corte 13 (Notificaciones y perfil) publicado en pull reque
 - AT-16: «Corregir con Foxy» descuenta del saldo de IA del docente, como ya lo hacía la automática. Hay una propuesta vigente por entrega a la vez; se puede volver a pedir después de usarla, descartarla o si falló, y cada pedido descuenta del saldo.
 
 Por las reglas del mapa (D-C1) se reescribe `odd/tasks/grading-ai-issue-2.md` sin retirarlo ni renombrarlo, la propuesta pasa a proponer un nivel por criterio de la rúbrica y no entra «Deshacer» al descartar, porque no hay operación inversa. El tablero es odd/tasks/rediseno-correccion-ia.md y el registro, docs/work-log/2026-12-10-root-rediseno-correccion-ia.md. Cada cambio de contrato va en su propia parte, con su migración aditiva; las migraciones llegan al entorno local del usuario sólo cuando él corre `local:up`. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 14 (Corrección con IA a pedido) publicado en pull requests, el usuario autorizó el corte 15, Tope de IA («Sí, autorizo el corte 15»). Decidió:
+- AR-7: se quita el tope diario de IA por persona, en solicitudes y en dólares; cada cuenta queda con un único límite, el saldo mensual;
+- se conserva el tope diario global como control operativo, con su mensaje «FoxMind alcanzó su límite diario general de IA», y `ai_usage_daily` sigue en uso.
+
+El tablero es odd/tasks/rediseno-tope-ia.md y el registro, docs/work-log/2026-12-10-root-rediseno-tope-ia.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

@@ -20,8 +20,8 @@ import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.t
 const gradingJobs = jobQueueTable({ table: 'grading_ai_jobs' });
 type GradingAiProcessState = 'READY' | 'FAILED' | 'STALE' | 'PROVIDER_OUTCOME_UNKNOWN' | AiBudgetRejectionCode;
 
-export type GradingAiConfiguration = Pick<ClassroomAiConfiguration, 'maxConcurrency' | 'deadlineMs' | 'dailyActorRequests' | 'dailyGlobalRequests'
-  | 'maxOutputTokens' | 'inputUsdPerMillion' | 'outputUsdPerMillion' | 'dailyBudgetUsd' | 'dailyActorBudgetUsd'>
+export type GradingAiConfiguration = Pick<ClassroomAiConfiguration, 'maxConcurrency' | 'deadlineMs' | 'dailyGlobalRequests'
+  | 'maxOutputTokens' | 'inputUsdPerMillion' | 'outputUsdPerMillion' | 'dailyBudgetUsd'>
   & Partial<Pick<ClassroomAiConfiguration, 'model' | 'maxInputTokens' | 'apiKey' | 'backend' | 'anthropicApiKey'>> & AiExecutionSettings;
 
 export function gradingConfigurationForJob(base: GradingAiConfiguration, snapshot: unknown): GradingAiConfiguration {

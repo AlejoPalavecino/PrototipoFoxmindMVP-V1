@@ -28,8 +28,7 @@ const files = { FILES_ENABLED: '1', FILES_S3_ENDPOINT: 'http://127.0.0.1:18334',
   FILES_S3_BUCKET: 'synthetic-private', FILES_S3_ACCESS_KEY_ID: 'a'.repeat(32), FILES_S3_SECRET_ACCESS_KEY: 'b'.repeat(64),
   FILES_SCANNER_HOST: '127.0.0.1', FILES_SCANNER_PORT: '13311', FILES_DRAFT_QUOTA_BYTES: '1000' };
 const classrooms = { CLASSROOMS_ENABLED: '1', CLASSROOMS_QUOTA_BYTES: '2000', CLASSROOMS_SIGNING_KEY: key(3), CLASSROOMS_DELIVERY_KEY: key(4) };
-const ai = { AI_ENABLED: 'true', AI_BACKEND: 'gemini-developer', AI_MODEL: 'synthetic-model', AI_API_KEY: 'synthetic-test-key-only',
-  AI_DAILY_ACTOR_REQUESTS: '5', AI_DAILY_GLOBAL_REQUESTS: '20', AI_MAX_INPUT_TOKENS: '1000', AI_MAX_OUTPUT_TOKENS: '100',
+const ai = { AI_ENABLED: 'true', AI_BACKEND: 'gemini-developer', AI_MODEL: 'synthetic-model', AI_API_KEY: 'synthetic-test-key-only', AI_DAILY_GLOBAL_REQUESTS: '20', AI_MAX_INPUT_TOKENS: '1000', AI_MAX_OUTPUT_TOKENS: '100',
   AI_DAILY_BUDGET_USD: '10', AI_INPUT_USD_PER_MILLION: '1', AI_OUTPUT_USD_PER_MILLION: '2', AI_DEADLINE_MS: '1000',
   AI_MAX_CONCURRENCY: '2', AI_MAX_DISPATCHES: '2', AI_MAX_JOB_AGE_MS: '300000' };
 const { readConfiguration } = loadTsModule('apps/api/src/bootstrap/configuration.ts');

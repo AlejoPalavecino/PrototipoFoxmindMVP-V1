@@ -5,7 +5,7 @@ import { withAgendaDatabase } from "../../../../../../../../tests/agenda-databas
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
 const hash = 'a'.repeat(64), metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
-const cfg = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyActorRequests: 5, dailyGlobalRequests: 20,
+const cfg = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyGlobalRequests: 20,
   maxOutputTokens: 100, inputUsdPerMillion: 2, outputUsdPerMillion: 3, dailyBudgetUsd: 1 };
 function contextHost(query, owner) {
   const tx = { query }, actor = { id: owner, account_role: 'teacher' };

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { withGradingFixture } from './p8-grading-helpers.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const reader = { read: async () => { throw new Error('fixture sin archivos'); } };
 

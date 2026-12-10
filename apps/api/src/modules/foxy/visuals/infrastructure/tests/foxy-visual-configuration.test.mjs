@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const ai={backend:'gemini-developer',model:'synthetic-model',apiKey:'synthetic-secret',dailyActorRequests:4,dailyGlobalRequests:8,maxInputTokens:70000,maxOutputTokens:5000,dailyBudgetUsd:2,inputUsdPerMillion:0.25,outputUsdPerMillion:1.5,deadlineMs:40000,maxConcurrency:3,maxDispatches:1,maxJobAgeMs:300000};
+const ai={backend:'gemini-developer',model:'synthetic-model',apiKey:'synthetic-secret',dailyGlobalRequests:8,maxInputTokens:70000,maxOutputTokens:5000,dailyBudgetUsd:2,inputUsdPerMillion:0.25,outputUsdPerMillion:1.5,deadlineMs:40000,maxConcurrency:3,maxDispatches:1,maxJobAgeMs:300000};
 const env={FOXY_PRIVATE_ASSET_QUOTA_BYTES:'9007199254740993',AI_IMAGE_MAX_INPUT_TOKENS:'65536',AI_IMAGE_MAX_OUTPUT_TOKENS:'4096',AI_IMAGE_INPUT_USD_PER_MILLION:'0.25',AI_IMAGE_TEXT_OUTPUT_USD_PER_MILLION:'1.5',AI_IMAGE_OUTPUT_USD_PER_MILLION:'30',AI_INPUT_USD_PER_MILLION:'0.25',AI_OUTPUT_USD_PER_MILLION:'1.5'};
 async function parser(){return (await import("../visual-configuration.ts")).readFoxyVisualConfiguration;}
 test('visual host defaults off, rejects malformed flags, and requires enabled AI',async()=>{const read=await parser();assert.equal(read({},null),null);assert.equal(read({AI_IMAGE_ENABLED:'false',AI_DIAGRAM_ENABLED:'false'},ai),null);

@@ -120,7 +120,7 @@ export function createFoxyChatController(options: Options) {
         update({ busy: false, pending: null, error: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.' }); return 'invalid' as const;
       }
       if ((error as { code?: string }).code === 'AI_BUDGET_EXCEEDED') {
-        update({ busy: false, pending: null, error: 'Alcanzaste tu límite diario de IA. Volvé a intentar cuando se renueve.' }); return 'invalid' as const;
+        update({ busy: false, pending: null, error: 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.' }); return 'invalid' as const;
       }
       if ((error as { code?: string }).code === 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED') {
         update({ busy: false, pending: null, error: 'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.' }); return 'invalid' as const;

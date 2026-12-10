@@ -6,8 +6,7 @@ import { withAiDatabase, aiFixture, rollbackCase, transactionDatabase } from './
 const ai = () => Promise.all([import("../apps/api/src/modules/curriculum/generation/infrastructure/ai/service.ts"),import("../apps/api/src/modules/curriculum/generation/infrastructure/ai/worker.ts")]).then(([m0,m1]) => Object.freeze({ClassroomAiService: m0.ClassroomAiService,ClassroomAiWorker: m1.ClassroomAiWorker}));
 const units = [{ name: 'Luz', topics: [{ name: 'Exposición' }] }];
 const configuration = { model: 'gemini-test-fixture', maxInputTokens: 100000, maxOutputTokens: 16384,
-  deadlineMs: 1000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2,
-  dailyActorRequests: 5, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
+  deadlineMs: 1000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
   inputUsdPerMillion: 1, outputUsdPerMillion: 2 };
 function ports(database, fixture, override = {}) {
   const calls = [];

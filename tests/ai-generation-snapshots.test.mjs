@@ -30,8 +30,7 @@ const { ClassroomAiService } = await import(`${paths.curriculum}service.ts`);
 const { ActivityAiService } = await import(`${paths.activities}service.ts`);
 
 const base = () => ({ model: 'new-active-model', maxInputTokens: 1000, maxOutputTokens: 400,
-  deadlineMs: 2000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2,
-  dailyActorRequests: 5, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
+  deadlineMs: 2000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
   inputUsdPerMillion: 8, outputUsdPerMillion: 9 });
 const snapshot = task => ({ format: 'ai-execution-v1', task, provider: 'anthropic', model: 'persisted-model',
   profileId: `${task}-v1`, profileVersion: '1', promptVersion: task === 'curriculum' ? 'study-plan-v1' : 'activity-proposal-v1',

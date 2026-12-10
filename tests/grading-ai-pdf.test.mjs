@@ -9,7 +9,7 @@ import { GeminiGradingAiProvider } from '../apps/api/src/modules/grading/assista
 import { createGradingAiAttachmentReader } from '../apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts';
 import { parseActivityDocument } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/activity-document.js';
 
-const config = { model:'synthetic', maxConcurrency:2, deadlineMs:30000, dailyActorRequests:20, dailyGlobalRequests:20,
+const config = { model:'synthetic', maxConcurrency:2, deadlineMs:30000, dailyGlobalRequests:20,
   maxInputTokens:10000, maxOutputTokens:200, inputUsdPerMillion:1, outputUsdPerMillion:1, dailyBudgetUsd:5 };
 const grade = { schemaVersion:'grading-proposal-v2', overallGrade:'7.00', overallFeedback:'Revisar', questions:[], warnings:[], rubricMarks:[] };
 async function makePdf() { const doc = await PDFDocument.create(); doc.addPage([200,200]).drawText('Respuesta sintetica'); return Buffer.from(await doc.save()); }

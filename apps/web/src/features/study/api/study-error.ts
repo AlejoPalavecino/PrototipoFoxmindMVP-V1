@@ -19,7 +19,7 @@ const messages: Record<string, string> = {
   AI_RATE_LIMITED: 'El proveedor de IA alcanzó una cuota de solicitudes. Esperá antes de volver a intentar.',
   AI_MONTHLY_BUDGET_EXCEEDED: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.',
   AI_BUDGET_EXCEEDED:
-    'Alcanzaste tu cupo diario de IA. Se renueva a la medianoche, hora de Buenos Aires. Podés volver a intentar después.',
+    'No se pudo reservar saldo de IA para esta generación. Podés volver a intentar.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED:
     'FoxMind alcanzó su cupo diario de IA. Se renueva a la medianoche, hora de Buenos Aires. Podés volver a intentar después.',
   AI_FAILED: 'Foxy no pudo terminar. Conservamos tus entradas; volvé a intentar.',

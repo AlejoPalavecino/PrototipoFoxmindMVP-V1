@@ -88,17 +88,17 @@ test('reserve uses shared lock and ledger for default and all four existing tabl
   }
 });
 
-test('duplicate dispatch or exhausted global or actor quota cannot reserve again', async () => {
+test('duplicate dispatch or exhausted global quota cannot reserve again; an old per-person setting is ignored (AR-7)', async () => {
   const { reserveAiTextBudget: reserve } = await functions(), row = { id: randomUUID(), owner_id: randomUUID() };
   const f = fake({ dispatchCount: 1 });
   assert.equal(await reserve(f.tx, row, 11, config), false);
   assert.equal(f.calls.some(c => c.sql.includes('ai_usage_daily')), false);
-  for (const [quota, code] of [['dailyGlobalRequests', 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED'], ['dailyActorRequests', 'AI_BUDGET_EXCEEDED']]) {
-    const exhausted = fake(), limits = { ...config, [quota]: 0 };
-    await assert.rejects(reserve(exhausted.tx, row, 11, limits), { code });
-    assert.equal(exhausted.job.dispatchCount, 0); assert.equal(exhausted.job.amount, 0n);
-    assert.equal(exhausted.monthly, undefined);
-  }
+  const exhausted = fake(), limits = { ...config, dailyGlobalRequests: 0 };
+  await assert.rejects(reserve(exhausted.tx, row, 11, limits), { code: 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' });
+  assert.equal(exhausted.job.dispatchCount, 0); assert.equal(exhausted.job.amount, 0n);
+  assert.equal(exhausted.monthly, undefined);
+  const legacy = fake();
+  assert.equal(await reserve(legacy.tx, { id: randomUUID(), owner_id: randomUUID() }, 11, { ...config, dailyActorRequests: 0 }), true);
 });
 
 test('settle without usage consumes full reservation and repeated settle does nothing', async () => {

@@ -6,7 +6,7 @@ import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository
 import { transactionDatabase } from "../../../../../../../../tests/classroom-ai-database.test.mjs";
 
 const hash = 'a'.repeat(64), metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
-const config = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyActorRequests: 5, dailyGlobalRequests: 20,
+const config = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyGlobalRequests: 20,
   maxOutputTokens: 100, inputUsdPerMillion: 2, outputUsdPerMillion: 3, dailyBudgetUsd: 1 };
 const answer = { schemaVersion: 'foxy-answer-v1', title: 'Respuesta', markdown: 'Contenido docente', references: [], warnings: [], missingInformation: [] };
 const ready = (changes = {}) => ({ state: 'READY', answer, referenceMap: [], sourceReport: [], usage: { inputTokens: 10, outputTokens: 20 }, ...changes });
