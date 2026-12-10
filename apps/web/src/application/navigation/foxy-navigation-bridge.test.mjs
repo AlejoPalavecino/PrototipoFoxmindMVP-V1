@@ -23,10 +23,10 @@ test('navigation exceptions expose only a generic error and leave private presen
 
 test('returning to a saved Foxy thread restores only its validated route identity',()=>{
  const f=fixture(),chatId=crypto.randomUUID();
- f.options.window.location.search='?chat='+chatId+'&unexpected=discard';
+ f.options.window.location.pathname='/foxy-ai/'+chatId;f.options.window.location.search='?unexpected=discard';
  const bridge=create(f);bridge.install();
  f.listeners.get('pagehide')({persisted:true});
  f.listeners.get('pageshow')({persisted:true});
- assert.deepEqual(f.calls.filter(x=>x[0]==='replace'),[['replace','/foxy-ai?chat='+chatId]]);
+ assert.deepEqual(f.calls.filter(x=>x[0]==='replace'),[['replace','/foxy-ai/'+chatId]]);
  bridge.dispose();
 });

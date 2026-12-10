@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -30,6 +31,13 @@ test('Brújula real screens: both roles, classroom sections, agenda, account, Fo
         await capture(page,`${role}-classroom-${key}`,[390,1440]);
       }
     }
+    // FX-11 (corte 9): la forma vieja ?chat= redirige a /foxy-ai/<id> y una conversación inválida, a /foxy-ai.
+    const viejo = randomUUID();
+    await T.page.goto(`${runtime.origin}/foxy-ai?chat=${viejo}`);
+    assert.equal(new URL(T.page.url()).pathname, `/foxy-ai/${viejo}`);
+    await T.page.goto(`${runtime.origin}/foxy-ai/no-es-un-id`);
+    assert.equal(new URL(T.page.url()).pathname, '/foxy-ai');
+    await T.page.locator('h1').waitFor();
     await inviteExplicitly(world,P);
     const activity = await createActivity(world,'ASSIGNMENT');
     const state = await startPublic(world,activity), id = state.attempt.id, root = rootOf(room);

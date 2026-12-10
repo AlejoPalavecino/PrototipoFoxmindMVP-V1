@@ -1,0 +1,139 @@
+# Feature: Foxy docente con el rediseño
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Corte 9 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa.md), autorizado por el usuario el 2026-12-10 («Seguí con el 9»). Va un pull request por parte, sin merge ni despliegue. Las decisiones están en `AGENTS.md` y en el [registro](../../docs/work-log/2026-12-10-root-rediseno-foxy.md). Foxy adopta las piezas del chat común del corte 8.
+
+## Especificacion
+
+- **REQ-001:** Cada conversación tiene su dirección: `/foxy-ai/<id>` (FX-11).
+  - `/foxy-ai?chat=<id>` redirige del lado del servidor, sin caché.
+  - Una conversación inválida o una consulta de más llevan a `/foxy-ai`.
+  - La dirección sigue a la conversación abierta.
+  - Iniciar sesión vuelve a la misma conversación.
+- **REQ-002:** Foxy usa la cáscara del chat común:
+  - la barra tiene Herramientas, Historial y Nueva conversación (FX-7);
+  - las fuentes (materiales del aula y adjuntos) se eligen desde el redactor; en contexto general, sólo adjuntos (FX-4);
+  - el redactor muestra el saldo usado y, sin saldo, avisa antes de enviar;
+  - la espera muestra sólo las etapas reales (FX-5).
+- **REQ-003:** El Historial reúne Conversaciones y Creaciones con la búsqueda y los filtros vigentes. Desde ahí se renombra y se borra una conversación (FX-10).
+- **REQ-004:** Cada herramienta se configura en la ventana del chat común:
+  - el plan pide duración, modo de trabajo y qué incluir; la rúbrica pide niveles y criterios. Esos datos viajan en una línea legible por código dentro del pedido, sin cambiar el contrato (FX-1);
+  - «Crear una actividad» pide el aula y abre «Crear con Foxy» en sus Actividades (FX-2);
+  - el quiz mixto combina cuatro formatos y el texto libre es opcional (FX-3).
+- **REQ-005:** El resultado se ve en una tarjeta ancha dentro del hilo, con «Ver en grande», sus fuentes numeradas y su extracto, «Copiar» y «Otra versión» (FX-9).
+  - El recurso editable se crea en la primera acción sobre la tarjeta (FX-12).
+  - El plan se puede sumar a la agenda con una fecha (FX-8).
+  - Guardar en el aula conserva destino, preparación, revisión y confirmación (FX-6).
+- **REQ-006:** Al terminar se retiran el modo `inline` de la ventana anterior, la tarjeta compacta, la bandeja «Creaciones» de Foxy y los estilos que queden sin uso.
+
+## Diseno tecnico
+
+La parte 9.0 sólo mueve la dirección:
+- `foxy-rutas.ts` arma y lee `/foxy-ai/<id>`;
+- `foxyPageProps` redirige la forma vieja;
+- la página pasa a `pages/foxy-ai/[[...chat]].tsx`;
+- `isFoxyDocument` acepta entrar por una conversación;
+- la sesión abre la conversación de la dirección y la reemplaza con `history.replaceState` al cambiar.
+
+Las demás partes se detallan al abrirlas.
+
+## Tasks
+
+### TASK-001 — Una dirección por conversación
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-foxy-rutas.test.mjs
+- **Acceptance:** Parte 9.0, con estos criterios:
+  - `foxyHref`, `rutaFoxy`, `foxyThreadId` y `foxyDestino` arman y leen la dirección, y rechazan ids inválidos, consultas y segmentos de más;
+  - `foxyPageProps` redirige `?chat=` y las direcciones inválidas, sin caché;
+  - `safeDestination` admite `/foxy-ai/<id>` exacto;
+  - entrar por una conversación es entrar a Foxy;
+  - la sesión abre y sigue la conversación de la dirección;
+  - volver desde la caché del navegador restaura la misma dirección.
+- **Scope:** ["apps/web/src/application/navigation/foxy-rutas.ts", "apps/web/src/application/navigation/foxy-navigation-bridge.ts", "apps/web/src/application/navigation/foxy-document-boundary.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/screens/foxy-screen.tsx", "apps/web/pages/foxy-ai/[[...chat]].tsx", "apps/web/src/application/navigation/foxy-navigation.test.mjs", "apps/web/src/application/navigation/foxy-navigation-bridge.test.mjs", "tests/rediseno-foxy-rutas.test.mjs", "tests/identity-composition.test.mjs", "tests/brujula-responsive-browser.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-002 — La cáscara, el redactor con saldo y las fuentes
+- **State:** TODO
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** tests/rediseno-foxy-cascara.test.mjs
+- **Acceptance:** Parte 9a. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-003 — Historial con Creaciones, renombrar y borrar
+- **State:** TODO
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-foxy-historial.test.mjs
+- **Acceptance:** Parte 9b. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-004 — Herramientas en la ventana, plan y rúbrica con campos, actividad hacia Actividades
+- **State:** TODO
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-foxy-herramientas.test.mjs
+- **Acceptance:** Parte 9c: FX-1 y FX-2. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-005 — Quiz mixto con cuatro formatos
+- **State:** TODO
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-foxy-quiz-mixto.test.mjs
+- **Acceptance:** Parte 9d: FX-3. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-006 — Extracto en las fuentes citadas
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-foxy-extracto.test.mjs
+- **Acceptance:** Parte 9e, un cambio de contrato: `FoxyCitation.excerpt`. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-007 — Resultado en el hilo, Copiar y Otra versión, recurso en la primera acción, agenda
+- **State:** TODO
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-foxy-resultado.test.mjs
+- **Acceptance:** Parte 9f: FX-8, FX-9 y FX-12. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-008 — Retiro de lo anterior
+- **State:** TODO
+- **Depends on:** TASK-007
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** tests/rediseno-foxy-retiro.test.mjs
+- **Acceptance:** Parte 9g. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none

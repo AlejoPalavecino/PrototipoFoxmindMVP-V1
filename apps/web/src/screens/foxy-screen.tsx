@@ -6,10 +6,13 @@ import { createAccountClient, type AccountSession } from '../features/identity/i
 import { authHref } from '../application/navigation/destinations';
 import { getDocumentEntryPath, isFoxyDocument } from '../application/navigation/foxy-document-boundary';
 import { createFoxyNavigationBridge } from '../application/navigation/foxy-navigation-bridge';
+import { foxyHref, rutaFoxy } from '../application/navigation/foxy-rutas.ts';
 import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
 import { FoxyWorkspaceSession } from '../application/workflows/foxy-workspace/FoxyWorkspaceSession';
 
 const account = createAccountClient();
+/** Al volver de iniciar sesión, la misma conversación: `authHref` sólo acepta una dirección de Foxy válida. */
+const aqui = () => (typeof window !== 'undefined' && typeof window.location.pathname === 'string' ? window.location.pathname : '/foxy-ai');
 type Binding = { navigate: (href: string) => void; shouldBlock: () => boolean };
 export function FoxyScreen() {
   const router = useRouter(), [session, setSession] = useState<AccountSession>(), [error, setError] = useState('');
@@ -25,7 +28,7 @@ export function FoxyScreen() {
       onError: () => { binding.current = null; setSession(undefined); setBoundary('unavailable'); setError('No pudimos abrir Foxy AI.'); } });
     bridge.current = native; native.install();
     if (!entry) setBoundary('unavailable');
-    else if (!isFoxyDocument(window.document)) { setBoundary('checking'); native.replace('/foxy-ai'); }
+    else if (!isFoxyDocument(window.document)) { setBoundary('checking'); native.replace(foxyHref(typeof window.location.pathname === 'string' ? rutaFoxy(window.location.pathname)?.chat : null)); }
     else setBoundary('ready');
     return () => { binding.current = null; bridge.current = null; native.dispose(); };
   }, []);
@@ -38,8 +41,8 @@ export function FoxyScreen() {
       try {
         const current = await account.session();
         if (!active || departed.current) return;
-        if (!current.authenticated) { bridge.current?.replace(authHref('sign-in', '/foxy-ai')); return; }
-        if (!current.user.emailVerified) { bridge.current?.replace(authHref('verify-email', '/foxy-ai')); return; }
+        if (!current.authenticated) { bridge.current?.replace(authHref('sign-in', aqui())); return; }
+        if (!current.user.emailVerified) { bridge.current?.replace(authHref('verify-email', aqui())); return; }
         if (current.user.accountRole !== 'teacher') { setError('Foxy AI está disponible para docentes.'); return; }
         setSession(current);
       } catch { if (active && !departed.current) setError('No pudimos comprobar tu sesión. Intentá nuevamente.'); }
@@ -58,7 +61,7 @@ export function FoxyScreen() {
           : error ? <><Notice error>{error}</Notice><button onClick={() => setRetry(value => value + 1)}>Volver a intentar</button> <a href="/inicio">Ir a Inicio</a></>
             : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} identity={{ avatarKey: session.user.avatarKey, initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? '') }} onRegister={register}
               onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);
-                bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', '/foxy-ai')); }} />
+                bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', aqui())); }} />
               : <Notice>Comprobando tu sesión…</Notice>}
     </main>
   </div>;

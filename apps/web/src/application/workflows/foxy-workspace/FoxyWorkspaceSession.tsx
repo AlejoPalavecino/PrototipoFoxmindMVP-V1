@@ -13,7 +13,7 @@ import type { Material } from '../../../../../../src/core/contracts/materials';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities';
 import { openDialog } from '../../../../../shared-ui/dialog-focus';
 import { useFoxyWorkspace } from './foxy-workspace';
-import { foxyThreadId } from '../../navigation/foxy-navigation-bridge';
+import { foxyHref, rutaFoxy } from '../../navigation/foxy-rutas.ts';
 import { useFoxyWorkspaceActions } from '../../../features/foxy/index.ts';
 import { useFoxyCatalog } from '../../../features/foxy/index.ts';
 import type { FoxyCreation } from '../../../features/foxy/api.ts';
@@ -24,12 +24,12 @@ import { foxyMaterialFormat, teacherMaterialKindLabel } from '../../../../../../
 import { FoxyVisualWorkspace } from '../../../features/foxy/index.ts';
 import { FoxyVisualPublicationPanel, FoxyVisualReaderDialog } from '../../../features/foxy/index.ts';
 
+/** La dirección sigue a la conversación abierta (FX-11): `/foxy-ai/<id>`, o `/foxy-ai` en un borrador nuevo. */
 function setThreadAddress(id: string | null) {
-  if (typeof window === 'undefined' || typeof window.location.href !== 'string' || !window.history) return;
-  const url = new URL(window.location.href);
-  if (url.searchParams.get('chat') === id) return;
-  if (id) url.searchParams.set('chat',id); else url.searchParams.delete('chat');
-  window.history.replaceState(window.history.state,'',url);
+  if (typeof window === 'undefined' || typeof window.location.pathname !== 'string' || !window.history) return;
+  const destino = foxyHref(id);
+  if (window.location.pathname === destino && !window.location.search) return;
+  window.history.replaceState(window.history.state,'',destino);
 }
 
 type VisualDraft = Pick<StartFoxyVisual, 'kind' | 'aspectRatio' | 'prompt'> & {
@@ -135,7 +135,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   useEffect(()=>{
     if (openedAddress.current || !runtime || !actions || initializing || typeof window === 'undefined' || typeof window.location.href !== 'string') return;
     openedAddress.current = true;
-    const target = foxyThreadId(window.location.search);
+    const target = typeof window.location.pathname === 'string' ? rutaFoxy(window.location.pathname)?.chat : null;
     if (target) void actions.chat.select(target);
   },[runtime,actions,initializing]);
   useEffect(()=>{ if (currentThreadId && openedAddress.current && !state?.chat?.busy) setThreadAddress(currentThreadId); },[currentThreadId,state?.chat?.busy]);

@@ -49,7 +49,7 @@ test('login continuation accepts only exact local Foxy route and rejects redirec
 
 test('Foxy route exports its dedicated screen', async()=>{
   const {existsSync,readFileSync}=await import('node:fs');
-  const page='apps/web/pages/foxy-ai.tsx',screen="apps/web/src/screens/foxy-screen.tsx";
+  const page='apps/web/pages/foxy-ai/[[...chat]].tsx',screen="apps/web/src/screens/foxy-screen.tsx";
   assert.equal(existsSync(page),true);assert.equal(existsSync(screen),true);
   assert.match(readFileSync(page,'utf8'),/foxy-screen/u);
 });

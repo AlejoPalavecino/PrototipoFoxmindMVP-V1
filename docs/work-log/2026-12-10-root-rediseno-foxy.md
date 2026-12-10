@@ -1,0 +1,52 @@
+# 2026-12-10 · Foxy docente con el rediseño
+
+- **Alcance autorizado:** corte 9 del [mapa de migración](../verification/rediseno-migracion-mapa.md). El usuario respondió «Seguí con el 9» el 2026-12-10. Commit, push de rama y pull request por parte. Sin push a `main`, sin merge y sin despliegue.
+- **Rol:** coordinador (sesión de Claude Code; id no expuesto).
+- **Tablero:** [odd/tasks/rediseno-foxy.md](../../odd/tasks/rediseno-foxy.md).
+- **Decisiones del usuario (2026-12-10):**
+  - **FX-2:** «Crear una actividad» lleva a Actividades. Foxy pide el aula y abre «Crear con Foxy» ahí, con el contexto cargado. Se actualiza la especificación.
+  - **Producto nuevo:**
+    - FX-1: campos del plan y de la rúbrica;
+    - FX-3: quiz mixto con cuatro formatos y texto libre opcional;
+    - FX-8: sumar el plan a la agenda;
+    - FX-9: «Copiar» y «Otra versión».
+  - **Recomendaciones del mapa:**
+    - FX-10: renombrar y borrar desde el Historial;
+    - FX-11: `/foxy-ai/<id>` con redirección desde `?chat=`;
+    - FX-12: el recurso nace en la primera acción;
+    - el extracto en las fuentes, en su propia parte.
+- **Por las reglas del mapa:** se conservan FX-4 (en contexto general, sólo adjuntos), FX-5 (sólo etapas reales) y FX-6 (guardar en el aula con destino, preparación, revisión y confirmación). Cada cambio de contrato va en su propia parte.
+- **Partes previstas:**
+  - 9.0: dirección;
+  - 9a: cáscara, redactor y fuentes;
+  - 9b: Historial;
+  - 9c: herramientas, con FX-1 y FX-2;
+  - 9d: quiz mixto (FX-3);
+  - 9e: extracto (contrato);
+  - 9f: resultado en el hilo, con FX-8, FX-9 y FX-12;
+  - 9g: retiro de lo anterior.
+
+## Parte 9.0 · Una dirección por conversación
+
+Rama `claude/rediseno-foxy-registro`, apilada sobre la 8c. Tarea TASK-001.
+
+### Qué se hizo
+
+- **`foxy-rutas.ts`** reúne la dirección de Foxy:
+  - `foxyHref` arma `/foxy-ai/<id>` en minúsculas;
+  - `rutaFoxy` la lee y rechaza consultas y segmentos de más;
+  - `foxyThreadId` lee la forma vieja;
+  - `foxyDestino` decide adónde redirigir.
+- **La página:** `pages/foxy-ai.tsx` pasa a `pages/foxy-ai/[[...chat]].tsx`. Con `foxyPageProps`, la página responde del lado del servidor, sin caché, y redirige `?chat=` y las direcciones inválidas.
+- **Entrada al documento:** `isFoxyDocument` acepta entrar por una conversación, así recargar `/foxy-ai/<id>` no vuelve a `/foxy-ai`.
+- **La sesión:**
+  - abre la conversación de la dirección;
+  - reemplaza la dirección cuando cambia la conversación;
+  - vuelve a `/foxy-ai` en un borrador nuevo.
+- **Caché del navegador:** volver desde la caché del navegador restaura la misma dirección.
+- **Iniciar sesión** vuelve a la conversación. `safeDestination` admite sólo `/foxy-ai/<id>` exacto.
+
+### Pruebas
+
+- **Nueva:** `tests/rediseno-foxy-rutas.test.mjs`, con 5 pruebas.
+- **Ajustadas:** la prueba de la página, que ahora lee la página nueva, y la del puente, que ahora restaura `/foxy-ai/<id>`.

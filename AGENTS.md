@@ -171,3 +171,23 @@ El 2026-12-10, con el corte 7 (Actividades) publicado en pull requests, el usuar
 - el redactor muestra el saldo de IA usado y, con el saldo agotado, avisa antes de enviar con la fecha en que se renueva y conserva lo escrito. Usa el contrato de cuota actual; el rechazo del servidor queda como respaldo.
 
 Por las reglas del mapa, la espera muestra sólo las etapas que el servidor prueba (FX-5) y no se inventan pasos. El corte 8 construye en apps/shared-ui/ la cáscara del chat, la ventana de herramienta y la tarjeta de resultado, sin cambiar pantallas existentes: Foxy las adopta en el corte 9 y Mi estudio en el 11. El tablero es odd/tasks/rediseno-chat.md y el registro, docs/work-log/2026-12-10-root-rediseno-chat.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 8 (Chat común) publicado en pull requests, el usuario autorizó el corte 9, Foxy docente («Seguí con el 9»). Decidió:
+- FX-2: «Crear una actividad» lleva a Actividades. Foxy ofrece la herramienta, pide el aula y abre «Crear con Foxy» en Actividades de esa aula con el contexto cargado. Se actualiza la especificación, que la describía dentro de Foxy;
+- entran como producto nuevo:
+  - FX-1: campos propios del plan (duración, modo de trabajo, qué incluir) y de la rúbrica (niveles y criterios), en una línea legible por código dentro del pedido, sin tocar el contrato ni los perfiles guardados;
+  - FX-3: quiz mixto con cuatro formatos y el texto libre opcional;
+  - FX-8: sumar el plan a la agenda, creando el evento desde el cliente con el alta actual de Agenda y pidiendo la fecha;
+  - FX-9: «Copiar» y «Otra versión», que consume saldo;
+- las recomendaciones del mapa:
+  - FX-10: renombrar y borrar desde el Historial;
+  - FX-11: la dirección `/foxy-ai/<id>`, con redirección desde `?chat=`;
+  - FX-12: el recurso editable se crea en la primera acción sobre la tarjeta;
+  - el extracto en las fuentes citadas, en su propia parte.
+
+Por las reglas del mapa se conservan:
+- FX-4: en contexto general, sólo adjuntos;
+- FX-5: sólo las etapas reales;
+- FX-6: guardar en el aula con destino, preparación, revisión y confirmación.
+
+Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-foxy.md y el registro, docs/work-log/2026-12-10-root-rediseno-foxy.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
