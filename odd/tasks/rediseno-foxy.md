@@ -107,7 +107,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-004 — Herramientas en la ventana, plan y rúbrica con campos, actividad hacia Actividades
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
@@ -126,7 +126,7 @@ Las demás partes se detallan al abrirlas.
     - si el envío falla, la ventana sigue abierta con lo elegido; mientras envía, no se repite ni se cierra;
     - se retiran `FoxyToolDialog`, la tarjeta acoplada al redactor y sus estilos.
 - **Scope:** ["src/core/domain/home/home.ts", "src/core/domain/home/target.ts", "apps/web/src/application/workflows/classroom-workspace/Aula.tsx", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/features/foxy/tools/foxy-elegir-aula.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "tests/rediseno-foxy-herramientas.test.mjs", "src/core/domain/foxy/foxy-tool-lines.ts", "apps/web/src/features/foxy/tools/foxy-ventanas.ts", "apps/web/src/features/foxy/tools/foxy-ventana.tsx", "apps/shared-ui/rediseno/chat-herramienta.tsx", "apps/web/src/features/foxy/conversations/foxy-request-display.ts"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && node scripts/run-complete-suite.mjs --group fast; browser: brujula-responsive-browser, brujula-browser, p9-home-integration", "result": "check en verde; fast 3649 pasan, 0 fallan; navegador 3 de 3 en verde", "candidate": "sha256:8751540b8859c5e38c83cb928967dde2f29576d4e364d179d87f465acfcc887a"}
 - **Blocker:** none
 
 ### TASK-005 — Quiz mixto con cuatro formatos

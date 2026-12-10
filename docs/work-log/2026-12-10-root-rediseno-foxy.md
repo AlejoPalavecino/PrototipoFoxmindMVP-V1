@@ -249,6 +249,7 @@ Rama `claude/rediseno-foxy-actividad`, apilada sobre la 9b.2. Tarea TASK-004, pr
 ### Primer paso pendiente
 
 Parte 9c.2: las herramientas en la ventana, con plan y rúbrica con campos propios (FX-1).
+
 ## Parte 9c.2 · Las herramientas en la ventana, con plan y rúbrica con campos (FX-1)
 
 Rama `claude/rediseno-foxy-ventanas`, apilada sobre la 9c.1. Tarea TASK-004, segunda entrega.
@@ -275,3 +276,23 @@ Rama `claude/rediseno-foxy-ventanas`, apilada sobre la 9c.1. Tarea TASK-004, seg
   - la ventana mientras envía y con falla;
   - las cuatro herramientas en Foxy con los temas del plan.
 - **Ajustadas al cambio de formulario a ventana:** `foxy-exact-tools`, `foxy-workspace-start`, `foxy-workbench`, `foxy-quiz-types` y `foxy-teacher-material`. Se quitó la prueba del trabajo práctico armado en Foxy, que ya va a Actividades.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde; la línea base de tamaño baja (`foxy-workspace.tsx` en 867 líneas, sin `foxy-tool-dialog.tsx`).
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3649 pruebas, ninguna falla.
+- Navegador, con la página compilada en el commit de la ventana: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde. El commit siguiente sólo cambia una prueba.
+- **Fallos en el camino:**
+  - la primera corrida de `fast` falló en `expedition-desk`, que pedía el estilo del control segmentado retirado; la prueba ahora comprueba que ya no está;
+  - «Volver a preparar» un quiz no abría su ventana, porque el pedido ya no se distinguía en el formulario; se marca como quiz al reabrir y la prueba lo cubre;
+  - en el árbol nuevo, tres pruebas sueltas fallaron por falta de la compilación estricta de la API, que prepara la suite; corridas sin ella, pasan.
+
+### Límites
+
+- La línea del plan y de la rúbrica es castellano para Foxy; la API no la valida ni la interpreta.
+- Los temas escritos sin plan van como texto: no se vinculan a temas del aula.
+- El quiz conserva sus formatos vigentes; el mixto con cuatro formatos es TASK-005.
+
+### Primer paso pendiente
+
+Parte 9d: el quiz mixto con cuatro formatos (FX-3, TASK-005).
