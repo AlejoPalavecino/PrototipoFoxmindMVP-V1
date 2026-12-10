@@ -186,7 +186,11 @@ Las demás partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** tests/rediseno-foxy-retiro.test.mjs
-- **Acceptance:** Parte 9g. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9g.
+  - La ventana anterior y su modo en línea (`FoxyToolDialog`, retirada en la 9c.2) y la tarjeta compacta (retirada en la 9f.1) no vuelven; el selector de herramientas anterior (`FoxyToolPicker`), sin uso, se borra.
+  - Foxy no usa la bandeja «Creaciones» del diseño anterior: del archivo compartido sólo toma el diálogo y la firma. La bandeja queda para Mi estudio, que la reemplaza en el corte 11.
+  - Se borran los estilos que quedaron sin uso en `parity-ai-fidelity.css`, `expedition-foxy.css` y `expedition-desk.css`. Lo que todavía usan Mi estudio y los visuales de Foxy sigue.
+  - El lector de visuales conserva su modo en línea: es el esquema abierto junto al chat, no la ventana anterior.
+- **Scope:** ["tests/rediseno-foxy-retiro.test.mjs", "apps/web/src/application/shell/styles/parity-ai-fidelity.css", "apps/web/src/features/foxy/styles/expedition-foxy.css", "apps/web/src/features/study/styles/expedition-desk.css", "tests/agenda-ui-helpers.test.mjs", "docs/design/README.md"]
 - **Evidence:** none
 - **Blocker:** none

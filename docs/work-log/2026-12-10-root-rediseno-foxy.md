@@ -469,3 +469,42 @@ Rama `claude/rediseno-foxy-agenda`, apilada sobre la 9f.1. Segunda mitad de TASK
 ### Primer paso pendiente
 
 Parte 9g (TASK-008): retirar lo anterior.
+
+## Parte 9g · Retiro de lo anterior
+
+Rama `claude/rediseno-foxy-retiro`, apilada sobre la 9f.2. Tarea TASK-008, REQ-006.
+
+### Qué se hizo
+
+- **Lo que ya se había ido:** la ventana anterior con su modo en línea (`FoxyToolDialog`) salió en la 9c.2 y la tarjeta compacta, en la 9f.1. Esta parte deja una prueba que impide que vuelvan.
+- **Selector anterior:** se borra `apps/shared-ui/FoxyToolPicker.tsx`, que ya no usaba ninguna pantalla. La guía de diseño apunta ahora a la ventana de herramienta del chat común.
+- **Bandeja «Creaciones»:** Foxy ya no la muestra; las creaciones están en el Historial. Sigue en `FoxyChatLayout` porque Mi estudio la usa hasta el corte 11.
+- **Estilos sin uso:** se borran las reglas cuyas clases ya no aparecen en ningún componente ni prueba. Entre ellas, la bienvenida anterior, las intenciones y «Retomá», los chips de herramientas, las etapas, la respuesta de creación, el mapa conceptual viejo, la bandeja de herramientas y `.parity-foxy-tools`. En las listas `:is()` sólo se quitó la clase muerta, sin tocar las demás.
+- **Lo que queda a propósito:** el modo en línea del lector de visuales (el esquema abierto junto al chat), la bandeja y sus estilos para Mi estudio, y el panel de creación (`parity-foxy-panel*`), que es el de «Editar y guardar».
+- El registro histórico `docs/verification/foxy-study-ux-polish.json` conserva la huella de `FoxyToolPicker.tsx`: es evidencia de su fecha.
+
+### Pruebas
+
+- `tests/rediseno-foxy-retiro.test.mjs`, nueva, con 3 pruebas:
+  - la ventana anterior y el selector no existen;
+  - Foxy no usa la tarjeta compacta ni la bandeja;
+  - los estilos retirados no están en las hojas, y los que siguen en uso sí.
+- Ajuste intencional: `agenda-ui-helpers` ya no nombra `FoxyToolPicker`.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: RESULTADO_FAST.
+- Navegador, con la página compilada en esta parte: `brujula-responsive-browser`, `brujula-browser`, `p9-home-integration`, `entry-glass-browser` y `p5-integration`, en verde. Las dos últimas recorren pantallas de Mi estudio y del aula que usan las hojas tocadas.
+- Fallo en el camino: el primer intento de borrar reglas separaba los selectores por cada coma, también dentro de `:is()`, y rompía reglas vivas. Se descartó y se rehízo separando sólo en el nivel superior; la prueba nueva y la suite lo cubren.
+- Con esta parte termina el corte 9. El corte siguiente necesita su propia autorización.
+
+### Límites
+
+- Quedan estilos anteriores que todavía usa Mi estudio (la bandeja, el redactor y la barra anteriores). Se retiran cuando Mi estudio adopte el chat común, en el corte 11.
+- No se probó con Gemini real: las pruebas usan proveedores sintéticos.
+
+### Primer paso pendiente
+
+El corte 9 queda en pull requests apilados, del #101 al #114, sin merge. El corte siguiente del mapa necesita la autorización del usuario.
+
