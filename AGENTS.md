@@ -204,3 +204,24 @@ El 2026-12-10, con el corte 9 (Foxy docente) publicado en pull requests, el usua
   - DO-10: no se migran `#/documentos` ni `#/hoja/<id>`.
 
 Por las reglas del mapa se conservan DO-5 (se imprime y descarga la revisión guardada) y DO-6 (Presentar paso a paso a pantalla completa). Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-documentos.md y el registro, docs/work-log/2026-12-10-root-rediseno-documentos.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+Ese mismo día, el 2026-12-10, pidió conectar el color de la materia en una parte aparte del corte 10 («Sí, conectá el color de la materia en una parte aparte»): es la parte 10g, en el mismo tablero y registro.
+
+El 2026-12-10, con el corte 10 (Documentos) publicado en pull requests, el usuario autorizó el corte 11, Mi estudio («Seguí con el corte 11»). Decidió:
+- ES-11: «Estudiar esta aula» muestra una vista previa con una consulta nueva de sólo lectura del plan del aula; la carpeta se crea recién cuando el estudiante confirma;
+- ES-9: «Cómo te lo explico» y el tema en Imagen entran como un campo nuevo del comando `GENERATE`, en su propia parte;
+- ES-10: entran «Guardar como apunte» desde una explicación (comando nuevo `SAVE_TURN_AS_NOTE`), «Deshacer» al descartar una creación y el análisis del programa en segundo plano;
+- entran los contratos que pide la maqueta, cada uno en su propia parte y sólo sumando campos:
+  - `progressShared` en el resumen de la carpeta, para «Compartida / Sólo vos»;
+  - `subject`, `bannerKey` y `topicCount` en las aulas del listado, para «Aulas que todavía no estudiás acá»;
+  - `createdAt` en turnos y creaciones, guardado en el estado de la carpeta sin migrar tablas, para el historial por día;
+  - `locator` y `quote` en las fuentes citadas, para «Se apoyó en».
+
+Por las reglas del mapa se conservan:
+- ES-1 a ES-4: compartir apagado por defecto, las conversaciones no se comparten, un solo consentimiento con versión y la confirmación de edad;
+- ES-5: sólo las etapas reales;
+- ES-6: las herramientas que se apoyan en materiales no se envían sin fuentes;
+- ES-8: Foxy sólo sugiere temas débiles y practicar exige temas;
+- ES-7: las capacidades que la maqueta no muestra (archivar, búsqueda, varias conversaciones, adjuntos, detener, cambiar el aula vinculada, biblioteca, «Qué me está costando», los cinco estados del mapa, estrategia compartida y edición del plan de repaso) se conservan y tienen su lugar.
+
+Se conservan las rutas `/carpetas-de-estudio[/<id>]`. El tablero es odd/tasks/rediseno-estudio.md y el registro, docs/work-log/2026-12-10-root-rediseno-estudio.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

@@ -1,0 +1,183 @@
+# Feature: Mi estudio con el rediseño
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Corte 11 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa.md), autorizado por el usuario el 2026-12-10 («Seguí con el corte 11»). Va un pull request por parte, sin merge ni despliegue. Las decisiones están en `AGENTS.md` y en el [registro](../../docs/work-log/2026-12-10-root-rediseno-estudio.md).
+
+## Especificacion
+
+- **REQ-001:** La colección muestra las carpetas por secciones con la etiqueta «Compartida con tu docente» o «Sólo vos», y «Aulas que todavía no estudiás acá» con la materia, la portada y la cantidad de temas. «Estudiar esta aula» abre una vista previa de sólo lectura del plan; la carpeta se crea recién al confirmar (ES-11). Se conservan archivar y buscar (ES-7).
+- **REQ-002:** El asistente de cuatro pasos sigue la maqueta con las reglas vigentes: compartir apagado por defecto, un solo consentimiento con versión y confirmación de edad (ES-1 a ES-4). El análisis del programa corre en segundo plano mientras el estudiante avanza (ES-10).
+- **REQ-003:** La carpeta usa el chat común del corte 8: la herramienta en ventana, los temas en un panel y un historial unificado de conversaciones y creaciones, agrupado por día. Se conservan varias conversaciones, adjuntos, detener, la biblioteca, «Qué me está costando», los cinco estados del mapa y la estrategia compartida (ES-7).
+- **REQ-004:** Las herramientas se abren en ventana con sus campos. «Explicame» suma «Cómo te lo explico» e Imagen suma el tema (ES-9). La práctica se resuelve en ventana y deja el informe en el chat. Foxy sólo sugiere temas débiles y practicar exige temas (ES-8); las herramientas que se apoyan en materiales no se envían sin fuentes (ES-6); la espera muestra sólo etapas reales (ES-5).
+- **REQ-005:** Una respuesta muestra «Se apoyó en» con la página y el extracto, y una explicación se puede guardar como apunte. Descartar una creación ofrece «Deshacer» antes de borrarla (ES-10).
+- **REQ-006:** Lo que la maqueta reemplaza se retira, con sus hojas y pruebas, sin perder capacidades.
+
+## Diseno tecnico
+
+- **Rutas:** se conservan `/carpetas-de-estudio[/<id>]`; las usan la API, Agenda y la navegación.
+- **Contratos:** cada cambio va en su propia parte y sólo suma campos o comandos. Lo guardado antes se sigue leyendo.
+- **Privacidad:** no cambia qué se comparte con el docente ni cómo se consiente (ES-1 a ES-4).
+- **Chat:** la carpeta adopta la cáscara, la ventana de herramienta y la tarjeta de resultado de `apps/shared-ui/` (corte 8), como Foxy en el corte 9.
+
+Las partes se detallan al abrirlas.
+
+## Tasks
+
+### TASK-001 — Resumen de carpeta con `progressShared`
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-estudio-compartida.test.mjs
+- **Acceptance:** Parte 11a. Contrato: el resumen de cada carpeta del listado suma `progressShared: boolean`, leído del permiso de compartir vigente. Sólo suma un campo.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-002 — Aulas del listado con materia, portada y temas
+- **State:** TODO
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-estudio-aulas-listado.test.mjs
+- **Acceptance:** Parte 11b. Contrato: las aulas de `classrooms[]` del listado suman `subject`, `bannerKey` y `topicCount`. Sólo suma campos.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-003 — Vista previa del plan de un aula
+- **State:** TODO
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-estudio-plan-aula.test.mjs
+- **Acceptance:** Parte 11c. Contrato (ES-11): consulta nueva de sólo lectura del plan de un aula del estudiante, sin crear nada.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-004 — Colección con el diseño nuevo
+- **State:** TODO
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-estudio-coleccion.test.mjs
+- **Acceptance:** Parte 11d. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-005 — Asistente y análisis del programa en segundo plano
+- **State:** TODO
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** tests/rediseno-estudio-asistente.test.mjs
+- **Acceptance:** Parte 11e. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-006 — `createdAt` en turnos y creaciones
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-estudio-fechas.test.mjs
+- **Acceptance:** Parte 11f. Contrato: turnos y creaciones suman `createdAt`, guardado en el estado de la carpeta sin migrar tablas; lo anterior sin fecha se sigue leyendo.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-007 — La carpeta con el chat común
+- **State:** TODO
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-estudio-carpeta.test.mjs
+- **Acceptance:** Parte 11g. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-008 — «Cómo te lo explico» y tema en Imagen
+- **State:** TODO
+- **Depends on:** TASK-007
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-estudio-generar.test.mjs
+- **Acceptance:** Parte 11h. Contrato (ES-9): el comando `GENERATE` suma el campo del estilo de explicación y el tema de la imagen.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-009 — Herramientas en ventana
+- **State:** TODO
+- **Depends on:** TASK-008
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-estudio-herramientas.test.mjs
+- **Acceptance:** Parte 11i. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-010 — Práctica en ventana e informe en el chat
+- **State:** TODO
+- **Depends on:** TASK-009
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-estudio-practica.test.mjs
+- **Acceptance:** Parte 11j. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-011 — Página y extracto en las fuentes
+- **State:** TODO
+- **Depends on:** TASK-010
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-estudio-fuentes.test.mjs
+- **Acceptance:** Parte 11k. Contrato: las fuentes citadas suman `locator` y `quote`.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-012 — Comando `SAVE_TURN_AS_NOTE`
+- **State:** TODO
+- **Depends on:** TASK-011
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-estudio-guardar-apunte.test.mjs
+- **Acceptance:** Parte 11l. Contrato (ES-10): guardar una explicación del chat como apunte.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-013 — «Se apoyó en», «Guardar como apunte» y «Deshacer»
+- **State:** TODO
+- **Depends on:** TASK-012
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-estudio-acciones.test.mjs
+- **Acceptance:** Parte 11m. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-014 — Retiro de lo anterior
+- **State:** TODO
+- **Depends on:** TASK-013
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** tests/rediseno-estudio-retiro.test.mjs
+- **Acceptance:** Parte 11n. Se retiran el dock, el riel, los paneles de historial y creaciones y las opciones anteriores, con sus hojas y pruebas.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none

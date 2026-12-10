@@ -1,0 +1,39 @@
+# 2026-12-10 · Mi estudio con el rediseño
+
+- **Alcance autorizado:** corte 11 del [mapa de migración](../verification/rediseno-migracion-mapa.md). El usuario respondió «Seguí con el corte 11» el 2026-12-10. Commit, push de rama y pull request por parte. Sin push a `main`, sin merge y sin despliegue.
+- **Rol:** coordinador (sesión de Claude Code; id no expuesto).
+- **Tablero:** [odd/tasks/rediseno-estudio.md](../../odd/tasks/rediseno-estudio.md).
+- **Decisiones del usuario (2026-12-10):**
+  - **ES-11:** vista previa de sólo lectura del plan del aula; la carpeta se crea al confirmar.
+  - **ES-9:** «Cómo te lo explico» y el tema en Imagen, como campo nuevo de `GENERATE`.
+  - **ES-10:** entran «Guardar como apunte» (`SAVE_TURN_AS_NOTE`), «Deshacer» al descartar y el análisis del programa en segundo plano.
+  - **Contratos:** `progressShared`; `subject`, `bannerKey` y `topicCount` en las aulas del listado; `createdAt` en turnos y creaciones; `locator` y `quote` en las fuentes.
+- **Por las reglas del mapa:** se conservan ES-1 a ES-4 (compartir y consentimiento), ES-5 (etapas reales), ES-6 (fuentes), ES-7 (capacidades que la maqueta no muestra) y ES-8 (temas débiles; practicar exige temas).
+- **Partes previstas:**
+  - 11.0: registro, tablero y decisiones;
+  - 11a a 11c: contratos de la colección (`progressShared`, aulas del listado, vista previa del plan);
+  - 11d: colección;
+  - 11e: asistente y análisis en segundo plano;
+  - 11f: `createdAt` en turnos y creaciones;
+  - 11g: la carpeta con el chat común;
+  - 11h: campo de `GENERATE`;
+  - 11i: herramientas en ventana;
+  - 11j: práctica en ventana e informe;
+  - 11k: página y extracto en las fuentes;
+  - 11l: `SAVE_TURN_AS_NOTE`;
+  - 11m: «Se apoyó en», «Guardar como apunte» y «Deshacer»;
+  - 11n: retiro.
+
+## Parte 11.0 · Registro, tablero y decisiones
+
+Rama `claude/rediseno-estudio-registro`, apilada sobre la 10g. Sin código.
+
+### Qué se hizo
+
+- `AGENTS.md`: la autorización y las decisiones del corte, y la nota de la parte 10g.
+- Mapa de migración: la fila de decisiones del corte 11.
+- Tablero y este registro.
+
+### Primer paso pendiente
+
+Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
