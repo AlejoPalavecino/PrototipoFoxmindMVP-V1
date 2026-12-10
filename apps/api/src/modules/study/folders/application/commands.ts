@@ -75,7 +75,7 @@ export async function runCommand(tx: StudyQuery, r: FolderRow, p: Record<string,
         return {};
     }
     if (['ADD_MATERIAL', 'EDIT_MATERIAL', 'REMOVE_MATERIAL'].includes(action)) return runSourcesCommand(tx, r, p, options);
-    if (['NEW_CONVERSATION', 'RENAME_CONVERSATION'].includes(action)) return runConversationsCommand(tx, r, p, options);
+    if (['NEW_CONVERSATION', 'RENAME_CONVERSATION', 'SAVE_TURN_AS_NOTE'].includes(action)) return runConversationsCommand(tx, r, p, options);
     if (['NEW_ATTEMPT', 'SAVE_ANSWERS', 'CONFIRM_PRACTICE_ANSWER', 'FINALIZE_PRACTICE', 'RETRY_FEEDBACK'].includes(action)) return runPracticesCommand(tx, r, p, options);
     if (['PLAN_EXAM', 'EDIT_EXAM', 'CONFIRM_AGENDA'].includes(action)) return runReviewsCommand(tx, r, p, options);
     return runGenerationCommand(tx, r, p, options);

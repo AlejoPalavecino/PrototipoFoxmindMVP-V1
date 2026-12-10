@@ -145,6 +145,13 @@ Por defecto no se comparte. Cuando ya se comparte, el diálogo muestra desde cu�
   - Se guardan en el turno de Foxy y en la creación. El mensaje del estudiante conserva sólo qué fuentes se usaron. El historial que vuelve al modelo lleva sólo `id` y `version`.
   - No hay migración: los turnos anteriores siguen sin estos campos.
   - La ventana «Fuentes consultadas» muestra la página y el pasaje; «Se apoyó en» llega en 11m.
+- **Guardar como apunte (11l, ES-10).** Es el comando nuevo `SAVE_TURN_AS_NOTE {conversationId, turnId}`, en `conversations/application/commands.ts`, y no usa IA. Funciona así:
+  - Se puede guardar una respuesta de Foxy con texto (el chat) o el turno de una explicación (`EXPLANATION`). Pasa a ser una creación `NOTE` editable, con las fuentes copiadas, incluso la página y el pasaje de 11k.
+  - El título es el de la explicación. En el chat, es la primera línea con texto de la respuesta, sin marcas y de hasta 80 caracteres (`conversations/domain/turn-note.ts`).
+  - La respuesta guarda `noteId`. Guardarla otra vez devuelve el mismo apunte, mientras exista.
+  - Se rechazan con `INVALID_INPUT` el mensaje del estudiante, las prácticas y los planes. Un turno o una conversación ajenos se rechazan con `FORBIDDEN`. Con 500 creaciones y prácticas en la carpeta, el rechazo es `QUOTA_EXCEEDED`.
+  - En una carpeta archivada o en borrador, se rechaza como el resto de los comandos.
+  - El botón «Guardar como apunte» llega en 11m.
 - **Base.** `study_progress_shares` guarda una fila por carpeta, atada al período de inscripción vigente. Los disparadores la borran al salir del aula, al archivarla, o cuando la carpeta deja de estar activa o cambia de vínculo.
 - **Lo que recibe el docente.** Se calcula en el momento con `sharedStudyProgress`, desde la carpeta y sólo con prácticas finalizadas. Ver [Progreso y semáforo](../grading/progress.md#semáforo-de-acompañamiento-docente) y la [política de privacidad](../../product/politica-de-privacidad.md).
 

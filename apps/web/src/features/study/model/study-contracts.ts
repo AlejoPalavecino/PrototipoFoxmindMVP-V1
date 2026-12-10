@@ -78,6 +78,8 @@ export interface StudyTurn {
   generation?: StudyGeneration;
   generationRequestId?: string;
   creationId?: string;
+  /** ES-10 (11l): el apunte guardado desde esta respuesta. */
+  noteId?: string;
   practiceId?: string;
   examId?: string;
   /** 11f: cuándo se guardó; falta en lo anterior al corte 11. */

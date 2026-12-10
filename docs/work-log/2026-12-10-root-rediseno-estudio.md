@@ -231,3 +231,16 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - **Fallo en el camino:** dos corridas anteriores de la suite se cortaron en las pruebas que leen «Fuentes consultadas». Se corrigió el componente, no las pruebas.
 - **Sin probar con Gemini real:** las pruebas usan proveedores sintéticos. No se comprobó con un modelo real que el proveedor devuelva la página y el pasaje.
 - **Fuera de 11k:** en CI, el verify de #135 falló una vez en el PNG de esquemas del servidor (`foxy-diagram-catalog`, `SERVICE_UNAVAILABLE`). Ese código no se tocó en este corte, y al relanzar el trabajo pasó.
+
+## Parte 11l · Guardar como apunte (`SAVE_TURN_AS_NOTE`)
+
+- Rama `claude/rediseno-estudio-guardar-apunte`, sobre la 11k. Es un cambio de contrato (ES-10): un comando nuevo, sin migración.
+- **Comando:** `SAVE_TURN_AS_NOTE {conversationId, turnId}` en `conversations/application/commands.ts`. `command-policy` acepta sólo esos campos y el despachador de comandos lo envía a conversaciones.
+- **Qué se guarda:** `conversations/domain/turn-note.ts` decide qué turno se puede guardar y con qué título.
+  - Una respuesta de Foxy con texto se guarda con la primera línea como título.
+  - Una explicación se guarda con su título.
+  - Las prácticas, los planes y el mensaje del estudiante no se guardan.
+- **El apunte:** es una creación `NOTE` con las fuentes copiadas, incluso la página y el pasaje de 11k, y queda unida a la conversación. La respuesta guarda `noteId`, y repetir el comando devuelve el mismo apunte.
+- **Web:** `StudyTurn.noteId` y el tipo del comando. El botón llega en 11m.
+- **Pruebas:** `rediseno-estudio-guardar-apunte` (4) es nueva.
+

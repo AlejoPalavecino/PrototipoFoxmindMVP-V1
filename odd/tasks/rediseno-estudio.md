@@ -155,8 +155,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-estudio-guardar-apunte.test.mjs
-- **Acceptance:** Parte 11l. Contrato (ES-10): guardar una explicación del chat como apunte.
-- **Scope:** []
+- **Acceptance:** Parte 11l. Contrato (ES-10): `SAVE_TURN_AS_NOTE {conversationId, turnId}` guarda una respuesta de Foxy con texto o una explicación como apunte (`NOTE`), sin IA, con sus fuentes; la respuesta guarda `noteId` y repetir no duplica. Rechaza el mensaje del estudiante, prácticas y planes.
+- **Scope:** ["apps/api/src/modules/study/conversations/application/commands.ts", "apps/api/src/modules/study/conversations/domain/turn-note.ts", "apps/api/src/modules/study/domain/command-policy.ts", "apps/api/src/modules/study/domain/state.ts", "apps/api/src/modules/study/folders/application/commands.ts", "apps/web/src/features/study/model/study-commands.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-guardar-apunte.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

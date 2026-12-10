@@ -104,7 +104,9 @@ export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** 11f: `createdAt` (ISO) se guarda desde el corte 11; los turnos y creaciones anteriores no lo tienen y se siguen leyendo. */
 export const studyStamp = () => new Date().toISOString();
 export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: CitedSourceRef[]; createdAt?: string;
-    attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string };
+    attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string;
+    /** ES-10 (11l): el apunte que se guardó desde esta respuesta. */
+    noteId?: string };
 export type StoredStudyConversation = { id: string; title: string; turns: StoredStudyTurn[] };
 export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: CitedSourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram']; createdAt?: string };
 export type StudyReviewSession = ReturnType<typeof planExam>['sessions'][number] & {
