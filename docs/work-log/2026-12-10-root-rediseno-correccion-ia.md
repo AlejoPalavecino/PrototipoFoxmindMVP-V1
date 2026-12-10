@@ -56,3 +56,6 @@
   - Las reglas de migración y los inventarios, en verde.
   - Suite rápida: 3616/0. CI `pure`: 1188/0. CI `transport`: 153/0.
 - **Límites:** no se probó con un proveedor real ni en el navegador; la tarjeta web llega en la 14c. La migración llega al entorno local del usuario sólo cuando corre `local:up`.
+- **CI del #141:**
+  - Falló `foreign-key-indexes-database`: el índice único `(owner_id, request_id)` empieza por `owner_id` y ya cubre esa clave foránea, así que `grading_ai_jobs(owner_id)` sale de la lista revisada de claves sin índice (ahora 55). La prueba pasó en la rama de la 14a.
+  - `p32-mail-capture` falló con `spawnSync docker ETIMEDOUT`, en la captura de correo, que este corte no toca. Se vuelve a correr con este push.
