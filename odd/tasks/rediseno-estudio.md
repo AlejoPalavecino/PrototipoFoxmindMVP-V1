@@ -56,8 +56,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-estudio-plan-aula.test.mjs
-- **Acceptance:** Parte 11c. Contrato (ES-11): consulta nueva de sólo lectura del plan de un aula del estudiante, sin crear nada.
-- **Scope:** []
+- **Acceptance:** Parte 11c. Contrato (ES-11): consulta nueva de sólo lectura del plan de un aula del estudiante, sin crear nada. `GET /study-folders/classroom-plans/<aulaId>`: sin bloqueo, `FORBIDDEN` fuera de una membresía vigente, sólo `GET` en el proxy.
+- **Scope:** ["apps/api/src/modules/study/sources/infrastructure/sources.ts", "apps/api/src/modules/study/application/ports.ts", "apps/api/src/modules/study/folders/application/service.ts", "apps/api/src/modules/study/folders/presentation/http.ts", "apps/api/src/bootstrap/study-composition.ts", "apps/web/src/application/server/study-proxy.ts", "apps/web/src/features/study/folders/study-folder-persistence.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-plan-aula.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

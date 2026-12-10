@@ -179,6 +179,11 @@ export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & {
   /** 11a: «Compartida con tu docente» o «Sólo vos» (falta en respuestas anteriores: se lee como no compartida). */
   progressShared?: boolean;
 };
+/** 11c (ES-11): el plan de un aula antes de crear la carpeta; sólo lectura. */
+export interface StudyClassroomPlanPreview {
+  classroom: { id: string; name: string; subject: string; bannerKey: string };
+  units: StudyUnit[];
+}
 export interface StudyCollection {
   items: StudyFolderSummary[];
   classrooms: {

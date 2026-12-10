@@ -14,12 +14,23 @@ export async function linkedClassrooms(tx: StudyQuery, owner: string) { return t
     (SELECT count(*)::int FROM topics t WHERE t.classroom_id=c.id) AS "topicCount"
     FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
     JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL ORDER BY c.name,c.id`, owner); }
-export async function importClassroomPlan(tx: StudyQuery, owner: string, id: string) {
-    const [room] = await tx.query<{ revision: bigint }>(`SELECT c.revision FROM classrooms c
+type PlanRoom = { revision: bigint; name: string; subject: string; bannerKey: string };
+const PLAN_ROOM = `SELECT c.revision,c.name,c.subject,c.cover_key AS "bannerKey" FROM classrooms c
         JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
         JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL
-        WHERE c.id=$2::uuid FOR SHARE OF c,p`, owner, id);
+        WHERE c.id=$2::uuid`;
+/** Importar bloquea el aula para leer una revisión estable; la vista previa (11c, ES-11) sólo lee, sin bloqueo ni escritura. */
+export async function importClassroomPlan(tx: StudyQuery, owner: string, id: string) {
+    const [room] = await tx.query<PlanRoom>(`${PLAN_ROOM} FOR SHARE OF c,p`, owner, id);
+    return room ? readPlanUnits(tx, room, id) : null;
+}
+export async function previewClassroomPlan(tx: StudyQuery, owner: string, id: string) {
+    const [room] = await tx.query<PlanRoom>(PLAN_ROOM, owner, id);
     if (!room) return null;
+    const { units } = await readPlanUnits(tx, room, id);
+    return { classroom: { id, name: room.name, subject: room.subject, bannerKey: room.bannerKey }, units };
+}
+async function readPlanUnits(tx: StudyQuery, room: PlanRoom, id: string) {
     const units = await tx.query<{ id: string; title: string }>(`SELECT id,name AS title FROM units
         WHERE classroom_id=$1::uuid ORDER BY position,id LIMIT 101`, id);
     if (units.length > 100) studyFail('AI_INPUT_LIMIT');

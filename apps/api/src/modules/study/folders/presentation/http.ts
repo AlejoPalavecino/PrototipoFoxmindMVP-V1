@@ -35,6 +35,19 @@ async function consentRoute(service: StudyHttpService, request: IncomingMessage,
     if (strategyId && request.method === 'DELETE') return service.sharedStrategy.withdraw(request, folderId, strategyId);
     return studyFail('INVALID_INPUT');
 }
+/** La imagen de una creación, servida aislada y, con `?mode=download`, como descarga. */
+async function imageRoute(service: StudyHttpService, request: IncomingMessage, response: ServerResponse, url: URL, write: boolean, folderId: string, imageId: string) {
+    const download = url.search === '?mode=download';
+    if (write || url.search && !download) studyFail('INVALID_INPUT');
+    const image = await service.image(request, folderId, imageId);
+    if (response.destroyed || response.writableEnded) return;
+    response.setHeader('Content-Type', image.mimeType);
+    response.setHeader('Content-Length', image.bytes.byteLength);
+    if (download) response.setHeader('Content-Disposition', `attachment; filename="imagen.${image.mimeType === 'image/png' ? 'png' : 'jpg'}"`);
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    response.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; frame-ancestors 'self'");
+    response.end(image.bytes);
+}
 export function createStudyHandler(service: StudyHttpService, admit: (r: IncomingMessage, w: boolean, res: ServerResponse) => Promise<void>) { let active = 0; return (request: IncomingMessage, response: ServerResponse, next: () => void) => { let url: URL; try {
     url = new URL(request.url ?? '/', 'http://study.invalid');
 }
@@ -44,7 +57,8 @@ catch {
 } const path = url.pathname.replace(/^\/api\/v1/u, ''), match = /^\/study-folders(?:\/([^/]+)(?:\/(commands)|\/docx-preview\/([^/]+)|\/images\/([^/]+)|\/chat-previews\/([^/]+))?)?\/?$/u.exec(path);
 const strategyPath = /^\/study-folders\/([^/]+)\/shared-strategy(?:\/([^/]+))?$/u.exec(path);
 const sharingPath = /^\/study-folders\/([^/]+)\/progress-sharing$/u.exec(path);
-if (!match && !strategyPath && !sharingPath) {
+const planPath = /^\/study-folders\/classroom-plans\/([^/]+)$/u.exec(path);
+if (!match && !strategyPath && !sharingPath && !planPath) {
     next();
     return;
 } response.setHeader('Cache-Control', 'no-store'); response.setHeader('X-Content-Type-Options', 'nosniff'); if (active >= 16) {
@@ -55,20 +69,13 @@ if (sharingPath || strategyPath) {
     json(response, 200, await consentRoute(service, request, url, sharingPath, strategyPath));
     return;
 }
-if (!match) return;
-if (match[1] && match[4]) {
-    const download = url.search === '?mode=download';
-    if (write || url.search && !download) studyFail('INVALID_INPUT');
-    const image = await service.image(request, match[1], match[4]);
-    if (response.destroyed || response.writableEnded) return;
-    response.setHeader('Content-Type', image.mimeType);
-    response.setHeader('Content-Length', image.bytes.byteLength);
-    if (download) response.setHeader('Content-Disposition', `attachment; filename="imagen.${image.mimeType === 'image/png' ? 'png' : 'jpg'}"`);
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    response.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; frame-ancestors 'self'");
-    response.end(image.bytes);
+if (planPath) {
+    if (write || url.search) studyFail('INVALID_INPUT');
+    json(response, 200, await service.classroomPlan(request, planPath[1]));
     return;
 }
+if (!match) return;
+if (match[1] && match[4]) return imageRoute(service, request, response, url, write, match[1], match[4]);
 if (!match[1] && request.method === 'GET')
     result = await service.list(request);
 else if (!match[1] && request.method === 'POST')

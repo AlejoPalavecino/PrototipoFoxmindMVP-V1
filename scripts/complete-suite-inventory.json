@@ -432,6 +432,7 @@
     "tests/rediseno-documentos-color.test.mjs",
     "tests/rediseno-estudio-compartida.test.mjs",
     "tests/rediseno-estudio-aulas-listado.test.mjs",
+    "tests/rediseno-estudio-plan-aula.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",
     "tests/brujula-agenda-account-complete.test.mjs",
     "tests/brujula-auth-parity.test.mjs",

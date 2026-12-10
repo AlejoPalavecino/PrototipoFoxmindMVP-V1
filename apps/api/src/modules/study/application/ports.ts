@@ -14,6 +14,9 @@ export interface FolderRepository {
 export interface StudyCommandPorts extends Omit<StudyOptions, 'database' | 'authenticate'> {
  newId(): string;
  importPlan(tx: StudyQuery, owner: string, id: string): Promise<{ revision: string; units: StudyUnit[] } | null>;
+ /** 11c (ES-11): el plan de un aula del estudiante, sólo lectura; null si no es su aula vigente. */
+ previewPlan?(tx: StudyQuery, owner: string, id: string): Promise<{ classroom: { id: string; name: string; subject: string; bannerKey: string };
+  units: StudyUnit[] } | null>;
  sources(tx: StudyQuery, row: FolderRow, options: Omit<StudyOptions, 'database' | 'authenticate'>): Promise<StudySource[]>;
 }
 export interface StudyApplicationPorts extends StudyCommandPorts {

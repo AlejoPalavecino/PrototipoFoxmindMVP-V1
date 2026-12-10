@@ -66,3 +66,13 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `tests/sql-prepare-database.test.mjs` contra la base migrada: 3 pasan.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 299b0c8: 3704 pasan, 0 fallan.
 - Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
+
+## Parte 11c · Vista previa del plan de un aula
+
+- Rama `claude/rediseno-estudio-plan-aula`, sobre la 11b. Contrato: una consulta nueva, de sólo lectura (ES-11).
+- `GET /study-folders/classroom-plans/<aulaId>` devuelve el aula y sus unidades con temas. Corre en una transacción de lectura y sin `FOR SHARE`: mirar el plan no bloquea el aula del docente.
+- El importador y la vista previa comparten la consulta del aula (con la misma condición de membresía vigente) y la lectura de unidades y temas, con los mismos topes; sólo el importador agrega el bloqueo.
+- La carpeta se sigue creando al confirmar, con `IMPORT_CLASSROOM_PLAN`, sin cambios.
+- El proxy web acepta la ruta sólo con `GET`; el cliente suma `readStudyClassroomPlan` y el contrato `StudyClassroomPlanPreview`. La pantalla lo usa en 11e.
+- SQL fijo: la prueba de `PREPARE` contra la base migrada pasa.
+- Con la ruta nueva, el manejador de Mi estudio pasaba el tope de complejidad (41 contra 38 congelado). La imagen de una creación pasa a su propia función, `imageRoute`; el manejador queda en 34 y la línea base baja a ese valor.

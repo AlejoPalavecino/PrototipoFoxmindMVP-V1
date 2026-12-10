@@ -162,6 +162,14 @@ export function createStudyService(options: StudyApplicationPorts) {
                     classrooms: await options.linkedClassrooms(tx, owner), covers: CLASSROOM_COVER_KEYS.map(key => ({ key, label: key, color: '#e99e5a' })) };
             });
         },
+        /** 11c (ES-11): ver el plan de un aula antes de crear la carpeta; no crea ni cambia nada. */
+        async classroomPlan(request: RequestContext, classroomId: string) {
+            const key = studyId(classroomId);
+            return run(request, false, async (tx, owner) => {
+                const plan = await options.previewPlan?.(tx, owner, key);
+                return plan ?? studyFail('FORBIDDEN');
+            });
+        },
         async create(request: RequestContext, input: unknown) {
             return run(request, true, async (tx, owner) => {
                 const p = { ...studyObject(input) }, status = createdFolderStatus(p.status);
