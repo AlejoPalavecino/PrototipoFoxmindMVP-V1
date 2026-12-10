@@ -172,3 +172,12 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `tests/rediseno-estudio-generar.test.mjs` (5), `foxy-diagram-catalog`, `choice-order`, `study-runtime`, `study-exact-generation-model` y `complexity-guard`: pasan.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69: 3732 pasan, 0 fallan.
 - `npm run lint:boundaries` pasa; web `tsc --noEmit` sin errores; la API conserva sus 31 errores de tipos anteriores, sin errores nuevos.
+
+## Parte 11i · Herramientas en ventana
+
+- Rama `claude/rediseno-estudio-herramientas`, sobre la 11h. Sin cambios de contrato.
+- `tools/study-tool-window.tsx`: `ventanaEstudio` arma la ventana de cada herramienta con los campos de la maqueta (`design/foxmind-rediseno/js/estudio.js`), `generacionDesdeVentana` la convierte en los argumentos de `studyGenerationData` y `validaEstudio` suma las reglas propias. La carpeta abre `StudyToolWindow` desde Herramientas, la bienvenida, el resultado de una práctica y el Historial; «Organizar mi repaso» sigue en su planificador.
+- Se conservan las reglas: practicar exige temas (ES-8), sin materiales no se envía (ES-6), el simulacro se corrige al final, la dificultad adaptativa es sólo de las prácticas. La imagen admite un tema, que llega como `imageTopicId` (11h). Lo último elegido se recuerda en la pantalla, como antes.
+- El redactor queda siempre como `RedactorChat`; el panel acoplado (`StudyToolDock`) y el modo herramienta del redactor anterior quedan sin uso hasta su retiro en 11n.
+- Revisión visual a 1280 y 390 px: en el celular, la ventana se salía de la pantalla porque la columna de `.fmr-capa-caja` tomaba el ancho mínimo del contenido. Se fija `grid-template-columns: minmax(0, 1fr)` en el diálogo común.
+- Pruebas: `rediseno-estudio-herramientas` (5) nueva; `study-tool-drafts-ui`, `study-exact-generation-ui` y `study-workbench-ui` pasan a leer la ventana en lugar del panel.

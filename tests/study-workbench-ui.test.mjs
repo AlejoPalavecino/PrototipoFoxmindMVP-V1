@@ -87,7 +87,7 @@ test('abrir una práctica la muestra al costado mientras el chat sigue montado',
 const strong=node=>descendants(node,child=>child.type==='strong')[0]?.props.children;
 const groupOf=(tree,title)=>descendants(descendants(tree,node=>node.type==='section'&&node.props['aria-label']===title)[0],node=>node.type==='button');
 
-test('la bienvenida ofrece cuatro intenciones y elegir una monta su formulario sobre el redactor',async()=>{
+test('la bienvenida ofrece cuatro intenciones y elegir una abre su ventana (11i)',async()=>{
  const {view,by}=workspace();
  try{
   await view.flush();
@@ -95,15 +95,13 @@ test('la bienvenida ofrece cuatro intenciones y elegir una monta su formulario s
   assert.deepEqual(intents.map(strong),['Entender un tema','Practicar','Preparar una evaluación','Organizar mi repaso']);
   assert.deepEqual(groupOf(view.tree,'Más herramientas').map(strong),['Preparar un apunte','Conectar ideas','Crear ejercicios']);
   intents[1].props.onClick();await view.flush();
-  const dock=by(node=>node.type?.name==='StudyToolDock');
-  assert.equal(dock.props.kind,'QUIZ');assert.equal(dock.props.count,5);
-  assert.equal(descendants(view.tree,node=>node.type?.name==='FoxyDialog').length,0,'no abre un segundo cuadro modal');
-  assert.equal(descendants(view.tree,node=>node.type==='textarea').length,1,'un solo cuadro de texto');
-  const submit=by(node=>node.type==='button'&&node.props.type==='submit');
-  assert.equal([submit.props.children].flat()[0],'Preparar práctica');
-  const chosen=dock.props.selected;
-  const chips=descendants(view.tree,node=>node.type==='button'&&String(node.props['aria-label']).startsWith('Quitar ')).map(label);
-  assert.deepEqual(chips,units[0].topics.filter(topic=>chosen.includes(topic.id)).map(topic=>'Quitar '+topic.title));
+  const ventana=by(node=>node.type?.name==='StudyToolWindow');
+  assert.equal(ventana.props.kind,'QUIZ');
+  assert.equal(ventana.props.ventana.ok,'Preparar práctica');
+  assert.equal(ventana.props.ventana.inicial.cantidad,'5');
+  assert.deepEqual(ventana.props.ventana.etapas[0].campos.map(campo=>campo.k),['temas','cantidad','correccion','dificultad','tipos','nota']);
+  assert.deepEqual(ventana.props.temasCarpeta.map(topic=>topic.id),units[0].topics.map(topic=>topic.id),'los temas de la carpeta son las opciones');
+  assert.equal(descendants(view.tree,node=>node.type?.name==='FoxyDialog').length,0,'no abre otro cuadro además de la ventana');
  }finally{view.close();}
 });
 
@@ -115,7 +113,7 @@ test('Imagen aparece sólo con generación de imágenes y Organizar mi repaso ab
   const barra=by(node=>node.type?.name==='BarraChat');
   assert.deepEqual(barra.props.grupos.flatMap(grupo=>grupo.items).map(item=>item.nombre).slice(-1),['Crear una imagen'],'el menú Herramientas tiene las mismas');
   barra.props.onHerramienta('PLAN');await view.flush();
-  assert.equal(descendants(view.tree,node=>node.type?.name==='StudyToolDock').length,0);
+  assert.equal(descendants(view.tree,node=>node.type?.name==='StudyToolWindow').length,0);
   assert.equal(by(node=>node.type?.name==='Dialog'&&node.props.className==='parity-study-plan-dialog').props.title,'Un plan para llegar con calma');
   assert.ok(by(node=>node.type?.name==='StudyExamPlanner').props.initialRequest.topicIds.length,'parte de los temas elegidos');
  }finally{view.close();}
@@ -146,9 +144,10 @@ test('el resultado lleva a practicar lo que falló o a organizar el repaso con e
   assert.equal(panel.props.practice.id,'p0');
   panel.props.onPracticeMissed(['t2','borrado']);await view.flush();
   assert.equal(lado(),undefined,'cierra la práctica');
-  const dock=by(node=>node.type?.name==='StudyToolDock');
-  assert.equal(dock.props.kind,'QUIZ');
-  assert.deepEqual(dock.props.selected,['t2'],'sólo los temas que fallaron y siguen en la carpeta');
+  const ventana=by(node=>node.type?.name==='StudyToolWindow');
+  assert.equal(ventana.props.kind,'QUIZ');
+  assert.deepEqual(ventana.props.ventana.inicial.temas,['t2'],'sólo los temas que fallaron y siguen en la carpeta');
+  ventana.props.onClose();await view.flush();
   panel=await openFinished();
   panel.props.onPlanReview(['t2']);await view.flush();
   const planner=by(node=>node.type?.name==='StudyExamPlanner');

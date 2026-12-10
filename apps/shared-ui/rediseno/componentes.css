@@ -67,7 +67,7 @@
 .fmr .fmr-panel { inset: 0 0 0 auto; width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); }
 .fmr .fmr-panel[open] { animation: fmr-desliza .26s var(--fmr-suave); }
 .fmr :is(.fmr-panel, .fmr-dialogo)::backdrop { background: rgba(32, 44, 61, .45); }
-.fmr .fmr-capa-caja { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.fmr .fmr-capa-caja { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100%; }
 .fmr :is(.fmr-panel, .fmr-dialogo) header { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 18px 14px 14px 22px; }
 .fmr :is(.fmr-panel, .fmr-dialogo) header p { margin-top: 2px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-capa-cuerpo { padding: 4px 22px 22px; overflow-y: auto; }

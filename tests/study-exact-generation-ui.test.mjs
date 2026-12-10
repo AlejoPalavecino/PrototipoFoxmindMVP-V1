@@ -47,11 +47,12 @@ test('Herramientas envía la descripción de la imagen y Creaciones abre el viso
   assert.ok(barra().props.grupos.flatMap(grupo => grupo.items).some(item => item.id === 'IMAGE' && item.nombre === 'Crear una imagen'));
   barra().props.onHerramienta('IMAGE');
   await view.flush();
-  const description = by(node => node.type === 'textarea' && node.props.maxLength === 1500);
-  description.props.onChange({ target: { value: 'Célula vegetal ilustrada' } });
+  // 11i: la herramienta se abre en la ventana común y entrega lo que se eligió.
+  const ventana = by(node => node.type?.name === 'StudyToolWindow');
+  assert.deepEqual(ventana.props.ventana.etapas[0].campos.map(campo => campo.k), ['desc'], 'sin plan, la imagen sólo pide la descripción');
+  ventana.props.onEnviar({ ...ventana.props.ventana.inicial, desc: 'Célula vegetal ilustrada' });
   await view.flush();
-  by(node => node.type === 'form' && descendants(node, child => child.type === 'textarea' && child.props.id === 'study-message').length).props.onSubmit({ preventDefault() {} });
-  await view.flush();
+  assert.equal(descendants(view.tree, node => node.type?.name === 'StudyToolWindow').length, 0, 'la ventana se cierra al enviar');
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'GENERATE');
   assert.deepEqual(calls[0][1], { kind: 'IMAGE', message: 'Célula vegetal ilustrada', topicIds: [], questionCount: 5, difficulty: 'MEDIUM', conversationId: 'chat' });
@@ -89,11 +90,11 @@ test('volver a preparar recupera el pedido y sus opciones sin generar ni sobresc
    await view.flush();
    descendants(view.tree, node => node.type?.name === 'StudyHistorial')[0].props.onRepetir('explain', 'EXPLANATION', 'Las dos copias');
    await view.flush();
-   assert.equal(descendants(view.tree, n => n.type === 'textarea' && n.props.maxLength === 1500)[0].props.value, 'Explicá la separación');
-   assert.ok(descendants(view.tree, n => n.type === 'button' && n.props['aria-label'] === 'Quitar Anafase').length, 'el tema original vuelve a quedar elegido');
-   const dock = descendants(view.tree, n => n.type?.name === 'StudyToolDock')[0];
-   assert.equal(dock.props.count, 7);
-   assert.equal(dock.props.difficulty, 'HARD');
+   const { inicial } = descendants(view.tree, n => n.type?.name === 'StudyToolWindow')[0].props.ventana;
+   assert.equal(inicial.nota, 'Explicá la separación');
+   assert.deepEqual(inicial.temas, ['topic'], 'el tema original vuelve a quedar elegido');
+   assert.equal(inicial.cantidad, '7');
+   assert.equal(inicial.dificultad, 'HARD');
    assert.equal(detail.creations.length, 1);
  } finally { view.close(); }
 });

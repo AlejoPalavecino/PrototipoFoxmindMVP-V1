@@ -1,11 +1,10 @@
-import { StudyToolDock } from '../tools/study-tool-dock';
-import { studyTool, studyToolExample } from '../tools/study-tool-catalog.ts';
+import { StudyToolWindow, generacionDesdeVentana, ventanaEstudio } from '../tools/study-tool-window';
+import { studyQuestionTools, studyTool } from '../tools/study-tool-catalog.ts';
 import { StudyMaterialAlert } from '../workspace/study-material-alert';
 import { StudyPracticePreview } from '../creations/presentation/study-practice-preview';
 import { StudySourcesDialog } from '../conversations/presentation/study-sources-dialog';
 import { StudyRenameDialog } from '../conversations/presentation/study-rename-dialog';
 import { StudyHilo } from '../conversations/presentation/study-hilo';
-import { StudyChatComposer } from '../conversations/presentation/study-chat-composer';
 import { StudyContextDialog } from '../workspace/study-context-dialog';
 import { StudyLibraryDialog } from '../workspace/study-library-dialog';
 import { StudyFolderOptions } from '../workspace/study-folder-options';
@@ -21,7 +20,7 @@ import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, ChatCascara, ContextoChat, RedactorChat, claseBoton, type EstadoSaldo } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, ChatCascara, ContextoChat, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -34,7 +33,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import Link from 'next/link';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback';
 import type { StudyCreation, StudyDetail, StudyCollection } from '../model/study-contracts.ts';
-import { studyGenerationData, studyGenerationIssue } from '../model/study-transitions.ts';
+import { studyGenerationData } from '../model/study-transitions.ts';
 import { useStudyGeneration } from '../model/use-study-generation';
 import { type StudyGenerationInput } from '../model/study-generation';
 import { StudyPracticeView, StudyExamPlanner } from '../practice/study-practice';
@@ -44,7 +43,7 @@ import { startStudyConversation, studyInitialPreferences } from '../model/study-
 import type { StudyRun } from '../model/study-commands.ts';
 import { useStudyPractice } from '../practice/use-study-practice.ts';
 import { studyCsrf } from '../model/study-csrf.ts';
-import { studyDockPracticeProps, type StudyPracticeChoice } from '../model/study-practice-options.ts';
+import { type StudyPracticeChoice } from '../model/study-practice-options.ts';
 async function fetchStudyChatPreview(folderId: string, requestId: string, signal: AbortSignal): Promise<string | null> {
   const response = await fetch(`/api/v1/study-folders/${encodeURIComponent(folderId)}/chat-previews/${encodeURIComponent(requestId)}`,
     { credentials: 'same-origin', cache: 'no-store', signal });
@@ -296,7 +295,8 @@ export function StudyWorkspace({
     if (original) {
       Selected(original.topicIds.filter(id => topics.some(topic => topic.id === id)));
       Count(original.questionCount);
-      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode, diagramType: original.diagramType });
+      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode, diagramType: original.diagramType,
+        explanationStyle: original.explanationStyle, imageTopicId: original.kind === 'IMAGE' ? original.topicIds[0] : undefined });
     }
     openTool();
   }
@@ -328,26 +328,26 @@ export function StudyWorkspace({
     setToolError('');
     openTool();
   }
-  function submitTool() {
+  /** 11i: la ventana entrega sus valores; se recuerdan para la próxima vez y salen como el GENERATE de siempre. */
+  function enviarVentana(valores: ValoresHerramienta) {
     if (toolNeedsMaterial) return;
-    if (kind !== 'IMAGE' && topics.length && !selected.length) {
-      setToolError('Elegí al menos un tema de tu carpeta.');
-      return;
-    }
-    // An empty box sends the tool's starting idea: the student can just press the button.
-    const submitted = toolBrief.trim() ? toolBrief : studyToolExample(kind, selectedTopics[0]?.title), submittedKind = kind;
-    const data = studyGenerationData(kind, submitted, selected, count, difficulty, practiceChoice) as StudyGenerationInput;
+    const pedido = generacionDesdeVentana(kind, valores, topics), submittedKind = kind;
+    // Lo escrito queda como borrador de esta herramienta hasta que el pedido sale bien.
+    setToolBrief(String((kind === 'IMAGE' ? valores.desc : valores.nota) ?? ''), kind);
+    if (kind !== 'IMAGE' && pedido.topicIds.length) Selected(pedido.topicIds);
+    if (studyQuestionTools.includes(kind)) Count(pedido.count);
+    PracticeChoice(choice => ({ ...choice, ...pedido.practice, ...(studyQuestionTools.includes(kind) ? { difficulty: pedido.difficulty } : {}) } as StudyPracticeChoice));
+    const data = studyGenerationData(kind, pedido.message, pedido.topicIds, pedido.count, pedido.difficulty, pedido.practice) as StudyGenerationInput;
     setToolOpen(false);
     setToolError('');
     void generation.submit(repeatSources ? { ...data, sourceIds: repeatSources } : data).then((ok) => {
-      if (ok) setToolBrief((value) => (value === toolBrief ? '' : value), submittedKind);
+      if (ok) setToolBrief('', submittedKind);
     });
   }
   function toggleTopic(id: string) {
     Selected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   }
   const selectedTopics = topics.filter((topic) => selected.includes(topic.id));
-  const generationIssue = studyGenerationIssue(kind, selected);
   const toolSourceCount = detail.sources.filter((source) => source.available && source.readable !== false).length + attachments.items.length;
   // Study answers are grounded in folder materials; only images and review plans work without them.
   const toolNeedsMaterial = !['IMAGE', 'REVIEW_PLAN', 'PLAN'].includes(kind) && toolSourceCount === 0;
@@ -449,37 +449,7 @@ export function StudyWorkspace({
       <StudyMaterialAlert disabled={busy} onAdd={(launcher) => openPanelFrom('library', launcher)} />
     </div>
   );
-  const redactor = toolOpen ? (
-    <div className="fmr-estudio-anterior fmr-estudio-herramienta">
-      {aviso}
-      <StudyToolDock
-        kind={kind}
-        selected={selected}
-        topics={topics}
-        count={count}
-        difficulty={difficulty}
-        error={toolError || generationIssue || ''}
-        onBrief={(value) => setToolBrief(value)}
-        onCount={Count}
-        onDifficulty={value => PracticeChoice(choice => ({ ...choice, difficulty: value }))} {...studyDockPracticeProps(practiceChoice, PracticeChoice)}
-        onClose={closeTool}
-      />
-      <StudyChatComposer
-        text={text} pending={pending} busy={busy} active={active} generationBlocked={generation.blocked}
-        attachmentsBusy={attachments.busy} sourceCount={materiales} folderName={f.name} onText={Text} onSend={send}
-        onLibrary={(launcher) => openPanelFrom('library', launcher)} onAttach={attach}
-        topics={selectedTopics} onDropTopic={toggleTopic} onChooseTopics={(launcher) => openPanelFrom('context', launcher)}
-        tool={{
-          action: studyTool(kind).action,
-          placeholder: kind === 'IMAGE' ? 'Describí la imagen que querés' : 'Opcional: contale a Foxy en qué querés hacer foco',
-          value: toolBrief,
-          disabled: bloqueado || !!generationIssue || toolNeedsMaterial,
-          onValue: (value) => setToolBrief(value),
-          onSubmit: submitTool,
-        }}
-      />
-    </div>
-  ) : (
+  const redactor = (
     <>
       {aviso}
       <RedactorChat
@@ -551,6 +521,13 @@ export function StudyWorkspace({
         />
       </ChatCascara>
       {lado && <section className="fmr-estudio-lado" aria-label={inlineDiagram ? 'Esquema abierto' : 'Práctica abierta'}>{lado}</section>}
+      {toolOpen && active && (
+        <StudyToolWindow kind={kind} temasCarpeta={topics} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
+          ventana={ventanaEstudio(kind, { hayTemas: topics.length > 0, cantidad: count, eleccion: practiceChoice, nota: toolBrief,
+            // Con toda la carpeta, una explicación, un apunte o un esquema empiezan sin tema: se elige uno. Volver a preparar conserva los del pedido.
+            temasElegidos: !repeatPlan && !studyQuestionTools.includes(kind) && selected.length === topics.length ? [] : selected })}
+          ocupado={false} error={toolError || null} onEnviar={enviarVentana} onClose={closeTool} />
+      )}
       {historial && (
         <StudyHistorial
           detail={detail}

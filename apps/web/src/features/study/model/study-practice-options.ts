@@ -25,7 +25,9 @@ export const studyCorrectionModeOptions = [
 export const studyQuestionCounts = [5, 10, 15, 20];
 
 /** F4: también guarda el tipo de esquema de Conectar ideas; sin valor, Foxy elige. */
-export type StudyPracticeChoice = { difficulty: string; questionTypes?: string[]; correctionMode?: 'IMMEDIATE' | 'END'; diagramType?: string };
+export type StudyPracticeChoice = { difficulty: string; questionTypes?: string[]; correctionMode?: 'IMMEDIATE' | 'END'; diagramType?: string;
+  /** ES-9 (11h): estilo de «Explicame un tema» y tema de la imagen. */
+  explanationStyle?: string; imageTopicId?: string };
 
 /** QUIZ corrige al momento por defecto; el simulacro, siempre al final. */
 export function studyDefaultCorrectionMode(kind: string): 'IMMEDIATE' | 'END' {
