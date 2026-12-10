@@ -5,6 +5,8 @@ import { classroomHomeHref } from '../../navigation/destinations';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
 import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
+import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScopedValue } from '../../../shared/use-scoped-value.ts';
 import { createWebClassroomClient } from '../../clients/classroom-client';
@@ -259,7 +261,11 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       shareLocked={!!visualSharing?.busy} sharePending={!!visualSharing?.pending} published={visualSharing?.hasSharedVersions||!!visualSharing?.receipt||visualSharing?.publication?.state==='PUBLISHED'}
       sharing={visualSharing?<FoxyVisualPublicationPanel state={visualSharing} actions={runtime.visualPublication} classrooms={state.classrooms}
         publicationFileUrl={runtime.publicationFileUrl} multiShare={runtime.multiShare}/>:<p role="status">Consultando la versión guardada…</p>}/>;
-  return <>{state.classroomsError && <p role="alert">{state.classroomsError}</p>}
+  // DO-2: el PDF de lo preparado en un aula lleva el color de su portada; en contexto general, pino.
+  const chatContext = visualChat?.context;
+  const roomId = chatContext?.kind === 'CLASSROOM' ? chatContext.classroomId : undefined;
+  return <SubjectColorProvider color={roomId ? coverSubjectColor(state.classrooms.find(room => room.id === roomId)?.coverKey) : undefined}>
+    {state.classroomsError && <p role="alert">{state.classroomsError}</p>}
     {initializing && <p className="fmr-solo-lector" role="status">Actualizando Foxy AI…</p>}
     {ui.leave && (!state.resource || (state.resource.status === 'closed' && !ui.openingResource)) &&
       <PendingLeaveDialog reason={ui.leave.reason} cancel={() => actions.cancelLeave()} proceed={() => { void actions.discardAndContinue(); }} />}
@@ -360,5 +366,5 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       citations: quizSource.status === 'ready' ? state.chat.citations?.[quizSource.turnId] ?? [] : [],
       onClose: () => setQuizSource(undefined),
     })}
-  </>;
+  </SubjectColorProvider>;
 }

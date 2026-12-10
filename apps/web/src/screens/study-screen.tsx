@@ -7,6 +7,8 @@ import { createAccountClient, type AccountSession } from '../features/identity/i
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
 import { Notice } from '../../../shared-ui/feedback';
+import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
+import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
 import { useStudyFolders, StudyCollectionView, StudyWizard } from '../features/study/index.ts';
 import { StudyWorkspace } from '../features/study/index.ts';
 import { studySurface as s } from '../features/study/index.ts';
@@ -155,6 +157,7 @@ export function StudyScreen() {
               />
             ) : !wizard ? (
               detail?.folder.id === id ? (
+                <SubjectColorProvider color={coverSubjectColor(detail.folder.bannerKey)}>
                 <StudyWorkspace
                   selectedConversationId={
                     typeof router.query.chat === 'string' ? router.query.chat : undefined
@@ -183,6 +186,7 @@ export function StudyScreen() {
                   run={run}
                   onReload={folders.reload}
                 />
+                </SubjectColorProvider>
               ) : (
                 <AsyncFeedback title="Cargando carpeta…" />
               )

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FoxmindIcon } from './FoxmindIcon';
 import { downloadTextDocument } from './text-document';
 import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
+import { useSubjectColor } from './subject-color-context';
 import type { DocumentIllustration } from './document-pdf';
 import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
@@ -20,13 +21,14 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
 }) {
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
+  const subjectColor = useSubjectColor();
   const [illustrationUrl, setIllustrationUrl] = useState('');
   // Los documentos en formato FoxMind usan la plantilla propia; los anteriores conservan su salida.
   const foxMind = isFoxMindMarkdown(markdown);
   async function foxMindFiles() {
     const files = await import('./foxmind-document-files');
     return { files, document: markdownToFoxMindDocument(title, markdown),
-      meta: { kindLabel: kind, trail: [], date: files.foxMindToday(), ...meta } };
+      meta: { kindLabel: kind, trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}), ...meta } };
   }
   /** El mismo PDF para la vista previa, Imprimir y Descargar (DO-1). Siempre la revisión guardada (DO-5). */
   async function pdfBytes(): Promise<Uint8Array> {
@@ -74,9 +76,10 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
 /** Sólo PDF, en la hoja FoxMind: el plan de repaso y la práctica de Mi estudio (corte 10, parte 10d). */
 export function SheetPdfButton({ sheet, kind, meta }: { sheet: () => FoxMindSheetDocument; kind: string; meta?: Partial<FoxMindDocumentMeta> }) {
   const [preview, setPreview] = useState<FoxMindSheetDocument>();
+  const subjectColor = useSubjectColor();
   async function pdfBytes(): Promise<Uint8Array> {
     const files = await import('./foxmind-document-files');
-    return files.createFoxMindPdfBytes(preview!, { kindLabel: kind, trail: [], date: files.foxMindToday(), ...meta });
+    return files.createFoxMindPdfBytes(preview!, { kindLabel: kind, trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}), ...meta });
   }
   return <>
     <button type="button" aria-haspopup="dialog" onClick={() => setPreview(sheet())}><FoxmindIcon name="download" />Ver el PDF</button>

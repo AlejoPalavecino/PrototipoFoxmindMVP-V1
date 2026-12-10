@@ -1,15 +1,13 @@
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { learningCoverKey } from '../../../../../shared-ui/parity-assets.ts';
+import { COVER_COLORS } from '../../../../../shared-ui/subject-color.ts';
 
 /**
  * Color de la cabecera según la portada (AU-2: se deriva, no se guarda). Matemática, Arte y Literatura usan los de la
  * maqueta; Biología, Sociedad, Ciencia y General los eligió la parte 5c.1 dentro de la paleta. Las claves viejas pasan por
- * la misma equivalencia que la ilustración.
+ * la misma equivalencia que la ilustración. La tabla vive en shared-ui/subject-color.ts, que también usa la hoja (DO-2).
  */
-export const COLORES_PORTADA: Readonly<Record<string, string>> = {
-  math: '#FF782D', creative: '#5A9FE0', literature: '#1D6B57',
-  biology: '#7BC47F', society: '#D9A66B', science: '#2F7F8F', general: '#1B3A52',
-};
+export const COLORES_PORTADA: Readonly<Record<string, string>> = COVER_COLORS;
 export const TEXTO_OSCURO = '#202C3D';
 export const TEXTO_CLARO = '#FFFFFF';
 

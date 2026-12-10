@@ -7,6 +7,7 @@ import { Dialog } from './feedback';
 import { cellKey, DiagramCanvas, nodeKey, type DiagramSelection, type MaskedSlot } from './typed-diagram-canvas';
 import styles from './typed-diagram.module.css';
 import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
+import { useSubjectColor } from './subject-color-context';
 
 /** F4 (D1): lector de los esquemas v3. Explorar, «Ponete a prueba» y Presentar usan el mismo dibujo. */
 type Mode = 'explore' | 'practice';
@@ -177,7 +178,8 @@ function ExportButtons({ diagram }: { diagram: FoxyDiagram }) {
       setPending(false);
     }
   }
-  const pdfBytes = async () => (await import('./diagram-export')).createDiagramPdfBytes(diagram);
+  const subjectColor = useSubjectColor();
+  const pdfBytes = async () => (await import('./diagram-export')).createDiagramPdfBytes(diagram, subjectColor);
   return <>
     <button type="button" disabled={pending} onClick={() => void downloadPng()}>{pending ? 'Preparando…' : 'Descargar imagen'}</button>
     <button type="button" aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>Ver el PDF</button>

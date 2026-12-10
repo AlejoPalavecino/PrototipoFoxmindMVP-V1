@@ -10,6 +10,7 @@ import {
 } from './foxmind-pdf-sheet.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../../src/core/domain/documents/spanish-hyphenation.ts';
+import { sheetSubjectInk } from './subject-color.ts';
 
 /**
  * PDF A4 con la plantilla FoxMind (F0). Es puro: recibe las tipografías y las
@@ -26,7 +27,7 @@ export type FoxMindPdfAssets = {
 
 export type { FoxMindSheetBlock, FoxMindSheetDocument, FoxMindSheetSection, FoxMindSheetTable } from './foxmind-pdf-sheet.ts';
 /** Lo que se escribió en cada hoja, para las pruebas: no cambia el PDF. */
-export type FoxMindPdfTrace = { page: number; text: string; x: number; y: number };
+export type FoxMindPdfTrace = { page: number; text: string; x: number; y: number; color: string };
 
 
 export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets, trace?: FoxMindPdfTrace[]): Promise<Uint8Array> {
@@ -50,7 +51,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   for (const block of document.sections.flatMap(section => section.blocks)) if (block.type === 'figure') figures.set(block.png, await pdf.embedPng(block.png));
   const reading = () => foxMindReadingMinutes({ ...document, sections: document.sections.map(section => ({ ...section,
     blocks: section.blocks.map(block => isSheetExtra(block) ? { type: 'paragraph' as const, text: blockText(block) } : block) })) });
-  const subject = meta.subjectColor && /^#[0-9a-f]{6}$/iu.test(meta.subjectColor) ? meta.subjectColor : foxMindPalette.pine;
+  const subject = sheetSubjectInk(meta.subjectColor, foxMindPalette.pine);
 
   /** Reemplaza caracteres sin glifo en la tipografía elegida. */
   const clean = (text: string, font: FontKey) => [...text].map(char => {
@@ -171,7 +172,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   function text(value: string, x: number, baseline: number, style: Style, characterSpacing = 0) {
     const content = clean(value, style.font);
     if (!content) return;
-    trace?.push({ page: pages.indexOf(page) + 1, text: content, x, y: baseline });
+    trace?.push({ page: pages.indexOf(page) + 1, text: content, x, y: baseline, color: style.color });
     if (!characterSpacing) { page.drawText(content, { x, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) }); return; }
     let at = x;
     for (const char of content) {
@@ -217,7 +218,8 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
       const style: Style = { font: 'sansHeavy', size: 9, color: index ? foxMindPalette.muted : subject };
       if (index) { text('›', x, y + 10, { font: 'sansHeavy', size: 9, color: foxMindPalette.faint }); x += 12; }
       const w = width(step, style);
-      if (!index) page!.drawRectangle({ x: x - 6, y: pageHeight - y - 14, width: w + 12, height: 17, color: color(foxMindPalette.pineSoft), opacity: subject === foxMindPalette.pine ? 1 : 0.5 });
+      const tint = subject === foxMindPalette.pine ? { color: color(foxMindPalette.pineSoft) } : { color: color(subject), opacity: 0.12 };
+      if (!index) page!.drawRectangle({ x: x - 6, y: pageHeight - y - 14, width: w + 12, height: 17, ...tint });
       text(step, x, y + 10, style);
       x += w + (index ? 8 : 14);
     });

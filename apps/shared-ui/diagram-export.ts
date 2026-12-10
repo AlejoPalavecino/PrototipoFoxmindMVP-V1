@@ -33,8 +33,8 @@ export async function downloadDiagramPng(diagram: FoxyDiagram): Promise<void> {
 }
 
 /** El PDF en la hoja FoxMind (10e): la figura numerada y el texto del esquema. Lo usan la vista previa, Imprimir y Descargar. */
-export async function createDiagramPdfBytes(diagram: FoxyDiagram): Promise<Uint8Array> {
+export async function createDiagramPdfBytes(diagram: FoxyDiagram, subjectColor?: string): Promise<Uint8Array> {
   const png = new Uint8Array(await (await diagramPng(diagram)).arrayBuffer());
   const files = await import('./foxmind-document-files');
-  return files.createFoxMindPdfBytes(diagramSheet(diagram, png), { kindLabel: 'Esquema', trail: [], date: files.foxMindToday() });
+  return files.createFoxMindPdfBytes(diagramSheet(diagram, png), { kindLabel: 'Esquema', trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}) });
 }

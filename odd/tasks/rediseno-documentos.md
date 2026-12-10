@@ -21,6 +21,7 @@ Corte 10 del [mapa de migración](../../docs/verification/rediseno-migracion-map
 - **REQ-003:** El plan de clase y la rúbrica se descargan en la hoja FoxMind: el plan con sus momentos y tiempos, la rúbrica con su tabla de criterios y niveles (DO-8). Lo guardado en otros formatos conserva la plantilla anterior (DO-9).
 - **REQ-004:** Mi estudio descarga en hoja el plan de repaso (sesiones con casillas, sólo PDF) y la práctica y los ejercicios (preguntas con casillas o renglones y las respuestas aparte) (DO-8).
 - **REQ-005:** El PDF de un esquema usa la hoja FoxMind: la figura numerada con su leyenda y el texto del esquema.
+- **REQ-007:** La franja y el acento de la hoja llevan el color de la materia (DO-2): el de la portada del aula, en lo que se prepara en Foxy con ese contexto, y el de la portada de la carpeta en Mi estudio, con la misma equivalencia que la cabecera del aula. En la hoja se oscurece sin cambiar el tono hasta leerse sobre blanco (4,5:1). Sin aula ni carpeta, pino. No cambia ningún contrato.
 - **REQ-006:** El lector de esquemas adapta su dibujo a la maqueta sin restringir el modelo (DO-7): proceso y ciclo, causa y consecuencia y los demás tipos conservan sus datos. «Ponete a prueba» se responde tocando el casillero y eligiendo del banco de opciones. «Presentar» sigue paso a paso a pantalla completa (DO-6).
 
 ## Diseno tecnico
@@ -117,4 +118,15 @@ Las partes se detallan al abrirlas.
 - **Acceptance:** Parte 10f. «Ponete a prueba» se responde por toque: el casillero del dibujo (caja o celda del cuadro) y su par en la lista son botones; la opción del banco va al casillero activo y pasa al siguiente vacío; tocar uno lleno lo vacía; una opción se desactiva cuando ya se usó tantas veces como casilleros la piden. Comprobar marca bien y mal en el dibujo y en la lista, «Otra ronda» vuelve a empezar. Los siete tipos conservan sus datos y Presentar no cambia.
 - **Scope:** ["apps/shared-ui/typed-diagram.tsx", "apps/shared-ui/typed-diagram-canvas.tsx", "apps/shared-ui/typed-diagram.module.css", "tests/foxy-diagram-reader.test.mjs", "tests/rediseno-documentos-esquemas.test.mjs"]
 - **Evidence:** {"command": "node --test tests/rediseno-documentos-esquemas.test.mjs tests/foxy-diagram-reader.test.mjs; run-complete-suite --group fast; browser: brujula-responsive-browser brujula-browser p9-home-integration p5-integration entry-glass-browser", "result": "13 pasan; fast 3693 pasan, 0 fallan; navegador 5/5 salida 0", "candidate": "sha256:1a9b8227092d88868a63e4df8fda4ffcb313e0cc060dbd2debe522a4538cb107"}
+- **Blocker:** none
+
+### TASK-007 — Color de la materia en la hoja
+- **State:** TODO
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-007
+- **Verification:** tests/rediseno-documentos-color.test.mjs
+- **Acceptance:** Parte 10g, pedida por el usuario el 2026-12-10 («Sí, conectá el color de la materia en una parte aparte»). La tabla de colores por portada pasa a apps/shared-ui/subject-color.ts y la usan la cabecera del aula y la hoja. Mi estudio y Foxy (con contexto de aula) ponen el color con un contexto de React; lo leen «Ver el PDF» de los documentos, la hoja de Mi estudio y el esquema. Un color explícito del documento gana. El Word no cambia.
+- **Scope:** ["apps/shared-ui/subject-color.ts", "apps/shared-ui/subject-color-context.tsx", "apps/shared-ui/foxmind-pdf.ts", "apps/shared-ui/document-downloads.tsx", "apps/shared-ui/diagram-export.ts", "apps/shared-ui/typed-diagram.tsx", "apps/web/src/features/classrooms/workspace/cabecera-aula.ts", "apps/web/src/screens/study-screen.tsx", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "tests/rediseno-documentos-color.test.mjs"]
+- **Evidence:** none
 - **Blocker:** none

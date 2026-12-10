@@ -16,7 +16,8 @@
   - 10c: plan de clase y rúbrica;
   - 10d: plan de repaso y práctica;
   - 10e: esquema en hoja;
-  - 10f: interacción por tipo de esquema.
+  - 10f: interacción por tipo de esquema;
+  - 10g: color de la materia en la hoja (pedida después).
 
 ## Parte 10.0 · Registro, tablero y decisiones
 
@@ -149,11 +150,22 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Navegador, con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
 - No hay una prueba de navegador que abra el lector de esquemas; la interacción queda probada en las pruebas de componente.
 
+## Parte 10g · El color de la materia en la hoja
+
+- Rama `claude/rediseno-documentos-color`, sobre la 10f. La pidió el usuario el 2026-12-10: «Sí, conectá el color de la materia en una parte aparte».
+- La tabla de colores por portada pasa de la cabecera del aula a apps/shared-ui/subject-color.ts (`COVER_COLORS`, `coverSubjectColor`); la cabecera la reexporta con su nombre de siempre. Sin portada conocida cae en General, como la cabecera.
+- `sheetSubjectInk` oscurece el color, sin cambiar el tono, hasta 4,5:1 contra el blanco, porque la hoja escribe en blanco sobre la franja y usa el color para términos sobre el papel. Biología, Sociedad, Matemática y Arte se oscurecen; Literatura, Ciencia y General ya se leían. Pino sigue igual.
+- Un contexto de React (`SubjectColorProvider`, apps/shared-ui/subject-color-context.tsx) lleva el color a las descargas sin pasar props por cada pantalla. Lo ponen Mi estudio (portada de la carpeta, `bannerKey`) y Foxy cuando la conversación tiene contexto de aula (portada del aula). Lo leen `DocumentDownloads`, `SheetPdfButton` y el PDF del esquema. Un `subjectColor` explícito del documento gana.
+- El recuadro detrás de la materia en la ruta toma el color de la materia, suave, en lugar de pino; con pino sigue igual.
+- La traza del PDF, que sólo usan las pruebas, registra también el color de cada texto.
+- Revisión visual: se compuso un apunte con Biología y otro con Matemática y se miraron como imagen. La primera versión dejaba el recuadro de la ruta en verde pino detrás de un texto naranja; se corrigió.
+- El Word no cambia: su plantilla no lee el color de la materia.
+
 ## Cierre del corte 10
 
-- Las seis tareas del tablero quedan DONE, cada una en su rama apilada y su pull request contra la anterior. Verificado localmente; integrado sólo en las ramas del corte; sin merge, sin push a `main` y sin despliegue.
-- Límite conocido (DO-2): ninguna pantalla pasa todavía el color de la materia a la hoja, así que la franja y el acento usan pino. Los datos candidatos son el color de la portada del aula (AU-2) y el de la carpeta de Mi estudio.
+- Las siete tareas del tablero quedan DONE, cada una en su rama apilada y su pull request contra la anterior. Verificado localmente; integrado sólo en las ramas del corte; sin merge, sin push a `main` y sin despliegue.
+- DO-2 quedó conectado en la parte 10g.
 
 ### Primer paso pendiente
 
-Decidir con el usuario si el color de la materia se conecta en un corte aparte, y seguir con el siguiente corte del mapa cuando lo autorice.
+Seguir con el siguiente corte del mapa cuando el usuario lo autorice.
