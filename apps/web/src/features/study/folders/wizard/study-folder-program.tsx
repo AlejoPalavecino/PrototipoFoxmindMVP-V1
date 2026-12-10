@@ -1,6 +1,7 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../../shared-ui/parity-assets';
-import { WizardPlanSource, type PlanSourceProps } from '../../../../../../shared-ui/academic-plan';
+import { type PlanSourceProps } from '../../../../../../shared-ui/academic-plan';
+import { FuentePrograma as WizardPlanSource } from '../../../../../../shared-ui/rediseno/index.ts';
 import type { StudyCollection } from '../../model/study-contracts.ts';
 
 export type StudyFolderOrigin = 'classroom' | 'program' | 'manual';
@@ -21,10 +22,10 @@ export function renderStudyFolderProgram({ origin, linked, classrooms, planSourc
   onClassroom: (id: string) => void;
 }) {
   return (<>
-    <fieldset className="study-exact-methods study-folder-origin">
+    <fieldset className="study-exact-methods study-folder-origin fmr-asist-metodos fmr-asist-origen">
       <legend>¿De dónde sale tu recorrido?</legend>
       <p>Elegí el punto de partida. Vas a poder editar todo después.</p>
-      {origins.map((item) => (<label key={item.value}>
+      {origins.map((item) => (<label key={item.value} className="fmr-asist-metodo">
         <input
           type="radio"
           name="study-origin"
@@ -32,7 +33,7 @@ export function renderStudyFolderProgram({ origin, linked, classrooms, planSourc
           aria-label={item.title}
           checked={origin === item.value}
           onChange={() => onOrigin(item.value)} />
-        <span className={`study-exact-tool-icon ${item.tone}`}>
+        <span className={`study-exact-tool-icon fmr-asist-metodo-icono ${item.tone}`}>
           <FoxmindIcon name={item.icon} />
         </span>
         <span>
@@ -41,20 +42,20 @@ export function renderStudyFolderProgram({ origin, linked, classrooms, planSourc
         </span>
       </label>))}
     </fieldset>
-    {origin === 'classroom' && (<fieldset className="study-exact-methods study-exact-class-picker">
+    {origin === 'classroom' && (<fieldset className="study-exact-methods study-exact-class-picker fmr-asist-metodos fmr-estudio-aulas">
       <legend>{classrooms.length === 1 ? 'Tu aula' : 'Elegí un aula'}</legend>
-      {classrooms.map((item) => (<label key={item.id}>
+      {classrooms.map((item) => (<label key={item.id} className="fmr-asist-metodo">
         <input
           type="radio"
           name="study-classroom"
           aria-label={item.name}
           checked={linked === item.id}
           onChange={() => onClassroom(item.id)} />
-        <img src={learningCover()} alt="" />
+        <img src={learningCover(item.bannerKey)} alt="" />
         <span>
           <b>{item.name}</b>
           <small>
-            {item.academicYear}
+            {item.subject ? `${item.subject} · ` : ''}{item.academicYear}
             {item.archived ? ' · Archivada · consulta' : ''}
           </small>
         </span>
@@ -64,7 +65,7 @@ export function renderStudyFolderProgram({ origin, linked, classrooms, planSourc
       </p>)}
     </fieldset>)}
     {origin === 'program' && <WizardPlanSource {...planSource} />}
-    {origin === 'manual' && (<p className="study-folder-origin-note" role="note">
+    {origin === 'manual' && (<p className="study-folder-origin-note fmr-asist-lista" role="note">
       <FoxmindIcon name="check" />
       Empezás con una unidad vacía. Podés subir tu programa más tarde desde Materiales.
     </p>)}

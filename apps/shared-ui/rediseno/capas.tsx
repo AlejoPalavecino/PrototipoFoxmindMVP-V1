@@ -6,11 +6,12 @@ import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
 type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void };
+type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos columnas, como la ventana de una herramienta. */ ancho?: boolean };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
 export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-panel" cerrar="Cerrar panel" />; }
 /** Diálogo centrado: para una decisión o un formulario corto. */
-export function Dialogo(props: PropsCapa) { return <Capa {...props} clase="fmr-dialogo" cerrar="Cerrar" />; }
+export function Dialogo({ ancho, ...props }: PropsDialogo) { return <Capa {...props} clase={ancho ? 'fmr-dialogo fmr-dialogo-ancho' : 'fmr-dialogo'} cerrar="Cerrar" />; }
 
 /** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
 function Capa({ titulo, sub, children, pie, onClose, clase, cerrar }: PropsCapa & { clase: string; cerrar: string }) {
@@ -45,10 +46,14 @@ function useCierreExterno(abierto: boolean, cerrar: () => void) {
   return ref;
 }
 
-export type MenuItem = { id: string; label: string; desc?: string; peligro?: boolean; onSelect: () => void };
+/** `grupo` junta las opciones seguidas que lo comparten bajo un título, como las herramientas del chat. */
+export type MenuItem = { id: string; label: string; desc?: string; peligro?: boolean; grupo?: string; onSelect: () => void };
 
-/** Menú de acciones. Se dibuja junto a su botón, no en `body`: así conserva las variables y el foco de la capa. */
-export function Menu({ label, items, children }: { label: string; items: readonly MenuItem[]; children: ReactNode }) {
+/**
+ * Menú de acciones. Se dibuja junto a su botón, no en `body`: así conserva las variables y el foco de la capa.
+ * Con `clase`, el botón muestra su texto (por ejemplo, «Herramientas») en lugar de ser sólo un ícono.
+ */
+export function Menu({ label, items, children, clase }: { label: string; items: readonly MenuItem[]; children: ReactNode; clase?: string }) {
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null), lista = useRef<HTMLDivElement>(null);
   const raiz = useCierreExterno(abierto, () => setAbierto(false));
@@ -66,19 +71,32 @@ export function Menu({ label, items, children }: { label: string; items: readonl
   }
   return (
     <div className="fmr-menu" ref={raiz}>
-      <button ref={boton} type="button" className="fmr-icono" aria-haspopup="menu" aria-expanded={abierto} aria-label={label} onClick={() => setAbierto(!abierto)}
+      <button ref={boton} type="button" className={clase ?? 'fmr-icono'} aria-haspopup="menu" aria-expanded={abierto} aria-label={clase ? undefined : label} onClick={() => setAbierto(!abierto)}
         onKeyDown={event => { if (event.key === 'ArrowDown' && !abierto) { event.preventDefault(); setAbierto(true); } }}>{children}</button>
       {abierto && (
         <div ref={lista} className="fmr-menu-lista" role="menu" aria-label={label} onKeyDown={alTeclear}>
-          {items.map(item => (
-            <button key={item.id} type="button" role="menuitem" tabIndex={-1} className={item.peligro ? 'fmr-peligro' : undefined} onClick={() => { cerrar(); item.onSelect(); }}>
-              <strong>{item.label}</strong>{item.desc && <small>{item.desc}</small>}
-            </button>
-          ))}
+          {gruposMenu(items).map(({ grupo, items: opciones }) => {
+            const botones = opciones.map(item => (
+              <button key={item.id} type="button" role="menuitem" tabIndex={-1} className={item.peligro ? 'fmr-peligro' : undefined} onClick={() => { cerrar(); item.onSelect(); }}>
+                <strong>{item.label}</strong>{item.desc && <small>{item.desc}</small>}
+              </button>
+            ));
+            return grupo ? <div key={`g-${opciones[0].id}`} role="group" aria-label={grupo}><span className="fmr-menu-grupo" aria-hidden="true">{grupo}</span>{botones}</div> : botones;
+          })}
         </div>
       )}
     </div>
   );
+}
+
+/** Corta las opciones en tramos seguidos con el mismo grupo. Sin grupo, un solo tramo sin título. */
+export function gruposMenu(items: readonly MenuItem[]) {
+  const tramos: { grupo?: string; items: MenuItem[] }[] = [];
+  for (const item of items) {
+    const ultimo = tramos.at(-1);
+    if (ultimo && ultimo.grupo === item.grupo) ultimo.items.push(item); else tramos.push({ grupo: item.grupo, items: [item] });
+  }
+  return tramos;
 }
 
 export type EstadoDesplegable = { abierto: boolean; activo: number };

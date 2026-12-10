@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
+
+// Corte 11, parte 11g (odd/tasks/rediseno-estudio.md, TASK-007): la carpeta de Mi estudio con el chat común.
+const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const ports = { '../../../shared/use-chat-attachments': { useChatAttachments: () => ({ items: [] }) }, '../../../../../shared-ui/use-chat-follow': { useChatFollow: () => ({}) } };
+const units = [{ id: 'u1', title: 'La luz', topics: [{ id: 't1', title: 'Exposición' }, { id: 't2', title: 'Contraste' }] }];
+const scored = { id: 'p0', kind: 'QUIZ', status: 'FINALIZED', title: 'Luz', questions: [], finalizedAt: '2030-01-05T10:00:00Z', result: { questions: [{ id: 'q', topicId: 't1', score: 1 }] } };
+const base = {
+  folder: { id: 'folder', name: 'Fotografía y luz', status: 'ACTIVE', bannerKey: 'x', units, linkedClassroomId: null },
+  sources: [{ id: 's1', version: 'v1', title: 'luz.pdf', available: true, readable: true }], exams: [{ id: 'e1', title: 'Mi repaso', timeZone: 'UTC', sessions: [] }],
+  memory: {}, practices: [scored], creations: [{ id: 'c1', title: 'Apunte de luz', kind: 'NOTE', markdown: 'x', createdAt: '2030-01-06T10:00:00Z' }],
+  imageGenerationAvailable: false, conversations: [{ id: 'old', title: 'Primera', turns: [] }, { id: 'chat', title: 'Repaso', turns: [] }],
+};
+
+function carpeta(detail = base, props = {}) {
+  const { StudyWorkspace } = componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx', ports);
+  const view = hookView(StudyWorkspace, { detail, selectedConversationId: 'chat', catalog: { classrooms: [] }, onReload: async () => {}, run: async () => ({}), ...props });
+  const by = predicate => { const [node] = descendants(view.tree, predicate); assert.ok(node); return node; };
+  return { view, by, named: name => by(node => node.type?.name === name) };
+}
+
+test('la cabecera lleva volver, el nombre, «Sólo vos», los temas como contexto y Temas 1/2 con Herramientas, Historial, Nueva y ⋯', async () => {
+  const { view, by, named } = carpeta();
+  try {
+    await view.flush();
+    const cascara = named('ChatCascara');
+    assert.equal(cascara.props.titulo, 'Fotografía y luz');
+    assert.equal(cascara.props.volver.props.href, '/carpetas-de-estudio');
+    assert.equal(cascara.props.volver.props['aria-label'], 'Volver a Mi estudio');
+    assert.match(renderToStaticMarkup(cascara.props.junto), /Sólo vos/);
+    assert.equal(cascara.props.junto.props.onAbrir, undefined, 'sin aula vinculada no hay docente con quien compartir');
+    const temas = named('BotonTemas');
+    assert.deepEqual([temas.props.practicados, temas.props.total], [1, 2]);
+    assert.match(renderToStaticMarkup(temas.type(temas.props)), /Temas.*1\/2/s);
+    const barra = named('BarraChat');
+    assert.deepEqual(barra.props.grupos.map(grupo => grupo.titulo), ['Para estudiar', 'Más herramientas']);
+    assert.deepEqual(barra.props.grupos[0].items.map(item => item.nombre), ['Entender un tema', 'Practicar', 'Preparar una evaluación', 'Organizar mi repaso']);
+    assert.ok(by(node => node.type === 'button' && node.props['aria-label'] === 'Opciones de la carpeta'));
+    assert.equal(descendants(view.tree, node => node.type?.name === 'FoxyChatLayout').length, 0, 'ya no usa el armazón anterior del chat');
+  } finally { view.close(); }
+});
+
+test('el contexto dice con qué temas trabaja Foxy y abre los temas; la bienvenida cuenta los materiales', async () => {
+  const { textoTemas } = loadTsModule('apps/web/src/features/study/workspace/study-carpeta.tsx');
+  assert.equal(textoTemas([]), 'Toda la carpeta');
+  assert.equal(textoTemas([{ title: 'Exposición' }]), 'Exposición');
+  assert.equal(textoTemas([{ title: 'A' }, { title: 'B' }]), '2 temas');
+  const { view, named } = carpeta();
+  try {
+    await view.flush();
+    assert.match(named('BienvenidaChat').props.sub, /^Trabajo con .+ y tus 1 material\. Elegí una herramienta o escribime\.$/);
+    named('ContextoChat').props.onClick();
+    await view.flush();
+    assert.ok(descendants(view.tree, node => node.type?.name === 'StudyRail').length, 'los temas de la carpeta, con su dominio, se abren desde el contexto');
+  } finally { view.close(); }
+});
+
+test('una carpeta unida a un aula que comparte el avance dice «Compartida» y abre qué ve el docente', async () => {
+  const detail = { ...base, folder: { ...base.folder, linkedClassroomId: 'aula' } };
+  const { view, named } = carpeta(detail, { compartida: true, catalog: { classrooms: [{ id: 'aula', name: 'Arte', academicYear: 2030 }] } });
+  try {
+    await view.flush();
+    const estado = named('ChatCascara').props.junto;
+    assert.match(renderToStaticMarkup(estado), /Compartida/);
+    estado.props.onAbrir();
+    await view.flush();
+    assert.ok(descendants(view.tree, node => node.type?.name === 'StudyProgressSharingDialog').length);
+  } finally { view.close(); }
+});
+
+test('el Historial junta conversaciones y creaciones, lo más nuevo arriba, y abre cada cosa en su lugar', async () => {
+  const { creacionesCarpeta } = loadTsModule('apps/web/src/features/study/workspace/study-historial.tsx');
+  const filas = creacionesCarpeta(base);
+  assert.deepEqual(filas.map(fila => [fila.titulo, fila.tipo, fila.estado]), [['Apunte de luz', 'Apunte', ''], ['Luz', 'Práctica', 'Finalizada'], ['Mi repaso', 'Plan de repaso', '0 sesiones']]);
+  assert.match(filas[0].fecha, /6/);
+  const { view, named } = carpeta();
+  try {
+    await view.flush();
+    named('BarraChat').props.onHistorial();
+    await view.flush();
+    const historial = named('StudyHistorial');
+    const panel = historial.type(historial.props);
+    assert.deepEqual(panel.props.conversaciones.map(item => [item.titulo, !!item.actual]), [['Repaso', true], ['Primera', false]]);
+    assert.equal(panel.props.contextos, undefined, 'en una carpeta no hay contextos para filtrar');
+    panel.props.onAbrirCreacion('e1');
+    await view.flush();
+    assert.ok(descendants(view.tree, node => node.type?.name === 'StudyExamPlanner' && node.props.examId === 'e1').length, 'el plan abre su recorrido');
+  } finally { view.close(); }
+});
+
+test('el redactor es el del chat común, con el saldo, las fuentes y adjuntar', async () => {
+  let visto = 0;
+  const saldo = { estado: { snapshot: null }, ver: () => { visto++; } };
+  const { view, named } = carpeta(base, { saldo });
+  try {
+    await view.flush();
+    const redactor = named('RedactorChat');
+    assert.equal(redactor.props.saldo, saldo.estado);
+    redactor.props.onVerSaldo();
+    assert.equal(visto, 1);
+    assert.equal(redactor.props.fuentes.cantidad, 1);
+    assert.equal(redactor.props.izquierda.type.name, 'ChatAttachmentButton');
+  } finally { view.close(); }
+});
+
+test('la ruta entra al menú del rediseño, el saldo llega del menú y los estilos son de la capa', () => {
+  const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
+  assert.equal(usaRediseno('/carpetas-de-estudio/[id]'), true);
+  const screen = read('apps/web/src/screens/study-screen.tsx');
+  assert.match(screen, /function CarpetaConSaldo[\s\S]*useSaldoCompartido\(\)/u);
+  assert.match(screen, /compartida=\{collection\.items\.find\(item => item\.id === id\)\?\.progressShared === true\}/u);
+  assert.doesNotMatch(screen, /AccountNavbar/u, 'el menú anterior ya no se dibuja en Mi estudio');
+  assert.match(read('apps/web/src/application/shell/styles/product.css'), /@import "..\/..\/..\/features\/study\/styles\/rediseno\/carpeta\.css";/u);
+  const css = read('apps/web/src/features/study/styles/rediseno/carpeta.css');
+  for (const rule of css.match(/^[^@/\s*}][^{]*\{/gmu) ?? []) assert.match(rule, /^\.fmr /u, `la regla «${rule}» empieza por .fmr`);
+  assert.doesNotMatch(css, /var\(--(?!fmr-)/u, 'sólo variables --fmr-*');
+});

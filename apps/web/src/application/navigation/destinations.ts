@@ -2,6 +2,7 @@ import { parseHomeTarget } from '../../../../../src/core/domain/home/target.ts';
 import { type HomeTarget } from '../../../../../src/core/domain/home/home.ts';
 import { homeClassroomTab } from '../workflows/classroom-workspace/classroom-home-target.ts';
 import { aulaHref, rutaAula } from './aula-rutas.ts';
+import { rutaFoxy } from './foxy-rutas.ts';
 
 const invitationId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 type ClassroomHomeTarget = Exclude<HomeTarget, { kind: 'private-event' | 'study-folder' }>;
@@ -30,6 +31,7 @@ export function safeDestination(value: string | string[] | undefined): string | 
   if (value === '/mis-aulas' || value === '/inicio' || value === '/agenda' || value === '/profile' || value === '/foxy-ai' || value === '/notificaciones') return value;
   // Configuración pasó a ser parte de Mi perfil (PE-3): un destino viejo, como el de un enlace ya enviado, sigue llevando ahí.
   if (value === '/settings') return '/profile';
+  if (value.startsWith('/foxy-ai/')) return rutaFoxy(value)?.chat && value === `/foxy-ai/${rutaFoxy(value)!.chat}` ? value : null;
   if(value==='/carpetas-de-estudio')return value;
   const study=/^\/carpetas-de-estudio\/([^/?#]+)$/u.exec(value);
   if(study&&invitationId.test(study[1]))return value;

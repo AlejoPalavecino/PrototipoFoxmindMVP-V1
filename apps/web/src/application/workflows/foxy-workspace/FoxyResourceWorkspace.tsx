@@ -8,7 +8,7 @@ import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/dom
 import type { DocumentIllustration } from '../../../../../shared-ui/document-pdf';
 import {
   formatFoxyModelMarkdown,
-  TeacherPlanningReader,
+  TeacherPlanningReader, teacherPlanningSheet,
   TeacherRubricEditor,
   TeacherLessonTimeBar,
   FoxyCreationPanelFrame,
@@ -674,8 +674,8 @@ export function FoxyResourceWorkspace(props: Props) {
                 title={resource.resource.title}
                 markdown={markdown}
                 kind={props.documentKind ?? props.creationLabel ?? 'Recurso de enseñanza'}
-                illustrations={props.illustrations}
-                availableIllustrations={props.availableIllustrations}
+                sheet={teacherPlanningSheet(purpose, resource.resource.title, resourceBodyWithoutRepeatedTitle(resource.resource.title, markdown))}
+                illustrations={props.illustrations} availableIllustrations={props.availableIllustrations}
               />
             </>
           )}

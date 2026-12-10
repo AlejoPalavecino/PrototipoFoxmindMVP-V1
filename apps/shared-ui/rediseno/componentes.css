@@ -67,7 +67,7 @@
 .fmr .fmr-panel { inset: 0 0 0 auto; width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); }
 .fmr .fmr-panel[open] { animation: fmr-desliza .26s var(--fmr-suave); }
 .fmr :is(.fmr-panel, .fmr-dialogo)::backdrop { background: rgba(32, 44, 61, .45); }
-.fmr .fmr-capa-caja { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.fmr .fmr-capa-caja { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100%; }
 .fmr :is(.fmr-panel, .fmr-dialogo) header { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 18px 14px 14px 22px; }
 .fmr :is(.fmr-panel, .fmr-dialogo) header p { margin-top: 2px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-capa-cuerpo { padding: 4px 22px 22px; overflow-y: auto; }
@@ -85,6 +85,9 @@
 .fmr .fmr-menu-lista small, .fmr .fmr-sel-lista small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 600; }
 .fmr .fmr-menu-lista [role="menuitem"]:hover, .fmr .fmr-menu-lista [role="menuitem"]:focus-visible, .fmr .fmr-sel-lista .fmr-activa { background: var(--fmr-hundido); }
 .fmr .fmr-menu-lista .fmr-peligro { color: var(--fmr-error); }
+.fmr .fmr-menu-lista [role="group"] { display: grid; gap: 2px; }
+.fmr .fmr-menu-lista [role="group"] + [role="group"] { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-menu-grupo { padding: 4px 12px 2px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; }
 .fmr .fmr-sel-lista [aria-selected="true"] { color: var(--fmr-brasa); font-weight: 800; }
 .fmr .fmr-sel [role="combobox"] { display: inline-flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 160px; max-width: 100%; min-height: 44px; padding: 8px 12px 8px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-sm); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; cursor: pointer; }
 .fmr .fmr-sel [role="combobox"] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -106,6 +109,7 @@
 
 /* Diálogo centrado */
 .fmr .fmr-dialogo { inset: 0; margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 24px; background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); overflow: hidden; }
+.fmr .fmr-dialogo-ancho { width: min(760px, calc(100vw - 24px)); }
 .fmr .fmr-dialogo[open] { animation: fmr-sube .24s var(--fmr-suave); }
 .fmr .fmr-dialogo .fmr-capa-caja { max-height: calc(100dvh - 24px); }
 .fmr .fmr-dialogo .fmr-capa-cuerpo { display: grid; gap: 18px; padding: 8px 22px 22px; }
@@ -154,3 +158,9 @@
 .fmr .fmr-tarjeta:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
 .fmr .fmr-tarjeta:has(input:checked) .fmr-tarjeta-ic { background: var(--fmr-sup); color: var(--fmr-brasa); }
 .fmr .fmr-tarjeta:has(input:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--fmr-brasa), var(--fmr-foco); }
+
+/* Corte 10, parte 10b: «Así queda el PDF», el mismo archivo que se descarga. */
+.fmr .fmr-pdf-hojas { display: block; width: 100%; height: min(68vh, 720px); border: 1px solid var(--fmr-linea); border-radius: 12px; background: var(--fmr-hundido); }
+.fmr .fmr-pdf-estado { margin: 0; padding: 48px 0; text-align: center; }
+.fmr .fmr-pdf-nota { margin: 0; font-size: 13px; color: var(--fmr-txt-2); }
+.fmr .fmr-pdf-aviso { margin: 0 auto 0 0; font-size: 13px; }

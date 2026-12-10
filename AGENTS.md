@@ -166,6 +166,66 @@ El 2026-12-09, con el corte 5 (Aulas) publicado en pull requests, el usuario aut
 
 Por las reglas del mapa se conservan el resultado del quiz sólo al publicar (AT-18), la entrega bloqueada al confirmar (AT-17), publicar con confirmación y corregir con motivo (AT-15), notas de 0 a 10 (AT-14), retirar sólo sin participación (AT-7), temas y objetivo obligatorios (AT-5), revisar la evidencia antes de aplicar la propuesta (AT-9) y entregar con preguntas sin responder tras confirmar (D-P4). No entran duplicar (AT-20), el modo de entrega, las consignas estructuradas, el archivo extra del pedido, PowerPoint ni el aviso de Foxy terminada. La corrección con IA a pedido (AT-11, AT-16, D-C1) es el corte 14. Cada actividad tiene su dirección dentro del aula (AT-1), con redirección desde `/mis-aulas?aula=…&actividad=`. El tablero es odd/tasks/rediseno-actividades.md y el registro, docs/work-log/2026-12-09-root-rediseno-actividades.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
 
+El 2026-12-10, con el corte 7 (Actividades) publicado en pull requests, el usuario autorizó el corte 8, Chat común («Dale, autorizo el corte 8»). Decidió:
+- FX-7: la barra del chat queda como en la maqueta, con Herramientas, Historial y Nueva conversación. Las creaciones pasan a una sección del Historial, con sus filtros, y las fuentes (biblioteca y adjuntos) se eligen desde el redactor. La especificación se actualiza en el corte que cambia cada pantalla (9 para Foxy, 11 para Mi estudio);
+- el redactor muestra el saldo de IA usado y, con el saldo agotado, avisa antes de enviar con la fecha en que se renueva y conserva lo escrito. Usa el contrato de cuota actual; el rechazo del servidor queda como respaldo.
+
+Por las reglas del mapa, la espera muestra sólo las etapas que el servidor prueba (FX-5) y no se inventan pasos. El corte 8 construye en apps/shared-ui/ la cáscara del chat, la ventana de herramienta y la tarjeta de resultado, sin cambiar pantallas existentes: Foxy las adopta en el corte 9 y Mi estudio en el 11. El tablero es odd/tasks/rediseno-chat.md y el registro, docs/work-log/2026-12-10-root-rediseno-chat.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 8 (Chat común) publicado en pull requests, el usuario autorizó el corte 9, Foxy docente («Seguí con el 9»). Decidió:
+- FX-2: «Crear una actividad» lleva a Actividades. Foxy ofrece la herramienta, pide el aula y abre «Crear con Foxy» en Actividades de esa aula con el contexto cargado. Se actualiza la especificación, que la describía dentro de Foxy;
+- entran como producto nuevo:
+  - FX-1: campos propios del plan (duración, modo de trabajo, qué incluir) y de la rúbrica (niveles y criterios), en una línea legible por código dentro del pedido, sin tocar el contrato ni los perfiles guardados;
+  - FX-3: quiz mixto con cuatro formatos y el texto libre opcional;
+  - FX-8: sumar el plan a la agenda, creando el evento desde el cliente con el alta actual de Agenda y pidiendo la fecha;
+  - FX-9: «Copiar» y «Otra versión», que consume saldo;
+- las recomendaciones del mapa:
+  - FX-10: renombrar y borrar desde el Historial;
+  - FX-11: la dirección `/foxy-ai/<id>`, con redirección desde `?chat=`;
+  - FX-12: el recurso editable se crea en la primera acción sobre la tarjeta;
+  - el extracto en las fuentes citadas, en su propia parte.
+
+Por las reglas del mapa se conservan:
+- FX-4: en contexto general, sólo adjuntos;
+- FX-5: sólo las etapas reales;
+- FX-6: guardar en el aula con destino, preparación, revisión y confirmación.
+
+Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-foxy.md y el registro, docs/work-log/2026-12-10-root-rediseno-foxy.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 9 (Foxy docente) publicado en pull requests, el usuario autorizó el corte 10, Documentos («Seguí con el corte 10»). Decidió:
+- DO-1: el PDF se sigue armando con pdf-lib en el navegador, ampliando la hoja FoxMind; la vista previa «Así queda el PDF» muestra ese mismo PDF, con «Imprimir» y «Descargar PDF». No hay servidor nuevo;
+- DO-2: la franja y el acento de la hoja llevan el color de la materia, como D7 (pino si no hay); el dibujo de la franja y la cabecera sigue la maqueta;
+- DO-8: pasan a la hoja nueva el plan de clase y la rúbrica, y se suman como descargas nuevas el plan de repaso y la práctica y los ejercicios de Mi estudio. El quiz docente no se descarga;
+- las recomendaciones del mapa:
+  - DO-4: ningún bloque se parte entre hojas (uno más largo que una hoja sigue en la siguiente con «sigue»), «Hoja n de N», notas al margen junto al bloque y se conserva el justificado;
+  - DO-7: el dibujo de los esquemas se adapta a la maqueta sin restringir el modelo, con «Ponete a prueba» por toque y un banco de opciones;
+  - DO-3: el PDF publicado en Biblioteca queda como está, para un corte aparte;
+  - DO-9: la plantilla anterior se conserva para lo guardado;
+  - DO-10: no se migran `#/documentos` ni `#/hoja/<id>`.
+
+Por las reglas del mapa se conservan DO-5 (se imprime y descarga la revisión guardada) y DO-6 (Presentar paso a paso a pantalla completa). Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-documentos.md y el registro, docs/work-log/2026-12-10-root-rediseno-documentos.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+Ese mismo día, el 2026-12-10, pidió conectar el color de la materia en una parte aparte del corte 10 («Sí, conectá el color de la materia en una parte aparte»): es la parte 10g, en el mismo tablero y registro.
+
+El 2026-12-10, con el corte 10 (Documentos) publicado en pull requests, el usuario autorizó el corte 11, Mi estudio («Seguí con el corte 11»). Decidió:
+- ES-11: «Estudiar esta aula» muestra una vista previa con una consulta nueva de sólo lectura del plan del aula; la carpeta se crea recién cuando el estudiante confirma;
+- ES-9: «Cómo te lo explico» y el tema en Imagen entran como un campo nuevo del comando `GENERATE`, en su propia parte;
+- ES-10: entran «Guardar como apunte» desde una explicación (comando nuevo `SAVE_TURN_AS_NOTE`), «Deshacer» al descartar una creación y el análisis del programa en segundo plano;
+- entran los contratos que pide la maqueta, cada uno en su propia parte y sólo sumando campos:
+  - `progressShared` en el resumen de la carpeta, para «Compartida / Sólo vos»;
+  - `subject`, `bannerKey` y `topicCount` en las aulas del listado, para «Aulas que todavía no estudiás acá»;
+  - `createdAt` en turnos y creaciones, guardado en el estado de la carpeta sin migrar tablas, para el historial por día;
+  - `locator` y `quote` en las fuentes citadas, para «Se apoyó en».
+
+Por las reglas del mapa se conservan:
+- ES-1 a ES-4: compartir apagado por defecto, las conversaciones no se comparten, un solo consentimiento con versión y la confirmación de edad;
+- ES-5: sólo las etapas reales;
+- ES-6: las herramientas que se apoyan en materiales no se envían sin fuentes;
+- ES-8: Foxy sólo sugiere temas débiles y practicar exige temas;
+- ES-7: las capacidades que la maqueta no muestra (archivar, búsqueda, varias conversaciones, adjuntos, detener, cambiar el aula vinculada, biblioteca, «Qué me está costando», los cinco estados del mapa, estrategia compartida y edición del plan de repaso) se conservan y tienen su lugar.
+
+Se conservan las rutas `/carpetas-de-estudio[/<id>]`. El tablero es odd/tasks/rediseno-estudio.md y el registro, docs/work-log/2026-12-10-root-rediseno-estudio.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
 El 2026-12-10, con el corte 7 (Actividades) publicado en pull requests y el corte 8 (Chat común) en curso con otro agente, el usuario autorizó el corte 12, Agenda: primero la presentación con el contrato actual y después, en partes propias con migraciones aditivas, tipos, colores y repetición. Decidió:
 - AG-1: los eventos pasan de 3 categorías a 7 tipos (clase, reunión, tarea, evaluación, estudio, recordatorio y otro). Los existentes se convierten así: Clase sigue Clase, Evaluación sigue Evaluación y Actividad pasa a Tarea. Los repasos de Mi estudio pasan a crearse como Estudio; Mi estudio e Inicio se ajustan en la misma parte;
 - AG-2 y AG-5: se agrega el rojo a la paleta, y el color de cada tipo se elige con «Cambiar colores» y se guarda en el navegador, sin API;
@@ -197,3 +257,5 @@ El 2026-12-10, con el corte 14 (Corrección con IA a pedido) publicado en pull r
 - se conserva el tope diario global como control operativo, con su mensaje «FoxMind alcanzó su límite diario general de IA», y `ai_usage_daily` sigue en uso.
 
 El tablero es odd/tasks/rediseno-tope-ia.md y el registro, docs/work-log/2026-12-10-root-rediseno-tope-ia.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con los cortes 1 a 15 publicados en pull requests, el usuario autorizó el corte 16, Cierre («Sí, autorizo el corte 16»): retirar las capas Brújula, Paridad, Expedición y 3D, sus variables, tipografía e imágenes, `AppNavbar` y las pruebas que las leían, y sumar la galería nueva. Como los cortes 8 a 11 y 12 a 15 salieron en dos cadenas desde el 7e, la primera parte une las dos sin cambios propios, salvo los conflictos. Por la regla de lectura del mapa, se retira sólo lo que ninguna pantalla usa y se conserva `public/brujula/`, que da el sprite, la mascota y los avatares. Los datos persistidos no se tocan. El tablero es odd/tasks/rediseno-cierre.md y el registro, docs/work-log/2026-12-10-root-rediseno-cierre.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

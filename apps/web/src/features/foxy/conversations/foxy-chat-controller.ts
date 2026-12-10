@@ -238,6 +238,25 @@ export function createFoxyChatController(options: Options) {
         return false;
       }
     },
+    /** FX-10: borra una conversación del Historial con su revisión. Si era la abierta, el chat queda vacío. */
+    async remove(item: Pick<FoxyConversation, 'id' | 'revision'>) {
+      const open = state.current?.id === item.id;
+      if (disposed || state.busy || state.pending || (open && state.activeTurn)) return false;
+      const version = epoch; update({ busy: true, error: null });
+      try {
+        await options.client.removeConversation(item.id, { revision: item.revision, confirm: true }, abort.signal);
+        if (!valid(version)) return false;
+        const conversations = state.conversations.filter(conversation => conversation.id !== item.id);
+        if (open) { reset(); update({ ...emptyContext(), conversations, current: null, turns: [], activeTurn: null, nextAfterSequence: null, pending: null, busy: false, error: null }); }
+        else update({ conversations, busy: false });
+        return true;
+      } catch (error) {
+        if (valid(version)) update({ busy: false, error: (error as { code?: string }).code === 'CONFLICT'
+          ? 'La conversación cambió en otra sesión. Abrí de nuevo el Historial y volvé a intentar.'
+          : 'No pudimos borrar la conversación. Volvé a intentar.' });
+        return false;
+      }
+    },
     adoptVisualRevision(id: string, expected: string, revision: string) {
       if (disposed || !state.current || state.current.id !== id || state.current.revision !== expected || !/^(0|[1-9][0-9]*)$/u.test(revision)) return;
       const revised = { ...state.current, revision }; update({ current: revised, conversations: state.conversations.map(item => item.id === id ? revised : item) });

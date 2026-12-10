@@ -29,11 +29,15 @@
 @import "../../../../../shared-ui/rediseno/tokens.css";
 @import "../../../../../shared-ui/rediseno/componentes.css";
 @import "../../../../../shared-ui/rediseno/armazon.css";
+@import "../../../../../shared-ui/rediseno/chat.css";
 @import "../../../features/identity/styles/rediseno/acceso.css";
 @import "../../../features/home/styles/rediseno/inicio.css";
 @import "../../../features/classrooms/styles/rediseno/coleccion.css";
+@import "../../../features/study/styles/rediseno/coleccion-estudio.css";
 @import "../../../features/classrooms/styles/rediseno/aula.css";
 @import "../../../features/classrooms/styles/rediseno/asistente.css";
+@import "../../../features/study/styles/rediseno/asistente-estudio.css";
+@import "../../../features/study/styles/rediseno/carpeta.css";
 @import "../../../features/curriculum/styles/rediseno/plan.css";
 @import "../../../features/materials/styles/rediseno/biblioteca.css";
 @import "../../../features/communication/styles/rediseno/muro.css";
@@ -45,4 +49,5 @@
 @import "../../../features/agenda/styles/rediseno/agenda.css";
 @import "../../../features/notifications/styles/rediseno/notificaciones.css";
 @import "../../../features/identity/styles/rediseno/perfil.css";
+@import "../../../features/foxy/styles/rediseno/foxy.css";
 @import "./brand-banners.css";

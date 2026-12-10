@@ -1,0 +1,20 @@
+# 2026-12-10 · Cierre del rediseño
+
+- **Alcance autorizado:** corte 16 del [mapa de migración](../verification/rediseno-migracion-mapa.md). El 2026-12-10 el usuario respondió «Sí, autorizo el corte 16»: commit, push de rama y pull request por parte. Sin push a `main`, sin merge y sin despliegue.
+- **Rol:** coordinador (sesión de Claude Code; id no expuesto).
+- **Tablero:** [odd/tasks/rediseno-cierre.md](../../odd/tasks/rediseno-cierre.md).
+- **Punto de partida:** los cortes 8 a 11 (otros agentes) y 12 a 15 (esta sesión) salieron en dos cadenas desde el 7e (`0d5e29f`). El cierre necesita las dos.
+
+## 16.0 · Una sola rama
+
+- **Rama:** `claude/rediseno-integracion`, merge de `claude/rediseno-estudio-retiro` (`3914f43`) sobre `claude/rediseno-tope-ia` (`17a4760`). Pull request contra `claude/rediseno-tope-ia`: su diferencia es la cadena de los cortes 8 a 11 más la resolución.
+- **Conflictos resueltos:**
+  - `AGENTS.md`: se conservan los párrafos de los cortes 8 a 11 y de los 12 a 15;
+  - `apps/shared-ui/rediseno/index.ts` y `saldo.tsx`: se exportan `DetalleSaldoIA` y `fechaRenovacion` (Mi perfil) junto con `PanelSaldo` y el chat común;
+  - `armazon-rediseno.tsx`: un solo contexto de saldo. `useSaldoArmazon` (Mi perfil) lee `ContextoSaldo` (Foxy y Mi estudio);
+  - `destinations.ts`: `/profile`, la redirección de `/settings` y las conversaciones `/foxy-ai/<id>`;
+  - `rediseno-routes.ts`: la unión de las rutas migradas de las dos cadenas;
+  - `product.css`: las hojas de Agenda, avisos, perfil y Foxy;
+  - `tests/agenda-ui-helpers.test.mjs`: se quitan de la lista los componentes que retiraron las dos cadenas.
+- **Conflicto de comportamiento:** `tests/rediseno-foxy-agenda.test.mjs` (9f.2) esperaba `color: 'GREEN'` al sumar el plan a la agenda. Desde 12c (AG-5) un evento sin color propio toma el de su tipo, y el alta ya no lo manda. Se ajusta la expectativa; el evento sigue siendo una Clase.
+- **Resultados:** `tsc` de API y web, `eslint`, `lint:boundaries` (después de partir una exportación que superaba 200 columnas) y `docs:check` sin errores; fast 3782/0, pure 1183/0, transport 153/0. La suite con base y la de navegador quedan para la CI.

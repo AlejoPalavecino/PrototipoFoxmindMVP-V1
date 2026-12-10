@@ -10,6 +10,8 @@ import type { StudyDetail } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { Notice } from '../../../../../../shared-ui/feedback';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
+import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
+import { studyReviewSheet } from '../../model/study-sheets.ts';
 import { studyInstant, studyLocalMinute, studyReviewAvailability, studyReviewStartDate } from '../../model/study-time';
 import { studyReviewActivities } from '../../../../../../../src/core/domain/study/review.ts';
 
@@ -195,6 +197,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
           Una propuesta flexible. Ajustala a tu ritmo antes de agendar.
         </p>
         {renderStudyExamOverview({ exam, sessions, longDate })}
+        <div className="study-exact-plan-print"><SheetPdfButton kind="Plan de repaso" sheet={() => studyReviewSheet(exam, sessions, allTopics, activities)} /></div>
         {exam.warnings?.map((warning, index) => (<Notice key={index}>
           {({
             EXAM_IN_PAST: 'La fecha del examen ya pasó. Elegí una nueva fecha.',

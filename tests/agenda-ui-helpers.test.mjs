@@ -20,6 +20,8 @@ export function hookView(Component, props) {
     },
     useRef(value) { const i = cursor++; return slots[i] ??= { current: value }; },
     useId() { return `test-view-${viewId}-${cursor++}`; },
+    // Sin proveedor, como en React: el valor por omisión del contexto.
+    useContext(context) { return context._currentValue; },
     useCallback(value, deps) {
       const i = cursor++;
       if (!same(slots[i]?.deps, deps)) slots[i] = { value, deps };
@@ -55,24 +57,46 @@ export function hookView(Component, props) {
     close() { for (const cleanup of cleanups.values()) cleanup?.(); },
   };
 }
+const redactor = props => {
+  const enviar = () => { if (!props.ocupado && !props.deshabilitado && props.valor.trim()) props.onEnviar(props.valor.trim()); };
+  return React.createElement('form', { onSubmit: event => { event?.preventDefault?.(); enviar(); } },
+    React.createElement('textarea', { value: props.valor, disabled: props.deshabilitado, 'aria-label': props.etiqueta ?? 'Mensaje para Foxy',
+      onChange: event => props.onCambio(event.target.value),
+      onKeyDown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent?.isComposing) { event.preventDefault?.(); enviar(); } } }),
+    props.fuentes ? React.createElement('button', { type: 'button', 'aria-label': 'Fuentes', onClick: event => props.fuentes.onAbrir(event?.currentTarget) }, `Fuentes ${props.fuentes.cantidad}`) : null,
+    props.izquierda ?? null,
+    React.createElement('button', { type: 'submit', 'aria-label': 'Enviar mensaje', disabled: props.deshabilitado || props.ocupado || !props.valor.trim() }, 'Enviar'));
+};
 export function descendants(node, predicate) {
   if (Array.isArray(node)) return node.flatMap(value => descendants(value, predicate));
   if (!React.isValidElement(node)) return [];
   // Expand shared, stateless presentation just as the DOM renderer does.
   if ([
-    'FoxyToolPicker',
-    'StudyToolsPanel', 'StudyMaterialAlert', 'StudyCreationsPanel', 'StudyPracticePreview',
-    'StudyHistoryPanel', 'StudyConversation', 'StudyChatWelcome', 'StudyMessageList',
-    'StudyChatProgress', 'StudyChatComposer', 'StudySourcesDialog', 'StudyRenameDialog',
+    'StudyMaterialAlert', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
+    'StudyMessageList',
+    'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
+  // The chat shell is expanded too, but stays findable by name so tests can read the props it was given.
+  if (['ChatCascara', 'BarraChat', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo'].includes(node.type?.name))
+    return [...(predicate(node) ? [node] : []), ...descendants(node.type(node.props), predicate)];
+  // The chat composer keeps its own state: stand in its form, textarea and send button, wired to the same props.
+  if (node.type?.name === 'RedactorChat') return [...(predicate(node) ? [node] : []), ...descendants(redactor(node.props), predicate)];
   // The redesign's dialogs and panels draw their actions from `pie`, outside children.
-  const pie = ['Dialogo', 'Panel'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
+  const pie = ['Dialogo', 'Panel', 'TarjetaResultado'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
   return [...(predicate(node) ? [node] : []), ...descendants(node.props.children, predicate), ...pie];
 }
 export function deferred() {
   let resolve, reject;
   const promise = new Promise((done, fail) => { resolve = done; reject = fail; });
   return { promise, resolve, reject };
+}
+
+// Las herramientas del menú del chat (BarraChat) como botones con su nombre: el menú abre en el navegador, no acá.
+export function chatToolButtons(tree) {
+  const barra = descendants(tree, node => node.type?.name === 'BarraChat')[0];
+  if (!barra) return [];
+  return barra.props.grupos.flatMap(grupo => grupo.items).map(item =>
+    React.createElement('button', { type: 'button', key: item.id, onClick: () => barra.props.onHerramienta(item.id) }, item.nombre));
 }

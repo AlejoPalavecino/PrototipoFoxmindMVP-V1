@@ -27,10 +27,12 @@ export function studyGenerationData(
   topicIds: string[],
   questionCount: number,
   difficulty: string,
-  practice: { questionTypes?: string[]; correctionMode?: string; diagramType?: string } = {},
+  practice: { questionTypes?: string[]; correctionMode?: string; diagramType?: string; explanationStyle?: string; imageTopicId?: string } = {},
 ): Record<string, unknown> {
   if (studyGenerationIssue(kind, topicIds)) throw new StudyError('TOPICS_REQUIRED', 400);
-  if (kind === 'IMAGE') return { kind, message: message.trim(), topicIds: [], questionCount: 5, difficulty: 'MEDIUM' };
+  // ES-9: la imagen va con el tema al que pertenece, si se eligió uno.
+  if (kind === 'IMAGE')
+    return { kind, message: message.trim(), topicIds: practice.imageTopicId ? [practice.imageTopicId] : [], questionCount: 5, difficulty: 'MEDIUM' };
   // La dificultad adaptativa, los tipos y el modo de corrección son sólo de las prácticas (F1).
   const isPractice = ['QUIZ', 'EXERCISE', 'MOCK_EXAM'].includes(kind);
   return { kind, topicIds, questionCount, difficulty: !isPractice && difficulty === 'ADAPTIVE' ? 'MEDIUM' : difficulty,
@@ -38,6 +40,8 @@ export function studyGenerationData(
     ...(isPractice && kind !== 'MOCK_EXAM' && practice.correctionMode ? { correctionMode: practice.correctionMode } : {}),
     // F4: Conectar ideas manda el tipo de esquema elegido; «Elegilo vos» no manda nada.
     ...(kind === 'OUTLINE' && practice.diagramType && practice.diagramType !== 'AUTO' ? { diagramType: practice.diagramType } : {}),
+    // ES-9: «Cómo te lo explico»; sin elección, Foxy decide.
+    ...(kind === 'EXPLANATION' && practice.explanationStyle ? { explanationStyle: practice.explanationStyle } : {}),
     ...(message.trim() ? { message } : {}) };
 }
 export function studyAnswerValue(

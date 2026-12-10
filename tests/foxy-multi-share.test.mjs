@@ -218,12 +218,11 @@ test('F3 (D3): Creaciones filtra por aula lo creado en ella y lo compartido en e
   const sql = readFileSync('apps/api/src/modules/foxy/resources/infrastructure/creation-repository.ts', 'utf8');
   assert.match(sql, /x\.classroom_id::text=\$2\s+OR x\.destinations @> jsonb_build_array\(jsonb_build_object\('classroomId',\$2::text\)\)/);
   assert.doesNotMatch(sql, /c\.classroom_id::text=\$2/);
-  const { FoxyCollectionPanel } = componentWithPorts('apps/web/src/features/foxy/collections/foxy-collection-panel.tsx', {});
-  const item = { id: 'one', kind: 'NOTE', title: 'Luz', context: { kind: 'GENERAL' }, status: 'PUBLISHED', destinations: [
+  // 9b.1: el Historial nombra cada aula una sola vez, aunque tenga material y actividad.
+  const { creacionHistorial } = componentWithPorts('apps/web/src/features/foxy/collections/foxy-historial.tsx', {});
+  const item = { id: 'one', kind: 'NOTE', title: 'Luz', context: { kind: 'GENERAL' }, status: 'PUBLISHED', createdAt: '2026-12-01T12:00:00Z', destinations: [
     { kind: 'MATERIAL', classroomId: ids.a, classroomName: 'Física 4°A', id: 'm', state: 'PUBLISHED' },
     { kind: 'ACTIVITY', classroomId: ids.a, classroomName: 'Física 4°A', id: 'x', state: 'DRAFT' },
     { kind: 'MATERIAL', classroomId: ids.b, classroomName: 'Química', id: 'n', state: 'PUBLISHED' }] };
-  const view = hookView(FoxyCollectionPanel, { page: { items: [item], next: null, loading: false, error: null },
-    query: { q: '', context: 'ALL', type: 'ALL', status: 'ALL' }, classrooms: [], onQuery() {}, onMore() {}, onOpen() {}, onRefresh() {} });
-  try { await view.flush(); assert.match(renderToStaticMarkup(view.tree), / · En Física 4°A, Química/); } finally { view.close(); }
+  assert.deepEqual(creacionHistorial(item, []).aulas, [{ id: ids.a, nombre: 'Física 4°A' }, { id: ids.b, nombre: 'Química' }]);
 });

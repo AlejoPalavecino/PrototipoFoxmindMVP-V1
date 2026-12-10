@@ -82,7 +82,7 @@
   {
     "file": "apps/api/src/modules/study/folders/presentation/http.ts",
     "name": "<anonymous>",
-    "complexity": 38
+    "complexity": 34
   },
   {
     "file": "apps/api/src/modules/study/folders/presentation/uploads/http.ts",

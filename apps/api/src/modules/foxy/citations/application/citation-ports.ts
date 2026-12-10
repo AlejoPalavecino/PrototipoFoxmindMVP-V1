@@ -3,7 +3,7 @@ import type { FoxyAnswer } from '../../../../../../../src/core/domain/foxy/resou
 import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 type Reference = { sourceKey: string; sourceId: string; documentKeys: string[] };
-type Citation = { sourceId: string; documentKey: string | null; page: number | null };
+type Citation = { sourceId: string; documentKey: string | null; page: number | null; quote?: unknown };
 type Report = { sourceKey: string; title: string; kind: string; documentKeys: string[]; citations: Citation[] };
 export interface CitationTurn {
  classroom_id: string | null; answer: FoxyAnswer; snapshot: FoxyGroundingSnapshot;
@@ -11,7 +11,7 @@ export interface CitationTurn {
 }
 export interface CitationResult {
  citationKey: string; sourceId: string; sourceTitle: string | null; sourceKind: string | null;
- documentKey: string | null; page: number | null; available: boolean; file: FoxyGroundingFile | null;
+ documentKey: string | null; page: number | null; available: boolean; file: FoxyGroundingFile | null; quote: string | null;
 }
 export interface FoxyCitationPort {
  attachment(tx: SqlTransaction, input: { attachmentId: string; ownerId: string; conversationId: string }): Promise<boolean>;

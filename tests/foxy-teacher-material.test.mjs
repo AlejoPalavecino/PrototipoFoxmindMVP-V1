@@ -77,23 +77,22 @@ test('F3: sin la línea de formato, el apunte sigue en Markdown libre', async ()
 });
 
 test('F3: «Preparar un apunte» ofrece los cuatro formatos y la conversación muestra cuál se pidió', async () => {
-  const { FoxyToolDialog } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-tool-dialog.tsx', {});
+  const { FoxyVentana } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-ventana.tsx', {});
   const sent = [];
-  const view = hookView(FoxyToolDialog, { title: 'Preparar un apunte', contextName: 'General', materialCount: 0, topics: [], inline: true,
-    initialBrief: foxyMaterialRequest('ficha', 'Refracción'), onPrepare: async (...args) => { sent.push(args); return true; }, onClose() {} });
+  const view = hookView(FoxyVentana, { id: 'NOTE', contexto: 'General', temas: [],
+    pedidoInicial: foxyMaterialRequest('ficha', 'Temas: Refracción.\nCon un ejemplo de la vida diaria'), onPreparar: async (...args) => { sent.push(args); return true; }, onClose() {} });
   try {
     await view.flush();
-    const radios = descendants(view.tree, node => node.type === 'input' && node.props.type === 'radio');
-    assert.deepEqual(radios.map(radio => radio.props.value), [...teacherMaterialFormats]);
-    assert.equal(radios.find(radio => radio.props.checked).props.value, 'ficha');
-    assert.equal(descendants(view.tree, node => node.type === 'textarea')[0].props.value, 'Refracción');
-    radios.find(radio => radio.props.value === 'guia-lectura').props.onChange(); await view.flush();
-    descendants(view.tree, node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} }); await view.flush();
-    assert.equal(sent[0][0], 'Formato del material: guía de lectura.\nRefracción');
+    // Corte 9, 9c.2: «Volver a preparar» recupera el formato, el tema escrito y la nota.
+    const ventana = descendants(view.tree, node => node.type?.name === 'VentanaHerramienta')[0];
+    const formato = ventana.props.etapas[0].campos.find(campo => campo.k === 'formato');
+    assert.deepEqual(formato.opciones.map(opcion => opcion.valor), [...teacherMaterialFormats]);
+    assert.deepEqual(ventana.props.inicial, { temas: 'Refracción', nota: 'Con un ejemplo de la vida diaria', formato: 'ficha' });
+    ventana.props.onEnviar({ ...ventana.props.inicial, formato: 'guia-lectura', nota: '' }); await view.flush();
+    assert.equal(sent[0][0], 'Formato del material: guía de lectura.\nTemas: Refracción.');
   } finally { view.close(); }
   const { foxyRequestDisplay } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-request-display.ts');
   assert.deepEqual(foxyRequestDisplay(foxyMaterialRequest('guia-teorica', 'Refracción')), { label: 'Material · Material teórico por secciones', text: 'Refracción' });
-  const plan = renderToStaticMarkup(createElement(loadTsModule('apps/web/src/features/foxy/tools/foxy-tool-dialog.tsx').FoxyToolDialog,
-    { title: 'Planificar una clase', contextName: 'General', materialCount: 0, topics: [], onPrepare: async () => true, onClose() {} }));
-  assert.doesNotMatch(plan, /Formato del material/);
+  const { foxyVentanas } = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
+  assert.ok(!foxyVentanas.PLAN.etapas[0].campos.some(campo => campo.rotulo === 'Formato del material'));
 });

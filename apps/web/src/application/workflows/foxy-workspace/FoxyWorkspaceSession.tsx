@@ -5,15 +5,20 @@ import { classroomHomeHref } from '../../navigation/destinations';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
 import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
+import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScopedValue } from '../../../shared/use-scoped-value.ts';
 import { createWebClassroomClient } from '../../clients/classroom-client';
+import { createWebAgendaClient } from '../../clients/agenda-client.ts';
+import { sumarPlanAgenda } from './foxy-plan-agenda.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms';
 import type { Material } from '../../../../../../src/core/contracts/materials';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities';
 import { openDialog } from '../../../../../shared-ui/dialog-focus';
 import { useFoxyWorkspace } from './foxy-workspace';
-import { foxyThreadId } from '../../navigation/foxy-navigation-bridge';
+import { foxyHref, rutaFoxy } from '../../navigation/foxy-rutas.ts';
+import { useSaldoCompartido } from '../../navigation/saldo-compartido.ts';
 import { useFoxyWorkspaceActions } from '../../../features/foxy/index.ts';
 import { useFoxyCatalog } from '../../../features/foxy/index.ts';
 import type { FoxyCreation } from '../../../features/foxy/api.ts';
@@ -24,12 +29,12 @@ import { foxyMaterialFormat, teacherMaterialKindLabel } from '../../../../../../
 import { FoxyVisualWorkspace } from '../../../features/foxy/index.ts';
 import { FoxyVisualPublicationPanel, FoxyVisualReaderDialog } from '../../../features/foxy/index.ts';
 
+/** La dirección sigue a la conversación abierta (FX-11): `/foxy-ai/<id>`, o `/foxy-ai` en un borrador nuevo. */
 function setThreadAddress(id: string | null) {
-  if (typeof window === 'undefined' || typeof window.location.href !== 'string' || !window.history) return;
-  const url = new URL(window.location.href);
-  if (url.searchParams.get('chat') === id) return;
-  if (id) url.searchParams.set('chat',id); else url.searchParams.delete('chat');
-  window.history.replaceState(window.history.state,'',url);
+  if (typeof window === 'undefined' || typeof window.location.pathname !== 'string' || !window.history) return;
+  const destino = foxyHref(id);
+  if (window.location.pathname === destino && !window.location.search) return;
+  window.history.replaceState(window.history.state,'',destino);
 }
 
 type VisualDraft = Pick<StartFoxyVisual, 'kind' | 'aspectRatio' | 'prompt'> & {
@@ -99,8 +104,10 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const [handoffStart, setHandoffStart] = useState<{ turnId: string; mode: 'ACTIVITY' | 'RUBRIC' } | null>(null);
   const [quizSource, setQuizSource] = useState<{ conversationId: string; turnId: string; status: 'loading' | 'ready' | 'unavailable' }>();
   const { state, runtime, initializing } = useFoxyWorkspace({ subjectId, onIdentityRequired });
+  const saldo = useSaldoCompartido();
   const { actions, ui } = useFoxyWorkspaceActions({ runtime, state, onNavigate: onNavigate ?? (() => {}) });
   const previewClient = useScopedValue(() => createWebClassroomClient(fetch, onIdentityRequired), [subjectId, onIdentityRequired]);
+  const planAgenda = useScopedValue(() => sumarPlanAgenda(createWebAgendaClient(fetch, onIdentityRequired)), [subjectId, onIdentityRequired]);
   const previewContext = useCallback(async (id: string, signal: AbortSignal) => {
     const [room, materials, activityPage] = await Promise.all([
       previewClient.call<Detail>(`/${id}`, 'GET', undefined, signal),
@@ -135,7 +142,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   useEffect(()=>{
     if (openedAddress.current || !runtime || !actions || initializing || typeof window === 'undefined' || typeof window.location.href !== 'string') return;
     openedAddress.current = true;
-    const target = foxyThreadId(window.location.search);
+    const target = typeof window.location.pathname === 'string' ? rutaFoxy(window.location.pathname)?.chat : null;
     if (target) void actions.chat.select(target);
   },[runtime,actions,initializing]);
   useEffect(()=>{ if (currentThreadId && openedAddress.current && !state?.chat?.busy) setThreadAddress(currentThreadId); },[currentThreadId,state?.chat?.busy]);
@@ -238,7 +245,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       state={state.visualEditor} actions={runtime.visualEditor} assetFileUrl={runtime.assetFileUrl} onClose={() => {
         setVisualConversation(null);
         if (inlineDiagram && typeof requestAnimationFrame === 'function')
-          requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.parity-ai-chat textarea')?.focus());
+          requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.fmr-foxy .fmr-chat-redactor textarea')?.focus());
       }}
       inline={inlineDiagram} panel={inlineDiagram} sourceAction={inlineDiagram && visualChat?.context.kind === 'CLASSROOM' && visualSourceIds.length > 0
         ? <DiagramSourceLinks classroomId={visualChat.context.classroomId} sourceIds={visualSourceIds} load={previewContext} /> : undefined}
@@ -254,8 +261,12 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       shareLocked={!!visualSharing?.busy} sharePending={!!visualSharing?.pending} published={visualSharing?.hasSharedVersions||!!visualSharing?.receipt||visualSharing?.publication?.state==='PUBLISHED'}
       sharing={visualSharing?<FoxyVisualPublicationPanel state={visualSharing} actions={runtime.visualPublication} classrooms={state.classrooms}
         publicationFileUrl={runtime.publicationFileUrl} multiShare={runtime.multiShare}/>:<p role="status">Consultando la versión guardada…</p>}/>;
-  return <>{state.classroomsError && <p role="alert">{state.classroomsError}</p>}
-    {initializing && <p role="status">Actualizando Foxy AI…</p>}
+  // DO-2: el PDF de lo preparado en un aula lleva el color de su portada; en contexto general, pino.
+  const chatContext = visualChat?.context;
+  const roomId = chatContext?.kind === 'CLASSROOM' ? chatContext.classroomId : undefined;
+  return <SubjectColorProvider color={roomId ? coverSubjectColor(state.classrooms.find(room => room.id === roomId)?.coverKey) : undefined}>
+    {state.classroomsError && <p role="alert">{state.classroomsError}</p>}
+    {initializing && <p className="fmr-solo-lector" role="status">Actualizando Foxy AI…</p>}
     {ui.leave && (!state.resource || (state.resource.status === 'closed' && !ui.openingResource)) &&
       <PendingLeaveDialog reason={ui.leave.reason} cancel={() => actions.cancelLeave()} proceed={() => { void actions.discardAndContinue(); }} />}
     <FoxyWorkspace panel={(inlineDiagram ? visualWorkspace : resourceWorkspace) || undefined}
@@ -276,7 +287,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       onRetry: () => void runtime.visual.retry(),
       onRefresh: () => void runtime.visual.refresh(),
       onOpen: id => { runtime.visual.select(id); setVisualCreating(false); setVisualConversation(visualChat?.id ?? null); },
-    } : undefined} previewContext={previewContext} onNewDraft={()=>setThreadAddress(null)} identity={identity} destinationHref={classroomHomeHref} catalog={catalog?.state} contextClassrooms={state.contextClassrooms}
+    } : undefined} previewContext={previewContext} onNewDraft={()=>setThreadAddress(null)} identity={identity} saldo={saldo} destinationHref={classroomHomeHref} catalog={catalog?.state} contextClassrooms={state.contextClassrooms}
       onConversationQuery={query => { void catalog?.controller.setConversationQuery(query); }}
       onCreationQuery={query => { void catalog?.controller.setCreationQuery(query); }}
       onMoreConversations={() => { void catalog?.controller.moreConversations(); }} onMoreCreations={() => { void catalog?.controller.moreCreations(); }}
@@ -324,7 +335,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     }} onActivityHandoff={(conversationId, turnId, mode) => { void Promise.resolve(actions.resource.open(conversationId, turnId)).then(result => {
       if (result === 'opened') { runtime.activityHandoff.reset(); setHandoffStart({ turnId, mode }); }
     }); }} controller={actions.chat} state={state.chat} classrooms={state.classrooms}
-      onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} />
+      onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
     {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <FoxyDialog title="Imágenes y esquemas" description="Contale a Foxy qué necesitás. Después podés revisar y editar." className="parity-foxy-visualDialog" footer={<>
       <button type="button" disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
@@ -355,5 +366,5 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       citations: quizSource.status === 'ready' ? state.chat.citations?.[quizSource.turnId] ?? [] : [],
       onClose: () => setQuizSource(undefined),
     })}
-  </>;
+  </SubjectColorProvider>;
 }

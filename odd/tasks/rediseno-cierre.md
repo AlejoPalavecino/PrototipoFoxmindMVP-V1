@@ -1,0 +1,39 @@
+# Feature: Cierre del rediseño
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Corte 16 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa.md), autorizado por el usuario el 2026-12-10 («Sí, autorizo el corte 16»). Un pull request por parte, sin merge ni despliegue. Las decisiones están en `AGENTS.md` y en el [registro](../../docs/work-log/2026-12-10-root-rediseno-cierre.md).
+
+## Especificacion
+
+- **REQ-001:** Una sola rama con todo el rediseño (16.0):
+  - une la cadena de los cortes 8 a 11 (`claude/rediseno-estudio-retiro`) con la de los cortes 12 a 15 (`claude/rediseno-tope-ia`), que salieron del 7e;
+  - no agrega comportamiento: sólo resuelve los conflictos de la unión.
+- **REQ-002:** Un solo armazón: toda página usa el rediseño y deja de existir la lista de rutas migradas (16a).
+- **REQ-003:** Se retira lo que ninguna pantalla usa: componentes del menú anterior, hojas y reglas de las capas Brújula, Paridad, Expedición y 3D, sus variables, la tipografía Fredoka y las imágenes `*-reference`, con las pruebas que leían esas piezas (16b en adelante):
+  - cada retiro se apoya en una búsqueda que no encuentra consumidores;
+  - se conserva `public/brujula/` (sprite, mascota y avatares) y no se tocan datos persistidos.
+- **REQ-004:** La galería de capturas de `docs/design/current/` muestra las pantallas nuevas (última parte).
+
+Se excluye: cambiar comportamiento, contratos o datos, y retirar piezas que todavía tengan consumidores.
+
+## Diseno tecnico
+
+La unión es un merge sin reescritura de historia. Los conflictos fueron de ensamblado: exportaciones de `apps/shared-ui/rediseno/`, la lista de rutas migradas, los destinos del menú (Mi perfil y las conversaciones de Foxy), las hojas del rediseño en `product.css`, el contexto del saldo del armazón y los componentes que expande la ayuda de pruebas. El saldo del armazón queda en un solo contexto: `useSaldoArmazon` lee el mismo `ContextoSaldo` que usan Foxy y Mi estudio.
+
+## Tasks
+
+### TASK-001 — Una sola rama con todo el rediseño
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-foxy-agenda.test.mjs
+- **Acceptance:** parte 16.0. Las suites pasan sobre la unión.
+- **Scope:** ["AGENTS.md", "apps/shared-ui/rediseno/", "apps/web/src/application/navigation/", "apps/web/src/application/shell/", "tests/agenda-ui-helpers.test.mjs", "tests/rediseno-foxy-agenda.test.mjs"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3782/0, pure 1183/0, transport 153/0; owned-db y navegador en la CI","candidate":"sha256:6cdcefdda454b8ba94cfa484a68bfb9eff6b1608e637f333738715c41717ec58"}
+- **Blocker:** none

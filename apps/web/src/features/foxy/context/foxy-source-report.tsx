@@ -27,9 +27,14 @@ export function renderFoxySourceReport({ conversationId, turnId, scopeReport, ci
     </>}
     {citations.map(citation => {
       const href = citationPreviewHref(conversationId, turnId, citation);
-      return <p key={citation.id}>{citation.sourceTitle ?? 'Fuente'} {citation.documentTitle ?? ''} {citation.page ? `· página ${citation.page}` : ''}
+      const line = <p key={citation.id}>{citation.sourceTitle ?? 'Fuente'} {citation.documentTitle ?? ''} {citation.page ? `· página ${citation.page}` : ''}
         {href ? <> <a href={href} target="_blank" rel="noopener noreferrer">Ver documento</a></> : citation.availability === 'TEXT_ONLY' ? ' · Texto' : ' · No disponible'}
       </p>;
+      if (!citation.excerpt) return line;
+      return <div key={citation.id} className="fmr-cita-extracto">{line}
+        <blockquote className="fmr-extracto">«{citation.excerpt}»</blockquote>
+      </div>;
     })}
+    {citations.some(citation => citation.excerpt) && <p className="fmr-extracto-nota">Foxy usó estos fragmentos para armar la respuesta. Si no coinciden con lo que querías, quitá el material de las fuentes y volvé a preguntar.</p>}
   </FoxyDialog>;
 }

@@ -1,6 +1,7 @@
 import type { GetServerSidePropsContext } from 'next';
 import { safeDestination, aulaDesdeVieja } from '../navigation/destinations';
 import { aulaHref, rutaAula } from '../navigation/aula-rutas.ts';
+import { foxyDestino } from '../navigation/foxy-rutas.ts';
 /** Account documents are always private and uncached, including anonymous token pages. */
 export async function accountPageProps({ res }: GetServerSidePropsContext) {
   res.setHeader('Cache-Control', 'no-store');
@@ -40,4 +41,12 @@ export async function aulaPageProps({ res, resolvedUrl }: Pedido) {
   const [, id, nombre = 'plan'] = /^\/aulas\/([^/?#]+)(?:\/([^/?#]+))?/.exec(resolvedUrl) ?? [];
   if (!id || !rutaAula(`/aulas/${id}`)) return redirigir('/mis-aulas');
   return redirigir(aulaHref(id, rutaAula(`/aulas/${id}/${nombre}`)?.tab));
+}
+
+/** `/foxy-ai/<conversación>` (FX-11). `?chat=<id>`, de antes del corte 9, lleva a la dirección propia; una conversación inválida, a Foxy AI. */
+export async function foxyPageProps({ res, resolvedUrl }: Pedido) {
+  privada(res);
+  const [pathname, search = ''] = resolvedUrl.split('?');
+  const destino = foxyDestino(pathname!, search ? `?${search}` : '');
+  return destino ? redirigir(destino) : { props: {} };
 }

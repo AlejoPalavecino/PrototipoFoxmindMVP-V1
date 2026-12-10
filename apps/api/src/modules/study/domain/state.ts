@@ -1,5 +1,5 @@
-import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, StudyDevelopmentFeedback,
-    StudyDifficulty, StudyQuestionKind, StudyCorrectionMode } from '../../../../../../src/core/domain/study/engine.ts';
+import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, CitedSourceRef, planExam, StudyDevelopmentFeedback,
+    StudyDifficulty, StudyQuestionKind, StudyCorrectionMode, StudyExplanationStyle } from '../../../../../../src/core/domain/study/engine.ts';
 import type { FolderFields } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyReviewRequest } from '../../../../../../src/core/domain/study/review.ts';
 import type { FoxyDiagramRequest } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
@@ -47,7 +47,9 @@ export interface StudyFolder extends FolderFields {
 }
 /** The next review already in the student's Agenda, for the collection card. */
 export type StudyNextReview = { startAt: string; endAt: string; title: string; timeZone: string };
-export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & { progress: StudyFolderProgress; nextReview?: StudyNextReview };
+export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & { progress: StudyFolderProgress; nextReview?: StudyNextReview;
+    /** 11a: el permiso de compartir vale hoy (carpeta activa y vinculada, aula sin archivar, membresía vigente). */
+    progressShared?: boolean };
 export type StudySummaryRow = Omit<FolderRow, 'state'> & {fields: Omit<FolderFields, 'units'>; topics?: StudyTopicRef[] | null; scores?: StudyScoreRow[] | null};
 function projectFields<T extends Pick<FolderFields, 'subject' | 'wizardStep'>>(fields: T, draft: boolean) {
     const { wizardStep, ...rest } = fields;
@@ -81,6 +83,8 @@ export interface StudyGenerationIntent {
     correctionMode?: StudyCorrectionMode;
     /** F4: tipo de esquema pedido en Conectar ideas. */
     diagramType?: FoxyDiagramRequest;
+    /** ES-9: cómo pidió el estudiante que se le explique. */
+    explanationStyle?: StudyExplanationStyle;
 }
 export type StoredStudyPractice = {
     id: string; kind: string; title: string; version: number; status: string;
@@ -97,10 +101,14 @@ export type StudyFeedbackInput = { practice: StudyPractice; answers: StudyAnswer
     justifications?: Record<string, string> };
 export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** Known fields of persisted v1 records; optional turn IDs preserve earlier valid history. */
-export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[];
-    attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string };
+/** 11f: `createdAt` (ISO) se guarda desde el corte 11; los turnos y creaciones anteriores no lo tienen y se siguen leyendo. */
+export const studyStamp = () => new Date().toISOString();
+export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: CitedSourceRef[]; createdAt?: string;
+    attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string;
+    /** ES-10 (11l): el apunte que se guardó desde esta respuesta. */
+    noteId?: string };
 export type StoredStudyConversation = { id: string; title: string; turns: StoredStudyTurn[] };
-export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: SourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram'] };
+export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: CitedSourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram']; createdAt?: string };
 export type StudyReviewSession = ReturnType<typeof planExam>['sessions'][number] & {
     reminderMinutes?: number | null;
     activity?: string;

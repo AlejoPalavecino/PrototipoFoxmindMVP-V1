@@ -19,9 +19,14 @@ export function StudySourcesDialog({
         {citedSources.map((ref) => {
           const source = sources.find((item) => item.id === ref.id && item.version === ref.version);
           const attachment = attachments.find((item) => item.id === ref.id);
+          const nombre = source?.title ?? attachment?.name ?? 'Fuente no disponible';
           return (
             <li key={`${ref.id}:${ref.version}`}>
-              {source?.title ?? attachment?.name ?? 'Fuente no disponible'}
+              {ref.locator || ref.quote ? <>
+                {nombre}
+                {ref.locator && <span> · {ref.locator}</span>}
+                {ref.quote && <blockquote>«{ref.quote}»</blockquote>}
+              </> : nombre}
             </li>
           );
         })}

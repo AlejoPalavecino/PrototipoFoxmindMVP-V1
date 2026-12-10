@@ -10,6 +10,8 @@ export type AvisoDatos = {
   tipo?: 'ok' | 'info' | 'error';
   /** Por ejemplo «Deshacer»: ejecuta y cierra el aviso. */
   accion?: { label: string; fn: () => void };
+  /** Se cerró sin usar la acción (por tiempo o con la cruz): por ejemplo, confirmar lo que «Deshacer» podía revertir. */
+  alCerrar?: () => void;
   ms?: number;
 };
 export const MAX_AVISOS = 3;
@@ -23,7 +25,11 @@ export const sinAviso = (cola: readonly AvisoDatos[], id: string) => (cola.some(
 /** Un aviso. Se cierra solo, salvo mientras el puntero o el foco están encima: si no, «Deshacer» no se alcanza con teclado. */
 export function Aviso({ aviso, onCerrar }: { aviso: AvisoDatos; onCerrar: (id: string) => void }) {
   const reloj = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const cerrar = useCallback(() => onCerrar(aviso.id), [aviso.id, onCerrar]);
+  const hecho = useRef(false);
+  const cerrar = useCallback(() => {
+    if (!hecho.current) { hecho.current = true; aviso.alCerrar?.(); }
+    onCerrar(aviso.id);
+  }, [aviso, onCerrar]);
   const esperar = useCallback((ms: number) => { clearTimeout(reloj.current); reloj.current = setTimeout(cerrar, ms); }, [cerrar]);
   const pausar = () => clearTimeout(reloj.current);
   useEffect(() => { esperar(aviso.ms ?? MS_AVISO); return () => clearTimeout(reloj.current); }, [aviso.ms, esperar]);
@@ -36,7 +42,7 @@ export function Aviso({ aviso, onCerrar }: { aviso: AvisoDatos; onCerrar: (id: s
       <div>
         <strong>{aviso.titulo}</strong>
         {aviso.texto && <p>{aviso.texto}</p>}
-        {aviso.accion && <button type="button" className="fmr-aviso-accion" onClick={() => { aviso.accion!.fn(); cerrar(); }}>{aviso.accion.label}</button>}
+        {aviso.accion && <button type="button" className="fmr-aviso-accion" onClick={() => { hecho.current = true; aviso.accion!.fn(); cerrar(); }}>{aviso.accion.label}</button>}
       </div>
       <button type="button" className="fmr-aviso-cerrar" aria-label="Cerrar aviso" onClick={cerrar}><FoxmindIcon name="close" /></button>
     </div>
@@ -72,6 +78,9 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
     </Contexto.Provider>
   );
 }
+
+/** Como useAvisos, pero sin proveedor devuelve null en vez de fallar (pantallas que también se usan sueltas). */
+export function useAvisosSiHay() { return useContext(Contexto); }
 
 export function useAvisos() {
   const avisar = useContext(Contexto);

@@ -1,0 +1,129 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { encodeFoxyQuiz } from '../src/core/domain/foxy/foxy-quiz.ts';
+import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
+import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
+import { loadTsModule } from './helpers/load-ts-module.mjs';
+
+// Corte 9, TASK-007, parte 9f.1: el resultado se ve en una tarjeta dentro del hilo, con «Ver en grande», «Copiar»
+// y «Otra versión» (FX-9). El recurso editable se crea recién al editar o al llevarlo a Actividades (FX-12).
+
+const ROOM = '11111111-1111-4111-8111-111111111111';
+const option = (text, correct) => ({ text, correct, feedback: correct ? 'Bien.' : 'Revisá.' });
+const quiz = { objective: 'Reconocer fases.', instructions: 'Respondé.', questions: [
+  { prompt: '¿Qué fase alinea los cromosomas?', options: [option('Metafase', true), option('Anafase', false)] },
+  { type: 'DEVELOPMENT', prompt: 'Explicá la anafase.', options: [], criteria: ['Nombra la separación.'] },
+] };
+const plan = { title: 'Plan de luz', markdown: '## Inicio · 10 minutos\n\nPreguntá qué ven.', references: [], warnings: [], missingInformation: [] };
+const turno = (purpose, answer, extra = {}) => ({ id: `turn-${purpose}`, sequence: 1, state: 'READY', purpose, message: `Pedido de ${purpose}`,
+  answer, createdAt: '2026-12-10T10:00:00.000Z', citations: [], ...extra });
+
+test('el texto para copiar lleva el título y el contenido; el quiz, sus respuestas marcadas y los criterios', () => {
+  const { foxyResultadoTexto } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  assert.equal(foxyResultadoTexto('Plan de luz', plan.markdown), 'Plan de luz\n\n## Inicio · 10 minutos\n\nPreguntá qué ven.');
+  assert.equal(foxyResultadoTexto('Fases', encodeFoxyQuiz(quiz)), [
+    'Fases', 'Objetivo: Reconocer fases.', 'Consigna: Respondé.',
+    '1. ¿Qué fase alinea los cromosomas?\n   [x] Metafase\n   [ ] Anafase',
+    '2. Explicá la anafase.\n   - Criterio: Nombra la separación.',
+  ].join('\n\n'));
+});
+
+test('la tarjeta muestra el resultado y sus acciones; copiar no crea el recurso y avisa si lo copió', async () => {
+  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  const abiertos = [], traspasos = [], otras = [], copiados = [];
+  const props = { turn: turno('ACTIVITY_IDEAS', { ...plan, markdown: encodeFoxyQuiz(quiz) }), answer: { ...plan, markdown: encodeFoxyQuiz(quiz) },
+    titulo: 'Fases de la mitosis', destinos: ['3.º B'], onAbrir: () => abiertos.push(1), onHandoff: mode => traspasos.push(mode), onOtra: () => otras.push(1) };
+  const html = renderToStaticMarkup(createElement(ResultadoFoxy, props));
+  assert.match(html, /Fases de la mitosis/);
+  assert.match(html, /1 pregunta de opción única y 1 de desarrollo/);
+  assert.match(html, /En 3\.º B/);
+  assert.match(html, /<li data-correcta="true">.*Metafase<span class="fmr-solo-lector"> \(correcta\)<\/span><\/li>/);
+  assert.match(html, /Criterios de corrección/);
+  assert.match(html, /Ver en grande: Fases de la mitosis/);
+  assert.match(html, /Editar y guardar/);
+  assert.match(html, /Preparar en Actividades/);
+  assert.match(html, /Copiar/);
+  assert.match(html, /Otra versión/);
+  assert.deepEqual(abiertos, []);
+
+  const prior = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async texto => { copiados.push(texto); } } } });
+  const view = hookView(ResultadoFoxy, props);
+  try {
+    await view.flush();
+    const acciones = () => descendants(view.tree, n => typeof n.props?.onCopiar === 'function')[0];
+    acciones().props.onCopiar(); await view.flush();
+    assert.match(copiados[0], /^Fases de la mitosis\n\nObjetivo: Reconocer fases\./);
+    assert.match(renderToStaticMarkup(view.tree), /role="status" aria-live="polite">Copiamos el resultado\./);
+    acciones().props.onOtra();
+    const tarjeta = descendants(view.tree, n => n.type?.name === 'TarjetaResultado')[0];
+    const botones = descendants(tarjeta.props.pie, n => n.type?.name === 'Boton');
+    botones.forEach(boton => boton.props.onClick());
+    assert.deepEqual([abiertos, traspasos, otras], [[1], ['ACTIVITY'], [1]]);
+  } finally {
+    view.close();
+    if (prior) Object.defineProperty(globalThis, 'navigator', prior); else delete globalThis.navigator;
+  }
+
+  const markup = renderToStaticMarkup(createElement(ResultadoFoxy, { ...props, turn: turno('RUBRIC', plan), answer: plan, titulo: 'Rúbrica', destinos: [] }));
+  assert.match(markup, /Usar rúbrica en una actividad/);
+  assert.match(markup, /Preguntá qué ven\./);
+  assert.doesNotMatch(markup, /Preparar en Actividades/);
+});
+
+test('en Foxy, el resultado va en el hilo y «Otra versión» repite el pedido con los temas y fuentes de la creación', async () => {
+  const { FoxyWorkspace } = componentWithPorts('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', {});
+  const conversation = { id: 'chat', title: 'Luz', context: { kind: 'CLASSROOM', classroomId: ROOM }, revision: '0' };
+  const units = [{ id: 'u1', title: 'Óptica', topics: [{ id: 't1', name: 'Luz' }] }];
+  const turn = turno('LESSON_PLAN', plan);
+  const state = { current: conversation, conversations: [conversation], nextConversationCursor: null, turns: [turn], activeTurn: null, nextAfterSequence: null,
+    pending: null, busy: false, error: null, capabilities: { textGeneration: { enabled: true } }, curriculum: { canGenerate: true, units, classroomTitle: 'Luz' },
+    selection: { mode: 'ALL_CLASSROOM', topicIds: [], sourceIds: [] } };
+  const selection = { topicIds: ['t1'], sourceIds: ['material:x'] };
+  const creation = { id: 'c1', kind: 'PLAN', title: 'Plan renombrado', selection, context: conversation.context, conversationId: 'chat', turnId: turn.id,
+    visualJobId: null, assetId: null, createdAt: turn.createdAt, status: 'PUBLISHED', destinations: [{ kind: 'MATERIAL', classroomId: ROOM, classroomName: 'Luz', id: 'm1', state: 'PUBLISHED' }] };
+  const sent = [], resolved = [], opened = [];
+  const controller = { send: async (...args) => (sent.push(args), 'accepted'), resolveToolSelection: async (ids, base) => (resolved.push([ids, base]), { topicIds: ids, sourceIds: base.sourceIds }) };
+  const catalog = { conversations: { items: [], next: null }, creations: { items: [creation], next: null } };
+  const view = hookView(FoxyWorkspace, { state, controller, catalog, classrooms: [{ id: ROOM, name: 'Luz' }],
+    onOpenResource: (...args) => opened.push(args) });
+  try {
+    await view.flush();
+    const resultado = () => descendants(view.tree, n => n.type?.name === 'ResultadoFoxy')[0];
+    assert.equal(resultado().props.titulo, 'Plan renombrado');
+    assert.deepEqual(resultado().props.destinos, ['Luz']);
+    assert.equal(resultado().props.otraDeshabilitada, false);
+    assert.deepEqual(opened, []);
+    resultado().props.onOtra(); await view.flush();
+    assert.deepEqual(resolved, [[['t1'], selection]]);
+    assert.deepEqual(sent, [['LESSON_PLAN', 'Pedido de LESSON_PLAN', { topicIds: ['t1'], sourceIds: ['material:x'] }]]);
+    resultado().props.onAbrir();
+    assert.deepEqual(opened, [['chat', turn.id]]);
+  } finally { view.close(); }
+});
+
+test('la tarjeta pide las citas una vez y muestra las fuentes numeradas con su extracto', async () => {
+  const { ResultadoFoxy, fuentesDeCitas } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  const citas = [
+    { id: 'c1', sourceKind: 'MATERIAL', sourceTitle: 'Óptica.pdf', documentTitle: 'Guía', page: 3, availability: 'AVAILABLE', excerpt: 'La luz viaja en línea recta.', href: null },
+    { id: 'c2', sourceKind: 'PLAN', sourceTitle: null, documentTitle: null, page: null, availability: 'TEXT_ONLY', excerpt: null, href: null },
+  ];
+  assert.deepEqual(fuentesDeCitas(citas), [
+    { id: 'c1', nombre: 'Óptica.pdf', donde: 'Guía · página 3', extracto: 'La luz viaja en línea recta.' },
+    { id: 'c2', nombre: 'Fuente', donde: undefined, extracto: 'Foxy no citó un fragmento exacto de esta fuente.' },
+  ]);
+  const pedidos = [];
+  const props = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onCargarFuentes: () => pedidos.push(1) };
+  const view = hookView(ResultadoFoxy, props);
+  try {
+    await view.flush(); await view.flush();
+    assert.deepEqual(pedidos, [1]);
+    assert.equal(descendants(view.tree, n => n.type?.name === 'FuentesChat').length, 0);
+  } finally { view.close(); }
+  const html = renderToStaticMarkup(createElement(ResultadoFoxy, { ...props, fuentes: citas }));
+  assert.match(html, /Se apoyó en/);
+  assert.match(html, /aria-label="Fuente 1: Óptica"/);
+  assert.match(html, /aria-label="Fuente 2: Fuente"/);
+});
