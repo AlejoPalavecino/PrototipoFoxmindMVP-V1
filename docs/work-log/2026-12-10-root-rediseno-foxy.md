@@ -150,3 +150,23 @@ Rama `claude/rediseno-foxy-historial`, apilada sobre la 9a. Tarea TASK-003, prim
 
 - **Nueva:** `tests/rediseno-foxy-historial.test.mjs`, con 5 pruebas (controlador, diálogo, panel y retiro).
 - **Ajustadas:** las del espacio de Foxy y de la cáscara, que leían los paneles anteriores, ahora leen `FoxyHistorial`; se quitó la de los chips de tipo, que ya no existen.
+
+### Resultados
+
+- Pruebas puntuales del espacio de Foxy, sus conversaciones y el chat común: 282 de 282.
+- `tsc` de la web, sin errores. Límites del frontend, en verde; la línea base de tamaño baja (`foxy-workspace.tsx` en 914 líneas).
+- `run-complete-suite --check`, en verde (841 pruebas en el inventario). Grupo `fast`: 3637 pruebas, ninguna falla. El aviso de lo que estaba en preparación se sumó al diálogo durante la corrida; su prueba se corrió aparte, en verde.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- **Fallos en el camino:**
+  - la primera corrida de navegador no encontró las pruebas porque se pasaron con la ruta completa; se repitió con sus nombres;
+  - quitar los estilos muertos con un recorte automático había juntado líneas en blanco ajenas; se rehízo línea por línea.
+
+### Límites
+
+- Borrar no cancela lo que estaba en preparación para un aula: la API deja de completarlo porque la conversación quedó borrada. El diálogo lo avisa.
+- La conversación borrada no se puede recuperar desde la pantalla.
+- No hay cambios de contrato ni de API: el borrado ya existía (`DELETE /conversations/:id`).
+
+### Primer paso pendiente
+
+Parte 9b.2: el panel «Fuentes de Foxy» y el cierre de TASK-003.
