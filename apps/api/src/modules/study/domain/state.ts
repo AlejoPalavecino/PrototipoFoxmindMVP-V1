@@ -99,10 +99,12 @@ export type StudyFeedbackInput = { practice: StudyPractice; answers: StudyAnswer
     justifications?: Record<string, string> };
 export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** Known fields of persisted v1 records; optional turn IDs preserve earlier valid history. */
-export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[];
+/** 11f: `createdAt` (ISO) se guarda desde el corte 11; los turnos y creaciones anteriores no lo tienen y se siguen leyendo. */
+export const studyStamp = () => new Date().toISOString();
+export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[]; createdAt?: string;
     attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string };
 export type StoredStudyConversation = { id: string; title: string; turns: StoredStudyTurn[] };
-export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: SourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram'] };
+export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: SourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram']; createdAt?: string };
 export type StudyReviewSession = ReturnType<typeof planExam>['sessions'][number] & {
     reminderMinutes?: number | null;
     activity?: string;

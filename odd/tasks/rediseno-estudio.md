@@ -88,9 +88,9 @@ Las partes se detallan al abrirlas.
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
-- **Verification:** tests/rediseno-estudio-fechas.test.mjs
-- **Acceptance:** Parte 11f. Contrato: turnos y creaciones suman `createdAt`, guardado en el estado de la carpeta sin migrar tablas; lo anterior sin fecha se sigue leyendo.
-- **Scope:** []
+- **Verification:** apps/api/src/modules/study/generation/application/tests/conversation-generation.test.ts
+- **Acceptance:** Parte 11f. Contrato: turnos y creaciones suman `createdAt`, guardado en el estado de la carpeta sin migrar tablas; lo anterior sin fecha se sigue leyendo. Lo fechan el chat, la reserva de una generación, sus tarjetas, las creaciones y las imágenes.
+- **Scope:** ["apps/api/src/modules/study/domain/state.ts", "apps/api/src/modules/study/generation/application/study-generation.ts", "apps/api/src/modules/study/generation/application/study-image.ts", "apps/web/src/features/study/model/study-contracts.ts", "apps/api/src/modules/study/generation/application/tests/conversation-generation.test.ts"]
 - **Evidence:** none
 - **Blocker:** none
 

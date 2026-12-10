@@ -75,6 +75,8 @@ export interface StudyTurn {
   creationId?: string;
   practiceId?: string;
   examId?: string;
+  /** 11f: cuándo se guardó; falta en lo anterior al corte 11. */
+  createdAt?: string;
 }
 export interface StudyConversation {
   id: string;
@@ -93,6 +95,8 @@ export interface StudyCreation {
   diagram?: FoxyDiagram;
   sourceRefs?: StudyTurn['sourceRefs'];
   sourceUnavailable?: boolean;
+  /** 11f: cuándo se creó; falta en lo anterior al corte 11. */
+  createdAt?: string;
 }
 export interface StudyQuestion {
   id: string;

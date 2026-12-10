@@ -1,6 +1,7 @@
 import { studyFail, studyId, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
 import type { FolderRow, StudyQuery, StudyImageRaster } from '../../application/contracts.ts';
 import type { StudyCommandPorts } from '../../application/ports.ts';
+import { studyStamp } from '../../domain/state.ts';
 
 export type PreparedStudyImage = {
     mode: 'image';
@@ -24,7 +25,7 @@ export function prepareStudyImage(row: FolderRow, command: Record<string, unknow
 
 export function reserveStudyImage(row: FolderRow, plan: PreparedStudyImage, ports: Pick<StudyCommandPorts, 'newId'>) {
     const conversation = row.state.conversations.find(item => item.id === plan.conversationId)!;
-    conversation.turns.push({ id: ports.newId(), role: 'user', text: plan.input.message, sourceRefs: [],
+    conversation.turns.push({ id: ports.newId(), role: 'user', createdAt: studyStamp(), text: plan.input.message, sourceRefs: [],
         generation: { requestId: plan.requestId, kind: 'IMAGE', topicIds: [], questionCount: 5, difficulty: 'MEDIUM' } });
 }
 
@@ -34,10 +35,10 @@ export async function applyStudyImage(tx: StudyQuery, row: FolderRow, plan: Prep
     const conversation = row.state.conversations.find(item => item.id === plan.conversationId)!;
     const brief = plan.input.message.replace(/\s+/gu, ' ');
     const title = [...brief].length > 80 ? `${[...brief].slice(0, 79).join('')}…` : brief;
-    const creation = { id: ports.newId(), kind: 'IMAGE', title, markdown: '', sourceRefs: [],
+    const creation = { id: ports.newId(), createdAt: studyStamp(), kind: 'IMAGE', title, markdown: '', sourceRefs: [],
         revision: 1, conversationId: conversation.id };
     await ports.images.store(tx, row.owner_id, row.id, creation.id, raster);
     row.state.creations.push(creation);
-    conversation.turns.push({ id: ports.newId(), role: 'assistant', generationRequestId: plan.requestId, creationId: creation.id, sourceRefs: [] });
+    conversation.turns.push({ id: ports.newId(), role: 'assistant', createdAt: studyStamp(), generationRequestId: plan.requestId, creationId: creation.id, sourceRefs: [] });
     return { creation };
 }
