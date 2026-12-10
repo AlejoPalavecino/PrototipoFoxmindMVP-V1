@@ -2,7 +2,7 @@
 // cuando estén todas, el armazón deja de elegir y este archivo se retira.
 const MIGRADAS: ReadonlySet<string> = new Set([
   '/', '/sign-in', '/register', '/verify-email', '/recover-password', '/cancel-account-deletion',
-  '/notificaciones', '/inicio', '/mis-aulas', '/aulas/[id]/[[...seccion]]', '/foxy-ai/[[...conversacion]]',
+  '/notificaciones', '/inicio', '/mis-aulas', '/carpetas-de-estudio', '/aulas/[id]/[[...seccion]]', '/foxy-ai/[[...conversacion]]',
 ]);
 
 /** `pathname` es la ruta de página de Next (por ejemplo `/mis-aulas/[classroomId]`), no la dirección visitada. */

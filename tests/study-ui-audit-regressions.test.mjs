@@ -144,7 +144,7 @@ test('biblioteca ofrece recuperar el plan aprobado y editar materiales propios',
   }
 });
 
-test('la colección filtra año, vínculo y texto y permite abrir una carpeta archivada', async () => {
+test('la colección busca por nombre o materia entre todas las secciones y permite abrir una carpeta archivada (ES-7)', async () => {
   const { StudyCollectionView } = componentWithPorts(study + 'folders/study-folder-collection.tsx', {});
   const entered = [];
   const view = hookView(StudyCollectionView, {
@@ -158,23 +158,19 @@ test('la colección filtra año, vínculo y texto y permite abrir una carpeta ar
     },
     onEnter: id => entered.push(id),
   });
-  const cards = () => descendants(view.tree, node => node.props.className === 'study-exact-card');
+  // Cada tarjeta se dibuja aparte: se evalúa para leer su botón.
+  const cards = () => descendants(view.tree, node => node.type?.name === 'TarjetaCarpeta').map(node => node.type(node.props));
   try {
     await view.flush();
-    assert.equal(cards().length, 2);
-    const [year, classroom] = descendants(view.tree, node => node.type === 'select');
-    year.props.onChange({ target: { value: '2026' } });
-    classroom.props.onChange({ target: { value: 'aula' } });
+    assert.deepEqual(cards().map(card => card.props['aria-label']), ['Abrir Cuaderno', 'Abrir Matemática', 'Abrir Archivo de Arte (archivada)']);
+    const archive = descendants(view.tree, node => node.type === 'details')[0];
+    assert.equal(archive.props.open, undefined, 'las archivadas quedan plegadas al final');
     const query = descendants(view.tree, node => node.type === 'input' && node.props.type === 'search')[0];
     query.props.onChange({ target: { value: 'arte' } });
     await view.flush();
-    assert.equal(cards().length, 1);
-    assert.match(text(cards()[0]), /Cuaderno/);
-    button(view.tree, 'Archivadas1').props.onClick();
-    await view.flush();
-    assert.equal(cards().length, 1);
-    assert.match(text(cards()[0]), /Archivo de Arte/);
-    cards()[0].props.onClick();
+    assert.deepEqual(cards().map(card => card.props['aria-label']), ['Abrir Cuaderno', 'Abrir Archivo de Arte (archivada)']);
+    assert.equal(descendants(view.tree, node => node.type === 'details')[0].props.open, true, 'con una búsqueda se despliegan');
+    cards()[1].props.onClick();
     assert.deepEqual(entered, ['archived']);
   } finally {
     view.close();

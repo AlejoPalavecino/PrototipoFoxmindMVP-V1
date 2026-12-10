@@ -159,11 +159,12 @@ test('la colección vacía ofrece Crear carpeta y los temas del diálogo tienen 
  const view=hookView(StudyCollectionView,{catalog:{items:[],classrooms:[],covers:[]},onCreate:()=>{created++;},onEnter(){}});
  try{
   await view.flush();
-  const [empty]=descendants(view.tree,node=>node.props?.className==='study-exact-empty');
-  assert.ok(empty);
-  const [button]=descendants(empty,node=>node.type==='button'&&node.props.className.includes('primary'));
-  assert.ok(button);
-  button.props.onClick();
+  const html=renderToStaticMarkup(view.tree);
+  assert.match(html,/Todavía no tenés carpetas/);
+  assert.doesNotMatch(html,/type="search"/,'sin carpetas no hay nada que buscar');
+  const creates=descendants(view.tree,node=>typeof node.props?.onClick==='function'&&/Crear carpeta/.test(renderToStaticMarkup(node)));
+  assert.ok(creates.length>=1);
+  creates[0].props.onClick();
   assert.equal(created,1);
  }finally{view.close();}
  const {StudyChatComposer}=componentWithPorts('apps/web/src/features/study/conversations/presentation/study-chat-composer.tsx',{});
@@ -174,24 +175,23 @@ test('la colección vacía ofrece Crear carpeta y los temas del diálogo tienen 
  chips[1].props.onClick();assert.deepEqual(dropped,['t2']);
 });
 
-test('la colección muestra «Seguí donde quedaste» y el avance real de cada carpeta',async()=>{
+test('la colección muestra el avance real, si se comparte y la última actividad de cada carpeta (11d)',async()=>{
  const {StudyCollectionView}=componentWithPorts('apps/web/src/features/study/folders/study-folder-collection.tsx',{});
  const folder=(id,extra={})=>({id,name:id,subject:'Fotografía',academicYear:2026,bannerKey:'general',status:'ACTIVE',revision:'1',linkedClassroomId:null,planFileId:null,...extra});
- const items=[folder('Luz',{progress:{topics:5,practicedTopics:3,weakestTopic:{id:'c',title:'Contraste'}},nextReview:{startAt:'2030-01-10T21:00:00Z',endAt:'2030-01-10T21:45:00Z',title:'Repaso: Contraste',timeZone:'UTC'}}),
-  folder('Lengua',{progress:{topics:0,practicedTopics:0}}),folder('Borrador',{status:'DRAFT'})];
+ const items=[folder('Luz',{progress:{topics:5,practicedTopics:3,weakestTopic:{id:'c',title:'Contraste'}},progressShared:true,linkedClassroomId:'aula',updatedAt:'2030-01-09T15:00:00'}),
+  folder('Lengua',{progress:{topics:0,practicedTopics:0},updatedAt:'2030-01-05T10:00:00'}),folder('Borrador',{status:'DRAFT',wizardStep:1,updatedAt:'2030-01-10T08:00:00'})];
  const entered=[];
- const view=hookView(StudyCollectionView,{catalog:{items,classrooms:[],covers:[]},onCreate(){},onEnter:id=>entered.push(id)});
+ const view=hookView(StudyCollectionView,{catalog:{items,classrooms:[],covers:[]},onCreate(){},onEnter:id=>entered.push(id),ahora:new Date('2030-01-10T12:00:00')});
  try{
   await view.flush();
   const html=renderToStaticMarkup(view.tree);
-  const resume=descendants(view.tree,node=>node.type==='section'&&node.props.className==='study-collection-resume')[0];
-  assert.ok(resume,'muestra la carpeta para retomar');
-  assert.match(renderToStaticMarkup(resume),/Luz.*Repaso Jueves 21:00.*Tema más flojo: Contraste/s);
-  descendants(resume,node=>node.type==='button')[0].props.onClick();
+  assert.doesNotMatch(html,/Seguí donde quedaste|Tema más flojo/,'«Seguí donde dejaste» vive en Inicio');
+  assert.match(html,/Fotografía · de tu aula.*Luz.*3 de 5 temas practicados.*Compartida con tu docente.*Ayer/s);
+  assert.match(html,/Lengua.*Sólo vos.*Hace 5 días/s);
+  assert.equal((html.match(/role="progressbar"/g)??[]).length,1,'una carpeta sin temas no muestra una barra vacía');
+  assert.match(html,/Carpetas a medio crear.*Borrador · quedaste en el paso 2, «El programa» · guardado hoy/s);
+  const card=descendants(view.tree,node=>node.type?.name==='TarjetaCarpeta')[0];
+  card.type(card.props).props.onClick();
   assert.deepEqual(entered,['Luz']);
-  assert.match(html,/3 de 5 temas practicados/);
-  assert.equal((html.match(/study-folder-trail-bar/g)??[]).length,1,'una carpeta sin temas no muestra un sendero vacío');
-  descendants(view.tree,node=>node.type==='input'&&node.props.type==='search')[0].props.onChange({target:{value:'Lengua'}});await view.flush();
-  assert.equal(descendants(view.tree,node=>node.props?.className==='study-collection-resume').length,0,'al buscar no distrae con la carpeta para retomar');
  }finally{view.close();}
 });

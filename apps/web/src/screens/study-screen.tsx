@@ -1,8 +1,10 @@
 import { AsyncFeedback } from '../../../shared-ui/AsyncFeedback';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
+import { usaRediseno } from '../application/shell/rediseno-routes.ts';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
@@ -17,7 +19,7 @@ export function StudyScreen() {
   const [session, setSession] = useState<AccountSession>();
   const [wizard, setWizard] = useState(false);
   const [entryClassroomId, setEntryClassroomId] = useState<string>();
-  const [collectionStatus, setCollectionStatus] = useState('ACTIVE');
+  const [saliendo, setSaliendo] = useState(false);
   const [retry, setRetry] = useState(0);
   const id = typeof router.query.id === 'string' ? router.query.id : undefined;
   function onAccessError(error: unknown) {
@@ -91,7 +93,49 @@ export function StudyScreen() {
       active = false;
     };
   }, [router.isReady, id, retry]);
-  return (
+  async function cerrarSesion() {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await createAccountClient().mutate('/auth/logout');
+      setSession(undefined);
+      void router.replace(authHref('sign-in', '/carpetas-de-estudio'));
+    } catch {
+      setError('No pudimos cerrar tu sesión. Intentá nuevamente.');
+    } finally {
+      setSaliendo(false);
+    }
+  }
+  // 11d: la colección vive en el menú del rediseño; el asistente (11e) y la carpeta (11g) siguen en el tema anterior.
+  if (session?.authenticated && collection && !id && !wizard && !error)
+    return (
+      <>
+        <Head>
+          <title>Mi estudio · FoxMind</title>
+        </Head>
+        <ArmazonRediseno user={session.user} actual="/carpetas-de-estudio" principalId="study-main"
+          onCerrarSesion={() => void cerrarSesion()} cerrando={saliendo}>
+          <main id="study-main" className="fmr-coleccion-principal" tabIndex={-1}>
+            <StudyCollectionView
+              catalog={collection}
+              onCreate={() => {
+                setEntryClassroomId(undefined);
+                setWizard(true);
+              }}
+              onStudyClassroom={(classroomId) => {
+                setEntryClassroomId(classroomId);
+                setWizard(true);
+              }}
+              onEnter={(folderId) => void router.push(`/carpetas-de-estudio/${folderId}`)}
+            />
+          </main>
+        </ArmazonRediseno>
+      </>
+    );
+  // En la ruta migrada, lo que todavía no migró se dibuja en una isla del tema anterior.
+  const isla = (contenido: ReactNode) => usaRediseno(router.pathname)
+    ? <div id="foxmind-product" className="fm3d-theme">{contenido}</div> : contenido;
+  return isla(
     <div className="p5-app">
       <Head>
         <title>Carpetas de estudio · FoxMind</title>
@@ -127,7 +171,6 @@ export function StudyScreen() {
                 }
                 onSaved={() => {
                   setWizard(false);
-                  setCollectionStatus('DRAFT');
                   if (id) void router.push('/carpetas-de-estudio');
                   setRetry((value) => value + 1);
                 }}
@@ -138,24 +181,12 @@ export function StudyScreen() {
                 }}
                 onCreated={() => {
                   setWizard(false);
-                  setCollectionStatus('ACTIVE');
                   if (id) void router.push('/carpetas-de-estudio');
                   setRetry((v) => v + 1);
                 }}
               />
             )}
-            {!id ? (
-              <StudyCollectionView
-                status={collectionStatus}
-                onStatusChange={setCollectionStatus}
-                catalog={collection}
-                onCreate={() => {
-                  setEntryClassroomId(undefined);
-                  setWizard(true);
-                }}
-                onEnter={(folderId) => void router.push(`/carpetas-de-estudio/${folderId}`)}
-              />
-            ) : !wizard ? (
+            {!id ? null : !wizard ? (
               detail?.folder.id === id ? (
                 <SubjectColorProvider color={coverSubjectColor(detail.folder.bannerKey)}>
                 <StudyWorkspace
@@ -194,6 +225,6 @@ export function StudyScreen() {
           </>
         )}
       </main>
-    </div>
+    </div>,
   );
 }

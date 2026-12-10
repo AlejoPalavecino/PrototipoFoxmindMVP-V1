@@ -83,3 +83,14 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `study-image-database` y `complexity-guard` tras separar `imageRoute`: pasan.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 7248396: 3708 pasan, 0 fallan. La primera corrida se detuvo en `complexity-guard` (el manejador en 41); se corrigió antes de publicar.
 - Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
+
+## Parte 11d · Colección con el diseño nuevo
+
+- Rama `claude/rediseno-estudio-coleccion`, sobre la 11c. Sin cambios de contrato: usa `progressShared` (11a), los datos de aulas (11b), la vista previa (11c) y `updatedAt`, que la API ya enviaba y la web ahora declara.
+- `study-folder-collection.tsx` se reescribe con los componentes del rediseño. Las reglas puras (fecha relativa, paso del borrador, secciones, aulas sin carpeta, avance) van en `coleccion-estudio.ts`; la vista previa del plan, en `vista-plan-aula.tsx`.
+- Secciones: activas con la tarjeta «Crear carpeta», «Carpetas a medio crear», «Aulas que todavía no estudiás acá» y archivadas, plegadas al final (ES-7). La búsqueda recorre las tres secciones de carpetas y despliega las archivadas.
+- Se retiran las pestañas, los filtros por año y vínculo, «Seguí donde quedaste» (vive en Inicio desde el corte 4) y el chip de próximo repaso de la tarjeta, como indica el mapa.
+- «Estudiar esta aula» no crea nada: lee el plan y, al confirmar, abre el asistente con el aula elegida, que importa el plan como hasta ahora (ES-11). Con `FORBIDDEN` explica que el aula ya no está disponible.
+- `/carpetas-de-estudio` entra en las rutas del rediseño con `ArmazonRediseno`. El asistente y los estados de carga o error se dibujan en una isla `#foxmind-product` del tema anterior; `/carpetas-de-estudio/[id]` sigue sin migrar hasta 11g.
+- Las pruebas de la colección anterior (`study-workbench-ui`, `study-ui-audit-regressions`) se reescriben con el comportamiento nuevo, y la línea base de tamaño de la colección se retira porque ya cumple el tope.
+- Revisión visual con el componente dibujado en Chromium a 1280 y 390 px. En el celular, el texto de los renglones quedaba debajo de la portada: se le dio una base de 160 px. En columna, la búsqueda tomaba 260 px de alto: se fijó `flex: none`.

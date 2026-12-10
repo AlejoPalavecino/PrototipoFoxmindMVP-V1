@@ -224,9 +224,6 @@
     "apps/web/src/features/study/api/study-error.ts": {
       "lineLength": 208
     },
-    "apps/web/src/features/study/folders/study-folder-collection.tsx": {
-      "lineLength": 267
-    },
     "apps/web/src/features/study/folders/study-folder-wizard.tsx": {
       "useState": 17
     },

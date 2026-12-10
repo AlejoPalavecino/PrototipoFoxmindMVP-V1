@@ -37,6 +37,7 @@
 @import "../../../features/identity/styles/rediseno/acceso.css";
 @import "../../../features/home/styles/rediseno/inicio.css";
 @import "../../../features/classrooms/styles/rediseno/coleccion.css";
+@import "../../../features/study/styles/rediseno/coleccion-estudio.css";
 @import "../../../features/classrooms/styles/rediseno/aula.css";
 @import "../../../features/classrooms/styles/rediseno/asistente.css";
 @import "../../../features/curriculum/styles/rediseno/plan.css";

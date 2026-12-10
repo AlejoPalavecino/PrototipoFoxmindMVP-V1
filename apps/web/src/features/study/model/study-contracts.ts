@@ -178,6 +178,8 @@ export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & {
   nextReview?: { startAt: string; endAt: string; title: string; timeZone: string };
   /** 11a: «Compartida con tu docente» o «Sólo vos» (falta en respuestas anteriores: se lee como no compartida). */
   progressShared?: boolean;
+  /** Último cambio de la carpeta, que la API ya envía: «Ayer», «Hace 5 días» en la tarjeta. */
+  updatedAt?: string;
 };
 /** 11c (ES-11): el plan de un aula antes de crear la carpeta; sólo lectura. */
 export interface StudyClassroomPlanPreview {

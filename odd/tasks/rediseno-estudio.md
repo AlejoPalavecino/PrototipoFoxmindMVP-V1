@@ -67,8 +67,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-estudio-coleccion.test.mjs
-- **Acceptance:** Parte 11d. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 11d. La colección se ordena en secciones (activas con «Crear carpeta», «Carpetas a medio crear», «Aulas que todavía no estudiás acá», archivadas plegadas). La tarjeta muestra materia y «de tu aula», temas practicados, «Compartida con tu docente» o «Sólo vos» y la última actividad. Se conservan buscar y archivadas (ES-7); se retiran los filtros por año y vínculo, las pestañas y «Seguí donde quedaste». «Estudiar esta aula» abre la vista previa de sólo lectura y, al confirmar, el asistente con el aula elegida (ES-11). La colección entra en el menú del rediseño; el asistente y la carpeta quedan en la isla del tema anterior.
+- **Scope:** ["apps/web/src/features/study/folders/study-folder-collection.tsx", "apps/web/src/features/study/folders/coleccion-estudio.ts", "apps/web/src/features/study/folders/vista-plan-aula.tsx", "apps/web/src/features/study/styles/rediseno/coleccion-estudio.css", "apps/web/src/features/study/model/study-contracts.ts", "apps/web/src/screens/study-screen.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/application/shell/styles/product.css", "tests/rediseno-estudio-coleccion.test.mjs", "tests/rediseno-estudio-coleccion-browser.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 
