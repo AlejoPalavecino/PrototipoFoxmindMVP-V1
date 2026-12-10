@@ -52,3 +52,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `tests/sql-prepare-database.test.mjs` contra la base migrada: 3 pasan.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 61f6a76: 3701 pasan, 0 fallan.
 - Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
+
+## Parte 11b · Materia, portada y temas en las aulas del listado
+
+- Rama `claude/rediseno-estudio-aulas-listado`, sobre la 11a. Contrato: sólo suma campos.
+- `linkedClassrooms` suma `c.subject`, `c.cover_key AS "bannerKey"` y una subconsulta `count(*)::int` sobre `topics` del aula. Sigue limitada a las membresías vigentes del estudiante.
+- El puerto y el contrato web declaran los tres campos opcionales; el servicio los pasa sin tocarlos.
+- `topicCount` cuenta todos los temas del plan: la vista previa del plan (11c) decide qué se importa.

@@ -130,6 +130,7 @@ Por defecto no se comparte. Cuando ya se comparte, el diálogo muestra desde cu�
 
 - **API.** `GET`, `PUT` y `DELETE /study-folders/{id}/progress-sharing`. `PUT` exige `ageConfirmed: true`, la versión vigente del texto (`study-sharing-v1`) y el aula vinculada, sin otros campos.
 - **Listado.** Cada carpeta de `GET /study-folders` trae `progressShared`: verdadero cuando el permiso vale hoy, con la misma regla que usa el docente (carpeta activa y vinculada, aula sin archivar y membresía vigente). La colección lo muestra como «Compartida con tu docente» o «Sólo vos». Se calcula con una sola consulta para toda la colección.
+- **Aulas del listado.** Cada aula de `classrooms[]` en `GET /study-folders` trae `subject`, `bannerKey` (la portada del aula) y `topicCount` (temas del plan, cuente o no su estado). La colección los usa en «Aulas que todavía no estudiás acá». Son opcionales en la web: una respuesta anterior sin ellos se muestra sin materia ni cantidad.
 - **Base.** `study_progress_shares` guarda una fila por carpeta, atada al período de inscripción vigente. Los disparadores la borran al salir del aula, al archivarla, o cuando la carpeta deja de estar activa o cambia de vínculo.
 - **Lo que recibe el docente.** Se calcula en el momento con `sharedStudyProgress`, desde la carpeta y sólo con prácticas finalizadas. Ver [Progreso y semáforo](../grading/progress.md#semáforo-de-acompañamiento-docente) y la [política de privacidad](../../product/politica-de-privacidad.md).
 

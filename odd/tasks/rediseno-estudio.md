@@ -45,8 +45,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-estudio-aulas-listado.test.mjs
-- **Acceptance:** Parte 11b. Contrato: las aulas de `classrooms[]` del listado suman `subject`, `bannerKey` y `topicCount`. Sólo suma campos.
-- **Scope:** []
+- **Acceptance:** Parte 11b. Contrato: las aulas de `classrooms[]` del listado suman `subject`, `bannerKey` y `topicCount`. Sólo suma campos. La consulta sigue limitada a membresías vigentes y pasa el `PREPARE` contra la base migrada.
+- **Scope:** ["apps/api/src/modules/study/sources/infrastructure/sources.ts", "apps/api/src/modules/study/application/ports.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-aulas-listado.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

@@ -186,6 +186,10 @@ export interface StudyCollection {
     name: string;
     academicYear: number;
     archived?: boolean;
+    /** 11b: materia, portada y cantidad de temas del plan (faltan en respuestas anteriores). */
+    subject?: string;
+    bannerKey?: string;
+    topicCount?: number;
   }[];
   covers: {
     key: string;

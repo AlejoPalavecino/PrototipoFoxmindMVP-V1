@@ -6,7 +6,14 @@ export async function linkedClassrooms(tx: StudyQuery, owner: string) { return t
     name: string;
     academicYear: number;
     archived: boolean;
-}>(`SELECT c.id,c.name,c.academic_year AS "academicYear",c.archived_at IS NOT NULL AS archived FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL ORDER BY c.name,c.id`, owner); }
+    /** 11b: para «Aulas que todavía no estudiás acá». */
+    subject: string;
+    bannerKey: string;
+    topicCount: number;
+}>(`SELECT c.id,c.name,c.academic_year AS "academicYear",c.archived_at IS NOT NULL AS archived,c.subject,c.cover_key AS "bannerKey",
+    (SELECT count(*)::int FROM topics t WHERE t.classroom_id=c.id) AS "topicCount"
+    FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
+    JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL ORDER BY c.name,c.id`, owner); }
 export async function importClassroomPlan(tx: StudyQuery, owner: string, id: string) {
     const [room] = await tx.query<{ revision: bigint }>(`SELECT c.revision FROM classrooms c
         JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
