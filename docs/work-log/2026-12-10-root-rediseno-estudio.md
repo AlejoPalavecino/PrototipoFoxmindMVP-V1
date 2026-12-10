@@ -265,3 +265,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - **Tamaño:** `study-workspace.tsx` baja de 678 a 674 líneas: el envío va en `guardarApunte` y el diálogo de fuentes se compactó.
 - **Pruebas:** `rediseno-estudio-acciones` (7) es nueva. Se actualizaron `rediseno-estudio-coleccion-browser` y la lista de componentes que expande `descendants`.
 
+### Resultados
+
+- `tests/rediseno-estudio-acciones.test.mjs` (7), `frontend-study-workspace-views`, `foxy-study-demand-panels`, `rediseno-foxy-resultado` y `rediseno-estudio-coleccion`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab4ef5c (antes de pasarla sobre los resultados de 11l): 3756 pasan, 0 fallan.
+- `tests/rediseno-estudio-coleccion-browser.test.mjs` sobre c9ef492, con Chromium y los servicios propios: pasa. Comprueba que «Deshacer» devuelve el borrador sin enviar nada y que, al cerrar el aviso, se elimina.
+- `npm run lint:boundaries` pasa. Compilación de la API sin errores. Web `tsc --noEmit` sin errores. Pasa `check-documentation`.
+- **Fallo en el camino:** expandir `AccionesMensaje` en el ayudante `descendants` rompió `rediseno-foxy-resultado`, que lo busca por sus props. Se quitó de la lista.
+- **Límite:** si el aviso se descarta porque llegan más de tres, el `DELETE` sale recién al salir de Mi estudio.
