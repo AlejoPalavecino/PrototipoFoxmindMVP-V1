@@ -10,7 +10,7 @@ Cada pedido descuenta del saldo mensual de IA del docente. Sin saldo, el pedido 
 
 Las propuestas automáticas creadas antes del corte se siguen mostrando y se pueden usar o descartar como hasta ahora.
 
-La sugerencia propone nota y devolución. Preguntas objetivas conservan cálculo determinista. El docente puede revisar, editar, usar o descartar. Usar requiere confirmación y guarda corrección privada; publicar sigue siendo explícito e independiente. Descartar no modifica la corrección actual y no tiene «Deshacer», porque no hay operación inversa.
+La sugerencia propone nota y devolución. En una actividad «con rúbrica», el pedido congela los criterios de la rúbrica, el proveedor los recibe con su nombre, lo que se espera ver y su peso, y la propuesta (`grading-proposal-v2`) trae un nivel por criterio: Logrado, En proceso o Inicial. Usarla guarda esos niveles en la corrección privada como 10, 6,5 y 3. Si la rúbrica cambió desde el pedido, usarla es un conflicto. Las propuestas anteriores (`grading-proposal-v1`) siguen valiendo sin niveles. Preguntas objetivas conservan cálculo determinista. El docente puede revisar, editar, usar o descartar. Usar requiere confirmación y guarda corrección privada; publicar sigue siendo explícito e independiente. Descartar no modifica la corrección actual y no tiene «Deshacer», porque no hay operación inversa.
 
 ## Invariantes verificables
 
@@ -20,6 +20,7 @@ La sugerencia propone nota y devolución. Preguntas objetivas conservan cálculo
 - Un pedido repetido no duplica el trabajo ni el descuento; dos pedidos a la vez sobre la misma entrega se ordenan con el bloqueo de la entrega.
 - Trabajo repetido no duplica propuesta/publicación; resultado incierto no habilita reenviar silenciosamente.
 - Una propuesta queda vigente mientras el aula no cambie de época de corrección ni se archive.
+- Con rúbrica, una propuesta sin un nivel por criterio, con niveles repetidos o con un nivel desconocido se rechaza.
 - Una falla de proveedor/archivo mantiene corrección manual.
 - Aplicar no publica ni notifica resultado al estudiante.
 - Publicar usa la corrección guardada por el docente y la operación académica habitual.

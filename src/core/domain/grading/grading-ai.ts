@@ -3,14 +3,22 @@ export interface GradingAiQuestionSpec { ref: string; maxPoints: string; manual:
 export interface GradingAiSpec {
   type: 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
   questions: GradingAiQuestionSpec[];
+  /** Cantidad de criterios de la rúbrica congelada en el pedido (14b); ausente sin rúbrica. */
+  criteria?: number;
 }
-export interface GradingAiProposal {
-  schemaVersion: 'grading-proposal-v1';
+/** Niveles por criterio (AT-13): Logrado, En proceso e Inicial. */
+export type GradingAiRubricLevel = 'ACHIEVED' | 'IN_PROGRESS' | 'INITIAL';
+export const gradingAiRubricLevelScores: Record<GradingAiRubricLevel, string> = { ACHIEVED: '10', IN_PROGRESS: '6.5', INITIAL: '3' };
+export interface GradingAiRubricMark { criterionIndex: number; level: GradingAiRubricLevel }
+interface ProposalBody {
   overallGrade: string | null;
   overallFeedback: string;
   questions: { ref: string; points: string | null; feedback: string }[];
   warnings: string[];
 }
+/** v1 son las propuestas anteriores al corte 14b; v2 suma un nivel por criterio de la rúbrica. */
+export type GradingAiProposal = (ProposalBody & { schemaVersion: 'grading-proposal-v1' })
+  | (ProposalBody & { schemaVersion: 'grading-proposal-v2'; rubricMarks: GradingAiRubricMark[] });
 
 const invalid = (): never => { throw new Error('INVALID_AI_OUTPUT'); };
 function record(value: unknown, keys: string[]): Record<string, unknown> {
@@ -42,10 +50,27 @@ function validateQuestions(value: unknown, spec: GradingAiSpec): void {
   }
 }
 
+function validateRubricMarks(value: unknown, criteria: number): void {
+  if (!Array.isArray(value) || value.length !== criteria) return invalid();
+  const seen = new Set<number>();
+  for (const item of value) {
+    const mark = record(item, ['criterionIndex', 'level']);
+    const index = mark.criterionIndex;
+    if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= criteria || seen.has(index)
+      || !Object.hasOwn(gradingAiRubricLevelScores, String(mark.level))) return invalid();
+    seen.add(index);
+  }
+}
 /** Validates untrusted provider output without changing deterministic objective scoring. */
 export function validateGradingAiProposal(value: unknown, spec: GradingAiSpec): GradingAiProposal {
-  const proposal = record(value, ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings']);
-  if (proposal.schemaVersion !== 'grading-proposal-v1' || !text(proposal.overallFeedback, 5000)
+  const version = isRecord(value) ? (value as Record<string, unknown>).schemaVersion : undefined;
+  const v2 = version === 'grading-proposal-v2';
+  const proposal = record(value, ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings', ...(v2 ? ['rubricMarks'] : [])]);
+  const criteria = spec?.criteria ?? 0;
+  if (!Number.isInteger(criteria) || criteria < 0 || criteria > 12) return invalid();
+  // Una entrega con rúbrica exige un nivel por criterio; v1 sólo vale sin rúbrica.
+  if (v2) validateRubricMarks(proposal.rubricMarks, criteria); else if (criteria > 0) return invalid();
+  if (!['grading-proposal-v1', 'grading-proposal-v2'].includes(String(proposal.schemaVersion)) || !text(proposal.overallFeedback, 5000)
     || !Array.isArray(proposal.warnings) || proposal.warnings.length > 20
     || !proposal.warnings.every(warning => text(warning, 1000) && warning.trim().length > 0)) return invalid();
   if (!spec || !Array.isArray(spec.questions) || !['ASSIGNMENT', 'QUESTIONNAIRE', 'EVALUATION'].includes(spec.type)) return invalid();
@@ -54,4 +79,10 @@ export function validateGradingAiProposal(value: unknown, spec: GradingAiSpec): 
   } else if (proposal.overallGrade !== null) return invalid();
   validateQuestions(proposal.questions, spec);
   return value as GradingAiProposal;
+}
+/** Pasa los niveles propuestos a `rubricMarks` de la corrección privada (10, 6,5 y 3). */
+export function proposalRubricMarks(proposal: GradingAiProposal): { criterionIndex: number; score: string }[] {
+  if (proposal.schemaVersion !== 'grading-proposal-v2') return [];
+  return [...proposal.rubricMarks].sort((a, b) => a.criterionIndex - b.criterionIndex)
+    .map(mark => ({ criterionIndex: mark.criterionIndex, score: gradingAiRubricLevelScores[mark.level] }));
 }

@@ -1241,6 +1241,7 @@ model GradingAiJob {
   snapshot_hash String?
   proposal Json?
   request_id String? @db.Uuid
+  criteria_snapshot Json?
   apply_request_id String? @db.Uuid
   apply_input_hash String?
   state String @default("QUEUED")

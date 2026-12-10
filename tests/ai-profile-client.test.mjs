@@ -172,7 +172,7 @@ test('ticket map bounds old counts and native unbound count fails closed', async
 });
 
 const versions = { curriculum: ['study-plan-v1', 'study-plan-v1'], activities: ['activity-proposal-v1', 'activity-proposal-v1'],
-  analysis: ['student-report-v1', 'student-report-v1'], grading: ['grading-proposal-v1', 'grading-proposal-v1'], foxy: ['foxy-chat-v2', 'foxy-answer-v1'] };
+  analysis: ['student-report-v1', 'student-report-v1'], grading: ['grading-proposal-v2', 'grading-proposal-v1'], foxy: ['foxy-chat-v2', 'foxy-answer-v1'] };
 function adapterFixture(task, config) {
   const signal = new AbortController().signal;
   if (task === 'curriculum') return { create: () => createGeminiExtractionAdapter(config), count: 'countStudyPlanTokens', generate: 'extractStudyPlan',
@@ -188,7 +188,7 @@ function adapterFixture(task, config) {
     input: { signal, evidence: { activities: [] } }, json: { overview: 'Synthetic', strengths: [], supportNeeds: [], recommendations: [], limitations: [] } };
   if (task === 'grading') return { create: () => new GeminiGradingAiProvider(getAiTextClient(config, task), config), count: 'countGradingAiTokens', generate: 'generateGradingAi',
     input: { signal, evidence: { type: 'ASSIGNMENT', instructions: 'Explain', rubric: 'Compare', questions: [], answers: [], files: [] } },
-    json: { schemaVersion: 'grading-proposal-v1', overallGrade: '7', overallFeedback: 'Synthetic', questions: [], warnings: [] } };
+    json: { schemaVersion: 'grading-proposal-v2', overallGrade: '7', overallFeedback: 'Synthetic', questions: [], warnings: [], rubricMarks: [] } };
   return { create: () => createGeminiFoxyTextAdapter(config), count: 'countTokens', generate: 'generate',
     input: { signal, mode: 'GENERAL', purpose: 'CHAT', message: 'Synthetic', curriculum: null, sources: [], documents: [], warnings: [] },
     json: { schemaVersion: 'foxy-text-response-v1', status: 'READY', title: 'Synthetic', markdown: 'Public text', references: [], warnings: [], missingInformation: [] } };
@@ -230,7 +230,7 @@ for (const provider of ['gemini', 'anthropic']) {
 for (const [count, size] of [[7, 4], [2, 10_000_001]]) {
   test(`grading bridge preserves ${count} inline PDFs of ${size} bytes without reducing existing limits`, async t => {
     const config = configuration('gemini');
-    Object.assign(config.executionProfile, { task: 'grading', promptVersion: 'grading-proposal-v1', responseVersion: 'grading-proposal-v1',
+    Object.assign(config.executionProfile, { task: 'grading', promptVersion: 'grading-proposal-v2', responseVersion: 'grading-proposal-v1',
       maxDocumentBytes: 400_000_000, deadlineMs: 10000 });
     config.deadlineMs = 10000;
     const f = adapterFixture('grading', config);

@@ -17,10 +17,12 @@ job(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['job']>>[n
 jobByRequest(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['jobByRequest']>>[number]>(`SELECT * FROM grading_ai_jobs
     WHERE owner_id=$1::uuid AND request_id=$2::uuid FOR UPDATE`, input.ownerId, input.requestId)},
 async hasMonthlyBudget(tx, ownerId){const quota = await readAiMonthlyBudget(tx, ownerId); return !!quota && quota.remainingMicrousd > 0;},
-// AU-1: el docente pide la propuesta. El trabajo nace con la rúbrica y el epoch vigentes del aula, como el automático.
+// AU-1: el docente pide la propuesta. El trabajo nace con la rúbrica y el epoch vigentes del aula, como el automático;
+// 14b: congela además la rúbrica por criterios de una actividad «con rúbrica».
 request(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['request']>>[number]>(`INSERT INTO grading_ai_jobs
-    (id,classroom_id,activity_id,attempt_id,owner_id,origin,request_id,rubric_snapshot,epoch,execution_profile)
-    SELECT gen_random_uuid(),c.id,a.id,t.id,$4::uuid,'MANUAL',$5::uuid,a.ai_grading_rubric,c.ai_grading_epoch,
+    (id,classroom_id,activity_id,attempt_id,owner_id,origin,request_id,rubric_snapshot,criteria_snapshot,epoch,execution_profile)
+    SELECT gen_random_uuid(),c.id,a.id,t.id,$4::uuid,'MANUAL',$5::uuid,a.ai_grading_rubric,
+      CASE WHEN a.grading_mode='RUBRIC' AND jsonb_array_length(a.evaluation_rubric)>0 THEN a.evaluation_rubric END,c.ai_grading_epoch,
       (SELECT active_profiles->'grading' FROM ai_execution_policy WHERE singleton)
     FROM classrooms c JOIN activities a ON a.classroom_id=c.id JOIN attempts t ON t.activity_id=a.id
     WHERE c.id=$1::uuid AND a.id=$2::uuid AND t.id=$3::uuid RETURNING *`, input.classroomId, input.activityId, input.attemptId,

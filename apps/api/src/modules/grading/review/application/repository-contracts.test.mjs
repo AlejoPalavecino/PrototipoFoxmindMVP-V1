@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import { loadTsModule } from '../../../../../../../tests/helpers/load-ts-module.mjs';
 const contracts = [
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/assistance/application/grading-ai/service.ts","repoFile":"apps/api/src/modules/grading/assistance/infrastructure/grading-ai/service-repository.ts","repoName":"GradingAiRepository","exportName":"repository","sqlHash":"bff7ac63a8062d9a0bd355aff1f11f25274e7094d59e100336447a1436636b29"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/assistance/application/grading-ai/service.ts","repoFile":"apps/api/src/modules/grading/assistance/infrastructure/grading-ai/service-repository.ts","repoName":"GradingAiRepository","exportName":"repository","sqlHash":"6b58e8bdd2f893996c6e0929068be80a939a3323af63cf0f21a8e7babf19d2a6"}, methods: [
   {"method":"job","fields":[{"name":"classroomId","type":"string"},{"name":"attemptId","type":"string"},{"name":"jobId","type":"string | null"}],"write":false},
   {"method":"apply","fields":[{"name":"jobId","type":"string"},{"name":"requestId","type":"string"},{"name":"inputHash","type":"string"}],"write":false},
   {"method":"discard","fields":[{"name":"jobId","type":"string"},{"name":"requestId","type":"string"},{"name":"inputHash","type":"string"}],"write":false},

@@ -10,6 +10,8 @@ type Config = Pick<AiConfiguration, 'model' | 'maxInputTokens' | 'maxOutputToken
 export interface GradingAiEvidence {
   type: 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
   instructions: string; rubric: string;
+  /** Criterios de la rúbrica (14b), sólo en actividades «con rúbrica». */
+  criteria?: { index: number; name: string; description: string; weight: number }[];
   practicalResponse?:string;
   questions: { ref: string; type: 'DEVELOPMENT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE'; manual: boolean; prompt: string; points: string; options: { ref: string; text: string; correct: boolean }[] }[];
   answers: { ref: string; text: string; selectedOptionRefs: string[] }[];
@@ -27,13 +29,19 @@ const instruction = 'Revisa la entrega con la consigna, los puntos y la rúbrica
   + 'points debe ser una cadena decimal entre 0 y el máximo de puntos, con hasta dos decimales. '
   + 'Para preguntas objetivas o sin corrección manual, points debe ser null; el sistema calcula sus puntos. '
   + 'Si falta evidencia para una pregunta manual, abstenete y usá null en points con una advertencia; '
-  + 'el sistema rechazará una propuesta incompleta sin publicar ni inventar calificaciones.';
+  + 'el sistema rechazará una propuesta incompleta sin publicar ni inventar calificaciones. '
+  + 'Si la evidencia trae criteria, compará la entrega con cada criterio (nombre, lo que se espera ver y peso) e incluí en rubricMarks '
+  + 'una entrada por criterio con su criterionIndex (el index del criterio) y level: ACHIEVED si se ve logrado, '
+  + 'IN_PROGRESS si está en proceso o INITIAL si está en un nivel inicial. Sin criteria, rubricMarks es una lista vacía.';
 const question = { type: 'object', additionalProperties: false, required: ['ref', 'points', 'feedback'], properties: {
   ref: { type: 'string' }, points: { anyOf: [{ type: 'string' }, { type: 'null' }] }, feedback: { type: 'string' },
 } };
+const rubricMark = { type: 'object', additionalProperties: false, required: ['criterionIndex', 'level'], properties: {
+  criterionIndex: { type: 'integer' }, level: { type: 'string', enum: ['ACHIEVED', 'IN_PROGRESS', 'INITIAL'] },
+} };
 const schema = { type: 'object', additionalProperties: false,
-  required: ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings'], properties: {
-    schemaVersion: { type: 'string', enum: ['grading-proposal-v1'] },
+  required: ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings', 'rubricMarks'], properties: {
+    schemaVersion: { type: 'string', enum: ['grading-proposal-v2'] }, rubricMarks: { type: 'array', items: rubricMark },
     overallGrade: { anyOf: [{ type: 'string' }, { type: 'null' }] }, overallFeedback: { type: 'string' },
     questions: { type: 'array', items: question }, warnings: { type: 'array', items: { type: 'string' } },
   } };
@@ -47,11 +55,25 @@ function exact(value: unknown, keys: string[]): Record<string, unknown> {
 function boundedText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length <= max;
 }
-function validateEvidence(input: unknown): GradingAiEvidence {
+function validateCriteria(value: unknown): void {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 12) return fail();
+  value.forEach((item, position) => {
+    const criterion = exact(item, ['index', 'name', 'description', 'weight']);
+    if (criterion.index !== position || !boundedText(criterion.name, 120) || !boundedText(criterion.description, 1000)
+      || !Number.isInteger(criterion.weight) || Number(criterion.weight) < 1 || Number(criterion.weight) > 100) return fail();
+  });
+}
+/** Claves cerradas de la evidencia; la respuesta escrita y los criterios (14b) son opcionales. */
+function evidenceRow(input: unknown): Record<string, unknown> {
   const keys=['type', 'instructions', 'rubric', 'questions', 'answers', 'files'];
-  const hasResponse=!!input&&typeof input==='object'&&Object.hasOwn(input,'practicalResponse');
-  const row = exact(input,hasResponse?[...keys,'practicalResponse']:keys);
-  if(hasResponse&&(row.type!=='ASSIGNMENT'||typeof row.practicalResponse!=='string'||[...row.practicalResponse].length>5000))return fail();
+  const optional=['practicalResponse','criteria'].filter(key=>!!input&&typeof input==='object'&&Object.hasOwn(input,key));
+  const row = exact(input,[...keys,...optional]);
+  if (optional.includes('criteria')) validateCriteria(row.criteria);
+  if(optional.includes('practicalResponse')&&(row.type!=='ASSIGNMENT'||typeof row.practicalResponse!=='string'||[...row.practicalResponse].length>5000))return fail();
+  return row;
+}
+function validateEvidence(input: unknown): GradingAiEvidence {
+  const row = evidenceRow(input);
   if (!['ASSIGNMENT', 'QUESTIONNAIRE', 'EVALUATION'].includes(String(row.type)) || !boundedText(row.instructions, 20000)
     || !boundedText(row.rubric, 5000) || !Array.isArray(row.questions) || row.questions.length > 500
     || !Array.isArray(row.answers) || row.answers.length > 500 || !Array.isArray(row.files) || row.files.length > 20) return fail();
@@ -95,8 +117,9 @@ function messages(input: Input): AiTextRequest['messages'] {
  return [{ role: 'user', parts }];
 }
 function closedOutput(value: unknown): void {
-  const row = exact(value, ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings']);
-  if (row.schemaVersion !== 'grading-proposal-v1' || !(typeof row.overallGrade === 'string' || row.overallGrade === null)
+  const row = exact(value, ['schemaVersion', 'overallGrade', 'overallFeedback', 'questions', 'warnings', 'rubricMarks']);
+  if (row.schemaVersion !== 'grading-proposal-v2' || !Array.isArray(row.rubricMarks) || row.rubricMarks.length > 12
+    || !(typeof row.overallGrade === 'string' || row.overallGrade === null)
     || !boundedText(row.overallFeedback, 5000) || !Array.isArray(row.questions) || row.questions.length > 500
     || !Array.isArray(row.warnings) || row.warnings.length > 20 || !row.warnings.every(x => boundedText(x, 1000))) return fail();
   for (const item of row.questions) {

@@ -584,6 +584,7 @@
     "tests/rediseno-aulas-para-reforzar-database.test.mjs",
     "tests/rediseno-actividades-correccion-database.test.mjs",
     "tests/rediseno-actividades-sin-nota-database.test.mjs",
+    "tests/rediseno-correccion-ia-criterios-database.test.mjs",
     "tests/local-api-build.test.mjs",
     "tests/local-app-environment.test.mjs",
     "tests/login-inicio-integration.test.mjs",

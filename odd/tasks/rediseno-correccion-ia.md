@@ -62,14 +62,14 @@ La propuesta por criterio extiende `src/core/domain/grading/grading-ai.ts` y la 
 - **Blocker:** none
 
 ### TASK-002 — Propuesta por criterio
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
-- **Verification:** tests/rediseno-correccion-ia.test.mjs
+- **Verification:** tests/rediseno-correccion-ia.test.mjs, tests/rediseno-correccion-ia-criterios-database.test.mjs
 - **Acceptance:** parte 14b. La rúbrica llega al proveedor y usar la propuesta guarda los niveles.
-- **Scope:** ["src/core/domain/grading/", "apps/api/src/modules/grading/assistance/", "tests/"]
-- **Evidence:** pending
+- **Scope:** ["src/core/domain/grading/", "apps/api/src/modules/grading/assistance/", "apps/api/src/platform/ai/execution-snapshot.ts", "apps/api/src/platform/database/rows.generated.ts", "prisma/", "odd/tasks/grading-ai-issue-2.md", "docs/engineering/ai/grading-assistance.md", "docs/engineering/data-model.md", "docs/foxmind-v1-functional-spec.md", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "tests/"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport; grading-ai database tests","result":"fast 3621/0, pure 1188/0, transport 153/0, grading-ai and criteria database tests passed","candidate":"sha256:482f589cc23e1d1c347cc579fc328547330eff8c10a5d106a2f538337411d2f3"}
 - **Blocker:** none
 
 ### TASK-003 — «Corregir con Foxy» en la mesa de corrección

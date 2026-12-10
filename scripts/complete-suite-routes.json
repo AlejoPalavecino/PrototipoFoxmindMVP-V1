@@ -741,6 +741,7 @@
       "tests/rediseno-aulas-para-reforzar-database.test.mjs",
       "tests/rediseno-actividades-correccion-database.test.mjs",
       "tests/rediseno-actividades-sin-nota-database.test.mjs",
+      "tests/rediseno-correccion-ia-criterios-database.test.mjs",
       "tests/p5-codes-invitation-batches.test.mjs",
       "tests/p5-delivery.test.mjs",
       "tests/p5-drafts.test.mjs",

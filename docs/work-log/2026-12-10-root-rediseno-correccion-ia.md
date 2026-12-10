@@ -59,3 +59,30 @@
 - **CI del #141:**
   - Falló `foreign-key-indexes-database`: el índice único `(owner_id, request_id)` empieza por `owner_id` y ya cubre esa clave foránea, así que `grading_ai_jobs(owner_id)` sale de la lista revisada de claves sin índice (ahora 55). La prueba pasó en la rama de la 14a.
   - `p32-mail-capture` falló con `spawnSync docker ETIMEDOUT`, en la captura de correo, que este corte no toca. Se vuelve a correr con este push.
+
+## 14b · Un nivel por criterio
+
+- **Rama:** `claude/rediseno-correccion-ia-criterios`, pull request contra `claude/rediseno-correccion-ia-pedido` (#141).
+- **Congelar la rúbrica:** el pedido copia `activities.evaluation_rubric` en la columna nueva `grading_ai_jobs.criteria_snapshot` cuando la actividad es «con rúbrica» y la rúbrica tiene criterios, igual que ya copiaba `rubric_snapshot`. La migración aditiva es `202612100015_grading_ai_criteria`, y se regeneró `rows.generated.ts`.
+- **Instantánea y proveedor:**
+  - la evidencia lleva `criteria` (índice, nombre, lo que se espera ver y peso) y la especificación lleva cuántos son;
+  - la respuesta pedida es `grading-proposal-v2`, con `rubricMarks`: un `{criterionIndex, level}` por criterio, con `ACHIEVED`, `IN_PROGRESS` o `INITIAL`;
+  - el prompt pasa a `grading-proposal-v2` y `grading-proposal-v1` queda como prompt histórico. La versión de respuesta del perfil no cambia, así que los trabajos ya en cola siguen siendo válidos.
+- **Compatibilidad:** sin criterios congelados, la evidencia y la especificación no llevan la clave nueva, y la huella de `snapshot-sql` los suma sólo si existen. Por eso una propuesta anterior conserva su huella y se puede seguir usando. `grading-proposal-v1` vale sólo sin rúbrica.
+- **Usar la propuesta:** los niveles se guardan en `rubricMarks` como 10, 6,5 y 3 (AT-13), y la nota sugerida se calcula con la regla de siempre. Si la rúbrica de la corrección ya no es la congelada, la respuesta es `CONFLICT` y no se guarda nada.
+- **Pruebas:**
+  - 5 casos nuevos en `tests/rediseno-correccion-ia.test.mjs`: dominio, instantánea, proveedor y usar la propuesta;
+  - `tests/rediseno-correccion-ia-criterios-database.test.mjs` es nueva. Con base propia e IA sintética comprueba que:
+    - el pedido congela la rúbrica y el proveedor la recibe;
+    - usar la propuesta guarda 10 y 6,5 con una nota sugerida de 8,60, sin publicar;
+    - una propuesta sin un nivel por criterio se rechaza, igual que una v1;
+    - con nota no hay criterios.
+  - `tests/p8-grading-helpers.mjs` acepta datos extra al guardar la actividad.
+  - Las respuestas sintéticas del proveedor pasan a v2.
+  - Las dos huellas del SQL revisado suman la columna congelada.
+  - `validateEvidence` superó su línea base de complejidad (56 contra 52); se separó `evidenceRow`, sin subir la línea base.
+- **Verificación (local, 2026-12-10):**
+  - `tsc` de la API y de la web, eslint, `lint:boundaries` y `docs:check`: en verde.
+  - Pruebas de corrección con IA sobre PostgreSQL propio, con `foreign-key-indexes`, `row-types` y `partial-unique-indexes`: en verde.
+  - Suite rápida: 3621/0. CI `pure`: 1188/0. CI `transport`: 153/0.
+- **Límites:** no se probó con un proveedor real. La web todavía no muestra los niveles propuestos; llegan con la tarjeta de la 14c. La migración llega al entorno local sólo con `local:up`.

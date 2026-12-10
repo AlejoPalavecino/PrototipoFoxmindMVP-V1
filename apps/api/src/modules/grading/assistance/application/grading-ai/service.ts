@@ -1,5 +1,6 @@
 
-import { validateGradingAiProposal, type GradingAiProposal } from '../../../../../../../../src/core/domain/grading/grading-ai.ts';
+import { proposalRubricMarks, validateGradingAiProposal, type GradingAiProposal } from '../../../../../../../../src/core/domain/grading/grading-ai.ts';
+import type { EvaluationRubric } from '../../../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { AcademicFeatureContext } from '../../../../classrooms/public.ts';
 import type { GradingService } from '../../../review/public.ts';
 
@@ -35,6 +36,13 @@ function parseRequest(input: unknown) {
   return { requestId: body.requestId, revision: revision(body.revision) };
 }
 
+function sameRubric(frozen: EvaluationRubric | null, current: unknown): boolean {
+  if (!frozen?.length || !Array.isArray(current) || current.length !== frozen.length) return false;
+  return frozen.every((criterion, index) => {
+    const other = current[index] as Partial<EvaluationRubric[number]> | null;
+    return !!other && other.name === criterion.name && other.description === criterion.description && other.weight === criterion.weight;
+  });
+}
 export class GradingAiService {
   private readonly run: AcademicFeatureContext['run'];
   private readonly gradingContext: GradingService['gradingContext'];
@@ -103,9 +111,14 @@ export class GradingAiService {
       catch { return fail('CONFLICT'); }
       let proposal: GradingAiProposal;
       try { proposal = validateGradingAiProposal(body.proposal, snapshot.spec); } catch { return fail('INVALID_INPUT'); }
+      // 14b: los niveles se guardan sólo si la rúbrica congelada en el pedido es la que va a usar la corrección.
+      const marks = proposalRubricMarks(proposal);
+      if (marks.length && !sameRubric(snapshot.criteria ?? null, context.grade?.rubric_snapshot ?? context.activity.evaluation_rubric ?? null))
+        return fail('CONFLICT');
       const fields = privateGradingInput({ revision: body.revision, overallGrade: proposal.overallGrade,
         overallFeedback: proposal.overallFeedback, questions: proposal.questions.map(q => ({
-          questionId: snapshot.references.questions[q.ref], points: q.points, feedback: q.feedback })) });
+          questionId: snapshot.references.questions[q.ref], points: q.points, feedback: q.feedback })),
+        ...(marks.length ? { rubricMarks: marks } : {}) });
       await this.savePrivateGrading(tx, actor, classroomId, context, fields);
       const updated = await this.repository.apply(tx, { jobId: job.id, requestId: body.requestId, inputHash: hash });
       if (updated.length !== 1) return fail('CONFLICT');
@@ -133,7 +146,7 @@ export class GradingAiService {
 
 export interface GradingAiRepository {
  bodyHash(body: unknown): string;
- currentSnapshot(tx: Transaction, job: {id:string;ownerId:string;classroomId:string;activityId:string;attemptId:string;leaseNonce:string}, texts: Record<string,string>, listOnly:boolean, fenceOnly:boolean): Promise<{fingerprint?:string;snapshot?:{spec:GradingAiSpec;references:{questions:Record<string,string>}} | null}>;
+ currentSnapshot(tx: Transaction, job: {id:string;ownerId:string;classroomId:string;activityId:string;attemptId:string;leaseNonce:string}, texts: Record<string,string>, listOnly:boolean, fenceOnly:boolean): Promise<{fingerprint?:string;snapshot?:{spec:GradingAiSpec;references:{questions:Record<string,string>};criteria?:EvaluationRubric|null} | null}>;
 job(tx: Transaction, input: { classroomId: string; attemptId: string; jobId: string | null }):Promise<(Job)[]>;
 apply(tx: Transaction, input: { jobId: string; requestId: string; inputHash: string }):Promise<({ id: string })[]>;
 discard(tx: Transaction, input: { jobId: string; requestId: string; inputHash: string }):Promise<({ id: string })[]>;

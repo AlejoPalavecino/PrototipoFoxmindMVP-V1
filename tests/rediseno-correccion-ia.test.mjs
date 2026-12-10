@@ -116,3 +116,99 @@ test('la cola y el runtime ya no dependen del interruptor del aula', () => {
     'apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts'])
     assert.doesNotMatch(readFileSync(file, 'utf8'), /ai_grading_enabled/u, file);
 });
+
+// Corte 14b (D-C1, AT-13): un nivel por criterio de la rúbrica.
+import { proposalRubricMarks, validateGradingAiProposal } from '../src/core/domain/grading/grading-ai.ts';
+import { createGradingAiSnapshot } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/snapshot.ts';
+const body = { overallGrade: '8.00', overallFeedback: 'Bien', questions: [], warnings: [] };
+const assignment = criteria => ({ type: 'ASSIGNMENT', questions: [], ...(criteria ? { criteria } : {}) });
+
+test('14b: con rúbrica la propuesta trae un nivel por criterio, sin repetir ni faltar', () => {
+  const marks = [{ criterionIndex: 1, level: 'INITIAL' }, { criterionIndex: 0, level: 'ACHIEVED' }];
+  const proposal = validateGradingAiProposal({ schemaVersion: 'grading-proposal-v2', ...body, rubricMarks: marks }, assignment(2));
+  assert.deepEqual(proposalRubricMarks(proposal), [{ criterionIndex: 0, score: '10' }, { criterionIndex: 1, score: '3' }]);
+  for (const rubricMarks of [marks.slice(0, 1), [...marks, { criterionIndex: 2, level: 'ACHIEVED' }], [marks[0], { ...marks[0] }],
+    [{ criterionIndex: 0, level: 'LOGRADO' }, marks[0]], [{ criterionIndex: 0.5, level: 'ACHIEVED' }, marks[0]],
+    [{ criterionIndex: 0, level: 'ACHIEVED', extra: 1 }, marks[0]]])
+    assert.throws(() => validateGradingAiProposal({ schemaVersion: 'grading-proposal-v2', ...body, rubricMarks }, assignment(2)), /INVALID_AI_OUTPUT/);
+  assert.throws(() => validateGradingAiProposal({ schemaVersion: 'grading-proposal-v1', ...body }, assignment(2)), /INVALID_AI_OUTPUT/);
+  assert.throws(() => validateGradingAiProposal({ schemaVersion: 'grading-proposal-v2', ...body }, assignment(2)), /INVALID_AI_OUTPUT/);
+});
+
+test('14b: sin rúbrica vale v2 sin niveles y las propuestas v1 anteriores siguen valiendo', () => {
+  assert.deepEqual(proposalRubricMarks(validateGradingAiProposal({ schemaVersion: 'grading-proposal-v2', ...body, rubricMarks: [] }, assignment())), []);
+  assert.deepEqual(proposalRubricMarks(validateGradingAiProposal({ schemaVersion: 'grading-proposal-v1', ...body }, assignment())), []);
+  assert.throws(() => validateGradingAiProposal({ schemaVersion: 'grading-proposal-v2', ...body,
+    rubricMarks: [{ criterionIndex: 0, level: 'ACHIEVED' }] }, assignment()), /INVALID_AI_OUTPUT/);
+  assert.throws(() => validateGradingAiProposal({ schemaVersion: 'grading-proposal-v1', ...body, rubricMarks: [] }, assignment()), /INVALID_AI_OUTPUT/);
+});
+
+const snapshotInput = criteria => ({ epoch: '0', rubricSnapshot: 'Justificar', ...(criteria === undefined ? {} : { criteria }),
+  activity: { id: activity, type: 'ASSIGNMENT', title: 'TP', instructions: 'Consigna', questions: [] },
+  attempt: { id: attempt, attachments: [], practicalResponse: 'Respuesta' }, instructionFiles: [], grade: null });
+
+test('14b: la instantánea lleva los criterios sólo si el pedido los congeló, y sin ellos su huella no cambia', () => {
+  const rubric = [{ name: 'Argumento', description: 'Justifica', weight: 60 }, { name: 'Fuentes', description: 'Cita', weight: 40 }];
+  const withCriteria = createGradingAiSnapshot(snapshotInput(rubric));
+  assert.deepEqual(withCriteria.evidence.criteria, rubric.map((criterion, index) => ({ index, ...criterion })));
+  assert.equal(withCriteria.spec.criteria, 2); assert.deepEqual(withCriteria.criteria, rubric);
+  const before = createGradingAiSnapshot(snapshotInput(undefined));
+  for (const empty of [null, []]) {
+    const snapshot = createGradingAiSnapshot(snapshotInput(empty));
+    assert.equal(snapshot.hash, before.hash); assert.equal(Object.hasOwn(snapshot.evidence, 'criteria'), false);
+    assert.equal(Object.hasOwn(snapshot.spec, 'criteria'), false); assert.equal(snapshot.criteria, null);
+  }
+  assert.notEqual(withCriteria.hash, before.hash);
+});
+
+test('14b: el proveedor pide rubricMarks con los tres niveles y rechaza criterios mal formados', async () => {
+  const { GeminiGradingAiProvider } = await import('../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts');
+  const calls = [], output = { schemaVersion: 'grading-proposal-v2', ...body, rubricMarks: [{ criterionIndex: 0, level: 'IN_PROGRESS' }] };
+  const client = { models: {
+    countTokens: async params => { calls.push(['count', params]); return { totalTokens: 30 }; },
+    generateContent: async params => { calls.push(['generate', params]); return { text: JSON.stringify(output), candidates: [{ finishReason: 'STOP' }],
+      usageMetadata: { promptTokenCount: 30, candidatesTokenCount: 20 } }; } } };
+  const provider = new GeminiGradingAiProvider(client, { model: 'gemini-synthetic', maxInputTokens: 1000, maxOutputTokens: 500, deadlineMs: 1000 });
+  const evidence = { type: 'ASSIGNMENT', instructions: 'Consigna', rubric: '', criteria: [{ index: 0, name: 'Argumento', description: 'Justifica', weight: 100 }],
+    questions: [], answers: [], files: [] };
+  const request = { evidence, signal: new AbortController().signal };
+  await provider.countGradingAiTokens(request);
+  assert.deepEqual((await provider.generateGradingAi(request)).json, output);
+  const config = calls.at(-1)[1].config;
+  assert.deepEqual(config.responseJsonSchema.properties.schemaVersion.enum, ['grading-proposal-v2']);
+  assert.ok(config.responseJsonSchema.required.includes('rubricMarks'));
+  assert.deepEqual(config.responseJsonSchema.properties.rubricMarks.items.properties.level.enum, ['ACHIEVED', 'IN_PROGRESS', 'INITIAL']);
+  assert.match(config.systemInstruction, /rubricMarks/u);
+  assert.ok(JSON.stringify(calls.at(-1)[1].contents).includes('Argumento'));
+  for (const criteria of [[], [{ index: 1, name: 'x', description: '', weight: 100 }], [{ index: 0, name: 'x', description: '', weight: 0 }],
+    [{ index: 0, name: 'x', description: '', weight: 100, studentId: 'privado' }]])
+    await assert.rejects(provider.countGradingAiTokens({ ...request, evidence: { ...evidence, criteria } }));
+});
+
+function applyFake({ frozen, current }) {
+  const saved = [];
+  const job = { id: '77777777-7777-4777-8777-777777777777', owner_id: teacher, classroom_id: room, activity_id: activity, attempt_id: attempt,
+    epoch: 0n, state: 'READY', snapshot_hash: 'a'.repeat(64), proposal: null, error_code: null, apply_request_id: null, apply_input_hash: null };
+  const context = { room: { revision: 2n, ai_grading_epoch: 0n, archived_at: null }, grade: null,
+    activity: { id: activity, grading_mode: 'RUBRIC', evaluation_rubric: current } };
+  const service = new GradingAiService({ ports: { gradingAiAvailable: true }, run: async (_r, _w, cb) => cb({}, { id: teacher }) },
+    { gradingContext: async () => context, savePrivateGrading: async (_tx, _actor, _room, _context, fields) => { saved.push(fields); } },
+    { bodyHash: () => 'hash', job: async () => [job], apply: async () => [{ id: job.id }], discard: async () => [],
+      currentSnapshot: async () => ({ fingerprint: 'a'.repeat(64), snapshot: { spec: { type: 'ASSIGNMENT', questions: [], criteria: frozen.length },
+        references: { questions: {} }, criteria: frozen } }),
+      jobByRequest: async () => [], hasMonthlyBudget: async () => true, request: async () => [] });
+  const proposal = { schemaVersion: 'grading-proposal-v2', ...body,
+    rubricMarks: frozen.map((_criterion, criterionIndex) => ({ criterionIndex, level: criterionIndex ? 'INITIAL' : 'ACHIEVED' })) };
+  return { saved, apply: () => service.applyGradingAi({}, room, attempt, job.id,
+    { requestId: crypto.randomUUID(), revision: '2', snapshotHash: 'a'.repeat(64), proposal }) };
+}
+
+test('14b: usar la propuesta guarda los niveles como rubricMarks, y una rúbrica cambiada es un conflicto', async () => {
+  const rubric = [{ name: 'Argumento', description: 'Justifica', weight: 60 }, { name: 'Fuentes', description: 'Cita', weight: 40 }];
+  const same = applyFake({ frozen: rubric, current: rubric.map(criterion => ({ ...criterion })) });
+  assert.deepEqual(await same.apply(), { applied: true });
+  assert.deepEqual(same.saved[0].rubricMarks, [{ criterionIndex: 0, score: '10' }, { criterionIndex: 1, score: '3' }]);
+  assert.equal(same.saved[0].overallGrade, '8.00');
+  const changed = applyFake({ frozen: rubric, current: [{ ...rubric[0], weight: 50 }, { ...rubric[1], weight: 50 }] });
+  await assert.rejects(changed.apply(), /CONFLICT/); assert.equal(changed.saved.length, 0);
+});
