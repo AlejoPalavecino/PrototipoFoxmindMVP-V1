@@ -32,5 +32,5 @@
 .notification-types {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;}
 .notification-types button {min-height:27px;padding:3px 9px;border:1px solid #e5e7f2;border-radius:99px;background:white;color:#595f77;font-size:10.5px;}
 .notification-types button[aria-pressed=true] {background:#eeedf9;border-color:#d3cde9;color:#574774;}
-.fm3d-theme .entry-notifications .p6-notifications>li {border:0;border-bottom:1px solid #e9ebf3;border-radius:3px;padding:12px 2px;background:white;box-shadow:none;}
+
 @media(max-width:600px){.fm3d-theme .fm-brujula-inbox {padding:12px;}.fm-brujula-work-list {width:calc(100vw - 20px);}}

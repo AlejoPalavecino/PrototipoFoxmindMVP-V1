@@ -1,11 +1,5 @@
 /* Approved iter17 geometry and type, scoped to account and notification surfaces. */
-body .nt-page .nt-intro h1 { font-weight: 850; }
-body .nt-page .nt-reading-filters button { font-weight: 800; }
-body .nt-page .nt-kind-filters button { min-height: 37px; padding: 7px 11px; font-size: 12px; }
-body .nt-page .nt-row h3 { font-weight: 850; }
-body .nt-page .nt-row.read h3 { font-weight: 750; }
-body .nt-page .nt-button { font-weight: 800; }
-body .nt-page .nt-empty h2 { font-weight: 800; }
+
 body .profile-main { width: 100%; max-width: 1104px; margin-inline: auto; }
 body .profile-main .profile-account { padding: 0; border: 0; background: transparent; box-shadow: none; }
 body .profile-main .breadcrumbs, body .profile-main .br-account-eyebrow { display: none; }
@@ -45,18 +39,7 @@ body .profile-main .password-section h2, body .profile-main .br-account-session 
   #foxmind-product .parity-account .pf-display-name { font-size: 22px; }
 }
 
-/* Final notification controls: stable hook wins over the legacy button scale. */
-#foxmind-product .parity-notifications .nt-reading-filters button { font-size: 14px; font-weight: 800; line-height: 1.5; }
-#foxmind-product .parity-notifications .nt-button { font-weight: 800; }
-#foxmind-product .parity-notifications .nt-kind-filters button { min-width: 0; min-height: 37px; padding: 7px 11px; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
-#foxmind-product .parity-notifications .nt-kind-filters button svg { width: 16px; height: 16px; flex: 0 0 16px; }
 #foxmind-product .fm-navbar-private .nt-nav-link { border-radius: 12px; }
-@media (max-width: 760px) {
-  #foxmind-product .parity-notifications .nt-kind-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #foxmind-product .parity-notifications .nt-kind-filters button { min-height: 39px; padding: 7px 9px; font-size: 11px; }
-  #foxmind-product .parity-notifications .nt-toolbar > .nt-button { min-height: 36px; font-size: 12px; padding: 6px 3px; }
-  #foxmind-product .parity-notifications .nt-row-actions > .nt-button { font-size: 12px; }
-}
 
 /* Center the 1040px account surface in the shell's available content track. */
 @media (min-width: 1001px) {

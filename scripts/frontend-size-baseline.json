@@ -203,9 +203,6 @@
     "apps/web/src/features/materials/reader/MaterialReader.tsx": {
       "lineLength": 218
     },
-    "apps/web/src/features/notifications/inbox/NotificationCenter.tsx": {
-      "lineLength": 218
-    },
     "apps/web/src/features/notifications/inbox/Notifications.tsx": {
       "useState": 12
     },

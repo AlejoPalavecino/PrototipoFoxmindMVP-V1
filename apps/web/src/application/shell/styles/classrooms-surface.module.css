@@ -209,8 +209,7 @@
 :global(.fm3-classrooms .p5-main .p6-wall-replies form):where(.scope, .scope *) { margin-top: 16px; }
 :global(.fm3-classrooms .p5-main .p6-wall-author):where(.scope, .scope *) { flex-wrap: wrap; }
 :global(.fm3-classrooms .p5-main .p6-wall-author > div):where(.scope, .scope *) { min-width: 0; overflow-wrap: anywhere; }
-:global(.fm3-classrooms .p5-dialog .p6-notifications li):where(.scope, .scope *) { background: var(--fm-surface); border-color: var(--fm-line); border-radius: 16px; }
-:global(.fm3-classrooms .p5-dialog .p6-notifications li.unread):where(.scope, .scope *) { border-left-color: var(--fm-accent); background: var(--fm-peach); }
+
 @media (max-width: 700px) {
   :global(.fm3-classrooms .p5-main .p5-fields):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); }
   :global(.fm3-classrooms .p5-main .p7-authoring form > fieldset):where(.scope, .scope *) { padding: 16px 12px; }

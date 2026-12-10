@@ -38,6 +38,8 @@ Fuentes: [Inicio docente](../../../apps/web/src/features/home/inicio/InicioDocen
 
 Las proyecciones reúnen las notificaciones existentes de aula, actividades y resultados, las invitaciones pendientes, las altas de integrantes con pertenencia vigente y los avisos de repaso y de eventos propios. Abrir, marcar leída y marcar no leída vuelven a comprobar el recurso y la cuenta. Los avisos de Agenda y de invitación abren un diálogo con el recurso vigente encima de la bandeja. «Ahora no» no responde a la invitación. Cambiar el estado de lectura es idempotente y «Marcar todas como leídas» incluye toda la bandeja autorizada. Tras confirmar la escritura, la bandeja conserva las páginas abiertas y vuelve a consultarlas con cursores vigentes. Si falla esa consulta, el reintento sólo lee.
 
+La pantalla es del rediseño desde la parte 13a. `CentroAvisos` dibuja lo que `Notifications` ya lee y decide: filtros, páginas, lecturas y destinos no cambian, y no hay «Deshacer» de marcar todas porque la API no tiene operación inversa. El diálogo de invitación usa `VistaPrevia` de Mis aulas.
+
 Una invitación vencida, revocada, declinada o aceptada sale de la bandeja. Un miembro dado de baja y un aviso de Agenda o repaso cuyo origen se retiró dejan de proyectarse. La apertura desde una página anterior devuelve un estado genérico. Las lecturas de invitaciones, ingresos y eventos se guardan por cuenta e identidad de proyección. Las lecturas de repaso comparten el estado de su sesión durable; las notificaciones de aula conservan su tabla y sus permisos. [Consulta y lecturas](../../../apps/api/src/modules/home/notifications/infrastructure/notification-page.ts) · [Contrato](../../../src/core/domain/home/notifications.ts).
 
 

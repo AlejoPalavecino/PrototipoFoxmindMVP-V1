@@ -33,12 +33,7 @@
 .fm3d-theme .p6-wall-replies > article { padding:14px 16px; margin:10px 0; border-radius:14px; background:#f8f3ea; }
 .fm3d-theme .p6-wall-author .p5-avatar { background:#f7dcc1; color:#873715; }
 .fm3d-theme .p6-wall-author small { color:#75604e; margin-top:4px; }
-.fm3d-theme .entry-notifications { width:min(460px,calc(100vw - 24px)); max-height:85dvh; }
-.fm3d-theme .entry-notifications .p6-notifications { padding:0; display:grid; gap:10px; }
-.fm3d-theme .p6-notifications > li { list-style:none; border:1px solid #e6d8c7; border-radius:16px; background:#fffdfa; padding:16px; }
-.fm3d-theme .p6-notifications > li.unread { background:#fff1df; border-left:4px solid #b95320; }
-.fm3d-theme .p6-notifications > li strong { color:#51321e; }
-.fm3d-theme .p6-notifications > li p { margin:5px 0; }
+
 .fm3d-theme .entry-unread-count { background:#ad461a; color:#fff; box-shadow:0 0 0 2px #fffaf3; }
 .fm3d-theme .notification-filters { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .fm3d-theme .notification-filters button[aria-pressed='true'] { background:#fce5cf; color:#873715; border-color:#dba87c; }

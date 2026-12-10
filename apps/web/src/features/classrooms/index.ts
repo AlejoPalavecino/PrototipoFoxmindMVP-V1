@@ -1,4 +1,4 @@
-export { InvitationPreview } from './enrollment/InvitationPreview.tsx';
+export { VistaPrevia } from './enrollment/InvitacionesEnLinea.tsx';
 export { filterClassroomCards, type ClassroomFilterOptions, type ClassroomFilter } from './collection/collection-filter.ts';
 export { ClassroomLoading } from './workspace/ResourceNotice.tsx';
 export { ColeccionAulas } from './collection/ColeccionAulas.tsx';

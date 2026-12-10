@@ -114,7 +114,7 @@ async function refreshNews(page) {
   await news.getByRole('button', { name: 'Actualizar notificaciones', exact: true }).click();
   const body = await successfulJson(await pending, 'notifications');
   assert.ok(Array.isArray(body.items), 'Notification page contains actual items');
-  await news.locator('.nt-list[aria-busy="false"]').waitFor();
+  await news.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
   assert.equal(await news.getByRole('alert').count(), 0, 'The notification error clears after successful recovery');
   return body;
 }
@@ -203,15 +203,15 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         const reopenedPage = await successfulJson(await reopened, 'notifications reopen');
         assert.ok(reopenedPage.items.some(item => item.classroomId === room.id), 'Reopened page contains the actual classroom notification');
         const news = newsRegion(page);
-        await news.locator('.nt-list[aria-busy="false"]').waitFor();
+        await news.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
         await news.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }).waitFor();
         await drainReads(observation, newsPath);
         await actorContext.setOffline(true);
-        await news.getByRole('group', { name: 'Estado de lectura', exact: true }).getByRole('button', { name: /^No leídas/ }).click();
+        await news.getByRole('group', { name: 'Estado de lectura', exact: true }).getByRole('button', { name: /^Sin leer/ }).click();
         const alert = news.getByRole('alert');
         await alert.waitFor();
         assert.ok((await alert.innerText()).trim(), 'Notification error text must be observed');
-        assert.equal(await news.locator('.nt-row').count(), 0, 'Notification failure conceals old rows');
+        assert.equal(await news.locator('.fmr-nt-fila').count(), 0, 'Notification failure conceals old rows');
         await drainReads(observation, newsPath);
         await actorContext.setOffline(false);
         const notifications = await refreshNews(page); await drainReads(observation, newsPath);

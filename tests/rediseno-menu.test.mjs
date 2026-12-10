@@ -123,7 +123,9 @@ test('notificaciones: estrena el armazón; las demás pantallas siguen con el me
   const pantalla = readFileSync('apps/web/src/screens/notifications-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno /);
   assert.doesNotMatch(pantalla, /AccountNavbar/);
-  assert.match(pantalla, /<div id="foxmind-product" className="fm3d-theme">/, 'el contenido conserva el tema anterior hasta su corte');
+  // Desde la 13a también el contenido es del rediseño: ya no lo envuelve el tema anterior.
+  assert.doesNotMatch(pantalla, /foxmind-product|fm3d-theme/);
+  assert.match(pantalla, /<main id="notifications-main" className="fmr-nt-pantalla"/);
   const css = readFileSync('apps/shared-ui/rediseno/armazon.css', 'utf8');
   assert.match(css, /@media \(max-width: 1000px\)/, 'el quiebre sigue en 1000 px');
   assert.match(css, /\.fmr \.fmr-nav-aulas ul \{[^}]*overflow-y: auto/, 'las aulas se desplazan');

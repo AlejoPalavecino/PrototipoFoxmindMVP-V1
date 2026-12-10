@@ -13,7 +13,6 @@
 @import '../../../features/home/dashboard/styles/home-reference-shell.css';
 @import './workspace-desk.css';
 @import '../../../features/home/dashboard/styles/home-warm-navigation.css';
-@import '../../../features/notifications/inbox/styles/notifications.css';
 @import '../../../features/classrooms/styles/classroom-workspace.css';
 @import '../../../features/classrooms/styles/classroom-curriculum-workspace.css';
 @import '../../../features/classrooms/styles/classroom-collection-workspace.css';

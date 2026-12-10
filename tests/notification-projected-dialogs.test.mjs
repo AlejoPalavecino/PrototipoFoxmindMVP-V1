@@ -64,12 +64,12 @@ test('Ahora no y el cierre son neutrales; aceptar usa una sola escritura al dest
   const { view, changes, closes } = review(inviteTarget, api, {});
   try {
     await view.flush();
-    assert.equal(component(view, 'InvitationPreview').props.classroom, invitation);
+    assert.ok(descendants(view.tree, node => node.type === 'h3' && node.props.children === invitation.name).length, 'la vista previa del aula de Mis aulas');
     button(view, 'Ahora no').props.onClick();
-    component(view, 'Dialog').props.onClose();
+    component(view, 'Dialogo').props.onClose();
     assert.deepEqual(closes, [undefined, undefined]);
     assert.deepEqual(calls, [['/invitations', 'GET', undefined]]);
-    const accept = button(view, 'Aceptar y unirme').props.onClick;
+    const accept = button(view, 'Sumarme a esta aula').props.onClick;
     accept(); accept();
     await view.flush();
     assert.deepEqual(calls[1], [`/invitations/${invitation.id}/accept`, 'POST', {}]);
@@ -84,8 +84,8 @@ test('invitación revocada o ajena usa un aviso rojo y no ofrece aceptación', a
   const { view, changes } = review(inviteTarget, { call: async () => [{ ...invitation, id: 'other' }] }, {});
   try {
     await view.flush();
-    assert.ok(descendants(view.tree, node => node.type?.name === 'Notice' && node.props.error).length);
-    assert.equal(button(view, 'Aceptar y unirme'), undefined);
+    assert.ok(descendants(view.tree, node => node.props?.role === 'alert').length);
+    assert.equal(button(view, 'Sumarme a esta aula'), undefined);
     assert.deepEqual(changes, []);
   } finally { view.close(); }
 });
@@ -117,7 +117,7 @@ test('una ocurrencia cancelada no muestra otro día ni permite editar o eliminar
   try {
     await view.flush();
     assert.equal(component(view, 'DetalleEvento'), undefined);
-    assert.ok(descendants(view.tree, node => node.type?.name === 'Notice' && node.props.error).length);
+    assert.ok(descendants(view.tree, node => node.props?.role === 'alert').length);
     assert.deepEqual(changes, []);
   } finally { view.close(); }
 });
@@ -132,10 +132,10 @@ test('si la invitación vence después de abrirse, rechaza la escritura y refres
   const { view, changes, closes } = review(inviteTarget, api, {});
   try {
     await view.flush();
-    button(view, 'Aceptar y unirme').props.onClick();
+    button(view, 'Sumarme a esta aula').props.onClick();
     await view.flush();
-    assert.equal(component(view, 'Dialog').props.title, 'Este contenido ya no está disponible');
-    assert.equal(button(view, 'Aceptar y unirme'), undefined);
+    assert.equal(component(view, 'Dialogo').props.titulo, 'Este contenido ya no está disponible');
+    assert.equal(button(view, 'Sumarme a esta aula'), undefined);
     assert.equal(button(view, 'Reintentar'), undefined);
     assert.deepEqual(changes, []);
     button(view, 'Volver a notificaciones').props.onClick();
@@ -156,6 +156,6 @@ test('si se cierra mientras carga, el listado no deja una lectura activa', async
   assert.equal(signal.aborted, true);
   request.resolve([invitation]);
   await view.flush();
-  assert.equal(component(view, 'InvitationPreview'), undefined);
+  assert.equal(descendants(view.tree, node => node.type === 'h3' && node.props.children === invitation.name).length, 0);
   assert.deepEqual(changes, []);
 });

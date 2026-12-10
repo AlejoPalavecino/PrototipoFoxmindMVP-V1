@@ -67,7 +67,7 @@ test('Empty unread filter and failed update keep clear feedback and a reachable 
     return { items: [], unreadCount: 0, nextCursor: null };
   });
   try {
-    find(view, n => n.type === 'button' && text(n).startsWith('No leídas'))[0].props.onClick(); await view.flush();
+    find(view, n => n.type === 'button' && text(n).startsWith('Sin leer'))[0].props.onClick(); await view.flush();
     assert.match(text(view.tree.type(view.tree.props)), /Las próximas novedades/);
     fail = true;
     view.tree.props.onReload();

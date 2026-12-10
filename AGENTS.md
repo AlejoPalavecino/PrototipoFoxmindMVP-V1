@@ -172,3 +172,15 @@ El 2026-12-10, con el corte 7 (Actividades) publicado en pull requests y el cort
 - AG-3: entran «de lunes a viernes», «el n-ésimo día de la semana de cada mes» y «días a elección», con final obligatorio y máximo 53 ocurrencias.
 
 Por las reglas del mapa se conservan el final obligatorio de las series (AG-4), los avisos de la especificación, el horario de fin obligatorio y el título de hasta 160 caracteres (AG-6), los eventos de varios días, la zona horaria, el conflicto de revisión y el alcance «Solo este evento / Toda la serie» (AG-8). No entran las clases del aula ni el recordatorio automático (AG-7), ni «Deshacer» al eliminar, porque el borrado no tiene restauración. El tablero es odd/tasks/rediseno-agenda.md y el registro, docs/work-log/2026-12-10-root-rediseno-agenda.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 12 (Agenda) publicado en pull requests y el corte 10 en curso con otro agente, el usuario autorizó el corte 13, Notificaciones y perfil, «con las recomendaciones del mapa»:
+- NO-1: la bandeja nueva conserva el filtro por tipo, «marcar no leída», la agrupación por fecha y «Cargar más»;
+- PE-1: el correo sigue siendo sólo de lectura;
+- PE-2: la foto sale sólo del catálogo de avatares, sin subir imágenes;
+- PE-3: Perfil y Configuración pasan a ser una sola pantalla, `/profile`, y `/settings` redirige a ella;
+- PE-6: el borrado de cuenta conserva sus reglas y su bandera; sólo cambia la presentación;
+- AC-4 y PE-5: el nombre sigue en dos campos, nombre y apellido;
+- PE-4: los avisos por correo y el resumen semanal quedan fuera de alcance;
+- D-P7: el saldo de IA del perfil usa la consulta vigente de cuota, sin tocar el tope (AR-7 es el corte 15).
+
+NO-2 y NO-3 decían «Decidir»; rige la regla general del 2026-12-07 (se conservan las reglas vigentes y se ajusta el diseño). Por eso no entra «Deshacer» al marcar todas como leídas, porque no hay operación inversa, ni tipos nuevos de aviso o la agrupación «N entregas nuevas»: cada entrega sigue siendo un aviso. El tablero es odd/tasks/rediseno-notificaciones-perfil.md y el registro, docs/work-log/2026-12-10-root-rediseno-notificaciones-perfil.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

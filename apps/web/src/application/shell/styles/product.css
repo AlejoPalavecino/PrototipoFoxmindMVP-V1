@@ -15,14 +15,12 @@
 @import "../../../features/grading/styles/parity-classroom-progress-exact.css";
 @import "./parity-agenda-account-fidelity.css";
 @import "./parity-ai-fidelity.css";
-@import "../../../features/classrooms/styles/parity-classroom-collection.css";
 @import "./parity-wizard.css";
 @import "../../../features/study/styles/parity-study-exact.css";
 /* Expedición: tokens y pantallas migradas. Van al final para no depender del orden de las hojas anteriores. */
 @import "./expedition-tokens.css";
 @import "../../navigation/styles/expedition-navigation.css";
 @import "../../../features/classrooms/styles/expedition-wizard.css";
-@import "../../../features/notifications/inbox/styles/expedition-notifications.css";
 @import "../../../features/identity/styles/expedition-account.css";
 @import "../../../features/study/styles/expedition-desk.css";
 @import "../../../features/study/styles/expedition-practice.css";
@@ -46,4 +44,5 @@
 @import "../../../features/participation/styles/rediseno/resolver.css";
 @import "../../../features/grading/styles/rediseno/corregir.css";
 @import "../../../features/agenda/styles/rediseno/agenda.css";
+@import "../../../features/notifications/styles/rediseno/notificaciones.css";
 @import "./brand-banners.css";

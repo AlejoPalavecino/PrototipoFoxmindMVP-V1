@@ -104,7 +104,7 @@ test('glass actual account, shared navigation, authorized news and responsive vi
         assert.ok(wallNotice && !wallNotice.readAt);
         const inbox = peer.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });
         const row = inbox.getByRole('article').filter({ has: peer.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }) });
-        await row.getByText('Sin leer', { exact: true }).waitFor();
+        await row.getByRole('img', { name: 'Sin leer', exact: true }).waitFor();
         const [openedNotice] = await Promise.all([
           peer.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/notifications/${wallNotice.id}/open`
             && response.request().method() === 'POST'),

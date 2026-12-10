@@ -246,9 +246,11 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.equal(await center.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }).count(), 0);
       await center.getByRole('button', { name: 'Todos los tipos', exact: true }).click();
       await center.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }).waitFor();
-      await center.getByRole('button', { name: 'Marcar todas como leídas', exact: true }).click();
-      await S.page.getByText('Estás al día', { exact: true }).waitFor();
-      assert.equal(await center.getByRole('button', { name: 'Marcar todas como leídas', exact: true }).isDisabled(), true);
+      // Desde la 13a, «Marcar todas» está en la cabecera de la pantalla, fuera de la bandeja.
+      const markAll = S.page.locator('#notifications-main').getByRole('button', { name: 'Marcar todas como leídas', exact: true });
+      await markAll.click();
+      await S.page.getByText('Estás al día.', { exact: true }).waitFor();
+      assert.equal(await markAll.isDisabled(), true);
       assert.ok((await ok(S.page, 'GET', '/classrooms/notifications')).every(item => item.readAt));
       assert.deepEqual((await ok(T.page, 'GET', '/classrooms/notifications')).map(item => [item.id, item.readAt]), teacherReads, 'Student reads never mutate teacher notifications');
     } finally { T.page.off('request', observePublish); }

@@ -367,42 +367,11 @@
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class],.fm3d-theme:has(.fm-navbar-private) .p5-app.collection-workspace-page[class],.fm3d-theme:has(.fm-navbar-private) .p5-app.entry-home[class] { padding:32px 38px 36px; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #classroom-main { width:100%; max-width:1474px; margin-inline:auto; }
  .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #agenda-main { width:100%; max-width:1474px; margin-inline:auto; }
- .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #notifications-main,.fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #foxy-main { width:100%; max-width:1474px; margin-inline:auto; }
+ .fm3d-theme:has(.fm-navbar-private) .p5-app[class] > #foxy-main { width:100%; max-width:1474px; margin-inline:auto; }
  .fm3d-theme:has(.fm-navbar-private) .entry-profile .profile-main { padding:32px 38px 36px; }
 }
 #classroom-main .brujula-activity-screen { display:grid; gap:20px; }
-#notifications-main { position:relative; }
-#notifications-main>header { margin-bottom:24px; }
-#notifications-main>header>small { font-size:9px; color:#7657a4; letter-spacing:1.75px; font-weight:700; }
-#notifications-main>header>h1 { font-size:43px; line-height:1.22; margin:8px 0 7px; letter-spacing:-.045em; }
-#notifications-main>header>p { margin:0; font-size:13px; color:#60667d; }
-#notifications-main .fm-brujula-inbox { width:min(920px,100%); max-width:100%; max-height:none; overflow:visible; position:static; margin:0; padding:20px 24px; }
-#notifications-main .notifications-toolbar { padding:0 0 13px; margin:0; border-bottom:1px solid #e5e9f4; }
-#notifications-main .notification-filters { display:flex; gap:6px; }
-#notifications-main .notification-filters button { min-height:32px; border:0; background:none; color:#505775; border-radius:10px; padding:7px 12px; font-size:12px; font-weight:400; }
-#notifications-main .notification-filters button[aria-pressed=true] { color:#a1430d; background:#fff0e1; font-weight:600; }
-#notifications-main .notification-types { margin:12px 0 8px; }
-#notifications-main .notification-types button { min-height:27px; padding:3px 9px; border:1px solid #e5e7f2; border-radius:99px; background:white; color:#595f77; font-size:10.5px; font-weight:400; }
-#notifications-main .notification-types button[aria-pressed=true] { background:#eeedf9; border-color:#d3cde9; color:#574774; }
-.fm3d-theme:has(#notifications-main) .fm-brujula-nav-notices .p6-notifications-toggle { background:#ffeadb; color:#a13d0b; font-weight:600; }
-#notifications-main .notification-mark-all { position:absolute; right:0; top:68px; min-height:37px; padding:8px 13px; background:white; border:1px solid #dce1ef; border-radius:11px; color:#252646; font-size:12px; font-weight:600; }
-#notifications-main .p6-notifications { list-style:none; padding:0; margin:0; }
-#notifications-main .p6-notifications>li { position:relative; display:grid; grid-template-columns:37px minmax(0,1fr) 32px; column-gap:12px; row-gap:3px; min-height:103px; padding:14px 3px; margin:0; border:0; border-bottom:1px solid #e5e9f4; border-radius:0; background:white; }
-#notifications-main .notification-heading { display:contents; }
-#notifications-main .notification-heading>svg { grid-column:1; grid-row:1/5; width:37px; height:37px; padding:10px; border-radius:12px; background:#fff0db; color:#ac4b0b; }
-#notifications-main .notification-heading>h3 { grid-column:2; grid-row:2; font-size:14px; margin:0; line-height:1.45; }
-#notifications-main li[data-notification-group=talk] .notification-heading>svg { background:#e2f5ed; color:#267f6e; }
-#notifications-main li:not(.unread) .notification-heading>h3 { font-weight:400; }
-#notifications-main .notification-state { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-#notifications-main .notification-classroom { grid-column:2; grid-row:1; color:#60667d; font-size:10px; margin:0; }
-#notifications-main .notification-activity { grid-column:2; grid-row:3; color:#505775; font-size:12px; margin:0; line-height:1.5; overflow-wrap:anywhere; }
-#notifications-main .notification-time { grid-column:2; grid-row:4; color:#60667d; font-size:10px; }
-#notifications-main .notification-actions { display:contents; }
-#notifications-main .notification-open { position:absolute; inset:0; border:0; background:transparent; color:transparent; font-size:0; padding:0; }
-#notifications-main .notification-open:focus-visible { outline:2px solid #b8420a; outline-offset:2px; border-radius:8px; }
-#notifications-main .notification-read { grid-column:3; grid-row:1/5; align-self:center; z-index:1; width:32px; height:32px; min-height:32px; padding:8px; border:0; border-radius:50%; background:#f5f4fb; color:#74748e; }
-#notifications-main .notification-read svg { width:16px; height:16px; }
-@media(max-width:700px){#notifications-main .notification-mark-all{position:static;margin:12px 0;}#notifications-main>header>h1{font-size:32px;}#notifications-main .fm-brujula-inbox{padding:14px;}}
+
 #classroom-main .brujula-activity-back { justify-self:start; border:0; background:transparent; color:var(--fm-muted); padding:0; }
 #classroom-main .brujula-activity-options { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
 #classroom-main .br-authoring .brujula-authoring-back { display:inline-flex; align-items:center; gap:8px; border:0; padding:0; min-height:20px; margin:0 0 20px; background:none; color:#684b98; }

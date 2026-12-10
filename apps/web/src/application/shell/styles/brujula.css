@@ -53,9 +53,7 @@
 .evaluation-rubric li header { display: flex; justify-content: space-between; gap: 16px; }
 .evaluation-rubric li p { margin-bottom: 0; white-space: pre-wrap; }
 .evaluation-rubric-criterion { display: grid; gap: 8px; padding: 12px; border: 1px solid #e0e4f0; border-radius: 10px; margin-bottom: 12px; background: #fff; }
-.fm3d-theme:has(.fm-navbar-private) dialog.entry-notifications { background: #fff; border-color: #e0e4f0; color: #252646; }
-.fm3d-theme:has(.fm-navbar-private) dialog.entry-notifications > header { background: #fff; border-color: #e0e4f0; }
-.fm3d-theme:has(.fm-navbar-private) dialog.entry-notifications > header h2 { color: #252646; font-family: 'Brújula',sans-serif; }
+
 @media(min-width:1024px) {
   .fm3d-theme:has(.fm-navbar-private) { padding-left: var(--fm-sidebar); }
   .fm3d-theme .fm-home-navigation[data-private='true'] { inset: 0 auto 0 0; width: var(--fm-sidebar); height: 100dvh; padding: 24px 14px 16px; gap: 12px; border: 0; border-right: 1px solid #e1e6f2; border-radius: 0; background: #fcfdff; }

@@ -145,7 +145,7 @@ async function openNotifications(page) {
   assert.equal(await response.finished(), null);
   const inbox = page.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });
   await inbox.waitFor();
-  await inbox.locator('.nt-list[aria-busy="false"]').waitFor();
+  await inbox.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
   assert.equal(await inbox.getByRole('alert').count(), 0);
   return { inbox, data: await response.json() };
 }
@@ -434,7 +434,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await openHome(peer, runtime.origin, 'student');
         const { inbox, data } = await openNotifications(peer);
         assert.ok(data.items.some(item => item.id === notification.id));
-        const notice = inbox.locator(`.nt-row[data-notice-id="${notification.id}"]`);
+        const notice = inbox.locator(`.fmr-nt-fila[data-notice-id="${notification.id}"]`);
         await notice.getByText('P9 Studying B · A', { exact: true }).waitFor();
         await notice.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }).waitFor();
         const opened = peer.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/notifications/${notification.id}/open`);
@@ -612,10 +612,10 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await drainHomeReads('/api/v1/classrooms/notifications/page');
         await peerContext.setOffline(true);
         await inbox.getByRole('group', { name: 'Estado de lectura', exact: true })
-          .getByRole('button', { name: /^No leídas/ }).click();
+          .getByRole('button', { name: /^Sin leer/ }).click();
         await inbox.getByRole('alert').waitFor();
         assert.ok((await inbox.getByRole('alert').innerText()).length > 0, 'Observe independently owned notification error');
-        assert.equal(await inbox.locator('.nt-row').count(), 0, 'Failed inbox read must not display stale rows');
+        assert.equal(await inbox.locator('.fmr-nt-fila').count(), 0, 'Failed inbox read must not display stale rows');
         await peerContext.setOffline(false);
         const notificationResponse = waitRead(peer, '/api/v1/classrooms/notifications/page');
         await inbox.getByRole('button', { name: 'Actualizar notificaciones', exact: true }).click();
@@ -630,7 +630,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         assert.equal(recovered.status(), 200);
         assert.equal(await recovered.finished(), null);
         assert.ok(Array.isArray((await recovered.json()).items));
-        await inbox.locator('.nt-list[aria-busy="false"]').waitFor();
+        await inbox.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
         assert.equal(await inbox.getByRole('alert').count(), 0);
         const backHome = waitRead(peer, '/api/v1/home');
         await (await navigationLink(peer, 'Inicio')).click();

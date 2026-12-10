@@ -19,9 +19,7 @@
 .fm-avatar { display: grid; place-items: center; width: 42px; height: 42px; border: 1.5px solid var(--fm-outline); border-radius: 50%; background: var(--fm-mint); font-size: 18px; font-weight: 800; }
 .fm-navbar .p6-notifications-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
 .entry-unread-count { position: absolute; top: -2px; right: -2px; min-width: 18px; padding: 2px 4px; border-radius: 10px; background: var(--fm-link); color: white; font-size: 11px; }
-.p5-dialog.entry-notifications { width: min(560px, calc(100vw - 32px)); padding: 24px; background: white; }
-.entry-notifications > header h2 { font-size: 24px; min-width: 0; overflow-wrap: anywhere; }
-.entry-notifications .p5-close { flex: 0 0 44px; }
+
 .fm-account-menu { position: absolute; top: calc(100% + 12px); right: 0; width: min(320px, 100%); padding: 16px; background: white; border: 1.5px solid var(--fm-outline); border-radius: 12px; box-shadow: var(--fm-paper-shadow); }
 .fm-account-menu a, .fm-account-menu button { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; width: 100%; border-radius: 8px; }
 .fm-account-menu a:hover { background: var(--fm-yellow); }
@@ -69,8 +67,7 @@
   .folder-row { gap: 12px; }
   .folder-cover { width: 64px; height: 64px; flex-basis: 64px; }
   .folder-cover .entry-icon { width: 36px; height: 36px; }
-  .p5-dialog.entry-notifications { padding: 16px; }
-  .entry-notifications > header h2 { font-size: 20px; line-height: 44px; }
+
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 @media (forced-colors: active) { .entry-icon { forced-color-adjust: none; background-color: CanvasText; } }

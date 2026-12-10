@@ -26,11 +26,11 @@ test('center sends global filters and opens invitation review without an accept 
     const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
     const button = label => controls().find(node => text(node) === label);
     assert.ok(button('Todas 31'));
-    assert.ok(button('No leídas 7'));
+    assert.ok(button('Sin leer 7'));
     button('Agenda').props.onClick();
     await view.flush();
     assert.ok(calls.some(([path]) => path.includes('kind=agenda')));
-    assert.ok(button('No leídas 7'));
+    assert.ok(button('Sin leer 7'));
     button('Aulas').props.onClick();
     await view.flush();
     button('Revisar invitación').props.onClick();
