@@ -17,7 +17,9 @@ export type HomeTarget =
   | { kind: 'grade'; classroomId: string; activityId: string; attemptId: string; gradeId: string }
   | { kind: 'wall'; classroomId: string; postId: string }
   | { kind: 'material'; classroomId: string; materialId: string }
-  | { kind: 'create-activity' | 'upload-material' | 'publish-notice'; classroomId: string }
+  /** `mode: 'foxy'` abre «Crear con Foxy» en Actividades (corte 9, FX-2); sin él, se elige el camino. */
+  | { kind: 'create-activity'; classroomId: string; mode?: 'foxy' }
+  | { kind: 'upload-material' | 'publish-notice'; classroomId: string }
   | { kind: 'private-event'; eventId: string; occurrenceId: string; date: string }
   | { kind: 'study-folder'; folderId: string };
 export interface HomeItem { id: string; title: string; target: HomeTarget }

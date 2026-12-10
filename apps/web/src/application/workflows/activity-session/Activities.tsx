@@ -41,7 +41,7 @@ export function Activities({
   reload: () => Promise<void>;
   target?: AcademicTarget | null;
   onChanged?: () => void;
-  openAuthoring?: boolean;
+  openAuthoring?: boolean | 'foxy'; // 'foxy' abre «Crear con Foxy» (corte 9, FX-2); true elige el camino.
   submissionFilter?: 'unpublished';
   creationContext?: ClassroomCreationContext | null;
   onCreationContextConsumed?: () => void;
@@ -175,8 +175,8 @@ export function Activities({
     setMaterials,
   ]);
   useEffect(() => {
-    if (active && openAuthoring && writable) setCreating(true);
-  }, [active, openAuthoring, writable, setCreating]);
+    if (active && openAuthoring && writable) (openAuthoring === 'foxy' ? setGenerating : setCreating)(true);
+  }, [active, openAuthoring, writable, setCreating, setGenerating]);
   useEffect(() => {
     if (!destino) {
       handledTarget.current = null;

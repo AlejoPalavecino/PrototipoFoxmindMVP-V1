@@ -12,6 +12,7 @@ for (const [kind, extra, component, expected] of [
   ['material', { materialId: id }, 'BibliotecaRediseno', { targetMaterialId: id }],
   ['upload-material', {}, 'Library', { presentation: 'upload' }],
   ['create-activity', {}, 'Activities', { openAuthoring: true }],
+  ['create-activity', { mode: 'foxy' }, 'Activities', { openAuthoring: 'foxy' }],
   // Parte 5e.3: «Publicar aviso» desde Inicio abre el muro nuevo con el título enfocado.
   ['publish-notice', {}, 'MuroRediseno', { openComposer: true }],
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],

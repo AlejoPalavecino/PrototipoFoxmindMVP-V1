@@ -422,7 +422,7 @@ export function Aula({
               target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
               creationContext={creationContext}
               onCreationContextConsumed={() => setCreationContext(null)}
-              openAuthoring={activeHomeTarget?.kind === 'create-activity'}
+              openAuthoring={activeHomeTarget?.kind === 'create-activity' && (activeHomeTarget.mode ?? true)}
               submissionFilter={activeHomeTarget?.kind === 'submissions' ? 'unpublished' : undefined}
               onChanged={() => {
                 void activitySummary.reload();

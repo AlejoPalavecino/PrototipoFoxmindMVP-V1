@@ -214,3 +214,20 @@ Rama `claude/rediseno-foxy-fuentes`, apilada sobre la 9b.1. Tarea TASK-003, segu
 ### Primer paso pendiente
 
 Parte 9c.1: «Crear una actividad» lleva a Actividades (FX-2), con el destino `create-activity` y el modo `foxy`.
+
+## Parte 9c.1 · «Crear una actividad» lleva a Actividades (FX-2)
+
+Rama `claude/rediseno-foxy-actividad`, apilada sobre la 9b.2. Tarea TASK-004, primera entrega.
+
+### Qué se hizo
+
+- **Destino:** `create-activity` admite el modo `foxy` (`src/core/domain/home`). La dirección del aula lo conserva, también al redirigir desde `/mis-aulas?aula=`.
+- **Actividades:** con el modo `foxy`, abre «Crear con Foxy» en lugar de «Nueva actividad». Sigue sin abrir nada en un aula archivada o sin permiso.
+- **Foxy (`foxy-elegir-aula.tsx`):** la herramienta «Crear una actividad» ya no arma la actividad en Foxy. Pide el aula entre las no archivadas, propone la de la conversación y lleva a Actividades de esa aula. Sin aulas activas, lo explica.
+- «Volver a preparar» un trabajo práctico anterior pide el aula de la misma forma. «Hacer un quiz» sigue en Foxy.
+- **Especificación:** la frase de «Crear una actividad» en Foxy.
+
+### Pruebas
+
+- `tests/rediseno-foxy-herramientas.test.mjs`, nueva, con 5 pruebas: el destino y su dirección, Actividades con y sin el modo, el aula que pasa el modo, el selector de aula y la herramienta en Foxy con «Volver a preparar».
+- `tests/foxmind-3d-flows-targets.test.mjs` suma el destino con el modo `foxy`.

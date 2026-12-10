@@ -2,6 +2,7 @@ import { FoxyRenameDialog } from '../conversations/foxy-rename-dialog.tsx';
 import { FoxyEspera, renderFoxyTranscript } from '../conversations/foxy-transcript.tsx';
 import { renderFoxySourceReport } from '../context/foxy-source-report.tsx';
 import { tools, type ToolMode } from '../tools/foxy-tool-options.ts';
+import { foxyQuizQuestionCount } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { useChatFollow } from '../../../../../shared-ui/use-chat-follow';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
@@ -29,6 +30,7 @@ import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
 import { FoxyFuentes } from '../context/foxy-fuentes';
 import { FoxyToolDialog } from '../tools/foxy-tool-dialog';
+import { FoxyElegirAula } from '../tools/foxy-elegir-aula';
 import { foxyToolGroups, type FoxyToolId } from '../tools/foxy-tool-groups';
 import type { FoxyVisualTranscript } from '../visuals/foxy-visual-workspace';
 
@@ -39,6 +41,8 @@ type Controller = ReturnType<typeof createFoxyChatController>;
 type State = ReturnType<Controller['getState']>;
 type Classroom = { id: string; name: string; archived?: boolean; division?: string; coverKey?: string };
 type VisualChatDraft = { context: FoxyContext; onCreated: () => void };
+const toolTitles: Record<ToolMode, string> = { NOTE: 'Preparar un apunte', PLAN: 'Planificar una clase', RUBRIC: 'Pensar una rúbrica',
+  ACTIVITY: 'Crear una actividad', DIAGRAM: 'Imágenes y esquemas' };
 export function FoxyWorkspace({
   panel,
   onClosePanel,
@@ -124,6 +128,7 @@ export function FoxyWorkspace({
   // Historial reúne conversaciones y creaciones (FX-7). La creación abierta lo cierra.
   const [historial, setHistorial] = useState(false);
   const [borrando, setBorrando] = useState<FoxyConversation | null>(null);
+  const [eligiendoAula, setEligiendoAula] = useState(false); // FX-2: el aula de «Crear una actividad».
   const showingReader = !!panel;
   useEffect(() => {
     if (showingReader) setHistorial(false);
@@ -397,7 +402,8 @@ export function FoxyWorkspace({
     setHistorial(false);
     toolState.setRepeatSelection(undefined);
     toolState.setInitialToolBrief('');
-    if (value === 'DIAGRAM' && onOpenVisual)
+    if (value === 'ACTIVITY' && !options.quiz) setEligiendoAula(true);
+    else if (value === 'DIAGRAM' && onOpenVisual)
       onOpenVisual(draftMode ? { context: draftContext, onCreated: () => setNewChat(false) } : undefined, {
         materialCount,
       });
@@ -439,6 +445,7 @@ export function FoxyWorkspace({
       onOpenVisual?.(undefined, { materialCount: 0, repeat: item });
       return;
     }
+    if (item.kind === 'ACTIVITY' && !foxyQuizQuestionCount(item.brief ?? '')) return setEligiendoAula(true); // Un trabajo práctico va a Actividades.
     toolState.setRepeatSelection(item.selection);
     toolState.setInitialToolBrief(item.brief ?? item.title);
     toolState.setToolInline(false);
@@ -486,17 +493,7 @@ export function FoxyWorkspace({
       inline={toolState.toolInline}
       initialQuiz={toolState.toolQuiz}
       initialBrief={toolState.initialToolBrief}
-      title={
-        toolState.toolDialog === 'NOTE'
-          ? 'Preparar un apunte'
-          : toolState.toolDialog === 'PLAN'
-            ? 'Planificar una clase'
-            : toolState.toolDialog === 'RUBRIC'
-              ? 'Pensar una rúbrica'
-              : toolState.toolDialog === 'ACTIVITY'
-                ? 'Crear una actividad'
-                : 'Imágenes y esquemas'
-      }
+      title={toolTitles[toolState.toolDialog]}
       contextName={contextLabel}
       materialCount={materialCount}
       topics={draftMode ? [] : (state.curriculum?.units.flatMap(unit => unit.topics) ?? [])}
@@ -790,6 +787,9 @@ export function FoxyWorkspace({
           onClose={() => setHistorial(false)}
         />
       )}
+      {eligiendoAula && <FoxyElegirAula aulas={contextClassrooms} onClose={() => setEligiendoAula(false)}
+        actual={!draftMode && state.current?.context.kind === 'CLASSROOM' ? state.current.context.classroomId : undefined}
+        onIr={classroomId => { setEligiendoAula(false); const href = destinationHref?.({ kind: 'create-activity', classroomId, mode: 'foxy' }); if (href) onNavigate?.(href); }} />}
       {borrando && (
         <FoxyBorrarConversacion
           item={borrando}

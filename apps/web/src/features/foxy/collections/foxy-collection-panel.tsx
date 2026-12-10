@@ -2,7 +2,8 @@
 export type FoxyDestinationHref = (
   target:
     | { kind: 'material'; classroomId: string; materialId: string }
-    | { kind: 'activity'; classroomId: string; activityId: string },
+    | { kind: 'activity'; classroomId: string; activityId: string }
+    | { kind: 'create-activity'; classroomId: string; mode: 'foxy' },
 ) => string;
 export type { FoxyCatalogState, FoxyConversationQuery, FoxyCreationQuery } from './foxy-catalog-controller';
 export type FoxyCatalogPage<T> = { items: T[]; next: unknown | null; loading: boolean; error: string | null };

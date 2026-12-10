@@ -107,13 +107,19 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-004 — Herramientas en la ventana, plan y rúbrica con campos, actividad hacia Actividades
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-foxy-herramientas.test.mjs
-- **Acceptance:** Parte 9c: FX-1 y FX-2. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9c, en dos entregas:
+  - 9c.1, «Crear una actividad» lleva a Actividades (FX-2):
+    - la herramienta pide el aula entre las no archivadas, propone la de la conversación y no sigue sin una elegida;
+    - «Ir a Actividades» abre «Crear con Foxy» en Actividades de esa aula, con el destino `create-activity` y el modo `foxy`; sin el modo, se abre «Nueva actividad» como hasta ahora;
+    - el aula archivada o sin permiso no abre la creación;
+    - «Volver a preparar» un trabajo práctico anterior pide el aula de la misma forma; el quiz sigue en Foxy;
+  - 9c.2, plan y rúbrica con campos propios en la ventana de herramienta (FX-1).
+- **Scope:** ["src/core/domain/home/home.ts", "src/core/domain/home/target.ts", "apps/web/src/application/workflows/classroom-workspace/Aula.tsx", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/features/foxy/tools/foxy-elegir-aula.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "tests/rediseno-foxy-herramientas.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 
