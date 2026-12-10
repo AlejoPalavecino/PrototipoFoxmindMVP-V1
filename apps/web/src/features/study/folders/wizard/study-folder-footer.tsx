@@ -1,4 +1,5 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
+import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 export function renderStudyFolderFooter({ disabled, advanceDisabled, actionLabel, hasPrevious, onSave, onBack }: {
   disabled: boolean;
@@ -8,24 +9,20 @@ export function renderStudyFolderFooter({ disabled, advanceDisabled, actionLabel
   onSave: () => void;
   onBack: () => void;
 }) {
-  return (<footer className="dialog-footer brujula-wizard-foot">
-    <button
-      type="button"
-      className="brujula-wizard-keep class-save"
-      disabled={disabled}
-      onClick={onSave}>
-      <FoxmindIcon name="check" />
+  return (<footer>
+    <button type="button" className={claseBoton({ variante: 'plano' })} disabled={disabled} onClick={onSave}>
+      <FoxmindIcon name="folder" />
       Guardar y salir
     </button>
-    <div className="class-step-actions">
-      {hasPrevious && (<button type="button" disabled={disabled} onClick={onBack}>
+    <div className="fmr-asist-acciones">
+      {hasPrevious && (<button type="button" className={claseBoton({})} disabled={disabled} onClick={onBack}>
+        <FoxmindIcon name="arrow-left" />
         Atrás
       </button>)}
-      <button type="submit" className="primary" disabled={advanceDisabled}>
-        <FoxmindIcon name="arrow-right" />
+      <button type="submit" className={claseBoton({ variante: 'primario' })} disabled={advanceDisabled}>
         {actionLabel}
+        <FoxmindIcon name="arrow-right" />
       </button>
     </div>
   </footer>);
-
 }

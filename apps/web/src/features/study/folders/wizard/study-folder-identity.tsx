@@ -12,7 +12,7 @@ export function renderStudyFolderIdentity({ name, subject, year, banner, onName,
   onBanner: (value: string) => void;
 }) {
   return (<>
-    <div className="class-form-grid" data-creation-fields="folder">
+    <div className="class-form-grid fmr-asist-datos" data-creation-fields="folder">
       <label>
         Nombre de la carpeta
         <input
@@ -23,7 +23,7 @@ export function renderStudyFolderIdentity({ name, subject, year, banner, onName,
           value={name}
           onChange={event => onName(event.target.value)} />
       </label>
-      <div className="class-form-pair">
+      <div className="class-form-pair fmr-asist-par">
         <label>
           Materia
           <input

@@ -47,7 +47,7 @@
       "useState": 16
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
-      "fileLines": 618,
+      "fileLines": 617,
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {

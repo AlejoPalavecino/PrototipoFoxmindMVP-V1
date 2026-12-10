@@ -102,3 +102,12 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `rediseno-aulas-coleccion-browser`, `brujula-browser`, `brujula-responsive-browser`, `p9-home-integration`, `p5-integration` y `entry-glass-browser`: pasan. `teacher-support-sharing-flow` falló al principio porque `initdb` no corre como root en este contenedor; con un envoltorio que lo corre con otro usuario, pasa.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 0c3f378: 3713 pasan, 0 fallan.
 - Web `tsc --noEmit` sin errores.
+
+## Parte 11e.1 · Asistente de carpetas con el diseño nuevo
+
+- Rama `claude/rediseno-estudio-asistente`, sobre la 11d. Sin cambios de contrato.
+- `RielAsistente` pasa de `features/classrooms/creation/` a `apps/shared-ui/rediseno/riel-asistente.tsx`, con sus textos como parámetro; los del aula son los de siempre (`TEXTOS_RIEL_AULA`). El asistente de aulas lo importa desde ahí y su línea base de tamaño baja una línea.
+- La cáscara, el riel, el pie y los pasos del asistente de carpetas usan las clases `fmr-asist` del asistente de aulas (5h), con los botones del rediseño. Se conservan las clases anteriores que usan las pruebas. Lo propio de la carpeta (aviso de salida, aulas con su portada y materia, la elección de compartir) va en `study/styles/rediseno/asistente-estudio.css`. La carga del programa usa la del asistente de aulas.
+- La pantalla dibuja el asistente dentro de un `.fmr`: sobre la colección, en el menú del rediseño, y al retomar un borrador en `/carpetas-de-estudio/[id]`, que sigue en el tema anterior hasta 11g.
+- «Crear mi carpeta con este plan» abre el asistente con `fromPreview`: crea el borrador con el nombre, la materia, la portada y el año del aula, copia el plan (`IMPORT_CLASSROOM_PLAN`) y abre en la revisión. La carpeta se activa al confirmar la revisión, como siempre. Si el aula no tiene materia, empieza por el primer paso. La entrada desde el aula (`?crear=1&aula=`) no cambia.
+- Se conservan las reglas (ES-1 a ES-8): materia libre, año numérico, compartir apagado por defecto y declaración de edad.

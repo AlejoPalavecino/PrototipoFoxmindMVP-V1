@@ -78,8 +78,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** tests/rediseno-estudio-asistente.test.mjs
-- **Acceptance:** Parte 11e. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 11e, en dos PR. 11e.1: el asistente de carpetas con el diseño y el riel del asistente de aulas (riel movido a `apps/shared-ui/rediseno/`), dibujado con el rediseño sobre la colección y al retomar un borrador; «Crear mi carpeta con este plan» crea el borrador con los datos del aula, copia el plan y abre en la revisión (sin materia, empieza por el primer paso). Se conservan las reglas: materia libre, año numérico, compartir apagado y declaración de edad. 11e.2: el análisis del programa sigue en segundo plano. Se detalla al abrirla.
+- **Scope:** ["apps/shared-ui/rediseno/riel-asistente.tsx", "apps/web/src/features/study/folders/study-folder-wizard.tsx", "apps/web/src/features/study/folders/wizard/study-folder-shell.tsx", "apps/web/src/features/study/styles/rediseno/asistente-estudio.css", "apps/web/src/screens/study-screen.tsx", "tests/rediseno-estudio-asistente.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

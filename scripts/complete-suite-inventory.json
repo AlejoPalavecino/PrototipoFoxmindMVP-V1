@@ -434,6 +434,7 @@
     "tests/rediseno-estudio-aulas-listado.test.mjs",
     "tests/rediseno-estudio-plan-aula.test.mjs",
     "tests/rediseno-estudio-coleccion.test.mjs",
+    "tests/rediseno-estudio-asistente.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",
     "tests/brujula-agenda-account-complete.test.mjs",
     "tests/brujula-auth-parity.test.mjs",

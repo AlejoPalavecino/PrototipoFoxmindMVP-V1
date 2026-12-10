@@ -93,10 +93,10 @@ test('the preview shows the units and topics read, and explains a classroom that
   } finally { denied.close(); }
 });
 
-test('the screen mounts the collection in the redesign menu and keeps the wizard and the folder in the previous theme', () => {
+test('the screen mounts the collection in the redesign menu and keeps the folder in the previous theme', () => {
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.match(screen, /<ArmazonRediseno user=\{session\.user\} actual="\/carpetas-de-estudio" principalId="study-main"/u);
-  assert.match(screen, /onStudyClassroom=\{\(classroomId\) => \{\s*setEntryClassroomId\(classroomId\);\s*setWizard\(true\);/u);
+  assert.match(screen, /onStudyClassroom=\{\(classroomId\) => \{\s*setEntryClassroomId\(classroomId\);\s*setEntryPreview\(true\);\s*setWizard\(true\);/u);
   assert.match(screen, /usaRediseno\(router\.pathname\)\s*\? <div id="foxmind-product" className="fm3d-theme">/u);
   assert.doesNotMatch(screen, /collectionStatus/u);
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');

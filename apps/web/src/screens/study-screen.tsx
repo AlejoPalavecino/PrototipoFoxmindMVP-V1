@@ -19,6 +19,7 @@ export function StudyScreen() {
   const [session, setSession] = useState<AccountSession>();
   const [wizard, setWizard] = useState(false);
   const [entryClassroomId, setEntryClassroomId] = useState<string>();
+  const [entryPreview, setEntryPreview] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [retry, setRetry] = useState(0);
   const id = typeof router.query.id === 'string' ? router.query.id : undefined;
@@ -41,6 +42,7 @@ export function StudyScreen() {
     const classroom = collection.classrooms.find(room => room.id === router.query.aula);
     if (classroom) {
       setEntryClassroomId(classroom.id);
+      setEntryPreview(false);
       setWizard(true);
     }
     void router.replace('/carpetas-de-estudio', undefined, { shallow: true });
@@ -106,8 +108,39 @@ export function StudyScreen() {
       setSaliendo(false);
     }
   }
-  // 11d: la colección vive en el menú del rediseño; el asistente (11e) y la carpeta (11g) siguen en el tema anterior.
-  if (session?.authenticated && collection && !id && !wizard && !error)
+  // 11d: la colección vive en el menú del rediseño; la carpeta (11g) sigue en el tema anterior.
+  // El asistente lleva el rediseño (11e) en las dos rutas: sobre la colección y al retomar un borrador.
+  const asistente = wizard && session?.authenticated && collection ? (
+    <div className="fmr">
+      <StudyWizard
+        key={id ?? 'new-folder'}
+        catalog={collection}
+        initialClassroomId={id ? undefined : entryClassroomId}
+        fromPreview={!id && entryPreview}
+        folder={
+          id && detail?.folder.id === id && detail.folder.status === 'DRAFT'
+            ? detail.folder
+            : undefined
+        }
+        onSaved={() => {
+          setWizard(false);
+          if (id) void router.push('/carpetas-de-estudio');
+          setRetry((value) => value + 1);
+        }}
+        onClose={() => {
+          setWizard(false);
+          if (id) void router.push('/carpetas-de-estudio');
+          else setRetry((value) => value + 1);
+        }}
+        onCreated={() => {
+          setWizard(false);
+          if (id) void router.push('/carpetas-de-estudio');
+          setRetry((v) => v + 1);
+        }}
+      />
+    </div>
+  ) : null;
+  if (session?.authenticated && collection && !id && !error)
     return (
       <>
         <Head>
@@ -120,14 +153,17 @@ export function StudyScreen() {
               catalog={collection}
               onCreate={() => {
                 setEntryClassroomId(undefined);
+                setEntryPreview(false);
                 setWizard(true);
               }}
               onStudyClassroom={(classroomId) => {
                 setEntryClassroomId(classroomId);
+                setEntryPreview(true);
                 setWizard(true);
               }}
               onEnter={(folderId) => void router.push(`/carpetas-de-estudio/${folderId}`)}
             />
+            {asistente}
           </main>
         </ArmazonRediseno>
       </>
@@ -159,33 +195,7 @@ export function StudyScreen() {
           )
         ) : (
           <>
-            {wizard && (
-              <StudyWizard
-                key={id ?? 'new-folder'}
-                catalog={collection}
-                initialClassroomId={id ? undefined : entryClassroomId}
-                folder={
-                  id && detail?.folder.id === id && detail.folder.status === 'DRAFT'
-                    ? detail.folder
-                    : undefined
-                }
-                onSaved={() => {
-                  setWizard(false);
-                  if (id) void router.push('/carpetas-de-estudio');
-                  setRetry((value) => value + 1);
-                }}
-                onClose={() => {
-                  setWizard(false);
-                  if (id) void router.push('/carpetas-de-estudio');
-                  else setRetry((value) => value + 1);
-                }}
-                onCreated={() => {
-                  setWizard(false);
-                  if (id) void router.push('/carpetas-de-estudio');
-                  setRetry((v) => v + 1);
-                }}
-              />
-            )}
+            {asistente}
             {!id ? null : !wizard ? (
               detail?.folder.id === id ? (
                 <SubjectColorProvider color={coverSubjectColor(detail.folder.bannerKey)}>

@@ -6,7 +6,6 @@ import {
   type ClassroomProcessStage,
   WizardGeneral,
   ClassroomWizardCover,
-  RielAsistente,
   WizardReview,
   createClassroomCreationOperations,
   createClassroomDraftPersistence,
@@ -24,7 +23,7 @@ import { WizardSuggestions } from '../../../features/curriculum/index.ts';
 import { usePlanExtraction } from '../../../features/curriculum/index.ts';
 import { classroomZones } from '../../../features/curriculum/index.ts';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, RielAsistente } from '../../../../../shared-ui/rediseno/index.ts';
 
 const steps = [
   {

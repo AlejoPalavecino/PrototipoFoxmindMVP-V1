@@ -19,7 +19,6 @@ export { WizardGeneral } from './creation/WizardGeneral.tsx';
 export { WizardReview } from './creation/WizardReview.tsx';
 
 export { ClassroomWizardCover } from './creation/ClassroomWizardCover.tsx';
-export { RielAsistente } from './creation/RielAsistente.tsx';
 
 export { ClassroomProcessing, type ClassroomProcessStage } from './creation/ClassroomProcessing.tsx';
 
