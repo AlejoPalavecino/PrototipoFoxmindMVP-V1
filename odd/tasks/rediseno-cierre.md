@@ -50,3 +50,14 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Scope:** ["apps/web/src/application/shell/", "tests/rediseno-cierre.test.mjs", "tests/rediseno-access.test.mjs", "tests/identity-composition.test.mjs", "tests/rediseno-", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/design/README.md"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3784/0, pure 1183/0, transport 153/0","candidate":"sha256:ec6854522f657c349ce134803b3bf36d93ac6fed2b518028011b9a40c7b55fe6"}
 - **Blocker:** none
+
+### TASK-003 — Retirar el menú anterior
+- **State:** DONE
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-perfil.test.mjs; tests/identity-composition.test.mjs
+- **Acceptance:** parte 16b. Se borran `AppNavbar`, `account-navbar` y sus piezas, que ninguna página monta, y las pruebas que sólo las probaban; el resto sigue en verde.
+- **Scope:** ["apps/shared-ui/", "apps/web/src/application/navigation/", "tests/", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "eslint-suppressions.json", "docs/engineering/", "docs/design/README.md"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:86a4bd78364158f10ae5f022c0602894c7748a938e3a93f2ce45170537ad01dd"}
+- **Blocker:** none

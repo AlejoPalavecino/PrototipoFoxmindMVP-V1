@@ -1,33 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
-import { componentWithPorts } from "../../../../../tests/foxmind-3d-flows-loader.test.mjs";
 import { loadTsModule } from "../../../../../tests/helpers/load-ts-module.mjs";
-
-const noop=()=>null;
-function navPorts(capture) { return {
-  '../../../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../../shared-ui/index.ts':{FoxmindBrand:noop,FoxmindIcon:noop},
-  '../../features/notifications/index.ts':{Notifications:noop}, '../features/notifications/index.ts':{Notifications:noop},
-  '../features/classrooms/index.ts':{ClassroomCollection:noop,ClassroomCollectionHero:noop,classroomExperienceStyles:{}},
-  '../features/home/index.ts':{Home:noop}, '../../../shared-ui/EntryIcon':{EntryIcon:noop},
-  'next/router':{useRouter:()=>({push(){}})}, 'next/link':{default:noop}, '../clients/classroom-client.ts':{createWebClassroomClient:()=>({})},
-}; }
-const session=accountRole=>({authenticated:true,user:{id:'synthetic',firstName:'Docente',lastName:'Prueba',emailVerified:true,accountRole}});
-
-test('account navigation exposes Foxy AI only for verified teachers and navigates to the exact route',()=>{
-  const capture=[], pushes=[], ports=navPorts(capture); ports['next/router']={useRouter:()=>({push:href=>pushes.push(href)})};
-  const {AccountNavbar}=componentWithPorts('apps/web/src/application/navigation/account-navbar.tsx',ports);
-  for(const role of ['teacher','student']) {
-    renderToStaticMarkup(React.createElement(AccountNavbar,{session:session(role)})); const nav=capture.pop(), link=nav.links.find(x=>x.href==='/foxy-ai');
-    if(role==='teacher'){assert.equal(link?.label,'Foxy AI');nav.onNavigate('/foxy-ai');assert.deepEqual(pushes,['/foxy-ai']);}
-    else assert.equal(link,undefined);
-  }
-});
 
 // 5i: Mis aulas y el aula usan el menú del rediseño; la colección ya no monta el menú anterior.
 test('classroom navigation exposes and opens Foxy AI for teachers but not students',()=>{

@@ -2,13 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
-import { loadTsModule } from './helpers/load-ts-module.mjs';
 
 // Guía de marca FoxMind v0.3 (FoxMind/brand/README.md, secciones 5 y 6).
-const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
 const sheet = name => { const path = appStylesheets().find(file => file.endsWith(name)); assert.ok(path, `${name} debe estar en la cascada real`); return readFileSync(path, 'utf8'); };
 const token = (css, name) => css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\b`, 'i'))?.[1].toLowerCase();
 function luminance(hex) {
@@ -58,23 +54,6 @@ test('marca: Brasa y los textos atenuados son legibles sobre blanco y crema', ()
     assert.ok(contrast(token(sheet('expedition-tokens.css'), '--xp-muted'), surface) >= 4.5, `--xp-muted sobre ${surface}`);
     assert.ok(contrast('#47566a', surface) >= 4.5, `texto atenuado de Inicio sobre ${surface}`);
   }
-});
-
-test('marca: la barra privada muestra el logo oficial, no un wordmark escrito con fuente', () => {
-  const { AppNavbar } = loadTsModule('apps/shared-ui/AppNavbar.tsx');
-  const html = render(AppNavbar, { logoHref: '/inicio', displayName: 'Docente', links: [{ href: '/inicio', label: 'Inicio', current: true }, { href: '/mis-aulas', label: 'Mis aulas' }] });
-  const brand = html.match(/<a[^>]*class="fm3d-shell-brand"[^>]*>([\s\S]*?)<\/a>/)[1];
-  assert.match(brand, /src="\/brand\/foxy-mark-128\.webp"/);
-  assert.match(brand, /src="\/brand\/wordmark-crema\.svg"/);
-  assert.doesNotMatch(brand, /Fox<em>|\/foxmind\/logo\.webp/);
-  assert.doesNotMatch(brand, /alt="[^"]+"/, 'el enlace ya se nombra FoxMind; las imágenes son decorativas');
-});
-
-test('marca: el acceso usa el logo horizontal oficial sobre claro y su versión de fondo oscuro', () => {
-  const { FoxmindBrand } = loadTsModule('apps/shared-ui/FoxmindBrand.tsx');
-  assert.match(render(FoxmindBrand, { decorative: true }), /src="\/brand\/foxmind-logo-horizontal\.webp"/);
-  assert.match(render(FoxmindBrand, { variant: 'inverse' }), /src="\/brand\/foxmind-logo-horizontal-fondo-oscuro\.webp"/);
-  assert.match(render(FoxmindBrand, { variant: 'mark' }), /src="\/brand\/foxy-mark-256\.webp"/);
 });
 
 test('marca: el acceso del rediseño muestra la marca de Foxy y el wordmark oficial, no un texto escrito', () => {

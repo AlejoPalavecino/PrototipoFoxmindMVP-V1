@@ -129,5 +129,5 @@ test('la hoja nueva vive en la capa .fmr y lo anterior de perfil y configuració
     'apps/web/public/brand/banners/perfil-2400.webp', 'apps/web/public/brand/banners/perfil-1200.webp',
     'apps/web/public/brand/banners/configuracion-2400.webp', 'apps/web/public/brand/banners/configuracion-1200.webp'])
     assert.equal(fs.existsSync(retirado), false, `${retirado} se retiró en la 13b`);
-  assert.doesNotMatch(fs.readFileSync('apps/shared-ui/NavbarParts.tsx', 'utf8'), /href="\/settings"/, 'el menú anterior ya no ofrece Configuración aparte');
+  assert.equal(fs.existsSync('apps/shared-ui/NavbarParts.tsx'), false, 'el menú anterior, que ofrecía Configuración aparte, se retiró en la 16b');
 });

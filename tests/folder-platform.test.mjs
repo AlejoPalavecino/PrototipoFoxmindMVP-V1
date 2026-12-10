@@ -24,22 +24,6 @@ test('Next loads folder presentation with no competing glass stylesheet', () => 
   for (const path of imports) assert.ok(existsSync(resolve('apps/web/pages', path)), `Unresolved stylesheet ${path}`);
 });
 
-test('folder navbar carries the raster identity and preserves destinations/current route', () => {
-  const { AppNavbar } = component('apps/shared-ui/AppNavbar.tsx');
-  const html = render(AppNavbar, { logoHref: '/inicio', displayName: 'Actual <Learner>',
-    links: [{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas', current: true }],
-    notifications: React.createElement('button', { 'aria-label': 'Notificaciones: 7 sin leer' }, '7'),
-  });
-  assert.match(html, /<img\b[^>]*src="\/brand\/foxy-mark-128\.webp"/);
-  assert.match(html, /href="\/inicio"[^>]*aria-label="FoxMind"/);
-  assert.match(html, /href="\/mis-aulas"[^>]*aria-current="page"/);
-  assert.doesNotMatch(html, /href="\/inicio"[^>]*aria-current/);
-  assert.match(html, /Notificaciones: 7 sin leer/);
-  assert.match(html, /aria-label="Abrir menú de navegación"[^>]*aria-expanded="false"/);
-  assert.match(html, /href="\/profile"[^>]*aria-label="Mi perfil de Actual &lt;Learner&gt;"/);
-  assert.match(html, /Actual &lt;Learner&gt;/);
-});
-
 test('account SSR preserves loading, the redesigned access frame and entry navigation after session readiness', () => {
   const { AccountScreen } = component('apps/web/src/screens/identity-screen.tsx');
   const html = render(AccountScreen, { view: 'sign-in' });

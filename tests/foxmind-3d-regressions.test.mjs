@@ -21,28 +21,6 @@ test('JD01 classrooms: the collection mounts no previous menu and never turns ac
   } finally { view.close(); }
 });
 
-test('JD01 AppNavbar preserves modified native clicks and intercepts plain account activation exactly once', async () => {
-  const { AppNavbar } = loadTsModule('apps/shared-ui/AppNavbar.tsx');
-  const previous = globalThis.window;
-  globalThis.window = new EventTarget();
-  const routed = [], view = hookView(AppNavbar, { logoHref: '/mis-aulas', displayName: 'Synthetic',
-    links: [{ href: '/mis-aulas', label: 'Mis aulas' }], onNavigate: href => routed.push(href) });
-  try {
-    await view.flush();
-    const account = descendants(view.tree, node => node.type?.name === 'ShellAccount')[0];
-    assert.ok(account);
-    for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey', 'button']) {
-      let prevented = false;
-      account.props.follow({ button: 0, [modifier]: modifier === 'button' ? 1 : true,
-        preventDefault() { prevented = true; } }, '/settings');
-      assert.equal(prevented, false); assert.deepEqual(routed, []);
-    }
-    let count = 0;
-    account.props.follow({ button: 0, preventDefault() { count++; } }, '/settings');
-    assert.equal(count, 1); assert.deepEqual(routed, ['/settings']);
-  } finally { try { view.close(); } finally { globalThis.window = previous; } }
-});
-
 test('JD02-JD05 PostgreSQL regressions use real persisted rows and rollback', { timeout: 120000 }, async t => {
   const api = await Promise.all([import("../apps/api/src/modules/home/dashboard/application/service.ts"),import("../apps/api/src/modules/home/dashboard/infrastructure/unit-of-work.ts"),import("../apps/api/src/modules/home/dashboard/presentation/http.ts")]).then(([m0,m1,m2]) => Object.freeze({createHomeService: m0.createHomeService,createHomeUnitOfWork: m1.createHomeUnitOfWork,createHomeHandler: m2.createHomeHandler}));
   await withAgendaDatabase(async ({ transaction }) => {

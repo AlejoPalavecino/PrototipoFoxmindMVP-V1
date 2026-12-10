@@ -2,11 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
-import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
-const textOf = node => node == null || typeof node === 'boolean' ? '' : typeof node === 'string' || typeof node === 'number' ? String(node)
-  : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.props?.children);
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -37,37 +33,4 @@ test('barra: los colores sobre el lago son legibles y el foco se ve', () => {
   assert.ok(contrast(token(tokens, '--xp-lake-muted'), lake) >= 4.5, 'etiquetas de sección');
   assert.ok(contrast(token(tokens, '--xp-sun'), lake) >= 3, 'anillo de foco sobre el lago');
   assert.ok(contrast(token(tokens, '--xp-lake'), '#ffffff') >= 4.5, 'sección actual: lago sobre blanco');
-});
-
-test('ayuda: una sola fila «Ayuda» que abre el mismo diálogo', async () => {
-  const { ShellHelp } = loadTsModule('apps/shared-ui/NavbarParts.tsx');
-  const view = hookView(ShellHelp, { accountRole: 'teacher' });
-  try {
-    await view.flush();
-    const text = textOf(view.tree);
-    assert.doesNotMatch(text, /Un paso a la vez|Necesitás una mano/);
-    const trigger = descendants(view.tree, node => node.type === 'button' && node.props?.onClick)[0];
-    assert.equal(textOf(trigger).trim(), 'Ayuda');
-    trigger.props.onClick(); await view.flush();
-    assert.match(textOf(view.tree), /Estamos para acompañarte/);
-  } finally { view.close(); }
-});
-
-test('saldo de IA: una fila con porcentaje y barra, conservando el nombre accesible', async () => {
-  const snapshot = { remainingMicrousd: 820_000, limitMicrousd: 1_000_000, consumedMicrousd: 180_000, reservedMicrousd: 0, renewsAt: '2026-12-01T03:00:00.000Z', tools: [] };
-  const { AiQuotaIndicator } = loadTsModule('apps/web/src/application/navigation/ai-quota-indicator.tsx', {
-    stubs: { '../clients/ai-quota-client.ts': { subscribeAiQuota: (_subject, set) => { set({ snapshot, connected: true }); return () => {}; } } },
-  });
-  const view = hookView(AiQuotaIndicator, { subjectId: 'synthetic' });
-  try {
-    await view.flush();
-    const trigger = descendants(view.tree, node => node.type === 'button')[0];
-    assert.equal(trigger.props['aria-label'], 'IA · 82 % disponible');
-    assert.match(textOf(trigger), /Saldo de IA/);
-    assert.match(textOf(trigger), /82 %/);
-    const meter = descendants(trigger, node => node.props?.['data-quota-meter'] !== undefined)[0];
-    assert.ok(meter, 'la barra existe');
-    assert.equal(meter.props['aria-hidden'], 'true');
-    assert.equal(descendants(meter, node => node.props?.style?.width === '82%').length, 1);
-  } finally { view.close(); }
 });

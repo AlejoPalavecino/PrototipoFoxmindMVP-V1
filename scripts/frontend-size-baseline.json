@@ -8,9 +8,6 @@
     "apps/shared-ui/AiProgress.tsx": {
       "lineLength": 305
     },
-    "apps/shared-ui/AppNavbar.tsx": {
-      "lineLength": 368
-    },
     "apps/shared-ui/ChatAttachmentControls.tsx": {
       "lineLength": 271
     },
@@ -20,14 +17,8 @@
     "apps/shared-ui/HomeReferenceIcon.tsx": {
       "lineLength": 250
     },
-    "apps/shared-ui/NavigationSearch.tsx": {
-      "lineLength": 284
-    },
     "apps/shared-ui/academic-plan.tsx": {
       "lineLength": 327
-    },
-    "apps/web/src/application/navigation/account-navbar.tsx": {
-      "lineLength": 237
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
       "fileLines": 624

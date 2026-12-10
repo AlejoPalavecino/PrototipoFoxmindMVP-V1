@@ -1,15 +1,5 @@
 {
-  "apps/shared-ui/AppNavbar.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/shared-ui/FoxyChatLayout.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/shared-ui/NavigationSearch.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -49,11 +39,6 @@
       "count": 1
     }
   },
-  "apps/web/src/application/workflows/private-files/PrivateFilePanel.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -62,11 +47,6 @@
   "apps/web/src/features/activity-authoring/generation/use-activity-generation.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
-    }
-  },
-  "apps/web/src/features/agenda/calendar/Agenda.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 3
     }
   },
   "apps/web/src/features/agenda/calendar/useAgenda.ts": {
@@ -120,11 +100,6 @@
     }
   },
   "apps/web/src/features/foxy/workspace/use-foxy-workspace-actions.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/grading/ai-review/use-grading-ai-review.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

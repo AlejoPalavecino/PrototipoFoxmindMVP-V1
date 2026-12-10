@@ -38,3 +38,22 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
   - `rediseno-access` y `identity-composition` esperan `.fmr` en toda ruta.
 - **Documentación:** `docs/design/README.md` describe el armazón único y las islas.
 - **Resultados:** `tsc` de web, `eslint`, `lint:boundaries` y `docs:check` sin errores; fast 3784/0, pure 1183/0, transport 153/0.
+
+## 16b · Menú anterior
+
+- **Rama:** `claude/rediseno-cierre-componentes`, pull request contra `claude/rediseno-cierre-armazon`.
+- **Se retira**, porque ninguna página lo monta desde la 16a:
+  - de `apps/shared-ui`: `AppNavbar`, `NavbarParts`, `NavigationSearch`, `FoxmindBrand`, `EntryIcon`, `class-names.ts` y `primitives/`;
+  - de `application/navigation`: `account-navbar.tsx` y `ai-quota-indicator` con su hoja.
+- **Se conservan:**
+  - `navbar-types.ts`, `brujula-search-client.ts` y `ai-quota-labels.ts`, que usa el armazón nuevo;
+  - el cliente de archivos (AU-15);
+  - las hojas de la barra anterior, que se revisan en la parte de hojas.
+- **Pruebas:**
+  - se borran `auth-reference-navigation`, `home-warm-navigation` y `entry-glass-client`, que sólo probaban la barra anterior;
+  - se quitan los casos de la barra anterior de `foxy-navigation`, `brand-foundation`, `brujula-agenda-account-complete`, `brujula-search-ui`, `expedition-navigation`, `folder-platform` y `foxmind-3d-regressions`;
+  - `identity-composition`, `rediseno-aulas-rutas` y `rediseno-perfil` dejan de leer los archivos retirados;
+  - los arneses manuales de `tests/helpers` y las vistas de `tests/fixtures` ya no montan `AppNavbar`.
+- **Configuración:** inventario y rutas de la suite, línea base de tamaños y supresiones de eslint, sin las entradas de archivos que ya no existen.
+- **Documentación:** `architecture-migration.md`, `frontend/README.md` y `docs/design/README.md` nombran el armazón nuevo.
+- **Resultados:** `tsc` de api y web, `eslint`, `lint:boundaries` y `docs:check` sin errores; fast 3760/0, pure 1181/0, transport 153/0. Se dejan de correr 24 casos de la barra anterior.

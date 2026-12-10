@@ -122,7 +122,7 @@ Pestañas, calendarios y diálogos ajustan los controles compartidos a cada fluj
 | Elemento | Implementación |
 |---|---|
 | Selector Activas, Archivadas y Borradores | [Pestañas de Mis aulas](../../apps/web/src/features/classrooms/collection/ColeccionAulas.tsx) y [colección de carpetas](../../apps/web/src/features/study/folders/study-folder-collection.tsx) |
-| Navegación y chat | [AppNavbar](../../apps/shared-ui/AppNavbar.tsx) y [FoxyChatLayout](../../apps/shared-ui/FoxyChatLayout.tsx) |
+| Navegación y chat | [Armazón del rediseño](../../apps/web/src/application/navigation/armazon-rediseno.tsx) y [FoxyChatLayout](../../apps/shared-ui/FoxyChatLayout.tsx) |
 | Herramientas y espera | [Ventana de herramienta](../../apps/shared-ui/rediseno/chat-herramienta.tsx) y [AsyncFeedback](../../apps/shared-ui/AsyncFeedback.tsx) |
 | Posición de lectura y mensajes nuevos | [useChatFollow](../../apps/shared-ui/use-chat-follow.ts) |
 | Pasos, portadas y revisión | [Asistente de aula](../../apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx) y [estilos del asistente](../../apps/web/src/features/classrooms/styles/brujula-wizard.css) |
