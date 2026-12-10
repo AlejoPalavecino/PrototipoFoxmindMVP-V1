@@ -196,3 +196,21 @@ Rama `claude/rediseno-foxy-fuentes`, apilada sobre la 9b.1. Tarea TASK-003, segu
   - la del tope de documentos, con adjuntos incluidos;
   - la del aula, con las fuentes no disponibles;
   - una nueva del contexto general, que sólo ofrece adjuntos.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde; la línea base de tamaño baja (`foxy-workspace.tsx` en 885 líneas).
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3640 pruebas, ninguna falla.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- **Fallos en el camino:**
+  - las clases nuevas empezaban con `fmr-fx-` y no cumplían la regla de selectores de Foxy; se renombraron a `fmr-foxy-f-`;
+  - `study-shared-strategy-db`, corrida suelta fuera de la suite, falló porque `initdb` no arranca como root sin el envoltorio de Postgres de las pruebas. Es del entorno y no toca este corte.
+
+### Límites
+
+- Los topes y el alcance son los vigentes del servidor; el panel sólo los muestra antes de enviar.
+- Se deja la pestaña «Plan de estudio» con «Estudiar» un tema: no está en la maqueta.
+
+### Primer paso pendiente
+
+Parte 9c.1: «Crear una actividad» lleva a Actividades (FX-2), con el destino `create-activity` y el modo `foxy`.

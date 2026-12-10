@@ -85,7 +85,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-003 — Fuentes e Historial con el diseño nuevo, renombrar y borrar
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
@@ -103,7 +103,7 @@ Las demás partes se detallan al abrirlas.
     - en contexto general, sólo adjuntos (FX-4);
     - se retiran `FoxyLibraryPanel`, `FoxyScopeDialog` y sus estilos.
 - **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/web/src/features/foxy/collections/foxy-historial.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-chat-controller.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "tests/rediseno-foxy-historial.test.mjs", "apps/web/src/features/foxy/context/foxy-fuentes.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "apps/web/src/application/shell/styles/parity-ai-fidelity.css"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && node scripts/run-complete-suite.mjs --group fast; browser: brujula-responsive-browser, brujula-browser, p9-home-integration", "result": "check en verde; fast 3640 pasan, 0 fallan; navegador 3 de 3 en verde", "candidate": "sha256:66ad360c4a37c828fc01e466390afa85cd467a56238e7687d9bef972a6b36ee1"}
 - **Blocker:** none
 
 ### TASK-004 — Herramientas en la ventana, plan y rúbrica con campos, actividad hacia Actividades
