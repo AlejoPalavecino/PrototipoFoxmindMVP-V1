@@ -32,11 +32,17 @@ test('Brújula real screens: both roles, classroom sections, agenda, account, Fo
       }
     }
     // FX-11 (corte 9): la forma vieja ?chat= redirige a /foxy-ai/<id> y una conversación inválida, a /foxy-ai.
+    // Se mira la respuesta del servidor: una conversación que no existe después vuelve a /foxy-ai en el cliente.
     const viejo = randomUUID();
-    await T.page.goto(`${runtime.origin}/foxy-ai?chat=${viejo}`);
-    assert.equal(new URL(T.page.url()).pathname, `/foxy-ai/${viejo}`);
+    const redirige = async (desde, hacia) => {
+      const respuesta = await T.page.request.get(`${runtime.origin}${desde}`, { maxRedirects: 0 });
+      assert.ok([307, 308].includes(respuesta.status()), `${desde} redirige: ${respuesta.status()} ${respuesta.headers().location}`);
+      assert.equal(new URL(respuesta.headers().location, runtime.origin).pathname, hacia);
+    };
+    await redirige(`/foxy-ai?chat=${viejo}`, `/foxy-ai/${viejo}`);
+    await redirige('/foxy-ai/no-es-un-id', '/foxy-ai');
     await T.page.goto(`${runtime.origin}/foxy-ai/no-es-un-id`);
-    assert.equal(new URL(T.page.url()).pathname, '/foxy-ai');
+    await T.page.waitForURL(url => new URL(url).pathname === '/foxy-ai');
     await T.page.locator('h1').waitFor();
     await inviteExplicitly(world,P);
     const activity = await createActivity(world,'ASSIGNMENT');

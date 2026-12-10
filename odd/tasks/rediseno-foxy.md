@@ -36,7 +36,7 @@ Corte 9 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa
 La parte 9.0 sólo mueve la dirección:
 - `foxy-rutas.ts` arma y lee `/foxy-ai/<id>`;
 - `foxyPageProps` redirige la forma vieja;
-- la página pasa a `pages/foxy-ai/[[...chat]].tsx`;
+- la página pasa a `pages/foxy-ai/[[...conversacion]].tsx`;
 - `isFoxyDocument` acepta entrar por una conversación;
 - la sesión abre la conversación de la dirección y la reemplaza con `history.replaceState` al cambiar.
 
@@ -57,7 +57,7 @@ Las demás partes se detallan al abrirlas.
   - entrar por una conversación es entrar a Foxy;
   - la sesión abre y sigue la conversación de la dirección;
   - volver desde la caché del navegador restaura la misma dirección.
-- **Scope:** ["apps/web/src/application/navigation/foxy-rutas.ts", "apps/web/src/application/navigation/foxy-navigation-bridge.ts", "apps/web/src/application/navigation/foxy-document-boundary.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/screens/foxy-screen.tsx", "apps/web/pages/foxy-ai/[[...chat]].tsx", "apps/web/src/application/navigation/foxy-navigation.test.mjs", "apps/web/src/application/navigation/foxy-navigation-bridge.test.mjs", "tests/rediseno-foxy-rutas.test.mjs", "tests/identity-composition.test.mjs", "tests/brujula-responsive-browser.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
+- **Scope:** ["apps/web/src/application/navigation/foxy-rutas.ts", "apps/web/src/application/navigation/foxy-navigation-bridge.ts", "apps/web/src/application/navigation/foxy-document-boundary.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/screens/foxy-screen.tsx", "apps/web/pages/foxy-ai/[[...conversacion]].tsx", "apps/web/src/application/navigation/foxy-navigation.test.mjs", "apps/web/src/application/navigation/foxy-navigation-bridge.test.mjs", "tests/rediseno-foxy-rutas.test.mjs", "tests/identity-composition.test.mjs", "tests/brujula-responsive-browser.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
 - **Evidence:** none
 - **Blocker:** none
 

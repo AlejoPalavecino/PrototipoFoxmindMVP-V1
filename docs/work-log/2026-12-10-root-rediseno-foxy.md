@@ -37,7 +37,7 @@ Rama `claude/rediseno-foxy-registro`, apilada sobre la 8c. Tarea TASK-001.
   - `rutaFoxy` la lee y rechaza consultas y segmentos de más;
   - `foxyThreadId` lee la forma vieja;
   - `foxyDestino` decide adónde redirigir.
-- **La página:** `pages/foxy-ai.tsx` pasa a `pages/foxy-ai/[[...chat]].tsx`. Con `foxyPageProps`, la página responde del lado del servidor, sin caché, y redirige `?chat=` y las direcciones inválidas.
+- **La página:** `pages/foxy-ai.tsx` pasa a `pages/foxy-ai/[[...conversacion]].tsx`. Con `foxyPageProps`, la página responde del lado del servidor, sin caché, y redirige `?chat=` y las direcciones inválidas. El segmento se llama `conversacion` y no `chat`: Next mezcla los parámetros de la ruta con la consulta, y con el mismo nombre la redirección no veía el `?chat=` viejo. Lo detectó la prueba de navegador.
 - **Entrada al documento:** `isFoxyDocument` acepta entrar por una conversación, así recargar `/foxy-ai/<id>` no vuelve a `/foxy-ai`.
 - **La sesión:**
   - abre la conversación de la dirección;

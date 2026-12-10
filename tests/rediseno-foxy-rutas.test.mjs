@@ -39,7 +39,7 @@ test('foxy: la página redirige del lado del servidor, sin caché', async () => 
     assert.deepEqual(resultado, esperado ? { redirect: { destination: esperado, permanent: false } } : { props: {} }, url);
   }
   assert.equal(existsSync('apps/web/pages/foxy-ai.tsx'), false, 'la página vieja se reemplaza por la de conversación');
-  assert.match(readFileSync('apps/web/pages/foxy-ai/[[...chat]].tsx', 'utf8'), /foxyPageProps as getServerSideProps/);
+  assert.match(readFileSync('apps/web/pages/foxy-ai/[[...conversacion]].tsx', 'utf8'), /foxyPageProps as getServerSideProps/);
 });
 
 test('foxy: iniciar sesión vuelve a la conversación y sólo admite una dirección de Foxy válida', () => {
