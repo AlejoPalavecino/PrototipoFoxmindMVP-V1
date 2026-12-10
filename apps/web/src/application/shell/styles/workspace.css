@@ -4,7 +4,6 @@
 @import '../../../features/classrooms/styles/workspace-learning.css';
 @import './workspace-editors.css';
 @import '../../../features/identity/styles/workspace-account.css';
-@import '../../../features/agenda/styles/workspace-agenda.css';
 @import './education-controls.css';
 @import './education-flows.css';
 @import './sky-theme.css';
@@ -26,7 +25,6 @@
 @import './brujula-workspaces.css';
 @import './brujula-fidelity.css';
 @import '../../../features/identity/styles/brujula-account.css';
-@import '../../../features/agenda/styles/brujula-agenda.css';
 @import '../../../features/identity/styles/brujula-auth.css';
 @import '../../../features/classrooms/styles/brujula-wizard.css';
 @import './brujula-controls.css';

@@ -112,8 +112,52 @@
 .fmr .fmr-ag-item-meta { display: flex; gap: 7px; align-items: center; }
 .fmr .fmr-ag-item-meta svg { flex: none; width: 16px; height: 16px; }
 
-/* El detalle y el editor anteriores van en una isla de su tema hasta la 12a.2: sus cajas no ocupan lugar. */
-.fmr .fmr-ag-isla, .fmr .fmr-ag-isla > div, .fmr .fmr-ag-isla > div > div { display: contents; }
+/* Detalle de un evento (12a.2) */
+.fmr .fmr-ag-aviso[data-tipo="info"] { background: var(--fmr-info-suave); color: var(--fmr-info); }
+.fmr .fmr-ag-evento { display: grid; gap: 6px; padding: 16px 18px; border-left: 5px solid var(--fmr-ag-pt); border-radius: var(--fmr-r-md); background: var(--fmr-ag-bg); color: var(--fmr-ag-fg); }
+.fmr .fmr-ag-evento h3 { margin: 0 0 4px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; overflow-wrap: anywhere; }
+.fmr .fmr-ag-evento p { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 800; }
+.fmr .fmr-ag-evento svg { flex: none; width: 16px; height: 16px; }
+.fmr .fmr-ag-nota-ev { margin: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ag-nota-ev h4 { margin: 0 0 4px; font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-ag-nota-ev p { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.fmr .fmr-ag-datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.fmr .fmr-ag-datos dt { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-ag-datos dd { margin: 0; font-weight: 700; }
+.fmr .fmr-ag-privado { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-privado svg { flex: none; width: 16px; height: 16px; }
+.fmr .fmr-ag-resumen { display: flex; align-items: flex-start; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ag-resumen .fmr-ag-pt { margin-top: 6px; }
+.fmr .fmr-ag-resumen p { display: grid; gap: 2px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-ag-resumen small { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-ag-alcance { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-alcance legend { margin-bottom: 8px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-btn.fmr-ag-peligro { border-color: var(--fmr-error); background: var(--fmr-error); color: #fff; }
+.fmr .fmr-dialogo:has(.fmr-ag-evento, .fmr-ag-resumen) footer { flex-wrap: wrap; }
+
+/* Editor de un evento (12a.2) */
+.fmr .fmr-dialogo:has(.fmr-ag-form) { width: min(620px, calc(100vw - 24px)); }
+.fmr .fmr-dialogo:has(.fmr-ag-form) footer { flex-wrap: wrap; }
+.fmr .fmr-ag-form { display: grid; gap: 16px; min-width: 0; }
+.fmr .fmr-ag-form[hidden] { display: none; }
+.fmr .fmr-ag-campos { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: start; }
+.fmr .fmr-ag-banderas { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.fmr .fmr-ag-banderas p { margin: 0; }
+.fmr .fmr-ag-colores { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-colores legend { margin-bottom: 6px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-ag-colores > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-ag-color { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; background: var(--fmr-ag-pt); color: #fff; cursor: pointer; }
+.fmr .fmr-ag-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fmr .fmr-ag-color i { font-size: var(--fmr-t-xs); font-style: normal; font-weight: 900; }
+.fmr .fmr-ag-color:has(input:checked) { border-color: var(--fmr-txt); box-shadow: inset 0 0 0 3px var(--fmr-sup); }
+.fmr .fmr-ag-color:has(input:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
+.fmr .fmr-ag-nota-color { margin: -6px 0 0; }
+.fmr .fmr-ag-enlace { padding: 0; border: 0; background: none; color: var(--fmr-lago); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.fmr .fmr-ag-repaso { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-repaso[data-tipo="error"] { color: var(--fmr-error); }
+.fmr .fmr-ag-opcional { color: var(--fmr-txt-3); font-weight: 600; }
+.fmr .fmr-ag-form textarea.fmr-entrada { min-height: 88px; resize: vertical; }
 
 @media (max-width: 1100px) {
   .fmr .fmr-ag-dos { grid-template-columns: minmax(0, 1fr); }

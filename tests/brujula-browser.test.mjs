@@ -153,11 +153,11 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     }
     await T.page.goto(`${runtime.origin}/agenda`);
     await T.page.getByRole('button', { name: 'Crear evento', exact: true }).click();
-    const event = T.page.getByRole('dialog', { name: 'Un momento en tu agenda', exact: true });
+    const event = T.page.getByRole('dialog', { name: 'Crear evento', exact: true });
     await event.getByLabel('Título', { exact: true }).fill('Preparar Brújula');
-    await event.getByText('Pizarra', { exact: true }).click();
+    await event.getByRole('radio', { name: 'Pizarra', exact: true }).check();
     assert.equal(await event.getByRole('radio', { name: 'Pizarra', exact: true }).isChecked(), true);
-    await event.getByRole('complementary', { name: 'Vista previa del evento', exact: true }).getByText('Preparar Brújula', { exact: true }).waitFor();
+    await event.getByText('Color propio de este evento.').waitFor();
     response = T.page.waitForResponse(r => r.url().includes('/agenda/events') && r.request().method() === 'PUT');
     await event.getByRole('button', { name: 'Crear evento', exact: true }).click();
     const saved = await response; assert.ok(saved.status() === 200 || saved.status() === 201);

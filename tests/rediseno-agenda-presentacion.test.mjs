@@ -127,7 +127,7 @@ test('un día libre lo dice, y crear desde el día usa esa fecha', async () => {
     m.pieza('DiaCompleto').props.onCrear();
     await m.view.flush();
     assert.equal(m.pieza('DiaCompleto'), undefined, 'el editor reemplaza al día completo');
-    assert.equal(m.pieza('EventForm').props.day, '2026-12-20');
+    assert.equal(m.pieza('EditorEvento').props.day, '2026-12-20');
   } finally { m.close(); }
 });
 
@@ -168,16 +168,17 @@ test('ver un evento propio pasa por la dirección; la dirección abre el detalle
   const d = montar({ requestedEvent: { eventId: 'e1', date: '2026-12-21' }, onEventSelected: () => {} });
   try {
     await d.view.flush();
-    const detalle = d.pieza('EventDetails');
+    const detalle = d.pieza('DetalleEvento');
     assert.equal(detalle.props.occurrenceDate, '2026-12-21');
     assert.equal(detalle.props.event.id, 'e1');
     assert.equal(d.pieza('DiaCompleto'), undefined);
-    assert.match(d.html(), /id="foxmind-product" class="fm3d-theme fmr-ag-isla"[\s\S]*id="agenda-main"/, 'el detalle anterior va en su isla hasta la 12a.2');
+    assert.doesNotMatch(d.html(), /foxmind-product|agenda-main/, 'el detalle nuevo ya no va en una isla del tema anterior');
+    assert.match(d.html(), /<dialog\b[\s\S]*Tu evento[\s\S]*Reunión de área/);
   } finally { d.close(); }
   const x = montar({ requestedEvent: { eventId: 'e1', date: '2026-12-15' }, onEventSelected: () => {} });
   try {
     await x.view.flush();
-    assert.equal(x.pieza('EventDetails'), undefined);
+    assert.equal(x.pieza('DetalleEvento'), undefined);
     assert.match(x.html(), /Este evento ya no está disponible\. Podés consultar tu agenda\./);
   } finally { x.close(); }
 });
@@ -187,7 +188,7 @@ test('`?create=1` abre el editor una vez y avisa que el enlace se usó; `?date&v
   const m = montar({ requestedView: { create: true }, onCreateLinkConsumed: () => { consumidos++; } });
   try {
     await m.view.flush();
-    assert.ok(m.pieza('EventForm'));
+    assert.ok(m.pieza('EditorEvento'));
     assert.equal(consumidos, 1);
   } finally { m.close(); }
   const d = montar({ requestedView: { date: '2026-12-14', view: 'DAY' } });

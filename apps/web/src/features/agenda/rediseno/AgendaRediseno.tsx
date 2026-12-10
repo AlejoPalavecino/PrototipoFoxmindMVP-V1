@@ -8,11 +8,8 @@ import { useAgenda } from '../calendar/useAgenda.ts';
 import { useAgendaView, type AgendaViewTarget } from '../calendar/useAgendaView.ts';
 import { useAgendaResult } from '../calendar/useAgendaResult.ts';
 import { useAgendaEventTarget, type AgendaEventRequest } from '../calendar/useAgendaEventTarget.ts';
-import { EventDetails } from '../event-details/EventDetails.tsx';
-import { EventForm } from '../event-editor/EventForm.tsx';
-import surface from '../calendar/agenda-surface.module.css';
-import polish from '../calendar/agenda-ux.module.css';
-import exact from '../calendar/agenda-exact.module.css';
+import { DetalleEvento } from './DetalleEvento.tsx';
+import { EditorEvento } from './EditorEvento.tsx';
 import { DiaAgenda, MesAgenda, SemanaAgenda } from './Calendario.tsx';
 import { DiaCompleto } from './DiaCompleto.tsx';
 import { Laterales } from './Laterales.tsx';
@@ -36,9 +33,8 @@ const UNIDAD = { MONTH: 'Mes', WEEK: 'Semana', DAY: 'Día' } as const;
 const fechaDe = (event: PrivateEvent) => event.schedule.kind === 'ALL_DAY' ? event.schedule.startDate : event.schedule.startLocal.slice(0, 10);
 
 /**
- * Agenda con el rediseño (corte 12, parte 12a.1). Mismo contrato y mismas direcciones que la agenda anterior; cambian la
- * cabecera, la barra, las tres vistas, el día completo en un diálogo y los laterales «Hoy» y «Lo que viene». El detalle
- * y el editor siguen siendo los anteriores, dentro de una isla de su tema, hasta la parte 12a.2.
+ * Agenda con el rediseño (corte 12). Mismo contrato y mismas direcciones que la agenda anterior: cabecera, barra, las
+ * tres vistas, el día completo en un diálogo, los laterales «Hoy» y «Lo que viene», y el detalle y el editor nuevos.
  */
 export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, requestedView, onCreateLinkConsumed, role = 'student', avisos }: Props) {
   const [mode, setMode] = useState<CalendarMode>(requestedView?.view ?? 'MONTH');
@@ -53,6 +49,9 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
 
   const recargar = async () => { const [a, b] = await Promise.all([data.reload(), lado.calendar.reload()]); return a && b; };
+  // Un acceso revocado que llega tarde vuelve a leer el rango que se ve ahora, no el de cuando se pidió.
+  const recargarActual = useRef(recargar);
+  useEffect(() => { recargarActual.current = recargar; });
   const result = useAgendaResult(view, recargar, () => { setEditing(null); setDiaAbierto(null); });
   const requested = useAgendaEventTarget(api, requestedEvent, view.select);
 
@@ -92,7 +91,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
     try { onOpen(await api.open(target)); }
     catch (failure) {
       setError((failure as Error).message);
-      if ((failure as { code?: string })?.code === 'FORBIDDEN') await recargar();
+      if ((failure as { code?: string })?.code === 'FORBIDDEN') await recargarActual.current();
     } finally { bloqueo.current = false; setBusy(false); }
   }
   const alItem = (item: AgendaItem) => {
@@ -153,24 +152,12 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
       onVistaDia={() => { setDiaAbierto(null); setMode('DAY'); }}
       onEvento={item => void verEvento(item.event, item.occurrenceDate ?? item.occurrenceId.slice(item.event.id.length + 1))}
       onCierre={item => void abrir(item.target)} /> : null}
-    {details || editing ? <IslaAgenda>
-      {details && !editing ? <EventDetails api={api} event={details.event} occurrenceDate={details.occurrenceDate} onBack={cerrarDetalle}
-        onEdit={scope => setEditing({ ...details, scope })}
-        onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); result.saved({ kind: 'removed', id: details.event.id }); }} /> : null}
-      {editing ? <EventForm api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone}
-        onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); result.saved(outcome); }} /> : null}
-    </IslaAgenda> : null}
+    {details && !editing ? <DetalleEvento api={api} event={details.event} occurrenceDate={details.occurrenceDate} onBack={cerrarDetalle}
+      onEdit={scope => setEditing({ ...details, scope })}
+      onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); result.saved({ kind: 'removed', id: details.event.id }); }} /> : null}
+    {editing ? <EditorEvento api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone}
+      onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); result.saved(outcome); }} /> : null}
   </main>;
-}
-
-/**
- * Isla del tema anterior para el detalle y el editor, hasta la parte 12a.2. Reproduce los ancestros que esperan sus hojas
- * (`#foxmind-product`, `#agenda-main` y los ámbitos de los módulos). Sus cajas no ocupan lugar: los diálogos van a la capa superior.
- */
-function IslaAgenda({ children }: { children: ReactNode }) {
-  return <div id="foxmind-product" className="fm3d-theme fmr-ag-isla"><div className={`p5-app agenda-app ${surface.screen}`}>
-    <div id="agenda-main" className={`p5-main agenda-main ${surface.scope} ${polish.scope} ${exact.scope}`}>{children}</div>
-  </div></div>;
 }
 
 /** La ocurrencia que pide la dirección, cuando el evento ya llegó: la misma fecha, o la que la reemplaza ese día. */

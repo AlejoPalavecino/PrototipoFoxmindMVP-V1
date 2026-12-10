@@ -96,16 +96,16 @@ test('la ocurrencia recurrente mantiene su fecha; cancelar edición vuelve al de
   try {
     await view.flush();
     assert.deepEqual(reads, [event.id]);
-    assert.equal(component(view, 'EventDetails').props.occurrenceDate, eventTarget.date);
-    component(view, 'EventDetails').props.onEdit('single');
+    assert.equal(component(view, 'DetalleEvento').props.occurrenceDate, eventTarget.date);
+    component(view, 'DetalleEvento').props.onEdit('single');
     await view.flush();
-    const editor = component(view, 'EventForm').props;
+    const editor = component(view, 'EditorEvento').props;
     assert.equal(editor.initialScope, 'single');
     assert.equal(editor.occurrenceDate, eventTarget.date);
     editor.onClose();
     await view.flush();
-    assert.ok(component(view, 'EventDetails'));
-    component(view, 'EventDetails').props.onRemoved();
+    assert.ok(component(view, 'DetalleEvento'));
+    component(view, 'DetalleEvento').props.onRemoved();
     assert.deepEqual(changes, [['Evento eliminado.']]);
   } finally { view.close(); }
 });
@@ -116,7 +116,7 @@ test('una ocurrencia cancelada no muestra otro día ni permite editar o eliminar
   }) });
   try {
     await view.flush();
-    assert.equal(component(view, 'EventDetails'), undefined);
+    assert.equal(component(view, 'DetalleEvento'), undefined);
     assert.ok(descendants(view.tree, node => node.type?.name === 'Notice' && node.props.error).length);
     assert.deepEqual(changes, []);
   } finally { view.close(); }

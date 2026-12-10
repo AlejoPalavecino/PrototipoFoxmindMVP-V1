@@ -1,4 +1,4 @@
-import type { EventColor, EventOccurrence } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventColor, EventOccurrence, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { calendarRange, categoryLabels, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
 import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
@@ -16,10 +16,15 @@ export const esCierre = (item: AgendaItem) => item.kind === 'ACADEMIC_DEADLINE';
 export const claveItem = (item: AgendaItem) => item.kind === 'PRIVATE_EVENT' ? item.occurrenceId : item.id;
 
 /** Un color elegido manda; si no, el tono sale del tipo, como el «Automático» de hoy. */
+export function tonoEvento(event: Pick<PrivateEvent, 'color' | 'category' | 'reviewSession'>): Tono {
+  if (event.color) return TONO_COLOR[event.color];
+  return event.reviewSession ? TONO_REPASO : TONO_CATEGORIA[event.category];
+}
+export const tonoColor = (color: EventColor): Tono => TONO_COLOR[color];
+export const tonoCategoria = (category: keyof typeof TONO_CATEGORIA): Tono => TONO_CATEGORIA[category];
+
 export function tonoItem(item: AgendaItem): Tono {
-  if (item.kind === 'ACADEMIC_DEADLINE') return TONO_CIERRE;
-  if (item.event.color) return TONO_COLOR[item.event.color];
-  return item.event.reviewSession ? TONO_REPASO : TONO_CATEGORIA[item.event.category];
+  return item.kind === 'ACADEMIC_DEADLINE' ? TONO_CIERRE : tonoEvento(item.event);
 }
 
 export function tipoItem(item: AgendaItem): string {

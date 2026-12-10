@@ -19,7 +19,13 @@ Corte 12 del [mapa de migración](../../docs/verification/rediseno-migracion-map
   - una leyenda por tipo.
 
   Se conservan las direcciones `?event&date`, `?date&view=day` y `?create=1`, el aviso de enlace inválido, la apertura autorizada de los plazos de actividad, el detalle con alcance «Solo este evento / Toda la serie» y el editor.
-- **REQ-002:** El detalle del evento y el editor con el diseño nuevo, y el retiro de las piezas y hojas de la agenda anterior que queden sin uso (12a.2). Se detalla al abrir la parte.
+- **REQ-002:** El detalle del evento y el editor con el diseño nuevo, y el retiro de la agenda anterior (12a.2):
+  - el detalle muestra la fecha elegida, con su reemplazo si lo tiene, su horario y duración, el aviso, la repetición, las notas, la zona y «Sólo lo ves vos», y el acceso al plan de repaso cuando corresponde;
+  - editar o eliminar una fecha de una serie pide antes el alcance; eliminar pide siempre confirmación, manda una sola escritura y un error deja la confirmación abierta;
+  - el editor conserva las reglas actuales: título de hasta 160, horario de fin, todo el día, varios días, la hora repetida al cambiar el horario, repetición con final y máximo 53, la lista fija de avisos, el conflicto de revisión con «Revisar versión guardada» y el alcance de una fecha o toda la serie;
+  - cerrar con cambios pide descartar dentro del mismo diálogo, y «Seguir editando» conserva los campos y el foco;
+  - Notificaciones abre el mismo detalle y el mismo editor;
+  - se retiran el calendario, el detalle y el formulario anteriores, sus hojas, las reglas de la agenda en hojas compartidas y el banner con sus escenas; sus pruebas se reemplazan por pruebas de las piezas nuevas con las mismas reglas.
 - **REQ-003:** Siete tipos de evento (AG-1) con migración aditiva y la conversión decidida; repasos de Mi estudio como Estudio (12b). Se detalla al abrir la parte.
 - **REQ-004:** El rojo en la paleta (AG-2) con migración aditiva y «Cambiar colores» por tipo guardado en el navegador (AG-5) (12c). Se detalla al abrir la parte.
 - **REQ-005:** Las repeticiones «de lunes a viernes», «el n-ésimo día de la semana de cada mes» y «días a elección» (AG-3), con final obligatorio y máximo 53 ocurrencias (12d). Se detalla al abrir la parte.
@@ -27,6 +33,8 @@ Corte 12 del [mapa de migración](../../docs/verification/rediseno-migracion-map
 ## Diseno tecnico
 
 La parte 12a.1 suma `/agenda` a las rutas migradas (`rediseno-routes.ts`) y monta la pantalla en `ArmazonRediseno`, como Notificaciones. El calendario nuevo vive en `features/agenda/rediseno/` y lee la misma consulta paginada `GET /agenda` que el anterior. Los laterales hacen una segunda lectura de 31 días desde hoy, sin usar `GET /agenda/upcoming`, que sólo trae plazos (D-A12 del anexo G). Las categorías y los colores actuales se pintan con la paleta de la maqueta; el color automático sigue la categoría (Clase azul, Actividad verde, Evaluación rojo), los repasos van en rosa y los cierres de actividad en naranja. El rojo es sólo de presentación hasta la 12c. El detalle y el editor actuales se abren dentro de una isla del tema anterior hasta la 12a.2, como hizo Aulas; Notificaciones sigue usándolos sin cambios.
+
+La parte 12a.2 dibuja el detalle (`DetalleEvento`) y el editor (`EditorEvento` con `CamposEvento`) con `Dialogo`, `Boton` y `Marca` del rediseño, sin tocar su lógica: el editor sigue usando `useEventEditor`, y el detalle, la misma lectura de la ocurrencia (`eventOccurrence`, ahora en `rediseno/evento.ts`). El editor es un solo diálogo: la confirmación de descarte oculta el formulario sin desmontarlo, para devolverle el foco al volver. Notificaciones está dentro del tema anterior, así que abre los diálogos en una capa `.fmr` sobre `document.body`. Al retirar el calendario anterior, la agenda nueva toma su guarda para un acceso revocado que llega tarde: vuelve a leer el período que se ve, no el de cuando se pidió.
 
 ## Tasks
 
@@ -42,14 +50,14 @@ La parte 12a.1 suma `/agenda` a las rutas migradas (`rediseno-routes.ts`) y mont
 - **Blocker:** none
 
 ### TASK-002 — Detalle y editor con el diseño nuevo; retiro de la agenda anterior
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
-- **Verification:** pending
-- **Acceptance:** parte 12a.2. Se detalla al abrir la parte.
-- **Scope:** []
-- **Evidence:** pending
+- **Verification:** tests/rediseno-agenda-evento.test.mjs, tests/rediseno-agenda-presentacion.test.mjs, tests/notification-projected-dialogs.test.mjs, tests/rediseno-agenda-browser.test.mjs
+- **Acceptance:** parte 12a.2. Lo que pide REQ-002, sin cambios de contrato ni de API; las reglas de las pruebas retiradas siguen cubiertas por la prueba nueva.
+- **Scope:** ["apps/web/src/features/agenda/", "apps/web/src/application/workflows/notification-review/", "apps/web/src/application/shell/styles/", "apps/web/public/brand/banners/", "tests/", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/ci-suites.mjs", "scripts/frontend-size-baseline.json", "docs/foxmind-v1-functional-spec.md", "docs/engineering/agenda/README.md"]
+- **Evidence:** {"command": "node --test tests/rediseno-agenda-evento.test.mjs tests/rediseno-agenda-presentacion.test.mjs; tsc apps/web; npm run lint:boundaries; run-complete-suite --group fast (Node 24); build-api y next build; navegador rediseno-agenda-browser, brujula-material-agenda-browser, brujula-browser, entry-glass-browser", "result": "unitarias 19 de 19 y 12 de 12; tsc y lint:boundaries sin errores; suite rápida 3578 pasan, 0 fallan; navegador 4 de 4 archivos en verde con la compilación al día (la primera corrida, sin next build, falló sobre la compilación anterior). Límites: escáner sin el control de antigüedad de firmas sólo durante la corrida; owned-db y wrappers no corridos porque no cambia la API", "candidate": "sha256:83091e7854be6fd0c24140bf51996220e2f4ebb432838647505b4cf06f342409"}
 - **Blocker:** none
 
 ### TASK-003 — Siete tipos de evento

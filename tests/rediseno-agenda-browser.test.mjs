@@ -1,6 +1,6 @@
-// Corte 12, parte 12a.1: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a 390, 768 y
-// 1280 px sin desborde horizontal para ambos roles, y el diálogo «día completo» a 390 px. Las capturas quedan en la
-// carpeta de evidencia del recorrido.
+// Corte 12, partes 12a.1 y 12a.2: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
+// 390, 768 y 1280 px sin desborde horizontal para ambos roles; y el día completo, el detalle, el editor y la
+// confirmación de eliminar a 390 px. Las capturas quedan en la carpeta de evidencia del recorrido.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -11,7 +11,7 @@ import { request } from './p9-journey-helpers.mjs';
 const EVENTOS = [['Clase de Historia con un título bastante largo para probar', '09:00', '10:00', 'CLASS'],
   ['Entrega de práctico', '11:00', '12:00', 'ACTIVITY'], ['Parcial', '14:00', '15:00', 'EVALUATION']];
 
-test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; el día completo entra a 390 px', { timeout: 300000 }, async () => {
+test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día completo, detalle y editor entran a 390 px', { timeout: 300000 }, async () => {
   await withJourney('agenda-ancho', async ({ T, S, runtime, scratch }) => {
     const hoy = new Date().toISOString().slice(0, 10);
     for (const [rol, actor] of [['docente', T], ['estudiante', S]]) {
@@ -46,6 +46,31 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; el día c
       const [contenido, visible] = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return [d.scrollWidth, d.clientWidth]; });
       assert.ok(contenido <= visible, `${rol}: el diálogo del día se desborda (${contenido} > ${visible})`);
       await page.screenshot({ path: join(scratch, `agenda-${rol}-dia-completo-390.png`) });
+
+      // 12a.2: el detalle, la confirmación de eliminar y el editor, a 390 px y sin el tema anterior.
+      const entra = async (nombre, captura) => {
+        const dialogo = page.getByRole('dialog', { name: nombre, exact: true });
+        await dialogo.waitFor();
+        await page.waitForTimeout(400);
+        const [ancho, visible] = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return [d.scrollWidth, d.clientWidth]; });
+        assert.ok(ancho <= visible, `${rol}: «${nombre}» se desborda (${ancho} > ${visible})`);
+        assert.equal(await page.locator('#agenda-main, .fmr-ag-isla').count(), 0, 'sin la isla del tema anterior');
+        await page.screenshot({ path: join(scratch, `agenda-${rol}-${captura}-390.png`) });
+        return dialogo;
+      };
+      await dia.getByRole('button', { name: 'Ver Parcial', exact: true }).click();
+      const detalle = await entra('Tu evento', 'detalle');
+      await detalle.getByText('Sólo lo ves vos', { exact: false }).waitFor();
+      await detalle.getByRole('button', { name: 'Eliminar', exact: true }).click();
+      const confirmar = await entra('¿Eliminar este evento?', 'eliminar');
+      await confirmar.getByRole('button', { name: 'Conservar evento', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Tu evento', exact: true }).getByRole('button', { name: 'Editar evento', exact: true }).click();
+      const editor = await entra('Editar evento', 'editor');
+      await editor.getByLabel('Título', { exact: true }).fill('Parcial de Biología');
+      await editor.getByRole('button', { name: 'Cancelar', exact: true }).click();
+      const descarte = await entra('¿Descartás los cambios?', 'descartar');
+      await descarte.getByRole('button', { name: 'Seguir editando', exact: true }).click();
+      assert.equal(await page.getByRole('dialog', { name: 'Editar evento', exact: true }).getByLabel('Título', { exact: true }).inputValue(), 'Parcial de Biología');
     }
   });
 });

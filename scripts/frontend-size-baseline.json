@@ -51,8 +51,6 @@
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
-      "lineLength": 200,
-      "fileLines": 500,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -83,21 +81,6 @@
     "apps/web/src/features/activity-authoring/model/authoring-operations.ts": {
       "lineLength": 215
     },
-    "apps/web/src/features/agenda/calendar/Agenda.tsx": {
-      "lineLength": 328
-    },
-    "apps/web/src/features/agenda/calendar/AgendaDay.tsx": {
-      "lineLength": 229
-    },
-    "apps/web/src/features/agenda/calendar/agendaRows.tsx": {
-      "lineLength": 204
-    },
-    "apps/web/src/features/agenda/event-editor/EventFields.tsx": {
-      "lineLength": 248
-    },
-    "apps/web/src/features/agenda/event-editor/EventWhenFields.tsx": {
-      "lineLength": 341
-    },
     "apps/web/src/features/agenda/event-editor/event-validation.ts": {
       "lineLength": 215
     },
@@ -106,9 +89,6 @@
     },
     "apps/web/src/features/classrooms/creation/ClassroomProcessing.tsx": {
       "lineLength": 238
-    },
-    "apps/web/src/features/classrooms/creation/WizardReview.tsx": {
-      "lineLength": 200
     },
     "apps/web/src/features/classrooms/creation/use-classroom-plan-file.ts": {
       "lineLength": 292

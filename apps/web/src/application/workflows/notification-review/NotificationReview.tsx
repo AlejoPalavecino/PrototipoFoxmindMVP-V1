@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { InboxNotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { agendaSurface, EventDetails, EventForm, eventOccurrence, type AgendaClient } from '../../../features/agenda/index.ts';
+import { DetalleEvento, EditorEvento, eventOccurrence, type AgendaClient } from '../../../features/agenda/index.ts';
 import { InvitationPreview } from '../../../features/classrooms/index.ts';
 import styles from './notification-review.module.css';
 
@@ -84,13 +85,13 @@ export function NotificationReview({ target, api, agenda, onClose, onChanged }: 
     const schedule = eventOccurrence(event, date)?.schedule;
     const zone = schedule?.kind === 'TIMED' ? schedule.timeZone
       : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    return <div id="notification-agenda-dialog" className={`${agendaSurface.scope} ${styles.agendaHost}`}>
-      {editScope ? <EventForm api={agenda} event={event} occurrenceDate={date} initialScope={editScope} day={date} zone={zone}
+    return <CapaRediseno>
+      {editScope ? <EditorEvento api={agenda} event={event} occurrenceDate={date} initialScope={editScope} day={date} zone={zone}
         onClose={() => { setReturnedFromEdit(true); setEditScope(null); }}
         onSaved={outcome => onChanged(outcome.kind === 'removed' ? 'Evento eliminado.' : 'Cambios guardados.')} />
-        : <EventDetails api={agenda} event={event} occurrenceDate={date} onBack={() => onClose()}
+        : <DetalleEvento api={agenda} event={event} occurrenceDate={date} onBack={() => onClose()}
           focusEdit={returnedFromEdit} onEdit={setEditScope} onRemoved={() => onChanged('Evento eliminado.')} />}
-    </div>;
+    </CapaRediseno>;
   }
   if (resource.kind === 'invitation') {
     const { invitation } = resource;
@@ -119,4 +120,14 @@ export function NotificationReview({ target, api, agenda, onClose, onChanged }: 
       {resource.kind === 'error' && resource.retryable ? <button type="button" className="primary" onClick={() => setRetry(value => value + 1)}>Reintentar</button> : null}
     </footer>
   </Dialog>;
+}
+
+/**
+ * El detalle y el editor de la agenda ya tienen el diseño nuevo, pero Notificaciones sigue con el tema anterior hasta su
+ * corte. Se dibujan fuera de `#foxmind-product`, dentro de una capa `.fmr` propia: así no los alcanzan las hojas anteriores.
+ */
+function CapaRediseno({ children }: { children: ReactNode }) {
+  const capa = <div className="fmr" id="notification-agenda-dialog">{children}</div>;
+  // La revisión sólo se abre con un clic, nunca en el HTML del servidor: sin `document` (pruebas) se dibuja en su lugar.
+  return typeof document === 'undefined' ? capa : createPortal(capa, document.body);
 }
