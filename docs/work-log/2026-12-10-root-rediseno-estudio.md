@@ -158,3 +158,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - Revisión visual a 1280 y 390 px: la cabecera, la barra, la bienvenida y el redactor se ven como en la maqueta.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69 (11f, 11g y 11h juntas): 3732 pasan, 0 fallan. Una corrida anterior se cortó porque la línea base de `study-workspace.tsx` decía 704 líneas y el archivo tiene 705; se corrigió la línea base.
 - `npm run lint:boundaries` pasa; web `tsc --noEmit` sin errores.
+
+## Parte 11h · «Cómo te lo explico» y tema en Imagen
+
+- Rama `claude/rediseno-estudio-generar`, sobre la 11g. Cambio de contrato aditivo (ES-9), sin migración: los campos viven en el estado de la carpeta.
+- `GENERATE` con `kind: EXPLANATION` acepta `explanationStyle` (`EXAMPLE`, `STEPS` o `ANALOGY`). Se valida antes de reservar, queda en `generation.explanationStyle` y `pedagogy.ts` suma una oración por estilo a la indicación al modelo. Sin estilo, la indicación no cambia.
+- `GENERATE` con `kind: IMAGE` acepta `topicIds` con un tema de la carpeta como máximo (antes sólo `[]`). Queda en `generation.topicIds` y el título del tema llega al proveedor de imágenes, que lo suma al pedido del dibujo.
+- El cliente los manda desde `studyGenerationData` (`explanationStyle`, `imageTopicId`) y `studyGenerationRetryData` repite el estilo. Los controles se dibujan en la ventana de herramienta (11i).
+- Prueba nueva `tests/rediseno-estudio-generar.test.mjs` (5), registrada en el inventario y las rutas de la suite.

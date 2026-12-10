@@ -40,11 +40,12 @@ export function createStudyImages(database: StudyDatabase, scan: FileScanner, co
     let active = 0;
     return {
         ...assets,
-        async generate({ message }, context) {
+        async generate({ message, topic }, context) {
             if (active >= visual.configuration.maxConcurrency) studyFail('AI_BUSY');
             ++active;
             const signal = AbortSignal.timeout(Math.min(120_000, visual.imageProviderDeadlineMs * 2 + 20_000));
-            const input: VisualInput = { mode: 'GENERAL', prompt: message, aspectRatio: '1:1', signal,
+            const prompt = topic ? `${message}\n\nTema de estudio al que pertenece: ${topic}.` : message;
+            const input: VisualInput = { mode: 'GENERAL', prompt, aspectRatio: '1:1', signal,
                 profileVersion: pinned.profileVersion, curriculum: null, sources: [], documents: [], warnings: [] };
             const key = { namespace: 'study_image', jobId: imageJobId(context.ownerId, context.folderId, context.requestId), ownerId: context.ownerId };
             const transaction = { maxWait: 5_000, timeout: 15_000 };

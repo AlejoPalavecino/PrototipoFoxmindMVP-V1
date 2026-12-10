@@ -2,8 +2,8 @@ import type { StudyCommandPorts } from '../../application/ports.ts';
 import type { FolderRow, StudyQuery, StudySource, StudyGenerationIntent, StudyState } from '../../application/contracts.ts';
 import { studyFail, studyId, studyObject, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
 import { isDiagramRequest, type FoxyDiagramRequest } from '../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
-import { parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
-    type StudyDifficulty, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
+import { isStudyExplanationStyle, parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
+    type StudyDifficulty, type StudyExplanationStyle, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
 import { refsAvailable, conversationSources, selectTopics } from '../../sources/public.ts';
 import { practiceView } from '../../practices/public.ts';
 import { applyGeneratedReviewSessions, prepareReviewPlan } from '../../reviews/public.ts';
@@ -51,7 +51,10 @@ function generationSettings(kind: string, p: Record<string, unknown>, preference
     const correctionMode = correctionModeFor(kind, p.correctionMode, preferences?.correctionMode);
     // F4: el tipo de esquema sólo vale para Conectar ideas.
     if (p.diagramType !== undefined && (kind !== 'OUTLINE' || !isDiagramRequest(p.diagramType))) studyFail('INVALID_INPUT');
-    const diagram: { diagramType?: FoxyDiagramRequest } = p.diagramType === undefined ? {} : { diagramType: p.diagramType as FoxyDiagramRequest };
+    const diagram: { diagramType?: FoxyDiagramRequest; explanationStyle?: StudyExplanationStyle } = p.diagramType === undefined ? {} : { diagramType: p.diagramType as FoxyDiagramRequest };
+    // ES-9: el estilo de explicación sólo vale para «Explicame un tema».
+    if (p.explanationStyle !== undefined && (kind !== 'EXPLANATION' || !isStudyExplanationStyle(p.explanationStyle))) studyFail('INVALID_INPUT');
+    if (isStudyExplanationStyle(p.explanationStyle)) diagram.explanationStyle = p.explanationStyle;
     return { difficulty, questionCount, questionTypes, correctionMode, diagram };
 }
 type ContextPorts = Pick<StudyCommandPorts, 'sources' | 'files'>;

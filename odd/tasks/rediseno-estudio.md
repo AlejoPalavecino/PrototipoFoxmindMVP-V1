@@ -111,8 +111,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-estudio-generar.test.mjs
-- **Acceptance:** Parte 11h. Contrato (ES-9): el comando `GENERATE` suma el campo del estilo de explicación y el tema de la imagen.
-- **Scope:** []
+- **Acceptance:** Parte 11h. Contrato (ES-9): `GENERATE` suma `explanationStyle` (`EXAMPLE`, `STEPS`, `ANALOGY`) sólo para EXPLANATION, que se guarda en el pedido y suma una oración a la indicación al modelo; IMAGE acepta un tema de la carpeta como máximo, que se guarda en el pedido y llega al dibujo como contexto. Valores inválidos, otro tipo, más de un tema o uno ajeno se rechazan con `INVALID_INPUT` antes de reservar. El cliente los manda y el reintento los repite; los controles van en 11i.
+- **Scope:** ["src/core/domain/study/engine.ts", "apps/api/src/modules/study/domain/command-policy.ts", "apps/api/src/modules/study/domain/state.ts", "apps/api/src/modules/study/generation/application/pedagogy.ts", "apps/api/src/modules/study/generation/application/study-engine.ts", "apps/api/src/modules/study/generation/application/study-generation.ts", "apps/api/src/modules/study/generation/application/study-image.ts", "apps/api/src/bootstrap/study-images.ts", "apps/web/src/features/study/model/study-transitions.ts", "apps/web/src/features/study/model/study-generation.ts", "tests/rediseno-estudio-generar.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

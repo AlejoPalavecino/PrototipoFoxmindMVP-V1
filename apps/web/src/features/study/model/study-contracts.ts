@@ -55,6 +55,8 @@ export interface StudyGeneration {
   questionTypes?: string[];
   correctionMode?: 'IMMEDIATE' | 'END';
   diagramType?: string;
+  /** ES-9: cómo pidió el estudiante que se le explique. */
+  explanationStyle?: 'EXAMPLE' | 'STEPS' | 'ANALOGY';
   status: 'PENDING' | 'COMPLETE' | 'FAILED' | 'CANCELLED' | 'INSUFFICIENT';
   reason?: 'INTERRUPTED';
   errorCode?: AiBudgetRejectionCode;

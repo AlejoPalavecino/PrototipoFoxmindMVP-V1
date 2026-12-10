@@ -26,8 +26,16 @@ export type StudyInput = {
   questionKinds?: StudyQuestionKind[];
   /** F4: tipo de esquema pedido en Conectar ideas; sin valor, Foxy elige. */
   diagramType?: FoxyDiagramRequest;
+  /** ES-9: cómo explica Foxy en «Explicame un tema»; sin valor, Foxy elige. */
+  explanationStyle?: StudyExplanationStyle;
   reviewMinutes?: number[];
 };
+/** ES-9: con un ejemplo de todos los días, paso a paso o con una analogía. */
+export type StudyExplanationStyle = 'EXAMPLE' | 'STEPS' | 'ANALOGY';
+export const studyExplanationStyles: readonly StudyExplanationStyle[] = ['EXAMPLE', 'STEPS', 'ANALOGY'];
+export function isStudyExplanationStyle(value: unknown): value is StudyExplanationStyle {
+  return studyExplanationStyles.includes(value as StudyExplanationStyle);
+}
 export type StudyDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
 export const studyDifficulties: readonly StudyDifficulty[] = ['EASY', 'MEDIUM', 'HARD', 'ADAPTIVE'];
 /** Tipos que puede elegir el estudiante (F1). El desarrollo se pide corto o extenso. */
