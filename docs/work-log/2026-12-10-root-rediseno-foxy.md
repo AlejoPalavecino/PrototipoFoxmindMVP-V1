@@ -231,3 +231,21 @@ Rama `claude/rediseno-foxy-actividad`, apilada sobre la 9b.2. Tarea TASK-004, pr
 
 - `tests/rediseno-foxy-herramientas.test.mjs`, nueva, con 5 pruebas: el destino y su dirección, Actividades con y sin el modo, el aula que pasa el modo, el selector de aula y la herramienta en Foxy con «Volver a preparar».
 - `tests/foxmind-3d-flows-targets.test.mjs` suma el destino con el modo `foxy`.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3646 pruebas, ninguna falla.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- **Fallos en el camino:**
+  - una corrida suelta de pruebas que incluía las de navegador de Aulas falló en 3, porque necesitan la página compilada; dentro de la suite no corren así;
+  - la prueba de «Nueva actividad» buscaba el componente, que la vista despliega por no tener estado propio; se cambió a su diálogo «Nueva actividad».
+
+### Límites
+
+- El aula se elige entre las del docente que Foxy ya conoce; un aula archivada no se ofrece.
+- Foxy no pasa a Actividades lo conversado: «Crear con Foxy» arranca con su propio formulario.
+
+### Primer paso pendiente
+
+Parte 9c.2: las herramientas en la ventana, con plan y rúbrica con campos propios (FX-1).
