@@ -181,7 +181,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-008 — Retiro de lo anterior
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-007
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
@@ -192,5 +192,5 @@ Las demás partes se detallan al abrirlas.
   - Se borran los estilos que quedaron sin uso en `parity-ai-fidelity.css`, `expedition-foxy.css` y `expedition-desk.css`. Lo que todavía usan Mi estudio y los visuales de Foxy sigue.
   - El lector de visuales conserva su modo en línea: es el esquema abierto junto al chat, no la ventana anterior.
 - **Scope:** ["tests/rediseno-foxy-retiro.test.mjs", "apps/web/src/application/shell/styles/parity-ai-fidelity.css", "apps/web/src/features/foxy/styles/expedition-foxy.css", "apps/web/src/features/study/styles/expedition-desk.css", "tests/agenda-ui-helpers.test.mjs", "docs/design/README.md"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && --group fast; browser brujula-responsive-browser brujula-browser p9-home-integration entry-glass-browser p5-integration", "result": "CHECK=0; fast 3669 passed 0 failed; browser 5/5 exit=0", "candidate": "sha256:887ae4bee3cc5207200dc9842891e5f8e9d397e0df7c2c273cb2373399c2fe2c"}
 - **Blocker:** none

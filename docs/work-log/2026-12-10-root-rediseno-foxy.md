@@ -494,7 +494,7 @@ Rama `claude/rediseno-foxy-retiro`, apilada sobre la 9f.2. Tarea TASK-008, REQ-0
 ### Resultados
 
 - `tsc` de la web, sin errores. Límites del frontend, en verde.
-- `run-complete-suite --check`, en verde. Grupo `fast`: RESULTADO_FAST.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3669 pruebas, ninguna falla.
 - Navegador, con la página compilada en esta parte: `brujula-responsive-browser`, `brujula-browser`, `p9-home-integration`, `entry-glass-browser` y `p5-integration`, en verde. Las dos últimas recorren pantallas de Mi estudio y del aula que usan las hojas tocadas.
 - Fallo en el camino: el primer intento de borrar reglas separaba los selectores por cada coma, también dentro de `:is()`, y rompía reglas vivas. Se descartó y se rehízo separando sólo en el nivel superior; la prueba nueva y la suite lo cubren.
 - Con esta parte termina el corte 9. El corte siguiente necesita su propia autorización.
@@ -506,5 +506,5 @@ Rama `claude/rediseno-foxy-retiro`, apilada sobre la 9f.2. Tarea TASK-008, REQ-0
 
 ### Primer paso pendiente
 
-El corte 9 queda en pull requests apilados, del #101 al #114, sin merge. El corte siguiente del mapa necesita la autorización del usuario.
+El corte 9 queda en pull requests apilados (#101, #103, #104, #106 y del #108 al #114), sin merge. El corte siguiente del mapa necesita la autorización del usuario.
 
