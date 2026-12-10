@@ -1,9 +1,13 @@
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import { PDFDocument, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import {
   foxMindBlockLabels, foxMindInlineRuns, foxMindReadingMinutes,
-  type FoxMindBlock, type FoxMindDocument, type FoxMindDocumentMeta,
+  type FoxMindBlock, type FoxMindDocumentMeta, type FoxMindNote,
 } from '../../src/core/domain/documents/foxmind-document.ts';
+import {
+  pageWidth, pageHeight, left, right, contentWidth, top, bottom, bandHeight, marginColumn, noteWidth, bandTopoPaths, substitutes, color,
+  type FoxMindSheetBlock, type FoxMindSheetDocument, type FoxMindSheetTable,
+} from './foxmind-pdf-sheet.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../../src/core/domain/documents/spanish-hyphenation.ts';
 
@@ -20,6 +24,7 @@ export type FoxMindPdfAssets = {
   logoPng?: Uint8Array; watermarkPng?: Uint8Array;
 };
 
+export type { FoxMindSheetBlock, FoxMindSheetDocument, FoxMindSheetSection, FoxMindSheetTable } from './foxmind-pdf-sheet.ts';
 /** Lo que se escribió en cada hoja, para las pruebas: no cambia el PDF. */
 export type FoxMindPdfTrace = { page: number; text: string; x: number; y: number };
 
@@ -28,31 +33,7 @@ type Style = { font: FontKey; size: number; color: string };
 type Segment = { text: string; style: Style; x: number };
 type Line = { segments: Segment[]; height: number };
 
-const pageWidth = 595.28;
-const pageHeight = 841.89;
-const left = 62;
-const right = 62;
-const contentWidth = pageWidth - left - right;
-const top = 74;
-const bottom = 70;
-
-const bandHeight = 48; // 17 mm, la franja de la maqueta
-const marginColumn = 150; // columna de notas al margen, con su separación
-const noteWidth = 130;
-/** Curvas de nivel de la franja (maqueta, viewBox 400×120): se dibujan en blanco, tenues. */
-const bandTopoPaths = [
-  'M180 130c20-50 70-40 90-70s60-50 140-40', 'M210 130c18-36 60-32 82-58s52-40 118-32', 'M244 130c14-24 46-24 66-44s46-30 100-24',
-  'M282 130c10-14 30-16 46-28s40-20 82-16', 'M324 130c8-8 18-8 30-14s28-10 56-8',
-];
-
-const substitutes: Readonly<Record<string, string>> = { ' ': ' ', ' ': ' ', ' ': ' ', '‑': '-', '→': '->', '←': '<-', '­': '' };
-
-function color(value: string) {
-  const channels = [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16) / 255);
-  return rgb(channels[0]!, channels[1]!, channels[2]!);
-}
-
-export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets, trace?: FoxMindPdfTrace[]): Promise<Uint8Array> {
+export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: FoxMindDocumentMeta, assets: FoxMindPdfAssets, trace?: FoxMindPdfTrace[]): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(document.title);
   pdf.setAuthor('FoxMind');
@@ -69,6 +50,8 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   const glyphs = Object.fromEntries(Object.entries(fonts).map(([key, font]) => [key, new Set(font.getCharacterSet())])) as Record<FontKey, Set<number>>;
   const logo: PDFImage | undefined = assets.logoPng ? await pdf.embedPng(assets.logoPng) : undefined;
   const watermark: PDFImage | undefined = assets.watermarkPng ? await pdf.embedPng(assets.watermarkPng) : undefined;
+  const reading = () => foxMindReadingMinutes({ ...document, sections: document.sections.map(section => ({ ...section,
+    blocks: section.blocks.map(block => block.type === 'table' ? { type: 'paragraph' as const, text: block.rows.flat().join(' ') } : block) })) });
   const subject = meta.subjectColor && /^#[0-9a-f]{6}$/iu.test(meta.subjectColor) ? meta.subjectColor : foxMindPalette.pine;
 
   /** Reemplaza caracteres sin glifo en la tipografía elegida. */
@@ -164,7 +147,7 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
       // Franja de la maqueta con el color de la materia (DO-2): curvas de nivel, marca y tipo.
       page.drawRectangle({ x: 0, y: pageHeight - bandHeight, width: pageWidth, height: bandHeight, color: color(subject) });
       const scale = pageWidth / 400;
-      for (const path of bandTopoPaths) page.drawSvgPath(path, { x: 0, y: pageHeight + (60 * scale - bandHeight / 2), scale, borderColor: rgb(1, 1, 1), borderWidth: 1.2, borderOpacity: 0.22 });
+      for (const path of bandTopoPaths) page.drawSvgPath(path, { x: 0, y: pageHeight + (60 * scale - bandHeight / 2), scale, borderColor: color('#ffffff'), borderWidth: 1.2, borderOpacity: 0.22 });
       text('FoxMind', left, bandHeight / 2 + 5, { font: 'sansHeavy', size: 15, color: '#fff4e0' });
       const style: Style = { font: 'sansHeavy', size: 8.5, color: '#ffffff' };
       text(label, pageWidth - right - width(label, style), bandHeight / 2 + 3, style);
@@ -257,7 +240,7 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   if (meta.preparedFor) facts.push(['Preparado para', meta.preparedFor]);
   if (meta.date) facts.push(['Fecha', meta.date]);
   if (meta.level) facts.push(['Nivel', meta.level]);
-  facts.push(['Lectura', `${foxMindReadingMinutes(document)} min`]);
+  facts.push(...document.facts ?? [['Lectura', `${reading()} min`]]);
   page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
   let factX = left;
   for (const [index, [name, value]] of facts.entries()) {
@@ -274,7 +257,7 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   // Ruta.
   if (document.objectives.length) {
     text('TU RUTA', left, y + 9, { font: 'sansHeavy', size: 8.5, color: foxMindPalette.lake }, 0.8);
-    const minutes = `${foxMindReadingMinutes(document)} min de lectura${document.checks.length ? ` · ${document.checks.length} preguntas para comprobar` : ''}`;
+    const minutes = `${reading()} min de lectura${document.checks.length ? ` · ${document.checks.length} preguntas para comprobar` : ''}`;
     const minutesStyle: Style = { font: 'sans', size: 8.5, color: foxMindPalette.muted };
     text(minutes, pageWidth - right - width(minutes, minutesStyle), y + 9, minutesStyle);
     y += 18;
@@ -297,10 +280,11 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
   // ---- Secciones.
   /** Ancho del texto: se angosta en las secciones con notas, que van al margen. */
   let columnWidth = contentWidth;
-  const blockText = (block: FoxMindBlock) => block.type === 'list' ? block.items.join(' ') : block.type === 'check' ? `${block.question} ${block.answer}`
+  const blockText = (block: FoxMindSheetBlock) => block.type === 'table' ? block.rows.flat().join(' ') : block.type === 'list' ? block.items.join(' ')
+    : block.type === 'check' ? `${block.question} ${block.answer}`
     : block.type === 'definition' ? `${block.term} ${block.text}` : block.text;
   /** Dibuja las notas en la columna del margen, a la altura del bloque que usa el término. */
-  function placeNotes(notes: readonly FoxMindDocument['sections'][number]['notes'][number][]) {
+  function placeNotes(notes: readonly FoxMindNote[]) {
     const x = pageWidth - right - noteWidth;
     const resume = y;
     for (const note of notes) {
@@ -316,13 +300,18 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     }
     y = resume;
   }
-  document.sections.forEach((section, index) => {
+  let numbered = 0; // Una sección sin título (la introducción de un plan) no toma número.
+  document.sections.forEach(section => {
     if (section.heading) {
-      const headingLaid = layout(uniform(section.heading, ink('sansHeavy', 15)), contentWidth - 30, { leading: 1.25, hyphenate: false });
+      const index = numbered++;
+      const asideStyle: Style = { font: 'sansHeavy', size: 9.5, color: subject };
+      const asideWidth = section.aside ? width(section.aside, asideStyle) + 16 : 0;
+      const headingLaid = layout(uniform(section.heading, ink('sansHeavy', 15)), contentWidth - 30 - asideWidth, { leading: 1.25, hyphenate: false });
       y += 20;
       ensure(headingLaid.lines.length * 19 + 60);
       text(String(index + 1), left, y + 15, { font: 'sansHeavy', size: 17, color: foxMindPalette.orange });
-      drawLines(headingLaid, left + 26, contentWidth - 26);
+      if (section.aside) text(section.aside, pageWidth - right - asideWidth + 16, y + 14, asideStyle);
+      drawLines(headingLaid, left + 26, contentWidth - 26 - asideWidth);
       y += 8;
     }
     // Cada nota va junto al primer bloque que usa su término; si ninguno lo usa, junto al primero.
@@ -333,7 +322,7 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
       const at = Math.max(0, found);
       anchored.set(at, [...(anchored.get(at) ?? []), note]);
     }
-    let previous: FoxMindBlock['type'] | 'start' = 'start';
+    let previous: FoxMindSheetBlock['type'] | 'start' = 'start';
     section.blocks.forEach((block, blockIndex) => {
       const notes = anchored.get(blockIndex) ?? [];
       if (block.type === 'paragraph') {
@@ -358,6 +347,8 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
           y += 2;
         });
         y += 4;
+      } else if (block.type === 'table') {
+        drawTable(block, () => placeNotes(notes));
       } else {
         drawBlock(block, () => placeNotes(notes));
       }
@@ -367,6 +358,40 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     if (section.notes.length && marginBottom > y && pages.at(-1) === page) y = marginBottom + 6;
     columnWidth = contentWidth;
   });
+
+  /** Tabla: las filas no se parten entre hojas y la cabecera se repite en cada hoja. */
+  function drawTable(table: FoxMindSheetTable, anchor: () => void) {
+    const pad = 6;
+    const shares = table.columns.map((_, at) => table.widths?.[at] ?? 1), sum = shares.reduce((acc, share) => acc + share, 0);
+    const widths = shares.map(share => columnWidth * share / sum);
+    const xs = widths.map((_, at) => left + widths.slice(0, at).reduce((acc, w) => acc + w, 0));
+    const lay = (row: string[], head: boolean) => row.map((cell, at) => {
+      const base: Style = head ? { font: 'sansHeavy', size: 8.5, color: subject } : { font: at ? 'read' : 'sansHeavy', size: at ? 9 : 9.5, color: foxMindPalette.ink };
+      return layout(tokens(cell, base, { ...base, font: 'sansHeavy', color: subject }, { ...base, font: 'readItalic' }), widths[at]! - pad * 2, { leading: 1.4 });
+    });
+    const heightOf = (cells: { lines: Line[] }[]) => Math.max(...cells.map(cell => cell.lines.reduce((acc, line) => acc + line.height, 0))) + pad * 2;
+    const header = lay(table.columns, true), headerHeight = heightOf(header), rows = table.rows.map(row => lay(row, false));
+    const drawRow = (cells: ReturnType<typeof lay>, height: number, head: boolean) => {
+      const rowTop = y;
+      if (head) page!.drawRectangle({ x: left, y: pageHeight - rowTop - height, width: columnWidth, height, color: color(subject), opacity: 0.1 });
+      cells.forEach((cell, at) => { y = rowTop + pad; drawLines(cell, xs[at]! + pad, widths[at]! - pad * 2); });
+      const rule = { thickness: 0.5, color: color(foxMindPalette.line) };
+      for (const [at, x] of xs.entries()) if (at) page!.drawLine({ start: { x, y: pageHeight - rowTop }, end: { x, y: pageHeight - rowTop - height }, ...rule });
+      page!.drawLine({ start: { x: left, y: pageHeight - rowTop - height }, end: { x: left + columnWidth, y: pageHeight - rowTop - height },
+        thickness: head ? 1 : 0.5, color: color(head ? subject : foxMindPalette.line) });
+      y = rowTop + height;
+    };
+    y += 8;
+    ensure(headerHeight + (rows[0] ? heightOf(rows[0]) : 0));
+    anchor();
+    drawRow(header, headerHeight, true);
+    for (const row of rows) {
+      const height = heightOf(row);
+      if (y + height > pageHeight - bottom) { newPage(false); drawRow(header, headerHeight, true); }
+      drawRow(row, height, false);
+    }
+    y += 10;
+  }
 
   /** Un bloque rotulado no se parte entre hojas; si es más largo que una hoja, sigue en la siguiente con «sigue» (DO-4). */
   function drawBlock(block: Exclude<FoxMindBlock, { type: 'paragraph' | 'list' }>, anchor: () => void = () => {}) {

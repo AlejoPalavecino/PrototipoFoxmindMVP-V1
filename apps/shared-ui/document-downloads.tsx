@@ -3,13 +3,16 @@ import { FoxmindIcon } from './FoxmindIcon';
 import { downloadTextDocument } from './text-document';
 import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
 import type { DocumentIllustration } from './document-pdf';
+import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
 import styles from './document-editor.module.css';
 
-export function DocumentDownloads({ title, markdown, kind, illustrations, availableIllustrations, meta }: {
+export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta }: {
   title: string;
   markdown: string;
   kind: string;
+  /** Hoja FoxMind armada desde otro recurso (plan de clase, rúbrica): el PDF la usa en lugar de la plantilla anterior. */
+  sheet?: FoxMindSheetDocument;
   illustrations?: readonly DocumentIllustration[];
   availableIllustrations?: readonly DocumentIllustration[];
   /** Cabecera del formato FoxMind (ruta en el plan, destinatario, color de la materia). */
@@ -27,9 +30,9 @@ export function DocumentDownloads({ title, markdown, kind, illustrations, availa
   }
   /** El mismo PDF para la vista previa, Imprimir y Descargar (DO-1). Siempre la revisión guardada (DO-5). */
   async function pdfBytes(): Promise<Uint8Array> {
-    if (foxMind) {
+    if (foxMind || sheet) {
       const { files, document, meta: header } = await foxMindFiles();
-      return files.createFoxMindPdfBytes(document, header);
+      return files.createFoxMindPdfBytes(sheet ?? document, header);
     }
     const { createPrivateDocumentPdf } = await import('./document-pdf');
     const illustration = availableIllustrations?.find(image => image.url === illustrationUrl);
@@ -52,7 +55,7 @@ export function DocumentDownloads({ title, markdown, kind, illustrations, availa
     }
   }
   return <>
-    {availableIllustrations?.length && !foxMind ? <label className={styles.illustrationPicker}>
+    {availableIllustrations?.length && !foxMind && !sheet ? <label className={styles.illustrationPicker}>
       Ilustración para el PDF
       <select value={illustrationUrl} onChange={event => setIllustrationUrl(event.currentTarget.value)}>
         <option value="">Sin ilustración adicional</option>

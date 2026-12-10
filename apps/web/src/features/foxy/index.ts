@@ -12,6 +12,7 @@ export { FoxyWorkspace } from './workspace/foxy-workspace.tsx';
 export { renderFoxySourceReport } from './context/foxy-source-report.tsx';
 export { createFoxyActivityHandoff } from './resources/foxy-activity-handoff.ts';
 export { TeacherPlanningReader, TeacherRubricEditor, TeacherLessonTimeBar } from './resources/teacher-planning.tsx';
+export { teacherPlanningSheet } from './resources/teacher-planning-sheet.ts';
 export { FoxyCreationPanelFrame, foxyCreationTag, focusFoxyChat } from './workspace/foxy-creation-panel.tsx';
 export { createFoxyCatalogController } from './collections/foxy-catalog-controller.ts';
 export type { FoxyConversationQuery, FoxyCreationQuery, FoxyCatalogState } from './collections/foxy-catalog-controller.ts';

@@ -1,4 +1,5 @@
 import type { FoxMindDocument, FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
+import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { createFoxMindDocx } from '../../src/core/domain/documents/foxmind-docx.ts';
 import { downloadBlob } from './text-document';
 
@@ -31,7 +32,7 @@ export function foxMindToday(): string {
 }
 
 /** Los bytes del PDF FoxMind: los usan la vista previa y la descarga (DO-1, un solo dibujo). */
-export async function createFoxMindPdfBytes(document_: FoxMindDocument, meta: FoxMindDocumentMeta): Promise<Uint8Array> {
+export async function createFoxMindPdfBytes(document_: FoxMindSheetDocument, meta: FoxMindDocumentMeta): Promise<Uint8Array> {
   const { createFoxMindPdf } = await import('./foxmind-pdf');
   const [nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logo] = await Promise.all([
     asset('/foxmind/nunito-regular.woff'), asset('/foxmind/nunito-extrabold.woff'),

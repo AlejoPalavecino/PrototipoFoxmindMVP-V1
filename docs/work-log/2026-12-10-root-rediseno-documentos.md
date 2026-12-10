@@ -74,7 +74,6 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Como Mi estudio todavía no está migrado, el componente se envuelve en el ámbito `.fmr` por su cuenta.
 - Las pruebas que buscaban «Descargar PDF» en el recurso de Foxy pasan a buscar «Ver el PDF». La de esquemas (tests/foxy-diagram-reader.test.mjs) queda para la 10e, porque esa descarga no pasa por `DocumentDownloads`.
 
-
 ### Resultados
 
 - `tsc --noEmit` de apps/web: sin errores.
@@ -82,3 +81,14 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - `run-complete-suite --check`: sin diferencias.
 - `run-complete-suite --group fast`: 3677 pasan, 0 fallan.
 - Navegador (brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration, entry-glass-browser): todas con salida 0. La primera corrida falló porque el servicio de Docker se había caído con el reinicio del contenedor; se volvió a levantar y se repitió.
+
+## Parte 10c · Plan de clase y rúbrica en la hoja
+
+- Rama `claude/rediseno-documentos-plan-rubrica`, sobre la 10b.
+- La hoja suma una tabla (`FoxMindSheetTable`): cabecera con el color de la materia, que se repite en cada hoja, y filas que no se parten. Vive sólo en el PDF; el esquema de la IA no cambia.
+- Las secciones aceptan un dato junto al título (los minutos de un momento) y la fila de datos se puede reemplazar (duración y momentos, o criterios y niveles).
+- Una sección sin título ya no toma número: en el plan, la introducción va sin número.
+- `teacherPlanningSheet` (apps/web/src/features/foxy/resources/teacher-planning-sheet.ts) arma la hoja con los lectores que ya usa la pantalla: `readTeacherLessonTime`, `readTeacherLessonPhase` y `readTeacherRubric`. `FoxyResourceWorkspace` se la pasa a `DocumentDownloads`.
+- La geometría de la hoja y sus tipos pasan a apps/shared-ui/foxmind-pdf-sheet.ts, para que foxmind-pdf.ts respete el tope de 500 líneas de la regla de tamaño.
+- Revisión visual: se compusieron una rúbrica de tres criterios y un plan de tres momentos, y se miraron como imagen.
+

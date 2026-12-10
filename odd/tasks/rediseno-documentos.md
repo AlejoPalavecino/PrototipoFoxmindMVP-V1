@@ -68,8 +68,13 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-documentos-plan-rubrica.test.mjs
-- **Acceptance:** Parte 10c. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10c. El PDF del plan de clase y de la rúbrica de Foxy usa la hoja FoxMind (DO-8), armada desde el Markdown guardado y sin IA (`teacherPlanningSheet`):
+  - el plan: la introducción sin número; la tabla «Momentos y tiempos» con el total, cuando al menos dos momentos dicen sus minutos; cada momento con sus minutos junto al título; los datos muestran la duración y la cantidad de momentos;
+  - la rúbrica: la introducción y la tabla «Criterios y niveles», con una fila por criterio y una columna por nivel; si los niveles cambian entre criterios, una fila por nivel; los datos muestran criterios y niveles;
+  - la tabla repite la cabecera en cada hoja y no parte las filas;
+  - una rúbrica que no se lee como tabla y los demás recursos conservan la plantilla anterior (DO-9); el Word no cambia;
+  - la tabla vive sólo en el PDF (`FoxMindSheetDocument`): el formato que devuelve la IA no cambia.
+- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/foxmind-document-files.ts, apps/shared-ui/document-downloads.tsx, apps/web/src/features/foxy/resources/teacher-planning-sheet.ts, apps/web/src/features/foxy/index.ts, apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx, tests/rediseno-documentos-plan-rubrica.test.mjs]
 - **Evidence:** none
 - **Blocker:** none
 
