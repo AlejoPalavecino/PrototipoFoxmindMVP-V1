@@ -80,38 +80,48 @@ function slotContext(diagram: FoxyDiagram, slot: DiagramPractice['slots'][number
   return diagram.nodes[slot.node!]!.when ?? '';
 }
 
-function Practice({ diagram, practice, picks, checked, onPick, onCheck, onAgain }: {
+/** 10f (DO-7): cuántas veces se puede usar cada opción del banco (una por casillero que la pide). */
+export function bankUses(practice: DiagramPractice, picks: readonly (string | undefined)[]) {
+  const norm = (value: string) => value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('es');
+  const count = (values: readonly (string | undefined)[], option: string) => values.filter(value => value && norm(value) === norm(option)).length;
+  return practice.bank.map(option => ({ option, left: count(practice.slots.map(slot => slot.answer), option) - count(picks, option) }));
+}
+
+/** 10f: se toca un casillero y después la opción que va ahí; tocar uno lleno lo vacía. */
+function Practice({ diagram, practice, picks, active, checked, onSlot, onPick, onCheck, onAgain }: {
   diagram: FoxyDiagram;
   practice: DiagramPractice;
   picks: (string | undefined)[];
+  active: number;
   checked: boolean;
-  onPick(index: number, value: string): void;
+  onSlot(index: number): void;
+  onPick(value: string): void;
   onCheck(): void;
   onAgain(): void;
 }) {
   const result = checkPractice(practice, picks);
   return <form className={styles.practice} aria-label="Ponete a prueba" onSubmit={event => { event.preventDefault(); onCheck(); }}>
-    <p>Completá cada casillero con una opción del banco. Algunas respuestas se parecen: fijate en las relaciones.</p>
-    <ol>
+    <p>Tocá un casillero y después la opción que va ahí. Algunas respuestas se parecen: fijate en las relaciones.</p>
+    <ol className={styles.slots}>
       {practice.slots.map((slot, index) => {
-        const context = slotContext(diagram, slot);
+        const context = slotContext(diagram, slot), state = checked ? result.correct[index] ? styles.rightSlot : styles.wrongSlot : '';
         return <li key={slotKey(slot)}>
-          <label>
-            <span>Casillero {index + 1}{context && <small> · {context}</small>}</span>
-            <select value={picks[index] ?? ''} onChange={event => onPick(index, event.target.value)}>
-              <option value="" disabled>Elegí una opción</option>
-              {practice.bank.map(option => <option key={option} value={option}>{option}</option>)}
-            </select>
-          </label>
+          <span>Casillero {index + 1}{context && <small> · {context}</small>}</span>
+          <button type="button" className={`${styles.hole} ${state}`} aria-pressed={!checked && index === active}
+            aria-label={`Casillero ${index + 1}: ${picks[index] ?? 'vacío'}`} onClick={() => onSlot(index)}>{picks[index] ?? '¿?'}</button>
           {checked && <span className={result.correct[index] ? styles.rightText : styles.wrongText}>
             {result.correct[index] ? 'Correcto' : `Era: ${slot.answer}`}
           </span>}
         </li>;
       })}
     </ol>
+    <div className={styles.bank} role="group" aria-label="Banco de opciones">
+      {bankUses(practice, picks).map(({ option, left }) =>
+        <button key={option} type="button" disabled={checked || left <= 0} onClick={() => onPick(option)}>{option}</button>)}
+    </div>
     <p role="status" className={styles.score}>{checked ? `Acertaste ${result.score} de ${practice.slots.length}.` : ''}</p>
     <div className={styles.actions}>
-      <button type="submit" className={styles.primary} disabled={!result.complete}>Comprobar</button>
+      <button type="submit" className={styles.primary} disabled={!result.complete || checked}>Comprobar</button>
       <button type="button" onClick={onAgain}>Otra ronda</button>
     </div>
   </form>;
@@ -188,14 +198,24 @@ export function TypedDiagram({ diagram, teacher = false, challenge }: {
   const [mode, setMode] = useState<Mode>('explore');
   const [selection, setSelection] = useState<DiagramSelection>({ kind: rows ? 'row' : 'node', index: 0 });
   const [round, setRound] = useState(0);
-  const [picks, setPicks] = useState<(string | undefined)[]>([]);
+  const [answers, setAnswers] = useState<{ picks: (string | undefined)[]; active: number }>({ picks: [], active: 0 });
+  const { picks, active } = answers;
   const [checked, setChecked] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const practice = useMemo(() => diagramPractice(diagram, round), [diagram, round]);
   const result = checkPractice(practice, picks);
   const masked = new Map<string, MaskedSlot>(mode === 'practice' ? practice.slots.map((slot, index) => [slotKey(slot), {
-    number: index + 1, ...(checked ? { pick: picks[index], correct: result.correct[index] } : {}),
+    number: index + 1, pick: picks[index], active: !checked && index === active, ...(checked ? { correct: result.correct[index] } : {}),
   }]) : []);
+  function tapSlot(index: number) {
+    setAnswers({ picks: Object.assign([...picks], { [index]: undefined }), active: index });
+    setChecked(false);
+  }
+  function pick(value: string) {
+    const next = Object.assign([...picks], { [active]: value });
+    const empty = practice.slots.findIndex((_, index) => next[index] === undefined);
+    setAnswers({ picks: next, active: empty < 0 ? active : empty });
+  }
   const type = diagramTypeLabels[diagramTypeOf(diagram)];
   return <div className={styles.reader}>
     <section className={styles.board} aria-label={`Esquema: ${type}`}>
@@ -210,14 +230,14 @@ export function TypedDiagram({ diagram, teacher = false, challenge }: {
       </div>
       <div className={styles.scroll}>
         <DiagramCanvas diagram={diagram} layout={layout} label={`${type}: ${diagram.title}`} masked={masked}
-          selection={mode === 'explore' ? selection : undefined} onSelect={mode === 'explore' ? setSelection : undefined} />
+          selection={mode === 'explore' ? selection : undefined} onSelect={mode === 'explore' ? setSelection : undefined}
+          onSlot={mode === 'practice' ? tapSlot : undefined} />
       </div>
       {mode === 'explore' ? <div className={styles.caption} id={detailId} aria-live="polite" aria-atomic="true">
         {diagram.nodes.length > 0 && <DiagramDetail diagram={diagram} selection={selection} />}
-      </div> : <Practice diagram={diagram} practice={practice} picks={picks} checked={checked}
-        onPick={(index, value) => { setPicks(current => Object.assign([...current], { [index]: value })); setChecked(false); }}
-        onCheck={() => setChecked(true)}
-        onAgain={() => { setRound(value => value + 1); setPicks([]); setChecked(false); }} />}
+      </div> : <Practice diagram={diagram} practice={practice} picks={picks} active={active} checked={checked}
+        onSlot={tapSlot} onPick={pick} onCheck={() => setChecked(true)}
+        onAgain={() => { setRound(value => value + 1); setAnswers({ picks: [], active: 0 }); setChecked(false); }} />}
     </section>
     {challenge}
     {presenting && <DiagramPresentation diagram={diagram} onClose={() => setPresenting(false)} />}

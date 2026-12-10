@@ -126,10 +126,15 @@ test('practice masks the slots, checks the picks and starts another round', asyn
   for (const slot of practice.slots) assert.equal(byLabel(view.tree, diagram.nodes[slot.node].label), undefined, 'el nodo oculto no se nombra');
   assert.match(text(find(view.tree, n => n.type === 'svg')[0]), /\? 1/);
   assert.equal(button(view.tree, 'Comprobar').props.disabled, true);
-  const selects = () => find(view.tree, n => n.type === 'select');
-  assert.equal(selects().length, practice.slots.length);
-  selects()[0].props.onChange({target: {value: practice.slots[0].answer}});
-  selects()[1].props.onChange({target: {value: practice.slots[0].answer}});
+  // 10f: se toca el casillero y después la opción del banco (ya no hay listas desplegables).
+  assert.equal(find(view.tree, n => n.type === 'select').length, 0);
+  const bank = label => find(view.tree, n => n.type === 'button' && !n.props['aria-label'] && n.props.children === label)[0];
+  bank(practice.slots[0].answer).props.onClick();
+  await view.flush();
+  byLabel(view.tree, 'Casillero 2: vacío').props.onClick();
+  await view.flush();
+  const other = practice.bank.find(option => option !== practice.slots[1].answer);
+  bank(other).props.onClick();
   await view.flush();
   const form = find(view.tree, n => n.type === 'form')[0];
   form.props.onSubmit({preventDefault() {}});
@@ -141,7 +146,7 @@ test('practice masks the slots, checks the picks and starts another round', asyn
   button(view.tree, 'Otra ronda').props.onClick();
   await view.flush();
   assert.doesNotMatch(text(find(view.tree, n => n.type === 'form')[0]), /Acertaste/);
-  assert.equal(selects()[0].props.value, '');
+  assert.ok(byLabel(view.tree, 'Casillero 1: vacío'));
  } finally { view.close(); }
 });
 

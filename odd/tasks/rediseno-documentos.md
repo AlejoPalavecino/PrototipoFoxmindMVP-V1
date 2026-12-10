@@ -114,7 +114,7 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** tests/rediseno-documentos-esquemas.test.mjs
-- **Acceptance:** Parte 10f. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10f. «Ponete a prueba» se responde por toque: el casillero del dibujo (caja o celda del cuadro) y su par en la lista son botones; la opción del banco va al casillero activo y pasa al siguiente vacío; tocar uno lleno lo vacía; una opción se desactiva cuando ya se usó tantas veces como casilleros la piden. Comprobar marca bien y mal en el dibujo y en la lista, «Otra ronda» vuelve a empezar. Los siete tipos conservan sus datos y Presentar no cambia.
+- **Scope:** [apps/shared-ui/typed-diagram.tsx, apps/shared-ui/typed-diagram-canvas.tsx, apps/shared-ui/typed-diagram.module.css, tests/foxy-diagram-reader.test.mjs, tests/rediseno-documentos-esquemas.test.mjs]
 - **Evidence:** none
 - **Blocker:** none

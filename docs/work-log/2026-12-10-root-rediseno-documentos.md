@@ -132,3 +132,12 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
 - Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
 - Revisión visual del ciclo del agua compuesto como imagen.
+
+## Parte 10f · «Ponete a prueba» por toque
+
+- Rama `claude/rediseno-documentos-esquemas`, sobre la 10e.
+- Las listas desplegables por casillero se reemplazan por el banco de la maqueta (`esq-banco`): se toca un casillero y después la opción. El casillero oculto del dibujo, caja o celda del cuadro, pasa a ser un botón, igual que su par en la lista, que conserva el contexto (fecha o fila del cuadro) y, al comprobar, «Correcto» o «Era: …».
+- `bankUses` cuenta cuántas veces puede usarse cada opción: tantas como casilleros la piden. El dominio (`diagramPractice`, `checkPractice`) no cambia.
+- Lo elegido se ve en el dibujo antes de comprobar. Tras comprobar, el banco queda quieto hasta tocar un casillero u «Otra ronda».
+- Sin cambios en el modelo del esquema ni en Presentar (DO-6, DO-7).
+
