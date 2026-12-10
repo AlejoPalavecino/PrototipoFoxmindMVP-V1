@@ -184,3 +184,10 @@ El 2026-12-10, con el corte 12 (Agenda) publicado en pull requests y el corte 10
 - D-P7: el saldo de IA del perfil usa la consulta vigente de cuota, sin tocar el tope (AR-7 es el corte 15).
 
 NO-2 y NO-3 decían «Decidir»; rige la regla general del 2026-12-07 (se conservan las reglas vigentes y se ajusta el diseño). Por eso no entra «Deshacer» al marcar todas como leídas, porque no hay operación inversa, ni tipos nuevos de aviso o la agrupación «N entregas nuevas»: cada entrega sigue siendo un aviso. El tablero es odd/tasks/rediseno-notificaciones-perfil.md y el registro, docs/work-log/2026-12-10-root-rediseno-notificaciones-perfil.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 13 (Notificaciones y perfil) publicado en pull requests, el usuario autorizó el corte 14, Corrección con IA a pedido («Sí, autorizo el corte 14»). Decidió:
+- AU-1: la corrección con IA es sólo a pedido. Se apaga el encolado automático al entregar para todas las aulas y se quita de la web el interruptor del aula. El campo de la API y las columnas no se tocan;
+- AU-1: las propuestas automáticas que ya existen se siguen mostrando, y el docente las puede usar o descartar como hasta ahora;
+- AT-16: «Corregir con Foxy» descuenta del saldo de IA del docente, como ya lo hacía la automática. Hay una propuesta vigente por entrega a la vez; se puede volver a pedir después de usarla, descartarla o si falló, y cada pedido descuenta del saldo.
+
+Por las reglas del mapa (D-C1) se reescribe `odd/tasks/grading-ai-issue-2.md` sin retirarlo ni renombrarlo, la propuesta pasa a proponer un nivel por criterio de la rúbrica y no entra «Deshacer» al descartar, porque no hay operación inversa. El tablero es odd/tasks/rediseno-correccion-ia.md y el registro, docs/work-log/2026-12-10-root-rediseno-correccion-ia.md. Cada cambio de contrato va en su propia parte, con su migración aditiva; las migraciones llegan al entorno local del usuario sólo cuando él corre `local:up`. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.

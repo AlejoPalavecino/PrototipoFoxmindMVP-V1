@@ -87,6 +87,7 @@ const methodOwners = {
   "getAttemptGrading": "grading",
   "saveAttemptGrading": "grading",
   "getGradingAi": "gradingAi",
+  "requestGradingAi": "gradingAi",
   "applyGradingAi": "gradingAi",
   "discardGradingAi": "gradingAi",
   "publishAttemptGrade": "publication",

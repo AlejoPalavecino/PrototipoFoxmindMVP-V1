@@ -44,7 +44,7 @@ export function createGradingAiSqlQueue(options: Options) {
       JOIN users u ON u.id=j.owner_id JOIN attempts a ON a.id=j.attempt_id
       LEFT JOIN attempt_grades g ON g.attempt_id=a.id AND g.is_published=true
       WHERE j.id=$1::uuid AND j.lease_nonce=$2::uuid AND j.state='RUNNING' AND j.lease_until>clock_timestamp()
-      AND c.id=$3::uuid AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.ai_grading_enabled AND c.archived_at IS NULL
+      AND c.id=$3::uuid AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.archived_at IS NULL
       AND c.ai_grading_epoch=j.epoch AND u.email_verified_at IS NOT NULL AND a.status='SUBMITTED' AND g.id IS NULL
       ${lock ? 'FOR UPDATE OF j' : ''}`, job.id, job.leaseNonce, job.classroomId);
     return rows.length === 1;
@@ -56,7 +56,7 @@ export function createGradingAiSqlQueue(options: Options) {
       if (active!.count >= options.configuration.maxConcurrency) return null;
       const [next] = await tx.query<Row>(`SELECT j.* FROM grading_ai_jobs j JOIN classrooms c ON c.id=j.classroom_id
         JOIN users u ON u.id=j.owner_id JOIN attempts a ON a.id=j.attempt_id
-        WHERE j.state='QUEUED' AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.ai_grading_enabled AND c.archived_at IS NULL
+        WHERE j.state='QUEUED' AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.archived_at IS NULL
         AND c.ai_grading_epoch=j.epoch AND u.email_verified_at IS NOT NULL AND a.status='SUBMITTED'
         AND NOT EXISTS(SELECT 1 FROM attempt_grades g WHERE g.attempt_id=j.attempt_id AND g.is_published)
         AND ${noAiWorkForOwner('j')}
@@ -69,7 +69,7 @@ export function createGradingAiSqlQueue(options: Options) {
       const [claimed] = await tx.query<Row>(`UPDATE grading_ai_jobs j SET state='RUNNING',lease_nonce=$2::uuid,
         lease_until=clock_timestamp()+$3::bigint*interval '1 millisecond',updated_at=clock_timestamp()
         WHERE id=$1::uuid AND state='QUEUED' AND EXISTS (SELECT 1 FROM classrooms c JOIN users u ON u.id=${teacherOf(sql`c`)}
-          WHERE c.id=j.classroom_id AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.ai_grading_enabled AND c.archived_at IS NULL
+          WHERE c.id=j.classroom_id AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.archived_at IS NULL
           AND c.ai_grading_epoch=j.epoch AND u.email_verified_at IS NOT NULL) RETURNING j.*`, next.id, lease, configuration.deadlineMs + 10000);
       return claimed ? job : null;
     });

@@ -60,9 +60,6 @@ jobs:
           if [[ -f src/core/domain/grading/grading-ai.ts && ! -f tests/grading-ai-contract.test.mjs ]]; then
             echo 'Falta el test requerido del contrato de corrección IA.' >&2; exit 1
           fi
-          if [[ -f apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts && ! -f tests/grading-ai-enqueue.test.mjs ]]; then
-            echo 'Falta el test requerido de encolado de corrección IA.' >&2; exit 1
-          fi
           # Each implemented slice requires its own focused proof; later revisions accumulate checks.
           for pair in \
             'apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts:tests/grading-ai-provider.test.mjs' \

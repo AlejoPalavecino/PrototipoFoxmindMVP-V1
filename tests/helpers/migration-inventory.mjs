@@ -61,4 +61,5 @@ export const migrationInventory = Object.freeze([
   '202612100001_agenda_event_types',
   '202612100002_agenda_red_color',
   '202612100003_agenda_repeat_patterns',
+  '202612100014_grading_ai_request',
 ]);

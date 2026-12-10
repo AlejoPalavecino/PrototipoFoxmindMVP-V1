@@ -678,6 +678,7 @@ export interface GradingAiJobsRow {
   apply_request_id: string | null;
   apply_input_hash: string | null;
   execution_profile: unknown | null;
+  request_id: string | null;
 }
 export interface InvitationsRow {
   id: string;

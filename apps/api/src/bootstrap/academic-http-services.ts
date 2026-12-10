@@ -37,7 +37,7 @@ export function academicHttpServices(runtime: AcademicRuntime): AcademicHttpServ
     },
     review: {
       ...boundMethods(grading.review, ['getAttemptGrading', 'saveAttemptGrading']),
-      ...boundMethods(grading.assistance, ['getGradingAi', 'applyGradingAi', 'discardGradingAi']),
+      ...boundMethods(grading.assistance, ['getGradingAi', 'requestGradingAi', 'applyGradingAi', 'discardGradingAi']),
       ...boundMethods(grading.publication, ['publishAttemptGrade', 'getAttemptResult']),
       ...boundMethods(grading.corrections, ['getGradeCorrections', 'correctPublishedGrade']),
       ...boundMethods(grading.progress, ['getProgress', 'getStudentProgress', 'getStudentAiReport', 'requestStudentAiReport']),

@@ -55,6 +55,8 @@ test('TP con archivos reales: carga, sugerencia privada, aprobación y publicaci
    assert.equal((await files.receive(studentRequest,attachment.id,answerBytes)).ready,true);
    opened=await service.activitySession(S,room,activity);await waitForAttemptClock(opened.attempt.openedAt);
    await service.submitPracticalAttempt(studentRequest,room,opened.attempt.id,{revision:opened.attempt.revision,confirm:true});
+   // AU-1: el docente pide la corrección con IA; confirmar ya no la encola.
+   await service.requestGradingAi(T,room,opened.attempt.id,{requestId:randomUUID(),revision:(await service.getAttemptGrading(T,room,opened.attempt.id)).revision});
    const calls=[],provider={countGradingAiTokens:async input=>{calls.push(['count',input]);return 30;},generateGradingAi:async input=>{
     calls.push(['generate',input]);return {json:{schemaVersion:'grading-proposal-v1',overallGrade:'8.00',overallFeedback:'Bien',questions:[],warnings:[]},inputTokens:30,outputTokens:15};}};
    const authorize=(grant,signal,tx)=>runtime.authorizeClaim(grant,signal,tx);

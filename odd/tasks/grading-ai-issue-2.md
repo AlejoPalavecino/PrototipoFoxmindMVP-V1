@@ -1,20 +1,27 @@
 # Contrato vigente de corrección asistida por IA
 
-Esta ruta es un contrato actual consumido como marcador de cobertura por CI, no un registro histórico de issue. Su presencia conserva la exigencia de las pruebas finales de integración del workflow; no retirarla ni renombrarla sin adaptar y verificar ese contrato explícitamente.
+Esta ruta es un contrato actual consumido como marcador de cobertura por CI, no un registro histórico de issue. Su presencia conserva la exigencia de las pruebas finales de integración del workflow; no retirarla ni renombrarla sin adaptar y verificar ese contrato explícitamente. El corte 14 del rediseño la reescribió por decisión del usuario del 2026-12-10 (AU-1, AT-16 y D-C1 del [mapa](../../docs/verification/rediseno-migracion-mapa.md)).
 
 ## Capacidad y autorización
 
-El docente activa/desactiva la capacidad por aula. Nuevas entregas confirmadas elegibles generan propuestas privadas para TP, cuestionarios y evaluaciones. Consigna, puntajes y rúbrica opcional delimitan el análisis. Se minimizan datos personales, pero texto/archivos autorizados pueden contener identificadores: no afirmar anonimización completa.
+La corrección con IA es sólo a pedido. Confirmar una entrega ya no encola nada, en ninguna aula, y no hay interruptor por aula. En la corrección privada de una entrega de TP, cuestionario o evaluación, el docente pide «Corregir con Foxy» con `POST /classrooms/{aula}/attempts/{intento}/grading-ai` y el cuerpo `{requestId, revision}`. Consigna, puntajes y rúbrica opcional delimitan el análisis. Se minimizan datos personales, pero texto/archivos autorizados pueden contener identificadores: no afirmar anonimización completa.
 
-La sugerencia propone nota y devolución. Preguntas objetivas conservan cálculo determinista. El docente puede revisar, editar, usar o descartar. Usar requiere confirmación y guarda corrección privada; publicar sigue siendo explícito e independiente. Descartar no modifica la corrección actual.
+Cada pedido descuenta del saldo mensual de IA del docente. Sin saldo, el pedido no crea trabajo y responde `FAILED` con `AI_MONTHLY_BUDGET_EXCEEDED`. Hay una propuesta vigente por entrega a la vez: mientras una está en cola, en curso o lista, pedir devuelve esa misma. Se puede volver a pedir después de usarla, descartarla o si falló. El mismo `requestId` devuelve el mismo trabajo y no descuenta otra vez. No se puede pedir con la entrega publicada, en una actividad sin nota, con otra revisión del aula ni con la IA global apagada.
+
+Las propuestas automáticas creadas antes del corte se siguen mostrando y se pueden usar o descartar como hasta ahora.
+
+La sugerencia propone nota y devolución. Preguntas objetivas conservan cálculo determinista. El docente puede revisar, editar, usar o descartar. Usar requiere confirmación y guarda corrección privada; publicar sigue siendo explícito e independiente. Descartar no modifica la corrección actual y no tiene «Deshacer», porque no hay operación inversa.
 
 ## Invariantes verificables
 
 - Alumno no accede a sugerencia ni corrección privada.
 - Permisos, pertenencia, versión, cuotas y propiedad de job se revalidan en servidor.
+- Confirmar una entrega no crea trabajos de corrección con IA.
+- Un pedido repetido no duplica el trabajo ni el descuento; dos pedidos a la vez sobre la misma entrega se ordenan con el bloqueo de la entrega.
 - Trabajo repetido no duplica propuesta/publicación; resultado incierto no habilita reenviar silenciosamente.
+- Una propuesta queda vigente mientras el aula no cambie de época de corrección ni se archive.
 - Una falla de proveedor/archivo mantiene corrección manual.
 - Aplicar no publica ni notifica resultado al estudiante.
 - Publicar usa la corrección guardada por el docente y la operación académica habitual.
 
-[Guía actual](../../docs/engineering/ai/grading-assistance.md), [motor de calificación](../../docs/engineering/grading/README.md), [matriz vigente](../../docs/verification/flows.md). En el ensayo actual no se generó una nueva propuesta IA; no se hereda aceptación real de documentos retirados.
+[Guía actual](../../docs/engineering/ai/grading-assistance.md), [motor de calificación](../../docs/engineering/grading/README.md), [matriz vigente](../../docs/verification/flows.md), [tablero del corte 14](rediseno-correccion-ia.md). En el ensayo actual no se generó una nueva propuesta IA con un proveedor real; no se hereda aceptación real de documentos retirados.

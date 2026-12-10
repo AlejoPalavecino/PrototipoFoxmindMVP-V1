@@ -49,7 +49,8 @@ const routes: Rule[] = [
   rule(`/${uuid}/activities/${uuid}/reopen`, { POST: ['revision', 'studentId', 'deadline', 'confirm'] }),
   rule(`/${uuid}/attempts/${uuid}/history`, { GET: null }),
   rule(`/${uuid}/attempts/${uuid}/grading`, { GET: null, POST: ['revision', 'overallGrade', 'overallFeedback', 'questions', 'rubricMarks', 'finalGradeOverride'] }),
-  rule(`/${uuid}/attempts/${uuid}/grading-ai`, { GET: null }),
+  // AU-1: «Corregir con Foxy» a pedido.
+  rule(`/${uuid}/attempts/${uuid}/grading-ai`, { GET: null, POST: ['requestId', 'revision'] }),
   rule(`/${uuid}/attempts/${uuid}/grading-ai/${uuid}/(?:apply|discard)`, { POST: [] }),
   rule(`/${uuid}/attempts/${uuid}/publish-grade`, { POST: ['revision', 'confirm'] }),
   rule(`/${uuid}/attempts/${uuid}/grade-corrections`, { GET: null, POST: ['revision', 'newGrade', 'reason', 'confirm'] }),

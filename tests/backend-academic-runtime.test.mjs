@@ -142,7 +142,7 @@ test('the real runtime shares the caller transaction and preserves read/write cl
   assert.deepEqual(transactions, [{ maxWait: 2000, timeout: 6000 }, { maxWait: 2000, timeout: 6000 }]);
 });
 
-test('the fixture constructs one real runtime and keeps the 76 prototype operations bound', () => {
+test('the fixture constructs one real runtime and keeps the 77 prototype operations bound', () => {
   const { module, cores, services, ports } = composition();
   let composed = 0;
   const { ClassroomService } = loadTsModule('tests/helpers/academic-fixture.ts', { stubs: {
@@ -152,7 +152,7 @@ test('the fixture constructs one real runtime and keeps the 76 prototype operati
   } });
   const service = new ClassroomService(ports);
   assert.equal(composed, 1); assert.equal(cores.length, 2);
-  assert.equal(Object.getOwnPropertyNames(ClassroomService.prototype).filter(name => name !== 'constructor').length, 76);
+  assert.equal(Object.getOwnPropertyNames(ClassroomService.prototype).filter(name => name !== 'constructor').length, 77); // 77 con requestGradingAi (14a)
   for (const method of Object.getOwnPropertyNames(ClassroomService.prototype).filter(name => name !== 'constructor')) {
     assert.equal(typeof ClassroomService.prototype[method], 'function');
   }

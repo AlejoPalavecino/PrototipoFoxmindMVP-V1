@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { withP5Database } from '../scripts/p5-database.mjs';
-import { enqueueSubmittedAttemptGradingAi } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts';
+import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 
 const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
@@ -37,7 +37,7 @@ async function fixture(pool, database, inherited = false) {
   }
   await pool.query('INSERT INTO attempt_attachments(attempt_id,activity_id,classroom_id,file_id,position) VALUES($1,$2,$3,$4,0)', [attempt, activity, room, attachment]);
   await pool.query('INSERT INTO activity_instruction_files(activity_id,classroom_id,file_id) VALUES($1,$2,$3)', [activity, room, instruction]);
-  await database.$transaction(raw => enqueueSubmittedAttemptGradingAi({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) },
+  await database.$transaction(raw => requestGradingAiJob(raw,
     { classroomId: room, activityId: activity, attemptId: attempt }));
   return { teacher, student, room, activity, obligation, attempt, attachment, instruction, oldAttempt };
 }

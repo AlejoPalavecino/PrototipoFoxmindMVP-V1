@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { PDFDocument } from 'pdf-lib';
 import { withP5Database } from '../scripts/p5-database.mjs';
-import { enqueueSubmittedAttemptGradingAi } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts';
+import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 import { GeminiGradingAiProvider } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts';
 import { createGradingAiAttachmentReader } from '../apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts';
@@ -32,7 +32,7 @@ async function fixture(pool, database, bytes) {
   await pool.query(`INSERT INTO uploads(id,updated_at,file_id,status,reserved_bytes,completed_at) VALUES($1,now(),$2,'COMPLETED',$3,now())`,[randomUUID(),file,bytes.length]);
   await pool.query(`INSERT INTO file_custodies(file_id,purpose,target_id,phase,digest,validated_digest,scanned_digest) VALUES($1,'attachment',$2,'ready',$3,$3,$3)`,[file,attempt,digest]);
   await pool.query('INSERT INTO attempt_attachments(attempt_id,activity_id,classroom_id,file_id,position) VALUES($1,$2,$3,$4,0)',[attempt,activity,room,file]);
-  await database.$transaction(raw=>enqueueSubmittedAttemptGradingAi({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)},{classroomId:room,activityId:activity,attemptId:attempt}));
+  await database.$transaction(raw=>requestGradingAiJob(raw,{classroomId:room,activityId:activity,attemptId:attempt}));
   return {teacher,student,room,activity,attempt,file,digest};
 }
 function provider(onGenerate) {

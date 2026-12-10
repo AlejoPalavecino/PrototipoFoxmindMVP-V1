@@ -1240,6 +1240,7 @@ model GradingAiJob {
   epoch BigInt
   snapshot_hash String?
   proposal Json?
+  request_id String? @db.Uuid
   apply_request_id String? @db.Uuid
   apply_input_hash String?
   state String @default("QUEUED")
@@ -1260,6 +1261,7 @@ model GradingAiJob {
   owner User @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([state, created_at], map: "grading_ai_jobs_state_created_idx")
+  @@unique([owner_id, request_id], map: "grading_ai_jobs_owner_request_unique")
   @@index([attempt_id], map: "grading_ai_jobs_attempt_id_idx")
   @@map("grading_ai_jobs")
 }

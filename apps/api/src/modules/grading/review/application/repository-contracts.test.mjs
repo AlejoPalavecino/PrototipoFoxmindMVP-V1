@@ -5,10 +5,12 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import { loadTsModule } from '../../../../../../../tests/helpers/load-ts-module.mjs';
 const contracts = [
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/assistance/application/grading-ai/service.ts","repoFile":"apps/api/src/modules/grading/assistance/infrastructure/grading-ai/service-repository.ts","repoName":"GradingAiRepository","exportName":"repository","sqlHash":"e12a2b3f5e54499cfd71126011f7e0549760a95205fd8ecb01f1efe8c71db858"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/assistance/application/grading-ai/service.ts","repoFile":"apps/api/src/modules/grading/assistance/infrastructure/grading-ai/service-repository.ts","repoName":"GradingAiRepository","exportName":"repository","sqlHash":"bff7ac63a8062d9a0bd355aff1f11f25274e7094d59e100336447a1436636b29"}, methods: [
   {"method":"job","fields":[{"name":"classroomId","type":"string"},{"name":"attemptId","type":"string"},{"name":"jobId","type":"string | null"}],"write":false},
   {"method":"apply","fields":[{"name":"jobId","type":"string"},{"name":"requestId","type":"string"},{"name":"inputHash","type":"string"}],"write":false},
-  {"method":"discard","fields":[{"name":"jobId","type":"string"},{"name":"requestId","type":"string"},{"name":"inputHash","type":"string"}],"write":false}
+  {"method":"discard","fields":[{"name":"jobId","type":"string"},{"name":"requestId","type":"string"},{"name":"inputHash","type":"string"}],"write":false},
+  {"method":"jobByRequest","fields":[{"name":"ownerId","type":"string"},{"name":"requestId","type":"string"}],"write":false},
+  {"method":"request","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"attemptId","type":"string"},{"name":"ownerId","type":"string"},{"name":"requestId","type":"string"}],"write":false}
  ] },
  { ...{"domain":"grading","file":"apps/api/src/modules/grading/corrections/application/grade-corrections.ts","repoFile":"apps/api/src/modules/grading/corrections/infrastructure/grade-corrections-repository.ts","repoName":"GradeCorrectionsRepository","exportName":"grade_correctionsRepository","sqlHash":"648819d415d18ae7198882f5122df426c86d0045448ed70ffefef9a689c5c917"}, methods: [
   {"method":"corrections","fields":[{"name":"gradeId","type":"string"}],"write":false},

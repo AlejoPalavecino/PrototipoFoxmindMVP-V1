@@ -72,7 +72,8 @@ const reviewedSqlHashes = {
   "grading/grade-publication": "55976532beaa63e6bf55c47fc6bc4809ca65e36efccba3417ad7cf7df83c315d",
   "grading/grade-corrections": "648819d415d18ae7198882f5122df426c86d0045448ed70ffefef9a689c5c917",
   "grading/progress": "91ac6b73fba810b992509dacd4c5c728f11212bdb05158927d4ba9885ce5596c",
-  "grading/grading-ai/service": "e12a2b3f5e54499cfd71126011f7e0549760a95205fd8ecb01f1efe8c71db858",
+  // Corte 14a (AU-1): se suman la búsqueda por requestId y la inserción a pedido.
+  "grading/grading-ai/service": "bff7ac63a8062d9a0bd355aff1f11f25274e7094d59e100336447a1436636b29",
   "participation/activity-session": "ba23e0e77db5f89b7b8959b45b205a3f28ebbd7d1995da39d2e4392c715dc39e",
   "participation/activity-eligibility": "b8a2cc86f1dca0ec90c7293d978f79afdd9767a7e43d2a974910f12943ed4c79",
   "participation/activity-events": "5259861d528955783e52fecc9d14bf272b926c4eee8e5062772434450bdb4c24",
@@ -180,12 +181,12 @@ test('submission revalidates after reads and persists the trusted receipt using 
       assert.equal(receivedTx, tx); assert.equal(receivedAt, receipt); assert.equal(appliedDeadline, deadline); assert.equal(late, true); calls.push('save');
       return [{ id: attemptId, submitted_at: receivedAt, applied_deadline_at: appliedDeadline, submitted_late: late, revision: 5n }];
     },
-    async enqueueSubmittedAttemptGradingAi(receivedTx) { assert.equal(receivedTx, tx); calls.push('enqueue'); },
     async activityEvent(receivedTx) { assert.equal(receivedTx, tx); calls.push('event'); },
   });
   const result = await service.submitQuestionnaireAttempt({ headers: { 'x-attempt-editor': 'a'.repeat(43), 'x-attempt-epoch': '1' } }, 'room', 'attempt',
     { revision: '4', confirm: true, confirmIncomplete: true });
-  assert.deepEqual(calls, ['authority', 'answers', 'authority', 'save', 'enqueue', 'event']);
+  // AU-1: confirmar ya no encola la corrección con IA.
+  assert.deepEqual(calls, ['authority', 'answers', 'authority', 'save', 'event']);
   assert.equal(result.submittedAt, receipt);
   assert.equal(result.submittedLate, true);
 });

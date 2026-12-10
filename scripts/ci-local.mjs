@@ -41,7 +41,6 @@ export const gradingAiPairs = [
 export function gradingAiRequirements(cwd) {
   const has = path => existsSync(join(cwd, path)), missing = [];
   if (has('src/core/domain/grading/grading-ai.ts') && !has('tests/grading-ai-contract.test.mjs')) missing.push('tests/grading-ai-contract.test.mjs');
-  if (has('apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts') && !has('tests/grading-ai-enqueue.test.mjs')) missing.push('tests/grading-ai-enqueue.test.mjs');
   for (const [source, required] of gradingAiPairs) if (has(source) && !has(required)) missing.push(required);
   const host = 'apps/api/src/bootstrap/academic-classrooms.module.ts';
   if (has(host) && readFileSync(join(cwd, host), 'utf8').includes('GradingAiRuntime'))
