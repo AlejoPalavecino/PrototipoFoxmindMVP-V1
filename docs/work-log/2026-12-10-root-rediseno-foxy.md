@@ -50,3 +50,24 @@ Rama `claude/rediseno-foxy-registro`, apilada sobre la 8c. Tarea TASK-001.
 
 - **Nueva:** `tests/rediseno-foxy-rutas.test.mjs`, con 5 pruebas.
 - **Ajustadas:** la prueba de la página, que ahora lee la página nueva, y la del puente, que ahora restaura `/foxy-ai/<id>`.
+- **Navegador:** `brujula-responsive-browser` comprueba que el servidor redirige `/foxy-ai?chat=<id>` a `/foxy-ai/<id>` y `/foxy-ai/no-es-un-id` a `/foxy-ai`, y que la pantalla abre.
+
+### Resultados
+
+- Pruebas puntuales (rutas, navegación, puente, flujos y espacio de Foxy): 73 de 73.
+- `tsc` de la web, sin errores. Límites y tamaño del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3628 pruebas, ninguna falla.
+- Navegador, con la página compilada en este commit: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- **Fallos en el camino:**
+  - la primera corrida de `fast` falló en `identity-composition`, que no listaba `foxyPageProps`; se agregó;
+  - la primera corrida de navegador falló porque el segmento se llamaba `chat` y tapaba la consulta; se renombró a `conversacion`.
+
+### Límites
+
+- Una conversación que no existe redirige del lado del servidor a su dirección y después la pantalla vuelve a `/foxy-ai`, como antes con `?chat=`.
+- No hay cambios de contrato ni de API.
+
+### Primer paso pendiente
+
+Parte 9a: la cáscara del chat en Foxy.
+

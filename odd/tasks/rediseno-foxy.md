@@ -58,7 +58,7 @@ Las demás partes se detallan al abrirlas.
   - la sesión abre y sigue la conversación de la dirección;
   - volver desde la caché del navegador restaura la misma dirección.
 - **Scope:** ["apps/web/src/application/navigation/foxy-rutas.ts", "apps/web/src/application/navigation/foxy-navigation-bridge.ts", "apps/web/src/application/navigation/foxy-document-boundary.ts", "apps/web/src/application/navigation/destinations.ts", "apps/web/src/application/server/account-page.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/screens/foxy-screen.tsx", "apps/web/pages/foxy-ai/[[...conversacion]].tsx", "apps/web/src/application/navigation/foxy-navigation.test.mjs", "apps/web/src/application/navigation/foxy-navigation-bridge.test.mjs", "tests/rediseno-foxy-rutas.test.mjs", "tests/identity-composition.test.mjs", "tests/brujula-responsive-browser.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
-- **Evidence:** none
+- **Evidence:** {"command": "node --test (rutas, navegación, puente, flujos, espacio Foxy) · tsc · check-frontend-architecture · run-complete-suite --check y --group fast · navegador brujula-responsive, brujula y p9-home", "result": "73/73; tsc limpio; arquitectura verde; fast 3628 sin fallas; navegador 3/3 verde", "candidate": "sha256:2d47c37b9eb9691b3032ef4618262cfe70ea2897ce21e011f633cd0b4ff6d221"}
 - **Blocker:** none
 
 ### TASK-002 — La cáscara, el redactor con saldo y las fuentes
