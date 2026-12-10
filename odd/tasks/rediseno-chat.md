@@ -82,18 +82,16 @@ El menú de herramientas reusa `Menu` con dos agregados que no cambian a quien y
 - **Blocker:** none
 
 ### TASK-003 — Tarjeta de resultado e Historial
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-chat-resultado.test.mjs
-- **Acceptance:** Esta es la parte 8c. Incluye:
-  - la tarjeta con «Ver en grande»;
-  - las fuentes numeradas, con su extracto;
-  - las acciones «Copiar» y «Otra versión» y las propias de cada resultado;
-  - el panel de Historial con Conversaciones y Creaciones, y sus filtros.
-
-  Se detalla al abrir la parte.
-- **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-chat-resultado.test.mjs"]
-- **Evidence:** none
+- **Acceptance:** Esta es la parte 8c.
+  - **`TarjetaResultado`:** encabezado con tipo, título y datos, cuerpo y pie. «Ver en grande» abre el mismo cuerpo, o uno propio, en un diálogo ancho, sólo a pedido.
+  - **`FuentesChat`:** «Se apoyó en», con las fuentes numeradas y sin la extensión. Cada una abre su extracto.
+  - **`AccionesMensaje`:** «Copiar», «Otra versión» y las acciones propias de cada pantalla.
+  - **`PanelHistorial`:** búsqueda sin tildes y filtros por contexto, tipo y estado; un filtro sin opciones no se muestra. Tiene dos secciones, Conversaciones y Creaciones, con su cantidad, estados vacío, de carga y de error, y la conversación abierta marcada. Cada creación dice dónde está. El filtro por aula también encuentra lo compartido en ella desde otra conversación, como pide la especificación.
+- **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-chat-resultado.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
+- **Evidence:** {"command": "node --test tests/rediseno-chat-resultado.test.mjs tests/rediseno-chat-cascara.test.mjs; tsc apps/web; check-frontend-architecture; run-complete-suite --check y --group fast", "result": "unitarias 7 de 7 y las de cáscara en verde; tsc y límites sin errores; suite rápida 3623 pasan, 0 fallan; sin navegador: ninguna pantalla usa todavía estos componentes", "candidate": "sha256:a8ff62bae7875f7a198f19cb38fb75ffc0c2b7c5c2066ee797ed3e9ca6fb8e19"}
 - **Blocker:** none

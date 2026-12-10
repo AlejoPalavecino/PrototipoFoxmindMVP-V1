@@ -81,3 +81,52 @@ Rama `claude/rediseno-chat-herramienta`, apilada sobre la 8a. Tarea TASK-002.
 ### Límites
 
 - Elegir temas en un plan grande muestra todas las casillas juntas. La maqueta abría un selector aparte; si el plan de un aula real lo pide, se suma al adoptarla.
+
+## Parte 8c · Tarjeta de resultado, fuentes, acciones e Historial
+
+Rama `claude/rediseno-chat-resultado`, apilada sobre la 8b. Tarea TASK-003. Cierra el corte 8.
+
+### Qué se hizo
+
+- **`apps/shared-ui/rediseno/chat-resultado.tsx`**, tomado de `FM.resultado`, `FM.fuentesHtml`, `FM.accionesMsg` y los paneles de Historial de la maqueta.
+- **`TarjetaResultado`:**
+  - un `article` nombrado por su título;
+  - el encabezado oscuro tiene su propio anillo de foco;
+  - «Ver en grande» abre un diálogo ancho sólo cuando se pide.
+- **`FuentesChat`:** cada fuente se nombra «Fuente N: nombre» y abre su extracto en un diálogo, en lugar de la alerta de la maqueta.
+- **`AccionesMensaje`:** Copiar y Otra versión. Otra versión se puede desactivar mientras Foxy responde. La pantalla hace la copia y el pedido.
+- **`PanelHistorial` (FX-7):**
+  - las creaciones pasan a una sección del Historial, junto a las conversaciones;
+  - la búsqueda, y los filtros por contexto, tipo y estado, siguen la regla vigente de Conversaciones y Creaciones de la especificación;
+  - cada creación muestra las aulas donde está, y el filtro por aula la encuentra aunque se haya compartido desde otra conversación;
+  - cada filtro tiene un rótulo visible, sin repetirlo al lector;
+  - un filtro sin opciones, como el contexto en una carpeta de estudio, no se muestra.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-chat-resultado.test.mjs`, con 7 pruebas. Está registrada en el inventario y en las rutas.
+
+### Resultados
+
+- Pruebas: las 7 nuevas pasan, y también las de la cáscara.
+- `tsc` de `apps/web` y la revisión de límites y tamaños pasan sin errores. La línea base no cambió.
+- Suite rápida: 3623 pruebas pasan y ninguna falla. `--check` pasa.
+- No hubo pruebas de navegador, porque ninguna pantalla usa todavía estos componentes.
+
+### Límites
+
+- **Nada en pantalla todavía:** el corte 8 deja los componentes listos, sin uso en ninguna pantalla. En el corte 9, Foxy los adopta y se suman:
+  - la evidencia en el navegador: el foco, las dos capas abiertas y el ancho en celular;
+  - la actualización de la especificación;
+  - la conexión de las fuentes del redactor, con FX-4;
+  - el guardado en el aula, con FX-6.
+- **Datos ya armados:** el Historial recibe los datos listos para mostrar: contexto, tipo, estado y aulas. Armarlos desde las lecturas actuales de Conversaciones y Creaciones es trabajo de cada pantalla.
+
+## Cierre del corte 8
+
+- Partes y pull requests, ninguno integrado:
+  - 8a (#96), con CI en verde;
+  - 8b (#97);
+  - 8c (este).
+- No se tocaron contratos, migraciones ni pantallas existentes.
+- **Primer paso pendiente:** el corte 9 (Foxy con el diseño nuevo), que necesita su propia autorización.

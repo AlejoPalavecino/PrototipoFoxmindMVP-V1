@@ -18,3 +18,7 @@ export {
   VentanaHerramienta, faltaEnEtapa, alternarOpcion, ajustarNumero, camposVisibles,
   type CampoHerramienta, type EtapaHerramienta, type ValoresHerramienta, type ValorCampo, type OpcionCampo,
 } from './chat-herramienta';
+export {
+  TarjetaResultado, FuentesChat, AccionesMensaje, PanelHistorial, filtrarHistorial, nombreFuente, sinFiltros,
+  type FuenteChat, type ConversacionHistorial, type CreacionHistorial, type FiltrosHistorial,
+} from './chat-resultado';
