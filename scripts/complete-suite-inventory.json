@@ -412,6 +412,7 @@
     "tests/rediseno-foundation.test.mjs",
     "tests/rediseno-overlays.test.mjs",
     "tests/rediseno-chat-cascara.test.mjs",
+    "tests/rediseno-chat-herramienta.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",
     "tests/brujula-agenda-account-complete.test.mjs",
     "tests/brujula-auth-parity.test.mjs",

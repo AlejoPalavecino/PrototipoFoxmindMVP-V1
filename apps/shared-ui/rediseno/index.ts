@@ -14,3 +14,7 @@ export {
   ChatCascara, ContextoChat, BarraChat, BienvenidaChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
   itemsHerramientas, tiempoEspera, decidirEnvio, enviaConTecla, marcaFoxy, type HerramientaChat, type GrupoHerramientas,
 } from './chat';
+export {
+  VentanaHerramienta, faltaEnEtapa, alternarOpcion, ajustarNumero, camposVisibles,
+  type CampoHerramienta, type EtapaHerramienta, type ValoresHerramienta, type ValorCampo, type OpcionCampo,
+} from './chat-herramienta';

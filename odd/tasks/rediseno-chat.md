@@ -64,14 +64,21 @@ El menú de herramientas reusa `Menu` con dos agregados que no cambian a quien y
 - **Blocker:** none
 
 ### TASK-002 — Ventana de herramienta
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-chat-herramienta.test.mjs
-- **Acceptance:** Esta es la parte 8b. Es una ventana ancha con etapas y campos tipados: temas, opción, varias opciones, número, fecha y texto. Valida antes de avanzar y su pie lleva el contexto, Cancelar o Atrás, y Siguiente o la acción final. Se detalla al abrir la parte.
-- **Scope:** ["apps/shared-ui/rediseno/chat-herramienta.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-chat-herramienta.test.mjs"]
-- **Evidence:** none
+- **Acceptance:** Esta es la parte 8b. `VentanaHerramienta` es un `Dialogo` ancho con etapas numeradas (hecha, en curso y pendiente) y estos campos:
+  - temas: casillas del plan o, sin plan, texto;
+  - opción: `TarjetasOpcion`;
+  - varias opciones: casillas, y siempre queda una marcada;
+  - número con − y +, dentro de su rango;
+  - fecha y texto: `Campo`.
+
+  Un campo puede ser opcional o depender de otro (`si`). `faltaEnEtapa` frena el avance con el mensaje en el campo y lo anuncia. La regla propia de la herramienta (`valida`) se consulta al final. El pie lleva el contexto, Cancelar o Atrás, y Siguiente o la acción final, que entrega los valores. No llama a la IA.
+- **Scope:** ["apps/shared-ui/rediseno/chat-herramienta.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/capas.tsx", "apps/shared-ui/rediseno/componentes.css", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-chat-herramienta.test.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
+- **Evidence:** {"command": "node --test tests/rediseno-chat-herramienta.test.mjs tests/rediseno-chat-cascara.test.mjs tests/rediseno-overlays.test.mjs; tsc apps/web; check-frontend-architecture; run-complete-suite --check y --group fast", "result": "unitarias 6 de 6 y las de cáscara y capas en verde; tsc y límites sin errores; suite rápida 3616 pasan, 0 fallan; sin navegador: ninguna pantalla usa todavía la ventana", "candidate": "sha256:be6e401ff3ef4cf7eebc86d90eb00fda8a0a137ee4c0aa533d3e0043f5c43981"}
 - **Blocker:** none
 
 ### TASK-003 — Tarjeta de resultado e Historial

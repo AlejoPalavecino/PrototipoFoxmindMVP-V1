@@ -6,11 +6,12 @@ import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
 type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void };
+type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos columnas, como la ventana de una herramienta. */ ancho?: boolean };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
 export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-panel" cerrar="Cerrar panel" />; }
 /** Diálogo centrado: para una decisión o un formulario corto. */
-export function Dialogo(props: PropsCapa) { return <Capa {...props} clase="fmr-dialogo" cerrar="Cerrar" />; }
+export function Dialogo({ ancho, ...props }: PropsDialogo) { return <Capa {...props} clase={ancho ? 'fmr-dialogo fmr-dialogo-ancho' : 'fmr-dialogo'} cerrar="Cerrar" />; }
 
 /** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
 function Capa({ titulo, sub, children, pie, onClose, clase, cerrar }: PropsCapa & { clase: string; cerrar: string }) {

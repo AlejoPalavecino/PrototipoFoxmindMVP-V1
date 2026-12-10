@@ -109,6 +109,7 @@
 
 /* Diálogo centrado */
 .fmr .fmr-dialogo { inset: 0; margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 24px; background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); overflow: hidden; }
+.fmr .fmr-dialogo-ancho { width: min(760px, calc(100vw - 24px)); }
 .fmr .fmr-dialogo[open] { animation: fmr-sube .24s var(--fmr-suave); }
 .fmr .fmr-dialogo .fmr-capa-caja { max-height: calc(100dvh - 24px); }
 .fmr .fmr-dialogo .fmr-capa-cuerpo { display: grid; gap: 18px; padding: 8px 22px 22px; }

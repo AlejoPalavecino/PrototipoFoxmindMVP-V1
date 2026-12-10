@@ -49,3 +49,35 @@ Rama `claude/rediseno-chat-registro`, apilada sobre la 7e. Tarea TASK-001. Tambi
 
 - **Sin pantallas:** los componentes todavía no se ven en ninguna pantalla. Por eso falta la evidencia visual y de teclado en el navegador (el foco del menú, el diálogo sin saldo y el tamaño del redactor), que llega con el corte 9.
 - **Sin detalle del saldo:** el chip del saldo no abre el panel por sí mismo. La pantalla le pasa `onVerSaldo`, que hoy vive en el menú principal (`SaldoIA`).
+
+## Parte 8b · Ventana de herramienta
+
+Rama `claude/rediseno-chat-herramienta`, apilada sobre la 8a. Tarea TASK-002.
+
+### Qué se hizo
+
+- **`apps/shared-ui/rediseno/chat-herramienta.tsx`**, tomado de `FM.herramienta` en la maqueta. `VentanaHerramienta` recibe las etapas, los valores iniciales, el contexto, el texto de la acción final y, si hay plan, sus temas. Devuelve los valores con `onEnviar`.
+- **Etapas:** se ven numeradas y marcadas como hecha, en curso o pendiente, con `aria-current="step"`. Con una sola etapa no se muestra la lista.
+- **Campos, con controles nativos en lugar de los botones con rol de la maqueta:**
+  - los temas del plan son casillas; sin plan, el tema se escribe;
+  - una opción usa `TarjetasOpcion`, con radios;
+  - varias opciones son casillas, y la última no se puede desmarcar;
+  - el número tiene − y +, que se desactivan en los bordes;
+  - la fecha y el texto usan `Campo`.
+- **Validación:** `faltaEnEtapa` frena el avance. El mensaje queda en el campo, se anuncia y el foco vuelve al campo. En la maqueta era un aviso flotante. La regla propia de la herramienta (`valida`) se consulta al final.
+- **`Dialogo`** suma `ancho` (760 px). Quien ya lo usaba no cambia.
+
+### Pruebas
+
+- Nueva: `tests/rediseno-chat-herramienta.test.mjs`, con 6 pruebas. Está registrada en el inventario y en las rutas.
+
+### Resultados
+
+- Pruebas: las 6 nuevas pasan, y también las de la cáscara y las de capas.
+- `tsc` de `apps/web` y la revisión de límites y tamaños pasan sin errores. La línea base no cambió.
+- Suite rápida: 3616 pruebas pasan y ninguna falla. `--check` pasa.
+- No hubo pruebas de navegador, porque la ventana todavía no está en ninguna pantalla. El foco al avanzar y al fallar se comprueba en el navegador cuando Foxy la adopte, en el corte 9.
+
+### Límites
+
+- Elegir temas en un plan grande muestra todas las casillas juntas. La maqueta abría un selector aparte; si el plan de un aula real lo pide, se suma al adoptarla.
