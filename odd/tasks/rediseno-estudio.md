@@ -40,14 +40,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-002 — Aulas del listado con materia, portada y temas
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-estudio-aulas-listado.test.mjs
 - **Acceptance:** Parte 11b. Contrato: las aulas de `classrooms[]` del listado suman `subject`, `bannerKey` y `topicCount`. Sólo suma campos. La consulta sigue limitada a membresías vigentes y pasa el `PREPARE` contra la base migrada.
 - **Scope:** ["apps/api/src/modules/study/sources/infrastructure/sources.ts", "apps/api/src/modules/study/application/ports.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-aulas-listado.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast", "result": "3704 pasan, 0 fallan sobre 299b0c8", "candidate": "sha256:6e7001b518364e3c1bf4d1ceff9d0e0d7dfd591a0f23f8609bf8874150956205"}
 - **Blocker:** none
 
 ### TASK-003 — Vista previa del plan de un aula

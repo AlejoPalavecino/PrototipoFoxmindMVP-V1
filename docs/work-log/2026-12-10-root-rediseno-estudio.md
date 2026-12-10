@@ -59,3 +59,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `linkedClassrooms` suma `c.subject`, `c.cover_key AS "bannerKey"` y una subconsulta `count(*)::int` sobre `topics` del aula. Sigue limitada a las membresías vigentes del estudiante.
 - El puerto y el contrato web declaran los tres campos opcionales; el servicio los pasa sin tocarlos.
 - `topicCount` cuenta todos los temas del plan: la vista previa del plan (11c) decide qué se importa.
+
+### Resultados
+
+- `tests/rediseno-estudio-aulas-listado.test.mjs` (3), con `rediseno-estudio-compartida`: 7 pasan.
+- `tests/sql-prepare-database.test.mjs` contra la base migrada: 3 pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 299b0c8: 3704 pasan, 0 fallan.
+- Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
