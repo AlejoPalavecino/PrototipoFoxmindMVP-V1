@@ -1,0 +1,100 @@
+# Feature: Documentos con el rediseño
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Corte 10 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa.md), autorizado por el usuario el 2026-12-10 («Seguí con el corte 10»). Va un pull request por parte, sin merge ni despliegue. Las decisiones están en `AGENTS.md` y en el [registro](../../docs/work-log/2026-12-10-root-rediseno-documentos.md). La hoja es la de la [maqueta](../../design/foxmind-rediseno/), con las reglas vigentes de la [especificación](../../docs/foxmind-v1-functional-spec.md) y del prototipo de documentos aprobado con D7.
+
+## Especificacion
+
+- **REQ-001:** La hoja FoxMind sigue la maqueta con las reglas vigentes (DO-2, DO-4):
+  - la franja de la primera hoja lleva el color de la materia (pino si no hay), con las curvas de nivel y la marca;
+  - las hojas siguientes repiten el tipo y el título;
+  - el pie dice el título, FoxMind y «Hoja n de N»;
+  - ningún bloque rotulado se parte entre hojas; uno más largo que una hoja sigue en la siguiente, rotulado «sigue»;
+  - las notas del glosario van al margen, junto al bloque que usa el término;
+  - el texto corrido conserva el justificado y la división silábica (D7).
+- **REQ-002:** Antes de descargar, «Así queda el PDF» muestra el mismo PDF que se descarga, con «Imprimir» y «Descargar PDF» (DO-1). Se imprime y descarga la revisión guardada (DO-5).
+- **REQ-003:** El plan de clase y la rúbrica se descargan en la hoja FoxMind: el plan con sus momentos y tiempos, la rúbrica con su tabla de criterios y niveles (DO-8). Lo guardado en otros formatos conserva la plantilla anterior (DO-9).
+- **REQ-004:** Mi estudio descarga en hoja el plan de repaso (sesiones con casillas, sólo PDF) y la práctica y los ejercicios (preguntas con casillas o renglones y las respuestas aparte) (DO-8).
+- **REQ-005:** El PDF de un esquema usa la hoja FoxMind: la figura numerada con su leyenda y el texto del esquema.
+- **REQ-006:** El lector de esquemas adapta su dibujo a la maqueta sin restringir el modelo (DO-7): proceso y ciclo, causa y consecuencia y los demás tipos conservan sus datos. «Ponete a prueba» se responde tocando el casillero y eligiendo del banco de opciones. «Presentar» sigue paso a paso a pantalla completa (DO-6).
+
+## Diseno tecnico
+
+- **Motor (DO-1):** `apps/shared-ui/foxmind-pdf.ts` compone el PDF con pdf-lib y es puro: recibe tipografías e imágenes como bytes. La vista previa no tiene un segundo dibujo: genera los mismos bytes y los muestra en un diálogo.
+- **Datos:** ningún cambio en el Markdown canónico ni en los contratos. Las familias nuevas leen lo que ya se guarda (plan, rúbrica, plan de repaso, práctica) y la lectura de lo viejo se conserva.
+- **Retiro:** la plantilla anterior (`document-pdf.ts`) y su selector de ilustración siguen para lo guardado que no es FoxMind (DO-9). El PDF de Biblioteca no cambia (DO-3).
+
+Las partes se detallan al abrirlas.
+
+## Tasks
+
+### TASK-001 — La hoja FoxMind de la maqueta
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/rediseno-documentos-hoja.test.mjs
+- **Acceptance:** Parte 10a. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-002 — Vista previa con Imprimir y Descargar
+- **State:** TODO
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** tests/rediseno-documentos-vista-previa.test.mjs
+- **Acceptance:** Parte 10b. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-003 — Plan de clase y rúbrica en la hoja
+- **State:** TODO
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-documentos-plan-rubrica.test.mjs
+- **Acceptance:** Parte 10c. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-004 — Plan de repaso y práctica en hoja
+- **State:** TODO
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-documentos-estudio.test.mjs
+- **Acceptance:** Parte 10d. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-005 — Esquema en hoja
+- **State:** TODO
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-documentos-esquema.test.mjs
+- **Acceptance:** Parte 10e. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-006 — Interacción por tipo de esquema
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** tests/rediseno-documentos-esquemas.test.mjs
+- **Acceptance:** Parte 10f. Se detalla al abrirla.
+- **Scope:** []
+- **Evidence:** none
+- **Blocker:** none

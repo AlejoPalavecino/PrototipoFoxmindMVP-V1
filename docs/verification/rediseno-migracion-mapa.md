@@ -25,8 +25,9 @@ El usuario respondió estas decisiones después de aprobar el mapa. Prevalecen s
 | Corte 5 · Aulas (2026-12-08) | **AU-3:** se conservan las reglas del asistente. **Entran:** AU-7 (fijar: sólo docente, una por aula), AU-5 (relacionar materiales **y actividades**), AU-10 («Pedir lectura» sólo a pedido; se apaga la automática) y AU-14 (para reforzar, sólo de correcciones publicadas). **AU-2, AU-4, AU-6, AU-8, AU-9, AU-12, AU-13 y AU-16:** las recomendaciones de la parte 4.3. **AU-15:** se retira `/files`, sin tocar el endpoint ni los datos. AU-1 sigue en su corte propio |
 | Corte 8 · Chat común (2026-12-10) | **FX-7:** la barra queda con Herramientas, Historial y Nueva conversación; Creaciones pasa al Historial y Fuentes, al redactor. **Saldo:** el redactor muestra el saldo usado y, sin saldo, avisa antes de enviar. FX-5 se conserva: sólo etapas reales |
 | Corte 9 · Foxy docente (2026-12-10) | **FX-2:** «Crear una actividad» lleva a Actividades del aula elegida. **Entran:** FX-1, FX-3, FX-8 y FX-9. **Recomendaciones:** FX-10, FX-11 (`/foxy-ai/<id>`), FX-12 y el extracto en las fuentes. Se conservan FX-4, FX-5 y FX-6 |
+| Corte 10 · Documentos (2026-12-10) | **DO-1:** pdf-lib en el navegador, con vista previa del mismo PDF, «Imprimir» y «Descargar PDF». **DO-2:** color de la materia, como D7. **DO-8:** plan de clase y rúbrica pasan a la hoja nueva; entran el plan de repaso y la práctica y los ejercicios de Mi estudio; el quiz docente no se descarga. **DO-3, DO-4, DO-7, DO-9 y DO-10:** las recomendaciones de la parte 4.3. Se conservan DO-5 y DO-6 |
 
-Siguen abiertas todas las demás decisiones de las partes 4.2 y 4.3, entre ellas DO-1 (motor del PDF), que se pregunta antes del corte de documentos.
+Siguen abiertas todas las demás decisiones de las partes 4.2 y 4.3.
 
 ## Cómo leer este mapa
 

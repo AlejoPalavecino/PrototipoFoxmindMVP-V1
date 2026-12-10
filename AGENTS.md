@@ -191,3 +191,16 @@ Por las reglas del mapa se conservan:
 - FX-6: guardar en el aula con destino, preparación, revisión y confirmación.
 
 Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-foxy.md y el registro, docs/work-log/2026-12-10-root-rediseno-foxy.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
+
+El 2026-12-10, con el corte 9 (Foxy docente) publicado en pull requests, el usuario autorizó el corte 10, Documentos («Seguí con el corte 10»). Decidió:
+- DO-1: el PDF se sigue armando con pdf-lib en el navegador, ampliando la hoja FoxMind; la vista previa «Así queda el PDF» muestra ese mismo PDF, con «Imprimir» y «Descargar PDF». No hay servidor nuevo;
+- DO-2: la franja y el acento de la hoja llevan el color de la materia, como D7 (pino si no hay); el dibujo de la franja y la cabecera sigue la maqueta;
+- DO-8: pasan a la hoja nueva el plan de clase y la rúbrica, y se suman como descargas nuevas el plan de repaso y la práctica y los ejercicios de Mi estudio. El quiz docente no se descarga;
+- las recomendaciones del mapa:
+  - DO-4: ningún bloque se parte entre hojas (uno más largo que una hoja sigue en la siguiente con «sigue»), «Hoja n de N», notas al margen junto al bloque y se conserva el justificado;
+  - DO-7: el dibujo de los esquemas se adapta a la maqueta sin restringir el modelo, con «Ponete a prueba» por toque y un banco de opciones;
+  - DO-3: el PDF publicado en Biblioteca queda como está, para un corte aparte;
+  - DO-9: la plantilla anterior se conserva para lo guardado;
+  - DO-10: no se migran `#/documentos` ni `#/hoja/<id>`.
+
+Por las reglas del mapa se conservan DO-5 (se imprime y descarga la revisión guardada) y DO-6 (Presentar paso a paso a pantalla completa). Cada cambio de contrato va en su propia parte. El tablero es odd/tasks/rediseno-documentos.md y el registro, docs/work-log/2026-12-10-root-rediseno-documentos.md. Autoriza commit, push de rama y pull request por parte; no concede push a main, merge ni despliegue.
