@@ -139,3 +139,14 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `conversation-generation.test.ts`, con la prueba nueva de las fechas: pasa.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69 (11f, 11g y 11h juntas): 3732 pasan, 0 fallan.
 - `npm run lint:boundaries` pasa sobre la 11g, que la contiene, después de rebasarla sobre la corrección de 11e.
+
+## Parte 11g · La carpeta con el chat común
+
+- Rama `claude/rediseno-estudio-carpeta-chat`, sobre la 11f. Sin cambios de contrato.
+- `/carpetas-de-estudio/[id]` entra en las rutas del rediseño. La pantalla monta la carpeta dentro de `ArmazonRediseno`, en una isla `#foxmind-product` que ocupa la pantalla, como Foxy docente. El menú anterior (`AccountNavbar`) deja de dibujarse en Mi estudio.
+- `StudyWorkspace` cambia `FoxyChatLayout` por la cáscara del chat común. En la cabecera van «Volver a Mi estudio», el nombre, «Compartida» o «Sólo vos» y los temas como contexto. La barra lleva «Temas n/m», Herramientas, Historial, Nueva conversación y «⋯». El redactor muestra el saldo, la biblioteca y adjuntar.
+- El riel ya no ocupa una columna: el contexto y «Temas» abren `StudyContextDialog`, que ya lo mostraba. «Temas» cuenta los temas con respuestas corregidas con `studyTopicMastery`, igual que la tarjeta de la colección. Así la carpeta y su tarjeta dicen el mismo número; el mapa de temas (D2) sigue en el riel y en la sugerencia de la bienvenida.
+- El Historial usa `PanelHistorial` y suma las prácticas y los planes de repaso como creaciones, con filtro por tipo, renombrar y «Volver a preparar». Abrir una creación la lleva a su lugar: el lector, la vista previa de la práctica o el plan.
+- La herramienta abierta conserva su formulario y el pedido con los temas, arriba del redactor, hasta 11i. Con un pedido en curso la herramienta se abre igual y su envío queda bloqueado, como antes. El aviso «Agregar material» sale en los dos modos.
+- `RedactorChat` pasa a `fuentes.onAbrir` el botón que la abrió, para devolverle el foco al cerrar; Foxy no lo usa y no cambia.
+- El ayudante de pruebas expande `BarraChat` y `StudyHilo` como hace con la cáscara. Las pruebas que buscaban `FoxyChatLayout`, sus pestañas o el compositor anterior se reescriben con la barra, el Historial y el panel al costado.

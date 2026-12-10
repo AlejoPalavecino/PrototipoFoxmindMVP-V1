@@ -93,15 +93,15 @@ test('the preview shows the units and topics read, and explains a classroom that
   } finally { denied.close(); }
 });
 
-test('the screen mounts the collection in the redesign menu and keeps the folder in the previous theme', () => {
+test('the screen mounts the collection and, since 11g, the folder in the redesign menu', () => {
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.match(screen, /<ArmazonRediseno user=\{session\.user\} actual="\/carpetas-de-estudio" principalId="study-main"/u);
   assert.match(screen, /onStudyClassroom=\{\(classroomId\) => \{\s*setEntryClassroomId\(classroomId\);\s*setEntryPreview\(true\);\s*setWizard\(true\);/u);
-  assert.match(screen, /usaRediseno\(router\.pathname\)\s*\? <div id="foxmind-product" className="fm3d-theme">/u);
+  assert.match(screen, /<div id="foxmind-product" className="fm3d-theme fmr-estudio-isla">/u);
   assert.doesNotMatch(screen, /collectionStatus/u);
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/carpetas-de-estudio'), true);
-  assert.equal(usaRediseno('/carpetas-de-estudio/[id]'), false, 'la carpeta por dentro entra en 11g');
+  assert.equal(usaRediseno('/carpetas-de-estudio/[id]'), true, 'la carpeta por dentro entra en 11g');
   assert.match(read('apps/web/src/application/shell/styles/product.css'), /@import "..\/..\/..\/features\/study\/styles\/rediseno\/coleccion-estudio\.css";/u);
   const css = read('apps/web/src/features/study/styles/rediseno/coleccion-estudio.css');
   for (const rule of css.match(/^[^@/\s*}][^{]*\{/gmu) ?? []) assert.match(rule, /^\.fmr /u, `la regla «${rule}» empieza por .fmr`);

@@ -63,7 +63,7 @@ const redactor = props => {
     React.createElement('textarea', { value: props.valor, disabled: props.deshabilitado, 'aria-label': props.etiqueta ?? 'Mensaje para Foxy',
       onChange: event => props.onCambio(event.target.value),
       onKeyDown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent?.isComposing) { event.preventDefault?.(); enviar(); } } }),
-    props.fuentes ? React.createElement('button', { type: 'button', 'aria-label': 'Fuentes', onClick: props.fuentes.onAbrir }, `Fuentes ${props.fuentes.cantidad}`) : null,
+    props.fuentes ? React.createElement('button', { type: 'button', 'aria-label': 'Fuentes', onClick: event => props.fuentes.onAbrir(event?.currentTarget) }, `Fuentes ${props.fuentes.cantidad}`) : null,
     props.izquierda ?? null,
     React.createElement('button', { type: 'submit', 'aria-label': 'Enviar mensaje', disabled: props.deshabilitado || props.ocupado || !props.valor.trim() }, 'Enviar'));
 };
@@ -80,7 +80,7 @@ export function descendants(node, predicate) {
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
   // The chat shell is expanded too, but stays findable by name so tests can read the props it was given.
-  if (['ChatCascara', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo'].includes(node.type?.name))
+  if (['ChatCascara', 'BarraChat', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo'].includes(node.type?.name))
     return [...(predicate(node) ? [node] : []), ...descendants(node.type(node.props), predicate)];
   // The chat composer keeps its own state: stand in its form, textarea and send button, wired to the same props.
   if (node.type?.name === 'RedactorChat') return [...(predicate(node) ? [node] : []), ...descendants(redactor(node.props), predicate)];

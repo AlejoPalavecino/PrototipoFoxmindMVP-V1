@@ -1,10 +1,9 @@
 import { AsyncFeedback } from '../../../shared-ui/AsyncFeedback';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
-import { usaRediseno } from '../application/shell/rediseno-routes.ts';
+import { useSaldoCompartido } from '../application/navigation/saldo-compartido.ts';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
@@ -110,7 +109,7 @@ export function StudyScreen() {
       setSaliendo(false);
     }
   }
-  // 11d: la colección vive en el menú del rediseño; la carpeta (11g) sigue en el tema anterior.
+  // 11d: la colección vive en el menú del rediseño; la carpeta, desde 11g.
   // El asistente lleva el rediseño (11e) en las dos rutas: sobre la colección y al retomar un borrador.
   const asistente = wizard && session?.authenticated && collection ? (
     <div className="fmr">
@@ -170,19 +169,12 @@ export function StudyScreen() {
         </ArmazonRediseno>
       </>
     );
-  // En la ruta migrada, lo que todavía no migró se dibuja en una isla del tema anterior.
-  const isla = (contenido: ReactNode) => usaRediseno(router.pathname)
-    ? <div id="foxmind-product" className="fm3d-theme">{contenido}</div> : contenido;
-  return isla(
-    <div className="p5-app">
-      <Head>
-        <title>Carpetas de estudio · FoxMind</title>
-      </Head>
-      <a className="skip-link" href="#study-main">
-        Saltar al contenido
-      </a>
-      {session?.authenticated && <AccountNavbar session={session} view="carpetas-de-estudio" />}
-      <main className={`p5-main ${s.root}`} id="study-main">
+  // 11g: la carpeta también vive en el menú del rediseño. Lo que todavía dibuja el tema anterior (diálogos, respuestas)
+  // queda en una isla que ocupa la pantalla; sin sesión, la carga y los errores usan el mismo marco.
+  const carpeta = !error && session?.authenticated && collection && id && !wizard && detail?.folder.id === id;
+  const contenido = (
+    <div id="foxmind-product" className="fm3d-theme fmr-estudio-isla">
+      <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : `p5-main ${s.root}`} tabIndex={-1}>
         {error && (
           <Notice error>
             {error}
@@ -190,33 +182,18 @@ export function StudyScreen() {
           </Notice>
         )}
         {!session?.authenticated || !collection ? (
-          error ? (
-            <Notice>No se pudo abrir el espacio de estudio.</Notice>
-          ) : (
-            <AsyncFeedback title="Abriendo tus carpetas…" />
-          )
+          error ? <Notice>No se pudo abrir el espacio de estudio.</Notice> : <AsyncFeedback title="Abriendo tus carpetas…" />
         ) : (
           <>
             {asistente}
-            {!id ? null : !wizard ? (
-              detail?.folder.id === id ? (
-                <SubjectColorProvider color={coverSubjectColor(detail.folder.bannerKey)}>
-                <StudyWorkspace
-                  selectedConversationId={
-                    typeof router.query.chat === 'string' ? router.query.chat : undefined
-                  }
+            {!id || wizard ? null : carpeta ? (
+              <SubjectColorProvider color={coverSubjectColor(detail.folder.bannerKey)}>
+                <CarpetaConSaldo
+                  selectedConversationId={typeof router.query.chat === 'string' ? router.query.chat : undefined}
                   onConversationSelect={(chat) => {
-                    void router.replace(
-                      { pathname: router.pathname, query: { ...router.query, chat } },
-                      undefined,
-                      { shallow: true, scroll: false },
-                    );
+                    void router.replace({ pathname: router.pathname, query: { ...router.query, chat } }, undefined, { shallow: true, scroll: false });
                   }}
-                  examId={
-                    router.query.tab === 'repaso' && typeof router.query.exam === 'string'
-                      ? router.query.exam
-                      : undefined
-                  }
+                  examId={router.query.tab === 'repaso' && typeof router.query.exam === 'string' ? router.query.exam : undefined}
                   cancelGeneration={folders.cancelGeneration}
                   identity={{
                     avatarKey: session.user.avatarKey,
@@ -225,18 +202,35 @@ export function StudyScreen() {
                   key={detail.folder.id}
                   detail={detail}
                   catalog={collection}
+                  compartida={collection.items.find(item => item.id === id)?.progressShared === true}
                   busy={busy}
                   run={run}
                   onReload={folders.reload}
                 />
-                </SubjectColorProvider>
-              ) : (
-                <AsyncFeedback title="Cargando carpeta…" />
-              )
-            ) : null}
+              </SubjectColorProvider>
+            ) : (
+              <AsyncFeedback title="Cargando carpeta…" />
+            )}
           </>
         )}
       </main>
-    </div>,
+    </div>
   );
+  return (
+    <>
+      <Head>
+        <title>{carpeta ? `${detail.folder.name} · Mi estudio · FoxMind` : 'Mi estudio · FoxMind'}</title>
+      </Head>
+      {session?.authenticated ? (
+        <ArmazonRediseno user={session.user} actual="/carpetas-de-estudio" principalId="study-main"
+          onCerrarSesion={() => void cerrarSesion()} cerrando={saliendo}>{contenido}</ArmazonRediseno>
+      ) : contenido}
+    </>
+  );
+}
+
+/** El saldo de IA lo escucha el menú del rediseño: la carpeta lo lee de su contexto para mostrarlo en el redactor. */
+function CarpetaConSaldo(props: Omit<ComponentProps<typeof StudyWorkspace>, 'saldo'>) {
+  const saldo = useSaldoCompartido();
+  return <StudyWorkspace {...props} saldo={saldo} />;
 }

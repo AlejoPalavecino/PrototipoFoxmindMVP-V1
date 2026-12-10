@@ -100,8 +100,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-estudio-carpeta.test.mjs
-- **Acceptance:** Parte 11g. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 11g. `/carpetas-de-estudio/[id]` entra al menú del rediseño con la cáscara del chat común: volver, nombre, «Compartida» o «Sólo vos» (abre qué ve el docente si hay aula), los temas como contexto, «Temas n/m», Herramientas, Historial, Nueva conversación y «⋯». El Historial une conversaciones y creaciones (con prácticas y planes de repaso) con filtro por tipo, renombrar, abrir y volver a preparar. El redactor muestra el saldo y abre la biblioteca; adjuntar queda a su lado. Un esquema o una práctica se leen al costado. Sin cambios de contrato; las respuestas y la herramienta abierta conservan sus piezas hasta 11i y 11j.
+- **Scope:** ["apps/web/src/features/study/ui/study-workspace.tsx", "apps/web/src/features/study/workspace/study-carpeta.tsx", "apps/web/src/features/study/workspace/study-historial.tsx", "apps/web/src/features/study/conversations/presentation/study-hilo.tsx", "apps/web/src/features/study/styles/rediseno/carpeta.css", "apps/web/src/screens/study-screen.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/shared-ui/rediseno/chat.tsx", "tests/rediseno-estudio-carpeta.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

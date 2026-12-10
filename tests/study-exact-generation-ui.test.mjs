@@ -28,7 +28,7 @@ test('recarga pendiente bloquea doble envío y ofrece cancelar la identidad pers
  const {StudyWorkspace}=componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx',ports);
  const detail={...base,creations:[],conversations:[{id:'chat',title:'Mi idea',turns:[{id:'u',role:'user',text:'Mi indicación',generation:{...input,status:'PENDING'}}]}]};
  const view=hookView(StudyWorkspace,{detail,catalog:{classrooms:[]},onReload:async()=>{},cancelGeneration:async id=>{cancelled=id;return 'CANCELLED';}});
- try{await view.flush();assert.equal(descendants(view.tree,node=>node.type==='textarea'&&node.props.id==='study-message')[0].props.disabled,true);const state=descendants(view.tree,node=>node.type?.name==='StudyGenerationStatus')[0];assert.equal(state.props.request.requestId,'request');state.props.onStop();await view.flush();assert.equal(cancelled,'request');}finally{view.close();}
+ try{await view.flush();assert.equal(descendants(view.tree,node=>node.type?.name==='RedactorChat')[0].props.deshabilitado,true);const state=descendants(view.tree,node=>node.type?.name==='StudyGenerationStatus')[0];assert.equal(state.props.request.requestId,'request');state.props.onStop();await view.flush();assert.equal(cancelled,'request');}finally{view.close();}
 });
 
 test('Herramientas envía la descripción de la imagen y Creaciones abre el visor privado', async () => {
@@ -40,12 +40,12 @@ test('Herramientas envía la descripción de la imagen y Creaciones abre el viso
   run: async (...args) => { calls.push(args); return {}; } });
  const find = (tree, predicate) => { const [node] = descendants(tree, predicate); assert.ok(node); return node; };
  const by = predicate => find(view.tree, predicate);
- const layout = () => by(node => node.type?.name === 'FoxyChatLayout');
+ const barra = () => by(node => node.type?.name === 'BarraChat');
  try {
   await view.flush();
-  layout().props.onView('tools');
-  await view.flush();
-  find(layout().props.tools, node => node.type === 'button' && descendants(node, child => child.type === 'b' && child.props.children === 'Crear una imagen').length).props.onClick();
+  // 11g: Herramientas es el menú de la barra del chat común.
+  assert.ok(barra().props.grupos.flatMap(grupo => grupo.items).some(item => item.id === 'IMAGE' && item.nombre === 'Crear una imagen'));
+  barra().props.onHerramienta('IMAGE');
   await view.flush();
   const description = by(node => node.type === 'textarea' && node.props.maxLength === 1500);
   description.props.onChange({ target: { value: 'Célula vegetal ilustrada' } });
@@ -55,11 +55,12 @@ test('Herramientas envía la descripción de la imagen y Creaciones abre el viso
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'GENERATE');
   assert.deepEqual(calls[0][1], { kind: 'IMAGE', message: 'Célula vegetal ilustrada', topicIds: [], questionCount: 5, difficulty: 'MEDIUM', conversationId: 'chat' });
-  layout().props.onView('creations');
+  // Las creaciones viven en el Historial, con su filtro por tipo.
+  barra().props.onHistorial();
   await view.flush();
-  find(layout().props.creations, node => node.type === 'button' && node.props.children === 'Imágenes').props.onClick();
-  await view.flush();
-  find(layout().props.creations, node => node.type === 'button' && node.props.className === 'study-exact-creation-item').props.onClick();
+  const historial = by(node => node.type?.name === 'StudyHistorial');
+  assert.deepEqual(historial.type(historial.props).props.tipos, [{ value: 'IMAGE', label: 'Imagen' }], 'el filtro ofrece los tipos que hay');
+  historial.props.onCreacion('image', 'IMAGE');
   await view.flush();
   const preview = by(node => node.type?.name === 'StudyImagePreview');
   const image = hookView(preview.type, preview.props);
@@ -84,8 +85,9 @@ test('volver a preparar recupera el pedido y sus opciones sin generar ni sobresc
  const view = hookView(StudyWorkspace, { detail, catalog: {classrooms: []}, run: () => assert.fail('Abrir el formulario no genera') });
  try {
    await view.flush();
-   const layout = descendants(view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
-   descendants(layout.props.creations, node => node.type === 'button' && node.props['aria-label'] === 'Volver a preparar: Las dos copias')[0].props.onClick();
+   descendants(view.tree, node => node.type?.name === 'BarraChat')[0].props.onHistorial();
+   await view.flush();
+   descendants(view.tree, node => node.type?.name === 'StudyHistorial')[0].props.onRepetir('explain', 'EXPLANATION', 'Las dos copias');
    await view.flush();
    assert.equal(descendants(view.tree, n => n.type === 'textarea' && n.props.maxLength === 1500)[0].props.value, 'Explicá la separación');
    assert.ok(descendants(view.tree, n => n.type === 'button' && n.props['aria-label'] === 'Quitar Anafase').length, 'el tema original vuelve a quedar elegido');
@@ -110,17 +112,20 @@ test('un esquema guardado abre su chat original y ocupa el espacio de lectura', 
   onConversationSelect: id => selected.push(id), run: () => assert.fail('abrir un esquema no llama a Gemini') });
  try {
   await view.flush();
-  const layout = () => descendants(view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
-  descendants(layout().props.creations, node => node.type === 'button' && node.props.className === 'study-exact-creation-item')[0].props.onClick();
+  const lado = () => descendants(view.tree, node => node.type === 'section' && node.props.className === 'fmr-estudio-lado')[0]?.props.children;
+  const hilo = () => descendants(view.tree, node => node.type?.name === 'StudyHilo')[0];
+  descendants(view.tree, node => node.type?.name === 'BarraChat')[0].props.onHistorial();
+  await view.flush();
+  descendants(view.tree, node => node.type?.name === 'StudyHistorial')[0].props.onCreacion('saved-map', 'OUTLINE');
   await view.flush();
   assert.deepEqual(selected, ['original']);
   // The diagram opens in the workbench panel and the original chat stays beside it.
-  assert.match(renderToStaticMarkup(layout().props.panel), /Navegación del esquema/);
-  assert.doesNotMatch(renderToStaticMarkup(layout().props.panel), /<dialog|¿Qué te gustaría entender mejor/);
-  assert.equal(layout().props.children.type.name, 'StudyConversation');
-  layout().props.panel.props.onClose();
+  assert.match(renderToStaticMarkup(lado()), /Navegación del esquema/);
+  assert.doesNotMatch(renderToStaticMarkup(lado()), /<dialog|¿Qué te gustaría entender mejor/);
+  assert.ok(hilo(), 'el chat sigue al lado');
+  lado().props.onClose();
   await view.flush();
-  assert.equal(layout().props.children.type.name, 'StudyConversation');
-  assert.equal(layout().props.children.props.current.id, 'original');
+  assert.equal(lado(), undefined);
+  assert.equal(hilo().props.current.id, 'original');
  } finally { view.close(); }
 });

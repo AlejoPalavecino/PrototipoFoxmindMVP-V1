@@ -186,7 +186,7 @@ export function RedactorChat({
   valor, onCambio, onEnviar, saldo, onVerSaldo, fuentes, izquierda, ocupado = false, deshabilitado = false, etiqueta = 'Mensaje para Foxy', placeholder = 'Escribile a Foxy',
 }: {
   valor: string; onCambio: (valor: string) => void; onEnviar: (texto: string) => void;
-  saldo?: EstadoSaldo | null; onVerSaldo: () => void; fuentes?: { cantidad: number; onAbrir: () => void }; izquierda?: ReactNode;
+  saldo?: EstadoSaldo | null; onVerSaldo: () => void; fuentes?: { cantidad: number; onAbrir: (boton: HTMLButtonElement) => void }; izquierda?: ReactNode;
   ocupado?: boolean; deshabilitado?: boolean; etiqueta?: string; placeholder?: string;
 }) {
   const area = useRef<HTMLTextAreaElement>(null), [aviso, setAviso] = useState(false);
@@ -214,7 +214,8 @@ export function RedactorChat({
       <textarea ref={area} rows={1} value={valor} placeholder={placeholder} aria-label={etiqueta} disabled={deshabilitado}
         onChange={event => onCambio(event.target.value)} onKeyDown={alTeclear} />
       <div className="fmr-chat-fila">
-        {fuentes && <Boton tamano="ch" variante="plano" aria-haspopup="dialog" aria-label={fuentes.cantidad > 0 ? `Fuentes: ${fuentes.cantidad} elegidas` : 'Fuentes'} onClick={fuentes.onAbrir}>
+        {fuentes && <Boton tamano="ch" variante="plano" aria-haspopup="dialog" aria-label={fuentes.cantidad > 0 ? `Fuentes: ${fuentes.cantidad} elegidas` : 'Fuentes'}
+          onClick={event => fuentes.onAbrir(event.currentTarget)}>
           <FoxmindIcon name="attach" /><span>Fuentes</span>{fuentes.cantidad > 0 && <b className="fmr-chat-cuenta" aria-hidden="true">{fuentes.cantidad}</b>}
         </Boton>}
         {izquierda}

@@ -84,7 +84,7 @@ for (const [scenario, expectedTarget] of [
     const composer = () => descendants(view.tree, node => node.type === 'textarea')[0];
     composer().props.onChange({ target: { value: 'Mi borrador' } });
     await view.flush();
-    const open = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Biblioteca')[0];
+    const open = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Fuentes')[0];
     const dialog = title => descendants(view.tree, node => node.type?.name === 'FoxyDialog' && node.props.title === title)[0];
     ownerDocument.activeElement = launcher;
     open.props.onClick({ currentTarget: launcher });

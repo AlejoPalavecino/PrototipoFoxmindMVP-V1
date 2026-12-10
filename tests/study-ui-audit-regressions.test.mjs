@@ -70,8 +70,8 @@ test('la carpeta abre sus opciones y conserva la operación de archivar o reacti
     });
     try {
       await view.flush();
-      const layout = descendants(view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
-      button(layout.props.context, 'Opciones de la carpeta').props.onClick({ currentTarget: {} });
+      // 11g: «⋯» queda al final de la barra del chat común.
+      button(view.tree, 'Opciones de la carpeta').props.onClick({ currentTarget: {} });
       await view.flush();
       button(view.tree, status === 'ARCHIVED' ? 'Reactivar carpeta' : 'Archivar carpeta').props.onClick();
       await view.flush();

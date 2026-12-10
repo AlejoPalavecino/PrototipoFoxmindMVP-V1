@@ -30,8 +30,8 @@ test('Foxy ya no usa la tarjeta compacta ni la bandeja «Creaciones»: sólo tom
       assert.deepEqual(names.filter(name => !['FoxyDialog', 'ChatByline', 'ChatIdentity'].includes(name)), [], path);
     }
   }
-  // Mi estudio conserva la bandeja hasta su corte.
-  assert.match(read('apps/web/src/features/study/ui/study-workspace.tsx'), /creations=/);
+  // Desde 11g, Mi estudio tampoco: sus creaciones viven en el Historial del chat común.
+  assert.doesNotMatch(read('apps/web/src/features/study/ui/study-workspace.tsx'), /<FoxyChatLayout|creations=/);
 });
 
 test('los estilos de lo retirado ya no están en las hojas', () => {

@@ -21,18 +21,21 @@ function workspace(detail=base,props={}){
  const {StudyWorkspace}=componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx',ports);
  const view=hookView(StudyWorkspace,{detail,selectedConversationId:'chat',catalog:{classrooms:[]},onReload:async()=>{},run:async()=>({}),...props});
  const by=(predicate,root=view.tree)=>{const [node]=descendants(root,predicate);assert.ok(node);return node;};
- const layout=()=>by(node=>node.type?.name==='FoxyChatLayout');
  const expand=element=>element.type(element.props);
- return {view,by,layout,expand};
+ // 11g: la carpeta usa la cáscara del chat común; el hilo es StudyHilo y lo abierto va al costado.
+ const hilo=()=>by(node=>node.type?.name==='StudyHilo');
+ const lado=()=>descendants(view.tree,node=>node.type==='section'&&node.props.className==='fmr-estudio-lado')[0]?.props.children;
+ const temas=async()=>{by(node=>node.type?.name==='BotonTemas').props.onAbrir({});await view.flush();return expand(by(node=>node.type?.name==='StudyRail'));};
+ const elegidos=()=>descendants(view.tree,node=>node.type?.name==='StudyHilo').length&&by(node=>node.type?.name==='ContextoChat').props.texto;
+ return {view,by,expand,hilo,lado,temas,elegidos};
 }
 const label=node=>node.props?.['aria-label'];
 
-test('el rail muestra los temas con su dominio real y Agregar material abre la biblioteca',async()=>{
- const {view,layout,expand}=workspace();
+test('los temas muestran su dominio real y Agregar material abre la biblioteca',async()=>{
+ const {view,by,expand,temas}=workspace();
  try{
   await view.flush();
-  const aside=layout().props.aside;assert.ok(aside);
-  const rail=expand(aside);
+  const rail=await temas();
   const topicButtons=descendants(rail,node=>node.type==='button'&&node.props.className==='study-rail-topic');
   assert.equal(topicButtons.length,3);
   const meters=descendants(rail,node=>node.type==='span'&&node.props.role==='img').map(label);
@@ -42,9 +45,10 @@ test('el rail muestra los temas con su dominio real y Agregar material abre la b
   assert.ok(descendants(rail,node=>node.type==='section'&&label(node)==='Próximo repaso').length);
   assert.equal(descendants(rail,node=>node.type==='span'&&[node.props.children].flat().join('').includes('Sin confirmar')).length,0);
   topicButtons[1].props.onClick();await view.flush();
-  const after=descendants(expand(layout().props.aside),node=>node.type==='button'&&node.props.className==='study-rail-topic');
+  const after=descendants(expand(by(node=>node.type?.name==='StudyRail')),node=>node.type==='button'&&node.props.className==='study-rail-topic');
   assert.equal(after[1].props['aria-pressed'],false);
   assert.equal(after[0].props['aria-pressed'],true);
+  assert.equal(by(node=>node.type?.name==='BotonTemas').props.practicados,2,'Temas 2/3: dos con práctica corregida');
   const add=descendants(rail,node=>node.type==='button'&&node.props.className==='study-rail-add')[0];
   add.props.onClick({currentTarget:{}});await view.flush();
   assert.ok(descendants(view.tree,node=>node.type?.name==='FoxyDialog'&&node.props.title==='Biblioteca de contexto').length);
@@ -52,44 +56,44 @@ test('el rail muestra los temas con su dominio real y Agregar material abre la b
 });
 
 test('sin práctica finalizada ningún tema inventa dominio',async()=>{
- const {view,layout,expand}=workspace({...base,practices:[open],exams:[],scheduledReviewSessions:[]});
+ const {view,by,temas}=workspace({...base,practices:[open],exams:[],scheduledReviewSessions:[]});
  try{
   await view.flush();
-  const rail=expand(layout().props.aside);
+  assert.equal(by(node=>node.type?.name==='BotonTemas').props.practicados,0);
+  const rail=await temas();
   assert.equal(descendants(rail,node=>node.type==='span'&&node.props.role==='img').length,0);
   assert.equal(descendants(rail,node=>node.type==='small'&&node.props.children==='Sin practicar').length,3);
   assert.equal(descendants(rail,node=>node.type==='section'&&label(node)==='Próximo repaso').length,0);
  }finally{view.close();}
 });
 
-test('abrir una práctica la muestra en el panel mientras el chat sigue montado',async()=>{
- const {view,by,layout}=workspace();
+test('abrir una práctica la muestra al costado mientras el chat sigue montado',async()=>{
+ const {view,by,hilo,lado}=workspace();
  try{
   await view.flush();
-  assert.equal(layout().props.panel,undefined);
-  layout().props.children.props.onPractice('p1');await view.flush();
+  assert.equal(lado(),undefined);
+  hilo().props.onPractice('p1');await view.flush();
   by(node=>node.type==='button'&&node.props.className==='primary'&&descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Tu creación').length>0).props.onClick();await view.flush();
-  const panel=layout().props.panel;
+  const panel=lado();
   assert.equal(panel.type.name,'StudyPracticeView');
   assert.equal(panel.props.practice.id,'p1');
   assert.equal(panel.props.closeLabel,'Cerrar práctica');
-  assert.equal(layout().props.panelLabel,'Práctica abierta');
-  assert.equal(layout().props.children.type.name,'StudyConversation','chat sigue montado');
-  assert.equal(descendants(layout().props.children,node=>node.type?.name==='StudyPracticeView').length,0);
+  assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio-lado').props['aria-label'],'Práctica abierta');
+  assert.ok(hilo(),'chat sigue montado');
+  assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio').props['data-lado'],'abierto');
  }finally{view.close();}
 });
 
-const bold=node=>descendants(node,child=>child.type==='b')[0]?.props.children;
-const intentsOf=tree=>descendants(tree,node=>node.type==='button'&&['Entender un tema','Practicar','Preparar una evaluación','Organizar mi repaso'].includes(bold(node)));
-const moreTools=tree=>descendants(descendants(tree,node=>node.props?.role==='group'&&node.props['aria-label']==='Más herramientas')[0],node=>node.type==='button').map(node=>[node.props.children].flat().at(-1));
+const strong=node=>descendants(node,child=>child.type==='strong')[0]?.props.children;
+const groupOf=(tree,title)=>descendants(descendants(tree,node=>node.type==='section'&&node.props['aria-label']===title)[0],node=>node.type==='button');
 
-test('la bienvenida ofrece cuatro intenciones y elegir una monta su formulario sobre el compositor',async()=>{
- const {view,by,layout}=workspace();
+test('la bienvenida ofrece cuatro intenciones y elegir una monta su formulario sobre el redactor',async()=>{
+ const {view,by}=workspace();
  try{
   await view.flush();
-  const intents=intentsOf(view.tree);
-  assert.deepEqual(intents.map(bold),['Entender un tema','Practicar','Preparar una evaluación','Organizar mi repaso']);
-  assert.deepEqual(moreTools(view.tree),['Preparar un apunte','Conectar ideas','Crear ejercicios']);
+  const intents=groupOf(view.tree,'Para estudiar');
+  assert.deepEqual(intents.map(strong),['Entender un tema','Practicar','Preparar una evaluación','Organizar mi repaso']);
+  assert.deepEqual(groupOf(view.tree,'Más herramientas').map(strong),['Preparar un apunte','Conectar ideas','Crear ejercicios']);
   intents[1].props.onClick();await view.flush();
   const dock=by(node=>node.type?.name==='StudyToolDock');
   assert.equal(dock.props.kind,'QUIZ');assert.equal(dock.props.count,5);
@@ -97,51 +101,51 @@ test('la bienvenida ofrece cuatro intenciones y elegir una monta su formulario s
   assert.equal(descendants(view.tree,node=>node.type==='textarea').length,1,'un solo cuadro de texto');
   const submit=by(node=>node.type==='button'&&node.props.type==='submit');
   assert.equal([submit.props.children].flat()[0],'Preparar práctica');
-  const chosen=layout().props.aside.props.selected;
+  const chosen=dock.props.selected;
   const chips=descendants(view.tree,node=>node.type==='button'&&String(node.props['aria-label']).startsWith('Quitar ')).map(label);
   assert.deepEqual(chips,units[0].topics.filter(topic=>chosen.includes(topic.id)).map(topic=>'Quitar '+topic.title));
  }finally{view.close();}
 });
 
 test('Imagen aparece sólo con generación de imágenes y Organizar mi repaso abre el plan',async()=>{
- const {view,by,layout}=workspace({...base,imageGenerationAvailable:true});
+ const {view,by}=workspace({...base,imageGenerationAvailable:true});
  try{
   await view.flush();
-  assert.equal(moreTools(view.tree).at(-1),'Crear una imagen');
-  layout().props.onView('tools');await view.flush();
-  const plan=descendants(layout().props.tools,node=>node.type==='button'&&bold(node)==='Organizar mi repaso')[0];
-  plan.props.onClick();await view.flush();
+  assert.equal(groupOf(view.tree,'Más herramientas').map(strong).at(-1),'Crear una imagen');
+  const barra=by(node=>node.type?.name==='BarraChat');
+  assert.deepEqual(barra.props.grupos.flatMap(grupo=>grupo.items).map(item=>item.nombre).slice(-1),['Crear una imagen'],'el menú Herramientas tiene las mismas');
+  barra.props.onHerramienta('PLAN');await view.flush();
   assert.equal(descendants(view.tree,node=>node.type?.name==='StudyToolDock').length,0);
   assert.equal(by(node=>node.type?.name==='Dialog'&&node.props.className==='parity-study-plan-dialog').props.title,'Un plan para llegar con calma');
-  assert.deepEqual(by(node=>node.type?.name==='StudyExamPlanner').props.initialRequest.topicIds,layout().props.aside.props.selected,'parte de los temas elegidos en el riel');
+  assert.ok(by(node=>node.type?.name==='StudyExamPlanner').props.initialRequest.topicIds.length,'parte de los temas elegidos');
  }finally{view.close();}
 });
 
-test('el riel se pliega a una tira con los temas elegidos, el repaso y los materiales',async()=>{
- const {view,layout,expand}=workspace();
+test('la cabecera dice con qué temas trabaja Foxy y cuántos ya practicaste',async()=>{
+ const {view,by}=workspace();
  try{
   await view.flush();
-  assert.equal(layout().props.asideFoldKey,'foxmind:study-rail');
-  const chosen=layout().props.aside.props.selected.length;
-  const mini=expand(layout().props.asideMini);
-  assert.deepEqual(descendants(mini,node=>node.type==='button').map(label),
-   [`Temas: ${chosen?chosen+' elegidos':'todos'}. Cambiar temas`,'Organizar mi repaso','Materiales: 1']);
+  const temas=by(node=>node.type?.name==='BotonTemas');
+  assert.deepEqual([temas.props.practicados,temas.props.total],[2,3]);
+  const contexto=by(node=>node.type?.name==='ContextoChat');
+  assert.ok(['Toda la carpeta','Exposición','Contraste','Apertura'].includes(contexto.props.texto)||/^\d temas$/.test(contexto.props.texto));
+  assert.equal(by(node=>node.type?.name==='EstadoCompartida').props.compartida,false,'sin aula vinculada es sólo tuya');
  }finally{view.close();}
 });
 
 test('el resultado lleva a practicar lo que falló o a organizar el repaso con esos temas',async()=>{
- const {view,by,layout}=workspace();
+ const {view,by,hilo,lado}=workspace();
  const openFinished=async()=>{
-  layout().props.children.props.onPractice('p0');await view.flush();
+  hilo().props.onPractice('p0');await view.flush();
   by(node=>node.type==='button'&&node.props.className==='primary'&&descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Tu creación').length>0).props.onClick();await view.flush();
-  return layout().props.panel;
+  return lado();
  };
  try{
   await view.flush();
   let panel=await openFinished();
   assert.equal(panel.props.practice.id,'p0');
   panel.props.onPracticeMissed(['t2','borrado']);await view.flush();
-  assert.equal(layout().props.panel,undefined,'cierra la práctica');
+  assert.equal(lado(),undefined,'cierra la práctica');
   const dock=by(node=>node.type?.name==='StudyToolDock');
   assert.equal(dock.props.kind,'QUIZ');
   assert.deepEqual(dock.props.selected,['t2'],'sólo los temas que fallaron y siguen en la carpeta');

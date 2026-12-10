@@ -12,10 +12,10 @@ function workspace(detail,props={}){
  const {StudyWorkspace}=componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx',ports);
  const view=hookView(StudyWorkspace,{detail,selectedConversationId:'chat',catalog:{classrooms:[]},onReload:async()=>{},...props});
  const by=predicate=>{const [node]=descendants(view.tree,predicate);assert.ok(node);return node;};
- const layout=()=>by(node=>node.type?.name==='FoxyChatLayout');
- const openTool=async label=>{layout().props.onView('tools');await view.flush();
-  const [button]=descendants(layout().props.tools,node=>node.type==='button'&&descendants(node,child=>child.type==='b'&&child.props.children===label).length);
-  assert.ok(button,label);button.props.onClick();await view.flush();};
+ // 11g: las herramientas se eligen en el menú Herramientas de la barra del chat común.
+ const openTool=async label=>{const barra=by(node=>node.type?.name==='BarraChat');
+  const item=barra.props.grupos.flatMap(grupo=>grupo.items).find(tool=>tool.nombre===label);
+  assert.ok(item,label);barra.props.onHerramienta(item.id);await view.flush();};
  return {view,by,openTool};
 }
 
@@ -80,10 +80,10 @@ test('el chat muestra el texto parcial de Foxy mientras espera la respuesta',asy
  const {view,by}=workspace({...base,conversations:[{id:'chat',title:'Repaso',turns:[]}]},{run,readChatPreview});
  try{
   await view.flush();
-  const composer=by(node=>node.type==='textarea'&&node.props.id==='study-message');
+  const composer=by(node=>node.type==='textarea'&&node.props['aria-label']==='Tu mensaje para Foxy');
   composer.props.onChange({target:{value:'¿Qué es la exposición?'}});
   await view.flush();
-  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props.id==='study-message').length).props.onSubmit({preventDefault(){}});
+  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props['aria-label']==='Tu mensaje para Foxy').length).props.onSubmit({preventDefault(){}});
   await new Promise(resolve=>setTimeout(resolve,900));
   await view.flush();
   assert.ok(reads.length>=1);
