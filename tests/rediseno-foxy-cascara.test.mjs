@@ -49,6 +49,17 @@ test('la cáscara lleva título, contexto, barra con Herramientas, Historial y N
   } finally { view.close(); }
 });
 
+test('con mensajes, el hilo sigue al final; sin mensajes, no', async () => {
+  const turno = { id: 't', sequence: 1, state: 'READY', purpose: 'CHAT', message: 'Hola', createdAt: '2026-12-10T10:00:00Z', answer: { title: 'R', markdown: 'Listo', warnings: [], missingInformation: [] } };
+  const view = espacio({ ...base, turns: [turno] });
+  try {
+    await view.flush();
+    const { desplazamiento } = descendants(view.tree, n => n.type?.name === 'ChatCascara')[0].props;
+    assert.equal(typeof desplazamiento.onScroll, 'function');
+    assert.ok('current' in desplazamiento.ref);
+  } finally { view.close(); }
+});
+
 test('la bienvenida pregunta qué preparamos y el Historial reúne conversaciones y creaciones en un panel', async () => {
   const view = espacio({ ...base, current: null });
   try {
@@ -57,6 +68,8 @@ test('la bienvenida pregunta qué preparamos y el Historial reúne conversacione
     assert.equal(bienvenida.props.titulo, '¿Qué preparamos hoy?');
     assert.equal(bienvenida.props.imagen, 'pizarron');
     assert.match(bienvenida.props.sub, /contexto general y 0 fuentes/);
+    // La bienvenida se lee desde arriba: el hilo no la desplaza hasta el final.
+    assert.equal(descendants(view.tree, n => n.type?.name === 'ChatCascara')[0].props.desplazamiento, undefined);
     assert.equal(descendants(view.tree, n => n.type?.name === 'Panel').length, 0);
     descendants(view.tree, n => n.type?.name === 'BarraChat')[0].props.onHistorial(); await view.flush();
     const panel = descendants(view.tree, n => n.type?.name === 'Panel')[0];

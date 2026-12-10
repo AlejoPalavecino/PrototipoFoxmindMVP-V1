@@ -176,7 +176,7 @@
       "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 915
+      "fileLines": 919
     },
     "apps/web/src/features/grading/ai-review/GradingAiReview.tsx": {
       "lineLength": 372

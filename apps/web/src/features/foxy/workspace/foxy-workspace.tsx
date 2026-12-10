@@ -590,6 +590,10 @@ export function FoxyWorkspace({
   const newLocked = attachments.busy || preparingContext || !!starting || state.busy;
   const inlineTool = !!(toolState.toolDialog && toolState.toolInline);
   const conversationTitle = !draftMode && state.current && state.current.title !== 'Nueva conversación' ? state.current.title : 'Foxy AI';
+  // La bienvenida se lee desde arriba: el hilo sigue al final sólo cuando hay mensajes.
+  const conVisuales = !!(visualTimeline?.jobs.length || visualTimeline?.pending || visualTimeline?.error);
+  const enBienvenida = draftMode || !state.current ? !submittedMessage
+    : !state.turns.length && !state.activeTurn && !pendingVisible && !conVisuales;
   const thread =
     !draftMode && state.current ? (
       renderFoxyTranscript({
@@ -680,7 +684,7 @@ export function FoxyWorkspace({
             {composer}
           </>
         }
-        desplazamiento={{ ref: chatFollow.ref, onScroll: chatFollow.onScroll }}
+        desplazamiento={enBienvenida ? undefined : { ref: chatFollow.ref, onScroll: chatFollow.onScroll }}
       >
         <p className="fmr-solo-lector">
           {draftMode || state.current?.context.kind === 'GENERAL'
