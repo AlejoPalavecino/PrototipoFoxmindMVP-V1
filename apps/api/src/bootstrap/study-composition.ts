@@ -19,7 +19,8 @@ export async function readSharedStudy(tx: StudyQuery, audience: { teacherId: str
 }
 export function createStudyService(options: StudyOptions) {
  const uow = createStudentUnitOfWork(options);
- const service = createApplication({ ...options, uow, folders: createFolderRepository(), linkedClassrooms, verifyLink, importPlan: importClassroomPlan,
+ const service = createApplication({ ...options, uow, folders: createFolderRepository(), linkedClassrooms, verifyLink,
+  sharedFolderIds: (tx, owner) => studyProgressSharingRepository.sharedFolderIds(tx, owner), importPlan: importClassroomPlan,
   createTimings: flow => createAiChatTimings('study', flow),
   sources: (tx, row, ports) => folderSources(tx, row, { ...options, ...ports }), newId: randomUUID,
   digest: text => createHash('sha256').update(text).digest('hex') });

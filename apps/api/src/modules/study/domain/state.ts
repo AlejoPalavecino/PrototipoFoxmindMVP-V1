@@ -47,7 +47,9 @@ export interface StudyFolder extends FolderFields {
 }
 /** The next review already in the student's Agenda, for the collection card. */
 export type StudyNextReview = { startAt: string; endAt: string; title: string; timeZone: string };
-export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & { progress: StudyFolderProgress; nextReview?: StudyNextReview };
+export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & { progress: StudyFolderProgress; nextReview?: StudyNextReview;
+    /** 11a: el permiso de compartir vale hoy (carpeta activa y vinculada, aula sin archivar, membresía vigente). */
+    progressShared?: boolean };
 export type StudySummaryRow = Omit<FolderRow, 'state'> & {fields: Omit<FolderFields, 'units'>; topics?: StudyTopicRef[] | null; scores?: StudyScoreRow[] | null};
 function projectFields<T extends Pick<FolderFields, 'subject' | 'wizardStep'>>(fields: T, draft: boolean) {
     const { wizardStep, ...rest } = fields;

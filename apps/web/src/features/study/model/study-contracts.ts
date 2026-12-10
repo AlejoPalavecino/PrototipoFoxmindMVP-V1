@@ -176,6 +176,8 @@ export interface StudyDetail {
 export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & {
   progress?: { topics: number; practicedTopics: number; weakestTopic?: { id: string; title: string } };
   nextReview?: { startAt: string; endAt: string; title: string; timeZone: string };
+  /** 11a: «Compartida con tu docente» o «Sólo vos» (falta en respuestas anteriores: se lee como no compartida). */
+  progressShared?: boolean;
 };
 export interface StudyCollection {
   items: StudyFolderSummary[];

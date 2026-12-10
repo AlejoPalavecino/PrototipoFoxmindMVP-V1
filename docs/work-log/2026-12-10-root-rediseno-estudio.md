@@ -37,3 +37,11 @@ Rama `claude/rediseno-estudio-registro`, apilada sobre la 10g. Sin código.
 ### Primer paso pendiente
 
 Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
+
+## Parte 11a · `progressShared` en el listado
+
+- Rama `claude/rediseno-estudio-compartida`, sobre la 11.0. Contrato: sólo suma un campo.
+- El módulo de compartir expone `sharedFolderIds(tx, owner)` con la misma condición que usa para el docente (`visibleShares`: carpeta activa y vinculada, aula sin archivar, membresía vigente). La regla no se copia: el listado la pide por un puerto opcional, como ya hace con la Agenda.
+- `GET /study-folders` agrega `progressShared` a cada carpeta, con una sola consulta para toda la colección; sin carpetas no consulta.
+- La web declara el campo opcional: una respuesta anterior sin él se lee como «Sólo vos».
+- La consulta nueva es SQL fijo: la prueba de `PREPARE` contra la base migrada la cubre.

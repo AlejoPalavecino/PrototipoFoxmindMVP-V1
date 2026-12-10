@@ -21,6 +21,8 @@ export interface StudyApplicationPorts extends StudyCommandPorts {
  folders: FolderRepository;
  linkedClassrooms(tx: StudyQuery, owner: string): Promise<{ id: string; name: string; academicYear: number; archived?: boolean }[]>;
  verifyLink(tx: StudyQuery, owner: string, id: string | null): Promise<void>;
+ /** 11a: carpetas con el permiso de compartir vigente (la regla vive en sharing). */
+ sharedFolderIds?(tx: StudyQuery, owner: string): Promise<string[]>;
  digest(text: string): string;
  createTimings?(flow: 'chat' | 'tool' | 'feedback'): {
   now(): number;

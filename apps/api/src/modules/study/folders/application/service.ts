@@ -154,7 +154,11 @@ export function createStudyService(options: StudyApplicationPorts) {
                 // One query for the whole collection; folders without an upcoming Agenda review simply have none.
                 const reviews = rows.length && options.agenda?.nextReviews ? await options.agenda.nextReviews(tx, owner) : [];
                 const next = new Map(reviews.map(({ folderId, ...review }) => [folderId, review]));
-                return { items: rows.map(row => { const item = projectFolderSummary(row), review = next.get(row.id); return review ? { ...item, nextReview: review } : item; }),
+                // 11a: «Compartida / Sólo vos» con la misma regla del permiso que usa el docente.
+                const shared = new Set(rows.length && options.sharedFolderIds ? await options.sharedFolderIds(tx, owner) : []);
+                return { items: rows.map(row => {
+                    const item = { ...projectFolderSummary(row), progressShared: shared.has(row.id) }, review = next.get(row.id);
+                    return review ? { ...item, nextReview: review } : item; }),
                     classrooms: await options.linkedClassrooms(tx, owner), covers: CLASSROOM_COVER_KEYS.map(key => ({ key, label: key, color: '#e99e5a' })) };
             });
         },

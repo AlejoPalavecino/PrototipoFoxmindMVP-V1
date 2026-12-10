@@ -317,6 +317,7 @@
       "tests/rediseno-documentos-esquema.test.mjs",
       "tests/rediseno-documentos-esquemas.test.mjs",
       "tests/rediseno-documentos-color.test.mjs",
+      "tests/rediseno-estudio-compartida.test.mjs",
       "tests/brand-clay-states-covers.test.mjs",
       "tests/brujula-agenda-account-complete.test.mjs",
       "tests/brujula-auth-parity.test.mjs",
