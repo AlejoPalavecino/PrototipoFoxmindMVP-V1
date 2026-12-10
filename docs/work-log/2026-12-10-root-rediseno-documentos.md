@@ -141,3 +141,19 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Lo elegido se ve en el dibujo antes de comprobar. Tras comprobar, el banco queda quieto hasta tocar un casillero u «Otra ronda».
 - Sin cambios en el modelo del esquema ni en Presentar (DO-6, DO-7).
 
+### Resultados
+
+- `tsc --noEmit` de apps/web y `check-frontend-architecture`: pasan. La regla de tamaño marcó 11 `useState` en typed-diagram.tsx; lo elegido y el casillero activo pasaron a un mismo estado.
+- Pruebas nuevas y la del lector de esquemas: 13 pasan, 0 fallan. La primera corrida falló porque el ayudante de la prueba tomaba el casillero ya lleno, con el mismo texto, en vez de la opción del banco.
+- `run-complete-suite --check`: sin diferencias. `--group fast`: 3693 pasan, 0 fallan.
+- Navegador, con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
+- No hay una prueba de navegador que abra el lector de esquemas; la interacción queda probada en las pruebas de componente.
+
+## Cierre del corte 10
+
+- Las seis tareas del tablero quedan DONE, cada una en su rama apilada y su pull request contra la anterior. Verificado localmente; integrado sólo en las ramas del corte; sin merge, sin push a `main` y sin despliegue.
+- Límite conocido (DO-2): ninguna pantalla pasa todavía el color de la materia a la hoja, así que la franja y el acento usan pino. Los datos candidatos son el color de la portada del aula (AU-2) y el de la carpeta de Mi estudio.
+
+### Primer paso pendiente
+
+Decidir con el usuario si el color de la materia se conecta en un corte aparte, y seguir con el siguiente corte del mapa cuando lo autorice.

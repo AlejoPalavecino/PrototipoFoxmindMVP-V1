@@ -109,12 +109,12 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-006 — Interacción por tipo de esquema
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** tests/rediseno-documentos-esquemas.test.mjs
 - **Acceptance:** Parte 10f. «Ponete a prueba» se responde por toque: el casillero del dibujo (caja o celda del cuadro) y su par en la lista son botones; la opción del banco va al casillero activo y pasa al siguiente vacío; tocar uno lleno lo vacía; una opción se desactiva cuando ya se usó tantas veces como casilleros la piden. Comprobar marca bien y mal en el dibujo y en la lista, «Otra ronda» vuelve a empezar. Los siete tipos conservan sus datos y Presentar no cambia.
-- **Scope:** [apps/shared-ui/typed-diagram.tsx, apps/shared-ui/typed-diagram-canvas.tsx, apps/shared-ui/typed-diagram.module.css, tests/foxy-diagram-reader.test.mjs, tests/rediseno-documentos-esquemas.test.mjs]
-- **Evidence:** none
+- **Scope:** ["apps/shared-ui/typed-diagram.tsx", "apps/shared-ui/typed-diagram-canvas.tsx", "apps/shared-ui/typed-diagram.module.css", "tests/foxy-diagram-reader.test.mjs", "tests/rediseno-documentos-esquemas.test.mjs"]
+- **Evidence:** {"command": "node --test tests/rediseno-documentos-esquemas.test.mjs tests/foxy-diagram-reader.test.mjs; run-complete-suite --group fast; browser: brujula-responsive-browser brujula-browser p9-home-integration p5-integration entry-glass-browser", "result": "13 pasan; fast 3693 pasan, 0 fallan; navegador 5/5 salida 0", "candidate": "sha256:1a9b8227092d88868a63e4df8fda4ffcb313e0cc060dbd2debe522a4538cb107"}
 - **Blocker:** none
