@@ -1,0 +1,38 @@
+/* FoxMind · rediseño. Foxy docente (corte 9, odd/tasks/rediseno-foxy.md), tomado de design/foxmind-rediseno/js/foxy.js.
+   Mismas reglas que tokens.css: todo cuelga de .fmr y sólo usa variables --fmr-. */
+
+/* La isla del tema anterior ocupa la pantalla con la letra y el fondo del rediseño: lo que migró hereda de acá. */
+.fmr .fmr-foxy-isla { min-height: 0; background: var(--fmr-fondo); color: var(--fmr-txt); font-family: var(--fmr-f-texto); font-size: var(--fmr-t-md); line-height: 1.5; }
+.fmr .fmr-foxy-principal { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; }
+.fmr .fmr-foxy-principal:focus-visible { box-shadow: inset 0 0 0 3px var(--fmr-foco-color); }
+
+/* El chat y, con una creación abierta, su panel al costado. */
+.fmr .fmr-foxy { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.fmr .fmr-foxy[data-lado="abierto"] { grid-template-columns: minmax(0, 1fr) minmax(360px, 44%); }
+.fmr .fmr-foxy-lado { min-width: 0; min-height: 0; overflow-y: auto; border-left: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+
+/* Lo que todavía dibuja el tema anterior adentro del hilo (respuestas y formularios), a lo ancho de la columna. */
+.fmr .fmr-foxy-anterior { min-width: 0; }
+
+/* Un envío sin confirmar, con «Reintentar envío», arriba del redactor. */
+.fmr .fmr-foxy-error { padding-bottom: 0; }
+.fmr .fmr-foxy-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-foxy-aviso .fmr-btn { margin-left: 10px; }
+
+/* Bienvenida: «Retomá» con lo último que creaste. */
+.fmr .fmr-foxy-retoma { display: grid; gap: 6px; }
+.fmr .fmr-foxy-retoma h3 { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.fmr .fmr-foxy-retoma .fmr-renglon { align-items: center; border: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+.fmr .fmr-foxy-retoma .fmr-renglon:disabled { cursor: default; opacity: .6; }
+.fmr .fmr-foxy-retoma .fmr-renglon > svg { flex: none; width: 16px; height: 16px; color: var(--fmr-txt-3); }
+
+/* «Ver mensajes nuevos» queda al pie del hilo mientras se lee más arriba. */
+.fmr .fmr-foxy-nuevos { position: sticky; bottom: 8px; display: flex; justify-content: center; }
+
+@media (max-width: 1100px) {
+  .fmr .fmr-foxy, .fmr .fmr-foxy[data-lado="abierto"] { position: relative; grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-foxy-lado { position: absolute; inset: 0; z-index: 5; border-left: 0; }
+}
+@media (max-width: 1000px) {
+  .fmr .fmr-foxy-principal { height: calc(100dvh - 52px); }
+}

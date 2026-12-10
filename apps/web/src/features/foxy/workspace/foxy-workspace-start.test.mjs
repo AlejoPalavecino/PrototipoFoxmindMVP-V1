@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { componentWithPorts } from "../../../../../../tests/foxmind-3d-flows-loader.test.mjs";
-import { hookView, descendants } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
+import { hookView, descendants, chatToolButtons } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
 
 for (const existing of [true, false]) for (const success of [true, false]) test(`first message creates before sending and preserves text on creation failure: ${success}, previous conversation: ${existing}`, async () => {
   const state = { capabilities: { textGeneration: { enabled: true } }, conversations: [], current: null,
@@ -18,7 +18,7 @@ for (const existing of [true, false]) for (const success of [true, false]) test(
   try {
     await view.flush();
     if (existing) {
-      descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew();
+      descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
       await view.flush();
     }
     const textarea = () => descendants(view.tree, n => n.type === 'textarea')[0];
@@ -44,10 +44,9 @@ test('visual tools open a fresh draft even when another conversation is selected
     state, classrooms: [], onOpenVisual: draft => calls.push(draft) });
   try {
     await view.flush();
-    descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew();
+    descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    const tool = descendants(layout.props.tools, n => n.type === 'button').find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas'));
+    const tool = chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas'));
     assert.ok(tool, 'Visual tools must be offered in a new chat');
     tool.props.onClick();
     assert.equal(calls.length, 1);
@@ -65,8 +64,7 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
   const view = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
   try {
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    const buttons = descendants(layout.props.tools, n => n.type === 'button');
+    const buttons = chatToolButtons(view.tree);
     for (const label of ['Preparar un apunte', 'Imágenes y esquemas', 'Crear una actividad', 'Planificar una clase', 'Pensar una rúbrica'])
       assert.ok(buttons.some(n => renderToStaticMarkup(n).includes(label)));
     buttons.find(n => renderToStaticMarkup(n).includes('Pensar una rúbrica')).props.onClick(); await view.flush();
@@ -86,8 +84,7 @@ test('diagram mode sends to the real visual callback and never to text chat', as
   const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onCreateDiagram: async prompt => { diagrams.push(prompt); return true; } });
   try {
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    descendants(layout.props.tools, n => n.type === 'button').find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
+    chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
     assert.equal(diagrams.length,0);assert.equal(sent.length,0);
     await descendants(view.tree,n=>n.type?.name==='FoxyToolDialog')[0].props.onPrepare('Relacionar agua y plantas',[]);await view.flush();
     assert.deepEqual(diagrams, ['Relacionar agua y plantas']); assert.equal(sent.length, 0);
@@ -116,7 +113,7 @@ for (const resolution of ['discard', 'save', 'cancel', 'creation-failure']) test
   const view = hookView(BoundWorkspace, {});
   try {
     await view.flush();
-    descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew(); await view.flush();
+    descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva(); await view.flush();
     const textarea = () => descendants(view.tree, n => n.type === 'textarea')[0];
     textarea().props.onChange({ target: { value: 'Primer mensaje' } }); await view.flush();
     const submit = () => descendants(view.tree, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} });

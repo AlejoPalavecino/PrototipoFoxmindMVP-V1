@@ -18,16 +18,16 @@ test('Markdown renders headings, lists and emphasis while treating HTML and unsa
 const conversation={id:'chat',title:'Mi clase',context:{kind:'GENERAL'},revision:'0'};
 const chatState={current:conversation,conversations:[conversation],nextConversationCursor:null,turns:[],activeTurn:null,nextAfterSequence:null,pending:null,busy:false,error:'El título cambió en otra sesión.',capabilities:{textGeneration:{enabled:true},diagramGeneration:{enabled:false}}};
 
-test('opening a text creation keeps its collection mounted for native focus restoration',async()=>{
+test('opening a creation from the Historial closes it and hands the item to the creation panel',async()=>{
  const {FoxyWorkspace}=componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx",{}),opened=[];
  const view=hookView(FoxyWorkspace,{state:chatState,classrooms:[],controller:{},onOpenCreation:item=>opened.push(item)});
- const layout=()=>descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0];
- try{await view.flush();layout().props.onView('creations');await view.flush();
- const item={id:'turn',turnId:'turn'};layout().props.creations.props.onOpen(item);await view.flush();
- assert.equal(opened[0],item);assert.equal(layout().props.view,'creations','Keep collection trigger connected until the resource editor closes');
+ const creations=()=>descendants(view.tree,n=>n.type?.name==='FoxyCollectionPanel')[0];
+ try{await view.flush();assert.equal(creations(),undefined,'the Historial opens on demand');
+ descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onHistorial();await view.flush();
+ const item={id:'turn',turnId:'turn'};creations().props.onOpen(item);await view.flush();
+ assert.equal(opened[0],item);assert.equal(creations(),undefined,'the creation opens beside the chat, not under the Historial');
  }finally{view.close();}
 });
-
 test('multiline first classroom message derives a one-line title and preserves the full message', async()=>{
  const {FoxyWorkspace}=componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx",{}),calls=[];
  const state={...chatState,error:null,current:{...conversation,title:'Nueva conversación',context:{kind:'CLASSROOM',classroomId:'room'}},curriculum:{canGenerate:true,units:[]},selection:{topicIds:[],sourceIds:[]}};
@@ -40,7 +40,7 @@ test('rename conflict keeps the exact draft open for correction and does not sen
  const view=hookView(FoxyWorkspace,{state:chatState,classrooms:[],controller:{select:async()=>true,rename:async title=>{calls.push(title);return false;}}});
  const rename=()=>descendants(view.tree,n=>n.type?.name==='FoxyRenameDialog')[0];
  let dialog;
- try{await view.flush();descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.history.props.onRename(conversation);await view.flush();
+ try{await view.flush();descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onHistorial();await view.flush();descendants(view.tree,n=>n.type?.name==='FoxyConversationPanel')[0].props.onRename(conversation);await view.flush();
  assert.ok(rename(),'workspace opens the real rename dialog');
  // Mount the extracted owner with the workspace's real callbacks and props.
  dialog=hookView(rename().type,rename().props);await dialog.flush();
@@ -59,7 +59,7 @@ test('choosing classroom prepares context without sending and blocks composer wh
  }),pending=deferred(),calls=[];
  const view=hookView(FoxyWorkspace,{state:{...chatState,error:null},classrooms:[{id:'room',name:'Biología'}],controller:{prepareContext:id=>{calls.push(id);return pending.promise;}}});
  try{await view.flush();descendants(view.tree,n=>n.type==='textarea')[0].props.onChange({target:{value:'Mi primer pedido'}});await view.flush();
- descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.context.props.onClick();await view.flush();
+ descendants(view.tree,n=>n.type?.name==='ContextoChat')[0].props.onClick();await view.flush();
  const picker=descendants(view.tree,n=>n.type?.name==='FoxyContextPicker')[0];
  assert.deepEqual(calls,[]);assert.equal(picker.props.classrooms[0].name,'Biología');
  picker.props.onApply('room');await view.flush();
@@ -168,17 +168,18 @@ test('the acknowledged turn keeps the same stop control when its first HTTP read
  function runningControl(tree) {
    const entry=descendants(tree,node=>node.type===React.Fragment&&node.key===activeTurn.id)[0];
    assert.ok(entry,'the acknowledged turn must already occupy its keyed transcript entry');
-   const article=entry.props.children;
-   assert.equal(article.type,'article');
-   assert.equal(article.props.children[1]?.type.name,'FoxyWait');
-   const wait=article.props.children[1];
-   assert.equal(typeof wait.props.onStop,'function');
+   const body=entry.props.children;
+   assert.equal(body.type,React.Fragment);
+   // Same slot, same component: React keeps the wait mounted when the turn arrives.
+   assert.equal(body.props.children[1]?.type.name,'FoxyEspera');
+   const wait=body.props.children[1];
+   assert.equal(typeof wait.props.onDetener,'function');
    return wait;
  }
  for (const pendingVisible of [true,false]) {
    const first=runningControl(render([],pendingVisible));
    const next=runningControl(render([turn],false));
    assert.equal(first.type,next.type);
-   assert.equal(next.props.partialText,'Primer fragmento');
+   assert.equal(next.props.parcial,'Primer fragmento');
  }
 });

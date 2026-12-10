@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { randomUUID } from 'node:crypto';
 import { componentWithPorts } from "../../../../../../tests/foxmind-3d-flows-loader.test.mjs";
-import { hookView, descendants } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
+import { hookView, descendants, chatToolButtons } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
 
 globalThis.window={document:{},location:{replace(){}},addEventListener(){},removeEventListener(){}};
 const classroom={id:randomUUID(),name:'Biología'}, conversation={id:randomUUID(),title:'Repaso',context:{kind:'GENERAL'},revision:'0'};
@@ -26,10 +26,9 @@ test('an open creation renders beside the chat and keeps the Foxy toolbar and co
     await f.view.flush();
     const html = renderToStaticMarkup(f.view.tree);
     assert.match(html, /Revisión del quiz/);
-    assert.match(html, /aria-label="Herramientas"/);
+    assert.match(html, />Herramientas</);
     assert.match(html, /<textarea/);
-    const layout = descendants(f.view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
-    layout.props.onNew();
+    descendants(f.view.tree, node => node.type?.name === 'BarraChat')[0].props.onNueva();
     assert.equal(closed, 1);
   } finally {
     f.view.close();
@@ -53,7 +52,7 @@ test('first send in a new conversation clears the pending copy when its own turn
       return 'accepted';
     };
     await f.view.flush();
-    descendants(f.view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew();
+    descendants(f.view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
     await f.view.flush();
     descendants(f.view.tree,n=>n.type==='textarea')[0].props.onChange({target:{value:message}});
     await f.view.flush();
@@ -61,23 +60,25 @@ test('first send in a new conversation clears the pending copy when its own turn
     await f.view.flush();
     const html=renderToStaticMarkup(f.view.tree);
     assert.match(html,/La respuesta ya está lista/);
-    assert.equal(descendants(f.view.tree,n=>n.type==='p'&&n.props.children===message).length,1);
+    assert.equal(descendants(f.view.tree,n=>/^(MensajePropio|Pedido)$/.test(n.type?.name??'')&&n.props.texto===message).length,1);
     assert.doesNotMatch(html,/Foxy está preparando tu respuesta/);
   }finally{f.view.close();}
 });
 
 test('teacher workspace offers conversations, explicit general or classroom creation and message composer',async()=>{
   const f=fixture();try {await f.view.flush();
-    const layout=descendants(f.view.tree,n=>n.type?.name==='FoxyChatLayout')[0];
-    assert.equal(layout.props.context.props['aria-label'],'Cambiar contexto del chat');
-    layout.props.context.props.onClick();await f.view.flush();
+    const context=descendants(f.view.tree,n=>n.type?.name==='ContextoChat')[0];
+    assert.match(context.props.ayuda,/Tocá para cambiarlo/);
+    context.props.onClick();await f.view.flush();
     const html=renderToStaticMarkup(f.view.tree);
     assert.match(html,/General/iu);
     const picker=descendants(f.view.tree,n=>n.type?.name==='FoxyContextPicker')[0],pickerView=hookView(picker.type,picker.props);
     try{await pickerView.flush();descendants(pickerView.tree,n=>n.props['data-context-mode']==='classroom')[0].props.onClick();await pickerView.flush();assert.match(renderToStaticMarkup(pickerView.tree),/Biología/iu);assert.equal(f.calls.filter(c=>c.name==='create').length,0);}finally{pickerView.close();}
-    assert.match(renderToStaticMarkup(layout.props.tools),/Preparar un apunte/iu);
+    assert.ok(chatToolButtons(f.view.tree).some(n=>/Preparar un apunte/iu.test(renderToStaticMarkup(n))));
     assert.match(html,/enviar/iu);assert.ok(descendants(f.view.tree,n=>n.type==='textarea').length>0);
-    const history=hookView(layout.props.history.type,layout.props.history.props);await history.flush();const select=descendants(history.tree,n=>n.type==='button'&&n.props['aria-current']==='true')[0];assert.ok(select);select.props.onClick();history.close();
+    descendants(f.view.tree,n=>n.type?.name==='BarraChat')[0].props.onHistorial();await f.view.flush();
+    const conversations=descendants(f.view.tree,n=>n.type?.name==='FoxyConversationPanel')[0];
+    const history=hookView(conversations.type,conversations.props);await history.flush();const select=descendants(history.tree,n=>n.type==='button'&&n.props['aria-current']==='true')[0];assert.ok(select);select.props.onClick();history.close();
     assert.deepEqual(f.calls.find(c=>c.name==='select')?.args,[conversation.id]);
   }finally{f.view.close();}
 });
@@ -88,7 +89,7 @@ test('workspace shows queued and failure with manual retry, and renders model te
     activeTurn:{id:randomUUID(),sequence:2,state:'QUEUED'},error:'No pudimos confirmar el envío',pending:{requestId:randomUUID(),revision:'0',purpose:'CHAT',text:'Hola',selection:{topicIds:[],sourceIds:[]}}};
   const f=fixture(state);try{await f.view.flush();const html=renderToStaticMarkup(f.view.tree);
     assert.match(html,/&lt;img/iu);assert.doesNotMatch(html,/<img[^>]*onerror/iu);assert.match(html,/cola|pendiente|procesando/iu);
-    assert.match(html,/No pudimos confirmar/iu);const retry=descendants(f.view.tree,n=>n.type==='button' && /reintentar/i.test(String(n.props.children)))[0];
+    assert.match(html,/No pudimos confirmar/iu);const retry=descendants(f.view.tree,n=>typeof n.props?.onClick==='function' && /reintentar/i.test(String(n.props.children)))[0];
     assert.ok(retry);retry.props.onClick();assert.equal(f.calls.filter(c=>c.name==='retry').length,1);
   }finally{f.view.close();}
 });

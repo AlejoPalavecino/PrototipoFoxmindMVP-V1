@@ -16,18 +16,19 @@ const workspace = (state, props = {}) => {
   const { FoxyWorkspace } = componentWithPorts('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', {});
   return hookView(FoxyWorkspace, { controller: { send: async () => 'accepted' }, state, classrooms: [], ...props });
 };
-const layoutOf = view => descendants(view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
 
-test('an open creation fills the layout panel while the chat and composer stay mounted', async () => {
+test('an open creation fills the side panel while the chat and composer stay mounted', async () => {
   const panel = React.createElement('section', { 'aria-label': 'Plan abierto' }, 'La fotosíntesis');
   const view = workspace(base, { panel });
   try {
     await view.flush();
-    const layout = layoutOf(view);
-    assert.equal(layout.props.panel, panel);
-    assert.equal(layout.props.panelLabel, 'Creación abierta');
-    assert.ok(descendants(layout.props.children, node => node.type === 'textarea').length, 'the composer is still in the chat column');
-    assert.equal(descendants(layout.props.children, node => node.props?.['aria-label'] === 'Plan abierto').length, 0, 'the creation is not duplicated inside the chat');
+    const side = descendants(view.tree, node => node.props?.className === 'fmr-foxy-lado')[0];
+    assert.equal(side.props['aria-label'], 'Creación abierta');
+    assert.equal(side.props.children, panel);
+    const chat = descendants(view.tree, node => node.type?.name === 'ChatCascara')[0];
+    assert.ok(descendants(chat.props.redactor, node => node.type === 'textarea').length, 'the composer is still in the chat column');
+    assert.equal(descendants(chat.props.children, node => node.props?.['aria-label'] === 'Plan abierto').length, 0, 'the creation is not duplicated inside the chat');
+    assert.equal(descendants(view.tree, node => node.props?.className === 'fmr-foxy')[0].props['data-lado'], 'abierto');
   } finally { view.close(); }
 });
 
@@ -108,26 +109,26 @@ test('the same panel tags a rubric by what it contains', async () => {
   } finally { rubric.view.close(); }
 });
 
-const welcomeTools = view => descendants(view.tree, node => node.type?.name === 'FoxyWelcome')[0];
-const menuLabels = { NOTE: 'Preparar un apunte', QUIZ: 'Crear un quiz', PLAN: 'Planificar una clase' };
-const menuPick = (view, id) => descendants(layoutOf(view).props.tools, node => node.type === 'button'
-  && renderToStaticMarkup(node).includes(menuLabels[id]))[0].props.onClick();
+const welcomeTools = view => descendants(view.tree, node => node.type?.name === 'BienvenidaChat')[0];
+const menuPick = (view, id) => descendants(view.tree, node => node.type?.name === 'BarraChat')[0].props.onHerramienta(id);
 
 test('the welcome groups the tools by intent and opens them as an inline card that replaces the composer', async () => {
   const view = workspace({ ...base, capabilities: { ...base.capabilities, diagramGeneration: { enabled: true } } });
   try {
     await view.flush();
     const welcome = welcomeTools(view);
-    assert.deepEqual(welcome.props.groups.map(group => [group.label, group.items.map(item => item.value)]),
+    assert.deepEqual(welcome.props.grupos.map(group => [group.titulo, group.items.map(item => item.id)]),
       [['Para tu clase', ['PLAN', 'ACTIVITY', 'QUIZ', 'RUBRIC']], ['Para explicar', ['NOTE', 'DIAGRAM']]]);
-    welcome.props.onTool('PLAN'); await view.flush();
+    const barra = descendants(view.tree, node => node.type?.name === 'BarraChat')[0];
+    assert.deepEqual(barra.props.grupos, welcome.props.grupos, 'the menu and the welcome offer the same tools in the same order');
+    welcome.props.onHerramienta('PLAN'); await view.flush();
     let dialog = descendants(view.tree, node => node.type?.name === 'FoxyToolDialog')[0];
     assert.equal(dialog.props.title, 'Planificar una clase');
     assert.equal(dialog.props.inline, true);
-    assert.equal(descendants(layoutOf(view).props.children, node => node.type === 'textarea' && node.props.id).length, 0, 'one text box: the composer steps aside');
+    assert.equal(descendants(view.tree, node => node.type?.name === 'RedactorChat').length, 0, 'one text box: the composer steps aside');
     dialog.props.onClose(); await view.flush();
     assert.equal(descendants(view.tree, node => node.type?.name === 'FoxyToolDialog').length, 0);
-    welcomeTools(view).props.onTool('QUIZ'); await view.flush();
+    welcomeTools(view).props.onHerramienta('QUIZ'); await view.flush();
     dialog = descendants(view.tree, node => node.type?.name === 'FoxyToolDialog')[0];
     assert.equal(dialog.props.title, 'Crear una actividad');
     assert.equal(dialog.props.initialQuiz, true);
@@ -156,11 +157,12 @@ test('Esquema appears only with visuals and «Retomá» opens the latest creatio
   try {
     await view.flush();
     const welcome = welcomeTools(view);
-    assert.deepEqual(welcome.props.groups[1].items.map(item => item.value), ['NOTE']);
-    assert.deepEqual(welcome.props.recent.map(item => item.id), ['c1', 'c2', 'c3']);
-    welcome.props.onRecent(creations[1]);
+    assert.deepEqual(welcome.props.grupos[1].items.map(item => item.id), ['NOTE']);
+    const recent = welcome.props.destacado;
+    assert.deepEqual(recent.props.items.map(item => item.id), ['c1', 'c2', 'c3']);
+    recent.props.onOpen(creations[1]);
     assert.deepEqual(opened, ['c2']);
-    const html = renderToStaticMarkup(welcome.type(welcome.props));
+    const html = renderToStaticMarkup(recent);
     assert.match(html, /Retomá[\s\S]*Apunte 1[\s\S]*Apunte · /u);
   } finally { view.close(); }
 });

@@ -16,7 +16,7 @@ export function foxyCreationTag(label: string | undefined, quiz: boolean): { tex
 /** After the panel closes, the person continues in the chat. */
 export function focusFoxyChat() {
   if (typeof document === 'undefined') return;
-  const focus = () => document.querySelector<HTMLTextAreaElement>('.parity-ai-chat textarea')?.focus({ preventScroll: true });
+  const focus = () => document.querySelector<HTMLTextAreaElement>('.fmr-foxy .fmr-chat-redactor textarea')?.focus({ preventScroll: true });
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focus); else queueMicrotask(focus);
 }
 

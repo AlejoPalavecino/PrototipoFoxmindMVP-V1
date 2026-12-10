@@ -7,7 +7,7 @@ import { authHref } from '../application/navigation/destinations';
 import { getDocumentEntryPath, isFoxyDocument } from '../application/navigation/foxy-document-boundary';
 import { createFoxyNavigationBridge } from '../application/navigation/foxy-navigation-bridge';
 import { foxyHref, rutaFoxy } from '../application/navigation/foxy-rutas.ts';
-import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { FoxyWorkspaceSession } from '../application/workflows/foxy-workspace/FoxyWorkspaceSession';
 
 const account = createAccountClient();
@@ -18,7 +18,7 @@ export function FoxyScreen() {
   const router = useRouter(), [session, setSession] = useState<AccountSession>(), [error, setError] = useState('');
   const [retry, setRetry] = useState(0), [boundary, setBoundary] = useState<'checking' | 'ready' | 'unavailable'>('checking');
   const root = useRef<HTMLDivElement>(null), bridge = useRef<ReturnType<typeof createFoxyNavigationBridge> | null>(null), binding = useRef<Binding | null>(null);
-  const departed = useRef(false);
+  const departed = useRef(false), [saliendo, setSaliendo] = useState(false);
   const register = useCallback((value: Binding | null) => { binding.current = value; }, []);
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -49,20 +49,32 @@ export function FoxyScreen() {
     })();
     return () => { active = false; };
   }, [router.isReady, retry, boundary]);
-  return <div className="p5-app" ref={root}>
-    <Head><title>Foxy AI · FoxMind</title><meta name="description" content="Tu espacio docente Foxy AI." /></Head>
-    <a className="skip-link" href="#foxy-main">Saltar al contenido</a>
-    {session?.authenticated && boundary === 'ready' ? <AccountNavbar session={session} view="foxy-ai" onNavigate={href => {
-      if (href !== '/foxy-ai') binding.current?.navigate(href);
-    }} /> : null}
-    <main id="foxy-main" className="p5-main">
+  async function cerrarSesion() {
+    if (saliendo) return;
+    setSaliendo(true); setError('');
+    try {
+      await account.mutate('/auth/logout');
+      binding.current = null; setSession(undefined);
+      bridge.current?.replace(authHref('sign-in', aqui()));
+    } catch { setError('No pudimos cerrar tu sesión. Intentá nuevamente.'); } finally { setSaliendo(false); }
+  }
+  // El menú es del rediseño (corte 9); lo que todavía no migró vive en la isla del tema anterior hasta su parte (odd/tasks/rediseno-foxy.md).
+  const contenido = <div id="foxmind-product" className="fm3d-theme fmr-foxy-isla">
+    <main id="foxy-main" className="fmr-foxy-principal" tabIndex={-1}>
       {boundary === 'unavailable' ? <Notice error>{error || 'No pudimos abrir Foxy AI. Recargá la página para intentar nuevamente.'}</Notice>
         : boundary !== 'ready' ? <Notice>Abriendo Foxy AI…</Notice>
           : error ? <><Notice error>{error}</Notice><button onClick={() => setRetry(value => value + 1)}>Volver a intentar</button> <a href="/inicio">Ir a Inicio</a></>
-            : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} identity={{ avatarKey: session.user.avatarKey, initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? '') }} onRegister={register}
+            : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} onRegister={register}
+              identity={{ avatarKey: session.user.avatarKey, initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? '') }}
               onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);
                 bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', aqui())); }} />
               : <Notice>Comprobando tu sesión…</Notice>}
     </main>
+  </div>;
+  return <div ref={root}>
+    <Head><title>Foxy AI · FoxMind</title><meta name="description" content="Tu espacio docente Foxy AI." /></Head>
+    {session?.authenticated && boundary === 'ready' ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/foxy-ai" principalId="foxy-main"
+      onCerrarSesion={() => void cerrarSesion()} cerrando={saliendo} onNavigate={href => { if (href !== '/foxy-ai') binding.current?.navigate(href); }}>{contenido}</ArmazonRediseno>
+      : contenido}
   </div>;
 }

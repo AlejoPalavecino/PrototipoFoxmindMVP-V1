@@ -11,7 +11,8 @@
 .fmr .fmr-chat-tit-f { display: flex; align-items: center; gap: 10px; max-width: 100%; min-width: 0; }
 .fmr .fmr-chat-tit { overflow: hidden; margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 900; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
 .fmr .fmr-chat-ctx { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 28px; margin-left: -4px; padding: 2px 8px 2px 4px; border: 0; border-radius: var(--fmr-r-pill); background: none; color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-xs); cursor: pointer; }
-.fmr .fmr-chat-ctx:hover { background: var(--fmr-hundido); }
+.fmr .fmr-chat-ctx:hover:not(:disabled) { background: var(--fmr-hundido); }
+.fmr .fmr-chat-ctx:disabled { cursor: default; opacity: .6; }
 .fmr .fmr-chat-ctx b { overflow: hidden; min-width: 0; color: var(--fmr-txt); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .fmr .fmr-chat-ctx svg { flex: none; width: 14px; height: 14px; }
 .fmr .fmr-chat-ctx-r { flex: none; padding: 2px 9px; border-radius: var(--fmr-r-pill); background: var(--fmr-naranja-suave); color: var(--fmr-brasa); font-weight: 900; }

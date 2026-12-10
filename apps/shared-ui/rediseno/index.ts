@@ -9,7 +9,7 @@ export { Boton, claseBoton, Campo, TarjetasOpcion, type TarjetaOpcion } from './
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';
 export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';
 export { Armazon, MenuPrincipal, leerPlegado, guardarPlegado, type ItemMenu, type AulaMenu, type PropsMenu } from './menu';
-export { SaldoIA, porcentajeUsado, nivelSaldo, fraseSaldo, usoPorHerramienta, tomarAviso, type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta } from './saldo';
+export { SaldoIA, PanelSaldo, porcentajeUsado, nivelSaldo, fraseSaldo, usoPorHerramienta, tomarAviso, type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta } from './saldo';
 export {
   ChatCascara, ContextoChat, BarraChat, BienvenidaChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
   itemsHerramientas, tiempoEspera, decidirEnvio, enviaConTecla, marcaFoxy, type HerramientaChat, type GrupoHerramientas,

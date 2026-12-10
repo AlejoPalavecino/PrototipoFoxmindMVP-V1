@@ -51,8 +51,6 @@
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
-      "lineLength": 200,
-      "fileLines": 500,
       "useState": 15
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
@@ -107,9 +105,6 @@
     "apps/web/src/features/classrooms/creation/ClassroomProcessing.tsx": {
       "lineLength": 238
     },
-    "apps/web/src/features/classrooms/creation/WizardReview.tsx": {
-      "lineLength": 200
-    },
     "apps/web/src/features/classrooms/creation/use-classroom-plan-file.ts": {
       "lineLength": 292
     },
@@ -138,14 +133,8 @@
     "apps/web/src/features/foxy/conversations/foxy-chat-controller.ts": {
       "lineLength": 341
     },
-    "apps/web/src/features/foxy/conversations/foxy-transcript.tsx": {
-      "lineLength": 284
-    },
     "apps/web/src/features/foxy/conversations/foxy-wait.tsx": {
       "lineLength": 259
-    },
-    "apps/web/src/features/foxy/conversations/foxy-welcome.tsx": {
-      "lineLength": 314
     },
     "apps/web/src/features/foxy/index.ts": {
       "lineLength": 271
@@ -187,7 +176,7 @@
       "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 935
+      "fileLines": 915
     },
     "apps/web/src/features/grading/ai-review/GradingAiReview.tsx": {
       "lineLength": 372
@@ -292,9 +281,6 @@
     },
     "apps/web/src/screens/classrooms-screen.tsx": {
       "lineLength": 202
-    },
-    "apps/web/src/screens/foxy-screen.tsx": {
-      "lineLength": 261
     },
     "apps/web/src/screens/identity-screen.tsx": {
       "lineLength": 268,

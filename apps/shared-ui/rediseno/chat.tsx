@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
 import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
@@ -25,8 +25,10 @@ export function itemsHerramientas(grupos: readonly GrupoHerramientas[], elegir: 
  * Cáscara del chat: cabecera con el título, el contexto y la barra; el hilo con su propio desplazamiento; el redactor al pie.
  * `volver` y `junto` (una etiqueta al lado del título) son opcionales.
  */
-export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, children }: {
+export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, desplazamiento, children }: {
   titulo: string; volver?: ReactNode; junto?: ReactNode; contexto?: ReactNode; barra: ReactNode; redactor: ReactNode; children: ReactNode;
+  /** Para seguir el final del hilo mientras llega la respuesta (`useChatFollow`). */
+  desplazamiento?: { ref: Ref<HTMLDivElement>; onScroll: () => void };
 }) {
   return <div className="fmr-chat">
     <header className="fmr-chat-cab">
@@ -40,14 +42,14 @@ export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, 
       </div>
       <div className="fmr-chat-cab-b">{barra}</div>
     </header>
-    <div className="fmr-chat-scroll"><div className="fmr-chat-hilo">{children}</div></div>
+    <div className="fmr-chat-scroll" ref={desplazamiento?.ref} onScroll={desplazamiento?.onScroll}><div className="fmr-chat-hilo">{children}</div></div>
     {redactor}
   </div>;
 }
 
 /** Chip «Contexto · …» de la cabecera: abre donde se elige el aula o la carpeta. */
-export function ContextoChat({ texto, ayuda, onClick }: { texto: string; ayuda: string; onClick: () => void }) {
-  return <button type="button" className="fmr-chat-ctx" title={ayuda} aria-label={`Contexto: ${texto}. ${ayuda}`} onClick={onClick}>
+export function ContextoChat({ texto, ayuda, onClick, deshabilitado = false }: { texto: string; ayuda: string; onClick: () => void; deshabilitado?: boolean }) {
+  return <button type="button" className="fmr-chat-ctx" title={ayuda} aria-label={`Contexto: ${texto}. ${ayuda}`} aria-haspopup="dialog" disabled={deshabilitado} onClick={onClick}>
     <span className="fmr-chat-ctx-r" aria-hidden="true">Contexto</span><b aria-hidden="true">{texto}</b><FoxmindIcon name="chevron-down" />
   </button>;
 }

@@ -20,7 +20,7 @@ Corte 9 del [mapa de migración](../../docs/verification/rediseno-migracion-mapa
   - las fuentes (materiales del aula y adjuntos) se eligen desde el redactor; en contexto general, sólo adjuntos (FX-4);
   - el redactor muestra el saldo usado y, sin saldo, avisa antes de enviar;
   - la espera muestra sólo las etapas reales (FX-5).
-- **REQ-003:** El Historial reúne Conversaciones y Creaciones con la búsqueda y los filtros vigentes. Desde ahí se renombra y se borra una conversación (FX-10).
+- **REQ-003:** El Historial reúne Conversaciones y Creaciones con la búsqueda y los filtros vigentes. Desde ahí se renombra y se borra una conversación (FX-10). Las fuentes se eligen en el panel «Fuentes de Foxy» de la maqueta, con los materiales del aula y los adjuntos.
 - **REQ-004:** Cada herramienta se configura en la ventana del chat común:
   - el plan pide duración, modo de trabajo y qué incluir; la rúbrica pide niveles y criterios. Esos datos viajan en una línea legible por código dentro del pedido, sin cambiar el contrato (FX-1);
   - «Crear una actividad» pide el aula y abre «Crear con Foxy» en sus Actividades (FX-2);
@@ -62,23 +62,35 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-002 — La cáscara, el redactor con saldo y las fuentes
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** tests/rediseno-foxy-cascara.test.mjs
-- **Acceptance:** Parte 9a. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9a, con estos criterios:
+  - `/foxy-ai` entra al armazón del rediseño (`ArmazonRediseno`) y deja de usar el menú anterior;
+  - lo que todavía no migró queda en la isla `#foxmind-product.fm3d-theme`, con la letra y el fondo del rediseño;
+  - el chat usa `ChatCascara`, con título, contexto (`ContextoChat`) y la barra con Herramientas, Historial y Nueva conversación;
+  - la bienvenida es `BienvenidaChat` («¿Qué preparamos hoy?»), con las mismas herramientas que el menú y «Retomá» con las tres últimas creaciones;
+  - el redactor es `RedactorChat`:
+    - muestra el saldo que ya escucha el menú, sin abrir otra conexión, y abre su detalle;
+    - «Fuentes» abre la biblioteca vigente, con los materiales del aula y los adjuntos; en contexto general, sólo adjuntos (FX-4);
+  - el hilo usa `MensajePropio`, `MensajeFoxy` y `EsperaChat`, con sólo las etapas reales (FX-5), y ofrece «Retomar mensaje» tras una falla o al detener;
+  - el Historial es un `Panel` que reúne por ahora los paneles vigentes de conversaciones y creaciones;
+  - la creación abierta se ve al costado del chat y, por debajo de 1100 px, encima;
+  - se retiran `foxy-composer.tsx` y `foxy-welcome.tsx`, que quedan sin uso.
+  El diseño nuevo de Fuentes y del Historial va en TASK-003; la ventana de herramienta, en TASK-004; la tarjeta de resultado, en TASK-007.
+- **Scope:** ["apps/web/src/screens/foxy-screen.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/application/shell/styles/product.css", "apps/web/src/application/navigation/armazon-rediseno.tsx", "apps/web/src/application/navigation/saldo-compartido.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-retoma.tsx", "apps/web/src/features/foxy/workspace/foxy-creation-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "apps/shared-ui/rediseno/chat.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/saldo.tsx", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-foxy-cascara.test.mjs", "tests/agenda-ui-helpers.test.mjs", "scripts/frontend-size-baseline.json", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
 - **Evidence:** none
 - **Blocker:** none
 
-### TASK-003 — Historial con Creaciones, renombrar y borrar
+### TASK-003 — Fuentes e Historial con el diseño nuevo, renombrar y borrar
 - **State:** TODO
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-foxy-historial.test.mjs
-- **Acceptance:** Parte 9b. Se detalla al abrirla.
+- **Acceptance:** Parte 9b: el panel «Fuentes de Foxy» y el Historial con el diseño nuevo, más FX-10. Se detalla al abrirla.
 - **Scope:** []
 - **Evidence:** none
 - **Blocker:** none

@@ -19,7 +19,7 @@
 - **Partes previstas:**
   - 9.0: dirección;
   - 9a: cáscara, redactor y fuentes;
-  - 9b: Historial;
+  - 9b: Fuentes e Historial con el diseño nuevo, con FX-10;
   - 9c: herramientas, con FX-1 y FX-2;
   - 9d: quiz mixto (FX-3);
   - 9e: extracto (contrato);
@@ -70,4 +70,36 @@ Rama `claude/rediseno-foxy-registro`, apilada sobre la 8c. Tarea TASK-001.
 ### Primer paso pendiente
 
 Parte 9a: la cáscara del chat en Foxy.
+
+## Parte 9a · La cáscara del chat en Foxy
+
+Rama `claude/rediseno-foxy-cascara`, apilada sobre la 9.0. Tarea TASK-002.
+
+### Qué se hizo
+
+- **Armazón:** `/foxy-ai` entra al menú del rediseño (`ArmazonRediseno`). La ruta se suma a `rediseno-routes.ts`.
+  - El menú navega por el puente de Foxy, que avisa si hay algo sin guardar (`onNavigate`).
+  - Cerrar sesión sale por `/auth/logout` y vuelve a iniciar sesión con la dirección actual.
+  - Lo que todavía no migró queda en la isla `#foxmind-product.fm3d-theme`, que toma la letra y el fondo del rediseño.
+- **Saldo compartido:** el armazón publica el saldo que ya escucha (`saldo-compartido.ts`) y su detalle (`PanelSaldo`). El chat lo lee sin abrir otra conexión.
+- **Cáscara (`foxy-workspace.tsx`):**
+  - `ChatCascara` con el título de la conversación y `ContextoChat`, que se bloquea mientras se sube un archivo o se espera una respuesta;
+  - `BarraChat` con Herramientas, Historial y Nueva conversación. El menú y la bienvenida ofrecen las mismas herramientas en el mismo orden;
+  - `BienvenidaChat` («¿Qué preparamos hoy?») con «Retomá» (`foxy-retoma.tsx`), las tres últimas creaciones;
+  - `RedactorChat` con el saldo, «Fuentes» (abre la biblioteca vigente) y el aviso sin saldo del corte 8;
+  - el Historial es un `Panel` que por ahora reúne los paneles vigentes de conversaciones y creaciones;
+  - la creación abierta va al costado y, por debajo de 1100 px, encima del chat.
+- **Hilo (`foxy-transcript.tsx`):**
+  - el pedido es `MensajePropio`;
+  - la respuesta va en `MensajeFoxy`, con la tarjeta de creación vigente hasta la parte 9f;
+  - la espera es `EsperaChat`, con sólo las etapas reales;
+  - tras una falla o al detener, «Retomar mensaje» devuelve el texto al redactor.
+- **Retiro:** `foxy-composer.tsx` y `foxy-welcome.tsx` quedan sin uso y se borran, con su prueba del redactor, que ya cubre `RedactorChat`.
+- **Chat común:** `ChatCascara` acepta el desplazamiento del hilo; `ContextoChat` acepta `deshabilitado`; `PanelSaldo` se exporta.
+
+### Pruebas
+
+- **Nueva:** `tests/rediseno-foxy-cascara.test.mjs`, con 5 pruebas.
+- **Ajustadas:** las del espacio de Foxy, que leían `FoxyChatLayout`, ahora leen la barra, el contexto y el Historial. Se suman `chatToolButtons` y la expansión de `RespuestaFoxy` en `agenda-ui-helpers`.
+- **Sesión:** el contexto del saldo vive en un módulo sin el enrutador de Next, para que las pruebas de la sesión no lo carguen.
 

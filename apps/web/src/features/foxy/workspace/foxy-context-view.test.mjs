@@ -19,7 +19,7 @@ function fixture(value=state){const calls=[],controller=Object.fromEntries(['sel
 
 test('classroom library separates plan browsing from materials and keeps unavailable sources disabled',async()=>{
   const f=fixture();try{await f.view.flush();
-    descendants(f.view.tree,n=>n.type==='button'&&n.props['aria-label']==='Biblioteca')[0].props.onClick();await f.view.flush();
+    descendants(f.view.tree,n=>n.type==='button'&&n.props['aria-label']==='Fuentes')[0].props.onClick();await f.view.flush();
     const panel=descendants(f.view.tree,n=>n.type?.name==='FoxyLibraryPanel')[0];
     assert.equal(panel.props.units[0].topics[0].name,'Fotosíntesis');assert.equal(panel.props.sources[0].title,'Libro pendiente');assert.equal(panel.props.sources[0].available,false);
     const library=hookView(panel.type,panel.props);try{await library.flush();
@@ -39,7 +39,7 @@ test('ready citations render only safe local links for available files',async()=
       {id:'c3',sourceTitle:'Retirado',sourceKind:'MATERIAL',documentTitle:null,page:null,availability:'UNAVAILABLE',href:null}]}};
   const f=fixture(value);try{await f.view.flush();
     assert.equal(descendants(f.view.tree,n=>n.type==='a').length,0);
-    descendants(f.view.tree,n=>n.type==='button'&&n.props.className==='parity-foxy-sourceNote')[0].props.onClick();await f.view.flush();
+    descendants(f.view.tree,n=>n.type?.name==='Boton'&&n.props['aria-haspopup']==='dialog')[0].props.onClick();await f.view.flush();
     assert.ok(f.calls.some(call=>call.name==='loadCitations'&&call.args[0]===tid));const html=renderToStaticMarkup(f.view.tree);
     assert.ok(html.includes('plan.pdf'));assert.ok(html.includes('Texto'));assert.ok(html.includes('Retirado'));assert.ok(html.includes(href.replaceAll('&','&amp;')));
     assert.doesNotMatch(html,/<script>/iu);assert.match(html,/&lt;script/iu);

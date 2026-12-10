@@ -87,10 +87,7 @@ export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, av
       <span className="fmr-saldo-fila"><span>Saldo de IA</span><span className="fmr-saldo-num">{valor}</span></span>
       {s && <span className="fmr-saldo-barra" aria-hidden="true"><i style={{ width: `${p}%` }} /></span>}
     </button>}
-    {panel && <Panel titulo="Tu saldo de IA" sub={s ? `Se renueva el ${renueva(s)}, a medianoche de Buenos Aires.` : undefined} onClose={() => setPanel(false)}>
-      {s ? <DetalleSaldo s={s} p={p} nombre={nombreHerramienta} />
-        : <p role="status">{estado.unavailable ? 'No pudimos consultar tu saldo. Probá de nuevo en un rato.' : 'Estamos actualizando tu saldo.'}</p>}
-    </Panel>}
+    {panel && <PanelSaldo estado={estado} nombreHerramienta={nombreHerramienta} onClose={() => setPanel(false)} />}
     {tope && s && <Dialogo titulo="Usaste todo tu saldo de IA de este mes" onClose={() => setTope(false)}
       pie={<><Boton variante="plano" onClick={() => { setTope(false); setPanel(true); }}>Ver en qué lo usé</Boton><Boton variante="primario" onClick={() => setTope(false)}>Entendido</Boton></>}>
       <div className="fmr-saldo-tope-cuerpo">
@@ -99,6 +96,17 @@ export function SaldoIA({ estado, nombreHerramienta = capacidad => capacidad, av
       </div>
     </Dialogo>}
   </>;
+}
+
+/** Detalle del saldo en un panel: lo abre el botón del menú y también el chip del chat. */
+export function PanelSaldo({ estado, nombreHerramienta = capacidad => capacidad, onClose }: {
+  estado: EstadoSaldo; nombreHerramienta?: (capacidad: string) => string; onClose: () => void;
+}) {
+  const s = estado.snapshot;
+  return <Panel titulo="Tu saldo de IA" sub={s ? `Se renueva el ${renueva(s)}, a medianoche de Buenos Aires.` : undefined} onClose={onClose}>
+    {s ? <DetalleSaldo s={s} p={porcentajeUsado(s)} nombre={nombreHerramienta} />
+      : <p role="status">{estado.unavailable ? 'No pudimos consultar tu saldo. Probá de nuevo en un rato.' : 'Estamos actualizando tu saldo.'}</p>}
+  </Panel>;
 }
 
 function DetalleSaldo({ s, p, nombre }: { s: SaldoSnapshot; p: number; nombre: (capacidad: string) => string }) {

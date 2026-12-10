@@ -14,6 +14,7 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import { openDialog } from '../../../../../shared-ui/dialog-focus';
 import { useFoxyWorkspace } from './foxy-workspace';
 import { foxyHref, rutaFoxy } from '../../navigation/foxy-rutas.ts';
+import { useSaldoCompartido } from '../../navigation/saldo-compartido.ts';
 import { useFoxyWorkspaceActions } from '../../../features/foxy/index.ts';
 import { useFoxyCatalog } from '../../../features/foxy/index.ts';
 import type { FoxyCreation } from '../../../features/foxy/api.ts';
@@ -99,6 +100,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const [handoffStart, setHandoffStart] = useState<{ turnId: string; mode: 'ACTIVITY' | 'RUBRIC' } | null>(null);
   const [quizSource, setQuizSource] = useState<{ conversationId: string; turnId: string; status: 'loading' | 'ready' | 'unavailable' }>();
   const { state, runtime, initializing } = useFoxyWorkspace({ subjectId, onIdentityRequired });
+  const saldo = useSaldoCompartido();
   const { actions, ui } = useFoxyWorkspaceActions({ runtime, state, onNavigate: onNavigate ?? (() => {}) });
   const previewClient = useScopedValue(() => createWebClassroomClient(fetch, onIdentityRequired), [subjectId, onIdentityRequired]);
   const previewContext = useCallback(async (id: string, signal: AbortSignal) => {
@@ -238,7 +240,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       state={state.visualEditor} actions={runtime.visualEditor} assetFileUrl={runtime.assetFileUrl} onClose={() => {
         setVisualConversation(null);
         if (inlineDiagram && typeof requestAnimationFrame === 'function')
-          requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.parity-ai-chat textarea')?.focus());
+          requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.fmr-foxy .fmr-chat-redactor textarea')?.focus());
       }}
       inline={inlineDiagram} panel={inlineDiagram} sourceAction={inlineDiagram && visualChat?.context.kind === 'CLASSROOM' && visualSourceIds.length > 0
         ? <DiagramSourceLinks classroomId={visualChat.context.classroomId} sourceIds={visualSourceIds} load={previewContext} /> : undefined}
@@ -276,7 +278,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       onRetry: () => void runtime.visual.retry(),
       onRefresh: () => void runtime.visual.refresh(),
       onOpen: id => { runtime.visual.select(id); setVisualCreating(false); setVisualConversation(visualChat?.id ?? null); },
-    } : undefined} previewContext={previewContext} onNewDraft={()=>setThreadAddress(null)} identity={identity} destinationHref={classroomHomeHref} catalog={catalog?.state} contextClassrooms={state.contextClassrooms}
+    } : undefined} previewContext={previewContext} onNewDraft={()=>setThreadAddress(null)} identity={identity} saldo={saldo} destinationHref={classroomHomeHref} catalog={catalog?.state} contextClassrooms={state.contextClassrooms}
       onConversationQuery={query => { void catalog?.controller.setConversationQuery(query); }}
       onCreationQuery={query => { void catalog?.controller.setCreationQuery(query); }}
       onMoreConversations={() => { void catalog?.controller.moreConversations(); }} onMoreCreations={() => { void catalog?.controller.moreCreations(); }}
