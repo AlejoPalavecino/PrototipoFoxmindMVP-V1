@@ -77,3 +77,7 @@
   .fmr .fmr-practica-ses, .fmr .fmr-informe { grid-template-columns: minmax(0, 1fr); }
   .fmr .fmr-practica-ses img { width: 72px; }
 }
+/* 11m: debajo de una respuesta, «Se apoyó en» y «Guardar como apunte». */
+.fmr .fmr-estudio-acciones { display: grid; gap: 6px; margin-top: 8px; }
+.fmr .fmr-estudio-guardado { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-guardado svg { width: 14px; height: 14px; }

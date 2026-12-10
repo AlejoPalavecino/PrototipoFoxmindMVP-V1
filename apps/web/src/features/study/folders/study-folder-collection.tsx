@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Boton, Dialogo, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Boton, Dialogo, EstadoVacio, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
 import type { StudyCollection, StudyFolderSummary } from '../model/study-contracts.ts';
@@ -28,6 +28,26 @@ export function StudyCollectionView({ catalog, onCreate, onEnter, onStudyClassro
   const [borrar, setBorrar] = useState<StudyFolderSummary>(), [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
   const [vista, setVista] = useState<Aula>();
   const analisis = useAnalisisEnCurso();
+  const avisar = useAvisosSiHay();
+  const pendientes = useRef(new Map<string, StudyFolderSummary>());
+  // 11m: un descarte que el aviso todavía podía deshacer se confirma al salir de Mi estudio.
+  useEffect(() => () => { for (const carpeta of pendientes.current.values()) void api.remove(carpeta.id, carpeta.revision).catch(() => undefined); }, []);
+  /** 11m (anexo E §5.3): el borrador sale de la lista con «Deshacer»; el DELETE se envía recién cuando el aviso se cierra. */
+  function descartar(carpeta: StudyFolderSummary) {
+    if (!avisar) { setError(''); setBorrar(carpeta); return; }
+    const nombre = carpeta.name || 'Carpeta sin nombre';
+    pendientes.current.set(carpeta.id, carpeta);
+    setQuitados(valores => [...valores, carpeta.id]);
+    const volver = () => { pendientes.current.delete(carpeta.id); setQuitados(valores => valores.filter(id => id !== carpeta.id)); };
+    avisar({ tipo: 'info', titulo: `Descartamos «${nombre}»`, accion: { label: 'Deshacer', fn: volver },
+      alCerrar: () => {
+        if (!pendientes.current.delete(carpeta.id)) return;
+        api.remove(carpeta.id, carpeta.revision).catch(() => {
+          setQuitados(valores => valores.filter(id => id !== carpeta.id));
+          avisar({ tipo: 'error', titulo: 'No pudimos descartar el borrador', texto: `«${nombre}» sigue en tus carpetas a medio crear.` });
+        });
+      } });
+  }
   const items = catalog.items.filter(item => !quitados.includes(item.id));
   const buscando = Boolean(busqueda.trim());
   const { activas, borradores, archivadas } = seccionesColeccion(items, busqueda);
@@ -68,7 +88,7 @@ export function StudyCollectionView({ catalog, onCreate, onEnter, onStudyClassro
         <Boton tamano="ch" variante={analisis.get(carpeta.id) === 'listo' ? 'primario' : undefined} disabled={analisis.get(carpeta.id) === 'analizando'}
           onClick={() => { olvidarAnalisis(carpeta.id); onEnter(carpeta.id); }}>Retomar</Boton>
         <Boton tamano="ch" variante="plano" className="fmr-coleccion-icono" aria-label={`Eliminar borrador ${carpeta.name || 'sin nombre'}`}
-          onClick={() => { setError(''); setBorrar(carpeta); }}><FoxmindIcon name="trash" /></Boton>
+          onClick={() => descartar(carpeta)}><FoxmindIcon name="trash" /></Boton>
       </li>)}</ul>
     </Seccion> : null}
     {aulas.length ? <Seccion titulo="Aulas que todavía no estudiás acá">

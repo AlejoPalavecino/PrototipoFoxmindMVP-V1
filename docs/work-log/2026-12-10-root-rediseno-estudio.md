@@ -251,3 +251,17 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `npm run lint:boundaries` pasa. Compilación de la API sin errores. Pasa `check-documentation`.
 - **Sin IA:** el comando no llama a ningún proveedor; no gasta saldo.
 - **Fuera de 11l:** en CI de #137 (11k), `integration-owned` falló una vez en `p7-authoring-integration` (ARQ-07, enlace de actividad) con `Failed to fetch` en mitad de una navegación. Ese código no se tocó en este corte; se relanzó el trabajo.
+
+## Parte 11m · «Se apoyó en», «Guardar como apunte» y «Deshacer»
+
+- Rama `claude/rediseno-estudio-acciones`, sobre la 11l. Sin cambios de contrato.
+- **Fuentes:** `AccionesTurno` y `citasTurno` (`conversations/presentation/study-turn-actions.tsx`) muestran «Se apoyó en» con `FuentesChat` del corte 8 cuando cada fuente trae su pasaje. Si falta alguno, la respuesta anterior conserva «Fuentes consultadas».
+- **Guardar como apunte:** en las respuestas de texto y en las explicaciones. Envía `SAVE_TURN_AS_NOTE`, y con `noteId` dice «Guardado como apunte». En una carpeta archivada no aparece.
+- **Deshacer:** el anexo E §5.3 y la maqueta (`asistente.js`, «Descartar borrador») lo ubican al descartar un borrador de la colección.
+  - Restaurar una carpeta eliminada no existe en la API, y la limpieza de archivos de carpetas eliminadas la vuelve irreversible. Por eso no se agregó un contrato: el `DELETE` se demora.
+  - El borrador sale de la lista con el aviso «Descartamos «…»» y «Deshacer». El pedido sale cuando el aviso se cierra sin deshacer o al salir de Mi estudio. Si falla, el borrador vuelve con un aviso de error.
+  - Los avisos del rediseño suman `alCerrar`, que corre una sola vez y nunca después de usar la acción, y `useAvisosSiHay`.
+  - Se reemplaza la ventana «¿Eliminar este borrador?», que queda sólo sin proveedor de avisos. La prueba de navegador de la colección se actualizó al flujo nuevo.
+- **Tamaño:** `study-workspace.tsx` baja de 678 a 674 líneas: el envío va en `guardarApunte` y el diálogo de fuentes se compactó.
+- **Pruebas:** `rediseno-estudio-acciones` (7) es nueva. Se actualizaron `rediseno-estudio-coleccion-browser` y la lista de componentes que expande `descendants`.
+

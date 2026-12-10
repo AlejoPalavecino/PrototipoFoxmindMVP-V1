@@ -69,15 +69,21 @@ test('Mi estudio con el rediseño: secciones, vista previa del plan del aula y b
         assert.equal(await carpetas(page), 1);
       });
 
-      await t.test('la búsqueda encuentra el borrador y eliminarlo pide confirmación', async () => {
+      await t.test('la búsqueda encuentra el borrador; descartarlo se puede deshacer y se confirma al cerrar el aviso (11m)', async () => {
         await page.getByLabel('Buscar carpeta').fill('zzz');
         await page.getByText('No encontramos esa carpeta').waitFor();
         await page.getByRole('button', { name: 'Limpiar búsqueda', exact: true }).click();
-        await page.getByRole('button', { name: 'Eliminar borrador Aula para estudiar', exact: true }).click();
-        const confirmar = page.getByRole('dialog', { name: '¿Eliminar este borrador?', exact: true });
-        await confirmar.getByRole('button', { name: 'Eliminar borrador', exact: true }).click();
-        await confirmar.waitFor({ state: 'hidden' });
+        const tacho = page.getByRole('button', { name: 'Eliminar borrador Aula para estudiar', exact: true });
+        await tacho.click();
+        const aviso = page.getByRole('status').filter({ hasText: 'Descartamos «Aula para estudiar»' });
+        await aviso.getByRole('button', { name: 'Deshacer', exact: true }).click();
+        await tacho.waitFor();
+        assert.equal(await carpetas(page), 1, 'deshacer no envía nada');
+        await tacho.click();
         await page.getByText('Todavía no tenés carpetas').waitFor();
+        await aviso.getByRole('button', { name: 'Cerrar aviso', exact: true }).click();
+        await aviso.waitFor({ state: 'hidden' });
+        for (let intento = 0; intento < 50 && await carpetas(page) > 0; intento++) await page.waitForTimeout(100);
         assert.equal(await carpetas(page), 0);
       });
 

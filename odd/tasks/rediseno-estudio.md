@@ -166,8 +166,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-estudio-acciones.test.mjs
-- **Acceptance:** Parte 11m. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 11m, sin cambiar contratos. Las respuestas con pasajes muestran «Se apoyó en» y cada fuente abre su pasaje; las anteriores conservan «Fuentes consultadas». Las respuestas de texto y las explicaciones ofrecen «Guardar como apunte» (`SAVE_TURN_AS_NOTE`) y, guardadas, dicen «Guardado como apunte»; una carpeta archivada no lo ofrece. Descartar un borrador lo saca de la lista con «Deshacer»; deshacer no envía nada, y el `DELETE` sale al cerrarse el aviso o al salir de Mi estudio. Si falla, el borrador vuelve.
+- **Scope:** [apps/web/src/features/study/conversations/presentation/study-turn-actions.tsx, apps/web/src/features/study/conversations/presentation/study-message-list.tsx, apps/web/src/features/study/conversations/presentation/study-hilo.tsx, apps/web/src/features/study/ui/study-workspace.tsx, apps/web/src/features/study/folders/study-folder-collection.tsx, apps/shared-ui/rediseno/Avisos.tsx, apps/shared-ui/rediseno/index.ts, apps/web/src/features/study/styles/rediseno/carpeta.css, tests/rediseno-estudio-acciones.test.mjs, tests/rediseno-estudio-coleccion-browser.test.mjs, tests/agenda-ui-helpers.test.mjs]
 - **Evidence:** none
 - **Blocker:** none
 

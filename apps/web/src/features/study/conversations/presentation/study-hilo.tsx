@@ -10,6 +10,7 @@ import type { StudyRecoveryStep } from '../../workspace/study-struggles.tsx';
 import { gruposEstudio, SugerenciaEstudio } from '../../workspace/study-carpeta';
 import type { StudyWelcomeSuggestion } from './study-chat-welcome';
 import { StudyMessageList } from './study-message-list';
+import type { NombresFuentes } from './study-turn-actions';
 import { StudyChatProgress } from './study-chat-progress';
 
 /** D2: el tema que Foxy sugiere al abrir la carpeta, con el paso del circuito de recuperación que abre. */
@@ -30,7 +31,7 @@ export function sugerenciaCarpeta(detail: Pick<StudyDetail, 'practices'> & { fol
  * Las respuestas y la espera siguen dibujándose con sus piezas hasta las partes 11i a 11m.
  */
 export function StudyHilo({ identity, current, detail, messages, generation, chat, busy, active, follow, temas, materiales, onTool, onCreation, onPractice, onExam,
-  onSources, onReload, onLibrary, onRecover, practiceCard }: {
+  onSources, onReload, onLibrary, onRecover, practiceCard, nombres, onGuardarApunte }: {
   identity?: ChatIdentity;
   current?: Pick<Conversation, 'id' | 'sourceUnavailable'>;
   detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean; folder?: Pick<StudyDetail['folder'], 'units'> };
@@ -52,6 +53,8 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
   onLibrary: (launcher: HTMLButtonElement) => void;
   onRecover?: (step: StudyRecoveryStep, topicId: string) => void;
   practiceCard?: (practice: StudyPractice) => ReactNode;
+  nombres?: NombresFuentes;
+  onGuardarApunte?: (turnId: string) => void;
 }) {
   const bloqueado = busy || !active || generation.blocked;
   const grupos = gruposEstudio(detail.imageGenerationAvailable);
@@ -70,7 +73,8 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
     /> : <div className="fmr-estudio-anterior" aria-label="Mensajes con Foxy">
       <StudyMessageList identity={identity} detail={detail} messages={messages} generation={generation} busy={busy} active={active}
         onCreation={onCreation} onPractice={onPractice} onExam={onExam} onSources={onSources} onReload={onReload}
-        sourceCount={materiales} onAddMaterial={onLibrary} practiceCard={practiceCard} />
+        sourceCount={materiales} onAddMaterial={onLibrary} practiceCard={practiceCard}
+        nombres={nombres} onGuardarApunte={active ? onGuardarApunte : undefined} />
     </div>}
     <div className="fmr-estudio-anterior">
       <StudyChatProgress identity={identity} generation={generation} current={current} busy={busy} active={active} chat={chat} />

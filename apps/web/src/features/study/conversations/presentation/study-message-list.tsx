@@ -7,6 +7,7 @@ import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { StudyGenerationStatus } from '../../ui/study-generation-status';
 import { studyGenerationResult } from '../../model/study-generation';
 import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice } from '../../model/study-contracts.ts';
+import { AccionesTurno, type NombresFuentes } from './study-turn-actions';
 import type { StudyGenerationPresentation } from '../../workspace/study-chat-presentation';
 export function StudyMessageList({
   identity,
@@ -23,6 +24,8 @@ export function StudyMessageList({
   sourceCount = 1,
   onAddMaterial,
   practiceCard,
+  nombres,
+  onGuardarApunte,
 }: {
   identity?: ChatIdentity;
   detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'>;
@@ -39,6 +42,10 @@ export function StudyMessageList({
   onAddMaterial?: (launcher: HTMLButtonElement) => void;
   /** 11j: la práctica se presenta con su tarjeta, que al terminar pasa a ser el informe. */
   practiceCard?: (practice: StudyPractice) => ReactNode;
+  /** 11m: con los nombres, las respuestas con pasajes muestran «Se apoyó en». */
+  nombres?: NombresFuentes;
+  /** 11m: «Guardar como apunte» en las respuestas de texto. */
+  onGuardarApunte?: (turnId: string) => void;
 }) {
   const requestIndexes = messages.flatMap((message, index) => (message.generation ? [index] : []));
   const lastRequestIndex = requestIndexes.at(-1) ?? -1;
@@ -101,15 +108,7 @@ export function StudyMessageList({
                   )}
                 </div>
               )}
-              {message.role !== 'user' && message.sourceRefs?.length ? (
-                <div className={`${s.citations} parity-ai-citations`}>
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => onSources(message.sourceRefs ?? [])}
-                  >{`Fuentes consultadas · ${message.sourceRefs.length}`}</button>
-                </div>
-              ) : null}
+              <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} nombres={nombres} onSources={onSources} onGuardar={onGuardarApunte} deshabilitado={busy || !active} />
             </article>
             {request && (
               <StudyGenerationStatus
