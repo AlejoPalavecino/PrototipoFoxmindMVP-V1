@@ -181,3 +181,7 @@
   .fmr .fmr-res-c { padding: 14px; }
   .fmr .fmr-res > footer { padding: 12px 14px; }
 }
+
+/* Panel de fuentes de Foxy (parte 9e): el extracto de cada cita y la advertencia de la maqueta */
+.fmr .fmr-cita-extracto .fmr-extracto { margin-bottom: 12px; }
+.fmr .fmr-extracto-nota { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }

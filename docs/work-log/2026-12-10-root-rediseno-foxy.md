@@ -340,3 +340,48 @@ Rama `claude/rediseno-foxy-quiz-mixto`, apilada sobre la 9c.2. Tarea TASK-005.
 ### Primer paso pendiente
 
 Parte 9e: el extracto en las fuentes citadas (TASK-006), con una versión nueva de las instrucciones de Foxy.
+
+## Parte 9e · El extracto en las fuentes citadas
+
+Rama `claude/rediseno-foxy-extracto`, apilada sobre la 9d. Tarea TASK-006. Es un cambio de contrato: `FoxyCitation.excerpt`.
+
+### Qué se hizo
+
+- **Versión de las instrucciones:** el perfil vigente pasa a `foxy-chat-v9`.
+  - Repite las instrucciones de V8 y agrega una: cada referencia lleva `quote`, el pasaje exacto en que se apoyó la respuesta, de hasta 300 caracteres, o vacío.
+  - El esquema exige `quote` sólo en V9, también en el material y el quiz. V8 queda como versión histórica: un turno encolado con V8 se pide igual y su respuesta, sin la clave, sigue siendo válida.
+  - No hace falta migración: el perfil se fija al encolar, como en V8.
+- **Validación (`foxy-response.ts`, `worker-output.ts`):**
+  - el pasaje de una fuente de texto se conserva sólo si aparece en lo que Foxy leyó, sin distinguir mayúsculas ni espacios;
+  - el de una página de PDF no se puede comprobar en el servidor y se guarda como llegó;
+  - un pasaje vacío, de más de 300 caracteres o con caracteres de control se descarta sin rechazar la respuesta.
+- **Guardado y lectura:** el pasaje se guarda en `source_report`, junto a la cita. `GET …/turns/:turnId/citations` lo devuelve como `excerpt`, y lo deja en `null` si la cita no es válida o la fuente ya no está disponible.
+- **Web:** el panel «Fuentes de esta respuesta» muestra el fragmento entre comillas y la advertencia de la maqueta («Foxy usó estos fragmentos…»). Los estilos están en `apps/shared-ui/rediseno/chat.css`.
+- **Especificación y guía de IA:** el extracto y sus reglas.
+
+### Pruebas
+
+- `tests/rediseno-foxy-extracto.test.mjs`, nueva, con 4 pruebas:
+  - la versión, las instrucciones y los esquemas;
+  - la validación del pasaje;
+  - el recorrido hasta la lista de citas;
+  - el panel.
+- Ajustes intencionales:
+  - la versión vigente en `ai-generation-snapshots` y `foxy-resource-service` pasa a V9;
+  - `foxy-citation-service` suma `excerpt` a las claves de una cita;
+  - `foxy-text-adapter` suma una prueba: V9 es V8 más el pedido del pasaje.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Compilación de la API, sin errores. Límites del frontend, en verde.
+- Pruebas de turnos, citas y adaptador de Foxy: pasan, salvo dos que necesitan Docker (`P4 Docker inspect unavailable`), propias del entorno.
+
+### Límites
+
+- El pasaje de un PDF no se comprueba contra el documento: se muestra como Foxy lo citó.
+- Las respuestas anteriores a V9 no tienen extracto.
+- No se probó con Gemini real: las pruebas usan proveedores sintéticos.
+
+### Primer paso pendiente
+
+Parte 9f (TASK-007): el resultado en el hilo, «Copiar» y «Otra versión» (FX-9), el recurso en la primera acción (FX-12) y sumar el plan a la agenda (FX-8).

@@ -348,3 +348,13 @@ test('V8 notes present invented examples as hypotheticals without parenthetical 
   assert.equal(foxyInstructionFor('LESSON_PLAN', 'foxy-chat-v8'), foxyInstructionFor('LESSON_PLAN', 'foxy-chat-v7'));
   assert.equal(foxyInstructionFor('RUBRIC', 'foxy-chat-v8'), foxyInstructionFor('RUBRIC', 'foxy-chat-v7'));
 });
+
+test('V9 keeps the V8 instructions and only adds the excerpt of each reference', async () => {
+  const { foxyInstructionFor } = await import('../foxy-prompt.ts');
+  for (const purpose of ['CHAT', 'STUDY_MATERIAL', 'LESSON_PLAN', 'RUBRIC', 'SUMMARY', 'ACTIVITY_IDEAS']) {
+    const v8 = foxyInstructionFor(purpose, 'foxy-chat-v8'), v9 = foxyInstructionFor(purpose, 'foxy-chat-v9');
+    assert.ok(v9.startsWith(`${v8}\n\n`));
+    assert.match(v9.slice(v8.length), /fill quote with the exact passage/);
+    assert.doesNotMatch(v8, /fill quote/);
+  }
+});

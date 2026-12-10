@@ -6,7 +6,7 @@ import type { AiTextClient } from '../../../../../platform/ai/text-client.ts';
 import { injectedTextClient, textClientCompatibilityView } from '../../../../../platform/ai/sdk-text-compat.ts';
 import type { AiConfiguration } from '../../../../../platform/ai/configuration.ts';
 import { AiError } from '../../../../../platform/ai/errors.ts';
-import { foxyMessages, foxyInstructionFor, foxyMaterialResponseSchema, foxyResponseSchema, foxyQuizInstruction, foxyQuizResponseSchema } from './foxy-prompt.ts';
+import { foxyMessages, foxyInstructionFor, foxyMaterialResponseSchema, foxyResponseSchema, foxyQuizInstruction, foxyQuizResponseSchema, withFoxyQuotes } from './foxy-prompt.ts';
 import { foxyMaterialFormat, foxyMaterialInstruction } from '../../../../../../../../src/core/domain/foxy/foxy-material.ts';
 import { foxyQuizFormat, foxyQuizQuestionCount } from '../../../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { foxyResponse } from './foxy-response.ts';
@@ -72,7 +72,8 @@ export class GeminiFoxyTextAdapter {
    validate(input);
    const instruction = foxyInstructionFor(input.purpose, this.promptVersion);
    return { system: quizCount ? `${instruction}\n\n${foxyQuizInstruction(quizCount, quizFormat)}` : material ? `${instruction}\n\n${foxyMaterialInstruction(material)}` : instruction,
-    messages: foxyMessages(input), schema: quizCount ? foxyQuizResponseSchema(quizCount, quizFormat) : material ? foxyMaterialResponseSchema : streaming ? streamingSchema : foxyResponseSchema,
+    messages: foxyMessages(input), schema: withFoxyQuotes(quizCount ? foxyQuizResponseSchema(quizCount, quizFormat)
+     : material ? foxyMaterialResponseSchema : streaming ? streamingSchema : foxyResponseSchema, this.promptVersion),
     // Conversational replies favour a fast first answer; resources keep the model's default reasoning.
     ...(input.purpose === 'CHAT' ? { tuning: { thinking: 'low' as const } } : {}) };
   }, ...(streaming && publish ? { preview: createFoxyStreamPreview(publish) } : {}) };

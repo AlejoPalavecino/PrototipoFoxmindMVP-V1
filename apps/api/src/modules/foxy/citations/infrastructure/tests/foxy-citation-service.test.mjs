@@ -40,7 +40,7 @@ async function fixture(pool, kind = 'MATERIAL') {
   return { api, f, owner, other: { id: f.other }, student: { id: f.pupil }, query, source, sourceId, fileId, c: c.conversation, turnId: sent.turn.id, citations, storageReads: () => storageReads, title };
 }
 function safe(entry, f) {
-  assert.deepEqual(Object.keys(entry).sort(), ['availability','documentTitle','href','id','page','sourceKind','sourceTitle']);
+  assert.deepEqual(Object.keys(entry).sort(), ['availability','documentTitle','excerpt','href','id','page','sourceKind','sourceTitle']);
   const json = JSON.stringify(entry); for (const secret of [f.sourceId, f.source, f.fileId]) assert.equal(json.includes(secret), false);
 }
 

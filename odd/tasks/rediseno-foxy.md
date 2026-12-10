@@ -151,8 +151,12 @@ Las demás partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-foxy-extracto.test.mjs
-- **Acceptance:** Parte 9e, un cambio de contrato: `FoxyCitation.excerpt`. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9e, un cambio de contrato: `FoxyCitation.excerpt`.
+  - el perfil vigente pasa a `foxy-chat-v9`: repite las instrucciones de V8 y pide en cada referencia `quote`, el pasaje exacto de hasta 300 caracteres; V8 queda como versión histórica con su esquema;
+  - el pasaje de una fuente de texto se conserva sólo si aparece en lo que Foxy leyó; el de una página de PDF, como llegó; uno vacío, largo o con caracteres de control se descarta sin rechazar la respuesta;
+  - se guarda en `source_report`, sin migración, y `GET …/citations` lo devuelve como `excerpt`, en `null` si la cita no es válida o la fuente ya no está disponible;
+  - el panel «Fuentes de esta respuesta» lo muestra entre comillas, con la advertencia de la maqueta.
+- **Scope:** ["apps/api/src/platform/ai/execution-snapshot.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-prompt.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-adapter.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-response.ts", "apps/api/src/modules/foxy/turns/infrastructure/worker-output.ts", "apps/api/src/modules/foxy/citations/infrastructure/citation-mapping.ts", "apps/api/src/modules/foxy/citations/application/citation-service.ts", "apps/web/src/features/foxy/api/foxy-client.ts", "apps/web/src/features/foxy/context/foxy-source-report.tsx", "apps/shared-ui/rediseno/chat.css", "tests/rediseno-foxy-extracto.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

@@ -4,12 +4,16 @@ import type { FoxyGroundingFile, FoxyGroundingSnapshot } from '../../../../../..
 import { groundingSources } from '../../domain/grounding-sources.ts';
 
 type Mapping = { sourceKey: string; sourceId: string; documentKeys: string[] };
-type Citation = { sourceId: string; documentKey: string | null; page: number | null };
+type Citation = { sourceId: string; documentKey: string | null; page: number | null; quote?: unknown };
 type Report = { sourceKey: string; title: string; kind: string; documentKeys: string[]; citations: Citation[] };
 type Result = { citationKey: string; sourceId: string; sourceTitle: string | null; sourceKind: string | null;
-  documentKey: string | null; page: number | null; available: boolean; file: FoxyGroundingFile | null };
+  documentKey: string | null; page: number | null; available: boolean; file: FoxyGroundingFile | null; quote: string | null };
 type Source = FoxyGroundingSnapshot['sources'][number];
 type SourceInfo = { source: Source; sourceKey: string; keys: string[]; valid: boolean };
+/** Corte 9e: the stored passage, only as a nonempty string of at most 300 characters. */
+function excerpt(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() && [...value].length <= 300 ? value.trim() : null;
+}
 function sameIds(a: string[], b: string[]): boolean { return a.length === b.length && a.every((x, i) => x === b[i]); }
 function indexSources(snapshot: FoxyGroundingSnapshot): Map<string, SourceInfo> {
   const files = new Map<string, string>(), descriptors = new Map<string, FoxyGroundingFile>(), invalidFiles = new Set<string>();
@@ -64,6 +68,7 @@ export function mapFoxyCitations(input: { answer: FoxyAnswer; sourceReport: Repo
         && (citation.page === null || (Number.isSafeInteger(citation.page) && citation.page > 0)))));
     return { citationKey: `c${index + 1}`, sourceId: reference.sourceId, sourceTitle: info?.source.title ?? null,
       sourceKind: info?.source.kind ?? null, documentKey: valid ? citation!.documentKey : null, page: reference.page,
-      available: valid, file: valid && fileIndex >= 0 ? structuredClone(info!.source.files[fileIndex]!) : null };
+      available: valid, file: valid && fileIndex >= 0 ? structuredClone(info!.source.files[fileIndex]!) : null,
+      quote: valid ? excerpt(citation!.quote) : null };
   });
 }

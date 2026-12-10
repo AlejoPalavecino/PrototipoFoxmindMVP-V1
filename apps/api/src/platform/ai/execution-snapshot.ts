@@ -19,10 +19,12 @@ export const priorFoxyPromptVersion = 'foxy-chat-v4';
 export const previousTeachingFoxyPromptVersion = 'foxy-chat-v5';
 export const previousRubricFoxyPromptVersion = 'foxy-chat-v6';
 export const previousPresentationFoxyPromptVersion = 'foxy-chat-v7';
-export const foxyPromptVersion = 'foxy-chat-v8';
+export const previousExcerptFoxyPromptVersion = 'foxy-chat-v8';
+// V9 (corte 9e): each reference may carry the exact passage the answer relied on.
+export const foxyPromptVersion = 'foxy-chat-v9';
 const foxyHistoricalPromptVersions: readonly string[] = [
   legacyFoxyPromptVersion, previousFoxyPromptVersion, priorFoxyPromptVersion, previousTeachingFoxyPromptVersion, previousRubricFoxyPromptVersion,
-  previousPresentationFoxyPromptVersion,
+  previousPresentationFoxyPromptVersion, previousExcerptFoxyPromptVersion,
 ];
 
 export function supportsFoxyPromptVersion(promptVersion: string): boolean {
