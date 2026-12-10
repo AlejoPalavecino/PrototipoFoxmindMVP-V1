@@ -65,3 +65,12 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - `run-complete-suite --check`: 848 pruebas inventariadas, sin diferencias.
 - `run-complete-suite --group fast`: 3674 pasan, 0 fallan.
 - No se corrieron las pruebas de navegador: la parte sólo cambia el dibujo del PDF, sin pantallas.
+
+## Parte 10b · «Así queda el PDF»
+
+- Rama `claude/rediseno-documentos-vista-previa`, sobre la 10a.
+- `VistaPreviaPdf` (apps/shared-ui/rediseno/vista-previa-pdf.tsx) muestra el PDF en un marco dentro del diálogo del rediseño. Imprimir usa el marco y «Descargar PDF» descarga los mismos bytes; el archivo se arma una sola vez.
+- `DocumentDownloads` cambia «Descargar PDF» por «Ver el PDF». Los documentos FoxMind usan `createFoxMindPdfBytes`; los anteriores conservan `createPrivateDocumentPdf` con la ilustración elegida.
+- Como Mi estudio todavía no está migrado, el componente se envuelve en el ámbito `.fmr` por su cuenta.
+- Las pruebas que buscaban «Descargar PDF» en el recurso de Foxy pasan a buscar «Ver el PDF». La de esquemas (tests/foxy-diagram-reader.test.mjs) queda para la 10e, porque esa descarga no pasa por `DocumentDownloads`.
+

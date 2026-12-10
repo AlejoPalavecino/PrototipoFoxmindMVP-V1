@@ -24,7 +24,7 @@ test('opening a saved resource starts in reading mode with personal PDF and Word
   assert.match(html,/<h3>Introducción<\/h3>/);
   const sharing=descendants(f.view.tree,n=>n.props.className==='parity-foxy-sharing')[0];assert.ok(sharing);assert.equal(sharing.props.hidden,true);
   assert.doesNotMatch(html,/Descargar TXT/u);
-  assert.match(html,/Descargar PDF/u);
+  assert.match(html,/Ver el PDF/u);
   assert.match(html,/Descargar Word/u);
   const edit=descendants(f.view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes('>Editar</button>'))[0];assert.ok(edit);edit.props.onClick();await f.view.flush();
   assert.equal(descendants(f.view.tree,n=>n.props.className==='parity-foxy-editor')[0].props.hidden,false);
@@ -178,7 +178,7 @@ test('teacher and student readers use the same saved Word and PDF inputs', async
    for(const name of ['Descargar Word']){
     const [download]=descendants(view.tree,node=>node.type?.name==='DocumentDownloads');
     assert.equal(download.props.markdown,markdown);
-    assert.match(renderToStaticMarkup(download),/Descargar PDF/u);
+    assert.match(renderToStaticMarkup(download),/Ver el PDF/u);
     const actions=hookView(download.type,download.props);
     await actions.flush();
     const [button]=descendants(actions.tree,node=>node.type==='button'&&renderToStaticMarkup(node).includes(name));

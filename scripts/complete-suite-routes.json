@@ -311,6 +311,7 @@
       "tests/rediseno-foxy-agenda.test.mjs",
       "tests/rediseno-foxy-retiro.test.mjs",
       "tests/rediseno-documentos-hoja.test.mjs",
+      "tests/rediseno-documentos-vista-previa.test.mjs",
       "tests/brand-clay-states-covers.test.mjs",
       "tests/brujula-agenda-account-complete.test.mjs",
       "tests/brujula-auth-parity.test.mjs",

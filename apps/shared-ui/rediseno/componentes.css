@@ -158,3 +158,9 @@
 .fmr .fmr-tarjeta:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
 .fmr .fmr-tarjeta:has(input:checked) .fmr-tarjeta-ic { background: var(--fmr-sup); color: var(--fmr-brasa); }
 .fmr .fmr-tarjeta:has(input:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--fmr-brasa), var(--fmr-foco); }
+
+/* Corte 10, parte 10b: «Así queda el PDF», el mismo archivo que se descarga. */
+.fmr .fmr-pdf-hojas { display: block; width: 100%; height: min(68vh, 720px); border: 1px solid var(--fmr-linea); border-radius: 12px; background: var(--fmr-hundido); }
+.fmr .fmr-pdf-estado { margin: 0; padding: 48px 0; text-align: center; }
+.fmr .fmr-pdf-nota { margin: 0; font-size: 13px; color: var(--fmr-txt-2); }
+.fmr .fmr-pdf-aviso { margin: 0 auto 0 0; font-size: 13px; }

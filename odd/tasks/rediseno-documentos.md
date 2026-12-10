@@ -57,8 +57,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
 - **Verification:** tests/rediseno-documentos-vista-previa.test.mjs
-- **Acceptance:** Parte 10b. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10b. En las descargas, «Ver el PDF» reemplaza a «Descargar PDF» y abre «Así queda el PDF» (`VistaPreviaPdf` en apps/shared-ui/rediseno/). El PDF se arma una sola vez al abrir, con la versión guardada (DO-5), y la vista previa, Imprimir y «Descargar PDF» usan esos mismos bytes (DO-1): no hay un segundo dibujo en HTML. Mientras se prepara, Imprimir y Descargar quedan deshabilitados; un error se avisa sin vista previa. Al cerrar se libera la dirección del archivo. Si el navegador no deja imprimir desde la vista previa, se avisa que se descargue. Word sigue igual.
+- **Scope:** [apps/shared-ui/rediseno/vista-previa-pdf.tsx, apps/shared-ui/rediseno/index.ts, apps/shared-ui/rediseno/componentes.css, apps/shared-ui/document-downloads.tsx, apps/shared-ui/foxmind-document-files.ts, tests/rediseno-documentos-vista-previa.test.mjs, tests/foxy-workbench.test.mjs, apps/web/src/application/workflows/foxy-workspace/foxy-resource-workspace.test.mjs]
 - **Evidence:** none
 - **Blocker:** none
 

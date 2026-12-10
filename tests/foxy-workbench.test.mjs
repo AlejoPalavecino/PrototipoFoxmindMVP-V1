@@ -77,7 +77,7 @@ test('the creation panel names its type, saved state and close control and keeps
     const html = renderToStaticMarkup(f.view.tree);
     assert.match(html, /parity-foxy-panelTag[^>]*>Plan de clase</u);
     assert.match(html, /Privado · guardado/u);
-    for (const label of ['Leer', 'Editar', 'Descargar PDF', 'Descargar Word', 'Preparar en Actividades', 'Llevar a Biblioteca'])
+    for (const label of ['Leer', 'Editar', 'Ver el PDF', 'Descargar Word', 'Preparar en Actividades', 'Llevar a Biblioteca'])
       assert.match(html, new RegExp(`>${label}<`, 'u'), label);
     assert.doesNotMatch(html, /<dialog/u, 'a creation is no longer a modal dialog');
     assert.match(html, /<button[^>]*aria-label="Cerrar panel"/u);

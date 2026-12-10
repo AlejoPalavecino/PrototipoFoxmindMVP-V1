@@ -22,3 +22,4 @@ export {
   TarjetaResultado, FuentesChat, AccionesMensaje, PanelHistorial, filtrarHistorial, nombreFuente, sinFiltros,
   type FuenteChat, type ConversacionHistorial, type CreacionHistorial, type FiltrosHistorial,
 } from './chat-resultado';
+export { VistaPreviaPdf } from './vista-previa-pdf';
