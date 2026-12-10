@@ -139,14 +139,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-011 — Página y extracto en las fuentes
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-010
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-estudio-fuentes.test.mjs
 - **Acceptance:** Parte 11k. Contrato: en CHAT, EXPLANATION, NOTE y OUTLINE las fuentes citadas suman `locator` y `quote`, opcionales y validados como el extracto de Foxy; se guardan en el turno y la creación y se ven en «Fuentes consultadas». Sin migración.
 - **Scope:** ["apps/api/src/modules/study/generation/application/study-citations.ts", "apps/api/src/modules/study/generation/application/study-engine.ts", "apps/api/src/modules/study/generation/application/study-generation.ts", "apps/api/src/modules/study/generation/infrastructure/providers/study-response-schema.ts", "apps/api/src/modules/study/domain/state.ts", "src/core/domain/study/engine.ts", "apps/web/src/features/study/model/study-contracts.ts", "apps/web/src/features/study/conversations/presentation/study-sources-dialog.tsx", "tests/rediseno-estudio-fuentes.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast", "result": "3745 pasan, 0 fallan", "candidate": "sha256:4d26ef47067f884721c6b6fc9c13c70e585c58df1bfd0a410b1cb9eb8f36a482"}
 - **Blocker:** none
 
 ### TASK-012 — Comando `SAVE_TURN_AS_NOTE`

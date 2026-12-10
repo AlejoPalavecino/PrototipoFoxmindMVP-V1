@@ -223,3 +223,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - **Web:** `StudyTurn.sourceRefs` suma los dos campos y «Fuentes consultadas» los muestra. «Se apoyó en», con `FuentesChat`, llega en 11m.
 - **Pruebas:** `rediseno-estudio-fuentes` (4) es nueva. La primera versión de «Fuentes consultadas» cambió la forma de cada fuente y rompió `foxy-study-demand-panels` y `frontend-study-workspace-views`, que leen el nombre como texto. Ahora una fuente sin página ni pasaje se dibuja como antes.
 
+### Resultados
+
+- `tests/rediseno-estudio-fuentes.test.mjs` (4), `foxy-study-demand-panels` y `frontend-study-workspace-views`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre fc530ec: 3745 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa. Compilación de la API sin errores. Web `tsc --noEmit` sin errores. Pasa `check-documentation`.
+- **Fallo en el camino:** dos corridas anteriores de la suite se cortaron en las pruebas que leen «Fuentes consultadas». Se corrigió el componente, no las pruebas.
+- **Sin probar con Gemini real:** las pruebas usan proveedores sintéticos. No se comprobó con un modelo real que el proveedor devuelva la página y el pasaje.
+- **Fuera de 11k:** en CI, el verify de #135 falló una vez en el PNG de esquemas del servidor (`foxy-diagram-catalog`, `SERVICE_UNAVAILABLE`). Ese código no se tocó en este corte, y al relanzar el trabajo pasó.
