@@ -34,7 +34,7 @@ Las partes se detallan al abrirlas.
 ## Tasks
 
 ### TASK-001 — La hoja FoxMind de la maqueta
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
@@ -48,7 +48,7 @@ Las partes se detallan al abrirlas.
   - se conservan el justificado, la sangría y la división silábica;
   - una traza opcional registra qué se escribió en cada hoja, para las pruebas; no cambia el PDF.
 - **Scope:** ["apps/shared-ui/foxmind-pdf.ts", "tests/rediseno-documentos-hoja.test.mjs", "docs/foxmind-v1-functional-spec.md", "docs/engineering/study/README.md"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; node --test tests/rediseno-documentos-hoja.test.mjs", "result": "3674 pasan, 0 fallan; hoja 5/5", "candidate": "sha256:5213628db778533e7a8db2698b622d97865e423205c65f523a8fea1abc4bf3b5"}
 - **Blocker:** none
 
 ### TASK-002 — Vista previa con Imprimir y Descargar

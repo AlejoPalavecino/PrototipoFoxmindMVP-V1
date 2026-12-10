@@ -304,8 +304,9 @@ export async function createFoxMindPdf(document: FoxMindDocument, meta: FoxMindD
     const x = pageWidth - right - noteWidth;
     const resume = y;
     for (const note of notes) {
+      const muted = ink('sans', 8.5, foxMindPalette.muted);
       const laid = layout([...uniform(`${note.term}  `, ink('sansHeavy', 8.5)),
-        ...tokens(note.text, ink('sans', 8.5, foxMindPalette.muted), ink('sansHeavy', 8.5, foxMindPalette.muted), ink('sans', 8.5, foxMindPalette.muted))], noteWidth - 9, { leading: 1.45, hyphenate: false });
+        ...tokens(note.text, muted, ink('sansHeavy', 8.5, foxMindPalette.muted), muted)], noteWidth - 9, { leading: 1.45, hyphenate: false });
       const height = laid.lines.reduce((sum, line) => sum + line.height, 0);
       const at = Math.max(top, Math.min(Math.max(resume, marginBottom + 8), pageHeight - bottom - height));
       page!.drawRectangle({ x, y: pageHeight - at - height, width: 1.6, height, color: color(foxMindPalette.trail) });

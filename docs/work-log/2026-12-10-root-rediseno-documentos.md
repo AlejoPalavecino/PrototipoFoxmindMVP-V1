@@ -57,3 +57,11 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
   - el color de la materia y el justificado.
 - `tests/foxmind-document.test.mjs` sigue pasando sin cambios.
 - Revisión visual: se compuso un documento de prueba de tres hojas y se miró como imagen.
+
+### Resultados
+
+- `tsc --noEmit` de apps/web: sin errores.
+- `check-frontend-architecture`: primero falló por una línea de 208 caracteres en foxmind-pdf.ts; se partió y pasa.
+- `run-complete-suite --check`: 848 pruebas inventariadas, sin diferencias.
+- `run-complete-suite --group fast`: 3674 pasan, 0 fallan.
+- No se corrieron las pruebas de navegador: la parte sólo cambia el dibujo del PDF, sin pantallas.
