@@ -74,3 +74,11 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Como Mi estudio todavía no está migrado, el componente se envuelve en el ámbito `.fmr` por su cuenta.
 - Las pruebas que buscaban «Descargar PDF» en el recurso de Foxy pasan a buscar «Ver el PDF». La de esquemas (tests/foxy-diagram-reader.test.mjs) queda para la 10e, porque esa descarga no pasa por `DocumentDownloads`.
 
+
+### Resultados
+
+- `tsc --noEmit` de apps/web: sin errores.
+- `check-frontend-architecture`: pasa.
+- `run-complete-suite --check`: sin diferencias.
+- `run-complete-suite --group fast`: 3677 pasan, 0 fallan.
+- Navegador (brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration, entry-glass-browser): todas con salida 0. La primera corrida falló porque el servicio de Docker se había caído con el reinicio del contenedor; se volvió a levantar y se repitió.
