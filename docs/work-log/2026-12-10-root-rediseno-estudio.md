@@ -133,3 +133,9 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - La fecha se guarda en el estado JSON de la carpeta, sin migración. `studyStamp` (en `domain/state.ts`) da el ISO del reloj del servidor, como el resto del módulo. Fechan el mensaje del chat y su respuesta, el turno que reserva una generación, sus tarjetas (creación, práctica o examen), las creaciones y las imágenes.
 - `publicState` copia los campos de cada turno y creación, así que la respuesta los incluye sin otro cambio. La web los declara opcionales: lo guardado antes del corte 11 no los tiene y se sigue leyendo.
 - La prueba nueva va en `conversation-generation.test.ts`, que ya arma el servicio con su base simulada.
+
+### Resultados
+
+- `conversation-generation.test.ts`, con la prueba nueva de las fechas: pasa.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69 (11f, 11g y 11h juntas): 3732 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa sobre la 11g, que la contiene, después de rebasarla sobre la corrección de 11e.

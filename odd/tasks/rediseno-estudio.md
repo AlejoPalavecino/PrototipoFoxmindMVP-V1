@@ -84,14 +84,14 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-006 — `createdAt` en turnos y creaciones
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** apps/api/src/modules/study/generation/application/tests/conversation-generation.test.ts
 - **Acceptance:** Parte 11f. Contrato: turnos y creaciones suman `createdAt`, guardado en el estado de la carpeta sin migrar tablas; lo anterior sin fecha se sigue leyendo. Lo fechan el chat, la reserva de una generación, sus tarjetas, las creaciones y las imágenes.
 - **Scope:** ["apps/api/src/modules/study/domain/state.ts", "apps/api/src/modules/study/generation/application/study-generation.ts", "apps/api/src/modules/study/generation/application/study-image.ts", "apps/web/src/features/study/model/study-contracts.ts", "apps/api/src/modules/study/generation/application/tests/conversation-generation.test.ts"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check; node scripts/run-complete-suite.mjs --group fast", "result": "3732 pass, 0 fail", "candidate": "sha256:001ed8fdbae2bb6938dc78ff7490be8516fc5ee01b5b80d13e65cb65572a7329"}
 - **Blocker:** none
 
 ### TASK-007 — La carpeta con el chat común
