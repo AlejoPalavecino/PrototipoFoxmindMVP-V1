@@ -161,7 +161,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-007 — Resultado en el hilo, Copiar y Otra versión, recurso en la primera acción, agenda
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-006
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
@@ -177,7 +177,7 @@ Las demás partes se detallan al abrirlas.
     - el evento es una clase privada con el título del plan, validada con las reglas del editor de Agenda; un mismo diálogo reintenta con el mismo evento;
     - el aviso dice el día y la hora y ofrece «Ver agenda».
 - **Scope:** ["apps/web/src/features/foxy/conversations/foxy-resultado.tsx", "apps/web/src/features/foxy/conversations/foxy-otra-version.ts", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "tests/rediseno-foxy-resultado.test.mjs", "apps/web/src/features/foxy/conversations/foxy-agenda.tsx", "apps/web/src/application/workflows/foxy-workspace/foxy-plan-agenda.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "tests/rediseno-foxy-agenda.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && --group fast; browser brujula-responsive-browser brujula-browser p9-home-integration", "result": "CHECK=0; fast 3666 passed 0 failed; browser 3/3 exit=0", "candidate": "sha256:67b65fd687fff8ae9e70512f4fba553d32626b2d235f2d37ef0a97169c31f296"}
 - **Blocker:** none
 
 ### TASK-008 — Retiro de lo anterior

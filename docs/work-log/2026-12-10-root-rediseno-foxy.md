@@ -455,6 +455,17 @@ Rama `claude/rediseno-foxy-agenda`, apilada sobre la 9f.1. Segunda mitad de TASK
   - el diálogo con su reintento;
   - en qué tarjetas aparece el botón.
 
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3666 pruebas, ninguna falla.
+- Navegador, con la página compilada con este mismo código (el commit sólo difiere en el registro de la 9f.1): `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde.
+- Fallo en el camino: una fecha vacía hacía fallar el borrador de Agenda («Invalid time value»). Ahora se rechaza antes, con un mensaje.
+
 ### Límites
 
 - La hora se toma en la zona del navegador, como el editor de Agenda. El evento no queda vinculado al plan: si el plan cambia, la clase de la agenda no se actualiza.
+
+### Primer paso pendiente
+
+Parte 9g (TASK-008): retirar lo anterior.
