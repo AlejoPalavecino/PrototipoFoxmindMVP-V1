@@ -4,7 +4,7 @@ import type { GradingEditingOperations, GradingPublicationOperations, GradingAiR
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { PublishedGradeCorrection } from '../publication/PublishedGradeCorrection.tsx';
-import { GradingAiReview } from '../ai-review/GradingAiReview.tsx';
+import { CorregirConFoxy } from '../ai-review/CorregirConFoxy.tsx';
 import { BrujulaRubricScoring, BrujulaPublishedRubric, liveRubricSuggestion, rubricInputs, validRubricScore } from '../ui/brujula-grading-rubric.tsx';
 
 import { FeedbackGrade, FeedbackSections, QuestionFeedback } from '../ui/FeedbackDisplay.tsx';
@@ -15,8 +15,10 @@ import { useGradingPersistence } from './use-grading-persistence.ts';
 const aviso = (texto: string, tipo?: 'error' | 'aviso') => <p className="fmr-res-aviso" data-tipo={tipo} role={tipo === 'error' ? 'alert' : 'status'}>{texto}</p>;
 const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
-export function GradingEditor({ operations, publication, aiReview, corrections, roomId, attemptId, onClose, onChanged, onPrevious, onNext, onHistory, onReopen }: {
-  operations: GradingEditingOperations; publication: GradingPublicationOperations; aiReview: GradingAiReviewOperations; corrections: GradeCorrectionsOperations; roomId: string; attemptId: string; onClose: () => void; onChanged: () => Promise<void>;
+export function GradingEditor({ operations, publication, aiReview, aiAvailable = false, corrections, roomId, attemptId, onClose, onChanged, onPrevious, onNext, onHistory, onReopen }: {
+  operations: GradingEditingOperations; publication: GradingPublicationOperations; aiReview: GradingAiReviewOperations;
+  /** «Corregir con Foxy» sólo se ofrece con el servicio disponible (REQ-005). */
+  aiAvailable?: boolean; corrections: GradeCorrectionsOperations; roomId: string; attemptId: string; onClose: () => void; onChanged: () => Promise<void>;
   onPrevious?: () => void; onNext?: () => void; onHistory?: () => void; onReopen?: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -126,8 +128,9 @@ export function GradingEditor({ operations, publication, aiReview, corrections, 
             <button type="button" aria-pressed={seccion === 'rubric'} onClick={() => setPanel('rubric')}>Rúbrica y nota</button>
             <button type="button" aria-pressed={seccion === 'feedback'} onClick={() => setPanel('feedback')}>Devolución</button>
           </div>}
-          {data.canSave && !sinNota ? <GradingAiReview operations={aiReview} roomId={roomId} attemptId={attemptId} revision={data.revision} dirty={dirty}
-            disabled={busy} onBusyChange={setAiBusy} onApplied={async () => { await load(); setSaved(true); await onChanged(); }} /> : null}
+          {aiAvailable && data.canSave && !sinNota && !data.grade.isPublished ? <CorregirConFoxy operations={aiReview} revision={data.revision}
+            criteria={criteria} studentName={data.attempt.firstName} dirty={dirty} disabled={busy}
+            onBusyChange={setAiBusy} onApplied={async () => { await load(); setSaved(true); await onChanged(); }} /> : null}
 
           <div className="fmr-cor-panel" hidden={seccion !== 'rubric'}>
           {data.grade.isPublished ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>

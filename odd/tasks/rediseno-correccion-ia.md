@@ -35,7 +35,7 @@ Corte 14 del [mapa de migración](../../docs/verification/rediseno-migracion-map
   - una falla o la falta de saldo se dicen con su motivo y dejan corregir a mano;
   - se oculta cuando el servicio no está disponible o la actividad es «sin nota».
 - **REQ-006:** El interruptor sale de la web (AU-1, 14c):
-  - Ajustes del aula deja de mostrar «Corrección asistida» y el proxy web deja de reenviar `aiGradingEnabled`;
+  - Ajustes del aula deja de mostrar «Corrección asistida», la web deja de enviar `aiGradingEnabled` y la regla del proxy deja de nombrarlo. Por F2 el proxy reenvía el cuerpo intacto, así que la API sigue validando el campo;
   - se retiran `GradingAiReview` y su gancho, reemplazados por la tarjeta.
 
 Se excluye: el encolado automático como opción (AU-1), «Deshacer» al descartar porque no hay operación inversa, retirar el campo `aiGradingEnabled` de la API o las columnas `ai_grading_enabled` y `ai_grading_epoch`, y el tope diario de IA (AR-7, corte 15).
@@ -73,12 +73,12 @@ La propuesta por criterio extiende `src/core/domain/grading/grading-ai.ts` y la 
 - **Blocker:** none
 
 ### TASK-003 — «Corregir con Foxy» en la mesa de corrección
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-005, REQ-006
 - **Verification:** tests/rediseno-correccion-ia-web.test.mjs, tests/rediseno-correccion-ia-browser.test.mjs
 - **Acceptance:** parte 14c. La tarjeta en la mesa y el interruptor fuera de Ajustes.
-- **Scope:** ["apps/web/src/features/grading/", "apps/web/src/features/classrooms/settings/", "apps/web/src/application/server/classroom-proxy.ts", "tests/", "docs/engineering/classrooms/README.md"]
-- **Evidence:** pending
+- **Scope:** ["apps/web/src/features/grading/", "apps/web/src/features/classrooms/settings/", "apps/web/src/features/classrooms/styles/rediseno/aula.css", "apps/web/src/application/server/classroom-proxy.ts", "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx", "scripts/p4-integration-runtime.mjs", "scripts/p9-runtime-controls.mjs", "scripts/frontend-size-baseline.json", "scripts/ci-local.mjs", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", ".github/workflows/issue2-ci.yml", "odd/tasks/grading-ai-issue-2.md", "docs/engineering/ai/grading-assistance.md", "docs/engineering/classrooms/README.md", "tests/"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport; tests/rediseno-correccion-ia-browser.test.mjs","result":"fast 3626/0, pure 1186/0, transport 153/0, browser passed","candidate":"sha256:4170ee65027b16c52c49cb223be4c8d992e0b7b5f47903ce99661252a8125bfe"}
 - **Blocker:** none

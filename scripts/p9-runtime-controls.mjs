@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 /** Options apply only to fresh, owned integration fixtures, never production configuration. */
 export function readIntegrationOptions(options = {}) {
   if (!options || Object.getPrototypeOf(options) !== Object.prototype ||
-    Reflect.ownKeys(options).some(key => !['classrooms', 'classroomQuotaBytes'].includes(key))) {
+    Reflect.ownKeys(options).some(key => !['classrooms', 'classroomQuotaBytes', 'gradingProvider'].includes(key))) {
     throw new TypeError('Invalid integration options');
   }
   const classrooms = options.classrooms === undefined ? false : options.classrooms;
@@ -14,7 +14,11 @@ export function readIntegrationOptions(options = {}) {
   if ((explicit && !classrooms) || !Number.isSafeInteger(classroomQuotaBytes) || classroomQuotaBytes < 1) {
     throw new TypeError('Invalid classroomQuotaBytes: enable classrooms and supply a positive safe integer');
   }
-  return { classrooms, classroomQuotaBytes };
+  // Corte 14 (14c): a synthetic grading provider turns on «Corregir con Foxy» without a real AI backend or spending.
+  const gradingProvider = options.gradingProvider;
+  if (gradingProvider !== undefined && (!classrooms || !gradingProvider || typeof gradingProvider.countGradingAiTokens !== 'function'
+    || typeof gradingProvider.generateGradingAi !== 'function')) throw new TypeError('Invalid gradingProvider: enable classrooms and supply a synthetic provider');
+  return { classrooms, classroomQuotaBytes, ...(gradingProvider ? { gradingProvider } : {}) };
 }
 
 /** The only mutable targets are the three exact containers in this owned fixture. */

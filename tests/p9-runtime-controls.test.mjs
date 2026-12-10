@@ -52,6 +52,16 @@ test('fixture options reject invalid, unsafe, unknown or ignored quota options b
   }
 });
 
+test('a synthetic grading provider is accepted only with classrooms and both provider methods', async () => {
+  const { readIntegrationOptions } = await controls();
+  const gradingProvider = { countGradingAiTokens: async () => 1, generateGradingAi: async () => ({}) };
+  assert.deepEqual(readIntegrationOptions({ classrooms: true, gradingProvider }), { classrooms: true, classroomQuotaBytes: 100000000, gradingProvider });
+  for (const options of [{ gradingProvider }, { classrooms: false, gradingProvider }, { classrooms: true, gradingProvider: null },
+    { classrooms: true, gradingProvider: {} }, { classrooms: true, gradingProvider: { generateGradingAi: async () => ({}) } }]) {
+    assert.throws(() => readIntegrationOptions(options), /gradingProvider/);
+  }
+});
+
 test('each owned service pauses and resumes only its exact target; scanner never resumes data', async () => {
   const { createOwnedServiceControls } = await controls();
   const f = fixture(), runtime = createOwnedServiceControls(f.runtime, f.run);

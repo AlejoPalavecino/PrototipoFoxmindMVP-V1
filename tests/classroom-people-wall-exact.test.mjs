@@ -68,10 +68,10 @@ test('people match role rows, hide incidental search/email, and mark self only f
   assert.doesNotMatch(history, />Vos<|type="search"|synthetic@example/);
 });
 
-test('settings offer the full cover catalog and preserve the read-only year and AI state when saving', async () => {
+test('settings offer the full cover catalog, keep the read-only year and no longer send the AI switch', async () => {
   const { ClassroomSettings } = loadTsModule('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx');
   const calls=[];
-  const view=hookView(ClassroomSettings,{...props,settings:{name:room.name,subject:room.subject,division:room.division,academicYear:2026,coverKey:'math',aiGradingEnabled:true},
+  const view=hookView(ClassroomSettings,{...props,settings:{name:room.name,subject:room.subject,division:room.division,academicYear:2026,coverKey:'math'},
     settingsRevision:'3',api:{call:async(...args)=>{calls.push(args);return {revision:'4'};}},setSettings:noop,
     setSettingsRevision:noop,setSettingsConflict:noop,setNotice:noop,load:async()=>{},reloadSettings:async()=>{}});
   try {
@@ -81,7 +81,7 @@ test('settings offer the full cover catalog and preserve the read-only year and 
     // Decision of 2026-11-24: the full cover catalog, the same one the wizard offers.
     assert.deepEqual(inputs.filter(n=>n.props.type==='radio').map(n=>n.props.value),['literature','math','biology','society','science','creative','general']);
     descendants(view.tree,node=>node.type==='form')[0].props.onSubmit({preventDefault:noop}); await view.flush();
-    assert.equal(calls[0][2].academicYear,2026); assert.equal(calls[0][2].aiGradingEnabled,true); assert.equal(calls[0][2].coverKey,'math');
+    assert.equal(calls[0][2].academicYear,2026); assert.equal(Object.hasOwn(calls[0][2],'aiGradingEnabled'),false); assert.equal(calls[0][2].coverKey,'math');
   } finally {view.close();}
 });
 

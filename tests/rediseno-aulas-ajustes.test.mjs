@@ -16,7 +16,7 @@ const room = archived => ({ id: R, name: 'Ciencias', subject: 'Biología', divis
 function ajustes({ archived = false, acceso, onInvite } = {}) {
   const confirmaciones = [];
   const r = room(archived);
-  const settings = { name: r.name, subject: r.subject, division: r.division, academicYear: r.academicYear, aiGradingEnabled: false, coverKey: r.coverKey };
+  const settings = { name: r.name, subject: r.subject, division: r.division, academicYear: r.academicYear, coverKey: r.coverKey };
   const { ClassroomSettings } = loadTsModule('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx');
   const view = hookView(ClassroomSettings, { api: { call: async () => ({}) }, id: R, room: r, settings, setSettings() {},
     settingsRevision: 'r1', setSettingsRevision() {}, settingsConflict: false, setSettingsConflict() {}, reloadSettings: async () => {},

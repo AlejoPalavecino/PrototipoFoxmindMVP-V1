@@ -66,7 +66,7 @@ const routes: Rule[] = [
   rule('/notifications', { GET: null }), rule('/notifications/page', { GET: null }),
   rule('/notifications/read-all', { POST: [] }),
   rule(`/notifications/(?:${uuid}|${PROJECTED_NOTIFICATION_ID_PATTERN})/(?:read|unread|open)`, { POST: [] }),
-  rule(`/${uuid}/settings`, { PATCH: ['revision', 'name', 'subject', 'division', 'academicYear', 'aiGradingEnabled', 'coverKey'] }),
+  rule(`/${uuid}/settings`, { PATCH: ['revision', 'name', 'subject', 'division', 'academicYear', 'coverKey'] }),
   rule(`/${uuid}/archive`, { POST: ['archived', 'revision'] }), rule(`/${uuid}/code`, { POST: [] }),
   rule(`/${uuid}/(?:members|history)`, { GET: null }), rule(`/${uuid}/members/${uuid}`, { GET: null }),
   rule(`/${uuid}/invitations`, { GET: null, POST: ['email'] }),

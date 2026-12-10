@@ -419,7 +419,7 @@ export function AttemptHistory({
           key={grading}
           operations={gradingOperations.editing}
           publication={gradingOperations.publication}
-          aiReview={gradingOperations.aiReview}
+          aiReview={gradingOperations.aiReview} aiAvailable={teacher && room.aiGradingAvailable === true}
           corrections={gradingOperations.corrections}
           roomId={room.id}
           attemptId={grading}

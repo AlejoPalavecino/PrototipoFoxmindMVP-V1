@@ -58,8 +58,9 @@ export async function openActivity(page, origin, room, activity, beforePrepare=a
 }
 
 /** A new real account/captured email and owned disposable fixture for each coherent journey. */
-export async function withJourney(label, run, { peer = false, classroomQuotaBytes } = {}) {
-  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }) };
+export async function withJourney(label, run, { peer = false, classroomQuotaBytes, gradingProvider } = {}) {
+  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }),
+    ...(gradingProvider ? { gradingProvider } : {}) };
   return withP4IntegrationRuntime(async runtime => {
     const scratch = await mkdtemp(join(tmpdir(), `foxmind-p9-${label}-`));
     console.log(`P9 ${label} retained evidence: ${scratch}`);

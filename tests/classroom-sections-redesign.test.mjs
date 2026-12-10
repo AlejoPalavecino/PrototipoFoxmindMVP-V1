@@ -99,7 +99,7 @@ test('seguimiento abre solo identificadores reales por callbacks explícitos', a
 
 test('configuración distingue borrador sin guardar del guardado confirmado y conserva conflictos', async () => {
   const { ClassroomSettings } = componentWithPorts('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx', ports);
-  const initial = { name: 'Biología', subject: 'Ciencias', division: '3 A', academicYear: 2026, aiGradingEnabled: false };
+  const initial = { name: 'Biología', subject: 'Ciencias', division: '3 A', academicYear: 2026 };
   let fail = false;
   const props = { id: 'r', room: { ...initial, revision: '1', archived: false }, isCurrentRoom: () => true, load: async () => {}, setNotice: () => {}, api: { call: async () => { if (fail) throw Error('conflict'); return { revision: '2' }; } }, action: async task => { try { await task(); } catch {} } };
   function Harness() {

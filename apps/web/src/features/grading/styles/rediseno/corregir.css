@@ -85,3 +85,23 @@
 @media (max-width: 520px) {
   .fmr .fmr-cor-niveles { grid-template-columns: 1fr; }
 }
+
+/* «Corregir con Foxy» (corte 14, REQ-005): la tarjeta celeste propone; con la propuesta lista pasa a verde. */
+.fmr .fmr-cor-foxy { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--fmr-r-md);
+  background: linear-gradient(180deg, var(--fmr-info-suave), var(--fmr-sup) 140px); box-shadow: inset 0 0 0 1.5px var(--fmr-cielo-1); }
+.fmr .fmr-cor-foxy[data-estado='lista'] { background: var(--fmr-ok-suave); box-shadow: inset 0 0 0 1.5px var(--fmr-pino); }
+.fmr .fmr-cor-foxy > header { display: flex; flex-wrap: nowrap; gap: 12px; align-items: flex-start; justify-content: flex-start; }
+.fmr .fmr-cor-foxy > header > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-cor-foxy > header img { flex: none; }
+.fmr .fmr-cor-foxy > header strong { font-size: var(--fmr-t-md); }
+.fmr .fmr-cor-foxy p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-foxy p[data-tipo='error'] { color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-cor-foxy > .fmr-btn { justify-content: center; }
+.fmr .fmr-cor-foxy-o { text-align: center; font-weight: 700; }
+.fmr .fmr-cor-foxy-propuesta { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.fmr .fmr-cor-foxy-propuesta dt { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-cor-foxy-propuesta dd { margin: 0; }
+.fmr .fmr-cor-foxy-propuesta ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-cor-foxy-propuesta li { display: flex; gap: 8px; justify-content: space-between; }
+.fmr .fmr-cor-foxy-nota { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 800; }
+.fmr .fmr-cor-foxy-nota small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }

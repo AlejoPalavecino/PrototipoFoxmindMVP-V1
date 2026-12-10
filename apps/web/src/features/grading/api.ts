@@ -20,6 +20,7 @@ export function createGradingAiReviewApi(transport: GradingTransport, roomId: st
   const path = `/${roomId}/attempts/${attemptId}/grading-ai`;
   return {
     load: signal => transport.call(path, 'GET', undefined, signal),
+    request: (input, signal) => transport.call(path, 'POST', input, signal),
     apply: (jobId, input, signal) => transport.call(`${path}/${jobId}/apply`, 'POST', input, signal),
     discard: (jobId, input, signal) => transport.call(`${path}/${jobId}/discard`, 'POST', input, signal),
   };

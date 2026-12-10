@@ -10,7 +10,9 @@ Cada pedido descuenta del saldo mensual de IA del docente. Sin saldo, el pedido 
 
 Las propuestas automáticas creadas antes del corte se siguen mostrando y se pueden usar o descartar como hasta ahora.
 
-La sugerencia propone nota y devolución. En una actividad «con rúbrica», el pedido congela los criterios de la rúbrica, el proveedor los recibe con su nombre, lo que se espera ver y su peso, y la propuesta (`grading-proposal-v2`) trae un nivel por criterio: Logrado, En proceso o Inicial. Usarla guarda esos niveles en la corrección privada como 10, 6,5 y 3. Si la rúbrica cambió desde el pedido, usarla es un conflicto. Las propuestas anteriores (`grading-proposal-v1`) siguen valiendo sin niveles. Preguntas objetivas conservan cálculo determinista. El docente puede revisar, editar, usar o descartar. Usar requiere confirmación y guarda corrección privada; publicar sigue siendo explícito e independiente. Descartar no modifica la corrección actual y no tiene «Deshacer», porque no hay operación inversa.
+La sugerencia propone nota y devolución. En una actividad «con rúbrica», el pedido congela los criterios de la rúbrica, el proveedor los recibe con su nombre, lo que se espera ver y su peso, y la propuesta (`grading-proposal-v2`) trae un nivel por criterio: Logrado, En proceso o Inicial. Usarla guarda esos niveles en la corrección privada como 10, 6,5 y 3. Si la rúbrica cambió desde el pedido, usarla es un conflicto. Las propuestas anteriores (`grading-proposal-v1`) siguen valiendo sin niveles. Preguntas objetivas conservan cálculo determinista.
+
+En la web (14c), la mesa de corrección muestra la tarjeta «Corregir con Foxy» sólo cuando el servicio está disponible, la actividad lleva nota y la corrección no está publicada. La tarjeta explica que nada se publica y, mientras Foxy corrige, lo avisa y vuelve a consultar sola. Con la propuesta lista muestra la nota, un nivel por criterio y la devolución. «Usar la propuesta» la guarda como corrección privada, que el docente revisa y cambia antes de publicar; si hay cambios sin guardar, pide confirmar el reemplazo. Publicar sigue siendo explícito e independiente. «Descartar» se confirma, no modifica la corrección actual y no tiene «Deshacer», porque no hay operación inversa. Una falla o la falta de saldo se muestran con su motivo y la corrección manual sigue disponible. Ajustes del aula ya no muestra el interruptor y la web deja de enviar `aiGradingEnabled`; la API conserva el campo.
 
 ## Invariantes verificables
 
@@ -23,6 +25,7 @@ La sugerencia propone nota y devolución. En una actividad «con rúbrica», el 
 - Con rúbrica, una propuesta sin un nivel por criterio, con niveles repetidos o con un nivel desconocido se rechaza.
 - Una falla de proveedor/archivo mantiene corrección manual.
 - Aplicar no publica ni notifica resultado al estudiante.
+- La tarjeta no se ofrece sin servicio, en una actividad sin nota ni con la corrección publicada.
 - Publicar usa la corrección guardada por el docente y la operación académica habitual.
 
 [Guía actual](../../docs/engineering/ai/grading-assistance.md), [motor de calificación](../../docs/engineering/grading/README.md), [matriz vigente](../../docs/verification/flows.md), [tablero del corte 14](rediseno-correccion-ia.md). En el ensayo actual no se generó una nueva propuesta IA con un proveedor real; no se hereda aceptación real de documentos retirados.

@@ -35,7 +35,7 @@ test('guardar otros datos del aula no envía una nueva activación de IA mientra
     teacher: 'Docente', timezone: 'UTC', coverKey: 'explore', plans: [], units: [], aiGradingEnabled: true, aiGradingAvailable: false };
   const calls = [];
   const view = hookView(ClassroomSettings, { api: { call: async (...args) => { calls.push(args); return { revision: '3' }; } },
-    id, room: detail, settings: { name:'Aula actualizada', subject:'Materia', division:'A', academicYear:2026, coverKey:'explore', aiGradingEnabled:true },
+    id, room: detail, settings: { name:'Aula actualizada', subject:'Materia', division:'A', academicYear:2026, coverKey:'explore' },
     setSettings() {}, settingsRevision:'2', setSettingsRevision() {}, settingsConflict:false, setSettingsConflict() {}, reloadSettings:async()=>{},
     isCurrentRoom:()=>true, busy:false, load:async()=>{}, action:async work=>work(), setNotice() {}, setConfirm() {} });
   try {

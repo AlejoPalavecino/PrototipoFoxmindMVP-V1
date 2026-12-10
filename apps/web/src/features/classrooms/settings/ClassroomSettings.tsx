@@ -11,7 +11,6 @@ type Settings = {
   subject: string;
   division: string;
   academicYear: number;
-  aiGradingEnabled: boolean;
   coverKey: string;
 };
 type Confirmation = { title: string; text: string; run: () => Promise<void>; scope?: string } | null;
@@ -64,18 +63,14 @@ export function ClassroomSettings({
       division: room.division,
       academicYear: room.academicYear,
       coverKey: room.coverKey,
-      aiGradingEnabled: room.aiGradingEnabled ?? false,
     }),
-    [room.name, room.subject, room.division, room.academicYear, room.aiGradingEnabled, room.coverKey],
+    [room.name, room.subject, room.division, room.academicYear, room.coverKey],
   );
   const [savedSettings, setSavedSettings] = useState(persistedSettings);
   const [saved, setSaved] = useState(false);
   useResetOnChange([id, persistedSettings], () => setSavedSettings(persistedSettings));
   const dirty = (Object.keys(settings) as (keyof Settings)[]).some(key => settings[key] !== savedSettings[key]);
   const covers = coverOptions(room.coverKey);
-  // The service may be unavailable: then it can still be turned off, never on.
-  const aiLocked = room.aiGradingAvailable === false && !settings.aiGradingEnabled;
-  const aiTitle = `classroom-ai-grading-${id}`;
   const boton = claseBoton({ tamano: 'ch' });
   return (
     <div className="fmr-ajustes">
@@ -90,10 +85,9 @@ export function ClassroomSettings({
         onSubmit={event => {
           event.preventDefault();
           void action(async () => {
-            const { aiGradingEnabled, ...classroomSettings } = settings;
+            // AU-1: la corrección con IA es a pedido desde la mesa de corrección; Ajustes ya no la enciende.
             const saved = await api.call<{ revision: string }>(`/${id}/settings`, 'PATCH', {
-              ...classroomSettings,
-              ...(room.aiGradingAvailable === false && aiGradingEnabled ? {} : { aiGradingEnabled }),
+              ...settings,
               revision: settingsRevision,
             });
             if (!isCurrentRoom()) return;
@@ -130,32 +124,6 @@ export function ClassroomSettings({
                 <small>Se define al crear el aula.</small>
               </p>
             </div>
-          </section>
-          <section className="fmr-ajustes-ia" aria-labelledby={aiTitle}>
-            <div>
-              <h3 id={aiTitle}>Corrección asistida</h3>
-              <p>
-                Con cada entrega nueva, Foxy prepara una propuesta privada de corrección. Vos la revisás, la usás o la
-                descartás antes de publicar. Cada propuesta usa tu saldo de IA.
-              </p>
-              {aiLocked ? (
-                <p className="fmr-ajustes-tenue">
-                  La corrección asistida no está disponible en este momento, así que todavía no se puede activar.
-                </p>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              role="switch"
-              className="fmr-interruptor"
-              aria-checked={settings.aiGradingEnabled}
-              aria-labelledby={aiTitle}
-              disabled={aiLocked}
-              onClick={() => setSettings(previous => ({ ...previous, aiGradingEnabled: !previous.aiGradingEnabled }))}
-            >
-              <span aria-hidden="true" />
-              <b>{settings.aiGradingEnabled ? 'Activada' : 'Desactivada'}</b>
-            </button>
           </section>
           <section className="fmr-ajustes-portadas" aria-label="Portada">
             <h3>Portada</h3>

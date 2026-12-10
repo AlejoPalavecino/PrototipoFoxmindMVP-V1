@@ -278,28 +278,3 @@ test('consultar las fuentes de una propuesta conserva lo editado y vuelve a la m
   } finally { view.close(); }
 });
 
-test('cerrar la sugerencia de calificación conserva la edición privada junto con su confirmación', async () => {
-  const { GradingAiReview } = loadTsModule(source + '/grading/ai-review/GradingAiReview.tsx');
-  const writes = [];
-  const view = hookView(GradingAiReview, gradingFixtureProps('GradingAiReview', {
-    roomId: room.id, attemptId: 'attempt', revision: '1', dirty: true, onApplied: async () => {},
-    api: { call: async (path, method, payload) => {
-      if (method === 'POST') { writes.push({ path, payload }); return {}; }
-      return { id: 'job', state: 'READY', snapshotHash: 'hash', proposal: { overallGrade: '8', overallFeedback: 'Sugerencia', questions: [], warnings: [] } };
-    } },
-  }));
-  try {
-    await view.flush();
-    click(view, 'Revisar sugerencia'); await view.flush();
-    select(view, node => node.type === 'textarea').props.onChange({ target: { value: 'Texto editado' } });
-    await view.flush();
-    component(view, 'Dialog').props.onClose(); await view.flush();
-    assert.equal(component(view, 'Dialog'), undefined);
-    click(view, 'Revisar sugerencia'); await view.flush();
-    assert.equal(select(view, node => node.type === 'textarea').props.value, 'Texto editado');
-    click(view, 'Usar sugerencia'); await view.flush();
-    assert.deepEqual(writes, []);
-    click(view, 'Confirmar aplicación'); await view.flush();
-    assert.equal(writes[0].payload.proposal.overallFeedback, 'Texto editado');
-  } finally { view.close(); }
-});

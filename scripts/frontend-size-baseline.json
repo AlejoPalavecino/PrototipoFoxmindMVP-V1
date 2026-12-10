@@ -169,14 +169,11 @@
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
       "fileLines": 935
     },
-    "apps/web/src/features/grading/ai-review/GradingAiReview.tsx": {
-      "lineLength": 372
-    },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336
     },
     "apps/web/src/features/grading/editing/GradingEditor.tsx": {
-      "lineLength": 248
+      "lineLength": 235
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
       "fileLines": 686

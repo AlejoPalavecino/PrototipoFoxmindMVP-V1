@@ -35,7 +35,7 @@ export const gradingAiPairs = [
   ['apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts', 'tests/grading-ai-attachment-reader.test.mjs'],
   ['apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.ts', 'tests/grading-ai-durable-reader.test.mjs'],
   ['apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.ts', 'tests/grading-ai-instruction-reader.test.mjs'],
-  ['apps/web/src/features/grading/ai-review/GradingAiReview.tsx', 'tests/grading-ai-review-ui.test.mjs'],
+  ['apps/web/src/features/grading/ai-review/CorregirConFoxy.tsx', 'tests/rediseno-correccion-ia-web.test.mjs'],
 ];
 
 export function gradingAiRequirements(cwd) {

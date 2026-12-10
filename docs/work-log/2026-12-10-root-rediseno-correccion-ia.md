@@ -86,3 +86,48 @@
   - Pruebas de corrección con IA sobre PostgreSQL propio, con `foreign-key-indexes`, `row-types` y `partial-unique-indexes`: en verde.
   - Suite rápida: 3621/0. CI `pure`: 1188/0. CI `transport`: 153/0.
 - **Límites:** no se probó con un proveedor real. La web todavía no muestra los niveles propuestos; llegan con la tarjeta de la 14c. La migración llega al entorno local sólo con `local:up`.
+
+## 14c · «Corregir con Foxy» en la mesa de corrección
+
+- **Rama:** `claude/rediseno-correccion-ia-tarjeta`, pull request contra `claude/rediseno-correccion-ia-criterios` (#142).
+- **Tarjeta:** `CorregirConFoxy` y su gancho `useCorregirConFoxy` reemplazan a `GradingAiReview` y `useGradingAiReview`, que se retiraron (también de `features/grading/index.ts`). La tarjeta sigue la maqueta (`co-foxy`):
+  - sin propuesta explica que Foxy lee la entrega, la compara con la consigna y la rúbrica y propone, y que no se publica nada; abajo dice «o corregí a mano acá abajo»;
+  - mientras el trabajo está en cola o en curso, avisa «Foxy está corrigiendo la entrega de …» y vuelve a consultar cada 4 segundos, con «Actualizar»;
+  - con la propuesta lista muestra la nota, un nivel por criterio (con el nombre del criterio) y la devolución, con «Usar la propuesta» y «Descartar». Pasa a verde, como en la maqueta;
+  - una falla dice su motivo: saldo, límites diarios, tiempo, extensión o una falla genérica, y deja pedir otra.
+- **Decisiones de diseño dentro de lo autorizado:**
+  - la propuesta ya no se edita en un diálogo. «Usar la propuesta» la guarda como corrección privada y el docente la cambia en el editor antes de publicar, que es el «Vos aprobás» de la maqueta;
+  - sin cambios locales, usarla no pide confirmación, porque no publica y se puede cambiar. Con cambios sin guardar, pide confirmar el reemplazo;
+  - «Descartar» siempre se confirma, porque no tiene «Deshacer»;
+  - mientras hay una propuesta lista no se ofrece «Pedir otra» (una a la vez, AT-16). Se puede pedir otra después de usarla, descartarla o si falló.
+- **Cuándo se ve:** el editor recibe `aiAvailable`, que `AttemptHistory` calcula con `room.aiGradingAvailable` para el docente. La tarjeta se oculta sin servicio, en una actividad sin nota y con la corrección publicada.
+- **Operaciones:** `GradingAiReviewOperations` suma `request({requestId, revision})`, con `POST …/grading-ai`. Cada acción conserva su `requestId` si la red falla, para que el reintento no cree un segundo pedido.
+- **Interruptor (REQ-006):** Ajustes del aula ya no muestra «Corrección asistida». `aiGradingEnabled` sale del estado de Ajustes, del guardado y de la lista del proxy. Se borraron las reglas `.fmr-ajustes-ia` y `.fmr-interruptor`, que sólo usaba ese interruptor.
+- **Divergencia del tablero:** REQ-006 decía que el proxy «deja de reenviar» `aiGradingEnabled`. Por F2 de la auditoría el proxy reenvía el cuerpo intacto y la lista de campos de la regla no filtra nada: sólo se usa el método. La API sigue aceptando y validando el campo, que no se toca (AU-1). Se corrigió la redacción de REQ-006: la web deja de enviarlo y la regla deja de nombrarlo.
+- **Estilos:** la primera captura mostró la imagen de Foxy encima del texto y la propuesta con un fondo celeste ajeno. Había dos choques:
+  - `.p8-grading header` aplica `flex-wrap: wrap`, que se anuló en la cabecera de la tarjeta;
+  - `.fmr-foxy-propuesta` ya existía en la creación de actividades. Las clases de la tarjeta pasaron a `fmr-cor-foxy*`. Se encontró con el inspector de estilos del navegador sobre el CSS compilado.
+- **Entorno de integración:** `withP4IntegrationRuntime` y `withJourney` aceptan `gradingProvider`, un proveedor de corrección sintético que enciende sólo el servicio de corrección, con variables de IA sintéticas y sin red ni gasto. Las demás capacidades de IA quedan apagadas por la sustitución. El proveedor se conserva al reiniciar la API. `readIntegrationOptions` lo exige con aulas y con sus dos métodos.
+- **Pruebas:**
+  - `tests/grading-ai-review-ui.test.mjs` pasó a `tests/rediseno-correccion-ia-web.test.mjs`, reescrita con 14 casos: pedir, reintento con el mismo `requestId`, «Actualizar», niveles, usar y descartar, confirmación con cambios locales, propuesta v1, motivos de falla, y cuándo se oculta en el editor. Se actualizaron sus pares en `issue2-ci.yml`, `ci-local.mjs` y `issue2-ci-workflow`.
+  - `tests/rediseno-correccion-ia-browser.test.mjs` es nueva y corre en la aplicación real con cuentas sintéticas. Comprueba que:
+    - entregar no encola nada;
+    - el docente pide la corrección y el proveedor recibe la rúbrica congelada;
+    - la tarjeta muestra 8,60, «Planteo · Logrado» y «Resolución · En proceso»;
+    - usarla guarda 10 y 6,5 sin publicar, y el estudiante sigue viendo `pending`;
+    - la rúbrica del editor queda marcada y se puede volver a pedir;
+    - no hay desborde a 390 ni a 768 px;
+    - Ajustes ya no tiene interruptor.
+  - Se reescribieron para el retiro del interruptor `grading-ai-ui`, `expedition-settings`, `classroom-people-wall-exact` y `grading-ai-availability`; los datos de Ajustes de `classroom-sections-redesign`, `classroom-content-workspace` y `rediseno-aulas-ajustes` ya no llevan la clave.
+  - Se quitó de `product-parity-activity-ui` la prueba del diálogo de edición, que ya no existe.
+  - `p9-runtime-controls` suma el caso del proveedor sintético.
+  - La línea base de tamaño pierde `GradingAiReview.tsx` y baja el largo de línea de `GradingEditor.tsx` (248 a 235).
+  - `ci-local.test.mjs` leía sólo los pares `tests/grading-ai-*` del flujo de CI; ahora también acepta `tests/rediseno-correccion-ia-*`.
+- **Verificación (local, 2026-12-10):**
+  - `tsc` de la API y de la web, eslint, `lint:boundaries` y `docs:check`: en verde.
+  - `tests/rediseno-correccion-ia-browser.test.mjs` sobre la aplicación compilada, con servicios propios: en verde. Las capturas a 1280, 768 y 390 px se revisaron.
+  - Suite rápida: 3626/0. CI `pure`: 1186/0; son 2 casos menos que en la 14b porque se retiraron las pruebas del diálogo de edición. CI `transport`: 153/0.
+- **Límites:**
+  - no se probó con un proveedor real;
+  - el trabajador de la corrección revisa la cola cada 30 segundos cuando está ocioso, así que una propuesta puede tardar eso más lo que tarde el proveedor. Era igual con la corrección automática y no se cambió en este corte.
+  - Ningún cambio de contrato ni migración en esta parte.

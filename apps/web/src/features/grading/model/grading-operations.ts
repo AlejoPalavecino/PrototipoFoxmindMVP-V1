@@ -11,12 +11,14 @@ export interface GradingPublicationOperations {
   publish(revision: string, signal?: AbortSignal): Promise<GradingData>;
 }
 export interface GradingAiJob {
-  id: string; state: string; snapshotHash: string | null; proposal: GradingAiProposal | null; error?: string | null;
+  id: string | null; state: string; snapshotHash: string | null; proposal: GradingAiProposal | null; error?: string | null;
 }
 export interface GradingAiDecision { requestId: string; revision: string }
 export interface GradingAiApplication extends GradingAiDecision { snapshotHash: string; proposal: GradingAiProposal }
+/** «Corregir con Foxy» (AU-1, AT-16): pedir, consultar, usar o descartar la propuesta de una entrega. */
 export interface GradingAiReviewOperations {
   load(signal?: AbortSignal): Promise<GradingAiJob | null>;
+  request(input: GradingAiDecision, signal?: AbortSignal): Promise<GradingAiJob>;
   apply(jobId: string, input: GradingAiApplication, signal?: AbortSignal): Promise<unknown>;
   discard(jobId: string, input: GradingAiDecision, signal?: AbortSignal): Promise<unknown>;
 }
