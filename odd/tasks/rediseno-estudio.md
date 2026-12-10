@@ -29,14 +29,14 @@ Las partes se detallan al abrirlas.
 ## Tasks
 
 ### TASK-001 — Resumen de carpeta con `progressShared`
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-001
 - **Verification:** tests/rediseno-estudio-compartida.test.mjs
 - **Acceptance:** Parte 11a. Contrato: el resumen de cada carpeta del listado suma `progressShared: boolean`, leído del permiso de compartir vigente. Sólo suma un campo. El módulo de compartir expone `sharedFolderIds` con la misma regla del permiso que ve el docente (`visibleShares`); el listado lo consulta una vez para toda la colección. La web lo declara opcional: una respuesta anterior sin el campo se lee como no compartida.
 - **Scope:** ["apps/api/src/modules/study/sharing/application/service.ts", "apps/api/src/modules/study/sharing/infrastructure/repository.ts", "apps/api/src/modules/study/application/ports.ts", "apps/api/src/bootstrap/study-composition.ts", "apps/api/src/modules/study/folders/application/service.ts", "apps/api/src/modules/study/domain/state.ts", "apps/web/src/features/study/model/study-contracts.ts", "tests/rediseno-estudio-compartida.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; tests/sql-prepare-database.test.mjs", "result": "fast 3701/0; PREPARE 3/3", "candidate": "sha256:811d18eadf05663a56a62828e731c0630ab1e651f08b662f951184c99a47f9f8"}
 - **Blocker:** none
 
 ### TASK-002 — Aulas del listado con materia, portada y temas

@@ -45,3 +45,10 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `GET /study-folders` agrega `progressShared` a cada carpeta, con una sola consulta para toda la colección; sin carpetas no consulta.
 - La web declara el campo opcional: una respuesta anterior sin él se lee como «Sólo vos».
 - La consulta nueva es SQL fijo: la prueba de `PREPARE` contra la base migrada la cubre.
+
+### Resultados
+
+- `tests/rediseno-estudio-compartida.test.mjs` (4), con `study-progress-sharing` y `study-collection-progress`: 11 pasan.
+- `tests/sql-prepare-database.test.mjs` contra la base migrada: 3 pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 61f6a76: 3701 pasan, 0 fallan.
+- Web `tsc --noEmit` sin errores; API sin errores nuevos (31, los del cliente Prisma no generado).
