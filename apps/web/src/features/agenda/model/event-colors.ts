@@ -5,7 +5,7 @@ export interface EventColorOption {
   value: EventColorChoice; label: string;
 }
 const labels: Record<EventColor, string> = {
-  BLUE: 'Azul', GREEN: 'Verde', YELLOW: 'Dorado', ORANGE: 'Naranja', PINK: 'Rosa', PURPLE: 'Violeta', GRAPHITE: 'Pizarra',
+  BLUE: 'Azul', GREEN: 'Verde', YELLOW: 'Dorado', ORANGE: 'Naranja', RED: 'Rojo', PINK: 'Rosa', PURPLE: 'Violeta', GRAPHITE: 'Pizarra',
 };
 export const eventColorOptions: readonly EventColorOption[] = [
   { value: 'AUTO', label: 'Automático' },

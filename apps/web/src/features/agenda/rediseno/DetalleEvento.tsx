@@ -8,6 +8,7 @@ import { reminderLabels } from '../model/event-reminders.ts';
 import { studyReviewHref } from '../../../shared/study-review-link.ts';
 import { eventOccurrence, horario } from './evento.ts';
 import { tipoEvento, tonoEvento } from './modelo.ts';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Alcance = 'single' | 'series';
 type Accion = 'edit' | 'remove';
@@ -28,7 +29,7 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
   const [error, setError] = useState('');
   const bloqueado = useRef(false), ultima = useRef<Accion | null>(null);
   const editar = useRef<HTMLButtonElement>(null), eliminar = useRef<HTMLButtonElement>(null), conservar = useRef<HTMLButtonElement>(null);
-  const grupo = useId();
+  const grupo = useId(), colores = useColoresTipo();
   const serie = event.repeat.kind !== 'NONE';
   const valor = eventOccurrence(event, occurrenceDate);
 
@@ -67,7 +68,7 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
     <p className="fmr-ag-aviso" data-tipo="error" role="alert">Este evento ya no está disponible.</p>
   </Dialogo>;
 
-  const cuando = horario(valor.schedule), tono = tonoEvento({ ...valor, reviewSession: event.reviewSession });
+  const cuando = horario(valor.schedule), tono = tonoEvento({ ...valor, reviewSession: event.reviewSession }, colores);
   const aviso = reminderLabels.find(opcion => opcion.value === valor.reminder?.minutes)?.label;
   const repeticion = event.repeat.kind === 'NONE' ? null : `${REPETICION[event.repeat.kind]}, hasta el ${dayLabel(event.repeat.untilDate)}`;
   const resumen = <div className={`fmr-ag-resumen fmr-ag-${tono}`}>

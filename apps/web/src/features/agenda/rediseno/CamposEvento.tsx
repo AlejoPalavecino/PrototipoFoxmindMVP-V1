@@ -9,6 +9,7 @@ import { repeatPreview } from '../event-editor/event-summary.ts';
 import type { DraftField, DraftIssue, EventDraft } from '../event-editor/event-draft-types.ts';
 import { nombreZona } from './evento.ts';
 import { tonoCategoria, tonoColor } from './modelo.ts';
+import type { ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Props = { draft: EventDraft; onChange: (draft: EventDraft) => void; issues: readonly DraftIssue[] };
 const nombreDia = (fecha: string) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', weekday: 'long' }).format(new Date(`${fecha}T12:00:00Z`));
@@ -39,7 +40,8 @@ export function opcionesRepeticion(startDate: string) {
  * día completo, eventos de varios días, aviso de la lista fija, repetición con final obligatorio y máximo 53, y la elección
  * de la hora repetida cuando cambia el horario. Con `unaFecha`, se edita una sola fecha de la serie y no hay repetición.
  */
-export function CamposEvento({ draft, onChange, issues, unaFecha }: Props & { unaFecha?: boolean }) {
+/** `coloresTipo` son los de «Cambiar colores» (12c): «Automático» muestra el color elegido para el tipo. */
+export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }: Props & { unaFecha?: boolean; coloresTipo?: ColoresTipo }) {
   const elegido = draft.color === 'AUTO' ? null : draft.color;
   const colores: EventColor[] = EVENT_COLORS.filter(color => color !== 'YELLOW' || draft.color === 'YELLOW');
   const vista = repeatPreview(draft);
@@ -62,7 +64,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha }: Props & { un
       <fieldset className="fmr-ag-colores">
         <legend>Color</legend>
         <div>
-          <label className={`fmr-ag-color fmr-ag-${tonoCategoria(draft.category)}`} title={`Automático: el de «${categoryLabels[draft.category]}»`}>
+          <label className={`fmr-ag-color fmr-ag-${tonoCategoria(draft.category, coloresTipo)}`} title={`Automático: el de «${categoryLabels[draft.category]}»`}>
             <input type="radio" name="color" value="AUTO" aria-label="Automático" checked={draft.color === 'AUTO'}
               onChange={() => onChange({ ...draft, color: 'AUTO' })} {...aria(issues, 'color')} /><i aria-hidden="true">A</i>
           </label>

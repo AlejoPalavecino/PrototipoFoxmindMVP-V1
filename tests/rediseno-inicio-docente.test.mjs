@@ -318,6 +318,22 @@ test('hoy: los siete tipos de la agenda (12b) con su nombre y su color; un repas
   for (const [, , color] of tipos) assert.match(hoja, new RegExp(`\\.fmr \\.fmr-inicio-ev-${color} \\{ --fmr-ev:`), color);
 });
 
+test('hoy: los colores elegidos en «Cambiar colores» de Agenda también valen en Inicio (12c)', async () => {
+  const { InicioHoy } = piezas();
+  const antes = globalThis.window;
+  globalThis.window = Object.assign(new EventTarget(), { localStorage: { getItem: () => '{"CLASS":"RED","DEADLINE":"GRAPHITE"}', setItem() {}, removeItem() {} } });
+  const clase = ocurrencia('clase', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z');
+  const items = [{ ...clase, event: { ...clase.event, color: undefined } },
+    ocurrencia('propio', '2026-12-04T13:00:00.000Z', '2026-12-04T14:00:00.000Z', { event: { ...clase.event, id: 'propio', title: 'Evento propio', color: 'RED' } })];
+  const v = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient: { list: async () => ({ items, nextCursor: null }) },
+    onAction() {}, onAgenda() {}, onUnauthorized() {} });
+  try {
+    const salida = html(v.tree);
+    assert.match(salida, /fmr-inicio-ev-red"[^>]*aria-label="Ver evento Evento clase"/, 'Clase sin color propio toma el color elegido');
+    assert.match(salida, /fmr-inicio-ev-red"[^>]*aria-label="Ver evento Evento propio"/, 'el rojo también se guarda como color propio');
+  } finally { v.close(); if (antes === undefined) delete globalThis.window; else globalThis.window = antes; }
+});
+
 test('hoy: día vacío, error con reintento y sesión vencida', async () => {
   const { InicioHoy } = piezas();
   const vacio = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient: { list: async () => ({ items: [], nextCursor: null }) }, onAction() {}, onAgenda() {}, onUnauthorized() {} });

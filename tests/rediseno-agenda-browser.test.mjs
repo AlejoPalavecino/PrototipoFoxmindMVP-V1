@@ -1,7 +1,8 @@
-// Corte 12, partes 12a.1, 12a.2 y 12b: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
+// Corte 12, partes 12a.1, 12a.2, 12b y 12c: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
 // 390, 768 y 1280 px sin desborde horizontal para ambos roles; y el día completo, el detalle, el editor y la
 // confirmación de eliminar a 390 px. Con la 12b, la API y la base migrada aceptan los tipos nuevos, la leyenda los nombra
-// y un evento nuevo nace como Reunión (docente) o Estudio (estudiante). Las capturas quedan en la carpeta de evidencia del recorrido.
+// y un evento nuevo nace como Reunión (docente) o Estudio (estudiante). Con la 12c, el rojo se guarda como color propio y
+// «Cambiar colores» pinta la leyenda con lo elegido, que sobrevive a recargar. Las capturas quedan en la carpeta de evidencia del recorrido.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -87,6 +88,30 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       await nuevo.getByRole('button', { name: 'Crear evento', exact: true }).click();
       await page.locator('.fmr-ag-aviso[data-tipo="ok"]', { hasText: 'Evento creado.' }).waitFor();
       await page.screenshot({ path: join(scratch, `agenda-${rol}-creado-390.png`) });
+
+      // 12c: la API real y la base migrada aceptan el rojo; «Tipos y colores» guarda en el navegador.
+      const valido = await request(page, 'PUT', `/agenda/events/${randomUUID()}`, { title: 'Recuperatorio', description: '', category: 'OTHER', color: 'RED',
+        schedule: { kind: 'TIMED', timeZone: 'UTC', startLocal: `${hoy}T20:00`, endLocal: `${hoy}T21:00` }, repeat: { kind: 'NONE' } });
+      assert.equal(valido.status, 201, `${rol}: el rojo como color propio`);
+      const punto = nombre => page.locator('.fmr-ag-leyenda li', { hasText: nombre }).locator('i');
+      assert.match(await punto('Reunión').getAttribute('class'), /fmr-ag-violeta/);
+      await page.getByRole('button', { name: 'Cambiar colores', exact: true }).click();
+      const colores = await entra('Tipos y colores', 'colores');
+      await colores.getByRole('group', { name: /^Reunión/ }).getByRole('radio', { name: 'Rojo', exact: true }).check();
+      await colores.getByRole('group', { name: /^Reunión/ }).getByText('Color cambiado', { exact: true }).waitFor();
+      await colores.getByRole('button', { name: 'Listo', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Tipos y colores', exact: true }).waitFor({ state: 'detached' });
+      assert.match(await punto('Reunión').getAttribute('class'), /fmr-ag-rojo/);
+      await page.reload();
+      await page.locator('.fmr-ag-leyenda li', { hasText: 'Cierre de actividad' }).waitFor();
+      // Lo guardado se lee después del primer dibujo, que usa los originales como el servidor.
+      await page.waitForFunction(() => [...document.querySelectorAll('.fmr-ag-leyenda li')].find(li => li.textContent.trim() === 'Reunión')
+        ?.querySelector('i')?.className.includes('fmr-ag-rojo'));
+      await page.getByRole('button', { name: 'Cambiar colores', exact: true }).click();
+      const otra = page.getByRole('dialog', { name: 'Tipos y colores', exact: true });
+      await otra.getByRole('button', { name: 'Volver a los colores originales', exact: true }).click();
+      await otra.getByRole('button', { name: 'Listo', exact: true }).click();
+      assert.match(await punto('Reunión').getAttribute('class'), /fmr-ag-violeta/);
     }
   });
 });

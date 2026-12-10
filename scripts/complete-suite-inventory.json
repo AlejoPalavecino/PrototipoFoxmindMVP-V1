@@ -385,6 +385,7 @@
     "tests/rediseno-actividades-isla.test.mjs",
     "tests/rediseno-agenda-presentacion.test.mjs",
     "tests/rediseno-agenda-evento.test.mjs",
+    "tests/rediseno-agenda-colores.test.mjs",
     "tests/rediseno-aulas-coleccion.test.mjs",
     "tests/rediseno-aulas-coleccion-reglas.test.mjs",
     "tests/rediseno-aulas-cabecera.test.mjs",

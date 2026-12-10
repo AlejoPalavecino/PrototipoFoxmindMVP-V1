@@ -8,6 +8,7 @@ import { draftSummary } from '../event-editor/event-summary.ts';
 import { eventColorLabel } from '../model/event-colors.ts';
 import type { DraftIssue, EventEditorOutcome } from '../event-editor/event-draft-types.ts';
 import { CamposEvento } from './CamposEvento.tsx';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Alcance = 'single' | 'series';
 type Descarte = 'close' | Alcance;
@@ -30,7 +31,7 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
   const editor = useEventEditor(api, event, day, zone, onSaved, unaFecha, tipoNuevo);
   const [descarte, setDescarte] = useState<Descarte | null>(null);
   const formulario = useRef<HTMLFormElement>(null), seguir = useRef<HTMLButtonElement>(null), volverA = useRef<HTMLElement | null>(null);
-  const formId = useId();
+  const formId = useId(), coloresTipo = useColoresTipo();
 
   useFocoEnFalla(formulario, editor.issues, editor.busy);
   useEffect(() => {
@@ -79,7 +80,7 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
         {editor.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{editor.error}</p> : null}
         {editor.conflict ? <Boton onClick={() => void editor.review()}>Revisar versión guardada y conservar mis cambios</Boton> : null}
         {editor.stored ? <VersionGuardada event={editor.stored} zone={zone} /> : null}
-        <CamposEvento draft={editor.draft} onChange={editor.setDraft} issues={editor.issues} unaFecha={!!unaFecha} />
+        <CamposEvento draft={editor.draft} onChange={editor.setDraft} issues={editor.issues} unaFecha={!!unaFecha} coloresTipo={coloresTipo} />
       </fieldset>
     </form>
     {descarte ? <>

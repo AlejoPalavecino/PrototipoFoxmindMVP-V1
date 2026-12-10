@@ -84,6 +84,42 @@ test('mes: cabecera por rol, pestañas, leyenda, laterales y hasta dos eventos p
   } finally { m.close(); }
 });
 
+test('«Cambiar colores» abre «Tipos y colores»; lo elegido pinta la leyenda y el calendario (12c)', async () => {
+  const m = montar();
+  const datos = new Map();
+  globalThis.window.localStorage = { getItem: clave => datos.get(clave) ?? null, setItem: (clave, valor) => datos.set(clave, valor), removeItem: clave => datos.delete(clave) };
+  try {
+    await m.view.flush();
+    const leyenda = () => [...m.html().matchAll(/<li><i class="fmr-ag-pt fmr-ag-([a-z]+)" aria-hidden="true"><\/i>([^<]+)<\/li>/g)].map(x => `${x[2]}:${x[1]}`);
+    assert.ok(leyenda().includes('Clase:azul'));
+    const boton = descendants(m.view.tree, node => node.type?.name === 'Boton' && [].concat(node.props.children).includes('Cambiar colores'))[0];
+    assert.equal(boton.props.tamano, 'ch');
+    boton.props.onClick();
+    await m.view.flush();
+    const dialogo = m.pieza('ColoresAgenda');
+    assert.ok(dialogo, 'abre «Tipos y colores»');
+    // El diálogo es del mismo módulo que la pantalla: se dibuja aparte y comparte el almacén de colores.
+    const capa = hookView(dialogo.type, dialogo.props);
+    await capa.flush();
+    descendants(capa.tree, node => node.type === 'input' && node.props.name === 'ag-color-CLASS' && node.props.value === 'RED')[0].props.onChange();
+    capa.close();
+    await m.view.flush();
+    assert.equal(datos.get('foxmind.agenda.coloresPorTipo'), '{"CLASS":"RED"}');
+    assert.ok(leyenda().includes('Clase:rojo'), 'la leyenda sigue el color elegido');
+    // El HTML estático usa la foto del servidor (los originales); el mes se dibuja con el arnés para leer lo guardado.
+    const mes = m.pieza('MesAgenda'), calendario = hookView(mes.type, mes.props);
+    try {
+      await calendario.flush();
+      const celda = renderToStaticMarkup(descendants(calendario.tree, node => node.type === 'button' && node.props['data-dia'] === '2026-12-14')[0]);
+      assert.match(celda, /fmr-ag-ev fmr-ag-rojo" aria-hidden="true">Reunión de área/, 'un evento de Clase sin color propio cambia');
+      assert.match(celda, /fmr-ag-ev fmr-ag-verde" aria-hidden="true">Caminata/, 'los demás tipos conservan el suyo');
+    } finally { calendario.close(); }
+    m.pieza('ColoresAgenda').props.onClose();
+    await m.view.flush();
+    assert.equal(m.pieza('ColoresAgenda'), undefined);
+  } finally { m.close(); }
+});
+
 test('el docente lee su propio subtítulo y ningún rol ve «Repaso» en la leyenda', async () => {
   const m = montar({ role: 'teacher' });
   try {

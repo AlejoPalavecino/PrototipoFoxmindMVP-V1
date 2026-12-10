@@ -176,3 +176,13 @@
   .fmr .fmr-ag-item { grid-template-columns: 58px minmax(0, 1fr); }
   .fmr .fmr-ag-item > .fmr-btn { grid-column: 2; justify-self: start; }
 }
+
+/* 12c: «Cambiar colores» al pie de la leyenda y el diálogo «Tipos y colores». */
+.fmr .fmr-ag-pie-leyenda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
+.fmr .fmr-ag-pie-leyenda .fmr-ag-leyenda { margin: 0; }
+.fmr .fmr-dialogo:has(.fmr-ag-tipos) footer { flex-wrap: wrap; }
+.fmr .fmr-ag-tipos { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-ag-tipo legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.fmr .fmr-ag-tipo legend small { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-ag-tipo > div { gap: 6px; }
+.fmr .fmr-ag-tipo .fmr-ag-color { width: 30px; height: 30px; }

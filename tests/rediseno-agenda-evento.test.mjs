@@ -329,6 +329,18 @@ test('los campos: fecha, horas, todo el día, repetición con su final y su tope
   assert.doesNotMatch(unaFecha, /name="repeat"|name="until"/);
 });
 
+test('el editor muestra en «Automático» el color elegido para el tipo en «Cambiar colores» (12c)', async () => {
+  const antes = globalThis.window;
+  globalThis.window = Object.assign(new EventTarget(), { localStorage: { getItem: () => '{"MEETING":"GREEN"}', setItem() {}, removeItem() {} } });
+  const view = hookView(EditorEvento, { api: {}, day, zone, tipoNuevo: 'MEETING', onClose() {}, onSaved() {} });
+  try {
+    await view.flush();
+    assert.equal(campos(view).props.coloresTipo.MEETING, 'GREEN');
+    const html = renderToStaticMarkup(createElement(CamposEvento, campos(view).props));
+    assert.match(html, /<label class="fmr-ag-color fmr-ag-verde" title="Automático: el de «Reunión»">/);
+  } finally { view.close(); if (antes === undefined) delete globalThis.window; else globalThis.window = antes; }
+});
+
 test('colores: «Automático» muestra el del tipo, el dorado guardado se conserva y un color inválido avisa sin romper', () => {
   const base = agenda.eventDraft(undefined, day, zone);
   const radios = tree => descendants(tree, node => node.type === 'input' && node.props.type === 'radio' && node.props.name === 'color');
@@ -340,8 +352,8 @@ test('colores: «Automático» muestra el del tipo, el dorado guardado se conser
   }
   const cambios = [];
   const elegido = CamposEvento({ draft: { ...base, color: 'BLUE' }, issues: [], onChange: valor => cambios.push(valor) });
-  assert.deepEqual(radios(elegido).map(node => node.props.value), ['AUTO', 'BLUE', 'GREEN', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE']);
-  assert.deepEqual(radios(elegido).map(node => node.props['aria-label']), ['Automático', 'Azul', 'Verde', 'Naranja', 'Rosa', 'Violeta', 'Pizarra']);
+  assert.deepEqual(radios(elegido).map(node => node.props.value), ['AUTO', 'BLUE', 'GREEN', 'ORANGE', 'RED', 'PINK', 'PURPLE', 'GRAPHITE']);
+  assert.deepEqual(radios(elegido).map(node => node.props['aria-label']), ['Automático', 'Azul', 'Verde', 'Naranja', 'Rojo', 'Rosa', 'Violeta', 'Pizarra']);
   assert.deepEqual(radios(elegido).filter(node => node.props.checked).map(node => node.props.value), ['BLUE']);
   radios(elegido).find(node => node.props.value === 'GRAPHITE').props.onChange();
   assert.equal(cambios[0].color, 'GRAPHITE');
@@ -349,7 +361,7 @@ test('colores: «Automático» muestra el del tipo, el dorado guardado se conser
   assert.match(html, /Color propio de este evento\./);
   assert.match(html, /Usar el de «Clase»/);
   const dorado = CamposEvento({ draft: { ...base, color: 'YELLOW' }, issues: [], onChange() {} });
-  assert.equal(radios(dorado).length, 8);
+  assert.equal(radios(dorado).length, 9);
   assert.deepEqual(radios(dorado).filter(node => node.props.checked).map(node => node.props.value), ['YELLOW']);
   const invalido = { ...base, title: 'Plan válido', color: '#bad' }, resultado = agenda.validateDraft(invalido);
   assert.equal(resultado.ok, false);
@@ -359,7 +371,7 @@ test('colores: «Automático» muestra el del tipo, el dorado guardado se conser
   assert.ok(renderToStaticMarkup(tree).includes(falla.message));
   assert.ok(radios(tree).every(node => node.props['aria-invalid'] && node.props['aria-describedby'] === 'agenda-error-color'));
   assert.equal(invalido.color, '#bad');
-  assert.deepEqual(agenda.eventColorOptions.map(opcion => opcion.label), ['Automático', 'Azul', 'Verde', 'Dorado', 'Naranja', 'Rosa', 'Violeta', 'Pizarra']);
+  assert.deepEqual(agenda.eventColorOptions.map(opcion => opcion.label), ['Automático', 'Azul', 'Verde', 'Dorado', 'Naranja', 'Rojo', 'Rosa', 'Violeta', 'Pizarra']);
 });
 
 // La agenda entera, con la API inyectada.

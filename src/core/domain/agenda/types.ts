@@ -2,7 +2,8 @@ import { CodedError } from '../shared/coded-error.ts';
 /** AG-1: siete tipos. `ACTIVITY` conserva su valor y se presenta como «Tarea». */
 export const EVENT_KINDS = ['CLASS', 'MEETING', 'ACTIVITY', 'EVALUATION', 'STUDY', 'REMINDER', 'OTHER'] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
-export const EVENT_COLORS = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE'] as const;
+/** AG-2: el rojo (`RED`) se suma en la parte 12c. */
+export const EVENT_COLORS = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'RED', 'PINK', 'PURPLE', 'GRAPHITE'] as const;
 export type EventColor = (typeof EVENT_COLORS)[number];
 export type AgendaTarget = { classroomId: string; activityId: string | null };
 export type EventSchedule =

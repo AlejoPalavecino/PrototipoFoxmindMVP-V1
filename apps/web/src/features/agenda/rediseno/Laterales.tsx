@@ -3,6 +3,7 @@ import { Boton, EstadoCarga, EstadoError } from '../../../../../shared-ui/redise
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { dateAt, onDay, type AgendaItem } from '../model/calendar.ts';
 import { claveItem, fechaLarga, mesCorto, ordenar, rango, tipoItem, tonoItem } from './modelo.ts';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 export const PROXIMOS = 4;
 const titulo = (item: AgendaItem) => item.kind === 'PRIVATE_EVENT' ? item.event.title : item.title;
@@ -19,6 +20,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
   hoy: string; zone: string; items: AgendaItem[]; cargando: boolean; error: boolean; ocupado: boolean;
   onReintentar: () => void; onDia: (day: string) => void; onItem: (item: AgendaItem) => void;
 }) {
+  const colores = useColoresTipo();
   const deHoy = ordenar(items.filter(item => onDay(item, hoy, zone)));
   const proximos = ordenar(items.filter(item => inicioEn(item, zone) > hoy))
     .sort((a, b) => inicioEn(a, zone).localeCompare(inicioEn(b, zone))).slice(0, PROXIMOS);
@@ -31,7 +33,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
       {estado(() => deHoy.length ? <ul className="fmr-ag-renglones">{deHoy.map(item => <li key={claveItem(item)}>
         <button type="button" className="fmr-ag-renglon" disabled={ocupado} onClick={() => onItem(item)}>
           <span className="fmr-ag-renglon-hora">{rango(item)}</span>
-          <span className="fmr-ag-crece"><strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item)}`} aria-hidden="true" />{titulo(item)}</strong><small>{tipoItem(item)}</small></span>
+          <span className="fmr-ag-crece"><strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true" />{titulo(item)}</strong><small>{tipoItem(item)}</small></span>
         </button>
       </li>)}</ul> : <p className="fmr-ag-nota">No tenés nada agendado para hoy.</p>)}
       <Boton tamano="ch" className="fmr-ag-ver-dia" onClick={() => onDia(hoy)}><FoxmindIcon name="eye" />Ver el día completo</Boton>
@@ -44,7 +46,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
           <button type="button" className="fmr-ag-renglon" aria-label={`${titulo(item)}, ${fechaLarga(dia)}, ${rango(item)}. Ver el día`} onClick={() => onDia(dia)}>
             <b className="fmr-ag-fecha" aria-hidden="true">{Number(dia.slice(8))}<small>{mesCorto(dia)}</small></b>
             <span className="fmr-ag-crece">
-              <strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item)}`} aria-hidden="true" />{titulo(item)}</strong>
+              <strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true" />{titulo(item)}</strong>
               <small>{rango(item)} · {tipoItem(item)}</small>
             </span>
           </button>

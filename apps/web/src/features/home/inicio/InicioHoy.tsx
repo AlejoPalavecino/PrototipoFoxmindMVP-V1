@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { EventKind } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventColor, EventKind } from '../../../../../../src/core/domain/agenda/index.ts';
+import { useColoresTipo, type ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import type { AgendaItem, HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { claseBoton, EstadoCarga, EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
@@ -8,21 +9,22 @@ import { readHomeDay } from '../dashboard/home-daily-agenda.ts';
 import { homeAgendaTime, homeCalendarWeek, homeEventDuration, homeGreetingDate } from '../model/home-presentation.ts';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
-const COLOR = { BLUE: 'blue', GREEN: 'green', YELLOW: 'yellow', ORANGE: 'orange', PINK: 'pink', PURPLE: 'purple', GRAPHITE: 'graphite' } as const;
-/** Los siete tipos de la agenda (AG-1), con el nombre y el tono que usa la agenda; el cierre de actividad va en naranja. */
-const TIPO: Record<EventKind, [string, string]> = {
-  CLASS: ['Clase', 'blue'], MEETING: ['Reunión', 'purple'], ACTIVITY: ['Tarea', 'green'], EVALUATION: ['Evaluación', 'red'],
-  STUDY: ['Estudio', 'pink'], REMINDER: ['Recordatorio', 'yellow'], OTHER: ['Otro', 'graphite'],
+const COLOR: Record<EventColor, string> = {
+  BLUE: 'blue', GREEN: 'green', YELLOW: 'yellow', ORANGE: 'orange', RED: 'red', PINK: 'pink', PURPLE: 'purple', GRAPHITE: 'graphite',
+};
+/** Los siete tipos de la agenda (AG-1), con su nombre. El color de cada tipo es el de la agenda, con «Cambiar colores» (12c). */
+const TIPO: Record<EventKind, string> = {
+  CLASS: 'Clase', MEETING: 'Reunión', ACTIVITY: 'Tarea', EVALUATION: 'Evaluación', STUDY: 'Estudio', REMINDER: 'Recordatorio', OTHER: 'Otro',
 };
 const SESION = ['AUTH_REQUIRED', 'EMAIL_VERIFICATION_REQUIRED', 'FORBIDDEN'];
 
-function color(item: AgendaItem) {
+function color(item: AgendaItem, colores: ColoresTipo) {
   if (item.color) return COLOR[item.color];
-  if (item.source === 'ACADEMIC_DEADLINE') return 'orange';
-  return item.category ? TIPO[item.category][1] : 'graphite';
+  if (item.source === 'ACADEMIC_DEADLINE') return COLOR[colores.DEADLINE];
+  return item.category ? COLOR[colores[item.category]] : 'graphite';
 }
 function detalle(item: AgendaItem, timeZone: string) {
-  const partes = [item.source === 'ACADEMIC_DEADLINE' ? 'Entrega' : item.category ? TIPO[item.category][0] : 'Personal'];
+  const partes = [item.source === 'ACADEMIC_DEADLINE' ? 'Entrega' : item.category ? TIPO[item.category] : 'Personal'];
   if (!item.allDay && item.startAt && item.endAt) {
     const duracion = homeEventDuration(item.startAt, item.endAt);
     if (duracion) partes.push(duracion);
@@ -40,7 +42,7 @@ export function InicioHoy({ data, agendaClient, ocupado = false, onAction, onAge
   data: Pick<HomeResponse, 'generatedAt' | 'timeZone' | 'subjectId'>; agendaClient?: HomeAgendaReader; ocupado?: boolean;
   onAction: (target: HomeTarget) => void; onAgenda: () => void; onUnauthorized: () => void;
 }) {
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0), colores = useColoresTipo();
   // La carga se deduce: hay lectura para el día y el intento actuales o no. El efecto sólo cambia estado cuando responde la red.
   const clave = `${data.subjectId}|${data.generatedAt}|${data.timeZone}|${revision}`;
   const [lectura, setLectura] = useState<{ clave: string; dia?: { events: AgendaItem[]; dates: Set<string> }; fallo?: true } | null>(null);
@@ -76,7 +78,8 @@ export function InicioHoy({ data, agendaClient, ocupado = false, onAction, onAge
       : !dia ? <EstadoCarga texto="Cargando tu día…" filas={2} />
         : !dia.events.length ? <p className="fmr-inicio-pozo">No tenés nada agendado para hoy.</p>
           : <ol className="fmr-inicio-horario">{dia.events.map(item => <li key={item.id}>
-            <button type="button" className={`fmr-inicio-evento fmr-inicio-ev-${color(item)}`} disabled={ocupado} onClick={() => onAction(item.target)} aria-label={`Ver evento ${item.title}`}>
+            <button type="button" className={`fmr-inicio-evento fmr-inicio-ev-${color(item, colores)}`} disabled={ocupado}
+              onClick={() => onAction(item.target)} aria-label={`Ver evento ${item.title}`}>
               <time>{homeAgendaTime(item, data.timeZone)}</time>
               <span className="fmr-inicio-crece"><strong>{item.title}</strong><small>{detalle(item, data.timeZone)}</small></span>
             </button>

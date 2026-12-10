@@ -258,3 +258,77 @@ Rama `claude/rediseno-agenda-tipos`, apilada sobre la 12a.2 (`claude/rediseno-ag
 ### Pendiente
 
 - 12c: el rojo en la paleta y «Cambiar colores» por tipo.
+
+## Parte 12c · El rojo y el color por tipo
+
+Rama `claude/rediseno-agenda-colores`, apilada sobre la 12b (`claude/rediseno-agenda-tipos`, `7c8931f`). Tarea TASK-004. Suma un color al contrato de la agenda, con una migración aditiva. Los colores por tipo no tocan la API.
+
+### Qué cambió
+
+- **Rojo (AG-2):** `RED` entra en `EVENT_COLORS`, entre naranja y rosa, y la migración `202612100002_agenda_red_color` amplía el CHECK `agenda_event_color`.
+  - El CHECK se agrega `NOT VALID` y se valida después. No reescribe filas.
+  - El editor ofrece el rojo como color propio, con el nombre «Rojo».
+  - Inicio suma la clase del rojo para los eventos con ese color.
+- **«Cambiar colores» (AG-5):** un botón al pie de la leyenda abre «Tipos y colores», como en la maqueta.
+  - Hay un grupo por cada uno de los siete tipos y otro para el cierre de actividad, con los ocho colores. Un grupo cambiado dice «Color cambiado».
+  - Cada elección se guarda al momento en el navegador, en `foxmind.agenda.coloresPorTipo`, sin API. Se guarda sólo lo que difiere de los originales.
+  - «Volver a los colores originales» borra lo guardado y sólo se habilita si hay algo cambiado.
+  - Si el navegador no guarda, la elección dura lo que dura la pestaña y el diálogo lo avisa a la vista.
+- **Dónde vale:** en todo evento sin color propio:
+  - el calendario, los laterales, el día completo y el detalle;
+  - el «Automático» del editor;
+  - «Hoy» de Inicio.
+  Un evento con color propio lo conserva. Un repaso usa el color de Estudio.
+- **Almacén:** `apps/web/src/shared/colores-tipo-agenda.ts`, porque lo usan la agenda e Inicio. Se lee con `useSyncExternalStore`: el servidor y el primer dibujo usan los originales, y otra pestaña que cambia los colores se ve. Lo guardado se valida al leerlo: un tipo o un color desconocido se ignora.
+- La clave es del navegador, no de la cuenta. Dos cuentas en el mismo navegador comparten la elección; es una preferencia de presentación y no expone datos.
+
+### Pruebas
+
+- `rediseno-agenda-colores`, nueva, con 8 pruebas:
+  - lectura desconfiada de lo guardado;
+  - guardar sólo lo distinto, avisar a la pantalla y borrar al volver a los originales;
+  - sin almacenamiento y sin ventana;
+  - cambios de otra pestaña;
+  - el modelo con los colores elegidos;
+  - el diálogo: grupos, colores, «Color cambiado», guardar, volver y el aviso cuando el navegador no guarda;
+  - la migración y el dominio con el rojo.
+- `rediseno-agenda-presentacion`: «Cambiar colores» abre el diálogo y lo elegido pinta la leyenda y el mes. Se comprobó que falla si el mes deja de usar los colores elegidos.
+- `rediseno-agenda-evento`: el rojo en los colores del editor y el «Automático» con el color elegido para el tipo.
+- `rediseno-inicio-docente`: Inicio usa el color elegido para el tipo y el rojo propio.
+- `agenda-event-color-contracts` y `agenda-event-color-database` suman el rojo. El inventario de migraciones suma la migración nueva.
+- `rediseno-agenda-browser`, con la API real y la base migrada:
+  - guarda un evento rojo;
+  - cambia el color de Reunión en «Tipos y colores»;
+  - comprueba la leyenda, también después de recargar;
+  - vuelve a los originales.
+
+### Verificación
+
+- Unitarias: `rediseno-agenda-colores`, 8 de 8; `rediseno-agenda-presentacion` y `rediseno-agenda-evento`, 34 de 34 juntas; las de «Hoy» de Inicio, 5 de 5.
+  - Se comprobó que la prueba del mes falla si el mes deja de usar los colores elegidos.
+- Contratos y modelo: `agenda-event-color-contracts`, 5 de 5; `agenda-event-color-model`, 4 de 4.
+- Base migrada, con Docker:
+  - `agenda-event-color-database`, 4 de 4;
+  - `agenda-database`, 8 de 8.
+- Migraciones: `migration-rules`, `activity-migration-inventory` y `p8-migration-inventory` pasan.
+- `tsc` de la web y de la API, y `npm run lint:boundaries`: sin errores.
+  - Una línea de 201 caracteres en `InicioHoy.tsx` falló el límite de 200 y se partió.
+- `fast`, con Node 24: 3592 pasan, 0 fallan.
+- Navegador, con `build-api` y `next build` antes: pasan `rediseno-agenda-browser` y `brujula-material-agenda-browser`.
+  - La primera corrida falló: «Tipos y colores» se desbordaba 4 px a 390 px, porque el pie del diálogo no partía la línea. El pie ahora la parte, como en los otros diálogos de la agenda.
+  - En la captura, los ocho colores de cada tipo ocupaban dos renglones a 390 px; se achicaron a 30 px dentro de este diálogo y entran en uno.
+  - El agente revisó las capturas del diálogo y del mes con la leyenda y «Cambiar colores».
+- `npm run docs:check`: 272 archivos y 1439 enlaces, sin problemas. `documentation-links` y `issue2-ci-workflow` pasan.
+- `p7-authoring-integration`, 7 de 7 en este contenedor. Su prueba ARQ-07 falló en la integración continua del pull request de la 12b, al esperar la vuelta a `/mis-aulas`; la 12b no toca aulas. Se pidió una sola nueva corrida.
+
+### Límites de la verificación
+
+- **Escáner y navegador:** los mismos de las partes anteriores. Se quitó `FailIfCvdOlderThan 7` sólo durante la corrida y se restauró.
+- **Base propia (`owned-db`) y `wrappers`:** no se corrieron completos. Se corrieron las pruebas de base del color de la agenda y de la agenda. Las corre la integración continua del pull request.
+- **Navegadores sin almacenamiento:** se probó con un almacenamiento simulado que falla, no con un navegador real en modo privado.
+- **Otra pestaña:** el cambio entre pestañas se probó con el evento `storage` simulado, no con dos pestañas reales.
+- **Capturas sin revisión del usuario.**
+
+### Pendiente
+
+- 12d: repeticiones nuevas.

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { calendarRange, dateAt, dayLabel, groupAgendaItemsByDay, monthDays, onDay, shiftDay, type AgendaItem } from '../model/calendar.ts';
 import { claveItem, diaCorto, filasDia, ordenar, rango, tipoItem, tonoItem } from './modelo.ts';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const PASOS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -11,6 +12,7 @@ type PropsVista = { day: string; zone: string; items: AgendaItem[]; onDia: (day:
 /** Mes: una grilla de seis semanas; cada día muestra hasta dos eventos y abre su día completo. Las flechas mueven el foco. */
 export function MesAgenda({ month, ...props }: PropsVista & { month: string }) {
   const { day, zone, items, onDia } = props;
+  const colores = useColoresTipo();
   const dias = useMemo(() => monthDays(month), [month]);
   const porDia = useMemo(() => groupAgendaItemsByDay(items, dias, zone), [items, dias, zone]);
   const hoy = dateAt(Date.now(), zone);
@@ -33,7 +35,7 @@ export function MesAgenda({ month, ...props }: PropsVista & { month: string }) {
         aria-label={`${dayLabel(valor)}${valor === hoy ? ', hoy' : ''}${del.length ? `, ${cuantos(del.length)}` : ''}. Ver el día`}
         onFocus={() => setEnfocado(valor)} onKeyDown={event => mover(event, indice)} onClick={() => onDia(valor)}>
         <b className="fmr-ag-num">{Number(valor.slice(8))}</b>
-        {del.slice(0, 2).map(item => <span key={claveItem(item)} className={`fmr-ag-ev fmr-ag-${tonoItem(item)}`} aria-hidden="true">{titulo(item)}</span>)}
+        {del.slice(0, 2).map(item => <span key={claveItem(item)} className={`fmr-ag-ev fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true">{titulo(item)}</span>)}
         {del.length > 2 ? <span className="fmr-ag-mas" aria-hidden="true">y {del.length - 2} más</span> : null}
       </button>;
     })}
@@ -78,8 +80,9 @@ export function DiaAgenda({ day, zone, items, onItem, ocupado }: { day: string; 
 function titulo(item: AgendaItem) { return item.kind === 'PRIVATE_EVENT' ? item.event.title : item.title; }
 
 function Ficha({ item, onClick, ancha = false, disabled }: { item: AgendaItem; onClick: () => void; ancha?: boolean; disabled?: boolean }) {
+  const colores = useColoresTipo();
   const detalle = item.kind === 'ACADEMIC_DEADLINE' ? item.classroomName : item.event.description.trim();
-  return <button type="button" className={`fmr-ag-ficha fmr-ag-${tonoItem(item)}`} data-ancha={ancha || undefined} disabled={disabled}
+  return <button type="button" className={`fmr-ag-ficha fmr-ag-${tonoItem(item, colores)}`} data-ancha={ancha || undefined} disabled={disabled}
     aria-label={`${titulo(item)}, ${tipoItem(item)}, ${rango(item)}`} onClick={onClick}>
     <small>{rango(item)}</small><span>{titulo(item)}</span>{ancha && detalle ? <small>{detalle}</small> : null}
   </button>;

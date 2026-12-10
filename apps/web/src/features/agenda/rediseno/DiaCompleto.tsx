@@ -2,6 +2,7 @@ import { Boton, Dialogo, EstadoVacio } from '../../../../../shared-ui/rediseno/i
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { dateAt, onDay, type AgendaItem } from '../model/calendar.ts';
 import { claveItem, fechaLarga, fraseAviso, fraseRepeticion, ordenar, tipoItem, tonoItem } from './modelo.ts';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
 
 const cuantos = (n: number) => `${n} ${n === 1 ? 'evento' : 'eventos'}`;
@@ -36,7 +37,8 @@ function Renglon({ item, ocupado, onEvento, onCierre }: {
   item: AgendaItem; ocupado: boolean;
   onEvento: (item: Extract<AgendaItem, { kind: 'PRIVATE_EVENT' }>) => void; onCierre: (item: Extract<AgendaItem, { kind: 'ACADEMIC_DEADLINE' }>) => void;
 }) {
-  if (item.kind === 'ACADEMIC_DEADLINE') return <article className={`fmr-ag-item fmr-ag-${tonoItem(item)}`}>
+  const colores = useColoresTipo();
+  if (item.kind === 'ACADEMIC_DEADLINE') return <article className={`fmr-ag-item fmr-ag-${tonoItem(item, colores)}`}>
     <div className="fmr-ag-item-hora">{deadlineParts(item.deadlineAt, item.timeZone).time}</div>
     <div className="fmr-ag-item-txt">
       <strong>{item.title}</strong>
@@ -46,7 +48,7 @@ function Renglon({ item, ocupado, onEvento, onCierre }: {
   </article>;
   const [desde, hasta] = item.event.schedule.kind === 'ALL_DAY' ? ['Todo el día'] : eventTimeLabel(item).split(' – ');
   const notas = item.event.description.trim(), repeticion = fraseRepeticion(item), aviso = fraseAviso(item);
-  return <article className={`fmr-ag-item fmr-ag-${tonoItem(item)}`}>
+  return <article className={`fmr-ag-item fmr-ag-${tonoItem(item, colores)}`}>
     <div className="fmr-ag-item-hora">{desde}{hasta ? <small>a {hasta}</small> : null}</div>
     <div className="fmr-ag-item-txt">
       <strong>{item.event.title}</strong>

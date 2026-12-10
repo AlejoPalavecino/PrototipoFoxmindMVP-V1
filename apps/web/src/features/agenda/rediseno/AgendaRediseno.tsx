@@ -10,6 +10,8 @@ import { useAgendaResult } from '../calendar/useAgendaResult.ts';
 import { useAgendaEventTarget, type AgendaEventRequest } from '../calendar/useAgendaEventTarget.ts';
 import { DetalleEvento } from './DetalleEvento.tsx';
 import { EditorEvento } from './EditorEvento.tsx';
+import { ColoresAgenda } from './ColoresAgenda.tsx';
+import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import { DiaAgenda, MesAgenda, SemanaAgenda } from './Calendario.tsx';
 import { DiaCompleto } from './DiaCompleto.tsx';
 import { Laterales } from './Laterales.tsx';
@@ -45,6 +47,8 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
   const lado = useAgenda(api, useMemo(() => ({ startDate: hoy, endDateExclusive: shiftDay(hoy, 31), timeZone: view.zone }), [hoy, view.zone]), view.ready, undefined, true);
   const [diaAbierto, setDiaAbierto] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editando | null>(null);
+  const [cambiandoColores, setCambiandoColores] = useState(false);
+  const colores = useColoresTipo();
   const [detallesPropios, setDetalles] = useState<Detalle | null>(null);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
 
@@ -140,9 +144,12 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
               </>}
           </div>
         </PanelPestana>)}
-        <ul className="fmr-ag-leyenda" aria-label="Tipos de evento">
-          {leyenda(role, data.calendar.items).map(tipo => <li key={tipo.label}><i className={`fmr-ag-pt fmr-ag-${tipo.tono}`} aria-hidden="true" />{tipo.label}</li>)}
-        </ul>
+        <div className="fmr-ag-pie-leyenda">
+          <ul className="fmr-ag-leyenda" aria-label="Tipos de evento">
+            {leyenda(role, data.calendar.items, colores).map(tipo => <li key={tipo.label}><i className={`fmr-ag-pt fmr-ag-${tipo.tono}`} aria-hidden="true" />{tipo.label}</li>)}
+          </ul>
+          <Boton tamano="ch" variante="plano" onClick={() => setCambiandoColores(true)}><FoxmindIcon name="edit" />Cambiar colores</Boton>
+        </div>
       </section>
       <Laterales hoy={hoy} zone={view.zone} items={lado.calendar.items} cargando={!view.ready || lado.calendar.loading} error={!!lado.calendar.error}
         ocupado={busy} onReintentar={() => void lado.calendar.reload()} onDia={abrirDia} onItem={alItem} />
@@ -155,6 +162,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
     {details && !editing ? <DetalleEvento api={api} event={details.event} occurrenceDate={details.occurrenceDate} onBack={cerrarDetalle}
       onEdit={scope => setEditing({ ...details, scope })}
       onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); result.saved({ kind: 'removed', id: details.event.id }); }} /> : null}
+    {cambiandoColores ? <ColoresAgenda colores={colores} onClose={() => setCambiandoColores(false)} /> : null}
     {editing ? <EditorEvento api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone} tipoNuevo={tipoNuevo(role)}
       onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); result.saved(outcome); }} /> : null}
   </main>;
