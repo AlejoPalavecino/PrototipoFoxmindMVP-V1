@@ -93,7 +93,7 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-005 — Esquema en hoja
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
@@ -104,8 +104,8 @@ Las partes se detallan al abrirlas.
   - después va el texto del esquema (`diagramMarkdown`), con sus secciones; los datos muestran el tipo y la cantidad de elementos;
   - «Descargar imagen» sigue igual; la plantilla anterior deja de usarse para los esquemas;
   - la figura vive sólo en el PDF (`FoxMindSheetFigure`).
-- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/diagram-sheet.ts, apps/shared-ui/diagram-export.ts, apps/shared-ui/typed-diagram.tsx, tests/rediseno-documentos-esquema.test.mjs, tests/foxy-diagram-reader.test.mjs]
-- **Evidence:** none
+- **Scope:** ["apps/shared-ui/foxmind-pdf.ts", "apps/shared-ui/foxmind-pdf-sheet.ts", "apps/shared-ui/diagram-sheet.ts", "apps/shared-ui/diagram-export.ts", "apps/shared-ui/typed-diagram.tsx", "tests/rediseno-documentos-esquema.test.mjs", "tests/foxy-diagram-reader.test.mjs"]
+- **Evidence:** {"command": "run-complete-suite --group fast (puntas 10e y 10f); browser: brujula-responsive-browser brujula-browser p9-home-integration p5-integration entry-glass-browser", "result": "fast 3689 y 3693 pasan, 0 fallan; navegador 5/5 salida 0", "candidate": "sha256:6f800a2d1f649db6fd36388716ec727e05f674094791a6a54864acf93e90db78"}
 - **Blocker:** none
 
 ### TASK-006 — Interacción por tipo de esquema

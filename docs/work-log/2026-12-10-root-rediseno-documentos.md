@@ -125,3 +125,10 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - El lector de esquemas abre la vista previa de la 10b con «Ver el PDF». tests/foxy-diagram-reader.test.mjs pasa a probar la vista previa.
 - Revisión visual: se compuso el ciclo del agua de las muestras y se miró como imagen.
 
+### Resultados
+
+- `tsc --noEmit` de apps/web y `check-frontend-architecture`: pasan.
+- `run-complete-suite --check`: sin diferencias.
+- `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
+- Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
+- Revisión visual del ciclo del agua compuesto como imagen.
