@@ -315,6 +315,7 @@ Rama `claude/rediseno-foxy-quiz-mixto`, apilada sobre la 9c.2. Tarea TASK-005.
   - el mensaje lo sigue mostrando con su etiqueta.
 - **Ventana:** «Mixto · Combina los cuatro formatos» es el primero y el que se propone. El texto del docente ya era opcional desde 9c.2.
 - **Especificación:** el mixto combina los cuatro formatos y el texto del docente es opcional.
+- **Guía de IA (`docs/engineering/ai/foxy.md`):** el quiz con el mixto nuevo, «Crear una actividad» hacia Actividades (9c.1) y las líneas del plan y la rúbrica (9c.2), que esas partes no habían llevado a la guía.
 
 ### Pruebas
 
