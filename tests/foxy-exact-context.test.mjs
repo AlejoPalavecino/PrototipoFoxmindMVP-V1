@@ -21,17 +21,21 @@ test('context choices stay local until explicitly applied and never offer archiv
   } finally {view.close();}
 });
 
-test('library filters preserve classroom provenance and cannot remove classroom sources', async () => {
-  const { FoxyLibraryPanel } = componentWithPorts('apps/web/src/features/foxy/context/foxy-library-panel.tsx', {});
-  const removed=[];
-  const view=hookView(FoxyLibraryPanel,{attachments:[{id:'own',name:'Propio.pdf',sizeBytes:2,savedToFolder:false}],sources:[{sourceId:'shared',title:'Del aula',extension:'.pdf',available:true}],classroomName:'Ciencias',units:[],onContext(){},onTopic(){},onRemove:id=>removed.push(id),onUpload:async()=>{}});
+test('Fuentes de Foxy only lets the teacher remove private attachments, never classroom sources', async () => {
+  const { FoxyFuentes } = componentWithPorts('apps/web/src/features/foxy/context/foxy-fuentes.tsx', {});
+  const removed=[], page=items=>({items,next:null});
+  const view=hookView(FoxyFuentes,{classroomName:'Ciencias',curriculum:{units:[]},selection:{mode:'ALL_CLASSROOM',topicIds:[],sourceIds:[]},
+    sources:{PLAN:page([]),MATERIAL:page([{sourceId:'material:shared',kind:'MATERIAL',title:'Del aula',available:true,documentCount:1}]),ACTIVITY:page([])},
+    attachments:[{id:'own',name:'Propio.pdf',sizeBytes:2,savedToFolder:false}],onContext(){},onFull(){},onTopic(){},onSource(){},onLoad(){},onUpload:async()=>{},onRemove:id=>removed.push(id),onClose(){}});
   try {
     await view.flush();
-    let buttons=descendants(view.tree,n=>n.type==='button');
-    assert.equal(buttons.some(n=>n.props['aria-label']==='Quitar Del aula'),false);
-    buttons.find(n=>n.props['data-library-filter']==='classroom').props.onClick();await view.flush();
-    assert.equal(descendants(view.tree,n=>n.props['data-origin']==='private').length,0);
-    assert.equal(descendants(view.tree,n=>n.props['data-origin']==='classroom').length,1);
-    assert.deepEqual(removed,[]);
+    const quitar=descendants(view.tree,n=>n.type==='button'&&/^Quitar/.test(n.props['aria-label']??''));
+    assert.deepEqual(quitar.map(n=>n.props['aria-label']),['Quitar «Propio.pdf»']);
+    quitar[0].props.onClick();await view.flush();
+    const dialogo=descendants(view.tree,n=>n.type?.name==='Dialogo')[0];
+    assert.equal(dialogo.props.titulo,'¿Quitar «Propio.pdf»?');
+    assert.deepEqual(removed,[],'nothing is removed before confirming');
+    descendants(dialogo.props.pie,n=>n.type?.name==='Boton'&&n.props.variante==='primario')[0].props.onClick();await view.flush();
+    assert.deepEqual(removed,['own']);
   }finally{view.close();}
 });

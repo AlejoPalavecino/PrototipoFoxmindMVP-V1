@@ -170,3 +170,29 @@ Rama `claude/rediseno-foxy-historial`, apilada sobre la 9a. Tarea TASK-003, prim
 ### Primer paso pendiente
 
 Parte 9b.2: el panel «Fuentes de Foxy» y el cierre de TASK-003.
+
+## Parte 9b.2 · El panel «Fuentes de Foxy»
+
+Rama `claude/rediseno-foxy-fuentes`, apilada sobre la 9b.1. Tarea TASK-003, segunda entrega.
+
+### Qué se hizo
+
+- **Panel (`foxy-fuentes.tsx`):** «Fuentes» del redactor abre `FoxyFuentes`, un `Panel` del rediseño que reúne lo que antes eran la «Biblioteca de contexto» y el diálogo «Temas y fuentes».
+  - Arriba, el contexto (el aula o «Contexto general») con «Cambiar» o «Elegir un aula», que abre el selector de contexto vigente.
+  - En un aula: «Aula completa» o «Elegir temas y fuentes». Al elegir, temas del plan y fuentes por tipo (planes, materiales, actividades).
+  - Los topes son los vigentes del servidor: hasta 20 fuentes y 6 documentos por pedido. El contador suma los archivos privados, porque la API los cuenta en el mismo tope.
+  - Un material disponible se abre en su aula; una fuente no disponible queda deshabilitada.
+  - «Sólo para esta conversación»: los adjuntos privados, con la zona de subida común (PDF, Word o PowerPoint de hasta 20 MB) y quitar con confirmación.
+  - En contexto general, sólo los adjuntos (FX-4).
+- **Retiro:** `FoxyLibraryPanel`, `FoxyScopeDialog`, el estado `scopeOpen` y sus estilos en `parity-ai-fidelity.css`.
+- **Sin la pestaña «Plan de estudio»:** la anterior ofrecía «Estudiar» un tema, que escribía un pedido en el redactor. La maqueta no la tiene: los temas se eligen en el alcance.
+- **Especificación:** la barra de Foxy docente, «Fuentes de Foxy» y los topes.
+
+### Pruebas
+
+- `tests/rediseno-foxy-historial.test.mjs` suma 2 pruebas: la subida con un id nuevo, el rechazo y la falla, y el retiro.
+- **Ajustadas:**
+  - la de los adjuntos, que sólo se quitan con confirmación;
+  - la del tope de documentos, con adjuntos incluidos;
+  - la del aula, con las fuentes no disponibles;
+  - una nueva del contexto general, que sólo ofrece adjuntos.

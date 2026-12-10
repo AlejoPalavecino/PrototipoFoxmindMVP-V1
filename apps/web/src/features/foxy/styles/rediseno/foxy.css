@@ -36,3 +36,21 @@
 @media (max-width: 1000px) {
   .fmr .fmr-foxy-principal { height: calc(100dvh - 52px); }
 }
+
+/* «Fuentes de Foxy»: el contexto, el alcance del aula con sus fuentes y los archivos de esta conversación. */
+.fmr .fmr-foxy-f-fuentes { display: grid; gap: 22px; }
+.fmr .fmr-foxy-f-ctx { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); }
+.fmr .fmr-foxy-f-ctx > .fmr-renglon-t { flex: 1; min-width: 0; }
+.fmr .fmr-foxy-f-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fmr .fmr-foxy-f-modo { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; padding: 0; border: 0; }
+.fmr .fmr-foxy-f-modo label, .fmr .fmr-foxy-f-tema { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fmr .fmr-foxy-f-temas { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; padding: 0; border: 0; }
+.fmr .fmr-foxy-f-temas legend { margin-bottom: 4px; font-weight: 700; }
+.fmr .fmr-foxy-f-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fmr .fmr-foxy-f-tipos button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--fmr-linea); border-radius: 999px; background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; cursor: pointer; }
+.fmr .fmr-foxy-f-tipos button[aria-pressed='true'] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); font-weight: 700; }
+.fmr .fmr-foxy-f-lista { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.fmr .fmr-foxy-f-fuente { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: inherit; text-decoration: none; }
+.fmr .fmr-foxy-f-fuente:is(a, label):hover { border-color: var(--fmr-linea-fuerte); }
+.fmr .fmr-foxy-f-fuente > svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-foxy-f-fuente small { display: block; color: var(--fmr-txt-2); }

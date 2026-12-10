@@ -120,3 +120,41 @@ test('los paneles anteriores del Historial se retiraron', () => {
   assert.match(workspace, /<FoxyHistorial/);
   assert.doesNotMatch(workspace, /<Panel\b/);
 });
+
+// Parte 9b.2: el panel «Fuentes de Foxy».
+
+test('«Fuentes de Foxy» sube un archivo con un id nuevo, avisa un rechazo y muestra la falla de la subida', async () => {
+  const { FoxyFuentes } = componentWithPorts('apps/web/src/features/foxy/context/foxy-fuentes.tsx', {});
+  const subidas = [];
+  let falla = null;
+  const view = hookView(FoxyFuentes, {
+    attachments: [], onContext() {}, onFull() {}, onTopic() {}, onSource() {}, onLoad() {}, onRemove() {}, onClose() {},
+    onUpload: async (id, file) => { subidas.push([id, file.name]); if (falla) throw new Error(falla); },
+  });
+  try {
+    await view.flush();
+    const zona = () => descendants(view.tree, n => n.type?.name === 'ZonaSubida')[0];
+    assert.equal(zona().props.accept, '.pdf,.doc,.docx,.ppt,.pptx');
+    assert.equal(zona().props.maxBytes, 20_000_000);
+    zona().props.onArchivos([{ name: 'Guía.pdf' }]); await view.flush();
+    assert.equal(subidas.length, 1);
+    assert.match(subidas[0][0], /^[0-9a-f-]{36}$/);
+    zona().props.onRechazo([{ motivo: 'tipo' }]); await view.flush();
+    assert.match(renderToStaticMarkup(view.tree), /Elegí un PDF, Word o PowerPoint de hasta 20 MB/);
+    falla = 'El archivo no pasó la revisión.';
+    zona().props.onArchivos([{ name: 'Otro.pdf' }]); await view.flush();
+    assert.notEqual(subidas[1][0], subidas[0][0]);
+    assert.match(renderToStaticMarkup(view.tree), /El archivo no pasó la revisión/);
+  } finally { view.close(); }
+});
+
+test('«Fuentes» del redactor abre el panel nuevo y se retiran la biblioteca y el diálogo de alcance anteriores', () => {
+  const workspace = readFileSync('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', 'utf8');
+  assert.match(workspace, /<FoxyFuentes/);
+  assert.doesNotMatch(workspace, /FoxyLibraryPanel|FoxyScopeDialog|Biblioteca de contexto/);
+  assert.throws(() => readFileSync('apps/web/src/features/foxy/context/foxy-library-panel.tsx'));
+  assert.throws(() => readFileSync('apps/web/src/features/foxy/context/foxy-scope-dialog.tsx'));
+  const css = readFileSync('apps/web/src/features/foxy/styles/rediseno/foxy.css', 'utf8');
+  assert.match(css, /\.fmr \.fmr-foxy-f-fuente \{[^}]*min-height: 44px/);
+  assert.doesNotMatch(readFileSync('apps/web/src/application/shell/styles/parity-ai-fidelity.css', 'utf8'), /parity-foxy-libraryScope|parity-foxy-folderPlan/);
+});

@@ -124,19 +124,29 @@ test('visual prompt survives a rebuilt transcript and keeps its place before lat
  assert.match(html,/Explorar esquema/);
 });
 
-test('the classroom scope announces one selected source in the singular', async () => {
-  const {FoxyScopeDialog}=componentWithPorts('apps/web/src/features/foxy/context/foxy-scope-dialog.tsx',{});
-  const empty={items:[],next:null};
-  const view=hookView(FoxyScopeDialog,{
-    curriculum:{units:[]},selection:{topicIds:[],sourceIds:['plan:sample']},
-    sources:{PLAN:empty,MATERIAL:empty,ACTIVITY:empty},error:null,onClose(){},
-  });
-  try {
-    await view.flush();
-    const html=renderToStaticMarkup(view.tree);
-    assert.match(html,/1 fuente seleccionada\./);
-    assert.doesNotMatch(html,/1 fuentes seleccionadas/);
-  } finally { view.close(); }
+test('Fuentes de Foxy counts chosen documents against the limit of six and blocks sources past it', async () => {
+ const {FoxyFuentes,documentosElegidos}=componentWithPorts('apps/web/src/features/foxy/context/foxy-fuentes.tsx',{}),calls=[];
+ const page=items=>({items,next:null}),src=(id,documentCount,available=true)=>({sourceId:id,kind:'MATERIAL',title:id,available,documentCount});
+ const sources={PLAN:page([]),MATERIAL:page([src('a',5),src('b',2),src('c',1),src('d',1,false)]),ACTIVITY:page([])};
+ const selection={topicIds:[],sourceIds:['a']};
+ assert.equal(documentosElegidos(sources,selection),5);
+ const view=hookView(FoxyFuentes,{classroomName:'Física',curriculum:{units:[{id:'u',name:'U',topics:[{id:'t',name:'Luz'}]}]},selection,sources,attachments:[],scopeEnabled:true,
+  onContext(){},onFull:v=>calls.push(['full',v]),onTopic:id=>calls.push(['topic',id]),onSource:id=>calls.push(['source',id]),onLoad(){},onUpload:async()=>{},onRemove(){},onClose(){}});
+ try{
+  await view.flush();
+  assert.match(renderToStaticMarkup(view.tree),/5 de 6 documentos/);
+  const box=title=>descendants(view.tree,n=>n.type==='label'&&renderToStaticMarkup(n).includes(`<strong>${title}</strong>`)).flatMap(l=>descendants(l,n=>n.type==='input'))[0];
+  assert.equal(box('a').props.checked,true);assert.equal(box('a').props.disabled,false,'a chosen source can always be removed');
+  assert.equal(box('b').props.disabled,true,'two more documents would pass six');
+  assert.equal(box('c').props.disabled,false);assert.equal(box('d').props.disabled,true,'unavailable');
+  box('c').props.onChange();
+  const tema=descendants(view.tree,n=>n.type==='label'&&n.props.className==='fmr-foxy-f-tema')[0];
+  descendants(tema,n=>n.type==='input')[0].props.onChange();
+  descendants(view.tree,n=>n.type==='input'&&n.props.type==='radio'&&n.props.checked===false)[0].props.onChange();
+  assert.deepEqual(calls,[['source','c'],['topic','t'],['full',true]]);
+ }finally{view.close();}
+ const adjuntos=hookView(FoxyFuentes,{classroomName:'Física',curriculum:{units:[]},selection,sources,attachments:[{id:'x',name:'x.pdf'}],scopeEnabled:true,onContext(){},onFull(){},onTopic(){},onSource(){},onLoad(){},onUpload:async()=>{},onRemove(){},onClose(){}});
+ try{await adjuntos.flush();assert.match(renderToStaticMarkup(adjuntos.tree),/6 de 6 documentos/,'private attachments count toward the same limit');}finally{adjuntos.close();}
 });
 
 test('partial chat text is readable while running and disappears on failure, cancellation, loss of contact or final answer', () => {

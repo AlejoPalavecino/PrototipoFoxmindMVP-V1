@@ -17,17 +17,28 @@ const state={capabilities:{textGeneration:{enabled:true}},conversations:[convers
 function fixture(value=state){const calls=[],controller=Object.fromEntries(['select','send','create','retry','loadMore','loadMoreConversations','selectTopic','selectSource','loadSources','loadCitations'].map(name=>[name,(...args)=>calls.push({name,args})]));
   const {FoxyWorkspace}=componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx",{});return {calls,view:hookView(FoxyWorkspace,{controller,state:value,classrooms:[{id:room,name:'Biología'}]})};}
 
-test('classroom library separates plan browsing from materials and keeps unavailable sources disabled',async()=>{
+test('classroom Fuentes reads the full classroom by default and keeps unavailable sources disabled when choosing',async()=>{
   const f=fixture();try{await f.view.flush();
     descendants(f.view.tree,n=>n.type==='button'&&n.props['aria-label']==='Fuentes')[0].props.onClick();await f.view.flush();
-    const panel=descendants(f.view.tree,n=>n.type?.name==='FoxyLibraryPanel')[0];
-    assert.equal(panel.props.units[0].topics[0].name,'Fotosíntesis');assert.equal(panel.props.sources[0].title,'Libro pendiente');assert.equal(panel.props.sources[0].available,false);
-    const library=hookView(panel.type,panel.props);try{await library.flush();
-      assert.ok(descendants(library.tree,n=>n.type==='button'&&n.props.disabled&&renderToStaticMarkup(n).includes('Libro pendiente')).length);
-      descendants(library.tree,n=>n.type==='button'&&n.props.children[0]==='Plan de estudio')[0].props.onClick();await library.flush();
-      const html=renderToStaticMarkup(library.tree);for(const text of ['Fotosíntesis','Energía','Futuro'])assert.ok(html.includes(text),text);
-      assert.equal(descendants(library.tree,n=>n.type==='input'&&n.props.type==='checkbox').length,0);
-    }finally{library.close();}
+    assert.ok(f.calls.some(call=>call.name==='loadSources'&&call.args[0]==='MATERIAL'),'opening Fuentes loads the classroom materials');
+    const panel=descendants(f.view.tree,n=>n.type?.name==='FoxyFuentes')[0];
+    assert.equal(panel.props.classroomName,'Biología');assert.equal(panel.props.scopeEnabled,true);
+    const fuentes=hookView(panel.type,{...panel.props,selection:{topicIds:[],sourceIds:[]}});try{await fuentes.flush();
+      const html=renderToStaticMarkup(fuentes.tree);for(const text of ['Fotosíntesis','Energía','Futuro','Libro pendiente'])assert.ok(html.includes(text),text);
+      const libro=descendants(fuentes.tree,n=>n.type==='label'&&renderToStaticMarkup(n).includes('Libro pendiente')).flatMap(l=>descendants(l,n=>n.type==='input'))[0];
+      assert.equal(libro.props.disabled,true);assert.match(html,/No disponible/);
+    }finally{fuentes.close();}
+  }finally{f.view.close();}
+});
+
+test('general context Fuentes offers only private attachments (FX-4)',async()=>{
+  const general={...state,current:{...conversation,context:{kind:'GENERAL'}},curriculum:null,sources:undefined};
+  const f=fixture(general);try{await f.view.flush();
+    descendants(f.view.tree,n=>n.type==='button'&&n.props['aria-label']==='Fuentes')[0].props.onClick();await f.view.flush();
+    const panel=descendants(f.view.tree,n=>n.type?.name==='FoxyFuentes')[0];
+    const fuentes=hookView(panel.type,panel.props);await fuentes.flush();const html=renderToStaticMarkup(fuentes.tree);fuentes.close();
+    assert.match(html,/Contexto general/);assert.match(html,/Sólo para esta conversación/);
+    assert.doesNotMatch(html,/Biblioteca de|Aula completa|Temas del plan/);
   }finally{f.view.close();}
 });
 

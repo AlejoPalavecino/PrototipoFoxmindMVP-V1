@@ -27,10 +27,9 @@ import { commitChatTiming } from '../../../shared/chat-timing';
 import { teacherAttachmentPath, teacherAttachmentFilePath } from '../../../shared/chat-attachments';
 import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
-import { FoxyLibraryPanel } from '../context/foxy-library-panel';
+import { FoxyFuentes } from '../context/foxy-fuentes';
 import { FoxyToolDialog } from '../tools/foxy-tool-dialog';
 import { foxyToolGroups, type FoxyToolId } from '../tools/foxy-tool-groups';
-import { FoxyScopeDialog } from '../context/foxy-scope-dialog';
 import type { FoxyVisualTranscript } from '../visuals/foxy-visual-workspace';
 
 /** Preguntas para empezar sin herramienta: conversar también es parte de Foxy. */
@@ -822,78 +821,50 @@ export function FoxyWorkspace({
           },
         })}
       {panels.libraryOpen && (
-        <FoxyDialog
-          title="Biblioteca de contexto"
-          description="Tus fuentes, siempre a mano para conversar."
-          className="parity-ai-tray parity-foxy-libraryDialog"
-          onClose={() => panels.setLibraryOpen(false)}
-          footer={
-            <button type="button" onClick={() => panels.setLibraryOpen(false)}>
-              Volver al chat
-            </button>
-          }
-        >
-          <FoxyLibraryPanel
-            attachments={attachments.items}
-            selectedSourceIds={scopedSourceIds}
-            onScope={
-              !draftMode && state.curriculum?.canGenerate && !state.activeTurn && !state.pending && !state.busy
-                ? () => panels.setScopeOpen(true)
-                : undefined
-            }
-            attachmentHref={
-              !draftMode && state.current ? id => teacherAttachmentFilePath(state.current!.id, id) : undefined
-            }
-            sources={materialSources}
-            classroomName={!draftMode ? state.curriculum?.classroomTitle : undefined}
-            units={!draftMode ? (state.curriculum?.units ?? []) : []}
-            disabled={
-              attachments.busy || state.busy || !!state.activeTurn || !!state.pending || state.curriculum?.archived
-            }
-            error={attachments.error}
-            onUpload={attach}
-            onRemove={id => void attachments.remove(id)}
-            onContext={() => {
-              panels.setLibraryOpen(false);
-              panels.setContextOpen(true);
-            }}
-            onTopic={name => {
-              setText(`Ayudame a entender ${name} con un ejemplo.`);
-              panels.setLibraryOpen(false);
-            }}
-            onOpenSource={
-              destinationHref && onNavigate && !draftMode && state.current?.context.kind === 'CLASSROOM'
-                ? source => {
-                    const id = source.sourceId.replace(/^material:/, '');
-                    if (
-                      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(id) &&
-                      state.current?.context.kind === 'CLASSROOM'
-                    )
-                      onNavigate(
-                        destinationHref({
-                          kind: 'material',
-                          classroomId: state.current.context.classroomId,
-                          materialId: id,
-                        }),
-                      );
-                  }
-                : undefined
-            }
-            onMoreSources={state.sources?.MATERIAL?.next ? () => void controller.loadSources('MATERIAL') : undefined}
-          />
-        </FoxyDialog>
-      )}
-      {panels.scopeOpen && state.curriculum && (
-        <FoxyScopeDialog
-          curriculum={state.curriculum}
+        <FoxyFuentes
+          classroomName={!draftMode ? state.curriculum?.classroomTitle : undefined}
+          curriculum={!draftMode ? state.curriculum : undefined}
           selection={state.selection}
           sources={state.sources}
-          error={state.error}
+          attachments={attachments.items}
+          attachmentHref={
+            !draftMode && state.current ? id => teacherAttachmentFilePath(state.current!.id, id) : undefined
+          }
+          scopeEnabled={
+            !draftMode &&
+            !!state.curriculum?.canGenerate &&
+            !state.curriculum.archived &&
+            !state.activeTurn &&
+            !state.pending &&
+            !state.busy
+          }
+          disabled={attachments.busy || state.busy || !!state.activeTurn || !!state.pending || state.curriculum?.archived}
+          error={attachments.error ?? (state.error === 'No pudimos cargar las fuentes del aula.' ? state.error : null)}
+          onContext={() => {
+            panels.setLibraryOpen(false);
+            panels.setContextOpen(true);
+          }}
           onFull={controller.setFullClassroom}
           onTopic={controller.selectTopic}
           onSource={controller.selectSource}
-          onLoad={controller.loadSources}
-          onClose={() => panels.setScopeOpen(false)}
+          onLoad={kind => controller.loadSources(kind)}
+          onUpload={attach}
+          onRemove={id => void attachments.remove(id)}
+          onOpenSource={
+            destinationHref && onNavigate && !draftMode && state.current?.context.kind === 'CLASSROOM'
+              ? source => {
+                  const id = source.sourceId.replace(/^material:/, '');
+                  if (
+                    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(id) &&
+                    state.current?.context.kind === 'CLASSROOM'
+                  )
+                    onNavigate(
+                      destinationHref({ kind: 'material', classroomId: state.current.context.classroomId, materialId: id }),
+                    );
+                }
+              : undefined
+          }
+          onClose={() => panels.setLibraryOpen(false)}
         />
       )}
       {toolState.toolDialog && !toolState.toolInline && toolDialogElement}

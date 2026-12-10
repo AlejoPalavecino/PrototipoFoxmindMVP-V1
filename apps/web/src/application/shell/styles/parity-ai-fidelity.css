@@ -314,57 +314,15 @@
 #foxmind-product.fm3d-theme .parity-foxy-contextPreview.general>span>svg{width:15px;height:15px;flex:none}
 #foxmind-product.fm3d-theme .parity-foxy-contextPrompt{padding:24px;border:1px dashed #b4c6d5;background:#f6f9fc;border-radius:14px;text-align:center;font-size:14px;color:#4a6278}
 #foxmind-product.fm3d-theme .parity-foxy-contextSwitch{font-size:12px;color:#566c7f;line-height:1.6;margin:15px 0 0}
-#foxmind-product.fm3d-theme .parity-foxy-dialog.parity-foxy-libraryDialog[open]{width:min(540px,calc(100vw - 32px))}
-#foxmind-product.fm3d-theme .parity-foxy-dialog.parity-foxy-libraryDialog>header{padding:17px 18px 13px}
-#foxmind-product.fm3d-theme .parity-foxy-dialog.parity-foxy-libraryDialog>header h2{font-size:23px}
-#foxmind-product.fm3d-theme .parity-foxy-dialog.parity-foxy-libraryDialog>header p{max-width:none;font-size:12px;margin-top:4px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryScope{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#edf5f0;border:1px solid #b8d0c2;border-radius:15px;margin-bottom:12px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryScope>div{min-width:0;flex:1}
-#foxmind-product.fm3d-theme .parity-foxy-libraryScope strong{font-size:14px;line-height:1.5;display:block;color:#2a4938}
-#foxmind-product.fm3d-theme .parity-foxy-libraryScope small{display:block;font-size:12px;color:#4b6656;margin-top:3px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryScope>button{padding:7px 8px;font-size:12px;min-height:40px;color:#2f5c43;background:none;border:0}
-#foxmind-product.fm3d-theme .parity-foxy-dialogTabs{display:flex;gap:5px;padding:4px;border:1px solid #c3d1dd;border-radius:12px;background:#edf3f8;margin:0 0 12px}
-#foxmind-product.fm3d-theme .parity-foxy-dialogTabs>button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;font-size:13px;min-height:36px;border:0;border-radius:9px;background:none;color:#425c72;font-weight:800}
-#foxmind-product.fm3d-theme .parity-foxy-dialogTabs>button[aria-pressed=true]{background:#fff;color:#293e52;box-shadow:0 1px 4px #26394d10}
-#foxmind-product.fm3d-theme .parity-foxy-dialogTabs span{display:grid;place-items:center;border-radius:6px;background:#fff;padding:2px 6px;font-size:11px;line-height:1;min-height:19px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryActions{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 0 14px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryActions>button{display:inline-flex;align-items:center;gap:9px;font-size:13px;min-height:42px;padding:10px 12px;background:#b8420a;color:white;border:1px solid #b8420a;border-radius:12px;width:auto}
-#foxmind-product.fm3d-theme .parity-foxy-libraryActions>button span{position:static;clip-path:none;width:auto;height:auto;overflow:visible}
-#foxmind-product.fm3d-theme .parity-foxy-libraryActions>span{display:flex;gap:4px;align-items:center;font-size:11px;color:#526779}
-#foxmind-product.fm3d-theme .parity-foxy-libraryActions>span>svg{width:14px;height:14px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryList{display:grid;gap:10px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFile{display:flex;align-items:center;gap:6px;border:1px solid #c3d2df;background:#fff;border-radius:14px;padding:11px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFile[data-origin=classroom]{border-color:#bed2c5;background:#f6faf7}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFile .parity-foxy-libraryFileMain{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1;text-align:left;border:0;border-radius:8px;padding:3px;background:transparent;color:#2d4255;box-shadow:none}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFileMain>span:last-child{min-width:0;flex:1}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFileMain strong{display:block;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFileMain>span>small{display:block;font-size:11px;color:#52687b;line-height:1.6;margin-top:2px}
-#foxmind-product.fm3d-theme .parity-foxy-documentIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #b7ccdc;border-radius:10px;width:40px;min-height:52px;flex:none;color:#32526b;background:#e4eef8}
-#foxmind-product.fm3d-theme .parity-foxy-documentIcon>svg{width:19px;height:19px}
-#foxmind-product.fm3d-theme .parity-foxy-documentIcon small{font-size:9px;line-height:1;font-weight:850;max-width:38px;overflow:hidden}
-#foxmind-product.fm3d-theme .parity-foxy-documentIcon.peach{background:#ffe7d7;color:#814521;border-color:#d6b398}
-#foxmind-product.fm3d-theme .parity-foxy-documentIcon.mint{background:#e4f0e9;color:#375c46;border-color:#b0caba}
-#foxmind-product.fm3d-theme .parity-foxy-sourceStatus{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;line-height:1.5;color:#24623e}
-#foxmind-product.fm3d-theme .parity-foxy-sourceStatus.error{color:#a02626}
-#foxmind-product.fm3d-theme .parity-foxy-sourceStatus>svg{width:13px;height:13px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFile>button:not(.parity-foxy-libraryFileMain){height:36px;width:32px;min-height:36px;flex:none;color:#78625a;background:transparent;border:0;padding:8px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFile>button:not(.parity-foxy-libraryFileMain)>svg{width:16px;height:16px}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty{padding:28px 17px;text-align:center;background:#f4f7fb;border:1px dashed #b9ccdc;border-radius:15px}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>svg{width:30px;height:30px;color:#64819a;margin-bottom:10px}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty h3{font-size:18px;color:#30495e;margin:0}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty p{font-size:13px;line-height:1.7;margin:9px auto 0;max-width:38ch;color:#50687b}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;background:#fff;border:1px solid #bccddd;border-radius:12px;padding:9px 12px;font-size:13px;min-height:44px}
 #foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>button>svg{width:17px;height:17px;flex:none}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFootnote,#foxmind-product.fm3d-theme .parity-foxy-privateNote{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.7;color:#4a6355;margin:15px 0 0}
-#foxmind-product.fm3d-theme .parity-foxy-libraryFootnote>svg,#foxmind-product.fm3d-theme .parity-foxy-privateNote>svg{width:16px;height:16px;margin-top:2px;flex:none}
+#foxmind-product.fm3d-theme .parity-foxy-privateNote{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.7;color:#4a6355;margin:15px 0 0}
+#foxmind-product.fm3d-theme .parity-foxy-privateNote>svg{width:16px;height:16px;margin-top:2px;flex:none}
 #foxmind-product.fm3d-theme .parity-foxy-privateNote{padding:12px;border:1px solid #bcd0c4;background:#edf6f0;border-radius:12px}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan>section{margin-bottom:15px;border:1px solid #c1d1de;border-radius:14px;overflow:hidden}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan h3{display:flex;align-items:center;gap:8px;font-size:14px;padding:11px 12px;margin:0;background:#edf3f8}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan h3>span{display:grid;place-items:center;width:25px;height:25px;background:#fff;border-radius:7px;font-size:12px}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan section>button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:11px 12px;background:#fff;border:0;border-top:1px solid #d5dfe7;font-size:12px}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan button>span{flex:1}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan button>svg{width:16px;height:16px;flex:none}
-#foxmind-product.fm3d-theme .parity-foxy-folderPlan button>b{font-size:11px;color:#8b471f}
 #foxmind-product.fm3d-theme .parity-foxy-toolForm{display:block}
 #foxmind-product.fm3d-theme .parity-foxy-toolDialog>.brujula-dialog-body{padding-top:8px}
 #foxmind-product.fm3d-theme .parity-foxy-toolForm>label{display:grid;gap:14px;font-size:13px;font-weight:800;color:#31495f;margin:16px 0 7px}
@@ -404,18 +362,6 @@
  #foxmind-product.fm3d-theme .parity-foxy-contextItems{max-height:160px}
  #foxmind-product.fm3d-theme .parity-foxy-contextPreview.general{padding:19px}
  #foxmind-product.fm3d-theme .parity-foxy-contextPreview.general h3{font-size:20px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryScope{padding:10px;gap:8px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryScope strong{font-size:13px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryScope small,#foxmind-product.fm3d-theme .parity-foxy-libraryScope>button{font-size:11px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryScope>.parity-foxy-toolIcon{display:none}
- #foxmind-product.fm3d-theme .parity-foxy-libraryActions{gap:8px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryActions>button{font-size:12px;padding:9px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryActions>span{font-size:10px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryFile{padding:9px;gap:4px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryFile .parity-foxy-libraryFileMain{gap:8px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryFileMain strong{font-size:13px}
- #foxmind-product.fm3d-theme .parity-foxy-documentIcon{width:34px;min-height:45px}
- #foxmind-product.fm3d-theme .parity-foxy-libraryFile>button:not(.parity-foxy-libraryFileMain){width:30px}
  #foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composer textarea{height:57px!important;min-height:57px!important}
 }
 @media(max-width:600px){#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-creationCount{display:none}}
@@ -475,7 +421,6 @@
   overflow-wrap: normal;
   word-break: normal;
 }
-#foxmind-product.fm3d-theme .parity-foxy-libraryFileMain{text-decoration:none;color:inherit}
 @media(max-width:680px){#foxmind-product.fm3d-theme :is(.parity-foxy-toolDialog,.parity-foxy-readingDialog)>header h2{font-size:22px}#foxmind-product.fm3d-theme .parity-foxy-toolForm>label{font-size:12px}#foxmind-product.fm3d-theme .parity-foxy-readingBody,#foxmind-product.fm3d-theme .parity-foxy-readingBody p{font-size:14px}#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools .parity-ai-quickAttach{width:33px;min-width:33px;height:36px;min-height:44px}}
 @keyframes parity-foxy-spin{to{transform:rotate(360deg)}}
 @media(max-width:680px){#foxmind-product.fm3d-theme .parity-foxy-wait.generation{gap:8px;padding:12px;flex-wrap:wrap}#foxmind-product.fm3d-theme .parity-foxy-wait.generation>img{width:28px;height:28px}#foxmind-product.fm3d-theme .parity-foxy-wait.generation strong{font-size:14px}#foxmind-product.fm3d-theme .parity-foxy-wait.generation small{font-size:11px}#foxmind-product.fm3d-theme .parity-foxy-readerTitle h3{font-size:21px}}

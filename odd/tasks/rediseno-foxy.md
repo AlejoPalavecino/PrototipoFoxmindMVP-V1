@@ -97,8 +97,12 @@ Las demás partes se detallan al abrirlas.
     - borrar pide confirmación, usa la revisión, avisa que lo ya llevado a un aula sigue ahí y que lo que estaba en preparación no se termina; si era la conversación abierta, el chat queda vacío;
     - cada creación se abre al costado del chat y ofrece «Volver a preparar»;
     - se retiran `FoxyConversationPanel`, `FoxyCollectionPanel` y sus estilos;
-  - 9b.2, el panel «Fuentes de Foxy»: materiales y alcance del aula más adjuntos; en contexto general, sólo adjuntos (FX-4).
-- **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/web/src/features/foxy/collections/foxy-historial.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-chat-controller.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "tests/rediseno-foxy-historial.test.mjs"]
+  - 9b.2, el panel «Fuentes de Foxy», que abre «Fuentes» del redactor:
+    - en un aula, «Aula completa» o «Elegir temas y fuentes», con los topes vigentes (20 fuentes y 6 documentos, adjuntos incluidos) y los materiales que se abren en el aula;
+    - «Sólo para esta conversación»: los adjuntos privados, con subida por la zona común y quitar con confirmación;
+    - en contexto general, sólo adjuntos (FX-4);
+    - se retiran `FoxyLibraryPanel`, `FoxyScopeDialog` y sus estilos.
+- **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/web/src/features/foxy/collections/foxy-historial.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-chat-controller.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "tests/rediseno-foxy-historial.test.mjs", "apps/web/src/features/foxy/context/foxy-fuentes.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "apps/web/src/application/shell/styles/parity-ai-fidelity.css"]
 - **Evidence:** none
 - **Blocker:** none
 
