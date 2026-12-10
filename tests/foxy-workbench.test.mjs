@@ -196,15 +196,17 @@ test('a generated creation waits through real stages only and never shows a perc
   assert.equal(waitElapsed(0, 75000), 'Van 1 min 15 s');
 });
 
-test('a finished creation is one card button that opens the panel', () => {
+test('a finished creation is a card in the thread whose «Editar y guardar» opens the panel (9f.1)', () => {
   const { renderFoxyTranscript } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-transcript.tsx', {});
   const turnId = randomUUID(), opened = [];
   const turn = { id: turnId, sequence: 1, state: 'READY', purpose: 'LESSON_PLAN', message: 'Planificá', createdAt: '2026-01-01T00:00:00.000Z',
     answer: { title: 'La fotosíntesis', markdown: '## Inicio', warnings: [], missingInformation: [] } };
   const tree = renderFoxyTranscript({ state: { ...base, turns: [turn] }, chatFollow: {}, controller: {}, enabled: true, onOpenResource: (...args) => opened.push(args) });
-  const card = descendants(tree, node => node.type === 'button' && node.props.className === 'parity-foxy-creationOpen')[0];
+  const card = descendants(tree, node => node.type?.name === 'ResultadoFoxy')[0];
   assert.ok(card);
-  assert.match(renderToStaticMarkup(card), /Plan de clase[\s\S]*La fotosíntesis/u);
-  card.props.onClick();
+  assert.equal(card.props.titulo, 'La fotosíntesis');
+  assert.match(renderToStaticMarkup(card), /Plan de clase[\s\S]*La fotosíntesis[\s\S]*Editar y guardar/u);
+  assert.deepEqual(opened, []);
+  card.props.onAbrir();
   assert.deepEqual(opened, [[conversation.id, turnId]]);
 });

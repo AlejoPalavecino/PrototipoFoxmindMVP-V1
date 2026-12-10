@@ -12,6 +12,7 @@ import { useWorkspacePanels } from './use-workspace-panels.ts';
 import { useToolDialog } from './use-tool-dialog.ts';
 import { useConversationStart } from './use-conversation-start.ts';
 import type { FoxyConversation, FoxyCreation } from '../api/foxy-client';
+import { pedirOtraVersion } from '../conversations/foxy-otra-version.ts';
 import { FoxyBorrarConversacion, FoxyHistorial } from '../collections/foxy-historial.tsx';
 import {
   type FoxyCatalogState,
@@ -498,11 +499,7 @@ export function FoxyWorkspace({
         const chosen = tools.find(item => item.mode === toolState.toolDialog)!;
         let id = state.current?.id;
         if (draftMode) {
-          const created = await controller.create({
-            requestId: crypto.randomUUID(),
-            title: foxyToolTitle(message),
-            context: draftContext,
-          });
+          const created = await controller.create({ requestId: crypto.randomUUID(), title: foxyToolTitle(message), context: draftContext });
           if (typeof created !== 'string') return false;
           id = created;
           setNewChat(false);
@@ -551,6 +548,8 @@ export function FoxyWorkspace({
         enabled,
         mode,
         onActivityHandoff,
+        onOtraVersion: turn => void pedirOtraVersion(turn, { locked: toolsLocked, conversationId: state.current?.id, selection: state.selection, turns: state.turns,
+          items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage }),
         unread: chatFollow.unread,
         onJump: chatFollow.jump,
         onSources: turn => {

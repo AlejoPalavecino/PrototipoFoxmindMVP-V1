@@ -54,3 +54,15 @@
 .fmr .fmr-foxy-f-fuente:is(a, label):hover { border-color: var(--fmr-linea-fuerte); }
 .fmr .fmr-foxy-f-fuente > svg { flex: none; width: 18px; height: 18px; }
 .fmr .fmr-foxy-f-fuente small { display: block; color: var(--fmr-txt-2); }
+
+/* Quiz dentro de la tarjeta de resultado (parte 9f.1), tomado de .qz de la maqueta en su vista docente */
+.fmr .fmr-foxy-quiz { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: fmr-qz; }
+.fmr .fmr-foxy-quiz > li { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); counter-increment: fmr-qz; }
+.fmr .fmr-foxy-quiz > li > p { margin: 0; font-weight: 800; line-height: 1.4; }
+.fmr .fmr-foxy-quiz > li > p::before { content: counter(fmr-qz) ". "; color: var(--fmr-lago); }
+.fmr .fmr-foxy-quiz ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-quiz ul li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--fmr-sup); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-foxy-quiz ul li[data-correcta] { background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 900; }
+.fmr .fmr-foxy-quiz ul li svg { width: 14px; height: 14px; flex: none; }
+.fmr .fmr-foxy-copiado { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-copiado:empty { display: none; }

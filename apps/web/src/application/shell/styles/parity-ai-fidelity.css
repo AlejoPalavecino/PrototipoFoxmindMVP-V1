@@ -548,7 +548,7 @@
 #foxmind-product.fm3d-theme .parity-foxy-panelFooter>button.p5-primary{margin-left:auto;border-color:#b8420a;background:#b8420a;color:#fff;font-weight:800}
 #foxmind-product.fm3d-theme .parity-foxy-panelFooter>button.parity-foxy-danger{border-color:#b3261e;color:#8c1d18}
 #foxmind-product.fm3d-theme .parity-foxy-panelFooter>:is(button,a):disabled{opacity:.55;cursor:default}
-#foxmind-product.fm3d-theme .parity-foxy-panel :is(button,a,input,select,textarea,summary):focus-visible,#foxmind-product.fm3d-theme .parity-foxy-chips button:focus-visible,#foxmind-product.fm3d-theme .parity-foxy-creationOpen:focus-visible{outline:2px solid #256082;outline-offset:2px}
+#foxmind-product.fm3d-theme .parity-foxy-panel :is(button,a,input,select,textarea,summary):focus-visible,#foxmind-product.fm3d-theme .parity-foxy-chips button:focus-visible{outline:2px solid #256082;outline-offset:2px}
 @media(max-width:560px){#foxmind-product.fm3d-theme .parity-foxy-panelHead{padding-left:14px}#foxmind-product.fm3d-theme .parity-foxy-panelBody{padding:16px 14px 20px}#foxmind-product.fm3d-theme .parity-foxy-panelFooter{padding:10px 14px 12px}#foxmind-product.fm3d-theme .parity-foxy-panelFooter>:is(button,a){flex:1 1 auto}#foxmind-product.fm3d-theme .parity-foxy-panelFooter>button.p5-primary{margin-left:0;flex-basis:100%}#foxmind-product.fm3d-theme .parity-foxy-panelStatus{display:none}}
 
 /* Tool chips and the inline tool card sit on the composer's column. */
@@ -574,18 +574,6 @@
 #foxmind-product.fm3d-theme .parity-foxy-elapsed{align-self:flex-start;font-size:12px;font-weight:700;color:#5b6675;white-space:nowrap}
 #foxmind-product.fm3d-theme .parity-foxy-wait.generation{background:#fff;border:1px solid #dce3de;color:#202c3d}
 #foxmind-product.fm3d-theme .parity-foxy-wait.generation>button{min-height:44px;padding:0 14px;border:1px solid #d5dbe3;border-radius:10px;background:#fff;color:#202c3d;font-weight:700}
-
-/* Creation card in the transcript: the whole card is one button that opens the panel. */
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-creationCard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-#foxmind-product.fm3d-theme .parity-foxy-creationOpen{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border:2px solid #d5dbe3;border-radius:14px;background:#fff;color:#202c3d;text-align:left;font:inherit;cursor:pointer;box-shadow:none}
-#foxmind-product.fm3d-theme .parity-foxy-creationOpen:hover{border-color:#b8420a}
-#foxmind-product.fm3d-theme .parity-foxy-creationIcon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:#fff0e1;color:#b8420a}
-#foxmind-product.fm3d-theme .parity-foxy-creationIcon svg{width:22px;height:22px}
-#foxmind-product.fm3d-theme .parity-foxy-creationText{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-#foxmind-product.fm3d-theme .parity-foxy-creationText>small{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8a3a0c}
-#foxmind-product.fm3d-theme .parity-foxy-creationText>strong{font-size:16px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
-#foxmind-product.fm3d-theme .parity-foxy-creationText>span{font-size:13px;color:#5b6675}
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-foxy-creationCard>button:not(.parity-foxy-creationOpen){min-height:44px;padding:0 14px;border:1px solid #d5dbe3;border-radius:10px;background:#fff;color:#202c3d;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 
 /* With the creation open beside the chat the transcript uses the narrower column. */
 @media(min-width:1101px){#foxmind-product.fm3d-theme .parity-ai-workbench[data-panel=open] .parity-ai-transcript{padding-inline:20px}}

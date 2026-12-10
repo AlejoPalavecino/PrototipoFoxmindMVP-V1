@@ -1,15 +1,15 @@
-import { creationPresentation } from '../../../../../shared-ui/creation-presentation';
 import { Fragment, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
-import type { FoxyTurn } from '../api/foxy-client.ts';
+import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import type { ToolMode } from '../tools/foxy-tool-options.ts';
 import type { FoxyChatState, FoxyChatActions } from './foxy-chat-view-types.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
 import { FoxyVisualTimeline, type FoxyVisualTranscript } from '../visuals/foxy-visual-workspace';
 import styles from '../workspace/foxy-workspace.module.css';
 import { foxyRequestDisplay } from './foxy-request-display.ts';
+import { ResultadoFoxy } from './foxy-resultado.tsx';
 
 function failureMessage(turn: FoxyTurn) {
   if (turn.state === 'STALE') return 'El contexto de esta consulta cambió. Revisá los temas y las fuentes antes de enviarla de nuevo.';
@@ -43,28 +43,25 @@ export function FoxyEspera({ titulo, generando = false, enCola = false, enviando
   return <EsperaChat titulo={titulo} etapas={generando ? etapasPropuesta : []} actual={enviando ? 0 : enCola ? 1 : 2} desde={desde(since)} onDetener={onDetener} />;
 }
 
-/** Respuesta de Foxy. La creación lista sigue con su tarjeta hasta la parte del resultado (9f); el resto es texto. */
-function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onActivityHandoff }: {
+/** Respuesta de Foxy: una creación lista se ve en su tarjeta dentro del hilo (9f.1); el resto es texto. */
+function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onActivityHandoff, onOtraVersion, otraDeshabilitada, fuentes, onCargarFuentes }: {
   turn: FoxyTurn; answer: NonNullable<FoxyTurn['answer']>; conversationId: string;
-  catalogItems?: ReadonlyArray<{ turnId: string | null; title: string }>;
+  catalogItems?: ReadonlyArray<{ turnId: string | null; title: string; destinations?: readonly { classroomName: string }[] }>;
   onOpenResource?: (conversationId: string, turnId: string) => void;
   onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
+  onOtraVersion?: (turn: FoxyTurn) => void; otraDeshabilitada?: boolean;
+  fuentes?: readonly FoxyCitation[]; onCargarFuentes?: () => void;
 }) {
   const answer = turn.answer!;
   const creacion = turn.state === 'READY' && turn.purpose !== 'CHAT' && !!onOpenResource && !answer.missingInformation?.length && !!answer.markdown.trim();
-  const presentacion = creationPresentation(turn.purpose);
+  const item = catalogItems?.find(entry => entry.turnId === turn.id);
   return <MensajeFoxy>
     {creacion
-      ? <div className="parity-foxy-creationCard fmr-foxy-anterior" data-kind={turn.purpose}>
-        <button type="button" className="parity-foxy-creationOpen" onClick={() => onOpenResource!(conversationId, turn.id)}>
-          <span className="parity-foxy-creationIcon" aria-hidden="true"><FoxmindIcon name={presentacion.icon} /></span>
-          <span className="parity-foxy-creationText"><small>{presentacion.label}</small>
-            <strong>{catalogItems?.find(item => item.turnId === turn.id)?.title ?? answer.title}</strong>
-            <span>{presentacion.action} · se abre al lado</span></span>
-        </button>
-        {onActivityHandoff && turn.purpose === 'RUBRIC' && <button type="button" onClick={() => onActivityHandoff(conversationId, turn.id, 'RUBRIC')}>Usar rúbrica en una actividad</button>}
-        {onActivityHandoff && turn.purpose === 'ACTIVITY_IDEAS' && <button type="button" onClick={() => onActivityHandoff(conversationId, turn.id, 'ACTIVITY')}>Preparar en Actividades</button>}
-      </div>
+      ? <ResultadoFoxy turn={turn} answer={answer} titulo={item?.title ?? answer.title} fuentes={fuentes} onCargarFuentes={onCargarFuentes}
+        destinos={[...new Set((item?.destinations ?? []).map(destino => destino.classroomName))]}
+        onAbrir={() => onOpenResource!(conversationId, turn.id)}
+        onHandoff={onActivityHandoff && (mode => onActivityHandoff(conversationId, turn.id, mode))}
+        onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada} />
       : <>
         {turn.purpose !== 'CHAT' && <h4>{answer.title}</h4>}
         <div className={styles.chatMarkdown + ' parity-ai-chatMarkdown'}><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>
@@ -78,14 +75,16 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
  * Hilo de Foxy con las piezas del chat común (corte 9, parte 9a): mensajes propios, respuestas y la espera con etapas reales.
  * Devuelve un fragmento: la cáscara (`ChatCascara`) ya es el contenedor con desplazamiento.
  */
-export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, welcome, catalogItems, onOpenResource, onActivityHandoff, controller,
+export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, welcome, catalogItems, onOpenResource, onActivityHandoff, onOtraVersion, controller,
   attachmentCount, pendingText, setText, onSources, enabled, mode, unread, onJump }: {
   state: FoxyChatState; pendingVisible: boolean; visualTimeline?: FoxyVisualTranscript;
   /** La bienvenida de un chat vacío, la misma que la de uno nuevo. */
   welcome?: ReactNode;
-  catalogItems?: ReadonlyArray<{ turnId: string | null; title: string }>;
+  catalogItems?: ReadonlyArray<{ turnId: string | null; title: string; destinations?: readonly { classroomName: string }[] }>;
   onOpenResource?: (conversationId: string, turnId: string) => void;
   onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
+  /** «Otra versión» (FX-9): repite el pedido del turno, con sus temas y fuentes; consume saldo. */
+  onOtraVersion?: (turn: FoxyTurn) => void;
   controller: FoxyChatActions; attachmentCount: number; pendingText?: string;
   setText: (text: string) => void; onSources: (turn: FoxyTurn) => void; enabled: boolean; mode: ToolMode | null;
   /** Llegaron mensajes mientras se leía más arriba (`useChatFollow`). */
@@ -99,7 +98,10 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
     body: <>
       <Pedido texto={turn.message} />
       {turn.answer ? <RespuestaFoxy turn={turn} answer={turn.answer} conversationId={state.current?.id ?? ''} catalogItems={catalogItems}
-        onOpenResource={state.current ? onOpenResource : undefined} onActivityHandoff={onActivityHandoff} />
+        onOpenResource={state.current ? onOpenResource : undefined} onActivityHandoff={onActivityHandoff}
+        onOtraVersion={onOtraVersion} otraDeshabilitada={state.busy || !!state.pending || !!state.activeTurn}
+        fuentes={state.citations?.[turn.id]} onCargarFuentes={turn.classroomSources || attachmentCount > 0
+          ? () => void controller.loadCitations?.(turn.id, state.current?.id) : undefined} />
         : turn.state === 'CANCELLED' ? <MensajeFoxy><p role="status">Detuviste la respuesta.</p>{retomar(turn.message)}</MensajeFoxy>
           : turn.state === 'FAILED' || turn.state === 'STALE' ? <MensajeFoxy><p role="status">{failureMessage(turn)}</p>{retomar(turn.message)}</MensajeFoxy>
             : !state.pollError && <FoxyEspera enCola={turn.state === 'QUEUED'} generando={turn.purpose !== 'CHAT'} since={turn.createdAt}

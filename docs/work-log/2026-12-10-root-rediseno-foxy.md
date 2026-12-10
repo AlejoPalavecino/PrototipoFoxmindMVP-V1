@@ -388,3 +388,35 @@ Rama `claude/rediseno-foxy-extracto`, apilada sobre la 9d. Tarea TASK-006. Es un
 ### Primer paso pendiente
 
 Parte 9f (TASK-007): el resultado en el hilo, «Copiar» y «Otra versión» (FX-9), el recurso en la primera acción (FX-12) y sumar el plan a la agenda (FX-8).
+
+## Parte 9f.1 · El resultado en el hilo, con Copiar y Otra versión (FX-9, FX-12)
+
+Rama `claude/rediseno-foxy-resultado`, apilada sobre la 9e. Primera mitad de TASK-007; sumar el plan a la agenda (FX-8) va en la 9f.2.
+
+### Qué se hizo
+
+- **Tarjeta en el hilo (`foxy-resultado.tsx`):** una creación lista ya no es un botón que abre el panel lateral. Se ve en la tarjeta del chat común (`TarjetaResultado`) con:
+  - su tipo, el título del catálogo y las aulas donde ya está;
+  - el contenido; el quiz, con sus preguntas, la respuesta correcta marcada y los criterios de desarrollo;
+  - «Ver en grande», «Editar y guardar» y, según el tipo, «Usar rúbrica en una actividad» o «Preparar en Actividades»;
+  - las fuentes numeradas («Se apoyó en»), cada una con su extracto de la 9e; las citas se piden una vez, al mostrarse la tarjeta, y sólo si la respuesta usó fuentes del aula o adjuntos;
+  - «Copiar» y «Otra versión» debajo.
+- **FX-12:** leer, ampliar o copiar no crea el recurso editable. Se crea con «Editar y guardar» (el panel lateral de siempre, con edición y publicación, FX-6) o con el traspaso a Actividades.
+- **Copiar:** el título y el contenido; el quiz, en texto con las respuestas marcadas. Avisa en voz alta si copió o si el navegador no lo permitió.
+- **Otra versión (`foxy-otra-version.ts`):** repite el pedido del turno con los temas y fuentes con que se creó, del catálogo de Creaciones, y consume saldo. Si esos temas ya no valen, abre la herramienta con el pedido, como «Volver a preparar». Se deshabilita mientras hay un envío en curso.
+- **Retiro:** los estilos de la tarjeta anterior (`parity-foxy-creation*`).
+- **Especificación:** la tarjeta, sus acciones y cuándo se crea el recurso.
+- El espacio de trabajo quedó por debajo de su tamaño congelado; la línea base se achicó.
+
+### Pruebas
+
+- `tests/rediseno-foxy-resultado.test.mjs`, nueva, con 4 pruebas:
+  - el texto para copiar;
+  - la tarjeta y sus acciones;
+  - las fuentes numeradas y su extracto;
+  - el hilo de Foxy y «Otra versión».
+- Ajustes intencionales: `foxy-workbench` y `foxy-workspace.test` buscan la tarjeta nueva y comprueban que mostrarla no crea el recurso.
+
+### Primer paso pendiente
+
+Parte 9f.2: sumar el plan a la agenda (FX-8).

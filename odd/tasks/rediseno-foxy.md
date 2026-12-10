@@ -166,8 +166,14 @@ Las demás partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-foxy-resultado.test.mjs
-- **Acceptance:** Parte 9f: FX-8, FX-9 y FX-12. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9f, en dos subpartes.
+  - **9f.1 (FX-9, FX-12):**
+    - el resultado de una herramienta se ve en una tarjeta ancha dentro del hilo, con su tipo, título, aulas donde ya está, «Ver en grande», «Copiar» y «Otra versión»; el quiz muestra sus preguntas con la respuesta correcta marcada y los criterios de desarrollo;
+    - «Copiar» lleva el título y el contenido al portapapeles y avisa en voz alta;
+    - «Otra versión» repite el pedido con los temas y fuentes de la creación y consume saldo; si ya no valen, abre la herramienta con el pedido;
+    - leer, ampliar o copiar no crea el recurso editable: se crea con «Editar y guardar» o con el traspaso a Actividades.
+  - **9f.2 (FX-8):** sumar el plan a la agenda, creando el evento desde el cliente con el alta actual de Agenda y pidiendo la fecha.
+- **Scope:** ["apps/web/src/features/foxy/conversations/foxy-resultado.tsx", "apps/web/src/features/foxy/conversations/foxy-otra-version.ts", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "tests/rediseno-foxy-resultado.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 
