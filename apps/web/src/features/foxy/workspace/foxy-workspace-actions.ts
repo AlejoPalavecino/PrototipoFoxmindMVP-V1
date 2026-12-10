@@ -67,6 +67,7 @@ export function createFoxyWorkspaceActions(options: Options) {
     sync() { if (active() && state.leave) { const next = block() ?? state.leave; if (next.reason !== state.leave.reason || next.canSave !== state.leave.canSave) emit({ leave: next }); } },
     chat: {
       rename: (title: string) => guarded(() => runtime.chat.rename(title)),
+      remove: (item: Parameters<Runtime['chat']['remove']>[0]) => { const copied = structuredClone(item); return guarded(() => runtime.chat.remove(copied)); },
       prepareContext: (id: string) => guarded(() => runtime.chat.prepareContext(id)),
       select: (id: string) => guarded(() => runtime.chat.select(id)),
       create: (...args: Parameters<Runtime['chat']['create']>) => { const copied = structuredClone(args); return guarded(() => runtime.chat.create(...copied)); },

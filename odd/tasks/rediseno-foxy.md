@@ -85,13 +85,20 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-003 — Fuentes e Historial con el diseño nuevo, renombrar y borrar
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-foxy-historial.test.mjs
-- **Acceptance:** Parte 9b: el panel «Fuentes de Foxy» y el Historial con el diseño nuevo, más FX-10. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 9b, en dos entregas:
+  - 9b.1, el Historial:
+    - es `PanelHistorial` del chat común, con Conversaciones y Creaciones, y la búsqueda y los filtros (contexto, tipo y estado) que resuelve el servidor;
+    - cada conversación ofrece «Más acciones» con Renombrar y Borrar (FX-10);
+    - borrar pide confirmación, usa la revisión, avisa que lo ya llevado a un aula sigue ahí y que lo que estaba en preparación no se termina; si era la conversación abierta, el chat queda vacío;
+    - cada creación se abre al costado del chat y ofrece «Volver a preparar»;
+    - se retiran `FoxyConversationPanel`, `FoxyCollectionPanel` y sus estilos;
+  - 9b.2, el panel «Fuentes de Foxy»: materiales y alcance del aula más adjuntos; en contexto general, sólo adjuntos (FX-4).
+- **Scope:** ["apps/shared-ui/rediseno/chat-resultado.tsx", "apps/shared-ui/rediseno/chat.css", "apps/web/src/features/foxy/collections/foxy-historial.tsx", "apps/web/src/features/foxy/collections/foxy-collection-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-chat-controller.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "tests/rediseno-foxy-historial.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

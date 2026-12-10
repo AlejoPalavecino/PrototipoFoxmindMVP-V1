@@ -6,14 +6,6 @@ import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 const button = (tree, label) => descendants(tree, node => node.type === 'button' &&
   (node.props['aria-label'] ?? node.props.children) === label)[0];
 const noDisclosure = tree => assert.equal(descendants(tree, node => ['details', 'summary'].includes(node.type)).length, 0);
-const props = { query: { q: 'mi búsqueda', context: 'ALL', type: 'ALL', status: 'ALL' }, classrooms: [],
-  page: { items: [], next: null, loading: false, error: null } };
-
-test('creation filter chips preserve the current search and issue complete queries', async () => {
-  const {FoxyCollectionPanel}=componentWithPorts('apps/web/src/features/foxy/collections/foxy-collection-panel.tsx',{});
-  const requests=[],view=hookView(FoxyCollectionPanel,{...props,onQuery:query=>requests.push(query)});
-  try{await view.flush();noDisclosure(view.tree);assert.equal(button(view.tree,'Filtros'),undefined);button(view.tree,'Clases').props.onClick();assert.deepEqual(requests,[{...props.query,type:'PLAN'}]);assert.equal(descendants(view.tree,node=>node.type==='input')[0].props.value,'mi búsqueda');}finally{view.close();}
-});
 
 test('a ready Foxy visual opens the generator on demand and keeps the request draft', async () => {
   const { FoxyVisualWorkspace } = componentWithPorts('apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', {});

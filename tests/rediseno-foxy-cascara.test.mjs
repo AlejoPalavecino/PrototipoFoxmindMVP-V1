@@ -70,14 +70,12 @@ test('la bienvenida pregunta qué preparamos y el Historial reúne conversacione
     assert.match(bienvenida.props.sub, /contexto general y 0 fuentes/);
     // La bienvenida se lee desde arriba: el hilo no la desplaza hasta el final.
     assert.equal(descendants(view.tree, n => n.type?.name === 'ChatCascara')[0].props.desplazamiento, undefined);
-    assert.equal(descendants(view.tree, n => n.type?.name === 'Panel').length, 0);
+    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyHistorial').length, 0);
     descendants(view.tree, n => n.type?.name === 'BarraChat')[0].props.onHistorial(); await view.flush();
-    const panel = descendants(view.tree, n => n.type?.name === 'Panel')[0];
-    assert.equal(panel.props.titulo, 'Historial');
-    assert.equal(descendants(panel.props.children, n => n.type?.name === 'FoxyConversationPanel').length, 1);
-    assert.equal(descendants(panel.props.children, n => n.type?.name === 'FoxyCollectionPanel').length, 1);
-    panel.props.onClose(); await view.flush();
-    assert.equal(descendants(view.tree, n => n.type?.name === 'Panel').length, 0);
+    const historial = descendants(view.tree, n => n.type?.name === 'FoxyHistorial')[0];
+    assert.equal(historial.type(historial.props).type.name, 'PanelHistorial');
+    historial.props.onClose(); await view.flush();
+    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyHistorial').length, 0);
   } finally { view.close(); }
 });
 

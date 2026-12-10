@@ -126,3 +126,27 @@ Rama `claude/rediseno-foxy-cascara`, apilada sobre la 9.0. Tarea TASK-002.
 ### Primer paso pendiente
 
 Parte 9b.1: el Historial con `PanelHistorial`, renombrar y borrar (FX-10), y el retiro de los paneles anteriores.
+
+## Parte 9b.1 · El Historial con el diseño nuevo, renombrar y borrar
+
+Rama `claude/rediseno-foxy-historial`, apilada sobre la 9a. Tarea TASK-003, primera entrega.
+
+### Qué se hizo
+
+- **Historial (`foxy-historial.tsx`):** `FoxyHistorial` arma `PanelHistorial` del chat común con las conversaciones y las creaciones del catálogo.
+  - La búsqueda y los filtros (contexto, tipo y estado) los resuelve el servidor, como antes; el panel sólo pide otra consulta.
+  - Cada conversación tiene «Más acciones» con Renombrar y Borrar (FX-10). La abierta se marca como actual.
+  - Cada creación muestra tipo, estado, contexto, fecha y las aulas donde está; se abre al costado del chat y ofrece «Volver a preparar».
+  - Pie: el espacio es privado.
+- **Borrar (`FoxyBorrarConversacion`):** un diálogo confirma el borrado.
+  - Avisa que lo ya llevado a un aula sigue en la Biblioteca o en Actividades, y que lo que estaba en preparación no se termina (la API lo verifica contra la conversación borrada).
+  - El controlador llama `removeConversation` con la revisión y `confirm`. Si era la abierta, el chat queda vacío y empieza una conversación nueva; si no, sólo sale de la lista.
+  - Un conflicto o un error dejan el aviso en el diálogo, sin sacarla.
+- **Chat común:** `PanelHistorial` acepta filtros controlados, «Más conversaciones» y «Más creaciones», acciones por conversación, «Volver a preparar», un estado deshabilitado y un pie.
+- **Retiro:** `FoxyConversationPanel`, `FoxyCollectionPanel` y sus estilos (`foxy-workspace.module.css` y `parity-ai-fidelity.css`).
+- **Especificación:** el párrafo del catálogo de Foxy describe el Historial, renombrar y borrar.
+
+### Pruebas
+
+- **Nueva:** `tests/rediseno-foxy-historial.test.mjs`, con 5 pruebas (controlador, diálogo, panel y retiro).
+- **Ajustadas:** las del espacio de Foxy y de la cáscara, que leían los paneles anteriores, ahora leen `FoxyHistorial`; se quitó la de los chips de tipo, que ya no existen.

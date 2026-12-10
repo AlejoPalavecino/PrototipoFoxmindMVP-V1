@@ -10,10 +10,9 @@ import type { createFoxyWorkspaceActions } from './foxy-workspace-actions';
 import { useWorkspacePanels } from './use-workspace-panels.ts';
 import { useToolDialog } from './use-tool-dialog.ts';
 import { useConversationStart } from './use-conversation-start.ts';
-import type { FoxyCreation } from '../api/foxy-client';
+import type { FoxyConversation, FoxyCreation } from '../api/foxy-client';
+import { FoxyBorrarConversacion, FoxyHistorial } from '../collections/foxy-historial.tsx';
 import {
-  FoxyCollectionPanel,
-  FoxyConversationPanel,
   type FoxyCatalogState,
   type FoxyConversationQuery,
   type FoxyCreationQuery,
@@ -21,7 +20,7 @@ import {
 } from '../collections/foxy-collection-panel';
 
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, MensajePropio, Panel, RedactorChat, type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, MensajePropio, RedactorChat, type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
@@ -125,6 +124,7 @@ export function FoxyWorkspace({
   const [newChat, setNewChat] = useState(false);
   // Historial reúne conversaciones y creaciones (FX-7). La creación abierta lo cierra.
   const [historial, setHistorial] = useState(false);
+  const [borrando, setBorrando] = useState<FoxyConversation | null>(null);
   const showingReader = !!panel;
   useEffect(() => {
     if (showingReader) setHistorial(false);
@@ -427,43 +427,25 @@ export function FoxyWorkspace({
   const elegirHerramienta = (id: string) => {
     if (!toolsLocked) pickTool(id as FoxyToolId);
   };
-  const creationContents = (
-    <FoxyCollectionPanel
-      page={catalog?.creations ?? { items: [], next: null, loading: false, error: null }}
-      query={catalog?.creationQuery ?? { q: '', context: 'ALL', type: 'ALL', status: 'ALL' }}
-      classrooms={contextClassrooms}
-      onNavigate={onNavigate}
-      destinationHref={destinationHref}
-      onQuery={onCreationQuery}
-      onMore={onMoreCreations}
-      onRefresh={onRefreshCatalog}
-      onTools={() => setHistorial(false)}
-      disabled={state.busy || creationBlocked || !onOpenCreation}
-      onRepeat={async item => {
-        if (!leaveReader()) {
-          setHistorial(false);
-          return;
-        }
-        saveDraft();
-        if (item.conversationId !== state.current?.id && !(await controller.select(item.conversationId))) return;
-        setNewChat(false);
-        setHistorial(false);
-        if (item.kind === 'DIAGRAM' || item.kind === 'IMAGE') {
-          onOpenVisual?.(undefined, { materialCount: 0, repeat: item });
-          return;
-        }
-        toolState.setRepeatSelection(item.selection);
-        toolState.setInitialToolBrief(item.brief ?? item.title);
-        toolState.setToolInline(false);
-        toolState.setToolQuiz(false);
-        toolState.setToolDialog(item.kind);
-      }}
-      onOpen={item => {
-        setHistorial(false);
-        onOpenCreation?.(item);
-      }}
-    />
-  );
+  const repeatCreation = async (item: FoxyCreation) => {
+    if (!leaveReader()) {
+      setHistorial(false);
+      return;
+    }
+    saveDraft();
+    if (item.conversationId !== state.current?.id && !(await controller.select(item.conversationId))) return;
+    setNewChat(false);
+    setHistorial(false);
+    if (item.kind === 'DIAGRAM' || item.kind === 'IMAGE') {
+      onOpenVisual?.(undefined, { materialCount: 0, repeat: item });
+      return;
+    }
+    toolState.setRepeatSelection(item.selection);
+    toolState.setInitialToolBrief(item.brief ?? item.title);
+    toolState.setToolInline(false);
+    toolState.setToolQuiz(false);
+    toolState.setToolDialog(item.kind);
+  };
   const welcome = (
     <BienvenidaChat
       titulo="¿Qué preparamos hoy?"
@@ -487,39 +469,18 @@ export function FoxyWorkspace({
       onSugerencia={chooseExample}
     />
   );
-  const conversationContents = (
-    <FoxyConversationPanel
-      page={
-        catalog?.conversations ?? {
-          items: state.conversations,
-          next: state.nextConversationCursor,
-          loading: false,
-          error: null,
-        }
+  const renameConversation = (item: FoxyConversation) => {
+    if (!leaveReader()) return;
+    saveDraft();
+    void Promise.resolve(controller.select(item.id)).then(selected => {
+      if (selected) {
+        setNewChat(false);
+        setHistorial(false);
+        panels.setRenameTitle(item.title);
+        panels.setRenameOpen(true);
       }
-      query={catalog?.conversationQuery ?? { q: '', context: 'ALL' }}
-      classrooms={contextClassrooms}
-      currentId={state.current?.id}
-      disabled={!!starting || state.busy}
-      onQuery={onConversationQuery}
-      onSelect={openConversation}
-      onMore={onMoreConversations ?? (() => void controller.loadMoreConversations())}
-      onRefresh={onRefreshCatalog}
-      onNew={newConversation}
-      onRename={item => {
-        if (!leaveReader()) return;
-        saveDraft();
-        void Promise.resolve(controller.select(item.id)).then(selected => {
-          if (selected) {
-            setNewChat(false);
-            setHistorial(false);
-            panels.setRenameTitle(item.title);
-            panels.setRenameOpen(true);
-          }
-        });
-      }}
-    />
-  );
+    });
+  };
   const toolDialogElement = toolState.toolDialog && (
     <FoxyToolDialog
       key={toolState.toolDialog + String(toolState.toolQuiz) + String(toolState.toolInline)}
@@ -808,12 +769,46 @@ export function FoxyWorkspace({
         />
       )}
       {historial && (
-        <Panel titulo="Historial" sub="Tus conversaciones y lo que creaste con Foxy." onClose={() => setHistorial(false)}>
-          <div className="fmr-foxy-anterior fmr-foxy-historial">
-            {conversationContents}
-            {creationContents}
-          </div>
-        </Panel>
+        <FoxyHistorial
+          catalog={catalog}
+          loaded={{ items: state.conversations, next: state.nextConversationCursor }}
+          classrooms={contextClassrooms}
+          currentId={draftMode ? undefined : state.current?.id}
+          disabled={!!starting || state.busy || creationBlocked}
+          onConversationQuery={onConversationQuery}
+          onCreationQuery={onCreationQuery}
+          onMoreConversations={onMoreConversations ?? (() => void controller.loadMoreConversations())}
+          onMoreCreations={onMoreCreations}
+          onRefresh={onRefreshCatalog}
+          onSelect={openConversation}
+          onOpen={onOpenCreation}
+          onRepeat={item => void repeatCreation(item)}
+          onRename={renameConversation}
+          onRemove={item => {
+            setHistorial(false);
+            setBorrando(item);
+          }}
+          onClose={() => setHistorial(false)}
+        />
+      )}
+      {borrando && (
+        <FoxyBorrarConversacion
+          item={borrando}
+          error={state.error}
+          onConfirm={async () => {
+            const abierta = !draftMode && state.current?.id === borrando.id;
+            const borrada = !!(await controller.remove(borrando));
+            if (borrada) {
+              onRefreshCatalog?.();
+              if (abierta) newConversation();
+            }
+            return borrada;
+          }}
+          onClose={() => {
+            setBorrando(null);
+            setHistorial(true);
+          }}
+        />
       )}
       {panels.sourceTurnId &&
         renderFoxySourceReport({

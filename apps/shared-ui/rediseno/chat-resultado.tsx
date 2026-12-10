@@ -2,7 +2,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
-import { Desplegable, Dialogo, Panel, type Opcion } from './capas';
+import { Desplegable, Dialogo, Menu, Panel, type MenuItem, type Opcion } from './capas';
 import { EstadoCarga, EstadoError } from './controles';
 import { Boton } from './formulario';
 
@@ -101,25 +101,40 @@ function Filtro({ id, label, opciones, value, onChange }: { id: string; label: s
   </div>;
 }
 
+/** Más resultados de una lista que se pide al servidor por páginas. */
+export type MasHistorial = { onMas: () => void; cargando?: boolean };
+
 /**
  * Panel de Historial: tus conversaciones y lo que creaste, con búsqueda y filtros por contexto, tipo y estado.
  * Los filtros que no tienen opciones no se muestran (por ejemplo, el contexto en una carpeta de estudio).
+ * Con `filtros` y `onFiltros`, la búsqueda la hace quien llama (por ejemplo, el servidor): el panel muestra lo que recibe tal cual.
+ * `accionesConversacion` suma un menú por conversación (renombrar, borrar) y `onRepetir`, «Volver a preparar» por creación.
  */
-export function PanelHistorial({ sub, conversaciones, creaciones, contextos = [], tipos = [], estados = [], cargando = false, error, onReintentar, onAbrirConversacion, onAbrirCreacion, onClose }: {
+export function PanelHistorial({ sub, conversaciones, creaciones, contextos = [], tipos = [], estados = [], cargando = false, error, onReintentar,
+  onAbrirConversacion, onAbrirCreacion, onClose, filtros: controlados, onFiltros, mas, accionesConversacion, onRepetir, deshabilitado = false, pie }: {
   sub: string; conversaciones: readonly ConversacionHistorial[]; creaciones: readonly CreacionHistorial[];
   contextos?: readonly Opcion[]; tipos?: readonly Opcion[]; estados?: readonly Opcion[]; cargando?: boolean; error?: string; onReintentar?: () => void;
   onAbrirConversacion: (id: string) => void; onAbrirCreacion: (id: string) => void; onClose: () => void;
+  filtros?: FiltrosHistorial; onFiltros?: (filtros: FiltrosHistorial) => void;
+  mas?: { conversaciones?: MasHistorial; creaciones?: MasHistorial };
+  accionesConversacion?: (item: ConversacionHistorial) => readonly MenuItem[]; onRepetir?: (id: string) => void; deshabilitado?: boolean; pie?: ReactNode;
 }) {
-  const [filtros, setFiltros] = useState(sinFiltros), id = useId();
-  const poner = (campo: keyof FiltrosHistorial) => (valor: string) => setFiltros(actual => ({ ...actual, [campo]: valor }));
-  const vista = filtrarHistorial(conversaciones, creaciones, filtros);
+  const [propios, setPropios] = useState(sinFiltros), id = useId();
+  const filtros = controlados ?? propios;
+  const poner = (campo: keyof FiltrosHistorial) => (valor: string) => {
+    const siguiente = { ...filtros, [campo]: valor };
+    if (onFiltros) onFiltros(siguiente); else setPropios(siguiente);
+  };
+  const vista = controlados ? { conversaciones, creaciones } : filtrarHistorial(conversaciones, creaciones, filtros);
   const filtrado = Object.values(filtros).some(Boolean);
+  const masBoton = (extra: MasHistorial | undefined, texto: string) => extra &&
+    <div className="fmr-acc"><Boton tamano="ch" variante="plano" ocupado={extra.cargando} disabled={deshabilitado} onClick={extra.onMas}>{texto}</Boton></div>;
   return <Panel titulo="Historial" sub={sub} onClose={onClose}>
     <div className="fmr-hist">
       <div className="fmr-hist-filtros">
         <div className="fmr-campo fmr-hist-buscar">
           <label htmlFor={`${id}-buscar`}>Buscar</label>
-          <input id={`${id}-buscar`} className="fmr-entrada" type="search" value={filtros.texto} placeholder="Título o tipo" onChange={event => poner('texto')(event.target.value)} />
+          <input id={`${id}-buscar`} className="fmr-entrada" type="search" maxLength={120} value={filtros.texto} placeholder="Título o tipo" onChange={event => poner('texto')(event.target.value)} />
         </div>
         {contextos.length > 0 && <Filtro id={`${id}-contexto`} label="Contexto" opciones={contextos} value={filtros.contexto} onChange={poner('contexto')} />}
         {tipos.length > 0 && <Filtro id={`${id}-tipo`} label="Tipo" opciones={tipos} value={filtros.tipo} onChange={poner('tipo')} />}
@@ -131,27 +146,33 @@ export function PanelHistorial({ sub, conversaciones, creaciones, contextos = []
           : <>
             <section className="fmr-hist-sec" aria-labelledby={`${id}-conv`}>
               <h3 id={`${id}-conv`}>Conversaciones <span className="fmr-hist-n">{vista.conversaciones.length}</span></h3>
-              {vista.conversaciones.length ? <ul>{vista.conversaciones.map(item => <li key={item.id}>
-                <button type="button" className="fmr-renglon" aria-current={item.actual ? 'true' : undefined} onClick={() => onAbrirConversacion(item.id)}>
+              {vista.conversaciones.length ? <ul>{vista.conversaciones.map(item => <li key={item.id} className="fmr-hist-fila">
+                <button type="button" className="fmr-renglon" disabled={deshabilitado} aria-current={item.actual ? 'true' : undefined} onClick={() => onAbrirConversacion(item.id)}>
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="chat" /></span>
-                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{`${item.contexto} · ${item.fecha}`}</small></span>
+                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{[item.contexto, item.fecha].filter(Boolean).join(' · ')}</small></span>
                 </button>
+                {accionesConversacion && !deshabilitado && <Menu label={`Más acciones de «${item.titulo}»`} items={accionesConversacion(item)}><FoxmindIcon name="more" /></Menu>}
               </li>)}</ul> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna conversación coincide con la búsqueda.' : 'Todavía no hay conversaciones.'}</p>}
+              {masBoton(mas?.conversaciones, 'Más conversaciones')}
             </section>
             <section className="fmr-hist-sec" aria-labelledby={`${id}-cre`}>
               <h3 id={`${id}-cre`}>Creaciones <span className="fmr-hist-n">{vista.creaciones.length}</span></h3>
-              {vista.creaciones.length ? <ul>{vista.creaciones.map(item => <li key={item.id}>
-                <button type="button" className="fmr-renglon" onClick={() => onAbrirCreacion(item.id)}>
+              {vista.creaciones.length ? <ul>{vista.creaciones.map(item => <li key={item.id} className="fmr-hist-fila">
+                <button type="button" className="fmr-renglon" disabled={deshabilitado} onClick={() => onAbrirCreacion(item.id)}>
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name={item.icono ?? 'file-text'} /></span>
                   <span className="fmr-renglon-t">
                     <strong>{item.titulo}</strong>
-                    <small>{[item.tipo, item.estado, item.contexto, item.fecha].join(' · ')}</small>
+                    <small>{[item.tipo, item.estado, item.contexto, item.fecha].filter(Boolean).join(' · ')}</small>
                     {item.aulas.length > 0 && <small>{`En ${item.aulas.map(aula => aula.nombre).join(', ')}`}</small>}
                   </span>
                 </button>
+                {onRepetir && <button type="button" className="fmr-icono" disabled={deshabilitado} aria-label={`Volver a preparar «${item.titulo}»`} title="Volver a preparar"
+                  onClick={() => onRepetir(item.id)}><FoxmindIcon name="refresh" /></button>}
               </li>)}</ul> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna creación coincide con la búsqueda.' : 'Lo que prepares con las herramientas aparece acá.'}</p>}
+              {masBoton(mas?.creaciones, 'Más creaciones')}
             </section>
           </>}
+      {pie}
     </div>
   </Panel>;
 }

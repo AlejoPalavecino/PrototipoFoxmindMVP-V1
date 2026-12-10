@@ -77,8 +77,8 @@ test('teacher workspace offers conversations, explicit general or classroom crea
     assert.ok(chatToolButtons(f.view.tree).some(n=>/Preparar un apunte/iu.test(renderToStaticMarkup(n))));
     assert.match(html,/enviar/iu);assert.ok(descendants(f.view.tree,n=>n.type==='textarea').length>0);
     descendants(f.view.tree,n=>n.type?.name==='BarraChat')[0].props.onHistorial();await f.view.flush();
-    const conversations=descendants(f.view.tree,n=>n.type?.name==='FoxyConversationPanel')[0];
-    const history=hookView(conversations.type,conversations.props);await history.flush();const select=descendants(history.tree,n=>n.type==='button'&&n.props['aria-current']==='true')[0];assert.ok(select);select.props.onClick();history.close();
+    const historial=descendants(f.view.tree,n=>n.type?.name==='FoxyHistorial')[0],panel=historial.type(historial.props);
+    const actual=panel.props.conversaciones.find(item=>item.actual);assert.ok(actual);panel.props.onAbrirConversacion(actual.id);await f.view.flush();
     assert.deepEqual(f.calls.find(c=>c.name==='select')?.args,[conversation.id]);
   }finally{f.view.close();}
 });

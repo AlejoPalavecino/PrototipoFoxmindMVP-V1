@@ -1,4 +1,4 @@
-export { FoxyConversationPanel, FoxyCollectionPanel } from './collections/foxy-collection-panel.tsx';
+export { FoxyHistorial, FoxyBorrarConversacion } from './collections/foxy-historial.tsx';
 export type { FoxyCatalogPage } from './collections/foxy-collection-panel.tsx';
 export { FoxyPublicationManagementPanel } from './publication/foxy-publication-management-panel.tsx';
 export { FoxyVisualPublicationPanel } from './visuals/foxy-visual-publication-panel.tsx';

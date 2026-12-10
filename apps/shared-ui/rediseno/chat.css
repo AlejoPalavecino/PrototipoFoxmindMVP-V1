@@ -164,6 +164,8 @@
 .fmr .fmr-hist-sec h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fmr-t-md); }
 .fmr .fmr-hist-n { padding: 1px 8px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; }
 .fmr .fmr-hist-sec ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-hist-fila { display: flex; align-items: center; gap: 4px; }
+.fmr .fmr-hist-fila > .fmr-renglon { flex: 1; min-width: 0; }
 .fmr .fmr-hist-vacio { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-renglon { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--fmr-r-md); background: none; color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
 .fmr .fmr-renglon:hover, .fmr .fmr-renglon[aria-current="true"] { background: var(--fmr-hundido); }
