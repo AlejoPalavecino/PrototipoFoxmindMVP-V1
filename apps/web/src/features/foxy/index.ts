@@ -33,3 +33,5 @@ export { useFoxyWorkspaceActions } from './workspace/use-foxy-workspace-actions.
 export { default as foxySurface } from './workspace/foxy-workspace.module.css';
 export type { Classroom, Detail, FoxyClassroomReadPort } from './model/classroom-port.ts';
 export type { FoxyDestinationHref } from './collections/foxy-collection-panel.tsx';
+export type { CitaAgenda, ResultadoAgenda } from './conversations/foxy-agenda.tsx';
+export type { SumarPlanAgenda } from './conversations/foxy-resultado.tsx';

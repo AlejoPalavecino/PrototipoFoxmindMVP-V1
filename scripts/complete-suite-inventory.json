@@ -421,6 +421,7 @@
     "tests/rediseno-foxy-quiz-mixto.test.mjs",
     "tests/rediseno-foxy-extracto.test.mjs",
     "tests/rediseno-foxy-resultado.test.mjs",
+    "tests/rediseno-foxy-agenda.test.mjs",
     "tests/brand-clay-states-covers.test.mjs",
     "tests/brujula-agenda-account-complete.test.mjs",
     "tests/brujula-auth-parity.test.mjs",

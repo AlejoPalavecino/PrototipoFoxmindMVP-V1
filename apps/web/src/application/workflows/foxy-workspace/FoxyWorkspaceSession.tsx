@@ -8,6 +8,8 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScopedValue } from '../../../shared/use-scoped-value.ts';
 import { createWebClassroomClient } from '../../clients/classroom-client';
+import { createWebAgendaClient } from '../../clients/agenda-client.ts';
+import { sumarPlanAgenda } from './foxy-plan-agenda.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms';
 import type { Material } from '../../../../../../src/core/contracts/materials';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities';
@@ -103,6 +105,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const saldo = useSaldoCompartido();
   const { actions, ui } = useFoxyWorkspaceActions({ runtime, state, onNavigate: onNavigate ?? (() => {}) });
   const previewClient = useScopedValue(() => createWebClassroomClient(fetch, onIdentityRequired), [subjectId, onIdentityRequired]);
+  const planAgenda = useScopedValue(() => sumarPlanAgenda(createWebAgendaClient(fetch, onIdentityRequired)), [subjectId, onIdentityRequired]);
   const previewContext = useCallback(async (id: string, signal: AbortSignal) => {
     const [room, materials, activityPage] = await Promise.all([
       previewClient.call<Detail>(`/${id}`, 'GET', undefined, signal),
@@ -326,7 +329,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     }} onActivityHandoff={(conversationId, turnId, mode) => { void Promise.resolve(actions.resource.open(conversationId, turnId)).then(result => {
       if (result === 'opened') { runtime.activityHandoff.reset(); setHandoffStart({ turnId, mode }); }
     }); }} controller={actions.chat} state={state.chat} classrooms={state.classrooms}
-      onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} />
+      onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
     {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <FoxyDialog title="Imágenes y esquemas" description="Contale a Foxy qué necesitás. Después podés revisar y editar." className="parity-foxy-visualDialog" footer={<>
       <button type="button" disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>

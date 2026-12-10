@@ -6,6 +6,8 @@ import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { foxyQuizComposition, readFoxyQuiz, type FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
+import { foxyPlanOptions } from '../../../../../../src/core/domain/foxy/foxy-tool-lines.ts';
+import { SumarAgenda, type CitaAgenda, type ResultadoAgenda } from './foxy-agenda.tsx';
 
 // Corte 9, parte 9f.1: el resultado de una herramienta se ve en una tarjeta ancha dentro del hilo (REQ-005),
 // con «Ver en grande», «Copiar» y «Otra versión» (FX-9). El recurso editable se crea recién en la primera acción
@@ -66,7 +68,9 @@ export const fuentesDeCitas = (citas: readonly FoxyCitation[]): FuenteChat[] => 
   extracto: cita.excerpt ?? 'Foxy no citó un fragmento exacto de esta fuente.',
 }));
 
-export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, onCargarFuentes, onAbrir, onHandoff, onOtra, otraDeshabilitada = false }: {
+export type SumarPlanAgenda = (plan: { titulo: string; minutos: number }, cita: CitaAgenda) => Promise<ResultadoAgenda>;
+
+export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, onCargarFuentes, onAbrir, onHandoff, onOtra, otraDeshabilitada = false, onAgenda, onIr }: {
   turn: FoxyTurn; answer: Answer; titulo: string;
   /** Aulas donde ya está la creación, del catálogo de Creaciones. */
   destinos?: readonly string[];
@@ -77,7 +81,10 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
   onAbrir: () => void;
   onHandoff?: (mode: 'ACTIVITY' | 'RUBRIC') => void;
   onOtra?: () => void; otraDeshabilitada?: boolean;
+  /** Sólo el plan de clase se suma a la agenda (FX-8). */
+  onAgenda?: SumarPlanAgenda; onIr?: (href: string) => void;
 }) {
+  const minutos = Number(foxyPlanOptions(turn.message)?.minutes ?? 60);
   const quiz = turn.purpose === 'ACTIVITY_IDEAS' ? readFoxyQuiz(answer.markdown) : null;
   const presentacion = quiz ? { label: 'Quiz', icon: 'list-checks' as const } : creationPresentation(turn.purpose);
   const meta = [...(quiz ? [foxyQuizComposition(quiz)] : []), ...destinos.map(nombre => `En ${nombre}`)];
@@ -93,6 +100,8 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
     <TarjetaResultado icono={presentacion.icon} tipo={presentacion.label} titulo={titulo} meta={meta} pie={<>
       <Boton tamano="ch" variante="primario" onClick={onAbrir}><FoxmindIcon name="pencil" />Editar y guardar</Boton>
       {onHandoff && turn.purpose === 'RUBRIC' && <Boton tamano="ch" onClick={() => onHandoff('RUBRIC')}><FoxmindIcon name="edit" />Usar rúbrica en una actividad</Boton>}
+      {onAgenda && turn.purpose === 'LESSON_PLAN' && <SumarAgenda titulo={titulo} minutos={minutos} onIr={onIr}
+        onSumar={cita => onAgenda({ titulo, minutos }, cita)} />}
       {onHandoff && turn.purpose === 'ACTIVITY_IDEAS' && <Boton tamano="ch" onClick={() => onHandoff('ACTIVITY')}><FoxmindIcon name="edit" />Preparar en Actividades</Boton>}
     </>}>{cuerpo}</TarjetaResultado>
     {fuentes && <FuentesChat fuentes={fuentesDeCitas(fuentes)} />}

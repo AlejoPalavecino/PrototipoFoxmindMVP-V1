@@ -165,15 +165,18 @@ Las demás partes se detallan al abrirlas.
 - **Depends on:** TASK-006
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
-- **Verification:** tests/rediseno-foxy-resultado.test.mjs
+- **Verification:** tests/rediseno-foxy-resultado.test.mjs, tests/rediseno-foxy-agenda.test.mjs
 - **Acceptance:** Parte 9f, en dos subpartes.
   - **9f.1 (FX-9, FX-12):**
     - el resultado de una herramienta se ve en una tarjeta ancha dentro del hilo, con su tipo, título, aulas donde ya está, «Ver en grande», «Copiar» y «Otra versión»; el quiz muestra sus preguntas con la respuesta correcta marcada y los criterios de desarrollo;
     - «Copiar» lleva el título y el contenido al portapapeles y avisa en voz alta;
     - «Otra versión» repite el pedido con los temas y fuentes de la creación y consume saldo; si ya no valen, abre la herramienta con el pedido;
     - leer, ampliar o copiar no crea el recurso editable: se crea con «Editar y guardar» o con el traspaso a Actividades.
-  - **9f.2 (FX-8):** sumar el plan a la agenda, creando el evento desde el cliente con el alta actual de Agenda y pidiendo la fecha.
-- **Scope:** ["apps/web/src/features/foxy/conversations/foxy-resultado.tsx", "apps/web/src/features/foxy/conversations/foxy-otra-version.ts", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "tests/rediseno-foxy-resultado.test.mjs"]
+  - **9f.2 (FX-8):** sumar el plan a la agenda, creando el evento desde el cliente con el alta actual de Agenda y pidiendo la fecha:
+    - «Sumar a la agenda» sólo en la tarjeta del plan de clase; el diálogo pide fecha y hora, y la duración sale de la línea del plan (60 minutos si no la tiene);
+    - el evento es una clase privada con el título del plan, validada con las reglas del editor de Agenda; un mismo diálogo reintenta con el mismo evento;
+    - el aviso dice el día y la hora y ofrece «Ver agenda».
+- **Scope:** ["apps/web/src/features/foxy/conversations/foxy-resultado.tsx", "apps/web/src/features/foxy/conversations/foxy-otra-version.ts", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "tests/rediseno-foxy-resultado.test.mjs", "apps/web/src/features/foxy/conversations/foxy-agenda.tsx", "apps/web/src/application/workflows/foxy-workspace/foxy-plan-agenda.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "tests/rediseno-foxy-agenda.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

@@ -66,3 +66,6 @@
 .fmr .fmr-foxy-quiz ul li svg { width: 14px; height: 14px; flex: none; }
 .fmr .fmr-foxy-copiado { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-foxy-copiado:empty { display: none; }
+
+/* Aviso de «Sumar a la agenda» al pie de la tarjeta del plan (parte 9f.2) */
+.fmr .fmr-foxy-agenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--fmr-ok); font-size: var(--fmr-t-sm); font-weight: 700; }

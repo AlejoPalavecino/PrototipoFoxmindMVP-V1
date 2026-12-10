@@ -427,3 +427,34 @@ Rama `claude/rediseno-foxy-resultado`, apilada sobre la 9e. Primera mitad de TAS
 ### Primer paso pendiente
 
 Parte 9f.2: sumar el plan a la agenda (FX-8).
+
+## Parte 9f.2 · Sumar el plan a la agenda (FX-8)
+
+Rama `claude/rediseno-foxy-agenda`, apilada sobre la 9f.1. Segunda mitad de TASK-007.
+
+### Qué se hizo
+
+- **Botón y diálogo (`foxy-agenda.tsx`):**
+  - la tarjeta del plan de clase ofrece «Sumar a la agenda»;
+  - el diálogo pide la fecha (hoy, para empezar) y la hora de inicio (8:00), y dice cuánto dura la clase;
+  - la duración sale de la línea del plan (40, 60 u 80 minutos), o es de 60 minutos si el pedido no la tiene;
+  - el aviso dice el día y la hora, y ofrece «Ver agenda».
+- **Alta en Agenda (`foxy-plan-agenda.ts`, capa de aplicación):**
+  - crea una clase privada con el título del plan, con el alta actual de Agenda (`PUT /agenda/events/:id`) y sin contrato nuevo;
+  - el evento pasa por las reglas del editor de Agenda (`eventDraft` y `validateDraft`);
+  - una fecha u hora vacía se rechaza antes, porque el borrador de Agenda no la admite;
+  - el diálogo reintenta con el mismo evento, así que una respuesta incierta no duplica la clase; abrirlo otra vez es otro evento.
+- **Conexión:** `FoxyWorkspaceSession` crea el cliente de Agenda y pasa el alta al hilo, porque las funcionalidades no se importan entre sí.
+- **Especificación:** sumar el plan a la agenda.
+
+### Pruebas
+
+- `tests/rediseno-foxy-agenda.test.mjs`, nueva, con 4 pruebas:
+  - el evento;
+  - el alta y sus errores;
+  - el diálogo con su reintento;
+  - en qué tarjetas aparece el botón.
+
+### Límites
+
+- La hora se toma en la zona del navegador, como el editor de Agenda. El evento no queda vinculado al plan: si el plan cambia, la clase de la agenda no se actualiza.

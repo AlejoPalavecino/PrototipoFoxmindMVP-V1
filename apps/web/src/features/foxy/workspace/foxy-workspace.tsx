@@ -13,6 +13,7 @@ import { useToolDialog } from './use-tool-dialog.ts';
 import { useConversationStart } from './use-conversation-start.ts';
 import type { FoxyConversation, FoxyCreation } from '../api/foxy-client';
 import { pedirOtraVersion } from '../conversations/foxy-otra-version.ts';
+import type { SumarPlanAgenda } from '../conversations/foxy-resultado.tsx';
 import { FoxyBorrarConversacion, FoxyHistorial } from '../collections/foxy-historial.tsx';
 import {
   type FoxyCatalogState,
@@ -54,7 +55,7 @@ export function FoxyWorkspace({
   state,
   classrooms,
   contextClassrooms = classrooms,
-  onOpenResource,
+  onOpenResource, onPlanAgenda,
   onCreateDiagram,
   onOpenVisual,
   creationBlocked = false,
@@ -92,6 +93,8 @@ export function FoxyWorkspace({
   contextClassrooms?: Classroom[];
   onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
   onOpenResource?: (conversationId: string, turnId: string) => void;
+  /** «Sumar a la agenda» del plan (FX-8): lo provee la capa de aplicación con el alta de Agenda. */
+  onPlanAgenda?: SumarPlanAgenda;
   onCreateDiagram?: (prompt: string) => Promise<boolean> | boolean;
   onOpenVisual?: (draft?: VisualChatDraft, details?: { materialCount: number; repeat?: FoxyCreation }) => void;
   creationBlocked?: boolean;
@@ -535,12 +538,8 @@ export function FoxyWorkspace({
   const thread =
     !draftMode && state.current ? (
       renderFoxyTranscript({
-        catalogItems: catalog?.creations?.items,
-        state,
-        pendingVisible,
-        visualTimeline,
-        welcome,
-        onOpenResource,
+        catalogItems: catalog?.creations?.items, state, pendingVisible, visualTimeline, welcome,
+        onOpenResource, onPlanAgenda, onNavigate,
         controller,
         attachmentCount: attachments.items.length,
         pendingText,
