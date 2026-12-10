@@ -73,7 +73,7 @@ export function descendants(node, predicate) {
   // Expand shared, stateless presentation just as the DOM renderer does.
   if ([
     'AgendaToolbar',
-    'StudyToolsPanel', 'StudyMaterialAlert', 'StudyCreationsPanel', 'StudyPracticePreview',
+    'StudyToolsPanel', 'StudyMaterialAlert', 'StudyCreationsPanel', 'TarjetaPractica', 'SesionPractica', 'InformePractica',
     'StudyHistoryPanel', 'StudyConversation', 'StudyChatWelcome', 'StudyMessageList',
     'StudyChatProgress', 'StudyChatComposer', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
@@ -85,7 +85,7 @@ export function descendants(node, predicate) {
   // The chat composer keeps its own state: stand in its form, textarea and send button, wired to the same props.
   if (node.type?.name === 'RedactorChat') return [...(predicate(node) ? [node] : []), ...descendants(redactor(node.props), predicate)];
   // The redesign's dialogs and panels draw their actions from `pie`, outside children.
-  const pie = ['Dialogo', 'Panel'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
+  const pie = ['Dialogo', 'Panel', 'TarjetaResultado'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
   return [...(predicate(node) ? [node] : []), ...descendants(node.props.children, predicate), ...pie];
 }
 export function deferred() {

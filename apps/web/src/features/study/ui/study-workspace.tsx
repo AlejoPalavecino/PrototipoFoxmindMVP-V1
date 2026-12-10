@@ -1,7 +1,7 @@
 import { StudyToolWindow, generacionDesdeVentana, ventanaEstudio } from '../tools/study-tool-window';
 import { studyQuestionTools, studyTool } from '../tools/study-tool-catalog.ts';
 import { StudyMaterialAlert } from '../workspace/study-material-alert';
-import { StudyPracticePreview } from '../creations/presentation/study-practice-preview';
+import { TarjetaPractica, nombrePractica, ultimoIntento } from '../practice/presentation/study-practice-card.tsx';
 import { StudySourcesDialog } from '../conversations/presentation/study-sources-dialog';
 import { StudyRenameDialog } from '../conversations/presentation/study-rename-dialog';
 import { StudyHilo } from '../conversations/presentation/study-hilo';
@@ -20,7 +20,7 @@ import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, ChatCascara, ContextoChat, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, ChatCascara, ContextoChat, Dialogo, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -32,7 +32,7 @@ import { studyTopicMastery } from '../model/study-mastery.ts';
 import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.ts';
 import Link from 'next/link';
 import { Dialog, Notice } from '../../../../../shared-ui/feedback';
-import type { StudyCreation, StudyDetail, StudyCollection } from '../model/study-contracts.ts';
+import type { StudyCreation, StudyDetail, StudyCollection, StudyPractice } from '../model/study-contracts.ts';
 import { studyGenerationData } from '../model/study-transitions.ts';
 import { useStudyGeneration } from '../model/use-study-generation';
 import { type StudyGenerationInput } from '../model/study-generation';
@@ -224,8 +224,6 @@ export function StudyWorkspace({
   const {
     practice,
     setPractice: Practice,
-    preview: practicePreview,
-    setPreview: setPracticePreview,
     newAttempt,
   } = useStudyPractice(command, () => PanelDirty(false));
   useEffect(() => {
@@ -352,12 +350,10 @@ export function StudyWorkspace({
   // Study answers are grounded in folder materials; only images and review plans work without them.
   const toolNeedsMaterial = !['IMAGE', 'REVIEW_PLAN', 'PLAN'].includes(kind) && toolSourceCount === 0;
   const openedPractice = detail.practices.find((item) => item.id === practice);
-  const inlinePractice = openedPractice?.kind === 'QUIZ';
-  const practiceSources = inlinePractice ? detail.sources.filter(source => source.available &&
+  const practiceSources = openedPractice ? detail.sources.filter(source => source.available &&
     openedPractice.questions.some(question => question.sourceRefs?.some(ref => ref.id === source.id && ref.version === source.version))) : [];
   const inlineDiagram = creation?.kind === 'OUTLINE' && !!creation.diagram;
   function openCreation(item?: StudyCreation) {
-    if (inlinePractice && !closePractice()) return;
     if (item?.kind === 'OUTLINE' && item.diagram && item.conversationId && item.conversationId !== current?.id)
       chooseChat(item.conversationId);
     Creation(item);
@@ -398,13 +394,17 @@ export function StudyWorkspace({
     Practice('');
     return true;
   }
-  const nextSteps = active ? studyPracticeNextSteps({ known: topics, settings: openedPractice?.settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
-        plan: (chosen) => { setSelectedExam(undefined); Panel('exam');
-          setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : undefined;
+  const pasos = (settings?: StudyPractice['settings']) => active ? studyPracticeNextSteps({ known: topics, settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
+    plan: (chosen) => { setSelectedExam(undefined); Panel('exam');
+      setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : undefined;
+  const nextSteps = pasos(openedPractice?.settings);
+  // 11j: la práctica se resuelve en una ventana; el informe queda en el chat, en su tarjeta.
   const practiceReader = openedPractice && (
+    <Dialogo ancho titulo={openedPractice.title ?? nombrePractica(openedPractice.kind).tipo}
+      sub={`${nombrePractica(openedPractice.kind).tipo} · Sólo para vos · Sin nota académica`} onClose={() => void closePractice()}>
     <StudyPracticeView
       key={openedPractice.id}
-      inline={inlinePractice}
+      inline enVentana
       sources={practiceSources.length ? { folderId: f.id, items: practiceSources } : undefined}
       folderName={f.name}
       closeLabel="Cerrar práctica"
@@ -419,7 +419,14 @@ export function StudyWorkspace({
       topics={topics}
       {...nextSteps}
     />
+    </Dialogo>
   );
+  const tarjetaPractica = (item: StudyPractice) => <TarjetaPractica practice={item} practices={detail.practices} topics={topics}
+    deshabilitado={busy || !active} onAbrir={abrirPractica} {...pasos(ultimoIntento(item, detail.practices).settings)} />;
+  function abrirPractica(id: string) {
+    if (inlineDiagram) Creation(undefined);
+    Practice(id);
+  }
   const rail = () => (
     <StudyRail
       detail={detail}
@@ -440,7 +447,7 @@ export function StudyWorkspace({
   function abrirCreacionDelHistorial(id: string) {
     const item = detail.creations.find(creationItem => creationItem.id === id);
     if (item) return openCreation(item);
-    if (detail.practices.some(practiceItem => practiceItem.id === id)) return setPracticePreview(id);
+    if (detail.practices.some(practiceItem => practiceItem.id === id)) return abrirPractica(id);
     setSelectedExam(id);
     Panel('exam');
   }
@@ -470,14 +477,14 @@ export function StudyWorkspace({
       />
     </>
   );
-  const lado = inlineDiagram ? creationReader : inlinePractice ? practiceReader : undefined;
+  const lado = inlineDiagram ? creationReader : undefined;
   return (
     <section className="fmr-estudio" data-lado={lado ? 'abierto' : undefined} aria-label="Tu carpeta de estudio">
       <ChatCascara
         titulo={f.name}
         volver={
           <Link className={`${claseBoton({ tamano: 'ch', variante: 'plano' })} fmr-estudio-volver`} href="/carpetas-de-estudio" aria-label="Volver a Mi estudio"
-            onClick={(event) => { if (inlinePractice && !closePractice()) event.preventDefault(); }}>
+            onClick={(event) => { if (openedPractice && !closePractice()) event.preventDefault(); }}>
             <FoxmindIcon name="arrow-left" />
           </Link>
         }
@@ -512,7 +519,7 @@ export function StudyWorkspace({
           identity={identity} current={current} detail={detail} messages={messages} generation={generation}
           chat={{ pending, partial, operation, cancelling, canStop, send, stop }}
           busy={busy} active={active} follow={follow} temas={temas} materiales={materiales}
-          onTool={chooseTool} onCreation={openCreation} onPractice={setPracticePreview}
+          onTool={chooseTool} onCreation={openCreation} onPractice={abrirPractica} practiceCard={tarjetaPractica}
           onExam={(id) => { setSelectedExam(id); Panel('exam'); }}
           onSources={setCitedSources}
           onReload={() => void onReload().catch(() => NoticeText('No pudimos actualizar la carpeta.'))}
@@ -520,7 +527,7 @@ export function StudyWorkspace({
           onRecover={nextSteps?.onRecover}
         />
       </ChatCascara>
-      {lado && <section className="fmr-estudio-lado" aria-label={inlineDiagram ? 'Esquema abierto' : 'Práctica abierta'}>{lado}</section>}
+      {lado && <section className="fmr-estudio-lado" aria-label="Esquema abierto">{lado}</section>}
       {toolOpen && active && (
         <StudyToolWindow kind={kind} temasCarpeta={topics} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
           ventana={ventanaEstudio(kind, { hayTemas: topics.length > 0, cantidad: count, eleccion: practiceChoice, nota: toolBrief,
@@ -576,17 +583,6 @@ export function StudyWorkspace({
                 setHistoryOpenKey((value) => value + 1);
               } else setRenameError('No pudimos guardar el nombre. Podés reintentar.');
             });
-          }}
-        />
-      )}
-      {practicePreview && detail.practices.find((item) => item.id === practicePreview) && (
-        <StudyPracticePreview
-          practice={detail.practices.find((item) => item.id === practicePreview)!}
-          onClose={() => setPracticePreview('')}
-          onStart={() => {
-            if (inlineDiagram) Creation(undefined);
-            Practice(practicePreview);
-            setPracticePreview('');
           }}
         />
       )}
@@ -650,7 +646,7 @@ export function StudyWorkspace({
           onRepeat={active ? () => { Creation(undefined); prepareAgain(creation.id, creation.kind, creation.title); } : undefined} />
       )}
       {!inlineDiagram && creationReader}
-      {!inlinePractice && practiceReader}
+      {practiceReader}
       {panel === 'exam' && (
         <Dialog
           className="parity-study-plan-dialog"

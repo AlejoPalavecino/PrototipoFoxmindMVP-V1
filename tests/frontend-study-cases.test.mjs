@@ -62,24 +62,16 @@ test('new attempt selects the command practice ID without a second detail fetch'
     await view.flush();
     descendants(view.tree, (node) => node.type?.name === 'StudyHistorial')[0].props.onCreacion('old', 'QUIZ');
     await view.flush();
-    descendants(
-      view.tree,
-      (node) => node.type === 'button' && node.props.children === 'Ver orientación',
-    )[0].props.onClick();
-    await view.flush();
-    // The practice opens in the workbench panel; the chat stays mounted beside it.
-    const reader = descendants(view.tree, (node) => node.type === 'section' && node.props.className === 'fmr-estudio-lado')[0].props.children;
-    assert.equal(reader.type.name, 'StudyPracticeView');
-    assert.equal(reader.props.inline, true);
+    // 11j: the practice opens straight in its window; the chat stays mounted behind it.
+    const practiceView = () => descendants(view.tree, (node) => node.type?.name === 'StudyPracticeView')[0];
+    const reader = practiceView();
+    assert.equal(reader.props.enVentana, true);
     assert.deepEqual(reader.props.sources.items.map(source => source.title), ['Apunte citado']);
     await reader.props.onNewAttempt();
     await view.flush();
     assert.deepEqual(calls, [['NEW_ATTEMPT', { practiceId: 'old' }, undefined]]);
     assert.equal(reads, 0);
-    assert.equal(
-      descendants(view.tree, (node) => node.type === 'section' && node.props.className === 'fmr-estudio-lado')[0].props.children.props.practice.id,
-      'actual-result',
-    );
+    assert.equal(practiceView().props.practice.id, 'actual-result');
   } finally {
     view.close();
     globalThis.fetch = priorFetch;

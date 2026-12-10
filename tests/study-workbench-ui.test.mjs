@@ -25,9 +25,11 @@ function workspace(detail=base,props={}){
  // 11g: la carpeta usa la cáscara del chat común; el hilo es StudyHilo y lo abierto va al costado.
  const hilo=()=>by(node=>node.type?.name==='StudyHilo');
  const lado=()=>descendants(view.tree,node=>node.type==='section'&&node.props.className==='fmr-estudio-lado')[0]?.props.children;
+ // 11j: la práctica se resuelve en una ventana (Dialogo) con StudyPracticeView adentro.
+ const ventanaPractica=()=>descendants(view.tree,node=>node.type?.name==='StudyPracticeView')[0];
  const temas=async()=>{by(node=>node.type?.name==='BotonTemas').props.onAbrir({});await view.flush();return expand(by(node=>node.type?.name==='StudyRail'));};
  const elegidos=()=>descendants(view.tree,node=>node.type?.name==='StudyHilo').length&&by(node=>node.type?.name==='ContextoChat').props.texto;
- return {view,by,expand,hilo,lado,temas,elegidos};
+ return {view,by,expand,hilo,lado,ventanaPractica,temas,elegidos};
 }
 const label=node=>node.props?.['aria-label'];
 
@@ -67,20 +69,19 @@ test('sin práctica finalizada ningún tema inventa dominio',async()=>{
  }finally{view.close();}
 });
 
-test('abrir una práctica la muestra al costado mientras el chat sigue montado',async()=>{
- const {view,by,hilo,lado}=workspace();
+test('abrir una práctica la muestra en su ventana mientras el chat sigue montado (11j)',async()=>{
+ const {view,by,hilo,ventanaPractica}=workspace();
  try{
   await view.flush();
-  assert.equal(lado(),undefined);
+  assert.equal(ventanaPractica(),undefined);
   hilo().props.onPractice('p1');await view.flush();
-  by(node=>node.type==='button'&&node.props.className==='primary'&&descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Tu creación').length>0).props.onClick();await view.flush();
-  const panel=lado();
+  const panel=ventanaPractica();
   assert.equal(panel.type.name,'StudyPracticeView');
   assert.equal(panel.props.practice.id,'p1');
-  assert.equal(panel.props.closeLabel,'Cerrar práctica');
-  assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio-lado').props['aria-label'],'Práctica abierta');
+  assert.equal(panel.props.enVentana,true);
+  assert.equal(by(node=>node.type?.name==='Dialogo'&&node.props.titulo==='Exposición y contraste').props.ancho,true);
   assert.ok(hilo(),'chat sigue montado');
-  assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio').props['data-lado'],'abierto');
+  assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio').props['data-lado'],undefined,'ya no se abre al costado');
  }finally{view.close();}
 });
 
@@ -132,18 +133,17 @@ test('la cabecera dice con qué temas trabaja Foxy y cuántos ya practicaste',as
 });
 
 test('el resultado lleva a practicar lo que falló o a organizar el repaso con esos temas',async()=>{
- const {view,by,hilo,lado}=workspace();
+ const {view,by,hilo,ventanaPractica}=workspace();
  const openFinished=async()=>{
   hilo().props.onPractice('p0');await view.flush();
-  by(node=>node.type==='button'&&node.props.className==='primary'&&descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Tu creación').length>0).props.onClick();await view.flush();
-  return lado();
+  return ventanaPractica();
  };
  try{
   await view.flush();
   let panel=await openFinished();
   assert.equal(panel.props.practice.id,'p0');
   panel.props.onPracticeMissed(['t2','borrado']);await view.flush();
-  assert.equal(lado(),undefined,'cierra la práctica');
+  assert.equal(ventanaPractica(),undefined,'cierra la práctica');
   const ventana=by(node=>node.type?.name==='StudyToolWindow');
   assert.equal(ventana.props.kind,'QUIZ');
   assert.deepEqual(ventana.props.ventana.inicial.temas,['t2'],'sólo los temas que fallaron y siguen en la carpeta');

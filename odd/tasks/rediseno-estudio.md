@@ -133,8 +133,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-estudio-practica.test.mjs
-- **Acceptance:** Parte 11j. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 11j. El mensaje con una práctica se dibuja como tarjeta (`TarjetaPractica`): antes de terminar la abre en una ventana; al terminar es el informe del último intento, con «Practicar sólo lo que fallé», «Repasar este tema», «Agendar un repaso» y «Ver tus respuestas», sin nota (D2). La práctica se resuelve en un `Dialogo` con `StudyPracticeView`. Se retiran la vista previa «Tu creación» y la apertura al costado.
+- **Scope:** ["apps/web/src/features/study/practice/presentation/study-practice-card.tsx", "apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx", "apps/web/src/features/study/ui/study-workspace.tsx", "apps/web/src/features/study/conversations/presentation/study-message-list.tsx", "apps/web/src/features/study/conversations/presentation/study-hilo.tsx", "apps/web/src/features/study/practice/use-study-practice.ts", "apps/web/src/features/study/styles/rediseno/carpeta.css", "tests/rediseno-estudio-practica.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

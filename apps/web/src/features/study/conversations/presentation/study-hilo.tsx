@@ -2,7 +2,8 @@ import { Boton, BienvenidaChat } from '../../../../../../shared-ui/rediseno/inde
 import { Notice } from '../../../../../../shared-ui/feedback';
 import type { ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import type { useChatFollow } from '../../../../../../shared-ui/use-chat-follow';
-import type { StudyDetail, StudyTurn, StudyCreation, StudyConversation as Conversation } from '../../model/study-contracts.ts';
+import type { ReactNode } from 'react';
+import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice, StudyConversation as Conversation } from '../../model/study-contracts.ts';
 import type { StudyGenerationPresentation, StudyChatPresentation } from '../../workspace/study-chat-presentation';
 import { studySuggestedTopic, studyTopicMap } from '../../../../../../../src/core/domain/study/topic-map.ts';
 import type { StudyRecoveryStep } from '../../workspace/study-struggles.tsx';
@@ -29,7 +30,7 @@ export function sugerenciaCarpeta(detail: Pick<StudyDetail, 'practices'> & { fol
  * Las respuestas y la espera siguen dibujándose con sus piezas hasta las partes 11i a 11m.
  */
 export function StudyHilo({ identity, current, detail, messages, generation, chat, busy, active, follow, temas, materiales, onTool, onCreation, onPractice, onExam,
-  onSources, onReload, onLibrary, onRecover }: {
+  onSources, onReload, onLibrary, onRecover, practiceCard }: {
   identity?: ChatIdentity;
   current?: Pick<Conversation, 'id' | 'sourceUnavailable'>;
   detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean; folder?: Pick<StudyDetail['folder'], 'units'> };
@@ -50,6 +51,7 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
   onReload: () => void;
   onLibrary: (launcher: HTMLButtonElement) => void;
   onRecover?: (step: StudyRecoveryStep, topicId: string) => void;
+  practiceCard?: (practice: StudyPractice) => ReactNode;
 }) {
   const bloqueado = busy || !active || generation.blocked;
   const grupos = gruposEstudio(detail.imageGenerationAvailable);
@@ -68,7 +70,7 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
     /> : <div className="fmr-estudio-anterior" aria-label="Mensajes con Foxy">
       <StudyMessageList identity={identity} detail={detail} messages={messages} generation={generation} busy={busy} active={active}
         onCreation={onCreation} onPractice={onPractice} onExam={onExam} onSources={onSources} onReload={onReload}
-        sourceCount={materiales} onAddMaterial={onLibrary} />
+        sourceCount={materiales} onAddMaterial={onLibrary} practiceCard={practiceCard} />
     </div>}
     <div className="fmr-estudio-anterior">
       <StudyChatProgress identity={identity} generation={generation} current={current} busy={busy} active={active} chat={chat} />

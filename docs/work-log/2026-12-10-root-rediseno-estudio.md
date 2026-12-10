@@ -188,3 +188,19 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre b077a95: 3737 pasan, 0 fallan.
 - `npm run lint:boundaries` pasa. Web `tsc --noEmit` sin errores. Pasan `check-documentation` y `complexity-guard`.
 - Revisión visual a 1280 y 390 px. A 390 px la ventana se desbordaba; se corrigió con la columna mínima de `.fmr-capa-caja`.
+
+## Parte 11j · Práctica en ventana e informe en el chat
+
+- Rama `claude/rediseno-estudio-practica`, sobre la 11i. Sin cambios de contrato.
+- `practice/presentation/study-practice-card.tsx` es nuevo, tomado de `FM.practicar` y `FM.informe` de `design/foxmind-rediseno/js/chat.js`. `TarjetaPractica` dibuja la práctica en el hilo con `TarjetaResultado` y sigue al último intento de la familia.
+  - **Antes de terminar:** muestra la cantidad, la dificultad, la corrección y los tipos, con «Empezar» o «Seguir».
+  - **Al terminar:** muestra el informe de `buildPracticeReport`, con cuántas salieron bien, el avance por tema, los errores y dudas, y las preguntas para repasar. Sus acciones son las de `studyPracticeNextSteps` más «Ver tus respuestas».
+- `StudyMessageList` y `StudyHilo` reciben `practiceCard`. Las demás creaciones conservan su botón hasta 11m.
+- La práctica se abre en un `Dialogo` ancho, con el título y «Sólo para vos · Sin nota académica». `StudyPracticeView` suma `enVentana` para no repetir su cabecera, y cerrar con respuestas sin guardar sigue pidiendo confirmación.
+- Se retiran la vista previa «Tu creación» (`StudyPracticePreview`) y la práctica al costado. El costado queda para los esquemas.
+- Las fuentes de la práctica («Ver apunte») se calculan para todo tipo de práctica, no sólo para la práctica rápida.
+- Pruebas:
+  - `rediseno-estudio-practica` (4) es nueva.
+  - `study-workbench-ui` y `frontend-study-cases` pasan a leer la ventana.
+  - `descendants` recorre también el `pie` de `TarjetaResultado`.
+

@@ -41,3 +41,39 @@
 @media (max-width: 1000px) {
   .fmr .fmr-estudio-principal { height: calc(100dvh - 52px); }
 }
+
+/* 11j: la práctica en el chat (FM.practicar y FM.informe). Antes de terminar, la tarjeta que la abre; después, el informe. */
+.fmr .fmr-practica-ses { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; }
+.fmr .fmr-practica-ses img { width: 96px; height: auto; }
+.fmr .fmr-practica-ses p { margin: 0; font-weight: 600; }
+.fmr .fmr-practica-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px !important; }
+.fmr .fmr-practica-tipos span { padding: 3px 10px; border-radius: 999px; background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-informe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fmr .fmr-informe > div { min-width: 0; padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-informe h4 { margin: 0 0 8px; font-size: var(--fmr-t-sm); font-weight: 900; }
+.fmr .fmr-informe-nota { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.fmr .fmr-informe-nota img { width: 84px; height: auto; flex: none; }
+.fmr .fmr-informe-nota p { margin: 0; }
+.fmr .fmr-informe-nota p:last-child { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-informe-num { font-size: var(--fmr-t-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fmr .fmr-informe-num b { font-size: 2rem; }
+.fmr .fmr-informe-tema { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; gap: 10px; align-items: center; padding: 4px 0; font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-informe-tema > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmr .fmr-informe-tema b { font-variant-numeric: tabular-nums; }
+.fmr .fmr-informe-barra { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--fmr-linea); }
+.fmr .fmr-informe-barra i { display: block; height: 100%; border-radius: inherit; background: var(--fmr-ok); }
+.fmr .fmr-informe-error { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-informe-error b { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fmr-error-suave); color: var(--fmr-error); }
+.fmr .fmr-informe-tenue { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-informe-det summary { cursor: pointer; color: var(--fmr-lago); font-weight: 800; }
+.fmr .fmr-informe-rep { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
+.fmr .fmr-informe-rep > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fmr-error); color: #fff; }
+.fmr .fmr-informe-rep > span svg { width: 14px; height: 14px; }
+.fmr .fmr-informe-rep strong { display: block; font-weight: 800; line-height: 1.35; }
+.fmr .fmr-informe-rep small { display: block; margin-top: 2px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.45; }
+/* La práctica adentro de su ventana: sin el marco de pantalla completa. */
+.fmr .fmr-practica-ventana { padding: 0; }
+@media (max-width: 860px) {
+  .fmr .fmr-practica-ses, .fmr .fmr-informe { grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-practica-ses img { width: 72px; }
+}
