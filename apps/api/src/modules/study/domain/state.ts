@@ -1,4 +1,4 @@
-import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, planExam, StudyDevelopmentFeedback,
+import type { StudyInput, StudyResult, StudyPractice, StudyAnswers, PracticeResult, SourceRef, CitedSourceRef, planExam, StudyDevelopmentFeedback,
     StudyDifficulty, StudyQuestionKind, StudyCorrectionMode, StudyExplanationStyle } from '../../../../../../src/core/domain/study/engine.ts';
 import type { FolderFields } from '../../../../../../src/core/domain/study/folders.ts';
 import type { StudyReviewRequest } from '../../../../../../src/core/domain/study/review.ts';
@@ -103,10 +103,10 @@ export type StudyFeedbackResult = StudyDevelopmentFeedback;
 /** Known fields of persisted v1 records; optional turn IDs preserve earlier valid history. */
 /** 11f: `createdAt` (ISO) se guarda desde el corte 11; los turnos y creaciones anteriores no lo tienen y se siguen leyendo. */
 export const studyStamp = () => new Date().toISOString();
-export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: SourceRef[]; createdAt?: string;
+export type StoredStudyTurn = { id?: string; role: string; text?: string; sourceRefs?: CitedSourceRef[]; createdAt?: string;
     attachmentIds?: string[]; generation?: StudyGenerationIntent; generationRequestId?: string; creationId?: string; practiceId?: string; examId?: string };
 export type StoredStudyConversation = { id: string; title: string; turns: StoredStudyTurn[] };
-export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: SourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram']; createdAt?: string };
+export type StoredStudyCreation = { id: string; kind: string; title: string; markdown: string; sourceRefs: CitedSourceRef[]; revision: number; conversationId?: string; diagram?: StudyResult['diagram']; createdAt?: string };
 export type StudyReviewSession = ReturnType<typeof planExam>['sessions'][number] & {
     reminderMinutes?: number | null;
     activity?: string;

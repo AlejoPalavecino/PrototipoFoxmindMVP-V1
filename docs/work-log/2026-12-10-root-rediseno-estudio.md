@@ -212,3 +212,14 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - **Revisión visual de las dos tarjetas a 1280 y 390 px:** se leen bien y el informe pasa a una columna en el teléfono. Los íconos no cargan en la captura estática, que abre el sprite desde un archivo local.
 - **Lo que queda sin revisar:** la ventana de la práctica no se revisó en el navegador con la aplicación levantada. Dentro de la ventana se dibuja la misma vista que antes iba al costado.
 - **Ajuste:** `rediseno-foundation` rechazó un selector de la capa nueva sobre una clase anterior. La ventana usa su propia clase, `fmr-practica-ventana`.
+
+## Parte 11k · Página y extracto en las fuentes
+
+- Rama `claude/rediseno-estudio-fuentes`, sobre la 11j. Es un cambio de contrato, sólo aditivo y sin migración.
+- **Contrato:** `CitedSourceRef` (`src/core/domain/study/engine.ts`) suma `locator` y `quote`, ambos opcionales, a las fuentes de `StudyResult`.
+- **Esquema y pedido:** en CHAT, EXPLANATION, NOTE y OUTLINE, `studySchemaFor` exige los dos campos, con un máximo de 80 y 300 caracteres, y vacíos si no se conocen. La instrucción `studyCitationGuidance` los pide y prohíbe inventarlos. La práctica, el plan y la devolución no cambian.
+- **Validación (`study-citations.ts`):** sigue las reglas del extracto de Foxy (9e). Se descarta un dato vacío, demasiado largo o con caracteres de control. El pasaje de un material de texto debe aparecer en lo que Foxy leyó; el de un PDF se guarda como llegó.
+- **Guardado:** los campos se guardan en el turno de Foxy y en la creación. El mensaje del estudiante conserva sólo `id` y `version`, y el historial que vuelve al modelo también.
+- **Web:** `StudyTurn.sourceRefs` suma los dos campos y «Fuentes consultadas» los muestra. «Se apoyó en», con `FuentesChat`, llega en 11m.
+- **Pruebas:** `rediseno-estudio-fuentes` (4) es nueva. La primera versión de «Fuentes consultadas» cambió la forma de cada fuente y rompió `foxy-study-demand-panels` y `frontend-study-workspace-views`, que leen el nombre como texto. Ahora una fuente sin página ni pasaje se dibuja como antes.
+

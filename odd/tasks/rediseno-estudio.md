@@ -144,8 +144,8 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-estudio-fuentes.test.mjs
-- **Acceptance:** Parte 11k. Contrato: las fuentes citadas suman `locator` y `quote`.
-- **Scope:** []
+- **Acceptance:** Parte 11k. Contrato: en CHAT, EXPLANATION, NOTE y OUTLINE las fuentes citadas suman `locator` y `quote`, opcionales y validados como el extracto de Foxy; se guardan en el turno y la creación y se ven en «Fuentes consultadas». Sin migración.
+- **Scope:** ["apps/api/src/modules/study/generation/application/study-citations.ts", "apps/api/src/modules/study/generation/application/study-engine.ts", "apps/api/src/modules/study/generation/application/study-generation.ts", "apps/api/src/modules/study/generation/infrastructure/providers/study-response-schema.ts", "apps/api/src/modules/study/domain/state.ts", "src/core/domain/study/engine.ts", "apps/web/src/features/study/model/study-contracts.ts", "apps/web/src/features/study/conversations/presentation/study-sources-dialog.tsx", "tests/rediseno-estudio-fuentes.test.mjs"]
 - **Evidence:** none
 - **Blocker:** none
 

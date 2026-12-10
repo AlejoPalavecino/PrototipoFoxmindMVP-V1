@@ -68,9 +68,12 @@ export interface StudyTurn {
   role: string;
   content?: string;
   text?: string;
+  /** 11k: en las respuestas, la página o sección y el pasaje exacto en que se apoyó, si se conocen. */
   sourceRefs?: {
     id: string;
     version: string;
+    locator?: string;
+    quote?: string;
   }[];
   generation?: StudyGeneration;
   generationRequestId?: string;

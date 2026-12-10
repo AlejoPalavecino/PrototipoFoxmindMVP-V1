@@ -3,6 +3,7 @@
  * calls the provider and validates its answer with the domain rules. Authorization and persistence belong to the caller.
  */
 import { explanationStyleGuidance, studyPedagogy } from './pedagogy.ts';
+import { citedReferences, studyCitationGuidance, studyCitedActions } from './study-citations.ts';
 import { foxMindDocumentToMarkdown, parseFoxMindDocument } from '../../../../../../../src/core/domain/documents/foxmind-document.ts';
 import { foxMindWritingIssues } from '../../../../../../../src/core/domain/documents/writing-guide.ts';
 import { studyResourceMarkdown } from '../../../../../../../src/core/domain/study/resource-markdown.ts';
@@ -110,6 +111,7 @@ function studySystemPrompt(input:StudyInput,reviewMinutes:number[]|undefined,dev
       + 'En sourceRefs incluí cada par id/version utilizado una sola vez, exactamente como figura en sources. Dejá missingInformation vacío. '
       + 'Si las fuentes son insuficientes devolvé INSUFFICIENT con título, document null, sourceRefs vacío y los faltantes concretos en missingInformation.';
   }
+  if (!developmentFeedback && studyCitedActions.includes(input.action)) system += studyCitationGuidance;
   if (pedagogy) system += ' ' + pedagogy;
   return system;
 }
@@ -193,7 +195,7 @@ function completeStudyAnswer(r: Record<string, unknown>, input: StudyInput, { al
 function parseStudyAnswer(raw:unknown,input:StudyInput,checked:CheckedSources,feedbackQuestions?:StudyPractice['questions']):StudyResult & { evaluations?: ReturnType<typeof parseDevelopmentEvaluations> } {
   const { allowed, reviewMinutes } = checked;
   const r = readStudyAnswer(raw), status = answerStatus(r, input, Boolean(feedbackQuestions));
-  const result:StudyResult = {status,title:text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:references(r.sourceRefs,allowed),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
+  const result:StudyResult = {status,title:text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:citedReferences(r.sourceRefs,references(r.sourceRefs,allowed),checked.sources,checked.documents),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
   if (status === 'INSUFFICIENT') {
     if (result.markdown || hasDocument(r) || result.sourceRefs.length || !result.missingInformation.length || r.practice || r.units || r.reviewSessions) return invalid('INVALID_STUDY_OUTPUT');
     return result;

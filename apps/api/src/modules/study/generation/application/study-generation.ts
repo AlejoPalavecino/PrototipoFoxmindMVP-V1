@@ -183,7 +183,8 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
     if (action === 'CHAT') {
         const turns = conversation!.turns;
         const references = { sourceRefs: generated.sourceRefs, ...(attachmentIds.length ? { attachmentIds } : {}) };
-        turns.push({ id: options.newId(), role: 'user', createdAt: studyStamp(), text: message, ...references },
+        // 11k: la página y el pasaje son de la respuesta; el mensaje del estudiante guarda sólo qué fuentes se usaron.
+        turns.push({ id: options.newId(), role: 'user', createdAt: studyStamp(), text: message, ...references, sourceRefs: generated.sourceRefs.map(({ id, version }) => ({ id, version })) },
             { id: options.newId(), role: 'assistant', createdAt: studyStamp(), text: generated.markdown, ...references });
         return { conversation };
     }
