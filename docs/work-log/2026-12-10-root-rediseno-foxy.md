@@ -324,3 +324,19 @@ Rama `claude/rediseno-foxy-quiz-mixto`, apilada sobre la 9c.2. Tarea TASK-005.
   - el quiz con los cuatro formatos y su paso al aula;
   - el esquema y la instrucción;
   - la ventana y la etiqueta.
+
+### Resultados
+
+- `tsc` de la web, sin errores. Límites del frontend, en verde.
+- `run-complete-suite --check`, en verde. Grupo `fast`: 3653 pruebas, ninguna falla.
+- Navegador, con la página compilada en el commit del quiz: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde. El commit siguiente sólo cambia la guía de IA; `documentation-links` pasa.
+- No hubo fallos en el camino.
+
+### Límites
+
+- La API no exige que el mixto traiga los cuatro formatos: lo pide la instrucción, y la respuesta se acepta con cualquier tipo de pregunta. Un quiz con menos de cuatro preguntas no puede tenerlos todos.
+- No se probó con Gemini real: las pruebas usan proveedores sintéticos.
+
+### Primer paso pendiente
+
+Parte 9e: el extracto en las fuentes citadas (TASK-006), con una versión nueva de las instrucciones de Foxy.

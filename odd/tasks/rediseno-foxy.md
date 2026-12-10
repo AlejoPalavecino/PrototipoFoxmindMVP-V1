@@ -130,7 +130,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-005 — Quiz mixto con cuatro formatos
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
@@ -142,7 +142,7 @@ Las demás partes se detallan al abrirlas.
   - la cantidad pedida sigue rigiendo, y cada pregunta se lleva al aula con su tipo;
   - el texto libre del quiz es opcional (ya lo es desde 9c.2).
 - **Scope:** ["src/core/domain/foxy/foxy-quiz.ts", "apps/api/src/modules/foxy/turns/infrastructure/providers/foxy-prompt.ts", "apps/web/src/features/foxy/tools/foxy-ventanas.ts", "apps/web/src/features/foxy/conversations/foxy-request-display.ts", "tests/rediseno-foxy-quiz-mixto.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && node scripts/run-complete-suite.mjs --group fast; browser: brujula-responsive-browser, brujula-browser, p9-home-integration", "result": "check en verde; fast 3653 pasan, 0 fallan; navegador 3 de 3 en verde", "candidate": "sha256:793c9141bf5117d28079ff89ddc582fcb1a11dfbbab3b5198cdc681d7e1ae5d5"}
 - **Blocker:** none
 
 ### TASK-006 — Extracto en las fuentes citadas
