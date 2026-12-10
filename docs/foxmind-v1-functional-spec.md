@@ -148,7 +148,7 @@ Carpetas de estudio puede proponer y, tras revisión explícita, crear sesiones 
 
 Los eventos personales son privados y admiten tipo, fecha, horario o día completo, color, notas y repetición. Al crearlos o editarlos se puede dejar Sin aviso o elegir uno al momento o 5, 15, 30, 60 o 1440 minutos antes. En un evento de día completo se toma la medianoche en la zona indicada. El aviso aparece en Notificaciones y abre la ocurrencia autorizada. Los eventos personales no asignan actividades ni cambian plazos o notas de aula.
 
-Mes, Semana y Día conservan la fecha al cambiar de vista. Al elegir un día, Agenda muestra sus eventos en el panel lateral de escritorio o en un panel inferior en pantallas angostas. Crear desde ese panel usa la fecha elegida. [Diseño y límites](engineering/agenda/README.md)
+Mes, Semana y Día conservan la fecha al cambiar de vista. Al elegir un día, Agenda abre un diálogo con todos sus eventos y plazos; crear desde ese diálogo usa la fecha elegida. Al costado del calendario (debajo en pantallas angostas) se ven «Hoy» y «Lo que viene», los próximos eventos y plazos de los 30 días siguientes. [Diseño y límites](engineering/agenda/README.md)
 
 Series diarias/semanales/mensuales con final y máximo 53 ocurrencias. La mensual conserva día original y omite meses sin ese día. Editar serie explicita alcance, incluidas fechas pasadas. Eliminar permite ocurrencia o serie; el modelo conserva excepciones. La evidencia actual ensayó repetición semanal y borrado de serie, no todas las variantes de calendario.
 

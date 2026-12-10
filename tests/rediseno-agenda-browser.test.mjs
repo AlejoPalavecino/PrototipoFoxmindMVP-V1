@@ -1,0 +1,51 @@
+// Corte 12, parte 12a.1: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a 390, 768 y
+// 1280 px sin desborde horizontal para ambos roles, y el diálogo «día completo» a 390 px. Las capturas quedan en la
+// carpeta de evidencia del recorrido.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { withJourney } from './p9-journey-helpers-current.mjs';
+import { request } from './p9-journey-helpers.mjs';
+
+const EVENTOS = [['Clase de Historia con un título bastante largo para probar', '09:00', '10:00', 'CLASS'],
+  ['Entrega de práctico', '11:00', '12:00', 'ACTIVITY'], ['Parcial', '14:00', '15:00', 'EVALUATION']];
+
+test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; el día completo entra a 390 px', { timeout: 300000 }, async () => {
+  await withJourney('agenda-ancho', async ({ T, S, runtime, scratch }) => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    for (const [rol, actor] of [['docente', T], ['estudiante', S]]) {
+      for (const [title, inicio, fin, category] of EVENTOS) {
+        const creado = await request(actor.page, 'PUT', `/agenda/events/${randomUUID()}`, { title, description: '', category,
+          schedule: { kind: 'TIMED', timeZone: 'UTC', startLocal: `${hoy}T${inicio}`, endLocal: `${hoy}T${fin}` }, repeat: { kind: 'NONE' } });
+        assert.equal(creado.status, 201, `${rol}: ${title}`);
+      }
+      const page = actor.page;
+      // Semana no tiene dirección propia: se elige con su pestaña.
+      for (const [vista, direccion] of [['mes', ''], ['semana', ''], ['dia', `?date=${hoy}&view=day`]]) {
+        for (const ancho of [390, 768, 1280]) {
+          await page.setViewportSize({ width: ancho, height: 900 });
+          await page.goto(`${runtime.origin}/agenda${direccion}`);
+          if (vista === 'semana') await page.getByRole('tab', { name: 'Semana', exact: true }).click();
+          await page.getByRole('heading', { name: 'Agenda', exact: true }).waitFor();
+          await page.getByRole('heading', { name: 'Lo que viene', exact: true }).waitFor();
+          await page.locator('.fmr-ag-lado').getByText('Parcial', { exact: true }).waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          const desborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.ok(desborde <= 0, `${rol} · ${vista} · ${ancho} px: ${desborde} px de desborde`);
+          await page.screenshot({ path: join(scratch, `agenda-${rol}-${vista}-${ancho}.png`), fullPage: true });
+        }
+      }
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto(`${runtime.origin}/agenda`);
+      await page.locator(`.fmr-ag-celda[data-dia="${hoy}"]`).click();
+      const dia = page.getByRole('dialog');
+      await dia.getByText('Parcial', { exact: true }).waitFor();
+      await dia.getByRole('button', { name: 'Crear evento este día', exact: true }).waitFor();
+      await page.waitForTimeout(400); // el diálogo entra con una animación de 0,24 s
+      const [contenido, visible] = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return [d.scrollWidth, d.clientWidth]; });
+      assert.ok(contenido <= visible, `${rol}: el diálogo del día se desborda (${contenido} > ${visible})`);
+      await page.screenshot({ path: join(scratch, `agenda-${rol}-dia-completo-390.png`) });
+    }
+  });
+});

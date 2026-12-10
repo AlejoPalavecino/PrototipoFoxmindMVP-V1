@@ -2,9 +2,9 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Agenda, agendaSurface as surface } from '../features/agenda/index.ts';
-import { Notice } from '../../../shared-ui/feedback';
-import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { AgendaRediseno } from '../features/agenda/index.ts';
+import { Boton, claseBoton } from '../../../shared-ui/rediseno/index.ts';
+import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
 import { authHref } from '../application/navigation/destinations';
@@ -65,68 +65,43 @@ export function AgendaScreen() {
   const api = useMemo(() => createWebAgendaClient(fetch, identity.requireAccount), [identity.requireAccount]);
   const requestedEvent = parseAgendaEventTarget(router.query);
   const requestedView = parseAgendaViewTarget(router.query);
-  return (
-    <div className={`p5-app agenda-app ${surface.screen}`}>
-      <Head>
-        <title>Agenda · FoxMind</title>
-        <meta name="description" content="Tu calendario privado y los próximos plazos de tus aulas." />
-      </Head>
-      <a className="skip-link" href="#agenda-main">
-        Saltar al contenido
-      </a>
-      {identity.session?.authenticated ? (
-        <>
-          <AccountNavbar
-            session={identity.session}
-            view="agenda"
-            accountActions={
-              <div className="p5-actions p5-account-actions">
-                <Link href="/profile">Mi perfil</Link>
-                <button disabled={identity.busy} onClick={() => void identity.logout()}>
-                  {identity.busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
-                </button>
-              </div>
-            }
-          />
-          {identity.error ? <Notice error>{identity.error}</Notice> : null}
-          {router.isReady && Object.keys(router.query).length > 0 && !requestedEvent && !requestedView ? (
-            <Notice error>El enlace de Agenda no es válido. Podés consultar tu calendario.</Notice>
-          ) : null}
-          <Agenda
-            key={identity.session.user.id}
-            api={api}
-            requestedEvent={requestedEvent}
-            requestedView={requestedView}
-            role={identity.session.user.accountRole}
-            onCreateLinkConsumed={() => {
-              void router.replace('/agenda', undefined, { shallow: true });
-            }}
-            onEventSelected={target => {
-              if (target)
-                void router.push(
-                  { pathname: '/agenda', query: { event: target.eventId, date: target.date } },
-                  undefined,
-                  { shallow: true },
-                );
-              else if (router.query.event) void router.push('/agenda', undefined, { shallow: true });
-            }}
-            onOpen={target => {
-              void router.push(aulaHref(target.classroomId, 'activities', '', target.activityId ?? undefined));
-            }}
-          />
-        </>
-      ) : (
-        <main id="agenda-main" className="p5-main">
-          {identity.error ? (
-            <Notice error>
-              {identity.error} <button onClick={() => void identity.load()}>Volver a intentar</button>
-            </Notice>
-          ) : (
-            <Notice>Comprobando tu sesión…</Notice>
-          )}
-          <Link href={authHref('sign-in', '/agenda')}>Iniciar sesión</Link>
-        </main>
-      )}
-    </div>
-  );
+  const session = identity.session?.authenticated ? identity.session : null;
+  const enlaceInvalido = router.isReady && Object.keys(router.query).length > 0 && !requestedEvent && !requestedView;
+  // Corte 12: la agenda vive en el armazón del rediseño, como Notificaciones e Inicio.
+  return <>
+    <Head>
+      <title>Agenda · FoxMind</title>
+      <meta name="description" content="Tu calendario privado y los próximos plazos de tus aulas." />
+    </Head>
+    {session ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/agenda" principalId="agenda"
+      onCerrarSesion={() => void identity.logout()} cerrando={identity.busy}>
+      <AgendaRediseno
+        key={session.user.id}
+        api={api}
+        requestedEvent={requestedEvent}
+        requestedView={requestedView}
+        role={session.user.accountRole}
+        avisos={<>
+          {identity.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{identity.error}</p> : null}
+          {enlaceInvalido ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">El enlace de Agenda no es válido. Podés consultar tu calendario.</p> : null}
+        </>}
+        onCreateLinkConsumed={() => {
+          void router.replace('/agenda', undefined, { shallow: true });
+        }}
+        onEventSelected={target => {
+          if (target)
+            void router.push({ pathname: '/agenda', query: { event: target.eventId, date: target.date } }, undefined, { shallow: true });
+          else if (router.query.event) void router.push('/agenda', undefined, { shallow: true });
+        }}
+        onOpen={target => {
+          void router.push(aulaHref(target.classroomId, 'activities', '', target.activityId ?? undefined));
+        }}
+      />
+    </ArmazonRediseno> : <main id="agenda" className="fmr-ag fmr-ag-sesion">
+      {identity.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">
+        {identity.error} <Boton tamano="ch" onClick={() => void identity.load()}>Volver a intentar</Boton>
+      </p> : <p className="fmr-ag-nota" role="status">Comprobando tu sesión…</p>}
+      <Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/agenda')}>Iniciar sesión</Link>
+    </main>}
+  </>;
 }

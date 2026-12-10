@@ -181,11 +181,11 @@ test('glass actual account, shared navigation, authorized news and responsive vi
       });
       await t.test('agenda and profile share account actions and real logout, companion shells remain usable', async () => {
         await page.setViewportSize({ width: 390, height: 900 });
-        // La página /files se retiró en el corte 5 (AU-15); Agenda usa el mismo menú de cuenta.
+        // La página /files se retiró en el corte 5 (AU-15); Agenda usa el menú del rediseño desde el corte 12.
         const openProfileFromAgenda = async () => {
           await page.goto(`${runtime.origin}/agenda`);
-          await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-          const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
+          await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+          const drawer = page.getByRole('dialog', { name: 'Menú', exact: true });
           const link = drawer.getByRole('link', { name: /^Mi perfil(?: de .+)?$/ });
           assert.equal(await link.getAttribute('href'), '/profile');
           await link.click(); await page.waitForURL('**/profile');

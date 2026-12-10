@@ -119,7 +119,7 @@ test('armazón: en escritorio el menú va al costado; en el celular, una barra a
 test('notificaciones: estrena el armazón; las demás pantallas siguen con el menú anterior', () => {
   const { usaRediseno } = loadTsModule('apps/web/src/application/shell/rediseno-routes.ts');
   assert.equal(usaRediseno('/notificaciones'), true);
-  assert.equal(usaRediseno('/agenda'), false);
+  assert.equal(usaRediseno('/profile'), false, 'Agenda se sumó en el corte 12; Perfil sigue con el menú anterior');
   const pantalla = readFileSync('apps/web/src/screens/notifications-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno /);
   assert.doesNotMatch(pantalla, /AccountNavbar/);

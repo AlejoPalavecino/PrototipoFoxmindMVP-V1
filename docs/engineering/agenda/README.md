@@ -2,7 +2,7 @@
 
 ## Selección y navegación
 
-Mes, Semana y Día conservan la fecha seleccionada. Sin una vista explícita en la URL, Agenda abre en Mes tanto en escritorio como en móvil. El calendario muestra indicadores de eventos y un panel con los del día. En pantallas angostas, seleccionar un día en Mes lleva el foco y el desplazamiento a su panel debajo del calendario. Semana y Día muestran el total por fecha de la semana visible. Cada ficha identifica horario, categoría, título y color. Los eventos privados abren un diálogo sobre el calendario; los plazos académicos conservan su destino autorizado. Crear para un día usa esa fecha.
+Mes, Semana y Día conservan la fecha seleccionada. Sin una vista explícita en la URL, Agenda abre en Mes tanto en escritorio como en móvil. Desde el corte 12 del rediseño la pantalla usa el menú nuevo (`ArmazonRediseno`) y el calendario de `features/agenda/rediseno/`. Mes muestra hasta dos eventos por día y «y N más»; debajo de 700 px los eventos pasan a puntos. Elegir un día abre el diálogo «día completo» con todos sus eventos y plazos y el botón «Crear evento este día», que usa esa fecha. Semana muestra siete columnas y Día una fila «Todo el día» más una fila por hora. Al costado del calendario (debajo de 1100 px) están «Hoy» y «Lo que viene»: una segunda lectura de `GET /agenda` sobre los 31 días desde hoy, no `GET /agenda/upcoming`. Cada ficha identifica horario, tipo, título y color; los colores siguen la paleta del rediseño (Clase azul, Actividad verde, Evaluación rojo, repasos rosa y cierres de actividad naranja). Los eventos privados abren su detalle; los plazos académicos conservan su destino autorizado. Hasta la parte 12a.2, el detalle y el editor son los anteriores, dibujados en una isla con el tema anterior; Notificaciones los sigue usando.
 
 El editor reúne datos, color y anticipación del aviso con etiquetas explícitas. Los avisos de solapamiento informan sin imponer una prohibición nueva; errores se muestran en rojo y confirmaciones en verde. Se mantienen repetición, zona horaria, día completo y límites de ocurrencias. La interfaz y evidencia del candidato se describen en la [guía de diseño](../../design/README.md) y el [registro de implementación](../../work-log/2026-11-15-agenda-notifications-product-parity.md). Los ensayos del 12 de noviembre corresponden al diseño anterior.
 
@@ -14,7 +14,7 @@ Editar una serie advierte su alcance, incluidas fechas pasadas. Eliminar una ocu
 
 La repetición mensual conserva el día original y omite meses sin ese día. No afirmar esa variante como ensayada en el recorrido actual: la [matriz](../../verification/flows.md) distingue implementación y prueba.
 
-Fuentes: [Agenda](../../../apps/web/src/features/agenda/calendar/Agenda.tsx), [formulario](../../../apps/web/src/features/agenda/event-editor/EventForm.tsx), [servicio](../../../apps/api/src/modules/agenda/), [modelo](../data-model.md). Se comprobó crear, consultar, editar a serie semanal y eliminar la serie, con aislamiento entre cuentas.
+Fuentes: [Agenda](../../../apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx), [Agenda anterior](../../../apps/web/src/features/agenda/calendar/Agenda.tsx), [formulario](../../../apps/web/src/features/agenda/event-editor/EventForm.tsx), [servicio](../../../apps/api/src/modules/agenda/), [modelo](../data-model.md). Se comprobó crear, consultar, editar a serie semanal y eliminar la serie, con aislamiento entre cuentas.
 
 ## Organización por responsabilidades
 

@@ -1,4 +1,5 @@
 export { Agenda } from './calendar/Agenda.tsx';
+export { AgendaRediseno } from './rediseno/AgendaRediseno.tsx';
 export { default as agendaSurface } from './calendar/agenda-surface.module.css';
 export type { AgendaEventRequest } from './calendar/useAgendaEventTarget.ts';
 export { AgendaClientError } from './api/api.ts';
