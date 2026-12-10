@@ -33,6 +33,7 @@
 @import "../../../../../shared-ui/rediseno/tokens.css";
 @import "../../../../../shared-ui/rediseno/componentes.css";
 @import "../../../../../shared-ui/rediseno/armazon.css";
+@import "../../../../../shared-ui/rediseno/chat.css";
 @import "../../../features/identity/styles/rediseno/acceso.css";
 @import "../../../features/home/styles/rediseno/inicio.css";
 @import "../../../features/classrooms/styles/rediseno/coleccion.css";

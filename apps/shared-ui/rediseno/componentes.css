@@ -85,6 +85,9 @@
 .fmr .fmr-menu-lista small, .fmr .fmr-sel-lista small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 600; }
 .fmr .fmr-menu-lista [role="menuitem"]:hover, .fmr .fmr-menu-lista [role="menuitem"]:focus-visible, .fmr .fmr-sel-lista .fmr-activa { background: var(--fmr-hundido); }
 .fmr .fmr-menu-lista .fmr-peligro { color: var(--fmr-error); }
+.fmr .fmr-menu-lista [role="group"] { display: grid; gap: 2px; }
+.fmr .fmr-menu-lista [role="group"] + [role="group"] { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-menu-grupo { padding: 4px 12px 2px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; }
 .fmr .fmr-sel-lista [aria-selected="true"] { color: var(--fmr-brasa); font-weight: 800; }
 .fmr .fmr-sel [role="combobox"] { display: inline-flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 160px; max-width: 100%; min-height: 44px; padding: 8px 12px 8px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-sm); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; cursor: pointer; }
 .fmr .fmr-sel [role="combobox"] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
