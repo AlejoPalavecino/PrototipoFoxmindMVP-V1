@@ -161,6 +161,13 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Revisión visual: se compuso un apunte con Biología y otro con Matemática y se miraron como imagen. La primera versión dejaba el recuadro de la ruta en verde pino detrás de un texto naranja; se corrigió.
 - El Word no cambia: su plantilla no lee el color de la materia.
 
+### Resultados
+
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 759412a: 3697 pasan, 0 fallan.
+- Navegador (`brujula-responsive-browser`, `brujula-browser`, `p9-home-integration`, `p5-integration`, `entry-glass-browser`) con build nueva en 883403a: 5 de 5 salen con 0. La enmienda posterior (759412a) sólo cambió el tinte del chip del PDF y este registro, que esas pruebas no ejercitan.
+- Revisión visual del PDF de una hoja de Matemática: franja y acento naranja oscurecido hasta 4,5:1, chip con el tinte de la materia.
+- Sin publicar: queda en pull request contra `claude/rediseno-documentos-esquemas`.
+
 ## Cierre del corte 10
 
 - Las siete tareas del tablero quedan DONE, cada una en su rama apilada y su pull request contra la anterior. Verificado localmente; integrado sólo en las ramas del corte; sin merge, sin push a `main` y sin despliegue.

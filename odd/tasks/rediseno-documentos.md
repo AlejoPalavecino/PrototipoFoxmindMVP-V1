@@ -121,12 +121,12 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-007 — Color de la materia en la hoja
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-006
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** tests/rediseno-documentos-color.test.mjs
 - **Acceptance:** Parte 10g, pedida por el usuario el 2026-12-10 («Sí, conectá el color de la materia en una parte aparte»). La tabla de colores por portada pasa a apps/shared-ui/subject-color.ts y la usan la cabecera del aula y la hoja. Mi estudio y Foxy (con contexto de aula) ponen el color con un contexto de React; lo leen «Ver el PDF» de los documentos, la hoja de Mi estudio y el esquema. Un color explícito del documento gana. El Word no cambia.
 - **Scope:** ["apps/shared-ui/subject-color.ts", "apps/shared-ui/subject-color-context.tsx", "apps/shared-ui/foxmind-pdf.ts", "apps/shared-ui/document-downloads.tsx", "apps/shared-ui/diagram-export.ts", "apps/shared-ui/typed-diagram.tsx", "apps/web/src/features/classrooms/workspace/cabecera-aula.ts", "apps/web/src/screens/study-screen.tsx", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "tests/rediseno-documentos-color.test.mjs"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; browser.sh (5 suites)", "result": "fast 3697/0; navegador 5/5", "candidate": "sha256:aed369335fa36902fd1cee899b01123839409bec241fd4d9f97ba557267e1c28"}
 - **Blocker:** none
