@@ -134,3 +134,7 @@ Todo local, sobre el candidato de la 13b apoyado en la 13a con su arreglo de CI 
   - la primera corrida se cortó en `p5-web-client` y la segunda en `p9-home-client`, que listaban `/profile` como destino rechazado;
   - ya ajustadas, terminó con 3608 pasadas y 0 fallas.
 - Límites: el navegador corre con `scripts/p4-services.mjs` modificado sólo en el entorno (sin `FailIfCvdOlderThan 7`) y restaurado después; ese cambio no entra al candidato. El borrado de cuenta se probó con la bandera encendida sólo en las pruebas; sigue apagado. No se probó con datos reales ni con el proveedor de IA real.
+
+## Primer paso pendiente
+
+El corte 13 (Notificaciones y perfil) quedó completo en dos pull requests apilados: #118 (13a) y #127 (13b), ambos con CI en verde. Sigue la revisión y la integración de esos pull requests por parte del usuario. El próximo corte necesita su propia autorización.
