@@ -6,6 +6,7 @@ import { checkPractice, diagramPractice, type DiagramPractice } from '../../src/
 import { Dialog } from './feedback';
 import { cellKey, DiagramCanvas, nodeKey, type DiagramSelection, type MaskedSlot } from './typed-diagram-canvas';
 import styles from './typed-diagram.module.css';
+import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
 
 /** F4 (D1): lector de los esquemas v3. Explorar, «Ponete a prueba» y Presentar usan el mismo dibujo. */
 type Mode = 'explore' | 'practice';
@@ -149,26 +150,29 @@ export function DiagramPresentation({ diagram, onClose }: { diagram: FoxyDiagram
   </Dialog>;
 }
 
-/** Descarga la imagen o el PDF; el módulo de exportación se carga sólo al pedirlo. */
+/** Descarga la imagen o abre «Así queda el PDF» (10e); el módulo de exportación se carga sólo al pedirlo. */
 function ExportButtons({ diagram }: { diagram: FoxyDiagram }) {
-  const [pending, setPending] = useState<'png' | 'pdf' | null>(null);
+  const [pending, setPending] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
-  async function download(format: 'png' | 'pdf') {
-    setPending(format);
+  async function downloadPng() {
+    setPending(true);
     setError('');
     try {
       const files = await import('./diagram-export');
-      await (format === 'png' ? files.downloadDiagramPng(diagram) : files.downloadDiagramPdf(diagram));
+      await files.downloadDiagramPng(diagram);
     } catch {
-      setError(format === 'png' ? 'No pudimos descargar la imagen. Volvé a intentarlo.' : 'No pudimos descargar el PDF. Volvé a intentarlo.');
+      setError('No pudimos descargar la imagen. Volvé a intentarlo.');
     } finally {
-      setPending(null);
+      setPending(false);
     }
   }
+  const pdfBytes = async () => (await import('./diagram-export')).createDiagramPdfBytes(diagram);
   return <>
-    <button type="button" disabled={pending !== null} onClick={() => void download('png')}>{pending === 'png' ? 'Preparando…' : 'Descargar imagen'}</button>
-    <button type="button" disabled={pending !== null} onClick={() => void download('pdf')}>{pending === 'pdf' ? 'Preparando…' : 'Descargar PDF'}</button>
+    <button type="button" disabled={pending} onClick={() => void downloadPng()}>{pending ? 'Preparando…' : 'Descargar imagen'}</button>
+    <button type="button" aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>Ver el PDF</button>
     {error && <p role="alert" className={styles.error}>{error}</p>}
+    {preview && <VistaPreviaPdf titulo={diagram.title} nombre={diagram.title} crear={pdfBytes} onClose={() => setPreview(false)} />}
   </>;
 }
 

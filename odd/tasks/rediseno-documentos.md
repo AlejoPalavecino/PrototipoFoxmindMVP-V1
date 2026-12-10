@@ -98,8 +98,13 @@ Las partes se detallan al abrirlas.
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-documentos-esquema.test.mjs
-- **Acceptance:** Parte 10e. Se detalla al abrirla.
-- **Scope:** []
+- **Acceptance:** Parte 10e. En el lector de esquemas, «Ver el PDF» reemplaza a «Descargar PDF» y abre «Así queda el PDF» (REQ-005):
+  - la hoja abre con la figura numerada («Figura 1» y el título), con el mismo dibujo que la imagen, enmarcada y centrada en la columna;
+  - una figura no se parte entre hojas: si no entra en lo que queda, pasa entera a la siguiente;
+  - después va el texto del esquema (`diagramMarkdown`), con sus secciones; los datos muestran el tipo y la cantidad de elementos;
+  - «Descargar imagen» sigue igual; la plantilla anterior deja de usarse para los esquemas;
+  - la figura vive sólo en el PDF (`FoxMindSheetFigure`).
+- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/diagram-sheet.ts, apps/shared-ui/diagram-export.ts, apps/shared-ui/typed-diagram.tsx, tests/rediseno-documentos-esquema.test.mjs, tests/foxy-diagram-reader.test.mjs]
 - **Evidence:** none
 - **Blocker:** none
 

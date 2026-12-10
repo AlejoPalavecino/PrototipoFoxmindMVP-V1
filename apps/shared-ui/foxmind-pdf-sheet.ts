@@ -1,4 +1,4 @@
-import { rgb, type PDFPage } from 'pdf-lib';
+import { rgb, type PDFImage, type PDFPage } from 'pdf-lib';
 import { foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
 import type { FoxMindBlock, FoxMindDocument, FoxMindSection } from '../../src/core/domain/documents/foxmind-document.ts';
 
@@ -12,7 +12,10 @@ export type FoxMindSheetTable = { type: 'table'; columns: string[]; rows: string
 /** Opciones con una casilla para marcar y renglones para escribir (práctica en papel, 10d). */
 export type FoxMindSheetChoices = { type: 'choices'; items: string[] };
 export type FoxMindSheetLines = { type: 'lines'; count: number };
-export type FoxMindSheetBlock = FoxMindBlock | FoxMindSheetTable | FoxMindSheetChoices | FoxMindSheetLines;
+/** Figura (10e): una imagen PNG con su leyenda numerada, que no se parte entre hojas. */
+export type FoxMindSheetFigure = { type: 'figure'; png: Uint8Array; caption: string };
+export type FoxMindSheetExtra = FoxMindSheetTable | FoxMindSheetChoices | FoxMindSheetLines | FoxMindSheetFigure;
+export type FoxMindSheetBlock = FoxMindBlock | FoxMindSheetExtra;
 export type FoxMindSheetSection = Omit<FoxMindSection, 'blocks'> & { blocks: FoxMindSheetBlock[];
   /** Junto al título, p. ej. los minutos de un momento. */ aside?: string; /** Empieza en una hoja nueva (las respuestas, aparte). */ breakBefore?: boolean };
 /** Un documento FoxMind o una hoja armada desde otro recurso; `facts` reemplaza «Lectura» en la fila de datos. */
@@ -54,13 +57,17 @@ export type SheetKit = {
   tokens(text: string, base: Style, term: Style, italic: Style): SheetToken[];
   drawLines(laid: Laid, x: number, maxWidth: number): void;
   ensure(height: number): void; newPage(): void; color: typeof color;
+  /** Las imágenes de las figuras, ya incrustadas en el PDF. */ image(png: Uint8Array): PDFImage;
 };
 
 const box = (kit: SheetKit, x: number, top: number, size = 9) => kit.page().drawRectangle({ x, y: pageHeight - top - size, width: size, height: size,
   borderColor: color(foxMindPalette.muted), borderWidth: 0.8 });
 
-export function drawSheetBlock(kit: SheetKit, block: FoxMindSheetTable | FoxMindSheetChoices | FoxMindSheetLines, anchor: () => void) {
+export const isSheetExtra = (block: FoxMindSheetBlock): block is FoxMindSheetExtra => ['table', 'choices', 'lines', 'figure'].includes(block.type);
+
+export function drawSheetBlock(kit: SheetKit, block: FoxMindSheetExtra, anchor: () => void) {
   if (block.type === 'table') return drawTable(kit, block, anchor);
+  if (block.type === 'figure') return drawFigure(kit, block, anchor);
   const body: Style = { font: 'read', size: 10.5, color: foxMindPalette.ink };
   if (block.type === 'choices') {
     kit.y += 4;
@@ -124,3 +131,23 @@ function drawTable(kit: SheetKit, table: FoxMindSheetTable, anchor: () => void) 
   }
   kit.y += 10;
 }
+
+/** La figura entra entera en una hoja, centrada en la columna, con marco y la leyenda debajo. */
+function drawFigure(kit: SheetKit, figure: FoxMindSheetFigure, anchor: () => void) {
+  const image = kit.image(figure.png);
+  const caption: Style = { font: 'sans', size: 9, color: foxMindPalette.muted };
+  const laid = kit.layout(kit.tokens(figure.caption, caption, { ...caption, font: 'sansHeavy', color: kit.subject }, caption), kit.columnWidth, { leading: 1.4, hyphenate: false });
+  const captionHeight = laid.lines.reduce((acc, line) => acc + line.height, 0) + 8;
+  const size = image.scaleToFit(kit.columnWidth - 16, pageHeight - top - bottom - captionHeight - 32);
+  kit.y += 10;
+  kit.ensure(size.height + 16 + captionHeight);
+  anchor();
+  const page = kit.page();
+  page.drawRectangle({ x: left, y: pageHeight - kit.y - size.height - 16, width: kit.columnWidth, height: size.height + 16,
+    borderColor: color(foxMindPalette.line), borderWidth: 0.6, color: rgb(1, 1, 1) });
+  page.drawImage(image, { x: left + (kit.columnWidth - size.width) / 2, y: pageHeight - kit.y - 8 - size.height, ...size });
+  kit.y += size.height + 16 + 8;
+  kit.drawLines(laid, left, kit.columnWidth);
+  kit.y += 12;
+}
+

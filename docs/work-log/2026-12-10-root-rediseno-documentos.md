@@ -116,3 +116,12 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
 - Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
 - Pendiente: ninguna pantalla pasa todavía `subjectColor`, así que la franja usa pino (DO-2).
+
+## Parte 10e · El esquema en la hoja
+
+- Rama `claude/rediseno-documentos-esquema`, sobre la 10d.
+- La hoja suma la figura (`FoxMindSheetFigure`): un PNG incrustado antes de dibujar, centrado y enmarcado, con la leyenda numerada debajo. No se parte entre hojas.
+- `diagramSheet` (apps/shared-ui/diagram-sheet.ts) arma la hoja con la figura y el texto de `diagramMarkdown`. `createDiagramPdfBytes` reemplaza a `downloadDiagramPdf`, que pegaba la imagen en una hoja suelta y el texto con la plantilla anterior.
+- El lector de esquemas abre la vista previa de la 10b con «Ver el PDF». tests/foxy-diagram-reader.test.mjs pasa a probar la vista previa.
+- Revisión visual: se compuso el ciclo del agua de las muestras y se miró como imagen.
+

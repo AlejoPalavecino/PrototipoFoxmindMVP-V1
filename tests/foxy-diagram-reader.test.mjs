@@ -210,10 +210,10 @@ test('the export size follows the figure and the SVG fills it', async () => {
  assert.equal(diagramExportSize(diagramSamples.TIMELINE).width, 900);
 });
 
-test('both roles download the image and the PDF, and a failure is reported', async () => {
+test('both roles download the image and open the PDF preview, and a failure is reported', async () => {
  const calls = [];
- const exporter = {downloadDiagramPng: async diagram => calls.push(['png', diagram.title]),
-  downloadDiagramPdf: async () => { calls.push(['pdf']); throw new Error('sin lienzo'); }};
+ const exporter = {downloadDiagramPng: async diagram => { calls.push(['png', diagram.title]); if (calls.length > 1) throw new Error('sin lienzo'); },
+  createDiagramPdfBytes: async diagram => { calls.push(['pdf', diagram.title]); return new Uint8Array([37]); }};
  const {TypedDiagram} = componentWithPorts('apps/shared-ui/typed-diagram.tsx', {'./diagram-export': exporter});
  const exportButtons = tree => raw(tree, n => n.type?.name === 'ExportButtons')[0];
  for (const teacher of [false, true]) {
@@ -234,9 +234,17 @@ test('both roles download the image and the PDF, and a failure is reported', asy
   await press('Descargar imagen');
   assert.deepEqual(calls.at(-1), ['png', 'Ciclo del agua']);
   assert.doesNotMatch(text(panel.tree), /No pudimos/);
-  await press('Descargar PDF');
-  assert.deepEqual(calls.at(-1), ['pdf']);
-  assert.match(text(panel.tree), /No pudimos descargar el PDF/);
+  await press('Ver el PDF');
+  // La vista previa del mismo PDF (10e) arma el archivo con createDiagramPdfBytes.
+  const preview = find(panel.tree, n => n.type?.name === 'VistaPreviaPdf')[0];
+  assert.equal(preview.props.titulo, 'Ciclo del agua');
+  assert.deepEqual([...await preview.props.crear()], [37]);
+  assert.deepEqual(calls.at(-1), ['pdf', 'Ciclo del agua']);
+  preview.props.onClose();
+  for (let i = 0; i < 3; i++) await panel.flush();
+  assert.equal(find(panel.tree, n => n.type?.name === 'VistaPreviaPdf').length, 0);
+  await press('Descargar imagen');
+  assert.match(text(panel.tree), /No pudimos descargar la imagen/);
   assert.equal(find(panel.tree, n => n.type === 'button').every(n => !n.props.disabled), true);
  } finally { panel.close(); }
 });

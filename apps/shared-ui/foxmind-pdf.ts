@@ -6,7 +6,7 @@ import {
 } from '../../src/core/domain/documents/foxmind-document.ts';
 import {
   pageWidth, pageHeight, left, right, contentWidth, top, bottom, bandHeight, marginColumn, noteWidth, bandTopoPaths, substitutes, color,
-  drawSheetBlock, type FontKey, type SheetToken, type FoxMindSheetBlock, type FoxMindSheetDocument, type Line, type Style,
+  drawSheetBlock, isSheetExtra, type FontKey, type SheetToken, type FoxMindSheetBlock, type FoxMindSheetDocument, type Line, type Style,
 } from './foxmind-pdf-sheet.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../../src/core/domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../../src/core/domain/documents/spanish-hyphenation.ts';
@@ -46,9 +46,10 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   const glyphs = Object.fromEntries(Object.entries(fonts).map(([key, font]) => [key, new Set(font.getCharacterSet())])) as Record<FontKey, Set<number>>;
   const logo: PDFImage | undefined = assets.logoPng ? await pdf.embedPng(assets.logoPng) : undefined;
   const watermark: PDFImage | undefined = assets.watermarkPng ? await pdf.embedPng(assets.watermarkPng) : undefined;
+  const figures = new Map<Uint8Array, PDFImage>();
+  for (const block of document.sections.flatMap(section => section.blocks)) if (block.type === 'figure') figures.set(block.png, await pdf.embedPng(block.png));
   const reading = () => foxMindReadingMinutes({ ...document, sections: document.sections.map(section => ({ ...section,
-    blocks: section.blocks.map(block => block.type === 'table' || block.type === 'choices' || block.type === 'lines'
-      ? { type: 'paragraph' as const, text: blockText(block) } : block) })) });
+    blocks: section.blocks.map(block => isSheetExtra(block) ? { type: 'paragraph' as const, text: blockText(block) } : block) })) });
   const subject = meta.subjectColor && /^#[0-9a-f]{6}$/iu.test(meta.subjectColor) ? meta.subjectColor : foxMindPalette.pine;
 
   /** Reemplaza caracteres sin glifo en la tipografía elegida. */
@@ -278,6 +279,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   /** Ancho del texto: se angosta en las secciones con notas, que van al margen. */
   let columnWidth = contentWidth;
   const blockText = (block: FoxMindSheetBlock) => block.type === 'table' ? block.rows.flat().join(' ') : block.type === 'lines' ? ''
+    : block.type === 'figure' ? block.caption
     : block.type === 'list' || block.type === 'choices' ? block.items.join(' ') : block.type === 'check' ? `${block.question} ${block.answer}`
     : block.type === 'definition' ? `${block.term} ${block.text}` : block.text;
   /** Dibuja las notas en la columna del margen, a la altura del bloque que usa el término. */
@@ -300,7 +302,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   let numbered = 0; // Una sección sin título (la introducción de un plan) no toma número.
   // Lo que la hoja suma para otros recursos (tablas, casillas, renglones) se dibuja en foxmind-pdf-sheet.ts.
   const kit = { page: () => page!, get y() { return y; }, set y(value: number) { y = value; }, get columnWidth() { return columnWidth; },
-    subject, layout, tokens, drawLines, ensure, newPage: () => newPage(false), color };
+    subject, layout, tokens, drawLines, ensure, newPage: () => newPage(false), color, image: (png: Uint8Array) => figures.get(png)! };
   document.sections.forEach(section => {
     if (section.breakBefore && y > top + 1) newPage(false);
     if (section.heading) {
@@ -348,7 +350,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
           y += 2;
         });
         y += 4;
-      } else if (block.type === 'table' || block.type === 'choices' || block.type === 'lines') {
+      } else if (isSheetExtra(block)) {
         drawSheetBlock(kit, block, () => placeNotes(notes));
       } else {
         drawBlock(block, () => placeNotes(notes));
