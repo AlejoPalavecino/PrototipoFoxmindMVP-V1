@@ -79,7 +79,7 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-004 — Plan de repaso y práctica en hoja
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
@@ -88,8 +88,8 @@ Las partes se detallan al abrirlas.
   - el plan de repaso: la evaluación como bajada; la tabla de sesiones con una casilla por fila, cuándo (en la zona horaria del plan), temas y actividad, y minutos; el consejo de Foxy; los datos muestran sesiones y minutos en total;
   - la práctica: cada pregunta con casillas para las opciones (con letra; «Marcá todas las que correspondan» en la de varias respuestas) o renglones para desarrollar (4 para la corta y 10 para la larga); las respuestas ya conocidas (opciones correctas con su explicación, o los criterios de un desarrollo) en una hoja aparte; sin respuestas conocidas no hay hoja de respuestas;
   - las casillas, los renglones y el salto de hoja viven sólo en el PDF.
-- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/document-downloads.tsx, apps/web/src/features/study/model/study-sheets.ts, apps/web/src/features/study/practice/exam-planning/StudyExamPlanner.tsx, apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx, apps/web/src/features/study/styles/parity-study-exact.css, tests/rediseno-documentos-estudio.test.mjs]
-- **Evidence:** none
+- **Scope:** ["apps/shared-ui/foxmind-pdf.ts", "apps/shared-ui/foxmind-pdf-sheet.ts", "apps/shared-ui/document-downloads.tsx", "apps/web/src/features/study/model/study-sheets.ts", "apps/web/src/features/study/practice/exam-planning/StudyExamPlanner.tsx", "apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx", "apps/web/src/features/study/styles/parity-study-exact.css", "tests/rediseno-documentos-estudio.test.mjs"]
+- **Evidence:** {"command": "run-complete-suite --group fast (puntas 10e y 10f); browser: brujula-responsive-browser brujula-browser p9-home-integration p5-integration entry-glass-browser", "result": "fast 3689 y 3693 pasan, 0 fallan; navegador 5/5 salida 0", "candidate": "sha256:0a3bdd2e8b23cc52e1bf411d182913fc0b5f546c1fbb6646c78e1029be935fb8"}
 - **Blocker:** none
 
 ### TASK-005 — Esquema en hoja

@@ -109,3 +109,10 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - Pendiente fuera de esta parte: ninguna pantalla pasa todavía el color de la materia a la hoja (`subjectColor`), así que la franja usa pino.
 - Revisión visual: se compusieron una práctica de cinco preguntas (tres hojas) y un plan de tres sesiones, y se miraron como imagen.
 
+### Resultados
+
+- `tsc --noEmit` de apps/web y `check-frontend-architecture`: pasan.
+- `run-complete-suite --check`: sin diferencias.
+- `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
+- Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
+- Pendiente: ninguna pantalla pasa todavía `subjectColor`, así que la franja usa pino (DO-2).
