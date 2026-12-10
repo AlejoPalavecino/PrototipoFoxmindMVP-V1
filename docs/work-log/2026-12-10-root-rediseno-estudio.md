@@ -294,3 +294,14 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
   - La prueba de la sugerencia de D2 pasó a `SugerenciaEstudio`.
   - En `expedition-desk`, el mínimo de reglas de la hoja bajó de 40 a 25 por el retiro.
 
+### Resultados
+
+- `tests/rediseno-estudio-retiro.test.mjs` (3), `expedition-desk`, `rediseno-foxy-retiro`, `rediseno-foundation`, `study-topic-map`, `study-ui-audit-regressions`, `frontend-study-workspace-views`, `study-workbench-ui` y `foxy-diagram-catalog`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 5c228c0: 3756 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa. Compilación de la API sin errores. Web `tsc --noEmit` sin errores. Pasa `check-documentation`.
+- **Fallo en el camino:** la primera poda dejó `.parity-chat-key-hint` dentro de una regla `@media` compacta de `parity-ai-fidelity.css`. La prueba nueva lo detectó y se quitó.
+- **Pendiente:** podar `study.module.css` (reglas del chat anterior), aparte.
+
+### Cierre del corte 11
+
+Las partes 11.0 a 11n están en pull requests apiladas, sin merge ni despliegue. Primer paso pendiente: revisión humana de las PR del corte; el corte siguiente necesita su propia autorización.
