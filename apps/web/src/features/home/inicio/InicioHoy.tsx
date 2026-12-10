@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
+import type { EventKind } from '../../../../../../src/core/domain/agenda/index.ts';
 import type { AgendaItem, HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { claseBoton, EstadoCarga, EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
@@ -8,15 +9,20 @@ import { homeAgendaTime, homeCalendarWeek, homeEventDuration, homeGreetingDate }
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
 const COLOR = { BLUE: 'blue', GREEN: 'green', YELLOW: 'yellow', ORANGE: 'orange', PINK: 'pink', PURPLE: 'purple', GRAPHITE: 'graphite' } as const;
-const TIPO = { CLASS: 'Clase', ACTIVITY: 'Actividad', EVALUATION: 'Evaluación' } as Record<string, string>;
+/** Los siete tipos de la agenda (AG-1), con el nombre y el tono que usa la agenda; el cierre de actividad va en naranja. */
+const TIPO: Record<EventKind, [string, string]> = {
+  CLASS: ['Clase', 'blue'], MEETING: ['Reunión', 'purple'], ACTIVITY: ['Tarea', 'green'], EVALUATION: ['Evaluación', 'red'],
+  STUDY: ['Estudio', 'pink'], REMINDER: ['Recordatorio', 'yellow'], OTHER: ['Otro', 'graphite'],
+};
 const SESION = ['AUTH_REQUIRED', 'EMAIL_VERIFICATION_REQUIRED', 'FORBIDDEN'];
 
 function color(item: AgendaItem) {
   if (item.color) return COLOR[item.color];
-  return item.source === 'ACADEMIC_DEADLINE' || item.category === 'CLASS' ? 'blue' : item.category === 'ACTIVITY' ? 'green' : 'orange';
+  if (item.source === 'ACADEMIC_DEADLINE') return 'orange';
+  return item.category ? TIPO[item.category][1] : 'graphite';
 }
 function detalle(item: AgendaItem, timeZone: string) {
-  const partes = [item.source === 'ACADEMIC_DEADLINE' ? 'Entrega' : TIPO[item.category ?? ''] ?? 'Personal'];
+  const partes = [item.source === 'ACADEMIC_DEADLINE' ? 'Entrega' : item.category ? TIPO[item.category][0] : 'Personal'];
   if (!item.allDay && item.startAt && item.endAt) {
     const duracion = homeEventDuration(item.startAt, item.endAt);
     if (duracion) partes.push(duracion);

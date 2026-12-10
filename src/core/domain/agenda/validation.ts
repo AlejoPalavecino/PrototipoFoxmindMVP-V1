@@ -1,5 +1,5 @@
 import type { AgendaRange, EventPayload, EventRepeat, EventSchedule } from './types.ts';
-import { EVENT_COLORS, EVENT_REMINDER_MINUTES } from './types.ts';
+import { EVENT_COLORS, EVENT_KINDS, EVENT_REMINDER_MINUTES } from './types.ts';
 import { agendaDate, agendaMinute, agendaObject, agendaZone, invalid } from './values.ts';
 import { validateAgendaSeries } from './series.ts';
 
@@ -33,7 +33,7 @@ export function parseAgendaEvent(input: unknown): EventPayload {
   const item = agendaObject(input, ['title', 'description', 'category', 'schedule', 'repeat', 'color', 'reminder']);
   if (typeof item.title !== 'string' || !item.title.trim() || item.title.trim().length > 160
     || typeof item.description !== 'string' || item.description.length > 4000
-    || !['CLASS', 'ACTIVITY', 'EVALUATION'].includes(String(item.category)) || typeof item.category !== 'string') return invalid();
+    || typeof item.category !== 'string' || !EVENT_KINDS.some(kind => kind === item.category)) return invalid();
   const payload: EventPayload = { title: item.title.trim(), description: item.description,
     category: item.category as EventPayload['category'], schedule: parseSchedule(item.schedule), repeat: parseRepeat(item.repeat) };
   if (item.color !== undefined) {

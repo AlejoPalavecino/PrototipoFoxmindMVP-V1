@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import type { PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventKind, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AgendaClient } from '../api/api.ts';
 import { useEventEditor } from '../event-editor/useEventEditor.ts';
@@ -15,6 +15,8 @@ type Props = {
   api: AgendaClient; event?: PrivateEvent; day: string; zone: string;
   onClose: () => void; onSaved: (outcome: EventEditorOutcome) => void;
   occurrenceDate?: string; initialScope?: Alcance;
+  /** El tipo con que nace un evento nuevo (12b): Reunión para el docente, Estudio para el estudiante. */
+  tipoNuevo?: EventKind;
 };
 
 /**
@@ -22,10 +24,10 @@ type Props = {
  * escritura idempotente, conflicto de revisión con «Revisar versión guardada», alcance de una fecha o toda la serie.
  * Cerrar con cambios pide confirmar el descarte dentro del mismo diálogo; «Seguir editando» conserva los campos y el foco.
  */
-export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurrenceDate, initialScope }: Props) {
+export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurrenceDate, initialScope, tipoNuevo }: Props) {
   const [alcance, setAlcance] = useState<Alcance>(initialScope ?? (occurrenceDate ? 'single' : 'series'));
   const unaFecha = !!event && event.repeat.kind !== 'NONE' && alcance === 'single' ? occurrenceDate : undefined;
-  const editor = useEventEditor(api, event, day, zone, onSaved, unaFecha);
+  const editor = useEventEditor(api, event, day, zone, onSaved, unaFecha, tipoNuevo);
   const [descarte, setDescarte] = useState<Descarte | null>(null);
   const formulario = useRef<HTMLFormElement>(null), seguir = useRef<HTMLButtonElement>(null), volverA = useRef<HTMLElement | null>(null);
   const formId = useId();

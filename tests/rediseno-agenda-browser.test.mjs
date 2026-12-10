@@ -1,6 +1,7 @@
-// Corte 12, partes 12a.1 y 12a.2: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
+// Corte 12, partes 12a.1, 12a.2 y 12b: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
 // 390, 768 y 1280 px sin desborde horizontal para ambos roles; y el día completo, el detalle, el editor y la
-// confirmación de eliminar a 390 px. Las capturas quedan en la carpeta de evidencia del recorrido.
+// confirmación de eliminar a 390 px. Con la 12b, la API y la base migrada aceptan los tipos nuevos, la leyenda los nombra
+// y un evento nuevo nace como Reunión (docente) o Estudio (estudiante). Las capturas quedan en la carpeta de evidencia del recorrido.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -9,7 +10,8 @@ import { withJourney } from './p9-journey-helpers-current.mjs';
 import { request } from './p9-journey-helpers.mjs';
 
 const EVENTOS = [['Clase de Historia con un título bastante largo para probar', '09:00', '10:00', 'CLASS'],
-  ['Entrega de práctico', '11:00', '12:00', 'ACTIVITY'], ['Parcial', '14:00', '15:00', 'EVALUATION']];
+  ['Entrega de práctico', '11:00', '12:00', 'ACTIVITY'], ['Parcial', '14:00', '15:00', 'EVALUATION'],
+  ['Reunión de área', '16:00', '17:00', 'MEETING'], ['Repasar fracciones', '18:00', '19:00', 'STUDY']];
 
 test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día completo, detalle y editor entran a 390 px', { timeout: 300000 }, async () => {
   await withJourney('agenda-ancho', async ({ T, S, runtime, scratch }) => {
@@ -71,6 +73,20 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       const descarte = await entra('¿Descartás los cambios?', 'descartar');
       await descarte.getByRole('button', { name: 'Seguir editando', exact: true }).click();
       assert.equal(await page.getByRole('dialog', { name: 'Editar evento', exact: true }).getByLabel('Título', { exact: true }).inputValue(), 'Parcial de Biología');
+
+      // 12b: la leyenda nombra los tipos y «Crear evento» propone el tipo del rol, con el color de ese tipo.
+      await page.goto(`${runtime.origin}/agenda`);
+      await page.locator('.fmr-ag-leyenda li', { hasText: 'Cierre de actividad' }).waitFor();
+      const leyenda = (await page.locator('.fmr-ag-leyenda li').allInnerTexts()).map(texto => texto.trim());
+      for (const tipo of ['Reunión', 'Tarea', 'Evaluación', 'Estudio', 'Recordatorio', 'Otro', 'Cierre de actividad']) assert.ok(leyenda.includes(tipo), `${rol}: ${tipo} en ${leyenda}`);
+      await page.getByRole('button', { name: 'Crear evento', exact: true }).first().click();
+      const nuevo = await entra('Crear evento', 'crear');
+      assert.equal(await nuevo.getByLabel('Tipo de evento', { exact: true }).inputValue(), rol === 'docente' ? 'MEETING' : 'STUDY');
+      assert.equal(await nuevo.getByRole('radio', { name: 'Automático', exact: true }).isChecked(), true);
+      await nuevo.getByLabel('Título', { exact: true }).fill(`Evento nuevo de ${rol}`);
+      await nuevo.getByRole('button', { name: 'Crear evento', exact: true }).click();
+      await page.locator('.fmr-ag-aviso[data-tipo="ok"]', { hasText: 'Evento creado.' }).waitFor();
+      await page.screenshot({ path: join(scratch, `agenda-${rol}-creado-390.png`) });
     }
   });
 });

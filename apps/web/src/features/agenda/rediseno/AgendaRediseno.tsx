@@ -13,7 +13,7 @@ import { EditorEvento } from './EditorEvento.tsx';
 import { DiaAgenda, MesAgenda, SemanaAgenda } from './Calendario.tsx';
 import { DiaCompleto } from './DiaCompleto.tsx';
 import { Laterales } from './Laterales.tsx';
-import { leyenda, tituloPeriodo } from './modelo.ts';
+import { leyenda, tipoNuevo, tituloPeriodo } from './modelo.ts';
 
 type Props = {
   api: AgendaClient;
@@ -141,7 +141,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
           </div>
         </PanelPestana>)}
         <ul className="fmr-ag-leyenda" aria-label="Tipos de evento">
-          {leyenda(role).map(tipo => <li key={tipo.label}><i className={`fmr-ag-pt fmr-ag-${tipo.tono}`} aria-hidden="true" />{tipo.label}</li>)}
+          {leyenda(role, data.calendar.items).map(tipo => <li key={tipo.label}><i className={`fmr-ag-pt fmr-ag-${tipo.tono}`} aria-hidden="true" />{tipo.label}</li>)}
         </ul>
       </section>
       <Laterales hoy={hoy} zone={view.zone} items={lado.calendar.items} cargando={!view.ready || lado.calendar.loading} error={!!lado.calendar.error}
@@ -155,7 +155,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
     {details && !editing ? <DetalleEvento api={api} event={details.event} occurrenceDate={details.occurrenceDate} onBack={cerrarDetalle}
       onEdit={scope => setEditing({ ...details, scope })}
       onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); result.saved({ kind: 'removed', id: details.event.id }); }} /> : null}
-    {editing ? <EditorEvento api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone}
+    {editing ? <EditorEvento api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone} tipoNuevo={tipoNuevo(role)}
       onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); result.saved(outcome); }} /> : null}
   </main>;
 }

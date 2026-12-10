@@ -72,8 +72,10 @@ test('mes: cabecera por rol, pestañas, leyenda, laterales y hasta dos eventos p
     assert.match(celda, /aria-label="lunes, 14 de diciembre, 3 eventos\. Ver el día"/);
     assert.equal((celda.match(/fmr-ag-ev /g) ?? []).length, 2);
     assert.match(celda, /y 1 más/);
-    assert.match(celda, /fmr-ag-ev fmr-ag-verde/, 'Actividad sin color propio va en verde');
-    for (const tipo of ['Clase', 'Actividad', 'Evaluación', 'Repaso', 'Cierre de actividad']) assert.match(html, new RegExp(`</i>${tipo}</li>`));
+    assert.match(celda, /fmr-ag-ev fmr-ag-verde/, 'Tarea sin color propio va en verde');
+    // Los siete tipos y el cierre; Clase aparece porque el estudiante tiene una el 14. «Repaso» ya no es un tipo aparte.
+    assert.deepEqual([...html.matchAll(/<\/i>([^<]+)<\/li>/g)].map(m => m[1]),
+      ['Clase', 'Reunión', 'Tarea', 'Evaluación', 'Estudio', 'Recordatorio', 'Otro', 'Cierre de actividad']);
     // Laterales: el repaso de hoy y los próximos, con su fecha.
     assert.match(html, /<p class="fmr-ag-sobre">Hoy<\/p><h2 id="ag-hoy-titulo">Jueves, 10 de diciembre<\/h2>/);
     assert.match(html, /Repaso de fracciones/);
@@ -82,7 +84,7 @@ test('mes: cabecera por rol, pestañas, leyenda, laterales y hasta dos eventos p
   } finally { m.close(); }
 });
 
-test('el docente no ve «Repaso» en la leyenda y lee su propio subtítulo', async () => {
+test('el docente lee su propio subtítulo y ningún rol ve «Repaso» en la leyenda', async () => {
   const m = montar({ role: 'teacher' });
   try {
     await m.view.flush();
@@ -128,6 +130,7 @@ test('un día libre lo dice, y crear desde el día usa esa fecha', async () => {
     await m.view.flush();
     assert.equal(m.pieza('DiaCompleto'), undefined, 'el editor reemplaza al día completo');
     assert.equal(m.pieza('EditorEvento').props.day, '2026-12-20');
+    assert.equal(m.pieza('EditorEvento').props.tipoNuevo, 'STUDY', 'el estudiante crea eventos de Estudio');
   } finally { m.close(); }
 });
 
@@ -191,6 +194,11 @@ test('`?create=1` abre el editor una vez y avisa que el enlace se usó; `?date&v
     assert.ok(m.pieza('EditorEvento'));
     assert.equal(consumidos, 1);
   } finally { m.close(); }
+  const docente = montar({ role: 'teacher', requestedView: { create: true } });
+  try {
+    await docente.view.flush();
+    assert.equal(docente.pieza('EditorEvento').props.tipoNuevo, 'MEETING', 'el docente crea reuniones');
+  } finally { docente.close(); }
   const d = montar({ requestedView: { date: '2026-12-14', view: 'DAY' } });
   try {
     await d.view.flush();
@@ -227,6 +235,18 @@ test('la vista Día: «Todo el día» primero y filas de 7 a 21 que se amplían'
   assert.equal(conDiaCompleto.horas[0].hora, 7);
 });
 
+test('la leyenda y el tipo nuevo por rol: el estudiante no ve Clase salvo que tenga una; el docente crea reuniones', () => {
+  const nombres = (role, items) => modelo.leyenda(role, items).map(tipo => tipo.label);
+  const todos = ['Clase', 'Reunión', 'Tarea', 'Evaluación', 'Estudio', 'Recordatorio', 'Otro', 'Cierre de actividad'];
+  assert.deepEqual(nombres('teacher', []), todos);
+  assert.deepEqual(nombres('student', []), todos.filter(tipo => tipo !== 'Clase'));
+  assert.deepEqual(nombres('student', [repaso, cierre]), todos.filter(tipo => tipo !== 'Clase'));
+  assert.deepEqual(nombres('student', [ocurrencia]), todos);
+  assert.deepEqual(modelo.leyenda('teacher').map(tipo => tipo.tono), ['azul', 'violeta', 'verde', 'rojo', 'rosa', 'ambar', 'gris', 'naranja']);
+  assert.equal(modelo.tipoNuevo('teacher'), 'MEETING');
+  assert.equal(modelo.tipoNuevo('student'), 'STUDY');
+});
+
 test('los colores: el elegido manda; si no, el del tipo; repasos en rosa y cierres en naranja', () => {
   assert.equal(modelo.tonoItem(ocurrencia), 'azul');
   assert.equal(modelo.tonoItem({ ...ocurrencia, event: { ...reunion, category: 'EVALUATION' } }), 'rojo');
@@ -234,8 +254,15 @@ test('los colores: el elegido manda; si no, el del tipo; repasos en rosa y cierr
   assert.equal(modelo.tonoItem({ ...ocurrencia, event: { ...reunion, color: 'YELLOW' } }), 'ambar');
   assert.equal(modelo.tonoItem(repaso), 'rosa');
   assert.equal(modelo.tonoItem(cierre), 'naranja');
-  assert.equal(modelo.tipoItem(repaso), 'Repaso');
+  assert.equal(modelo.tipoItem(repaso), 'Estudio', 'un repaso anterior a la 12b, guardado como Evaluación, se muestra como Estudio');
   assert.equal(modelo.tipoItem(cierre), 'Cierre de actividad');
+  for (const [category, tono, nombre] of [['CLASS', 'azul', 'Clase'], ['MEETING', 'violeta', 'Reunión'], ['ACTIVITY', 'verde', 'Tarea'],
+    ['EVALUATION', 'rojo', 'Evaluación'], ['STUDY', 'rosa', 'Estudio'], ['REMINDER', 'ambar', 'Recordatorio'], ['OTHER', 'gris', 'Otro']]) {
+    const item = { ...ocurrencia, event: { ...reunion, category, color: undefined } };
+    assert.equal(modelo.tonoItem(item), tono, category);
+    assert.equal(modelo.tipoItem(item), nombre, category);
+    assert.equal(modelo.tonoItem({ ...item, event: { ...item.event, color: 'GREEN' } }), 'verde', `${category} con color propio`);
+  }
   assert.equal(modelo.tituloPeriodo('WEEK', '2026-12-30', '2026-12', 'UTC'), 'Semana del 28 de dic al 3 de ene');
 });
 

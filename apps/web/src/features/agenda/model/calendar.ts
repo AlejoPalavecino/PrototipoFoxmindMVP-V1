@@ -1,4 +1,4 @@
-import type { AgendaPage, AgendaRange } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { AgendaPage, AgendaRange, EventKind } from '../../../../../../src/core/domain/agenda/index.ts';
 
 export type AgendaItem = AgendaPage['items'][number];
 export type CalendarMode = 'MONTH' | 'WEEK' | 'DAY';
@@ -12,7 +12,10 @@ export function calendarRange(mode: CalendarMode, day: string, month: string, ti
   const days = monthDays(month);
   return { startDate: days[0], endDateExclusive: shiftDay(days[41], 1), timeZone };
 }
-export const categoryLabels = { CLASS: 'Clase', ACTIVITY: 'Actividad', EVALUATION: 'Evaluación' };
+/** AG-1: los siete tipos, en el orden en que se ofrecen. `ACTIVITY` se presenta como «Tarea». */
+export const categoryLabels = {
+  CLASS: 'Clase', MEETING: 'Reunión', ACTIVITY: 'Tarea', EVALUATION: 'Evaluación', STUDY: 'Estudio', REMINDER: 'Recordatorio', OTHER: 'Otro',
+} as const satisfies Record<EventKind, string>;
 export function dateAt(instant: string | number, timeZone: string): string {
   return calendarDate(instant, new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }));
 }

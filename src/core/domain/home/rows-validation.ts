@@ -1,4 +1,4 @@
-import { EVENT_COLORS } from '../agenda/types.ts';
+import { EVENT_COLORS, EVENT_KINDS } from '../agenda/types.ts';
 import type { HomeModuleName, HomeRoom, HomeModules } from './home.ts';
 import { parseHomeTarget } from './target.ts';
 import { homeObject, homeId, homeString, homeZone, homeBool, homeEnum, homeInstant, homeCount, homeDate, homeInvalid, homeCursor } from './values.ts';
@@ -35,7 +35,7 @@ function validateDetails(module: HomeModuleName, value: Record<string, unknown>)
       if (value.startAt === null || Date.parse(String(value.endAt)) <= Date.parse(String(value.startAt))) homeInvalid();
     }
     if (Object.hasOwn(value, 'color')) homeEnum(value.color, EVENT_COLORS);
-    if (Object.hasOwn(value, 'category')) homeEnum(value.category, ['CLASS', 'ACTIVITY', 'EVALUATION']);
+    if (Object.hasOwn(value, 'category')) homeEnum(value.category, EVENT_KINDS);
     if (value.source !== 'PRIVATE_EVENT' && ['color', 'category', 'endAt'].some(key => Object.hasOwn(value, key))) homeInvalid();
   }
   if (module === 'drafts') { homeInstant(value.updatedAt); }

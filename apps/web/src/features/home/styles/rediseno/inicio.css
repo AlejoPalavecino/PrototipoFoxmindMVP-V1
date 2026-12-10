@@ -109,6 +109,7 @@
 .fmr .fmr-inicio-ev-green { --fmr-ev: var(--fmr-pino); }
 .fmr .fmr-inicio-ev-yellow { --fmr-ev: var(--fmr-sol); }
 .fmr .fmr-inicio-ev-orange { --fmr-ev: var(--fmr-naranja); }
+.fmr .fmr-inicio-ev-red { --fmr-ev: #D9483B; }
 .fmr .fmr-inicio-ev-pink { --fmr-ev: #D9577A; }
 .fmr .fmr-inicio-ev-purple { --fmr-ev: #7B5EA7; }
 .fmr .fmr-inicio-ev-graphite { --fmr-ev: var(--fmr-txt-3); }

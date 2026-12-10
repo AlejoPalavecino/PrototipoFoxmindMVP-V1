@@ -177,3 +177,84 @@ El `candidate` de la evidencia en el tablero se calcula igual que en la 12a.1.
 ### Pendiente
 
 - 12b: siete tipos de evento.
+
+## Parte 12b · Siete tipos de evento
+
+Rama `claude/rediseno-agenda-tipos`, apilada sobre la 12a.2 (`claude/rediseno-agenda-detalle`, `5538081`). Tarea TASK-003. Cambia el contrato de la agenda: acepta cuatro tipos más, con una migración aditiva.
+
+### Qué cambió
+
+- **Base:** la migración `202612100001_agenda_event_types` cambia el CHECK de `agenda_events.category` para aceptar `CLASS`, `MEETING`, `ACTIVITY`, `EVALUATION`, `STUDY`, `REMINDER` y `OTHER`.
+  - El CHECK nuevo se agrega `NOT VALID` y se valida después, como pide la regla de migraciones.
+  - No reescribe filas. Llega al entorno local del usuario sólo cuando corre `local:up`.
+- **Conversión decidida:** Clase y Evaluación siguen igual. Actividad conserva su valor `ACTIVITY` y se presenta como «Tarea».
+  - Renombrar el valor obligaba a reescribir eventos guardados y cambiaba lo que leen los clientes anteriores, sin ganancia para la persona.
+- **Dominio:** `EVENT_KINDS` reúne los siete tipos. Lo usan:
+  - la validación del evento (`parseAgendaEvent`);
+  - la validación de las filas de Inicio;
+  - el editor.
+- **Mi estudio:** los repasos nuevos se agendan como `STUDY`.
+  - Los guardados antes como `EVALUATION` se reconocen por `reviewSession` y se muestran como Estudio en Agenda, en el detalle y en Inicio.
+  - Al volver a sincronizarlos desde la carpeta pasan a `STUDY`, como cualquier cambio de la propuesta: la comparación con la copia guardada los ve distintos y los reemplaza.
+- **Agenda:**
+  - los siete tipos con el tono de la maqueta: Clase azul, Reunión violeta, Tarea verde, Evaluación rojo, Estudio rosa, Recordatorio ámbar y Otro gris; los cierres de actividad siguen en naranja;
+  - «Repaso» deja de ser un tipo aparte y pasa a ser Estudio;
+  - la leyenda nombra los siete tipos y el cierre. Al estudiante no le muestra Clase salvo que tenga alguna en el período, como en la maqueta;
+  - un evento nuevo empieza como Reunión para el docente y como Estudio para el estudiante, en «Automático»: toma el color de su tipo y no el verde fijo de antes.
+- **Inicio:** «Hoy» usa los mismos nombres y colores.
+  - Se suma el rojo (`fmr-inicio-ev-red`) para Evaluación.
+  - El cierre de actividad pasa de azul a naranja, como en la agenda.
+  - Un repaso se muestra como Estudio.
+- **Detalle:** una fecha reemplazada de un repaso conserva el tono de Estudio. Antes tomaba el de su categoría guardada, porque el reemplazo no trae `reviewSession`.
+
+### Pruebas
+
+- `agenda-contracts` acepta los siete tipos y rechaza `PERSONAL` y `class`. Antes usaba `OTHER` como ejemplo inválido.
+- `agenda-database`: la base migrada acepta los siete y rechaza `PERSONAL` con `agenda_events_category_check`.
+- `migration-rules` y el inventario de migraciones suman la migración nueva.
+- `session-event`: un repaso nuevo es `STUDY`.
+- `rediseno-agenda-presentacion`:
+  - la leyenda por rol, con Clase sólo si el estudiante tiene una;
+  - el tono y el nombre de cada tipo, y que el color propio manda;
+  - el tipo nuevo por rol, en el modelo y en el editor que abre la pantalla.
+- `rediseno-agenda-evento`:
+  - los siete tipos en orden en el selector;
+  - el tono de «Automático» de cada uno;
+  - un repaso anterior que se lee «Estudio · Personal»;
+  - el editor nuevo con Reunión y su violeta;
+  - el borrador nuevo en «Automático».
+- `agenda-event-color-model`: el borrador nuevo empieza en «Automático» con el tipo pedido, y un evento guardado conserva el suyo.
+- `rediseno-inicio-docente`: los siete tipos de «Hoy» con su nombre y su color, y un repaso como Estudio. Se comprobó que falla si Inicio deja de reconocer el repaso.
+- `rediseno-agenda-browser`:
+  - crea por la API real, sobre la base migrada, eventos de Reunión y Estudio para cada rol;
+  - revisa la leyenda;
+  - abre «Crear evento» y comprueba el tipo propuesto y «Automático»;
+  - crea el evento.
+
+### Verificación
+
+- Unitarias de la agenda, el editor, los colores e Inicio: pasan. `rediseno-agenda-evento`, 19 de 19; `rediseno-agenda-presentacion`, 13 de 13.
+- Base migrada, con Docker:
+  - `agenda-database`, 8 de 8;
+  - `agenda-event-color-database`, 4 de 4;
+  - `agenda-notification-parity-database`, 1 de 1;
+  - `study-agenda-conflicts`, 1 de 1;
+  - `home-study-module-database`, 1 de 1.
+- Migraciones: `migration-rules`, `activity-migration-inventory` y `p8-migration-inventory` pasan.
+  - La primera versión de la migración agregaba el CHECK validado de una vez y `migration-rules` la rechazó; ahora se agrega `NOT VALID` y se valida después.
+- `tsc` de la web y de la API, y `npm run lint:boundaries`: sin errores.
+- `fast`, con Node 24: 3581 pasan, 0 fallan.
+- Navegador, con `build-api` y `next build` antes: pasan `rediseno-agenda-browser` y `brujula-material-agenda-browser`.
+  - La prueba nueva falló dos veces por la prueba misma: leía la leyenda antes de que se dibujara, y buscaba «Evento creado.» como texto exacto cuando el aviso dice «Evento creado. Ver evento». La captura mostraba el evento creado.
+  - Las capturas de la leyenda con los siete tipos y de «Crear evento» con Estudio y «Automático» las revisó el agente.
+
+### Límites de la verificación
+
+- **Escáner y navegador:** los mismos de las partes anteriores. Se quitó `FailIfCvdOlderThan 7` sólo durante la corrida y se restauró.
+- **Base propia (`owned-db`) y `wrappers`:** no se corrieron completos. Se corrieron las pruebas de base de la agenda, de las notificaciones y de Mi estudio, que son las que tocan la columna que cambia. Las corre la integración continua del pull request.
+- **Repasos anteriores:** no se convierten en la base. Se muestran como Estudio por `reviewSession` y pasan a `STUDY` al volver a sincronizarlos. No se probó esa resincronización con un repaso guardado antes de la migración.
+- **Capturas sin revisión del usuario.**
+
+### Pendiente
+
+- 12c: el rojo en la paleta y «Cambiar colores» por tipo.

@@ -293,6 +293,31 @@ test('hoy: tira de cinco días, eventos del día con horario, duración y color,
   } finally { v.close(); }
 });
 
+test('hoy: los siete tipos de la agenda (12b) con su nombre y su color; un repaso es Estudio', async () => {
+  const { InicioHoy } = piezas();
+  const tipos = [['CLASS', 'Clase', 'blue'], ['MEETING', 'Reunión', 'purple'], ['ACTIVITY', 'Tarea', 'green'], ['EVALUATION', 'Evaluación', 'red'],
+    ['STUDY', 'Estudio', 'pink'], ['REMINDER', 'Recordatorio', 'yellow'], ['OTHER', 'Otro', 'graphite']];
+  const items = tipos.map(([category], i) => {
+    const hora = String(11 + i).padStart(2, '0');
+    const item = ocurrencia(category, `2026-12-04T${hora}:00:00.000Z`, `2026-12-04T${hora}:30:00.000Z`);
+    return { ...item, event: { ...item.event, category, color: undefined } };
+  });
+  const repaso = ocurrencia('repaso', '2026-12-04T19:00:00.000Z', '2026-12-04T19:30:00.000Z');
+  items.push({ ...repaso, event: { ...repaso.event, category: 'EVALUATION', color: undefined, reviewSession: { folderId: 'f', examId: 'x' } } });
+  const v = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient: { list: async () => ({ items, nextCursor: null }) },
+    onAction() {}, onAgenda() {}, onUnauthorized() {} });
+  try {
+    const salida = html(v.tree);
+    for (const [category, nombre, color] of tipos)
+      assert.match(salida, new RegExp(`fmr-inicio-ev-${color}"[^>]*aria-label="Ver evento Evento ${category}"[\\s\\S]*?<\\/strong>[\\s\\S]*?${nombre} · 30 min`), category);
+    assert.match(salida, /fmr-inicio-ev-pink"[^>]*aria-label="Ver evento Evento repaso"[\s\S]*?Estudio · 30 min/);
+    assert.doesNotMatch(salida, /Actividad ·/);
+  } finally { v.close(); }
+  const { readFileSync } = await import('node:fs');
+  const hoja = readFileSync('apps/web/src/features/home/styles/rediseno/inicio.css', 'utf8');
+  for (const [, , color] of tipos) assert.match(hoja, new RegExp(`\\.fmr \\.fmr-inicio-ev-${color} \\{ --fmr-ev:`), color);
+});
+
 test('hoy: día vacío, error con reintento y sesión vencida', async () => {
   const { InicioHoy } = piezas();
   const vacio = await vista(InicioHoy, { data: inicio({}, { generatedAt: VIERNES }), agendaClient: { list: async () => ({ items: [], nextCursor: null }) }, onAction() {}, onAgenda() {}, onUnauthorized() {} });

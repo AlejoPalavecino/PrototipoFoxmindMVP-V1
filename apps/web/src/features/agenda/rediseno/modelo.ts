@@ -1,4 +1,4 @@
-import type { EventColor, EventOccurrence, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventColor, EventKind, EventOccurrence, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { calendarRange, categoryLabels, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
 import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
@@ -8,20 +8,25 @@ export type Tono = 'azul' | 'verde' | 'naranja' | 'ambar' | 'rojo' | 'rosa' | 'v
 const TONO_COLOR: Record<EventColor, Tono> = {
   BLUE: 'azul', GREEN: 'verde', YELLOW: 'ambar', ORANGE: 'naranja', PINK: 'rosa', PURPLE: 'violeta', GRAPHITE: 'gris',
 };
-const TONO_CATEGORIA = { CLASS: 'azul', ACTIVITY: 'verde', EVALUATION: 'rojo' } as const satisfies Record<keyof typeof categoryLabels, Tono>;
-export const TONO_REPASO: Tono = 'rosa';
+/** El tono de cada tipo es el de `FM.EV_TIPOS` de la maqueta. */
+const TONO_CATEGORIA = {
+  CLASS: 'azul', MEETING: 'violeta', ACTIVITY: 'verde', EVALUATION: 'rojo', STUDY: 'rosa', REMINDER: 'ambar', OTHER: 'gris',
+} as const satisfies Record<EventKind, Tono>;
 export const TONO_CIERRE: Tono = 'naranja';
 
 export const esCierre = (item: AgendaItem) => item.kind === 'ACADEMIC_DEADLINE';
 export const claveItem = (item: AgendaItem) => item.kind === 'PRIVATE_EVENT' ? item.occurrenceId : item.id;
 
+/** El tipo con que se muestra un evento: los repasos de Mi estudio son Estudio, también los creados antes de la 12b. */
+export const tipoEvento = (event: Pick<PrivateEvent, 'category' | 'reviewSession'>): EventKind => event.reviewSession ? 'STUDY' : event.category;
+
 /** Un color elegido manda; si no, el tono sale del tipo, como el «Automático» de hoy. */
 export function tonoEvento(event: Pick<PrivateEvent, 'color' | 'category' | 'reviewSession'>): Tono {
   if (event.color) return TONO_COLOR[event.color];
-  return event.reviewSession ? TONO_REPASO : TONO_CATEGORIA[event.category];
+  return TONO_CATEGORIA[tipoEvento(event)];
 }
 export const tonoColor = (color: EventColor): Tono => TONO_COLOR[color];
-export const tonoCategoria = (category: keyof typeof TONO_CATEGORIA): Tono => TONO_CATEGORIA[category];
+export const tonoCategoria = (category: EventKind): Tono => TONO_CATEGORIA[category];
 
 export function tonoItem(item: AgendaItem): Tono {
   return item.kind === 'ACADEMIC_DEADLINE' ? TONO_CIERRE : tonoEvento(item.event);
@@ -29,13 +34,20 @@ export function tonoItem(item: AgendaItem): Tono {
 
 export function tipoItem(item: AgendaItem): string {
   if (item.kind === 'ACADEMIC_DEADLINE') return 'Cierre de actividad';
-  return item.event.reviewSession ? 'Repaso' : categoryLabels[item.event.category];
+  return categoryLabels[tipoEvento(item.event)];
 }
 
-/** La leyenda nombra los tipos que la persona puede ver: los repasos sólo los arma Mi estudio, que es del estudiante. */
-export function leyenda(role: 'teacher' | 'student'): { label: string; tono: Tono }[] {
-  const tipos = (Object.keys(TONO_CATEGORIA) as (keyof typeof TONO_CATEGORIA)[]).map(clave => ({ label: categoryLabels[clave], tono: TONO_CATEGORIA[clave] as Tono }));
-  if (role === 'student') tipos.push({ label: 'Repaso', tono: TONO_REPASO });
+/** El tipo con que se crea un evento nuevo, como en la maqueta: el docente arma reuniones; el estudiante, estudio. */
+export const tipoNuevo = (role: 'teacher' | 'student'): EventKind => role === 'teacher' ? 'MEETING' : 'STUDY';
+
+/**
+ * La leyenda nombra los siete tipos y el cierre de actividad. Al estudiante no le muestra Clase salvo que tenga alguna
+ * en lo que está mirando, como en la maqueta: las clases son cosa del docente.
+ */
+export function leyenda(role: 'teacher' | 'student', items: readonly AgendaItem[] = []): { label: string; tono: Tono }[] {
+  const conClase = items.some(item => item.kind === 'PRIVATE_EVENT' && tipoEvento(item.event) === 'CLASS');
+  const tipos = (Object.keys(TONO_CATEGORIA) as EventKind[]).filter(clave => role === 'teacher' || clave !== 'CLASS' || conClase)
+    .map(clave => ({ label: categoryLabels[clave], tono: TONO_CATEGORIA[clave] as Tono }));
   return [...tipos, { label: 'Cierre de actividad', tono: TONO_CIERRE }];
 }
 

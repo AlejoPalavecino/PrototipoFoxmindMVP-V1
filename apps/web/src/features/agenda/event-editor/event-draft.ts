@@ -1,16 +1,17 @@
-import { parseAgendaEvent, type EventPayload, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import { parseAgendaEvent, type EventKind, type EventPayload, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { shiftDay } from '../model/calendar.ts';
 import type { EventDraft } from './event-draft-types.ts';
 export type { EventDraft } from './event-draft-types.ts';
 export { changeDraftStart, changeDraftEnd, setDraftDuration, toggleAllDay,
   changeDraftZone, changeDraftUntil } from './event-draft-time.ts';
 
-export function eventDraft(event: PrivateEvent | undefined, day: string, zone: string): EventDraft {
+/** Un evento nuevo nace con el tipo pedido y el color de ese tipo («Automático»), como en la maqueta. */
+export function eventDraft(event: PrivateEvent | undefined, day: string, zone: string, newCategory: EventKind = 'CLASS'): EventDraft {
   const schedule = event?.schedule, timed = schedule?.kind === 'TIMED' ? schedule : undefined;
   const startDate = schedule?.kind === 'ALL_DAY' ? schedule.startDate : timed?.startLocal.slice(0, 10) ?? day;
   return {
-    title: event?.title ?? '', description: event?.description ?? '', category: event?.category ?? 'CLASS',
-    color: event ? event.color ?? 'AUTO' : 'GREEN',
+    title: event?.title ?? '', description: event?.description ?? '', category: event?.category ?? newCategory,
+    color: event?.color ?? 'AUTO',
     reminderMinutes: event?.reminder?.minutes,
     allDay: schedule?.kind === 'ALL_DAY', startDate,
     endDate: schedule?.kind === 'ALL_DAY' ? shiftDay(schedule.endDateExclusive, -1) : timed?.endLocal.slice(0, 10) ?? day,

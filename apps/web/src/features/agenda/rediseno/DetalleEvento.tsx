@@ -7,7 +7,7 @@ import { categoryLabels, dayLabel } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
 import { studyReviewHref } from '../../../shared/study-review-link.ts';
 import { eventOccurrence, horario } from './evento.ts';
-import { tonoEvento } from './modelo.ts';
+import { tipoEvento, tonoEvento } from './modelo.ts';
 
 type Alcance = 'single' | 'series';
 type Accion = 'edit' | 'remove';
@@ -67,10 +67,10 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
     <p className="fmr-ag-aviso" data-tipo="error" role="alert">Este evento ya no está disponible.</p>
   </Dialogo>;
 
-  const cuando = horario(valor.schedule);
+  const cuando = horario(valor.schedule), tono = tonoEvento({ ...valor, reviewSession: event.reviewSession });
   const aviso = reminderLabels.find(opcion => opcion.value === valor.reminder?.minutes)?.label;
   const repeticion = event.repeat.kind === 'NONE' ? null : `${REPETICION[event.repeat.kind]}, hasta el ${dayLabel(event.repeat.untilDate)}`;
-  const resumen = <div className={`fmr-ag-resumen fmr-ag-${tonoEvento(valor)}`}>
+  const resumen = <div className={`fmr-ag-resumen fmr-ag-${tono}`}>
     <i className="fmr-ag-pt" aria-hidden="true" />
     <p><strong>{valor.title}</strong><small>{dayLabel(cuando.date)} · {cuando.hours}</small></p>
   </div>;
@@ -94,14 +94,14 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
     {error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{error}</p> : null}
   </Dialogo>;
 
-  return <Dialogo titulo={titulo} sub={`${event.reviewSession ? 'Repaso' : categoryLabels[valor.category]} · Personal`} onClose={cerrar} pie={<>
+  return <Dialogo titulo={titulo} sub={`${categoryLabels[tipoEvento({ category: valor.category, reviewSession: event.reviewSession })]} · Personal`} onClose={cerrar} pie={<>
     {event.reviewSession ? <a className={claseBoton({ variante: 'plano' })} href={studyReviewHref(event.reviewSession)}><FoxmindIcon name="book" />Abrir plan de repaso</a> : null}
     <span className="fmr-ag-crece" />
     <button ref={eliminar} type="button" className={claseBoton({ variante: 'plano' })} onClick={() => empezar('remove')}><FoxmindIcon name="trash" />Eliminar</button>
     <button ref={editar} type="button" className={claseBoton({ variante: 'primario' })} onClick={() => serie ? empezar('edit') : elegir('series')}>
       <FoxmindIcon name="edit" />Editar evento</button>
   </>}>
-    <div className={`fmr-ag-evento fmr-ag-${tonoEvento(valor)}`}>
+    <div className={`fmr-ag-evento fmr-ag-${tono}`}>
       <h3>{valor.title}</h3>
       <p><FoxmindIcon name="calendar" /><span>{dayLabel(cuando.date)}</span></p>
       <p><FoxmindIcon name="clock" /><span>{cuando.hours}{cuando.duration ? ` · ${cuando.duration}` : ''}</span></p>

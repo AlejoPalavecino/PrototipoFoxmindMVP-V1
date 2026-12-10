@@ -59,12 +59,12 @@ test('agenda real PostgreSQL persistence, constraints and isolation with per-cas
       const service = createAgendaService(createAgendaUnitOfWork(database, async () => A));
       await service.put({}, id, payload());
       assert.deepEqual(await updateEvent(query, id, { title: 'T'.repeat(160), description: 'D'.repeat(4000), revision: 1 }), [{ id }]);
-      for (const category of ['CLASS', 'ACTIVITY', 'EVALUATION'])
+      for (const category of ['CLASS', 'MEETING', 'ACTIVITY', 'EVALUATION', 'STUDY', 'REMINDER', 'OTHER'])
         assert.deepEqual(await updateEvent(query, id, { category }), [{ id }]);
       for (const title of ['', '   ', 'T'.repeat(161)])
         await rejectsUpdate(query, id, { title }, 'agenda_events_title_check');
       await rejectsUpdate(query, id, { description: 'D'.repeat(4001) }, 'agenda_events_description_check');
-      await rejectsUpdate(query, id, { category: 'OTHER' }, 'agenda_events_category_check');
+      await rejectsUpdate(query, id, { category: 'PERSONAL' }, 'agenda_events_category_check');
       await rejectsUpdate(query, id, { revision: -1 }, 'agenda_events_revision_check');
       const before = await query('SELECT row_to_json(e) value FROM agenda_events e WHERE id=$1', id);
       await query('SAVEPOINT invalid_owner');

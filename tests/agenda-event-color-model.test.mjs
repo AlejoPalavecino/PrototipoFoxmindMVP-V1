@@ -4,9 +4,12 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { privateEvent, editorView, day, zone, installWindow } from './agenda-event-form-helpers.test.mjs';
 import { deferred } from './agenda-ui-helpers.test.mjs';
 
-test('AUTO is historical, explicit colors round trip and dirty compares choices for both schedule kinds', () => {
+test('a new event starts on AUTO with the requested type (12b), explicit colors round trip and dirty compares choices for both schedule kinds', () => {
   const api = loadTsModule('apps/web/src/features/agenda/index.ts');
-  assert.equal(api.eventDraft(undefined, day, zone).color, 'GREEN');
+  assert.equal(api.eventDraft(undefined, day, zone).color, 'AUTO');
+  assert.equal(api.eventDraft(undefined, day, zone).category, 'CLASS');
+  for (const kind of ['MEETING', 'STUDY']) assert.equal(api.eventDraft(undefined, day, zone, kind).category, kind);
+  assert.equal(api.eventDraft(privateEvent(), day, zone, 'STUDY').category, 'CLASS', 'an existing event keeps its type');
   for (const allDay of [false, true]) {
     let event = privateEvent();
     if (allDay) event.schedule = { kind: 'ALL_DAY', startDate: day, endDateExclusive: '2026-10-28' };

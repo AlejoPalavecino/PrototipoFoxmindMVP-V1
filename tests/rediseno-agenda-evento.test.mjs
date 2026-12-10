@@ -67,7 +67,7 @@ test('el detalle muestra la fecha reemplazada, su aviso, su nota y el plan de re
   try {
     await view.flush();
     assert.equal(view.tree.props.titulo, 'Tu evento');
-    assert.equal(view.tree.props.sub, 'Repaso · Personal');
+    assert.equal(view.tree.props.sub, 'Estudio · Personal', 'un repaso se muestra como Estudio, aunque se haya guardado como Evaluación');
     const html = renderToStaticMarkup(view.tree);
     assert.match(html, /<dialog\b/);
     assert.match(html, /class="fmr-ag-evento fmr-ag-rosa"/);
@@ -184,6 +184,7 @@ test('cerrar con cambios pide descartar dentro del mismo diálogo; «Seguir edit
   try {
     await view.flush();
     assert.equal(view.tree.props.titulo, 'Crear evento');
+    assert.deepEqual([campos(view).props.draft.category, campos(view).props.draft.color], ['CLASS', 'AUTO'], 'sin tipo pedido, Clase en «Automático»');
     await pulsar(view, 'Cancelar');
     assert.equal(cierres, 1, 'sin cambios, cancelar cierra');
     const nuevo = { ...campos(view).props.draft, title: 'Preparar la exposición', allDay: true, reminderMinutes: 30, color: 'GREEN' };
@@ -214,6 +215,9 @@ test('cerrar con cambios pide descartar dentro del mismo diálogo; «Seguir edit
 test('el editor ofrece sólo guardar y cancelar; la acción principal y el alcance de la serie se dicen', async () => {
   const nuevo = renderToStaticMarkup(createElement(EditorEvento, { api: {}, day, zone, onClose() {}, onSaved() {} }));
   assert.match(nuevo, /Crear evento/);
+  const reunion = renderToStaticMarkup(createElement(EditorEvento, { api: {}, day, zone, tipoNuevo: 'MEETING', onClose() {}, onSaved() {} }));
+  assert.match(reunion, /<option value="MEETING" selected="">Reunión<\/option>/);
+  assert.match(reunion, /<label class="fmr-ag-color fmr-ag-violeta" title="Automático: el de «Reunión»"><input type="radio" aria-label="Automático" name="color" checked=""/);
   assert.match(nuevo, /Sólo lo ves vos\. No cambia actividades ni fechas de entrega\./);
   const serie = privateEvent({ repeat: { kind: 'WEEKLY', untilDate: '2026-11-24' } });
   const editado = hookView(EditorEvento, { api: {}, event: serie, day, zone, onClose() {}, onSaved() {} });
@@ -309,7 +313,9 @@ test('los campos: fecha, horas, todo el día, repetición con su final y su tope
   assert.match(html, /maxLength="4000"/);
   assert.doesNotMatch(html, /datetime-local|type="number"|<details/);
   assert.match(html, /Horario de Buenos Aires \(UTC−3\)/);
-  for (const tipo of ['Clase', 'Actividad', 'Evaluación']) assert.match(html, new RegExp(`>${tipo}</option>`));
+  const tipos = html.match(/<select id="ag-ev-tipo"[\s\S]*?<\/select>/)[0];
+  assert.deepEqual([...tipos.matchAll(/<option value="([A-Z]+)"[^>]*>([^<]+)</g)].map(m => `${m[1]}:${m[2]}`),
+    ['CLASS:Clase', 'MEETING:Reunión', 'ACTIVITY:Tarea', 'EVALUATION:Evaluación', 'STUDY:Estudio', 'REMINDER:Recordatorio', 'OTHER:Otro']);
   for (const opcion of ['No se repite', 'Todos los días', 'Todas las semanas, los martes', 'Todos los meses, el día 27']) assert.ok(html.includes(opcion), opcion);
   for (const aviso of ['Sin aviso', 'Al momento', '5 minutos antes', '15 minutos antes', '30 minutos antes', '1 hora antes', '1 día antes']) assert.ok(html.includes(`>${aviso}</option>`), aviso);
   assert.doesNotMatch(html, /name="until"/, 'sin repetición no hay final');
@@ -326,7 +332,8 @@ test('los campos: fecha, horas, todo el día, repetición con su final y su tope
 test('colores: «Automático» muestra el del tipo, el dorado guardado se conserva y un color inválido avisa sin romper', () => {
   const base = agenda.eventDraft(undefined, day, zone);
   const radios = tree => descendants(tree, node => node.type === 'input' && node.props.type === 'radio' && node.props.name === 'color');
-  for (const [category, tono] of [['CLASS', 'azul'], ['ACTIVITY', 'verde'], ['EVALUATION', 'rojo']]) for (const color of ['AUTO', 'PURPLE']) {
+  for (const [category, tono] of [['CLASS', 'azul'], ['MEETING', 'violeta'], ['ACTIVITY', 'verde'], ['EVALUATION', 'rojo'], ['STUDY', 'rosa'],
+    ['REMINDER', 'ambar'], ['OTHER', 'gris']]) for (const color of ['AUTO', 'PURPLE']) {
     const tree = CamposEvento({ draft: { ...base, category, color }, issues: [], onChange() {} });
     const auto = descendants(tree, node => node.type === 'label' && descendants(node, hijo => hijo.props.value === 'AUTO').length)[0];
     assert.equal(auto.props.className, `fmr-ag-color fmr-ag-${tono}`, `${category} con ${color}`);

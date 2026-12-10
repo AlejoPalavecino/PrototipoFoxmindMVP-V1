@@ -1,5 +1,5 @@
 import type { EventColor } from '../../../../../../src/core/domain/agenda/index.ts';
-import { EVENT_COLORS } from '../../../../../../src/core/domain/agenda/index.ts';
+import { EVENT_COLORS, EVENT_KINDS } from '../../../../../../src/core/domain/agenda/index.ts';
 import { Marca } from '../../../../../shared-ui/rediseno/index.ts';
 import { categoryLabels } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
@@ -11,7 +11,6 @@ import { nombreZona } from './evento.ts';
 import { tonoCategoria, tonoColor } from './modelo.ts';
 
 type Props = { draft: EventDraft; onChange: (draft: EventDraft) => void; issues: readonly DraftIssue[] };
-const CATEGORIAS = ['CLASS', 'ACTIVITY', 'EVALUATION'] as const;
 const nombreDia = (fecha: string) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', weekday: 'long' }).format(new Date(`${fecha}T12:00:00Z`));
 
 /** Marca un control con su error: el mismo `id` que usaba el editor anterior, para que el foco y el lector lo encuentren. */
@@ -56,7 +55,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha }: Props & { un
         <label htmlFor="ag-ev-tipo">Tipo de evento</label>
         <select id="ag-ev-tipo" className="fmr-entrada" name="category" value={draft.category}
           onChange={e => onChange({ ...draft, category: e.target.value as EventDraft['category'] })} {...aria(issues, 'category')}>
-          {CATEGORIAS.map(categoria => <option key={categoria} value={categoria}>{categoryLabels[categoria]}</option>)}
+          {EVENT_KINDS.map(categoria => <option key={categoria} value={categoria}>{categoryLabels[categoria]}</option>)}
         </select>
         <Falla issues={issues} field="category" />
       </div>

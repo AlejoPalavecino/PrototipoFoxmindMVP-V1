@@ -12,3 +12,8 @@ test('Agenda keeps the edited review activity in the description and supports ol
  assert.match(studySessionEvent(exam,{...session,activity:'Explicá la escala con el apunte cerrado.'}).description,/Explicá la escala con el apunte cerrado\./);
  assert.equal(studySessionEvent(exam,session).description,'Sesión privada de estudio para Escalas.');
 });
+
+test('los repasos nuevos se agendan como Estudio (corte 12, AG-1)', () => {
+ const event=studySessionEvent({title:'Escalas',examAt:'2099-11-20T12:00:00Z',timeZone:'UTC'},{title:'Planos',startAt:'2099-11-15T18:00:00Z',endAt:'2099-11-15T18:30:00Z'});
+ assert.equal(event.category,'STUDY');
+});

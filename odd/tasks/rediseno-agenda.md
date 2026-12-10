@@ -26,7 +26,13 @@ Corte 12 del [mapa de migración](../../docs/verification/rediseno-migracion-map
   - cerrar con cambios pide descartar dentro del mismo diálogo, y «Seguir editando» conserva los campos y el foco;
   - Notificaciones abre el mismo detalle y el mismo editor;
   - se retiran el calendario, el detalle y el formulario anteriores, sus hojas, las reglas de la agenda en hojas compartidas y el banner con sus escenas; sus pruebas se reemplazan por pruebas de las piezas nuevas con las mismas reglas.
-- **REQ-003:** Siete tipos de evento (AG-1) con migración aditiva y la conversión decidida; repasos de Mi estudio como Estudio (12b). Se detalla al abrir la parte.
+- **REQ-003:** Siete tipos de evento (AG-1) con migración aditiva y la conversión decidida; repasos de Mi estudio como Estudio (12b):
+  - los tipos son Clase, Reunión, Tarea, Evaluación, Estudio, Recordatorio y Otro; la API, la base y la validación del editor aceptan los siete y rechazan cualquier otro;
+  - la conversión no reescribe filas: Clase y Evaluación siguen igual, y Actividad conserva su valor (`ACTIVITY`) y se llama «Tarea»;
+  - los repasos nuevos de Mi estudio se crean como Estudio; los anteriores, guardados como Evaluación, se muestran como Estudio en Agenda, el detalle e Inicio;
+  - cada tipo tiene el tono de la maqueta, y la leyenda nombra los siete y el cierre de actividad; al estudiante no le muestra Clase salvo que tenga alguna;
+  - un evento nuevo empieza como Reunión (docente) o Estudio (estudiante), con el color de su tipo;
+  - Inicio usa los mismos nombres y colores.
 - **REQ-004:** El rojo en la paleta (AG-2) con migración aditiva y «Cambiar colores» por tipo guardado en el navegador (AG-5) (12c). Se detalla al abrir la parte.
 - **REQ-005:** Las repeticiones «de lunes a viernes», «el n-ésimo día de la semana de cada mes» y «días a elección» (AG-3), con final obligatorio y máximo 53 ocurrencias (12d). Se detalla al abrir la parte.
 
@@ -35,6 +41,8 @@ Corte 12 del [mapa de migración](../../docs/verification/rediseno-migracion-map
 La parte 12a.1 suma `/agenda` a las rutas migradas (`rediseno-routes.ts`) y monta la pantalla en `ArmazonRediseno`, como Notificaciones. El calendario nuevo vive en `features/agenda/rediseno/` y lee la misma consulta paginada `GET /agenda` que el anterior. Los laterales hacen una segunda lectura de 31 días desde hoy, sin usar `GET /agenda/upcoming`, que sólo trae plazos (D-A12 del anexo G). Las categorías y los colores actuales se pintan con la paleta de la maqueta; el color automático sigue la categoría (Clase azul, Actividad verde, Evaluación rojo), los repasos van en rosa y los cierres de actividad en naranja. El rojo es sólo de presentación hasta la 12c. El detalle y el editor actuales se abren dentro de una isla del tema anterior hasta la 12a.2, como hizo Aulas; Notificaciones sigue usándolos sin cambios.
 
 La parte 12a.2 dibuja el detalle (`DetalleEvento`) y el editor (`EditorEvento` con `CamposEvento`) con `Dialogo`, `Boton` y `Marca` del rediseño, sin tocar su lógica: el editor sigue usando `useEventEditor`, y el detalle, la misma lectura de la ocurrencia (`eventOccurrence`, ahora en `rediseno/evento.ts`). El editor es un solo diálogo: la confirmación de descarte oculta el formulario sin desmontarlo, para devolverle el foco al volver. Notificaciones está dentro del tema anterior, así que abre los diálogos en una capa `.fmr` sobre `document.body`. Al retirar el calendario anterior, la agenda nueva toma su guarda para un acceso revocado que llega tarde: vuelve a leer el período que se ve, no el de cuando se pidió.
+
+La parte 12b amplía el CHECK de `agenda_events.category` con la migración `202612100001_agenda_event_types` (agregado `NOT VALID` y validado), sin reescribir filas. Se conserva el valor `ACTIVITY` para «Tarea» en lugar de renombrarlo: renombrarlo obligaba a reescribir eventos guardados y a cambiar lo que leen los clientes anteriores, sin ganancia para la persona. El dominio expone `EVENT_KINDS`, que usan la validación del evento, la de Inicio y el editor. Los repasos se reconocen por `reviewSession`, así que se muestran como Estudio aunque se hayan guardado como Evaluación. El tipo de un evento nuevo llega al editor como `tipoNuevo` desde el rol, y el borrador nuevo queda en «Automático».
 
 ## Tasks
 
@@ -61,14 +69,14 @@ La parte 12a.2 dibuja el detalle (`DetalleEvento`) y el editor (`EditorEvento` c
 - **Blocker:** none
 
 ### TASK-003 — Siete tipos de evento
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
-- **Verification:** pending
-- **Acceptance:** parte 12b. Se detalla al abrir la parte.
-- **Scope:** []
-- **Evidence:** pending
+- **Verification:** tests/agenda-contracts.test.mjs, tests/agenda-database.test.mjs, tests/migration-rules.test.mjs, tests/rediseno-agenda-presentacion.test.mjs, tests/rediseno-agenda-evento.test.mjs, tests/rediseno-inicio-docente.test.mjs, apps/api/src/modules/study/reviews/infrastructure/tests/session-event.test.mjs, tests/rediseno-agenda-browser.test.mjs
+- **Acceptance:** parte 12b. Lo que pide REQ-003, con una migración aditiva que no reescribe filas.
+- **Scope:** ["prisma/migrations/202612100001_agenda_event_types/", "src/core/domain/agenda/", "src/core/domain/home/rows-validation.ts", "apps/api/src/modules/study/reviews/infrastructure/session-event.ts", "apps/web/src/features/agenda/", "apps/web/src/features/home/", "tests/", "apps/api/src/modules/study/reviews/infrastructure/tests/session-event.test.mjs", "docs/foxmind-v1-functional-spec.md", "docs/engineering/agenda/README.md"]
+- **Evidence:** {"command": "node --test agenda-contracts, agenda-event-color-model, rediseno-agenda-evento, rediseno-agenda-presentacion, rediseno-inicio-docente, session-event; node --test agenda-database, agenda-event-color-database, agenda-notification-parity-database, study-agenda-conflicts, home-study-module-database, migration-rules, activity-migration-inventory, p8-migration-inventory; tsc apps/web y apps/api; npm run lint:boundaries; run-complete-suite --group fast (Node 24); build-api y next build; navegador rediseno-agenda-browser, brujula-material-agenda-browser", "result": "unitarias en verde (19 de 19 y 13 de 13 en las de la agenda); base migrada y migraciones en verde; tsc y lint:boundaries sin errores; suite rápida 3581 pasan, 0 fallan; navegador 2 de 2 archivos en verde, con los tipos nuevos creados por la API real y el tipo del rol en «Crear evento». Límites: escáner sin el control de antigüedad de firmas sólo durante la corrida; owned-db y wrappers no corridos completos; resincronización de un repaso anterior a la migración no probada", "candidate": "sha256:8411cde7d89a3683759a876cc6bc32410d6bf3b48061241eae647462306452ef"}
 - **Blocker:** none
 
 ### TASK-004 — El rojo y el color por tipo
