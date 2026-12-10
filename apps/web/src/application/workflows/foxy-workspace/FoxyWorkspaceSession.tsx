@@ -257,7 +257,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       sharing={visualSharing?<FoxyVisualPublicationPanel state={visualSharing} actions={runtime.visualPublication} classrooms={state.classrooms}
         publicationFileUrl={runtime.publicationFileUrl} multiShare={runtime.multiShare}/>:<p role="status">Consultando la versión guardada…</p>}/>;
   return <>{state.classroomsError && <p role="alert">{state.classroomsError}</p>}
-    {initializing && <p role="status">Actualizando Foxy AI…</p>}
+    {initializing && <p className="fmr-solo-lector" role="status">Actualizando Foxy AI…</p>}
     {ui.leave && (!state.resource || (state.resource.status === 'closed' && !ui.openingResource)) &&
       <PendingLeaveDialog reason={ui.leave.reason} cancel={() => actions.cancelLeave()} proceed={() => { void actions.discardAndContinue(); }} />}
     <FoxyWorkspace panel={(inlineDiagram ? visualWorkspace : resourceWorkspace) || undefined}

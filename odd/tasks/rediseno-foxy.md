@@ -62,7 +62,7 @@ Las demás partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-002 — La cáscara, el redactor con saldo y las fuentes
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
@@ -81,7 +81,7 @@ Las demás partes se detallan al abrirlas.
   - se retiran `foxy-composer.tsx` y `foxy-welcome.tsx`, que quedan sin uso.
   El diseño nuevo de Fuentes y del Historial va en TASK-003; la ventana de herramienta, en TASK-004; la tarjeta de resultado, en TASK-007.
 - **Scope:** ["apps/web/src/screens/foxy-screen.tsx", "apps/web/src/application/shell/rediseno-routes.ts", "apps/web/src/application/shell/styles/product.css", "apps/web/src/application/navigation/armazon-rediseno.tsx", "apps/web/src/application/navigation/saldo-compartido.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx", "apps/web/src/features/foxy/workspace/foxy-workspace.tsx", "apps/web/src/features/foxy/workspace/foxy-retoma.tsx", "apps/web/src/features/foxy/workspace/foxy-creation-panel.tsx", "apps/web/src/features/foxy/conversations/foxy-transcript.tsx", "apps/web/src/features/foxy/styles/rediseno/foxy.css", "apps/shared-ui/rediseno/chat.tsx", "apps/shared-ui/rediseno/chat.css", "apps/shared-ui/rediseno/saldo.tsx", "apps/shared-ui/rediseno/index.ts", "tests/rediseno-foxy-cascara.test.mjs", "tests/agenda-ui-helpers.test.mjs", "scripts/frontend-size-baseline.json", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json"]
-- **Evidence:** none
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --check && node scripts/run-complete-suite.mjs --group fast; browser: brujula-responsive-browser, brujula-browser, p9-home-integration", "result": "check en verde; fast 3633 pasan, 0 fallan; navegador 3 de 3 en verde", "candidate": "sha256:68ecb1eaba4556c42c2a93f0852b5aa1980a7d58123d87dc212611be203fe96c"}
 - **Blocker:** none
 
 ### TASK-003 — Fuentes e Historial con el diseño nuevo, renombrar y borrar

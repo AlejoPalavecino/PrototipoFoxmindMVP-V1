@@ -96,10 +96,33 @@ Rama `claude/rediseno-foxy-cascara`, apilada sobre la 9.0. Tarea TASK-002.
   - tras una falla o al detener, «Retomar mensaje» devuelve el texto al redactor.
 - **Retiro:** `foxy-composer.tsx` y `foxy-welcome.tsx` quedan sin uso y se borran, con su prueba del redactor, que ya cubre `RedactorChat`.
 - **Chat común:** `ChatCascara` acepta el desplazamiento del hilo; `ContextoChat` acepta `deshabilitado`; `PanelSaldo` se exporta.
+- **Bienvenida:** se lee desde arriba. El hilo sigue al final sólo cuando hay mensajes, espera o visuales.
+- **Aviso de carga:** «Actualizando Foxy AI…» queda sólo para lectores de pantalla; antes se veía sin estilo sobre la cabecera.
 
 ### Pruebas
 
-- **Nueva:** `tests/rediseno-foxy-cascara.test.mjs`, con 5 pruebas.
+- **Nueva:** `tests/rediseno-foxy-cascara.test.mjs`, con 6 pruebas.
 - **Ajustadas:** las del espacio de Foxy, que leían `FoxyChatLayout`, ahora leen la barra, el contexto y el Historial. Se suman `chatToolButtons` y la expansión de `RespuestaFoxy` en `agenda-ui-helpers`.
 - **Sesión:** el contexto del saldo vive en un módulo sin el enrutador de Next, para que las pruebas de la sesión no lo carguen.
 
+### Resultados
+
+- Pruebas puntuales del espacio de Foxy, la sesión, el armazón y el chat común, en verde.
+- `tsc` de la web, sin errores. Límites del frontend, en verde; la línea base de tamaño baja (`foxy-workspace.tsx` en 919 líneas).
+- `run-complete-suite --check`, en verde (840 pruebas en el inventario). Grupo `fast`: 3633 pruebas, ninguna falla.
+- Navegador, con la página compilada: `brujula-responsive-browser`, `brujula-browser` y `p9-home-integration`, en verde. Las capturas de 390, 768, 1280 y 1440 px muestran el armazón, la bienvenida y el redactor.
+- **Fallos en el camino:**
+  - las pruebas de la sesión fallaban con «document is not defined»: el armazón carga el enrutador de Next. El contexto del saldo pasó a `saldo-compartido.ts`;
+  - un cambio en `agenda-ui-helpers` rompió `activity-ai-ui` y las del saldo del armazón; se separó la lista de componentes del chat que se expanden y se buscan por nombre;
+  - la línea base de tamaño quedaba excedida; se compactó el código;
+  - a 390 px la bienvenida aparecía desplazada hasta el final; se corrigió con el seguimiento del hilo sólo cuando hay mensajes.
+
+### Límites
+
+- El Historial todavía muestra los paneles anteriores dentro del `Panel` nuevo; su diseño nuevo, con renombrar y borrar, va en la parte 9b.1.
+- «Fuentes» abre la biblioteca vigente; su panel nuevo va en la parte 9b.2.
+- No hay cambios de contrato ni de API.
+
+### Primer paso pendiente
+
+Parte 9b.1: el Historial con `PanelHistorial`, renombrar y borrar (FX-10), y el retiro de los paneles anteriores.
