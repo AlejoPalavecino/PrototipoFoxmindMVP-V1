@@ -166,3 +166,9 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `GENERATE` con `kind: IMAGE` acepta `topicIds` con un tema de la carpeta como máximo (antes sólo `[]`). Queda en `generation.topicIds` y el título del tema llega al proveedor de imágenes, que lo suma al pedido del dibujo.
 - El cliente los manda desde `studyGenerationData` (`explanationStyle`, `imageTopicId`) y `studyGenerationRetryData` repite el estilo. Los controles se dibujan en la ventana de herramienta (11i).
 - Prueba nueva `tests/rediseno-estudio-generar.test.mjs` (5), registrada en el inventario y las rutas de la suite.
+
+### Resultados
+
+- `tests/rediseno-estudio-generar.test.mjs` (5), `foxy-diagram-catalog`, `choice-order`, `study-runtime`, `study-exact-generation-model` y `complexity-guard`: pasan.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69: 3732 pasan, 0 fallan.
+- `npm run lint:boundaries` pasa; web `tsc --noEmit` sin errores; la API conserva sus 31 errores de tipos anteriores, sin errores nuevos.
