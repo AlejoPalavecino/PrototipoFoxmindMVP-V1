@@ -1,5 +1,5 @@
 import type { AgendaRange, EventPayload, EventRepeat, EventSchedule } from './types.ts';
-import { EVENT_COLORS, EVENT_KINDS, EVENT_REMINDER_MINUTES } from './types.ts';
+import { EVENT_COLORS, EVENT_KINDS, EVENT_REMINDER_MINUTES, EVENT_REPEAT_KINDS } from './types.ts';
 import { agendaDate, agendaMinute, agendaObject, agendaZone, invalid } from './values.ts';
 import { validateAgendaSeries } from './series.ts';
 
@@ -24,10 +24,15 @@ function parseSchedule(input: unknown): EventSchedule {
   return result;
 }
 function parseRepeat(input: unknown): EventRepeat {
-  const item = agendaObject(input, ['kind', 'untilDate']);
+  const item = agendaObject(input, ['kind', 'untilDate', 'weekdays']);
   if (item.kind === 'NONE') { agendaObject(item, ['kind']); return { kind: 'NONE' }; }
-  if (item.kind !== 'DAILY' && item.kind !== 'WEEKLY' && item.kind !== 'MONTHLY') return invalid();
-  return { kind: item.kind, untilDate: agendaDate(item.untilDate) };
+  const kind = EVENT_REPEAT_KINDS.find(value => value === item.kind);
+  if (!kind) return invalid();
+  if (kind !== 'CUSTOM') { agendaObject(item, ['kind', 'untilDate']); return { kind, untilDate: agendaDate(item.untilDate) }; }
+  const days = item.weekdays;
+  if (!Array.isArray(days) || days.length < 1 || days.length > 7
+    || days.some((day, index) => !Number.isInteger(day) || day < 1 || day > 7 || (index > 0 && day <= days[index - 1]))) return invalid();
+  return { kind, untilDate: agendaDate(item.untilDate), weekdays: [...days] as number[] };
 }
 export function parseAgendaEvent(input: unknown): EventPayload {
   const item = agendaObject(input, ['title', 'description', 'category', 'schedule', 'repeat', 'color', 'reminder']);

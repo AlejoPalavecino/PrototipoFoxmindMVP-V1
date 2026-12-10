@@ -1,5 +1,5 @@
 import type { EventColor } from '../../../../../../src/core/domain/agenda/index.ts';
-import { EVENT_COLORS, EVENT_KINDS } from '../../../../../../src/core/domain/agenda/index.ts';
+import { EVENT_COLORS, EVENT_KINDS, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
 import { Marca } from '../../../../../shared-ui/rediseno/index.ts';
 import { categoryLabels } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
@@ -8,11 +8,10 @@ import { changeDraftEnd, changeDraftStart, changeDraftUntil, toggleAllDay } from
 import { repeatPreview } from '../event-editor/event-summary.ts';
 import type { DraftField, DraftIssue, EventDraft } from '../event-editor/event-draft-types.ts';
 import { nombreZona } from './evento.ts';
-import { tonoCategoria, tonoColor } from './modelo.ts';
+import { listaDias, nombreDia, ordinalSemana, tonoCategoria, tonoColor } from './modelo.ts';
 import type { ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Props = { draft: EventDraft; onChange: (draft: EventDraft) => void; issues: readonly DraftIssue[] };
-const nombreDia = (fecha: string) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', weekday: 'long' }).format(new Date(`${fecha}T12:00:00Z`));
 
 /** Marca un control con su error: el mismo `id` que usaba el editor anterior, para que el foco y el lector lo encuentren. */
 export function aria(issues: readonly DraftIssue[], field: DraftField) {
@@ -23,16 +22,38 @@ export function Falla({ issues, field }: { issues: readonly DraftIssue[]; field:
   return issue ? <p className="fmr-falla" id={`agenda-error-${field}`}>{issue.message}</p> : null;
 }
 
-/** Opciones de repetición con la frase de la maqueta. Las tres son las que acepta hoy el dominio (AG-3 suma las demás en la 12d). */
+/** Opciones de repetición con la frase de la maqueta. «De lunes a viernes» sólo se ofrece si el inicio es un día hábil. */
 export function opcionesRepeticion(startDate: string) {
   const valida = /^\d{4}-\d{2}-\d{2}$/.test(startDate);
   const dia = valida ? Number(startDate.slice(8)) : null;
   return [
     { value: 'NONE', label: 'No se repite' },
     { value: 'DAILY', label: 'Todos los días' },
-    { value: 'WEEKLY', label: valida ? `Todas las semanas, los ${nombreDia(startDate)}` : 'Todas las semanas' },
+    ...(!valida || agendaWeekday(startDate) <= 5 ? [{ value: 'WEEKDAYS', label: 'De lunes a viernes' }] : []),
+    { value: 'WEEKLY', label: valida ? `Todas las semanas, los ${listaDias([agendaWeekday(startDate)])}` : 'Todas las semanas' },
     { value: 'MONTHLY', label: dia ? `Todos los meses, el día ${dia}` : 'Todos los meses' },
+    { value: 'MONTHLY_WEEKDAY', label: valida ? `Todos los meses, el ${ordinalSemana(startDate)} ${nombreDia(startDate)}` : 'Todos los meses, el mismo día de la semana' },
+    { value: 'CUSTOM', label: 'Personalizado: elegís los días' },
   ] as const;
+}
+const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+/** «Qué días» de «Personalizado», como en la maqueta. El día del inicio queda marcado y fijo: es la primera fecha. */
+function DiasSemana({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
+  const inicio = /^\d{4}-\d{2}-\d{2}$/.test(draft.startDate) ? agendaWeekday(draft.startDate) : null;
+  const elegidos = new Set([...(draft.weekdays ?? []), ...(inicio ? [inicio] : [])]);
+  return <fieldset className="fmr-ag-colores fmr-ag-dias">
+    <legend>Qué días</legend>
+    <div className="fmr-ag-dias-sem">
+      {DIAS_SEMANA.map((nombre, indice) => {
+        const dia = indice + 1, fijo = dia === inicio;
+        return <button key={dia} type="button" aria-pressed={elegidos.has(dia)} aria-label={nombre} title={fijo ? `${nombre}: el día del inicio` : nombre}
+          disabled={fijo} onClick={() => onChange({ ...draft, weekdays: elegidos.has(dia)
+            ? [...elegidos].filter(valor => valor !== dia) : [...elegidos, dia].sort((a, b) => a - b) })}>{nombre[0]}</button>;
+      })}
+    </div>
+    <p className="fmr-ayuda">El día del inicio siempre se incluye.</p>
+  </fieldset>;
 }
 
 /**
@@ -127,13 +148,16 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
       <label htmlFor="ag-ev-repite">Repetición</label>
       <select id="ag-ev-repite" className="fmr-entrada" name="repeat" value={draft.weekly ? (draft.frequency ?? 'WEEKLY') : 'NONE'}
         onChange={e => {
-          const frecuencia = e.target.value as 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+          const frecuencia = e.target.value as 'NONE' | NonNullable<EventDraft['frequency']>;
           onChange({ ...draft, weekly: frecuencia !== 'NONE', frequency: frecuencia === 'NONE' ? 'WEEKLY' : frecuencia });
         }}>
         {opcionesRepeticion(draft.startDate).map(opcion => <option key={opcion.value} value={opcion.value}>{opcion.label}</option>)}
       </select>
       {draft.weekly && draft.frequency === 'MONTHLY' ? <p className="fmr-ayuda">Los meses sin ese día se omiten.</p> : null}
+      {draft.weekly && draft.frequency === 'MONTHLY_WEEKDAY' && /^\d{4}-\d{2}-(29|30|31)$/.test(draft.startDate)
+        ? <p className="fmr-ayuda">Los meses sin un quinto {nombreDia(draft.startDate)} se omiten.</p> : null}
     </div> : null}
+    {!unaFecha && draft.weekly && draft.frequency === 'CUSTOM' ? <DiasSemana draft={draft} onChange={onChange} /> : null}
     {!unaFecha && draft.weekly ? <>
       <div className="fmr-campo">
         <label htmlFor="ag-ev-hasta-dia">Repetir hasta (incluido)</label>

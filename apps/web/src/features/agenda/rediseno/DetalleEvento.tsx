@@ -7,12 +7,11 @@ import { categoryLabels, dayLabel } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
 import { studyReviewHref } from '../../../shared/study-review-link.ts';
 import { eventOccurrence, horario } from './evento.ts';
-import { tipoEvento, tonoEvento } from './modelo.ts';
+import { fraseSerie, inicioDe, tipoEvento, tonoEvento } from './modelo.ts';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Alcance = 'single' | 'series';
 type Accion = 'edit' | 'remove';
-const REPETICION = { DAILY: 'Todos los días', WEEKLY: 'Todas las semanas', MONTHLY: 'Todos los meses' } as const;
 
 /**
  * Detalle de un evento propio (corte 12, parte 12a.2). Se abre desde la agenda y desde Notificaciones. Muestra la
@@ -70,7 +69,8 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
 
   const cuando = horario(valor.schedule), tono = tonoEvento({ ...valor, reviewSession: event.reviewSession }, colores);
   const aviso = reminderLabels.find(opcion => opcion.value === valor.reminder?.minutes)?.label;
-  const repeticion = event.repeat.kind === 'NONE' ? null : `${REPETICION[event.repeat.kind]}, hasta el ${dayLabel(event.repeat.untilDate)}`;
+  const repeticion = event.repeat.kind === 'NONE' ? null
+    : `${fraseSerie(event.repeat, inicioDe(event.schedule))}, hasta el ${dayLabel(event.repeat.untilDate)}`;
   const resumen = <div className={`fmr-ag-resumen fmr-ag-${tono}`}>
     <i className="fmr-ag-pt" aria-hidden="true" />
     <p><strong>{valor.title}</strong><small>{dayLabel(cuando.date)} · {cuando.hours}</small></p>

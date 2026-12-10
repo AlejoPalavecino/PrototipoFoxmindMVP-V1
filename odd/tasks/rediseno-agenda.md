@@ -38,7 +38,12 @@ Corte 12 del [mapa de migración](../../docs/verification/rediseno-migracion-map
   - «Cambiar colores», al pie de la leyenda, abre «Tipos y colores» con un grupo por tipo y otro para el cierre de actividad, con los ocho colores;
   - cada elección se guarda al momento en el navegador, sin API, y vale para los eventos sin color propio en Agenda, sus diálogos e Inicio; un evento con color propio lo conserva;
   - «Volver a los colores originales» borra lo elegido; sin almacenamiento, la elección dura lo que dura la pestaña y se avisa.
-- **REQ-005:** Las repeticiones «de lunes a viernes», «el n-ésimo día de la semana de cada mes» y «días a elección» (AG-3), con final obligatorio y máximo 53 ocurrencias (12d). Se detalla al abrir la parte.
+- **REQ-005:** Las repeticiones «de lunes a viernes», «el n-ésimo día de la semana de cada mes» y «días a elección» (AG-3), con final obligatorio y máximo 53 ocurrencias (12d):
+  - la API y la base aceptan `WEEKDAYS`, `MONTHLY_WEEKDAY` y `CUSTOM` con sus días, con una migración aditiva que no reescribe filas;
+  - la primera fecha es siempre el inicio: «de lunes a viernes» empieza un día hábil y «Personalizado» incluye el día del inicio;
+  - el n-ésimo día sigue la semana del inicio, de la primera a la quinta, omite los meses sin ella y termina antes de cinco años;
+  - el editor ofrece las siete opciones con la frase de la maqueta, «Qué días» para «Personalizado» y la cuenta de fechas;
+  - el detalle, el día completo, las fechas cambiadas, los avisos e Inicio leen las series nuevas.
 
 ## Diseno tecnico
 
@@ -49,6 +54,8 @@ La parte 12a.2 dibuja el detalle (`DetalleEvento`) y el editor (`EditorEvento` c
 La parte 12b amplía el CHECK de `agenda_events.category` con la migración `202612100001_agenda_event_types` (agregado `NOT VALID` y validado), sin reescribir filas. Se conserva el valor `ACTIVITY` para «Tarea» en lugar de renombrarlo: renombrarlo obligaba a reescribir eventos guardados y a cambiar lo que leen los clientes anteriores, sin ganancia para la persona. El dominio expone `EVENT_KINDS`, que usan la validación del evento, la de Inicio y el editor. Los repasos se reconocen por `reviewSession`, así que se muestran como Estudio aunque se hayan guardado como Evaluación. El tipo de un evento nuevo llega al editor como `tipoNuevo` desde el rol, y el borrador nuevo queda en «Automático».
 
 La parte 12c suma `RED` a `EVENT_COLORS` y al CHECK `agenda_event_color` con la migración `202612100002_agenda_red_color`. Los colores por tipo viven en `apps/web/src/shared/colores-tipo-agenda.ts`, porque los usan la agenda e Inicio: un almacén sobre `localStorage` leído con `useSyncExternalStore`, que en el servidor da los originales y se entera de los cambios de otra pestaña. Lo guardado se valida al leerlo. Las funciones de tono del modelo reciben los colores elegidos; sin ellos usan los originales. El editor los pasa a `CamposEvento` como `coloresTipo`.
+
+La parte 12d amplía `EventRepeat` con `WEEKDAYS`, `MONTHLY_WEEKDAY` y `CUSTOM` (con `weekdays` ISO, en orden y sin repetir) y guarda los días en la columna nueva `repeat_weekdays smallint[]` de la migración `202612100003_agenda_repeat_patterns`, que también amplía los CHECK de tipo y de topes. `agendaRepeatDates` sigue siendo la única regla de fechas, así que las fechas cambiadas, los avisos, Inicio y la lista de la API no cambian; sólo leen y escriben la columna nueva. El editor guarda los días elegidos en el borrador y `draftRepeat` suma el del inicio al armar la repetición. La quinta semana se dice «quinto» y no «último», como en la maqueta, para conservar la regla de omitir los meses que no la tienen.
 
 ## Tasks
 
@@ -97,12 +104,12 @@ La parte 12c suma `RED` a `EVENT_COLORS` y al CHECK `agenda_event_color` con la 
 - **Blocker:** none
 
 ### TASK-005 — Repeticiones nuevas
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
-- **Verification:** pending
-- **Acceptance:** parte 12d. Se detalla al abrir la parte.
-- **Scope:** []
-- **Evidence:** pending
+- **Verification:** tests/rediseno-agenda-repeticiones.test.mjs, tests/agenda-repeat-patterns-database.test.mjs, tests/agenda-database.test.mjs, tests/row-types-database.test.mjs, tests/migration-rules.test.mjs, tests/rediseno-agenda-evento.test.mjs, tests/rediseno-agenda-browser.test.mjs
+- **Acceptance:** parte 12d. Lo que pide REQ-005, con una migración aditiva que no reescribe filas.
+- **Scope:** ["prisma/migrations/202612100003_agenda_repeat_patterns/", "prisma/schema.prisma", "src/core/domain/agenda/", "apps/api/src/modules/agenda/events/infrastructure/", "apps/api/src/modules/home/dashboard/infrastructure/private-events.ts", "apps/api/src/platform/database/rows.generated.ts", "apps/web/src/features/agenda/", "tests/", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "docs/foxmind-v1-functional-spec.md", "docs/engineering/agenda/README.md", "docs/engineering/data-model.md"]
+- **Evidence:** {"command": "node --test rediseno-agenda-repeticiones, agenda-recurrence, agenda-contracts, agenda-events, rediseno-agenda-evento, agenda-event-form-editor, rediseno-agenda-presentacion, complexity-guard; node --test agenda-repeat-patterns-database, agenda-database, agenda-event-color-database, agenda-notification-parity-database, row-types-database, study-agenda-conflicts, home-study-module-database, brujula-data-database, migration-rules, activity-migration-inventory, p8-migration-inventory; generate-row-types; tsc apps/web y apps/api; npm run lint:boundaries; run-complete-suite --group fast (Node 24); build-api y next build; navegador rediseno-agenda-browser, brujula-material-agenda-browser; npm run docs:check", "result": "unitarias en verde (11 de 11 en la nueva); base migrada y migraciones en verde, con la prueba de Inicio comprobada por mutación; tsc y lint:boundaries sin errores; suite rápida 3603 pasan, 0 fallan; navegador 2 de 2 archivos en verde, con «Personalizado» creado desde el editor y leído en el detalle; docs:check sin problemas. Límites: escáner sin el control de antigüedad de firmas sólo durante la corrida; owned-db y wrappers no corridos completos; cambio de hora en una serie de lunes a viernes y avisos en Notificaciones no probados aparte", "candidate": "sha256:92cb0ba0a399392721fb0ddbd891d272eaa0709fe2044aefce28194c56353622"}
 - **Blocker:** none

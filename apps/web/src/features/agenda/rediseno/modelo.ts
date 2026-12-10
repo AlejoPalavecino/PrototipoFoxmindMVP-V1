@@ -1,4 +1,5 @@
-import type { EventColor, EventKind, EventOccurrence, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventColor, EventKind, EventOccurrence, EventRepeat, EventSchedule, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import { agendaWeekOfMonth, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
 import { calendarRange, categoryLabels, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
 import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
@@ -96,12 +97,38 @@ export function tituloPeriodo(mode: CalendarMode, day: string, month: string, zo
   return `Semana del ${Number(startDate.slice(8))}${mismoMes ? '' : ` de ${mesCorto(startDate)}`} al ${Number(fin.slice(8))} de ${mesCorto(fin)}`;
 }
 
-const REPETICION = { DAILY: 'Todos los días', WEEKLY: 'Todas las semanas', MONTHLY: 'Todos los meses' } as const;
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const DIAS_PLURAL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
+const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'];
+/** «lunes, miércoles y viernes». */
+export const listaDias = (dias: readonly number[]) => {
+  const nombres = dias.map(dia => DIAS_PLURAL[dia - 1]);
+  return nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;
+};
+/** El día de la semana en singular («martes») y la semana del mes («segundo») de una fecha, para las series de 12d. */
+export const nombreDia = (date: string) => DIAS[agendaWeekday(date) - 1];
+export const ordinalSemana = (date: string) => ORDINALES[agendaWeekOfMonth(date) - 1];
+export const inicioDe = (schedule: EventSchedule) => schedule.kind === 'TIMED' ? schedule.startLocal.slice(0, 10) : schedule.startDate;
+/**
+ * La frase de una serie, como en la maqueta: «Todos los días», «De lunes a viernes», «El segundo martes de cada mes»,
+ * «Los lunes y miércoles». `inicio` es cualquier fecha de la serie: todas comparten el día y la semana del mes.
+ */
+export function fraseSerie(repeat: EventRepeat, inicio: string): string {
+  switch (repeat.kind) {
+    case 'NONE': return '';
+    case 'DAILY': return 'Todos los días';
+    case 'WEEKLY': return 'Todas las semanas';
+    case 'MONTHLY': return 'Todos los meses';
+    case 'WEEKDAYS': return 'De lunes a viernes';
+    case 'MONTHLY_WEEKDAY': return `El ${ordinalSemana(inicio)} ${nombreDia(inicio)} de cada mes`;
+    case 'CUSTOM': return `Los ${listaDias(repeat.weekdays)}`;
+  }
+}
 /** La frase de repetición del día completo: «Todas las semanas, hasta el 18 de diciembre». */
 export function fraseRepeticion(item: EventOccurrence): string {
   const repeat = item.event.repeat;
   if (repeat.kind === 'NONE') return '';
-  return `${REPETICION[repeat.kind]}, hasta el ${fecha(repeat.untilDate, { day: 'numeric', month: 'long' })}`;
+  return `${fraseSerie(repeat, inicioDe(item.event.schedule))}, hasta el ${fecha(repeat.untilDate, { day: 'numeric', month: 'long' })}`;
 }
 
 export function fraseAviso(item: EventOccurrence): string {

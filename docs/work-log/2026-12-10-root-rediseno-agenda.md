@@ -332,3 +332,92 @@ Rama `claude/rediseno-agenda-colores`, apilada sobre la 12b (`claude/rediseno-ag
 ### Pendiente
 
 - 12d: repeticiones nuevas.
+
+## Parte 12d · Repeticiones nuevas
+
+Rama `claude/rediseno-agenda-repeticiones`, apilada sobre la 12c (`claude/rediseno-agenda-colores`, `c1f2271`). Tarea TASK-005. Suma tres repeticiones al contrato de la agenda, con una migración aditiva.
+
+### Qué cambió
+
+- **Contrato:** `EventRepeat` suma tres valores:
+  - `WEEKDAYS`, de lunes a viernes;
+  - `MONTHLY_WEEKDAY`, el mismo día de la semana y la misma semana del mes que el inicio, de la primera a la quinta;
+  - `CUSTOM`, con `weekdays`: los días elegidos en números ISO, del 1 (lunes) al 7 (domingo), en orden y sin repetir.
+
+  Los días sólo se aceptan en `CUSTOM`.
+- **Base:** la migración `202612100003_agenda_repeat_patterns`:
+  - agrega `repeat_weekdays smallint[]`, sólo con valor en `CUSTOM`;
+  - amplía los CHECK `agenda_events_repeat_kind_check` y `agenda_event_repeat`. Se agregan `NOT VALID` y se validan después, sin reescribir filas.
+
+  Los topes de la base (77 días, cinco años y 371 días) son de respaldo. `prisma/schema.prisma` suma la columna y `rows.generated.ts` se regeneró.
+- **Reglas (dominio):** `agendaRepeatDates` sigue siendo la única regla de fechas.
+  - La primera fecha es siempre el inicio: `WEEKDAYS` exige un inicio de lunes a viernes, y `CUSTOM`, que el día del inicio esté entre los elegidos.
+  - Toda serie tiene a lo sumo 53 fechas.
+  - `MONTHLY_WEEKDAY` termina antes de cinco años y omite los meses sin una quinta semana de ese día.
+  - Las fechas cambiadas, los avisos, Inicio y la lista de la API usan esas fechas, así que no cambian; la API e Inicio leen y escriben la columna nueva.
+- **Editor:**
+  - la repetición ofrece las siete opciones con la frase de la maqueta. «De lunes a viernes» no aparece si el inicio cae sábado o domingo, y un borrador que ya la tenía pide cambiar la fecha;
+  - «Personalizado» muestra «Qué días», siete botones con estado. El día del inicio queda marcado y fijo, y se suma al guardar;
+  - la cuenta de fechas y el tope de 53 valen para todas las opciones.
+- **Detalle y día completo:** dicen la frase de la serie: «De lunes a viernes», «El segundo martes de cada mes» o «Los lunes, miércoles y viernes», con su final.
+  - «Todas las semanas, los sábados» ahora va en plural. Antes decía «los sábado».
+- **Diferencia con la maqueta:** la maqueta llama «último» a la quinta semana. Se conserva la regla vigente de la mensual, que omite los meses sin ese día, y se dice «quinto».
+- **Datos del modelo:** `docs/engineering/data-model.md` suma la fila de las repeticiones nuevas. Pone al día también la de la categoría, que seguía con tres tipos desde la 12b, y la del color, sin el rojo de la 12c.
+
+### Pruebas
+
+- `rediseno-agenda-repeticiones`, nueva, con 11 pruebas:
+  - las fechas de cada repetición y sus topes: inicio fuera del patrón, 53 fechas, quinta semana y cinco años;
+  - el contrato de los días;
+  - las fechas cambiadas y los avisos de una serie personalizada;
+  - las opciones del editor;
+  - «Qué días»: el inicio fijo, sumar o quitar un día y reabrir la serie;
+  - la validación de un inicio de fin de semana;
+  - las frases del día completo y del detalle;
+  - la migración.
+- `agenda-repeat-patterns-database`, nueva, sobre la base migrada:
+  - los topes de cada repetición nueva y los días fuera de `CUSTOM`, vacíos, fuera de rango o de más;
+  - guardar, releer y expandir cada repetición nueva, y que no la vea otra cuenta;
+  - verla en Inicio y cambiar una sola fecha;
+  - el rechazo del inicio fuera del patrón;
+  - pasar de `CUSTOM` a semanal, que borra los días.
+
+  Se comprobó que falla si Inicio deja de leer los días.
+- `rediseno-agenda-browser`, con la API real:
+  - acepta y rechaza las repeticiones nuevas según su inicio;
+  - arma «Personalizado» desde el editor a 390 px;
+  - lee «Los lunes y miércoles» en el detalle.
+- Al día: el inventario de migraciones y las listas de la suite completa.
+
+### Verificación
+
+- Unitarias:
+  - `rediseno-agenda-repeticiones`, 11 de 11;
+  - de la agenda, el editor, los contratos y las notificaciones, 95 de 95, con `agenda-recurrence`, `agenda-contracts`, `agenda-events`, `rediseno-agenda-evento`, `agenda-event-form-editor` y `rediseno-agenda-presentacion`;
+  - `complexity-guard` y `core-domain-purity` pasan.
+- Base migrada, con Docker:
+  - `agenda-repeat-patterns-database`, 2 de 2;
+  - `agenda-database`, `agenda-event-color-database`, `agenda-notification-parity-database` y `row-types-database` pasan;
+  - `study-agenda-conflicts`, `home-study-module-database` y `brujula-data-database` pasan.
+  - Se comprobó que la prueba de base falla si Inicio deja de leer los días.
+- Migraciones:
+  - `migration-rules`, `activity-migration-inventory` y `p8-migration-inventory` pasan;
+  - `generate-row-types` primero falló porque `prisma/schema.prisma` no tenía la columna nueva. Se agregó y el archivo generado suma una línea.
+- `tsc` de la web y de la API, y `npm run lint:boundaries`: sin errores.
+- `fast`, con Node 24: 3603 pasan, 0 fallan.
+- Navegador, con `build-api` y `next build` antes: pasan `rediseno-agenda-browser` y `brujula-material-agenda-browser`.
+  - En la primera captura de «Qué días» a 390 px, el domingo bajaba a un segundo renglón por la barra de desplazamiento. Los botones pasaron de 40 a 38 px y entran en uno.
+  - El agente revisó las capturas del editor con «Qué días» y del detalle con «Los lunes y miércoles».
+- `npm run docs:check`: 272 archivos y 1442 enlaces, sin problemas.
+
+### Límites de la verificación
+
+- **Escáner y navegador:** los mismos de las partes anteriores. Se quitó `FailIfCvdOlderThan 7` sólo durante la corrida y se restauró.
+- **Base propia (`owned-db`) y `wrappers`:** no se corrieron completos. Se corrieron las pruebas de base de la agenda, de Inicio, de Mi estudio y de los datos exportados, que son las que leen `agenda_events`. Las corre la integración continua del pull request.
+- **Zonas horarias:** las series nuevas se probaron en Buenos Aires y UTC. El cambio de hora en una serie de lunes a viernes no se probó aparte; usa la misma regla que las demás series.
+- **Notificaciones:** los avisos de una serie personalizada se probaron en el dominio, no en el recorrido de Notificaciones.
+- **Capturas sin revisión del usuario.**
+
+### Pendiente
+
+- Ninguna parte del corte 12 queda por hacer. Quedan los pull requests de cada parte sin merge, para revisión del usuario.

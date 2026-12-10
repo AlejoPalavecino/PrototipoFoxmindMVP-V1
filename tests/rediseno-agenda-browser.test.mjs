@@ -1,8 +1,10 @@
-// Corte 12, partes 12a.1, 12a.2, 12b y 12c: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
+// Corte 12, partes 12a.1, 12a.2, 12b, 12c y 12d: la agenda nueva en la aplicación real, con cuentas sintéticas. Mes, Semana y Día a
 // 390, 768 y 1280 px sin desborde horizontal para ambos roles; y el día completo, el detalle, el editor y la
 // confirmación de eliminar a 390 px. Con la 12b, la API y la base migrada aceptan los tipos nuevos, la leyenda los nombra
 // y un evento nuevo nace como Reunión (docente) o Estudio (estudiante). Con la 12c, el rojo se guarda como color propio y
-// «Cambiar colores» pinta la leyenda con lo elegido, que sobrevive a recargar. Las capturas quedan en la carpeta de evidencia del recorrido.
+// «Cambiar colores» pinta la leyenda con lo elegido, que sobrevive a recargar. Con la 12d, la API acepta las repeticiones nuevas
+// y rechaza un inicio fuera del patrón, y «Personalizado» se arma desde el editor y se lee en el detalle. Las capturas quedan
+// en la carpeta de evidencia del recorrido.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -112,6 +114,38 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       await otra.getByRole('button', { name: 'Volver a los colores originales', exact: true }).click();
       await otra.getByRole('button', { name: 'Listo', exact: true }).click();
       assert.match(await punto('Reunión').getAttribute('class'), /fmr-ag-violeta/);
+
+      // 12d: la API real y la base migrada aceptan las repeticiones nuevas; «Personalizado» se arma desde el editor.
+      // El lunes 1 de marzo de 2027 es fijo para que el día de la semana no dependa de la fecha de la corrida.
+      const serie = (repeat, inicio = '2027-03-01') => request(page, 'PUT', `/agenda/events/${randomUUID()}`, { title: 'Serie', description: '',
+        category: 'OTHER', schedule: { kind: 'ALL_DAY', startDate: inicio, endDateExclusive: `${inicio.slice(0, 8)}${String(Number(inicio.slice(8)) + 1).padStart(2, '0')}` }, repeat });
+      for (const [repeat, inicio, estado] of [
+        [{ kind: 'WEEKDAYS', untilDate: '2027-03-12' }, '2027-03-01', 201], [{ kind: 'WEEKDAYS', untilDate: '2027-03-12' }, '2027-03-06', 400],
+        [{ kind: 'MONTHLY_WEEKDAY', untilDate: '2027-12-31' }, '2027-03-01', 201],
+        [{ kind: 'CUSTOM', untilDate: '2027-03-12', weekdays: [1, 3] }, '2027-03-01', 201],
+        [{ kind: 'CUSTOM', untilDate: '2027-03-12', weekdays: [3] }, '2027-03-01', 400],
+      ]) assert.equal((await serie(repeat, inicio)).status, estado, `${rol}: ${repeat.kind} desde el ${inicio}`);
+      await page.getByRole('button', { name: 'Crear evento', exact: true }).first().click();
+      const taller = page.getByRole('dialog', { name: 'Crear evento', exact: true });
+      await taller.getByLabel('Título', { exact: true }).fill(`Taller de ${rol}`);
+      await taller.getByLabel('Fecha', { exact: true }).fill('2027-03-01');
+      await taller.getByLabel('Repetición', { exact: true }).selectOption('CUSTOM');
+      const dias = taller.getByRole('group', { name: 'Qué días', exact: true });
+      assert.equal(await dias.getByRole('button', { name: 'Lunes', exact: true }).getAttribute('aria-pressed'), 'true');
+      assert.equal(await dias.getByRole('button', { name: 'Lunes', exact: true }).isDisabled(), true);
+      await dias.getByRole('button', { name: 'Miércoles', exact: true }).click();
+      assert.equal(await dias.getByRole('button', { name: 'Miércoles', exact: true }).getAttribute('aria-pressed'), 'true');
+      await taller.getByLabel('Repetir hasta (incluido)', { exact: true }).fill('2027-03-10');
+      await taller.getByText('4 fechas', { exact: true }).waitFor();
+      await dias.scrollIntoViewIfNeeded();
+      await entra('Crear evento', 'repeticion');
+      await taller.getByRole('button', { name: 'Crear evento', exact: true }).click();
+      await page.locator('.fmr-ag-aviso[data-tipo="ok"]', { hasText: 'Evento creado.' }).waitFor();
+      await page.goto(`${runtime.origin}/agenda?date=2027-03-08`);
+      await page.locator('.fmr-ag-celda[data-dia="2027-03-08"]').click();
+      await page.getByRole('dialog').getByRole('button', { name: `Ver Taller de ${rol}`, exact: true }).click();
+      const repetido = await entra('Tu evento', 'detalle-serie');
+      await repetido.getByText(/Los lunes y miércoles, hasta el miércoles,? 10 de marzo/).waitFor();
     }
   });
 });

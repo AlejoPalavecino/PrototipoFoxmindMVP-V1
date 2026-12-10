@@ -1,4 +1,4 @@
-import { parseAgendaEvent, type EventKind, type EventPayload, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import { agendaWeekday, parseAgendaEvent, type EventKind, type EventPayload, type EventRepeat, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { shiftDay } from '../model/calendar.ts';
 import type { EventDraft } from './event-draft-types.ts';
 export type { EventDraft } from './event-draft-types.ts';
@@ -18,6 +18,7 @@ export function eventDraft(event: PrivateEvent | undefined, day: string, zone: s
     startTime: timed?.startLocal.slice(11) ?? '09:00', endTime: timed?.endLocal.slice(11) ?? '10:00',
     zone: timed?.timeZone ?? event?.reminder?.timeZone ?? zone, weekly: !!event && event.repeat.kind !== 'NONE',
     frequency: event && event.repeat.kind !== 'NONE' ? event.repeat.kind : 'WEEKLY',
+    weekdays: event?.repeat.kind === 'CUSTOM' ? [...event.repeat.weekdays] : [],
     until: event && event.repeat.kind !== 'NONE' ? event.repeat.untilDate : shiftDay(startDate, 28),
     untilEdited: !!event && event.repeat.kind !== 'NONE', endMode: event ? 'MANUAL' : 'DURATION', durationMinutes: 60,
     ...(timed?.startOffsetMinutes === undefined ? {} : { startOffset: timed.startOffsetMinutes }),
@@ -35,7 +36,15 @@ export function draftPayload(draft: EventDraft): EventPayload {
     ...(draft.reminderMinutes === undefined ? {} : { reminder: { minutes: draft.reminderMinutes,
       ...(draft.allDay ? { timeZone: draft.zone } : {}) } }),
     ...(draft.color === 'AUTO' ? {} : { color: draft.color }),
-    repeat: draft.weekly ? { kind: draft.frequency ?? 'WEEKLY', untilDate: draft.until } : { kind: 'NONE' } });
+    repeat: draftRepeat(draft) });
+}
+/** La repetición del borrador. «Personalizado» siempre incluye el día del inicio, que es la primera fecha de la serie. */
+export function draftRepeat(draft: EventDraft): EventRepeat {
+  if (!draft.weekly) return { kind: 'NONE' };
+  const kind = draft.frequency ?? 'WEEKLY';
+  if (kind !== 'CUSTOM') return { kind, untilDate: draft.until };
+  const inicio = /^\d{4}-\d{2}-\d{2}$/.test(draft.startDate) ? [agendaWeekday(draft.startDate)] : [];
+  return { kind, untilDate: draft.until, weekdays: [...new Set([...(draft.weekdays ?? []), ...inicio])].sort((a, b) => a - b) };
 }
 function comparable(draft: EventDraft): unknown {
   return { title: draft.title.trim(), description: draft.description, category: draft.category,
@@ -44,7 +53,7 @@ function comparable(draft: EventDraft): unknown {
     startDate: draft.startDate, endDate: draft.endDate, allDay: draft.allDay,
     ...(draft.allDay ? {} : { startTime: draft.startTime, endTime: draft.endTime, zone: draft.zone,
       startOffset: draft.startOffset, endOffset: draft.endOffset }),
-    weekly: draft.weekly, ...(draft.weekly ? { until: draft.until, frequency: draft.frequency ?? 'WEEKLY' } : {}) };
+    weekly: draft.weekly, ...(draft.weekly ? { until: draft.until, repeat: draftRepeat(draft) } : {}) };
 }
 export function isDraftDirty(draft: EventDraft, baseline: EventDraft): boolean {
   return JSON.stringify(comparable(draft)) !== JSON.stringify(comparable(baseline));

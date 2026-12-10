@@ -155,6 +155,7 @@ export interface AgendaEventsRow {
   exceptions: unknown;
   reminder_minutes: number | null;
   reminder_time_zone: string | null;
+  repeat_weekdays: number[] | null;
 }
 export interface AiExecutionPolicyRow {
   singleton: boolean;
