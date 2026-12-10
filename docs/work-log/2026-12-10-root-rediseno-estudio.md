@@ -150,3 +150,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - La herramienta abierta conserva su formulario y el pedido con los temas, arriba del redactor, hasta 11i. Con un pedido en curso la herramienta se abre igual y su envío queda bloqueado, como antes. El aviso «Agregar material» sale en los dos modos.
 - `RedactorChat` pasa a `fuentes.onAbrir` el botón que la abrió, para devolverle el foco al cerrar; Foxy no lo usa y no cambia.
 - El ayudante de pruebas expande `BarraChat` y `StudyHilo` como hace con la cáscara. Las pruebas que buscaban `FoxyChatLayout`, sus pestañas o el compositor anterior se reescriben con la barra, el Historial y el panel al costado.
+
+### Resultados
+
+- `tests/rediseno-estudio-carpeta.test.mjs` (6) y las pruebas de Mi estudio y de Foxy que tocan la carpeta: pasan.
+- Chromium sobre 0808e62: `rediseno-estudio-coleccion-browser`, `teacher-support-sharing-flow` (con el envoltorio de `initdb`) y `brujula-responsive-browser` pasan.
+- Revisión visual a 1280 y 390 px: la cabecera, la barra, la bienvenida y el redactor se ven como en la maqueta.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre ab38b69 (11f, 11g y 11h juntas): 3732 pasan, 0 fallan. Una corrida anterior se cortó porque la línea base de `study-workspace.tsx` decía 704 líneas y el archivo tiene 705; se corrigió la línea base.
+- `npm run lint:boundaries` pasa; web `tsc --noEmit` sin errores.
