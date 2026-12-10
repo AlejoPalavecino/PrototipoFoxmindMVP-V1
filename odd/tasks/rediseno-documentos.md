@@ -63,7 +63,7 @@ Las partes se detallan al abrirlas.
 - **Blocker:** none
 
 ### TASK-003 — Plan de clase y rúbrica en la hoja
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
@@ -74,8 +74,8 @@ Las partes se detallan al abrirlas.
   - la tabla repite la cabecera en cada hoja y no parte las filas;
   - una rúbrica que no se lee como tabla y los demás recursos conservan la plantilla anterior (DO-9); el Word no cambia;
   - la tabla vive sólo en el PDF (`FoxMindSheetDocument`): el formato que devuelve la IA no cambia.
-- **Scope:** [apps/shared-ui/foxmind-pdf.ts, apps/shared-ui/foxmind-pdf-sheet.ts, apps/shared-ui/foxmind-document-files.ts, apps/shared-ui/document-downloads.tsx, apps/web/src/features/foxy/resources/teacher-planning-sheet.ts, apps/web/src/features/foxy/index.ts, apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx, tests/rediseno-documentos-plan-rubrica.test.mjs]
-- **Evidence:** none
+- **Scope:** ["apps/shared-ui/foxmind-pdf.ts", "apps/shared-ui/foxmind-pdf-sheet.ts", "apps/shared-ui/foxmind-document-files.ts", "apps/shared-ui/document-downloads.tsx", "apps/web/src/features/foxy/resources/teacher-planning-sheet.ts", "apps/web/src/features/foxy/index.ts", "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx", "tests/rediseno-documentos-plan-rubrica.test.mjs"]
+- **Evidence:** {"command": "run-complete-suite --group fast (puntas 10e y 10f); browser: brujula-responsive-browser brujula-browser p9-home-integration p5-integration entry-glass-browser", "result": "fast 3689 y 3693 pasan, 0 fallan; navegador 5/5 salida 0", "candidate": "sha256:db4e16f0c5a223dcd87e15e338d5e5e92ee43853c1bcdf44fd8f1bff80c49241"}
 - **Blocker:** none
 
 ### TASK-004 — Plan de repaso y práctica en hoja

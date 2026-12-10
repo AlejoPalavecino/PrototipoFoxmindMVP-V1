@@ -92,3 +92,10 @@ Rama `claude/rediseno-documentos-hoja`, apilada sobre la 10.0. Tarea TASK-001.
 - La geometría de la hoja y sus tipos pasan a apps/shared-ui/foxmind-pdf-sheet.ts, para que foxmind-pdf.ts respete el tope de 500 líneas de la regla de tamaño.
 - Revisión visual: se compusieron una rúbrica de tres criterios y un plan de tres momentos, y se miraron como imagen.
 
+### Resultados
+
+- `tsc --noEmit` de apps/web y `check-frontend-architecture`: pasan.
+- `run-complete-suite --check`: sin diferencias.
+- `run-complete-suite --group fast`, en la punta de la 10e: 3689 pasan, 0 fallan. En la punta de la 10f, que incluye esta parte: 3693 pasan, 0 fallan.
+- Navegador, en la punta de la 10f con una compilación nueva: brujula-responsive-browser, brujula-browser, p9-home-integration, p5-integration y entry-glass-browser con salida 0.
+- Revisión visual de la rúbrica y el plan compuestos como imagen.
