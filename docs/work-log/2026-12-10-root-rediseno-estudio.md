@@ -94,3 +94,11 @@ Parte 11a (TASK-001): `progressShared` en el resumen de la carpeta.
 - `/carpetas-de-estudio` entra en las rutas del rediseño con `ArmazonRediseno`. El asistente y los estados de carga o error se dibujan en una isla `#foxmind-product` del tema anterior; `/carpetas-de-estudio/[id]` sigue sin migrar hasta 11g.
 - Las pruebas de la colección anterior (`study-workbench-ui`, `study-ui-audit-regressions`) se reescriben con el comportamiento nuevo, y la línea base de tamaño de la colección se retira porque ya cumple el tope.
 - Revisión visual con el componente dibujado en Chromium a 1280 y 390 px. En el celular, el texto de los renglones quedaba debajo de la portada: se le dio una base de 160 px. En columna, la búsqueda tomaba 260 px de alto: se fijó `flex: none`.
+
+### Resultados
+
+- `tests/rediseno-estudio-coleccion.test.mjs` (5) y las pruebas de Mi estudio que tocan la colección: pasan.
+- `rediseno-estudio-coleccion-browser` sobre 0c3f378 en Chromium: pasa. Una corrida anterior del mismo archivo, sobre la parte siguiente, falló por su aserción vieja del borrador y se corrigió antes de publicar.
+- `rediseno-aulas-coleccion-browser`, `brujula-browser`, `brujula-responsive-browser`, `p9-home-integration`, `p5-integration` y `entry-glass-browser`: pasan. `teacher-support-sharing-flow` falló al principio porque `initdb` no corre como root en este contenedor; con un envoltorio que lo corre con otro usuario, pasa.
+- `node scripts/run-complete-suite.mjs --check` y `--group fast` sobre 0c3f378: 3713 pasan, 0 fallan.
+- Web `tsc --noEmit` sin errores.
