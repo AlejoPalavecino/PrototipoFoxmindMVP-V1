@@ -44,7 +44,8 @@ export function FoxyEspera({ titulo, generando = false, enCola = false, enviando
 }
 
 /** Respuesta de Foxy: una creación lista se ve en su tarjeta dentro del hilo (9f.1); el resto es texto. */
-function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onActivityHandoff, onOtraVersion, otraDeshabilitada, fuentes, onCargarFuentes, onPlanAgenda, onNavigate, puedeActividad }: {
+function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onActivityHandoff, onOtraVersion, otraDeshabilitada, fuentes, onCargarFuentes,
+  onPlanAgenda, onNavigate, puedeActividad }: {
   turn: FoxyTurn; answer: NonNullable<FoxyTurn['answer']>; conversationId: string;
   catalogItems?: ReadonlyArray<{ turnId: string | null; title: string; destinations?: readonly { classroomName: string }[] }>;
   onOpenResource?: (conversationId: string, turnId: string) => void;
@@ -76,7 +77,8 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
  * Hilo de Foxy con las piezas del chat común (corte 9, parte 9a): mensajes propios, respuestas y la espera con etapas reales.
  * Devuelve un fragmento: la cáscara (`ChatCascara`) ya es el contenedor con desplazamiento.
  */
-export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, welcome, catalogItems, onOpenResource, onActivityHandoff, puedeActividad, onOtraVersion, onPlanAgenda, onNavigate, controller,
+export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, welcome, catalogItems, onOpenResource, onActivityHandoff, puedeActividad, onOtraVersion, onPlanAgenda, onNavigate,
+  controller,
   attachmentCount, pendingText, setText, onSources, enabled, mode, unread, onJump }: {
   state: FoxyChatState; pendingVisible: boolean; visualTimeline?: FoxyVisualTranscript;
   /** La bienvenida de un chat vacío, la misma que la de uno nuevo. */

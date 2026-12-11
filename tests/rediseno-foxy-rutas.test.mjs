@@ -120,8 +120,8 @@ test('volver a foxy: la pantalla de aulas conserva el origen y la actividad mues
   assert.match(pantalla, /origenFoxy\(/);
   assert.match(pantalla, /VolverFoxyContext/);
   const historial = readFileSync('apps/web/src/application/workflows/activity-session/AttemptHistory.tsx', 'utf8');
-  assert.match(historial, /useVolverFoxy\(\)/);
-  assert.match(historial, /Volver a Foxy/);
+  assert.match(historial, /<VueltasActividad>/);
+  assert.match(readFileSync('apps/web/src/application/navigation/volver-foxy.tsx', 'utf8'), /Volver a Foxy/);
   const panel = readFileSync('apps/web/src/application/workflows/foxy-workspace/FoxyActivityHandoffPanel.tsx', 'utf8');
   assert.equal((panel.match(/actividadDesdeFoxyHref\(/g) ?? []).length, 2, 'los dos accesos del panel llevan el origen');
   assert.doesNotMatch(panel, /classroomHomeHref/);
