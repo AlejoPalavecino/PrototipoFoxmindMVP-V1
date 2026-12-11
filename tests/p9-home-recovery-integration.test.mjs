@@ -251,6 +251,9 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await wizard.getByRole('heading', { name: 'Dale identidad a tu aula', exact: true }).waitFor();
         for (const width of [1280, 375]) {
           await page.setViewportSize({ width, height: 812 });
+          // Al cruzar los 1000 px el armazón cambia la barra lateral por la cabecera del celular: se espera ese cambio
+          // antes de juntar los enlaces, para no quedar esperando uno que ya se desmontó.
+          await page.locator(width >= 1000 ? 'aside.fmr-nav' : 'header.fmr-tapa').waitFor({ state: 'attached' });
           for (const name of ['Inicio', 'Mis aulas', 'Agenda', 'Mi perfil', 'FoxMind']) {
             for (const control of await page.getByRole('link', { name, exact: true }).all()) {
               await control.evaluate(element => element.focus());
