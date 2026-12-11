@@ -3,25 +3,26 @@ import { useEffect, useRef, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Desplegable, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
 import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
 import { LectorMaterial } from '../reader/LectorMaterial.tsx';
 import { filtrarBiblioteca, opcionesUbicacion, temasRelacionados, textoLugar, tipoMaterial, usoMaterial } from './biblioteca.ts';
 import { RelacionarTemas } from './RelacionarTemas.tsx';
+import { useRetiroDeMaterial } from './retiro-de-material.ts';
 
 /**
  * La biblioteca del aula con el rediseño (odd/tasks/rediseno-aulas.md, parte 5d.2). Conserva las reglas de la biblioteca
  * anterior (MaterialCatalog): búsqueda y filtro, el material pedido desde afuera se enfoca y se abre si está listo, un borrado
  * o uno que no aprobó la revisión no se abre, y sólo el docente de un aula activa sube. Subir sigue con el diálogo de siempre,
- * que abre la pantalla (onUpload). Suma los temas relacionados (AU-5).
+ * que abre la pantalla (onUpload). Suma los temas relacionados (AU-5) y «Retirar» con «Deshacer»: el material sale de la lista
+ * enseguida y el pedido de borrado se envía recién cuando el aviso se cierra sin deshacer (como el descarte de Mi estudio).
  */
 export function BibliotecaRediseno({ api, room, reload, active = true, targetMaterialId, onUpload }: {
   api: MaterialsOperations; room: Detail; reload: () => Promise<void>; active?: boolean; targetMaterialId?: string; onUpload?: () => void;
 }) {
   const raiz = useRef<HTMLElement>(null);
   const [lista, setLista] = useState<Material[] | null>(null);
-  const materiales = lista ?? [], cargado = lista !== null;
   const [error, setError] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [ubicacion, setUbicacion] = useState('all');
@@ -31,6 +32,9 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
   const [reintento, setReintento] = useState(0);
   const devolverFoco = useRef<string | null>(null);
   const escribe = room.role === 'teacher' && !room.archived;
+  const cerrar = () => { devolverFoco.current = abierto; setAbierto(null); setRelacionando(false); };
+  const retiro = useRetiroDeMaterial({ api, room, reload, alRetirar: cerrar, alFallar: setError });
+  const materiales = (lista ?? []).filter(material => !retiro.quitados.includes(material.id)), cargado = lista !== null;
 
   // La lista se vuelve a leer cuando cambia la revisión del aula: publicar, relacionar o borrar la avanzan.
   // El estado sólo cambia cuando responde la red.
@@ -84,7 +88,6 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
   // Un material reemplazado por una revisión se sigue mostrando en su versión nueva.
   const lectura = vigentes.find(material => material.id === abierto && material.ready && !material.deleted)
     ?? vigentes.find(material => material.id === materiales.find(item => item.id === abierto)?.supersededBy);
-  const cerrar = () => { devolverFoco.current = abierto; setAbierto(null); setRelacionando(false); };
 
   return <section ref={raiz} className="fmr-bib" aria-label="Biblioteca del aula">
     <div className="fmr-bib-herr">
@@ -138,7 +141,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
       </li>;
     })}</ul> : null}
     {active && lectura && !relacionando ? <LectorMaterial api={api} room={room} material={lectura} onClose={cerrar}
-      onRelate={escribe ? () => setRelacionando(true) : undefined} /> : null}
+      onRelate={escribe ? () => setRelacionando(true) : undefined} onRetirar={escribe ? () => retiro.retirar(lectura) : undefined} /> : null}
     {active && lectura && relacionando ? <RelacionarTemas api={api} room={room} material={lectura} onClose={() => setRelacionando(false)}
       onSaved={async cantidad => {
         setRelacionando(false);
@@ -146,5 +149,14 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
           : `«${lectura.title}» ya no tiene temas relacionados.`);
         await reload();
       }} /> : null}
+    {retiro.confirmando ? <Dialogo titulo="Eliminar material" sub={retiro.confirmando.title} onClose={retiro.cancelar}
+      pie={<>
+        <Boton variante="plano" disabled={retiro.ocupado} onClick={retiro.cancelar}>Cancelar</Boton>
+        <Boton variante="primario" ocupado={retiro.ocupado} onClick={retiro.confirmar}>Confirmar eliminación del material</Boton>
+      </>}>
+      <p>¿Eliminar «{retiro.confirmando.title}»? Dejará de estar disponible. Sólo se elimina si no está vinculado a actividades ni comparte su archivo.
+        El espacio se libera cuando se confirme el borrado del archivo.</p>
+      {retiro.error ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{retiro.error}</p> : null}
+    </Dialogo> : null}
   </section>;
 }
