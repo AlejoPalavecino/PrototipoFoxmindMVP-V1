@@ -265,3 +265,12 @@ El 2026-12-11, después de una revisión del rediseño contra la maqueta, el usu
 El 2026-12-11 el usuario autorizó, en un pull request aparte, que el pie de la corrección deje de flotar («Seguí con la barra flotante de Corregir»). El tablero es odd/tasks/rediseno-actividades.md (TASK-011) y el registro, docs/work-log/2026-12-11-root-rediseno-corregir-pie.md. Autoriza commit, push de rama y pull request; no concede push a main, merge ni despliegue.
 
 El 2026-12-11 el usuario autorizó, en un pull request aparte, que la confirmación de Agenda use el aviso común arriba a la derecha («Seguí con los avisos de Agenda»). El tablero es odd/tasks/rediseno-agenda.md (TASK-006) y el registro, docs/work-log/2026-12-11-root-rediseno-agenda-avisos.md. Autoriza commit, push de rama y pull request; no concede push a main, merge ni despliegue.
+
+El 2026-12-11 el usuario pidió terminar el rediseño («Terminá todo lo que haya quedado inconcluso…») y decidió:
+
+- migrar ahora las islas del tema anterior (Foxy, carpeta de Mi estudio y avisos de Inicio) y retirar lo que quede sin uso, Fredoka incluida;
+- los ajustes de fidelidad: repetición y selectores de Agenda, cupo sin dólares, riel del asistente y «Organizar mi repaso» de Mi estudio, tablas sin líneas y «Volver a Foxy»;
+- en producto: Corregir como la maqueta («Guardar borrador», «Publicar devolución», devolución debajo de la entrega), los estados de AT-23, PDF, Word y «Convertir en actividad» en las tarjetas de Foxy con retirar material en Biblioteca, y DO-3;
+- AU-11, AT-4, AT-19 y AT-21 quedan fuera.
+
+Autorizó commit, push de rama y pull request por parte y, al final, integrar la pila en main, resolver el conflicto de docs/engineering/study/README.md, correr las suites, hacer push a main y cerrar los pull requests de la pila. El tablero es odd/tasks/rediseno-terminacion.md y el registro, docs/work-log/2026-12-11-root-rediseno-terminacion.md. No concede despliegue.
