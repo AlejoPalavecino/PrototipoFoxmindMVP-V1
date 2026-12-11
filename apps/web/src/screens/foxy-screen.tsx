@@ -60,9 +60,13 @@ export function FoxyScreen() {
   }
   const contenido = <div className="fmr-foxy-isla">
     <main id="foxy-main" className="fmr-foxy-principal" tabIndex={-1}>
-      {boundary === 'unavailable' ? <EstadoError titulo={error || 'No pudimos abrir Foxy AI'}>{error ? undefined : 'Recargá la página para intentar nuevamente.'}</EstadoError>
+      {boundary === 'unavailable'
+      ? <EstadoError titulo={error || 'No pudimos abrir Foxy AI'}>
+        {error ? undefined : 'Recargá la página para intentar nuevamente.'}</EstadoError>
         : boundary !== 'ready' ? <EstadoCarga texto="Abriendo Foxy AI…" />
-          : error ? <div className="fmr-foxy-acciones"><EstadoError titulo={error} /><Boton onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton> <a className={claseBoton({ variante: 'plano' })} href="/inicio">Ir a Inicio</a></div>
+          : error ? <div className="fmr-foxy-acciones"><EstadoError titulo={error} />
+              <Boton onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton>
+              {' '}<a className={claseBoton({ variante: 'plano' })} href="/inicio">Ir a Inicio</a></div>
             : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} onRegister={register}
               identity={{ avatarKey: session.user.avatarKey, initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? '') }}
               onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);

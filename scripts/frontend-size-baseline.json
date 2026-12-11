@@ -140,7 +140,7 @@
       "fileLines": 546
     },
     "apps/web/src/features/foxy/visuals/foxy-visual-reader-dialog.tsx": {
-      "lineLength": 202
+      "lineLength": 200
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts": {
       "lineLength": 226
@@ -149,7 +149,7 @@
       "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 865
+      "fileLines": 864
     },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336

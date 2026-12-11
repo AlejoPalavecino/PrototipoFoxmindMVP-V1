@@ -294,7 +294,6 @@ export function FoxyResourceWorkspace(props: Props) {
             >
               <label htmlFor="foxy-resource-name">Título</label>
               <input
-                className="fmr-entrada"
                 id="foxy-resource-name"
                 value={draft.title}
                 disabled={confirmLocked}
@@ -382,7 +381,6 @@ export function FoxyResourceWorkspace(props: Props) {
                   : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }} />}
               <label htmlFor="foxy-destination">Aula de destino</label>
               <select
-                className="fmr-entrada"
                 id="foxy-destination"
                 value={destination?.id ?? ''}
                 disabled={mutationLocked || !!preparation.pending || preparation.busy}
@@ -396,7 +394,6 @@ export function FoxyResourceWorkspace(props: Props) {
               {ui.loadingDestinationId && <p role="status">Cargando aula…</p>}
               <label htmlFor="foxy-publication-title">Título en Biblioteca</label>
               <input
-                className="fmr-entrada"
                 id="foxy-publication-title"
                 value={preparation.metadata.title}
                 disabled={mutationLocked || !!preparation.pending || preparation.busy}
@@ -404,7 +401,6 @@ export function FoxyResourceWorkspace(props: Props) {
               />
               <label htmlFor="foxy-unit">Unidad</label>
               <select
-                className="fmr-entrada"
                 id="foxy-unit"
                 value={preparation.metadata.unitId ?? ''}
                 disabled={!destination || mutationLocked || !!preparation.pending || preparation.busy}
@@ -415,7 +411,6 @@ export function FoxyResourceWorkspace(props: Props) {
               </select>
               <label htmlFor="foxy-topic">Tema</label>
               <select
-                className="fmr-entrada"
                 id="foxy-topic"
                 value={preparation.metadata.topicId ?? ''}
                 disabled={!currentUnit || mutationLocked || !!preparation.pending || preparation.busy}
@@ -802,8 +797,7 @@ export function FoxyResourceWorkspace(props: Props) {
         actions.resource.close();
       }}
     >
-      <div className="fmr-capa-caja">
-      <header>
+      <div className="fmr-capa-caja"><header>
         <div>
           <h2 id="foxy-resource-title">
             {discardEdit
@@ -831,8 +825,7 @@ export function FoxyResourceWorkspace(props: Props) {
         </button>
       </header>
       <div className="fmr-capa-cuerpo">{middle}</div>
-      {footerEl}
-      </div>
+      {footerEl}</div>
     </dialog>
   );
 }

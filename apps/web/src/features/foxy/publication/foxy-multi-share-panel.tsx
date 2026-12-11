@@ -87,7 +87,8 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
     {!working && ready.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
       onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
     <div className="fmr-foxy-multi-acciones">
-      <button className="fmr-btn" type="button" disabled={busy} onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
+      <button className="fmr-btn" type="button" disabled={busy}
+        onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
       {failed.length > 0 && <button className="fmr-btn" type="button" disabled={inactive || working}
         onClick={() => source && void run(source.key, rows, current => prepareShareRows(current, ports, abort.current.signal, replace))}>Reintentar las que fallaron</button>}
       {ready.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || working || !reviewed} onClick={() => void confirm()}>
