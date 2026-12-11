@@ -181,3 +181,14 @@ Las partes se detallan al abrirlas.
 - **Scope:** ["apps/web/src/features/study/workspace/study-rail.tsx", "apps/web/src/features/study/workspace/study-carpeta.tsx", "apps/web/src/features/study/conversations/presentation/study-hilo.tsx", "apps/web/src/features/study/styles/expedition-desk.css", "apps/web/src/features/study/styles/expedition-practice.css", "apps/web/src/features/study/styles/parity-study-exact.css", "apps/web/src/application/shell/styles/parity-ai-fidelity.css", "tests/rediseno-estudio-retiro.test.mjs"]
 - **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast", "result": "3756 pasan, 0 fallan", "candidate": "sha256:7cdafb9c6ee7b663f4a900f43e06a01c22dc2f4148daa6359b2662cff33bdfbd"}
 - **Blocker:** none
+
+### TASK-015 — Los temas se ven en escritorio
+- **State:** DONE
+- **Depends on:** TASK-014
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-estudio-carpeta.test.mjs
+- **Acceptance:** Arreglo autorizado por el usuario el 2026-12-11 («Sí, arreglalo»), en su propio pull request. En la carpeta, «Temas» y el contexto abren «El contexto de tu carpeta» con la lista de temas visible en todo ancho. Desde 11g esa lista vive sólo en el diálogo, pero `parity-study-exact.css` la ocultaba desde 1100 px. Ninguna hoja que carga `product.css` puede ocultar `.study-rail-sheet`.
+- **Scope:** ["apps/web/src/features/study/styles/parity-study-exact.css", "apps/web/src/features/study/workspace/study-context-dialog.tsx", "tests/rediseno-estudio-carpeta.test.mjs", "odd/tasks/rediseno-estudio.md", "docs/work-log/2026-12-11-root-rediseno-estudio-temas-escritorio.md"]
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; resto con executeFastFile", "result": "fast: 2365 pasan; 3 fallan sólo en Windows (rutas C:\\C:\\ en tests/rediseno-estudio-retiro.test.mjs, sin relación con el cambio); los 303 archivos que no llegaron a correr más los que leen product.css: 1578 pasan, 0 fallan", "candidate": "sha256:d5d2a1fbc9dca4db617d16ec194649c8d4db08be358b8bc55c34ee84b632afe8"}
+- **Blocker:** none

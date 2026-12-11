@@ -283,7 +283,6 @@ dialog.study-exact-library-dialog{width:min(540px,calc(100vw - 32px));max-width:
 .study-rail-review p{margin:0;display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:#edf8f1;color:#235d38;font-size:13px}
 .study-rail-review b{font-weight:850}
 .study-rail-sheet{margin:0 0 16px;padding:14px;border:1px solid #d5dbe3;border-radius:14px;background:#f7f8fa}
-@media(min-width:1100px){.study-rail-sheet{display:none}}
 
 /* Práctica y esquema dentro del panel de la mesa de trabajo. */
 .parity-ai-panel .study-exact-practice-shell.study-exact-practice-inline{min-height:100%;padding:18px;gap:12px;background:#fff}

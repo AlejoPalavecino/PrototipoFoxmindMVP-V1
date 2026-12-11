@@ -26,7 +26,7 @@ export function StudyContextDialog({
   onReload: () => Promise<void>;
   onClose: () => void;
   onLibrary: () => void;
-  /** Temas, materiales y repaso: on narrow screens the side rail is hidden, so they live here. */
+  /** Temas, materiales y repaso: desde 11g la carpeta no tiene columna lateral, así que viven sólo acá, en todo ancho. */
   overview?: ReactNode;
 }) {
   return (
