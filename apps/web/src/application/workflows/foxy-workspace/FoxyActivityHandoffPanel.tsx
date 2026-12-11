@@ -4,7 +4,10 @@ import { EvaluationRubricEditor } from '../../../features/activity-authoring/ind
 import type { FoxyActivityPayload } from '../../../../../../src/core/domain/foxy/foxy-activity-draft.ts';
 import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
-import { classroomHomeHref } from '../../navigation/destinations';
+import { actividadDesdeFoxyHref } from '../../navigation/destinations';
+import { rutaFoxy } from '../../navigation/foxy-rutas';
+// La conversación de Foxy desde la que se abre la actividad (la dirección actual), para «Volver a Foxy».
+const conversacionActual = () => (typeof window === 'undefined' ? null : rutaFoxy(window.location.pathname)?.chat ?? null);
 const criteriaNote = ' Los criterios de desarrollo se guardan con la actividad para la corrección asistida; los estudiantes no los ven.';
 type Runtime = ReturnType<typeof createFoxyWorkspaceRuntime>;
 type Props = {
@@ -225,7 +228,7 @@ export function FoxyActivityHandoffPanel({
                   evaluationRubric: form.evaluationRubric, ...(form.activityKind ? { activityKind: form.activityKind } : {}) }}
                 source={clean ? source : null} classrooms={classrooms} loadClassroom={runtime.multiShare.loadClassroom}
                 prepare={runtime.multiShare.prepareActivity} locked={blocked}
-                onOpen={(classroomId, activityId) => onNavigate(classroomHomeHref({ kind: 'activity', classroomId, activityId }))}
+                onOpen={(classroomId, activityId) => onNavigate(actividadDesdeFoxyHref(classroomId, activityId, conversacionActual()))}
               />
             </details>
           )}
@@ -311,11 +314,7 @@ export function FoxyActivityHandoffPanel({
             type="button"
             onClick={() =>
               onNavigate(
-                classroomHomeHref({
-                  kind: 'activity',
-                  classroomId: state.receipt!.classroomId,
-                  activityId: state.receipt!.activityId,
-                }),
+                actividadDesdeFoxyHref(state.receipt!.classroomId, state.receipt!.activityId, conversacionActual()),
               )
             }
           >

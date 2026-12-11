@@ -107,5 +107,5 @@ test('la lista y la vista se dibujan en su lugar, sin portal, con su hoja del re
   for (const clase of ['.fmr-acts-fila', '.fmr-acts-filtros', '.fmr-act-pest', '.fmr-act-consigna', '.fmr-act-semaforo', '.fmr-act-lista'])
     assert.ok(css.includes(clase), clase);
   const pantalla = readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
-  assert.match(pantalla, /aulaHref\(ruta\.id, 'activities', '', actividad \?\? undefined\)/);
+  assert.match(pantalla, /aulaHref\(ruta\.id, 'activities', origen, actividad \?\? undefined\)/);
 });

@@ -58,3 +58,71 @@ test('foxy: la pantalla abre la conversación de la dirección y la dirección s
   assert.match(sesion, /window\.history\.replaceState\(window\.history\.state,'',destino\)/);
   assert.doesNotMatch(sesion, /searchParams\.set\('chat'/, 'ya no escribe ?chat=');
 });
+
+// Terminación: «Volver a Foxy». El origen viaja en la dirección de la actividad (`volver=`), validado de forma estricta.
+const R = '11111111-1111-4111-8111-111111111111';
+const A = '22222222-2222-4222-8222-222222222222';
+const destinos = () => loadTsModule('apps/web/src/application/navigation/destinations.ts');
+const aulaRutas = () => loadTsModule('apps/web/src/application/navigation/aula-rutas.ts');
+const volver = `volver=%2Ffoxy-ai%2F${id}`;
+
+test('volver a foxy: arma y lee sólo la forma canónica de /foxy-ai o /foxy-ai/<conversación>', () => {
+  const { volverFoxyConsulta, volverFoxyDe } = rutas();
+  assert.equal(volverFoxyConsulta(id), volver);
+  assert.equal(volverFoxyConsulta(null), 'volver=%2Ffoxy-ai');
+  assert.equal(volverFoxyDe(volver), `/foxy-ai/${id}`);
+  assert.equal(volverFoxyDe('volver=%2Ffoxy-ai'), '/foxy-ai');
+  for (const mala of ['', 'volver=https%3A%2F%2Fevil.com', 'volver=%2F%2Fevil.com', 'volver=//evil', `volver=%2Ffoxy-ai%2F..%2Fx`,
+    'volver=%2Ffoxy-ai%2Fx', `volver=%2Ffoxy-ai%2F${id}%3Fa%3D1`, `volver=%2Ffoxy-ai%2F${id.toUpperCase()}`, `volver=%2Ffoxy-ai%2F${id}%2F`,
+    `${volver}&otra=1`, `otra=1&${volver}`, `${volver}&${volver}`, `volver=/foxy-ai/${id}`, 'volver=%2Fmis-aulas', 'volver=javascript%3Aalert(1)'])
+    assert.equal(volverFoxyDe(mala), null, mala);
+});
+
+test('volver a foxy: la actividad abierta desde Foxy cruza el inicio de sesión y la redirección vieja', () => {
+  const { actividadDesdeFoxyHref, classroomHomeDestination, safeDestination, aulaDesdeVieja, origenFoxy } = destinos();
+  const vieja = actividadDesdeFoxyHref(R, A, id);
+  assert.equal(vieja, `/mis-aulas?aula=${R}&destino=activity&activityId=${A}&${volver}`);
+  assert.deepEqual(classroomHomeDestination(vieja), { kind: 'activity', classroomId: R, activityId: A });
+  assert.equal(safeDestination(vieja), vieja);
+  assert.equal(origenFoxy(vieja), `/foxy-ai/${id}`);
+  assert.equal(aulaDesdeVieja(vieja), `/aulas/${R}/actividades?destino=activity&activityId=${A}&${volver}`);
+  const nueva = `/aulas/${R}/actividades/${A}?${volver}`;
+  assert.equal(safeDestination(nueva), nueva);
+  assert.equal(origenFoxy(nueva), `/foxy-ai/${id}`);
+  assert.equal(aulaDesdeVieja(`/mis-aulas?aula=${R}&actividad=${A}&${volver}`), nueva);
+  assert.equal(origenFoxy(`/aulas/${R}/actividades/${A}`), null);
+  assert.equal(origenFoxy(`/mis-aulas?aula=${R}`), null);
+});
+
+test('volver a foxy: un origen que no sea Foxy no cruza, ni en la actividad ni en otro destino', () => {
+  const { classroomHomeDestination, safeDestination, origenFoxy } = destinos();
+  const { rutaAula } = aulaRutas();
+  for (const mala of ['volver=https%3A%2F%2Fevil.com', 'volver=%2F%2Fevil.com', 'volver=%2Ffoxy-ai%2F..%2Fx', 'volver=%2Fmis-aulas', `volver=%2Ffoxy-ai%2Fx`]) {
+    const vieja = `/mis-aulas?aula=${R}&destino=activity&activityId=${A}&${mala}`;
+    assert.equal(classroomHomeDestination(vieja), null, vieja);
+    assert.equal(safeDestination(vieja), null, vieja);
+    assert.equal(safeDestination(`/aulas/${R}/actividades/${A}?${mala}`), null, mala);
+    assert.equal(safeDestination(`/mis-aulas?aula=${R}&actividad=${A}&${mala}`), null, mala);
+    assert.equal(origenFoxy(vieja), null);
+  }
+  assert.equal(classroomHomeDestination(`/mis-aulas?aula=${R}&destino=wall&postId=${A}&${volver}`), null, 'sólo la actividad lleva origen');
+  assert.equal(safeDestination(`/mis-aulas?aula=${R}&${volver}`), null);
+  assert.equal(safeDestination(`/aulas/${R}/muro?${volver}`), null, "otra pestaña no lleva origen");
+  assert.equal(rutaAula(`/aulas/${R}/actividades/${A}?otra=1`), null);
+  assert.equal(rutaAula(`/aulas/${R}/actividades/${A}?${volver}&otra=1`), null);
+  assert.deepEqual(rutaAula(`/aulas/${R}/actividades/${A}?${volver}`),
+    { id: R, tab: 'activities', consulta: volver, vieja: `/mis-aulas?aula=${R}&actividad=${A}&${volver}`, actividad: A });
+});
+
+test('volver a foxy: la pantalla de aulas conserva el origen y la actividad muestra «Volver a Foxy»', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pantalla = readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
+  assert.match(pantalla, /origenFoxy\(/);
+  assert.match(pantalla, /VolverFoxyContext/);
+  const historial = readFileSync('apps/web/src/application/workflows/activity-session/AttemptHistory.tsx', 'utf8');
+  assert.match(historial, /useVolverFoxy\(\)/);
+  assert.match(historial, /Volver a Foxy/);
+  const panel = readFileSync('apps/web/src/application/workflows/foxy-workspace/FoxyActivityHandoffPanel.tsx', 'utf8');
+  assert.equal((panel.match(/actividadDesdeFoxyHref\(/g) ?? []).length, 2, 'los dos accesos del panel llevan el origen');
+  assert.doesNotMatch(panel, /classroomHomeHref/);
+});
