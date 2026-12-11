@@ -82,7 +82,7 @@ test('las notas van al margen, junto al bloque que usa el término, y el texto s
 });
 
 test('la franja toma el color de la materia y el texto corrido sigue justificado', async () => {
-  const source = readFileSync(new URL('../apps/shared-ui/foxmind-pdf.ts', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../src/core/render/foxmind-pdf.ts', import.meta.url), 'utf8');
   assert.match(source, /color: color\(subject\)/u);
   assert.match(source, /justify: true/u);
   assert.match(source, /spanishHyphenationPoints/u);

@@ -34,7 +34,7 @@ async function fixture(pool,{onPut,onScan,scanError,wrapDatabase,claim=true,file
   return {query,f,database,files,storage,publication,lease,authority,scope,controller,bridge,artifact,bytes,calls,blobs};
 }
 
-test('migration preserves a receivable v1 PDF and the worker delivers new tagged PDFs through the private download', {timeout:120000},async()=>{
+test('migrations preserve a receivable v1 PDF and the worker delivers new FoxMind-sheet PDFs (v3) through the private download', {timeout:120000},async()=>{
   const migration = '202611180001_foxy_tagged_pdf';
   const withDatabase = createAgendaDatabaseFixture({beforeMigration:migration});
   await withDatabase(async({pool})=>{
@@ -59,9 +59,10 @@ test('migration preserves a receivable v1 PDF and the worker delivers new tagged
     const original=(await old.query('SELECT file_id,artifact_digest,renderer_version FROM foxy_publications WHERE id=$1',old.publication.id))[0];
 
     await pool.query(await readFile('prisma/migrations/'+migration+'/migration.sql','utf8'));
+    await pool.query(await readFile('prisma/migrations/202612110001_foxy_pdf_v3/migration.sql','utf8'));
     await old.query('UPDATE foxy_publications SET lease_nonce=NULL,lease_until=NULL WHERE id=$1',old.publication.id);
     const fresh=await fixture(pool,{claim:false,markdown,fileAccess});
-    for(const [x,version] of [[old,'foxy-pdf-v1'],[fresh,'foxy-pdf-v2']]){
+    for(const [x,version] of [[old,'foxy-pdf-v1'],[fresh,'foxy-pdf-v3']]){
       const worker=createFoxyPublicationWorker({queue:createFoxyPublicationQueue({database:x.database}),authority:x.authority,
         files:x.bridge,renderer,completion:createFoxyPublicationCompletion({database:x.database})});
       try{
@@ -86,7 +87,8 @@ test('migration preserves a receivable v1 PDF and the worker delivers new tagged
           assert.deepEqual({file_id:publication.file_id,artifact_digest:publication.artifact_digest,renderer_version:publication.renderer_version},original);
         } else {
           assert.equal(document.getTitle(),'Recurso');
-          assert.ok(document.catalog.has(PDFName.of('StructTreeRoot')));
+          assert.equal(document.getAuthor(),'FoxMind');
+          assert.equal(document.catalog.has(PDFName.of('StructTreeRoot')),false,'la hoja FoxMind no lleva el árbol de etiquetas del PDF v2');
           const [room]=await x.query('SELECT revision FROM classrooms WHERE id=$1',x.f.rooms.teach.id);
           const store=new FileStore(x.database,fileAccess,1000000n);
           const confirmations=createFoxyPublicationConfirmationRepository({library:{publish:createFoxyFileOperations({store}).publishMaterial}});

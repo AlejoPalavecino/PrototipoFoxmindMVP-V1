@@ -164,6 +164,7 @@ Las migraciones siguientes incorporan cambios de UX, ejecución IA y cuota. El o
 | [20261116-002 · Edición de visuales Foxy](../../prisma/migrations/202611160002_foxy_visual_editorial/migration.sql) | Agrega la revisión, el título y el texto editorial sobre el activo listo. La publicación conserva una instantánea independiente del archivo generado y de futuras ediciones; las filas y recibos previos siguen siendo legibles. |
 
 | [20261118-001 · PDF etiquetado](../../prisma/migrations/202611180001_foxy_tagged_pdf/migration.sql) | Admite el renderizador PDF v2 y conserva los registros y archivos v1. |
+| [20261211-001 · PDF con la hoja FoxMind](../../prisma/migrations/202612110001_foxy_pdf_v3/migration.sql) | Aditiva: admite `foxy-pdf-v3` en la restricción de `foxy_publications`. Los archivos v1 y v2 ya publicados conservan su versión, su digest y sus bytes. |
 | [20261118-003 · Rechazos de cuota](../../prisma/migrations/202611180003_monthly_quota_rejections/migration.sql) | Admite el motivo de cuota mensual en los estados de trabajo que informan el rechazo. |
 | [20261118-004 · Imágenes privadas](../../prisma/migrations/202611180004_study_image_assets/migration.sql) | Guarda el activo aprobado con custodia de carpeta y creación. |
 | [20261118-010 · Contabilidad mensual](../../prisma/migrations/202611180010_ai_monthly_budget/migration.sql) | Agrega reservas, movimientos y comprobantes por operación. |

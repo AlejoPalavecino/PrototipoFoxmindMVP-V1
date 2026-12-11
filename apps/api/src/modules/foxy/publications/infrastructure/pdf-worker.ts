@@ -39,7 +39,7 @@ export function createFoxyPdfRenderer(options: Options = {}) {
       return await new Promise<Result>((resolve, reject) => {
         abort = () => reject(failure());
         signal.addEventListener('abort', abort, { once: true });
-        timer = setTimeout(() => reject(failure()), options.timeoutMs ?? 3000);
+        timer = setTimeout(() => reject(failure()), options.timeoutMs ?? 10000);
         worker.once('message', value => {
           try {
             if (!value || value.ok !== true) throw failure(value?.code === 'AI_INPUT_LIMIT' ? 'AI_INPUT_LIMIT' : 'SERVICE_UNAVAILABLE');
