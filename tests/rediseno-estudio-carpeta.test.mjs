@@ -209,3 +209,10 @@ test('Organizar mi repaso: el plan abre en una ventana del rediseño con pasos, 
     assert.doesNotMatch(marcado, /study-exact-dialog-footer|class="primary"/u);
   } finally { plan.close(); }
 });
+
+test('terminación visual: sin .sr-only suelto y el planificador usa la rejilla de formulario del rediseño', () => {
+  const biblioteca = readFileSync('apps/web/src/features/study/ui/study-library.tsx', 'utf8');
+  assert.ok(!/\bsr-only\b/.test(biblioteca), 'dentro de .fmr no existe .sr-only: usar fmr-solo-lector');
+  const plan = readFileSync('apps/web/src/features/study/practice/exam-planning/study-exam-setup.tsx', 'utf8');
+  assert.ok(!plan.includes('study-plan-setup') && plan.includes('fmr-estudio-form'));
+});

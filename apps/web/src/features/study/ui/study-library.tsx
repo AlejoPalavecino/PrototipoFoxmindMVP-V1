@@ -105,7 +105,7 @@ export function StudyLibrary({
           </div>
           <label className="fmr-estudio-search">
             <FoxmindIcon name="search" />
-            <span className="sr-only">Buscar material</span>
+            <span className="fmr-solo-lector">Buscar material</span>
             <input
               type="search"
               placeholder="Buscar en tus materiales"

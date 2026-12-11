@@ -36,7 +36,7 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
   onGenerate: () => void;
 }) {
   const allChosen = allTopics.length > 0 && allTopics.every((topic) => topics.includes(topic.id));
-  return (<form className="study-plan-setup" onSubmit={(event) => {
+  return (<form className="fmr-estudio-form" onSubmit={(event) => {
     event.preventDefault();
     // Enter on an early step moves forward; only the last step prepares the plan.
     if (step < 3) onNext();
