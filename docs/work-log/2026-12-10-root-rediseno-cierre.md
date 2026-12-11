@@ -123,3 +123,25 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
   - fast 3760/0, pure 1181/0 y transport 153/0;
   - en navegador pasan `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
 - **Queda:** la galería nueva (16z). Las islas (Foxy, la carpeta de Mi estudio y los avisos de Inicio) y lo que todavía usan, Fredoka incluida, quedan para un corte de pantallas aparte.
+
+## 16z · Galería nueva
+
+- **Rama:** `claude/rediseno-cierre-galeria`, pull request contra `claude/rediseno-cierre-recursos`.
+- **Captura:**
+  - con `scripts/study-preview.mjs` sobre la build de producción de 16e (`1b60b5c4`, build `khlFF5HDxQSufYD8cCLHe`): PostgreSQL, almacenamiento, escáner y correo descartables, cuentas sintéticas y proveedores de IA sintéticos;
+  - Chromium de Playwright, a 1440×1000 y 390×844;
+  - 41 vistas de ambos roles: acceso, Inicio, Notificaciones, Mi perfil, Mis aulas, las pestañas del aula, Foxy, Mi estudio y Agenda.
+- **Controles:**
+  - ninguna vista tiene alertas ni errores de página;
+  - ningún documento es más ancho que la ventana;
+  - el sha256 de cada archivo coincide con el catálogo.
+- **Repetición:** la primera pasada seguida dio «Se alcanzó el límite de intentos» en Agenda, Notificaciones y Mi perfil de la docente en escritorio. Se repitieron esas tres con pausa, y quedaron las capturas sin el aviso.
+- **Archivos:**
+  - salen las 60 capturas anteriores (Brújula y Expedición); su catálogo queda fijado en Git en `1b60b5c4`;
+  - se reescriben `docs/design/current/README.md` y `catalog.json`;
+  - los anclajes que nombraban secciones que ya no existen apuntan a las nuevas: `docs/design/README.md`, la propuesta de Foxy, `engineering/ai/foxy.md`, `engineering/classrooms`, `engineering/study` y `verification/flows.md`.
+- **Límites:**
+  - las cuentas son nuevas, así que la mayoría de las pantallas muestran su estado vacío;
+  - el texto de `docs/design/README.md` todavía describe en partes el lenguaje Brújula y Expedición, y queda para una revisión de la guía;
+  - las capturas no prueban permisos, persistencia ni accesibilidad.
+- **Resultados:** `docs:check` revisó 272 archivos y 1426 enlaces, sin errores.

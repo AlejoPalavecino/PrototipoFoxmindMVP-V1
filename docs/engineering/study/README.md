@@ -180,7 +180,7 @@ Desde Creaciones se pueden leer apuntes y explicaciones y descargar su versión 
 
 Word conserva títulos, encabezados y listas editables. TXT presenta el contenido en texto legible. El lector y ambas descargas presentan expresiones matemáticas básicas con símbolos legibles. La edición conserva el contenido original y las expresiones complejas siguen disponibles como texto.
 
-**Opciones de la carpeta** permite archivar, reactivar o eliminar una carpeta. Se puede abrir una carpeta archivada desde la colección para consultar su contenido o reactivarla. Quitar un material propio y eliminar una carpeta piden confirmación. Cancelar o Escape conserva la vista y el contenido. [Capturas de Estudio](../../design/current/README.md#foxy-y-carpetas-de-estudio) · [Pruebas de confirmación](../../work-log/2026-11-12-root-study-confirmations.md)
+**Opciones de la carpeta** permite archivar, reactivar o eliminar una carpeta. Se puede abrir una carpeta archivada desde la colección para consultar su contenido o reactivarla. Quitar un material propio y eliminar una carpeta piden confirmación. Cancelar o Escape conserva la vista y el contenido. [Capturas de Estudio](../../design/current/README.md#foxy-mi-estudio-y-agenda) · [Pruebas de confirmación](../../work-log/2026-11-12-root-study-confirmations.md)
 
 La devolución envía consignas y respuestas de desarrollo completas como datos separados del mensaje de chat y de las fuentes académicas. Conserva el máximo de 20.000 caracteres por respuesta y el chat mantiene su límite de 5.000 puntos de código. El contenido completo, incluidas las respuestas y las fuentes, cuenta dentro del presupuesto contextual de 350.000 caracteres serializados. Si lo excede, el servidor rechaza la solicitud antes del proveedor y conserva las respuestas completas. La devolución revalida fuentes y salida. Si Foxy sigue ocupado, vence el plazo o el proveedor limita solicitudes, se muestra el motivo junto a **Reintentar devolución**. La práctica sigue finalizada y conserva las respuestas.
 
@@ -208,7 +208,7 @@ Cada herramienta conserva su propio borrador: un pedido que falla no aparece al 
 
 Agregar sesiones a Agenda, quitar un material y eliminar una carpeta abren el diálogo de confirmación de FoxMind. La acción se envía al confirmar. Cancelar y Escape dejan abierta la vista anterior y devuelven el foco al control que abrió el diálogo. Una solicitud en curso bloquea otro envío. [Comprobación en navegador](../../work-log/2026-11-12-root-study-confirmations.md).
 
-[Galería de Foxy y Mi Estudio](../../design/current/README.md#foxy-y-carpetas-de-estudio).
+[Galería de Foxy y Mi Estudio](../../design/current/README.md#foxy-mi-estudio-y-agenda).
 
 ## Materiales y autoridad
 

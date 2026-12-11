@@ -21,7 +21,7 @@ Resultado: **PASS local, sin integrar ni commitear**. Candidato: rama `claude/st
   - El resultado de un quiz verdadero o falso (la IA sintética no genera quizzes).
   - Proveedores reales y suites de integración completas.
 
-[Registro](../work-log/2026-11-25-expedition-studio-foxy.md) · [Tablero](../../odd/tasks/expedition-studio-foxy.md) · [Capturas](../design/current/README.md#foxy-y-carpetas-de-estudio)
+[Registro](../work-log/2026-11-25-expedition-studio-foxy.md) · [Tablero](../../odd/tasks/expedition-studio-foxy.md) · [Capturas](../design/current/README.md#foxy-mi-estudio-y-agenda)
 
 ## Notificaciones y Perfil en dirección Expedición · 25 de noviembre
 
@@ -41,7 +41,7 @@ Resultado: **PASS local UI, sin integrar ni commitear**. Candidato: rama `claude
 - **Navegador real:** `next dev` del worktree contra una API sintética con eventos y entregas. Mes, Semana, Día, detalle y editor, con ambos roles a 1440 y 390 px, sin desborde.
 - **No ensayado:** las suites de integración con PostgreSQL y Docker.
 
-[Registro](../work-log/2026-11-24-expedition-agenda.md) · [Tablero](../../odd/tasks/expedition-agenda.md) · [Capturas](../design/current/README.md#agenda)
+[Registro](../work-log/2026-11-24-expedition-agenda.md) · [Tablero](../../odd/tasks/expedition-agenda.md) · [Capturas](../design/current/README.md#foxy-mi-estudio-y-agenda)
 
 ## Mis aulas en dirección Expedición · 24 de noviembre
 

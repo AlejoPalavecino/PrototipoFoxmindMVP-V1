@@ -21,7 +21,7 @@ La revisión presenta el resumen de unidades y temas y permite volver a editarlo
 
 La carga del programa y el análisis de Foxy tienen pantallas de espera dedicadas, con las ilustraciones de UI Lab. Las etapas dependen de la respuesta real del archivo o del análisis; la animación es indeterminada y no presenta porcentajes inventados. Volver al programa conserva los datos y permite consultar el mismo proceso, sin volver a subir el archivo ni iniciar otra generación. Un error se presenta en rojo y ofrece las acciones de recuperación disponibles. Al terminar el análisis se abre la propuesta para revisarla y aplicarla explícitamente; no se publica el aula automáticamente.
 
-[Capturas anteriores de Crear aula y Crear carpeta](../../design/current/README.md#creación-e-ingreso) · [Comparación de los cuatro pasos](../../verification/flows.md#crear-carpeta-con-la-presentación-de-crear-aula--2026-11-12)
+[Capturas anteriores de Crear aula y Crear carpeta](../../design/current/README.md#mis-aulas) · [Comparación de los cuatro pasos](../../verification/flows.md#crear-carpeta-con-la-presentación-de-crear-aula--2026-11-12)
 
 ## Pendientes de creación
 

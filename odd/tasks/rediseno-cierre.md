@@ -94,3 +94,14 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Scope:** ["apps/web/styles/globals.css", "apps/web/src/application/shell/styles/", "apps/web/public/", "tests/brand-foundation.test.mjs", "tests/expedition-access.test.mjs"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:ff7954cfd166fbcce7d6ecd5668b0f73ee4dbb1a8fbc1f3b9cef37e3125ebc00"}
 - **Blocker:** none
+
+### TASK-007 — Galería nueva
+- **State:** DONE
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** npm run -s docs:check; sha256 de cada captura contra docs/design/current/catalog.json
+- **Acceptance:** parte 16z. `docs/design/current/` muestra 41 capturas del diseño nuevo, de ambos roles, en escritorio y móvil, tomadas sobre la build de 16e con datos sintéticos. Ninguna tiene alertas, errores de página ni desborde horizontal. El catálogo anterior queda fijado en Git.
+- **Scope:** ["docs/design/current/", "docs/design/README.md", "docs/design/foxy-ai-proposal.md", "docs/engineering/ai/foxy.md", "docs/engineering/classrooms/README.md", "docs/engineering/study/README.md", "docs/verification/flows.md"]
+- **Evidence:** {"command":"npm run -s docs:check","result":"272 archivos y 1426 enlaces, 0 errores; 41 capturas sin alertas, errores ni desborde","candidate":"sha256:0b5e82b07315fd3ff27e79f40fec6cd8796670948b8f0d89f58bde79b578c82a"}
+- **Blocker:** none

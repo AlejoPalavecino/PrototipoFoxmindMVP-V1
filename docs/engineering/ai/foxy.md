@@ -155,4 +155,4 @@ El pulido UX del 2026-11-09 comparte presentación de herramientas y espera con 
 
 Al iniciar el envío se retira la bienvenida. El seguimiento del final contempla la llegada de contenido y los cambios de tamaño de la conversación; si el usuario está leyendo historia, conserva su posición y muestra «Ver mensajes nuevos». En móvil, los tres accesos del workspace se disponen en una fila y el alto del chat deja visible el compositor en 390×844.
 
-[Galería de Foxy y Mi Estudio](../../design/current/README.md#foxy-y-carpetas-de-estudio).
+[Galería de Foxy y Mi Estudio](../../design/current/README.md#foxy-mi-estudio-y-agenda).
