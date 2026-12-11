@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function FoxyRenameDialog({ initialTitle, busy = false, error, onSave, onClose }: {
   initialTitle: string;
@@ -20,14 +20,14 @@ export function FoxyRenameDialog({ initialTitle, busy = false, error, onSave, on
     try { if (await onSave(title.trim())) onClose(); }
     finally { setSubmitting(false); }
   }
-  return <FoxyDialog title="Un nombre para volver a encontrarla" description="La conversación conserva sus mensajes." onClose={close}
-    footer={<>
-      <button type="button" disabled={locked} onClick={close}>Cancelar</button>
-      <button type="submit" form="foxy-rename-form" className="p5-primary" disabled={locked || !valid}>{locked ? 'Guardando…' : 'Guardar nombre'}</button>
+  return <Dialogo titulo="Un nombre para volver a encontrarla" sub="La conversación conserva sus mensajes." onClose={close}
+    pie={<>
+      <button type="button" className="fmr-btn" disabled={locked} onClick={close}>Cancelar</button>
+      <button type="submit" form="foxy-rename-form" className="fmr-btn fmr-btn-primario" disabled={locked || !valid}>{locked ? 'Guardando…' : 'Guardar nombre'}</button>
     </>}>
-    <form id="foxy-rename-form" className="parity-foxy-toolForm" onSubmit={event => { event.preventDefault(); return save(); }}>
-      <label>Nombre de la conversación<input autoFocus value={title} maxLength={120} aria-invalid={!valid} onChange={event => setTitle(event.target.value)} /></label>
+    <form id="foxy-rename-form" className="fmr-foxy-form" onSubmit={event => { event.preventDefault(); return save(); }}>
+      <label>Nombre de la conversación<input className="fmr-entrada" autoFocus value={title} maxLength={120} aria-invalid={!valid} onChange={event => setTitle(event.target.value)} /></label>
       {error && <p role="alert">{error}</p>}
     </form>
-  </FoxyDialog>;
+  </Dialogo>;
 }

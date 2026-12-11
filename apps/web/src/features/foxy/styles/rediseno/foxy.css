@@ -69,3 +69,137 @@
 
 /* Aviso de «Sumar a la agenda» al pie de la tarjeta del plan (parte 9f.2) */
 .fmr .fmr-foxy-agenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--fmr-ok); font-size: var(--fmr-t-sm); font-weight: 700; }
+
+/* La creación abierta (terminación, TASK-001): el panel al costado o el diálogo, con su lectura, su editor, el traspaso y el compartir.
+   `fmr-foxy-rec-raiz` marca el panel y el diálogo: los controles de adentro, también los de otros módulos, toman el aspecto del rediseño. */
+.fmr .fmr-foxy-rec-raiz { color: var(--fmr-txt); font-family: var(--fmr-f-texto); overflow-wrap: anywhere; }
+.fmr .fmr-foxy-rec-panel { display: flex; flex-direction: column; min-height: 100%; background: var(--fmr-sup); }
+.fmr .fmr-foxy-rec-panel-cab { position: sticky; top: 0; z-index: 2; display: flex; flex: none; align-items: center; gap: 10px; padding: 12px 14px 12px 20px; border-bottom: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+.fmr .fmr-foxy-rec-etiqueta { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; white-space: nowrap; }
+.fmr .fmr-foxy-rec-etiqueta:is([data-kind="plan"], [data-kind="activity"]) { background: var(--fmr-naranja-suave); color: var(--fmr-brasa); }
+.fmr .fmr-foxy-rec-etiqueta[data-kind="note"] { background: var(--fmr-info-suave); color: var(--fmr-info); }
+.fmr .fmr-foxy-rec-etiqueta:is([data-kind="quiz"], [data-kind="diagram"]) { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
+.fmr .fmr-foxy-rec-etiqueta[data-kind="rubric"] { background: var(--fmr-hundido-2); color: var(--fmr-lago); }
+.fmr .fmr-foxy-rec-estado { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-foxy-rec-cab-acciones { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.fmr .fmr-foxy-rec-panel-cuerpo { display: flex; flex: 1; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 20px 24px; }
+.fmr .fmr-foxy-rec-titulo { font-size: var(--fmr-t-xl); }
+.fmr .fmr-foxy-rec-modos { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-rec-modos button { min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--fmr-r-pill); background: none; color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
+.fmr .fmr-foxy-rec-modos button[aria-pressed="true"] { background: var(--fmr-sup); color: var(--fmr-brasa); box-shadow: var(--fmr-e1); }
+.fmr .fmr-foxy-rec-modos button:disabled { opacity: .45; cursor: default; }
+.fmr .fmr-foxy-rec { display: grid; gap: 14px; min-width: 0; }
+.fmr .fmr-foxy-rec-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
+.fmr .fmr-foxy-rec-aviso > :is(h3, p) { flex-basis: 100%; margin: 0; }
+.fmr .fmr-foxy-rec-lectura, .fmr .fmr-foxy-rec-editor, .fmr .fmr-foxy-rec-compartir { display: grid; gap: 12px; min-width: 0; }
+.fmr .fmr-foxy-rec-lectura[hidden], .fmr .fmr-foxy-rec-editor[hidden], .fmr .fmr-foxy-rec-compartir[hidden] { display: none; }
+.fmr .fmr-foxy-rec-titulo-lectura { display: flex; align-items: center; gap: 12px; }
+.fmr .fmr-foxy-rec-titulo-lectura small { color: var(--fmr-txt-3); font-weight: 700; }
+.fmr .fmr-foxy-rec-icono { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--fmr-info-suave); color: var(--fmr-info); }
+.fmr .fmr-foxy-rec-icono svg { width: 20px; height: 20px; }
+.fmr .fmr-foxy-rec-cuerpo { min-width: 0; }
+.fmr .fmr-foxy-rec-nota { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-foxy-campos label { font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-foxy-campos-tit { font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-campos small { color: var(--fmr-error); font-weight: 700; }
+
+/* Controles de adentro: los propios y los de documentos, rúbricas y paneles de otros módulos. */
+.fmr .fmr-foxy-rec-raiz :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; }
+.fmr .fmr-foxy-rec-raiz :is(input, select, textarea):disabled { opacity: .6; }
+.fmr .fmr-foxy-rec-raiz :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--fmr-error); }
+.fmr .fmr-foxy-rec-raiz :is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; accent-color: var(--fmr-brasa); }
+.fmr .fmr-foxy-rec-raiz fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
+.fmr .fmr-foxy-rec-raiz legend { padding: 0 6px; font-weight: 800; }
+.fmr .fmr-foxy-rec-raiz :is(p, small)[role="alert"] { margin: 0; color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-foxy-rec-raiz [role="status"]:not(.fmr-foxy-aviso) { color: var(--fmr-txt-2); }
+.fmr .fmr-foxy-rec-raiz details > summary { display: list-item; align-content: center; min-height: 44px; cursor: pointer; font-weight: 800; }
+.fmr .fmr-foxy-rec-raiz label { display: grid; gap: 4px; min-width: 0; }
+.fmr .fmr-foxy-rec-raiz label:has(> input[type="checkbox"], > input[type="radio"]) { display: flex; align-items: center; gap: 8px; }
+
+/* Pie con las acciones de la creación; los botones sin clase (descargas, por ejemplo) se ven como los demás. */
+.fmr .fmr-foxy-rec-pie { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--fmr-linea); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-rec-pie button:not(.fmr-btn) { display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); font: inherit; font-weight: 800; cursor: pointer; }
+.fmr .fmr-foxy-rec-pie button:not(.fmr-btn):disabled { opacity: .45; cursor: default; }
+.fmr .fmr-foxy-rec-pie button svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-foxy-peligro { color: var(--fmr-error); }
+
+/* Compartir en varias aulas, y su revisión final. */
+.fmr .fmr-foxy-multi-abrir { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-multi-abrir > summary { cursor: pointer; font-weight: 800; }
+.fmr .fmr-foxy-multi { display: grid; gap: 10px; margin-top: 10px; }
+.fmr .fmr-foxy-multi p { margin: 0; line-height: 1.5; }
+.fmr .fmr-foxy-multi label { display: flex; align-items: center; gap: 8px; }
+.fmr .fmr-foxy-multi-aulas, .fmr .fmr-foxy-multi-revision { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-multi-aulas li, .fmr .fmr-foxy-multi-revision li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-sm); background: var(--fmr-sup); }
+.fmr .fmr-foxy-multi-lugar { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-foxy-multi-revision li span[role="status"] { margin-inline-start: auto; color: var(--fmr-info); font-weight: 800; }
+.fmr .fmr-foxy-multi-revision li:is([data-state="PUBLISHED"], [data-state="ALREADY_PUBLISHED"]) span[role="status"] { color: var(--fmr-ok); }
+.fmr .fmr-foxy-multi-revision li[data-state="FAILED"] span[role="status"] { color: var(--fmr-error); }
+.fmr .fmr-foxy-multi-revision small { flex-basis: 100%; color: var(--fmr-error); }
+.fmr .fmr-foxy-multi-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Imágenes y esquemas: el formulario, el lector y la línea de pedidos (terminación, TASK-001). */
+.fmr .fmr-foxy-form, .fmr .fmr-foxy-vis-form { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+.fmr .fmr-foxy-form[hidden] { display: none; }
+.fmr .fmr-foxy-opciones { display: grid; gap: 8px; }
+.fmr .fmr-foxy-opciones > div { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.fmr .fmr-foxy-opciones label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fmr .fmr-foxy-opciones p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-vis-alcance { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-vis-alcance svg { flex: none; width: 20px; height: 20px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-vis-alcance p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-vis-texto { white-space: pre-wrap; }
+.fmr .fmr-foxy-vis-imagen { margin: 0; }
+.fmr .fmr-foxy-vis-imagen img { display: block; max-width: 100%; border-radius: var(--fmr-r-md); }
+.fmr .fmr-foxy-vis-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 700; }
+.fmr .fmr-foxy-vis-lectura { width: min(970px, calc(100vw - 32px)); }
+.fmr .fmr-foxy-vis-hilo, .fmr .fmr-foxy-vis-listo { display: grid; gap: 10px; }
+.fmr .fmr-foxy-vis-pedido, .fmr .fmr-foxy-vis-turno { min-width: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-vis-turno { border: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+
+/* Espera de una solicitud visual: etapas reales, sin porcentajes. */
+.fmr .fmr-foxy-espera { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-espera img { flex: none; border-radius: 50%; }
+.fmr .fmr-foxy-espera > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.fmr .fmr-foxy-espera small, .fmr .fmr-foxy-espera-tiempo { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-foxy-espera-autor { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.fmr .fmr-foxy-espera-giro { flex: none; width: 18px; height: 18px; border: 3px solid var(--fmr-linea-fuerte); border-top-color: var(--fmr-brasa); border-radius: 50%; animation: fmr-foxy-giro 1s linear infinite; }
+@keyframes fmr-foxy-giro { to { transform: rotate(360deg); } }
+.fmr .fmr-foxy-espera-pasos { display: grid; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-espera-pasos li { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-espera-pasos li[data-state="done"] { color: var(--fmr-ok); }
+.fmr .fmr-foxy-espera-pasos li[data-state="current"] { color: var(--fmr-txt); font-weight: 800; }
+.fmr .fmr-foxy-espera-parcial { padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+
+/* «¿Con qué contexto trabajamos?»: modos, aulas, vista previa y cuentas. */
+.fmr .fmr-foxy-ctx-modos, .fmr .fmr-foxy-ctx-aulas { display: grid; gap: 8px; }
+.fmr .fmr-foxy-ctx-modos button, .fmr .fmr-foxy-ctx-aulas button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-foxy-ctx-modos button > div, .fmr .fmr-foxy-ctx-aulas button > span { display: grid; flex: 1; min-width: 0; }
+.fmr .fmr-foxy-ctx-modos button small, .fmr .fmr-foxy-ctx-aulas button small { color: var(--fmr-txt-2); font-weight: 600; }
+.fmr .fmr-foxy-ctx-modos button svg, .fmr .fmr-foxy-ctx-aulas button svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-foxy-ctx-aulas img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.fmr .fmr-foxy-ctx-modos button[aria-pressed="true"], .fmr .fmr-foxy-ctx-aulas button[aria-pressed="true"] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); }
+.fmr .fmr-foxy-ctx-modos button:disabled, .fmr .fmr-foxy-ctx-aulas button:disabled { opacity: .6; cursor: default; }
+.fmr .fmr-foxy-ctx-vista { display: grid; gap: 12px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-ctx-general { justify-items: start; }
+.fmr .fmr-foxy-ctx-general > svg { width: 24px; height: 24px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-ctx-general p, .fmr .fmr-foxy-ctx-vista p { margin: 0; }
+.fmr .fmr-foxy-ctx-general > span { display: inline-flex; align-items: center; gap: 6px; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-foxy-ctx-resumen { display: flex; align-items: center; gap: 12px; }
+.fmr .fmr-foxy-ctx-resumen img { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.fmr .fmr-foxy-ctx-pedido, .fmr .fmr-foxy-ctx-cambio { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.fmr .fmr-foxy-ctx-cuentas button { display: grid; gap: 2px; justify-items: start; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-foxy-ctx-cuentas button[aria-pressed="true"] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); }
+.fmr .fmr-foxy-ctx-cuentas button svg { width: 18px; height: 18px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-ctx-cuentas span { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
+.fmr .fmr-foxy-ctx-items { display: grid; gap: 6px; max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.fmr .fmr-foxy-ctx-items li { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--fmr-r-sm); background: var(--fmr-sup); }
+.fmr .fmr-foxy-ctx-items li span { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-nota { display: flex; align-items: center; gap: 6px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-nota svg { flex: none; width: 16px; height: 16px; color: var(--fmr-ok); }
+
+/* Antes de abrir la conversación: carga, error y salidas, sobre el fondo del rediseño. */
+.fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px; }
+.fmr .fmr-foxy-acciones > .fmr-estado { flex-basis: 100%; }
+.fmr .fmr-foxy-isla > .fmr-foxy-principal > :is(.fmr-carga, .fmr-estado) { margin: 24px; }

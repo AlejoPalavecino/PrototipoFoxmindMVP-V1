@@ -37,7 +37,7 @@ test('Foxy handoff requires explicit reviewed checkbox and receipt navigates usi
   const receipt = hookView(FoxyActivityHandoffPanel, { runtime, state: { receipt: { classroomId: roomId, activityId: resourceId } }, resource, classrooms: [], onNavigate: href => calls.push(href), locked: false });
   try {
     await receipt.flush(); descendants(receipt.tree, node => node.type === 'button' && node.props.children === 'Abrir borrador en Actividades')[0].props.onClick();
-    assert.equal(calls.at(-1), `/mis-aulas?aula=${roomId}&destino=activity&activityId=${resourceId}`);
+    assert.equal(calls.at(-1), `/mis-aulas?aula=${roomId}&destino=activity&activityId=${resourceId}&volver=%2Ffoxy-ai`);
     assert.doesNotMatch(calls.at(-1), /Consigna|privado|Texto/);
   } finally { receipt.close(); }
 });

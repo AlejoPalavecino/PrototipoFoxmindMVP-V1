@@ -25,7 +25,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
     <section className={styles.tool} aria-label="Publicar recurso visual">
       <h3>Preparar para Biblioteca</h3>
       <p>La preparación es privada hasta que confirmes su publicación.</p>
-      {multiShare && state.assetId && <details className="foxy-multiShare-open">
+      {multiShare && state.assetId && <details className="fmr-foxy-multi-abrir">
         <summary>Compartir en varias aulas a la vez</summary>
         <FoxyMultiSharePanel classrooms={classrooms} locked={locked}
           source={{ key: `${state.assetId}:${state.assetRevision}:${state.editorialRevision}`, title: state.title }}
@@ -40,7 +40,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
               .filter(item => item.state !== 'DISCARDED')
               .map(item => (
                 <li key={item.id}>
-                  <button type="button" disabled={locked} onClick={() => void actions.selectPreparation(item.id)}>
+                  <button className="fmr-btn" type="button" disabled={locked} onClick={() => void actions.selectPreparation(item.id)}>
                     {item.title} · {classrooms.find(room => room.id === item.classroomId)?.name ?? 'Aula'}
                     {(item.editorialRevision ?? '0') !== state.editorialRevision ? ' · Versión anterior' : ''}
                     {item.state === 'PUBLISHED' ? ' · Publicada' : ''}
@@ -51,7 +51,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
         </details>
       )}
       {state.nextAfterId && (
-        <button type="button" disabled={locked || state.loadingHistory} onClick={() => void actions.loadMore()}>
+        <button className="fmr-btn" type="button" disabled={locked || state.loadingHistory} onClick={() => void actions.loadMore()}>
           Ver más preparaciones
         </button>
       )}
@@ -112,11 +112,11 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
         <input value={state.title} disabled={locked} onChange={event => actions.setTitle(event.currentTarget.value)} />
       </label>
       {state.pending ? (
-        <button type="button" disabled={state.busy} onClick={() => actions.retry()}>
+        <button className="fmr-btn" type="button" disabled={state.busy} onClick={() => actions.retry()}>
           Reintentar solicitud
         </button>
       ) : (
-        <button
+        <button className="fmr-btn fmr-btn-primario"
           type="button"
           disabled={
             state.busy || !state.destination || !state.classroomId || !state.title.trim() || !state.assetRevision
@@ -132,7 +132,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
       {pub?.state === 'PREPARING' && <p role="status">Preparando recurso…</p>}
       {pub?.state === 'FAILED' && <p>No pudimos preparar el recurso.</p>}
       {pub && !state.receipt && (
-        <button type="button" disabled={locked} onClick={() => actions.refresh()}>
+        <button className="fmr-btn" type="button" disabled={locked} onClick={() => actions.refresh()}>
           Actualizar preparación
         </button>
       )}
@@ -152,7 +152,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
                   Esta preparación anterior no incluye texto editorial. Se publicarán el archivo visual y su título.
                 </p>
               ) : (
-                <p className="parity-foxy-visualText">
+                <p className="fmr-foxy-vis-texto">
                   {snapshot.description || 'Esta versión no tiene texto adicional.'}
                 </p>
               )}
@@ -171,7 +171,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
                 : ''}
             </p>
           )}
-          <button type="button" disabled={locked} onClick={() => actions.review()}>
+          <button className="fmr-btn" type="button" disabled={locked} onClick={() => actions.review()}>
             Revisar publicación
           </button>
           <label>
@@ -185,7 +185,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           </label>
           <button
             type="button"
-            className="p5-primary"
+            className="fmr-btn fmr-btn-primario"
             disabled={locked || !state.reviewReady || !state.reviewed || !snapshot}
             onClick={() => actions.confirm()}
           >

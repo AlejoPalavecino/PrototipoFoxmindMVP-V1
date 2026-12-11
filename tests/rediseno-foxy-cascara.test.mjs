@@ -16,10 +16,12 @@ const espacio = (state, props = {}) => {
   return hookView(FoxyWorkspace, { controller: { send: async () => 'accepted', select: async () => true }, state, classrooms: [], ...props });
 };
 
-test('Foxy se dibuja dentro del armazón del rediseño, con su isla y sin el menú anterior', () => {
+test('Foxy se dibuja dentro del armazón del rediseño, sin el tema anterior ni el menú anterior', () => {
   const pantalla = fs.readFileSync('apps/web/src/screens/foxy-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno[\s\S]*actual="\/foxy-ai"[\s\S]*principalId="foxy-main"/);
-  assert.match(pantalla, /id="foxmind-product" className="fm3d-theme fmr-foxy-isla"/);
+  // Terminación, TASK-001: la isla del tema anterior ya no existe; el fondo y la letra son los del rediseño.
+  assert.match(pantalla, /<div className="fmr-foxy-isla">/);
+  assert.doesNotMatch(pantalla, /fm3d-theme|foxmind-product|shared-ui\/feedback/);
   assert.match(pantalla, /<main id="foxy-main" className="fmr-foxy-principal" tabIndex=\{-1\}>/);
   assert.doesNotMatch(pantalla, /AccountNavbar/);
   // El chat lee el saldo que ya escucha el menú: no abre otra conexión.
@@ -101,4 +103,31 @@ test('la hoja de Foxy respeta la capa del rediseño', () => {
   assert.deepEqual([...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]).filter(v => !v.startsWith('--fmr-')))], []);
   assert.doesNotMatch(css, /outline:\s*none/);
   assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /@import "\.\.\/\.\.\/\.\.\/features\/foxy\/styles\/rediseno\/foxy\.css";/);
+});
+
+// Terminación, TASK-001: lo que Foxy dibuja dentro de la creación abierta ya no usa clases del tema anterior.
+const claseVieja = /\b(p5-(primary|action|close|dialog|notice)|parity-(foxy|ai)-|brujula-dialog-body|foxy-multiShare|fm3d)/;
+const sinTemaAnterior = rutas => { for (const ruta of rutas) assert.doesNotMatch(fs.readFileSync(ruta, 'utf8'), claseVieja, ruta); };
+const flujo = 'apps/web/src/application/workflows/foxy-workspace';
+
+test('la creación abierta, el traspaso a actividades y el compartir en varias aulas usan el diseño nuevo', () => {
+  sinTemaAnterior([
+    `${flujo}/FoxyResourceWorkspace.tsx`, `${flujo}/FoxyActivityHandoffPanel.tsx`, `${flujo}/FoxyQuizReview.tsx`, `${flujo}/foxy-quiz-preview.tsx`,
+    `${flujo}/foxy-resource-multi-share.tsx`, 'apps/web/src/features/foxy/workspace/foxy-creation-panel.tsx',
+    'apps/web/src/features/foxy/publication/foxy-multi-share-panel.tsx', 'apps/web/src/features/foxy/publication/foxy-publication-management-panel.tsx',
+    'apps/web/src/features/foxy/resources/foxy-activity-multi-room.tsx',
+  ]);
+});
+
+test('las imágenes y esquemas, el contexto, los diálogos y la espera usan el diseño nuevo, sin FoxyDialog', () => {
+  const rutas = [
+    `${flujo}/FoxyWorkspaceSession.tsx`, 'apps/web/src/features/foxy/visuals/foxy-visual-reader-dialog.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-reader.tsx',
+    'apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-publication-panel.tsx',
+    'apps/web/src/features/foxy/context/foxy-context-picker.tsx', 'apps/web/src/features/foxy/context/foxy-source-report.tsx',
+    'apps/web/src/features/foxy/conversations/foxy-rename-dialog.tsx', 'apps/web/src/features/foxy/conversations/foxy-wait.tsx',
+    'apps/web/src/features/foxy/conversations/foxy-resultado.tsx', 'apps/web/src/features/foxy/conversations/foxy-transcript.tsx',
+    'apps/web/src/features/foxy/workspace/foxy-workspace.tsx',
+  ];
+  sinTemaAnterior(rutas);
+  for (const ruta of rutas) assert.doesNotMatch(fs.readFileSync(ruta, 'utf8'), /\bFoxyDialog\b/, ruta);
 });

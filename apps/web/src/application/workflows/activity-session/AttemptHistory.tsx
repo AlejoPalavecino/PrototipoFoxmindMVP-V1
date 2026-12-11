@@ -8,6 +8,7 @@ import type {
 } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
+import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
 import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
@@ -243,10 +244,9 @@ export function AttemptHistory({
   // intento siguen en la isla hasta su parte (7d).
   const vista = (
     <section className="fmr-act" aria-label={label} hidden={Boolean(grading || selected)}>
-      <button type="button" className="fmr-crear-volver" aria-label="Volver a actividades" onClick={onClose}>
-        <FoxmindIcon name="arrow-left" />
-        <span aria-hidden="true">Actividades</span>
-      </button>
+      <VueltasActividad><button type="button" className="fmr-crear-volver" aria-label="Volver a actividades" onClick={onClose}>
+          <FoxmindIcon name="arrow-left" /><span aria-hidden="true">Actividades</span></button>
+      </VueltasActividad>
       <header className="fmr-act-cab">
         <div>
           <div className="fmr-act-etqs">

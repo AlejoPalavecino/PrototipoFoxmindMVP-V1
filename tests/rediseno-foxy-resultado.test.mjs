@@ -127,3 +127,42 @@ test('la tarjeta pide las citas una vez y muestra las fuentes numeradas con su e
   assert.match(html, /aria-label="Fuente 1: Óptica"/);
   assert.match(html, /aria-label="Fuente 2: Fuente"/);
 });
+
+// Terminación: PDF, Word y «Convertir en actividad» en la tarjeta del resultado.
+test('el plan de clase se descarga en PDF y Word y se convierte en actividad por el traspaso de siempre', () => {
+  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  const props = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onHandoff: () => {}, puedeActividad: true };
+  const html = renderToStaticMarkup(createElement(ResultadoFoxy, props));
+  for (const rotulo of ['Ver el PDF', 'Descargar Word', 'Convertir en actividad', 'Editar y guardar']) assert.match(html, new RegExp(rotulo), rotulo);
+  assert.doesNotMatch(html, /Preparar en Actividades/, 'no duplica el acceso de los cuestionarios');
+});
+
+test('«Convertir en actividad» sólo la ofrece quien puede crear actividades, y quiz y rúbrica no repiten el acceso', () => {
+  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  const base = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onHandoff: () => {} };
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ResultadoFoxy, base)), /Convertir en actividad/, 'sin permiso, no se ofrece');
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, onHandoff: undefined })), /Convertir en actividad/);
+  const rubrica = renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, turn: turno('RUBRIC', plan), titulo: 'Rúbrica' }));
+  assert.match(rubrica, /Ver el PDF/); assert.match(rubrica, /Usar rúbrica en una actividad/); assert.doesNotMatch(rubrica, /Convertir en actividad/);
+  const cuestionario = { ...plan, markdown: encodeFoxyQuiz(quiz) };
+  const quizHtml = renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, turn: turno('ACTIVITY_IDEAS', cuestionario), answer: cuestionario }));
+  assert.match(quizHtml, /Preparar en Actividades/); assert.doesNotMatch(quizHtml, /Convertir en actividad|Ver el PDF/);
+});
+
+test('«Convertir en actividad» pide el traspaso a actividad; la pantalla le pasa el permiso de sus aulas', async () => {
+  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
+  const traspasos = [];
+  const view = hookView(ResultadoFoxy, { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {},
+    onHandoff: mode => traspasos.push(mode), puedeActividad: true });
+  try {
+    await view.flush();
+    const pie = descendants(view.tree, n => n.type?.name === 'TarjetaResultado')[0].props.pie;
+    const convertir = descendants(pie, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes('Convertir en actividad'))[0];
+    assert.ok(convertir);
+    convertir.props.onClick();
+    assert.deepEqual(traspasos, ['ACTIVITY']);
+  } finally { view.close(); }
+  const { readFileSync } = await import('node:fs');
+  const espacio = readFileSync('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', 'utf8');
+  assert.match(espacio, /puedeActividad/);
+});

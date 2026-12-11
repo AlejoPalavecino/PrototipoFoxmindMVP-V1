@@ -15,7 +15,7 @@ export function SharedRoomsNote({ rooms, canUpdate, disabled, onUpdate }: { room
     <>
       <p>{rooms.length ? `${roomCount(rooms.length)} ` : ''}Editar esta creación no modifica lo que ya compartiste.</p>
       {rooms.length > 0 && canUpdate && (
-        <button type="button" className="p5-action" disabled={disabled} onClick={onUpdate}>
+        <button type="button" className="fmr-btn" disabled={disabled} onClick={onUpdate}>
           Actualizar en {rooms.length === 1 ? 'esa aula' : 'esas aulas'}
         </button>
       )}
@@ -27,7 +27,7 @@ type PanelProps = ComponentProps<typeof FoxyMultiSharePanel>;
 /** Compartir en varias aulas; al actualizar se abre con las aulas donde ya está. */
 export function ResourceMultiShare({ updateRooms, ...panel }: Omit<PanelProps, 'initialClassroomIds'> & { updateRooms: string[] | null }) {
   return (
-    <details className="foxy-multiShare-open" open={updateRooms ? true : undefined}>
+    <details className="fmr-foxy-multi-abrir" open={updateRooms ? true : undefined}>
       <summary>{updateRooms ? 'Actualizar en las aulas donde está' : 'Compartir en varias aulas a la vez'}</summary>
       {updateRooms && <p>Se comparte la versión actual como una versión nueva. Revisá cada aula antes de confirmar.</p>}
       <FoxyMultiSharePanel key={updateRooms?.join(',') ?? 'new'} initialClassroomIds={updateRooms ?? []} {...panel} />
