@@ -14,10 +14,10 @@ import { temasRelacionados, textoLugar, tipoMaterial, usoMaterial } from '../cat
  * El material abierto desde la biblioteca con el rediseño (parte 5d.2): su ficha, dónde está («También en»), en qué actividades
  * se usa y cómo leerlo. Las reglas de lectura son las del lector anterior (MaterialReader): abrir el archivo sólo si se puede
  * previsualizar, descargar si está listo y sin borrar, y las actividades vinculadas autorizadas. El docente de un aula activa,
- * además, lo relaciona con otros temas.
+ * además, lo relaciona con otros temas y lo retira (con «Deshacer», en la biblioteca).
  */
-export function LectorMaterial({ api, room, material, onClose, onRelate }: {
-  api: MaterialsOperations; room: Detail; material: Material; onClose: () => void; onRelate?: () => void;
+export function LectorMaterial({ api, room, material, onClose, onRelate, onRetirar }: {
+  api: MaterialsOperations; room: Detail; material: Material; onClose: () => void; onRelate?: () => void; onRetirar?: () => void;
 }) {
   const [reintento, setReintento] = useState(0);
   // Lo leído vale sólo para el material y el intento actuales; el estado cambia sólo cuando responde la red.
@@ -62,6 +62,7 @@ export function LectorMaterial({ api, room, material, onClose, onRelate }: {
         {disponible ? <a className={claseBoton()} href={api.fileUrl(material.fileId)} aria-label="Descargar material" target="_blank" rel="noreferrer">
           <FoxmindIcon name="download" />Descargar</a> : null}
         {onRelate && disponible ? <Boton onClick={onRelate}><FoxmindIcon name="link" />Relacionar con otros temas</Boton> : null}
+        {onRetirar && disponible ? <Boton variante="plano" onClick={onRetirar}><FoxmindIcon name="trash" />Retirar</Boton> : null}
         <Boton variante="plano" onClick={onClose}>Cerrar</Boton>
       </footer>
     </section>

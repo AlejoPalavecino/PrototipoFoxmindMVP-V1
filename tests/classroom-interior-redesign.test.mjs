@@ -18,7 +18,7 @@ const room = { id:'room', name:'Ciencias', revision:'4', role:'teacher', archive
 const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
 const activity = { id:'a', title:'Una actividad', type:'ASSIGNMENT', status:'PUBLISHED', topicId:'cell', topicIds:['cell'], unitId:'unit', zone:'UTC' };
 const draft = { ...activity, status:'DRAFT' };
-const rediseno = { isla:'p5-app' };
+const rediseno = { isla:'fmr-h-app' };
 // Las reglas del plan (marcar, sólo lectura, deshacer a NEXT y fallo sin deshacer) pasaron a rediseno-aulas-plan (5c.3).
 test('retained activities discard a late preview from an earlier visible section',async()=>{
   let resolve;const response=new Promise(done=>{resolve=done;});

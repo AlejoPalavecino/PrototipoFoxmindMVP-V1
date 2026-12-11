@@ -34,7 +34,7 @@ export function QuestionnaireAttempt({
     [reviewIndex, setReviewIndex] = useState(0);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const measureFooter = useCallback((footer: HTMLElement | null) => {
-    const screen = footer?.closest<HTMLElement>('.brujula-activity-screen[data-focused]');
+    const screen = footer?.closest<HTMLElement>('.fmr-h-b-activity-screen[data-focused]');
     if (!footer || !screen) return;
     const measure = () =>
       screen.style.setProperty(
@@ -164,7 +164,7 @@ export function QuestionnaireAttempt({
           number={attempt.number}
           content={`${count} ${count === 1 ? 'respuesta' : 'respuestas'}`}
         />
-        <div className="parity-receipt-actions fmr-res-acciones">
+        <div className="fmr-h-receipt-actions fmr-res-acciones">
           <AttemptAnswers
             operations={reading}
             data={{
@@ -191,7 +191,7 @@ export function QuestionnaireAttempt({
       </div>
     );
   return (
-    <section className="p7-questionnaire fmr-res-cuestionario" aria-label="Respuestas y entrega">
+    <section className="fmr-h-questionnaire fmr-res-cuestionario" aria-label="Respuestas y entrega">
       {error || draft.error ? (
         <p className="fmr-res-aviso" data-tipo="error" role="alert">
           {error || draft.error}{' '}
@@ -218,7 +218,7 @@ export function QuestionnaireAttempt({
         </div>
       ) : null}
       {question && entry ? (
-        <article className="brujula-answer-question fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
+        <article className="fmr-h-b-answer-question fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
           <div className="fmr-res-posicion">
             <span>
               Pregunta {index + 1} de {questions.length}
@@ -261,7 +261,7 @@ export function QuestionnaireAttempt({
             ) : (
               <>
                 {question.options.map(option => (
-                  <label key={option.id} className="p7-choice fmr-res-opcion">
+                  <label key={option.id} className="fmr-h-choice fmr-res-opcion">
                     <input
                       type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'}
                       name={`question-${question.id}`}
@@ -386,7 +386,7 @@ export function QuestionnaireAttempt({
             </>
           }
         >
-          <section className="p7-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega de respuestas">
+          <section className="fmr-h-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega de respuestas">
             <h4>
               {count} de {questions.length} preguntas respondidas
             </h4>
@@ -402,7 +402,7 @@ export function QuestionnaireAttempt({
                   Pregunta {reviewIndex + 1} de {questions.length}
                 </small>
                 <h4>{reviewed.prompt}</h4>
-                <p className="p7-multiline">
+                <p className="fmr-h-multiline">
                   {(reviewed.type === 'DEVELOPMENT'
                     ? reviewAnswer.text
                     : reviewed.options

@@ -66,7 +66,7 @@ test('discarding an edited creation requires an explicit choice and restores the
   const button=label=>descendants(view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes(label))[0];
   try{
     await view.flush();
-    assert.equal(descendants(view.tree,n=>n.props.className==='parity-foxy-reader')[0].props.hidden,true);
+    assert.equal(descendants(view.tree,n=>n.props.className==='fmr-foxy-rec-lectura')[0].props.hidden,true);
     button('Cancelar').props.onClick();await view.flush();assert.deepEqual(calls,[]);
     assert.match(renderToStaticMarkup(view.tree),/¿Descartás tus cambios\?/);
     button('Seguir editando').props.onClick();await view.flush();assert.deepEqual(calls,[]);

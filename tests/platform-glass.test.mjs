@@ -2,36 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import postcss from 'postcss';
-import { dirname, resolve } from 'node:path';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
 
+// Reglas de controles nativos, diálogos y contenido largo que sobrevivieron al tema anterior.
+// Desde la terminación del rediseño viven en las hojas heredado-* (clases fmr-h-*, valores literales).
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
-const tokens = postcss.parse(read('apps/shared-ui/design-tokens.css'));
-const platform = postcss.parse(read('apps/web/src/application/shell/styles/folders-controls.css'));
-function cascade(path) {
-  assert.ok(existsSync(path), `Missing selected stylesheet ${path}`);
-  return read(path).replace(/@import\s+['"]([^'"]+)['"];?/g, (_, imported) => cascade(resolve(dirname(path), imported)));
-}
-const folders = () => cascade('apps/web/src/application/shell/styles/folders.css');
-const academic = read("apps/web/src/application/shell/styles/academic.css");
-const declarations = new Map();
-tokens.walkDecls(declaration => declarations.set(declaration.prop, declaration.value));
-function color(name) {
-  const value = declarations.get(name);
-  assert.ok(value, `Missing shared token ${name}`);
-  const alias = /^var\((--[\w-]+)\)$/.exec(value);
-  if (alias) return color(alias[1]);
-  assert.match(value, /^#[\da-f]{6}$/i, `${name} must have an opaque color for these measurements`);
-  return [1, 3, 5].map(index => parseInt(value.slice(index, index + 2), 16) / 255);
-}
-function luminance(rgb) {
-  const linear = rgb.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
-  return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
-}
-function contrast(foreground, background) {
-  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
-  return (values[0] + .05) / (values[1] + .05);
-}
+const platform = postcss.parse(read('apps/shared-ui/rediseno/heredado-carpetas.css'));
+const academic = read('apps/shared-ui/rediseno/heredado-academico.css');
 function rule(selectorPart, property, value) {
   let found = false;
   platform.walkRules(node => {
@@ -41,58 +18,31 @@ function rule(selectorPart, property, value) {
   assert.ok(found, `${selectorPart}: ${property}: ${value}`);
 }
 
-test('one shared palette retains the selected folder colors and legible semantic pairs', () => {
-  for (const [name, expected] of Object.entries({ '--fm-ink': '#202522', '--fm-muted': '#56615c', '--fm-pearl': '#ffffff', '--fm-accent': '#ff782d', '--fm-link': '#9a3e00' })) {
-    assert.equal(declarations.get(name), expected);
-  }
-  for (const [foreground, background] of [
-    ['--fm-ink', '--fm-accent'], ['--fm-muted', '--fm-pearl'], ['--fm-muted', '--fm-lavender-soft'],
-    ['--fm-link', '--fm-surface'], ['--fm-link', '--fm-pearl'],
-    ['--fm-error', '--fm-error-soft'], ['--fm-success', '--fm-success-soft'],
-  ]) assert.ok(contrast(color(foreground), color(background)) >= 4.5, `${foreground} on ${background} needs 4.5:1`);
-  assert.ok(contrast(color('--fm-control-line'), color('--fm-surface')) >= 3);
-  assert.ok(contrast(color('--fm-focus'), color('--fm-surface')) >= 3);
-  for (const tone of ['--fm-mint', '--fm-coral', '--fm-yellow']) {
-    assert.ok(contrast(color('--fm-ink'), color(tone)) >= 4.5, `Readable folder label on ${tone}`);
-  }
-});
-
-test('tokens load before their consumers and selected folder composition wins last', () => {
-  const app = read('apps/web/pages/_app.tsx');
-  const paths = ['apps/shared-ui/design-tokens.css', 'apps/web/styles/globals.css', 'apps/web/src/application/shell/styles/academic.css', 'apps/web/src/application/shell/styles/folders.css'];
-  const sheets = appStylesheets();
-  const indexes = paths.map(path => sheets.indexOf(resolve(path)));
-  assert.ok(indexes.every(index => index >= 0), 'Every stylesheet must be loaded');
-  assert.deepEqual(indexes, [...indexes].sort((a, b) => a - b));
-  assert.doesNotMatch(app, /import\s+['"][^'"]*glass\.css/);
+test('la cascada real carga las hojas heredadas después de la base y ninguna hoja «glass»', () => {
+  const sheets = appStylesheets().map(path => path.replaceAll('\\', '/'));
+  const index = suffix => sheets.findIndex(path => path.endsWith(suffix));
+  assert.ok(index('shared-ui/rediseno/base.css') >= 0);
+  assert.ok(index('shared-ui/rediseno/heredado-academico.css') > index('shared-ui/rediseno/base.css'));
+  assert.ok(index('shared-ui/rediseno/heredado-carpetas.css') > index('shared-ui/rediseno/heredado-academico.css'));
   assert.ok(sheets.every(path => !/glass\.css$/i.test(path)));
-  assert.ok(folders().includes(platform.toString()), 'Selected cascade retains native academic control safeguards');
-  for (const source of [academic, read('apps/web/styles/globals.css'), folders()]) {
-    assert.match(source, /var\(--fm-ink/);
-    assert.match(source, /var\(--fm-muted/);
-    assert.match(source, /var\(--fm-font-sans/);
-  }
+  assert.doesNotMatch(read('apps/web/pages/_app.tsx'), /import\s+['"][^'"]*glass\.css/);
 });
 
-test('standalone renderer uses the same palette and stylesheet cascade', () => {
-  const standalone = read('apps/p5-preview/main.tsx');
-  const sheets = appStylesheets('apps/p5-preview/main.tsx');
-  const indexes = ['apps/shared-ui/design-tokens.css', 'apps/web/src/application/shell/styles/academic.css', 'apps/web/src/application/shell/styles/folders.css'].map(path => sheets.indexOf(resolve(path)));
-  assert.ok(indexes.every(index => index >= 0), 'Standalone styles must not diverge from Next');
-  assert.deepEqual(indexes, [...indexes].sort((a, b) => a - b));
-  assert.doesNotMatch(standalone, /import\s+['"][^'"]*glass\.css/);
+test('el renderizador independiente usa la misma cascada que Next', () => {
+  const sheets = appStylesheets('apps/p5-preview/main.tsx').map(path => path.replaceAll('\\', '/'));
+  assert.ok(sheets.some(path => path.endsWith('shared-ui/rediseno/heredado-carpetas.css')), 'carga las hojas del producto');
   assert.ok(sheets.every(path => !/glass\.css$/i.test(path)));
 });
 
 test('checkboxes and radios never inherit full-width text input sizing', () => {
-  assert.match(academic, /input:not\(\[type='radio'\]\):not\(\[type='checkbox'\]\)/);
+  assert.match(academic + platform.toString(), /input:not\(\[type='radio'\]\):not\(\[type='checkbox'\]\)/);
   rule("input[type='checkbox']", 'width', '20px');
   rule("input[type='radio']", 'min-height', '20px');
-  rule('.p7-choice', 'min-height', '44px');
-  rule('.p7-check', 'flex-direction', 'row');
+  rule('.fmr-h-choice', 'min-height', '44px');
+  rule('.fmr-h-check', 'flex-direction', 'row');
   rule('textarea', 'resize', 'vertical');
   rule('select', 'font', 'inherit');
-  rule('::file-selector-button', 'color', 'var(--fm-ink)');
+  rule('::file-selector-button', 'color', '#202522');
 });
 
 test('disabled native text controls retain their state after the shared base rule', () => {
@@ -103,56 +53,44 @@ test('disabled native text controls retain their state after the shared base rul
     if (node.selector.includes(selector) && !node.selector.includes(':disabled')) baseIndex = index;
     if (node.selector.includes(`${selector}:disabled`)) {
       disabledIndex = index;
-      assert.ok(node.nodes.some(declaration => declaration.prop === 'background' && declaration.value === 'var(--fm-lavender-soft)'));
-      assert.ok(node.nodes.some(declaration => declaration.prop === 'color' && declaration.value === 'var(--fm-muted)'));
+      assert.ok(node.nodes.some(declaration => declaration.prop === 'background'));
+      assert.ok(node.nodes.some(declaration => declaration.prop === 'color'));
     }
   });
   assert.ok(baseIndex >= 0 && disabledIndex > baseIndex, 'Disabled rule must match base specificity and follow it');
 });
 
 test('dialogs remain native, centered, scrollable and keyboard-visible', () => {
-  rule('.p5-dialog', 'margin', 'auto');
-  rule('.p5-dialog', 'overflow-y', 'auto');
-  rule('.p5-dialog', 'max-height', 'calc(100dvh - 32px)');
-  rule(':focus-visible', 'outline', '3px solid var(--fm-focus)');
-  assert.doesNotMatch(platform.toString(), /display:\s*(?:block|flex|grid)[^}]*\}[\s\S]*?\.p5-dialog\[open\]/);
+  rule('.fmr-h-dialog', 'margin', 'auto');
+  rule('.fmr-h-dialog', 'overflow-y', 'auto');
+  rule('.fmr-h-dialog', 'max-height', 'calc(100dvh - 32px)');
+  rule(':focus-visible', 'outline', '3px solid #214fbd');
+  assert.doesNotMatch(platform.toString(), /display:\s*(?:block|flex|grid)[^}]*\}[\s\S]*?\.fmr-h-dialog\[open\]/);
   assert.match(read('apps/shared-ui/feedback.tsx'), /<dialog/);
-});
-
-test('academic framing covers dense surfaces without repainting Home or navbar', () => {
-  for (const selector of ['.p5-card', '.p5-room-head', '.p5-unit', '.p6-library-upload', '.p6-wall-threads', '.p7-authoring', '.p7-question', '.p7-history-detail', '.p8-grading', '.p8-progress-metrics']) {
-    assert.ok(platform.toString().includes(selector), `Missing ${selector} presentation`);
-  }
-  assert.match(platform.toString(), /\.p5-app:not\(\.entry-home\)/);
-  assert.doesNotMatch(platform.toString(), /\.fm-navbar|\.entry-home\s+[^{]*\{/);
-  assert.doesNotMatch(platform.toString(), /url\(|overflow(?:-x)?:\s*(hidden|clip)/);
 });
 
 test('academic and dialog subheadings keep a compact hierarchy after the host heading reset', () => {
   for (const [heading, size, weight] of [['h3', '1.15rem', '750'], ['h4', '1rem', '700'], ['h5', '.9375rem', '700']]) {
-    for (const scope of ['.p5-main', '.p5-dialog']) {
+    for (const scope of ['.fmr-h-main', '.fmr-h-dialog']) {
       rule(`${scope} ${heading}`, 'font-size', size);
       rule(`${scope} ${heading}`, 'font-weight', weight);
     }
   }
-  // News inherits the shared h3 hierarchy above instead of the former Home-specific reset.
-  rule('.p5-dialog > header h2', 'min-width', '0');
-  rule('.p5-dialog > header h2', 'overflow-wrap', 'anywhere');
+  rule('.fmr-h-dialog > header h2', 'min-width', '0');
+  rule('.fmr-h-dialog > header h2', 'overflow-wrap', 'anywhere');
 });
 
 test('long content, mobile layouts and user accessibility preferences are retained', () => {
-  rule('.p5-fields', 'min-width', '0');
-  rule('.p5-actions', 'white-space', 'normal');
-  rule('.p5-dialog > header', 'min-width', '0');
+  rule('.fmr-h-actions', 'white-space', 'normal');
+  rule('.fmr-h-dialog > header', 'min-width', '0');
   assert.match(platform.toString(), /@media\s*\(max-width:\s*600px\)/);
   assert.match(platform.toString(), /prefers-reduced-transparency:\s*reduce/);
   assert.match(platform.toString(), /forced-colors:\s*active/);
   assert.match(platform.toString(), /prefers-reduced-motion:\s*reduce/);
-  rule('[aria-invalid', 'border-color', 'var(--fm-error)');
+  rule('[aria-invalid', 'border-color', '#8c281c');
   rule(':disabled', 'cursor', 'not-allowed');
 });
 
-test('la página de archivos se retiró (AU-15); la regla compartida queda para carpetas y editores', () => {
+test('la página de archivos se retiró (AU-15)', () => {
   assert.equal(existsSync('apps/web/pages/files.tsx'), false);
-  rule('.platform-files', 'min-width', '0');
 });

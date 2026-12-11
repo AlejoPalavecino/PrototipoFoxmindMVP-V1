@@ -393,7 +393,7 @@ test('Inicio docente armado: piezas, semáforo de la pantalla y acciones de la b
   const a = room('a'), datos = inicio({ review: ready([entrega('1', a)]),
     classrooms: ready([{ id: 'a', title: 'Aula a', classroom: a, target: { kind: 'classroom', classroomId: 'a', section: 'plan' } }]) });
   const { v, cerrar } = await armado({ estudiantes: { a: 28 }, onAction: target => abiertos.push(target), onCreate: () => hechos.push('crear-aula'),
-    onClassrooms: () => hechos.push('mis-aulas'), dialogo: contenido => h('div', { id: 'tema-anterior' }, contenido) }, () => datos);
+    onClassrooms: () => hechos.push('mis-aulas') }, () => datos);
   try {
     for (const pieza of ['InicioBanda', 'PorAcompanar', 'InicioHoy', 'TusAulas']) assert.equal(nombres(v.tree, pieza).length, 1, pieza);
     assert.equal(descendants(v.tree, nodo => nodo.props?.id === 'semaforo').length, 1, 'el semáforo lo compone la pantalla');
@@ -408,7 +408,7 @@ test('Inicio docente armado: piezas, semáforo de la pantalla y acciones de la b
     const selector = nombres(v.tree, 'HomeRoomPicker')[0];
     assert.ok(selector, '«Crear actividad» abre el selector que confirma el aula');
     assert.equal(selector.props.title, '¿En qué aula querés crear la actividad?');
-    assert.ok(descendants(v.tree, nodo => nodo.props?.id === 'tema-anterior').length, 'el selector conserva el tema anterior');
+    assert.equal(selector.type.name, 'HomeRoomPicker', 'el selector se arma solo, sin envoltorio del tema anterior');
     selector.props.onSelect({ classroom: a });
     await v.flush();
     assert.deepEqual(abiertos.at(-1), { kind: 'create-activity', classroomId: 'a' });

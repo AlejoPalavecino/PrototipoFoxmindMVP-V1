@@ -48,7 +48,7 @@ test('Actividades abre «Crear con Foxy» directo con mode foxy y «Nueva activi
 test('el aula pasa mode foxy a Actividades', async () => {
   const { Aula } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/Aula.tsx');
   for (const [extra, esperado] of [[{ mode: 'foxy' }, 'foxy'], [{}, true]]) {
-    const view = hookView(Aula, { id: ROOM, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
+    const view = hookView(Aula, { id: ROOM, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' },
       homeTarget: { kind: 'create-activity', classroomId: ROOM, ...extra },
       api: { call: async (...args) => (args[0] === `/${ROOM}` ? room : []) } });
     try {

@@ -4,7 +4,7 @@ import type { ProgressSharingClient } from '../api/study-http.ts';
 
 export type StudySharingReminderProps = { client: ProgressSharingClient; folderId: string; onOpen: () => void };
 
-const seenKey = (folderId: string) => `foxmind:study-sharing-reminder:${folderId}`;
+const seenKey = (folderId: string) => `foxmind:fmr-estudio-s-sharing-reminder:${folderId}`;
 function seen(folderId: string) {
   try { return window.localStorage.getItem(seenKey(folderId)) === '1'; } catch { return true; }
 }
@@ -31,7 +31,7 @@ export function StudySharingReminder({ client, folderId, onOpen }: StudySharingR
   if (!visible) return null;
   const close = () => { remember(folderId); setVisible(false); };
   return (
-    <div className="study-sharing-reminder" role="note">
+    <div className="fmr-estudio-s-sharing-reminder" role="note">
       <p>Si querés, tu docente puede ver qué temas te cuestan para reforzarlos en clase. Es opcional y lo decidís vos.</p>
       <div>
         <button type="button" onClick={() => { close(); onOpen(); }}>Ver qué se comparte</button>

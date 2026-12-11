@@ -19,7 +19,7 @@ const buttons = html => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>
 
 test('Next loads folder presentation with no competing glass stylesheet', () => {
   const imports = appStylesheets();
-  assert.ok(imports.some(path => /folders[^/]*\.css$/.test(path)), 'Folder stylesheet must be part of the real app cascade');
+  assert.ok(imports.some(path => /heredado-carpetas\.css$/.test(path)), 'Folder stylesheet must be part of the real app cascade');
   assert.ok(imports.every(path => !/glass/i.test(path)), 'Glass must not override the selected folder presentation');
   for (const path of imports) assert.ok(existsSync(resolve('apps/web/pages', path)), `Unresolved stylesheet ${path}`);
 });
@@ -62,7 +62,7 @@ test('login client preserves raw credentials and fresh CSRF binding through sess
 test('Aula SSR retains exit/loading state without inventing server classroom data', () => {
   const { Aula } = component("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
   let calls = 0;
-  const html = render(Aula, { id: 'not-loaded', initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' }, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
+  const html = render(Aula, { id: 'not-loaded', initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' }, api: { call: async () => { calls++; throw new Error('SSR must not fetch'); } } });
   assert.equal(calls, 0);
   assert.match(html, /role="status"/);
   assert.match(html, /Estamos abriendo tu aula/);

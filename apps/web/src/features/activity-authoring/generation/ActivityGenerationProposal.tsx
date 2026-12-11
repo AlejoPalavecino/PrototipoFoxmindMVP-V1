@@ -54,11 +54,12 @@ export function ActivityGenerationProposal({ proposal, update, disabled, sources
       </li>)}</ul>
     </Dialogo> : null}
     {panel === 'preview' ? <Dialogo titulo="Vista estudiante de propuesta" onClose={() => setPanel(null)}>
-      <section className="p7-preview" aria-label="Vista estudiante de propuesta"><h4>{proposal.title}</h4><section><h5>Objetivo de aprendizaje</h5><p className="p7-multiline">{proposal.objective}</p></section><p className="p7-multiline">{proposal.instructions}</p>
+      <section className="fmr-h-preview" aria-label="Vista estudiante de propuesta"><h4>{proposal.title}</h4>
+      <section><h5>Objetivo de aprendizaje</h5><p className="fmr-h-multiline">{proposal.objective}</p></section><p className="fmr-h-multiline">{proposal.instructions}</p>
       <EvaluationRubric criteria={proposal.evaluationRubric}/>
-      <ol>{proposal.assignmentPrompts.map((prompt, index) => <li className="p7-multiline" key={index}>{prompt}</li>)}</ol>
+      <ol>{proposal.assignmentPrompts.map((prompt, index) => <li className="fmr-h-multiline" key={index}>{prompt}</li>)}</ol>
       {proposal.questions.map((question, index) => <article key={index}><h5>Pregunta {index + 1} · {question.points} puntos</h5>
-        <p className="p7-multiline">{question.prompt}</p><ul>{question.options.map((option, n) => <li key={n}>{option.text}</li>)}</ul></article>)}
+        <p className="fmr-h-multiline">{question.prompt}</p><ul>{question.options.map((option, n) => <li key={n}>{option.text}</li>)}</ul></article>)}
     </section></Dialogo> : null}
   </section>;
 }

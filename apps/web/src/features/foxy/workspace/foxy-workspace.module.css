@@ -254,8 +254,6 @@
 .workspace .composer { padding:10px 9px 8px 13px; margin-bottom:30px; gap:7px; border-color:#cdd4e7; }
 .workspace .composer:focus-within { border-color:#a9afd1; box-shadow:0 0 0 2px #eeeaff; }
 .workspace .composer > label { align-self:end; font-size:0; display:block; }
-:global(.fm3d-theme) .workspace .composer > label textarea { display:block; box-sizing:border-box; min-height:47px!important; height:47px!important; max-height:125px; padding:0!important; margin:0; border:0!important; border-radius:0; outline:0!important; box-shadow:none!important; background:transparent!important; font-family:inherit; font-size:13px!important; font-weight:400; line-height:1.55!important; }
-@media(max-width:440px) { :global(.fm3d-theme) .workspace .composer > label textarea { font-size:14px!important; } }
 .activeMode { grid-column:1 / -1; display:flex; align-items:center; gap:6px; justify-self:start; border-radius:999px; background:#fff0e2; color:#903700; padding:2px 3px 2px 7px; font-size:10px; font-weight:600; }
 .workspace .activeMode button { display:grid; place-items:center; min-height:22px; min-width:22px; border:0; background:transparent; color:inherit; padding:0; font-size:15px; box-shadow:none; }
 .workspace .composer .disclosure { position:absolute; top:100%; left:0; right:0; margin:0; padding-top:6px; font-size:10px; }
@@ -359,7 +357,7 @@
 
 .workspace .header { margin: 0 0 12px; }
 .workspace .header h1 { margin-top: 2px; font-size: clamp(25px, 3vw, 30px); }
-.workspace .header button:global(.p5-primary) {
+.workspace .header button:global(.fmr-h-primary) {
   min-height: 44px; padding: 9px 13px; background: #b8420a; border-color: #b8420a; color: #fff;
 }
 .workspace .location { margin-bottom: 6px; }
@@ -379,7 +377,6 @@
 .workspace .resourceCard h4 { margin: 3px 0 0; font-size: 17px; overflow-wrap: anywhere; }
 .workspace .resourceCard button { margin: 0; }
 .workspace .composer { flex: none; border-radius: 17px; padding: 10px 13px 9px; margin-inline: 20px; }
-:global(.fm3d-theme) .workspace .composer > label textarea { font-size: 16px!important; line-height: 1.6; }
 .composerTools { display: flex; min-width: 0; gap: 6px; }
 .composerTools button { display: inline-flex; align-items: center; gap: 6px; }
 .galleryHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }

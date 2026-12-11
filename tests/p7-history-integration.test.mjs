@@ -114,7 +114,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
         try {
         const sessionWatch = watchResponse(student, response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/v1/classrooms/${room.id}/activities/${activity.id}/session`, 30000);
         let continued;
-        try { await student.locator('.p7-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+        try { await student.locator('.fmr-h-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
           const response = await sessionWatch.value(); assert.equal(response.status(), 200); continued = await response.json();
         } finally { sessionWatch.dispose(); }
         assert.equal(continued.attempt.status, 'DRAFT'); assert.equal(continued.canTransfer, true);

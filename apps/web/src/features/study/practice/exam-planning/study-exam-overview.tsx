@@ -8,7 +8,7 @@ export function renderStudyExamOverview({ exam, sessions, longDate }: {
   sessions: Session[];
   longDate: (instant: string) => string;
 }) {
-  return (<div className="study-exact-plan-overview">
+  return (<div className="fmr-estudio-plan-overview">
     <div>
       <FoxmindIcon name="calendar" />
       <div>
@@ -16,7 +16,7 @@ export function renderStudyExamOverview({ exam, sessions, longDate }: {
         {exam.examAt && <p>Evaluación: {longDate(exam.examAt)}</p>}
       </div>
     </div>
-    <div className="study-exact-plan-facts">
+    <div className="fmr-estudio-plan-facts">
       <span>
         <FoxmindIcon name="calendar" />
         <b>{sessions.length}</b> sesiones

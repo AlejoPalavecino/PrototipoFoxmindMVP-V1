@@ -8,7 +8,8 @@ import type {
 } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
+import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -243,10 +244,9 @@ export function AttemptHistory({
   // intento siguen en la isla hasta su parte (7d).
   const vista = (
     <section className="fmr-act" aria-label={label} hidden={Boolean(grading || selected)}>
-      <button type="button" className="fmr-crear-volver" aria-label="Volver a actividades" onClick={onClose}>
-        <FoxmindIcon name="arrow-left" />
-        <span aria-hidden="true">Actividades</span>
-      </button>
+      <VueltasActividad><button type="button" className="fmr-crear-volver" aria-label="Volver a actividades" onClick={onClose}>
+          <FoxmindIcon name="arrow-left" /><span aria-hidden="true">Actividades</span></button>
+      </VueltasActividad>
       <header className="fmr-act-cab">
         <div>
           <div className="fmr-act-etqs">
@@ -334,7 +334,7 @@ export function AttemptHistory({
         </div>
       ) : null}
       {!teacher && data.delivered ? <p className="fmr-acts-aviso">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</p> : null}
-      {data.pendingResubmission ? <p className="fmr-acts-aviso">Reentrega pendiente: todavía no es una nueva entrega recibida.</p> : null}
+      {data.pendingResubmission ? <EstadoVista estado="reentrega">Reentrega pendiente: todavía no es una nueva entrega recibida.</EstadoVista> : null}
       {filter === 'unpublished' ? <p className="fmr-acts-aviso">Entregas con corrección todavía no publicada.</p> : null}
       {!visibleAttempts.length ? (
         <div className="fmr-act-vacio">
@@ -346,7 +346,7 @@ export function AttemptHistory({
           {!teacher ? <p>Cuando confirmes una entrega, vas a encontrar su comprobante y devolución acá.</p> : null}
         </div>
       ) : (
-        <ul className="p7-history-list fmr-act-lista">
+        <ul className="fmr-h-history-list fmr-act-lista">
           {visibleAttempts.map(fila)}
         </ul>
       )}
@@ -409,7 +409,7 @@ export function AttemptHistory({
     </li>;
   }
   // La corrección y el intento consultado se abren en el lugar de la actividad (7d), con el marco del rediseño.
-  const foco = grading || selected ? <section className="brujula-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
+  const foco = grading || selected ? <section className="fmr-h-b-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
       {grading ? null : <header className="fmr-res-barra">
         <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={onClose}><FoxmindIcon name="arrow-left" /></button>
         <div><strong>{titulo}</strong><small>{room.name}</small></div>
@@ -451,7 +451,7 @@ export function AttemptHistory({
         />
       ) : null}
       {selected?.attempt ? (
-        <section className="p7-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
+        <section className="fmr-h-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
           <button
             type="button"
             className={claseBoton({ variante: 'plano', tamano: 'ch' })}

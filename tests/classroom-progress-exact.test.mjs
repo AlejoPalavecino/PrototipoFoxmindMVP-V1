@@ -42,7 +42,7 @@ test('own empty progress preserves absent denominator and displays real unit pro
   const data = { ...student([]), scope: 'self', plan, completion: emptyCompletion, performance: { graded: 0, average: null } };
   const { view, tree } = await viewFor(data);
   try {
-    const ring = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-progress-ring'))[0];
+    const ring = descendants(tree, node => (node.props.className ?? '').split(' ').includes('fmr-h-progress-ring'))[0];
     assert.doesNotMatch(text(ring), /0%/);
     assert.match(text(ring), /—/);
     assert.match(text(tree), /Todavía no hay notas publicadas/);
@@ -114,7 +114,7 @@ test('student feedback opens the published attempt behind the displayed zero, ne
     onOpenActivity: id => calls.push(['activity', id]), onOpenResult: (...args) => calls.push(['result', ...args]),
   });
   try {
-    const feedback = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-feedback'))[0];
+    const feedback = descendants(tree, node => (node.props.className ?? '').split(' ').includes('fmr-h-feedback'))[0];
     assert.match(text(feedback), /0 \/ 10/);
     descendants(feedback, node => node.type === 'button' && text(node).includes('Ver devolución'))[0].props.onClick();
     assert.deepEqual(calls, [['result', 'Trabajo', 'published-first']]);
@@ -130,7 +130,7 @@ test('own progress names an actionable resubmission before an ordinary outstandi
     onShowActivities: () => calls.push('activities'),
   });
   try {
-    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-own-summary'))[0];
+    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('fmr-h-own-summary'))[0];
     assert.match(text(summary), /Revisá los cambios para volver a entregar «Experimento de luz»/);
     assert.doesNotMatch(text(summary), /Material de consulta|Guía de práctica/);
     descendants(summary, node => node.type === 'button' && text(node).includes('Seguir con mis actividades'))[0].props.onClick();
@@ -143,7 +143,7 @@ test('an archived classroom suggests reviewing published feedback instead of sub
   const graded = { ...activity('Experimento de luz', undefined, '0'), publishedAttemptId: 'published-first' };
   const { view, tree } = await viewFor({ ...student([pending, graded]), scope: 'self', archived: true, plan });
   try {
-    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-own-summary'))[0];
+    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('fmr-h-own-summary'))[0];
     assert.match(text(summary), /Revisá la devolución publicada de «Experimento de luz»/);
     assert.doesNotMatch(text(summary), /Guía de práctica/);
   } finally { view.close(); }

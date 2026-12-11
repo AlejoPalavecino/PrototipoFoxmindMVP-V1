@@ -1,27 +1,15 @@
-/* Ordered global product styles. Feature modules own their scoped CSS. */
-@import "../../../../../shared-ui/design-tokens.css";
-@import "./brand-tokens.css";
-@import "../../../../styles/globals.css";
-@import "./academic.css";
-@import "./folders.css";
-@import "./foxmind-3d.css";
-@import "./workspace.css";
-@import "./parity-foundation.css";
-@import "../../../features/classrooms/styles/parity-classrooms.css";
-@import "../../../features/classrooms/styles/parity-classroom-fidelity.css";
-@import "../../../features/classrooms/styles/parity-classroom-interior-exact.css";
-@import "../../../features/classrooms/styles/parity-classroom-people-wall-exact.css";
-@import "../../../features/grading/styles/parity-classroom-progress-exact.css";
-@import "./parity-ai-fidelity.css";
-@import "./parity-wizard.css";
-@import "../../../features/study/styles/parity-study-exact.css";
-/* Expedición: tokens y pantallas migradas. Van al final para no depender del orden de las hojas anteriores. */
-@import "./expedition-tokens.css";
-@import "../../../features/study/styles/expedition-desk.css";
-@import "../../../features/study/styles/expedition-practice.css";
-@import "../../../features/study/styles/expedition-collection.css";
-@import "../../../features/foxy/styles/expedition-foxy.css";
-/* Rediseño: capa nueva, acotada a .fmr. No alcanza a las pantallas que todavía no migraron. */
+/* Hojas globales del producto, en orden. Todo cuelga de la capa del rediseño; los módulos de cada función traen su CSS propio. */
+@import "../../../../../shared-ui/rediseno/base.css";
+/* Lo que todavía lleva marcas del tema anterior (ver cada archivo heredado-*). Va antes de la capa nueva, como el tema anterior. */
+@import "../../../../../shared-ui/rediseno/heredado-academico.css";
+@import "../../../../../shared-ui/rediseno/heredado-carpetas.css";
+@import "../../../../../shared-ui/rediseno/heredado-iconos.css";
+@import "../../../features/activity-authoring/styles/rediseno/heredado-rubrica.css";
+@import "../../../features/activity-authoring/styles/rediseno/heredado-aula.css";
+@import "../../../features/classrooms/styles/rediseno/heredado-aula.css";
+@import "../../../features/grading/styles/rediseno/heredado-progreso.css";
+@import "../../../../../shared-ui/rediseno/heredado-foxy.css";
+/* Rediseño: tokens, componentes y una hoja por pantalla. */
 @import "../../../../../shared-ui/rediseno/tokens.css";
 @import "../../../../../shared-ui/rediseno/componentes.css";
 @import "../../../../../shared-ui/rediseno/armazon.css";
@@ -46,4 +34,3 @@
 @import "../../../features/notifications/styles/rediseno/notificaciones.css";
 @import "../../../features/identity/styles/rediseno/perfil.css";
 @import "../../../features/foxy/styles/rediseno/foxy.css";
-@import "./brand-banners.css";

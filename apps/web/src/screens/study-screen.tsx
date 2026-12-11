@@ -7,12 +7,11 @@ import { useSaldoCompartido } from '../application/navigation/saldo-compartido.t
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
-import { Notice } from '../../../shared-ui/feedback';
+import { Notice } from '../features/study/ui/estudio-nota.tsx';
 import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
 import { useStudyFolders, StudyCollectionView, StudyWizard, alTerminarAnalisis } from '../features/study/index.ts';
 import { StudyWorkspace } from '../features/study/index.ts';
-import { studySurface as s } from '../features/study/index.ts';
 export function StudyScreen() {
   const router = useRouter();
   const [session, setSession] = useState<AccountSession>();
@@ -169,12 +168,12 @@ export function StudyScreen() {
         </ArmazonRediseno>
       </>
     );
-  // 11g: la carpeta también vive en el menú del rediseño. Lo que todavía dibuja el tema anterior (diálogos, respuestas)
-  // queda en una isla que ocupa la pantalla; sin sesión, la carga y los errores usan el mismo marco.
+  // 11g: la carpeta también vive en el menú del rediseño. Sin sesión, la carga y los errores usan el mismo marco, con las
+  // variables del rediseño que el menú no alcanza a dar.
   const carpeta = !error && session?.authenticated && collection && id && !wizard && detail?.folder.id === id;
   const contenido = (
-    <div id="foxmind-product" className="fm3d-theme fmr-estudio-isla">
-      <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : `p5-main ${s.root}`} tabIndex={-1}>
+    <div className="fmr-estudio-isla">
+      <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : 'fmr-estudio-coleccion-pantalla'} tabIndex={-1}>
         {error && (
           <Notice error>
             {error}
@@ -224,7 +223,7 @@ export function StudyScreen() {
       {session?.authenticated ? (
         <ArmazonRediseno user={session.user} actual="/carpetas-de-estudio" principalId="study-main"
           onCerrarSesion={() => void cerrarSesion()} cerrando={saliendo}>{contenido}</ArmazonRediseno>
-      ) : contenido}
+      ) : <div className="fmr">{contenido}</div>}
     </>
   );
 }

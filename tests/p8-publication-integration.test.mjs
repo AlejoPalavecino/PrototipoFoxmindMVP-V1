@@ -296,12 +296,10 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
         await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();
         const entered = activity.type === 'ASSIGNMENT' ? '8,50' : activity.type === 'QUESTIONNAIRE' ? '8,35' : '0';
         await region.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill(entered);
-        await region.getByRole('button', { name: 'Devolución', exact: true }).click();
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Private general feedback');
         const saved = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-        await region.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click(); assert.equal((await saved).status(), 200);
+        await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await saved).status(), 200);
         const expected = activity.type === 'ASSIGNMENT' ? '8.50' : activity.type === 'QUESTIONNAIRE' ? '8.35' : '0.00'; activity.expected = expected;
-        await region.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
         await region.getByText(`Nota guardada: ${expected.replace('.', ',')}`, { exact: true }).waitFor();
         assert.equal(await protectedHash(), before);
         const persisted = await ok(teacher, 'GET', path); assert.equal(persisted.grade.finalGrade, expected); assert.equal(persisted.grade.isPublished, false);
@@ -310,9 +308,8 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
         const own = await ok(student, 'GET', `/classrooms/${room.id}/attempts/${activity.attempt}/history`);
         assert.ok(!/"(?:finalGrade|overallFeedback|manualPoints|earned|correct|scoringRule)"/.test(JSON.stringify(own)));
         assert.deepEqual(await ok(student, 'GET', `/classrooms/${room.id}/attempts/${activity.attempt}/result`), { status: 'pending', attemptId: activity.attempt });
-        await region.getByRole('button', { name: 'Devolución', exact: true }).click();
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Unsaved local text must not be released');
-        assert.equal(await region.getByRole('button', { name: 'Publicar calificación', exact: true }).isDisabled(), true);
+        assert.equal(await region.getByRole('button', { name: 'Publicar devolución', exact: true }).isDisabled(), true);
         const gradingPath = `/api/v1${path}`, gradingRequests = [];
         const captureReload = request => {
           if (new URL(request.url()).pathname === gradingPath) gradingRequests.push(request.method());
@@ -327,7 +324,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           await discard.getByRole('button', { name: 'Volver a la corrección', exact: true }).click();
           await expect(discard).toHaveCount(0);
           await expect(region.getByLabel('Devolución general opcional', { exact: true })).toHaveValue('Unsaved local text must not be released');
-          await expect(region.getByRole('button', { name: 'Publicar calificación', exact: true })).toBeDisabled();
+          await expect(region.getByRole('button', { name: 'Publicar devolución', exact: true })).toBeDisabled();
           assert.deepEqual(gradingRequests, [], 'Cancelling reload preserves the local draft without GET or POST grading');
           console.log(`P8 ${activity.type} reload cancellation preserves draft without grading requests`);
           const confirmedReload = async () => {
@@ -360,10 +357,10 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
         };
         const cancelBefore = await sourceState();
         journey.setStage('teacher', activity.type, 'publication');
-        await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         await region.getByRole('button', { name: 'Cancelar publicación', exact: true }).click();
         assert.equal(await sourceState(), cancelBefore);
-        await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         let publication = teacher.waitForResponse(r => r.url().endsWith('/publish-grade') && r.request().method() === 'POST');
         await region.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
         let released = await publication;
@@ -438,7 +435,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
               : student.getByRole('region', { name: 'Actividades del aula', exact: true })
                 .getByRole('alert').filter({ hasText: /Se alcanzó el límite de intentos.*Los cambios no confirmados/s });
             await readError.waitFor(); assert.equal(await readError.isVisible(), true, 'The limited destination read must display its corresponding UI error');
-            assert.equal(await student.getByRole('region', { name: 'Resultado publicado del intento', exact: true }).locator('.p8-final-grade').isVisible(), false);
+            assert.equal(await student.getByRole('region', { name: 'Resultado publicado del intento', exact: true }).locator('.fmr-h-final-grade').isVisible(), false);
             const retry = opened.headers()['retry-after']; assert.match(retry ?? '', /^\d+$/);
             const seconds = Number(retry); assert.ok(Number.isInteger(seconds) && seconds > 0 && seconds <= 60);
             const beforeReadRecovery = notificationOpens;
@@ -461,7 +458,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           assert.ok((await runtime.db.query('SELECT read_at FROM notifications WHERE id=$1', [event.id])).rows[0].read_at instanceof Date);
         } finally { openedNotification.dispose(); resultResponse.dispose(); student.off('request', captureOpen); }
         const resultRegion = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = resultRegion.locator('.p8-final-grade');
+        const gradeDisplay = resultRegion.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

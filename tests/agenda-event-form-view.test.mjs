@@ -9,8 +9,8 @@ test('shared notices preserve accessible status and error semantics', () => {
   const { Notice } = loadTsModule('apps/shared-ui/feedback.tsx');
   const status = renderToStaticMarkup(React.createElement(Notice, null, 'Guardado'));
   const error = renderToStaticMarkup(React.createElement(Notice, { error: true }, 'No se pudo guardar'));
-  assert.match(status, /role="status"/); assert.match(status, /class="p5-notice"/);
-  assert.match(error, /role="alert"/); assert.match(error, /class="p5-notice error"/);
+  assert.match(status, /role="status"/); assert.match(status, /class="fmr-h-notice"/);
+  assert.match(error, /role="alert"/); assert.match(error, /class="fmr-h-notice error"/);
 });
 
 test('shared dialog preserves heading, close action and Escape cancellation', async () => {
@@ -19,7 +19,7 @@ test('shared dialog preserves heading, close action and Escape cancellation', as
   const view = hookView(Dialog, { title: 'Revisar', className: 'agenda-dialog', onClose: () => closed++, children: 'Contenido' });
   try {
     await view.flush();
-    assert.equal(view.tree.props.className, 'p5-dialog agenda-dialog');
+    assert.equal(view.tree.props.className, 'fmr-h-dialog agenda-dialog');
     const heading = descendants(view.tree, node => node.type === 'h2')[0];
     assert.equal(heading.props.children, 'Revisar');
     assert.ok(heading.props.id);

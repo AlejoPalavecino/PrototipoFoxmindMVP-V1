@@ -91,9 +91,7 @@ test('el fragmento viaja al informe de fuentes y la lista de citas lo muestra mi
 });
 
 test('el panel de fuentes muestra el fragmento entre comillas con la advertencia de la maqueta', () => {
-  const { renderFoxySourceReport } = loadTsModule('apps/web/src/features/foxy/context/foxy-source-report.tsx', {
-    stubs: { '../../../../../shared-ui/FoxyChatLayout': { FoxyDialog: ({ title, children }) => createElement('section', { 'aria-label': title }, children) } },
-  });
+  const { renderFoxySourceReport } = loadTsModule('apps/web/src/features/foxy/context/foxy-source-report.tsx', {});
   const citation = { id: 'c1', sourceKind: 'MATERIAL', sourceTitle: 'Apunte', documentTitle: null, page: null, availability: 'TEXT_ONLY', href: null };
   const render = citations => {
     return renderToStaticMarkup(renderFoxySourceReport({ conversationId: randomUUID(), turnId: randomUUID(), citations, status: 'ready', onClose() {} }));

@@ -48,11 +48,7 @@
   padding: 8px 14px;
   font: inherit;
 }
-.focusFooter :global(.p5-primary) { color: white; background: #a8461a; border-color: #a8461a; }
-:global(#foxmind-product.fm3d-theme) dialog.readerDialog:global(.p5-dialog)[open] {
-  width: min(970px, calc(100vw - 32px));
-  max-width: calc(100vw - 32px);
-}
+.focusFooter :global(.fmr-h-primary) { color: white; background: #a8461a; border-color: #a8461a; }
 dialog.projected[open] {
   width: min(1200px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
@@ -90,7 +86,7 @@ dialog.projected[open] {
 .cover button.secondary { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 44px; }
 .sourceList { padding-left: 1.25rem; }
 .sourceList li { margin-bottom: 8px; }
-:is(:global(.p5-dialog), .focusPage) .cover h3 {
+:is(:global(.fmr-h-dialog), .focusPage) .cover h3 {
   font-size: clamp(22px, 3vw, 32px);
   font-weight: 850;
   letter-spacing: -.025em;

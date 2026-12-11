@@ -6,7 +6,7 @@ export function SharedStudyGroupPanel({ group }: { group: SharedStudyGroup | nul
   if (!group) return null;
   const sharing = group.sharingStudents;
   return (
-    <section className="parity-progress-panel shared-study-group fmr-prog-panel fmr-prog-grupo" aria-label="Temas que le cuestan al grupo">
+    <section className="fmr-h-progress-panel shared-study-group fmr-prog-panel fmr-prog-grupo" aria-label="Temas que le cuestan al grupo">
       <header>
         <div>
           <h3>Temas que le cuestan al grupo</h3>

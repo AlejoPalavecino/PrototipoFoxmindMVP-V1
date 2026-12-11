@@ -84,7 +84,7 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       for (const tipo of ['Reunión', 'Tarea', 'Evaluación', 'Estudio', 'Recordatorio', 'Otro', 'Cierre de actividad']) assert.ok(leyenda.includes(tipo), `${rol}: ${tipo} en ${leyenda}`);
       await page.getByRole('button', { name: 'Crear evento', exact: true }).first().click();
       const nuevo = await entra('Crear evento', 'crear');
-      assert.equal(await nuevo.getByLabel('Tipo de evento', { exact: true }).inputValue(), rol === 'docente' ? 'MEETING' : 'STUDY');
+      assert.equal(await nuevo.locator('input[type="hidden"][name="category"]').inputValue(), rol === 'docente' ? 'MEETING' : 'STUDY');
       assert.equal(await nuevo.getByRole('radio', { name: 'Automático', exact: true }).isChecked(), true);
       await nuevo.getByLabel('Título', { exact: true }).fill(`Evento nuevo de ${rol}`);
       await nuevo.getByRole('button', { name: 'Crear evento', exact: true }).click();
@@ -129,7 +129,8 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       const taller = page.getByRole('dialog', { name: 'Crear evento', exact: true });
       await taller.getByLabel('Título', { exact: true }).fill(`Taller de ${rol}`);
       await taller.getByLabel('Fecha', { exact: true }).fill('2027-03-01');
-      await taller.getByLabel('Repetición', { exact: true }).selectOption('CUSTOM');
+      await taller.getByRole('combobox', { name: 'Repetición', exact: true }).click();
+      await taller.getByRole('option', { name: 'Personalizado: elegís los días', exact: true }).click();
       const dias = taller.getByRole('group', { name: 'Qué días', exact: true });
       assert.equal(await dias.getByRole('button', { name: 'Lunes', exact: true }).getAttribute('aria-pressed'), 'true');
       assert.equal(await dias.getByRole('button', { name: 'Lunes', exact: true }).isDisabled(), true);

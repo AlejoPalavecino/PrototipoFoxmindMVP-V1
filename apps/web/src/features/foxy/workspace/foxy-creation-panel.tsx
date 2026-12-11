@@ -25,16 +25,16 @@ export function FoxyCreationPanelFrame({ tag, kind, status, onClose, closeDisabl
   tag: string; kind: FoxyCreationTagKind; status: string; onClose: () => void; closeDisabled?: boolean;
   headerActions?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
-  return <div className="parity-foxy-panel">
-    <header className="parity-foxy-panelHead">
-      <span className="parity-foxy-panelTag" data-kind={kind}>{tag}</span>
-      <span className="parity-foxy-panelStatus">{status}</span>
-      <div className="parity-foxy-panelHeadActions">
+  return <div className="fmr-foxy-rec-panel fmr-foxy-rec-raiz">
+    <header className="fmr-foxy-rec-panel-cab">
+      <span className="fmr-foxy-rec-etiqueta" data-kind={kind}>{tag}</span>
+      <span className="fmr-foxy-rec-estado">{status}</span>
+      <div className="fmr-foxy-rec-cab-acciones">
         {headerActions}
-        <button type="button" className="parity-foxy-panelClose" aria-label="Cerrar panel" disabled={closeDisabled} onClick={onClose}><FoxmindIcon name="close"/></button>
+        <button type="button" className="fmr-icono" aria-label="Cerrar panel" disabled={closeDisabled} onClick={onClose}><FoxmindIcon name="close"/></button>
       </div>
     </header>
-    <div className="parity-foxy-panelBody">{children}</div>
+    <div className="fmr-foxy-rec-panel-cuerpo">{children}</div>
     {footer}
   </div>;
 }

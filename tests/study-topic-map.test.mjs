@@ -98,7 +98,7 @@ test('F2: el riel nombra el estado de cada tema y el panel ofrece el circuito de
   const tree = StudyRail({ detail: { folder, sources: [], practices, exams: [], scheduledReviewSessions: [] }, selected: [], disabled: false, sourceCount: 0,
     onTopic() {}, onAddMaterial() {}, onRecover: (step, id) => calls.push([step, id]), now });
   const text = node => [node.props.children].flat().filter(part => typeof part === 'string').join('');
-  assert.deepEqual(descendants(tree, node => node.type === 'small' && /study-rail-state/.test(node.props.className ?? '')).map(text), ['Lo tenés', 'Te está costando']);
+  assert.deepEqual(descendants(tree, node => node.type === 'small' && /fmr-estudio-s-rail-state/.test(node.props.className ?? '')).map(text), ['Lo tenés', 'Te está costando']);
   const [panel] = descendants(tree, node => node.type?.name === 'StudyStruggles');
   const expanded = panel.type(panel.props);
   assert.match(text(descendants(expanded, node => node.type === 'p')[0]), /Se repitió en 2 prácticas/);

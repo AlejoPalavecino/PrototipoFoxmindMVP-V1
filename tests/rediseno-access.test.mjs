@@ -191,7 +191,7 @@ test('estilos: la hoja de acceso sigue las reglas de la capa y el diseño anteri
   const sheets = appStylesheets().map(file => file.replaceAll('\\', '/'));
   const sheet = sheets.findIndex(file => file.endsWith('/features/identity/styles/rediseno/acceso.css'));
   assert.ok(sheet > sheets.findIndex(file => file.endsWith('/shared-ui/rediseno/componentes.css')), 'carga después de los componentes compartidos');
-  assert.ok(sheets.at(-1).endsWith('brand-banners.css'));
+  assert.ok(sheets.at(-1).includes('/rediseno/'), 'la última hoja de la cascada es del rediseño');
   const css = readFileSync(sheets[sheet], 'utf8');
   assert.match(css, /@media \(max-width: 900px\)[^{]*\{[\s\S]*\.fmr \.fmr-acceso-lado \{ display: none; \}/, 'en pantallas angostas queda sólo el formulario');
   assert.equal(sheets.some(file => file.endsWith('expedition-auth.css')), false);

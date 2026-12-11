@@ -27,7 +27,7 @@ test('D2 Mi perfil es la continuación literal de la cuenta; /settings lleva ah�
 for (const role of ['teacher', 'student']) test(`D3 ordinary ${role} classroom entry opens Plan without an academic write`, async () => {
   const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
   const calls = [], api = { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room(role) : []; } };
-  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' } });
+  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' } });
   try {
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type?.name === 'PlanRecorrido').length, 1);
@@ -44,7 +44,7 @@ test('a confirmed archived departure cannot navigate after the classroom view un
     if (path.endsWith('/leave')) return new Promise(resolve => { finish = resolve; });
     return path === `/${id}` ? { ...room('student'), archived: true } : [];
   } };
-  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
+  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' },
     onMembershipEnded: confirmed => departures.push(confirmed) });
   await view.flush();
   // «Salir del aula» está en el menú del estudiante, en la cabecera (AU-6).
@@ -65,7 +65,7 @@ for (const [name, destination, component] of [
   ['result', { kind: 'GRADE', classroomId: id, activityId: id, attemptId: id, gradeId: id }, 'Activities'],
 ]) test(`D3 explicit ${name} destination retains priority over ordinary Plan`, async () => {
   const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
-  const view = hookView(Aula, { rediseno: { isla: 'p5-app' }, api: { call: async path => path === `/${id}` ? room('student') : [] },
+  const view = hookView(Aula, { rediseno: { isla: 'fmr-h-app' }, api: { call: async path => path === `/${id}` ? room('student') : [] },
     id, initialCode: null, wallTarget: destination, onExit() {} });
   try {
     await view.flush();

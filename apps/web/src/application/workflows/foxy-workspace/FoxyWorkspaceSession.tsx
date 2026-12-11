@@ -3,7 +3,7 @@ import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/
 import type { StartFoxyVisual } from '../../../../../../src/core/domain/foxy/visual.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
@@ -15,7 +15,6 @@ import { sumarPlanAgenda } from './foxy-plan-agenda.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms';
 import type { Material } from '../../../../../../src/core/contracts/materials';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities';
-import { openDialog } from '../../../../../shared-ui/dialog-focus';
 import { useFoxyWorkspace } from './foxy-workspace';
 import { foxyHref, rutaFoxy } from '../../navigation/foxy-rutas.ts';
 import { useSaldoCompartido } from '../../navigation/saldo-compartido.ts';
@@ -42,15 +41,12 @@ type VisualDraft = Pick<StartFoxyVisual, 'kind' | 'aspectRatio' | 'prompt'> & {
 };
 
 function PendingLeaveDialog({ cancel, proceed, reason }: { cancel: () => void; proceed: () => void; reason?:'unsaved'|'pending'|'busy' }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { if (ref.current) return openDialog(ref.current); }, []);
-  return <dialog ref={ref} role="dialog" aria-modal="true" aria-labelledby="foxy-pending-leave-title" className="p5-dialog"
-    onCancel={event => { event.preventDefault(); cancel(); }}>
-    <h2 id="foxy-pending-leave-title">Antes de salir</h2>
+  return <Dialogo titulo="Antes de salir" onClose={cancel} pie={<>
+      <button type="button" className="fmr-btn" onClick={proceed}>{reason==='unsaved'?'Descartar cambios y continuar':'Cerrar vista y continuar'}</button>
+      <button type="button" className="fmr-btn fmr-btn-primario" onClick={cancel}>Seguir acá</button>
+    </>}>
     <p>{reason==='unsaved'?'Tenés cambios sin guardar. La versión guardada se conserva.':'La solicitud está pendiente y puede haberse completado. Podés consultar el resultado al volver.'}</p>
-    <button type="button" className="p5-action" onClick={proceed}>{reason==='unsaved'?'Descartar cambios y continuar':'Cerrar vista y continuar'}</button>
-    <button type="button" className="p5-action" onClick={cancel}>Seguir acá</button>
-  </dialog>;
+  </Dialogo>;
 }
 
 function DiagramSourceLinks({ classroomId, sourceIds, load }: {
@@ -73,17 +69,17 @@ function DiagramSourceLinks({ classroomId, sourceIds, load }: {
   }, [classroomId, load, open]);
   const selected = materials?.filter(material => sourceIds.includes('material:' + material.id));
   return <>
-    <button className="p5-action" type="button" onClick={() => setOpen(true)}>
+    <button className="fmr-btn fmr-btn-ch" type="button" onClick={() => setOpen(true)}>
       <FoxmindIcon name="book" />Ver fuentes
     </button>
-    {open && <FoxyDialog title="Materiales del pedido" onClose={() => setOpen(false)} focusTitle>
+    {open && <Dialogo titulo="Materiales del pedido" onClose={() => setOpen(false)}>
       {materials === undefined ? <p role="status">Consultando Biblioteca…</p> :
         materials === null ? <p role="alert">No pudimos consultar Biblioteca. Volvé a intentar.</p> :
           selected?.length ? <ul>{selected.map(material => <li key={material.id}>
             <a href={classroomHomeHref({ kind: 'material', classroomId, materialId: material.id })}
               target="_blank" rel="noopener noreferrer">{material.title}</a>
           </li>)}</ul> : <p>Los materiales del pedido ya no están disponibles.</p>}
-    </FoxyDialog>}
+    </Dialogo>}
   </>;
 }
 
@@ -337,15 +333,16 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     }); }} controller={actions.chat} state={state.chat} classrooms={state.classrooms}
       onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
-    {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <FoxyDialog title="Imágenes y esquemas" description="Contale a Foxy qué necesitás. Después podés revisar y editar." className="parity-foxy-visualDialog" footer={<>
-      <button type="button" disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
-      {(visualDraft||visualCreating||!selectedVisual)&&<button type="submit" form="foxy-visual-form" className="p5-primary" disabled={chatBusy||!!state.visual?.busy||!!state.visual?.pending||resolvingVisualSources||visualDraftLoading||!!draftPreview?.error}><FoxmindIcon name="spark"/>Preparar propuesta</button>}
+    {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <Dialogo ancho titulo="Imágenes y esquemas" sub="Contale a Foxy qué necesitás. Después podés revisar y editar." pie={<>
+      <button type="button" className="fmr-btn" disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
+      {(visualDraft||visualCreating||!selectedVisual)&&<button type="submit" form="foxy-visual-form" className="fmr-btn fmr-btn-primario" disabled={chatBusy||!!state.visual?.busy||!!state.visual?.pending||resolvingVisualSources||visualDraftLoading||!!draftPreview?.error}><FoxmindIcon name="spark"/>Preparar propuesta</button>}
     </>} onClose={() => {
       if (resolvingVisual.current||visualDraft && (submittingVisualDraft.current || runtime.getState().chat?.busy)) return;
       visualDraftRequest.current = null;
       setVisualDraft(null);
       setVisualConversation(null);
     }}>
+      <div className="fmr-foxy-rec-raiz">
       {visualDraftLoading&&<p role="status">Consultando los temas del aula…</p>}
       {draftClassroomId&&draftPreview?.error&&<p role="alert">{draftPreview.error}<button type="button" onClick={()=>setPreviewRetry(value=>value+1)}>Reintentar</button></p>}
       {visualDraft ? <FoxyVisualWorkspace kind={visualDraft.kind} prompt={visualDraft.prompt} aspectRatio={visualDraft.aspectRatio} jobs={[]} selectedId={null}
@@ -359,7 +356,8 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
         busy={activeVisual.busy || chatBusy || resolvingVisualSources || !!state.visualPublication?.busy || !!state.visualPublication?.pending || (visualChat?.context.kind === 'CLASSROOM' && !state.chat.curriculum?.canGenerate)}
         actions={{...runtime.visual,start:topicIds=>void generateVisual(topicIds)}} assetFileUrl={runtime.assetFileUrl}
         />}
-    </FoxyDialog>}
+      </div>
+    </Dialogo>}
     {inlineQuiz && quizSource && quizSource.turnId === sourceTurnId && renderFoxySourceReport({
       conversationId: quizSource.conversationId, turnId: quizSource.turnId, status: quizSource.status,
       scopeReport: state.chat.turns.find(turn => turn.id === sourceTurnId)?.classroomSources,

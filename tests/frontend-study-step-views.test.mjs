@@ -118,7 +118,7 @@ test('practice trail names each stop by how it went', () => {
   const questions = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
   const states = { a: 'correct', b: 'review', c: 'pending' };
   const html = renderToStaticMarkup(renderStudyPracticeProgress({ practice: { questions }, empty: 1, index: 2, step: q => states[q.id], guided: true, setIndex() {} }));
-  assert.match(html, /aria-label="Pregunta 1, correcta" class="is-correct answered"/);
-  assert.match(html, /aria-label="Pregunta 2, para repasar" class="is-review answered"/);
+  assert.match(html, /aria-label="Pregunta 1, correcta" class="fmr-es-correct  fmr-es-answered"/);
+  assert.match(html, /aria-label="Pregunta 2, para repasar" class="fmr-es-review  fmr-es-answered"/);
   assert.match(html, /aria-label="Pregunta 3" aria-current="step"/);
 });

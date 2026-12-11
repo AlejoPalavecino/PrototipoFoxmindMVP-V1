@@ -27,7 +27,7 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
   const selectedFeedback = Array.isArray(given)
     ? question.optionFeedback?.filter(item => given.includes(item.optionId)).map(item => item.text).join('\n\n')
     : undefined;
-  return (<section className="study-exact-practice-question">
+  return (<section className="fmr-estudio-practice-question">
     <p>
       Pregunta {index + 1} de {total}
       {question.type === 'TRUE_FALSE' && ' · Verdadero o falso'}
@@ -44,7 +44,7 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
           maxLength={20000}
           value={String(answers[question.id] ?? '')}
           onChange={(event) => change(question.id, event.target.value)} />
-      </label>) : (question.options?.map((option, optionIndex) => (<label className="study-exact-question-option" key={option.id}>
+      </label>) : (question.options?.map((option, optionIndex) => (<label className="fmr-estudio-question-option" key={option.id}>
         <input
           type={question.type === 'MULTIPLE' ? 'checkbox' : 'radio'}
           name={question.id}
@@ -52,22 +52,22 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
             ? (answers[question.id] as string[]).includes(option.id)
             : answers[question.id] === option.id}
           onChange={(event) => change(question.id, studyAnswerValue(question.type, answers[question.id], option.id, event.target.checked))} />
-        <span className="study-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
-        <span className="study-option-text">{option.text}</span>
-        {checked && question.correctOptionIds?.includes(option.id) && <strong className="study-practice-option-key">Correcta</strong>}
+        <span className="fmr-estudio-s-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
+        <span className="fmr-estudio-s-option-text">{option.text}</span>
+        {checked && question.correctOptionIds?.includes(option.id) && <strong className="fmr-estudio-s-practice-option-key">Correcta</strong>}
       </label>)))}
     </fieldset>
-    {question.type === 'TRUE_FALSE' && onJustification && <label className="study-practice-justification">
+    {question.type === 'TRUE_FALSE' && onJustification && <label className="fmr-estudio-s-practice-justification">
       Justificá tu elección
       <textarea rows={3} maxLength={5000} disabled={busy} value={justification}
         onChange={(event) => onJustification(event.target.value)} />
       <small>Foxy la revisa junto con las respuestas de desarrollo cuando finalizás.</small>
     </label>}
-    {onUnsure && <label className="study-practice-unsure">
+    {onUnsure && <label className="fmr-estudio-s-practice-unsure">
       <input type="checkbox" checked={unsure} disabled={busy} onChange={(event) => onUnsure(event.target.checked)} />
       No estoy seguro
     </label>}
-    {checked && <div className={`study-practice-inline-feedback ${isCorrect ? 'is-correct' : 'needs-review'}`} role="status">
+    {checked && <div className={`fmr-estudio-s-practice-inline-feedback ${isCorrect ? 'fmr-es-correct' : 'fmr-es-needs-review'}`} role="status">
       <FoxmindIcon name={isCorrect ? 'check' : 'chat'} />
       <div>
         <strong>{isCorrect ? 'Correcto' : 'Revisemos la respuesta'}</strong>

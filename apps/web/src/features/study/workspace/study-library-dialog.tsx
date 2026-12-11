@@ -1,4 +1,4 @@
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentList } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { StudyDetail, StudyCollection, StudyTopic } from '../model/study-contracts.ts';
@@ -29,18 +29,18 @@ export function StudyLibraryDialog({
   onClose: () => void;
 }) {
   return (
-    <FoxyDialog
-      description="Tus fuentes, siempre a mano para conversar."
-      footer={
-        <button onClick={onClose}>
+    <Dialogo
+      sub="Tus fuentes, siempre a mano para conversar."
+      pie={
+        <button className={claseBoton()} onClick={onClose}>
           <FoxmindIcon name="arrow-left" />
           Volver al chat
         </button>
       }
-      title="Biblioteca de contexto"
-      className="parity-ai-tray study-exact-library-dialog"
+      titulo="Biblioteca de contexto"
       onClose={onClose}
     >
+      <div className="fmr-estudio-pa-tray fmr-estudio-library-dialog">
       <StudyLibrary
         detail={detail}
         catalog={catalog}
@@ -51,7 +51,7 @@ export function StudyLibraryDialog({
         onStudyTopic={onStudyTopic}
         attachments={
           attachments.items.length ? (
-            <section className="study-exact-chat-attachments">
+            <section className="fmr-estudio-chat-attachments">
               <h3>Adjuntos de este chat</h3>
               <ChatAttachmentList
                 items={attachments.items}
@@ -63,6 +63,7 @@ export function StudyLibraryDialog({
           ) : undefined
         }
       />
-    </FoxyDialog>
+      </div>
+    </Dialogo>
   );
 }

@@ -84,7 +84,7 @@
   font-size: .9rem;
 }
 :global(:is(#classroom-main, .classroom-workspace)) .editor label { font-size: .875rem; }
-:global(:is(#classroom-main, .classroom-workspace)) .editor :global(.p5-form-footer) button { min-height: 44px; font-size: .875rem; }
+:global(:is(#classroom-main, .classroom-workspace)) .editor :global(.fmr-h-form-footer) button { min-height: 44px; font-size: .875rem; }
 :global(:is(#classroom-main, .classroom-workspace)) .editor :global(.activity-review-summary) p { font-size: .95rem; }
 
 @media (max-width: 620px) {
@@ -92,7 +92,7 @@
   :global(:is(#classroom-main, .classroom-workspace)) .editor :is(select, textarea, input:not([type='checkbox'], [type='radio'])) { font-size: 1rem; }
 }
 
-:global(:is(#classroom-main, .classroom-workspace)) .generation :global(.education-generation-setup .p5-form-footer) {
+:global(:is(#classroom-main, .classroom-workspace)) .generation :global(.education-generation-setup .fmr-h-form-footer) {
   position: static;
 }
 
@@ -221,53 +221,16 @@
   .topicOptions { grid-template-columns: minmax(0, 1fr); }
   .stageList button { gap: .25rem; font-size: .8rem; }
 }
-
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor > form {
-  max-width: none;
-  grid-template-columns: minmax(0, 1fr);
-  margin-block-start: .85rem;
-}
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor > form[data-authoring-step='2'] {
-  grid-template-columns: minmax(0, 1.55fr) minmax(14rem, 1fr);
-  align-items: start;
-}
 .editor > form[data-authoring-step='2'] > :global(:is(.activity-review-summary, .br-authoring-question-review)) { grid-column: 1; }
-.editor > form[data-authoring-step='2'] > :global(.p5-form-footer) { grid-column: 1 / -1; }
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor label:is(.scopeOption, .typeChoice) { display: flex; }
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor :is(.stageList, .scopeToggle, .sectionSwitch, .itemIndex) button { min-height: 44px; }
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor :is(.stageList, .scopeToggle, .sectionSwitch, .itemIndex) button:is([aria-pressed='true'],[aria-current='true']),
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor .stageList [aria-current='step'] button {
-  background: var(--activity-peach);
-  border-color: #e6bda6;
-  color: #87370c;
-}
-:global(.fm3d-theme #classroom-main) .generation :global(.education-generation-setup) { max-width: none; margin-inline: 0; }
-:global(.fm3d-theme #classroom-main) .generation :global(.education-generation-setup .p5-form-footer) {
-  align-items: center;
-  justify-content: flex-end;
-  padding: .65rem;
-}
+.editor > form[data-authoring-step='2'] > :global(.fmr-h-form-footer) { grid-column: 1 / -1; }
 @media (max-width: 750px) {
-  :global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor > form[data-authoring-step='2'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .editor > form[data-authoring-step='2'] > :global(.br-authoring-destination) { grid-column: 1; grid-row: auto; }
 }
 
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor label:is(.scopeOption, .typeChoice) {
-  flex-flow: row nowrap;
-  justify-content: flex-start;
-  text-align: left;
-}
-:global(.fm3d-theme .p5-app.classroom-interior-reference #classroom-main .classroom-workspace) .editor .stageList button {
-  width: 100%;
-  justify-content: center;
-}
-
 /* iter17 compose workspace. */
-.editor{max-width:1062px;margin:0 auto}.editor .stageList{max-width:585px;width:100%;gap:5px;padding:4px;border-radius:15px;margin-bottom:24px}.editor .stageList button{font-size:14px;border-radius:10px;font-weight:750}.editor .scopeGrid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}.editor :is(.scope,.typeCard,.contentCard,.aiBrief,.generationSummary,.proposal){border-radius:20px;padding:25px;border-color:#c4d2df}.editor .scope h3{font-size:21px}.editor .scope>p{font-size:13px;line-height:1.6}.editor .scopeToggle{background:#edf2f6;border:1px solid #c4d2df;border-radius:12px;padding:4px;gap:4px}.editor .scopeToggle button{flex:1;background:transparent;border:0;border-radius:9px;font-size:13px}.editor .scopeToggle button[aria-pressed=true]{background:#fff0e3;box-shadow:inset 0 0 0 1px #dfb995}.editor .unitList{gap:14px}.editor .scopeUnit{border-radius:13px;padding:10px 12px 12px}.editor .scopeUnit legend{font-size:14px}.editor label.scopeOption{font-size:13px;font-weight:700;min-height:44px;padding:7px 8px}.editor .scopeOption input,.editor .typeChoice input{width:17px;height:17px;min-height:0;flex:none;accent-color:#b8420a}.editor .scopeSummary{margin-top:17px;font-size:12px;padding:12px}.editor .typeCard legend{font-size:17px}.editor .typeChoice{padding:14px 12px;gap:11px;border-radius:13px;min-height:84px;margin-bottom:11px}.editor .typeChoice strong{font-size:14px}.editor .typeChoice small{font-size:11px;color:#475f73;line-height:1.5;margin-top:4px}.typeIcon{width:36px;height:40px}.editor .typeChoice:has(:checked){border-color:#c27b4d;box-shadow:inset 3px 0 #b8420a;background:#fff0e4}.editor .sectionSwitch{border-bottom:1px solid #c4d2df;margin:0 0 20px;padding-bottom:13px;gap:8px}.editor .sectionSwitch button{font-size:13px;border-radius:10px;padding:9px 15px;background:#edf3f8;border:1px solid #c4d2df}.editor .sectionSwitch button[aria-pressed=true]{background:#ffe3d1;border-color:#d7a480}.editor .contentCard>fieldset{padding:0;border:0;display:grid;gap:17px}.editor .contentCard label{font-size:13px;font-weight:800}.editor .contentCard textarea{font-size:14px;line-height:1.65}.editor .optional{padding-top:20px;margin-top:3px}.editor .itemWorkspace{grid-template-columns:230px minmax(0,1fr);gap:20px}.editor .itemIndex{gap:8px}.editor .itemIndex button{background:#edf4f9;border:1px solid #c4d2df;border-radius:12px;padding:10px;font-size:12px}.editor .itemIndex button[aria-current]{background:#fff0e4;border-color:#d6a580}.editor .rubric{padding:0;border:0}.editor :global(.br-authoring-save-status){font-size:12px;color:#53677b;margin:0 0 15px}.editor :global(.aw-title-row){margin:24px 0!important}.editor :global(.aw-title-row h2){font-size:30px!important;line-height:1.2!important}.editor :global(.p5-form-footer){padding:16px 0;margin-top:12px;border-top:1px solid #ccd6df;gap:10px}.editor :global(.p5-form-footer) button{font-size:13px;min-height:44px}
+.editor{max-width:1062px;margin:0 auto}.editor .stageList{max-width:585px;width:100%;gap:5px;padding:4px;border-radius:15px;margin-bottom:24px}.editor .stageList button{font-size:14px;border-radius:10px;font-weight:750}.editor .scopeGrid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}.editor :is(.scope,.typeCard,.contentCard,.aiBrief,.generationSummary,.proposal){border-radius:20px;padding:25px;border-color:#c4d2df}.editor .scope h3{font-size:21px}.editor .scope>p{font-size:13px;line-height:1.6}.editor .scopeToggle{background:#edf2f6;border:1px solid #c4d2df;border-radius:12px;padding:4px;gap:4px}.editor .scopeToggle button{flex:1;background:transparent;border:0;border-radius:9px;font-size:13px}.editor .scopeToggle button[aria-pressed=true]{background:#fff0e3;box-shadow:inset 0 0 0 1px #dfb995}.editor .unitList{gap:14px}.editor .scopeUnit{border-radius:13px;padding:10px 12px 12px}.editor .scopeUnit legend{font-size:14px}.editor label.scopeOption{font-size:13px;font-weight:700;min-height:44px;padding:7px 8px}.editor .scopeOption input,.editor .typeChoice input{width:17px;height:17px;min-height:0;flex:none;accent-color:#b8420a}.editor .scopeSummary{margin-top:17px;font-size:12px;padding:12px}.editor .typeCard legend{font-size:17px}.editor .typeChoice{padding:14px 12px;gap:11px;border-radius:13px;min-height:84px;margin-bottom:11px}.editor .typeChoice strong{font-size:14px}.editor .typeChoice small{font-size:11px;color:#475f73;line-height:1.5;margin-top:4px}.typeIcon{width:36px;height:40px}.editor .typeChoice:has(:checked){border-color:#c27b4d;box-shadow:inset 3px 0 #b8420a;background:#fff0e4}.editor .sectionSwitch{border-bottom:1px solid #c4d2df;margin:0 0 20px;padding-bottom:13px;gap:8px}.editor .sectionSwitch button{font-size:13px;border-radius:10px;padding:9px 15px;background:#edf3f8;border:1px solid #c4d2df}.editor .sectionSwitch button[aria-pressed=true]{background:#ffe3d1;border-color:#d7a480}.editor .contentCard>fieldset{padding:0;border:0;display:grid;gap:17px}.editor .contentCard label{font-size:13px;font-weight:800}.editor .contentCard textarea{font-size:14px;line-height:1.65}.editor .optional{padding-top:20px;margin-top:3px}.editor .itemWorkspace{grid-template-columns:230px minmax(0,1fr);gap:20px}.editor .itemIndex{gap:8px}.editor .itemIndex button{background:#edf4f9;border:1px solid #c4d2df;border-radius:12px;padding:10px;font-size:12px}.editor .itemIndex button[aria-current]{background:#fff0e4;border-color:#d6a580}.editor .rubric{padding:0;border:0}.editor :global(.br-authoring-save-status){font-size:12px;color:#53677b;margin:0 0 15px}.editor :global(.aw-title-row){margin:24px 0!important}.editor :global(.aw-title-row h2){font-size:30px!important;line-height:1.2!important}.editor :global(.fmr-h-form-footer){padding:16px 0;margin-top:12px;border-top:1px solid #ccd6df;gap:10px}.editor :global(.fmr-h-form-footer) button{font-size:13px;min-height:44px}
 @media(max-width:750px){.editor .scopeGrid,.editor .itemWorkspace{grid-template-columns:minmax(0,1fr)}.editor :is(.scope,.typeCard,.contentCard,.aiBrief,.generationSummary,.proposal){padding:20px}.editor .itemIndex{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}.editor :global(.aw-title-row h2){font-size:25px!important}}
-@media(max-width:480px){.editor .stageList button{font-size:11px;gap:5px}.editor .stageList b{width:21px;height:21px;font-size:11px}.topicOptions{grid-template-columns:minmax(0,1fr)}.editor .typeChoice{min-height:75px}.editor :global(.p5-form-footer){flex-wrap:wrap}}
+@media(max-width:480px){.editor .stageList button{font-size:11px;gap:5px}.editor .stageList b{width:21px;height:21px;font-size:11px}.topicOptions{grid-template-columns:minmax(0,1fr)}.editor .typeChoice{min-height:75px}.editor :global(.fmr-h-form-footer){flex-wrap:wrap}}
 
 /* Consigna and delivery timing share the reference's two-column editing surface. */
 .instructionsLayout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:24px;align-items:start}.instructionsLayout>fieldset{display:grid;gap:16px;min-width:0;padding:0;border:0;margin:0}.instructionsLayout>fieldset>h3{font-size:21px;margin:0 0 4px}.instructionsLayout label{display:grid;gap:7px}.editor .instructionsLayout .deadlineCard{padding:20px;background:#edf4f9;border:1px solid #c1d3e1;border-radius:16px}.editor .deadlineCard h3{font-size:17px;margin:0}.editor .deadlineCard label{font-size:12px}.editor .deadlineCard small{font-size:11px;font-weight:500}.editor .deadlineCard input[type=datetime-local]{width:100%;min-width:0;font-size:13px}.editor .sectionSwitch button{display:flex;align-items:center;gap:8px}.sectionSwitch svg{width:16px;height:16px}.editor .instructionsLayout .optional{display:grid;gap:12px}.editor .instructionsLayout .optional .p7-check{display:flex}

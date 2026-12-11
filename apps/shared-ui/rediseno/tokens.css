@@ -1,10 +1,13 @@
 /* FoxMind · rediseño. Variables y base tomadas de design/foxmind-rediseno/css/base.css (maqueta aprobada el 2026-12-07).
-   Esta capa convive con Brújula, Paridad y Expedición hasta el corte de cierre de la migración:
+   Esta capa es la única que carga el producto (el tema anterior se retiró en la terminación del rediseño):
    - sólo alcanza a lo que está dentro de un elemento con la clase .fmr;
    - todas sus variables llevan el prefijo --fmr-;
    - la base usa :where(.fmr) para pesar lo mismo que una regla de elemento y dejar que cada componente la pise.
    tests/rediseno-foundation.test.mjs comprueba las tres cosas. */
 
+@font-face { font-family: 'Nunito'; src: url('/foxmind/nunito.ttf') format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/foxmind/literata-variable.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/foxmind/literata-italic-variable.woff2') format('woff2'); font-weight: 400 600; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
 
 .fmr {

@@ -76,7 +76,10 @@
 .fmr .fmr-est-tabla { width: 100%; border-collapse: collapse; }
 .fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 10px 12px; text-align: left; vertical-align: middle; }
 .fmr .fmr-est-tabla thead th { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-est-tabla tbody tr + tr { border-top: 1px solid var(--fmr-linea); }
+/* Filas separadas por fondo alterno, como `.tabla` de la maqueta: sin rayas (terminación). */
+.fmr .fmr-est-tabla tbody tr:nth-child(odd) > * { background: var(--fmr-hundido); }
+.fmr .fmr-est-tabla tbody tr > :first-child { border-radius: var(--fmr-r-md) 0 0 var(--fmr-r-md); }
+.fmr .fmr-est-tabla tbody tr > :last-child { border-radius: 0 var(--fmr-r-md) var(--fmr-r-md) 0; }
 .fmr .fmr-est-tabla tbody th { font-weight: 400; }
 .fmr .fmr-est-tabla .fmr-est-der { text-align: right; }
 .fmr .fmr-est-persona { display: inline-flex; gap: 10px; align-items: center; }
@@ -87,7 +90,9 @@
 .fmr .fmr-est-tenue { color: var(--fmr-txt-3); }
 @media (max-width: 720px) {
   .fmr .fmr-est-tabla thead { display: none; }
-  .fmr .fmr-est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; }
+  .fmr .fmr-est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-radius: var(--fmr-r-md); }
+  .fmr .fmr-est-tabla tbody tr:nth-child(odd) { background: var(--fmr-hundido); }
+  .fmr .fmr-est-tabla tbody tr > * { background: none; }
   .fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 0 8px; }
 }
 
@@ -96,8 +101,9 @@
 .fmr .fmr-grupo-sub { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
 .fmr .fmr-grupo-lista { display: flex; flex-direction: column; margin: 0; padding: 4px 10px; list-style: none;
   border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
-.fmr .fmr-grupo-fila { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 10px 2px; }
-.fmr .fmr-grupo-fila + .fmr-grupo-fila { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-grupo-fila { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+/* Filas separadas por fondo alterno, como `.tabla` de la maqueta: sin rayas (terminación). */
+.fmr .fmr-grupo-fila:nth-child(odd) { background: var(--fmr-hundido); }
 .fmr .fmr-grupo-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--fmr-info-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-grupo-persona { display: flex; flex: 1 1 200px; flex-direction: column; gap: 2px; min-width: 0; }

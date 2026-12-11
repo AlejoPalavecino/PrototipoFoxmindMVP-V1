@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
 
 export type FoxyContextPreview = {
@@ -64,23 +64,23 @@ export function FoxyContextPicker({
     return () => abort.abort();
   }, [mode, selected, previewContext, retry]);
   return (
-    <FoxyDialog
-      title="¿Con qué contexto trabajamos?"
-      description="Combiná un aula con tus propios materiales."
+    <Dialogo
+      ancho
+      titulo="¿Con qué contexto trabajamos?"
+      sub="Combiná un aula con tus propios materiales."
       onClose={onClose}
-      className="parity-context-dialog"
-      footer={
+      pie={
         <>
-          <button type="button" disabled={busy} onClick={onClose}>
+          <button type="button" className="fmr-btn" disabled={busy} onClick={onClose}>
             Cancelar
           </button>
-          <button type="button" disabled={busy} onClick={onLibrary}>
+          <button type="button" className="fmr-btn" disabled={busy} onClick={onLibrary}>
             <FoxmindIcon name="book" />
             Abrir biblioteca
           </button>
           <button
             type="button"
-            className="p5-primary"
+            className="fmr-btn fmr-btn-primario"
             data-apply-context
             disabled={busy || (mode === 'classroom' && (!room || loading || !!error))}
             onClick={() => onApply(mode === 'general' ? 'GENERAL' : selected)}
@@ -92,7 +92,7 @@ export function FoxyContextPicker({
       }
     >
       {applyError && <p role="alert">{applyError}</p>}
-      <div className="parity-foxy-contextModes" aria-label="Tipo de contexto">
+      <div className="fmr-foxy-ctx-modos" aria-label="Tipo de contexto">
         {(
           [
             {
@@ -132,7 +132,7 @@ export function FoxyContextPicker({
         ))}
       </div>
       {mode === 'classroom' && (
-        <div className="parity-foxy-classPicks" aria-label="Elegir aula">
+        <div className="fmr-foxy-ctx-aulas" aria-label="Elegir aula">
           {classrooms
             .filter(item => !item.archived)
             .map(item => (
@@ -158,7 +158,7 @@ export function FoxyContextPicker({
         </div>
       )}
       {mode === 'general' ? (
-        <section className="parity-foxy-contextPreview general">
+        <section className="fmr-foxy-ctx-vista fmr-foxy-ctx-general">
           <FoxmindIcon name="chat-square" />
           <h3>Tu idea y tus materiales</h3>
           <p>
@@ -171,10 +171,10 @@ export function FoxyContextPicker({
           </span>
         </section>
       ) : !room ? (
-        <p className="parity-foxy-contextPrompt">Elegí un aula para consultar lo que se incluye.</p>
+        <p className="fmr-foxy-ctx-pedido">Elegí un aula para consultar lo que se incluye.</p>
       ) : (
-        <section className="parity-foxy-contextPreview">
-          <div className="parity-foxy-contextSummary">
+        <section className="fmr-foxy-ctx-vista">
+          <div className="fmr-foxy-ctx-resumen">
             <img src={learningCover(room.coverKey)} alt="" />
             <div>
               <h3>{room.name}</h3>
@@ -185,14 +185,14 @@ export function FoxyContextPicker({
           {error && (
             <p role="alert">
               {error}{' '}
-              <button type="button" onClick={() => setRetry(value => value + 1)}>
+              <button className="fmr-btn fmr-btn-ch" type="button" onClick={() => setRetry(value => value + 1)}>
                 Reintentar
               </button>
             </p>
           )}
           {preview && (
             <>
-              <div className="parity-foxy-contextCounts" aria-label="Información incluida">
+              <div className="fmr-foxy-ctx-cuentas" aria-label="Información incluida">
                 {(
                   [
                     {
@@ -232,7 +232,7 @@ export function FoxyContextPicker({
                   </button>
                 ))}
               </div>
-              <ul className="parity-foxy-contextItems">
+              <ul className="fmr-foxy-ctx-items">
                 {section === 'plan'
                   ? preview.units.map((unit, i) => (
                       <li key={unit.id ?? i}>
@@ -252,15 +252,15 @@ export function FoxyContextPicker({
               </ul>
             </>
           )}
-          <p className="parity-foxy-contextFootnote">
+          <p className="fmr-foxy-ctx-nota">
             <FoxmindIcon name="check" />
             El contenido del aula se consulta actualizado, sin volver a subirlo.
           </p>
         </section>
       )}
-      <p className="parity-foxy-contextSwitch">
+      <p className="fmr-foxy-ctx-cambio">
         Si ya conversaste, cambiar de contexto abre otro chat. El anterior queda en el historial.
       </p>
-    </FoxyDialog>
+    </Dialogo>
   );
 }

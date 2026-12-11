@@ -3,7 +3,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Cover, coverOptions } from '../../../../../shared-ui/academic-cover.tsx';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 
 type Settings = {
@@ -166,7 +166,7 @@ export function ClassroomSettings({
       <section className="fmr-ajustes-tarjeta fmr-ajustes-fila" data-archived={room.archived} aria-labelledby={`aula-estado-${id}`}>
         <div>
           <h2 id={`aula-estado-${id}`}>Estado del aula</h2>
-          {room.archived ? <p><strong>Archivada · solo consulta</strong></p> : null}
+          {room.archived ? <EstadoVista estado="archivada">Archivada · solo consulta</EstadoVista> : null}
           <p className="fmr-ajustes-tenue">
             {room.archived
               ? 'Se habilitarán las acciones habituales. Los plazos existentes se conservan.'

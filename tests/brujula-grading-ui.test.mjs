@@ -19,7 +19,7 @@ test('criteria scoring calculates exact suggestion and saves final override sepa
  assert.equal(find(v,'Nota final').props.value,'6,00'); // suggestion does not silently become final
  button(v,'Usar nota sugerida').props.onClick();await v.flush();assert.equal(find(v,'Nota final').props.value,'6,80');
  find(v,'Nota final').props.onChange({target:{value:'9,25'}});await v.flush();
- await button(v,'Guardar corrección privada').props.onClick();await v.flush();
+ await button(v,'Guardar borrador').props.onClick();await v.flush();
  const saved=calls.find(x=>x.method==='POST');assert.equal(saved.payload.overallGrade,'6.00');assert.equal(saved.payload.finalGradeOverride,'9.25');
  assert.deepEqual(saved.payload.rubricMarks,[{criterionIndex:0,score:'8'},{criterionIndex:1,score:'5'}]);
  assert.equal(calls.some(x=>x.path.endsWith('/publish-grade')),false);v.close();
@@ -45,25 +45,25 @@ test('using suggestion persists its exact override; zero remains valid',async()=
  Object.assign(data.grade,{rubricSnapshot:criteria,rubricMarks:[{criterionIndex:0,score:'0'},{criterionIndex:1,score:'0'}],calculatedGrade:'6.00',finalGrade:'9.00',finalGradeOverride:'9.00'});
  const v=hookView(GradingEditor,gradingFixtureProps('GradingEditor', {api:{call:async(p,m,b)=>{calls.push({p,m,b});return data;}},roomId:'room',attemptId:'attempt',onClose(){},onChanged:async()=>{}}));await v.flush();
  assert.equal(find(v,'Nota final').props.value,'9,00');button(v,'Usar nota sugerida').props.onClick();await v.flush();assert.equal(find(v,'Nota final').props.value,'0,00');
- button(v,'Guardar corrección privada').props.onClick();await v.flush();assert.equal(calls.find(x=>x.m==='POST').b.finalGradeOverride,'0.00');v.close();
+ button(v,'Guardar borrador').props.onClick();await v.flush();assert.equal(calls.find(x=>x.m==='POST').b.finalGradeOverride,'0.00');v.close();
 });
 test('legacy grading preserves old payload and invalid criterion disables save',async()=>{
  const {GradingEditor}=loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
  const data=structuredClone(gradingView),calls=[];
  const v=hookView(GradingEditor,gradingFixtureProps('GradingEditor', {api:{call:async(p,m,b)=>{calls.push({p,m,b});return data;}},roomId:'room',attemptId:'attempt',onClose(){},onChanged:async()=>{}}));await v.flush();
  assert.ok(find(v,'Calificación general'));assert.equal(find(v,'Nota final'),undefined);
- button(v,'Guardar corrección privada').props.onClick();await v.flush();const body=calls.find(x=>x.m==='POST').b;
+ button(v,'Guardar borrador').props.onClick();await v.flush();const body=calls.find(x=>x.m==='POST').b;
  assert.equal('rubricMarks' in body,false);assert.equal('finalGradeOverride' in body,false);v.close();
  data.activity.evaluationRubric=criteria;
  const w=hookView(GradingEditor,gradingFixtureProps('GradingEditor', {api:{call:async()=>data},roomId:'room',attemptId:'attempt',onClose(){},onChanged:async()=>{}}));await w.flush();
- descendants(w.tree,e=>e.type?.name==='BrujulaRubricScoring')[0].props.onChange(0,'11');await w.flush();assert.equal(button(w,'Guardar corrección privada').props.disabled,true);w.close();
+ descendants(w.tree,e=>e.type?.name==='BrujulaRubricScoring')[0].props.onChange(0,'11');await w.flush();assert.equal(button(w,'Guardar borrador').props.disabled,true);w.close();
 });
 test('published rubric is immutable and pending student result exposes no rubric',async()=>{
  const {GradingEditor}=loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
  const data=structuredClone(gradingView);data.canSave=false;data.archived=true;data.activity.evaluationRubric=[{name:'Current private',description:'',weight:100}];
  Object.assign(data.grade,{isPublished:true,rubricSnapshot:criteria,rubricMarks:[],finalGrade:'7'});
  const v=hookView(GradingEditor,gradingFixtureProps('GradingEditor', {api:{call:async()=>data},roomId:'room',attemptId:'attempt',onClose(){},onChanged:async()=>{}}));await v.flush();
- assert.equal(descendants(v.tree,e=>e.type?.name==='BrujulaRubricScoring').length,0);assert.equal(find(v,'Nota final'),undefined);assert.equal(button(v,'Guardar corrección privada'),undefined);v.close();
+ assert.equal(descendants(v.tree,e=>e.type?.name==='BrujulaRubricScoring').length,0);assert.equal(find(v,'Nota final'),undefined);assert.equal(button(v,'Guardar borrador'),undefined);v.close();
  const {PublishedResult}=loadTsModule('apps/web/src/features/grading/results/PublishedResult.tsx');
  const w=hookView(PublishedResult,gradingFixtureProps('PublishedResult', {api:{call:async()=>({status:'pending',attemptId:'attempt',grade:{rubricSnapshot:criteria}})},roomId:'room',attemptId:'attempt'}));await w.flush();
  const html=renderToStaticMarkup(w.tree);assert.match(html,/pendiente de publicación/);assert.doesNotMatch(html,/Contenido|Evidencias pertinentes/);w.close();
@@ -86,9 +86,9 @@ test('new assignment suggestion becomes a persisted final only through explicit 
  descendants(v.tree,e=>e.type?.name==='BrujulaRubricScoring')[0].props.onChange(1,'5');await v.flush();
  assert.equal(find(v,'Nota final').props.value,''); // no fabricated final before acceptance
  button(v,'Usar nota sugerida').props.onClick();await v.flush();assert.equal(find(v,'Nota final').props.value,'6,80');
- button(v,'Guardar corrección privada').props.onClick();await v.flush();assert.equal(data.grade.finalGradeOverride,'6.80');assert.equal(data.grade.finalGrade,'6.80');
+ button(v,'Guardar borrador').props.onClick();await v.flush();assert.equal(data.grade.finalGradeOverride,'6.80');assert.equal(data.grade.finalGrade,'6.80');
  button(v,'Recargar corrección').props.onClick();await v.flush();assert.equal(find(v,'Nota final').props.value,'6,80');
- assert.equal(button(v,'Publicar calificación').props.disabled,false);assert.equal(calls.some(x=>x.p.endsWith('/publish-grade')),false);
+ assert.equal(button(v,'Publicar devolución').props.disabled,false);assert.equal(calls.some(x=>x.p.endsWith('/publish-grade')),false);
  button(v,'Usar nota calculada').props.onClick();await v.flush();assert.equal(find(v,'Nota final').props.value,'');
- button(v,'Guardar corrección privada').props.onClick();await v.flush();assert.equal(data.grade.finalGradeOverride,null);assert.equal(data.grade.finalGrade,null);v.close();
+ button(v,'Guardar borrador').props.onClick();await v.flush();assert.equal(data.grade.finalGradeOverride,null);assert.equal(data.grade.finalGrade,null);v.close();
 });

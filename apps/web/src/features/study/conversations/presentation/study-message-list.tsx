@@ -1,6 +1,5 @@
 import { creationExcerpt, creationPresentation } from '../../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import s from '../../ui/study.module.css';
 import { Fragment, type ReactNode } from 'react';
 import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
@@ -67,15 +66,15 @@ export function StudyMessageList({
             <article
               className={
                 message.role === 'user'
-                  ? `${s.userMessage} parity-ai-userMessage`
-                  : `${s.foxyMessage} parity-ai-foxyMessage`
+                  ? `fmr-estudio-m-userMessage`
+                  : `fmr-estudio-m-foxyMessage`
               }
             >
               <ChatByline user={message.role === 'user'} identity={identity} />
               {practice && practiceCard ? practiceCard(practice) : result ? (
                 <button
                   type="button"
-                  className="study-exact-generation-result"
+                  className="fmr-estudio-generation-result"
                   onClick={() => {
                     if (result.kind === 'creation')
                       onCreation(creation);
@@ -83,24 +82,24 @@ export function StudyMessageList({
                     else onPractice(result.id);
                   }}
                 >
-                  <span className="study-exact-tool-icon sky">
+                  <span className="fmr-estudio-tool-icon fmr-es-sky">
                     <FoxmindIcon name={card.icon} />
                   </span>
                   <span>
                     <small>{card.label}</small>
                     <strong>{result.title}</strong>
-                    {description && <span className="creation-shelf-description">{description}</span>}
+                    {description && <span className="fmr-estudio-creation-shelf-description">{description}</span>}
                     <b>{card.action}</b>
                   </span>
                   <FoxmindIcon name="chevron-right" />
                 </button>
               ) : message.creationId || message.practiceId || message.examId ? (
-                <div className="study-exact-generation-notice">
+                <div className="fmr-estudio-generation-notice">
                   <p>No pudimos abrir la propuesta guardada. Volvé a consultar la carpeta.</p>
                   <button onClick={() => onReload()}>Actualizar</button>
                 </div>
               ) : (
-                <div className={`${s.prose} parity-ai-prose`}>
+                <div className="fmr-estudio-m-prose">
                   {message.role === 'user' ? (
                     (message.content ?? message.text)
                   ) : (

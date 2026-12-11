@@ -14,10 +14,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { type EditorUnit } from '../../../../../shared-ui/academic-plan';
 import { AiProgress } from '../../../../../shared-ui/AiProgress';
-
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import type { StudyCollection, StudyFolder, StudyUnit } from '../model/study-contracts.ts';
 import { validateStudyPlan } from '../model/study-transitions.ts';
+import { studyFolderCanGo, useStudyFolderSteps } from './wizard/study-folder-navigation.ts';
 import { studyUploadRequest, type StudyUploadStatus } from '../api/study-upload-client';
 import { requireStudyPlan, validateStudyUpload } from '../model/study-file-policy';
 import { studyCsrf } from '../model/study-csrf.ts';
@@ -35,7 +35,8 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
   onCreated: (folder: StudyFolder) => void;
 }) {
   const entry = !folder && fromPreview ? catalog.classrooms.find(room => room.id === initialClassroomId && !room.archived) : undefined;
-  const [step, setStep] = useState(folder?.wizardStep ?? 0), [name, setName] = useState(folder?.name ?? entry?.name ?? '');
+  const { step, alcanzado, setStep, olvidarPasos } = useStudyFolderSteps(folder?.wizardStep ?? 0);
+  const [name, setName] = useState(folder?.name ?? entry?.name ?? '');
   const [subject, setSubject] = useState(folder?.subject ?? entry?.subject ?? '');
   const [year, setYear] = useState(String(folder?.academicYear ?? entry?.academicYear ?? new Date().getFullYear()));
   // A new folder with exactly one available classroom starts linked to it; the student can still pick another origin.
@@ -294,6 +295,8 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
       setStep(next);
     }
   }
+  const puedeIr = (destino: number) => studyFolderCanGo(step, destino, { name, subject, year, units, method, linked, planId, analysisFailed,
+    importedFrom: draft.current?.planOrigin?.classroomId, analyzedFile: draft.current?.planFileId, fileReady: !!file?.ready });
   function advance() {
     if (lock.current || leave)
       return;
@@ -379,7 +382,9 @@ sidebar: renderStudyFolderSidebar({
           banner,
           name,
           subject,
-          goTo
+          goTo,
+          alcanzado,
+          puedeIr
         }),
 content: step === 0 ? (renderStudyFolderIdentity({
                 name,
@@ -424,6 +429,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                 },
                 onOrigin: origin => {
                   setError('');
+                  olvidarPasos();
                   if (origin === 'classroom') {
                     setProgramSource('classroom');
                     setMethod('classroom');
@@ -437,6 +443,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                   setDirty(true);
                 },
                 onClassroom: id => {
+                  olvidarPasos();
                   setLinked(id);
                   setMethod('classroom');
                   setDirty(true);

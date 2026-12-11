@@ -15,7 +15,7 @@ test('context choices stay local until explicitly applied and never offer archiv
     assert.equal(buttons().some(n=>n.props['data-classroom-id']==='archived'),false);
     buttons().find(n=>n.props['data-classroom-id']==='active').props.onClick(); await view.flush();
     assert.deepEqual(applied,[]);
-    const footer=view.tree.props.footer;
+    const footer=view.tree.props.pie;
     descendants(footer,n=>n.type==='button'&&n.props['data-apply-context'])[0].props.onClick();
     assert.deepEqual(applied,['active']);
   } finally {view.close();}

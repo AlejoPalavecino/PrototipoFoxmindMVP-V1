@@ -7,5 +7,5 @@ export default function Fixture() {
   const router=useRouter(),api=useMemo(()=>classroomClient('populated'),[]);
   const prepared=router.query.mode==='prepared';
   const initial=prepared?{...draft,payload:{...draft.payload,planFileId:id}}:draft;
-  return <div className={`p5-app fm3-classrooms ${surface.scope}`}><main className="p5-main"><Wizard key={String(prepared)} api={api} draft={initial} onExit={()=>void router.push('/')} onPublished={()=>{}}/></main></div>;
+  return <div className={`fmr-h-app fm3-classrooms ${surface.scope}`}><main className="fmr-h-main"><Wizard key={String(prepared)} api={api} draft={initial} onExit={()=>void router.push('/')} onPublished={()=>{}}/></main></div>;
 }

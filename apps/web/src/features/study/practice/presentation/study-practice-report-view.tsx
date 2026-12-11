@@ -16,14 +16,14 @@ export function renderStudyPracticeReport({ practice, report, answerText, busy, 
 }) {
   const { counts } = report;
   return <>
-    {report.items.length > 0 && <section className="study-practice-report" aria-label="Informe de la práctica">
+    {report.items.length > 0 && <section className="fmr-estudio-s-practice-report" aria-label="Informe de la práctica">
       <h3>Informe de la práctica</h3>
       <p>
         Lograste {counts.ACHIEVED} de {report.items.length}.
         {counts.PARTIAL > 0 && ` ${counts.PARTIAL} ${counts.PARTIAL === 1 ? 'quedó parcial' : 'quedaron parciales'}.`}
         {counts.REVIEW > 0 && ` ${counts.REVIEW} ${counts.REVIEW === 1 ? 'quedó' : 'quedaron'} para revisar.`}
       </p>
-      <ul className="study-practice-report-topics">
+      <ul className="fmr-estudio-s-practice-report-topics">
         {report.topics.map(topic => <li key={topic.topicId || 'otros'}>
           <div><strong>{topic.title}</strong><span>{practiceTopicSummary(topic)}</span></div>
           {onReviewTopic && topic.topicId && topic.partial + topic.review > 0 && <button type="button" disabled={busy}
@@ -32,7 +32,7 @@ export function renderStudyPracticeReport({ practice, report, answerText, busy, 
           </button>}
         </li>)}
       </ul>
-      {report.errors.length > 0 && <div className="study-practice-report-errors">
+      {report.errors.length > 0 && <div className="fmr-estudio-s-practice-report-errors">
         <h4>Errores por tipo</h4>
         <ul>{report.errors.map(error => <li key={error.type}><strong>{error.label}</strong>: {practiceQuestionList(error.numbers)}</li>)}</ul>
       </div>}
@@ -44,12 +44,12 @@ export function renderStudyPracticeReport({ practice, report, answerText, busy, 
       <DocumentDownloads title={`Informe: ${practice.title ?? 'Práctica personal'}`} kind="Informe de práctica"
         markdown={practiceReportMarkdown(practice, report, answerText)} />
     </section>}
-    {(onPracticeMissed || onPlanReview) && <div className="study-practice-next">
+    {(onPracticeMissed || onPlanReview) && <div className="fmr-estudio-s-practice-next">
       <h3>¿Y ahora?</h3>
       <p>{missedTopics.length ? 'Volvé sobre lo que falló mientras está fresco, o agendá un repaso antes de tu evaluación.'
         : 'Respondiste todo bien. Podés agendar un repaso antes de tu evaluación.'}</p>
       <div>
-        {onPracticeMissed && missedTopics.length > 0 && <button type="button" className="primary" disabled={busy} onClick={() => onPracticeMissed(missedTopics)}>
+        {onPracticeMissed && missedTopics.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={busy} onClick={() => onPracticeMissed(missedTopics)}>
           <FoxmindIcon name="refresh" />Practicar sólo lo que fallé
         </button>}
         {onPlanReview && <button type="button" disabled={busy} onClick={() => onPlanReview(missedTopics)}>

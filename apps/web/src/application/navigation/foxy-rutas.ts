@@ -27,3 +27,15 @@ export function foxyDestino(pathname: string, search: string): string | null {
   if (ruta?.chat) return foxyHref(ruta.chat);
   return foxyHref(foxyThreadId(search));
 }
+
+/** El origen «Foxy» de una actividad: `volver=<dirección de Foxy codificada>`, sólo en esa forma exacta. */
+export function volverFoxyConsulta(chat?: string | null): string {
+  return new URLSearchParams({ volver: foxyHref(chat) }).toString();
+}
+
+/** La dirección de Foxy a la que vuelve una consulta `volver=…`, o `null` si no es exactamente la forma canónica. */
+export function volverFoxyDe(consulta: string): string | null {
+  const valor = new URLSearchParams(consulta).get('volver');
+  const ruta = valor ? rutaFoxy(valor) : null;
+  return ruta && consulta === volverFoxyConsulta(ruta.chat) && valor === foxyHref(ruta.chat) ? valor : null;
+}

@@ -58,7 +58,7 @@ test('la pantalla de resolver se dibuja en el lugar de Actividades con su hoja d
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
   assert.match(activities, /\{session \? \(\s*<div hidden=\{!active\}>\s*<AttemptSession/);
   const sesion = readFileSync('apps/web/src/application/workflows/activity-session/AttemptSession.tsx', 'utf8');
-  assert.match(sesion, /className="brujula-activity-screen fmr-resolver"/);
+  assert.match(sesion, /className="fmr-h-b-activity-screen fmr-resolver"/);
   assert.doesNotMatch(sesion, /ActivityScreen/);
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /participation\/styles\/rediseno\/resolver\.css/);
   const css = readFileSync('apps/web/src/features/participation/styles/rediseno/resolver.css', 'utf8');
@@ -66,4 +66,20 @@ test('la pantalla de resolver se dibuja en el lugar de Actividades con su hoja d
     assert.ok(css.includes(clase), clase);
   for (const archivo of ['apps/web/src/features/participation/practical/PracticalAttempt.tsx', 'apps/web/src/features/participation/questionnaire/QuestionnaireAttempt.tsx'])
     assert.doesNotMatch(readFileSync(archivo, 'utf8'), /shared-ui\/feedback|Participation\.module\.css|className="primary"/, archivo);
+});
+
+// AT-23: plazo cerrado, aula archivada y actividad de sólo consulta, dentro de la pantalla de resolver.
+test('AT-23 · resolver dice plazo cerrado, aula archivada y sólo consulta con EstadoVista', async () => {
+  const React = (await import('react')).default;
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { AttemptSession } = loadTsModule('apps/web/src/application/workflows/activity-session/AttemptSession.tsx');
+  const inicial = cambios => ({ activity: { id: 'a', title: 'TP', type: 'ASSIGNMENT', zone: 'UTC', instructions: 'x', instructionFiles: [], materials: [], questions: [] },
+    expected: true, eligibilityReason: 'INITIAL_ENROLLMENT', archived: false, serverTime: '2026-10-18T12:00:00Z',
+    reception: { deadlineAt: null, open: true, late: false }, canStart: true, canTransfer: false, attempt: null, ...cambios });
+  const salida = cambios => renderToStaticMarkup(React.createElement(AttemptSession, { api: { call: async () => ({}), fileUrl: () => '' },
+    room: { id: 'r', units: [] }, initial: inicial(cambios), onClose() {}, onChanged: async () => {} }));
+  assert.match(salida({ reception: { deadlineAt: null, open: false, late: false } }), /data-estado="cerrado"[^>]*>(?:<svg.*?<\/svg>)?Recepción cerrada/);
+  assert.match(salida({ archived: true }), /data-estado="archivada"[^>]*>(?:<svg.*?<\/svg>)?Aula archivada: solo consulta/);
+  assert.match(salida({ expected: false }), /data-estado="consulta"[^>]*>(?:<svg.*?<\/svg>)?Solo consulta: esta actividad/);
+  assert.doesNotMatch(salida({}), /data-estado/);
 });

@@ -277,7 +277,7 @@ export function ActivityGeneration({
                 disponibles hasta que elijas reemplazarlas.
               </p>
               {view.error === 'PROVIDER_OUTCOME_UNKNOWN' ? (
-                <label className="p7-check">
+                <label className="fmr-h-check">
                   <input type="checkbox" checked={charge} onChange={e => setCharge(e.target.checked)} />
                   Entiendo que el intento anterior puede haber consumido cuota y esta generación puede generar otro
                   cargo.

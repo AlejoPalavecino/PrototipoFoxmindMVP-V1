@@ -63,8 +63,8 @@ async function homeAlertOwners(page) {
       region: element.closest('section[aria-label]')?.getAttribute('aria-label') ?? null,
       owner: routeAnnouncement ? 'framework-route-announcement'
         : element.closest('.p9-home-news') ? 'news'
-          : element.parentElement?.matches('.p5-main') ? 'classroom-lists'
-            : element.closest('.p5-gate') ? 'account-gate' : 'other',
+          : element.parentElement?.matches('.fmr-h-main') ? 'classroom-lists'
+            : element.closest('.fmr-h-gate') ? 'account-gate' : 'other',
       parentClass: element.parentElement?.className ?? '',
       visible: Boolean(element.getClientRects().length),
     };
@@ -553,7 +553,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
         await (await navigationLink(peer, 'Mis aulas')).click(); await peer.waitForURL('**/mis-aulas');
         let admittedSession = await collectionSession;
         if (admittedSession.status() === 429) {
-          const alert = peer.locator('.p5-main > [role="alert"]').filter({ hasText: 'Se alcanzó el límite de intentos.' });
+          const alert = peer.locator('.fmr-h-main > [role="alert"]').filter({ hasText: 'Se alcanzó el límite de intentos.' });
           await alert.waitFor();
           await waitReadCooldown(admittedSession, '/api/v1/auth/session');
           const retriedSession = waitRead(peer, '/api/v1/auth/session');
@@ -695,7 +695,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
           await page.waitForURL('**/mis-aulas');
           let session = await pendingSession;
           if (session.status() === 429) {
-            const alert = page.locator('.p5-main > [role="alert"]').filter({ hasText: 'Se alcanzó el límite de intentos.' });
+            const alert = page.locator('.fmr-h-main > [role="alert"]').filter({ hasText: 'Se alcanzó el límite de intentos.' });
             await alert.waitFor();
             await waitReadCooldown(session, '/api/v1/auth/session');
             const retry = waitRead(page, '/api/v1/auth/session');

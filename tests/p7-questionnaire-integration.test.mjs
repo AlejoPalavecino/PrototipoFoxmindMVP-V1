@@ -74,7 +74,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
           setPhase(`/api/v1/classrooms/${room.id}/activities/${activityId}/session`, activityError,
             page.getByRole('region', { name: 'Consulta de actividad', exact: true }));
           await article.getByRole('button', { name: `Abrir ${title}`, exact: true }).click();
-          if (resume) await page.locator('.brujula-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+          if (resume) await page.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
         };
         page.on('request', observeRequest); page.on('response', observeResponse);
         try {

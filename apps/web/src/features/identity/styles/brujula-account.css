@@ -1,5 +1,0 @@
-/* Account and inbox geometry taken from the approved Brújula HTML.
-   Existing authentication, password policy and notification contracts remain authoritative. */
-
-.fm-account-avatar { display: inline-grid; place-items: center; flex: none; overflow: hidden; }
-.fm-account-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }

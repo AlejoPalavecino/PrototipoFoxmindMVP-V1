@@ -5,7 +5,9 @@ import { FoxmindIcon } from '../FoxmindIcon';
 import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
-type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void };
+type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void;
+  /** En `false`, un clic en el fondo no la cierra: para un formulario que se puede perder a medio editar. */
+  cerrarAfuera?: boolean };
 type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos columnas, como la ventana de una herramienta. */ ancho?: boolean };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
@@ -14,14 +16,14 @@ export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-pan
 export function Dialogo({ ancho, ...props }: PropsDialogo) { return <Capa {...props} clase={ancho ? 'fmr-dialogo fmr-dialogo-ancho' : 'fmr-dialogo'} cerrar="Cerrar" />; }
 
 /** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
-function Capa({ titulo, sub, children, pie, onClose, clase, cerrar }: PropsCapa & { clase: string; cerrar: string }) {
+function Capa({ titulo, sub, children, pie, onClose, clase, cerrar, cerrarAfuera = true }: PropsCapa & { clase: string; cerrar: string }) {
   const ref = useRef<HTMLDialogElement>(null), tituloId = useId(), recibirAvisos = useAnfitrionAvisos();
   useEffect(() => openDialog(ref.current!), []);
   useEffect(() => recibirAvisos?.(ref.current!), [recibirAvisos]);
   return (
     <dialog ref={ref} className={clase} aria-labelledby={tituloId}
       onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
-      onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      onMouseDown={event => { if (cerrarAfuera && event.target === event.currentTarget) onClose(); }}>
       <div className="fmr-capa-caja">
         <header>
           <div><h2 id={tituloId}>{titulo}</h2>{sub && <p>{sub}</p>}</div>
@@ -112,9 +114,13 @@ export function teclaDesplegable(estado: EstadoDesplegable, tecla: string, etiqu
 
 export type Opcion = { value: string; label: string; sub?: string };
 
-/** Desplegable propio (no el control nativo). El foco se queda en el botón y la opción activa se anuncia con aria-activedescendant. */
-export function Desplegable({ id, label, name, options, value, onChange }: {
+/**
+ * Desplegable propio (no el control nativo). El foco se queda en el botón y la opción activa se anuncia con aria-activedescendant.
+ * `botonId` deja que un `<label htmlFor>` visible lo nombre; `invalido` y `describedBy` marcan un error del campo.
+ */
+export function Desplegable({ id, label, name, options, value, onChange, botonId, disabled, invalido, describedBy }: {
   id: string; label: string; name?: string; options: readonly Opcion[]; value: string; onChange: (value: string) => void;
+  botonId?: string; disabled?: boolean; invalido?: boolean; describedBy?: string;
 }) {
   const elegido = Math.max(0, options.findIndex(option => option.value === value));
   const [estado, setEstado] = useState<EstadoDesplegable>({ abierto: false, activo: elegido });
@@ -138,7 +144,8 @@ export function Desplegable({ id, label, name, options, value, onChange }: {
   return (
     <div className="fmr-sel" ref={raiz}>
       {name && <input type="hidden" name={name} value={options[elegido].value} />}
-      <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded={estado.abierto} aria-controls={`${id}-lista`} aria-label={label}
+      <button type="button" id={botonId} disabled={disabled} aria-invalid={invalido || undefined} aria-describedby={describedBy}
+        role="combobox" aria-haspopup="listbox" aria-expanded={estado.abierto} aria-controls={`${id}-lista`} aria-label={label}
         aria-activedescendant={estado.abierto ? `${id}-op-${estado.activo}` : undefined} onClick={() => (estado.abierto ? setEstado({ ...estado, abierto: false }) : abrir())} onKeyDown={alTeclear}
         onKeyUp={event => { if (event.key === ' ') event.preventDefault(); /* si no, al soltar Espacio el botón recibe un clic y deshace lo que hizo la tecla */ }}>
         <span>{options[elegido].label}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>

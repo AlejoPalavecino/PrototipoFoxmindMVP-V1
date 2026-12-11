@@ -6,6 +6,8 @@
  * Cada actividad (corte 7, AT-1) tiene la suya dentro de Actividades: `/aulas/<id>/actividades/<actividad>`; su forma
  * vieja es `/mis-aulas?aula=<id>&actividad=<actividad>`.
  */
+import { volverFoxyDe } from './foxy-rutas.ts';
+
 const NOMBRES = {
   plan: 'plan', wall: 'muro', library: 'biblioteca', activities: 'actividades',
   progress: 'progreso', members: 'estudiantes', history: 'historial', settings: 'ajustes',
@@ -34,8 +36,9 @@ export function rutaAula(path: string): RutaAula | null {
   const tab = match[2] === undefined ? 'plan' : pestanaDe(match[2]);
   if (!tab || (match[3] !== undefined && ((tab !== 'members' && tab !== 'activities') || !uuid.test(match[3])))) return null;
   const actividad = tab === 'activities' ? match[3] : undefined;
-  if (actividad && consulta) return null;
-  const extra = actividad ? `actividad=${actividad}` : consulta;
+  // La actividad no lleva consulta, salvo el origen «Volver a Foxy» (`volver=`), que sólo vale en esa forma exacta.
+  if (actividad && consulta && !volverFoxyDe(consulta)) return null;
+  const extra = actividad ? `actividad=${actividad}${consulta ? `&${consulta}` : ''}` : consulta;
   const ruta = { id: match[1], tab, consulta, vieja: `/mis-aulas?aula=${match[1]}${extra ? `&${extra}` : ''}` };
   if (match[3] === undefined) return ruta;
   return actividad ? { ...ruta, actividad } : { ...ruta, estudiante: match[3] };

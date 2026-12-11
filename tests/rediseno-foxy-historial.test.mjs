@@ -156,5 +156,5 @@ test('«Fuentes» del redactor abre el panel nuevo y se retiran la biblioteca y 
   assert.throws(() => readFileSync('apps/web/src/features/foxy/context/foxy-scope-dialog.tsx'));
   const css = readFileSync('apps/web/src/features/foxy/styles/rediseno/foxy.css', 'utf8');
   assert.match(css, /\.fmr \.fmr-foxy-f-fuente \{[^}]*min-height: 44px/);
-  assert.doesNotMatch(readFileSync('apps/web/src/application/shell/styles/parity-ai-fidelity.css', 'utf8'), /parity-foxy-libraryScope|parity-foxy-folderPlan/);
+  assert.doesNotMatch(readFileSync('apps/shared-ui/rediseno/heredado-foxy.css', 'utf8'), /libraryScope|folderPlan/);
 });

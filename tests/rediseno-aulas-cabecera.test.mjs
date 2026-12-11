@@ -183,5 +183,5 @@ test('los estilos de la cabecera, las pestañas y las migas anteriores salieron 
   }
   // Lo que sigue en uso dentro del aula no se retira con ellas.
   const todo = hojas.map(hoja => fs.readFileSync(hoja, 'utf8')).join('\n');
-  for (const clase of ['p5-section-head', 'cl-section', 'classroom-inline-empty']) assert.match(todo, new RegExp(`\\.${clase}(?![\\w-])`), clase);
+  for (const clase of ['fmr-h-section-head', 'classroom-inline-empty']) assert.match(todo, new RegExp(`\\.${clase}(?![\\w-])`), clase);
 });

@@ -1,7 +1,0 @@
-/* Home shell only: the application's other destinations retain their existing shell. */
-.fm3d-theme:has(.entry-home) { --fm-sidebar: 225px; --fm-canvas: #fffbf5; }
-.fm3d-theme .entry-home { --fm-font-heading: 'Segoe UI', Arial, sans-serif; --fm-ink: #111b2d; background: #fffbf5; }
-@media (min-width: 1024px) {
-  .fm3d-theme:has(.entry-home) .p5-app.entry-home { padding: 64px 20px 40px 18px; }
-  .fm3d-theme .entry-home > .p5-main { max-width: 1700px; }
-}

@@ -104,14 +104,14 @@ test('páginas, vacíos, error y contenido que ya no está (NO-1)', () => {
 
 test('la pantalla y la revisión usan sólo el rediseño, sin el tema anterior ni la capa propia', () => {
   const pantalla = fs.readFileSync('apps/web/src/screens/notifications-screen.tsx', 'utf8');
-  assert.doesNotMatch(pantalla, /foxmind-product|fm3d-theme|p5-app|Notice/);
+  assert.doesNotMatch(pantalla, /foxmind-product|fm3d-theme|fmr-h-app|Notice/);
   assert.match(pantalla, /ArmazonRediseno/);
   const revision = fs.readFileSync('apps/web/src/application/workflows/notification-review/NotificationReview.tsx', 'utf8');
-  assert.doesNotMatch(revision, /createPortal|CapaRediseno|feedback\.tsx|InvitationPreview|p5-form-footer/);
+  assert.doesNotMatch(revision, /createPortal|CapaRediseno|feedback\.tsx|InvitationPreview|fmr-h-form-footer/);
   assert.match(revision, /VistaPrevia/);
   const bandeja = fs.readFileSync('apps/web/src/features/notifications/inbox/Notifications.tsx', 'utf8');
   assert.match(bandeja, /CentroAvisos/);
-  assert.match(bandeja, /p6-notifications-toggle/, 'el acceso del menú anterior sigue mientras haya pantallas sin migrar');
+  assert.match(bandeja, /fmr-h-notifications-toggle/, 'el acceso del menú anterior sigue mientras haya pantallas sin migrar');
 });
 
 test('la hoja nueva vive en la capa .fmr y la bandeja anterior salió de la cascada', async () => {

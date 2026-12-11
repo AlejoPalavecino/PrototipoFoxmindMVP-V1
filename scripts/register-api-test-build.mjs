@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Historical snapshots used for comparison have a different build root and stay explicit.
 export function assertCurrentCompiledSource(root, file, exists = existsSync) {
   const match = /^\.build\/(?:api|p33-(?:mail|security|outbox))\/(.+)\.js$/.exec(file);
-  if (!match || !['apps/api/src/', 'src/core/domain/', 'src/core/contracts/'].some(prefix => match[1].startsWith(prefix))) return;
+  if (!match || !['apps/api/src/', 'src/core/domain/', 'src/core/render/', 'src/core/contracts/'].some(prefix => match[1].startsWith(prefix))) return;
   const source = match[1] + '.ts';
   if (!exists(resolve(root, source))) throw new Error('Missing current API source for compiled test artifact: ' + source);
 }
@@ -23,7 +23,7 @@ registerHooks({
     const path = relative(root, fileURLToPath(result.url)).replaceAll('\\', '/');
     assertCurrentCompiledSource(root, path);
     if (!result.url.endsWith('.ts')) return result;
-    if (!path.startsWith('apps/api/src/') && !path.startsWith('src/core/domain/') && !path.startsWith('src/core/contracts/')) return result;
+    if (!path.startsWith('apps/api/src/') && !path.startsWith('src/core/domain/') && !path.startsWith('src/core/render/') && !path.startsWith('src/core/contracts/')) return result;
     const compiled = resolve(root, '.build/api', path.replace(/\.ts$/, '.js'));
     if (!existsSync(compiled)) throw new Error(`Missing strict API test build: ${path}`);
     return { ...result, url: pathToFileURL(compiled).href };

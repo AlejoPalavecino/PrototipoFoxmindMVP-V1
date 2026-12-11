@@ -100,16 +100,14 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
         await openClassroom(teacher, runtime.origin, name); await selectClassroomSection(teacher, 'activities', 'Actividades');
         const grading = await openTeacherGrading(teacher, activity.title);
         await grading.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill('6');
-        await grading.getByRole('button', { name: 'Devolución', exact: true }).click();
         await grading.getByLabel('Devolución general opcional', { exact: true }).fill('Preserved overall feedback');
         const { response: observed, recovered } = await saveGradingWithReadRecovery(teacher, { roomId: room.id, roomName: name, activityTitle: activity.title, attemptId: activity.attempt },
-          () => grading.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click());
+          () => grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click());
         assert.equal(observed.status(), 200);
         if (recovered) {
-          await grading.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
           await grading.getByText('Nota guardada: 6,00', { exact: true }).waitFor();
         } else await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
-        await grading.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const beforePublish = responses.length;
         const { published, audit: auditResponse } = await observeGradePublication(teacher, `/api/v1${base}`,
           () => grading.getByRole('button', { name: 'Confirmar publicación', exact: true }).click());
@@ -211,7 +209,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
         const ownResponse = await openGradeNotification(student, activity.attempt, 'Calificación corregida');
         assert.equal((await ownResponse.json()).attempt.id, activity.attempt);
         const own = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = own.locator('.p8-final-grade');
+        const gradeDisplay = own.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${activity.expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

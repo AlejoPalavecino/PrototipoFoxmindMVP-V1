@@ -3,12 +3,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Aula } from '../apps/web/src/application/workflows/classroom-workspace/Aula.tsx';
 import { AppNavbar } from '../apps/shared-ui/AppNavbar.tsx';
-import '../apps/shared-ui/design-tokens.css';
-import '../apps/web/styles/globals.css';
-import "../apps/web/src/application/shell/styles/academic.css";
-import '../apps/web/src/application/shell/styles/folders.css';
-import '../apps/web/src/application/shell/styles/foxmind-3d.css';
-import '../apps/web/src/application/shell/styles/workspace.css';
+import '../apps/web/src/application/shell/styles/product.css';
 const roomId = 'a1111111-1111-4111-8111-111111111111';
 const secondId = 'd1111111-1111-4111-8111-111111111111';
 const postId = 'b1111111-1111-4111-8111-111111111111';
@@ -55,14 +50,14 @@ function SummaryApp() {
       const release = releaseRemoval; releaseRemoval = undefined; release();
     },
   };
-  return <div className="fm3d-theme" data-qa-fixture="true"><div className={`p5-app fm3-classrooms classroom-interior-reference ${surface.scope}`}>
+  return <div className="fm3d-theme" data-qa-fixture="true"><div className={`fmr-h-app fm3-classrooms classroom-interior-reference ${surface.scope}`}>
     <AppNavbar logoHref="/mis-aulas" displayName="Docente Fixture" links={[{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas', current: true }, { href: '/agenda', label: 'Agenda' }]} />
-    <main id="classroom-main" className="p5-main"><Aula api={api} id={roomId} initialCode={null} onExit={() => {}} rediseno={{ isla: "p5-app" }} /></main>
+    <main id="classroom-main" className="fmr-h-main"><Aula api={api} id={roomId} initialCode={null} onExit={() => {}} rediseno={{ isla: "fmr-h-app" }} /></main>
   </div></div>;
 }
 function App() {
   const [variant, setVariant] = useState(0), [target, setTarget] = useState(null), [currentRoom, setCurrentRoom] = useState(roomId);
   window.auditControl = { setRoom: id => setCurrentRoom(id), releasePending: () => state.pending.splice(0).forEach(fn => fn()), showTeacher: () => { state.role = 'teacher'; setTarget(null); setVariant(x => x + 1); }, showStudent: () => { state.role = 'student'; setTarget(null); setVariant(x => x + 1); }, showTarget: () => { setTarget({ classroomId: roomId, postId, replyId }); setVariant(x => x + 1); }, refresh: () => setVariant(x => x + 1) };
-  return <div className={`fm3d-theme ${surface.scope}`}><Aula key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} rediseno={{ isla: "p5-app" }} /></div>;
+  return <div className={`fm3d-theme ${surface.scope}`}><Aula key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} rediseno={{ isla: "fmr-h-app" }} /></div>;
 }
 createRoot(document.getElementById('root')).render(summaryScenario ? <SummaryApp /> : <App />);

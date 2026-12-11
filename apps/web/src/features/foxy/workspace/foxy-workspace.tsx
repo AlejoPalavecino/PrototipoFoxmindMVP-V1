@@ -28,7 +28,6 @@ import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
 import { teacherAttachmentPath, teacherAttachmentFilePath } from '../../../shared/chat-attachments';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
 import { FoxyFuentes } from '../context/foxy-fuentes';
 import { FoxyVentana } from '../tools/foxy-ventana';
@@ -42,7 +41,7 @@ const sugerencias = ['Ayudame a pensar una clase', 'Busquemos otra forma de expl
 
 type Controller = ReturnType<typeof createFoxyChatController>;
 type State = ReturnType<Controller['getState']>;
-type Classroom = { id: string; name: string; archived?: boolean; division?: string; coverKey?: string };
+type Classroom = { id: string; name: string; archived?: boolean; role?: string; division?: string; coverKey?: string };
 type VisualChatDraft = { context: FoxyContext; onCreated: () => void };
 export function FoxyWorkspace({
   panel,
@@ -546,7 +545,7 @@ export function FoxyWorkspace({
         setText,
         enabled,
         mode,
-        onActivityHandoff,
+        onActivityHandoff, puedeActividad: classrooms.some(room => room.role === 'teacher' && !room.archived),
         onOtraVersion: turn => void pedirOtraVersion(turn, { locked: toolsLocked, conversationId: state.current?.id, selection: state.selection, turns: state.turns,
           items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage }),
         unread: chatFollow.unread,

@@ -12,7 +12,7 @@ import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Capabilities live only in this mounted tab's memory, never URLs, cookies or shared storage. */
 export function AttemptSession({ api, room, initial, onClose, onChanged, onViewResult, active = true }: {
@@ -69,9 +69,9 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
   }
   const deadline = activityDate(data.reception.deadlineAt, activity.zone);
   const guide = <div className="fmr-res-guia">
-    <section><h3>Qué tenés que hacer</h3><p className="p7-multiline">{activity.instructions || 'Sin consigna adicional.'}</p></section>
-    {activity.objective ? <section><h3>Para qué lo hacemos</h3><p className="p7-multiline">{activity.objective}</p></section> : null}
-    {activity.teacherComment ? <section><h3>Comentario docente</h3><p className="p7-multiline">{activity.teacherComment}</p></section> : null}
+    <section><h3>Qué tenés que hacer</h3><p className="fmr-h-multiline">{activity.instructions || 'Sin consigna adicional.'}</p></section>
+    {activity.objective ? <section><h3>Para qué lo hacemos</h3><p className="fmr-h-multiline">{activity.objective}</p></section> : null}
+    {activity.teacherComment ? <section><h3>Comentario docente</h3><p className="fmr-h-multiline">{activity.teacherComment}</p></section> : null}
     <EvaluationRubric criteria={activity.evaluationRubric}/>
   </div>;
   const tools = <div className="fmr-res-herramientas">
@@ -83,7 +83,7 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
   </div>;
   const aviso = (texto: ReactNode, tipo?: 'error') => <p className="fmr-res-aviso" data-tipo={tipo} role={tipo ? 'alert' : 'status'}>{texto}</p>;
   // Resolver con el rediseño (7c), fuera de la isla del tema anterior: la pantalla deja sólo la actividad a la vista.
-  return <section className="brujula-activity-screen fmr-resolver" aria-label={activity.title ?? 'Actividad'} data-focused>
+  return <section className="fmr-h-b-activity-screen fmr-resolver" aria-label={activity.title ?? 'Actividad'} data-focused>
     <header className="fmr-res-barra">
       <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={requestClose}><FoxmindIcon name="arrow-left"/></button>
       <div><strong>{activity.title ?? 'Actividad'}</strong><small>{room.name}</small></div>
@@ -94,14 +94,15 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       <h1>{activity.title ?? 'Actividad'}</h1>
       <p><FoxmindIcon name="calendar"/>{deadline}</p>
     </div> : null}
-    <div className={attempt ? 'fmr-res-cuerpo' : 'brujula-solver-layout fmr-res-cuerpo fmr-res-con-lado'}>
-    <section className="p7-attempt fmr-res-trabajo" aria-label={activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad'}>
+    <div className={attempt ? 'fmr-res-cuerpo' : 'fmr-h-b-solver-layout fmr-res-cuerpo fmr-res-con-lado'}>
+    <section className="fmr-h-attempt fmr-res-trabajo" aria-label={activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad'}>
       {!attempt ? guide : null}
       {attempt?.status === 'SUBMITTED' && onViewResult ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => onViewResult(attempt.id)}>Consultar devolución</button> : null}
       {error ? aviso(<>{error} No se confirmaron cambios. Vuelve a consultar el estado antes de continuar.</>, 'error') : null}
       {controlWarning && attempt?.status === 'DRAFT' ? aviso('Recuperamos tus respuestas guardadas. Los cambios sin guardar de otra pestaña no se transfieren.') : null}
-      {!data.expected ? aviso('Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.') : null}
-      {data.archived ? aviso('Aula archivada: solo consulta.') : !data.reception.open ? aviso('Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.') : null}
+      {!data.expected ? <EstadoVista estado="consulta">Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.</EstadoVista> : null}
+      {data.archived ? <EstadoVista estado="archivada">Aula archivada: solo consulta.</EstadoVista> : !data.reception.open
+        ? <EstadoVista estado="cerrado">Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.</EstadoVista> : null}
       {attempt ? <><p className="fmr-solo-lector">Intento {attempt.number} · {attempt.status === 'SUBMITTED' ? 'Entregado · solo consulta' : 'Borrador · todavía sin entregar'}</p>
         {attempt.status === 'DRAFT' && !ownsEditor && data.canTransfer ? <div className="fmr-res-retomar"><p>Tu borrador guardado está listo. Para seguir trabajando, activá la edición en esta pestaña.</p>
           <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => setConfirm(true)}>Continuar en esta pestaña</button></div> : null}
@@ -121,7 +122,7 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
         accept(await api.attempt<AttemptSessionData>(`${path}/start`, {})); await onChanged();
       })}>{activity.type === 'ASSIGNMENT' ? 'Abrir instrucciones e iniciar intento' : 'Comenzar'}<FoxmindIcon name="arrow-right"/></button> : null}
       {!attempt ? activity.questions.map((question, index) => <article key={question.id ?? index} className="fmr-res-pregunta-previa">
-        <h4>Pregunta {index + 1} · {question.points} puntos</h4><p className="p7-multiline">{question.prompt}</p>
+        <h4>Pregunta {index + 1} · {question.points} puntos</h4><p className="fmr-h-multiline">{question.prompt}</p>
         <ul>{question.options.map(option => <li key={option.id ?? option.text}>{option.text}</li>)}</ul>
       </article>) : null}
       {activity.type === 'ASSIGNMENT' ? <PracticalAttempt key={`${attempt?.id}:${attempt?.epoch}`} operations={attemptOperations.practical} attachments={attemptOperations.attachments} data={data} editor={activeEditor} refresh={refresh} exitRef={exitRef} onClose={onClose} />

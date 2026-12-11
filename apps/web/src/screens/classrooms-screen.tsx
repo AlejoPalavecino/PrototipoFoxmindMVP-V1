@@ -6,7 +6,9 @@ import { ClassroomsApp, type CollectionDeparture } from '../application/workflow
 import { Notice } from '../../../shared-ui/feedback';
 import { createAccountClient, type AccountUser } from '../features/identity/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
-import { authHref, safeDestination, classroomHomeDestination } from '../application/navigation/destinations';
+import { authHref, safeDestination, classroomHomeDestination, origenFoxy } from '../application/navigation/destinations';
+import { rutaFoxy, volverFoxyConsulta } from '../application/navigation/foxy-rutas.ts';
+import { VolverFoxyContext } from '../application/navigation/volver-foxy.tsx';
 import { aulaHref, rutaAula } from '../application/navigation/aula-rutas.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
@@ -40,6 +42,13 @@ export function ClassroomsScreen() {
   }, []);
   const api = useMemo(() => createWebClassroomClient(fetch, requireAccount), [requireAccount]);
   const agendaApi = useMemo(() => createWebAgendaClient(fetch, requireAccount), [requireAccount]);
+  // «Volver a Foxy»: el origen llega en la dirección y se recuerda mientras la actividad siga abierta en esta aula.
+  const origenUrl = origenFoxy(destination);
+  const origenRecordado = useRef<{ aula: string; foxy: string } | null>(null);
+  const aulaActual = ruta?.id ?? new URLSearchParams(vieja.split('?')[1]).get('aula');
+  if (origenUrl && aulaActual) origenRecordado.current = { aula: aulaActual, foxy: origenUrl };
+  else if (origenRecordado.current?.aula !== aulaActual) origenRecordado.current = null;
+  const volverFoxy = origenRecordado.current?.foxy ?? null;
   const homeTarget = useMemo(() => classroomHomeDestination(vieja), [vieja]);
   // Las actividades que se abren adentro del aula ya están autorizadas: su dirección no se vuelve a comprobar (7b).
   const adentro = useRef(new Set<string>());
@@ -76,7 +85,9 @@ export function ClassroomsScreen() {
   const cambiarActividad = (actividad: string | null) => {
     if (!ruta || ruta.tab !== 'activities') return;
     for (const id of [ruta.actividad, actividad]) if (id) adentro.current.add(id);
-    const href = aulaHref(ruta.id, 'activities', '', actividad ?? undefined);
+    if (!actividad) origenRecordado.current = null;
+    const origen = actividad && volverFoxy ? volverFoxyConsulta(rutaFoxy(volverFoxy)?.chat) : '';
+    const href = aulaHref(ruta.id, 'activities', origen, actividad ?? undefined);
     if (href !== router.asPath) void router.push(href, undefined, { shallow: true, scroll: false });
   };
   const load = useCallback(async () => {
@@ -122,10 +133,10 @@ export function ClassroomsScreen() {
   return <>
     <Head><title>Mis aulas · FoxMind</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
     {user ? <>
-      {error ? <div className="p5-app p5-gate"><Notice error>{error}</Notice></div> : null}
-      {target.requested && !target.target ? <div className="p5-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
+      {error ? <div className="fmr-h-app fmr-h-gate"><Notice error>{error}</Notice></div> : null}
+      {target.requested && !target.target ? <div className="fmr-h-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
-      <ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
+      <VolverFoxyContext.Provider value={volverFoxy}><ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
         requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
         requestedSection={ruta?.tab} historySection={vuelta} onSectionChange={cambiarPestana}
@@ -148,8 +159,8 @@ export function ClassroomsScreen() {
           void router.push(presentation === 'home' ? '/inicio' : presentation === 'agenda' ? '/agenda' : '/mis-aulas')
             .then(navigated => { if (!navigated && departureNotice === pending) departureNotice = undefined; })
             .catch(() => { if (departureNotice === pending) departureNotice = undefined; });
-        }} />}
-    </> : <div className="p5-app"><main className="p5-main">
+        }} /></VolverFoxyContext.Provider>}
+    </> : <div className="fmr-h-app"><main className="fmr-h-main">
       {error ? <Notice error>{error} <button onClick={() => void load()}>Volver a intentar</button></Notice> : <Notice>Comprobando tu sesión…</Notice>}
       <Link href={authHref('sign-in', destination)}>Iniciar sesión</Link>
     </main></div>}

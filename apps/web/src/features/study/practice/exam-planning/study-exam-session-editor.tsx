@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { StudyExam } from '../../model/study-contracts.ts';
 
-import { Dialog } from '../../../../../../shared-ui/feedback';
+import { Dialogo, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 type Session = StudyExam['sessions'][number];
 import { studyInstant } from '../../model/study-time';
 import { studyReviewActivityLimit } from '../../../../../../../src/core/domain/study/review.ts';
@@ -16,9 +16,8 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
   setDirty: (value: boolean) => void;
   setError: (value: string) => void;
 }) {
-  return (<Dialog title="Acomodá esta sesión" className="study-exact-session-dialog" onClose={() => setEditing(undefined)}>
-    <p className="study-exact-subtitle">Busquemos un momento que te sirva.</p>
-    <form onSubmit={(event) => {
+  return (<Dialogo cerrarAfuera={false} titulo="Acomodá esta sesión" sub="Busquemos un momento que te sirva." onClose={() => setEditing(undefined)}>
+    <form className="fmr-estudio-form" onSubmit={(event) => {
       event.preventDefault();
       if (!editing.title.trim())
         return;
@@ -27,9 +26,10 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
       setEditing(undefined);
 
     }}>
-      <label>
+      <label className="fmr-estudio-campo">
         Actividad
         <input
+          className="fmr-entrada"
           required
           maxLength={120}
           value={editing.title}
@@ -39,15 +39,16 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
 
           })} />
       </label>
-      <label>
+      <label className="fmr-estudio-campo">
         Qué vas a practicar
-        <textarea rows={3} maxLength={studyReviewActivityLimit} value={editing.activity ?? suggestedActivity ?? ''}
+        <textarea className="fmr-entrada" rows={3} maxLength={studyReviewActivityLimit} value={editing.activity ?? suggestedActivity ?? ''}
           onChange={(event) => setEditing({ ...editing, activity: event.target.value })} />
       </label>
-      <div className="study-exact-form-pair">
-        <label>
+      <div className="fmr-estudio-par">
+        <label className="fmr-estudio-campo">
           Fecha
           <input
+            className="fmr-entrada"
             type="date"
             required
             value={local(editing.startAt).slice(0, 10)}
@@ -69,9 +70,10 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
 
             }} />
         </label>
-        <label>
+        <label className="fmr-estudio-campo">
           Empieza a las
           <input
+            className="fmr-entrada"
             type="time"
             required
             value={local(editing.startAt).slice(11)}
@@ -94,9 +96,9 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
             }} />
         </label>
       </div>
-      <label>
+      <label className="fmr-estudio-campo">
         Aviso dentro de FoxMind
-        <select value={editing.reminderMinutes ?? ''} onChange={(event) => setEditing({
+        <select className="fmr-entrada" value={editing.reminderMinutes ?? ''} onChange={(event) => setEditing({
           ...editing,
           reminderMinutes: event.target.value === '' ? null : Number(event.target.value),
         })}>
@@ -107,16 +109,16 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
           <option value="1440">1 día antes</option>
         </select>
       </label>
-      <p className="study-exact-context-switch-note">
+      <p className="fmr-estudio-nota-pie">
         Duración: {editing.minutes} minutos. Los cambios todavía no se guardan en el plan.
       </p>
-      <footer className="study-exact-dialog-footer">
-        <button type="button" onClick={() => setEditing(undefined)}>
+      <footer className="fmr-estudio-pie">
+        <button type="button" className={claseBoton()} onClick={() => setEditing(undefined)}>
           Volver al plan
         </button>
-        <button className="primary">Aplicar al plan</button>
+        <button className={claseBoton({ variante: 'primario' })}>Aplicar al plan</button>
       </footer>
     </form>
-  </Dialog>);
+  </Dialogo>);
 
 }

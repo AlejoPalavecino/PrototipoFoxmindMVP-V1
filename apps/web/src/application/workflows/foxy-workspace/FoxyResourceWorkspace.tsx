@@ -48,7 +48,7 @@ type Props = {
   actions: Actions;
   publicationFileUrl: (id: string, mode: 'preview' | 'download') => string;
 };
-const button = 'p5-action';
+const button = 'fmr-btn';
 export function FoxyResourceWorkspace(props: Props) {
   const { resource, preparation, history, confirmation, classrooms, ui, actions } = props;
   const ref = useRef<HTMLDialogElement>(null);
@@ -179,7 +179,7 @@ export function FoxyResourceWorkspace(props: Props) {
   const middle = (
     <>
       {ui.leave ? (
-        <section aria-labelledby="foxy-leave-title" className="p5-notice">
+        <section aria-labelledby="foxy-leave-title" className="fmr-foxy-rec-aviso">
           <h3 id="foxy-leave-title">Antes de salir</h3>
           <p>
             {ui.leave.reason === 'unsaved'
@@ -205,15 +205,15 @@ export function FoxyResourceWorkspace(props: Props) {
         <p role="alert">{resource.error ?? 'El recurso no está disponible.'}</p>
       ) : null}
       {resource.resource && draft && (
-        <div className={`brujula-dialog-body ${styles.resourceViewer}`}>
+        <div className={`fmr-foxy-rec ${styles.resourceViewer}`}>
           <section
             aria-label="Lectura del recurso"
-            className={inline ? undefined : 'parity-foxy-reader'}
+            className={inline ? undefined : 'fmr-foxy-rec-lectura'}
             hidden={showEditor || sharingOpen || discardEdit}
           >
             {!inline && (
-              <div className="parity-foxy-readerTitle">
-                <span className="parity-foxy-toolIcon sky">
+              <div className="fmr-foxy-rec-titulo-lectura">
+                <span className="fmr-foxy-rec-icono">
                   <FoxmindIcon name="book" />
                 </span>
                 <div>
@@ -230,7 +230,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 </div>
               </div>
             )}
-            <div className={inline ? undefined : 'parity-foxy-readingBody'}>
+            <div className={inline ? undefined : 'fmr-foxy-rec-cuerpo'}>
               {quiz ? (
                 <>
                   <FoxyQuizReview
@@ -253,12 +253,12 @@ export function FoxyResourceWorkspace(props: Props) {
                   />
                   {resource.error && <p role="alert">{resource.error}</p>}
                   {resource.conflict && (
-                    <button type="button" onClick={() => actions.resource.resolveConflict('use-server')}>
+                    <button className="fmr-btn" type="button" onClick={() => actions.resource.resolveConflict('use-server')}>
                       Cargar versión guardada
                     </button>
                   )}
                   {resource.errorCode === 'CONFLICT' && !resource.conflict && (
-                    <button type="button" onClick={() => void actions.resource.refreshConflict()}>
+                    <button className="fmr-btn" type="button" onClick={() => void actions.resource.refreshConflict()}>
                       Consultar versión guardada
                     </button>
                   )}
@@ -278,17 +278,17 @@ export function FoxyResourceWorkspace(props: Props) {
             </div>
             {hasPublishedVersions && <SharedRoomsNote rooms={sharedRoomIds} canUpdate={!!props.handoffRuntime?.multiShare && !quiz}
               disabled={mutationLocked || resource.dirty} onUpdate={() => { setUpdateRooms(sharedRoomIds); setEditingOpen(false); setSharingOpen(true); }} />}
-            <p className="parity-foxy-readingNote">Revisá los conceptos y fuentes antes de usarlo.</p>
+            <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
           </section>
           {discardEdit && (
             <section>
               <p>Podés volver al editor y seguir con tu idea.</p>
             </section>
           )}
-          <section className="parity-foxy-editor" hidden={!showEditor || discardEdit}>
+          <section className="fmr-foxy-rec-editor" hidden={!showEditor || discardEdit}>
             <section
               id={`${controlsId}-edit`}
-              className={styles.resourceFields}
+              className={`${styles.resourceFields} fmr-foxy-campos`}
               aria-label="Editar material"
               hidden={!showEditor}
             >
@@ -302,7 +302,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 onChange={e => actions.resource.updateDraft({ ...draft, title: e.currentTarget.value })}
               />
               {invalidTitle && <small id="foxy-title-help">Escribí un título válido de hasta 200 caracteres.</small>}
-              <strong>Contenido</strong>
+              <strong className="fmr-foxy-campos-tit">Contenido</strong>
               {showEditor &&
                 (purpose === 'RUBRIC' ? (
                   <TeacherRubricEditor
@@ -349,7 +349,7 @@ export function FoxyResourceWorkspace(props: Props) {
               )}
             </section>
           </section>
-          <section className="parity-foxy-sharing" hidden={!sharingOpen || showEditor || discardEdit}>
+          <section className="fmr-foxy-rec-compartir" hidden={!sharingOpen || showEditor || discardEdit}>
             {sharingOpen && handoffOpen && props.handoffRuntime && props.handoffState && (
               <FoxyActivityHandoffPanel
                 key={resource.resource.id}
@@ -368,11 +368,11 @@ export function FoxyResourceWorkspace(props: Props) {
             )}
             <section
               id={`${controlsId}-share`}
-              className={styles.resourceFields}
+              className={`${styles.resourceFields} fmr-foxy-campos`}
               aria-labelledby="foxy-publish-title"
               hidden={!sharingOpen || handoffOpen}
             >
-              <h3 id="foxy-publish-title" className="parity-ai-srOnly">Preparar para Biblioteca</h3>
+              <h3 id="foxy-publish-title" className="fmr-solo-lector">Preparar para Biblioteca</h3>
               <p>La preparación es privada y todavía no es visible para estudiantes.</p>
               {props.handoffRuntime?.multiShare && resource.resource && !quiz && <ResourceMultiShare updateRooms={updateRooms}
                 classrooms={classrooms} locked={mutationLocked} onShared={() => void actions.history.refreshList()}
@@ -432,7 +432,7 @@ export function FoxyResourceWorkspace(props: Props) {
               ) : (
                 <button
                   type="button"
-                  className="p5-primary"
+                  className="fmr-btn fmr-btn-primario"
                   disabled={!preparation.canPrepare || mutationLocked}
                   onClick={() => void actions.preparation.prepare()}
                 >
@@ -582,7 +582,7 @@ export function FoxyResourceWorkspace(props: Props) {
                           ) : (
                             <button
                               type="button"
-                              className="p5-primary"
+                              className="fmr-btn fmr-btn-primario"
                               disabled={!confirmation.canConfirm || managementLocked}
                               onClick={() => void actions.confirmation.confirm()}
                             >
@@ -602,15 +602,15 @@ export function FoxyResourceWorkspace(props: Props) {
     </>
   );
   const footerEl = resource.resource && draft && (
-    <footer className={inline ? 'parity-foxy-panelFooter' : 'parity-foxy-dialogFooter'}>
+    <footer className={inline ? 'fmr-foxy-rec-pie' : 'fmr-foxy-rec-pie'}>
       {discardEdit ? (
         <>
-          <button type="button" onClick={() => setDiscardEdit(false)}>
+          <button className="fmr-btn" type="button" onClick={() => setDiscardEdit(false)}>
             Seguir editando
           </button>
           <button
             type="button"
-            className="parity-foxy-danger"
+            className="fmr-btn fmr-foxy-peligro"
             onClick={() => {
               actions.resource.updateDraft({ title: resource.resource!.title, markdown: resource.resource!.markdown });
               setDiscardEdit(false);
@@ -622,17 +622,17 @@ export function FoxyResourceWorkspace(props: Props) {
         </>
       ) : showEditor ? (
         <>
-          <button type="button" disabled={mutationLocked || resource.busy} onClick={cancelEdit}>
+          <button className="fmr-btn" type="button" disabled={mutationLocked || resource.busy} onClick={cancelEdit}>
             Cancelar
           </button>
           {resource.pending ? (
-            <button type="button" disabled={mutationLocked} onClick={() => void actions.resource.retry()}>
+            <button className="fmr-btn" type="button" disabled={mutationLocked} onClick={() => void actions.resource.retry()}>
               Reintentar guardado
             </button>
           ) : (
             <button
               type="button"
-              className="p5-primary"
+              className="fmr-btn fmr-btn-primario"
               disabled={!resource.dirty || resource.busy || mutationLocked || invalidTitle || invalidText}
               onClick={() => {
                 void Promise.resolve(actions.resource.save()).then(result => {
@@ -645,21 +645,21 @@ export function FoxyResourceWorkspace(props: Props) {
           )}
         </>
       ) : sharingOpen ? (
-        <button type="button" onClick={() => { setSharingOpen(false); setUpdateRooms(null); }}>
+        <button className="fmr-btn" type="button" onClick={() => { setSharingOpen(false); setUpdateRooms(null); }}>
           <FoxmindIcon name="arrow-left" />
           Volver a la creación
         </button>
       ) : (
         <>
           {!inline && (
-            <button type="button" onClick={() => actions.resource.close()}>
+            <button className="fmr-btn" type="button" onClick={() => actions.resource.close()}>
               Cerrar
             </button>
           )}
           {!quiz && (
             <>
               {!inline && (
-                <button
+                <button className="fmr-btn"
                   type="button"
                   onClick={() => {
                     setEditingOpen(true);
@@ -682,7 +682,7 @@ export function FoxyResourceWorkspace(props: Props) {
           {props.handoffRuntime && props.handoffState && (
             <button
               type="button"
-              className={inline && quiz ? 'p5-primary' : undefined}
+              className={inline && quiz ? 'fmr-btn fmr-btn-primario' : undefined}
               disabled={quiz ? resource.dirty || resource.busy || !!resource.pending : undefined}
               onClick={() => {
                 props.handoffRuntime!.activityHandoff.reset();
@@ -698,7 +698,7 @@ export function FoxyResourceWorkspace(props: Props) {
           {!quiz && (
             <button
               type="button"
-              className="p5-primary"
+              className="fmr-btn fmr-btn-primario"
               onClick={() => {
                 setHandoffOpen(false);
                 setSharingOpen(true);
@@ -742,7 +742,7 @@ export function FoxyResourceWorkspace(props: Props) {
           props.onOpenQuizSources && (
             <button
               type="button"
-              className="parity-foxy-panelSource"
+              className="fmr-btn fmr-btn-ch"
               aria-haspopup="dialog"
               onClick={props.onOpenQuizSources}
             >
@@ -753,11 +753,11 @@ export function FoxyResourceWorkspace(props: Props) {
         }
         footer={footerEl || undefined}
       >
-        <h2 id="foxy-resource-title" ref={panelHeading} tabIndex={-1} className="parity-foxy-panelTitle">
+        <h2 id="foxy-resource-title" ref={panelHeading} tabIndex={-1} className="fmr-foxy-rec-titulo">
           {heading}
         </h2>
         {resource.resource && draft && !quiz && !sharingOpen && !discardEdit && (
-          <div role="group" aria-label="Modo de la creación" className="parity-foxy-panelModes">
+          <div role="group" aria-label="Modo de la creación" className="fmr-foxy-rec-modos">
             <button
               type="button"
               aria-pressed={!showEditor}
@@ -791,13 +791,13 @@ export function FoxyResourceWorkspace(props: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="foxy-resource-title"
-      className={`p5-dialog parity-foxy-dialog parity-foxy-readingDialog foxy-document-reader ${styles.editor ?? ''}`}
+      className={`fmr-dialogo fmr-dialogo-ancho fmr-foxy-rec-dialogo fmr-foxy-rec-raiz ${styles.editor ?? ''}`}
       onCancel={event => {
         event.preventDefault();
         actions.resource.close();
       }}
     >
-      <header>
+      <div className="fmr-capa-caja"><header>
         <div>
           <h2 id="foxy-resource-title">
             {discardEdit
@@ -820,12 +820,12 @@ export function FoxyResourceWorkspace(props: Props) {
                   : (props.creationLabel ?? 'Propuesta para revisar')}
           </p>
         </div>
-        <button type="button" className="p5-close" aria-label="Cerrar diálogo" onClick={() => actions.resource.close()}>
+        <button type="button" className="fmr-icono" aria-label="Cerrar diálogo" onClick={() => actions.resource.close()}>
           <FoxmindIcon name="close" />
         </button>
       </header>
-      {middle}
-      {footerEl}
+      <div className="fmr-capa-cuerpo">{middle}</div>
+      {footerEl}</div>
     </dialog>
   );
 }

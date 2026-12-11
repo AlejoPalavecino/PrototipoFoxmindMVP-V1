@@ -274,3 +274,20 @@ El 2026-12-11 el usuario pidió terminar el rediseño («Terminá todo lo que ha
 - AU-11, AT-4, AT-19 y AT-21 quedan fuera.
 
 Autorizó commit, push de rama y pull request por parte y, al final, integrar la pila en main, resolver el conflicto de docs/engineering/study/README.md, correr las suites, hacer push a main y cerrar los pull requests de la pila. El tablero es odd/tasks/rediseno-terminacion.md y el registro, docs/work-log/2026-12-11-root-rediseno-terminacion.md. No concede despliegue.
+
+Ese mismo día, el 2026-12-11, completó la terminación del rediseño:
+
+- «Retirar» en Biblioteca con «Deshacer», que manda el borrado al cerrarse el aviso, sin tocar la API;
+- «Volver a Foxy» va en la URL;
+- AT-23 usa «Sin entrega» y no crea un dato de ausencia;
+- las tarjetas de Foxy usan los generadores existentes y `activity-draft`;
+- DO-3 lleva la hoja FoxMind a src/core con una versión de render nueva, sin regenerar los PDF ya publicados; esta decisión reemplaza la del 2026-12-10.
+
+El 2026-12-11, para DO-3, el usuario decidió:
+
+- el PDF v3 con la hoja FoxMind lleva las mismas etiquetas de accesibilidad que v2 antes de integrarse;
+- aprobó la capa src/core/render, con su regla de límites;
+- aprobó la migración aditiva que habilita `foxy-pdf-v3` en `foxy_publications`, que llega a su entorno local cuando corre `local:up`;
+- aprobó que la API lea las fuentes e imágenes desde apps/web/public/foxmind;
+- aprobó subir de 3 a 10 s el plazo del generador de PDF;
+- aprobó que la hoja dibuje los signos ≤, ≥ y ≠.

@@ -51,9 +51,9 @@ export default function HomeReferenceFixture(){
     },
   }),[mode,accountRole]);
   const act=(value:unknown)=>setAction(typeof value==='string'?value:JSON.stringify(value));
-  return <div className={`p5-app fm3-classrooms entry-home ${surface.scope}`} data-qa-fixture="true">
+  return <div className={`fmr-h-app fm3-classrooms entry-home ${surface.scope}`} data-qa-fixture="true">
     <a className="skip-link" href="#classroom-main">Saltar al contenido</a>
-    <main id="classroom-main" className="p5-main"><Home key={`${mode}:${accountRole}`} accountRole={accountRole} displayName={mode==='long'?'Alexandra Nombre de Prueba Extendido':'Alex Prueba'}
+    <main id="classroom-main" className="fmr-h-main"><Home key={`${mode}:${accountRole}`} accountRole={accountRole} displayName={mode==='long'?'Alexandra Nombre de Prueba Extendido':'Alex Prueba'}
       subjectId={subjectId} homeClient={client} agendaClient={agendaClient} onOpenActivities={id=>act({kind:'activities',classroomId:id})} onCreate={()=>act('create')} onJoin={()=>act('join')}
       onClassrooms={()=>act('classrooms')} onAgenda={()=>act('agenda')} onAction={act}/></main>
     <output data-qa-action aria-label="Última acción sintética">{action}</output>

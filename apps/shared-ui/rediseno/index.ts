@@ -3,7 +3,7 @@
 export { rediseñoFoxy, rediseñoEscenas, rediseñoScope, type RediseñoAsset, type RediseñoFoxyKey } from './assets';
 export { moverIndice, buscarPorLetra } from './teclado';
 export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
-export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, type Pestana } from './controles';
+export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, EstadoVista, type Pestana, type EstadoVistaClave } from './controles';
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, gruposMenu, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { Boton, claseBoton, Campo, TarjetasOpcion, type TarjetaOpcion } from './formulario';
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';

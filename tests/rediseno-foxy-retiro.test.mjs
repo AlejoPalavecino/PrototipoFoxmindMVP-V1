@@ -43,17 +43,13 @@ test('los estilos de lo retirado ya no están en las hojas', () => {
     'parity-foxy-chips', 'parity-foxy-chip', 'parity-foxy-stages', 'parity-foxy-creationReply', 'parity-foxy-libraryDialog', 'parity-foxy-conceptMap',
     'parity-foxy-tools', 'tray-tools',
   ];
-  const sheets = [
-    'apps/web/src/application/shell/styles/parity-ai-fidelity.css',
-    'apps/web/src/features/foxy/styles/expedition-foxy.css',
-    'apps/web/src/features/study/styles/expedition-desk.css',
-  ];
+  // Las hojas parity-ai-fidelity, expedition-foxy y expedition-desk se borraron en la terminación; queda la heredada de Foxy.
+  const sheets = ['apps/shared-ui/rediseno/heredado-foxy.css'];
   for (const sheet of sheets) {
     const css = read(sheet);
     for (const name of retired) assert.doesNotMatch(css, new RegExp(`\\.${name}(?![\\w-])`), `${sheet}: .${name}`);
   }
   // Lo que Mi estudio y el visual de Foxy todavía usan sigue.
   const fidelity = read(sheets[0]);
-  assert.match(fidelity, /\.parity-ai-tray/);
-  assert.match(fidelity, /\.parity-foxy-visualReady/);
+  assert.match(fidelity, /\.fmr-h-ai-tray/);
 });

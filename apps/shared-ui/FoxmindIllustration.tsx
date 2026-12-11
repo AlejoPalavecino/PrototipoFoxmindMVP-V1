@@ -18,7 +18,7 @@ export function FoxmindIllustration({ name, className = '', priority = false,
   const [failedSource, setFailedSource] = useState<string>();
   const kind = name.split('/')[0];
   const brujula = kind === 'covers' ? brujulaCovers[name.split('/')[1]] : undefined;
-  return <span className={`fm3d-illustration fm3d-illustration--${kind} ${className}`}
+  return <span className={`fmr-h-illustration fm3d-illustration--${kind} ${className}`}
     aria-hidden="true" style={{ aspectRatio: `${width} / ${height}` }}>
     <img src={brujula ?? src} srcSet={brujula ? undefined : asset.variants.map(([w, , url]) => `${url} ${w}w`).join(', ')}
       sizes={sizes} width={width} height={height} alt="" decoding={priority ? 'sync' : 'async'}

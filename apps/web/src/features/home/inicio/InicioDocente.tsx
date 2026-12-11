@@ -12,13 +12,12 @@ import { TusAulas } from './TusAulas.tsx';
 
 /**
  * Inicio docente con el rediseño (corte 4, parte 4c.3). Lee el contrato de Inicio con el mismo `useHome` que el
- * Inicio anterior; el semáforo lo compone la pantalla, porque es de otra funcionalidad. El selector que confirma el
- * aula al crear una actividad todavía es el del tema anterior: `dialogo` lo envuelve con ese tema.
+ * Inicio anterior; el semáforo lo compone la pantalla, porque es de otra funcionalidad.
  */
 export function InicioDocente({ displayName, subjectId, homeClient, agendaClient, ocupado = false, semaforo, estudiantes,
-  dialogo = contenido => contenido, onAction, onCreate, onClassrooms, onAgenda }: {
+  onAction, onCreate, onClassrooms, onAgenda }: {
   displayName: string; subjectId?: string; homeClient?: HomeClient; agendaClient?: HomeAgendaReader; ocupado?: boolean;
-  semaforo?: ReactNode; estudiantes?: Record<string, number | undefined>; dialogo?: (contenido: ReactNode) => ReactNode;
+  semaforo?: ReactNode; estudiantes?: Record<string, number | undefined>;
   onAction: (target: HomeTarget) => void; onCreate: () => void; onClassrooms: () => void; onAgenda: () => void;
 }) {
   const home = useHome(homeClient, subjectId);
@@ -53,9 +52,9 @@ export function InicioDocente({ displayName, subjectId, homeClient, agendaClient
         <TusAulas data={data} estudiantes={estudiantes} onAction={onAction} onClassrooms={onClassrooms} onRetry={() => void home.retry('classrooms')} />
       </div>
     </div>}
-    {creando ? dialogo(<HomeRoomPicker data={data} client={homeClient} title="¿En qué aula querés crear la actividad?"
+    {creando ? <HomeRoomPicker data={data} client={homeClient} title="¿En qué aula querés crear la actividad?"
       onClose={() => setCreando(false)} onClassrooms={onClassrooms}
       onUnauthorized={() => { setCreando(false); void home.refresh(); }}
-      onSelect={item => { setCreando(false); onAction({ kind: 'create-activity', classroomId: item.classroom.id }); }} />) : null}
+      onSelect={item => { setCreando(false); onAction({ kind: 'create-activity', classroomId: item.classroom.id }); }} /> : null}
   </section>;
 }

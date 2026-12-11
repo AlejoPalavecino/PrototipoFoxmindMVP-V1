@@ -9,7 +9,7 @@ step: number; blocked: boolean; heading: RefObject<HTMLHeadingElement | null>; h
 leave: boolean; analyzing: boolean; working: boolean; status: string; onBackground: () => void; onClose: () => void; onAdvance: () => void; onResume: () => void; onDiscard: () => void; sidebar: ReactNode; content: ReactNode; footer: ReactNode;
 }) {
   const estado = status === 'Borrador guardado' && !working ? 'saved' : 'pending';
-  return (<Dialog title="Crear una carpeta" className="fmr-asist parity-study-wizard study-exact-wizard" onClose={onClose}>
+  return (<Dialog title="Crear una carpeta" className="fmr-asist fmr-estudio-wizard" onClose={onClose}>
     <form
       className="fmr-asist-form"
       data-wizard-step={step}
@@ -38,7 +38,7 @@ leave: boolean; analyzing: boolean; working: boolean; status: string; onBackgrou
               Salir sin guardar
             </button>
           </div>)}
-          <div key={step} className="class-step-content fmr-asist-contenido">
+          <div key={step} className="fmr-estudio-class-step-content fmr-asist-contenido">
             {analyzing ? (<div className="fmr-asist-fondo-estudio">
               <AiProgress state="RUNNING" task="plan" hint="Vas a poder revisar y ajustar las unidades antes de crear tu carpeta." />
               <div className="fmr-asist-fondo" role="note">
@@ -49,7 +49,7 @@ leave: boolean; analyzing: boolean; working: boolean; status: string; onBackgrou
               {content}
             </fieldset>)}
           </div>
-          <p className="fmr-asist-guardado brujula-wizard-save" data-save-state={estado} role="status" aria-live="polite">
+          <p className="fmr-asist-guardado fmr-estudio-guardado" data-save-state={estado} role="status" aria-live="polite">
             {working && <span className="fmr-asist-giro" aria-hidden="true" />}
             {status}
           </p>

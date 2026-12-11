@@ -114,9 +114,9 @@ test('«Lo que tenés abierto»: fecha de cierre, estado, progreso del cuestiona
   assert.match(salida, /role="progressbar" aria-label="Preguntas respondidas de TP 3" aria-valuenow="3" aria-valuemin="0" aria-valuemax="8"/);
   assert.match(salida, /3 de 8 respondidas/);
   assert.match(salida, /6 preguntas · todavía no empezaste/);
-  assert.match(salida, /Plazo cerrado/);
+  assert.match(salida, /data-estado="cerrado"[^>]*>(?:<svg.*?<\/svg>)?Plazo cerrado/);
   assert.match(salida, /Vencida · se recibe fuera de plazo/);
-  assert.match(salida, /Reentrega habilitada/);
+  assert.match(salida, /data-estado="reentrega"[^>]*>(?:<svg.*?<\/svg>)?Reentrega habilitada/);
   assert.match(salida, /Sin fecha de cierre/);
   const etiqueta = node => String(Array.isArray(node.props.children) ? node.props.children.at(-1) : node.props.children);
   const botones = descendants(vista, node => node.type === 'button' && /^(Empezar|Continuar|Consultar)$/.test(etiqueta(node)));

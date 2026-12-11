@@ -14,8 +14,8 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
   /** D5: la elección de compartir el estudio con el docente del aula vinculada. */
   sharing?: ReactNode;
 }) {
-  return (<section aria-label="Resumen de la carpeta" className="study-exact-wizard-review fmr-asist-resumen">
-    <div className="study-exact-review-card fmr-asist-resumen-aula">
+  return (<section aria-label="Resumen de la carpeta" className="fmr-asist-resumen">
+    <div className="fmr-estudio-review-card fmr-asist-resumen-aula">
       <img src={learningCover(banner)} alt="" />
       <div>
         <span>{subject}</span>
@@ -27,7 +27,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
         Editar
       </button>
     </div>
-    {linked && (<div className="study-exact-ready-note fmr-asist-nota">
+    {linked && (<div className="fmr-estudio-ready-note fmr-asist-nota">
       <FoxmindIcon name="book" />
       <div>
         <b>
@@ -44,7 +44,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
       </button>
     </div>)}
     {sharing}
-    <div className="study-exact-review-head fmr-asist-resumen-cab">
+    <div className="fmr-estudio-review-head fmr-asist-resumen-cab">
       <div>
         <h4>Tu recorrido de estudio</h4>
         <p>
@@ -57,7 +57,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
         Editar plan
       </button>
     </div>
-    <ol className="study-exact-plan-summary fmr-asist-resumen-plan">
+    <ol className="fmr-estudio-plan-summary fmr-asist-resumen-plan">
       {units.map((unit, index) => (<li key={unit.id}>
         <span>{index + 1}</span>
         <div>
@@ -66,7 +66,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
         </div>
       </li>))}
     </ol>
-    <div className="study-exact-ready-note fmr-asist-lista">
+    <div className="fmr-estudio-ready-note fmr-asist-lista">
       <FoxmindIcon name="lock" />
       <p>
         Vas a encontrar tu carpeta en Mi estudio. Sólo vos podés ver sus

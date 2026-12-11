@@ -57,18 +57,18 @@ export function FoxyVisualWorkspace(props: Props) {
     selected && download === `/api/v1/foxy-ai/assets/${selected.assetId}/file?mode=download` ? download : '';
   return (
     <section
-      className={`${styles.tool} ${styles.visualForm} parity-foxy-visualForm`}
+      className={`${styles.tool} ${styles.visualForm} fmr-foxy-vis-form`}
       aria-label="Generar recurso visual"
     >
       {safePreview && selected?.state === 'READY' ? (
         <section className={styles.visualPreview} aria-label="Vista previa del recurso visual">
           <h3>{selected.kind === 'IMAGE' ? 'Imagen generada' : 'Esquema generado'}</h3>
           <div className={styles.resourceActions}>
-            <a className="p5-action" href={safePreview} target="_blank" rel="noopener noreferrer">
+            <a className="fmr-btn" href={safePreview} target="_blank" rel="noopener noreferrer">
               Abrir en grande
             </a>
             {safeDownload && (
-              <a className="p5-action" href={safeDownload}>
+              <a className="fmr-btn" href={safeDownload}>
                 Descargar imagen
               </a>
             )}
@@ -81,7 +81,7 @@ export function FoxyVisualWorkspace(props: Props) {
         </section>
       ) : null}
       {safePreview && (
-        <button
+        <button className="fmr-btn"
           type="button"
           aria-expanded={generatorOpen}
           aria-controls="foxy-visual-form"
@@ -92,7 +92,7 @@ export function FoxyVisualWorkspace(props: Props) {
       )}
       <form
         id="foxy-visual-form"
-        className="parity-foxy-toolForm"
+        className="fmr-foxy-form"
         hidden={!!safePreview && !generatorOpen}
         onSubmit={event => {
           event.preventDefault();
@@ -107,7 +107,7 @@ export function FoxyVisualWorkspace(props: Props) {
         }}
       >
         {props.contextName && (
-          <div className="parity-foxy-scopeBanner">
+          <div className="fmr-foxy-vis-alcance">
             <FoxmindIcon name="book" />
             <div>
               <strong>{props.contextName}</strong>
@@ -129,7 +129,7 @@ export function FoxyVisualWorkspace(props: Props) {
         </label>
         <button
           type="button"
-          className="parity-foxy-example"
+          className="fmr-btn fmr-btn-plano fmr-btn-ch"
           onClick={() =>
             setBrief('Prepará una explicación visual con un ejemplo cotidiano y sus ideas principales.')
           }
@@ -138,7 +138,7 @@ export function FoxyVisualWorkspace(props: Props) {
           Usar una idea para empezar
         </button>
         {topics.length > 0 && (
-          <fieldset className="parity-foxy-choiceGroup">
+          <fieldset className="fmr-foxy-opciones">
             <legend>Temas que querés incluir</legend>
             <div>
               {topics.map(topic => (
@@ -159,7 +159,7 @@ export function FoxyVisualWorkspace(props: Props) {
             </div>
           </fieldset>
         )}
-        <fieldset className="parity-foxy-choiceGroup">
+        <fieldset className="fmr-foxy-opciones">
           <legend>¿Cómo querés mostrarlo?</legend>
           <div>
             {(['DIAGRAM', 'IMAGE'] as const).map(kind => (
@@ -178,7 +178,7 @@ export function FoxyVisualWorkspace(props: Props) {
           </div>
         </fieldset>
         {props.kind === 'DIAGRAM' && (
-          <fieldset className="parity-foxy-choiceGroup" disabled={props.busy}>
+          <fieldset className="fmr-foxy-opciones" disabled={props.busy}>
             <legend>Tipo de esquema</legend>
             <div>
               {(Object.keys(diagramRequestLabels) as FoxyDiagramRequest[]).map(type => (
@@ -198,7 +198,7 @@ export function FoxyVisualWorkspace(props: Props) {
         <div role="alert">
           <p>{props.error}</p>
           {props.pending && props.actions.retry ? (
-            <button type="button" disabled={props.busy} onClick={() => props.actions.retry?.()}>
+            <button className="fmr-btn" type="button" disabled={props.busy} onClick={() => props.actions.retry?.()}>
               Reintentar solicitud
             </button>
           ) : null}
@@ -247,21 +247,21 @@ export function FoxyVisualTimeline({
   identity,
 }: FoxyVisualTranscript & { identity?: ChatIdentity }) {
   const request = (prompt: string) => (
-    <div className={`${styles.request} parity-ai-request`}>
+    <div className={`${styles.request} fmr-foxy-vis-pedido`}>
       <ChatByline user identity={identity} />
       <p>{prompt}</p>
     </div>
   );
   return (
-    <div className="parity-foxy-visualTimeline">
+    <div className="fmr-foxy-vis-hilo">
       {pending && (
-        <article className={`${styles.turn} parity-ai-turn`}>
+        <article className={`${styles.turn} fmr-foxy-vis-turno`}>
           {request(pending.prompt)}
           {!error && <FoxyWait generating sending title="Preparando tu solicitud visual" />}
         </article>
       )}
       {jobs.map(job => (
-        <article key={job.id} className={`${styles.turn} parity-ai-turn`}>
+        <article key={job.id} className={`${styles.turn} fmr-foxy-vis-turno`}>
           {job.prompt && request(job.prompt)}
           {job.state === 'QUEUED' || job.state === 'RUNNING' ? (
             <FoxyWait
@@ -278,12 +278,12 @@ export function FoxyVisualTimeline({
               disabled={busy}
             />
           ) : job.state === 'READY' ? (
-            <div className="parity-foxy-visualReady">
+            <div className="fmr-foxy-vis-listo">
               <img src="/brujula/foxy-logotipo-redondo.webp" width={36} height={36} alt="" />
               <div>
                 <b>Foxy</b>
                 <h3>{titles?.[job.id] ?? creationPresentation(job.kind).label}</h3>
-                <button type="button" onClick={() => onOpen(job.id)}>
+                <button className="fmr-btn fmr-btn-plano" type="button" onClick={() => onOpen(job.id)}>
                   <FoxmindIcon name={creationPresentation(job.kind).icon} />
                   {creationPresentation(job.kind).action}
                 </button>
@@ -298,12 +298,12 @@ export function FoxyVisualTimeline({
         <div role="alert">
           <p>{error}</p>
           {pending ? (
-            <button type="button" disabled={busy} onClick={onRetry}>
+            <button className="fmr-btn" type="button" disabled={busy} onClick={onRetry}>
               Reintentar solicitud
             </button>
           ) : (
             onRefresh && (
-              <button type="button" disabled={busy} onClick={onRefresh}>
+              <button className="fmr-btn" type="button" disabled={busy} onClick={onRefresh}>
                 Volver a consultar
               </button>
             )

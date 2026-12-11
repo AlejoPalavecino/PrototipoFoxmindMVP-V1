@@ -46,7 +46,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    let failed=false;const check=(name,run)=>t.test(name,{skip:failed?'Earlier shared actual TP prerequisite failed':false},async()=>{try{await run();}catch(e){failed=true;throw e;}});
    const open=async (page,resume=false)=>{await openClassroom(page,runtime.origin,'P7 practical classroom');await page.getByRole('button',{name:'Actividades',exact:true}).click();
     await page.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
-    await page.locator('.brujula-activity-options').getByRole('button',{name:resume?'Continuar borrador':'Preparar entrega',exact:true}).click();};
+    await page.locator('.fmr-h-b-activity-options').getByRole('button',{name:resume?'Continuar borrador':'Preparar entrega',exact:true}).click();};
    const uiUpload=async(name)=>{
     await student.getByLabel('Seleccionar archivo del trabajo',{exact:true}).setInputFiles({name,mimeType:'application/pdf',buffer:bytes});
     await student.getByText('Archivo seleccionado · todavía no cargado',{exact:false}).waitFor();

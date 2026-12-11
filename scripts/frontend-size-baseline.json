@@ -14,9 +14,6 @@
     "apps/shared-ui/FoxyChatLayout.tsx": {
       "lineLength": 285
     },
-    "apps/shared-ui/HomeReferenceIcon.tsx": {
-      "lineLength": 250
-    },
     "apps/shared-ui/academic-plan.tsx": {
       "lineLength": 327
     },
@@ -67,7 +64,7 @@
       "lineLength": 231
     },
     "apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx": {
-      "lineLength": 264
+      "lineLength": 211
     },
     "apps/web/src/features/activity-authoring/model/authoring-operations.ts": {
       "lineLength": 215
@@ -139,9 +136,6 @@
     "apps/web/src/features/foxy/visuals/foxy-visual-publication-controller.ts": {
       "fileLines": 546
     },
-    "apps/web/src/features/foxy/visuals/foxy-visual-reader-dialog.tsx": {
-      "lineLength": 202
-    },
     "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts": {
       "lineLength": 226
     },
@@ -149,7 +143,7 @@
       "lineLength": 242
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 865
+      "fileLines": 864
     },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336
@@ -158,7 +152,7 @@
       "lineLength": 235
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 686
+      "fileLines": 685
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221
@@ -185,14 +179,8 @@
     "apps/web/src/features/participation/api.ts": {
       "lineLength": 212
     },
-    "apps/web/src/features/participation/receipts/AttemptReceipt.tsx": {
-      "lineLength": 212
-    },
-    "apps/web/src/features/study/api/study-error.ts": {
-      "lineLength": 208
-    },
     "apps/web/src/features/study/folders/study-folder-wizard.tsx": {
-      "useState": 17
+      "useState": 16
     },
     "apps/web/src/features/study/folders/wizard/study-folder-shell.tsx": {
       "lineLength": 243
@@ -231,11 +219,8 @@
       "lineLength": 253
     },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 674,
+      "fileLines": 673,
       "useState": 18
-    },
-    "apps/web/src/features/study/workspace/StudySharedStrategyDialog.tsx": {
-      "lineLength": 222
     },
     "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {
       "lineLength": 232

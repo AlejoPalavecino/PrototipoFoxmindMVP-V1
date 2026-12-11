@@ -1,0 +1,170 @@
+/* FoxMind · rediseño. Portadas, controles y diálogo de los asistentes de aula y de carpeta.
+   Reglas del tema anterior que siguen aplicando a marcas vivas en el código, movidas sin cambios de aspecto y con los
+   colores resueltos (ya no existe la paleta anterior). Se retiran junto con la marca cuando su pantalla deje de usarla. */
+.fmr-h-app { background: #ffffff; padding: 24px clamp(16px, 4.2vw, 60px) 64px; }
+.fmr-h-app > .fmr-h-main { max-width: 1320px; }
+.fmr-h-app :is(.fmr-h-main, .fmr-h-dialog) { min-width: 0; }
+.fmr-h-main :is(h1, h2, h3, h4, h5, legend), .fmr-h-dialog :is(h2, h3, h4, h5, legend) { color: #202522; overflow-wrap: anywhere; }
+.fmr-h-main h3, .fmr-h-dialog h3 { font-size: 1.15rem; font-weight: 750; line-height: 1.35; }
+.fmr-h-main h4, .fmr-h-dialog h4 { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.fmr-h-main h5, .fmr-h-dialog h5 { font-size: .9375rem; font-weight: 700; line-height: 1.4; }
+.fmr-h-main :is(label, select, textarea), .fmr-h-dialog :is(label, select, textarea) { color: #202522; font: inherit; }
+.fmr-h-main label, .fmr-h-dialog label { font-weight: 650; min-width: 0; }
+.fmr-h-main :is(.fmr-h-fields, .fmr-h-fields > *, .fmr-h-section-head > *, .fmr-h-option > *) { min-width: 0; }
+.fmr-h-main :is(.fmr-h-section-head) :is(h1, h2) { letter-spacing: -.8px; }
+.fmr-h-main :is(.fmr-h-actions, .fmr-h-form-footer) button, .fmr-h-dialog button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.fmr-h-main a, .fmr-h-dialog a { color: #9a3e00; }
+.fmr-h-main :is(button, input, select, textarea):focus-visible, .fmr-h-dialog :focus-visible { outline: 3px solid #214fbd; outline-offset: 3px; }
+.fmr-h-main button, .fmr-h-dialog button { color: #202522; border-color: #303631; border-radius: 10px; background: #ffffff; }
+.fmr-h-main button:hover:enabled, .fmr-h-dialog button:hover:enabled { background: #f8faf9; }
+.fmr-h-main button.primary, .fmr-h-dialog button.primary { color: #202522; background: #ff782d; border-color: #9a3e00; box-shadow: 0 5px 14px #d459001a, inset 0 1px 0 #ffd499; }
+.fmr-h-main button.primary:hover:enabled, .fmr-h-dialog button.primary:hover:enabled { background: #f26b20; }
+.fmr-h-main :is(button, input, select, textarea):disabled, .fmr-h-dialog :is(button, input, select, textarea):disabled { cursor: not-allowed; box-shadow: none; }
+.fmr-h-main :is(input:not([type='radio']):not([type='checkbox']), select, textarea),
+.fmr-h-dialog :is(input:not([type='radio']):not([type='checkbox']), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #303631;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #202522;
+  font: inherit;
+  line-height: 1.5;
+}
+.fmr-h-main :is(input:not([type='radio']):not([type='checkbox']), select, textarea):disabled,
+.fmr-h-dialog :is(input:not([type='radio']):not([type='checkbox']), select, textarea):disabled {
+  color: #56615c;
+  background: #f8faf9;
+  opacity: 1;
+}
+.fmr-h-main textarea, .fmr-h-dialog textarea { min-height: 120px; resize: vertical; }
+.fmr-h-main :is(input, textarea)::placeholder, .fmr-h-dialog :is(input, textarea)::placeholder { color: #56615c; opacity: 1; }
+.fmr-h-main :is(input[type='checkbox'], input[type='radio']),
+.fmr-h-dialog :is(input[type='checkbox'], input[type='radio']) {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  flex: 0 0 20px;
+  margin: 0;
+  accent-color: #214fbd;
+}
+.fmr-h-main :is(.fmr-h-check, .fmr-h-choice),
+.fmr-h-dialog :is(.fmr-h-check, .fmr-h-choice) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+  padding-block: 8px;
+}
+.fmr-h-main input[type='file'], .fmr-h-dialog input[type='file'] { height: auto; white-space: normal; overflow-wrap: anywhere; padding: 8px; }
+.fmr-h-main input::file-selector-button,
+.fmr-h-dialog input::file-selector-button {
+  min-height: 40px;
+  max-width: 100%;
+  margin-inline-end: 12px;
+  padding: 8px 12px;
+  border: 1px solid #303631;
+  border-radius: 9px;
+  background: #f8faf9;
+  color: #202522;
+  font: inherit;
+  white-space: normal;
+  cursor: pointer;
+}
+.fmr-h-main [aria-invalid='true'], .fmr-h-dialog [aria-invalid='true'] { border-color: #8c281c; }
+.fmr-h-main .fmr-h-covers label.selected { border-color: #9a3e00; background: #fff5ec; }
+.fmr-h-main .fmr-h-covers label:focus-within { outline: 3px solid #214fbd; outline-offset: 3px; }
+.fmr-h-main section[aria-label='Plan de estudio'] > fieldset { display: grid; gap: 12px; margin-block: 16px; }
+.fmr-h-main legend, .fmr-h-dialog legend { font-weight: 700; margin-bottom: 10px; }
+.fmr-h-main :is(.fmr-h-preview > article, .fmr-h-question),
+.fmr-h-dialog :is(.fmr-h-questionnaire fieldset, .fmr-h-history-list > li, .fmr-h-history-detail, .fmr-h-grading article, .fmr-h-attachment-list li) {
+  min-width: 0;
+  border-color: #dce3de;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.fmr-h-main .fmr-h-question { margin-block: 20px; }
+.fmr-h-main .fmr-h-question > label { margin-bottom: 16px; }
+.fmr-h-main .fmr-h-option { padding-block: 12px; border-top: 1px solid #dce3de; }
+.fmr-h-main .fmr-h-option > label:first-child { flex-basis: 16rem; }
+.fmr-h-dialog .fmr-h-grading, .fmr-h-dialog .fmr-h-result { border-color: #dce3de; }
+.fmr-h-dialog :is(.fmr-h-submit-confirm) { border-color: #303631; background: #f8faf9; }
+.fmr-h-main .fmr-h-notice, .fmr-h-dialog .fmr-h-notice { background: #fff5ec; border-color: #e3b38e; color: #7c360c; }
+.fmr-h-main .fmr-h-notice.error, .fmr-h-dialog .fmr-h-notice.error { background: #fff1ef; border-color: #e3acac; color: #8c281c; }
+.fmr-h-dialog {
+  margin: auto;
+  min-width: 0;
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-color: #dce3de;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #202522;
+  box-shadow: 0 24px 80px #10113f33;
+}
+.fmr-h-dialog::backdrop { background: #10113f66; }
+.fmr-h-dialog > header { min-width: 0; gap: 12px; }
+.fmr-h-dialog > header h2 { min-width: 0; overflow-wrap: anywhere; font-size: 24px; }
+.fmr-h-dialog .fmr-h-close { flex: 0 0 44px; }
+@media (max-width: 600px) {
+  .fmr-h-app { padding: 16px 16px 40px; }
+  .fmr-h-main :is(.fmr-h-form-footer) { flex-wrap: wrap; }
+  .fmr-h-main .fmr-h-form-footer > *, .fmr-h-dialog .fmr-h-form-footer > * { min-width: 0; }
+  .fmr-h-dialog { padding: 22px 18px; border-radius: 22px; }
+  .fmr-h-dialog > header h2 { font-size: 22px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fmr-h-dialog::backdrop { backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fmr-h-main *, .fmr-h-dialog * { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .fmr-h-dialog { background: Canvas; border-color: CanvasText; box-shadow: none; }
+  .fmr-h-main :focus-visible, .fmr-h-dialog :focus-visible { outline-color: Highlight; }
+  .fmr-h-main :is(input, select, textarea, button), .fmr-h-dialog :is(input, select, textarea, button) { border-color: ButtonText; }
+}
+.fmr-h-app { font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; color: #202522; }
+.entry-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.entry-unread-count { position: absolute; top: -2px; right: -2px; min-width: 18px; padding: 2px 4px; border-radius: 10px; background: #9a3e00; color: white; font-size: 11px; }
+.folder-cover { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 10px; background: #c3f1df; flex: 0 0 96px; }
+.folder-cover-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 700px) {
+  .folder-cover { width: 64px; height: 64px; flex-basis: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.fmr-h-app { background: white; padding: 1px 32px 64px; font-size: 18px; }
+.fmr-h-app > .fmr-h-main { max-width: 1380px; min-width: 0; }
+.fmr-h-app h1 { font-size: clamp(32px, 4.7vw, 68px); font-weight: 850; color: #202522; }
+.fmr-h-app h2 { font-size: 30px; }
+.fmr-h-app small { font-size: 15px; }
+.fmr-h-app h2, .fmr-h-app h3, .fmr-h-app label { color: #202522; }
+.fmr-h-main h1 > span { color: #ff782d; }
+.fmr-h-app button { color: #202522; min-height: 48px; border-color: #303631; border-radius: 9px; box-shadow: 1px 2px 0 #f4ead6; }
+.fmr-h-app button.primary { color: #202522; background: #ff782d; border-color: #303631; box-shadow: 2px 3px 0 #f6e1b8; }
+.fmr-h-app button.primary:hover:enabled { background: #f26b20; }
+.fmr-h-app button:hover:enabled { background: #fff0e1; }
+.fmr-h-app :is(.fmr-h-main, .fmr-h-dialog) :is(input, select, textarea) { border-radius: 9px; }
+.fmr-h-main :is(.fmr-h-grading, .fmr-h-question, .fmr-h-history-detail) { background: #f8faf9; border-color: #dce3de; box-shadow: none; }
+.fmr-h-main summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: #202522; }
+.fmr-h-dialog { border: 1.5px solid #303631; border-radius: 14px; box-shadow: 4px 5px 0 #f6e1b8; }
+.fmr-h-dialog::backdrop { background: #20252266; backdrop-filter: none; }
+.fmr-h-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+@media (max-width: 700px) {
+  .fmr-h-app { padding: 1px 16px 48px; font-size: 16px; }
+  .fmr-h-app h2 { font-size: 24px; }
+  .fmr-h-section-head { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .fmr-h-actions, .fmr-h-form-footer { gap: 10px; }
+  .fmr-h-actions button { white-space: normal; }
+}

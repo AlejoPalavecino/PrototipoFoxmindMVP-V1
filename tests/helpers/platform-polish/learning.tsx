@@ -13,7 +13,7 @@ export default function Fixture() {
   const room=roomFor(kind==='attempt'?'student':'teacher');
   const authoring=useMemo(()=>createActivityAuthoringApi(api,room.id),[api,room.id]);
   const result=useMemo(()=>createGradingResultsApi(api,id,id),[api]);
-  return <div className="p5-app fm3-classrooms">    <main className="p5-main"><section className="p5-surface"><h1>{kind==='authoring'?'Preparar actividad':kind==='generation'?'Generación de actividades':kind==='result'?'Devolución publicada':'Actividad de aprendizaje'}</h1>
+  return <div className="fmr-h-app fm3-classrooms">    <main className="fmr-h-main"><section className="p5-surface"><h1>{kind==='authoring'?'Preparar actividad':kind==='generation'?'Generación de actividades':kind==='result'?'Devolución publicada':'Actividad de aprendizaje'}</h1>
       {kind==='attempt'?<AttemptSession key={mode} api={api} room={room} initial={sessionFor(mode)} onClose={close} onChanged={async()=>{}}/>:null}
       {kind==='authoring'?<ActivityAuthoring key={mode} api={authoring} room={room} data={{revision:'1',preview:true,activity:{...sessionFor(mode).activity,status:'DRAFT',publishedAt:null}}} materials={[material]} onSaved={async()=>{}} onClose={close}/>:null}
       {kind==='generation'?<ActivityGeneration api={authoring.generation} room={room} onApplied={async()=>{}} onClose={close}/>:null}

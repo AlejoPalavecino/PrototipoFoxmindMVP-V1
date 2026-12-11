@@ -83,7 +83,7 @@ export function TextForm({
           />
         </label>
         {length > 5000 ? <small role="alert">El mensaje admite hasta 5.000 caracteres.</small> : null}
-        <div className="p5-actions">
+        <div className="fmr-h-actions">
           {onCancel ? (
             <button type="button" onClick={onCancel}>
               Cancelar
@@ -138,7 +138,7 @@ export function WallContentView({
         {children}
       </header>
       {content.removedAt ? (
-        <p className="p6-wall-removed">Contenido eliminado</p>
+        <p className="fmr-h-wall-removed">Contenido eliminado</p>
       ) : (
         <>
           {'title' in content && typeof content.title === 'string' && content.title ? (
@@ -409,7 +409,7 @@ export function Wall({
             aria-label={post.type === 'NOTICE' ? 'Aviso del aula' : 'Consulta del aula'}
             data-editable={post.canEdit}
             data-post-type={post.type}
-            className={target?.postId === post.id ? 'p6-wall-selected' : undefined}
+            className={target?.postId === post.id ? 'fmr-h-wall-selected' : undefined}
           >
             <WallContentView content={post} tag={post.type === 'NOTICE' ? 'Aviso' : 'Consulta'}>
               {controls(post, false)}
@@ -426,7 +426,7 @@ export function Wall({
                   key={reply.id}
                   data-wall-id={reply.id}
                   tabIndex={-1}
-                  className={target?.replyId === reply.id ? 'p6-wall-selected' : undefined}
+                  className={target?.replyId === reply.id ? 'fmr-h-wall-selected' : undefined}
                 >
                   <div className={styles.replyContent}>
                     <p className={styles.body}>
@@ -537,7 +537,7 @@ export function Wall({
             conservarán. Esta acción no se puede deshacer.
           </p>
           {error ? <Notice error>{error}</Notice> : null}
-          <footer className="p5-form-footer">
+          <footer className="fmr-h-form-footer">
             <button disabled={busy} onClick={() => setRemoving(null)}>
               Cancelar
             </button>

@@ -52,15 +52,15 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
   const download = fileUrl === `/api/v1/foxy-ai/assets/${props.assetId}/file?mode=download` ? fileUrl : '';
   const body = props.loading ? <p role="status">Cargando creación…</p> : !info ? <div role="alert">
         <p>{props.error ?? 'Esta creación no está disponible.'}</p>
-        <button type="button" onClick={props.onRetry}>Reintentar</button>
-      </div> : <article className="parity-foxy-reader">
+        <button type="button" className="fmr-btn" onClick={props.onRetry}>Reintentar</button>
+      </div> : <article className="fmr-foxy-rec-lectura">
         <VisualCreationCover title={title} label={info.asset.kind === 'DIAGRAM' ? 'Borrador docente · Esquema de conceptos' : 'Borrador docente · Ilustración'}
           description={props.inline ? description : undefined} image={info.asset.kind === 'IMAGE'} action={props.sourceAction} />
         {diagram ? <InteractiveDiagram diagram={diagram} teacher /> :
-          <figure className="parity-foxy-generatedImage"><img src={preview} alt={title} /></figure>}
-        {!props.inline && description && <p className="parity-foxy-readingBody parity-foxy-visualText">{description}</p>}
+          <figure className="fmr-foxy-vis-imagen"><img src={preview} alt={title} /></figure>}
+        {!props.inline && description && <p className="fmr-foxy-rec-cuerpo fmr-foxy-vis-texto">{description}</p>}
         {props.published && <p>Editar esta creación no modifica lo que ya compartiste.</p>}
-        <p className="parity-foxy-readingNote">Revisá los conceptos y fuentes antes de usarlo.</p>
+        <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
       </article>;
   const actions = <>
       {!props.inline && <button type="button" onClick={props.onClose}>Volver al chat</button>}
@@ -71,14 +71,14 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
         {info.canEdit && props.onEdit && <button type="button" disabled={props.locked || props.editLocked} onClick={props.onEdit}>
           <FoxmindIcon name="edit" />Editar
         </button>}
-        {download && <a className="p5-action" href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
-        <button type="button" className="p5-primary" disabled={props.locked} onClick={props.onShare}>
+        {download && <a className="fmr-btn" href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
+        <button type="button" className="fmr-btn fmr-btn-primario" disabled={props.locked} onClick={props.onShare}>
           <FoxmindIcon name="book" />Llevar a Biblioteca
         </button>
       </>}
   </>;
   if (props.panel) return <FoxyCreationPanelFrame tag="Esquema" kind="diagram" status={props.published ? 'Privado · con versiones compartidas' : 'Privado · guardado'}
-    onClose={props.onClose} closeDisabled={props.locked} footer={info ? <footer className="parity-foxy-panelFooter">{actions}</footer> : undefined}>{body}</FoxyCreationPanelFrame>;
+    onClose={props.onClose} closeDisabled={props.locked} footer={info ? <footer className="fmr-foxy-rec-pie">{actions}</footer> : undefined}>{body}</FoxyCreationPanelFrame>;
   if (props.inline) return <VisualFocusPage onClose={props.onClose} disabled={props.locked}>
     {body}
     {info && <footer className={styles.focusFooter}>{actions}</footer>}
@@ -86,11 +86,11 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
   return <>
     <header>
       <div><h2 id="foxy-visual-reader-title" tabIndex={-1}>Tu creación</h2><p>Imágenes y esquemas</p></div>
-      <button type="button" className="p5-close" aria-label="Cerrar diálogo" disabled={props.locked} onClick={props.onClose}>
+      <button type="button" className="fmr-icono" aria-label="Cerrar diálogo" disabled={props.locked} onClick={props.onClose}>
         <FoxmindIcon name="close" />
       </button>
     </header>
-    <div className="brujula-dialog-body">{body}</div>
-    <footer className="parity-foxy-dialogFooter">{actions}</footer>
+    <div className="fmr-capa-cuerpo">{body}</div>
+    <footer className="fmr-foxy-rec-pie">{actions}</footer>
   </>;
 }

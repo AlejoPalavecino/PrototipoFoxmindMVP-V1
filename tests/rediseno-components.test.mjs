@@ -105,3 +105,52 @@ test('rediseño: vacío, carga y error dicen qué pasa y qué se puede hacer', (
 test('rediseño: los componentes tienen entrada propia, fuera de la entrada común', () => {
   assert.doesNotMatch(readFileSync('apps/shared-ui/index.ts', 'utf8'), /rediseno/);
 });
+
+// Terminación (TASK-005): las filas de tablas y listas se separan con espacio y fondo alterno, como `.tabla` de la
+// maqueta, nunca con una raya entre una fila y la siguiente (`fila + fila { border-top }`).
+test('ninguna tabla ni lista del rediseño separa sus filas con rayas', () => {
+  const sheets = new Map();
+  const visit = path => {
+    if (sheets.has(path)) return;
+    const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '');
+    sheets.set(path, css);
+    for (const [, target] of css.matchAll(/@import\s+"([^"]+\.css)"/gu)) visit(new URL(target, `file:///${path}`).pathname.slice(1));
+  };
+  visit('apps/web/src/application/shell/styles/product.css');
+  const rayas = [];
+  for (const [path, css] of sheets) {
+    for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+      // El conector punteado de los pasos (`li + li::before`) es de la maqueta y no separa filas.
+      const entreFilas = selectors.split(',').some(selector => /\.fmr\b/u.test(selector) && !/::(?:before|after)/u.test(selector)
+        && /(?:\btr|\bli|\barticle|-fila|-item)\b[^,{]*\+/u.test(selector));
+      if (entreFilas && /border-(?:top|bottom)\s*:\s*(?!0|none)/u.test(body)) rayas.push(`${path}: ${selectors.trim()}`);
+    }
+  }
+  assert.deepEqual(rayas, []);
+});
+
+// Terminación (TASK-002): un diálogo con un formulario a medio editar no se cierra por un clic afuera, como el
+// diálogo anterior de Mi estudio; sí con Escape, con «Cerrar» y con sus botones.
+test('Dialogo con cerrarAfuera={false} ignora el clic en el fondo', async () => {
+  const { hookView } = await import('./agenda-ui-helpers.test.mjs');
+  const { Dialogo } = ui();
+  for (const [cerrarAfuera, esperado] of [[undefined, 1], [false, 0]]) {
+    let cerradas = 0;
+    // Dialogo delega en la capa común: se dibuja ésa, con las props que le pasa.
+    const capa = Dialogo({ titulo: 'Contexto', onClose: () => { cerradas += 1; }, children: 'x', ...(cerrarAfuera === undefined ? {} : { cerrarAfuera }) });
+    const view = hookView(props => { const tree = capa.type(props); return tree; }, capa.props);
+    try {
+      try { await view.flush(); } catch { /* sin DOM, abrir el diálogo nativo falla: alcanza con el árbol */ }
+      const buscar = node => node && typeof node === 'object' ? (node.type === 'dialog' ? node : [].concat(node.props?.children ?? []).map(buscar).find(Boolean)) : null;
+      const dialogo = buscar(view.tree);
+      const fondo = {};
+      dialogo.props.onMouseDown({ target: fondo, currentTarget: fondo });
+      assert.equal(cerradas, esperado);
+    } finally { view.close?.(); }
+  }
+  for (const archivo of [// El editor de creaciones no entra: su cierre ya pregunta «¿Descartás tus cambios?».
+    'apps/web/src/features/study/workspace/study-context-dialog.tsx',
+    'apps/web/src/features/study/ui/study-material-editor.tsx', 'apps/web/src/features/study/practice/exam-planning/study-exam-session-editor.tsx']) {
+    assert.match(readFileSync(archivo, 'utf8'), /<Dialogo[^>]*cerrarAfuera=\{false\}/u, archivo);
+  }
+});

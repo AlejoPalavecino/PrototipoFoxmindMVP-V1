@@ -27,10 +27,10 @@ export function FoxyDialog({ title, description, onClose, children, footer, focu
     if (focusTitle) heading.current?.focus({ preventScroll: true });
     return restore;
   }, [focusTitle]);
-  return <dialog ref={ref} className={`p5-dialog parity-foxy-dialog ${className}`} aria-labelledby={titleId}
+  return <dialog ref={ref} className={`fmr-h-dialog parity-foxy-dialog ${className}`} aria-labelledby={titleId}
     aria-describedby={description ? descriptionId : undefined} onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}>
     <header><div><h2 ref={heading} tabIndex={focusTitle ? -1 : undefined} id={titleId}>{title}</h2>{description && <p id={descriptionId}>{description}</p>}</div>
-      <button type="button" className="p5-close" aria-label="Cerrar diálogo" onClick={onClose}><FoxmindIcon name="close"/></button></header>
+      <button type="button" className="fmr-h-close" aria-label="Cerrar diálogo" onClick={onClose}><FoxmindIcon name="close"/></button></header>
     <div className="brujula-dialog-body">{children}</div>
     {footer && <footer className="parity-foxy-dialogFooter">{footer}</footer>}
   </dialog>;
@@ -125,7 +125,7 @@ export function FoxyChatLayout({ view, onView, history, historyKey, historyOpenK
     setFolded(next);
     nextFrame(() => document.querySelector<HTMLButtonElement>(`[data-rail-fold="${next ? 'open' : 'close'}"]`)?.focus({ preventScroll: true }));
   };
-  return <section className={`${s.compact} parity-ai-chat`} aria-label="Conversación con Foxy">
+  return <section className={`${s.compact} fmr-h-ai-chat`} aria-label="Conversación con Foxy">
     <header className={`${s.compactBar} parity-ai-compactBar`}>
       <div className={`${s.compactContext} parity-ai-compactContext`}><button type="button" className="parity-chat-mobile-menu" aria-label="Abrir menú de navegación" onClick={()=>window.dispatchEvent?.(new Event('foxmind:chat-menu'))}><FoxmindIcon name="menu"/></button>{context}</div>
       <nav className={`${s.shortcuts} parity-ai-shortcuts`} aria-label="Recursos de Foxy">
@@ -162,7 +162,7 @@ export function FoxyChatLayout({ view, onView, history, historyKey, historyOpenK
       : <div className={`${s.compactBody} parity-ai-compactBody`}>{children}</div>}
     {tray && <FoxyDialog title={tray === 'history' ? 'Tu historial' : 'Tus creaciones'}
       description={tray === 'history' ? 'Volvé a una conversación o empezá una nueva.' : 'Ideas guardadas para seguir trabajando.'}
-      onClose={close} focusTitle className={`${s.dialog} parity-ai-tray tray-${tray}`}
+      onClose={close} focusTitle className={`${s.dialog} fmr-h-ai-tray tray-${tray}`}
       footer={<button type="button" onClick={close}><FoxmindIcon name="arrow-left"/>Volver al chat</button>}>
       {tray === 'history' ? <div onClick={event => {
         if ((event.target as HTMLElement).closest('button[data-foxy-thread],button[data-foxy-rename]')) close();
