@@ -51,3 +51,9 @@ Después del mapeo de producto, el usuario decidió:
   - `tsc` de web sin errores;
   - fast: pasan 2368 y fallan 3, sólo en Windows; los 280 archivos restantes dan 1394/0.
 - **Límite:** las pruebas de navegador ajustadas sólo corren en la CI.
+
+## Tercera ronda de decisiones (DO-3)
+
+- El implementador de DO-3 movió el dibujo de la hoja a `src/core/render` y llevó la versión vigente a `foxy-pdf-v3`, con una migración aditiva en el CHECK de `foxy_publications`. La API lee las fuentes desde `apps/web/public/foxmind/` (no hay imagen Docker de la API que lo impida) y sube a 10 s el plazo del generador. El usuario aprobó todo eso.
+- La primera versión de v3 no llevaba el árbol de etiquetas de v2 (`StructTreeRoot`). El usuario decidió que v3 lo tenga antes de integrarse.
+- La carpeta de Mi estudio se había resuelto con un puente de estilos: reglas del tema anterior copiadas bajo `.fmr-estudio-isla`, con títulos en `--fm-font-heading`. No cumple REQ-001, así que se pidió migrarla de verdad y quitar el puente.
