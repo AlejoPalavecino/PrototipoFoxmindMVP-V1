@@ -30,8 +30,7 @@ const { ClassroomAiService } = await import(`${paths.curriculum}service.ts`);
 const { ActivityAiService } = await import(`${paths.activities}service.ts`);
 
 const base = () => ({ model: 'new-active-model', maxInputTokens: 1000, maxOutputTokens: 400,
-  deadlineMs: 2000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2,
-  dailyActorRequests: 5, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
+  deadlineMs: 2000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 10,
   inputUsdPerMillion: 8, outputUsdPerMillion: 9 });
 const snapshot = task => ({ format: 'ai-execution-v1', task, provider: 'anthropic', model: 'persisted-model',
   profileId: `${task}-v1`, profileVersion: '1', promptVersion: task === 'curriculum' ? 'study-plan-v1' : 'activity-proposal-v1',
@@ -192,10 +191,10 @@ test('both INSERTs snapshot active policy and activities persist the active prom
   }
 });
 
-test('Foxy admits current teaching resources and keeps the six prior text prompt versions', () => {
+test('Foxy admits current teaching resources and keeps the seven prior text prompt versions', () => {
   const current = defaultExecutionSnapshot(base(), 'foxy');
-  assert.equal(current.promptVersion, 'foxy-chat-v8');
-  for (const promptVersion of ['foxy-chat-v2', 'foxy-chat-v3', 'foxy-chat-v4', 'foxy-chat-v5', 'foxy-chat-v6', 'foxy-chat-v7', 'foxy-chat-v8']) {
+  assert.equal(current.promptVersion, 'foxy-chat-v9');
+  for (const promptVersion of ['foxy-chat-v2', 'foxy-chat-v3', 'foxy-chat-v4', 'foxy-chat-v5', 'foxy-chat-v6', 'foxy-chat-v7', 'foxy-chat-v8', 'foxy-chat-v9']) {
     assert.deepEqual(parseExecutionSnapshot({ ...current, promptVersion }, 'foxy'), { ...current, promptVersion });
   }
   assert.throws(() => parseExecutionSnapshot({ ...current, promptVersion: 'foxy-chat-v999' }, 'foxy'), { code: 'AI_UNAVAILABLE' });

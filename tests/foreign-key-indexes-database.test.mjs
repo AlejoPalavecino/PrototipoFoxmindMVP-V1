@@ -21,7 +21,7 @@ const unindexed = [
   'foxy_publication_command_requests(publication_id,owner_id)', 'foxy_publication_confirm_requests(material_id)',
   'foxy_publications(classroom_id)', 'foxy_publications(resource_id,owner_id)', 'foxy_publications(source_asset_id,owner_id)',
   'foxy_resource_requests(resource_id,owner_id)', 'foxy_visual_assets(conversation_id,owner_id)', 'grade_corrections(actor_id)',
-  'grading_ai_jobs(activity_id,classroom_id)', 'grading_ai_jobs(classroom_id)', 'grading_ai_jobs(owner_id)',
+  'grading_ai_jobs(activity_id,classroom_id)', 'grading_ai_jobs(classroom_id)',
   'invitations(accepted_by_id)', 'invitations(classroom_id)', 'invitations(declined_by_id)', 'invitations(invited_by_id)',
   'materials(created_by_id)', 'materials(topic_id,unit_id,classroom_id)', 'materials(unit_id,classroom_id)',
   'membership_periods(ended_by_id)', 'membership_periods(invitation_id,classroom_id)',

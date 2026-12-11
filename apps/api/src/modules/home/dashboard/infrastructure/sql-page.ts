@@ -13,7 +13,7 @@ import { readCursor, nextCursor, pageOrder } from './cursor.ts';
 import { sql } from '../../../../platform/database/sql.ts';
 const sources = { drafts: draftsQuery, submitted: submittedQuery, pending: pendingQuery, review: reviewQuery, feedback: feedbackQuery,
   queries: queriesQuery, materials: materialsQuery, classrooms: classroomsQuery };
-type SqlModule = Exclude<HomeModuleName, 'agenda'>;
+type SqlModule = Exclude<HomeModuleName, 'agenda' | 'study'>;
 interface PageRow { item: unknown | null; policy: PendingPolicyRow | null; sort_key: string | null; total: number; needs_review: number; ready_to_publish: number }
 export async function readSqlPage<M extends SqlModule>(tx: HomeSql, actor: HomeActor, query: HomePageQuery & { module: M }): Promise<HomeModules[M]> {
   const after = readCursor(actor, query), descending = pageOrder(query) === 'desc';

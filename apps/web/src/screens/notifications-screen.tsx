@@ -1,15 +1,14 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Notice } from '../../../shared-ui/feedback';
+import { claseBoton } from '../../../shared-ui/rediseno/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
-import { AccountNavbar } from '../application/navigation/account-navbar.tsx';
+import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { authHref } from '../application/navigation/destinations';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { Notifications } from '../features/notifications/index.ts';
 import { NotificationReview, type ReviewTarget } from '../application/workflows/notification-review/NotificationReview.tsx';
-import reviewStyles from '../application/workflows/notification-review/notification-review.module.css';
 
 const account = createAccountClient();
 type OpenReview = { target: ReviewTarget; ownerId: string; trigger?: HTMLElement };
@@ -41,7 +40,7 @@ export function NotificationsScreen() {
     if (review || !restore.current) return;
     const { trigger } = restore.current;
     restore.current = null;
-    const activeFilter = main.current?.querySelector<HTMLButtonElement>('.nt-reading-filters button[aria-pressed="true"]');
+    const activeFilter = main.current?.querySelector<HTMLButtonElement>('.fmr-nt-lectura button[aria-pressed="true"]');
     if (trigger?.isConnected && !trigger.matches(':disabled')) trigger.focus({ preventScroll: true });
     else (activeFilter ?? main.current)?.focus({ preventScroll: true });
   }, [review]);
@@ -84,27 +83,28 @@ export function NotificationsScreen() {
     finally { setBusy(false); }
   }
 
-  return <div className="p5-app">
+  // Corte 13: el contenido también es del rediseño; el detalle y el editor de Agenda se abren encima, sin capa propia.
+  const contenido = <main id="notifications-main" className="fmr-nt-pantalla" ref={main} tabIndex={-1}>
+    {error ? <div className="fmr-nt-error" role="alert"><p>{error}</p>
+      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRetry(value => value + 1)}>Reintentar</button></div> : null}
+    {session?.authenticated ? <>
+      {status ? <p className="fmr-nt-hecho" role="status">{status}</p> : null}
+      <Notifications key={session.user.id} api={api} refresh={refresh} presentation="center"
+        role={session.user.accountRole} onNavigate={href => void router.push(href)}
+        onReviewProjected={(target, trigger) => {
+          const next = { target, trigger, ownerId: session.user.id };
+          reviewRef.current = next;
+          setStatus('');
+          setReview(next);
+        }}
+        onSelect={id => void router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)} />
+      {review?.ownerId === session.user.id ? <NotificationReview key={`notification-review:${session.user.id}`} target={review.target} api={api} agenda={agenda}
+        onClose={reload => closeReview(review, reload)} onChanged={message => closeReview(review, true, message)} /> : null}
+    </> : !error ? <p className="fmr-nt-nota" role="status">Comprobando tu sesión…</p> : null}
+  </main>;
+  return <>
     <Head><title>Notificaciones · FoxMind</title></Head>
-    <a className="skip-link" href="#notifications-main">Saltar al contenido</a>
-    {session?.authenticated ? <AccountNavbar session={session} view="notificaciones"
-      accountActions={<button disabled={busy} onClick={() => void logout()}>Cerrar sesión</button>} /> : null}
-    <main id="notifications-main" className="p5-main" ref={main} tabIndex={-1}>
-      {error ? <Notice error>{error}<button onClick={() => setRetry(value => value + 1)}>Reintentar</button></Notice> : null}
-      {session?.authenticated ? <>
-        {status ? <div className={reviewStyles.success} role="status">{status}</div> : null}
-        <Notifications key={session.user.id} api={api} refresh={refresh} presentation="center"
-          role={session.user.accountRole} onNavigate={href => void router.push(href)}
-          onReviewProjected={(target, trigger) => {
-            const next = { target, trigger, ownerId: session.user.id };
-            reviewRef.current = next;
-            setStatus('');
-            setReview(next);
-          }}
-          onSelect={id => void router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)} />
-        {review?.ownerId === session.user.id ? <NotificationReview key={`notification-review:${session.user.id}`} target={review.target} api={api} agenda={agenda}
-          onClose={reload => closeReview(review, reload)} onChanged={message => closeReview(review, true, message)} /> : null}
-      </> : !error ? <Notice>Comprobando tu sesión…</Notice> : null}
-    </main>
-  </div>;
+    {session?.authenticated ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/notificaciones" principalId="notifications-main"
+      onCerrarSesion={() => void logout()} cerrando={busy}>{contenido}</ArmazonRediseno> : contenido}
+  </>;
 }

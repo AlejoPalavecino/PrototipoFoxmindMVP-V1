@@ -14,7 +14,7 @@ const BASELINE = {
   activities: 3, communication: 5,
   // The teacher's classrooms listed with a lock chosen at run time (`teacher-support-repository`) and the owner of a
   // grading job read back as a value.
-  grading: 3,
+  grading: 1,
   // The notification fan-out of an attempt is pinned by the source-text hash of
   // participation/attempts/application/repository-contracts.test.mjs; it moves when D10 retires that hash.
   participation: 2,

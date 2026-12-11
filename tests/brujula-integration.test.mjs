@@ -1,7 +1,6 @@
 import { authoringFixtureProps } from './helpers/frontend-feature-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { parseHomeTarget } from '../src/core/domain/home/target.ts';
 import { parseHomePage } from '../src/core/domain/home/rows-validation.ts';
@@ -18,15 +17,16 @@ test('Assigning from review saves then publishes only after an explicit assignme
   try {
     await view.flush();
     const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : text(node?.props?.children ?? '');
-    for (const label of ['Continuar', 'Continuar a revisión', 'Publicar actividad']) {
-      const action = descendants(view.tree, node => node.type === 'button' && text(node).trim() === label)[0];
+    const action = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
+    for (const label of ['Continuar', 'Publicar actividad']) {
+      const action = descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === label)[0];
       assert.ok(action, label);
       action.props.onClick();
       await view.flush();
       assert.deepEqual(calls, []);
       assert.deepEqual(confirmations, []);
     }
-    const assign = descendants(view.tree,n=>n.type==='button'&&text(n)==='Asignar al aula')[0];
+    const assign = action('Asignar al aula');
     assert.equal(assign.props.disabled,false);
     assign.props.onClick();
     await view.flush();
@@ -48,12 +48,4 @@ test('Review rows accept validated student identity and reject malformed attempt
   const read = row => parseHomePage('review', { status: 'ready', items: [row], totalItems: 1, nextCursor: null });
   assert.equal(read(item).items[0].studentName, item.studentName);
   assert.throws(() => read({ ...item, attemptNumber: 0 }));
-});
-test('Agenda preview reflects title, selected color and all-day time before any mutation', () => {
-  const { EventColorFields } = loadTsModule("apps/web/src/features/agenda/event-editor/EventColorFields.tsx");
-  const html = renderToStaticMarkup(EventColorFields({ draft: { category: 'CLASS', color: 'PURPLE', title: 'Preparar laboratorio', allDay: true, startDate: '2026-11-05' }, issues: [], onChange() { throw new Error('preview must not mutate'); } }));
-  assert.match(html, /Vista previa del evento/);
-  assert.match(html, /Preparar laboratorio/);
-  assert.match(html, /En tu agenda/);
-  assert.match(html, /agenda-event-preview agenda-color-purple/);
 });

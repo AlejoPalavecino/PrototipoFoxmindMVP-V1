@@ -25,7 +25,7 @@ export async function readHomeDay(client:HomeAgendaReader,generatedAt:string,tim
   const finish=item.endAt?homeLocalDate(new Date(Date.parse(item.endAt)-1).toISOString(),timeZone):new Date(Date.parse(item.endDateExclusive+'T12:00Z')-86400000).toISOString().slice(0,10);
   for(const day of homeCalendarWeek(generatedAt,timeZone))if(day.date>=start&&day.date<=finish)dates.add(day.date);
   if(date<start||date>finish)continue;
-  events.push({id:item.occurrenceId,title:item.event.title,source:'PRIVATE_EVENT',classroom:null,category:item.event.category,color:item.event.color,
+  events.push({id:item.occurrenceId,title:item.event.title,source:'PRIVATE_EVENT',classroom:null,category:item.event.reviewSession?'STUDY':item.event.category,color:item.event.color,
    startAt:item.startAt,endAt:item.endAt,date:start,timeZone,allDay:item.event.schedule.kind==='ALL_DAY',
    target:{kind:'private-event',eventId:item.event.id,occurrenceId:item.occurrenceId,date:item.occurrenceDate??item.occurrenceId.slice(item.event.id.length+1)}});
  }

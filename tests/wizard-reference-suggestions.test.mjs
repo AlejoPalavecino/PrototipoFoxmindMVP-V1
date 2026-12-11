@@ -7,7 +7,7 @@ import { text } from './helpers/wizard-reference/component-harness.mjs';
 const render = state => {
   let applied = 0;
   const { WizardSuggestions } = componentWithPorts("apps/web/src/features/curriculum/extraction/WizardSuggestions.tsx", {"./PlanExtraction.tsx":{PlanExtraction: () => null},
-"../../../../../shared-ui/index.ts":{EntryIcon: () => null,FoxmindIcon: () => null}});
+"../../../../../shared-ui/index.ts":{FoxmindIcon: () => null}});
   const extraction = { busy: false, view: { state, proposal: state === 'READY' ? { units: [
     { name: 'Primera', topics: [{ name: 'Tema' }] }, { name: 'Segunda', topics: [{ name: 'Otro' }] }], warnings: [] } : null },
     apply: () => { applied++; } };

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
-import { enqueueSubmittedAttemptGradingAi } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts';
 import { ClassroomCore } from '../apps/api/src/modules/classrooms/access/infrastructure/core.ts';
 import { DraftService } from '../apps/api/src/bootstrap/academic-management-composition.ts';
 
@@ -21,14 +20,6 @@ test('detalle docente informa disponibilidad global sin alterar selección persi
   assert.equal(Object.hasOwn(student, 'aiGradingAvailable'), false);
 });
 
-test('sin IA global no se encola job incluso si el aula estaba activada', async () => {
-  let inserts = 0;
-  const tx = { query: async sql => /^\s*SELECT/i.test(sql) ? [{ teacher_id: teacher, ai_grading_enabled: true,
-    ai_grading_epoch: 0n, ai_grading_rubric: '' }] : (inserts++, [{ id: 'job' }]) };
-  assert.equal(await enqueueSubmittedAttemptGradingAi(tx, { classroomId: id, activityId: id, attemptId: id }, false), false);
-  assert.equal(inserts, 0);
-});
-
 test('sin IA global rechaza activar y permite desactivar o guardar ajustes anteriores', async () => {
   let writes = 0; const tx = { query: async () => { writes++; return [{ id }]; } };
   const service = new DraftService({ ports: { gradingAiAvailable: false }, run: async (_req, _write, cb) => cb(tx, { id: teacher }), classroom: async () => ({ ...row, ai_grading_enabled: false }) });
@@ -44,7 +35,7 @@ test('guardar otros datos del aula no envía una nueva activación de IA mientra
     teacher: 'Docente', timezone: 'UTC', coverKey: 'explore', plans: [], units: [], aiGradingEnabled: true, aiGradingAvailable: false };
   const calls = [];
   const view = hookView(ClassroomSettings, { api: { call: async (...args) => { calls.push(args); return { revision: '3' }; } },
-    id, room: detail, settings: { name:'Aula actualizada', subject:'Materia', division:'A', academicYear:2026, coverKey:'explore', aiGradingEnabled:true },
+    id, room: detail, settings: { name:'Aula actualizada', subject:'Materia', division:'A', academicYear:2026, coverKey:'explore' },
     setSettings() {}, settingsRevision:'2', setSettingsRevision() {}, settingsConflict:false, setSettingsConflict() {}, reloadSettings:async()=>{},
     isCurrentRoom:()=>true, busy:false, load:async()=>{}, action:async work=>work(), setNotice() {}, setConfirm() {} });
   try {

@@ -1,42 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { componentWithPorts } from "../../../../../tests/foxmind-3d-flows-loader.test.mjs";
+import { readFileSync } from 'node:fs';
 import { loadTsModule } from "../../../../../tests/helpers/load-ts-module.mjs";
 
-const noop=()=>null;
-function navPorts(capture) { return {
-  '../../../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../shared-ui/AppNavbar.tsx':{AppNavbar:props=>{capture.push(props);return null;}},
-  '../../../../shared-ui/index.ts':{FoxmindBrand:noop,FoxmindIcon:noop},
-  '../../features/notifications/index.ts':{Notifications:noop}, '../features/notifications/index.ts':{Notifications:noop},
-  '../features/classrooms/index.ts':{ClassroomCollection:noop,ClassroomCollectionHero:noop,classroomExperienceStyles:{}},
-  '../features/home/index.ts':{Home:noop}, '../../../shared-ui/EntryIcon':{EntryIcon:noop},
-  'next/router':{useRouter:()=>({push(){}})}, 'next/link':{default:noop}, '../clients/classroom-client.ts':{createWebClassroomClient:()=>({})},
-}; }
-const session=accountRole=>({authenticated:true,user:{id:'synthetic',firstName:'Docente',lastName:'Prueba',emailVerified:true,accountRole}});
-
-test('account navigation exposes Foxy AI only for verified teachers and navigates to the exact route',()=>{
-  const capture=[], pushes=[], ports=navPorts(capture); ports['next/router']={useRouter:()=>({push:href=>pushes.push(href)})};
-  const {AccountNavbar}=componentWithPorts('apps/web/src/application/navigation/account-navbar.tsx',ports);
-  for(const role of ['teacher','student']) {
-    renderToStaticMarkup(React.createElement(AccountNavbar,{session:session(role)})); const nav=capture.pop(), link=nav.links.find(x=>x.href==='/foxy-ai');
-    if(role==='teacher'){assert.equal(link?.label,'Foxy AI');nav.onNavigate('/foxy-ai');assert.deepEqual(pushes,['/foxy-ai']);}
-    else assert.equal(link,undefined);
-  }
-});
-
+// 5i: Mis aulas y el aula usan el menú del rediseño; la colección ya no monta el menú anterior.
 test('classroom navigation exposes and opens Foxy AI for teachers but not students',()=>{
-  const capture=[], ports=navPorts(capture), {ClassroomsApp}=componentWithPorts("apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx",ports);
-  const prior=globalThis.window, navigations=[]; globalThis.window={location:{assign:href=>navigations.push(href)}};
-  try {for(const role of ['teacher','student']) {
-    renderToStaticMarkup(React.createElement(ClassroomsApp,{api:{},displayName:'Prueba',accountRole:role,initialPresentation:'home'}));
-    const nav=capture.pop(),link=nav.links.find(x=>x.href==='/foxy-ai');
-    if(role==='teacher'){assert.equal(link?.label,'Foxy AI');nav.onNavigate('/foxy-ai');assert.deepEqual(navigations,['/foxy-ai']);}
-    else assert.equal(link,undefined);
-  }} finally {if(prior===undefined) delete globalThis.window;else globalThis.window=prior;}
+  const {itemsMenu}=loadTsModule('apps/web/src/application/navigation/menu-rediseno-datos.ts');
+  for(const role of ['teacher','student']) {
+    const link=itemsMenu(role,0).find(x=>x.href==='/foxy-ai');
+    if(role==='teacher') assert.equal(link?.label,'Foxy AI'); else assert.equal(link,undefined);
+  }
+  const app=readFileSync('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx','utf8');
+  assert.match(app,/<ArmazonRediseno user=\{rediseno\.user\}/); assert.doesNotMatch(app,/AppNavbar/);
 });
 
 test('login continuation accepts only exact local Foxy route and rejects redirect variants',()=>{
@@ -48,7 +23,7 @@ test('login continuation accepts only exact local Foxy route and rejects redirec
 
 test('Foxy route exports its dedicated screen', async()=>{
   const {existsSync,readFileSync}=await import('node:fs');
-  const page='apps/web/pages/foxy-ai.tsx',screen="apps/web/src/screens/foxy-screen.tsx";
+  const page='apps/web/pages/foxy-ai/[[...conversacion]].tsx',screen="apps/web/src/screens/foxy-screen.tsx";
   assert.equal(existsSync(page),true);assert.equal(existsSync(screen),true);
   assert.match(readFileSync(page,'utf8'),/foxy-screen/u);
 });

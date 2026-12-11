@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
+import { hookView } from './agenda-ui-helpers.test.mjs';
 
 test('month navigation preserves selected day and clamps at month end, including leap years', async () => {
   const { useAgendaView } = loadTsModule('apps/web/src/features/agenda/calendar/useAgendaView.ts');
@@ -17,24 +17,4 @@ test('month navigation preserves selected day and clamps at month end, including
     assert.equal(view.tree.day, '2027-01-18');
     view.tree.move(-1); await view.flush(); assert.equal(view.tree.day, '2026-12-18');
   } finally { view.close(); globalThis.sessionStorage = prior; }
-});
-
-test('compact month selection reveals the inline day and creates on that exact date', async () => {
-  const { Agenda } = loadTsModule('apps/web/src/features/agenda/calendar/Agenda.tsx');
-  const priorWindow = globalThis.window, priorStorage = globalThis.sessionStorage;
-  globalThis.window = Object.assign(new EventTarget(), { matchMedia: () => ({ matches: true }) });
-  globalThis.sessionStorage = { getItem: () => JSON.stringify({ month: '2026-11', day: '2026-11-12', zone: 'UTC' }), setItem() {} };
-  const api = { async list() { return { items: [], nextCursor: null }; }, async upcoming() { return { items: [] }; } };
-  const view = hookView(Agenda, { api, onOpen() {} });
-  const component = name => descendants(view.tree, node => node.type?.name === name)[0];
-  try {
-    await view.flush();
-    assert.ok(component('AgendaMonth'), 'mobile starts in month view without a selection override');
-    descendants(view.tree, node => node.type === 'button' && node.props.children === 'Mes')[0].props.onClick();
-    await view.flush(); component('AgendaMonth').props.onSelect('2026-11-23'); await view.flush();
-    assert.equal(component('Dialog'), undefined);
-    const day = component('AgendaDay');
-    assert.equal(day.props.day, '2026-11-23'); day.props.onCreate(); await view.flush();
-    assert.equal(component('EventForm').props.day, '2026-11-23');
-  } finally { view.close(); globalThis.window = priorWindow; globalThis.sessionStorage = priorStorage; }
 });

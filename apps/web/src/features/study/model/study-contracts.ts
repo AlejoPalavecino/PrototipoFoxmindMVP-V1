@@ -55,6 +55,8 @@ export interface StudyGeneration {
   questionTypes?: string[];
   correctionMode?: 'IMMEDIATE' | 'END';
   diagramType?: string;
+  /** ES-9: cómo pidió el estudiante que se le explique. */
+  explanationStyle?: 'EXAMPLE' | 'STEPS' | 'ANALOGY';
   status: 'PENDING' | 'COMPLETE' | 'FAILED' | 'CANCELLED' | 'INSUFFICIENT';
   reason?: 'INTERRUPTED';
   errorCode?: AiBudgetRejectionCode;
@@ -66,15 +68,22 @@ export interface StudyTurn {
   role: string;
   content?: string;
   text?: string;
+  /** 11k: en las respuestas, la página o sección y el pasaje exacto en que se apoyó, si se conocen. */
   sourceRefs?: {
     id: string;
     version: string;
+    locator?: string;
+    quote?: string;
   }[];
   generation?: StudyGeneration;
   generationRequestId?: string;
   creationId?: string;
+  /** ES-10 (11l): el apunte guardado desde esta respuesta. */
+  noteId?: string;
   practiceId?: string;
   examId?: string;
+  /** 11f: cuándo se guardó; falta en lo anterior al corte 11. */
+  createdAt?: string;
 }
 export interface StudyConversation {
   id: string;
@@ -93,6 +102,8 @@ export interface StudyCreation {
   diagram?: FoxyDiagram;
   sourceRefs?: StudyTurn['sourceRefs'];
   sourceUnavailable?: boolean;
+  /** 11f: cuándo se creó; falta en lo anterior al corte 11. */
+  createdAt?: string;
 }
 export interface StudyQuestion {
   id: string;
@@ -176,7 +187,16 @@ export interface StudyDetail {
 export type StudyFolderSummary = Omit<StudyFolder, 'units' | 'materials'> & {
   progress?: { topics: number; practicedTopics: number; weakestTopic?: { id: string; title: string } };
   nextReview?: { startAt: string; endAt: string; title: string; timeZone: string };
+  /** 11a: «Compartida con tu docente» o «Sólo vos» (falta en respuestas anteriores: se lee como no compartida). */
+  progressShared?: boolean;
+  /** Último cambio de la carpeta, que la API ya envía: «Ayer», «Hace 5 días» en la tarjeta. */
+  updatedAt?: string;
 };
+/** 11c (ES-11): el plan de un aula antes de crear la carpeta; sólo lectura. */
+export interface StudyClassroomPlanPreview {
+  classroom: { id: string; name: string; subject: string; bannerKey: string };
+  units: StudyUnit[];
+}
 export interface StudyCollection {
   items: StudyFolderSummary[];
   classrooms: {
@@ -184,6 +204,10 @@ export interface StudyCollection {
     name: string;
     academicYear: number;
     archived?: boolean;
+    /** 11b: materia, portada y cantidad de temas del plan (faltan en respuestas anteriores). */
+    subject?: string;
+    bannerKey?: string;
+    topicCount?: number;
   }[];
   covers: {
     key: string;

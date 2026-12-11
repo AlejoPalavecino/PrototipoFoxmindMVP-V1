@@ -13,9 +13,8 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   page.on?.('response', record);
   await page.goto(`${origin}/register`);
   try {
-    // Registration is three stops: role, then data, then the sent notice.
+    // Registration is one screen: role, names, email and password, then the sent notice.
     if (role) await page.getByRole('radio', { name: role === 'teacher' ? 'Docente' : 'Estudiante', exact: true }).check();
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     for (const [label, value] of Object.entries({ Nombre: 'Files', Apellido: 'Fixture', 'Correo electrónico': email, 'Contraseña': password })) {
       await page.getByLabel(label, { exact: true }).fill(value);
     }
@@ -44,7 +43,7 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   assert.ok(link, 'Actual captured verification email is required');
   await page.goto(link);
   await page.getByRole('button', { name: 'Confirmar verificación', exact: true }).click();
-  await page.getByRole('heading', { name: 'Tu correo está verificado', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /^Tu cuenta está lista, / }).waitFor();
   return (await api(page, 'GET', '/auth/session')).body.user;
 }
 export async function api(page, method, path, body, headers = {}, options = {}) {

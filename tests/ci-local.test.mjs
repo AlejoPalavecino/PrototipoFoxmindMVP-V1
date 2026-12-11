@@ -24,7 +24,7 @@ test('ci-local runs the same verify commands, regressions and gitleaks image as 
   for (const suite of ['pure', 'transport']) assert.match(labels, new RegExp(`suite ${suite}`));
   for (const file of workflow.match(/tests\/p[578]-[a-z-]+\.test\.mjs/g)) assert.match(labels, new RegExp(`regression ${file}`));
   assert.ok(secretScan.includes(gitleaksImage), 'same pinned gitleaks image');
-  const pairs = [...workflow.matchAll(/'([^':]+):(tests\/grading-ai-[a-z-]+\.test\.mjs)'/g)].map(match => [match[1], match[2]]);
+  const pairs = [...workflow.matchAll(/'([^':]+):(tests\/(?:grading-ai|rediseno-correccion-ia)-[a-z-]+\.test\.mjs)'/g)].map(match => [match[1], match[2]]);
   assert.deepEqual(gradingAiPairs, pairs);
 });
 

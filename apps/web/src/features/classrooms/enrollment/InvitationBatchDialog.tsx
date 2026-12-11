@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { InvitationBatchReceipt, InvitationBatchRecipient } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { continueInvitationBatch, parseInvitationEmails } from './invitation-batch.ts';
 import s from '../styles/classroom-experience.module.css';
@@ -10,6 +10,9 @@ const labels: Record<InvitationBatchRecipient['status'], string> = {
   pending: 'Sin procesar', created: 'Invitación en cola', already_member: 'Ya integra el aula',
   already_invited: 'Ya tiene invitación', failed: 'No se pudo invitar',
 };
+const aviso = (texto: ReactNode) => <p className="fmr-aula-aviso" data-tipo="error" role="alert">{texto}</p>;
+const plano = claseBoton({ variante: 'plano' }), primario = claseBoton({ variante: 'primario' });
+
 export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: {
   api: ClassroomClient; classroomId: string; onClose: () => void; onChanged: () => Promise<void>;
 }) {
@@ -77,19 +80,19 @@ export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: 
   const pending = receipt?.recipients.filter(item => item.status === 'pending').length ?? 0;
   const failed = receipt?.recipients.filter(item => item.status === 'failed') ?? [];
   const processed = receipt ? receipt.recipients.length - pending : 0;
-  return <Dialog title="Invitar alumnos" className={s.dialog} onClose={() => { stopped.current = true; onClose(); }}>
+  return <Dialogo titulo="Invitar alumnos" onClose={() => { stopped.current = true; onClose(); }}>
     <div className={s.invitationIntro}><span><FoxmindIcon name="users" /></span><div><h3>Sumá a tu grupo en un solo paso</h3>
       <p>Cada persona recibirá una invitación para aceptar con su propio correo. Podés invitar hasta 50 personas por vez.</p></div></div>
-    {error ? <Notice error>{error}</Notice> : null}
+    {error ? aviso(error) : null}
     {!receipt && !recoverId ? <form onSubmit={event => { event.preventDefault(); void run(); }}>
       <label className={s.emailField}>Correos electrónicos<textarea autoFocus rows={6} value={text} disabled={busy || !!reservation.current}
         placeholder={'ana@ejemplo.com\njuan@ejemplo.com'} aria-describedby="invitation-email-help" onChange={event => setText(event.target.value)} /></label>
       <p id="invitation-email-help">Pegá una lista separada por comas, punto y coma o saltos de línea.</p>
       {parsed.emails.length ? <p role="status"><strong>{parsed.emails.length} {parsed.emails.length === 1 ? 'destinatario único' : 'destinatarios únicos'}</strong>{parsed.duplicates ? ` · ${parsed.duplicates} ${parsed.duplicates === 1 ? 'repetido se omitirá' : 'repetidos se omitirán'}` : ''}</p> : null}
-      {parsed.invalid.length ? <Notice error>Revisá estos correos: {parsed.invalid.join(', ')}</Notice> : null}
-      {parsed.emails.length > 50 ? <Notice error>El máximo es 50 destinatarios por lote. Dividí la lista para continuar.</Notice> : null}
-      <footer className={s.actions}><button type="button" onClick={() => { stopped.current = true; onClose(); }}>Cerrar</button>
-        <button className="primary" disabled={busy || !parsed.emails.length || !!parsed.invalid.length || parsed.emails.length > 50}>
+      {parsed.invalid.length ? aviso(`Revisá estos correos: ${parsed.invalid.join(', ')}`) : null}
+      {parsed.emails.length > 50 ? aviso('El máximo es 50 destinatarios por lote. Dividí la lista para continuar.') : null}
+      <footer className={s.actions}><button type="button" className={plano} onClick={() => { stopped.current = true; onClose(); }}>Cerrar</button>
+        <button className={primario} disabled={busy || !parsed.emails.length || !!parsed.invalid.length || parsed.emails.length > 50}>
           {busy ? 'Preparando invitaciones…' : reservation.current ? 'Reintentar preparación' : `Invitar${parsed.emails.length ? ` a ${parsed.emails.length} ${parsed.emails.length === 1 ? 'persona' : 'personas'}` : ''}`}</button></footer>
     </form> : receipt ? <>
       <div className={s.batchProgress} role="status"><strong>{busy ? 'Procesando invitaciones' : pending ? 'Envío pausado' : 'Lote procesado'}</strong>
@@ -98,13 +101,13 @@ export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: 
       {receipt.recipients.some(item => item.status === 'already_invited') ? <p>Las invitaciones existentes se conservan. En Alumnos podés revisar su vigencia y reenviar las que hayan vencido.</p> : null}
       <ul className={s.recipients} aria-label="Resultado por destinatario">{receipt.recipients.map(item => <li key={item.email} data-status={item.status}>
         <span>{item.email}</span><strong>{labels[item.status]}</strong></li>)}</ul>
-      <footer className={s.actions}>{busy ? <button onClick={() => { stopped.current = true; }}>Pausar después de esta invitación</button> : <>
-        <button onClick={onClose}>Cerrar</button>
-        {pending ? <button className="primary" onClick={() => void run(receipt)}>Continuar pendientes ({pending})</button>
-          : failed.length ? <button className="primary" onClick={() => newBatch(failed.map(item => item.email))}>Reintentar solo fallidas ({failed.length})</button>
-            : <button className="primary" onClick={() => newBatch()}>Invitar a más personas</button>}
+      <footer className={s.actions}>{busy ? <button type="button" className={plano} onClick={() => { stopped.current = true; }}>Pausar después de esta invitación</button> : <>
+        <button type="button" className={plano} onClick={onClose}>Cerrar</button>
+        {pending ? <button type="button" className={primario} onClick={() => void run(receipt)}>Continuar pendientes ({pending})</button>
+          : failed.length ? <button type="button" className={primario} onClick={() => newBatch(failed.map(item => item.email))}>Reintentar solo fallidas ({failed.length})</button>
+            : <button type="button" className={primario} onClick={() => newBatch()}>Invitar a más personas</button>}
       </>}</footer>
     </> : <div role="status"><p>{busy ? 'Recuperando el estado de tus invitaciones…' : 'Hay un lote pendiente de recuperar.'}</p>
-      <button disabled={busy} onClick={() => void run()}>Recuperar y continuar</button></div>}
-  </Dialog>;
+      <button type="button" className={primario} disabled={busy} onClick={() => void run()}>Recuperar y continuar</button></div>}
+  </Dialogo>;
 }

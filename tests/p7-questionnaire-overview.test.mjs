@@ -42,7 +42,7 @@ test('consultation preserves individual deadlines, explicit no deadline and gene
    [undefined, /1 jun 2026, 15:00/],
  ]) {
    const html=preview(effective);
-   const heading=html.match(/<header class="parity-participation-heading[^"]*"[^>]*>(.*?)<\/header>/s)?.[1];
+   const heading=html.match(/<header class="fmr-act-cab[^"]*"[^>]*>(.*?)<\/header>/s)?.[1];
    assert.ok(heading,'Deadline belongs to the consultation heading');
    assert.match(heading,label);
    assert.match(heading,/America\/Argentina\/Buenos_Aires/);
@@ -57,7 +57,7 @@ test('both activity types preserve safe read-only question/option overview befor
     const data = initial(type), before = structuredClone(data), html = render(data);
     assert.match(html, /First &lt;script&gt;literal&lt;\/script&gt;\nquestion/);
     for (const text of ['Second question', 'Third question', 'Single &amp; first', 'Single second', 'Multiple first', 'Multiple second']) assert.ok(html.includes(text), text);
-    assert.equal((html.match(/<article><h4>Pregunta/g) ?? []).length, 3); assert.match(html, />Comenzar<\/button>/);
+    assert.equal((html.match(/<article class="fmr-res-pregunta-previa"><h4>Pregunta/g) ?? []).length, 3); assert.match(html, />Comenzar<svg/);
     assert.doesNotMatch(html, /<textarea|type="(?:radio|checkbox)"|Enviar respuestas|Reintentar guardado|Navegación de preguntas/);
     assert.doesNotMatch(html, /<script|correct|scoringRule|EXACT|PARTIAL|Selección confirmada/);
     assert.deepEqual(data, before, 'Read-only rendering must not create an attempt or alter the supplied projection');
@@ -78,6 +78,6 @@ test('after explicit start, only the current question appears with navigation an
     assert.match(html, /Borrador guardado/);
     assert.match(html, /aria-label="Preguntas"/);
     for (const index of [1, 2, 3]) assert.match(html, new RegExp(`aria-label="Pregunta ${index}, sin responder"`));
-    assert.doesNotMatch(html, /Second question|Third question|Single &amp; first|Multiple first|>Comenzar<\/button>|correct|scoringRule|EXACT|PARTIAL/);
+    assert.doesNotMatch(html, /Second question|Third question|Single &amp; first|Multiple first|>Comenzar<|correct|scoringRule|EXACT|PARTIAL/);
   }
 });

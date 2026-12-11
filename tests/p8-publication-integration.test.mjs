@@ -290,7 +290,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
             teacher.getByRole('region', { name: 'Vista previa docente', exact: true }));
           await openTeacherActivity(teacher, activity.title);
         });
-        await teacher.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await teacher.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         await teacher.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
         const region = teacher.getByRole('region', { name: 'Corrección privada del intento', exact: true });
         await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();

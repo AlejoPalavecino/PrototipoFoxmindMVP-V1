@@ -15,7 +15,7 @@ export function WizardGeneral({
 }) {
   const zone = zones.find(item => item.value === payload.timezone)?.label ?? payload.timezone ?? 'UTC';
   return (
-    <div className="class-form-grid">
+    <div className="class-form-grid fmr-asist-datos">
       <label>
         Nombre del aula
         <input
@@ -37,7 +37,7 @@ export function WizardGeneral({
           onChange={event => onUpdate('subject', event.target.value)}
         />
       </label>
-      <div className="class-form-pair">
+      <div className="class-form-pair fmr-asist-par">
         <label>
           Grupo o división
           <input
@@ -60,7 +60,7 @@ export function WizardGeneral({
           />
         </label>
       </div>
-      <div className="class-zone-info">
+      <div className="class-zone-info fmr-asist-zona">
         <FoxmindIcon name="clock" />
         <div>
           <b>{zone}</b>

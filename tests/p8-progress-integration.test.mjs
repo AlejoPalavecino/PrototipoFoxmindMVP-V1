@@ -233,7 +233,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await selectClassroomSection(teacher, 'members', 'Estudiantes');
         const old = await ok(teacher, 'GET', `${root}/members/${studentUser.id}`);
         assert.deepEqual(Object.keys(old).sort(), ['firstName', 'lastName', 'attempts'].sort());
-        const after = responses.length; await teacher.getByRole('button', { name: 'Ver ficha', exact: true }).click();
+        const after = responses.length; await teacher.getByRole('button', { name: /^Ver ficha de / }).click();
         const support = await observed(teacher, `${root}/members/${studentUser.id}/support`, 'GET', after);
         assert.equal(support.status(), 200);
         assert.equal((await support.json()).studentId, studentUser.id);
@@ -246,9 +246,10 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await region(teacher).locator('[aria-label="Rendimiento académico"]').filter({ hasText: /^Promedio publicado: 8,35$/ }).waitFor();
         await region(teacher).getByRole('region', { name: 'Actividades del seguimiento', exact: true }).getByRole('listitem')
           .filter({ hasText: 'Progress delivered' }).getByText('Devolución publicada · Reentrega pendiente', { exact: true }).waitFor();
-        await teacher.getByRole('dialog', { name: `El recorrido de ${studentUser.firstName} ${studentUser.lastName}`, exact: true }).waitFor();
+        await teacher.getByRole('heading', { name: `El recorrido de ${studentUser.firstName} ${studentUser.lastName}`, exact: true }).waitFor();
         await teacher.getByRole('button', { name: /Volver a la ficha/ }).click();
-        await teacher.getByRole('button', { name: 'Cerrar ficha', exact: true }).click();
+        await teacher.getByRole('button', { name: 'Volver a Estudiantes', exact: true }).click();
+        await teacher.getByRole('region', { name: 'Estudiantes del aula', exact: true }).waitFor();
       });
       await check('restart preserves all academic/private data; archive permits reads; rejected cross-scope reads never write', async () => {
         const before = await hash(); await runtime.restartData(); assert.equal(await hash(), before);
@@ -263,7 +264,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await ok(teacher, 'POST', `${root}/archive`, { revision: (await ok(teacher, 'GET', root)).revision, archived: false });
       });
       await check('actual removal excludes current metrics, retains teacher historical mobile view and revokes student/session access', async () => {
-        await teacher.getByRole('button', { name: 'Ver ficha', exact: true }).click();
+        await teacher.getByRole('button', { name: /^Ver ficha de / }).click();
         await teacher.getByRole('button', { name: 'Dar de baja del aula', exact: true }).click();
         const after = responses.length; await teacher.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
         assert.equal((await observed(teacher, `${root}/members/${studentUser.id}/remove`, 'POST', after)).status(), 200);
@@ -273,7 +274,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(current.completion.expected, 0); assert.equal(current.completion.percentage, null); assert.equal(current.performance.average, null);
         await teacher.setViewportSize({ width: 375, height: 812 });
         await selectClassroomSection(teacher, 'history', 'Historial');
-        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: 'Ver registros', exact: true }).click());
+        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: /^Ver registros de / }).click());
         assert.equal(historical.currentMember, false); assert.deepEqual(historical.completion, expectedOwn.completion);
         assert.equal(historical.performance.average, '8.35');
         await region(teacher).getByText('Historial académico conservado.', { exact: true }).waitFor();

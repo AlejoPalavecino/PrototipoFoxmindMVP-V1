@@ -9,16 +9,7 @@
  * Esta hoja carga última y sólo reemplaza imagen, tamaño, posición y velo de cada banner.
  */
 
-#foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome,
-#foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome.for-student,
-#foxmind-product#foxmind-product .xp-auth,
-#foxmind-product#foxmind-product .xp-auth[data-scene="river"],
-#foxmind-product#foxmind-product.fm3d-theme #agenda-main#agenda-main .agenda-heading,
-#foxmind-product#foxmind-product.fm3d-theme .parity-catalog .classrooms-welcome,
-#foxmind-product#foxmind-product.fm3d-theme .parity-notifications .nt-intro,
-#foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner,
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading,
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading {
+#foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner {
   --wash: 253, 246, 238;
   background-color: var(--fm-crema);
   background-repeat: no-repeat;
@@ -26,21 +17,7 @@
   background-position: right center;
 }
 
-#foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome { background-image: url('/brand/banners/inicio-docente-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome.for-student { background-image: url('/brand/banners/inicio-estudiante-2400.webp'); }
-#foxmind-product#foxmind-product .xp-auth { background-image: url('/brand/banners/inicio-docente-2400.webp'); background-position: right bottom; }
-#foxmind-product#foxmind-product .xp-auth[data-scene="river"] { background-image: url('/brand/banners/inicio-estudiante-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme #agenda-main#agenda-main .agenda-heading { background-image: url('/brand/banners/agenda-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-catalog .classrooms-welcome { background-image: url('/brand/banners/aulas-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-notifications .nt-intro { background-image: url('/brand/banners/notificaciones-2400.webp'); }
 #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner { background-image: url('/brand/banners/estudio-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading { background-image: url('/brand/banners/perfil-2400.webp'); }
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading { background-image: url('/brand/banners/configuracion-2400.webp'); }
-
-/* Tarjeta «Configuración de cuenta» del perfil: recorte de la escena de seguridad con Foxy al centro. */
-#foxmind-product#foxmind-product.fm3d-theme .entry-profile .pf-account > span:first-child {
-  background: var(--fm-crema) url('/brand/banners/configuracion-1200.webp') 78% center / cover no-repeat;
-}
 
 /*
  * Riel del asistente: noche con el sendero de paradas. La escena ocupa el ancho del riel desde
@@ -57,35 +34,15 @@
 }
 
 @media (max-width: 760px) {
-  #foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome { background-image: url('/brand/banners/inicio-docente-1200.webp'); background-size: auto 210px; background-position: right top; }
-  #foxmind-product#foxmind-product.fm3d-theme .fm-home .home-welcome.for-student { background-image: url('/brand/banners/inicio-estudiante-1200.webp'); }
-  #foxmind-product#foxmind-product .xp-auth,
-  #foxmind-product#foxmind-product .xp-auth[data-scene="river"] { background-size: auto 300px; background-position: right top; }
-  #foxmind-product#foxmind-product .xp-auth { background-image: url('/brand/banners/inicio-docente-1200.webp'); }
-  #foxmind-product#foxmind-product .xp-auth[data-scene="river"] { background-image: url('/brand/banners/inicio-estudiante-1200.webp'); }
-  #foxmind-product#foxmind-product.fm3d-theme #agenda-main#agenda-main .agenda-heading { background-image: url('/brand/banners/agenda-1200.webp'); }
-  #foxmind-product#foxmind-product.fm3d-theme .parity-catalog .classrooms-welcome { background-image: url('/brand/banners/aulas-1200.webp'); }
-  #foxmind-product#foxmind-product.fm3d-theme .parity-notifications .nt-intro { background-image: url('/brand/banners/notificaciones-1200.webp'); }
+
   #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner { background-image: url('/brand/banners/estudio-1200.webp'); }
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading { background-image: url('/brand/banners/perfil-1200.webp'); }
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading { background-image: url('/brand/banners/configuracion-1200.webp'); }
 
   /* Como en Inicio: la escena va como franja arriba y el texto debajo, sobre crema y sin el velo Expedición. */
-  #foxmind-product#foxmind-product.fm3d-theme #agenda-main#agenda-main .agenda-heading,
-  #foxmind-product#foxmind-product.fm3d-theme .parity-catalog .classrooms-welcome,
-  #foxmind-product#foxmind-product.fm3d-theme .parity-notifications .nt-intro,
-  #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner,
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading,
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading {
+  #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner {
     --banner-strip: 150px;
     padding-top: calc(var(--banner-strip) + 8px);
     background-size: auto var(--banner-strip);
     background-position: right top;
   }
-  #foxmind-product#foxmind-product.fm3d-theme #agenda-main#agenda-main .agenda-heading::before,
-  #foxmind-product#foxmind-product.fm3d-theme .parity-catalog .classrooms-welcome::before,
-  #foxmind-product#foxmind-product.fm3d-theme .parity-notifications .nt-intro::before,
-  #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner::before,
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile .page-heading::before,
-  #foxmind-product#foxmind-product.fm3d-theme .entry-profile:has(.password-section) .page-heading::before { display: none; }
+  #foxmind-product#foxmind-product.fm3d-theme .study-exact-collection > .study-collection-banner::before { display: none; }
 }

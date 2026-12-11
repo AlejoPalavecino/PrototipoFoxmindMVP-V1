@@ -30,8 +30,7 @@ export const activityProvider = {
   },
 };
 export const aiEnvironment = {
-  AI_ENABLED: 'true', AI_BACKEND: 'gemini-developer', AI_MODEL: 'controlled-activity-live', AI_API_KEY: 'synthetic-only',
-  AI_DAILY_ACTOR_REQUESTS: '100', AI_DAILY_GLOBAL_REQUESTS: '200', AI_DAILY_BUDGET_USD: '10',
+  AI_ENABLED: 'true', AI_BACKEND: 'gemini-developer', AI_MODEL: 'controlled-activity-live', AI_API_KEY: 'synthetic-only', AI_DAILY_GLOBAL_REQUESTS: '200', AI_DAILY_BUDGET_USD: '10',
   AI_MAX_INPUT_TOKENS: '100000', AI_MAX_OUTPUT_TOKENS: '16384', AI_INPUT_USD_PER_MILLION: '1', AI_OUTPUT_USD_PER_MILLION: '2',
   AI_DEADLINE_MS: '90000', AI_MAX_CONCURRENCY: '2', AI_MAX_DISPATCHES: '2', AI_MAX_JOB_AGE_MS: '300000',
 };

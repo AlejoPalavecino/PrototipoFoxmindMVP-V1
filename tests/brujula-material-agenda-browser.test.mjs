@@ -13,7 +13,7 @@ test('Publishing an approved PDF and editing one private weekly event run throug
     const bytes = await planPdf(title);
     await openLibrary(T.page);
     const library = T.page.getByRole('region', { name: 'Biblioteca del aula', exact: true });
-    await library.getByRole('button', { name: 'Subir archivo', exact: true }).click();
+    await library.getByRole('button', { name: 'Subir material', exact: true }).click();
     const upload = T.page.getByRole('dialog', { name: 'Subir archivo', exact: true });
     await upload.getByLabel('Archivo del material', { exact: true }).setInputFiles({
       name: 'apunte.pdf', mimeType: 'application/pdf', buffer: bytes,
@@ -52,7 +52,7 @@ test('Publishing an approved PDF and editing one private weekly event run throug
 
     await T.page.goto(runtime.origin + '/agenda');
     await T.page.getByRole('button', { name: 'Crear evento', exact: true }).click();
-    const creation = T.page.getByRole('dialog', { name: 'Un momento en tu agenda', exact: true });
+    const creation = T.page.getByRole('dialog', { name: 'Crear evento', exact: true });
     const date = await creation.getByLabel('Fecha', { exact: true }).inputValue();
     const until = new Date(Date.parse(date + 'T12:00Z') + 14 * 86400000).toISOString().slice(0, 10);
     await creation.getByLabel('Título', { exact: true }).fill('Clase semanal privada');

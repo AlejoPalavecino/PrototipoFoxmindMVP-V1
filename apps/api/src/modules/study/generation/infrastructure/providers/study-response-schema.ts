@@ -1,5 +1,6 @@
 import type { StudySchemaContext } from '../../../../../../../../src/core/domain/study/engine.ts';
 import { diagramSchemaV3 } from '../../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
+import { studyCitedActions, studyLocatorMax, studyQuoteMax } from '../../application/study-citations.ts';
 import { foxMindDocumentSchemaV1 } from '../../../../../../../../src/core/domain/documents/foxmind-document.ts';
 const reference={type:'object',properties:{id:{type:'string'},version:{type:'string'}},required:['id','version'],additionalProperties:false};
 export const studyResponseSchema={type:'object',properties:{
@@ -22,6 +23,13 @@ export function studySchemaFor(context: Partial<StudySchemaContext> = {}) {
   if(context.sources?.length){
    const refs={anyOf:context.sources.map(s=>({type:'object',properties:{id:{type:'string',enum:[s.id]},version:{type:'string',enum:[s.version]}},required:['id','version'],additionalProperties:false}))};
    Object.assign(schema.properties.sourceRefs,{items:refs});Object.assign(schema.properties.practice.properties.questions.items.properties.sourceRefs,{items:refs});
+  }
+  // 11k: en las respuestas del chat, cada fuente suma la página o sección y el pasaje exacto (vacíos si no se conocen).
+  if (context.action && studyCitedActions.includes(context.action)) {
+   const cited=(item:Record<string,unknown>)=>({...item,properties:{...(item.properties as object),locator:{type:'string',maxLength:studyLocatorMax},quote:{type:'string',maxLength:studyQuoteMax}},
+    required:[...(item.required as string[]),'locator','quote']});
+   const items=schema.properties.sourceRefs.items as Record<string,unknown>;
+   Object.assign(schema.properties,{sourceRefs:{type:'array',items:Array.isArray(items.anyOf)?{anyOf:(items.anyOf as Record<string,unknown>[]).map(cited)}:cited(items)}});
   }
   if(Number.isInteger(context.questionCount)&&context.questionCount!>=1&&context.questionCount!<=30)Object.assign(schema.properties.practice.properties.questions,{minItems:context.questionCount,maxItems:context.questionCount});
   if (context.action === 'QUIZ') {

@@ -70,8 +70,8 @@ test('la carpeta abre sus opciones y conserva la operación de archivar o reacti
     });
     try {
       await view.flush();
-      const layout = descendants(view.tree, node => node.type?.name === 'FoxyChatLayout')[0];
-      button(layout.props.context, 'Opciones de la carpeta').props.onClick({ currentTarget: {} });
+      // 11g: «⋯» queda al final de la barra del chat común.
+      button(view.tree, 'Opciones de la carpeta').props.onClick({ currentTarget: {} });
       await view.flush();
       button(view.tree, status === 'ARCHIVED' ? 'Reactivar carpeta' : 'Archivar carpeta').props.onClick();
       await view.flush();
@@ -80,32 +80,6 @@ test('la carpeta abre sus opciones y conserva la operación de archivar o reacti
       view.close();
     }
   }
-});
-
-test('ejercicios conservan la configuración elegida y los intentos muestran su estado', () => {
-  const { StudyToolsPanel } = loadTsModule(study + 'tools/study-tools-panel.tsx');
-  const { StudyToolDock } = loadTsModule(study + 'tools/study-tool-dock.tsx');
-  const { StudyCreationsPanel } = loadTsModule(study + 'creations/presentation/study-creations-panel.tsx');
-  const selected = [];
-  const tools = StudyToolsPanel({ onChoose: value => selected.push(value) });
-  descendants(tools, node => node.type === 'button' && text(node).includes('Crear ejercicios'))[0].props.onClick();
-  assert.equal(selected[0].kind, 'EXERCISE');
-  const dock = StudyToolDock({
-    kind: 'EXERCISE', topics: [], selected: [], count: 7, difficulty: 'HARD', error: '',
-    onCount: value => selected.push(value), onDifficulty: value => selected.push(value), onBrief() {}, onClose() {},
-  });
-  const choices = descendants(dock, node => node.type?.name === 'Choice').map(node => node.type(node.props));
-  const pressed = descendants(choices, node => node.type === 'button' && node.props['aria-pressed'] === true).map(text);
-  assert.deepEqual(pressed, ['7', 'Desafiante'], 'conserva una cantidad fuera de los atajos y la dificultad elegida');
-  descendants(choices[0], node => node.type === 'button' && text(node) === '15')[0].props.onClick();
-  descendants(choices[1], node => node.type === 'button' && text(node) === 'Inicial')[0].props.onClick();
-  assert.deepEqual(selected.slice(1), [15, 'EASY']);
-  const items = [{ id: 'old', title: 'Luz', kind: 'QUIZ', status: 'FINALIZED' },
-    { id: 'new', title: 'Luz', kind: 'QUIZ', status: 'ACTIVE', attemptNumber: 2 }];
-  const creations = StudyCreationsPanel({ matchingCreations: [], matchingPractices: items, matchingPlans: [] });
-  const rows = descendants(creations, node => node.type === 'button' && node.props.className === 'study-exact-creation-item');
-  assert.match(text(rows[0]), /Intento 1.*Finalizada/);
-  assert.match(text(rows[1]), /Intento 2.*Sin empezar/);
 });
 
 test('editar una sesión permite guardar un aviso de 15 minutos sin cambiar su horario', () => {
@@ -144,7 +118,7 @@ test('biblioteca ofrece recuperar el plan aprobado y editar materiales propios',
   }
 });
 
-test('la colección filtra año, vínculo y texto y permite abrir una carpeta archivada', async () => {
+test('la colección busca por nombre o materia entre todas las secciones y permite abrir una carpeta archivada (ES-7)', async () => {
   const { StudyCollectionView } = componentWithPorts(study + 'folders/study-folder-collection.tsx', {});
   const entered = [];
   const view = hookView(StudyCollectionView, {
@@ -158,23 +132,19 @@ test('la colección filtra año, vínculo y texto y permite abrir una carpeta ar
     },
     onEnter: id => entered.push(id),
   });
-  const cards = () => descendants(view.tree, node => node.props.className === 'study-exact-card');
+  // Cada tarjeta se dibuja aparte: se evalúa para leer su botón.
+  const cards = () => descendants(view.tree, node => node.type?.name === 'TarjetaCarpeta').map(node => node.type(node.props));
   try {
     await view.flush();
-    assert.equal(cards().length, 2);
-    const [year, classroom] = descendants(view.tree, node => node.type === 'select');
-    year.props.onChange({ target: { value: '2026' } });
-    classroom.props.onChange({ target: { value: 'aula' } });
+    assert.deepEqual(cards().map(card => card.props['aria-label']), ['Abrir Cuaderno', 'Abrir Matemática', 'Abrir Archivo de Arte (archivada)']);
+    const archive = descendants(view.tree, node => node.type === 'details')[0];
+    assert.equal(archive.props.open, undefined, 'las archivadas quedan plegadas al final');
     const query = descendants(view.tree, node => node.type === 'input' && node.props.type === 'search')[0];
     query.props.onChange({ target: { value: 'arte' } });
     await view.flush();
-    assert.equal(cards().length, 1);
-    assert.match(text(cards()[0]), /Cuaderno/);
-    button(view.tree, 'Archivadas1').props.onClick();
-    await view.flush();
-    assert.equal(cards().length, 1);
-    assert.match(text(cards()[0]), /Archivo de Arte/);
-    cards()[0].props.onClick();
+    assert.deepEqual(cards().map(card => card.props['aria-label']), ['Abrir Cuaderno', 'Abrir Archivo de Arte (archivada)']);
+    assert.equal(descendants(view.tree, node => node.type === 'details')[0].props.open, true, 'con una búsqueda se despliegan');
+    cards()[1].props.onClick();
     assert.deepEqual(entered, ['archived']);
   } finally {
     view.close();
@@ -234,25 +204,10 @@ test('sin enlace, el asistente deja elegida la única aula disponible y no una a
   }
 });
 
-test('F1: el panel de práctica elige tipos y modo de corrección, y el pedido los lleva sólo en prácticas', () => {
-  const { StudyToolDock } = loadTsModule(study + 'tools/study-tool-dock.tsx');
+test('F1: la práctica lleva tipos y modo de corrección sólo en prácticas, y el simulacro se corrige al final', () => {
+  // 11n: el panel acoplado se retiró; la ventana de herramienta elige estos campos (rediseno-estudio-herramientas).
   const { studyGenerationData } = loadTsModule(study + 'model/study-transitions.ts');
   const { toggleStudyQuestionType, studyEffectiveCorrectionMode } = loadTsModule(study + 'model/study-practice-options.ts');
-  const events = [];
-  const props = { topics: [], selected: [], count: 20, difficulty: 'ADAPTIVE', error: '', onCount() {}, onDifficulty() {}, onBrief() {}, onClose() {},
-    questionTypes: ['TRUE_FALSE'], onQuestionTypes: value => events.push(['types', value]), onCorrectionMode: value => events.push(['mode', value]) };
-  const dock = StudyToolDock({ ...props, kind: 'EXERCISE' });
-  const fields = [...descendants(dock, node => node.type?.name === 'Choice').map(node => node.type(node.props)),
-    ...descendants(dock, node => node.type?.name === 'QuestionTypes').map(node => node.type(node.props))];
-  const pressed = descendants(fields, node => node.type === 'button' && node.props['aria-pressed'] === true).map(text);
-  assert.deepEqual(pressed, ['20', 'Adaptativa', 'Al final', 'Verdadero o falso']);
-  descendants(fields, node => node.type === 'button' && text(node) === 'Desarrollo extenso')[0].props.onClick();
-  descendants(fields, node => node.type === 'button' && text(node) === 'Verdadero o falso')[0].props.onClick();
-  descendants(fields, node => node.type === 'button' && text(node) === 'Al momento')[0].props.onClick();
-  assert.deepEqual(events, [['types', ['TRUE_FALSE', 'DEVELOPMENT_LONG']], ['types', undefined], ['mode', 'IMMEDIATE']]);
-  // El simulacro se corrige siempre al final: no ofrece el selector.
-  const exam = StudyToolDock({ ...props, kind: 'MOCK_EXAM' });
-  assert.equal(descendants(exam, node => node.type?.name === 'Choice' && node.props.label === 'Corrección').length, 0);
   assert.equal(studyEffectiveCorrectionMode('MOCK_EXAM', 'IMMEDIATE'), 'END');
   assert.equal(studyEffectiveCorrectionMode('QUIZ'), 'IMMEDIATE');
   assert.deepEqual(toggleStudyQuestionType(undefined, 'MULTIPLE'), ['MULTIPLE']);

@@ -42,7 +42,7 @@ test('own empty progress preserves absent denominator and displays real unit pro
   const data = { ...student([]), scope: 'self', plan, completion: emptyCompletion, performance: { graded: 0, average: null } };
   const { view, tree } = await viewFor(data);
   try {
-    const ring = descendants(tree, node => node.props.className === 'parity-progress-ring')[0];
+    const ring = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-progress-ring'))[0];
     assert.doesNotMatch(text(ring), /0%/);
     assert.match(text(ring), /—/);
     assert.match(text(tree), /Todavía no hay notas publicadas/);
@@ -73,7 +73,8 @@ test('progress service removes teacher review metadata from self and AI projecti
   let actorId = 'teacher'; const authorization = [];
   const context = { ports: {}, run: async (_request, write, fn) => { assert.equal(write, false); return fn({}, { id: actorId }); },
     classroom: async (_tx, actor, _room, _write, teacherOnly) => { authorization.push(teacherOnly); if (teacherOnly && actor.id !== 'teacher') throw new Error('FORBIDDEN'); return { teacher_id: 'teacher', revision: 1n }; } };
-  const repository = { students: async () => [{ studentId: 'student', firstName: 'Ana', lastName: 'Prueba', currentMember: true }], progressRows: async () => [privateRow], topics: async () => [{ total: 2, taught: 1 }], units: async () => plan.units };
+  const repository = { students: async () => [{ studentId: 'student', firstName: 'Ana', lastName: 'Prueba', currentMember: true }], progressRows: async () => [privateRow], topics: async () => [{ total: 2, taught: 1 }], units: async () => plan.units,
+    activityTopics: async () => [{ activityId: 'activity', topicId: 'topic', name: 'Un tema', position: 1 }] };
   const service = new ProgressService(context, repository);
   const teacher = await service.getProgress({}, 'room');
   assert.deepEqual(teacher.students[0].activities[0].review, privateRow.review);
@@ -82,6 +83,8 @@ test('progress service removes teacher review metadata from self and AI projecti
   actorId = 'student'; const own = await service.getProgress({}, 'room');
   assert.equal(Object.hasOwn(own.activities[0], 'review'), false);
   assert.equal(own.activities[0].grade, '0');
+  assert.deepEqual(own.topics, { best: [], reinforce: [{ topicId: 'topic', name: 'Un tema', average: '0.00', graded: 1 }] });
+  assert.equal(Object.hasOwn(teacher, 'topics'), false);
   assert.equal(Object.hasOwn((await service.progressView({}, 'room', 'student')).activities[0], 'review'), false);
   await assert.rejects(service.getStudentProgress({}, 'room', 'a1111111-1111-4111-8111-111111111111'), /FORBIDDEN/);
   assert.equal(authorization.at(-1), true);
@@ -93,11 +96,13 @@ test('individual journey opens latest review directly and returns to progress wi
   const view = hookView(StudentRecord, gradingFixtureProps('StudentRecord', { api: {}, classroomId: 'room', summary, onBack: () => calls.push('back'), onOpenActivity: (...args) => calls.push(args) }));
   await view.flush();
   try {
-    const dialog = descendants(view.tree, node => node.type?.name === 'Dialog')[0];
-    assert.equal(dialog.props.title, 'El recorrido de Ana Prueba');
+    const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
+    assert.equal(dialog.props.titulo, 'El recorrido de Ana Prueba');
     const progress = descendants(view.tree, node => node.type?.name === 'Progress')[0];
     progress.props.onReview('activity', 'latest');
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Volver al progreso')[0].props.onClick();
+    // 7e: «Volver al progreso» va en el pie del diálogo del rediseño.
+    assert.equal(text(dialog.props.pie), 'Volver al progreso');
+    dialog.props.pie.props.onClick();
     assert.deepEqual(calls, [['activity', 'latest'], 'back']);
   } finally { view.close(); }
 });
@@ -109,7 +114,7 @@ test('student feedback opens the published attempt behind the displayed zero, ne
     onOpenActivity: id => calls.push(['activity', id]), onOpenResult: (...args) => calls.push(['result', ...args]),
   });
   try {
-    const feedback = descendants(tree, node => node.props.className === 'parity-progress-panel parity-feedback')[0];
+    const feedback = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-feedback'))[0];
     assert.match(text(feedback), /0 \/ 10/);
     descendants(feedback, node => node.type === 'button' && text(node).includes('Ver devolución'))[0].props.onClick();
     assert.deepEqual(calls, [['result', 'Trabajo', 'published-first']]);
@@ -125,7 +130,7 @@ test('own progress names an actionable resubmission before an ordinary outstandi
     onShowActivities: () => calls.push('activities'),
   });
   try {
-    const summary = descendants(tree, node => node.props.className === 'parity-progress-panel parity-own-summary')[0];
+    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-own-summary'))[0];
     assert.match(text(summary), /Revisá los cambios para volver a entregar «Experimento de luz»/);
     assert.doesNotMatch(text(summary), /Material de consulta|Guía de práctica/);
     descendants(summary, node => node.type === 'button' && text(node).includes('Seguir con mis actividades'))[0].props.onClick();
@@ -138,7 +143,7 @@ test('an archived classroom suggests reviewing published feedback instead of sub
   const graded = { ...activity('Experimento de luz', undefined, '0'), publishedAttemptId: 'published-first' };
   const { view, tree } = await viewFor({ ...student([pending, graded]), scope: 'self', archived: true, plan });
   try {
-    const summary = descendants(tree, node => node.props.className === 'parity-progress-panel parity-own-summary')[0];
+    const summary = descendants(tree, node => (node.props.className ?? '').split(' ').includes('parity-own-summary'))[0];
     assert.match(text(summary), /Revisá la devolución publicada de «Experimento de luz»/);
     assert.doesNotMatch(text(summary), /Guía de práctica/);
   } finally { view.close(); }

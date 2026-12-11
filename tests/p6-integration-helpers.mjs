@@ -88,11 +88,11 @@ export async function openClassroom(page, origin, name = 'P6 classroom', collect
       for (const part of limited) {
         const resumed = prepareResponse(value => value.request().method() === 'GET' && new URL(value.url()).pathname === part.path);
         await page.getByRole('alert').filter({ hasText: `No pudimos cargar ${part.label}.` })
-          .getByRole('button', { name: 'Volver a intentar', exact: true }).click();
+          .getByRole('button', { name: 'Reintentar', exact: true }).click();
         assert.equal((await consumeResponse(resumed)).status(), 200, 'Single resource admission recovery must succeed');
       }
     }
-    if (collectionState === 'archived') await page.getByRole('button', { name: /^Archivadas/ }).click();
+    if (collectionState === 'archived') await page.getByRole('tab', { name: /^Archivadas/ }).click();
     const entered = prepareResponse(value => value.request().method() === 'GET'
       && /^\/api\/v1\/classrooms\/[a-f0-9-]{36}$/.test(new URL(value.url()).pathname));
     const accessibleName = RegExp.escape(`Entrar al aula ${name}`);

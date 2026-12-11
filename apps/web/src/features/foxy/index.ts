@@ -1,4 +1,4 @@
-export { FoxyConversationPanel, FoxyCollectionPanel } from './collections/foxy-collection-panel.tsx';
+export { FoxyHistorial, FoxyBorrarConversacion } from './collections/foxy-historial.tsx';
 export type { FoxyCatalogPage } from './collections/foxy-collection-panel.tsx';
 export { FoxyPublicationManagementPanel } from './publication/foxy-publication-management-panel.tsx';
 export { FoxyVisualPublicationPanel } from './visuals/foxy-visual-publication-panel.tsx';
@@ -12,6 +12,7 @@ export { FoxyWorkspace } from './workspace/foxy-workspace.tsx';
 export { renderFoxySourceReport } from './context/foxy-source-report.tsx';
 export { createFoxyActivityHandoff } from './resources/foxy-activity-handoff.ts';
 export { TeacherPlanningReader, TeacherRubricEditor, TeacherLessonTimeBar } from './resources/teacher-planning.tsx';
+export { teacherPlanningSheet } from './resources/teacher-planning-sheet.ts';
 export { FoxyCreationPanelFrame, foxyCreationTag, focusFoxyChat } from './workspace/foxy-creation-panel.tsx';
 export { createFoxyCatalogController } from './collections/foxy-catalog-controller.ts';
 export type { FoxyConversationQuery, FoxyCreationQuery, FoxyCatalogState } from './collections/foxy-catalog-controller.ts';
@@ -33,3 +34,5 @@ export { useFoxyWorkspaceActions } from './workspace/use-foxy-workspace-actions.
 export { default as foxySurface } from './workspace/foxy-workspace.module.css';
 export type { Classroom, Detail, FoxyClassroomReadPort } from './model/classroom-port.ts';
 export type { FoxyDestinationHref } from './collections/foxy-collection-panel.tsx';
+export type { CitaAgenda, ResultadoAgenda } from './conversations/foxy-agenda.tsx';
+export type { SumarPlanAgenda } from './conversations/foxy-resultado.tsx';

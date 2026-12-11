@@ -28,15 +28,18 @@ export function foxyQuizQuestionCount(message: string): number | null {
 /**
  * Question format of a teacher quiz. CHOICE, TRUE_FALSE and MIXED are single-answer, as before F3;
  * MULTIPLE (selección múltiple) and DEVELOPMENT (desarrollo con criterios) were added in F3.
+ * ALL_FORMATS (corte 9, FX-3) is the «Mixto» the teacher picks now: the four formats in one quiz. MIXED stays readable
+ * for the quizzes already asked for, and is no longer offered.
  */
-export type FoxyQuizFormat = 'CHOICE' | 'TRUE_FALSE' | 'MIXED' | 'MULTIPLE' | 'DEVELOPMENT';
+export type FoxyQuizFormat = 'CHOICE' | 'TRUE_FALSE' | 'MIXED' | 'MULTIPLE' | 'DEVELOPMENT' | 'ALL_FORMATS';
 const formatLines: Record<Exclude<FoxyQuizFormat, 'CHOICE'>, string> = {
   TRUE_FALSE: 'Formato: verdadero o falso.',
   MIXED: 'Formato: mixto, opción múltiple y verdadero o falso.',
   MULTIPLE: 'Formato: selección múltiple.',
   DEVELOPMENT: 'Formato: desarrollo con criterios.',
+  ALL_FORMATS: 'Formato: mixto, opción única, selección múltiple, verdadero o falso y desarrollo.',
 };
-const formatLine = /^Formato: (verdadero o falso|mixto, opción múltiple y verdadero o falso|selección múltiple|desarrollo con criterios)\.$/mu;
+const formatLine = new RegExp(`^(?:${Object.values(formatLines).map(line => line.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|')})$`, 'mu');
 const formatByLine = Object.fromEntries(Object.entries(formatLines).map(([format, line]) => [line, format as FoxyQuizFormat]));
 
 export function foxyQuizRequest(count: number, brief: string, format: FoxyQuizFormat = 'CHOICE') {
@@ -102,6 +105,7 @@ function parseQuestion(item: unknown): FoxyQuizQuestion {
 
 /** With `format`, a generated quiz must match what the teacher asked for; saved quizzes are read without it. */
 function fitsFormat(question: FoxyQuizQuestion, format: FoxyQuizFormat) {
+  if (format === 'ALL_FORMATS') return true;
   const kind = foxyQuizQuestionKind(question);
   return format === 'MULTIPLE' || format === 'DEVELOPMENT' ? kind === format : kind === 'SINGLE';
 }

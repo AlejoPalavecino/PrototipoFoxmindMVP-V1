@@ -79,7 +79,7 @@ test('folder details continue without a file; the origin step asks where the pat
     await view.flush();field().props.onChange({target:{value:'Biología'}});subject().props.onChange({target:{value:'Ciencias naturales'}});
     await view.flush();await next();
     assert.equal(form().props['data-wizard-step'],1,'valid folder details reach Cargar plan without a file');
-    const notices=()=>descendants(view.tree,n=>n.props.error===true).map(n=>String(n.props.children));
+    const notices=()=>descendants(view.tree,n=>n.props.error===true||n.props['data-tipo']==='error').map(n=>String(n.props.children));
     const origin=async value=>{descendants(view.tree,n=>n.type==='input'&&n.props.name==='study-origin'&&n.props.value===value)[0].props.onChange();await view.flush();};
     await next();
     assert.equal(form().props['data-wizard-step'],1);

@@ -1,0 +1,132 @@
+/* Progreso del aula con el rediseño (parte 5k): Progreso del docente, «Mi progreso» del estudiante y el progreso de la ficha.
+   Las piezas conservan sus clases anteriores para las pruebas; el aspecto sale sólo de esta capa. */
+.fmr .fmr-prog { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-prog h2, .fmr .fmr-prog h3, .fmr .fmr-prog h4, .fmr .fmr-prog p { margin: 0; }
+.fmr .fmr-prog-cab { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; justify-content: space-between; }
+.fmr .fmr-prog-cab h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
+.fmr .fmr-prog-cab p { margin-top: 4px; color: var(--fmr-txt-2); }
+.fmr .fmr-prog-vivo { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: var(--fmr-r-pill);
+  background: var(--fmr-ok-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-prog svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-prog-contenido, .fmr .fmr-prog-docente { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-prog-panel { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 1.5px solid var(--fmr-linea);
+  border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-prog-panel > header { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.fmr .fmr-prog-panel h3 { font-size: var(--fmr-t-lg); }
+.fmr .fmr-prog-panel header p, .fmr .fmr-prog-tenue, .fmr .fmr-prog-aclara { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-enlace { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; border: 0; background: none;
+  color: var(--fmr-lago); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.fmr .fmr-prog-enlace:hover { text-decoration: underline; }
+.fmr .fmr-prog-enlace:focus-visible { outline: var(--fmr-foco); outline-offset: 2px; }
+
+/* Indicadores del docente. */
+.fmr .fmr-prog-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fmr .fmr-prog-metricas > section { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1.5px solid var(--fmr-linea);
+  border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-prog-metricas > section > span { display: inline-grid; flex: none; place-items: center; width: 38px; height: 38px;
+  border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); }
+.fmr .fmr-prog-metricas > section[data-tone='peach'] > span { background: var(--fmr-naranja-suave); }
+.fmr .fmr-prog-metricas > section[data-tone='mint'] > span { background: var(--fmr-ok-suave); }
+.fmr .fmr-prog-metricas p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-prog-metricas strong { display: block; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); }
+.fmr .fmr-prog-metricas small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+/* Entregas por actividad: barra apilada por estado. */
+.fmr .fmr-prog-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-leyenda span, .fmr .fmr-prog-conteo span { display: inline-flex; gap: 6px; align-items: center; }
+.fmr .fmr-prog-leyenda span::before { width: 10px; height: 10px; border-radius: 3px; background: var(--fmr-hundido-2); content: ''; }
+.fmr .fmr-prog-leyenda [data-kind='waiting']::before, .fmr .fmr-prog-barra [data-kind='waiting'] { background: var(--fmr-aviso); }
+.fmr .fmr-prog-leyenda [data-kind='saved']::before, .fmr .fmr-prog-barra [data-kind='saved'] { background: var(--fmr-info); }
+.fmr .fmr-prog-leyenda [data-kind='published']::before, .fmr .fmr-prog-barra [data-kind='published'] { background: var(--fmr-ok); }
+.fmr .fmr-prog-leyenda [data-kind='missing']::before, .fmr .fmr-prog-barra [data-kind='missing'] { background: var(--fmr-hundido-2); }
+.fmr .fmr-prog-barras { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-prog-barras > article { display: flex; flex-direction: column; gap: 6px; }
+.fmr .fmr-prog-barras > article > div:first-child { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.fmr .fmr-prog-barras > article > p { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-barra { display: flex; overflow: hidden; height: 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
+
+/* Notas publicadas del grupo. */
+.fmr .fmr-prog-promedio { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.fmr .fmr-prog-promedio b, .fmr .fmr-prog-nota b { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); }
+.fmr .fmr-prog-promedio span { color: var(--fmr-txt-2); }
+.fmr .fmr-prog-histograma { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; height: 150px; }
+.fmr .fmr-prog-histograma > div { display: flex; flex-direction: column; gap: 4px; align-items: center; height: 100%; }
+.fmr .fmr-prog-histograma > div > div { display: flex; flex: 1; align-items: flex-end; width: 100%; max-width: 56px; }
+.fmr .fmr-prog-histograma > div > div > span { width: 100%; min-height: 2px; border-radius: var(--fmr-r-sm) var(--fmr-r-sm) 0 0; background: var(--fmr-lago-2); }
+.fmr .fmr-prog-histograma small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-prog-vacio { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; color: var(--fmr-txt-2); }
+
+/* Próximo acompañamiento. */
+.fmr .fmr-prog-siguiente { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; padding: 16px 20px;
+  border-radius: var(--fmr-r-lg); background: var(--fmr-naranja-suave); }
+.fmr .fmr-prog-siguiente > div { display: flex; flex: 1 1 260px; gap: 12px; align-items: flex-start; }
+.fmr .fmr-prog-siguiente > div > span { display: inline-grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--fmr-sup); }
+.fmr .fmr-prog-siguiente p { color: var(--fmr-txt-2); }
+
+/* Recorrido de cada estudiante. */
+.fmr .fmr-prog-recorridos > article { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 0; }
+.fmr .fmr-prog-recorridos > article + article { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-persona { display: flex; flex: 1 1 200px; gap: 10px; align-items: center; min-width: 0; }
+.fmr .fmr-prog-persona > span, .fmr .fmr-prog-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--fmr-info-suave); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-prog-recorridos dl { display: flex; gap: 18px; margin: 0; }
+.fmr .fmr-prog-recorridos dt { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-prog-recorridos dd { margin: 0; font-weight: 800; }
+
+/* «Mi progreso» del estudiante. */
+.fmr .fmr-prog-propio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.fmr .fmr-prog-resumen { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.fmr .fmr-prog-resumen > div:last-child { display: flex; flex: 1 1 200px; flex-direction: column; gap: 8px; align-items: flex-start; }
+.fmr .fmr-prog-anillo { position: relative; flex: none; width: 112px; height: 112px; }
+.fmr .fmr-prog-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fmr .fmr-prog-pista { fill: none; stroke: var(--fmr-hundido); stroke-width: 12; }
+.fmr .fmr-prog-relleno { fill: none; stroke: var(--fmr-ok); stroke-linecap: round; stroke-width: 12; }
+.fmr .fmr-prog-anillo > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.fmr .fmr-prog-anillo b { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
+.fmr .fmr-prog-anillo small, .fmr .fmr-prog-nota span { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-nota { gap: 6px; }
+.fmr .fmr-prog-nota > p { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-prog-devoluciones > article { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0; }
+.fmr .fmr-prog-devoluciones > article + article { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-devoluciones > article > div { flex: 1 1 180px; min-width: 0; }
+.fmr .fmr-prog-devoluciones small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-icono { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); }
+.fmr .fmr-prog-unidades > article { display: flex; flex-direction: column; gap: 6px; }
+.fmr .fmr-prog-unidades > article > div { display: flex; gap: 10px; justify-content: space-between; }
+.fmr .fmr-prog-unidades span { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog progress { width: 100%; height: 10px; accent-color: var(--fmr-ok); }
+.fmr .fmr-prog-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.fmr .fmr-prog-temas > section { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 18px 20px;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-prog-temas ul { margin: 0; padding-left: 1.2em; }
+.fmr .fmr-prog-temas > .fmr-prog-aclara { grid-column: 1 / -1; }
+
+/* Seguimiento individual (ficha e historial). */
+.fmr .fmr-prog-ficha { flex-direction: row; align-items: center; }
+.fmr .fmr-prog-conteo { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-prog-conteo i { width: 10px; height: 10px; border-radius: 50%; background: var(--fmr-ok); }
+.fmr .fmr-prog-conteo span:nth-child(2) i { background: var(--fmr-aviso); }
+.fmr .fmr-prog-conteo span:nth-child(3) i { background: var(--fmr-hundido-2); }
+.fmr .fmr-prog-actividades { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-prog-actividades > li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 0; }
+.fmr .fmr-prog-actividades > li + li { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-actividades > li > div { display: flex; flex: 1 1 200px; flex-direction: column; min-width: 0; }
+.fmr .fmr-prog-actividades small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-metrica { display: flex; flex-direction: column; gap: 6px; }
+.fmr .fmr-prog-metrica h3 { display: flex; gap: 8px; align-items: center; }
+.fmr .fmr-prog-metrica > strong { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); }
+/* Los denominadores («/ 10», «/ 2») acompañan al número en la misma línea. */
+.fmr .fmr-prog strong > small, .fmr .fmr-prog b > small, .fmr .fmr-prog dd > small { display: inline; margin-left: 2px; color: var(--fmr-txt-3); font-size: 0.6em; }
+/* El encabezado de las devoluciones no envuelve título y texto en un bloque: van uno debajo del otro. */
+.fmr .fmr-prog-devoluciones > header { flex-direction: column; gap: 4px; }
+
+/* Registro de un estudiante desde Historial o Progreso (corte 7, 7e), ya fuera de la isla del tema anterior. */
+.fmr .fmr-prog-reg { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.fmr .fmr-prog-reg-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.fmr .fmr-prog-reg-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
+.fmr .fmr-prog-reg-tarjeta :is(p, small) { margin: 0; color: var(--fmr-txt-2); }
+.fmr .fmr-prog-reg-datos { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 4px 0; }
+.fmr .fmr-prog-reg-datos div { display: flex; flex-direction: column-reverse; }
+.fmr .fmr-prog-reg-datos dt { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-prog-reg-datos dd { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 800; }

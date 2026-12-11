@@ -155,13 +155,5 @@ test('F4: el docente elige el tipo de esquema y el estudiante lo elige en Conect
     assert.equal(prompts.at(-1), 'Hechos de Mayo', 'una imagen no lleva la línea del tipo');
   } finally { view.close(); }
   assert.doesNotMatch(renderToStaticMarkup(createElement(FoxyVisualWorkspace, props('Un dibujo', 'IMAGE'))), /Tipo de esquema/);
-  const { StudyToolDock } = componentWithPorts('apps/web/src/features/study/tools/study-tool-dock.tsx', {});
-  const chosen = [];
-  const dock = kind => createElement(StudyToolDock, { kind, selected: [], topics: [], count: 5, difficulty: 'MEDIUM', error: '', onBrief() {}, onCount() {},
-    onDifficulty() {}, onClose() {}, diagramType: 'TREE', onDiagramType: value => chosen.push(value) });
-  const outline = renderToStaticMarkup(dock('OUTLINE'));
-  assert.match(outline, /Tipo de esquema/);
-  assert.match(outline, /aria-pressed="true"[^>]*>Árbol desplegable/);
-  assert.match(outline, /Tema, subtemas y detalle\./);
-  assert.doesNotMatch(renderToStaticMarkup(dock('NOTE')), /Tipo de esquema/);
+  // En Mi estudio el tipo de esquema se elige en la ventana de la herramienta (rediseno-estudio-herramientas, 11i).
 });

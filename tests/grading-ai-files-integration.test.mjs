@@ -16,7 +16,7 @@ import { createDurableGradingAiAttachmentReader } from '../.build/api/apps/api/s
 import { createDurableGradingAiInstructionReader } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.js';
 import { GradingAiRuntime } from '../.build/api/apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.js';
 
-const configuration={maxConcurrency:2,deadlineMs:30000,dailyActorRequests:20,dailyGlobalRequests:20,maxInputTokens:10000,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:5};
+const configuration={maxConcurrency:2,deadlineMs:30000,dailyGlobalRequests:20,maxInputTokens:10000,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:5};
 async function pdf(text) {const doc=await PDFDocument.create();doc.addPage([300,300]).drawText(text);return Buffer.from(await doc.save());}
 
 test('TP con archivos reales: carga, sugerencia privada, aprobación y publicación', {timeout:330000}, async()=>{
@@ -55,6 +55,8 @@ test('TP con archivos reales: carga, sugerencia privada, aprobación y publicaci
    assert.equal((await files.receive(studentRequest,attachment.id,answerBytes)).ready,true);
    opened=await service.activitySession(S,room,activity);await waitForAttemptClock(opened.attempt.openedAt);
    await service.submitPracticalAttempt(studentRequest,room,opened.attempt.id,{revision:opened.attempt.revision,confirm:true});
+   // AU-1: el docente pide la corrección con IA; confirmar ya no la encola.
+   await service.requestGradingAi(T,room,opened.attempt.id,{requestId:randomUUID(),revision:(await service.getAttemptGrading(T,room,opened.attempt.id)).revision});
    const calls=[],provider={countGradingAiTokens:async input=>{calls.push(['count',input]);return 30;},generateGradingAi:async input=>{
     calls.push(['generate',input]);return {json:{schemaVersion:'grading-proposal-v1',overallGrade:'8.00',overallFeedback:'Bien',questions:[],warnings:[]},inputTokens:30,outputTokens:15};}};
    const authorize=(grant,signal,tx)=>runtime.authorizeClaim(grant,signal,tx);

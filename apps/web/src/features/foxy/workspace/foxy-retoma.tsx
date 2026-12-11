@@ -1,0 +1,20 @@
+import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import type { FoxyCreation } from '../api/foxy-client';
+
+const kindLabels: Record<FoxyCreation['kind'], string> = { NOTE: 'Apunte', PLAN: 'Plan de clase', ACTIVITY: 'Actividad', RUBRIC: 'Rúbrica', DIAGRAM: 'Esquema', IMAGE: 'Imagen' };
+const day = (iso: string) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(date);
+};
+
+/** «Retomá» en la bienvenida: lo último que creaste con Foxy, para seguir desde ahí. */
+export function FoxyRetoma({ items, disabled, onOpen }: { items: readonly FoxyCreation[]; disabled?: boolean; onOpen: (item: FoxyCreation) => void }) {
+  return <section className="fmr-foxy-retoma" aria-labelledby="foxy-retoma">
+    <h3 id="foxy-retoma">Retomá</h3>
+    {items.map(item => <button key={item.id} type="button" className="fmr-renglon" disabled={disabled} onClick={() => onOpen(item)}>
+      <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="clock" /></span>
+      <span className="fmr-renglon-t"><strong>{item.title}</strong><small>{[kindLabels[item.kind], day(item.createdAt)].filter(Boolean).join(' · ')}</small></span>
+      <FoxmindIcon name="chevron-right" />
+    </button>)}
+  </section>;
+}

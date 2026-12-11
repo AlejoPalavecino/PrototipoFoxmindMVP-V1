@@ -88,11 +88,15 @@ La base sigue requiriendo la configuración Gemini existente, incluido `AI_BACKE
 
 Las credenciales se resuelven sólo en backend y quedan fuera del perfil persistido. La configuración de un proveedor no autoriza por sí sola nuevas llamadas reales, cambios de tratamiento de datos ni acceso a datos retenidos. Ver [operación local y transición](../local-development/README.md#perfiles-ia-y-transición-de-pendientes).
 
-## Tope diario por usuario
+## Tope diario global
 
-> **Decidido, pendiente de implementar (2026-12-05).** El usuario decidió que cada cuenta tenga un único límite, el mensual, y que se muestre como porcentaje con una barra, sin importes en dólares. El tope diario por usuario que describe esta sección sigue vigente en la API y en las pruebas hasta que se implemente ese cambio; falta decidir si el tope diario global se conserva como control operativo. La presentación propuesta está en la [maqueta de rediseño](../../../design/foxmind-rediseno/README.md).
+Desde el corte 15 del rediseño (AR-7, 2026-12-10) cada cuenta tiene un único límite, el saldo mensual, que se muestra como porcentaje. No hay tope diario por usuario, ni en solicitudes ni en dólares.
 
-El control operativo diario corta a la medianoche de Buenos Aires, igual que la cuota mensual, y tiene un tope global en dólares, `AI_DAILY_BUDGET_USD`, y un tope de solicitudes por actor y global. Cada usuario tiene además un tope diario en dólares: por defecto es la décima parte del global, de modo que pocas cuentas no pueden agotarlo para todos, con un piso: el primer pedido del día de cada usuario se admite aunque su reserva supere esa décima parte (por ejemplo, una imagen), siempre que entre en el tope global. La variable opcional `AI_DAILY_ACTOR_BUDGET_USD` (decimal positivo, mismo formato que `AI_DAILY_BUDGET_USD`) fija ese tope de forma explícita. Debe ser menor o igual que `AI_DAILY_BUDGET_USD`; de lo contrario la configuración de IA es inválida y la IA queda no disponible al arrancar. El tope aplica a texto, Foxy visual e imágenes de Estudio, que comparten el mismo registro diario. Superarlo devuelve `AI_BUDGET_EXCEEDED`; superar el tope global devuelve `AI_GLOBAL_DAILY_BUDGET_EXCEEDED`.
+Queda un control operativo diario, global para toda la instalación, con dos topes: `AI_DAILY_BUDGET_USD` en dólares y `AI_DAILY_GLOBAL_REQUESTS` en solicitudes. Corta a la medianoche de Buenos Aires, igual que la cuota mensual, y aplica a texto, Foxy visual e imágenes de Estudio, que comparten el mismo registro diario. Superarlo devuelve `AI_GLOBAL_DAILY_BUDGET_EXCEEDED` y la web dice «FoxMind alcanzó su límite diario general de IA».
+
+`ai_usage_daily` sigue registrando por día una fila `global` y una por cuenta. La fila de la cuenta queda como historial de uso; ya no limita. Las variables `AI_DAILY_ACTOR_REQUESTS` y `AI_DAILY_ACTOR_BUDGET_USD` dejaron de leerse: si un `.env` anterior las tiene, la API arranca igual y las ignora.
+
+El código `AI_BUDGET_EXCEEDED` sigue en el contrato. Lo conservan los trabajos ya guardados con ese error y lo usan las colas cuando una reserva se rechaza sin un motivo más preciso. La web lo muestra como «No se pudo reservar saldo de IA para este pedido».
 
 ### Concurrencia de reservas y liquidaciones
 

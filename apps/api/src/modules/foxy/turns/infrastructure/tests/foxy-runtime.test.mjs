@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 const teacher = randomUUID(), student = randomUUID(), request = { id:teacher };
 const configuration = { model:'synthetic-model', maxInputTokens:1000, maxOutputTokens:100, maxConcurrency:1,
-  deadlineMs:30000, maxJobAgeMs:300000, dailyActorRequests:5, dailyGlobalRequests:20,
+  deadlineMs:30000, maxJobAgeMs:300000, dailyGlobalRequests:20,
   inputUsdPerMillion:2, outputUsdPerMillion:3, dailyBudgetUsd:1 };
 function fixture(config = null, provider = null) {
   const calls = [], database = { $transaction: async fn => { calls.push('transaction'); return fn({ $queryRawUnsafe: async (sql,...args) => {
@@ -49,7 +49,7 @@ test('invalid budget, rates and limits cannot enable a worker or provider dispat
   const cases=[];
   for (const key of ['inputUsdPerMillion','outputUsdPerMillion','dailyBudgetUsd'])
     for (const value of [0,-1,NaN,Infinity]) cases.push([key,value]);
-  for (const key of ['maxInputTokens','maxOutputTokens','maxConcurrency','deadlineMs','maxJobAgeMs','dailyActorRequests','dailyGlobalRequests'])
+  for (const key of ['maxInputTokens','maxOutputTokens','maxConcurrency','deadlineMs','maxJobAgeMs','dailyGlobalRequests'])
     for (const value of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1]) cases.push([key,value]);
   for (const [key,value] of cases) {
     let providerCalls=0; const provider={countTokens:async()=>{providerCalls++;return 1;},generate:async()=>{providerCalls++;return {};}};

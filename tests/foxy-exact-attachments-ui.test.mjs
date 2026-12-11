@@ -21,7 +21,7 @@ test('context carry keeps source and draft on failure and retries the same reque
   try {
     await f.view.flush();
     descendants(f.view.tree, n => n.type === 'textarea')[0].props.onChange({ target: { value: 'Mi borrador' } }); await f.view.flush();
-    descendants(f.view.tree, n => n.type?.name === 'FoxyChatLayout')[0].props.context.props.onClick(); await f.view.flush();
+    descendants(f.view.tree,n=>n.type?.name==='ContextoChat')[0].props.onClick(); await f.view.flush();
     const picker = () => descendants(f.view.tree, n => n.type?.name === 'FoxyContextPicker')[0];
     await picker().props.onApply(f.room); await f.view.flush();
     assert.equal(f.state.current.id, f.source.id);
@@ -37,8 +37,8 @@ test('context carry keeps source and draft on failure and retries the same reque
 test('context cannot change while upload is in progress', async () => {
   const f = workspace({ busy: true });
   try {
-    await f.view.flush(); const button = descendants(f.view.tree, n => n.type?.name === 'FoxyChatLayout')[0].props.context;
-    assert.equal(button.props.disabled, true);
+    await f.view.flush(); const button = descendants(f.view.tree,n=>n.type?.name==='ContextoChat')[0];
+    assert.equal(button.props.deshabilitado, true);
     button.props.onClick(); await f.view.flush();
     await descendants(f.view.tree, n => n.type?.name === 'FoxyContextPicker')[0].props.onApply(f.room);
     assert.deepEqual(f.calls, []);

@@ -5,7 +5,6 @@ import type { FoxyTurn } from '../api/foxy-client';
 export function useWorkspacePanels() {
   const [contextOpen, setContextOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
-  const [scopeOpen, setScopeOpen] = useState(false);
   const [scopeReport, setScopeReport] = useState<FoxyTurn['classroomSources']>();
   const [sourceTurnId, setSourceTurnId] = useState<string | null>(null);
   const [renameOpen, setRenameOpen] = useState(false),
@@ -15,8 +14,6 @@ export function useWorkspacePanels() {
     setContextOpen,
     libraryOpen,
     setLibraryOpen,
-    scopeOpen,
-    setScopeOpen,
     scopeReport,
     setScopeReport,
     sourceTurnId,

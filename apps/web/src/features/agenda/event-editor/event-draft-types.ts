@@ -1,4 +1,4 @@
-import type { EventKind, EventPayload, EventReminder, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import type { EventKind, EventPayload, EventReminder, EventRepeat, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import type { EventColorChoice } from '../model/event-colors.ts';
 
 export interface EventDraft {
@@ -8,7 +8,9 @@ export interface EventDraft {
   allDay: boolean; startDate: string; endDate: string;
   startTime: string; endTime: string; zone: string;
   weekly: boolean; until: string; untilEdited: boolean;
-  frequency?: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+  frequency?: Exclude<EventRepeat['kind'], 'NONE'>;
+  /** Días elegidos de «Personalizado» (ISO, 1 es lunes). El día del inicio se suma siempre al guardar. */
+  weekdays?: number[];
   startOffset?: number; endOffset?: number;
   endMode: 'DURATION' | 'MANUAL'; durationMinutes: number;
 }

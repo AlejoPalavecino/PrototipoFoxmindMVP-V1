@@ -34,7 +34,7 @@ export async function inviteExplicitly(world, actor = world.S) {
   const response = watchResponse(actor.page, r => r.request().method() === 'POST'
     && new URL(r.url()).pathname === `/api/v1/classrooms/invitations/${invitation.id}/accept`, 12000);
   try {
-    await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+    await selected.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click();
     const accepted = await response.value();
     assert.equal(accepted.status(), 200); await accepted.json();
     assert.equal(await membershipCount(), before + 1);
@@ -43,7 +43,7 @@ export async function inviteExplicitly(world, actor = world.S) {
 }
 
 export async function openFirstDeliveryForGrading(page) {
-  await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+  await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
   await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
 }
 
@@ -58,8 +58,9 @@ export async function openActivity(page, origin, room, activity, beforePrepare=a
 }
 
 /** A new real account/captured email and owned disposable fixture for each coherent journey. */
-export async function withJourney(label, run, { peer = false, classroomQuotaBytes } = {}) {
-  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }) };
+export async function withJourney(label, run, { peer = false, classroomQuotaBytes, gradingProvider } = {}) {
+  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }),
+    ...(gradingProvider ? { gradingProvider } : {}) };
   return withP4IntegrationRuntime(async runtime => {
     const scratch = await mkdtemp(join(tmpdir(), `foxmind-p9-${label}-`));
     console.log(`P9 ${label} retained evidence: ${scratch}`);

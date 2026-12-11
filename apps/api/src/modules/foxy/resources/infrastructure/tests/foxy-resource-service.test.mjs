@@ -46,7 +46,7 @@ test('teacher resources use the queued profile and reach the existing private ed
     const query = async (sql, ...args) => (await pool.query(sql, args)).rows;
     const f = await homeFixture(query), owner = { id: f.teacherActor };
     const configuration = { model: 'synthetic-model', maxInputTokens: 1000, maxOutputTokens: 300, deadlineMs: 10000,
-      maxConcurrency: 1, maxJobAgeMs: 300000, dailyActorRequests: 10, dailyGlobalRequests: 10,
+      maxConcurrency: 1, maxJobAgeMs: 300000, dailyGlobalRequests: 10,
       dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 2 };
     const active = configuredExecutionProfiles(configuration);
     const legacyProfiles = { ...active, foxy: { ...active.foxy, promptVersion: 'foxy-chat-v2' } };
@@ -97,7 +97,7 @@ test('teacher resources use the queued profile and reach the existing private ed
       const toolTurns = [];
       for (const [purpose, message] of teachingTools) toolTurns.push(await createTurn(message, purpose));
       for (const [pending, version] of [[legacy, 'foxy-chat-v2'], [previous, 'foxy-chat-v3'], [attributed, 'foxy-chat-v4'],
-        [historicalRubric, 'foxy-chat-v5'], ...[current, ...toolTurns].map(pending => [pending, 'foxy-chat-v8'])]) {
+        [historicalRubric, 'foxy-chat-v5'], ...[current, ...toolTurns].map(pending => [pending, 'foxy-chat-v9'])]) {
         const [row] = await query('SELECT metadata,execution_profile FROM foxy_turns WHERE id=$1::uuid', pending.turn.id);
         assert.equal(row.metadata.promptVersion, version);
         assert.equal(row.execution_profile.promptVersion, version);

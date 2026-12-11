@@ -89,7 +89,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
         const before = await originalHash(activity);
         await openClassroom(teacher, runtime.origin, 'P7 history classroom'); await teacher.getByRole('button', { name: 'Actividades', exact: true }).click();
         await teacher.getByRole('article', { name: activity.title, exact: true }).getByRole('button', { name: `Abrir ${activity.title}`, exact: true }).click();
-        await teacher.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await teacher.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         await teacher.getByRole('button', { name: 'Ver devolución · Intento 1', exact: true }).click();
         await teacher.getByRole('button', { name: 'Habilitar otro intento', exact: true }).click();
         await teacher.getByRole('button', { name: 'Confirmar nuevo intento', exact: true }).click();
@@ -107,7 +107,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await originalAttempt.getByRole('button', { name: 'Ver respuestas y orientación por pregunta', exact: true }).click();
           const answers = student.getByRole('dialog', { name: 'Respuestas y orientación por pregunta', exact: true });
           await answers.getByText('Original answer', { exact: false }).waitFor();
-          await answers.getByRole('button', { name: 'Cerrar diálogo', exact: true }).click();
+          await answers.getByRole('button', { name: 'Cerrar', exact: true }).click();
         }
         await originalAttempt.getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();
         journey.setStage('student', activity.type, 'transfer');
@@ -182,7 +182,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await student.getByRole('button', { name: 'Quitar revised-work.pdf', exact: true }).waitFor();
           await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
           const confirmation = student.getByRole('region', { name: 'Confirmar entrega del trabajo práctico', exact: true });
-          const submit = confirmation.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
+          const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
           const mutationPath = `${attemptPath}/submit-practical`;
           const isSubmission = request => request.method() === 'POST' && new URL(request.url()).pathname === mutationPath;
           let submissions = 0;
@@ -263,7 +263,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             assert.equal(sent.confirm, true); assert.equal(sent.confirmIncomplete, false); assert.equal(sent.revision, ack.revision);
           } catch (error) {
             const confirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
-            const buttons = await confirmation.getByRole('button').allTextContents();
+            const buttons = await student.getByRole('dialog').getByRole('button').evaluateAll(elements => elements.map(element => element.getAttribute('aria-label') ?? element.textContent ?? ''));
             const errorFlags = await student.getByRole('alert').evaluateAll(elements => {
               const visible = elements.filter(element => element.getClientRects().length).map(element => element.textContent ?? '');
               return { rateLimit: visible.some(text => /límite|espera antes/i.test(text)),

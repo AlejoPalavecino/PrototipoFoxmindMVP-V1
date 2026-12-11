@@ -20,19 +20,31 @@ function list<T>(value: unknown, max: number, parse: (item: unknown) => T): T[] 
   if (!Array.isArray(value) || value.length > max) throw new Error();
   return value.map(parse);
 }
+const plain = (value: string) => value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
+/** Corte 9e: a quote survives only when it is a passage of the text Foxy read; PDF pages cannot be checked here. */
+function quoteOf(value: Record<string, unknown>, texts: string[], checkable: boolean): { quote?: string | null } {
+  if (!Object.hasOwn(value, 'quote')) return {};
+  if (typeof value.quote !== 'string') throw new Error();
+  // An overlong or malformed quote loses the excerpt, never the answer.
+  const quote = value.quote.trim();
+  if (!quote || [...quote].length > 300 || /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/u.test(quote)) return { quote: null };
+  return { quote: !checkable || texts.some(item => plain(item).includes(plain(quote))) ? quote : null };
+}
 function reference(value: unknown, input: FoxyTextInput): FoxyTextResponse['references'][number] {
-  const v = strictObject(value, ['sourceKey', 'documentKey', 'page']);
+  const v = strictObject(value, Object.hasOwn(value as object ?? {}, 'quote') ? ['sourceKey', 'documentKey', 'page', 'quote'] : ['sourceKey', 'documentKey', 'page']);
   const source = input.sources.find(item => item.sourceKey === v.sourceKey);
   if (!source || typeof v.sourceKey !== 'string') throw new Error();
   if (v.documentKey === null) {
     if (v.page !== null) throw new Error();
-    return { sourceKey: v.sourceKey, documentKey: null, page: null };
+    return { sourceKey: v.sourceKey, documentKey: null, page: null, ...quoteOf(v, [source.text], true) };
   }
   if (typeof v.documentKey !== 'string' || !source.documentKeys.includes(v.documentKey)) throw new Error();
   const doc = input.documents.find(item => item.documentKey === v.documentKey && item.sourceKeys.includes(v.sourceKey as string));
   if (!doc || (v.page !== null && (typeof v.page !== 'number' || !Number.isSafeInteger(v.page)
     || doc.pageCount === null || v.page < 1 || v.page > doc.pageCount))) throw new Error();
-  return { sourceKey: v.sourceKey, documentKey: v.documentKey, page: v.page as number | null };
+  const read = doc.document.kind === 'pdf' ? [] : [doc.document.text];
+  return { sourceKey: v.sourceKey, documentKey: v.documentKey, page: v.page as number | null,
+    ...quoteOf(v, [source.text, ...read], doc.document.kind !== 'pdf') };
 }
 /** F3: el material teórico docente llega como documento FoxMind; incumplir la guía de redacción lo rechaza. */
 function materialMarkdown(document: unknown): { title: string; markdown: string } {

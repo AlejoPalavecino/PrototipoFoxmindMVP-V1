@@ -6,36 +6,21 @@ import type { AttemptSessionData } from '../../../../../../src/core/contracts/pa
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
-import { ActivityAuthoring, activityTypeLabels } from '../../../features/activity-authoring/index.ts';
-import { ActivityGeneration } from '../../../features/activity-authoring/index.ts';
+import { ActivityAuthoring } from '../../../features/activity-authoring/index.ts';
+import { ActivityGeneration, NuevaActividad } from '../../../features/activity-authoring/index.ts';
 import { createActivityAuthoringApi } from '../../../features/activity-authoring/api.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
-import styles from './activity-session.module.css';
-import { ActivityCurriculum } from './ActivityCurriculum.tsx';
+import { listaActividades, type TeacherView } from './ListaActividades.tsx';
+import { useDestinoPorRuta } from './destino-por-ruta.ts';
 import { AttemptHistory } from './AttemptHistory.tsx';
 import { AttemptSession, FirstSubmissionAuthorization } from './AttemptSession.tsx';
 import { openActivitySession } from '../../../features/participation/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { localActivityDraft } from '../../../features/activity-authoring/index.ts';
 import { consumeActivityResponse } from '../../../features/participation/index.ts';
 import { useActivityList, useDeliveryCounts } from './use-activity-list.ts';
 import { useActivityEditorState } from './use-activity-editor-state.ts';
-
-const teacherViews = [
-  { key: 'PUBLISHED', label: 'Compartidas' },
-  { key: 'DRAFT', label: 'Borradores privados' },
-  { key: 'WITHDRAWN', label: 'Retiradas' },
-] as const;
-const studentStateLabels = {
-  PENDING: 'Para empezar',
-  CLOSED: 'Plazo cerrado',
-  DRAFT: 'Borrador guardado',
-  RESUBMISSION: 'Reentrega habilitada',
-  SUBMITTED: 'Entrega recibida',
-  REVIEWED: 'Devolución publicada',
-  READ_ONLY: 'Solo consulta',
-};
 
 export function Activities({
   api,
@@ -48,17 +33,22 @@ export function Activities({
   creationContext,
   onCreationContextConsumed,
   active = true,
+  activityRoute,
+  onActivityRoute,
 }: {
   api: ClassroomClient;
   room: Detail;
   reload: () => Promise<void>;
   target?: AcademicTarget | null;
   onChanged?: () => void;
-  openAuthoring?: boolean;
+  openAuthoring?: boolean | 'foxy'; // 'foxy' abre «Crear con Foxy» (corte 9, FX-2); true elige el camino.
   submissionFilter?: 'unpublished';
   creationContext?: ClassroomCreationContext | null;
   onCreationContextConsumed?: () => void;
   active?: boolean;
+  /** La actividad de la dirección (AT-1), cuando el aula es dueña de la dirección; `null` es la lista. */
+  activityRoute?: string | null;
+  onActivityRoute?: (activityId: string | null) => void;
 }) {
   const authoringApi = useMemo(() => createActivityAuthoringApi(api, room.id), [api, room.id]);
   const [busy, setBusy] = useState(false),
@@ -75,12 +65,12 @@ export function Activities({
     setPendingCreationContext,
     generating,
     setGenerating,
-    generationStart,
-    setGenerationStart,
     editorContent,
     setEditorContent,
     choosing,
     setChoosing,
+    creating,
+    setCreating,
     editing,
     setEditing,
     materials,
@@ -99,8 +89,10 @@ export function Activities({
     filter?: 'unpublished';
     initialView?: 'overview' | 'history';
   } | null>(null);
-  const [view, setView] = useState<(typeof teacherViews)[number]['key']>('PUBLISHED');
+  const [view, setView] = useState<TeacherView>('PUBLISHED');
   const handledTarget = useRef<AcademicTarget | null>(null);
+  // Lo que pide la dirección al ir atrás o adelante (7b); un destino nuevo de afuera vuelve a mandar.
+  const [destino, setRouteTarget] = useDestinoPorRuta(target);
   const responseRequest = useRef<AbortController | null>(null);
   const responseEpoch = useRef(0);
   function cancelResponse() {
@@ -132,7 +124,6 @@ export function Activities({
   }, [active, setChoosing]);
   const teacher = room.role === 'teacher',
     writable = teacher && !room.archived;
-  const visibleActivities = teacher ? activities.filter(activity => activity.status === view) : activities;
   const deliveryCounts = useDeliveryCounts(api, room.id, teacher && loaded, activities);
   const visibility = useRef({ active });
   if (visibility.current.active !== active) visibility.current = { active };
@@ -142,9 +133,9 @@ export function Activities({
     if (editing || generating) setPendingCreationContext(creationContext);
     else {
       setAssignment({ ...creationContext, topicIds: [...creationContext.topicIds] });
-      setChoosing(true);
+      setCreating(true); // 7a.3b: desde el Plan también se elige primero el camino, y los dos conservan el tema
     }
-  }, [creationContext, editing, generating, setAssignment, setChoosing, setPendingCreationContext]);
+  }, [creationContext, editing, generating, setAssignment, setCreating, setPendingCreationContext]);
   const libraryDraftContext = useEffectEvent(() => ({ assignment, room, consumed: onCreationContextConsumed }));
   useEffect(() => {
     if (!choosing || !writable || !active) return;
@@ -184,16 +175,17 @@ export function Activities({
     setMaterials,
   ]);
   useEffect(() => {
-    if (active && openAuthoring && writable) setChoosing(true);
-  }, [active, openAuthoring, writable, setChoosing]);
+    if (active && openAuthoring && writable) (openAuthoring === 'foxy' ? setGenerating : setCreating)(true);
+  }, [active, openAuthoring, writable, setCreating, setGenerating]);
   useEffect(() => {
-    if (!target) {
+    if (!destino) {
       handledTarget.current = null;
       cancelResponse();
       return;
     }
-    if (!active || handledTarget.current === target) return;
-    handledTarget.current = target;
+    if (!active || handledTarget.current === destino) return;
+    handledTarget.current = destino;
+    const target = destino;
     cancelResponse();
     const controller = new AbortController();
     responseRequest.current = controller;
@@ -255,7 +247,7 @@ export function Activities({
     api,
     room.id,
     submissionFilter,
-    target,
+    destino,
     teacher,
     writable,
     active,
@@ -340,73 +332,82 @@ export function Activities({
     }
     await refresh(controller.signal);
   }
+  /** Abrir desde la lista: el borrador va al editor; lo demás, a su vista con la consigna. */
+  async function abrir(activity: ActivitySummary) {
+    if (teacher && writable && activity.status === 'DRAFT') return openEditor(activity.id);
+    cancelResponse();
+    const controller = new AbortController();
+    responseRequest.current = controller;
+    const epoch = responseEpoch.current, origin = visibility.current;
+    const vigente = () => epoch === responseEpoch.current && visibility.current === origin && origin.active;
+    if (teacher) {
+      const result = await api.call<ActivityData>(`/${room.id}/activities/${activity.id}/preview`, 'GET', undefined, controller.signal);
+      if (vigente()) (setPreview(result), setHistory({ activityId: activity.id, initialView: 'overview' }));
+      return;
+    }
+    const next = await api.call<AttemptSessionData>(`/${room.id}/activities/${activity.id}/session`, 'GET', undefined, controller.signal);
+    if (vigente()) (setConsultation(next), setHistory({ activityId: activity.id, initialView: 'overview' }));
+  }
   const detailOpen = Boolean(session || history || preview);
+  // La dirección sigue a la actividad que se abre o se cierra adentro (7b); atrás y adelante la abren o la cierran.
+  const openId = history?.activityId ?? session?.activity.id ?? null;
+  const reported = useRef(activityRoute ?? null), previousOpen = useRef(openId), previousRoute = useRef(activityRoute);
+  useEffect(() => {
+    if (previousOpen.current === openId) return;
+    previousOpen.current = openId;
+    if (!onActivityRoute || !active || openId === reported.current) return;
+    reported.current = openId;
+    onActivityRoute(openId);
+  }, [openId, active, onActivityRoute]);
+  const followRoute = useEffectEvent((route: string | null) => {
+    if (route === reported.current) return;
+    reported.current = route;
+    if (route === null) closeResponse();
+    else setRouteTarget({ kind: 'activity', classroomId: room.id, activityId: route, attemptId: null });
+  });
+  useEffect(() => {
+    if (activityRoute === undefined || previousRoute.current === activityRoute) return;
+    previousRoute.current = activityRoute;
+    followRoute(activityRoute);
+  }, [activityRoute]);
   const editorEpoch = responseEpoch.current,
     editorOrigin = visibility.current;
   return (
-    <section
-      className={`p7-activities act-page ${styles.activityWorkspace}${editing || generating ? ' education-task-active' : ''}`}
-      aria-label="Actividades del aula"
+    <div
+      className="fmr-actividades"
       data-activity-focus={active && (editing || generating || detailOpen) ? '' : undefined}
     >
-      {!editing && !generating && !detailOpen ? (
-        <header className="p5-section-head fm-desk-activities-heading act-heading">
-          <div>
-            <h2>{teacher ? 'Ideas que se ponen en práctica' : 'Tu próxima oportunidad de aprender'}</h2>
-            <p>
-              {teacher
-                ? 'Prepará propuestas y acompañá cada entrega.'
-                : 'Leé la consigna, probá tus ideas y compartí lo que aprendiste.'}
-            </p>
-          </div>
-          <div className="p5-actions">
-            {writable ? (
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => {
-                  cancelResponse();
-                  setNotice('');
-                  setChoosing(true);
-                }}
-              >
-                <FoxmindIcon name="plus" />
-                Crear actividad
-              </button>
-            ) : null}
-          </div>
-        </header>
-      ) : null}
-      {error ? <Notice error>{error} Los cambios no confirmados no se consideran guardados.</Notice> : null}
-      {notice && !editing ? <Notice>{notice}</Notice> : null}
-      {!loaded && !error ? <Notice>Cargando actividades…</Notice> : null}
-      {openAuthoring && !writable ? (
-        <Notice>No podés crear actividades en esta aula con tus permisos actuales.</Notice>
-      ) : null}
-      {active && choosing ? <Notice>Preparando tu espacio de trabajo…</Notice> : null}
+      <section className="fmr-acts" aria-label="Actividades del aula" hidden={!active}>
+        {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error} Los cambios no confirmados no se consideran guardados.</p> : null}
+        {notice && !editing ? <p className="fmr-acts-aviso" role="status">{notice}</p> : null}
+        {!loaded && !error ? <p className="fmr-acts-aviso" role="status">Cargando actividades…</p> : null}
+        {openAuthoring && !writable ? <p className="fmr-acts-aviso">No podés crear actividades en esta aula con tus permisos actuales.</p> : null}
+        {active && choosing ? <p className="fmr-acts-aviso" role="status">Preparando tu espacio de trabajo…</p> : null}
+        {!editing && !generating && !detailOpen ? (
+          listaActividades({ room, activities, loaded, view, setView, deliveryCounts, busy, writable,
+            onCreate: () => { cancelResponse(); setNotice(''); setCreating(true); },
+            onOpen: activity => void run(() => abrir(activity)) })
+        ) : null}
+      </section>
       {generating && writable ? (
         <ActivityGeneration
           api={authoringApi.generation}
           room={room}
           creationContext={assignment}
-          initialRequest={generationStart ?? undefined}
           onClose={() => {
             setGenerating(false);
-            setGenerationStart(null);
           }}
           onApplied={async (id, signal) => {
             await refresh(signal);
             if (signal.aborted) return;
             setEditorContext(null);
             await edit(id, signal);
-            if (!signal.aborted) {
-              setEditorContent(true);
-              setGenerating(false);
-              setGenerationStart(null);
-            }
+            if (!signal.aborted) (setEditorContent(true), setGenerating(false));
           }}
         />
       ) : null}
+      {creating && writable ? <NuevaActividad aula={room.name} onClose={() => (setCreating(false), onCreationContextConsumed?.())}
+        onFoxy={() => (setCreating(false), setGenerating(true), onCreationContextConsumed?.())} onMano={() => (setCreating(false), setChoosing(true))} /> : null}
       {editing ? (
         <ActivityAuthoring
           key={editing.activity.id}
@@ -417,11 +418,6 @@ export function Activities({
           creationContext={editorContext}
           initialReview={editorReview}
           initialContent={editorContent}
-          onGenerate={value => {
-            setGenerationStart(value);
-            setEditing(null);
-            setGenerating(true);
-          }}
           onSaved={async (assigned, id) => {
             if (editorEpoch !== responseEpoch.current || editorOrigin !== visibility.current || !editorOrigin.active)
               return;
@@ -444,187 +440,6 @@ export function Activities({
           }}
         />
       ) : null}
-      {teacher && loaded && !editing && !generating && !detailOpen ? (
-        <div className="fm-desk-activity-filters" role="group" aria-label="Filtrar actividades por estado">
-          {teacherViews
-            .filter(item => item.key !== 'WITHDRAWN' || activities.some(activity => activity.status === 'WITHDRAWN'))
-            .map(({ key, label }) => (
-              <button type="button" key={key} aria-pressed={view === key} onClick={() => setView(key)}>
-                {label}
-                <span>{activities.filter(activity => activity.status === key).length}</span>
-              </button>
-            ))}
-        </div>
-      ) : null}
-      <div
-        className={`p7-activity-list fm-desk-activity-list act-list ${styles.activityList}`}
-        hidden={Boolean(editing || generating || detailOpen)}
-      >
-        {loaded && visibleActivities.length === 0 ? (
-          <div className="p5-empty" role="status">
-            <h3>
-              {teacher && view === 'DRAFT'
-                ? 'Tus próximas ideas tienen lugar acá'
-                : teacher && view === 'WITHDRAWN'
-                  ? 'No hay actividades retiradas'
-                  : 'El próximo desafío está por venir'}
-            </h3>
-            <p>
-              {teacher && view === 'DRAFT'
-                ? 'Guardá una actividad y retomá sin compartirla todavía.'
-                : teacher
-                  ? 'Prepará la primera actividad para tu grupo.'
-                  : 'Tu docente va a compartir las actividades en este espacio.'}
-            </p>
-            {writable && view !== 'WITHDRAWN' ? (
-              <button className="primary" onClick={() => setChoosing(true)}>
-                <FoxmindIcon name="plus" />
-                Crear actividad
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-        {visibleActivities.map(activity => {
-          const state = activity.studentState ?? 'PENDING';
-          const privateDraft = teacher && activity.status === 'DRAFT';
-          const statusLabel = teacher
-            ? activity.status === 'DRAFT'
-              ? 'Sólo vos · Borrador'
-              : activity.status === 'WITHDRAWN'
-                ? 'Retirada'
-                : 'Compartida'
-            : studentStateLabels[state];
-          const actionLabel = teacher
-            ? activity.status === 'DRAFT' && writable
-              ? 'Seguir creando'
-              : 'Ver actividad'
-            : 'Abrir actividad';
-          const tone = teacher
-            ? activity.status === 'PUBLISHED'
-              ? 'confirmed'
-              : activity.status === 'WITHDRAWN'
-                ? 'neutral'
-                : undefined
-            : state === 'REVIEWED'
-              ? 'confirmed'
-              : state === 'SUBMITTED' || state === 'PENDING'
-                ? 'informational'
-                : state === 'CLOSED' || state === 'READ_ONLY'
-                  ? 'neutral'
-                  : undefined;
-          return (
-            <article
-              className={`folder-row act-line parity-activity-card interior-activity-${activity.status.toLowerCase()}${activity.pendingReviewCount ? ' has-pending-review' : ''}`}
-              data-student-state={teacher ? undefined : (activity.studentState ?? 'PENDING')}
-              key={activity.id}
-              aria-label={activity.title ?? 'Borrador sin título'}
-            >
-              <span className={`interior-activity-icon activity-type-${activity.type.toLowerCase()}`}>
-                <FoxmindIcon
-                  name={
-                    privateDraft
-                      ? 'edit'
-                      : activity.type === 'ASSIGNMENT'
-                        ? 'attach'
-                        : activity.type === 'EVALUATION'
-                          ? 'clipboard'
-                          : 'edit'
-                  }
-                />
-                {!privateDraft ? (
-                  <small>
-                    {activity.type === 'ASSIGNMENT'
-                      ? 'Archivo'
-                      : activity.type === 'EVALUATION'
-                        ? 'Evaluar'
-                        : 'Explorar'}
-                  </small>
-                ) : null}
-              </span>
-              <div className="folder-row-content">
-                <div className={styles.rowTags}>
-                  {!privateDraft ? (
-                    <small className="interior-activity-type">{activityTypeLabels[activity.type]}</small>
-                  ) : null}
-                  <span className={styles.state} data-tone={tone}>
-                    {statusLabel}
-                  </span>
-                </div>
-                <h3>{activity.title ?? 'Tu próxima actividad'}</h3>
-                {privateDraft ? (
-                  <p>{activityTypeLabels[activity.type]} · Propuesta en preparación</p>
-                ) : (
-                  <ActivityCurriculum room={room} activity={activity} />
-                )}
-                {!privateDraft ? (
-                  <>
-                    <p className="classroom-activity-deadline">
-                      <FoxmindIcon name="calendar" />
-                      {activity.deadlineAt
-                        ? new Intl.DateTimeFormat('es-AR', { timeZone: activity.zone, day: 'numeric', month: 'short' })
-                            .format(new Date(activity.deadlineAt))
-                            .replaceAll('.', '')
-                        : 'Sin fecha límite'}
-                      {teacher && deliveryCounts[activity.id] !== undefined ? (
-                        <span>
-                          <FoxmindIcon name="users" />
-                          {deliveryCounts[activity.id]} {deliveryCounts[activity.id] === 1 ? 'entrega' : 'entregas'}
-                        </span>
-                      ) : null}
-                    </p>
-                  </>
-                ) : null}
-              </div>
-              <div className="p5-actions folder-row-actions">
-                <button
-                  className="act-open"
-                  disabled={busy}
-                  aria-label={`Abrir ${activity.title ?? 'borrador sin título'}`}
-                  onClick={() =>
-                    void run(async () => {
-                      if (teacher && writable && activity.status === 'DRAFT') {
-                        await openEditor(activity.id);
-                        return;
-                      }
-                      cancelResponse();
-                      const controller = new AbortController();
-                      responseRequest.current = controller;
-                      const epoch = responseEpoch.current,
-                        origin = visibility.current;
-                      if (teacher) {
-                        const result = await api.call<ActivityData>(
-                          `/${room.id}/activities/${activity.id}/preview`,
-                          'GET',
-                          undefined,
-                          controller.signal,
-                        );
-                        if (epoch === responseEpoch.current && visibility.current === origin && origin.active) {
-                          setPreview(result);
-                          setHistory({ activityId: activity.id, initialView: 'overview' });
-                        }
-                        return;
-                      }
-                      const next = await api.call<AttemptSessionData>(
-                        `/${room.id}/activities/${activity.id}/session`,
-                        'GET',
-                        undefined,
-                        controller.signal,
-                      );
-                      if (epoch === responseEpoch.current && visibility.current === origin && origin.active) {
-                        setConsultation(next);
-                        setHistory({ activityId: activity.id, initialView: 'overview' });
-                      }
-                    })
-                  }
-                >
-                  <FoxmindIcon name="arrow-right" />
-                  {actionLabel}
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
       {active && history ? (
         <AttemptHistory
           key={history.activityId + (history.attemptId ?? '') + (history.filter ?? '')}
@@ -646,14 +461,14 @@ export function Activities({
           }
           actions={
             !teacher && consultation && (consultation.canStart || consultation.canTransfer) ? (
-              <div className="brujula-activity-options">
+              <div className="brujula-activity-options fmr-act-opciones">
                 {consultation.activity.type === 'ASSIGNMENT' && !consultation.attempt ? (
-                  <button disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
+                  <button className="fmr-btn" disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
                     Ver consigna
                   </button>
                 ) : null}
                 <button
-                  className="primary"
+                  className="fmr-btn fmr-btn-primario"
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -672,17 +487,18 @@ export function Activities({
                 </button>
               </div>
             ) : writable && preview ? (
-              <div className="brujula-activity-options">
-                <button disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
+              <div className="brujula-activity-options fmr-act-opciones">
+                <button className="fmr-btn" disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
                   {preview.activity.status === 'DRAFT' ? 'Editar borrador' : 'Editar actividad'}
                 </button>
                 {preview.activity.status !== 'DRAFT' ? (
                   <>
-                    <button disabled={busy} onClick={() => setAuthorization(preview.activity.id)}>
+                    <button className="fmr-btn" disabled={busy} onClick={() => setAuthorization(preview.activity.id)}>
                       Habilitar primera entrega
                     </button>
                     {!preview.activity.locked ? (
                       <button
+                        className="fmr-btn"
                         disabled={busy}
                         onClick={() =>
                           setConfirm({
@@ -731,8 +547,8 @@ export function Activities({
         />
       ) : null}
       {active && pendingCreationContext ? (
-        <Dialog
-          title="Preparar otra actividad"
+        <Dialogo
+          titulo="Preparar otra actividad"
           onClose={() => {
             setPendingCreationContext(null);
             onCreationContextConsumed?.();
@@ -742,8 +558,8 @@ export function Activities({
             Ya tenés una actividad abierta. Para conservar sus cambios locales, volvé y guardalos antes de preparar
             otra. Los borradores ya guardados y las generaciones iniciadas se conservan.
           </p>
-          <button
-            disabled={busy}
+          <footer className="fmr-res-acciones">
+          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
             onClick={() => {
               setPendingCreationContext(null);
               onCreationContextConsumed?.();
@@ -751,12 +567,11 @@ export function Activities({
           >
             Volver a la actividad abierta
           </button>
-          <button
-            disabled={busy}
+          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
             onClick={() => {
               setEditing(null);
               setGenerating(false);
-              setChoosing(true);
+              setCreating(true);
               setEditorContext(null);
               setAssignment(pendingCreationContext);
               setPendingCreationContext(null);
@@ -767,11 +582,12 @@ export function Activities({
           >
             Descartar cambios locales y continuar
           </button>
-        </Dialog>
+          </footer>
+        </Dialogo>
       ) : null}
       {active && confirm ? (
-        <Dialog
-          title={confirm.action === 'publish' ? 'Publicar actividad' : 'Retirar actividad'}
+        <Dialogo
+          titulo={confirm.action === 'publish' ? 'Publicar actividad' : 'Retirar actividad'}
           onClose={() => !busy && setConfirm(null)}
         >
           <p>
@@ -779,14 +595,12 @@ export function Activities({
               ? 'La actividad guardada será visible para los estudiantes. Los cambios que no hayas guardado en el editor no se publicarán.'
               : 'La actividad dejará de estar visible para estudiantes. Solo se permite antes de la primera participación.'}
           </p>
-          {error ? <Notice error>{error}</Notice> : null}
-          <footer className="p5-form-footer">
-            <button disabled={busy} onClick={() => setConfirm(null)}>
+          {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error}</p> : null}
+          <footer className="fmr-res-acciones">
+            <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => setConfirm(null)}>
               Cancelar
             </button>
-            <button
-              className="primary"
-              disabled={busy}
+            <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={busy}
               onClick={() =>
                 void run(async () => {
                   await api.call(`/${room.id}/activities`, 'POST', {
@@ -803,8 +617,8 @@ export function Activities({
               {confirm.action === 'publish' ? 'Confirmar publicación' : 'Confirmar retiro'}
             </button>
           </footer>
-        </Dialog>
+        </Dialogo>
       ) : null}
-    </section>
+    </div>
   );
 }

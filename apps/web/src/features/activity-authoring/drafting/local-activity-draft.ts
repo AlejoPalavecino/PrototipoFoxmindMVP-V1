@@ -6,7 +6,7 @@ export function localActivityDraft(room: Detail, type: ActivityType): ActivityDa
   return { revision: room.revision, preview: true, activity: {
     id: '', type, title: null, objective: null, teacherComment: null,
     unitId: null, topicId: null, topicIds: [], status: 'DRAFT', publishedAt: null,
-    deadlineAt: null, allowLate: false, locked: false, zone: room.timezone,
+    deadlineAt: null, allowLate: false, locked: false, zone: room.timezone, gradingMode: 'RUBRIC',
     instructions: null, attachmentRequired: false, questions: [], instructionFiles: [], materials: [],
     evaluationRubric: [], aiGradingRubric: '',
   } };

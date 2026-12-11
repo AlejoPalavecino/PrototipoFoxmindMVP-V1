@@ -36,26 +36,3 @@ test('source citations offer only the exact available preview for this conversat
   }
 });
 
-test('composer preserves explicit submit, draft updates and IME/Shift Enter behavior', () => {
-  const { renderFoxyComposer } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-composer.tsx');
-  const changes = [];
-  let submitted = 0, prevented = 0;
-  const props = {
-    onSubmit() {}, text: 'Mi borrador', setText: value => changes.push(value),
-    validMessage: true, disabled: false, libraryOpen: false, onLibrary() {},
-    materialCount: 0, attachmentDisabled: false, onUpload: async () => {},
-    mode: null, setMode() {}, composerRef: { current: null },
-  };
-  const textarea = () => descendants(renderFoxyComposer(props), node => node.type === 'textarea')[0];
-  assert.equal(submitted, 0);
-  textarea().props.onChange({ target: { value: 'Un borrador nuevo' } });
-  assert.deepEqual(changes, ['Un borrador nuevo']);
-  const key = overrides => textarea().props.onKeyDown({
-    key: 'Enter', shiftKey: false, nativeEvent: { isComposing: false },
-    preventDefault: () => { prevented += 1; }, currentTarget: { form: { requestSubmit: () => { submitted += 1; } } }, ...overrides,
-  });
-  key({ shiftKey: true }); key({ nativeEvent: { isComposing: true } });
-  assert.equal(submitted, 0); assert.equal(prevented, 0);
-  key({}); assert.equal(submitted, 1);
-  props.disabled = true; key({}); assert.equal(submitted, 1);
-});

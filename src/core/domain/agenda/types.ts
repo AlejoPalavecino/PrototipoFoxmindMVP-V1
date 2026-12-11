@@ -1,13 +1,23 @@
 import { CodedError } from '../shared/coded-error.ts';
-export type EventKind = 'CLASS' | 'ACTIVITY' | 'EVALUATION';
-export const EVENT_COLORS = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE'] as const;
+/** AG-1: siete tipos. `ACTIVITY` conserva su valor y se presenta como «Tarea». */
+export const EVENT_KINDS = ['CLASS', 'MEETING', 'ACTIVITY', 'EVALUATION', 'STUDY', 'REMINDER', 'OTHER'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+/** AG-2: el rojo (`RED`) se suma en la parte 12c. */
+export const EVENT_COLORS = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'RED', 'PINK', 'PURPLE', 'GRAPHITE'] as const;
 export type EventColor = (typeof EVENT_COLORS)[number];
 export type AgendaTarget = { classroomId: string; activityId: string | null };
 export type EventSchedule =
   | { kind: 'TIMED'; timeZone: string; startLocal: string; endLocal: string;
       startOffsetMinutes?: number; endOffsetMinutes?: number }
   | { kind: 'ALL_DAY'; startDate: string; endDateExclusive: string };
-export type EventRepeat = { kind: 'NONE' } | { kind: 'DAILY' | 'WEEKLY' | 'MONTHLY'; untilDate: string };
+/**
+ * AG-3 (12d) suma `WEEKDAYS` (de lunes a viernes), `MONTHLY_WEEKDAY` (el mismo día de la semana y la misma semana del
+ * inicio en cada mes) y `CUSTOM` (días a elección, `weekdays` ISO de 1, lunes, a 7, domingo, en orden y sin repetir).
+ */
+export const EVENT_REPEAT_KINDS = ['DAILY', 'WEEKLY', 'MONTHLY', 'WEEKDAYS', 'MONTHLY_WEEKDAY', 'CUSTOM'] as const;
+export type EventRepeat = { kind: 'NONE' }
+  | { kind: Exclude<(typeof EVENT_REPEAT_KINDS)[number], 'CUSTOM'>; untilDate: string }
+  | { kind: 'CUSTOM'; untilDate: string; weekdays: number[] };
 export const EVENT_REMINDER_MINUTES = [0, 5, 15, 30, 60, 1440] as const;
 export type EventReminder = { minutes: (typeof EVENT_REMINDER_MINUTES)[number]; timeZone?: string };
 export interface EventPayload {

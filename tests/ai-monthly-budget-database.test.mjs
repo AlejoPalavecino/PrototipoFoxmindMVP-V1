@@ -104,7 +104,7 @@ test('PostgreSQL: presupuesto mensual por rol, concurrencia, exceso, caducidad y
       [uncertain.jobId, teacher]), { code: '23503' });
 
     const cancelled = key(teacher, 'study_image');
-    const dailyLimits = { dailyBudgetUsd: 5, dailyActorRequests: 5, dailyGlobalRequests: 10 };
+    const dailyLimits = { dailyBudgetUsd: 5, dailyGlobalRequests: 10 };
     assert.equal(await transaction(tx => reserveAiImageBudget(tx, cancelled, 500_000n, {
       capability: 'study_image', provider: 'gemini', model: 'synthetic', pricing: { inputUsdPerMillion: 1, outputUsdPerMillion: 2 },
     }, dailyLimits)), true);

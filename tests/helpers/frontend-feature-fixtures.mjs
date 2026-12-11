@@ -38,7 +38,7 @@ export function gradingFixtureProps(kind, props) {
     progressOperations: grading.createGradingProgressApi(api, classroomId),
     summaryOperations: grading.createStudentSummaryApi(api, classroomId, props.summary.studentId),
   };
-  const factory = { GradingAiReview: grading.createGradingAiReviewApi,
+  const factory = { CorregirConFoxy: grading.createGradingAiReviewApi,
     PublishedGradeCorrection: grading.createGradeCorrectionsApi,
     PublishedResult: grading.createGradingResultsApi,
     Progress: grading.createGradingProgressApi, StudentAiSummary: grading.createStudentSummaryApi }[kind];

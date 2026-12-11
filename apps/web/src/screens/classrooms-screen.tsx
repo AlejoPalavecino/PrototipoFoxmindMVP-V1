@@ -6,15 +6,16 @@ import { ClassroomsApp, type CollectionDeparture } from '../application/workflow
 import { Notice } from '../../../shared-ui/feedback';
 import { createAccountClient, type AccountUser } from '../features/identity/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
-import { authHref, safeDestination, classroomHomeDestination, classroomHomeHref } from '../application/navigation/destinations';
+import { authHref, safeDestination, classroomHomeDestination } from '../application/navigation/destinations';
+import { aulaHref, rutaAula } from '../application/navigation/aula-rutas.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
-import { createWebHomeClient } from '../application/clients/home-client.ts';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
+import { verPedido } from '../application/navigation/pedido-coleccion.ts';
 
 const account = createAccountClient();
 let departureNotice: { userId: string; message: string; feedback?: CollectionDeparture } | undefined;
 
-export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initialPresentation?: 'home' | 'classrooms' }) {
+export function ClassroomsScreen() {
   const router = useRouter();
   const [user, setUser] = useState<AccountUser>();
   const [error, setError] = useState('');
@@ -23,19 +24,61 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
   const [navigationFeedback, setNavigationFeedback] = useState<CollectionDeparture>();
   const sessionRequest = useRef<AbortController | null>(null);
   const signingOut = useRef(false);
-  const destination = safeDestination(router.asPath) ?? (initialPresentation === 'home' ? '/inicio' : '/mis-aulas');
+  const destination = safeDestination(router.asPath) ?? '/mis-aulas';
+  // En `/aulas/<id>/<pestaña>` los validadores de destino leen la misma aula con la forma vieja.
+  const ruta = rutaAula(destination);
+  const vieja = ruta?.vieja ?? destination;
   const currentDestination = useRef(destination);
   currentDestination.current = destination;
+  // Estable entre pestañas: si cambiara, los clientes se rehacen y el aula se vuelve a pedir.
+  const currentRouter = useRef(router);
+  currentRouter.current = router;
   const requireAccount = useCallback((code: string) => {
     sessionRequest.current?.abort();
     setUser(undefined);
-    void router.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', destination));
-  }, [router, destination]);
+    void currentRouter.current.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', currentDestination.current));
+  }, []);
   const api = useMemo(() => createWebClassroomClient(fetch, requireAccount), [requireAccount]);
   const agendaApi = useMemo(() => createWebAgendaClient(fetch, requireAccount), [requireAccount]);
-  const homeClient = useMemo(() => createWebHomeClient(fetch, requireAccount), [requireAccount]);
-  const homeTarget = useMemo(() => classroomHomeDestination(destination), [destination]);
-  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : destination, user?.id);
+  const homeTarget = useMemo(() => classroomHomeDestination(vieja), [vieja]);
+  // Las actividades que se abren adentro del aula ya están autorizadas: su dirección no se vuelve a comprobar (7b).
+  const adentro = useRef(new Set<string>());
+  const sinComprobar = ruta?.actividad && adentro.current.has(ruta.actividad) ? `/mis-aulas?${new URLSearchParams({ aula: ruta.id })}` : vieja;
+  const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : sinComprobar, user?.id);
+  // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
+  // Atrás y Adelante: Next dibuja cada navegación como una transición de React, y si el historial se mueve
+  // mientras otra está pendiente, cancela las dos. El aula puede no llegar a ver la pestaña intermedia y recibir otra vez
+  // la de antes, sin enterarse de la vuelta. El `popstate` del navegador sí llega siempre: con él, el aula toma la
+  // pestaña de la dirección real.
+  const [vuelta, setVuelta] = useState<{ tab?: string; visit: number }>({ visit: 0 });
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const volver = () => setVuelta(anterior => ({ tab: rutaAula(window.location.pathname + window.location.search)?.tab, visit: anterior.visit + 1 }));
+    window.addEventListener('popstate', volver);
+    return () => window.removeEventListener('popstate', volver);
+  }, []);
+  const cambiarPestana = (tab: string, reemplazar: boolean) => {
+    if (!ruta) return;
+    // La actividad abierta (AT-1) se conserva mientras se siga en Actividades.
+    const misma = tab === ruta.tab;
+    const href = aulaHref(ruta.id, tab, misma ? ruta.consulta : '', misma ? ruta.actividad : undefined);
+    // La dirección real, no `router.asPath`, que puede quedar atrás mientras Next termina una navegación.
+    if (href === window.location.pathname + window.location.search) return;
+    const opciones = { shallow: true, scroll: false };
+    void (reemplazar ? router.replace(href, undefined, opciones) : router.push(href, undefined, opciones));
+  };
+  // La ficha de un estudiante es una dirección propia dentro de Estudiantes (5f.3); volver deja la tabla.
+  const cambiarFicha = (estudiante: string | null) => {
+    if (!ruta) return;
+    void router.push(aulaHref(ruta.id, 'members', '', estudiante ?? undefined), undefined, { shallow: true, scroll: false });
+  };
+  // La actividad abierta es una dirección propia dentro de Actividades (7b); cerrarla vuelve a la lista.
+  const cambiarActividad = (actividad: string | null) => {
+    if (!ruta || ruta.tab !== 'activities') return;
+    for (const id of [ruta.actividad, actividad]) if (id) adentro.current.add(id);
+    const href = aulaHref(ruta.id, 'activities', '', actividad ?? undefined);
+    if (href !== router.asPath) void router.push(href, undefined, { shallow: true, scroll: false });
+  };
   const load = useCallback(async () => {
     if (signingOut.current) return;
     sessionRequest.current?.abort();
@@ -77,13 +120,18 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
   }
   const invitation = destination.startsWith('/mis-aulas?invitacion=') ? destination.slice(destination.indexOf('=') + 1) : undefined;
   return <>
-    <Head><title>{`${initialPresentation === 'home' ? 'Inicio' : 'Mis aulas'} · FoxMind`}</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
+    <Head><title>Mis aulas · FoxMind</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
     {user ? <>
       {error ? <div className="p5-app p5-gate"><Notice error>{error}</Notice></div> : null}
       {target.requested && !target.target ? <div className="p5-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
-      <ClassroomsApp avatarKey={user.avatarKey} key={`${user.id}:${destination}`} accountRole={user.accountRole} accountEmail={user.email} subjectId={user.id} homeClient={homeClient} api={api} displayName={`${user.firstName} ${user.lastName}`} requestedInvitation={invitation} requestedTarget={target.target}
-        onEnterClassroom={id => router.push(`/mis-aulas?aula=${encodeURIComponent(id)}`)}
+      <ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
+        requestedInvitation={invitation} requestedTarget={target.target}
+        onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
+        requestedSection={ruta?.tab} historySection={vuelta} onSectionChange={cambiarPestana}
+        requestedStudent={ruta?.estudiante} onStudentChange={ruta ? cambiarFicha : undefined}
+        requestedActivity={ruta?.actividad} onActivityChange={ruta ? cambiarActividad : undefined}
+        rediseno={{ user, onCerrarSesion: () => void logout(), cerrando: busy }}
         onResolveInvitation={invitation ? async message => {
           if (currentDestination.current !== destination) return false;
           const pending = { userId: user.id, message, feedback: {kind:'success' as const, collectionState:'active' as const} };
@@ -92,18 +140,15 @@ export function ClassroomsScreen({ initialPresentation = 'classrooms' }: { initi
           try { navigated = await router.replace('/mis-aulas'); return navigated; }
           finally { if (!navigated && departureNotice === pending) departureNotice = undefined; }
         } : undefined}
-        onOpenHomeTarget={value => router.push(classroomHomeHref(value))}
-        onSelectNotification={id => router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)}
-        requestedHomeTarget={homeTarget ?? undefined}
+        requestedHomeTarget={homeTarget ?? undefined} requestedIntent={verPedido(user.id, destination)}
         requestedNotification={destination.startsWith('/mis-aulas?notificacion=') ? destination.split('=')[1] : undefined}
-        initialPresentation={initialPresentation} navigationNotice={navigationNotice} navigationFeedback={navigationFeedback} onNavigate={(presentation, message, feedback) => {
+        navigationNotice={navigationNotice} navigationFeedback={navigationFeedback} onNavigate={(presentation, message, feedback) => {
           const pending = message ? { userId: user.id, message, feedback } : undefined;
           departureNotice = pending;
           void router.push(presentation === 'home' ? '/inicio' : presentation === 'agenda' ? '/agenda' : '/mis-aulas')
             .then(navigated => { if (!navigated && departureNotice === pending) departureNotice = undefined; })
             .catch(() => { if (departureNotice === pending) departureNotice = undefined; });
-        }}
-        accountActions={<div className="p5-actions p5-account-actions"><Link href="/profile">Mi perfil</Link><button disabled={busy} onClick={() => void logout()}>{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}</button></div>} />}
+        }} />}
     </> : <div className="p5-app"><main className="p5-main">
       {error ? <Notice error>{error} <button onClick={() => void load()}>Volver a intentar</button></Notice> : <Notice>Comprobando tu sesión…</Notice>}
       <Link href={authHref('sign-in', destination)}>Iniciar sesión</Link>

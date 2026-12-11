@@ -78,7 +78,7 @@ test('Foxy reservation persists snapshot rates and output limit rather than curr
     return [];
   } };
   const budget = createFoxyTextBudget({ configuration: { maxOutputTokens: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1,
-    dailyBudgetUsd: 100, dailyActorRequests: 10, dailyGlobalRequests: 10 } });
+    dailyBudgetUsd: 100, dailyGlobalRequests: 10 } });
   assert.equal(await budget.reserve(tx, {}, 70), 'RESERVED');
   assert.deepEqual(calls.find(call => call.sql.includes('SET input_usd_per_million')).args, ['synthetic', 4, 8]);
   assert.equal(calls.find(call => call.sql.includes('SET reserved_microusd=')).args[1], '920');

@@ -1,21 +1,23 @@
-import { accountSurface as surface } from '../features/identity/index';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AccountError, createAccountClient, validateAccountFields, type AccountSession, type AccountUser } from '../features/identity/index';
 import { authHref, safeDestination } from '../application/navigation/destinations';
-import { Button } from '../../../shared-ui/primitives/button';
-import { AccountNavbar } from '../application/navigation/account-navbar';
+import { FoxmindIcon } from '../../../shared-ui/index.ts';
+import { ArmazonRediseno, useSaldoArmazon } from '../application/navigation/armazon-rediseno.tsx';
+import { aiCapabilityLabel } from '../application/navigation/ai-quota-labels.ts';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
-import { accountContent as content, accountScene, proofViews, type AccountView } from '../features/identity/index';
+import { accountContent as content, proofViews, type AccountView } from '../features/identity/index';
+import { Boton, claseBoton, rediseñoFoxy } from '../../../shared-ui/rediseno/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
 
-export { AccountField } from '../features/identity/index';
-import { AccountFlowForms } from '../features/identity/index';
-import { AccountProfile } from '../features/identity/index';
-import { AccountSettings } from '../features/identity/index';
+import { AccessFrame, AccountFlowForms } from '../features/identity/index';
+import { AccountProfile, AccountSettings, SaldoPerfil } from '../features/identity/index';
+
+/** El saldo que ya sigue el menú (D-P7): se lee dentro del armazón, sin otra suscripción. */
+function SaldoDelArmazon() { return <SaldoPerfil estado={useSaldoArmazon()} nombreHerramienta={aiCapabilityLabel} />; }
 
 export function AccountScreen({ view, accountDeletion = false }: { view: AccountView; accountDeletion?: boolean }) {
   const router = useRouter();
@@ -30,8 +32,12 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   const token = useRef<string | null>(null);
   const tokenView = useRef<AccountView | null>(null);
   const status = useRef<HTMLDivElement>(null);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  // Lo que se edita del nombre, antes de guardarlo.
+  const [names, setNames] = useState({ firstName: '', lastName: '' });
+  // Mi perfil (corte 13b): el diálogo de eliminación muestra la respuesta adentro, y un pedido aceptado deja una página propia.
+  const [deletion, setDeletion] = useState<'closed' | 'open' | 'requested'>('closed');
+  const deletionOpen = deletion === 'open', deleted = deletion === 'requested';
+  const leaving = useRef(false);
   const waitSeconds = Math.max(0, Math.ceil((deadline - now) / 1000));
   const locked = busy || waitSeconds > 0 || loading;
   const user = session?.authenticated ? session.user : undefined;
@@ -52,7 +58,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       } else setClassroomNext(null);
     } catch { setClassroomNext(requested); }
   }, [router.isReady, router.query.next, view]);
-  const nextAccountHref = (target: 'sign-in' | 'verify-email' | 'register') => authHref(target, classroomNext ?? (view === 'settings' ? '/settings' : null));
+  const nextAccountHref = (target: 'sign-in' | 'verify-email' | 'register') => authHref(target, classroomNext ?? (view === 'profile' ? '/profile' : null));
   const report = useCallback((error: unknown) => {
     const safe = error instanceof AccountError ? error : new AccountError('SERVICE_UNAVAILABLE', 503);
     setMessage({ error: true, text: safe.message });
@@ -71,7 +77,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       setSession(current);
       if (view === 'profile' && current.authenticated && current.user.emailVerified) {
         const data = await client.read<AccountUser>('/account');
-        setProfile(data); setFirstName(data.firstName); setLastName(data.lastName);
+        setProfile(data); setNames({ firstName: data.firstName, lastName: data.lastName });
       } else setProfile(undefined);
     } catch (error) { report(error); }
     finally { setLoading(false); }
@@ -116,7 +122,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       setMessage({ error: false, text: success });
       if (path === '/account/deletion') {
         // The API closed every session and cleared the cookie; the account is blocked until the date it returned.
-        setSession({ authenticated: false }); setProfile(undefined);
+        setSession({ authenticated: false }); setProfile(undefined); setDeletion('requested');
         const date = response.result.deleteAfter ? new Date(response.result.deleteAfter).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
         setMessage({ error: false, text: `Pediste eliminar tu cuenta${date ? `. Se eliminará el ${date}` : ''}. Te enviamos un correo con un enlace para cancelar el pedido.` });
       }
@@ -132,7 +138,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
         await router.push('/sign-in');
       } else if (path === '/account') {
         setProfile(response.result);
-        setFirstName(response.result.firstName); setLastName(response.result.lastName);
+        setNames({ firstName: response.result.firstName, lastName: response.result.lastName });
       } else if (path.endsWith('/confirm') || path.endsWith('/cancel')) {
         token.current = null; setHasToken(false);
         if (path.includes('password-recovery')) setSession({ authenticated: false });
@@ -170,70 +176,76 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       });
     };
   }
-  const signOut = <Button variant="outline" disabled={busy || loading} onClick={() => void action('/auth/logout', {}, 'Cerraste tu sesión.')}>Cerrar sesión</Button>;
+  // Mi perfil sólo se ve con la cuenta verificada: sin sesión lleva a iniciarla y vuelve; sin verificar, a verificar el correo,
+  // sin destino guardado, como el aviso anterior.
+  // Después de pedir la eliminación o de cerrar la sesión desde acá, la pantalla no redirige: ya muestra o hace lo que corresponde.
+  useEffect(() => {
+    if (view !== 'profile' || loading || deleted || leaving.current || !session) return;
+    if (!session.authenticated) void router.replace(authHref('sign-in', '/profile'));
+    else if (!session.user.emailVerified) void router.replace('/verify-email');
+  }, [view, loading, deleted, session, router]);
+  const entry = view !== 'profile';
+  const leave = () => { leaving.current = view === 'profile'; void action('/auth/logout', {}, 'Cerraste tu sesión.'); };
+  const signOut = entry ? <Boton variante="plano" disabled={busy || loading} onClick={leave}>Cerrar sesión</Boton>
+    : <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy || loading} onClick={leave}><FoxmindIcon name="logout" />Cerrar sesión</button>;
   // A registration accepted by the server is announced inside the third stop, not twice,
   // and its resend cooldown has nothing to retry on that screen.
   const registered = view === 'register' && Boolean(message && !message.error);
   const notice = message && !registered
-    ? <div ref={status} tabIndex={-1} className={`notice ${message.error ? 'notice-error' : 'notice-success'}`} role={message.error ? 'alert' : 'status'}>{message.text}</div> : null;
-  const flow = <>
-    {loading ? <p role="status" className="loading">Cargando tu cuenta…</p> : null}
+    ? <div ref={status} tabIndex={-1} role={message.error ? 'alert' : 'status'}
+      className={entry ? `fmr-acceso-nota ${message.error ? 'fmr-acceso-nota-error' : 'fmr-acceso-nota-ok'}` : `fmr-pf-nota${message.error ? ' fmr-pf-nota-error' : ''}`}>{message.text}</div> : null;
+  const answer = <>
     {notice}
-    {waitSeconds > 0 && !registered ? <p className="cooldown" role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
-    {!loading && !session ? <div className="state"><p>No se pudo comprobar tu sesión.</p><Button disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Button></div> : null}
-    <AccountFlowForms view={view} session={session} user={user} verified={verified} classroomNext={classroomNext} nextAccountHref={nextAccountHref}
-      locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action} />
+    {waitSeconds > 0 && !registered ? <p className={entry ? 'fmr-acceso-espera' : 'fmr-pf-tenue'} role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
   </>;
   const head = <Head><title>{`${content[view].title} · FoxMind`}</title><meta name="description" content="Accedé a tu cuenta FoxMind." /></Head>;
-  if (view !== 'profile' && view !== 'settings') {
-    const { scene, guide } = accountScene[view];
-    return <>
-      {head}
-      <a className="skip-link" href="#main">Saltar al contenido</a>
-      <div className={`xp-auth auth-${view}`} data-scene={scene}>
-        <header className="xp-auth-top">
-          <Link className="xp-auth-brand" href="/sign-in"><img src="/brand/foxmind-logo-horizontal.webp" alt="FoxMind" width="960" height="267" /></Link>
-          <p className="xp-auth-switch">{view === 'sign-in' ? <><span>¿Todavía no tenés cuenta?</span><Link href={nextAccountHref('register')}>Crear cuenta</Link></>
-            : view === 'register' ? <><span>¿Ya tenés cuenta?</span><Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link></>
-            : <Link href={nextAccountHref('sign-in')}>Iniciar sesión</Link>}</p>
-        </header>
-        <main id="main" className="xp-auth-stage">
-          <section className="xp-auth-panel surface" aria-label={content[view].title} aria-busy={loading || busy}>
-            <div className="page-heading"><h1>{content[view].title}</h1><p>{content[view].description}</p></div>
-            {flow}
-          </section>
-          <div className="xp-auth-guide" aria-hidden="true"><p className="xp-auth-say">{guide}</p><img src="/brand/foxy-saludo-640.webp" alt="" width="640" height="640" /></div>
-        </main>
-      </div>
-    </>;
-  }
+  if (view === 'profile') return <>{head}{profileScreen()}</>;
+  // En iniciar sesión la respuesta la ubica el formulario: arriba de él o dentro de la recuperación, la que esté a la vista.
+  const signIn = view === 'sign-in';
+  const flow = <>
+    {loading ? <p role="status" className="fmr-acceso-espera">Cargando tu cuenta…</p> : null}
+    {signIn ? null : answer}
+    {!loading && !session ? <div className="fmr-acceso-pila"><p>No se pudo comprobar tu sesión.</p>
+      <Boton variante="primario" disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</Boton></div> : null}
+    <AccountFlowForms view={view} session={session} user={user} verified={verified} classroomNext={classroomNext} nextAccountHref={nextAccountHref}
+      locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action}
+      recovering={signIn && router.query.recuperar === '1'} recoveryStatus={signIn ? answer : undefined}
+      onRecovering={() => { setMessage(undefined); setDeadline(0); }} />
+  </>;
   return <>
     {head}
     <a className="skip-link" href="#main">Saltar al contenido</a>
-    <div className={`entry-page ${surface.scope} entry-profile parity-account`}>
-    <AccountNavbar session={session} view={view} signInHref={nextAccountHref('sign-in')} registerHref={nextAccountHref('register')} verifyHref={nextAccountHref('verify-email')}
-      accountActions={user ? <div className="fm-profile-actions"><Link href={verified ? '/profile' : nextAccountHref('verify-email')}>{verified ? 'Mi perfil' : 'Verificar correo'}</Link>{signOut}</div> : undefined} />
-    <main id="main" className="main profile-main parity-account-main">
-      <section className="surface profile-account parity-account-surface" aria-label={content[view].title} aria-busy={loading || busy}>
-        <nav className="breadcrumbs" aria-label="Ubicación"><Link href="/inicio">Inicio</Link><span aria-hidden="true"> / </span><span aria-current="page">{content[view].title}</span></nav>
-        <div className="page-heading"><div>
-          <span className="br-account-eyebrow">Mi cuenta</span>
-          <h1>{content[view].title}</h1><p>{content[view].description}</p>
-        </div></div>
-        {flow}
-        {session && view === 'profile' ? <>
-          {!user ? <div className="state"><h2>Inicia sesión para ver tu perfil</h2><Link className="button button-primary" href="/sign-in">Iniciar sesión</Link></div> : null}
-          {user && !verified ? <div className="state"><h2>Primero verifica tu correo</h2><p>La edición del perfil estará disponible después de verificar tu dirección.</p><Link className="button button-primary" href="/verify-email">Verificar correo</Link></div> : null}
-          {verified && !profile && !loading ? <div className="state"><p>No pudimos cargar tus datos.</p><Button disabled={locked} onClick={() => void load()}>Volver a intentar</Button></div> : null}
-          {verified && profile && !loading ? <AccountProfile profile={profile} firstName={firstName} lastName={lastName} locked={locked} busy={busy}
-            onFirstName={setFirstName} onLastName={setLastName} submit={submit} signOut={signOut} /> : null}
-        </> : null}
-        {session && !loading && view === 'settings' ? !verified ? <div className="state"><h2>{user ? 'Primero verifica tu correo' : 'Inicia sesión para ver Configuración'}</h2>
-          <Link className="button button-primary" href={user ? nextAccountHref('verify-email') : authHref('sign-in', '/settings')}>{user ? 'Verificar correo' : 'Iniciar sesión'}</Link></div>
-          : <AccountSettings user={user!} locked={locked} busy={busy} submit={submit} signOut={signOut} accountDeletion={accountDeletion} /> : null}
-      </section>
-      <footer className="page-footer">FoxMind · Enseñar y aprender, en un mismo lugar.</footer>
-    </main>
-    </div>
+    <AccessFrame view={view} welcome={view === 'verify-email' && verified} title={content[view].title} description={content[view].description} busy={loading || busy}>{flow}</AccessFrame>
   </>;
+
+  /** Mi perfil y lo que era Configuración, en una sola pantalla dentro del armazón (PE-3). */
+  function profileScreen() {
+    if (deleted) return <main id="main" className="fmr-pf-adios">
+      <img src={rediseñoFoxy.sillon.src} width={rediseñoFoxy.sillon.width} height={rediseñoFoxy.sillon.height} alt="" />
+      <h1>Pediste eliminar tu cuenta</h1>
+      {notice}
+      <Link className={claseBoton({ variante: 'primario' })} href="/sign-in">Ir a iniciar sesión</Link>
+    </main>;
+    const ready = verified && profile && !loading;
+    const screen = <main id="profile-main" className="fmr-pf-pantalla" tabIndex={-1} aria-busy={loading || busy}>
+      <header className="fmr-pf-cab"><h1>Mi perfil</h1><p>{content.profile.description}</p></header>
+      {deletionOpen ? null : answer}
+      {loading ? <p role="status" className="fmr-pf-tenue">Cargando tu cuenta…</p> : null}
+      {!loading && !session ? <div className="fmr-pf-error"><p>No se pudo comprobar tu sesión.</p>
+        <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</button></div> : null}
+      {!loading && verified && !profile ? <div className="fmr-pf-error"><p>No pudimos cargar tus datos.</p>
+        <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={locked} onClick={() => void load()}>Volver a intentar</button></div> : null}
+      {ready ? <>
+        <AccountProfile profile={profile} firstName={names.firstName} lastName={names.lastName} locked={locked} busy={busy}
+          onFirstName={firstName => setNames(current => ({ ...current, firstName }))} onLastName={lastName => setNames(current => ({ ...current, lastName }))} submit={submit} />
+        <SaldoDelArmazon />
+        <AccountSettings user={user!} locked={locked} busy={busy} submit={submit} signOut={signOut} accountDeletion={accountDeletion}
+          deletionOpen={deletionOpen} onDeletionOpen={open => { setDeletion(open ? 'open' : 'closed'); setMessage(undefined); }} aviso={deletionOpen ? answer : undefined} />
+      </> : null}
+    </main>;
+    if (!user || !verified) return screen;
+    // El menú muestra el nombre y el avatar guardados, también los que se acaban de guardar acá.
+    const shown = profile ? { ...user, firstName: profile.firstName, lastName: profile.lastName, avatarKey: profile.avatarKey } : user;
+    return <ArmazonRediseno key={user.id} user={shown} actual="/profile" principalId="profile-main" onCerrarSesion={leave} cerrando={busy}>{screen}</ArmazonRediseno>;
+  }
 }

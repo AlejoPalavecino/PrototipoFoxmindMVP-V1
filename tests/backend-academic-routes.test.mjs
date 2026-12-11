@@ -87,7 +87,7 @@ const scenarios = [
   [`/${id}/settings`, 'PATCH', 'updateSettings', { revision: '1', name: 'Aula', subject: 'Tema', division: 'A', academicYear: 2026 }],
   [`/${id}/archive`, 'POST', 'setArchive', { revision: '1', archived: true }],
   [`/${id}/code`, 'POST', 'rotateCode', {}], [`/${id}/members`, 'GET', 'members'], [`/${id}/history`, 'GET', 'members'],
-  [`/${id}/members/${id}/ai-summary`, 'GET', 'getStudentAiReport'],
+  [`/${id}/members/${id}/ai-summary`, 'GET', 'getStudentAiReport'], [`/${id}/members/${id}/ai-summary`, 'POST', 'requestStudentAiReport', {}],
   [`/${id}/progress`, 'GET', 'getProgress'], [`/${id}/members/${id}/progress`, 'GET', 'getStudentProgress'],
   [`/${id}/members/${id}`, 'GET', 'studentSummary'],
   [`/${id}/invitations`, 'GET', 'listInvitations'], [`/${id}/invitations`, 'POST', 'invite', { email: 'synthetic@example.test' }],

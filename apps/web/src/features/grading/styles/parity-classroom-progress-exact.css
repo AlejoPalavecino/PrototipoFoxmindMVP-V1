@@ -55,16 +55,6 @@
 #foxmind-product .parity-person-summary h3{font-size:12px;font-weight:750}
 #foxmind-product .parity-person-summary progress{display:none}
 .parity-person-summary p{font-size:12px!important}
-.parity-student-record-exact .p5-dialog{width:min(720px,calc(100vw - 32px))}
-.parity-student-record-exact .parity-progress-exact[data-progress-scope=member]>.p5-section-head{display:none}
-.parity-student-record-exact .brujula-progress-register{margin:0;padding:0;background:transparent;border:0}
-.parity-student-record-exact .brujula-progress-register>h3,.parity-student-record-exact .brujula-progress-summary{display:none}
-.parity-student-record-exact .brujula-progress-activities{margin:0;padding:0}
-.parity-student-record-exact .brujula-progress-activities>li{display:flex;align-items:center;gap:16px;justify-content:space-between;border:0;border-top:1px solid #ccd9e3;border-radius:0;padding:16px 0;background:transparent}
-.parity-student-record-exact .brujula-progress-activities>li>div{min-width:0;flex:1}
-.parity-student-record-exact .brujula-progress-activities strong{font-size:16px;overflow-wrap:anywhere}
-.parity-student-record-exact .brujula-progress-activities small{font-size:12px;margin-top:6px;display:block}
-.parity-student-record-exact .brujula-progress-activities button{display:flex;align-items:center;gap:5px;flex:none;font-size:12px;min-height:44px}
 @media(min-width:761px){
   #foxmind-product .parity-progress-exact .parity-own-progress{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
   #foxmind-product .parity-progress-exact .parity-teacher-charts{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
@@ -123,8 +113,6 @@
   .parity-unit-progress h4{font-size:13px;max-width:62%}
   .parity-unit-progress article span{font-size:11px}
   .parity-person-summary{grid-template-columns:1fr}
-  .parity-student-record-exact .brujula-progress-activities>li{flex-wrap:wrap;gap:10px}
-  .parity-student-record-exact .brujula-progress-activities>li>div{flex-basis:100%}
 }
 /* D5: «Temas que le cuestan al grupo». */
 .shared-study-group ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

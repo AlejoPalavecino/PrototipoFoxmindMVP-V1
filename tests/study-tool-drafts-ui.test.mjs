@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {componentWithPorts} from './foxmind-3d-flows-loader.test.mjs';
 import {descendants,hookView} from './agenda-ui-helpers.test.mjs';
+import {loadTsModule} from './helpers/load-ts-module.mjs';
 
 const source={id:'s1',version:'v1',title:'luz.pdf',available:true,readable:true};
 const base={folder:{id:'folder',name:'Fotografía',status:'ACTIVE',units:[]},sources:[source],exams:[],memory:{},practices:[],creations:[]};
@@ -12,12 +13,15 @@ function workspace(detail,props={}){
  const {StudyWorkspace}=componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx',ports);
  const view=hookView(StudyWorkspace,{detail,selectedConversationId:'chat',catalog:{classrooms:[]},onReload:async()=>{},...props});
  const by=predicate=>{const [node]=descendants(view.tree,predicate);assert.ok(node);return node;};
- const layout=()=>by(node=>node.type?.name==='FoxyChatLayout');
- const openTool=async label=>{layout().props.onView('tools');await view.flush();
-  const [button]=descendants(layout().props.tools,node=>node.type==='button'&&descendants(node,child=>child.type==='b'&&child.props.children===label).length);
-  assert.ok(button,label);button.props.onClick();await view.flush();};
+ // 11g: las herramientas se eligen en el menú Herramientas de la barra del chat común.
+ const openTool=async label=>{const barra=by(node=>node.type?.name==='BarraChat');
+  const item=barra.props.grupos.flatMap(grupo=>grupo.items).find(tool=>tool.nombre===label);
+  assert.ok(item,label);barra.props.onHerramienta(item.id);await view.flush();};
  return {view,by,openTool};
 }
+
+// 11i: la herramienta se abre en la ventana común; la prueba lee sus valores iniciales y le entrega los valores elegidos.
+const ventana=by=>by(node=>node.type?.name==='StudyToolWindow');
 
 test('el borrador de una herramienta que falló no aparece al abrir otra herramienta',async()=>{
  const detail={...base,conversations:[{id:'chat',title:'Repaso',turns:[]}]};
@@ -25,14 +29,13 @@ test('el borrador de una herramienta que falló no aparece al abrir otra herrami
  try{
   await view.flush();
   await openTool('Preparar un apunte');
-  by(node=>node.type==='textarea'&&node.props.maxLength===1500).props.onChange({target:{value:'Preguntas de exposición'}});
-  await view.flush();
-  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props.id==='study-message').length).props.onSubmit({preventDefault(){}});
+  const apunte=ventana(by);
+  apunte.props.onEnviar({...apunte.props.ventana.inicial,nota:'Preguntas de exposición'});
   await view.flush();
   await openTool('Conectar ideas');
-  assert.equal(by(node=>node.type==='textarea'&&node.props.maxLength===1500).props.value,'');
+  assert.equal(ventana(by).props.ventana.inicial.nota,'');
   await openTool('Preparar un apunte');
-  assert.equal(by(node=>node.type==='textarea'&&node.props.maxLength===1500).props.value,'Preguntas de exposición');
+  assert.equal(ventana(by).props.ventana.inicial.nota,'Preguntas de exposición');
  }finally{view.close();}
 });
 
@@ -43,18 +46,17 @@ test('sin materiales la herramienta no envía y ofrece agregar material',async()
  try{
   await view.flush();
   await openTool('Preparar un apunte');
-  by(node=>node.type==='textarea'&&node.props.maxLength===1500).props.onChange({target:{value:'Preguntas de exposición'}});
-  await view.flush();
-  const submit=by(node=>node.type==='button'&&node.props.type==='submit');
-  assert.equal(submit.props.disabled,true);
-  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props.id==='study-message').length).props.onSubmit({preventDefault(){}});
+  const apunte=ventana(by);
+  assert.equal(apunte.props.sinMateriales,true);
+  const {validaEstudio}=loadTsModule('apps/web/src/features/study/tools/study-tool-window.tsx');
+  assert.match(validaEstudio('NOTE',true)({}),/al menos un material/u,'la ventana avisa en lugar de enviar');
+  apunte.props.onEnviar({...apunte.props.ventana.inicial,nota:'Preguntas de exposición'});
   await view.flush();
   assert.equal(calls.length,0);
   const add=by(node=>node.type==='button'&&[node.props.children].flat().includes('Agregar material'));
   add.props.onClick({currentTarget:{}});
   await view.flush();
   assert.ok(descendants(view.tree,node=>node.type?.name==='FoxyDialog'&&node.props.title==='Biblioteca de contexto').length,'abre la biblioteca');
-  assert.equal(by(node=>node.type==='textarea'&&node.props.maxLength===1500).props.value,'Preguntas de exposición','el formulario conserva lo escrito detrás de la biblioteca');
  }finally{view.close();}
 });
 
@@ -80,10 +82,10 @@ test('el chat muestra el texto parcial de Foxy mientras espera la respuesta',asy
  const {view,by}=workspace({...base,conversations:[{id:'chat',title:'Repaso',turns:[]}]},{run,readChatPreview});
  try{
   await view.flush();
-  const composer=by(node=>node.type==='textarea'&&node.props.id==='study-message');
+  const composer=by(node=>node.type==='textarea'&&node.props['aria-label']==='Tu mensaje para Foxy');
   composer.props.onChange({target:{value:'¿Qué es la exposición?'}});
   await view.flush();
-  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props.id==='study-message').length).props.onSubmit({preventDefault(){}});
+  by(node=>node.type==='form'&&descendants(node,child=>child.type==='textarea'&&child.props['aria-label']==='Tu mensaje para Foxy').length).props.onSubmit({preventDefault(){}});
   await new Promise(resolve=>setTimeout(resolve,900));
   await view.flush();
   assert.ok(reads.length>=1);

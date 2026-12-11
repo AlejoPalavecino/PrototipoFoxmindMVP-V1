@@ -43,7 +43,7 @@ function collectionRetryPage(limitedParts) {
           : locator(kind, parts.filter(part => matches(`No pudimos cargar ${labels[part]}.`, filter.hasText)), options);
       },
       getByRole(role, child = {}) {
-        if (kind === 'alert' && role === 'button' && child.name === 'Volver a intentar')
+        if (kind === 'alert' && role === 'button' && child.name === 'Reintentar')
           return { click: async () => { assert.equal(parts.length, 1, 'A retry action must identify one resource alert'); await retry(parts[0]); } };
         throw new Error('Unexpected synthetic locator action');
       },
@@ -52,7 +52,7 @@ function collectionRetryPage(limitedParts) {
     };
   }
   page.getByRole = (role, options = {}) => {
-    if (role === 'button' && options.name === 'Volver a intentar') return { click: async () => {
+    if (role === 'button' && options.name === 'Reintentar') return { click: async () => {
       globalRetries++;
       if (limited.size !== 1) throw new Error('Multiple visible retry buttons require a resource alert scope');
       await retry([...limited][0]);

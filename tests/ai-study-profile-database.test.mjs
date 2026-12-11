@@ -8,7 +8,7 @@ import { snapshotForTask } from '../apps/api/src/platform/ai/execution-snapshot.
 
 const configuration = () => ({ backend: 'gemini-developer', model: 'synthetic-gemini-study', apiKey: 'synthetic-only-gemini',
   maxInputTokens: 1000, maxOutputTokens: 100, deadlineMs: 10000, maxConcurrency: 2, maxDispatches: 1, maxJobAgeMs: 60000,
-  inputUsdPerMillion: 1, outputUsdPerMillion: 2, dailyBudgetUsd: 10, dailyActorRequests: 100, dailyGlobalRequests: 100 });
+  inputUsdPerMillion: 1, outputUsdPerMillion: 2, dailyBudgetUsd: 10, dailyGlobalRequests: 100 });
 function databaseFor(pool) {
   return { async $transaction(operation) {
     const client = await pool.connect();

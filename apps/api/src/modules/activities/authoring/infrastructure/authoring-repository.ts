@@ -15,7 +15,12 @@ async listStudentActivityStates(tx, input) { return tx.query<StudentActivityList
         FROM student_activities sa JOIN enrollments e ON e.id=sa.enrollment_id
         LEFT JOIN LATERAL(SELECT a.* FROM attempts a WHERE a.student_activity_id=sa.id ORDER BY a.attempt_number DESC LIMIT 1)t ON true
         LEFT JOIN attempt_grades g ON g.attempt_id=t.id WHERE sa.classroom_id=$1::uuid AND e.student_id=$2::uuid`, input.classroomId, input.studentId); },
-async createDraft(tx, input) { return tx.query<ActivityIdentity>(`INSERT INTO activities(id,updated_at,classroom_id,type) VALUES($1::uuid,$2,$3::uuid,$4::"ActivityType") RETURNING id`, input.activityId, input.now, input.classroomId, input.type); },
+async createDraft(tx, input) { return tx.query<ActivityIdentity>(`INSERT INTO activities(id,updated_at,classroom_id,type,grading_mode) VALUES($1::uuid,$2,$3::uuid,$4::"ActivityType",$5::"GradingMode") RETURNING id`, input.activityId, input.now, input.classroomId, input.type, input.gradingMode); },
+async hasSubmission(tx, input) { return tx.query<{ submitted: boolean }>(`SELECT EXISTS(SELECT 1 FROM attempts WHERE activity_id=$1::uuid AND status='SUBMITTED') AS submitted`, input.activityId); },
+async updateGradingMode(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET grading_mode=$2::"GradingMode",updated_at=$3 WHERE id=$1::uuid RETURNING id`, input.activityId, input.gradingMode, input.now); },
+async lockTopicActivities(tx, input) { return tx.query<ActivityRow>(`SELECT * FROM activities WHERE classroom_id=$1::uuid
+        AND (id=ANY($3::uuid[]) OR id IN (SELECT at.activity_id FROM activity_topics at WHERE at.topic_id=$2::uuid AND at.classroom_id=$1::uuid))
+        ORDER BY id FOR UPDATE`, input.classroomId, input.topicId, input.activityIds); },
 async updateMetadata(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,updated_at=$5 WHERE id=$1::uuid RETURNING id`, input.activityId, input.title, input.unitId, input.topicId, input.now); },
 async updateDeadline(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET deadline_at=$2,allow_late_submissions=$3,updated_at=$4 WHERE id=$1::uuid RETURNING id`, input.activityId, input.deadline, input.allowLate, input.now); },
 async saveContent(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,instructions_text=$5,
@@ -23,7 +28,8 @@ async saveContent(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activit
             ai_grading_rubric=COALESCE($10::text,ai_grading_rubric),evaluation_rubric=COALESCE($11::jsonb,evaluation_rubric),
             objective=CASE WHEN $12::boolean THEN $13::text ELSE objective END,
             teacher_comment=CASE WHEN $14::boolean THEN $15::text ELSE teacher_comment END,
-            teacher_brief=CASE WHEN $16::boolean THEN $17::text ELSE teacher_brief END WHERE id=$1::uuid RETURNING id`, input.activityId, input.title, input.unitId, input.topicId, input.instructions, input.attachmentRequired, input.deadline, input.allowLate, input.now, input.aiGradingRubric, input.evaluationRubric, input.hasObjective, input.objective, input.hasTeacherComment, input.teacherComment, input.hasTeacherBrief, input.teacherBrief); },
+            teacher_brief=CASE WHEN $16::boolean THEN $17::text ELSE teacher_brief END,
+            grading_mode=COALESCE($18::"GradingMode",grading_mode) WHERE id=$1::uuid RETURNING id`, input.activityId, input.title, input.unitId, input.topicId, input.instructions, input.attachmentRequired, input.deadline, input.allowLate, input.now, input.aiGradingRubric, input.evaluationRubric, input.hasObjective, input.objective, input.hasTeacherComment, input.teacherComment, input.hasTeacherBrief, input.teacherBrief, input.gradingMode); },
 async publishActivity(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET status='PUBLISHED',published_at=$2,updated_at=$2 WHERE id=$1::uuid RETURNING id`, input.activityId, input.now); },
 async withdrawActivity(tx, input) { return tx.query<ActivityIdentity>(`UPDATE activities SET status='WITHDRAWN',updated_at=$2 WHERE id=$1::uuid RETURNING id`, input.activityId, input.now); },
 async findMaterial(tx, input) { return tx.query<MaterialLinkRow>('SELECT file_id,deleted_at FROM materials WHERE id=$1::uuid AND classroom_id=$2::uuid FOR SHARE', input.materialId, input.classroomId); },

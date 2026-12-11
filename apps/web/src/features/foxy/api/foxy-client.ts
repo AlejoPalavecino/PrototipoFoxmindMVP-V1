@@ -110,6 +110,8 @@ export interface FoxyCitation {
   documentTitle: string | null;
   page: number | null;
   availability: 'AVAILABLE' | 'TEXT_ONLY' | 'UNAVAILABLE';
+  /** Corte 9e: the exact passage Foxy relied on; null before foxy-chat-v9, for unchecked passages or unavailable sources. */
+  excerpt: string | null;
   href: string | null;
 }
 export interface FoxyVisualJob {

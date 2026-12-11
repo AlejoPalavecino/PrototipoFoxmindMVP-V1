@@ -225,7 +225,7 @@ const budgetMessages: Record<AiBudgetRejectionCode, string> = {
     'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED:
     'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.',
-  AI_BUDGET_EXCEEDED: 'Alcanzaste tu límite diario de IA. Volvé a intentar cuando se renueve.',
+  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.',
 };
 
 function terminalVisualMessage(job: FoxyVisualJob) {

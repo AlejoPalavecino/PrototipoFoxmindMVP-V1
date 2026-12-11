@@ -21,8 +21,7 @@ test('progress client reads self/class and explicit teacher member paths with no
 });
 test('progress extends existing shell, captures member identity separately and clears stale data on refresh failure', async () => {
   const source = flat(await readFile(new URL('../apps/web/src/features/grading/progress/Progress.tsx', import.meta.url), 'utf8'));
-  const shell = flat(await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx', import.meta.url), 'utf8'));
-  const roster = await readFile(new URL('../apps/web/src/features/classrooms/members/ClassroomRoster.tsx', import.meta.url), 'utf8');
+  const shell = flat(await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/Aula.tsx', import.meta.url), 'utf8'));
   const dialogs = await readFile(new URL('../apps/web/src/application/workflows/classroom-workspace/ClassroomDialogs.tsx', import.meta.url), 'utf8');
   for (const label of ['Cumplimiento de entregas', 'Rendimiento académico', 'Avance del plan', 'Reintentar progreso']) assert.ok(source.includes(label));
   assert.match(source, /setLoading\(true\); setData\(null\); setError\(''\)/);
@@ -32,6 +31,7 @@ test('progress extends existing shell, captures member identity separately and c
   assert.equal(classroomSections(true).find(item=>item.key==='progress').label,'Progreso');
   assert.equal(classroomSections(false).find(item=>item.key==='progress').label,'Mi progreso');
   assert.match(shell,/tab === 'progress'/);
-  assert.match(roster, /studentId: member.studentId!/); assert.match(dialogs, /summary=\{summary\}/);
+  // 5j: Historial con el rediseño abre los registros con la identidad de quien dejó el aula.
+  assert.match(shell, /studentId: persona.studentId!/); assert.match(dialogs, /summary=\{summary\}/);
   assert.match(source, /data.scope === 'classroom' \? \(? ?<section aria-label="Estudiantes actuales"/);
 });

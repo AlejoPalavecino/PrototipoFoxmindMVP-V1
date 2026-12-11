@@ -72,7 +72,7 @@
   {
     "file": "apps/api/src/modules/materials/library/application/library.ts",
     "name": "<anonymous>",
-    "complexity": 44
+    "complexity": 42
   },
   {
     "file": "apps/api/src/modules/participation/attempts/presentation/academic-routes.ts",
@@ -82,7 +82,7 @@
   {
     "file": "apps/api/src/modules/study/folders/presentation/http.ts",
     "name": "<anonymous>",
-    "complexity": 38
+    "complexity": 34
   },
   {
     "file": "apps/api/src/modules/study/folders/presentation/uploads/http.ts",
@@ -108,11 +108,6 @@
     "file": "src/core/domain/home/notifications.ts",
     "name": "parseNotificationPage",
     "complexity": 46
-  },
-  {
-    "file": "src/core/domain/home/rows-validation.ts",
-    "name": "validateDetails",
-    "complexity": 32
   },
   {
     "file": "src/core/domain/home/rows-validation.ts",

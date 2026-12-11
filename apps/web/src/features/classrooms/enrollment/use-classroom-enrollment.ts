@@ -6,8 +6,10 @@ export function useClassroomEnrollment(
   operations: EnrollmentOperations,
   setBusy: (busy: boolean) => void,
   onJoined: (preview: ClassroomCodePreview) => Promise<void>,
+  /** Abre el ingreso con código desde el comienzo, por ejemplo cuando lo pidió Inicio. */
+  abierto = false,
 ) {
-  const [join, setJoin] = useState(false);
+  const [join, setJoin] = useState(abierto);
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<ClassroomCodePreview | null>(null);
   const [joinError, setJoinError] = useState('');

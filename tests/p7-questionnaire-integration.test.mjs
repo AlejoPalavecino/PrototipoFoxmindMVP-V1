@@ -234,8 +234,8 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
         const completeConfirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
         await completeConfirmation.getByRole('heading', { name: '3 de 3 preguntas respondidas', exact: true }).waitFor();
-        assert.equal(await completeConfirmation.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).count(), 0);
-        await completeConfirmation.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).waitFor();
+        assert.equal(await student.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).count(), 0);
+        await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).waitFor();
         const response = student.waitForResponse(r => r.url().endsWith('/submit-answers')); await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();
         const sent = await response; assert.equal(sent.status(), 200); assert.equal((await sent.json()).unansweredCount, 0);
         const attemptsBeforeReload = (await runtime.db.query('SELECT count(*)::int n FROM attempts')).rows[0].n;

@@ -55,7 +55,7 @@ async function studyWithGeminiFixture(action, questions) {
     return [];
   } }) };
   const configuration = { backend: 'gemini-developer', model: 'synthetic', apiKey: 'synthetic-only', maxInputTokens: 10000,
-    maxOutputTokens: 1000, deadlineMs: 5000, maxConcurrency: 1, dailyActorRequests: 10, dailyGlobalRequests: 20,
+    maxOutputTokens: 1000, deadlineMs: 5000, maxConcurrency: 1, dailyGlobalRequests: 20,
     dailyBudgetUsd: 1, inputUsdPerMillion: 0, outputUsdPerMillion: 0 };
   const provider = createGeminiStudyProvider(configuration, database, randomUUID(), randomUUID(), undefined, client, { flow: 'tool' });
   const result = await executeStudy({ action, message: 'Prepará una práctica sobre metafase.', topics: [{ id: 'topic', title: 'Mitosis' }],

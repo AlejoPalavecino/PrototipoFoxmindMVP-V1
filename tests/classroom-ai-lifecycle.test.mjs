@@ -9,8 +9,7 @@ test('C3 worker shutdown aborts active provider, drains persistence and rejects 
     const dispatch = new Promise(resolve => { entered = resolve; });
     const options = { database, authenticate: async (_tx, req) => req.actor,
       configuration: { model: 'synthetic', maxInputTokens: 100000, maxOutputTokens: 16384,
-        deadlineMs: 90000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2,
-        dailyActorRequests: 5, dailyGlobalRequests: 20, dailyBudgetUsd: 10, inputUsdPerMillion: 1, outputUsdPerMillion: 2 },
+        deadlineMs: 90000, maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyGlobalRequests: 20, dailyBudgetUsd: 10, inputUsdPerMillion: 1, outputUsdPerMillion: 2 },
       reader: { snapshot: async () => ({ fileId: f.fileId, digest: f.digest, extension: 'pdf', sizeBytes: 14 }),
         read: async () => ({ kind: 'text', text: 'Unidad Luz, tema Exposición' }) },
       provider: { countStudyPlanTokens: async () => 20, extractStudyPlan: async input => {
@@ -41,7 +40,7 @@ test('C3 shutdown while claim is pending never starts file/token/provider I/O af
     }, options) };
     const options = { database: delayedDatabase, authenticate: async (_tx, req) => req.actor,
       configuration: { model: 'synthetic', maxInputTokens: 100000, maxOutputTokens: 16384, deadlineMs: 1000,
-        maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyActorRequests: 5, dailyGlobalRequests: 20,
+        maxDispatches: 2, maxJobAgeMs: 300000, maxConcurrency: 2, dailyGlobalRequests: 20,
         dailyBudgetUsd: 10, inputUsdPerMillion: 1, outputUsdPerMillion: 2 },
       reader: { snapshot: async () => ({ fileId: f.fileId, digest: f.digest, extension: 'pdf', sizeBytes: 14 }),
         read: async () => { io++; return { kind: 'pdf', bytes: Uint8Array.from([37,80,68,70]) }; } },

@@ -50,6 +50,11 @@ export interface StudyCommandData {
     correctionMode?: string;
     review?: import('../../../../../../src/core/domain/study/review.ts').StudyReviewRequest;
   };
+  /** ES-10 (11l): guarda una respuesta del chat o una explicación como apunte, sin IA. */
+  SAVE_TURN_AS_NOTE: {
+    conversationId: string;
+    turnId: string;
+  };
   EDIT_CREATION: {
     creationId: string;
     title: string;

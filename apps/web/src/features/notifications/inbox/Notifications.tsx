@@ -4,7 +4,7 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { InboxNotification, InboxNotificationTarget, NotificationKind, NotificationTarget, NotificationPage } from '../../../../../../src/core/contracts/notifications.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { notificationDestination } from './notification-destinations.ts';
-import { NotificationCenter } from './NotificationCenter.tsx';
+import { CentroAvisos } from '../rediseno/CentroAvisos.tsx';
 
 const notificationCountEvent = 'foxmind:notification-count';
 const refreshError = 'El cambio quedó guardado. No pudimos actualizar la bandeja.';
@@ -87,7 +87,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     setFocusBack(undefined);
     if (typeof document === 'undefined') return;
     if (focusBack.trigger?.isConnected) focusBack.trigger.focus({ preventScroll: true });
-    else document.querySelector<HTMLButtonElement>('.nt-reading-filters button[aria-pressed=true]')?.focus();
+    else document.querySelector<HTMLButtonElement>('.fmr-nt-lectura button[aria-pressed="true"]')?.focus();
   }, [busy, unavailable, focusBack]);
   useEffect(() => {
     if (!status || typeof window === 'undefined') return;
@@ -174,7 +174,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     setFocusBack({});
     await restoreList(op);
   }, { write: true });
-  if (presentation === 'center') return <NotificationCenter role={role} items={items} unread={unread} total={total} hasCounts={hasCounts}
+  if (presentation === 'center') return <CentroAvisos role={role} items={items} unread={unread} total={total} hasCounts={hasCounts}
     onlyUnread={filter.unread} kind={filter.kind} error={error} status={status} busy={busy} writing={writing} more={!!nextCursor}
     unavailable={unavailable} onDismissUnavailable={() => { setUnavailable(false); setFocusBack({ trigger: unavailableOrigin.current }); unavailableOrigin.current = undefined; }}
     onFilter={changeFilter} onReadAll={markAll} onToggle={toggleItem} onOpen={openItem} onReload={() => void run(load)}

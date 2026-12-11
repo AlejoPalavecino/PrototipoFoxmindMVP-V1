@@ -13,7 +13,7 @@ export function ExtractionEditor({ proposal, hasUnits, busy, apply }: EditorProp
   const [confirmed, setConfirmed] = useState(false), valid = validUnits(units);
   const [removed, setRemoved] = useState<CurriculumUnit[]>();
   const change = (next: CurriculumUnit[]) => { setConfirmed(false); setRemoved(undefined); setUnits(next); };
-  return <div className="p5-extraction-editor">
+  return <div className="p5-extraction-editor fmr-asist-editor">
     {proposal.warnings.includes('PARTIAL_STRUCTURE') && <p role="status">Encontramos una estructura parcial. Compará la propuesta con tu plan.</p>}
     {proposal.warnings.includes('DOCX_IMAGES_OMITTED') && <p role="status">No se leen las imágenes dentro de documentos Word. Revisá si falta contenido.</p>}
     <fieldset disabled={busy}>

@@ -23,7 +23,7 @@ const draft = {
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('') : text(node?.props?.children ?? '');
 const select = (view, predicate) => descendants(view.tree, predicate)[0];
 const component = (view, name) => select(view, node => node.type?.name === name);
-const button = (view, name) => select(view, node => node.type === 'button' && text(node).trim() === name);
+const button = (view, name) => select(view, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === name);
 const click = (view, name) => button(view, name).props.onClick();
 
 test('E03 conserva alcance multitema y exige confirmación separada antes de publicar', async () => {
@@ -44,9 +44,7 @@ test('E03 conserva alcance multitema y exige confirmación separada antes de pub
     await view.flush();
     click(view, 'Continuar');
     await view.flush();
-    click(view, 'Continuar a revisión');
-    await view.flush();
-    assert.match(text(view.tree), /Unidad uno.*Tema uno · Tema dos.*Unidad dos.*Tema tres/);
+    assert.match(text(select(view, node => node.type === 'dl')), /Unidad uno.*Tema uno · Tema dos.*Unidad dos.*Tema tres/);
     click(view, 'Publicar actividad');
     await view.flush();
     assert.deepEqual(calls, []);
@@ -271,37 +269,12 @@ test('consultar las fuentes de una propuesta conserva lo editado y vuelve a la m
     select(view, node => node.type === 'input').props.onChange({ target: { value: 'Propuesta editada' } });
     await view.flush();
     click(view, 'Fuentes de cada consigna o pregunta'); await view.flush();
-    const modal = component(view, 'Dialog');
-    assert.equal(modal.props.title, 'Fuentes de cada consigna o pregunta');
+    const modal = component(view, 'Dialogo');
+    assert.equal(modal.props.titulo, 'Fuentes de cada consigna o pregunta');
     assert.match(text(modal), /Contexto docente/);
     modal.props.onClose(); await view.flush();
-    assert.equal(component(view, 'Dialog'), undefined);
+    assert.equal(component(view, 'Dialogo'), undefined);
     assert.equal(select(view, node => node.type === 'input').props.value, 'Propuesta editada');
   } finally { view.close(); }
 });
 
-test('cerrar la sugerencia de calificación conserva la edición privada junto con su confirmación', async () => {
-  const { GradingAiReview } = loadTsModule(source + '/grading/ai-review/GradingAiReview.tsx');
-  const writes = [];
-  const view = hookView(GradingAiReview, gradingFixtureProps('GradingAiReview', {
-    roomId: room.id, attemptId: 'attempt', revision: '1', dirty: true, onApplied: async () => {},
-    api: { call: async (path, method, payload) => {
-      if (method === 'POST') { writes.push({ path, payload }); return {}; }
-      return { id: 'job', state: 'READY', snapshotHash: 'hash', proposal: { overallGrade: '8', overallFeedback: 'Sugerencia', questions: [], warnings: [] } };
-    } },
-  }));
-  try {
-    await view.flush();
-    click(view, 'Revisar sugerencia'); await view.flush();
-    select(view, node => node.type === 'textarea').props.onChange({ target: { value: 'Texto editado' } });
-    await view.flush();
-    component(view, 'Dialog').props.onClose(); await view.flush();
-    assert.equal(component(view, 'Dialog'), undefined);
-    click(view, 'Revisar sugerencia'); await view.flush();
-    assert.equal(select(view, node => node.type === 'textarea').props.value, 'Texto editado');
-    click(view, 'Usar sugerencia'); await view.flush();
-    assert.deepEqual(writes, []);
-    click(view, 'Confirmar aplicación'); await view.flush();
-    assert.equal(writes[0].payload.proposal.overallFeedback, 'Texto editado');
-  } finally { view.close(); }
-});

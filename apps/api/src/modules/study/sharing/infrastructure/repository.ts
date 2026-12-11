@@ -37,6 +37,10 @@ export const studyProgressSharingRepository: StudyProgressSharingRepository = {
       ${visibleShares} WHERE f.id=$1::uuid AND f.owner_id=$2::uuid`, folderId, owner);
     return sharing;
   },
+  async sharedFolderIds(tx, owner) {
+    const rows = await tx.query<{ folderId: string }>(`SELECT f.id::text AS "folderId" ${visibleShares} WHERE f.owner_id=$1::uuid`, owner);
+    return rows.map(row => row.folderId);
+  },
   async upsert(tx, input) {
     const [sharing] = await tx.query<StudyProgressSharing>(`INSERT INTO study_progress_shares AS previous
       (folder_id,classroom_id,membership_period_id,age_confirmed,consent_version) VALUES($1::uuid,$2::uuid,$3::uuid,true,$4)

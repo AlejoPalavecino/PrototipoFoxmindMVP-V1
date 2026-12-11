@@ -7,14 +7,13 @@ import { describedOpeningImageProfileVersion, exactOpeningImageProfileVersion, t
 import { maxOpeningCaptionTokens } from '../application/visual-runtime-contracts.ts';
 import { taughtClassroomExists } from '../../../classrooms/public.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
-type Limits = { dailyBudgetUsd: number; dailyActorBudgetUsd?: number; dailyActorRequests: number; dailyGlobalRequests: number };
+type Limits = { dailyBudgetUsd: number; dailyGlobalRequests: number };
 type Row = { id: string; owner_id: string; dispatch_count: number; reserved_microusd: bigint; profile: VisualProfile };
 const invalid = (): never => { throw Object.assign(new Error('INVALID_INPUT'), { code: 'INVALID_INPUT' }); };
 function configuration(profile: VisualProfile, limits: Limits) {
   const validRate = (v: unknown): v is string => typeof v === 'string' && /^(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,6})?$/u.test(v) && Number(v) > 0;
   if (!limits || !Number.isFinite(limits.dailyBudgetUsd) || limits.dailyBudgetUsd <= 0
-    || (limits.dailyActorBudgetUsd !== undefined && (!Number.isFinite(limits.dailyActorBudgetUsd) || limits.dailyActorBudgetUsd <= 0 || limits.dailyActorBudgetUsd > limits.dailyBudgetUsd)) || !Number.isSafeInteger(limits.dailyActorRequests)
-    || limits.dailyActorRequests < 1 || !Number.isSafeInteger(limits.dailyGlobalRequests) || limits.dailyGlobalRequests < 1
+    || !Number.isSafeInteger(limits.dailyGlobalRequests) || limits.dailyGlobalRequests < 1
     || !profile || !Number.isSafeInteger(profile.maxInputTokens) || profile.maxInputTokens < 1 || profile.maxInputTokens > 65536
     || !Number.isSafeInteger(profile.maxOutputTokens) || profile.maxOutputTokens < 1 || profile.maxOutputTokens > 4096
     || !validRate(profile.inputUsdPerMillion) || !validRate(profile.outputUsdPerMillion)) return invalid();

@@ -2,12 +2,13 @@ import type { StudyCommandPorts } from '../../application/ports.ts';
 import type { FolderRow, StudyQuery, StudySource, StudyGenerationIntent, StudyState } from '../../application/contracts.ts';
 import { studyFail, studyId, studyObject, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
 import { isDiagramRequest, type FoxyDiagramRequest } from '../../../../../../../src/core/domain/foxy/diagram-catalog.ts';
-import { parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
-    type StudyDifficulty, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
+import { isStudyExplanationStyle, parseStudyOutline, parseStudyQuestionKinds, studyDifficulties, topicEvidence, usesStudyPracticeEvidence, type StudyCorrectionMode,
+    type StudyDifficulty, type StudyExplanationStyle, type StudyQuestionKind, type StudyInput, type StudyResult, type StudyAction, type PracticeResult, type SourceRef } from '../../../../../../../src/core/domain/study/engine.ts';
 import { refsAvailable, conversationSources, selectTopics } from '../../sources/public.ts';
 import { practiceView } from '../../practices/public.ts';
 import { applyGeneratedReviewSessions, prepareReviewPlan } from '../../reviews/public.ts';
 import { prioritizedStudyTopics, studyTopicStates } from '../../domain/topic-evidence.ts';
+import { studyStamp } from '../../domain/state.ts';
 
 export type PreparedStudyGeneration = {
     mode: 'generate'; action: string; kind: StudyAction; conversationId?: string;
@@ -50,7 +51,10 @@ function generationSettings(kind: string, p: Record<string, unknown>, preference
     const correctionMode = correctionModeFor(kind, p.correctionMode, preferences?.correctionMode);
     // F4: el tipo de esquema sólo vale para Conectar ideas.
     if (p.diagramType !== undefined && (kind !== 'OUTLINE' || !isDiagramRequest(p.diagramType))) studyFail('INVALID_INPUT');
-    const diagram: { diagramType?: FoxyDiagramRequest } = p.diagramType === undefined ? {} : { diagramType: p.diagramType as FoxyDiagramRequest };
+    const diagram: { diagramType?: FoxyDiagramRequest; explanationStyle?: StudyExplanationStyle } = p.diagramType === undefined ? {} : { diagramType: p.diagramType as FoxyDiagramRequest };
+    // ES-9: el estilo de explicación sólo vale para «Explicame un tema».
+    if (p.explanationStyle !== undefined && (kind !== 'EXPLANATION' || !isStudyExplanationStyle(p.explanationStyle))) studyFail('INVALID_INPUT');
+    if (isStudyExplanationStyle(p.explanationStyle)) diagram.explanationStyle = p.explanationStyle;
     return { difficulty, questionCount, questionTypes, correctionMode, diagram };
 }
 type ContextPorts = Pick<StudyCommandPorts, 'sources' | 'files'>;
@@ -140,7 +144,7 @@ export function reserveStudyGeneration(r: FolderRow, plan: PreparedStudyGenerati
     const conversation = r.state.conversations.find(item => item.id === plan.conversationId);
     if (!conversation) studyFail('FORBIDDEN');
     if (conversation.turns.some(turn => turn.generation?.requestId === plan.generationIntent!.requestId)) return;
-    conversation.turns.push({ id: options.newId(), role: 'user', text: plan.input.message, sourceRefs: [], generation: plan.generationIntent });
+    conversation.turns.push({ id: options.newId(), role: 'user', createdAt: studyStamp(), text: plan.input.message, sourceRefs: [], generation: plan.generationIntent });
 }
 
 /** Applies only the provider result; the caller owns revision/receipt CAS and persistence. */
@@ -169,7 +173,7 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
         const exam = { id: options.newId(), title: generated.title, examAt: request.examAt, timeZone: request.timeZone,
             sessions, warnings: schedule.warnings, conflicts, guidance: generated.markdown };
         s.exams.push(exam);
-        if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', generationRequestId, examId: exam.id, sourceRefs: generated.sourceRefs });
+        if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', createdAt: studyStamp(), generationRequestId, examId: exam.id, sourceRefs: generated.sourceRefs });
         return { exam };
     }
     if (kind === 'PLAN') {
@@ -179,8 +183,9 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
     if (action === 'CHAT') {
         const turns = conversation!.turns;
         const references = { sourceRefs: generated.sourceRefs, ...(attachmentIds.length ? { attachmentIds } : {}) };
-        turns.push({ id: options.newId(), role: 'user', text: message, ...references },
-            { id: options.newId(), role: 'assistant', text: generated.markdown, ...references });
+        // 11k: la página y el pasaje son de la respuesta; el mensaje del estudiante guarda sólo qué fuentes se usaron.
+        turns.push({ id: options.newId(), role: 'user', createdAt: studyStamp(), text: message, ...references, sourceRefs: generated.sourceRefs.map(({ id, version }) => ({ id, version })) },
+            { id: options.newId(), role: 'assistant', createdAt: studyStamp(), text: generated.markdown, ...references });
         return { conversation };
     }
     const previous = s.memory.preferences;
@@ -191,14 +196,14 @@ export async function applyStudyGeneration(tx: StudyQuery, r: FolderRow, plan: P
         const settings = { difficulty, correctionMode: plan.correctionMode ?? 'END', ...(plan.input.questionKinds ? { questionTypes: plan.input.questionKinds } : {}) };
         const practice = { id: options.newId(), kind, title: generated.title, version: 1, status: 'ACTIVE', sourceRefs: generated.sourceRefs, privatePractice: generated.practice, answers: {}, settings, ...(linkedGeneration ? { conversationId: studyId(conversation!.id) } : {}) };
         s.practices.push(practice);
-        if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', generationRequestId, practiceId: practice.id, sourceRefs: generated.sourceRefs });
+        if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', createdAt: studyStamp(), generationRequestId, practiceId: practice.id, sourceRefs: generated.sourceRefs });
         return { practice: practiceView(practice) };
     }
-    const creation = { id: options.newId(), kind, title: generated.title, markdown: generated.markdown, sourceRefs: generated.sourceRefs, revision: 1,
+    const creation = { id: options.newId(), createdAt: studyStamp(), kind, title: generated.title, markdown: generated.markdown, sourceRefs: generated.sourceRefs, revision: 1,
         ...(diagram ? { diagram } : {}),
         ...(linkedGeneration ? { conversationId: studyId(conversation!.id) } : {}) };
     s.creations.push(creation);
-    if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', generationRequestId, creationId: creation.id, sourceRefs: generated.sourceRefs });
+    if (linkedGeneration) conversationTurns!.push({ id: options.newId(), role: 'assistant', createdAt: studyStamp(), generationRequestId, creationId: creation.id, sourceRefs: generated.sourceRefs });
     return { creation };
 }
 function isStudyAction(value: string): value is StudyAction { return ['CHAT', 'NOTE', 'EXPLANATION', 'OUTLINE', 'QUIZ', 'EXERCISE', 'MOCK_EXAM', 'PLAN', 'REVIEW_PLAN'].includes(value); }

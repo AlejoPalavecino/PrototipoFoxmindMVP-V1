@@ -94,7 +94,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         await student.getByRole('button',{name:'Materiales',exact:true}).click();
         const materials=student.getByRole('dialog',{name:'Materiales de la actividad',exact:true});
         await materials.getByRole('link',{name:'Descargar instructions.pdf',exact:true}).waitFor();
-        await materials.getByRole('button',{name:'Cerrar diálogo',exact:true}).click();
+        await materials.getByRole('button',{name:'Cerrar',exact:true}).click();
         assert.equal((await request(student,'GET',`/files/${fileId}/content`)).status,200);
         assert.equal((await session(device,assignment)).editor,undefined);
       });

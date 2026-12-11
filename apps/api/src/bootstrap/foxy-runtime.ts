@@ -57,7 +57,7 @@ function valid(config: Configuration | null, provider: Provider | null): config 
   if (!config || !provider || typeof provider.countTokens !== 'function' || typeof provider.generate !== 'function'
     || typeof config.model !== 'string' || (!config.model.trim() || config.model.length > 200 || /[\u0000-\u001f\u007f]/u.test(config.model))) return false;
   const integers = [config.maxInputTokens, config.maxOutputTokens, config.maxConcurrency, config.deadlineMs,
-    config.maxJobAgeMs, config.dailyActorRequests, config.dailyGlobalRequests];
+    config.maxJobAgeMs, config.dailyGlobalRequests];
   const amounts = [config.inputUsdPerMillion, config.outputUsdPerMillion, config.dailyBudgetUsd];
   return integers.every(value => Number.isSafeInteger(value) && value > 0)
     && amounts.every(value => Number.isFinite(value) && value > 0);

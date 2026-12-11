@@ -15,7 +15,6 @@ test('propuestas IA: consulta, aplicación privada y descarte con permisos reale
     const { pool, service, room, teacher, student, foreign, T, create } = f;
     // The isolated fixture has no provider; explicitly simulate an enabled global AI runtime.
     service.ports.gradingAiAvailable = true;
-    await pool.query('UPDATE classrooms SET ai_grading_enabled=true WHERE id=$1', [room]);
     const handler = createClassroomsHandler(service, { admit: async (req, write) => {
       req.actor = req.headers['x-fixture-actor'];
       if (write && req.headers['x-fixture-csrf'] !== 'valid') throw Error('deny');
@@ -31,8 +30,12 @@ test('propuestas IA: consulta, aplicación privada y descarte con permisos reale
     const ready = async type => {
       const practicalResponse=type==='ASSIGNMENT'?'Respuesta escrita sin adjuntos\nEvidencia sintética 😀':'';
       const activity = await create(type,{practicalResponse}), view = await service.getAttemptGrading(T, room, activity.attempt);
-      const row = (await pool.query('SELECT id,epoch,rubric_snapshot FROM grading_ai_jobs WHERE attempt_id=$1', [activity.attempt])).rows[0];
-      assert.ok(row, 'submit enqueues the job before the test seeds READY');
+      // AU-1: confirmar no encola; el docente pide la corrección por la ruta HTTP.
+      assert.equal((await pool.query('SELECT count(*)::int AS n FROM grading_ai_jobs WHERE attempt_id=$1', [activity.attempt])).rows[0].n, 0);
+      const requested = await fetchAs(teacher, `${activity.attempt}/grading-ai`, { requestId: randomUUID(), revision: view.revision });
+      assert.equal(requested.status, 200); assert.equal((await requested.json()).state, 'QUEUED');
+      const row = (await pool.query("SELECT id,epoch,rubric_snapshot FROM grading_ai_jobs WHERE attempt_id=$1 AND origin='MANUAL'", [activity.attempt])).rows[0];
+      assert.ok(row, 'the teacher request creates the job before the test seeds READY');
       const loaded = await gradingAiSnapshotFromSql({ query: async (sql, ...args) => (await pool.query(sql, args)).rows },
         { id: row.id, attemptId: activity.attempt, activityId: activity.id, classroomId: room, ownerId: teacher });
       assert.ok(loaded.snapshot && loaded.fingerprint);

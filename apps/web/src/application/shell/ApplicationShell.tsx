@@ -11,5 +11,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
     router.events.on('routeChangeComplete', focusHeading);
     return () => router.events.off('routeChangeComplete', focusHeading);
   }, [router.events]);
-  return <div id="foxmind-product" className="fm3d-theme">{children}</div>;
+  // Todas las páginas usan el rediseño (corte 16): sus reglas viven bajo .fmr. Lo que todavía dibuja el tema
+  // anterior lo envuelve la propia pantalla en su isla, como Foxy y la carpeta de Mi estudio.
+  return <div className="fmr">{children}</div>;
 }

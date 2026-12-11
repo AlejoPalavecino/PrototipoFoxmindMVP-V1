@@ -63,7 +63,7 @@ export class QuestionnaireAttemptService {
       if (unansweredCount > 0 && !body.confirmIncomplete) return fail('CONFLICT');
       const receipt = await this.repository.assertAttemptWrite(tx, actor.id, classroomId, attemptId, editor, expected, receivedAt);
       const [saved] = await this.repository.submitAttempt(tx, { attemptId: attemptId, receivedAt: receivedAt, deadline: receipt.reception.deadline, late: receipt.reception.late });
-      await this.repository.enqueueSubmittedAttemptGradingAi(tx, { classroomId, activityId: first.attempt.activity_id, attemptId }, this.ports.gradingAiAvailable === true);
+      // AU-1: confirmar ya no pide una corrección con IA; el docente la pide en cada entrega.
       await this.repository.activityEvent(tx, classroomId, first.attempt.activity_id, 'SUBMISSION_RECEIVED', null, attemptId);
       return { id: saved.id, status: 'SUBMITTED' as const, submittedAt: saved.submitted_at,
         appliedDeadlineAt: saved.applied_deadline_at, submittedLate: saved.submitted_late,
@@ -77,7 +77,6 @@ export interface QuestionnaireAttemptsRepository {
  assertAttemptWrite: (tx: Transaction, userId: string, classroomId: string, attemptId: string, capability: EditorCapability, expectedRevision?: unknown, receivedAt?: Date) => ReturnType<typeof assertAttemptWrite>;
  activityEvent: (tx: Transaction, classroomId: string, activityId: string, event: import('../../attempts/public.ts').ActivityEvent, recipient?: string | null, attemptId?: string | null) => Promise<void>;
  questionnaireUnanswered: (tx: Transaction, activityId: string, attemptId: string) => Promise<number>;
- enqueueSubmittedAttemptGradingAi: (tx: Transaction, target: {classroomId: string; activityId: string; attemptId: string}, available: boolean) => Promise<boolean>;
  submissionReceipt: (request: RequestContext) => Date;
  question(tx: Transaction, input: { questionId: string; activityId: string }): Promise<(AnswerQuestion)[]>;
  saveAnswer(tx: Transaction, input: { id: string; attemptId: string; activityId: string; questionId: string; text: string | null }): Promise<({ id: string; saved_at: Date })[]>;

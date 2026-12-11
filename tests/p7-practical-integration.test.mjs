@@ -165,7 +165,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     await rejectSame(runtime.db,()=>request(device,'POST',`/classrooms/${room.id}/attempts/${attempt.id}/attachments-remove`,{revision:persisted.attempt.revision,fileId:replacement.id},editorHeaders(newEditor)),409);
     await teacher.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
     await teacher.getByRole('region',{name:'Vista previa docente',exact:true}).waitFor();
-    await teacher.getByRole('button',{name:'Ver entregas',exact:true}).click();
+    await teacher.getByRole('group',{name:'Vista de la actividad'}).getByRole('button',{name:/^Entregas/}).click();
     const gradingPath=`/api/v1/classrooms/${room.id}/attempts/${attempt.id}/grading`;
     const grading=watchResponse(teacher,r=>new URL(r.url()).pathname===gradingPath&&r.request().method()==='GET',30000);
     try {

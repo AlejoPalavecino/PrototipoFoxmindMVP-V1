@@ -10,6 +10,8 @@ A tiempo/tarde usa la primera recepción confirmada y su plazo aplicado; no el p
 
 El promedio individual pesa por igual actividades con calificación efectiva publicada. El promedio de clase es la media de los promedios individuales exactos de alumnos actuales con nota; no agrupar filas de notas ni promediar valores ya redondeados. Redondear sólo al presentar.
 
+En una actividad sin nota (AT-12), la entrega cuenta para el cumplimiento como cualquier otra, y la devolución publicada aparece entre las devoluciones de Mi progreso con «Sin nota». No entra en el rendimiento, el promedio, «Para reforzar», lo que mejor sale ni la distribución de notas: no tiene nota efectiva y no se trata como cero.
+
 Sin denominador aplicable se informa ausencia, no un porcentaje inventado. Un publicado0 es distinto de no tener nota.
 
 El docente ve clase/alumnos actuales e historia preservada separada; el estudiante sólo su progreso. Reingreso no multiplica obligaciones por cada período de membresía. Lecturas no crean intentos, obligaciones o notas.
@@ -25,6 +27,8 @@ Ver recorrido abre un diálogo con entregas, promedio publicado y actividades de
 Mi progreso muestra el cumplimiento propio, promedio publicado, devoluciones y El camino de la clase. La acción Seguir con mis actividades abre Actividades; Ver devolución abre el intento que produjo la nota efectiva publicada mediante `publishedAttemptId`, incluso cuando existe una reentrega posterior sin publicar. Su identidad procede de la misma calificación publicada y autorizada que la nota; no del último intento privado. El progreso por unidad se consulta desde `units` y `topics`, independientemente de actividades retiradas o notas. Unidades sin temas indican ausencia de denominador y no presentan un porcentaje inventado. La proyección propia y la evidencia para análisis individual omiten el campo docente `review`, sin notas privadas ni datos de compañeros.
 
 La orientación de Mi progreso prioriza una reentrega habilitada e indica la actividad por nombre. Si quedan entregas obligatorias y el aula admite cambios, identifica una que puede consultar. Cuando corresponde sólo consultar, sugiere usar una devolución publicada para elegir un ajuste que aplicar en la próxima actividad. El criterio se deriva de los registros que recibe el estudiante. El [análisis individual](../ai/student-analysis.md) es una vista orientativa para docentes.
+
+«Para reforzar» y «Lo que mejor te sale» (AU-14) salen de `topics`, que sólo viaja en la proyección propia del estudiante (`scope: 'self'`); ni el docente ni la ficha la reciben. Cada actividad con nota efectiva publicada aporta su nota a cada tema con el que está relacionada (`activity_topics`, o el tema de origen de la actividad); una corrección guardada sin publicar no cuenta. Por tema se promedia con la misma regla exacta de rendimiento y se redondea half-up al presentar. «Lo que mejor te sale» lista los temas con promedio de 8 o más, de mayor a menor; «Para reforzar», los de menos de 6, de menor a mayor; los empates siguen el orden del plan y cada lista muestra hasta tres. Los cortes son orientativos: no definen aprobación ni se muestran como nota del tema.
 
 La verificación de paridad actual se registra en [el trabajo de Progreso](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/blob/2ed07b6794cbe5b296ad3b65b7f8a91a4ce91d81/docs/work-log/2026-11-16-classroom-progress-exact.md); las pruebas de componentes no sustituyen la comparación visual del coordinador.
 

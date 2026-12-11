@@ -1,0 +1,71 @@
+/* FoxMind · rediseño. Foxy docente (corte 9, odd/tasks/rediseno-foxy.md), tomado de design/foxmind-rediseno/js/foxy.js.
+   Mismas reglas que tokens.css: todo cuelga de .fmr y sólo usa variables --fmr-. */
+
+/* La isla del tema anterior ocupa la pantalla con la letra y el fondo del rediseño: lo que migró hereda de acá. */
+.fmr .fmr-foxy-isla { min-height: 0; background: var(--fmr-fondo); color: var(--fmr-txt); font-family: var(--fmr-f-texto); font-size: var(--fmr-t-md); line-height: 1.5; }
+.fmr .fmr-foxy-principal { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; }
+.fmr .fmr-foxy-principal:focus-visible { box-shadow: inset 0 0 0 3px var(--fmr-foco-color); }
+
+/* El chat y, con una creación abierta, su panel al costado. */
+.fmr .fmr-foxy { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.fmr .fmr-foxy[data-lado="abierto"] { grid-template-columns: minmax(0, 1fr) minmax(360px, 44%); }
+.fmr .fmr-foxy-lado { min-width: 0; min-height: 0; overflow-y: auto; border-left: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+
+/* Lo que todavía dibuja el tema anterior adentro del hilo (respuestas y formularios), a lo ancho de la columna. */
+.fmr .fmr-foxy-anterior { min-width: 0; }
+
+/* Un envío sin confirmar, con «Reintentar envío», arriba del redactor. */
+.fmr .fmr-foxy-error { padding-bottom: 0; }
+.fmr .fmr-foxy-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-foxy-aviso .fmr-btn { margin-left: 10px; }
+
+/* Bienvenida: «Retomá» con lo último que creaste. */
+.fmr .fmr-foxy-retoma { display: grid; gap: 6px; }
+.fmr .fmr-foxy-retoma h3 { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.fmr .fmr-foxy-retoma .fmr-renglon { align-items: center; border: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+.fmr .fmr-foxy-retoma .fmr-renglon:disabled { cursor: default; opacity: .6; }
+.fmr .fmr-foxy-retoma .fmr-renglon > svg { flex: none; width: 16px; height: 16px; color: var(--fmr-txt-3); }
+
+/* «Ver mensajes nuevos» queda al pie del hilo mientras se lee más arriba. */
+.fmr .fmr-foxy-nuevos { position: sticky; bottom: 8px; display: flex; justify-content: center; }
+
+@media (max-width: 1100px) {
+  .fmr .fmr-foxy, .fmr .fmr-foxy[data-lado="abierto"] { position: relative; grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-foxy-lado { position: absolute; inset: 0; z-index: 5; border-left: 0; }
+}
+@media (max-width: 1000px) {
+  .fmr .fmr-foxy-principal { height: calc(100dvh - 52px); }
+}
+
+/* «Fuentes de Foxy»: el contexto, el alcance del aula con sus fuentes y los archivos de esta conversación. */
+.fmr .fmr-foxy-f-fuentes { display: grid; gap: 22px; }
+.fmr .fmr-foxy-f-ctx { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); }
+.fmr .fmr-foxy-f-ctx > .fmr-renglon-t { flex: 1; min-width: 0; }
+.fmr .fmr-foxy-f-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fmr .fmr-foxy-f-modo { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; padding: 0; border: 0; }
+.fmr .fmr-foxy-f-modo label, .fmr .fmr-foxy-f-tema { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fmr .fmr-foxy-f-temas { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; padding: 0; border: 0; }
+.fmr .fmr-foxy-f-temas legend { margin-bottom: 4px; font-weight: 700; }
+.fmr .fmr-foxy-f-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fmr .fmr-foxy-f-tipos button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--fmr-linea); border-radius: 999px; background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; cursor: pointer; }
+.fmr .fmr-foxy-f-tipos button[aria-pressed='true'] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); font-weight: 700; }
+.fmr .fmr-foxy-f-lista { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.fmr .fmr-foxy-f-fuente { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: inherit; text-decoration: none; }
+.fmr .fmr-foxy-f-fuente:is(a, label):hover { border-color: var(--fmr-linea-fuerte); }
+.fmr .fmr-foxy-f-fuente > svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-foxy-f-fuente small { display: block; color: var(--fmr-txt-2); }
+
+/* Quiz dentro de la tarjeta de resultado (parte 9f.1), tomado de .qz de la maqueta en su vista docente */
+.fmr .fmr-foxy-quiz { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: fmr-qz; }
+.fmr .fmr-foxy-quiz > li { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); counter-increment: fmr-qz; }
+.fmr .fmr-foxy-quiz > li > p { margin: 0; font-weight: 800; line-height: 1.4; }
+.fmr .fmr-foxy-quiz > li > p::before { content: counter(fmr-qz) ". "; color: var(--fmr-lago); }
+.fmr .fmr-foxy-quiz ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-quiz ul li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--fmr-sup); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-foxy-quiz ul li[data-correcta] { background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 900; }
+.fmr .fmr-foxy-quiz ul li svg { width: 14px; height: 14px; flex: none; }
+.fmr .fmr-foxy-copiado { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-copiado:empty { display: none; }
+
+/* Aviso de «Sumar a la agenda» al pie de la tarjeta del plan (parte 9f.2) */
+.fmr .fmr-foxy-agenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--fmr-ok); font-size: var(--fmr-t-sm); font-weight: 700; }

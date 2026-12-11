@@ -1,6 +1,6 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { StudentRecord } from '../../../features/grading/index.ts';
 import { createGradingProgressApi, createStudentSummaryApi } from '../../../features/grading/api.ts';
 import { InvitationBatchDialog } from '../../../features/classrooms/index.ts';
@@ -21,34 +21,19 @@ export function ClassroomDialogs({ api, id, tab, inviting, setInviting, onInvita
   const summaryOperations = useMemo(() => createStudentSummaryApi(api, id, summary?.studentId ?? ''), [api, id, summary?.studentId]);
   return <>
       {inviting ? <InvitationBatchDialog key={id} api={api} classroomId={id} onClose={() => setInviting(false)} onChanged={onInvitationsChanged} /> : null}
-      {confirm ? (
-        <Dialog
-          title={confirm.title}
-          onClose={() => {
-            if (!(actionStates[confirm.scope ?? tab]?.busy)) setConfirm(null);
-          }}
-        >
+      {confirm ? (() => {
+        const estado = actionStates[confirm.scope ?? tab];
+        return <Dialogo titulo={confirm.title} onClose={() => { if (!estado?.busy) setConfirm(null); }} pie={<>
+          <button type="button" className={claseBoton({ variante: 'plano' })} disabled={estado?.busy} onClick={() => setConfirm(null)}>Cancelar</button>
+          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={estado?.busy} onClick={() => void action(async () => {
+            await confirm.run();
+            if (isCurrentRoom()) setConfirm(previous => previous === confirm ? null : previous);
+          }, confirm.scope)}>{estado?.busy ? 'Procesando…' : confirm.confirmLabel ?? 'Confirmar'}</button>
+        </>}>
           <p>{confirm.text}</p>
-          {actionStates[confirm.scope ?? tab]?.error ? <Notice error>{actionStates[confirm.scope ?? tab].error}</Notice> : null}
-          <footer className="p5-form-footer">
-            <button disabled={actionStates[confirm.scope ?? tab]?.busy} onClick={() => setConfirm(null)}>
-              Cancelar
-            </button>
-            <button
-              className="primary"
-              disabled={actionStates[confirm.scope ?? tab]?.busy}
-              onClick={() =>
-                void action(async () => {
-                  await confirm.run();
-                  if (isCurrentRoom()) setConfirm(previous => previous === confirm ? null : previous);
-                }, confirm.scope)
-              }
-            >
-              {actionStates[confirm.scope ?? tab]?.busy ? 'Procesando…' : confirm.confirmLabel ?? 'Confirmar'}
-            </button>
-          </footer>
-        </Dialog>
-      ) : null}
+          {estado?.error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{estado.error}</p> : null}
+        </Dialogo>;
+      })() : null}
       {summary ? <StudentRecord key={summary.studentId} progressOperations={progressOperations} summaryOperations={summaryOperations} classroomId={id} summary={summary}
         onBack={()=>setSummary(null)} onOpenActivity={onOpenActivity} onRemove={onRemoveStudent}/> : null}
   </>;

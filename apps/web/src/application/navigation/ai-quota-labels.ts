@@ -1,0 +1,33 @@
+// Nombres de las herramientas que consumen saldo de IA. Los usan el indicador anterior y el saldo del rediseño.
+const capabilities: Record<string, string> = {
+  curriculum: 'Planes de aula',
+  activities: 'Actividades',
+  analysis: 'Análisis de entregas',
+  'writing-analysis': 'Análisis de escritura',
+  grading: 'Devoluciones',
+  foxy: 'Foxy AI (grupo anterior)',
+  foxy_chat: 'Chat de Foxy',
+  foxy_study_material: 'Material de estudio de Foxy',
+  foxy_review: 'Repasos de Foxy',
+  foxy_summary: 'Resúmenes de Foxy',
+  foxy_activity_ideas: 'Ideas de actividades de Foxy',
+  foxy_lesson_plan: 'Planes de clase de Foxy',
+  foxy_rubric: 'Rúbricas de Foxy',
+  foxy_image: 'Imágenes de Foxy',
+  foxy_diagram: 'Diagramas de Foxy',
+  foxy_visual_jobs: 'Recursos visuales de Foxy',
+  study: 'Mi estudio (grupo anterior)',
+  study_chat: 'Chat de Mi estudio',
+  study_tool: 'Herramientas de Mi estudio (grupo anterior)',
+  study_feedback: 'Repaso de devoluciones',
+  study_image: 'Imágenes de Mi estudio',
+  study_note: 'Apuntes de Mi estudio',
+  study_outline: 'Esquemas de Mi estudio',
+  study_plan: 'Planes de Mi estudio',
+  study_quiz: 'Cuestionarios de Mi estudio',
+  study_exercise: 'Ejercicios de Mi estudio',
+  study_mock_exam: 'Simulacros de Mi estudio',
+  study_review_plan: 'Planes de repaso de Mi estudio',
+};
+
+export const aiCapabilityLabel = (capability: string) => (Object.hasOwn(capabilities, capability) ? capabilities[capability] : capability);

@@ -105,7 +105,7 @@ test('FOX-01 composed visual catalogue shows only available READY assets and act
     const runtime=createFoxyRuntime({database,authenticate:async(_tx,req)=>req.id,classrooms:{run:async()=>{},classroom:async()=>{}},
       fileOperations:createFoxyFileOperations(files),storage,configuration:null,provider:null,
       visualConfiguration:{enabled:{IMAGE:true,DIAGRAM:false},profiles:{IMAGE:profile,DIAGRAM:null},privateQuotaBytes:10485760n,maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000},
-      visualProviders:{IMAGE:provider,DIAGRAM:provider},visualBudgetLimits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10}});
+      visualProviders:{IMAGE:provider,DIAGRAM:provider},visualBudgetLimits:{dailyBudgetUsd:1,dailyGlobalRequests:10}});
     try{
       const {conversation:c}=await runtime.services.conversations.create(owner,{requestId:randomUUID(),title:'Imagen',context:{kind:'GENERAL'}});
       const started=await runtime.services.visuals.start(owner,c.id,{requestId:randomUUID(),revision:'0',kind:'IMAGE',prompt:'Imagen sintética',selection:{topicIds:[],sourceIds:[]},aspectRatio:'1:1'});

@@ -96,7 +96,7 @@ export class PracticalSubmissionService {
       // Timeliness remains the trusted complete-body receipt, not later lock/processing time.
       const receipt = await this.repository.assertAttemptWrite(tx, actor.id, classroomId, attemptId, editor, expected, receivedAt);
       const [submitted] = await this.repository.submitAttempt(tx, { attemptId: attemptId, receivedAt: receivedAt, deadline: receipt.reception.deadline, late: receipt.reception.late });
-      await this.repository.enqueueSubmittedAttemptGradingAi(tx, { classroomId, activityId: first.attempt.activity_id, attemptId }, this.ports.gradingAiAvailable === true);
+      // AU-1: confirmar ya no pide una corrección con IA; el docente la pide en cada entrega.
       await this.repository.activityEvent(tx, classroomId, first.attempt.activity_id, 'SUBMISSION_RECEIVED', null, attemptId);
       return { id: submitted.id, status: 'SUBMITTED' as const, submittedAt: submitted.submitted_at,
         appliedDeadlineAt: submitted.applied_deadline_at, submittedLate: submitted.submitted_late, revision: submitted.revision.toString() };
@@ -129,7 +129,6 @@ export interface PracticalSubmissionsRepository {
  activityEvent: QuestionnaireAttemptsRepository['activityEvent'];
  practicalAttachments: ActivitySessionRepository['practicalAttachments'];
  submissionReceipt: (request: RequestContext) => Date;
- enqueueSubmittedAttemptGradingAi: QuestionnaireAttemptsRepository['enqueueSubmittedAttemptGradingAi'];
  requireReady(file: import('../../../files/public.ts').FileRow): void;
 saveResponse(tx: Transaction, input: { attemptId: string; text: string | null }): Promise<({ id: string })[]>;
 selectedAttachment(tx: Transaction, input: { attemptId: string; fileId: string }): Promise<({ file_id: string })[]>;

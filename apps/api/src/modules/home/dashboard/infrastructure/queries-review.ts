@@ -1,10 +1,12 @@
 import { baseJson, targetJson, instant } from './query-values.ts';
 import { sql } from '../../../../platform/database/sql.ts';
 // This is a read projection of persisted publication prerequisites; it never recomputes a student's grade.
+// Sin nota (AT-12), lo que la deja lista es la devolución escrita, no la nota.
 export const reviewQuery = sql`WITH attempts_to_review AS (
   SELECT a.id AS activity_id,t.id AS attempt_id,t.attempt_number,t.submitted_at,
     concat_ws(' ',u.first_name,u.last_name) AS student_name,
-    (g.id IS NOT NULL AND g.final_grade IS NOT NULL AND g.final_grade BETWEEN 0 AND 10 AND NOT EXISTS (
+    (g.id IS NOT NULL AND (CASE WHEN a.grading_mode='UNGRADED' THEN btrim(COALESCE(g.overall_feedback,''))<>''
+      ELSE g.final_grade IS NOT NULL AND g.final_grade BETWEEN 0 AND 10 END) AND NOT EXISTS (
       SELECT 1 FROM questions q LEFT JOIN question_grades qg ON qg.question_id=q.id AND qg.attempt_grade_id=g.id
       WHERE q.activity_id=a.id AND (qg.id IS NULL OR qg.earned_numerator IS NULL OR qg.earned_denominator IS NULL
         OR qg.earned_denominator<=0 OR qg.earned_numerator<0 OR qg.earned_numerator<>trunc(qg.earned_numerator)

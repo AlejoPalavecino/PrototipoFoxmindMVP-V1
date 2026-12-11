@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import type { LibraryProps } from '../model/library-props.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
-import { MaterialReader } from './MaterialReader.tsx';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { LectorMaterial } from './LectorMaterial.tsx';
 export function MaterialReaderWorkspace({ api, room, targetMaterialId, materials, material, active = true, onReaderClose }: LibraryProps) {
     const [reading, setReading] = useState<Material>();
     const [loaded, setLoaded] = useState(false);
@@ -33,10 +33,12 @@ export function MaterialReaderWorkspace({ api, room, targetMaterialId, materials
         return null;
     const close = () => { setDismissed(true); onReaderClose?.(); };
     if (reading)
-        return <MaterialReader api={api} room={room} material={reading} writable={room.role === 'teacher' && !room.archived} busy={false} onClose={close} onEdit={() => { }} onDelete={() => { }}/>;
-    return <Dialog title={loaded ? 'Material no disponible' : 'Abriendo material'} onClose={close}>
-    {error ? <Notice error>{error}<button onClick={() => setRetry(value => value + 1)}>Reintentar</button></Notice>
+        return <LectorMaterial api={api} room={room} material={reading} onClose={close}/>;
+    // Lector del plan con el rediseño (7e): el mismo de la Biblioteca, sin la isla del tema anterior.
+    return <Dialogo titulo={loaded ? 'Material no disponible' : 'Abriendo material'} onClose={close}
+      pie={<button type="button" className={claseBoton({ variante: 'plano' })} onClick={close}>Cerrar</button>}>
+    {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error} <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })}
+      onClick={() => setRetry(value => value + 1)}>Reintentar</button></p>
             : loaded ? <p>El material ya no está disponible para tu cuenta.</p> : <p role="status">Cargando material…</p>}
-    <button type="button" onClick={close}>Cerrar</button>
-  </Dialog>;
+  </Dialogo>;
 }

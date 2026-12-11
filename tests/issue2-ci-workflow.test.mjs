@@ -182,12 +182,12 @@ test('instruction reader slice fails closed if its required sensitive-file test 
 });
 
 for (const [source, missing] of [
-  ['apps/web/src/features/grading/ai-review/GradingAiReview.tsx', 'tests/grading-ai-review-ui.test.mjs'],
+  ['apps/web/src/features/grading/ai-review/CorregirConFoxy.tsx', 'tests/rediseno-correccion-ia-web.test.mjs'],
   ['apps/api/src/bootstrap/academic-classrooms.module.ts', 'tests/grading-ai-host.test.mjs'],
   ['apps/api/src/bootstrap/academic-classrooms.module.ts', 'tests/grading-ai-authorization.test.mjs'],
 ]) test(`${source} requires ${missing} only when introduced`, async () => {
   const files = [...slice06, source,
-    ...['tests/grading-ai-review-ui.test.mjs', 'tests/grading-ai-host.test.mjs', 'tests/grading-ai-authorization.test.mjs'].filter(x => x !== missing)];
+    ...['tests/rediseno-correccion-ia-web.test.mjs', 'tests/grading-ai-host.test.mjs', 'tests/grading-ai-authorization.test.mjs'].filter(x => x !== missing)];
   const result = await runSuiteBlock(files);
   assert.notEqual(result.code, 0, `${source} must require ${missing}`);
   assert.ok(result.output.includes(missing)); assert.doesNotMatch(result.output, /NODE_ARG:/);

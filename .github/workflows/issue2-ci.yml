@@ -60,9 +60,6 @@ jobs:
           if [[ -f src/core/domain/grading/grading-ai.ts && ! -f tests/grading-ai-contract.test.mjs ]]; then
             echo 'Falta el test requerido del contrato de corrección IA.' >&2; exit 1
           fi
-          if [[ -f apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts && ! -f tests/grading-ai-enqueue.test.mjs ]]; then
-            echo 'Falta el test requerido de encolado de corrección IA.' >&2; exit 1
-          fi
           # Each implemented slice requires its own focused proof; later revisions accumulate checks.
           for pair in \
             'apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts:tests/grading-ai-provider.test.mjs' \
@@ -74,7 +71,7 @@ jobs:
             'apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts:tests/grading-ai-attachment-reader.test.mjs' \
             'apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.ts:tests/grading-ai-durable-reader.test.mjs' \
             'apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.ts:tests/grading-ai-instruction-reader.test.mjs' \
-            'apps/web/src/features/grading/ai-review/GradingAiReview.tsx:tests/grading-ai-review-ui.test.mjs'; do
+            'apps/web/src/features/grading/ai-review/CorregirConFoxy.tsx:tests/rediseno-correccion-ia-web.test.mjs'; do
             source=${pair%%:*}; required=${pair#*:}
             if [[ -f "$source" && ! -f "$required" ]]; then
               echo "Falta test requerido para $source: $required" >&2; exit 1

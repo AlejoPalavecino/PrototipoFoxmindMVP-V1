@@ -13,11 +13,11 @@ test('volver de una carpeta activa y crear durante la recarga abre un borrador v
  const {StudyScreen}=componentWithPorts('apps/web/src/screens/study-screen.tsx',{
   'next/router':{useRouter:()=>router},
   '../features/identity/index.ts':{createAccountClient:()=>({session:async()=>({authenticated:true,user:{emailVerified:true,accountRole:'student',firstName:'Cuenta',lastName:'Prueba'}})})},
-  '../features/study/index.ts':{useStudyFolders,StudyCollectionView,StudyWizard,StudyWorkspace,studySurface:{root:''}},
+  '../features/study/index.ts':{useStudyFolders,StudyCollectionView,StudyWizard,StudyWorkspace,studySurface:{root:''},alTerminarAnalisis:()=>()=>{}},
   '../features/study/api.ts':{StudyError:class extends Error{},createStudyClient:()=>({list:async()=>++lists===1?catalog:loading.promise,get:async()=>structuredClone(active)}),createStudyRevisionController:()=>({replace(){}})},
  });
  const view=hookView(StudyScreen,{});
- try{await view.flush();const workspace=descendants(view.tree,node=>node.type===StudyWorkspace)[0];assert.ok(workspace);
+ try{await view.flush();const workspace=descendants(view.tree,node=>node.type?.name==='CarpetaConSaldo')[0];assert.ok(workspace,'11g: la carpeta lee el saldo del menú y monta StudyWorkspace');
   router.query={};router.asPath='/carpetas-de-estudio';router.pathname='/carpetas-de-estudio';await workspace.props.onReload();await view.flush();
   descendants(view.tree,node=>node.type===StudyCollectionView)[0].props.onCreate();await view.flush();
   const wizard=descendants(view.tree,node=>node.type===StudyWizard)[0];assert.ok(wizard);assert.equal(wizard.props.folder,undefined);assert.equal(wizard.key,'new-folder');assert.equal(active.folder.name,'Mi carpeta activa');

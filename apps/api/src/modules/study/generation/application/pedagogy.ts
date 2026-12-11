@@ -1,3 +1,4 @@
+import type { StudyExplanationStyle } from '../../../../../../../src/core/domain/study/engine.ts';
 import { foxMindDocumentInstructions } from '../../../../../../../src/core/domain/documents/foxmind-document.ts';
 
 const guidedChat = [
@@ -50,6 +51,16 @@ const instructions = {
     + 'Alterná tareas de recuperar de memoria, comparar, explicar conexiones y aplicar. Evitá repetir la misma consigna entre sesiones. '
     + 'Si hay fuentes útiles, citá las que uses. El calendario asigna horarios. Omití fechas y números de sesión en título y actividad.',
 };
+
+/** ES-9: «Cómo te lo explico». Sin estilo pedido, Foxy sigue la pedagogía general de la explicación. */
+const explanationStyles: Record<StudyExplanationStyle, string> = {
+  EXAMPLE: 'El estudiante pidió la explicación con un ejemplo de todos los días: elegí uno cotidiano, conectalo con el término técnico y decí dónde deja de valer.',
+  STEPS: 'El estudiante pidió la explicación paso a paso: presentá cada movimiento en orden, numerado, y decí por qué se da cada uno.',
+  ANALOGY: 'El estudiante pidió la explicación con una analogía: proponé una imagen fácil de recordar, conectala con el concepto y señalá su límite.',
+};
+export function explanationStyleGuidance(style: StudyExplanationStyle | undefined): string {
+  return style ? ' ' + explanationStyles[style] : '';
+}
 
 export function studyPedagogy(purpose: keyof typeof instructions): string {
   return instructions[purpose];

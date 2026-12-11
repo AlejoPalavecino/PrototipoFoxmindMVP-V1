@@ -11,3 +11,4 @@ export { localActivityDraft } from './drafting/local-activity-draft.ts';
 export { selectedActivityTopics } from './model/activity-scope.ts';
 export { createActivityAuthoringApi, createActivityGenerationApi as generationClient } from './api.ts';
 export type { ActivityAuthoringOperations, ActivityGenerationOperations } from './api.ts';
+export { NuevaActividad } from './drafting/NuevaActividad.tsx';

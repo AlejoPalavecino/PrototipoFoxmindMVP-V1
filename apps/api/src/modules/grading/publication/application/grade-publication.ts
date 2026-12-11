@@ -57,10 +57,12 @@ export class GradePublicationService {
         overallGrade: activity.type === 'ASSIGNMENT' ? grade.calculated_grade == null && grade.final_grade_override == null
           ? grade.final_grade : grade.calculated_grade ?? null : null,
         overallFeedback: grade.overall_feedback, questions });
-      const final = grade.final_grade_override ?? correction.finalGrade;
-      if (final === null || hundredths(final) > 1000n) return fail('CONFLICT');
+      // Sin nota (AT-12): se publica la devolución, que es obligatoria, y nunca una nota.
+      const ungraded = activity.grading_mode === 'UNGRADED';
+      const final = ungraded ? null : grade.final_grade_override ?? correction.finalGrade;
+      if (ungraded ? !grade.overall_feedback?.trim() : final === null || hundredths(final) > 1000n) return fail('CONFLICT');
       // One source transaction owns grade, effective pointer, revision and event. Any failure rolls all of them back.
-      const [published] = await this.repository.publishGrade(tx, { gradeId: grade.id, finalGrade: final });
+      const [published] = await this.repository.publishGrade(tx, { gradeId: grade.id, finalGrade: final, ungraded });
       if (!published) return fail('CONFLICT');
       for (const row of correction.questions) await this.repository.updateQuestionGrade(tx, { gradeId: grade.id, questionId: row.questionId, numerator: row.score!.numerator.toString(), denominator: row.score!.denominator.toString() });
       await this.repository.setEffectiveGrade(tx, { obligationId: attempt.student_activity_id, gradeId: grade.id });
@@ -81,9 +83,9 @@ export class GradePublicationService {
       const [grade] = await this.repository.publishedGrade(tx, { attemptId: attempt.id, obligationId: attempt.student_activity_id, activityId: activity.id });
       if (!grade) return { status: 'pending' as const, attemptId: attempt.id };
       const questions = await this.repository.resultQuestions(tx, { gradeId: grade.id, attemptId: attempt.id, activityId: activity.id });
-      return { status: 'published' as const, activity: { id: activity.id, title: activity.title, type: activity.type },
+      return { status: 'published' as const, activity: { id: activity.id, title: activity.title, type: activity.type, gradingMode: activity.grading_mode },
         attempt: { id: attempt.id, number: attempt.attempt_number, submittedAt: attempt.submitted_at },
-        grade: { id: grade.id, finalGrade: fixedHundredths(hundredths(grade.final_grade)), publishedAt: grade.published_at,
+        grade: { id: grade.id, finalGrade: grade.final_grade === null ? null : fixedHundredths(hundredths(grade.final_grade)), publishedAt: grade.published_at,
           rubricSnapshot: grade.rubric_snapshot ?? null, rubricMarks: grade.rubric_marks ?? [],
           suggestedGrade: grade.suggested_grade == null ? null : fixedHundredths(hundredths(grade.suggested_grade)),
           finalGradeOverride: grade.final_grade_override == null ? null : fixedHundredths(hundredths(grade.final_grade_override)),
@@ -103,13 +105,13 @@ export class GradePublicationService {
 
 export interface GradePublicationRepository {
   lockQuestionGrades(tx: Transaction, input: { gradeId: string; activityId: string }): Promise<{ question_id: string; numerator: string | null; denominator: string | null }[]>;
-  publishGrade(tx: Transaction, input: { gradeId: string; finalGrade: string }): Promise<GradeRow[]>;
+  publishGrade(tx: Transaction, input: { gradeId: string; finalGrade: string | null; ungraded: boolean }): Promise<GradeRow[]>;
   updateQuestionGrade(tx: Transaction, input: { gradeId: string; questionId: string; numerator: string; denominator: string }): Promise<{ id: string }[]>;
   setEffectiveGrade(tx: Transaction, input: { obligationId: string; gradeId: string }): Promise<{ id: string }[]>;
   notifyPublication(tx: Transaction, input: { studentId: string; classroomId: string; activityId: string; attemptId: string; gradeId: string }): Promise<{ id: string }[]>;
   resultAttempt(tx: Transaction, input: { attemptId: string; classroomId: string }): Promise<{ id: string; activity_id: string; student_activity_id: string; student_id: string;
         attempt_number: number; submitted_at: Date; effective_grade_id: string | null }[]>;
-  publishedGrade(tx: Transaction, input: { attemptId: string; obligationId: string; activityId: string }): Promise<(GradeRow & { final_grade: string; published_at: Date })[]>;
+  publishedGrade(tx: Transaction, input: { attemptId: string; obligationId: string; activityId: string }): Promise<(GradeRow & { published_at: Date })[]>;
   resultQuestions(tx: Transaction, input: { gradeId: string; attemptId: string; activityId: string }): Promise<{ id: string; type: string; prompt: string; points: string; text: string | null;
         selectedOptions: { id: string; text: string }[]; numerator: string; denominator: string; feedback: string | null }[]>;
   resultAttachments(tx: Transaction, input: { attemptId: string }): Promise<{ id: string; name: string; ready: boolean }[]>;

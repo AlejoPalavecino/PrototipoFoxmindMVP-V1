@@ -11,12 +11,14 @@ export interface GradingPublicationOperations {
   publish(revision: string, signal?: AbortSignal): Promise<GradingData>;
 }
 export interface GradingAiJob {
-  id: string; state: string; snapshotHash: string | null; proposal: GradingAiProposal | null; error?: string | null;
+  id: string | null; state: string; snapshotHash: string | null; proposal: GradingAiProposal | null; error?: string | null;
 }
 export interface GradingAiDecision { requestId: string; revision: string }
 export interface GradingAiApplication extends GradingAiDecision { snapshotHash: string; proposal: GradingAiProposal }
+/** «Corregir con Foxy» (AU-1, AT-16): pedir, consultar, usar o descartar la propuesta de una entrega. */
 export interface GradingAiReviewOperations {
   load(signal?: AbortSignal): Promise<GradingAiJob | null>;
+  request(input: GradingAiDecision, signal?: AbortSignal): Promise<GradingAiJob>;
   apply(jobId: string, input: GradingAiApplication, signal?: AbortSignal): Promise<unknown>;
   discard(jobId: string, input: GradingAiDecision, signal?: AbortSignal): Promise<unknown>;
 }
@@ -33,7 +35,8 @@ export interface GradingProgressOperations {
 }
 export interface StudentSummaryFinding { text: string; evidenceRefs: string[] }
 export interface StudentSummary {
-  state: 'PENDING' | 'RUNNING' | 'READY' | 'INSUFFICIENT_EVIDENCE' | 'STALE' | 'FAILED' | 'DISABLED';
+  /** AVAILABLE: no hay pedido para la evidencia actual (AU-10); PENDING: pedida, en cola. */
+  state: 'AVAILABLE' | 'PENDING' | 'RUNNING' | 'READY' | 'INSUFFICIENT_EVIDENCE' | 'STALE' | 'FAILED' | 'DISABLED';
   generatedAt: string | null;
   evidenceHash: string | null;
   evidenceReferences?: { ref: string; title: string }[];
@@ -48,4 +51,6 @@ export interface StudentSummary {
 }
 export interface StudentSummaryOperations {
   load(signal?: AbortSignal): Promise<StudentSummary>;
+  /** AU-10: «Pedir lectura», con el saldo del docente. */
+  request(): Promise<StudentSummary>;
 }

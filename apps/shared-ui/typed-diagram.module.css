@@ -28,7 +28,7 @@
 .modes button { border-color: transparent; background: transparent; }
 .modes button[aria-checked='true'] { background: white; border-color: #ba4d1a; color: #894217; font-weight: 800; }
 .type { margin-right: auto; font-size: 13px; font-weight: 800; color: #365e51; }
-.toolbar button:focus-visible, .actions button:focus-visible, .hit:focus-visible, .practice select:focus-visible {
+.toolbar button:focus-visible, .actions button:focus-visible, .hit:focus-visible, .hole:focus-visible, .bank button:focus-visible {
   outline: 2px solid #2d627a;
   outline-offset: 2px;
 }
@@ -73,8 +73,23 @@
 .practice p { margin: 0; }
 .practice ol { display: grid; gap: 8px; margin: 0; padding-left: 1.4rem; }
 .practice li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.practice label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.practice select { min-height: 44px; max-width: min(100%, 360px); font: inherit; border-radius: 10px; padding: 4px 8px; }
+.slots small { color: #4b6471; }
+/* 10f (DO-7): casilleros y banco como en la maqueta (esq-hueco, esq-banco). */
+.hole {
+  min-width: 96px; min-height: 44px; max-width: min(100%, 360px); padding: 4px 12px; border: 0; border-radius: 10px;
+  background: #eef3f6; color: #202c35; box-shadow: inset 0 0 0 2px #a6b9b3; font: inherit; font-weight: 800; cursor: pointer;
+}
+.hole[aria-pressed='true'] { background: #fff6ee; box-shadow: inset 0 0 0 2px #ba4d1a; }
+.rightSlot { background: #e6f4ea; color: #2f7d4a; box-shadow: inset 0 0 0 2px #2f7d4a; }
+.wrongSlot { background: #fbe9e7; color: #b3402f; box-shadow: inset 0 0 0 2px #b3402f; }
+.bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bank button {
+  min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px; background: white; color: #202c35;
+  box-shadow: inset 0 0 0 1.5px #a6b9b3; font: inherit; font-weight: 800; cursor: pointer;
+}
+.bank button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #ba4d1a; }
+.bank button:disabled { opacity: .35; cursor: not-allowed; }
+.hit[aria-pressed='true'].masked rect { fill: #fff6ee; stroke: #ba4d1a; stroke-width: 2.5; stroke-dasharray: none; }
 .rightText { color: #2f7d4a; font-weight: 800; }
 .wrongText { color: #b3402f; font-weight: 800; }
 .score:empty { display: none; }

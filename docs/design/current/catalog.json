@@ -1,1819 +1,789 @@
 {
   "schemaVersion": 1,
-  "date": "2026-11-18",
-  "candidate": "2ed07b6794cbe5b296ad3b65b7f8a91a4ce91d81",
-  "buildId": "mzv8L-O19_wznDoNlo2OI",
-  "environment": "API y Next.js de producción en checkout aislado. PostgreSQL, almacenamiento, escáner y correo descartables. Cuentas y proveedores de IA sintéticos.",
-  "browser": "Ego Lite 0.6.3.14 (Chromium)",
+  "date": "2026-12-11",
+  "candidate": "1b60b5c4cdbf99d5ef7c5a7d13140045af583eed (parte 16e del corte 16, rama claude/rediseno-cierre-recursos)",
+  "buildId": "khlFF5HDxQSufYD8cCLHe",
+  "environment": "API y Next.js de producción con scripts/study-preview.mjs: PostgreSQL, almacenamiento, escáner y correo descartables; cuentas, aula «Fotografía y luz» y proveedores de IA sintéticos.",
+  "browser": "Chromium de Playwright, sin escalar (deviceScaleFactor 1), es-AR, America/Argentina/Buenos_Aires",
   "captures": [
     {
       "id": "vigente-acceso-publico-1440",
       "role": "publico",
-      "result": "Iniciar sesión en la escena del atardecer, con el zorro guía y el cambio a Crear cuenta.",
+      "route": "/sign-in",
+      "finalRoute": "/sign-in",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
         "Volvé a tu espacio"
       ],
       "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(248, 214, 184)",
-        "ink": "rgb(28, 46, 59)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
       "path": "vigente-acceso-publico-1440.png",
-      "route": "/sign-in",
-      "sha256": "af26d11d41cbb81aa625333dbee4670960dc4a1eae1844870e0e5957d172b3fb",
-      "bytes": 1099876,
-      "date": "2026-11-24",
-      "candidate": "32c93a9c más los cambios sin commit del worktree auth-home-visual-design-6ba7ad (piloto Expedición)",
-      "environment": "next dev del worktree con una API sintética local (sesión, Inicio validado con parseHomeResponse, saldo de IA, agenda y seguimiento vacíos). Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-agenda-docente-1440",
-      "role": "docente",
-      "result": "Agenda en Mes con el banner de Expedición, el día elegido en lago y el panel del día en cielo.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mi agenda",
-        "Noviembre 2026",
-        "Martes 24"
-      ],
-      "alerts": [],
+      "sha256": "1927d925c2d7148e058dc62891368ba7dcb90ac11e53601729886afba41e18e5",
+      "bytes": 232861,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-agenda-docente-1440.png",
-      "route": "/agenda",
-      "sha256": "0cf19356b6ebd3f19cad8e76665442804b8c4ef4f2b1224d382f2ccd253dbb69",
-      "bytes": 369927,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/agenda-expedition (sobre 22b7c743) más los cambios sin commit de la migración de Agenda",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA y una agenda con clases, actividades, una evaluación, un evento de dos días y entregas del aula. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-agenda-docente-390",
-      "role": "docente",
-      "result": "Agenda en Mes en móvil con el banner y las vistas segmentadas.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mi agenda",
-        "Noviembre 2026",
-        "Martes 24"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-agenda-docente-390.png",
-      "route": "/agenda",
-      "sha256": "f3778daf842530403bccf922137c0bd4ebed148f6c3f18f93b1a551153454f04",
-      "bytes": 91480,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/agenda-expedition (sobre 22b7c743) más los cambios sin commit de la migración de Agenda",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA y una agenda con clases, actividades, una evaluación, un evento de dos días y entregas del aula. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-agenda-estudiante-1440",
-      "role": "estudiante",
-      "result": "Agenda del estudiante en Mes con el banner de Expedición, entregas del aula y el panel del día.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mi agenda",
-        "Noviembre 2026",
-        "Martes 24"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-agenda-estudiante-1440.png",
-      "route": "/agenda",
-      "sha256": "69a40e25b54614f4b24232ff16a51ef97d18ee1ed3da816a74522a3679dc057a",
-      "bytes": 369571,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/agenda-expedition (sobre 22b7c743) más los cambios sin commit de la migración de Agenda",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA y una agenda con clases, actividades, una evaluación, un evento de dos días y entregas del aula. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-agenda-estudiante-390",
-      "role": "estudiante",
-      "result": "Agenda del estudiante en Mes en móvil.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mi agenda",
-        "Noviembre 2026",
-        "Martes 24"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-agenda-estudiante-390.png",
-      "route": "/agenda",
-      "sha256": "1c6ce34ff23e6060b3cc6e6aac86559845a04774d6530c439296821519377491",
-      "bytes": 83290,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/agenda-expedition (sobre 22b7c743) más los cambios sin commit de la migración de Agenda",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA y una agenda con clases, actividades, una evaluación, un evento de dos días y entregas del aula. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-aulas-docente-1440",
-      "role": "docente",
-      "result": "Mis aulas docente: banner del valle, aviso de borrador, pestañas con contador y aulas con su portada y avance del plan.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mis aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": 232
-      },
-      "path": "vigente-aulas-docente-1440.png",
-      "route": "/mis-aulas",
-      "sha256": "3ad5597b0605b948207cbb426732790c2661e49b15fc835503d182557c0f75d3",
-      "bytes": 693149,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-aulas-docente-390",
-      "role": "docente",
-      "result": "Mis aulas docente en móvil con pestañas a todo el ancho.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mis aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": null
-      },
-      "path": "vigente-aulas-docente-390.png",
-      "route": "/mis-aulas",
-      "sha256": "325331da877346029f963324d7c8e24cddc337c8afe99311fb5c8150fcae51f0",
-      "bytes": 232477,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-aulas-estudiante-1440",
-      "role": "estudiante",
-      "result": "Mis aulas estudiante: banner del valle, invitación pendiente destacada, Unirme con código y aulas con su portada.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mis aulas",
-        "Te invitaron a aprender 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": 232
-      },
-      "path": "vigente-aulas-estudiante-1440.png",
-      "route": "/mis-aulas",
-      "sha256": "ad27e123269045ddd654185402527a3e11b416fc69e3e767d21c48ecd37754fe",
-      "bytes": 735970,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-aulas-estudiante-390",
-      "role": "estudiante",
-      "result": "Mis aulas estudiante en móvil.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mis aulas",
-        "Te invitaron a aprender 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": null
-      },
-      "path": "vigente-aulas-estudiante-390.png",
-      "route": "/mis-aulas",
-      "sha256": "053e15fb97f7d30d03cb3ae8dbbd949d5d90803a6bc337714696c5588be9ee41",
-      "bytes": 146756,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-busqueda-docente-1440",
-      "role": "docente",
-      "result": "Búsqueda global con un resultado del aula autorizada.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1425,
-      "scrollY": 0,
-      "headings": [
-        "Buscar en FoxMind",
-        "Hola, Lucía.",
-        "Por acompañar",
-        "Estás al día",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 232
-      },
-      "path": "vigente-busqueda-docente-1440.png",
-      "route": "/inicio",
-      "sha256": "85dee434e5dbe5a1515d97bdf0ff855109d30f5661b2a9655e8f5671172a97ff",
-      "bytes": 219445
-    },
-    {
-      "id": "vigente-busqueda-docente-390",
-      "role": "docente",
-      "result": "Búsqueda global con un resultado del aula autorizada.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 375,
-      "scrollY": 0,
-      "headings": [
-        "Buscar en FoxMind",
-        "Hola, Lucía.",
-        "Por acompañar",
-        "Estás al día",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 375.20001220703125
-      },
-      "path": "vigente-busqueda-docente-390.png",
-      "route": "/inicio",
-      "sha256": "1a622264f217850b87d773b4129596fec55925ec9335cbcf0b860fb6e3c01aaf",
-      "bytes": 62243
-    },
-    {
-      "id": "vigente-chat-estudio-estudiante-1440",
-      "role": "estudiante",
-      "result": "Mesa de trabajo de la carpeta en Expedición: riel con temas y materiales, bienvenida con cuatro intenciones y temas en el composer.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "¿Qué hacemos hoy?"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-chat-estudio-estudiante-1440.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "57d61289d2d85062b2d4b135df86d2dca97f93348305f7c36070c724e890fbe0",
-      "bytes": 138639,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-chat-estudio-estudiante-390",
-      "role": "estudiante",
-      "result": "Mesa de trabajo en móvil: cabecera compacta, intenciones y composer con temas.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 390
-      },
-      "path": "vigente-chat-estudio-estudiante-390.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "97db1d07b7bd4e7d1f9ecb64436bb23f832ffd34a9d426459e02d95f6524301a",
-      "bytes": 52921,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-crear-aula-docente-390",
-      "role": "docente",
-      "result": "Crear aula en móvil: paradas en fila y primer paso con datos.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Crear un aula",
-        "Mis aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": null
-      },
-      "path": "vigente-crear-aula-docente-390.png",
-      "route": "/mis-aulas",
-      "sha256": "b1bc67dc31a6c6d4f7b8494e2358ed81307188927b8c44059a649a2b81406f98",
-      "bytes": 56414,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-crear-carpeta-estudiante-390",
-      "role": "estudiante",
-      "result": "Primer paso de Crear carpeta con datos básicos y portadas.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Crear una carpeta",
-        "Dale identidad a tu carpeta",
-        "Mi estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 390.3999938964844
-      },
-      "path": "vigente-crear-carpeta-estudiante-390.png",
-      "route": "/carpetas-de-estudio",
-      "sha256": "fef74b692c68842e37e2c5cdf492cd50220e2aae9749858221f6cd6d99d868fd",
-      "bytes": 97190
-    },
-    {
-      "id": "vigente-cuota-ia-docente-1440",
-      "role": "docente",
-      "result": "Diálogo abierto con límite mensual de USD 5, consumo y reserva en cero, renovación y uso por herramienta.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1425,
-      "scrollY": 0,
-      "headings": [
-        "Tu cuota mensual de IA",
-        "Uso por herramienta",
-        "Hola, Lucía.",
-        "Por acompañar",
-        "Estás al día",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 232
-      },
-      "path": "vigente-cuota-ia-docente-1440.png",
-      "route": "/inicio",
-      "sha256": "3510160c465b88d8aaf7b903475d4c5ec71f3e1048e76d3daf8a387e76315f81",
-      "bytes": 330854
-    },
-    {
-      "id": "vigente-cuota-ia-docente-390",
-      "role": "docente",
-      "result": "Diálogo abierto con límite mensual de USD 5, consumo y reserva en cero, renovación y uso por herramienta.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 375,
-      "scrollY": 0,
-      "headings": [
-        "Tu cuota mensual de IA",
-        "Uso por herramienta",
-        "Hola, Lucía.",
-        "Por acompañar",
-        "Estás al día",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 375.20001220703125
-      },
-      "path": "vigente-cuota-ia-docente-390.png",
-      "route": "/inicio",
-      "sha256": "606edcd49919858ab991e95fdf3780318645ea2a7ff27c0b5f67ea8fef11b55d",
-      "bytes": 121817
-    },
-    {
-      "id": "vigente-cuota-ia-estudiante-1440",
-      "role": "estudiante",
-      "result": "Diálogo abierto con límite mensual de USD 3, consumo y reserva en cero, renovación y uso por herramienta.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1425,
-      "scrollY": 0,
-      "headings": [
-        "Tu cuota mensual de IA",
-        "Uso por herramienta",
-        "Buen día, Marina.",
-        "Tu próximo paso",
-        "Un buen momento para explorar",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 232
-      },
-      "path": "vigente-cuota-ia-estudiante-1440.png",
-      "route": "/inicio",
-      "sha256": "e56bca1e2ca87b826c4e05973e453d973c72225e5b1dfab7ddae983f8e507bbb",
-      "bytes": 335023
-    },
-    {
-      "id": "vigente-cuota-ia-estudiante-390",
-      "role": "estudiante",
-      "result": "Diálogo abierto con límite mensual de USD 3, consumo y reserva en cero, renovación y uso por herramienta.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 375,
-      "scrollY": 0,
-      "headings": [
-        "Tu cuota mensual de IA",
-        "Uso por herramienta",
-        "Buen día, Marina.",
-        "Tu próximo paso",
-        "Un buen momento para explorar",
-        "Tu día, con calma",
-        "Miércoles 18 de noviembre",
-        "Un espacio para lo que te gusta.",
-        "Tus aulas",
-        "Fotografía y luz"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "#b74710",
-        "navWidth": 375.20001220703125
-      },
-      "path": "vigente-cuota-ia-estudiante-390.png",
-      "route": "/inicio",
-      "sha256": "0ab8a9ae331fd177b43effeb340a8a989ffa63f9f4fad1c90e3ac579bbc56150",
-      "bytes": 128170
-    },
-    {
-      "id": "vigente-foxy-docente-1440",
-      "role": "docente",
-      "result": "Foxy en Expedición: contexto explícito en la cabecera y herramientas agrupadas por intención.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Foxy AI",
-        "¿Qué preparamos hoy?"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-foxy-docente-1440.png",
-      "route": "/foxy-ai",
-      "sha256": "30b70d0100a30bf55fd8648c7b5f3ee864efd916c9917e7aff3b45f035501794",
-      "bytes": 126099,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-foxy-docente-390",
-      "role": "docente",
-      "result": "Foxy en móvil con cabecera compacta e intenciones en una columna.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Foxy AI",
-        "¿Qué preparamos hoy?"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 390
-      },
-      "path": "vigente-foxy-docente-390.png",
-      "route": "/foxy-ai",
-      "sha256": "ede659a6b3fc27e03a7439a70683909277ffe087555ba235e1d3035aadb56588",
-      "bytes": 77142,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-ingresar-aula-estudiante-390",
-      "role": "estudiante",
-      "result": "Diálogo de ingreso al aula con código.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mis aulas",
-        "Te invitaron a aprender 1",
-        "Un nuevo lugar para aprender"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": null
-      },
-      "path": "vigente-ingresar-aula-estudiante-390.png",
-      "route": "/mis-aulas",
-      "sha256": "4723f5040e24d24bb9564cc8b97640359997c9f4c7e899e347203523551bc7ba",
-      "bytes": 108843,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-inicio-docente-1440",
-      "role": "docente",
-      "result": "Inicio docente con banner del atardecer, recorrido de hoy, burbuja de lo más urgente y entregas con avance.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Hola, Lucía.",
-        "Semáforo de acompañamiento",
-        "Por acompañar",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": 232
-      },
-      "path": "vigente-inicio-docente-1440.png",
-      "route": "/inicio",
-      "sha256": "ff5f17580be9fc67daf13f26ca4e06f790f485fbe9eec0a404173e2e6fe3ca6e",
-      "bytes": 565801,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-inicio-docente-390",
-      "role": "docente",
-      "result": "Inicio docente en móvil con barra superior lago.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Hola, Lucía.",
-        "Semáforo de acompañamiento",
-        "Por acompañar",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
-      "path": "vigente-inicio-docente-390.png",
-      "route": "/inicio",
-      "sha256": "5c1d4d5831e552ea4749b05cdfc2040e5ab79578f6e58cbe184d2244a177f6e5",
-      "bytes": 158077,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-inicio-estudiante-1440",
-      "role": "estudiante",
-      "result": "Inicio estudiante con banner del río, recorrido de hoy, burbuja de la próxima parada y actividades con avance.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Buen día, Marina.",
-        "Tu próximo paso",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": 232
-      },
-      "path": "vigente-inicio-estudiante-1440.png",
-      "route": "/inicio",
-      "sha256": "38a05538bf644ca5346d057d5cde7e8fbdd9a7784f1eb4afff9f88f67b6b5d38",
-      "bytes": 721792,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-inicio-estudiante-390",
-      "role": "estudiante",
-      "result": "Inicio estudiante en móvil.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Buen día, Marina.",
-        "Tu próximo paso",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
-      "path": "vigente-inicio-estudiante-390.png",
-      "route": "/inicio",
-      "sha256": "a2c1ffdb26bddac8b713fc169ed97471e09f8f234ef86025031f50842603d894",
-      "bytes": 176421,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-menu-docente-390",
-      "role": "docente",
-      "result": "Menú de navegación móvil en lago.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Menú de navegación",
-        "Hola, Lucía.",
-        "Semáforo de acompañamiento",
-        "Por acompañar",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
-      "path": "vigente-menu-docente-390.png",
-      "route": "/inicio",
-      "sha256": "81e581071bfb350c6af59b14abdd5666b3d5fe89cbbe4254a191361af91a4036",
-      "bytes": 80456,
-      "date": "2026-11-24",
-      "candidate": "32c93a9c más los cambios sin commit del worktree auth-home-visual-design-6ba7ad (piloto Expedición)",
-      "environment": "next dev del worktree con una API sintética local (sesión, Inicio validado con parseHomeResponse, saldo de IA, agenda y seguimiento vacíos). Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-menu-estudiante-390",
-      "role": "estudiante",
-      "result": "Menú de navegación móvil en lago con Mi estudio.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Menú de navegación",
-        "Buen día, Marina.",
-        "Tu próximo paso",
-        "Tu día, con calma",
-        "Tus aulas"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
-      "path": "vigente-menu-estudiante-390.png",
-      "route": "/inicio",
-      "sha256": "24d06a89b403cac2deccf1709abf98d3a5a5c17c7f3edb4cc3778b0f2755bc3c",
-      "bytes": 80039,
-      "date": "2026-11-24",
-      "candidate": "32c93a9c más los cambios sin commit del worktree auth-home-visual-design-6ba7ad (piloto Expedición)",
-      "environment": "next dev del worktree con una API sintética local (sesión, Inicio validado con parseHomeResponse, saldo de IA, agenda y seguimiento vacíos). Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-mi-estudio-estudiante-1440",
-      "role": "estudiante",
-      "result": "Colección en Expedición: banner, «Seguí donde quedaste» con el tema más flojo y tarjetas con el avance real.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mi estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-mi-estudio-estudiante-1440.png",
-      "route": "/carpetas-de-estudio",
-      "sha256": "b63c7a6dd7ea6aed78bd31fc5717a0d504506273cdc0a74b33ab18e193f105a5",
-      "bytes": 425471,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-mi-estudio-estudiante-390",
-      "role": "estudiante",
-      "result": "Colección en móvil con banner, carpeta para retomar y avance.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mi estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 390
-      },
-      "path": "vigente-mi-estudio-estudiante-390.png",
-      "route": "/carpetas-de-estudio",
-      "sha256": "3a64393772a83b4c32e4aa17c5603cd618bbe6b1c74fbdc9def3f21b5d1cdb5c",
-      "bytes": 184771,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
-    },
-    {
-      "id": "vigente-notificaciones-docente-1440",
-      "role": "docente",
-      "result": "Bandeja de la docente en Expedición: banner del cielo, lectura y tipo en lago y avisos sin leer marcados.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Notificaciones",
-        "Hoy 3",
-        "Ayer 2",
-        "Anteriores 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-notificaciones-docente-1440.png",
-      "route": "/notificaciones",
-      "sha256": "51a0416fed8bfe966c73fdc38eb458a45c1cb3f908d48f1ae59ce30732a2c6a9",
-      "bytes": 339190,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-notificaciones-docente-390",
-      "role": "docente",
-      "result": "Bandeja de la docente en Expedición a 390 px: pestañas de lectura a lo ancho y avisos apilados.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Notificaciones",
-        "Hoy 3",
-        "Ayer 2",
-        "Anteriores 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-notificaciones-docente-390.png",
-      "route": "/notificaciones",
-      "sha256": "0259a524e852ad4b135935ffb8fdc5bff2a054e8787223c5096511c41f8b1c8a",
-      "bytes": 107597,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-notificaciones-estudiante-1440",
-      "role": "estudiante",
-      "result": "Bandeja del estudiante en Expedición: banner del cielo, lectura y tipo en lago y avisos sin leer marcados.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Notificaciones",
-        "Hoy 3",
-        "Ayer 1",
-        "Esta semana 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-notificaciones-estudiante-1440.png",
-      "route": "/notificaciones",
-      "sha256": "52df8fa39755be645a2f832b1b8a786196fd3bd6273cb506e1b1928ed4fa7d9b",
-      "bytes": 335180,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-notificaciones-estudiante-390",
-      "role": "estudiante",
-      "result": "Bandeja del estudiante en Expedición a 390 px: pestañas de lectura a lo ancho y avisos apilados.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Notificaciones",
-        "Hoy 3",
-        "Ayer 1",
-        "Esta semana 1"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-notificaciones-estudiante-390.png",
-      "route": "/notificaciones",
-      "sha256": "8265e4880d193eec621dcb526fd37a81ea37d14e6beb2196b5454060c271556f",
-      "bytes": 113480,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-perfil-docente-1440",
-      "role": "docente",
-      "result": "Mi perfil de la docente en Expedición: banner con el zorro, vista previa en cielo y tarjeta de cuenta con la escena de seguridad.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mi perfil",
-        "Datos de perfil",
-        "Configuración de cuenta"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(237, 240, 244)",
-        "navWidth": 232
-      },
-      "path": "vigente-perfil-docente-1440.png",
-      "route": "/profile",
-      "sha256": "c067325ddd670355c16757da39799fb06378f7b936b2f85310e2ec6d01ead7b8",
-      "bytes": 243882,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-perfil-docente-390",
-      "role": "docente",
-      "result": "Mi perfil de la docente en Expedición a 390 px.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mi perfil",
-        "Datos de perfil",
-        "Configuración de cuenta"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(237, 240, 244)",
-        "navWidth": null
-      },
-      "path": "vigente-perfil-docente-390.png",
-      "route": "/profile",
-      "sha256": "ae316401e92798b7245361601b193015405b29b71b01afbb47c6576dbf4ada48",
-      "bytes": 79717,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-configuracion-docente-1440",
-      "role": "docente",
-      "result": "Configuración de la cuenta en Expedición: banner con el escudo, contraseña y sesión actual.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Configuración de la cuenta",
-        "Contraseña",
-        "Sesión actual"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(184, 73, 12)",
-        "navWidth": 232
-      },
-      "path": "vigente-configuracion-docente-1440.png",
-      "route": "/settings",
-      "sha256": "e92a08ce52fed064b6e727b0641578ccba1647c2eeb0b02ad5b4abdbcea5ac2f",
-      "bytes": 177707,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-perfil-estudiante-1440",
-      "role": "estudiante",
-      "result": "Mi perfil del estudiante en Expedición: banner con el zorro, vista previa en cielo y tarjeta de cuenta con la escena de seguridad.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Mi perfil",
-        "Datos de perfil",
-        "Configuración de cuenta"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(237, 240, 244)",
-        "navWidth": 232
-      },
-      "path": "vigente-perfil-estudiante-1440.png",
-      "route": "/profile",
-      "sha256": "8b09ab23743c93d6d4d5bd83c94a57f2ff2269e9348942ff6cb0a2af5b5046bd",
-      "bytes": 246241,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-perfil-estudiante-390",
-      "role": "estudiante",
-      "result": "Mi perfil del estudiante en Expedición a 390 px.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Mi perfil",
-        "Datos de perfil",
-        "Configuración de cuenta"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(237, 240, 244)",
-        "navWidth": null
-      },
-      "path": "vigente-perfil-estudiante-390.png",
-      "route": "/profile",
-      "sha256": "c17f27032b056ebb4bf4889cca93b15e68a4884e2a3bc7a4e9147e1684c20abe",
-      "bytes": 81072,
-      "date": "2026-11-25",
-      "candidate": "Rama claude/notifications-profile-expedition (sobre d732d935) más los cambios sin commit de la migración de Notificaciones y Perfil",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA, perfil y una bandeja con avisos de actividades, aulas y agenda, leídos y sin leer. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-plan-aula-docente-1440",
-      "role": "docente",
-      "result": "Interior del aula docente: banner con la portada, pestañas como paradas y Plan como sendero de temas.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Biología 3.° B",
-        "Plan",
-        "Plan de estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-plan-aula-docente-1440.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "ba805b8f24c3922cc3e4d917a44af0fc9f86fd43e5e0e38a726a854a7e0b0859",
-      "bytes": 366741,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-plan-aula-docente-390",
-      "role": "docente",
-      "result": "Interior del aula docente en móvil con Invitar y pestañas desplazables.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Biología 3.° B",
-        "Plan",
-        "Plan de estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-plan-aula-docente-390.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "f66c668255b743ce1413a3dd180e1d65b532b4aa54fb0fbfdd5d55393281add3",
-      "bytes": 171947,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-plan-aula-estudiante-1440",
-      "role": "estudiante",
-      "result": "Interior del aula estudiante: banner con la portada, Mi progreso y Plan como sendero de temas.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Biología 3.° B",
-        "Plan",
-        "Plan de estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-plan-aula-estudiante-1440.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "d827e45a7db48fb6515eb9f38fd6152e36975aa5c48b8e55b1fbcf10a527dea3",
-      "bytes": 354167,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-plan-aula-estudiante-390",
-      "role": "estudiante",
-      "result": "Interior del aula estudiante en móvil.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 0,
-      "headings": [
-        "Biología 3.° B",
-        "Plan",
-        "Plan de estudio"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": null
-      },
-      "path": "vigente-plan-aula-estudiante-390.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "0984e9ea4ceaf86a840eeabadc3089c58d2ef53fc17bc8fee93480865d4e855f",
-      "bytes": 167289,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-registro-datos-publico-390",
-      "role": "publico",
-      "result": "Crear cuenta, parada de datos en móvil, con el rol docente elegido.",
-      "width": 390,
-      "height": 844,
-      "scrollWidth": 390,
-      "scrollY": 8,
-      "headings": [
-        "Creá tu cuenta"
-      ],
-      "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 243, 240)",
-        "ink": "rgb(28, 46, 59)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
-      "path": "vigente-registro-datos-publico-390.png",
-      "route": "/register",
-      "sha256": "2d36dc24547229d3988a3b58e402ca78d4d823cbbdd24741520419346aa431a5",
-      "bytes": 125921,
-      "date": "2026-11-24",
-      "candidate": "32c93a9c más los cambios sin commit del worktree auth-home-visual-design-6ba7ad (piloto Expedición)",
-      "environment": "next dev del worktree con una API sintética local (sesión, Inicio validado con parseHomeResponse, saldo de IA, agenda y seguimiento vacíos). Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
       "id": "vigente-registro-publico-1440",
       "role": "publico",
-      "result": "Crear cuenta, parada del rol, en la escena del río.",
+      "route": "/register",
+      "finalRoute": "/register",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
         "Creá tu cuenta"
       ],
       "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(159, 239, 226)",
-        "ink": "rgb(28, 46, 59)",
-        "accent": "rgb(196, 73, 10)",
-        "navWidth": null
-      },
       "path": "vigente-registro-publico-1440.png",
-      "route": "/register",
-      "sha256": "e1a9baed85fca9b026645d9ea40be2fdd39f9f297b6a747b3d4f6e77ee3876d4",
-      "bytes": 1177482,
-      "date": "2026-11-24",
-      "candidate": "32c93a9c más los cambios sin commit del worktree auth-home-visual-design-6ba7ad (piloto Expedición)",
-      "environment": "next dev del worktree con una API sintética local (sesión, Inicio validado con parseHomeResponse, saldo de IA, agenda y seguimiento vacíos). Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
+      "sha256": "be00bb3971db80f64a08c7156f1b0086c98d6305cf35680098b46dbe5b3d67b6",
+      "bytes": 210899,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-crear-aula-docente-1440",
-      "role": "docente",
-      "result": "Crear aula: riel lago con las cuatro paradas, vista previa en vivo y catálogo completo de portadas.",
-      "width": 1440,
-      "height": 900,
-      "scrollWidth": 1440,
-      "scrollY": 0,
+      "id": "vigente-acceso-publico-390",
+      "role": "publico",
+      "route": "/sign-in",
+      "finalRoute": "/sign-in",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
       "headings": [
-        "Crear un aula",
+        "Volvé a tu espacio"
+      ],
+      "alerts": [],
+      "path": "vigente-acceso-publico-390.png",
+      "sha256": "e154ec0d72a545c0acc2a43e7e3c1cfce891a392ffb320277f4a2098fbd88d5b",
+      "bytes": 33859,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-registro-publico-390",
+      "role": "publico",
+      "route": "/register",
+      "finalRoute": "/register",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Creá tu cuenta"
+      ],
+      "alerts": [],
+      "path": "vigente-registro-publico-390.png",
+      "sha256": "28a8992ca60e16d58f8311e5d22f397231ad9054822db176d67145729745303e",
+      "bytes": 46670,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-inicio-docente-1440",
+      "role": "docente",
+      "route": "/inicio",
+      "finalRoute": "/inicio",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Hola, Lucía"
+      ],
+      "alerts": [],
+      "path": "vigente-inicio-docente-1440.png",
+      "sha256": "68d7ded4d451cfee520ba9e94417f2158e1bdab8dc519f7cd05ac696a634c2ea",
+      "bytes": 314118,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-aulas-docente-1440",
+      "role": "docente",
+      "route": "/mis-aulas",
+      "finalRoute": "/mis-aulas",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
         "Mis aulas"
       ],
       "alerts": [],
+      "path": "vigente-aulas-docente-1440.png",
+      "sha256": "f553bd8ea7cfd576e86a098a31ecf1b932da6029b0f8aa01e009b8b56846cbf5",
+      "bytes": 157747,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": "rgb(183, 71, 16)",
-        "navWidth": 232
-      },
-      "path": "vigente-crear-aula-docente-1440.png",
-      "route": "/mis-aulas",
-      "sha256": "a3cd7557b036adf2f684ed604f7b05aa64cacd17811b61723f42546d39495fa9",
-      "bytes": 445922,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-plan-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/plan",
+      "finalRoute": "/aulas/<aula>/plan",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-plan-aula-docente-1440.png",
+      "sha256": "2a5e5793d64bc228b0ee28828200c621e353ce01c1c343828cb893c3b962acae",
+      "bytes": 207532,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-muro-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/muro",
+      "finalRoute": "/aulas/<aula>/muro",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-muro-aula-docente-1440.png",
+      "sha256": "ebb955fefb75d0782a091074e8779550545c2363d7c06c69ddd6fa5e7b221c97",
+      "bytes": 202259,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-biblioteca-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/biblioteca",
+      "finalRoute": "/aulas/<aula>/biblioteca",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-biblioteca-aula-docente-1440.png",
+      "sha256": "9d3dbccfe949b20cbee07f113693ae92570d14fa3b5cf1e0901170793e3755e3",
+      "bytes": 210040,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-actividades-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/actividades",
+      "finalRoute": "/aulas/<aula>/actividades",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-actividades-aula-docente-1440.png",
+      "sha256": "342512f25730de9193df9c94a3a8e419db8d41b7616a1792b5976e16d9a624d4",
+      "bytes": 234030,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-estudiantes-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/estudiantes",
+      "finalRoute": "/aulas/<aula>/estudiantes",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-estudiantes-aula-docente-1440.png",
+      "sha256": "275a231517c781a0b862f3781a34bf4e818d3f602f778ffa7c177a030ce237b2",
+      "bytes": 183102,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-progreso-aula-docente-1440",
+      "role": "docente",
+      "route": "/aulas/<aula>/progreso",
+      "finalRoute": "/aulas/<aula>/progreso",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-progreso-aula-docente-1440.png",
+      "sha256": "520e36f2c1bcdd6f2e1408f628d0e713c063a0b01f8fdddc5e3039bf198b8667",
+      "bytes": 218826,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
       "id": "vigente-ajustes-aula-docente-1440",
       "role": "docente",
-      "result": "Ajustes del aula con el interruptor de corrección asistida, ciclo de sólo lectura y portadas.",
+      "route": "/aulas/<aula>/ajustes",
+      "finalRoute": "/aulas/<aula>/ajustes",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Biología 3.° B",
-        "Ajustes",
-        "Tu aula, a tu manera"
+        "Fotografía y luz"
       ],
       "alerts": [],
-      "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
       "path": "vigente-ajustes-aula-docente-1440.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "1900a8d52e71f57e0facd66eebed62332d1f08cdfeea7a70aebc8e8125557982",
-      "bytes": 402340,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-apunte-biblioteca-docente-1440",
-      "role": "docente",
-      "result": "Biblioteca: el docente elige escribir un apunte y completa título y contenido.",
-      "width": 1440,
-      "height": 900,
-      "scrollWidth": 1440,
-      "scrollY": 0,
-      "headings": [
-        "Biología 3.° B",
-        "Biblioteca",
-        "Biblioteca",
-        "Escribir un apunte"
-      ],
-      "alerts": [],
+      "sha256": "aba9a6e7f3dde198914fc5de3888575031e70551646dd0afd3c40004cc4fa4a0",
+      "bytes": 295813,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-apunte-biblioteca-docente-1440.png",
-      "route": "/mis-aulas?aula=00000000-0000-4000-8000-000000000001",
-      "sha256": "054ab7b08bbfe197fa483de03fd9171eb7a8d336d1a8e39d13321c67967a6fdb",
-      "bytes": 236074,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/classrooms-expedition (bdd908a2) más los cambios sin commit de TASK-008 (migración Expedición de Mis aulas)",
-      "environment": "next dev del worktree con una API sintética local: sesión, Inicio, aulas, borradores, invitaciones, detalle del aula con unidades y temas, integrantes, actividades, biblioteca con un apunte escrito, muro y progreso. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-agenda-semana-docente-1440",
+      "id": "vigente-foxy-docente-1440",
       "role": "docente",
-      "result": "Agenda en Semana: día elegido en lago con su contador y eventos de día completo sin cortes.",
+      "route": "/foxy-ai",
+      "finalRoute": "/foxy-ai",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Mi agenda",
-        "23 nov — 29 nov"
+        "Foxy AI"
       ],
       "alerts": [],
+      "path": "vigente-foxy-docente-1440.png",
+      "sha256": "b7fa2e4c9f97d27a75136990da558d83cbe96b4ff26bc113eac1cd901f977668",
+      "bytes": 165519,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgb(237, 240, 244)",
-        "ink": "rgb(32, 44, 61)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-agenda-semana-docente-1440.png",
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-agenda-docente-1440",
+      "role": "docente",
       "route": "/agenda",
-      "sha256": "261107a7f65e62634436d390c7081ff80bf5f9cf1974ee08469f0d4bbb38405c",
-      "bytes": 368030,
-      "date": "2026-11-24",
-      "candidate": "Rama claude/agenda-expedition (sobre 22b7c743) más los cambios sin commit de la migración de Agenda",
-      "environment": "next dev del worktree con una API sintética local: sesión, saldo de IA y una agenda con clases, actividades, una evaluación, un evento de dos días y entregas del aula. Sin base de datos ni proveedores.",
-      "browser": "Chromium de Playwright (headless). El indicador de desarrollo de Next se oculta al capturar."
-    },
-    {
-      "id": "vigente-herramientas-estudiante-1440",
-      "role": "estudiante",
-      "result": "Menú Herramientas desplegado en la cabecera: «Para estudiar» y «Más herramientas», disponible en cualquier momento de la charla.",
+      "finalRoute": "/agenda",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "¿Qué hacemos hoy?"
+        "Agenda"
       ],
       "alerts": [],
+      "path": "vigente-agenda-docente-1440.png",
+      "sha256": "0b3a53cb47f55f1fe22e1648dfd469f2443a425777254ece941f27f062250ed0",
+      "bytes": 112499,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-herramientas-estudiante-1440.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "3193a7438732ed6cf6c7103bb944ef8dcfa013522ce26535c393f7779a980d95",
-      "bytes": 160205,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-practica-estudiante-1440",
-      "role": "estudiante",
-      "result": "Práctica en el panel: sendero de preguntas con estado, devolución al confirmar y el chat montado al lado.",
+      "id": "vigente-notificaciones-docente-1440",
+      "role": "docente",
+      "route": "/notificaciones",
+      "finalRoute": "/notificaciones",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Práctica sintética de luz y exposición"
+        "Notificaciones"
       ],
       "alerts": [],
+      "path": "vigente-notificaciones-docente-1440.png",
+      "sha256": "cde0bee48648b1f73029099e151ad6a2625c411b22f715a5904e7471d2816d47",
+      "bytes": 85858,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-practica-estudiante-1440.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "b66b2a7cb1ab15e932e71552ae6d9cdffaaeff37089789bd996c2218714f9912",
-      "bytes": 173027,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-resultado-practica-estudiante-1440",
-      "role": "estudiante",
-      "result": "Resultado de la práctica con «¿Y ahora?»: practicar lo que falló u organizar el repaso.",
+      "id": "vigente-perfil-docente-1440",
+      "role": "docente",
+      "route": "/profile",
+      "finalRoute": "/profile",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Práctica sintética de luz y exposición",
-        "Tu orientación"
+        "Mi perfil"
       ],
       "alerts": [],
+      "path": "vigente-perfil-docente-1440.png",
+      "sha256": "1b3a89904e23c552e4604650e8a871f8d095c809e58f1b531674803cddb87b06",
+      "bytes": 132626,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-resultado-practica-estudiante-1440.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "5c5b8fe0a836115b5264d48fdddeba47df4dc6646f536afaa6973aa4dd8baa85",
-      "bytes": 205909,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-repaso-estudiante-1440",
-      "role": "estudiante",
-      "result": "Organizar mi repaso en tres pasos: Temas con los que fallaron ya elegidos.",
-      "width": 1440,
-      "height": 1000,
-      "scrollWidth": 1440,
-      "scrollY": 0,
+      "id": "vigente-inicio-docente-390",
+      "role": "docente",
+      "route": "/inicio",
+      "finalRoute": "/inicio",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
       "headings": [
-        "Un plan para llegar con calma"
+        "Hola, Lucía"
       ],
       "alerts": [],
+      "path": "vigente-inicio-docente-390.png",
+      "sha256": "81674f0d6ac5f756fdd1843858667b63c07faa481d79a12df02376d15129befe",
+      "bytes": 110701,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-repaso-estudiante-1440.png",
-      "route": "/carpetas-de-estudio/832d0a7e-e2c5-422c-a9b5-58d6f95f3596",
-      "sha256": "e16086644978cf73f4cef74613253f817560f8553d60abda5fa632c289ae0c68",
-      "bytes": 156616,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-origen-carpeta-estudiante-1440",
+      "id": "vigente-aulas-docente-390",
+      "role": "docente",
+      "route": "/mis-aulas",
+      "finalRoute": "/mis-aulas",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mis aulas"
+      ],
+      "alerts": [],
+      "path": "vigente-aulas-docente-390.png",
+      "sha256": "04ceb3e52c0b20a4dc916f071118cf15f9f6165d3edf94945d51a3bfbbbc8051",
+      "bytes": 113513,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-plan-aula-docente-390",
+      "role": "docente",
+      "route": "/aulas/<aula>/plan",
+      "finalRoute": "/aulas/<aula>/plan",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-plan-aula-docente-390.png",
+      "sha256": "a60463f96acaf4aa155f56d65bbdebfb0f36f64e5f81af21a7948a8cb748dd01",
+      "bytes": 83365,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-actividades-aula-docente-390",
+      "role": "docente",
+      "route": "/aulas/<aula>/actividades",
+      "finalRoute": "/aulas/<aula>/actividades",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-actividades-aula-docente-390.png",
+      "sha256": "cc0050bcd72c4051fcba6622b370f3df281ea52b6f769f07c07e30af5a5c4dda",
+      "bytes": 89456,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-foxy-docente-390",
+      "role": "docente",
+      "route": "/foxy-ai",
+      "finalRoute": "/foxy-ai",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Foxy AI"
+      ],
+      "alerts": [],
+      "path": "vigente-foxy-docente-390.png",
+      "sha256": "d4d5d1ebe48a1ffb10495c7d5e7954c339477f25c7eec49721e08b5c864103e4",
+      "bytes": 77431,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-agenda-docente-390",
+      "role": "docente",
+      "route": "/agenda",
+      "finalRoute": "/agenda",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Agenda"
+      ],
+      "alerts": [],
+      "path": "vigente-agenda-docente-390.png",
+      "sha256": "8b98f252e4346732087e12a3507612348b4682c7d73fdc8063d1fc689fd4e2c9",
+      "bytes": 46268,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-notificaciones-docente-390",
+      "role": "docente",
+      "route": "/notificaciones",
+      "finalRoute": "/notificaciones",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Notificaciones"
+      ],
+      "alerts": [],
+      "path": "vigente-notificaciones-docente-390.png",
+      "sha256": "1f39ff30227a963beae5202c6a045e88c0dfa2199413bce0662bf7e1624cb6b9",
+      "bytes": 48629,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-perfil-docente-390",
+      "role": "docente",
+      "route": "/profile",
+      "finalRoute": "/profile",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mi perfil"
+      ],
+      "alerts": [],
+      "path": "vigente-perfil-docente-390.png",
+      "sha256": "b1fda806331c2947d0eac6e94b101ab427ac91c5840aeb13f64412736bb6cb52",
+      "bytes": 53565,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-inicio-estudiante-1440",
       "role": "estudiante",
-      "result": "Crear carpeta, paso 2: una sola pregunta (del aula, de mi programa o a mano) con la única aula ya elegida.",
+      "route": "/inicio",
+      "finalRoute": "/inicio",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Crear una carpeta",
+        "Hola, Marina"
+      ],
+      "alerts": [],
+      "path": "vigente-inicio-estudiante-1440.png",
+      "sha256": "75be188848bd0696fc7bc9b8300ea6a5b6df85c95b8214fdf63de3b3a200867d",
+      "bytes": 328677,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-aulas-estudiante-1440",
+      "role": "estudiante",
+      "route": "/mis-aulas",
+      "finalRoute": "/mis-aulas",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Mis aulas"
+      ],
+      "alerts": [],
+      "path": "vigente-aulas-estudiante-1440.png",
+      "sha256": "d3ab8e7f5982a401ce3bc2b303a842d4d9eb4a944ae431e51b71497b8e6d2fdc",
+      "bytes": 152349,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-plan-aula-estudiante-1440",
+      "role": "estudiante",
+      "route": "/aulas/<aula>/plan",
+      "finalRoute": "/aulas/<aula>/plan",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-plan-aula-estudiante-1440.png",
+      "sha256": "d43e485cdce94f1a9f4dbf01ce1e23c7d3b06834b0cf2c77ead7d4bc23ad4ea7",
+      "bytes": 207123,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-actividades-aula-estudiante-1440",
+      "role": "estudiante",
+      "route": "/aulas/<aula>/actividades",
+      "finalRoute": "/aulas/<aula>/actividades",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-actividades-aula-estudiante-1440.png",
+      "sha256": "32ab2ed5c1e2c7086e1732b454c4d2362cec2e39649313c7b79c98fa809c73f0",
+      "bytes": 223754,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-progreso-aula-estudiante-1440",
+      "role": "estudiante",
+      "route": "/aulas/<aula>/progreso",
+      "finalRoute": "/aulas/<aula>/progreso",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-progreso-aula-estudiante-1440.png",
+      "sha256": "d6c6703ab7df42b88071acd3c3825ca40a8dfb7579d55814a0ea38a64d6d2cd1",
+      "bytes": 215359,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-mi-estudio-estudiante-1440",
+      "role": "estudiante",
+      "route": "/carpetas-de-estudio",
+      "finalRoute": "/carpetas-de-estudio",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
         "Mi estudio"
       ],
       "alerts": [],
+      "path": "vigente-mi-estudio-estudiante-1440.png",
+      "sha256": "1b4f5b6b918d56c4786b3d2171748106dad7fa3edb5901dbcbb8d8421d0dde3e",
+      "bytes": 128166,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 232
-      },
-      "path": "vigente-origen-carpeta-estudiante-1440.png",
-      "route": "/carpetas-de-estudio",
-      "sha256": "f6467e13506b8395854dd487e75a5b06cc70ed47f9c5d1266477790d58dbb257",
-      "bytes": 306628,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     },
     {
-      "id": "vigente-quiz-docente-1440",
-      "role": "docente",
-      "result": "Crear un quiz acoplado en lugar del composer: formato de preguntas y cantidad, un solo cuadro de texto.",
+      "id": "vigente-agenda-estudiante-1440",
+      "role": "estudiante",
+      "route": "/agenda",
+      "finalRoute": "/agenda",
       "width": 1440,
       "height": 1000,
       "scrollWidth": 1440,
-      "scrollY": 0,
       "headings": [
-        "Foxy AI",
-        "¿Qué preparamos hoy?"
+        "Agenda"
       ],
       "alerts": [],
+      "path": "vigente-agenda-estudiante-1440.png",
+      "sha256": "a7b34093a9e32dd0b1c4861b540e670954e5e4403da10d3dc0e58750ab5eef7c",
+      "bytes": 110724,
       "typography": {
-        "family": "Nunito, system-ui, sans-serif",
-        "fontReady": true
-      },
-      "shell": {
-        "background": "rgba(0, 0, 0, 0)",
-        "ink": "rgb(32, 37, 34)",
-        "accent": null,
-        "navWidth": 76
-      },
-      "path": "vigente-quiz-docente-1440.png",
-      "route": "/foxy-ai",
-      "sha256": "c652341a42b7ff6efe1df6ebcc4894c6ee75df8ae63fef16c5336e78f6ec5937",
-      "bytes": 120807,
-      "date": "2026-11-26",
-      "candidate": "Rama claude/studio-foxy-expedition-60ff94 (sobre 082341ec) más los cambios sin commit de la experiencia Expedición de Mi estudio y Foxy AI (tramos 1 a 4)",
-      "environment": "API y Next.js de producción del worktree sobre el harness sintético (scripts/study-preview.mjs): PostgreSQL, almacenamiento y escáner descartables, cuentas y proveedores de IA sintéticos. La carpeta de la estudiante se creó por la API con un apunte PDF sintético.",
-      "browser": "Chromium de Playwright (headless), con animaciones y transiciones congeladas al capturar."
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-notificaciones-estudiante-1440",
+      "role": "estudiante",
+      "route": "/notificaciones",
+      "finalRoute": "/notificaciones",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Notificaciones"
+      ],
+      "alerts": [],
+      "path": "vigente-notificaciones-estudiante-1440.png",
+      "sha256": "f18b930d3c20e098532e9ac0b2b5a7769f3a5d191165ec7f031a0bc494f7ef69",
+      "bytes": 109063,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-perfil-estudiante-1440",
+      "role": "estudiante",
+      "route": "/profile",
+      "finalRoute": "/profile",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "headings": [
+        "Mi perfil"
+      ],
+      "alerts": [],
+      "path": "vigente-perfil-estudiante-1440.png",
+      "sha256": "14b7be16fd15d42418f45f6184c1e06e2ae77bd2131aeceb9fe1e3b55d8831bf",
+      "bytes": 134019,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-inicio-estudiante-390",
+      "role": "estudiante",
+      "route": "/inicio",
+      "finalRoute": "/inicio",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Hola, Marina"
+      ],
+      "alerts": [],
+      "path": "vigente-inicio-estudiante-390.png",
+      "sha256": "d8596d744da1f9ddd72fe5a0cade2933d7c98632d987f74825eb15e2f56386bb",
+      "bytes": 117821,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-aulas-estudiante-390",
+      "role": "estudiante",
+      "route": "/mis-aulas",
+      "finalRoute": "/mis-aulas",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mis aulas"
+      ],
+      "alerts": [],
+      "path": "vigente-aulas-estudiante-390.png",
+      "sha256": "d8c4b88891b18ad5967618d5a2e154e77e1f029c7915e569bf16e0b4c9594413",
+      "bytes": 107847,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-plan-aula-estudiante-390",
+      "role": "estudiante",
+      "route": "/aulas/<aula>/plan",
+      "finalRoute": "/aulas/<aula>/plan",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Fotografía y luz"
+      ],
+      "alerts": [],
+      "path": "vigente-plan-aula-estudiante-390.png",
+      "sha256": "01844486499b235f8b55e849303a4e82974d93ab0d4b230086cc95050708fabd",
+      "bytes": 87805,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-mi-estudio-estudiante-390",
+      "role": "estudiante",
+      "route": "/carpetas-de-estudio",
+      "finalRoute": "/carpetas-de-estudio",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mi estudio"
+      ],
+      "alerts": [],
+      "path": "vigente-mi-estudio-estudiante-390.png",
+      "sha256": "b66c2920dacbc74095299d17f57c465f8ce88d2578cf54bc6989cabc6da42de9",
+      "bytes": 85246,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-agenda-estudiante-390",
+      "role": "estudiante",
+      "route": "/agenda",
+      "finalRoute": "/agenda",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Agenda"
+      ],
+      "alerts": [],
+      "path": "vigente-agenda-estudiante-390.png",
+      "sha256": "ddcebfd8e6ad6c921e4056502584f8a3393f5c066239742034c249efcacb6175",
+      "bytes": 45993,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-notificaciones-estudiante-390",
+      "role": "estudiante",
+      "route": "/notificaciones",
+      "finalRoute": "/notificaciones",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Notificaciones"
+      ],
+      "alerts": [],
+      "path": "vigente-notificaciones-estudiante-390.png",
+      "sha256": "03234a22bc587bcb269eb1e8e81f437c442047a77792a9f8458822758639cd7c",
+      "bytes": 71993,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
+    },
+    {
+      "id": "vigente-perfil-estudiante-390",
+      "role": "estudiante",
+      "route": "/profile",
+      "finalRoute": "/profile",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mi perfil"
+      ],
+      "alerts": [],
+      "path": "vigente-perfil-estudiante-390.png",
+      "sha256": "2294da165c1af672e1b5b0187fd2b8f0442ece0aec9fafe1a035f2f80fc89406",
+      "bytes": 54998,
+      "typography": {
+        "family": "\"Segoe UI\", \"Trebuchet MS\", Arial, sans-serif"
+      }
     }
-  ],
-  "count": 55,
-  "note": "Las entradas con date, candidate, environment y browser propios corresponden a las migraciones Expedición del 2026-11-24, 2026-11-25 y 2026-11-26 y reemplazan a las de la misma ruta. El resto conserva la revisión indicada arriba; sus pantallas privadas muestran todavía la barra lateral Brújula."
+  ]
 }

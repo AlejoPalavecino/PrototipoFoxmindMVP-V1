@@ -107,8 +107,8 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await wizard.waitFor({ state: 'hidden' });
         await page.getByRole('heading', { name: 'Mis aulas', exact: true }).waitFor();
         await page.reload();
-        await page.getByRole('button', { name: /^Borradores(?:\s|$)/ }).click();
-        await page.getByRole('button', { name: 'Continuar creación', exact: true }).click();
+        await page.getByRole('tab', { name: /^Borradores(?:\s|$)/ }).click();
+        await page.getByRole('button', { name: 'Retomar', exact: true }).click();
         assert.equal(await wizard.getByLabel('Nombre del aula', { exact: true }).inputValue(), 'Integrated photography');
         await wizard.getByRole('button', { name: 'Cambiar', exact: true }).click();
         assert.equal(await timezone.count(), 1);
@@ -139,8 +139,9 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         assert.equal((await api(page, 'GET', `/files/${file}/content`)).digest, digest(bytes));
         await openClassroom(page, origin, 'Integrated photography');
         await selectClassroomSection(page, 'plan', 'Plan');
-        await page.getByRole('region', { name: 'Plan de estudio', exact: true }).getByRole('navigation', { name: 'Unidades del plan', exact: true }).getByText('Light', { exact: true }).waitFor();
-        await page.getByRole('region', { name: 'Plan de estudio', exact: true }).getByRole('heading', { name: 'Exposure', exact: true }).waitFor();
+        const plan = page.getByRole('region', { name: 'Plan de estudio', exact: true });
+        await plan.locator('.fmr-unidad-cab').filter({ hasText: 'Light' }).waitFor();
+        await plan.getByRole('region', { name: 'Exposure', exact: true }).waitFor();
         const replay = await api(page, 'POST', `/classrooms/drafts/${draft.id}/publish`, { revision: draft.revision });
         assert.equal(replay.status, 200); assert.equal(replay.body.id, room);
         assert.equal((await db.query('SELECT count(*)::int AS n FROM classrooms')).rows[0].n, 1);
@@ -162,16 +163,17 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
 
       await check('real code preview and explicit browser confirmation create one current membership', async () => {
         await studentPage.goto(`${origin}/mis-aulas`);
-        await studentPage.getByRole('button', { name: 'Unirme con código', exact: true }).click();
+        // Sin aulas, la colección tiene una sola acción de unirse: la de la cabecera (corte 5, parte 5b.1).
+        await studentPage.getByRole('button', { name: 'Ingresar con un código', exact: true }).click();
         await studentPage.getByLabel('Código del aula', { exact: true }).fill(code);
         const previewed = studentPage.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/codes/preview');
-        await studentPage.getByRole('button', { name: 'Ver aula', exact: true }).click();
+        await studentPage.getByRole('button', { name: 'Buscar aula', exact: true }).click();
         const preview = await (await previewed).json(); assert.ok(preview.confirmation);
         assert.equal((await db.query('SELECT count(*)::int AS n FROM enrollments')).rows[0].n, 0);
         await rejectSame(() => api(page, 'POST', '/classrooms/codes/confirm', { confirmation: preview.confirmation }));
         const confirmed = studentPage.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/codes/confirm');
-        await studentPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true })
-          .getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+        await studentPage.getByRole('dialog', { name: 'Ingresar a un aula', exact: true })
+          .getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click();
         assert.equal((await confirmed).status(), 200);
         assert.equal((await api(studentPage, 'GET', `/classrooms/${room}`)).status, 200);
         assert.equal((await api(studentPage, 'GET', `/files/${file}/content`)).digest, digest(bytes));
@@ -192,7 +194,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await studentPage.goto(link);
         const accepted = studentPage.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invited.body.id}/accept`);
         await studentPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true })
-          .getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
+          .getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click(); assert.equal((await accepted).status(), 200);
         assert.equal((await api(studentPage, 'GET', `/files/${file}/content`)).status, 200);
         const history = (await api(page, 'GET', `/classrooms/${room}/history`)).body;
         assert.ok(Array.isArray(history)); assert.equal((await db.query('SELECT count(*)::int AS n FROM membership_periods')).rows[0].n, 2);
@@ -201,7 +203,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
       await check('durable pending invitation survives real data/API restart, then a new verified recipient accepts explicitly', async () => {
         await runtime.stopInvitationDelivery();
         await selectClassroomSection(page, 'members', 'Estudiantes');
-        await page.getByRole('region', { name: 'Integrantes del aula', exact: true })
+        await page.getByRole('region', { name: 'Estudiantes del aula', exact: true })
           .getByRole('button', { name: 'Invitar estudiantes', exact: true }).click();
         const dialog = page.getByRole('dialog', { name: 'Invitar alumnos', exact: true });
         await dialog.getByLabel('Correos electrónicos', { exact: true }).fill(recipientEmail);
@@ -209,7 +211,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         await dialog.getByRole('button', { name: 'Invitar a 1 persona', exact: true }).click();
         const invitedResponse = await invited; assert.equal(invitedResponse.status(), 200); invitation = (await invitedResponse.json()).invitationId;
         assert.ok(invitation);
-        await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click(); // 7e: el diálogo del rediseño también tiene su botón para cerrar
         const jobs = await db.query("SELECT count(*)::int AS n FROM background_jobs WHERE type='p5.invitation' AND status='PENDING'");
         assert.ok(jobs.rows[0].n > 0);
         await runtime.restartData(); db = runtime.db;
@@ -221,7 +223,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         const recipientInvitation = recipientPage.getByRole('dialog', { name: 'Hay un lugar para vos', exact: true });
         await recipientInvitation.getByRole('heading', { name: 'Integrated photography', exact: true }).waitFor();
         const accepted = recipientPage.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/invitations/${invitation}/accept`);
-        await recipientInvitation.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click(); assert.equal((await accepted).status(), 200);
+        await recipientInvitation.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click(); assert.equal((await accepted).status(), 200);
         assert.equal((await api(recipientPage, 'GET', `/files/${file}/content`)).digest, digest(bytes));
         assert.equal((await db.query('SELECT count(*)::int AS n FROM enrollments WHERE student_id=$1', [recipient.id])).rows[0].n, 1);
       });
@@ -244,14 +246,15 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
       await check('actual responsive classroom views, profile navigation and logout keep P3 boundaries', async () => {
         await openClassroom(page, origin, 'Integrated photography');
         await selectClassroomSection(page, 'history', 'Historial');
-        await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
+        await page.getByRole('list', { name: 'Inscripciones anteriores', exact: true }).waitFor(); // 7e: sin el título oculto de la isla
         await mkdir('.test-artifacts/p5-integration', { recursive: true });
         await page.screenshot({ path: '.test-artifacts/p5-integration/history-1280.png', fullPage: true });
         for (const width of [375, 320]) {
           await page.setViewportSize({ width, height: 900 });
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-          const layout = await page.locator('.p5-roster li').first().evaluate(row => {
-            const text = row.querySelector('div:not(.p5-actions)'), actions = row.querySelector('.p5-actions');
+          // Historial con el rediseño (5j): la persona y su acción en la misma fila.
+          const layout = await page.locator('.fmr-grupo-fila').first().evaluate(row => {
+            const text = row.querySelector('.fmr-grupo-persona'), actions = row.querySelector(':scope > button');
             const strong = text.querySelector('strong'), rect = text.getBoundingClientRect();
             return { textWidth: rect.width, textBottom: rect.bottom, actionTop: actions.getBoundingClientRect().top,
               nameHeight: strong.getBoundingClientRect().height, nameLineHeight: parseFloat(getComputedStyle(strong).lineHeight) };
@@ -261,12 +264,14 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           assert.ok(layout.nameHeight <= 2 * layout.nameLineHeight + 1, 'Fixture name is not squeezed into vertical fragments');
           await page.screenshot({ path: `.test-artifacts/p5-integration/history-${width}.png`, fullPage: true });
         }
-        await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-        await page.getByRole('dialog', { name: 'Menú de navegación', exact: true })
+        // El aula ya usa el menú del rediseño (5c.1) y Mi perfil también desde la 13b; Mis aulas se abre desde ese menú.
+        await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Menú', exact: true })
           .getByRole('link', { name: /^Mi perfil de / }).click();
         await page.waitForURL('**/profile');
-        await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-        await page.getByRole('dialog', { name: 'Menú de navegación', exact: true }).getByRole('navigation', { name: 'Navegación principal', exact: true })
+        await page.getByRole('heading', { name: 'Mi perfil', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Menú', exact: true }).getByRole('navigation', { name: 'Navegación principal', exact: true })
           .getByRole('link', { name: 'Mis aulas', exact: true }).click(); await page.waitForURL('**/mis-aulas');
         assert.equal((await api(page, 'POST', '/auth/logout', {})).status, 204);
         assert.equal((await rejectSame(() => api(page, 'GET', `/classrooms/${room}`))).status, 401);
@@ -287,7 +292,6 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           });
           await page.goto(`${origin}/register`);
           await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
-          await page.getByRole('button', { name: 'Continuar', exact: true }).click();
           await page.getByLabel('Nombre', { exact: true }).fill('Alumno');
           await page.getByLabel('Apellido', { exact: true }).fill('Prueba');
           await page.getByLabel('Correo electrónico', { exact: true }).fill('"Alumno prueba"@mañana.test');
@@ -297,7 +301,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await page.getByRole('heading', { name: 'Revisá tu correo', exact: true }).waitFor();
           assert.equal(await page.getByText(/Vas a poder volver a intentar en/).count(), 0);
           assert.equal(registerCalls, 1);
-          await page.locator('.after-form').getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
+          await page.locator('.fmr-acceso-otro').getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
           await page.waitForURL('**/sign-in');
           await page.getByLabel('Correo electrónico', { exact: true }).waitFor();
           await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
@@ -355,16 +359,15 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           await selected.getByRole('button', { name: 'Ahora no', exact: true }).click();
           await selected.waitFor({ state: 'hidden' });
           await page.setViewportSize({ width: 320, height: 900 });
-          await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-          const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
+          await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+          const drawer = page.getByRole('dialog', { name: 'Menú', exact: true });
           await drawer.getByRole('link', { name: /^Mi perfil de / }).waitFor();
-          await drawer.getByRole('button', { name: 'Cerrar menú de navegación', exact: true }).click();
+          await drawer.getByRole('button', { name: 'Cerrar menú', exact: true }).click();
           assert.equal(accepts, 0);
           assert.equal(tokens, 0);
           assert.equal(await page.getByText('Cambiar cuenta de prueba:').count(), 0);
           await page.getByRole('region', { name: 'Invitaciones pendientes', exact: true })
-            .getByRole('button', { name: 'Revisar invitación', exact: true }).click();
-          await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+            .getByRole('button', { name: 'Sumarme', exact: true }).click();
           await page.getByRole('status').filter({ hasText: 'Ya sos parte' }).waitFor();
           assert.equal(accepts, 1);
           assert.equal(tokens, 1);
@@ -391,17 +394,17 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
           });
           await page.goto(`${origin}/mis-aulas`);
           await page.getByRole('link', { name: 'Entrar al aula Aula de lectura', exact: true }).click();
-          await page.getByRole('navigation', { name: 'Ubicación', exact: true }).getByText('Aula de lectura', { exact: true }).waitFor();
+          await page.getByRole('heading', { name: 'Aula de lectura', level: 1 }).waitFor();
           await selectClassroomSection(page, 'history', 'Historial');
-          await page.locator('#classroom-section-title').filter({ hasText: 'Historial' }).waitFor();
-          const row = page.locator('.p5-roster li').filter({ hasText: 'Files Fixture' });
+          await page.getByRole('list', { name: 'Inscripciones anteriores', exact: true }).waitFor(); // 7e: sin el título oculto de la isla
+          const row = page.locator('.fmr-grupo-fila').filter({ hasText: 'Files Fixture' });
           for (const width of [320, 375, 1280]) {
             await page.setViewportSize({ width, height: 1000 });
-            await row.getByRole('button', { name: 'Ver registros', exact: true }).waitFor();
+            await row.getByRole('button', { name: /^Ver registros de / }).waitFor();
             const metrics = await row.evaluate(element => {
-              const text = element.querySelector(':scope > div:not(.p5-actions)');
+              const text = element.querySelector(':scope > .fmr-grupo-persona');
               const name = text.querySelector('strong');
-              const actions = element.querySelector(':scope > .p5-actions');
+              const actions = element.querySelector(':scope > button');
               const textBox = text.getBoundingClientRect();
               const nameBox = name.getBoundingClientRect();
               const actionBox = actions.getBoundingClientRect();

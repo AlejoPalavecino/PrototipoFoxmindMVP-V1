@@ -1,29 +1,9 @@
 /* foxmind-classrooms.css */
 /* Desktop: three equal columns; 2 × 20px gutters leave the card edges aligned. */
-:global(.fm3-classroom-collection):where(.scope, .scope *) { display: grid; gap: 20px; }
-:global(.fm3-collection-toolbar):where(.scope, .scope *) { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 20px; align-items: center; }
-:global(.fm3-classrooms.p5-app .p5-main label.fm3-collection-search):where(.scope, .scope *) { display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: 10px; min-width: 0; margin: 0; padding: 0 14px; height: 52px; min-height: 52px; border: 1px solid var(--fm-line); border-radius: 12px; background: var(--fm3-panel); }
-:global(.fm3-classrooms.p5-app .p5-main .fm3-collection-search > svg):where(.scope, .scope *) { color: var(--fm-muted); width: 22px; height: 22px; flex: 0 0 22px; margin: 0; }
-:global(.fm3-classrooms.p5-app .p5-main .fm3-collection-search > input):where(.scope, .scope *) { display: block; flex: 1 1 0; align-self: center; width: 0; min-width: 0; height: 50px; min-height: 50px; margin: 0; border: 0; box-shadow: none; background: transparent; padding: 12px 0; font-weight: 400; }
-:global(.fm3-collection-filters):where(.scope, .scope *) { display: flex; align-items: stretch; gap: 4px; border: 1px solid var(--fm-line); background: var(--fm3-panel); border-radius: 12px; padding: 4px; min-width: 0; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; }
-:global(.fm3-classrooms .p5-main .fm3-collection-filters button):where(.scope, .scope *) { border: 0; border-radius: 9px; background: transparent; box-shadow: none; padding: 10px 12px; min-height: 44px; flex: 1 0 auto; color: var(--fm-muted); font-size: 15px; font-weight: 500; white-space: nowrap; }
-:global(.fm3-classrooms .p5-main .fm3-collection-filters button[aria-pressed='true']):where(.scope, .scope *) { color: var(--fm-link); background: var(--fm-peach); font-weight: 700; }
-:global(.fm3-classrooms .p5-main .fm3-collection-filters button:hover:enabled):where(.scope, .scope *) { background: var(--fm-peach); }
-:global(.fm3-classrooms .fm3-collection-count):where(.scope, .scope *) { color: var(--fm-muted); font-size: 14px; margin: 0; }
-:global(.fm3-classroom-grid):where(.scope, .scope *) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-:global(.fm3-classroom-grid.is-list):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); }
-:global(.fm3-classroom-card):where(.scope, .scope *) { min-width: 0; border: 1px solid var(--fm-line); border-radius: 20px; background: var(--fm3-panel); box-shadow: 0 4px 18px #080b3005; overflow: hidden; display: flex; flex-direction: column; padding: 10px; }
+
 :global(.fm3-classrooms .fm3-cover):where(.scope, .scope *) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 12px; background: var(--fm-peach); overflow: hidden; flex: none; }
 :global(.fm3-classrooms .fm3-cover .folder-cover-art):where(.scope, .scope *) { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-:global(.fm3-classroom-card-body):where(.scope, .scope *) { padding: 20px 8px 8px; display: flex; flex: 1; flex-direction: column; align-items: start; gap: 12px; }
-:global(.fm3-classrooms .p5-main .fm3-classroom-card h3):where(.scope, .scope *) { margin: 0; font-size: clamp(22px, 2vw, 26px); line-height: 1.18; letter-spacing: -.8px; overflow-wrap: anywhere; }
-:global(.fm3-membership):where(.scope, .scope *) { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 14px; line-height: 1.5; background: var(--fm-lavender-soft, #f3efff); color: var(--fm-ink); border-radius: 20px; }
-:global(.fm3-membership.is-teacher):where(.scope, .scope *) { background: var(--fm-mint); }
-:global(.fm3-membership .entry-icon):where(.scope, .scope *) { width: 20px; height: 20px; }
-:global(.fm3-classroom-facts):where(.scope, .scope *) { width: 100%; margin: 0; border-top: 1px solid var(--fm-line); padding-top: 12px; }
-:global(.fm3-classrooms .fm3-classroom-facts > p):where(.scope, .scope *) { margin: 0 0 5px; color: var(--fm-muted); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-:global(.fm3-classrooms .fm3-classroom-facts > p:first-child):where(.scope, .scope *) { color: var(--fm-ink); }
-:global(.fm3-classroom-card-body > button):where(.scope, .scope *) { width: 100%; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 12px; }
+
 :global(.fm3-classrooms .p5-covers):where(.scope, .scope *) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 :global(.fm3-classrooms .p5-covers > label):where(.scope, .scope *) { min-width: 0; padding: 8px; border: 2px solid var(--fm-line); border-radius: 14px; background: var(--fm3-panel); }
 :global(.fm3-classrooms .p5-covers > label.selected):where(.scope, .scope *) { border-color: var(--fm-focus); background: var(--fm-lavender-soft, #f3efff); box-shadow: none; }
@@ -35,13 +15,9 @@
 :global(.fm3-classrooms .p5-steps li.complete):where(.scope, .scope *) { background: var(--fm-mint); }
 :global(.fm3-classrooms .p5-wizard > .p5-surface.folder-panel):where(.scope, .scope *) { margin-top: 24px; }
 :global(.fm3-classrooms .p5-save):where(.scope, .scope *) { font-size: 14px; background: var(--fm-pearl); border-radius: 20px; padding: 6px 12px; }
-@media (max-width: 1100px) { :global(.fm3-classroom-grid):where(.scope, .scope *) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 1000px) { :global(.fm3-collection-toolbar):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
 @media (max-width: 600px) {
-  :global(.fm3-classroom-grid):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  :global(.fm3-classroom-collection):where(.scope, .scope *) { gap: 16px; }
-  :global(.fm3-classroom-card-body):where(.scope, .scope *) { padding: 16px 4px 4px; }
-  :global(.fm3-classrooms .fm3-classroom-card h3):where(.scope, .scope *) { font-size: 26px; }
+
   :global(.fm3-classrooms .p5-covers):where(.scope, .scope *) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :global(.fm3-classrooms .p5-review):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); }
   :global(.fm3-classrooms .p5-review > .fm3-cover):where(.scope, .scope *) { max-width: 240px; }
@@ -233,8 +209,7 @@
 :global(.fm3-classrooms .p5-main .p6-wall-replies form):where(.scope, .scope *) { margin-top: 16px; }
 :global(.fm3-classrooms .p5-main .p6-wall-author):where(.scope, .scope *) { flex-wrap: wrap; }
 :global(.fm3-classrooms .p5-main .p6-wall-author > div):where(.scope, .scope *) { min-width: 0; overflow-wrap: anywhere; }
-:global(.fm3-classrooms .p5-dialog .p6-notifications li):where(.scope, .scope *) { background: var(--fm-surface); border-color: var(--fm-line); border-radius: 16px; }
-:global(.fm3-classrooms .p5-dialog .p6-notifications li.unread):where(.scope, .scope *) { border-left-color: var(--fm-accent); background: var(--fm-peach); }
+
 @media (max-width: 700px) {
   :global(.fm3-classrooms .p5-main .p5-fields):where(.scope, .scope *) { grid-template-columns: minmax(0, 1fr); }
   :global(.fm3-classrooms .p5-main .p7-authoring form > fieldset):where(.scope, .scope *) { padding: 16px 12px; }
@@ -285,7 +260,7 @@
 :global(.fm3-classrooms :is(.p5-form-footer, .p5-actions)):where(.scope, .scope *) { gap: 10px; flex-wrap: wrap; }
 :global(.fm3-classrooms .p5-main .p5-empty):where(.scope, .scope *) { padding: 28px; border: 1px solid var(--fm-line); border-radius: 12px; background: var(--fm3-panel); color: var(--fm-muted); }
 :global(.fm3-classrooms .p5-main .p5-notice):where(.scope, .scope *) { border-radius: 12px; box-shadow: none; }
-:global(.fm3-classrooms .folder-pending):where(.scope, .scope *) { margin-top: 28px; }
+
 :global(.fm3-classrooms .p5-main .folder-created):where(.scope, .scope *) { border: 1px solid var(--fm-line); box-shadow: none; border-radius: 16px; background: var(--fm-mint); }
 :global(.fm3-classrooms .p5-main .p5-tag):where(.scope, .scope *) { border: 0; border-radius: 20px; padding: 4px 12px; background: var(--fm-lavender-soft, #f3efff); font-size: 14px; color: var(--fm-ink); }
 :global(.fm3-classrooms .p5-main .p5-tag[data-status='TAUGHT']):where(.scope, .scope *) { background: var(--fm-mint); }
@@ -563,128 +538,18 @@
   :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3d-shell[data-private='true'] .fm3d-shell-account):where(.scope, .scope *) { border-top-color: #eee5da; }
   :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3d-shell[data-private='true'] .fm3d-shell-account > :is(.fm3d-shell-name,button)):where(.scope, .scope *) { color: #535963; }
 }
-@media (max-width: 1500px) {
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy):where(.scope, .scope *) { max-width: 54%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy h1):where(.scope, .scope *) { font-size: 36px; line-height: 40px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions):where(.scope, .scope *) { top: auto; bottom: 22px; right: 18px; gap: 8px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions button):where(.scope, .scope *) { padding-inline: 16px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-card):where(.scope, .scope *) { grid-template-columns: 135px minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-card-body):where(.scope, .scope *) { padding: 14px; }
-}
-@media (max-width: 1300px) {
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-grid):where(.scope, .scope *) { grid-template-columns: minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-card):where(.scope, .scope *) { grid-template-columns: 165px minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-main .folder-pending):where(.scope, .scope *) { grid-template-columns: minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-reference-hero):where(.scope, .scope *) { min-height: 250px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy):where(.scope, .scope *) { max-width: 52%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy h1):where(.scope, .scope *) { font-size: 30px; line-height: 36px; letter-spacing: -1px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy p):where(.scope, .scope *) { font-size: 16px; line-height: 24px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions):where(.scope, .scope *) { position: static; grid-column: 1 / -1; max-width: 52%; justify-self: start; flex-wrap: wrap; }
-}
-@media (max-width: 760px) {
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-reference-hero):where(.scope, .scope *) { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-height: 0; padding: 22px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-reference-hero > picture):where(.scope, .scope *) { opacity: .2; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy):where(.scope, .scope *) { max-width: 100%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy h1):where(.scope, .scope *) { font-size: 30px; line-height: 36px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions):where(.scope, .scope *) { position: static; max-width: 100%; flex-wrap: wrap; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions button):where(.scope, .scope *) { min-height: 46px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-collection-search):where(.scope, .scope *) { flex-basis: 100%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-collection-filters):where(.scope, .scope *) { flex-basis: 100%; gap: 6px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-main .fm3-collection-filters button):where(.scope, .scope *) { font-size: 12px; padding: 10px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-advanced-filters):where(.scope, .scope *) { grid-template-columns: minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-grid .fm3-classroom-card):where(.scope, .scope *) { grid-template-columns: 110px minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-card-body):where(.scope, .scope *) { display: flex; padding: 14px; gap: 8px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-main .fm3-classroom-card h3):where(.scope, .scope *) { font-size: 18px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-main .fm3-classroom-card-body > button):where(.scope, .scope *) { margin-top: auto; width: 100%; padding-inline: 8px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-invitations article):where(.scope, .scope *) { align-items: flex-start; flex-wrap: wrap; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-drafts > button):where(.scope, .scope *) { align-items: flex-start; flex-direction: column; gap: 6px; }
-}
-@media (max-width: 420px) {
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-reference-hero):where(.scope, .scope *) { padding: 18px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-reference-hero > picture):where(.scope, .scope *) { display: none; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-copy h1):where(.scope, .scope *) { font-size: 30px; line-height: 36px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions):where(.scope, .scope *) { width: 100%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .collection-hero-actions button):where(.scope, .scope *) { flex: 1 1 100%; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-grid .fm3-classroom-card):where(.scope, .scope *) { grid-template-columns: 82px minmax(0,1fr); }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-card-body):where(.scope, .scope *) { padding: 12px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-facts > p):where(.scope, .scope *) { font-size: 12px; }
-  :global(.fm3d-theme .p5-app.entry-classrooms-reference .p5-main .fm3-collection-search > input):where(.scope, .scope *) { font-size: 16px; }
-}
+
 /* Collection-only presentation; individual classrooms and creation retain their own styles. */
 :global(.fm3d-theme:has(.entry-classrooms-reference)):where(.scope, .scope *) { --fm-sidebar: 225px; --fm-canvas: #fffbf5; }
 :global(.fm3d-theme .entry-classrooms-reference):where(.scope, .scope *) { --fm-font-heading: 'Segoe UI', Arial, sans-serif; --fm-ink: #17202e; background: #fffbf5; color: #17202e; font-family: 'Segoe UI', Arial, sans-serif; }
 :global(.fm3d-theme .entry-classrooms-reference .p5-main):where(.scope, .scope *) { max-width: 1700px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-reference-hero):where(.scope, .scope *) { position: relative; isolation: isolate; min-height: 220px; display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: center; gap: 16px; padding: 24px; margin-bottom: 18px; border-radius: 20px; overflow: hidden; background: #ffebc9; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-reference-hero > picture):where(.scope, .scope *) { position: absolute; inset: 0; z-index: -1; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-reference-hero > picture img):where(.scope, .scope *) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-copy):where(.scope, .scope *) { max-width: 58%; grid-column: 1 / -1; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-badge):where(.scope, .scope *) { display: inline-flex; align-items: center; gap: 10px; border-radius: 9px; padding: 5px 10px; background: #ffdbad; font-size: 13px; font-weight: 700; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-badge svg):where(.scope, .scope *) { color: #cc3d05; width: 20px; height: 20px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-copy h1):where(.scope, .scope *) { font-family: 'Segoe UI', Arial, sans-serif; font-size: 36px; font-weight: 750; line-height: 40px; letter-spacing: -1px; margin: 12px 0; color: #151a1c; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-copy h1 span):where(.scope, .scope *) { display: block; color: #c83c05; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-copy p):where(.scope, .scope *) { max-width: 38ch; font-size: 18px; line-height: 28px; margin: 0; color: #243244; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions):where(.scope, .scope *) { position: absolute; bottom: 32px; right: 24px; display: flex; gap: 10px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions button):where(.scope, .scope *) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 10px 18px; border: 1px solid #dd6a33; border-radius: 22px; background: #fffdf8; color: #a72d00; font-size: 14px; font-weight: 650; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary):where(.scope, .scope *) { min-height: 52px; padding: 12px 24px; border: 2px solid #fff8ee; background: #cf3d06; color: white; font-size: 16px; line-height: 24px; font-weight: 700; box-shadow: 0 4px 12px #78320f30; transition: transform 500ms cubic-bezier(0.22,1,0.36,1); }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary:hover:enabled):where(.scope, .scope *) { background: #b73504; transform: translateY(-2px); }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary:active:enabled):where(.scope, .scope *) { transform: translateY(1px); }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions button:focus-visible):where(.scope, .scope *) { outline: 3px solid #713013; outline-offset: 4px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary:disabled):where(.scope, .scope *) { opacity: .55; box-shadow: none; cursor: not-allowed; }
-@media (prefers-reduced-motion: reduce) {
-  :global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary):where(.scope, .scope *) { transition: none; }
-  :global(.fm3d-theme .entry-classrooms-reference .collection-hero-actions .primary:is(:hover,:active):enabled):where(.scope, .scope *) { transform: none; }
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-collection):where(.scope, .scope *) { gap: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-collection-toolbar):where(.scope, .scope *) { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-collection-search):where(.scope, .scope *) { flex: 1 1 300px; min-height: 46px; height: 46px; border-color: #ebe5de; border-radius: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-collection-search > input):where(.scope, .scope *) { min-height: 44px; height: 44px; font-family: inherit; font-size: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-collection-filters):where(.scope, .scope *) { flex: 1 1 auto; gap: 12px; border: 0; padding: 0; background: none; overflow: visible; flex-wrap: wrap; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-collection-filters button):where(.scope, .scope *) { min-height: 46px; border: 1px solid #ebe5de; padding: 10px 18px; border-radius: 13px; background: white; color: #424c5b; font-size: 13px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-collection-filters button[aria-pressed='true']):where(.scope, .scope *) { background: #ffead5; border-color: #ffead5; color: #db3d00; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .collection-more-filters):where(.scope, .scope *) { display: inline-flex; gap: 8px; align-items: center; min-height: 46px; border: 1px solid #ebe5de; padding: 10px 14px; background: white; color: #743119; font-size: 13px; border-radius: 13px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-view-switch):where(.scope, .scope *) { display: flex; gap: 8px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .collection-view-switch button):where(.scope, .scope *) { width: 46px; height: 46px; display: grid; place-items: center; padding: 10px; border: 1px solid #ebe5de; background: white; color: #5f4f43; border-radius: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .collection-view-switch button[aria-pressed='true']):where(.scope, .scope *) { border-color: #f78b51; background: #fff5e9; color: #f4510b; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-advanced-filters):where(.scope, .scope *) { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding: 18px; background: #fff; border: 1px solid #ece3da; border-radius: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-advanced-filters label):where(.scope, .scope *) { min-width: 0; font-size: 14px; color: #544538; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-advanced-filters select):where(.scope, .scope *) { min-width: 0; min-height: 44px; background: #fffdfa; font: inherit; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .collection-clear-filters):where(.scope, .scope *) { justify-self: start; min-height: 44px; background: #fff3e7; color: #9e390c; border-color: #ebd6c1; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid):where(.scope, .scope *) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-card):where(.scope, .scope *) { display: grid; grid-template-columns: 165px minmax(0,1fr); padding: 0; min-height: 180px; border: 1px solid #e9e4de; border-radius: 18px; box-shadow: none; background: #fff; }
+
 :global(.fm3d-theme .entry-classrooms-reference .fm3-cover):where(.scope, .scope *) { width: 100%; height: 100%; min-height: 180px; aspect-ratio: auto; border-radius: 0; }
 :global(.fm3d-theme .entry-classrooms-reference .fm3-cover .folder-cover-art):where(.scope, .scope *) { width: 100%; height: 100%; aspect-ratio: auto; }
 :global(.fm3d-theme .entry-classrooms-reference .fm3-cover img):where(.scope, .scope *) { width: 100%; height: 100%; object-fit: cover; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-card-body):where(.scope, .scope *) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: center; align-items: start; padding: 14px 18px; gap: 7px 12px; min-width: 0; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-card h3):where(.scope, .scope *) { grid-column: 1 / -1; margin: 0; color: #101b2b; font-size: 18px; font-weight: 750; letter-spacing: -.45px; line-height: 1.25; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-card-badges):where(.scope, .scope *) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-membership):where(.scope, .scope *) { gap: 5px; padding: 3px 9px; border-radius: 20px; background: #edf2ff; color: #416bd3; font-size: 11px; line-height: 1.3; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-membership.is-teacher):where(.scope, .scope *) { background: #ffead8; color: #d54d16; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-membership svg):where(.scope, .scope *) { width: 15px; height: 15px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .collection-card-badges .p5-tag):where(.scope, .scope *) { padding: 3px 8px; background: #f2f0ec; color: #665b51; font-size: 11px; line-height: 1.3; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-facts):where(.scope, .scope *) { grid-column: 1; border: 0; padding: 0; margin: 0; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-facts > p):where(.scope, .scope *) { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 3px; color: #747e8e; font-size: 14px; line-height: 1.35; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-facts svg):where(.scope, .scope *) { width: 16px; height: 16px; flex: none; margin-top: 1px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-card-body > button):where(.scope, .scope *) { grid-column: 2; grid-row: 3; align-self: end; justify-self: end; width: auto; min-height: 44px; margin: 0; padding: 8px 18px; border: 0; border-radius: 12px; background: #fff2e3; color: #e44506; font-size: 13px; font-weight: 650; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-card-body > button:hover:enabled):where(.scope, .scope *) { background: #ffe4c7; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-collection-count):where(.scope, .scope *) { font-size: 12px; color: #7b7b80; }
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid.is-list):where(.scope, .scope *) { grid-template-columns: minmax(0,1fr); }
-:global(.fm3d-theme .entry-classrooms-reference .is-list .fm3-classroom-card):where(.scope, .scope *) { grid-template-columns: 120px minmax(0,1fr); min-height: 150px; }
+
 :global(.fm3d-theme .entry-classrooms-reference .is-list .fm3-cover):where(.scope, .scope *) { min-height: 150px; }
-:global(.fm3d-theme .entry-classrooms-reference .is-list .fm3-classroom-card-body > button):where(.scope, .scope *) { grid-column: 2; grid-row: 2 / 4; align-self: center; }
-:global(.fm3d-theme .entry-classrooms-reference .is-list .collection-card-badges):where(.scope, .scope *), :global(.fm3d-theme .entry-classrooms-reference .is-list .fm3-classroom-facts):where(.scope, .scope *) { grid-column: 1; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .folder-pending):where(.scope, .scope *) { padding: 16px; margin-top: 14px; border-color: #e9e4de; border-radius: 18px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .folder-pending > .folder-tab):where(.scope, .scope *) { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; margin: 0; }
-:global(.fm3d-theme .entry-classrooms-reference .collection-pending-count):where(.scope, .scope *) { font-size: 12px; color: #ce4508; background: #fff0dc; padding: 3px 9px; border-radius: 12px; }
-:global(.fm3d-theme .entry-classrooms-reference .folder-pending :is(.p5-invitations,.p5-drafts)):where(.scope, .scope *) { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .folder-pending :is(.p5-invitations,.p5-drafts) > :is(h2,h3)):where(.scope, .scope *) { font-size: 14px; font-weight: 600; color: #70665f; margin: 0 0 8px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-invitations article):where(.scope, .scope *), :global(.fm3d-theme .entry-classrooms-reference .p5-drafts > button):where(.scope, .scope *) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; border: 1px solid #eee6de; border-radius: 13px; padding: 12px 14px; background: #fffcf8; min-width: 0; overflow-wrap: anywhere; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-invitations article > div):where(.scope, .scope *) { min-width: 0; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .p5-invitations h3):where(.scope, .scope *) { font-size: 15px; font-weight: 650; margin: 0 0 4px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-invitations p):where(.scope, .scope *) { font-size: 13px; color: #747983; margin: 0; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-invitations small):where(.scope, .scope *) { font-size: 12px; color: #747983; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .p5-invitations button):where(.scope, .scope *) { flex: none; font-size: 13px; background: #fff0df; color: #b83c08; border: 0; min-height: 44px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-drafts > button):where(.scope, .scope *) { width: 100%; min-height: 70px; text-align: left; font-size: 14px; }
-:global(.fm3d-theme .entry-classrooms-reference .p5-drafts > button span):where(.scope, .scope *) { flex: none; font-size: 13px; color: #d74910; }
+
 :global(.fm3d-theme .entry-classrooms-reference .fm3d-shell-avatar):where(.scope, .scope *) { width: 44px; height: 44px; background: #ebe9ff; color: #20176e; }
 :global(.fm3d-theme .entry-classrooms-reference .fm3d-shell-brand):where(.scope, .scope *) { min-height: 44px; display: flex; align-items: center; }
 :global(.fm3d-theme .entry-classrooms-reference .fm3d-shell[data-private='true'] :is(.fm3d-shell-nav,.fm3d-shell-account) > a):where(.scope, .scope *) { color: #434c58; }
@@ -946,14 +811,7 @@
 :global(.fm3-classrooms.classroom-interior-reference .fm3-room-header p):where(.scope, .scope *) { margin: 0 0 6px; }
 :global(.fm3d-theme .fm3-classrooms.classroom-interior-reference .fm3-room-heading p):where(.scope, .scope *) { line-height: 1.3; }
 :global(.fm3-classrooms.classroom-interior-reference :is(.fm3-room-context, .fm3-room-teacher)):where(.scope, .scope *) { color: #6f737b; font-size: 13px; }
-:global(.fm3-classrooms.classroom-interior-reference .fm3-membership):where(.scope, .scope *) {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: #ffdfc8;
-  color: #9c330b;
-  font-size: 12px;
-}
+
 :global(.fm3-classrooms.classroom-interior-reference .p5-main .p5-tabs):where(.scope, .scope *) {
   gap: 4px;
   margin-bottom: 20px;
@@ -1476,56 +1334,7 @@
 :global(.fm3-classrooms.classroom-interior-reference .p5-main .p7-activity-list .interior-activity-icon > .entry-icon):where(.scope, .scope *) { mask-image: url('/foxmind-3d/icons/file.svg') !important; -webkit-mask-image: url('/foxmind-3d/icons/file.svg') !important; }
 
 /* Expresiva — collection covers, draft preview and classroom context */
-:global(.fm3d-theme .p5-app.entry-classrooms-reference .fm3-classroom-grid:not(.is-list)):where(.scope, .scope *) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
-  gap: 18px;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid .fm3-classroom-card):where(.scope, .scope *) {
-  border-color: #e7d8c7;
-  box-shadow: 0 4px 0 #e7d8c7, 0 10px 20px #6a432012;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid:not(.is-list) .fm3-classroom-card):where(.scope, .scope *) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid:not(.is-list) .fm3-classroom-card > .fm3-cover):where(.scope, .scope *) {
-  height: auto;
-  min-height: 0;
-  max-height: 220px;
-  aspect-ratio: 2 / 1;
-  border-bottom: 1px solid #e7d8c7;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-grid:not(.is-list) .fm3-classroom-card-body):where(.scope, .scope *) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto;
-}
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-grid:not(.is-list) .fm3-classroom-card-body > button):where(.scope, .scope *) {
-  grid-column: 1;
-  grid-row: auto;
-  justify-self: stretch;
-  width: 100%;
-}
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-card h3):where(.scope, .scope *) {
-  color: #301c49;
-  font-size: clamp(19px, 2vw, 24px);
-  overflow-wrap: anywhere;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-classroom-card-body .fm3-classroom-facts span):where(.scope, .scope *) {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-:global(.fm3d-theme .entry-classrooms-reference .p5-main .fm3-classroom-card-body > button):where(.scope, .scope *) {
-  color: #92350e;
-  background: #ffedda;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-membership):where(.scope, .scope *) {
-  color: #3f356d;
-  background: #eee8ff;
-}
-:global(.fm3d-theme .entry-classrooms-reference .fm3-membership.is-teacher):where(.scope, .scope *) {
-  color: #87330e;
-  background: #ffe7d1;
-}
+
 :global(.wizard-cover-layout):where(.scope, .scope *) {
   display: grid;
   gap: 16px;
@@ -1580,10 +1389,7 @@
   border-color: #dacbed;
   box-shadow: 0 4px 0 #dacbed;
 }
-:global(.fm3-classrooms.classroom-interior-reference [data-classroom-role='student'] .fm3-membership):where(.scope, .scope *) {
-  color: #4b306f;
-  background: #ded1f7;
-}
+
 :global(.fm3-classrooms.classroom-interior-reference .p5-main .p5-tabs button[aria-current='page']):where(.scope, .scope *) {
   box-shadow: inset 0 -3px 0 #0003;
 }

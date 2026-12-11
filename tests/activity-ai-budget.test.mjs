@@ -24,7 +24,7 @@ test('A3 generation preflight prevents expensive dispatch on token or monetary l
   });
 });
 
-test('A3 extractor and generation consume one shared actor/global daily quota, including after service restart', { timeout: 120000 }, async t => {
+test('A3 extractor and generation consume one shared global daily quota, including after service restart (AR-7: no personal one)', { timeout: 120000 }, async t => {
   const { ActivityAiService, ActivityAiWorker } = await ai(), { ClassroomAiService, ClassroomAiWorker } = await extraction();
   for (const quota of ['actor', 'global']) await t.test(quota, () => withAiDatabase(async local => {
     const f = await fixture(local), e = await aiFixture(local.pool, quota === 'actor' ? { ownerId: f.teacher } : {});
@@ -34,10 +34,15 @@ test('A3 extractor and generation consume one shared actor/global daily quota, i
     f.options.configuration = config;
     const service = new ActivityAiService(f.options), { view } = await service.start(f.T, f.room, f.start);
     await new ActivityAiWorker(f.options).runOnce();
-    const denied = await new ActivityAiService(f.options).get(f.T, f.room, view.id);
-    assert.equal(denied.state, 'FAILED');
-    assert.equal(denied.error, quota === 'actor' ? 'AI_BUDGET_EXCEEDED' : 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED');
-    assert.equal(f.calls.filter(x => x === 'generate').length, 0);
+    const after = await new ActivityAiService(f.options).get(f.T, f.room, view.id);
+    if (quota === 'actor') {
+      // AR-7: the old per-person setting is ignored; the same owner's second capability is admitted.
+      assert.notEqual(after.state, 'FAILED');
+      assert.equal(f.calls.filter(x => x === 'generate').length, 1);
+    } else {
+      assert.equal(after.state, 'FAILED'); assert.equal(after.error, 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED');
+      assert.equal(f.calls.filter(x => x === 'generate').length, 0);
+    }
     const buckets = (await local.pool.query('SELECT DISTINCT capability FROM ai_usage_daily')).rows;
     assert.deepEqual(buckets, [{ capability: 'study-plan-v1' }]);
   }));

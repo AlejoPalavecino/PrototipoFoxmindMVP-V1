@@ -17,7 +17,7 @@ const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
 function contrast(first, second) { const a = luminance(rgb(first)), b = luminance(rgb(second)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
 async function fit(page, width) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Page overflow at${width}`);
-  const boxes = await page.locator('.xp-auth .xp-auth-panel, header.fm3d-shell').evaluate(element => {
+  const boxes = await page.locator('.fmr-acceso-caja, header.fm3d-shell, aside.fmr-nav, header.fmr-tapa').evaluate(element => {
     const header = element.getBoundingClientRect();
     return { width: header.width, left: header.left, right: header.right, height: header.height };
   });
@@ -37,15 +37,15 @@ test('glass actual account, shared navigation, authorized news and responsive vi
       await t.test('public forms reflow across all required widths and expose complete mobile navigation', async () => {
         for (const route of ['sign-in', 'register']) {
           await page.goto(`${runtime.origin}/${route}`);
-          // Registration starts at the role stop; its data fields appear after Continuar.
+          // Registration is one screen; the role cards come first.
           await (route === 'register' ? page.getByRole('radio', { name: 'Docente', exact: true }) : page.getByLabel('Correo electrónico', { exact: true })).waitFor();
           for (const width of [320, 390, 768, 1024, 1440, 1448]) {
             await page.setViewportSize({ width, height: width === 1448 ? 1086 : 900 });
             await fit(page, width);
             await page.screenshot({ path: resolve(artifacts, `${route}-${width}.png`), fullPage: true });
-            const surface = page.locator('.xp-auth .xp-auth-panel');
+            const surface = page.locator('.fmr-acceso-caja');
             const target = route === 'register' ? 'Iniciar sesión' : 'Crear cuenta';
-            const link = surface.locator('.after-form').getByRole('link', { name: target, exact: true });
+            const link = surface.locator('.fmr-acceso-otro').getByRole('link', { name: target, exact: true });
             assert.equal(await link.getAttribute('href'), route === 'register' ? '/sign-in' : '/register');
             assert.equal(await page.getByRole('button', { name: /Abrir menú de (cuenta|navegación)/ }).count(), 0);
             assert.equal(await surface.getByRole('link', { name: /Mi perfil|Configuración/ }).count(), 0);
@@ -54,7 +54,7 @@ test('glass actual account, shared navigation, authorized news and responsive vi
             await page.keyboard.press('Tab');
             assert.equal(await link.evaluate(node => node === document.activeElement), true);
             if (width >= 1024) {
-              await page.locator('.xp-auth-top').getByRole('link', { name: 'FoxMind', exact: true }).waitFor();
+              await page.locator('.fmr-acceso-lado').getByRole('link', { name: 'FoxMind', exact: true }).waitFor();
             }
           }
         }
@@ -91,7 +91,9 @@ test('glass actual account, shared navigation, authorized news and responsive vi
       assert.equal((await api(page, 'POST', `/classrooms/${room.id}/wall`, { revision: detail.revision, operation: { action: 'publish', body: 'Glass actual notification destination' } })).status, 200);
       await t.test('profile notifications retain actual unread count and open a freshly authorized academic destination', async () => {
         await peer.goto(`${runtime.origin}/profile`);
-        const bell = peer.getByRole('link', { name: /^Notificaciones:.*sin leer/ });
+        // Mi perfil usa el menú del rediseño desde la 13b: el ítem dice cuántos avisos quedan sin leer
+        // (el nombre accesible separa el texto del contador con un espacio).
+        const bell = peer.getByRole('navigation', { name: 'Navegación principal', exact: true }).getByRole('link', { name: /^Notificaciones\s*, [1-9]\d* sin leer$/ });
         await bell.waitFor();
         const notificationRead = peer.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/classrooms/notifications/page' && response.request().method() === 'GET');
         await bell.click();
@@ -104,7 +106,7 @@ test('glass actual account, shared navigation, authorized news and responsive vi
         assert.ok(wallNotice && !wallNotice.readAt);
         const inbox = peer.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });
         const row = inbox.getByRole('article').filter({ has: peer.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }) });
-        await row.getByText('Sin leer', { exact: true }).waitFor();
+        await row.getByRole('img', { name: 'Sin leer', exact: true }).waitFor();
         const [openedNotice] = await Promise.all([
           peer.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/notifications/${wallNotice.id}/open`
             && response.request().method() === 'POST'),
@@ -130,7 +132,8 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           assert.equal(session.status, 200); assert.equal(session.body.authenticated, true);
           assert.equal(session.body.user.accountRole, kind === 'teach' ? 'teacher' : 'student');
           const home = actor.getByRole('region', { name: 'Inicio', exact: true });
-          const classroomCard = home.getByRole('link').filter({ has: actor.getByRole('heading', { name: 'Glass actual classroom', exact: true }) });
+          // Corte 4: en el Inicio del rediseño el nombre del aula va en negrita dentro del enlace, no como título.
+          const classroomCard = home.getByRole('link').filter({ has: actor.locator('strong').getByText('Glass actual classroom', { exact: true }) });
           await classroomCard.waitFor();
           if (kind === 'teach') {
             await home.getByRole('button', { name: 'Crear actividad', exact: true }).waitFor();
@@ -148,11 +151,12 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           assert.equal(authorizedRoom.role, kind === 'teach' ? 'teacher' : 'student');
           const topic = detail.units[0].topics[0];
           assert.ok(authorizedRoom.units.some(unit => unit.topics.some(item => item.id === topic.id)));
-          await actor.locator('[data-classroom-tab="plan"]').waitFor();
-          await actor.getByRole('region', { name: 'Tema seleccionado', exact: true }).getByRole('heading', { name: topic.name, exact: true }).waitFor();
-          const selectedTopic = actor.getByRole('navigation', { name: 'Unidades del plan', exact: true })
-            .getByRole('button', { name: topic.name });
-          assert.equal(await selectedTopic.getAttribute('aria-current'), 'true');
+          // El plan del rediseño va fuera de la sección de la pestaña (5c.2).
+          await actor.getByRole('region', { name: 'Plan de estudio', exact: true }).waitFor();
+          // El plan como recorrido (5c.2) abre el tema actual en su lugar.
+          await actor.getByRole('region', { name: topic.name, exact: true }).waitFor();
+          const selectedTopic = actor.getByRole('region', { name: 'Plan de estudio', exact: true }).locator(`[data-topic-choice="${topic.id}"]`);
+          assert.equal(await selectedTopic.getAttribute('aria-expanded'), 'true');
           await actor.goto(`${runtime.origin}/inicio`);
           await classroomCard.waitFor();
           for (const width of [320, 390, 768, 1024, 1440, 1448]) {
@@ -177,26 +181,27 @@ test('glass actual account, shared navigation, authorized news and responsive vi
           await actor.evaluate(() => { document.documentElement.style.zoom = ''; });
         }
       });
-      await t.test('files and profile share account actions and real logout, companion shells remain usable', async () => {
+      await t.test('agenda and profile share account actions and real logout, companion shells remain usable', async () => {
         await page.setViewportSize({ width: 390, height: 900 });
-        const openProfileFromFiles = async () => {
-          await page.goto(`${runtime.origin}/files`);
-          await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
-          const drawer = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
+        // La página /files se retiró en el corte 5 (AU-15); Agenda usa el menú del rediseño desde el corte 12.
+        const openProfileFromAgenda = async () => {
+          await page.goto(`${runtime.origin}/agenda`);
+          await page.getByRole('button', { name: 'Abrir menú', exact: true }).click();
+          const drawer = page.getByRole('dialog', { name: 'Menú', exact: true });
           const link = drawer.getByRole('link', { name: /^Mi perfil(?: de .+)?$/ });
           assert.equal(await link.getAttribute('href'), '/profile');
           await link.click(); await page.waitForURL('**/profile');
           await page.getByRole('heading', { name: 'Mi perfil', exact: true }).waitFor();
           await fit(page, 390);
         };
-        await openProfileFromFiles();
+        await openProfileFromAgenda();
         for (const route of ['forgot-password', 'recover-password', 'verify-email']) {
           await page.goto(`${runtime.origin}/${route}`);
-          await page.locator('.xp-auth .xp-auth-panel').waitFor(); await fit(page, 390);
+          await page.locator('.fmr-acceso-caja').waitFor(); await fit(page, 390);
           await page.screenshot({ path: resolve(artifacts, `${route}-390.png`), fullPage: true });
         }
-        await openProfileFromFiles();
-        await page.getByRole('complementary', { name: 'Configuración de cuenta', exact: true })
+        await openProfileFromAgenda();
+        await page.getByRole('region', { name: 'Tu cuenta', exact: true })
           .getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
         await page.waitForURL('**/sign-in');
         assert.deepEqual((await api(page, 'GET', '/auth/session')).body, { authenticated: false });

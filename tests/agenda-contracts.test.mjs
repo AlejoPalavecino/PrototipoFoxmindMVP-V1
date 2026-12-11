@@ -8,9 +8,9 @@ const payload = () => ({ title: ' Clase de ciencias ', description: '', category
     startLocal: '2026-10-23T10:00', endLocal: '2026-10-23T11:00' }, repeat: { kind: 'NONE' } });
 const invalid = { code: 'INVALID_INPUT' };
 
-test('agenda accepts the three categories and preserves plain user text while trimming title', () => {
+test('agenda accepts the seven event types (AG-1) and preserves plain user text while trimming title', () => {
   const { parseAgendaEvent } = domain();
-  for (const category of ['CLASS', 'ACTIVITY', 'EVALUATION']) {
+  for (const category of ['CLASS', 'MEETING', 'ACTIVITY', 'EVALUATION', 'STUDY', 'REMINDER', 'OTHER']) {
     const event = parseAgendaEvent({ ...payload(), category, description: '<b>Texto propio</b>' });
     assert.equal(event.title, 'Clase de ciencias');
     assert.equal(event.category, category);
@@ -23,7 +23,7 @@ test('agenda rejects forged authority, personal links, extra variant fields and 
   const { parseAgendaEvent } = domain();
   for (const change of [{ ownerId: 'forged' }, { role: 'teacher' }, { target: null }, { title: '' },
     { title: ' '.repeat(20) }, { title: 'x'.repeat(161) }, { description: 'x'.repeat(4001) },
-    { category: ['CLASS'] }, { category: 'OTHER' }, { repeat: { kind: 'DAILY' } },
+    { category: ['CLASS'] }, { category: 'PERSONAL' }, { category: 'class' }, { repeat: { kind: 'DAILY' } },
     { repeat: { kind: 'NONE', untilDate: '2026-12-01' } },
     { schedule: { ...payload().schedule, startDate: '2026-10-23' } }])
     assert.throws(() => parseAgendaEvent({ ...payload(), ...change }), invalid, JSON.stringify(change));

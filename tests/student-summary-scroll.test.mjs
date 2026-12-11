@@ -80,7 +80,9 @@ test('student summary remains visible, keyboard reachable and stable after a ros
             const button = page.getByRole('navigation', { name: 'Secciones del aula', exact: true }).getByRole('button', { name: label, exact: true });
             await button.focus(); assert.equal(await button.evaluate(node => node === document.activeElement), true); await button.press('Enter');
           }
-          await page.locator(`[data-classroom-tab="${key}"]`).waitFor();
+          // 7e: sin la isla no hay sección con data-classroom-tab; la pestaña elegida queda marcada en las secciones.
+          if (!(await mobile.isVisible())) await page.getByRole('navigation', { name: 'Secciones del aula', exact: true })
+            .getByRole('button', { name: label, exact: true }).and(page.locator('[aria-current="page"]')).waitFor();
         }
         const summary = page.locator('[data-open-summary]').first();
         await summary.scrollIntoViewIfNeeded(); await summary.focus();

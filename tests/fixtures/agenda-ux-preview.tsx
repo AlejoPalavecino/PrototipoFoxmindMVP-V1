@@ -1,7 +1,6 @@
 // Actual Agenda and app styles; synthetic in-memory client, no account or provider.
 import { createRoot } from 'react-dom/client';
 import { Agenda } from '../../apps/web/src/features/agenda/calendar/Agenda';
-import { AppNavbar } from '../../apps/shared-ui/AppNavbar';
 import { expandAgendaEvent, type PrivateEvent } from '../../src/core/domain/agenda/index';
 import { type AgendaClient } from '../../apps/web/src/features/agenda/api/api';
 import '../../apps/shared-ui/design-tokens.css';
@@ -36,6 +35,5 @@ const api: AgendaClient = {
 };
 sessionStorage.setItem('foxmind-agenda-view', JSON.stringify({ month: '2026-11', day: '2026-11-12', zone }));
 createRoot(document.getElementById('root')!).render(<div className="fm3d-theme">
-  <AppNavbar homeNavigation logoHref="/" currentPath="/agenda" displayName="Alex Demo" links={[{ href: '/', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas' }, { href: '/agenda', label: 'Agenda', current: true }]} />
   <div className="p5-app fm3-classrooms"><Agenda api={api} onOpen={target => calls.push(target)} /></div>
 </div>);

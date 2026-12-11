@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {withAgendaDatabase} from "../../../../../../../../tests/agenda-database-helpers.test.mjs";
 import {homeFixture} from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
-const cfg={maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000,dailyActorRequests:5,dailyGlobalRequests:20,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:1};
+const cfg={maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000,dailyGlobalRequests:20,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:1};
 const profile={kind:'IMAGE',model:'gemini-3.1-flash-lite-image',profileVersion:'foxy-gemini-image-v1',maxInputTokens:65536,maxOutputTokens:4096,inputUsdPerMillion:'0.25',outputUsdPerMillion:'30',textOutputUsdPerMillion:'1.5',imageOutputUsdPerMillion:'30'};
 const visualConfig={enabled:{IMAGE:true,DIAGRAM:false},profiles:{IMAGE:profile,DIAGRAM:null},privateQuotaBytes:10485760n,maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000};
 const progress={completion:{expected:1,delivered:1,pending:0,onTime:1,late:0,pendingResubmissions:0,percentage:'100'},performance:{graded:0,average:null},activities:[{id:randomUUID(),title:'Sintética',type:'ASSIGNMENT',expected:true,firstSubmission:{late:false},pendingResubmission:false,grade:null}]};
@@ -32,7 +32,11 @@ async function candidate(kind,f,query,database,options){
   const {createGradingAiSqlQueue}=await import("../../../../grading/assistance/infrastructure/grading-ai/sql-queue.ts"),queue=createGradingAiSqlQueue({database,configuration:options});return {claim:()=>queue.claim(),reset:()=>query("UPDATE grading_ai_jobs SET state='QUEUED',lease_nonce=NULL,lease_until=NULL WHERE id=$1",id)};
  }
  const {StudentAiWorker}=await import("../../../../grading/student-analysis/infrastructure/student-ai/worker.ts"),worker=new StudentAiWorker({database,progressView:async()=>progress,configuration:options,provider:{}}),member={enrollment_id:f.rooms.teach.enrollment,classroom_id:f.rooms.teach.id,student_id:f.pupil,owner_id:f.teacherActor};
- return {claim:()=>worker.claim({query},member),reset:()=>query('DELETE FROM student_ai_reports WHERE enrollment_id=$1',member.enrollment_id)};
+ // AU-10 (5f.1): el worker sólo genera la lectura que el docente pidió; el control positivo parte de un pedido en cola.
+ const request=()=>query(`INSERT INTO student_ai_reports(id,enrollment_id,classroom_id,owner_id,evidence_hash,state,reference_map)
+   VALUES(gen_random_uuid(),$1::uuid,$2::uuid,$3::uuid,'pedido','QUEUED','{}'::jsonb)`,member.enrollment_id,member.classroom_id,member.owner_id);
+ await request();
+ return {claim:()=>worker.claim({query},member),reset:async()=>{await query('DELETE FROM student_ai_reports WHERE enrollment_id=$1',member.enrollment_id);await request();}};
 }
 async function activeVisual(query,database,owner,{expired=false}={}){
  const [{createFoxyConversationRepository},{createFoxyPrivateAssetRepository},{createFoxyVisualRepository},{createFoxyVisualService},{createFoxyUnitOfWork},{createFoxyVisualQueue},{createFoxyVisualBudget}]=await Promise.all([import("../../../conversations/infrastructure/conversation-repository.ts"),import("../../../private-assets/infrastructure/private-asset-repository.ts"),import("../visual-repository.ts"),import("../../../../../bootstrap/foxy-service-factories.ts"),import("../../../conversations/infrastructure/unit-of-work.ts"),import("../../../../../bootstrap/foxy-service-factories.ts"),import("../visual-budget.ts")]);
@@ -41,7 +45,7 @@ async function activeVisual(query,database,owner,{expired=false}={}){
  const jobs=createFoxyVisualRepository({assets:createFoxyPrivateAssetRepository(),privateQuotaBytes:10485760n}),service=createFoxyVisualService({uow,conversations,jobs,configuration:visualConfig});
  await service.start(request,conversation.id,{requestId:randomUUID(),revision:'0',kind:'IMAGE',prompt:'Sintético',selection:{topicIds:[],sourceIds:[]},aspectRatio:'1:1'});
  const queueDatabase=expired?{$transaction:fn=>database.$transaction(raw=>fn({$queryRawUnsafe:(sql,...args)=>raw.$queryRawUnsafe(sql.includes("clock_timestamp()+interval '90 seconds' AS until")?sql.replace("interval '90 seconds'","interval '-1 second'"):sql,...args)}))}:database;
- const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:20}}),queue=createFoxyVisualQueue({database:queueDatabase,configuration:visualConfig,budget}),lease=await queue.claim();assert.ok(lease);return lease;
+ const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:20}}),queue=createFoxyVisualQueue({database:queueDatabase,configuration:visualConfig,budget}),lease=await queue.claim();assert.ok(lease);return lease;
 }
 test('all existing AI claimers count live visual work globally and per owner', {timeout:120000},async t=>{
  await withAgendaDatabase(async({transaction})=>{for(const kind of ['foxy','extraction','activity','student','grading'])for(const scope of ['global','owner'])await t.test(`${kind}: ${scope}`,()=>transaction(async({query})=>{

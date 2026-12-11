@@ -57,29 +57,21 @@ test('new attempt selects the command practice ID without a second detail fetch'
   });
   try {
     await view.flush();
-    const layout = descendants(view.tree, (node) => node.type?.name === 'FoxyChatLayout')[0];
-    const row = descendants(layout.props.creations, (node) => node.key === 'old' &&
-      node.props.className === 'creation-shelf-row')[0];
-    descendants(row, (node) => node.type === 'button' && node.props.className === 'study-exact-creation-item')[0].props.onClick();
+    // 11g: las creaciones viven en el Historial de la barra del chat.
+    descendants(view.tree, (node) => node.type?.name === 'BarraChat')[0].props.onHistorial();
     await view.flush();
-    descendants(
-      view.tree,
-      (node) => node.type === 'button' && node.props.children === 'Ver orientación',
-    )[0].props.onClick();
+    descendants(view.tree, (node) => node.type?.name === 'StudyHistorial')[0].props.onCreacion('old', 'QUIZ');
     await view.flush();
-    // The practice opens in the workbench panel; the chat stays mounted beside it.
-    const reader = descendants(view.tree, (node) => node.type?.name === 'FoxyChatLayout')[0].props.panel;
-    assert.equal(reader.type.name, 'StudyPracticeView');
-    assert.equal(reader.props.inline, true);
+    // 11j: the practice opens straight in its window; the chat stays mounted behind it.
+    const practiceView = () => descendants(view.tree, (node) => node.type?.name === 'StudyPracticeView')[0];
+    const reader = practiceView();
+    assert.equal(reader.props.enVentana, true);
     assert.deepEqual(reader.props.sources.items.map(source => source.title), ['Apunte citado']);
     await reader.props.onNewAttempt();
     await view.flush();
     assert.deepEqual(calls, [['NEW_ATTEMPT', { practiceId: 'old' }, undefined]]);
     assert.equal(reads, 0);
-    assert.equal(
-      descendants(view.tree, (node) => node.type?.name === 'FoxyChatLayout')[0].props.panel.props.practice.id,
-      'actual-result',
-    );
+    assert.equal(practiceView().props.practice.id, 'actual-result');
   } finally {
     view.close();
     globalThis.fetch = priorFetch;

@@ -11,4 +11,4 @@ Copias de la guía de marca FoxMind (`FoxMind/brand`, v0.3 del 2026-12-03). La g
 | `favicon-16.png`, `favicon-32.png`, `favicon-48.png` | `brand/logo/` | Íconos de 48 px |
 | `apple-touch-icon-180.png` | `brand/logo/` | Acceso directo en iOS |
 
-Los tokens de color viven en `apps/web/src/application/shell/styles/brand-tokens.css`. Las fuentes de la marca no se copian: la app usa sólo Nunito, que ya está en `public/foxmind/`.
+Los tokens de color viven en `apps/web/src/application/shell/styles/brand-tokens.css`. Las pantallas anteriores al rediseño usan sólo Nunito, que ya está en `public/foxmind/`. Las pantallas del rediseño usan además Bricolage Grotesque en los títulos (decisión del usuario del 2026-12-07): la fuente y su licencia están en `public/fonts/` y la declara `apps/shared-ui/rediseno/tokens.css`, no `brand-tokens.css`.

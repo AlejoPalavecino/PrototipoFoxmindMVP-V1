@@ -1,0 +1,29 @@
+/*
+ * Asistente de carpetas de Mi estudio con el rediseño (odd/tasks/rediseno-estudio.md, parte 11e). Reusa el asistente
+ * de aulas (classrooms/styles/rediseno/asistente.css) y sólo agrega lo propio de la carpeta: el aviso de salida, las
+ * aulas para copiar el recorrido y la elección de compartir con el docente. Todo empieza por .fmr y usa --fmr-*.
+ */
+.fmr .fmr-asist-salir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fmr .fmr-asist-salir p { flex: 1 1 180px; margin: 0; }
+.fmr .fmr-asist-metodos.fmr-asist-origen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fmr .fmr-estudio-aulas img { flex: none; width: 64px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--fmr-r-sm); }
+.fmr .fmr-estudio-aulas > p { grid-column: 1 / -1; }
+.fmr .fmr-asist-resumen .fmr-asist-nota { flex-wrap: wrap; }
+.fmr .fmr-asist-resumen .fmr-asist-nota > div { flex: 1 1 180px; min-width: 0; }
+.fmr .fmr-asist-compartir > div { flex: 1; min-width: 0; }
+.fmr .fmr-asist-resumen .fmr-asist-nota b { display: block; }
+.fmr .fmr-asist-compartir { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-cielo-1); }
+.fmr .fmr-asist-compartir b { display: block; margin-bottom: 4px; }
+.fmr .fmr-asist-compartir p { margin: 0 0 6px; font-size: var(--fmr-t-sm); }
+.fmr .fmr-asist-compartir details { margin: 4px 0 8px; font-size: var(--fmr-t-sm); }
+.fmr .fmr-asist-compartir summary { cursor: pointer; font-weight: 800; color: var(--fmr-lago); }
+.fmr .fmr-asist-compartir ul { margin: 6px 0; padding-left: 18px; }
+.fmr .fmr-asist-compartir label { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; font-weight: 700; cursor: pointer; }
+.fmr .fmr-asist-compartir input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--fmr-lago); }
+@media (max-width: 860px) {
+  .fmr .fmr-asist-metodos.fmr-asist-origen { grid-template-columns: minmax(0, 1fr); }
+}
+.fmr .fmr-asist-fondo-estudio { display: grid; gap: 14px; }
+.fmr .fmr-estudio-analisis { display: inline-flex; gap: 6px; align-items: center; margin-top: 2px; color: var(--fmr-lago); font-weight: 800; }
+.fmr .fmr-estudio-analisis[data-estado="fallo"] { color: var(--fmr-error); }
+.fmr .fmr-estudio-analisis .fmr-asist-giro { width: 12px; height: 12px; }

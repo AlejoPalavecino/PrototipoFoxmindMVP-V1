@@ -1,6 +1,6 @@
-import type { RefObject } from 'react';
-import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
+import type { IconKey } from '../../../../../shared-ui/index.ts';
 
+/** Las secciones del aula por rol (AU-6), en orden. Las usan las pestañas del rediseño (`PestanasAula`) y las pruebas de destino. */
 export const classroomSections = (teacher: boolean): {key:string;label:string;icon:IconKey;group:'learning'|'management'}[] => [
   {key:'plan',label:'Plan',icon:'book',group:'learning'},
   {key:'wall',label:'Muro',icon:'chat-square',group:'learning'},
@@ -14,13 +14,3 @@ export const classroomSections = (teacher: boolean): {key:string;label:string;ic
   ] : []),
 ];
 
-export function ClassroomNavigation({teacher,selected,onSelect,tabsRef}:{
-  teacher:boolean;selected:string;onSelect:(key:string)=>void;tabsRef:RefObject<HTMLElement|null>;
-}) {
-  return <div className="classroom-section-navigation"><nav ref={tabsRef} className="class-tabs brujula-class-tabs parity-room-navigation" data-role={teacher ? 'teacher' : 'student'} aria-label="Secciones del aula">
-    {classroomSections(teacher).map(item=><button key={item.key} type="button" data-section={item.key}
-      data-group={item.group} aria-current={selected===item.key?'page':undefined} onClick={()=>onSelect(item.key)}>
-      <FoxmindIcon name={item.icon}/><span>{item.label}</span>
-    </button>)}
-  </nav></div>;
-}

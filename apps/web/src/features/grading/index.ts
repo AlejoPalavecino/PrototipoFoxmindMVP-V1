@@ -1,5 +1,5 @@
 export { PublishedGradeCorrection } from './publication/PublishedGradeCorrection.tsx';
-export { GradingAiReview } from './ai-review/GradingAiReview.tsx';
+export { CorregirConFoxy } from './ai-review/CorregirConFoxy.tsx';
 export { BrujulaRubricScoring, BrujulaPublishedRubric, liveRubricSuggestion, rubricInputs, validRubricScore } from './ui/brujula-grading-rubric.tsx';
 export { Progress } from './progress/Progress.tsx';
 export { StudentAiSummary } from './progress/StudentAiSummary.tsx';

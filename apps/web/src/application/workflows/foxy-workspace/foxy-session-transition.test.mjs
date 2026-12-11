@@ -32,7 +32,7 @@ function setup(session) {
 "../application/navigation/destinations":{authHref:()=>'/sign-in?next=%2Ffoxy-ai'},
 "../application/navigation/foxy-document-boundary":{getDocumentEntryPath:()=>'/foxy-ai',isFoxyDocument:()=>true},
 "../application/navigation/foxy-navigation-bridge":{createFoxyNavigationBridge:()=>({install(){},dispose(){},navigate(){},replace(){}})},
-"../application/navigation/account-navbar.tsx":{AccountNavbar:props=>React.createElement('nav',{'data-role':props.session.user.accountRole},'Docente')},
+"../application/navigation/armazon-rediseno.tsx":{ArmazonRediseno:props=>React.createElement('nav',{'data-role':props.user.accountRole},props.children)},
 "../features/foxy/api.ts":{createWebFoxyClient:()=>{requests.push('foxy');return {};}}});
   const view=hookView(FoxyScreen,{});
   return {view,pending,requests,reroute:()=>{currentRouter.isReady=false;view.render();currentRouter.isReady=true;},session};

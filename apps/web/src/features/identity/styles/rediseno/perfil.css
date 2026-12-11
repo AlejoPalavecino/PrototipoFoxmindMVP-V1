@@ -1,0 +1,87 @@
+/*
+ * Mi perfil con el rediseño (odd/tasks/rediseno-notificaciones-perfil.md, parte 13b). Perfil y Configuración en una sola
+ * columna de tarjetas, como design/foxmind-rediseno/js/varios.js (#/perfil) y css/flujos.css (.pf-yo). Reglas de la capa:
+ * todo empieza por .fmr, las clases llevan prefijo fmr- y sólo usa variables --fmr-*.
+ */
+.fmr .fmr-pf-pantalla { display: flex; flex-direction: column; gap: 18px; max-width: 760px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px;
+  outline-offset: -3px; }
+.fmr .fmr-pf-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-pf-cab p { margin: 6px 0 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-pf-tenue { margin: 0; color: var(--fmr-txt-2); }
+
+/* Respuestas: confirmación en verde, error en rojo. Reciben el foco al aparecer. */
+.fmr .fmr-pf-nota { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 800; }
+.fmr .fmr-pf-nota-error { background: var(--fmr-error-suave); color: var(--fmr-error); }
+.fmr .fmr-pf-nota:focus-visible { box-shadow: var(--fmr-foco); }
+.fmr .fmr-pf-borrar .fmr-pf-nota { margin-top: 4px; }
+.fmr .fmr-pf-error { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px;
+  border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 800; }
+.fmr .fmr-pf-error p { margin: 0; }
+
+/* Tarjetas. El formulario de datos no agrega caja: sus dos tarjetas quedan en la misma columna que las demás. */
+.fmr .fmr-pf-datos, .fmr .fmr-pf-datos > fieldset { display: contents; }
+.fmr .fmr-pf-datos > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-pf-tarjeta { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup);
+  box-shadow: var(--fmr-e1); }
+.fmr .fmr-pf-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-pf-tarjeta fieldset { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+
+/* Cómo te ven en las aulas. */
+.fmr .fmr-pf-yo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; }
+.fmr .fmr-pf-yo-texto { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-pf-yo-texto p { margin: 2px 0 0; color: var(--fmr-txt-2); }
+.fmr .fmr-pf-yo-texto .fmr-pf-nombre { margin: 0; color: var(--fmr-txt); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 800; }
+.fmr :is(.fmr-pf-av, .fmr-pf-av-chico) { display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; background: var(--fmr-sendero);
+  color: var(--fmr-noche); font-weight: 900; }
+.fmr .fmr-pf-av { width: 72px; height: 72px; font-size: var(--fmr-t-xl); }
+.fmr .fmr-pf-av-chico { width: 56px; height: 56px; font-size: var(--fmr-t-md); }
+.fmr :is(.fmr-pf-av, .fmr-pf-av-chico) img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Campos en dos columnas cuando hay lugar; el correo, sólo de lectura, se ve hundido. */
+.fmr .fmr-pf-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px 16px; }
+.fmr .fmr-pf-campos .fmr-entrada[readonly] { background: var(--fmr-hundido); color: var(--fmr-txt-2); }
+.fmr .fmr-pf-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.fmr .fmr-pf-pie p { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-pf-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* Elegir avatar: la vista previa arriba y el catálogo en grilla. */
+.fmr .fmr-pf-elegido { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.fmr .fmr-pf-avatares { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-pf-avatar { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border-radius: var(--fmr-r-md);
+  box-shadow: inset 0 0 0 1.5px var(--fmr-linea); font-size: var(--fmr-t-sm); font-weight: 800; text-align: center; cursor: pointer; }
+.fmr .fmr-pf-avatar input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fmr .fmr-pf-avatar:hover { background: var(--fmr-hundido); }
+.fmr .fmr-pf-avatar:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-naranja); }
+.fmr .fmr-pf-avatar:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--fmr-naranja), var(--fmr-foco); }
+
+/* Saldo de IA: el mismo detalle que el panel del menú. */
+.fmr .fmr-pf-saldo .fmr-saldo-detalle h3 { margin: 0 0 6px; font-size: var(--fmr-t-md); }
+
+/* Tu cuenta: un renglón por acción. */
+.fmr .fmr-pf-renglon { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 14px;
+  border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-pf-tarjeta h2 + .fmr-pf-renglon { padding-top: 0; border-top: 0; }
+.fmr .fmr-pf-renglon > span { display: grid; gap: 2px; flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-pf-renglon small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-pf-renglon .fmr-btn svg { width: 16px; height: 16px; }
+.fmr .fmr-pf-peligro { box-shadow: inset 0 0 0 1.5px var(--fmr-error); color: var(--fmr-error); }
+.fmr .fmr-pf-peligro:hover:not(:disabled) { background: var(--fmr-error-suave); }
+.fmr .fmr-capa-caja footer .fmr-pf-peligro { background: var(--fmr-error); box-shadow: none; color: #fff; }
+.fmr .fmr-capa-caja footer .fmr-pf-peligro:hover:not(:disabled) { background: var(--fmr-error); filter: brightness(.92); }
+.fmr .fmr-pf-borrar { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-pf-borrar p { margin: 0; }
+.fmr .fmr-pf-borrar form { margin-top: 6px; }
+
+/* Después de pedir la eliminación: una página propia, sin menú. */
+.fmr .fmr-pf-adios { display: grid; justify-items: center; gap: 16px; max-width: 520px; margin: 0 auto; padding: 64px 20px; text-align: center; }
+.fmr .fmr-pf-adios img { width: min(220px, 60vw); height: auto; }
+.fmr .fmr-pf-adios h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); }
+
+@media (max-width: 640px) {
+  .fmr .fmr-pf-pantalla { padding-top: 20px; }
+  .fmr .fmr-pf-tarjeta { padding: 18px 16px; }
+  .fmr .fmr-pf-yo { gap: 14px; }
+  .fmr .fmr-pf-yo .fmr-btn { width: 100%; }
+  .fmr .fmr-pf-acciones, .fmr .fmr-pf-acciones .fmr-btn { width: 100%; }
+  .fmr .fmr-pf-renglon .fmr-btn { width: 100%; }
+}

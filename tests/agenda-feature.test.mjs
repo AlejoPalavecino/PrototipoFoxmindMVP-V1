@@ -5,7 +5,7 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 
 test('agenda public entry exposes canonical capabilities and routes through an injected caller', async () => {
   const feature = loadTsModule('apps/web/src/features/agenda/index.ts');
-  for (const name of ['Agenda', 'AgendaClientError', 'EventForm', 'eventDraft', 'validateDraft', 'zoneChoices']) assert.equal(typeof feature[name], 'function');
+  for (const name of ['AgendaRediseno', 'AgendaClientError', 'DetalleEvento', 'EditorEvento', 'eventDraft', 'validateDraft', 'zoneChoices']) assert.equal(typeof feature[name], 'function');
   const calls = [];
   const api = feature.createAgendaClient(async (...args) => { calls.push(args); return { items: [] }; });
   const signal = new AbortController().signal;

@@ -1,0 +1,136 @@
+/*
+ * El aula con el rediseño (odd/tasks/rediseno-aulas.md, parte 5c.1): volver, cabecera y pestañas. Desde el corte 7 (7e) ya
+ * no queda contenido con el tema anterior. Reglas de la capa: todo empieza por .fmr, las clases llevan
+ * prefijo fmr- y sólo usa variables --fmr-*.
+ */
+.fmr .fmr-aula-principal { display: flex; flex-direction: column; gap: 18px; max-width: 1240px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-aula-volver { align-self: flex-start; }
+.fmr .fmr-aula-aviso { margin: 0; padding: 13px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-aula-aviso[data-tipo="error"] { background: var(--fmr-aviso-suave); }
+.fmr .fmr-aula-aviso .fmr-btn { margin-left: 8px; }
+
+/* Cabecera: el color de la portada y su degradado llegan en línea (cabecera-aula.ts); la textura del aula va encima. */
+.fmr .fmr-aula-cab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 204px; gap: 28px; align-items: center;
+  padding: 24px 28px; border-radius: 24px; background: var(--fmr-lago); color: #fff; }
+/* La textura se recorta sola: la cabecera no oculta lo que desborda, así el menú del estudiante (AU-6) se ve entero. */
+.fmr .fmr-aula-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; clip-path: inset(0 round 24px); }
+.fmr .fmr-aula-cab > :not(.fmr-aula-fx) { position: relative; }
+.fmr .fmr-aula-cab-txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fmr .fmr-aula-mat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-aula-archivada { padding: 2px 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-txt); font-size: var(--fmr-t-xs); }
+.fmr .fmr-aula-cab h1 { color: inherit; font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-aula-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 168px)); gap: 10px; margin-top: 10px; }
+.fmr .fmr-aula-datos li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt-3);
+  font-size: var(--fmr-t-xs); font-weight: 800; line-height: 1.25; }
+.fmr .fmr-aula-datos b { overflow-wrap: anywhere; hyphens: auto; color: var(--fmr-txt); font-size: var(--fmr-t-lg); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.fmr .fmr-aula-lado { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-aula-foto { display: block; width: 100%; height: auto; border: 4px solid #fff; border-radius: 12px; background: #fff; box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .55); }
+.fmr .fmr-aula-lado .fmr-btn { width: 100%; box-shadow: none; }
+/* Estudiante: «Mi progreso» y el menú con «Salir del aula» (AU-6), en una fila. */
+.fmr .fmr-aula-acciones { display: flex; gap: 8px; align-items: center; }
+.fmr .fmr-aula-acciones > .fmr-btn { flex: 1; min-width: 0; }
+.fmr .fmr-aula-acciones .fmr-icono { color: var(--fmr-txt); background: var(--fmr-sup); }
+
+/* Pestañas: subrayado naranja en la actual; en celular, una grilla de tres. */
+.fmr .fmr-aula-pestanas { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1.5px solid var(--fmr-linea); scrollbar-width: none; }
+.fmr .fmr-aula-pestanas button { position: relative; display: flex; gap: 8px; align-items: center; padding: 10px 14px 12px; border: 0; background: none; color: var(--fmr-txt-3);
+  border-radius: var(--fmr-r-sm); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; white-space: nowrap; cursor: pointer; }
+.fmr .fmr-aula-pestanas button:hover, .fmr .fmr-aula-pestanas [aria-current="page"] { color: var(--fmr-txt); }
+.fmr .fmr-aula-pestanas [aria-current="page"]::after { content: ''; position: absolute; right: 10px; bottom: -1.5px; left: 10px; height: 3px; border-radius: 3px 3px 0 0; background: var(--fmr-naranja); }
+.fmr .fmr-aula-pestanas button:focus-visible { box-shadow: var(--fmr-foco); }
+.fmr .fmr-aula-pestanas svg { width: 18px; height: 18px; }
+
+@media (max-width: 700px) {
+  .fmr .fmr-aula-cab { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px; }
+  .fmr .fmr-aula-cab h1 { font-size: var(--fmr-t-2xl); }
+  .fmr .fmr-aula-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .fmr .fmr-aula-datos li { padding: 8px 10px; }
+  .fmr .fmr-aula-lado { flex-direction: row; align-items: center; }
+  .fmr .fmr-aula-foto { flex: none; width: 96px; border-width: 3px; }
+  .fmr .fmr-aula-lado .fmr-btn { flex: 1; width: auto; min-width: 0; }
+  .fmr .fmr-aula-pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; border-bottom: 0; }
+  /* Ícono arriba y nombre abajo: «Compañeros» con su ícono no entra en un tercio de 320 px. */
+  .fmr .fmr-aula-pestanas button { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 9px 4px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); font-size: var(--fmr-t-xs); }
+  .fmr .fmr-aula-pestanas span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+  .fmr .fmr-aula-pestanas [aria-current="page"] { border-color: var(--fmr-naranja); }
+  .fmr .fmr-aula-pestanas [aria-current="page"]::after { display: none; }
+}
+
+/*
+ * Modo foco de actividades: al responder, corregir o editar una actividad, la actividad ocupa la pantalla, como en el aula
+ * anterior. Se ocultan el menú, «Volver a Mis aulas», la cabecera y las pestañas; los avisos
+ * del aula quedan. La actividad trae su propia salida.
+ */
+.fmr .fmr-app.fmr-app:has([data-activity-focus]) { grid-template-columns: minmax(0, 1fr); }
+.fmr .fmr-app:has([data-activity-focus]) > .fmr-nav,
+.fmr .fmr-app:has([data-activity-focus]) > .fmr-tapa,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-volver,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-cab,
+.fmr .fmr-app:has([data-activity-focus]) .fmr-aula-pestanas { display: none; }
+
+/* Estudiantes (parte 5f.3): plantel y progreso en una tabla; cada fila abre la ficha. */
+.fmr .fmr-est { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-est-herr { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.fmr .fmr-est-sub { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-est-tarjeta { padding: 8px 10px; overflow-x: auto; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-est-tabla { width: 100%; border-collapse: collapse; }
+.fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 10px 12px; text-align: left; vertical-align: middle; }
+.fmr .fmr-est-tabla thead th { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-est-tabla tbody tr + tr { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-est-tabla tbody th { font-weight: 400; }
+.fmr .fmr-est-tabla .fmr-est-der { text-align: right; }
+.fmr .fmr-est-persona { display: inline-flex; gap: 10px; align-items: center; }
+.fmr .fmr-est-av { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--fmr-info-suave);
+  color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-est-entregas { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }
+.fmr .fmr-est-entregas meter { width: 72px; }
+.fmr .fmr-est-tenue { color: var(--fmr-txt-3); }
+@media (max-width: 720px) {
+  .fmr .fmr-est-tabla thead { display: none; }
+  .fmr .fmr-est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; }
+  .fmr .fmr-est-tabla th, .fmr .fmr-est-tabla td { padding: 0 8px; }
+}
+
+/* Compañeros del estudiante e Historial del docente (parte 5j). */
+.fmr .fmr-grupo { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-grupo-sub { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-grupo-lista { display: flex; flex-direction: column; margin: 0; padding: 4px 10px; list-style: none;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-grupo-fila { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 10px 2px; }
+.fmr .fmr-grupo-fila + .fmr-grupo-fila { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-grupo-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--fmr-info-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-grupo-persona { display: flex; flex: 1 1 200px; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-grupo-persona strong { overflow-wrap: anywhere; }
+.fmr .fmr-grupo-vos { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--fmr-info-suave);
+  font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-grupo-periodo { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+
+/* Ajustes (parte 5g): datos, corrección asistida, portada, código e invitaciones, y estado del aula. */
+.fmr .fmr-ajustes { display: flex; flex-direction: column; gap: 16px; max-width: 920px; }
+.fmr .fmr-ajustes h2, .fmr .fmr-ajustes h3, .fmr .fmr-ajustes p { margin: 0; }
+.fmr .fmr-ajustes h2 { font-size: var(--fmr-t-lg); }
+.fmr .fmr-ajustes-tarjeta { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-ajustes-tarjeta fieldset { display: flex; flex-direction: column; gap: 18px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ajustes-tenue { color: var(--fmr-txt-2); }
+.fmr .fmr-ajustes-fila { flex-direction: row; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+.fmr .fmr-ajustes-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 14px; }
+.fmr .fmr-ajustes-anio p { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ajustes-anio span, .fmr .fmr-ajustes-anio small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ajustes-portadas { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-ajustes-portadas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.fmr .fmr-ajustes-portadas label { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); font-weight: 700; cursor: pointer; }
+.fmr .fmr-ajustes-portadas label:has(input:checked) { border-color: var(--fmr-brasa-borde); box-shadow: 0 0 0 3px var(--fmr-foco-color); }
+.fmr .fmr-ajustes-portadas input { position: absolute; opacity: 0; pointer-events: none; }
+.fmr .fmr-ajustes-portadas label:has(input:focus-visible) { outline: 3px solid var(--fmr-foco-color); }
+.fmr .fmr-ajustes-guardar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-ajustes-guardar p { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-acceso { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-acceso-codigo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fmr .fmr-acceso-codigo code { padding: 8px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-size: var(--fmr-t-lg); font-weight: 800; letter-spacing: .08em; }
+.fmr .fmr-acceso-invitaciones { display: flex; flex-direction: column; gap: 8px; }
+.fmr .fmr-acceso-invitaciones ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-acceso-invitaciones li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-acceso-invitaciones li > span { display: flex; flex-direction: column; gap: 2px; font-weight: 700; overflow-wrap: anywhere; }
+.fmr .fmr-acceso-invitaciones small { color: var(--fmr-txt-2); font-weight: 600; }
+.fmr .fmr-acceso-acciones { display: flex; gap: 8px; }

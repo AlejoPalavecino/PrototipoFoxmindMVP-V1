@@ -1,7 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Home} from '../../apps/web/src/features/home/dashboard/Home';
-import {AppNavbar} from '../../apps/shared-ui/AppNavbar';
 import '../../apps/shared-ui/design-tokens.css';
 import '../../apps/web/styles/globals.css';
 import '../../apps/web/src/application/shell/styles/academic.css';
@@ -45,7 +44,6 @@ const client={
 };
 function action(target:any){(window as any).homePreview.targets.push(target);document.querySelector('#preview-target')!.textContent=JSON.stringify(target);}
 createRoot(document.getElementById('root')!).render(<React.StrictMode><div className="fm3d-theme">
-  <AppNavbar homeNavigation logoHref="/inicio" currentPath="/inicio" displayName="Lucía Demo" links={[{href:'/inicio',label:'Inicio',current:true},{href:'/mis-aulas',label:'Mis aulas'},{href:'/agenda',label:'Agenda'},student?{href:'/carpetas-de-estudio',label:'Carpetas de estudio'}:{href:'/foxy',label:'Foxy AI'}]}/>
   <main className="fm3-classrooms p5-app entry-wizard-reference"><div id="classroom-main" style={{padding:'28px'}}><Home accountRole={student?'student':'teacher'} displayName="Lucía Demo" subjectId={data.subjectId} homeClient={client} onCreate={()=>action({kind:'create-classroom'})} onJoin={()=>{}} onClassrooms={()=>action({kind:'classrooms'})} onAgenda={()=>action({kind:'agenda'})} onAction={action}/></div></main>
   <output id="preview-target" hidden/>
 </div></React.StrictMode>);

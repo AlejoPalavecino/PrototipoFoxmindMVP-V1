@@ -391,3 +391,18 @@ test('historical generated paragraphs are readable and a student revision keeps 
   stored.revision=2;
   assert.equal((await f.service.get({},f.row.id)).creations[0]!.markdown, stored.markdown);
 });
+
+test('11f: new turns and creations carry createdAt, and earlier ones without it are still read', async () => {
+  const f = fixture(), earlier = { id: randomUUID(), role: 'user', text: 'Consulta anterior', sourceRefs: [{ id: f.sourceId, version: f.sourceId }] };
+  f.row.state.conversations[0]!.turns = [structuredClone(earlier)];
+  const before = Date.now();
+  await f.service.command({}, f.row.id, f.input());
+  await f.service.command({}, f.row.id, f.input({ kind: 'IMAGE', message: 'Ilustrá la célula.', topicIds: [] }));
+  const detail = await f.makeService().get({}, f.row.id), all = turns(detail) as (Turn & { createdAt?: string })[];
+  assert.equal(Object.hasOwn(all[0]!, 'createdAt'), false, 'lo anterior sin fecha se lee igual');
+  for (const item of [...all.slice(1), ...(detail.creations as { createdAt?: string }[])]) {
+    assert.match(item.createdAt ?? '', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/u);
+    assert.ok(Date.parse(item.createdAt!) >= before - 1000);
+  }
+  assert.equal(all.length, 5); assert.equal(detail.creations.length, 2);
+});

@@ -132,7 +132,10 @@ test('authentication continuation accepts only the classroom destination and one
   assert.equal(classroomDestination(destination), destination);
   assert.equal(classroomDestination('/mis-aulas'), '/mis-aulas');
   assert.equal(classroomAuthHref('sign-in', destination), `/sign-in?next=${encodeURIComponent(destination)}`);
-  for (const value of [undefined, ['multiple'], '//evil.test', 'https://evil.test', '/mis-aulas#token=hidden', '/mis-aulas?invitacion=bad', `/mis-aulas?invitacion=${id}&invitacion=${id}`, '/profile', '/mis-aulas?next=https://evil.test']) assert.equal(classroomDestination(value), null);
+  for (const value of [undefined, ['multiple'], '//evil.test', 'https://evil.test', '/mis-aulas#token=hidden', '/mis-aulas?invitacion=bad', `/mis-aulas?invitacion=${id}&invitacion=${id}`, '/files', '/mis-aulas?next=https://evil.test']) assert.equal(classroomDestination(value), null);
+  // Desde la 13b Mi perfil reúne Configuración: `/profile` es un destino y `/settings` lleva ahí.
+  assert.equal(classroomDestination('/profile'), '/profile');
+  assert.equal(classroomDestination('/settings'), '/profile');
 });
 
 test('expired-session responses and denied CSRF re-enter the appropriate account gate', async () => {

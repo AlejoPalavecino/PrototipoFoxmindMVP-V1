@@ -97,8 +97,9 @@ test('F3: la revisión muestra el tipo y los criterios; la vista estudiante usa 
   assert.match(review, /Desarrollo con criterios/);
   assert.match(review, /Criterios de corrección.*Nombra la separación de cromátidas hermanas/s);
   assert.match(review, /Los estudiantes no los ven/);
-  const { FoxyToolDialog } = loadTsModule('apps/web/src/features/foxy/tools/foxy-tool-dialog.tsx');
-  const dialog = renderToStaticMarkup(createElement(FoxyToolDialog, { title: 'Crear una actividad', contextName: 'Física', materialCount: 0, topics: [],
-    initialQuiz: true, onPrepare: async () => true, onClose() {} }));
-  for (const label of ['Opción única', 'Selección múltiple', 'Verdadero o falso', 'Desarrollo con criterios', 'Mixto']) assert.match(dialog, new RegExp(label));
+  // Corte 9, 9c.2: la ventana «Crear un quiz» ofrece los cinco formatos.
+  const { foxyVentanas } = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
+  const formato = foxyVentanas.QUIZ.etapas[0].campos.find(campo => campo.k === 'formato');
+  const dialog = formato.opciones.map(opcion => `${opcion.label} ${opcion.desc ?? ''}`).join(' · ');
+  for (const label of ['Opción única', 'Selección múltiple', 'Verdadero o falso', 'Desarrollo Con criterios', 'Mixto']) assert.match(dialog, new RegExp(label));
 });

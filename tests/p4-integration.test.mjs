@@ -2,7 +2,6 @@ import { readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { mkdir, readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
@@ -55,15 +54,14 @@ test('P4 integrated browser, persisted P3 sessions and actual private services',
         '202610250002_activity_ai',
       ]);
       });
-      await t.test('actual file picker uploads more than16KiB through Next and real scan', async () => {
-        await page.goto(`${origin}/files?kind=draft&id=${draft}&purpose=plan`);
-        await page.locator('input[type=file]').setInputFiles({ name: 'plan.pdf', mimeType: 'application/pdf', buffer: bytes });
-        // The client may show selection, but no successful upload exists before explicit submission.
-        assert.equal((await db.query('SELECT count(*)::int AS n FROM files')).rows[0].n, 0);
-        const created = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/files');
-        await page.getByRole('button', { name: 'Subir archivo', exact: true }).click();
-        const response = await created; assert.equal(response.status(), 201); ready = (await response.json()).id;
-        await page.getByText('Archivo listo', { exact: true }).first().waitFor({ timeout: 30000 });
+      // La página /files se retiró en el corte 5 (AU-15): la subida se hace como la hacen las pantallas, por Next y con el escaneo real.
+      await t.test('upload of more than 16 KiB through Next and real scan, preview and download', async () => {
+        const created = await begin();
+        assert.equal(created.status, 201); ready = created.body.id;
+        assert.equal((await db.query('SELECT count(*)::int AS n FROM file_custodies WHERE file_id=$1 AND phase=$2', [ready, 'ready'])).rows[0].n, 0,
+          'no file is ready before its bytes arrive');
+        const sent = await put(ready);
+        assert.equal(sent.status, 200); assert.equal(sent.body.ready, true);
         const row = (await db.query(`SELECT f.validation_status::text,f.scan_status::text,c.phase,c.digest,c.validated_digest,c.scanned_digest
           FROM files f JOIN file_custodies c ON c.file_id=f.id WHERE f.id=$1`, [ready])).rows[0];
         assert.deepEqual(row, { validation_status: 'APPROVED', scan_status: 'CLEAN', phase: 'ready', digest: digest(bytes), validated_digest: digest(bytes), scanned_digest: digest(bytes) });
@@ -72,20 +70,7 @@ test('P4 integrated browser, persisted P3 sessions and actual private services',
         assert.match(preview.headers['content-disposition'], /^inline/);
         const download = await api(page, 'GET', `/files/${ready}/content`); assert.equal(download.digest, digest(bytes));
         assert.match(download.headers['content-disposition'], /^attachment/);
-        await mkdir('.test-artifacts/p4-integration', { recursive: true });
-        const previewResponse = page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/files/${ready}/content` && new URL(response.url()).searchParams.get('mode') === 'preview');
-        await page.getByRole('button', { name: 'Previsualizar archivo', exact: true }).click();
-        assert.equal((await previewResponse).status(), 200);
-        await page.getByTitle('Vista previa del archivo', { exact: true }).waitFor();
-        const browserDownload = page.waitForEvent('download');
-        await page.getByRole('link', { name: 'Descargar archivo', exact: true }).click();
-        await (await browserDownload).saveAs('.test-artifacts/p4-integration/plan.pdf');
-        assert.equal(digest(await readFile('.test-artifacts/p4-integration/plan.pdf')), digest(bytes));
-        await page.screenshot({ path: '.test-artifacts/p4-integration/files-1280.png', fullPage: true });
-        await page.setViewportSize({ width: 375, height: 900 });
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        await page.screenshot({ path: '.test-artifacts/p4-integration/files-375.png', fullPage: true });
-        await page.setViewportSize({ width: 1280, height: 900 });
+        assert.equal((await page.request.get(`${origin}/files`)).status(), 404, 'the retired /files page no longer exists');
       });
       await t.test('same bytes complete idempotently, replacement and private peer access fail without mutations', async () => {
         const usage = await api(page, 'GET', `/files/usage?kind=draft&id=${draft}`);

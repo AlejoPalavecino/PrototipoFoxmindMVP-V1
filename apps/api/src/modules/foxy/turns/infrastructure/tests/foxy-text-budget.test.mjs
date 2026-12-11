@@ -5,7 +5,7 @@ import { withAgendaDatabase } from "../../../../../../../../tests/agenda-databas
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
 const hash = 'a'.repeat(64), metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
-const config = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyActorRequests: 5, dailyGlobalRequests: 20,
+const config = { maxConcurrency: 1, deadlineMs: 30000, maxJobAgeMs: 300000, dailyGlobalRequests: 20,
   maxOutputTokens: 100, inputUsdPerMillion: 2, outputUsdPerMillion: 3, dailyBudgetUsd: 1 };
 async function start(api, query, owner, purpose = 'CHAT') {
   const tx = { query }, conversations = api.createFoxyConversationRepository(), turns = api.createFoxyTurnRepository();
@@ -59,16 +59,19 @@ test('Foxy text reservations share ledger and survive fenced transactional settl
       assert.equal(await budget.reserve(tx, lease, 100), 'NOT_CURRENT');
     });
 
-    for (const scope of ['global', 'owner']) await check(`${scope} shared quota denies reservation`, async ({ f, query, lease, tx }) => {
-      const quotaScope = scope === 'global' ? 'global' : f.teacherActor, cap = scope === 'global' ? config.dailyGlobalRequests : config.dailyActorRequests;
-      await query(`INSERT INTO ai_usage_daily(day,scope,capability,request_count) VALUES((now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date,$1,'study-plan-v1',$2)
-        ON CONFLICT(day,scope,capability) DO UPDATE SET request_count=$2`, quotaScope, cap);
+    await check('global shared quota denies reservation', async ({ query, lease, tx }) => {
+      await query(`INSERT INTO ai_usage_daily(day,scope,capability,request_count) VALUES((now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date,'global','study-plan-v1',$1)
+        ON CONFLICT(day,scope,capability) DO UPDATE SET request_count=$1`, config.dailyGlobalRequests);
       const budget = api.createFoxyTextBudget({ configuration: config });
-      await assert.rejects(budget.reserve(tx, lease, 100), {
-        code: scope === 'global' ? 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' : 'AI_BUDGET_EXCEEDED',
-      });
+      await assert.rejects(budget.reserve(tx, lease, 100), { code: 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' });
       const [turn] = await query('SELECT dispatch_count,reserved_microusd::text AS reserved FROM foxy_turns WHERE id=$1::uuid', lease.turnId);
       assert.equal(turn.dispatch_count, 0); assert.equal(turn.reserved, '0');
+    });
+
+    await check('AR-7 a high personal request count no longer denies reservation', async ({ f, query, lease, tx }) => {
+      await query(`INSERT INTO ai_usage_daily(day,scope,capability,request_count) VALUES((now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date,$1,'study-plan-v1',1000)
+        ON CONFLICT(day,scope,capability) DO UPDATE SET request_count=1000`, f.teacherActor);
+      assert.equal(await api.createFoxyTextBudget({ configuration: config }).reserve(tx, lease, 100), 'RESERVED');
     });
 
     await check('incomplete usage consumes full reservation, settlement is idempotent', async ({ f, query, lease, tx }) => {

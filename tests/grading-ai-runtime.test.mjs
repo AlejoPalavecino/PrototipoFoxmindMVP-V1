@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { withP5Database } from '../scripts/p5-database.mjs';
-import { enqueueSubmittedAttemptGradingAi } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts';
+import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const result = { schemaVersion: 'grading-proposal-v1', overallGrade: null, overallFeedback: 'Devolución sintética',
   questions: [{ ref: 'Q1', points: '1.00', feedback: 'Bien' }], warnings: [] };
@@ -32,7 +32,7 @@ async function fixture(pool, database) {
   // Simulates the submission boundary, not the HTTP endpoint or its authentication.
   await database.$transaction(async raw => {
     await raw.$queryRawUnsafe("UPDATE attempts SET status='SUBMITTED',submitted_at=now(),submitted_late=false WHERE id=$1 RETURNING id", attempt);
-    assert.equal(await enqueueSubmittedAttemptGradingAi({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) },
+    assert.equal(await requestGradingAiJob(raw,
       { classroomId: room, activityId: activity, attemptId: attempt }), true);
   });
   return { teacher, student, room, activity, enrollment, obligation, attempt, question };
