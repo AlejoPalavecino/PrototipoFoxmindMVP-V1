@@ -1,13 +1,23 @@
 // Menú del rediseño (corte 3): barra lateral por encima de 1000 px; por debajo, «Abrir menú» abre un diálogo.
 // Convive con el menú anterior hasta que todas las pantallas migren.
 const shells = 'aside.fmr-nav, header.fmr-tapa, header.fm3d-shell';
+// El armazón elige barra lateral o cabecera con matchMedia('(min-width: 1001px)') y cambia recién en el re-render
+// siguiente. Justo después de setViewportSize el DOM puede mostrar todavía el armazón del ancho anterior: se espera
+// el que corresponde al ancho actual antes de mirar nada, para no caer al menú anterior por una carrera.
+async function settledRedesignShell(page) {
+  if (await page.locator('aside.fmr-nav, header.fmr-tapa').count() === 0) return false;
+  const width = page.viewportSize()?.width ?? 1280;
+  await page.locator(width > 1000 ? 'aside.fmr-nav' : 'header.fmr-tapa').waitFor();
+  return true;
+}
 async function redesignNavigation(page) {
+  if (!await settledRedesignShell(page)) return null;
   const side = page.locator('aside.fmr-nav nav.fmr-nav-principal');
   if (await side.isVisible()) return side;
   const dialog = page.locator('dialog.fmr-nav-movil');
   if (!await dialog.isVisible()) {
     const open = page.locator('header.fmr-tapa').getByRole('button', { name: 'Abrir menú', exact: true });
-    if (!await open.isVisible()) return null;
+    await open.waitFor();
     // Si el armazón se vuelve a montar justo al tocar (al volver de una actividad), el menú abierto se pierde:
     // se vuelve a tocar, hasta tres veces, antes de dar el menú por roto.
     for (let intento = 1; ; intento += 1) {
