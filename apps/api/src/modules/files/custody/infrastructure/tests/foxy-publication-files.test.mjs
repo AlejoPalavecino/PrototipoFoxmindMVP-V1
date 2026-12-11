@@ -88,7 +88,7 @@ test('migrations preserve a receivable v1 PDF and the worker delivers new FoxMin
         } else {
           assert.equal(document.getTitle(),'Recurso');
           assert.equal(document.getAuthor(),'FoxMind');
-          assert.equal(document.catalog.has(PDFName.of('StructTreeRoot')),false,'la hoja FoxMind no lleva el árbol de etiquetas del PDF v2');
+          assert.equal(document.catalog.has(PDFName.of('StructTreeRoot')),true,'la hoja FoxMind conserva el árbol de etiquetas del PDF v2');
           const [room]=await x.query('SELECT revision FROM classrooms WHERE id=$1',x.f.rooms.teach.id);
           const store=new FileStore(x.database,fileAccess,1000000n);
           const confirmations=createFoxyPublicationConfirmationRepository({library:{publish:createFoxyFileOperations({store}).publishMaterial}});

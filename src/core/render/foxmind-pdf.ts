@@ -1,5 +1,5 @@
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import { PDFDocument, PDFName, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import {
   foxMindBlockLabels, foxMindInlineRuns, foxMindReadingMinutes,
   type FoxMindBlock, type FoxMindDocumentMeta, type FoxMindNote,
@@ -10,6 +10,7 @@ import {
 } from './foxmind-pdf-sheet.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../domain/documents/spanish-hyphenation.ts';
+import { createTagger, type TagElement, type TagTarget } from './foxmind-pdf-tags.ts';
 import { sheetSubjectInk } from '../domain/documents/sheet-ink.ts';
 
 /**
@@ -29,7 +30,7 @@ export type FoxMindPdfAssets = {
  * `metadataDate` fija las fechas del archivo: el servidor lo usa para que la misma revisión dé siempre los mismos bytes.
  * `strictGlyphs` rechaza un carácter sin glifo ni sustituto en lugar de dibujar «?».
  */
-export type FoxMindPdfOptions = { metadataDate?: Date; strictGlyphs?: boolean };
+export type FoxMindPdfOptions = { metadataDate?: Date; strictGlyphs?: boolean; /** PDF etiquetado: estructura, orden de lectura y artefactos (foxy-pdf-v3). */ tagged?: boolean };
 
 export type { FoxMindSheetBlock, FoxMindSheetDocument, FoxMindSheetSection, FoxMindSheetTable } from './foxmind-pdf-sheet.ts';
 /** Lo que se escribió en cada hoja, para las pruebas: no cambia el PDF. */
@@ -58,6 +59,16 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   for (const block of document.sections.flatMap(section => section.blocks)) if (block.type === 'figure') figures.set(block.png, await pdf.embedPng(block.png));
   const reading = () => foxMindReadingMinutes({ ...document, sections: document.sections.map(section => ({ ...section,
     blocks: section.blocks.map(block => isSheetExtra(block) ? { type: 'paragraph' as const, text: blockText(block) } : block) })) });
+  // ---- Etiquetas (sólo con `tagged`): cada párrafo o rótulo es un elemento de estructura; la franja, el pie y las marcas son artefactos.
+  const tagger = options.tagged ? createTagger(pdf) : undefined;
+  let forced: TagTarget | undefined, roleName = 'P', open: TagElement | undefined, inLines = 0;
+  const target = (): TagTarget => forced ?? (open ??= tagger!.element(roleName));
+  const withTag = (next: TagTarget | undefined, run: () => void) => { const saved = forced; forced = next; try { run(); } finally { forced = saved; } };
+  const withRole = (role: string, run: () => void) => {
+    const saved = roleName, savedOpen = open;
+    roleName = role; open = undefined;
+    try { run(); } finally { roleName = saved; open = savedOpen; }
+  };
   const subject = sheetSubjectInk(meta.subjectColor, foxMindPalette.pine);
 
   /** Reemplaza caracteres sin glifo en la tipografía elegida. */
@@ -143,6 +154,9 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   function newPage(first: boolean) {
     page = pdf.addPage([pageWidth, pageHeight]);
     pages.push(page);
+    tagger?.addPage(page, pages.length - 1);
+    const savedTag = forced;
+    forced = tagger ? 'Artifact' : undefined;
     marginBottom = 0;
     if (watermark) {
       const w = 270, h = w * watermark.height / watermark.width;
@@ -167,6 +181,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
       const title = fit(document.title, titleStyle, room);
       text(title, pageWidth - right - width(title, titleStyle), 40, titleStyle);
     }
+    forced = savedTag;
     y = first ? bandHeight + 22 : top;
   }
   /** Recorta con puntos suspensivos lo que no entra en `room`. */
@@ -181,12 +196,17 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     const content = clean(value, style.font);
     if (!content) return;
     trace?.push({ page: pages.indexOf(page) + 1, text: content, x, y: baseline, color: style.color });
-    if (!characterSpacing) { page.drawText(content, { x, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) }); return; }
-    let at = x;
-    for (const char of content) {
-      page.drawText(char, { x: at, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) });
-      at += fonts[style.font].widthOfTextAtSize(char, style.size) + characterSpacing;
-    }
+    const paint = () => {
+      if (!characterSpacing) { page.drawText(content, { x, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) }); return; }
+      let at = x;
+      for (const char of content) {
+        page.drawText(char, { x: at, y: pageHeight - baseline, size: style.size, font: fonts[style.font], color: color(style.color) });
+        at += fonts[style.font].widthOfTextAtSize(char, style.size) + characterSpacing;
+      }
+    };
+    if (!tagger) { paint(); return; }
+    tagger.mark(page, target(), paint);
+    if (!inLines) open = undefined;
   }
   function ensure(height: number) {
     if (y + height <= pageHeight - bottom) return;
@@ -194,6 +214,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   }
   /** Dibuja líneas ya compuestas en x, con fondo opcional por tramo de página. */
   function drawLines(laid: { lines: Line[]; justified: boolean[] }, x: number, maxWidth: number, opts: { justify?: boolean; onPageBreak?: () => void } = {}) {
+    inLines++;
     laid.lines.forEach((line, index) => {
       if (y + line.height > pageHeight - bottom) {
         newPage(false);
@@ -212,6 +233,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
       void words;
       y += line.height;
     });
+    if (!--inLines) open = undefined;
   }
 
   const body: Style = { font: 'read', size: 10.5, color: foxMindPalette.ink };
@@ -234,7 +256,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     y += 30;
   }
   const titleLaid = layout(uniform(document.title, ink('sansHeavy', 24)), contentWidth * 0.86, { leading: 1.18, hyphenate: false });
-  drawLines(titleLaid, left, contentWidth);
+  withRole('Title', () => drawLines(titleLaid, left, contentWidth));
   y += 8;
   page!.drawRectangle({ x: left, y: pageHeight - y - 4, width: 40, height: 4, color: color(foxMindPalette.orange) });
   y += 18;
@@ -322,9 +344,9 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
       const headingLaid = layout(uniform(section.heading, ink('sansHeavy', 15)), contentWidth - 30 - asideWidth, { leading: 1.25, hyphenate: false });
       y += 20;
       ensure(headingLaid.lines.length * 19 + 60);
-      text(String(index + 1), left, y + 15, { font: 'sansHeavy', size: 17, color: foxMindPalette.orange });
+      withTag(tagger && 'Artifact', () => text(String(index + 1), left, y + 15, { font: 'sansHeavy', size: 17, color: foxMindPalette.orange }));
       if (section.aside) text(section.aside, pageWidth - right - asideWidth + 16, y + 14, asideStyle);
-      drawLines(headingLaid, left + 26, contentWidth - 26 - asideWidth);
+      withRole('H1', () => drawLines(headingLaid, left + 26, contentWidth - 26 - asideWidth));
       y += 8;
     }
     // Cada nota va junto al primer bloque que usa su término; si ninguno lo usa, junto al primero.
@@ -350,13 +372,15 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
         });
       } else if (block.type === 'list') {
         y += 4;
+        const listTag = tagger?.element('L');
         block.items.forEach((item, at) => {
+          const itemTag = listTag && tagger!.element('LI', listTag);
           const laid = layout(tokens(item, body, term, italic), columnWidth - 22, { leading: 1.55 });
           ensure(laid.lines[0]!.height);
           if (!at) placeNotes(notes);
           const marker = block.ordered ? `${at + 1}.` : '•';
-          text(marker, left + 4, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 10, color: foxMindPalette.orange });
-          drawLines(laid, left + 22, columnWidth - 22);
+          withTag(itemTag && tagger!.element('Lbl', itemTag), () => text(marker, left + 4, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 10, color: foxMindPalette.orange }));
+          withTag(itemTag && tagger!.element('LBody', itemTag), () => drawLines(laid, left + 22, columnWidth - 22));
           y += 2;
         });
         y += 4;
@@ -428,7 +452,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     ensure(80);
     page!.drawRectangle({ x: left, y: pageHeight - y - 1.5, width: contentWidth, height: 1.5, color: color(foxMindPalette.ink) });
     y += 12;
-    text('Para comprobar', left, y + 14, { font: 'sansHeavy', size: 15, color: foxMindPalette.ink });
+    withRole('H1', () => text('Para comprobar', left, y + 14, { font: 'sansHeavy', size: 15, color: foxMindPalette.ink }));
     y += 26;
     document.checks.forEach((check, index) => {
       const laid = layout(tokens(check.question, body, term, italic), contentWidth - 24, { leading: 1.55 });
@@ -446,7 +470,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     ensure(40);
     page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
     y += 10;
-    text('FUENTES', left, y + 8, { font: 'sansHeavy', size: 8, color: foxMindPalette.ink }, 0.8);
+    withRole('H1', () => text('FUENTES', left, y + 8, { font: 'sansHeavy', size: 8, color: foxMindPalette.ink }, 0.8));
     y += 16;
     document.sources.forEach((source, index) => {
       const sourceStyle: Style = { font: 'read', size: 9, color: foxMindPalette.muted };
@@ -461,6 +485,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   // ---- Pie de la maqueta: marca, título, FoxMind y «Hoja n de N».
   pages.forEach((sheet, index) => {
     page = sheet;
+    forced = tagger ? 'Artifact' : undefined;
     const baseline = pageHeight - bottom + 41;
     sheet.drawLine({ start: { x: left, y: bottom - 22 }, end: { x: pageWidth - right, y: bottom - 22 }, thickness: 0.6, color: color(foxMindPalette.line) });
     let x = left;
@@ -475,5 +500,8 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     text('FoxMind', brandX, baseline, brandStyle);
     text(counter, counterX, baseline, counterStyle);
   });
+  forced = undefined;
+  tagger?.finish(pdf.getPageCount());
+  if (tagger) for (const sheet of pages) sheet.node.delete(PDFName.of('Annots')); // sin enlaces ni acciones, como el PDF v2
   return pdf.save();
 }

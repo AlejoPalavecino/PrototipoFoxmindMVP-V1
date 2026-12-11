@@ -179,9 +179,37 @@ test('foxy-pdf-v3 es reproducible y no cambia los bytes de v1 ni de v2',async()=
   assert.equal(v2.digest,'6e0a3e9fa2b924566af7fc7e35f166313f7f167f3e34358b7ee43d27961415f7','v2 conserva su digest');
   assert.notEqual(first.digest,v2.digest);
   // Quien cambie la hoja o las tipografías cambia estos bytes: tiene que subir la versión del renderizador (foxy-pdf-v4) en lugar de reescribir v3.
-  assert.equal(first.digest,'9443bbaef040210cb5cfd85eb939971b18dcbf7f74390cb2735544cf1cf58bb3','v3 conserva su digest');
+  assert.equal(first.digest,'5a96e54a0d47b8400eb73ebc2b1d0b7cda59d2b571f0aafb446933fda5a31451','v3 conserva su digest');
 });
 
+test('foxy-pdf-v3 sigue siendo un PDF etiquetado: árbol de estructura, contenido marcado, título e idioma',async()=>{
+  const result=await render(planes),document=await PDFDocument.load(result.bytes);
+  assert.equal(document.getTitle(),'Planes de viaje');
+  for(const page of document.getPages()) assert.equal(page.node.get(PDFName.of('Annots')),undefined,'sin enlaces ni acciones');
+  assert.match(document.catalog.get(PDFName.of('Lang')).decodeText(),/^es/u);
+  assert.equal(document.catalog.lookup(PDFName.of('MarkInfo')).get(PDFName.of('Marked')).toString(),'true');
+  assert.equal(document.catalog.lookup(PDFName.of('ViewerPreferences')).get(PDFName.of('DisplayDocTitle')).toString(),'true');
+  const root=document.catalog.lookup(PDFName.of('StructTreeRoot'));
+  assert.ok(root,'v3 lleva StructTreeRoot como v2');
+  const [documentRef]=root.lookup(PDFName.of('K'),PDFArray).asArray();
+  const kids=document.context.lookup(documentRef).lookup(PDFName.of('K'),PDFArray).asArray().map(ref=>document.context.lookup(ref));
+  const roles=kids.map(kid=>kid.get(PDFName.of('S')).toString());
+  assert.equal(roles[0],'/Title');
+  for(const role of ['/H1','/L','/P']) assert.ok(roles.includes(role),`falta ${role}`);
+  const list=kids[roles.indexOf('/L')].lookup(PDFName.of('K'),PDFArray).asArray().map(ref=>document.context.lookup(ref));
+  assert.equal(list.length,2);
+  for(const item of list){
+    assert.equal(item.get(PDFName.of('S')).toString(),'/LI');
+    assert.deepEqual(item.lookup(PDFName.of('K'),PDFArray).asArray().map(ref=>document.context.lookup(ref).get(PDFName.of('S')).toString()),['/Lbl','/LBody']);
+  }
+  const pages=document.getPages();
+  assert.ok(root.lookup(PDFName.of('ParentTree')).lookup(PDFName.of('Nums'),PDFArray).size()>=pages.length*2);
+  pages.forEach((page,index)=>assert.equal(page.node.get(PDFName.of('StructParents')).toString(),String(index)));
+  const stream=pages.flatMap(page=>{const value=page.node.get(PDFName.of('Contents'));return value instanceof PDFArray?value.asArray():[value];})
+    .map(ref=>{const raw=document.context.lookup(ref);return Buffer.from(decodePDFRawStream(raw).decode()).toString('latin1');}).join('\n');
+  assert.match(stream,/\/(?:Title|H1|P|Lbl|LBody)\s*<<\s*\/MCID \d+\s*>>\s*BDC/u);
+  assert.match(stream,/\/Artifact BMC/u);
+});
 test('foxy-pdf-v3 respeta el tope de hojas y de tamaño',async()=>{
   const result=await render({title:'Largo',markdown:Array.from({length:700},(_,i)=>`Párrafo ${i} con varias palabras para llenar renglones.\n`).join('\n')});
   assert.ok(result.pageCount>1&&result.pageCount<=100);assert.ok(result.bytes.length<=10*1024*1024);

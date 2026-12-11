@@ -61,7 +61,7 @@ export async function renderFoxMindSheetPdf(input: { title: string; markdown: st
   const document = markdownToFoxMindDocument(input.title.replace(/\s*\n\s*/gu, ' '), sheetMarkdown(input.markdown));
   signal.throwIfAborted();
   const bytes = await createFoxMindPdf(document, { kindLabel: 'Material', trail: [] }, loadFoxMindPdfAssets(), undefined,
-    { metadataDate: FIXED_DATE, strictGlyphs: true });
+    { metadataDate: FIXED_DATE, strictGlyphs: true, tagged: true });
   signal.throwIfAborted();
   const pageCount = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
   if (pageCount > maxPages) throw Object.assign(new Error('AI_INPUT_LIMIT'), { code: 'AI_INPUT_LIMIT' });
