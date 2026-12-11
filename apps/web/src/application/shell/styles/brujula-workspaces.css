@@ -51,10 +51,7 @@
 /* Structural adapters: preserve real controls while matching reference geometry. */
 .fm3d-theme .fm3-classrooms.p5-app {
  --ink:#252646;--muted:#60667d;--line:#e0e4f0;--orange:#b8420a;
- --bb-ink:#252646;--bb-copy:#515971;--bb-stroke:#dce1ef;--bb-snow:#f6f8ff;
- --bb-action:#b8420a;--bb-orange-soft:#fff0e2;--bb-orange-ink:#903700;
- --bb-violet:#59428a;--bb-violet-soft:#efebff;--bb-mint:#146b58;--bb-mint-soft:#def6ed;
- --bb-amber:#77500a;--bb-amber-soft:#fff3c9;--bb-card-shadow:0 5px 20px #454b8008;
+ --bb-ink:#252646;
 }
 
 .fm3d-theme .fm3-classrooms.p5-app .p5-main [hidden] {display:none!important;}

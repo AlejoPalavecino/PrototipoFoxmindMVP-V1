@@ -1,12 +1,3 @@
-.fm3d-theme {
-  --fm-desk-peach: #ffead8;
-  --fm-desk-paper: #fffdf8;
-  --fm-desk-ink: #381f15;
-  --fm-desk-rust: #a33716;
-  --fm-desk-edge: #e7cdb9;
-  --fm-desk-lift: 0 4px 0 #e7cdb9;
-}
-
 .fm3d-theme :is(button, a, input, select, textarea, summary):focus-visible {
   outline: 2px solid #8b2e16;
   outline-offset: 3px;

@@ -18,7 +18,7 @@ test('tokens: Expedición forma parte de la cascada real, conserva Nunito y su b
   const sheet = appStylesheets().find(path => path.endsWith('expedition-tokens.css'));
   assert.ok(sheet, 'la hoja de tokens debe importarse desde la entrada real de la app');
   const css = readFileSync(sheet, 'utf8');
-  for (const token of ['--xp-lake', '--xp-pine', '--xp-sky', '--xp-mist', '--xp-sun', '--xp-trail', '--xp-orange', '--xp-orange-button'])
+  for (const token of ['--xp-lake', '--xp-pine', '--xp-sky', '--xp-mist', '--xp-sun', '--xp-trail', '--xp-orange-button'])
     assert.match(css, new RegExp(`${token}:\\s*#[0-9a-f]{6}`, 'i'), token);
   assert.doesNotMatch(css, /@font-face|@import/, 'Expedición no agrega tipografías');
   assert.match(css, /--xp-font:\s*Nunito/);

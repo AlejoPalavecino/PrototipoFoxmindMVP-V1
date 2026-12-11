@@ -31,8 +31,9 @@ test('marca: los tokens de la guía forman parte de la cascada real', () => {
 
 test('marca: Expedición toma sus colores de la guía', () => {
   const brand = sheet('brand-tokens.css'), app = sheet('expedition-tokens.css');
-  for (const [appToken, brandToken] of [['--xp-orange', '--fm-naranja'], ['--xp-orange-button', '--fm-brasa'], ['--xp-orange-ink', '--fm-brasa'],
-    ['--xp-canvas', '--fm-crema'], ['--xp-lake', '--fm-lago'], ['--xp-pine', '--fm-pino'], ['--xp-sun', '--fm-sol'], ['--xp-trail', '--fm-sendero']])
+  // --xp-orange y --xp-canvas salieron en la 16e: ninguna regla las leía.
+  for (const [appToken, brandToken] of [['--xp-orange-button', '--fm-brasa'], ['--xp-orange-ink', '--fm-brasa'],
+    ['--xp-lake', '--fm-lago'], ['--xp-pine', '--fm-pino'], ['--xp-sun', '--fm-sol'], ['--xp-trail', '--fm-sendero']])
     assert.equal(token(app, appToken), token(brand, brandToken), `${appToken} debe valer ${brandToken}`);
 });
 

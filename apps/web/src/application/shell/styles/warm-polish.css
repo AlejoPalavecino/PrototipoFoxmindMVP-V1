@@ -1,5 +1,5 @@
 /* The familiar layout, with warm readable surfaces and restrained motion. */
-.fm3d-theme { --fm-orange:#ae481c; --fm-lavender:#a44820; --fm-text:#38271f; accent-color:#ae481c; }
+.fm3d-theme { --fm-orange:#ae481c; --fm-lavender:#a44820; accent-color:#ae481c; }
 .fm3d-theme :is(.p5-main,.p5-dialog) { color:var(--fm-ink); }
 .fm3d-theme :is(.p5-main,.p5-dialog) p { line-height:1.55; }
 .fm3d-theme :is(.p5-main,.p5-dialog) :is(input,textarea,select) { color:#38271f; border-color:#a48b74; background-color:#fffdfa; border-radius:12px; font-size:16px; }

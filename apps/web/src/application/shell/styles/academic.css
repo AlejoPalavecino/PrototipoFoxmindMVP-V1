@@ -4,9 +4,7 @@
     --muted: var(--fm-muted, #505a86);
     --line: var(--fm-line, #d8daeb);
     --orange: var(--fm-link, #b94808);
-    --soft: var(--fm-peach, #ffe2c4);
     --surface: var(--fm-surface, #fff);
-    --primary: var(--fm-focus, #4442a5);
     --border: var(--line);
     color: var(--ink);
     font-family: var(--fm-font-sans, 'Segoe UI', 'Trebuchet MS', Arial, sans-serif);

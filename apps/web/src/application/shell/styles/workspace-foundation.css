@@ -15,10 +15,8 @@
   --fm-mint: #e2f3e9;
   --fm-link: #215e52;
   --fm-sidebar: 212px;
-  --fm-toolbar-height: 64px;
   --fm-font-heading: 'Segoe UI', Arial, sans-serif;
   --fm-font-body: 'Segoe UI', Arial, sans-serif;
-  --fm-shadow: 0 2px 8px #202a3b04;
   background: var(--fm-canvas);
   color: var(--fm-ink);
   min-height: 100dvh;

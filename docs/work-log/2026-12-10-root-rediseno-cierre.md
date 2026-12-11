@@ -103,3 +103,23 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
   - fast 3760/0, pure 1181/0 y transport 153/0;
   - en navegador pasan `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
 - **Queda:** las variables sin uso, Fredoka, las imágenes `*-reference` y la galería.
+
+## 16e · Variables, imágenes y Fredoka
+
+- **Rama:** `claude/rediseno-cierre-recursos`, pull request contra `claude/rediseno-cierre-reglas`.
+- **Variables:**
+  - se retiran 56 declaraciones de 70 propiedades `--x` que nada lee, ni con `var()` en ninguna hoja (módulos y rediseño incluidos) ni como texto en el código;
+  - están en las hojas del tema anterior (`--bb-*`, `--brujula-*`, `--fm-desk-*`, `--fm-space-*`, parte de `--xp-*` y otras);
+  - salen también los dos bloques `.fm3d-theme {}` que quedaron vacíos;
+  - no se tocan `brand-tokens.css` ni `design-tokens.css`, que son los tokens de la guía de marca y de `apps/shared-ui`, no capas del tema anterior.
+- **Imágenes:**
+  - se retiran 25 archivos de `apps/web/public` (unos 4 MB) que no nombra nadie: ni el código, ni las maquetas de `design/`, ni `scripts/`, ni `docs/`;
+  - son el fondo y cuatro íconos de `entry-glass`, las portadas, marcos y la lectura de Foxy de `folders`, escenas de `foxmind-3d/hero`, `auth-reference`, `classrooms-reference` y `classroom-interior`;
+  - quedan las que todavía nombran las maquetas de `design/` (logo y zorro de `foxmind-3d/brand`, íconos sueltos), las licencias y `public/brujula/`.
+- **Fredoka queda:** `--fm-font-heading` de `.fm3d-theme` la aplica a los títulos de las islas (Foxy, la carpeta de Mi estudio y los avisos de Inicio). Sale cuando migren las islas.
+- **Pruebas:** `brand-foundation` y `expedition-access` dejan de exigir `--xp-orange` y `--xp-canvas`.
+- **Resultados:**
+  - `next build`, `lint:boundaries` y `docs:check` sin errores;
+  - fast 3760/0, pure 1181/0 y transport 153/0;
+  - en navegador pasan `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
+- **Queda:** la galería nueva (16z). Las islas (Foxy, la carpeta de Mi estudio y los avisos de Inicio) y lo que todavía usan, Fredoka incluida, quedan para un corte de pantallas aparte.

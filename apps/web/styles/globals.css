@@ -1,11 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: var(--fm-link);
   --color-background: var(--fm-pearl);
   --color-foreground: var(--fm-ink);
-  --color-muted: var(--fm-muted);
-  --color-border: var(--fm-line);
   --font-sans: var(--fm-font-sans);
 }
 

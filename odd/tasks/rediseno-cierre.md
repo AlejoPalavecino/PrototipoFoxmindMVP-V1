@@ -83,3 +83,14 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Scope:** ["apps/web/styles/globals.css", "apps/web/src/application/shell/styles/", "apps/web/src/application/navigation/styles/", "apps/web/src/features/", "tests/brand-foundation.test.mjs", "tests/expedition-desk.test.mjs", "tests/platform-glass.test.mjs"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:45858b245d4364b043e22cf30fb237161c61a13ddb6b69d38308951c7e01f647"}
 - **Blocker:** none
+
+### TASK-006 — Retirar variables e imágenes sin consumidores
+- **State:** DONE
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/brand-foundation.test.mjs; tests/expedition-access.test.mjs
+- **Acceptance:** parte 16e. Salen las propiedades `--x` del tema anterior que nada lee y las imágenes de `public/` que no nombran ni el código, ni `design/`, ni `scripts/`, ni `docs/`. Fredoka queda porque la usan los títulos de las islas.
+- **Scope:** ["apps/web/styles/globals.css", "apps/web/src/application/shell/styles/", "apps/web/public/", "tests/brand-foundation.test.mjs", "tests/expedition-access.test.mjs"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:ff7954cfd166fbcce7d6ecd5668b0f73ee4dbb1a8fbc1f3b9cef37e3125ebc00"}
+- **Blocker:** none
