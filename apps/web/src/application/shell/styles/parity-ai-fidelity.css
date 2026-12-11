@@ -1,6 +1,5 @@
 /* Approved Foxy/Study UI Lab iter17. These rules adapt existing live components. */
 #foxmind-product.fm3d-theme .p5-main:has(.parity-ai-chat){max-width:none;width:100%;padding:10px 14px;margin:0;height:100dvh;min-height:0}
-#foxmind-product.fm3d-theme :is(.parity-study-workspace){height:100%;min-height:0;min-width:0;font-family:Nunito,system-ui,sans-serif;color:#293e52}
 
 #foxmind-product.fm3d-theme .parity-ai-chat{border:1px solid #bccbd8;border-radius:24px;background:#fff;box-shadow:0 3px 16px #23394d06;overflow:hidden;min-height:0}
 #foxmind-product.fm3d-theme .parity-ai-chat>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:10px 14px;background:#f6f9fc;border-bottom:1px solid #cfdae3;align-items:center}
@@ -8,26 +7,12 @@
 #foxmind-product.fm3d-theme .parity-ai-chat>header nav{display:flex;gap:6px}
 #foxmind-product.fm3d-theme .parity-ai-chat>header button:hover{border-color:#b57448;background:#ffecdf;color:#85360f}
 #foxmind-product.fm3d-theme .parity-ai-chat>header>button{background:#ffeddf;color:#873b13;border-color:#d7af91;padding:9px 12px}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch{max-width:340px;min-width:0;flex:1;background:transparent;border-color:transparent;text-align:left;padding:4px 6px;justify-content:flex-start;gap:10px}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch>svg:first-child{box-sizing:content-box;padding:8px;width:19px;height:19px;border:1px solid #b6c9da;background:#e2edf7;color:#365a76;border-radius:11px;flex:none}
-#foxmind-product.fm3d-theme .parity-study-workspace .parity-ai-chat>header .parity-ai-contextLaunch>svg:first-child{background:#e0efe7;border-color:#a9c7b6;color:#31604a}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch>span{flex:1;min-width:0;display:block}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch small{display:block;color:#526a7c;font-size:10px;font-weight:500;line-height:1.4;margin-bottom:2px}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch strong{display:block;color:#2b4358;font-size:14px;font-weight:800;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Match the reference transcript's auto margins, while overflowing content starts at the top. */
 #foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-turn{width:100%;margin:0 0 26px;gap:18px}
 #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-request,.parity-ai-userMessage){max-width:85%;width:auto;padding:12px 17px;background:#ffeddf;border:1px solid #e6c1a4;border-radius:18px 5px 18px 18px;align-self:flex-end;margin-left:auto;color:#293e52}
 #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-answer,.parity-ai-foxyMessage){padding:2px 0;border:0;background:none;max-width:100%;line-height:1.8}
 #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-prose,.parity-ai-request p,.parity-ai-answer p){font-size:16px;line-height:1.8;color:#293e52}
 #foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-byline{color:#4b6377;font-size:12px;font-weight:800}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty){display:block;width:auto;max-width:580px;margin:auto;padding:8px 0 12px;background:none;text-align:center;min-height:0}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty) h2{color:#202c3d;font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.6px;margin:0 auto;max-width:24ch}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty)>p{font-size:15px;line-height:1.7;color:#4c6276;max-width:48ch;margin:12px auto 22px}
-
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px;border:1px solid #c9d6e1;border-radius:9px;background:#edf3f8;color:#405b72;font-size:12px;font-weight:750;white-space:nowrap}
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools button svg{width:17px;height:17px}
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools button:has(input){max-width:100%}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatDisclaimer){font-size:10px;color:#596e80;text-align:center;line-height:1.5;padding:0;margin:8px 0 11px}
 
 #foxmind-product.fm3d-theme .parity-ai-tray[open]{position:fixed;inset:12px 16px 16px auto;margin:0;width:min(430px,calc(100vw - 32px));height:calc(100dvh - 28px);max-height:none;border:1px solid #bccbd8;border-radius:22px;padding:0;overflow:hidden;box-shadow:0 18px 65px #1d30492b;display:flex;flex-direction:column}
 #foxmind-product.fm3d-theme .parity-ai-tray::backdrop{background:#26394d35;backdrop-filter:blur(2px)}
@@ -35,31 +20,14 @@
 #foxmind-product.fm3d-theme .parity-ai-tray>header h2{font-size:24px;font-weight:900}
 #foxmind-product.fm3d-theme .parity-ai-tray>.brujula-dialog-body{padding:0 18px 18px;min-height:0;overflow:auto;flex:1}
 
-#foxmind-product.fm3d-theme .parity-study-collection>header{margin:0 0 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-#foxmind-product.fm3d-theme .parity-study-collection>header h1{font-size:34px;font-weight:900;line-height:1.25;letter-spacing:-.6px;margin:0 0 6px;color:#202c3d}
-#foxmind-product.fm3d-theme .parity-study-collection>header p{font-size:16px;line-height:1.5;margin:0;color:#485c73}
-#foxmind-product.fm3d-theme .parity-study-collection>header>button{display:flex;align-items:center;gap:8px;background:#b8420a;border:1px solid #b8420a;color:white;border-radius:12px;padding:11px 17px;min-height:44px;font-size:13px;font-weight:850}
-#foxmind-product.fm3d-theme .parity-study-collection>header>button svg{width:18px;height:18px}
-
-#foxmind-product.fm3d-theme .parity-study-collection nav[aria-label='Estado de las carpetas']{display:inline-flex;gap:4px;padding:4px;background:#e3e9f0;border:1px solid #cbd7e3;border-radius:15px}
-#foxmind-product.fm3d-theme .parity-study-collection nav[aria-label='Estado de las carpetas'] button{border:1px solid transparent;min-height:38px;background:transparent;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:750;color:#485c73}
-#foxmind-product.fm3d-theme .parity-study-collection nav[aria-label='Estado de las carpetas'] button[aria-pressed=true]{background:#26364b;color:white;border-color:#26364b}
-#foxmind-product.fm3d-theme .parity-study-collection nav[aria-label='Estado de las carpetas'] button span{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:#d5e0e9;color:#485c73;font-size:11px;margin-left:7px;padding:0 4px}
-#foxmind-product.fm3d-theme .parity-study-collection nav[aria-label='Estado de las carpetas'] button[aria-pressed=true] span{background:#ffe0c9;color:#843a12}
-
-@media(max-width:900px){#foxmind-product.fm3d-theme .parity-ai-chat>header{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:8px 10px}#foxmind-product.fm3d-theme .parity-ai-chat>header>div{grid-column:1/-1}#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch{max-width:none}#foxmind-product.fm3d-theme .parity-ai-chat>header nav{grid-row:auto;grid-column:auto;width:auto;justify-content:flex-start}}
+@media(max-width:900px){#foxmind-product.fm3d-theme .parity-ai-chat>header{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:8px 10px}#foxmind-product.fm3d-theme .parity-ai-chat>header>div{grid-column:1/-1}#foxmind-product.fm3d-theme .parity-ai-chat>header nav{grid-row:auto;grid-column:auto;width:auto;justify-content:flex-start}}
 @media(max-width:680px){
  #foxmind-product.fm3d-theme .p5-main:has(.parity-ai-chat){padding:7px 6px;height:calc(100dvh - 64px)}
  #foxmind-product.fm3d-theme .parity-ai-chat{border-radius:16px}
- #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty) h2{font-size:24px;max-width:21ch}
- #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty)>p{font-size:13px;margin:10px auto 15px}
 
  #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-request,.parity-ai-userMessage){max-width:100%;padding:10px 12px}
  #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-prose,.parity-ai-request p,.parity-ai-answer p){font-size:15px}
  #foxmind-product.fm3d-theme .parity-ai-tray[open]{inset:8px;margin:0;width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:18px}
- #foxmind-product.fm3d-theme .parity-study-collection>header{align-items:flex-start;flex-wrap:wrap}
- #foxmind-product.fm3d-theme .parity-study-collection>header h1{font-size:28px}
- #foxmind-product.fm3d-theme .parity-study-collection>header p{font-size:14px}
 }
 @media(max-width:600px){#foxmind-product.fm3d-theme .parity-ai-chat>header nav button{width:44px;height:44px;min-width:44px;padding:10px;flex:none}#foxmind-product.fm3d-theme .parity-ai-chat>header nav button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#foxmind-product.fm3d-theme .parity-ai-chat>header nav button svg{width:19px;height:19px;display:block}}
 @media(prefers-reduced-motion:reduce){.parity-ai-chat *,.parity-ai-tray *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -81,23 +49,12 @@
 #foxmind-product.fm3d-theme .parity-ai-tray [role=group][aria-label='Tipo de ayuda'] :is([class*='_toolExample_'],[class$='__toolExample']){display:none}
 #foxmind-product.fm3d-theme .parity-ai-tray [role=group][aria-label='Tipo de ayuda'] :is([class*='_toolIcon_'],[class$='__toolIcon']){width:37px;height:40px;border:1px solid #b8cddf;border-radius:12px;background:#e1edf9;color:#2e5876}
 @media(max-width:680px){#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-request,.parity-ai-userMessage){margin-right:37px;max-width:calc(100% - 37px)}#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-request,.parity-ai-userMessage) .fm-account-avatar{right:-37px;width:29px;height:29px}#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-answer,.parity-ai-foxyMessage){padding-left:37px}#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-answer,.parity-ai-foxyMessage) .parity-ai-byline>img{width:29px;height:29px}#foxmind-product.fm3d-theme .parity-context-dialog fieldset{grid-template-columns:minmax(0,1fr)}}
-#foxmind-product.fm3d-theme dialog:has(.parity-study-plan){width:min(990px,calc(100vw - 30px))}
-#foxmind-product.fm3d-theme .parity-study-plan{gap:18px;color:#293e52}
-#foxmind-product.fm3d-theme .parity-study-plan>fieldset{display:grid;gap:16px}
-#foxmind-product.fm3d-theme .parity-study-plan>fieldset>fieldset{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:4px 0;border:0}
-#foxmind-product.fm3d-theme .parity-study-plan>fieldset>fieldset>legend{font-size:13px;font-weight:850;margin-bottom:10px}
-#foxmind-product.fm3d-theme .parity-study-plan>fieldset>fieldset>label{flex-direction:row;align-items:center;padding:9px 11px;border:1px solid #bacddb;border-radius:12px;font-size:12px;background:#f8fafc;min-height:40px}
-#foxmind-product.fm3d-theme .parity-study-plan>fieldset>fieldset>label:has(:checked){background:#ffeddf;border-color:#ba784d;color:#843a12}
 
 /* The chat owns its viewport: remove the collection shell's second gutter. */
-#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app[class]:has(.parity-ai-chat){padding:0!important;height:100dvh;min-height:0;overflow:hidden}
-#foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app .p5-main:has(.parity-ai-chat){height:100dvh;min-height:0;max-width:none;width:100%;margin:0;padding:10px 14px;box-sizing:border-box}
 #foxmind-product.fm3d-theme .parity-ai-chat .parity-chat-mobile-menu{display:none}
 #foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-compactBody{min-height:0;overflow:hidden}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty){min-height:0}
 
 @media(max-width:1000px){
- #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app .p5-main:has(.parity-ai-chat){height:100dvh;padding:10px 14px;margin-top:0}
  #foxmind-product.fm3d-theme .parity-ai-chat .parity-chat-mobile-menu{display:grid;place-items:center;width:36px;height:44px;min-width:36px;flex:none;padding:8px;border:1px solid #c2cfdb;background:#fff;color:#405b72}
 }
 @media(max-width:900px){
@@ -110,44 +67,20 @@
  #foxmind-product.fm3d-theme .parity-ai-chat>header{display:flex;flex-wrap:nowrap;align-items:center}
  #foxmind-product.fm3d-theme .parity-ai-chat>header>.parity-ai-compactContext{flex:1 1 auto;min-width:0}
 }
-@media(max-width:680px){
- #foxmind-product.fm3d-theme:has(.fm-navbar-private) .p5-app .p5-main:has(.parity-ai-chat){padding:7px 6px}
- #foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch{gap:7px}
- #foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch strong{font-size:12px}
- #foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch small{font-size:9px}
- #foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch>svg:first-child{box-sizing:border-box;width:29px;height:33px;padding:7.5px 5.5px;border-radius:9px}
-}
 /* Composer and disclosure occupy distinct rows, as in the approved reference. */
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatDisclaimer){display:block;position:static;inset:auto;flex:none;margin:8px 0 11px;padding:0;font-size:10px;line-height:15px;color:#596e80;text-align:center}
-#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty){transform:none}
 
-@media(max-width:680px){
- #foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatDisclaimer){font-size:9px;line-height:13px;margin:5px 0 8px}
-
-}
-@media(max-height:650px){#foxmind-product.fm3d-theme .parity-ai-chat :is(.parity-ai-chatEmpty){transform:none}}
 /* Study uses the same four-step frame as classroom creation. */
 #foxmind-product.fm3d-theme dialog.parity-study-wizard>header{min-height:84px;box-sizing:border-box}
-#foxmind-product.fm3d-theme .parity-study-wizard .class-builder{grid-template-columns:244px minmax(0,1fr)}
 #foxmind-product.fm3d-theme .parity-study-wizard .class-cover-option>img{height:70px}
-#foxmind-product.fm3d-theme .parity-study-wizard .class-builder-stage> .class-step-content fieldset{min-width:0}
 
-#foxmind-product.fm3d-theme .parity-study-wizard .class-step-actions button{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
-#foxmind-product.fm3d-theme .parity-study-wizard .class-step-actions svg{width:17px;height:17px}
 @media(max-width:680px){#foxmind-product.fm3d-theme dialog.parity-study-wizard>header{min-height:70px}#foxmind-product.fm3d-theme .parity-study-wizard .class-cover-option>img{height:65px}}
-@media(max-width:420px){#foxmind-product.fm3d-theme .parity-study-wizard .brujula-wizard-foot{flex-direction:column;align-items:stretch;gap:6px;padding:11px 16px}#foxmind-product.fm3d-theme .parity-study-wizard .class-step-actions{order:-1;justify-content:space-between;width:100%}#foxmind-product.fm3d-theme .parity-study-wizard .class-step-actions>.primary{flex:1;min-height:42px;padding:10px 12px}#foxmind-product.fm3d-theme .parity-study-wizard .brujula-wizard-keep{min-height:29px;padding:5px 12px;font-size:11px;width:100%;text-align:center}}
 /* Override the generic dialog max-width and the older builder's 100% minimum. */
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard[open]{position:fixed;inset:0;margin:auto;width:min(1050px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;height:min(790px,calc(100dvh - 48px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:0;box-sizing:border-box}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard[open]>header{flex:0 0 84px;min-height:0;box-sizing:border-box}
 #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard[open]>.brujula-dialog-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:auto;overflow:hidden;padding:0}
-#foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard .class-wizard-form{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;max-height:100%;overflow:hidden;margin:0;padding:0}
-#foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard .class-builder{display:grid;grid-template-columns:244px minmax(0,1fr);flex:1 1 0;min-height:0!important;height:auto;max-height:none;overflow:auto;overscroll-behavior:contain}
-#foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard .class-wizard-form>.brujula-wizard-foot{position:static;flex:0 0 auto;min-height:78px;width:100%;box-sizing:border-box;margin:0;z-index:1;background:#fff;border-top:1px solid #d4dde6}
 @media(max-width:680px){
  #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard[open]{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)}
  #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard[open]>header{flex-basis:70px}
- #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard .class-builder{display:block;min-height:0!important}
- #foxmind-product.fm3d-theme dialog.p5-dialog.parity-study-wizard .class-wizard-form>.brujula-wizard-foot{min-height:0}
 }
 /* Exact Foxy panels share the reference's native dialog, readable content and fixed action row. */
 #foxmind-product.fm3d-theme .parity-foxy-dialog[open]{display:flex;flex-direction:column;width:min(760px,calc(100vw - 32px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 36px);border:0;border-radius:24px;padding:0;background:#fff;color:#283545;box-shadow:0 20px 70px #28354524;overflow:hidden;animation:parity-foxy-dialog-in 180ms ease-out}
@@ -170,31 +103,12 @@
 #foxmind-product.fm3d-theme .parity-foxy-dialog.parity-ai-tray>.parity-foxy-dialogFooter{padding:15px 18px}
 #foxmind-product.fm3d-theme .parity-foxy-dialog.parity-ai-tray>.parity-foxy-dialogFooter>button{width:100%;min-height:44px}
 #foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-creationCount{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:7px;background:#e9f0f6;color:#38526b;font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
-#foxmind-product.fm3d-theme .parity-ai-chat>header .parity-ai-contextLaunch[data-context-kind=CLASSROOM]>svg:first-child{background:#e0efe7;border-color:#a9c7b6;color:#31604a}
-#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools .parity-ai-quickAttach{width:36px;height:38px;min-width:36px;min-height:44px;flex:none;padding:7px}
 
 #foxmind-product.fm3d-theme .parity-foxy-dialog .parity-foxy-toolIcon{display:grid;place-items:center;width:37px;height:40px;border:1px solid #b8cddf;border-radius:12px;background:#e1edf9;color:#2e5876;flex:none;padding:0}
 #foxmind-product.fm3d-theme .parity-foxy-dialog .parity-foxy-toolIcon svg{width:21px;height:21px}
 #foxmind-product.fm3d-theme .parity-foxy-dialog .parity-foxy-toolIcon.mint{background:#e3f0e8;border-color:#aac8b7;color:#31604a}
 #foxmind-product.fm3d-theme .parity-foxy-dialog .parity-foxy-toolIcon.peach{background:#ffeadc;border-color:#dfbaa0;color:#8b471f}
 #foxmind-product.fm3d-theme .parity-foxy-dialog .parity-foxy-toolIcon.rose{background:#f5e6ed;border-color:#d6b7c7;color:#84465f}
-#foxmind-product.fm3d-theme .parity-foxy-sectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-sectionHead>h2{font-size:16px;line-height:1.4;margin:0;font-weight:800;color:#293e52}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-sectionHead>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;font-size:13px;min-height:44px;background:#fff;border:1px solid #bdcddd;border-radius:10px;color:#293e52;flex:none}
-#foxmind-product.fm3d-theme .parity-foxy-sectionHead svg{width:16px;height:16px;flex:none}
-#foxmind-product.fm3d-theme .parity-foxy-filterRow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
-#foxmind-product.fm3d-theme .parity-foxy-filterRow>button{padding:7px 10px;min-height:35px;font-size:12px;font-weight:700;border:1px solid #bdcddd;border-radius:9px;background:#f3f7fb;color:#425d74}
-#foxmind-product.fm3d-theme .parity-foxy-filterRow>button[aria-pressed=true]{background:#ffebdc;border-color:#bc855d;color:#823b14}
-#foxmind-product.fm3d-theme .parity-foxy-historyList{list-style:none;display:grid;gap:9px;margin:0;padding:0}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-historyList>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-width:0;border:1px solid #c5d3df;border-radius:12px;background:#f4f7fb}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-historyList>li:has([aria-current=true]){background:#ffebdc;border-color:#b57448}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-historyList [data-foxy-thread]{display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:12px 9px 12px 13px;text-align:left;background:transparent;border:0;color:#293e52;border-radius:11px}
-#foxmind-product.fm3d-theme .parity-foxy-historyList [data-foxy-thread]>svg{width:18px;height:18px;flex:none;color:#8e461e}
-#foxmind-product.fm3d-theme .parity-foxy-historyList [data-foxy-thread]>span{min-width:0;overflow-wrap:anywhere}
-#foxmind-product.fm3d-theme .parity-foxy-historyList strong{display:block;font-size:14px;line-height:1.45;font-weight:800}
-#foxmind-product.fm3d-theme .parity-foxy-historyList small{display:block;font-size:12px;line-height:1.4;margin-top:4px;color:#526478}
-#foxmind-product.fm3d-theme .parity-ai-tray .parity-foxy-historyList [data-foxy-rename]{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin-inline-end:7px;border:1px solid #bdcddd;border-radius:9px;background:#fff;color:#293e52}
-#foxmind-product.fm3d-theme .parity-foxy-historyList [data-foxy-rename]>svg{width:17px;height:17px}
 #foxmind-product.fm3d-theme .parity-foxy-dialog.parity-context-dialog[open]{width:min(860px,calc(100vw - 28px))}
 #foxmind-product.fm3d-theme .parity-foxy-contextModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:5px 0 17px}
 #foxmind-product.fm3d-theme .parity-foxy-contextModes>button{display:flex;align-items:center;gap:11px;text-align:left;padding:15px;border:1px solid #b7cad9;background:#f7fafc;border-radius:15px;min-width:0;color:#2e475d}
@@ -238,12 +152,6 @@
 #foxmind-product.fm3d-theme .parity-foxy-contextPreview.general>span>svg{width:15px;height:15px;flex:none}
 #foxmind-product.fm3d-theme .parity-foxy-contextPrompt{padding:24px;border:1px dashed #b4c6d5;background:#f6f9fc;border-radius:14px;text-align:center;font-size:14px;color:#4a6278}
 #foxmind-product.fm3d-theme .parity-foxy-contextSwitch{font-size:12px;color:#566c7f;line-height:1.6;margin:15px 0 0}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty{padding:28px 17px;text-align:center;background:#f4f7fb;border:1px dashed #b9ccdc;border-radius:15px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>svg{width:30px;height:30px;color:#64819a;margin-bottom:10px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty h3{font-size:18px;color:#30495e;margin:0}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty p{font-size:13px;line-height:1.7;margin:9px auto 0;max-width:38ch;color:#50687b}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;background:#fff;border:1px solid #bccddd;border-radius:12px;padding:9px 12px;font-size:13px;min-height:44px}
-#foxmind-product.fm3d-theme .parity-foxy-libraryEmpty>button>svg{width:17px;height:17px;flex:none}
 #foxmind-product.fm3d-theme .parity-foxy-privateNote{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.7;color:#4a6355;margin:15px 0 0}
 #foxmind-product.fm3d-theme .parity-foxy-privateNote>svg{width:16px;height:16px;margin-top:2px;flex:none}
 #foxmind-product.fm3d-theme .parity-foxy-privateNote{padding:12px;border:1px solid #bcd0c4;background:#edf6f0;border-radius:12px}
@@ -339,7 +247,7 @@
   overflow-wrap: normal;
   word-break: normal;
 }
-@media(max-width:680px){#foxmind-product.fm3d-theme .parity-foxy-readingDialog>header h2{font-size:22px}#foxmind-product.fm3d-theme .parity-foxy-toolForm>label{font-size:12px}#foxmind-product.fm3d-theme .parity-foxy-readingBody,#foxmind-product.fm3d-theme .parity-foxy-readingBody p{font-size:14px}#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-composerTools .parity-ai-quickAttach{width:33px;min-width:33px;height:36px;min-height:44px}}
+@media(max-width:680px){#foxmind-product.fm3d-theme .parity-foxy-readingDialog>header h2{font-size:22px}#foxmind-product.fm3d-theme .parity-foxy-toolForm>label{font-size:12px}#foxmind-product.fm3d-theme .parity-foxy-readingBody,#foxmind-product.fm3d-theme .parity-foxy-readingBody p{font-size:14px}}
 @keyframes parity-foxy-spin{to{transform:rotate(360deg)}}
 @media(max-width:680px){#foxmind-product.fm3d-theme .parity-foxy-wait.generation{gap:8px;padding:12px;flex-wrap:wrap}#foxmind-product.fm3d-theme .parity-foxy-wait.generation>img{width:28px;height:28px}#foxmind-product.fm3d-theme .parity-foxy-wait.generation strong{font-size:14px}#foxmind-product.fm3d-theme .parity-foxy-wait.generation small{font-size:11px}#foxmind-product.fm3d-theme .parity-foxy-readerTitle h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#foxmind-product.fm3d-theme .parity-foxy-spinner{animation:none}}

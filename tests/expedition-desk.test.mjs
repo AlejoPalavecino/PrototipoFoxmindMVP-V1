@@ -46,15 +46,14 @@ test('Práctica y repaso: el sendero distingue correcta, para repasar y actual, 
   assert.match(css, /\.study-plan-stage\[hidden\] \{ display: none; \}/, 'los pasos ocultos no se muestran aunque otra hoja fije display');
 });
 
-test('Colección y asistente: hoja anclada, banner con la escena de estudio y sendero de avance en pino', () => {
+test('Colección y asistente: hoja anclada, sin el banner ni el sendero de la colección anterior', () => {
   const path = appStylesheets().find(item => item.endsWith('expedition-collection.css'));
   assert.ok(path, 'expedition-collection.css debe formar parte de la cascada real');
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const selector of selectorsOf(css)) for (const part of selector.split(/,(?![^(]*\))/))
     assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
-  // La escena del banner la pone brand-banners.css (tests/brand-banners.test.mjs); esta hoja sólo arma el banner.
-  assert.match(css, /\.study-collection-banner \{[^}]*min-height: 200px/);
-  assert.match(css, /\.study-folder-trail-bar > i\.on \{[^}]*background: var\(--xp-pine\)/);
+  // El banner y el sendero de la colección anterior salieron en la 16d: la colección de Mi estudio usa el rediseño.
+  assert.doesNotMatch(css, /study-collection-banner|study-folder-trail-bar/);
 });
 
 test('Foxy AI: hoja anclada e íconos con color fuera del diálogo', () => {

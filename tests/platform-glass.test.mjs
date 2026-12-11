@@ -120,13 +120,12 @@ test('dialogs remain native, centered, scrollable and keyboard-visible', () => {
 });
 
 test('academic framing covers dense surfaces without repainting Home or navbar', () => {
-  for (const selector of ['.p5-card', '.p5-room-head', '.p5-tabs', '.p5-unit', '.p6-library-upload', '.p6-wall-threads', '.p7-authoring', '.p7-question', '.p7-history-detail', '.p8-grading', '.p8-progress-metrics']) {
+  for (const selector of ['.p5-card', '.p5-room-head', '.p5-unit', '.p6-library-upload', '.p6-wall-threads', '.p7-authoring', '.p7-question', '.p7-history-detail', '.p8-grading', '.p8-progress-metrics']) {
     assert.ok(platform.toString().includes(selector), `Missing ${selector} presentation`);
   }
   assert.match(platform.toString(), /\.p5-app:not\(\.entry-home\)/);
   assert.doesNotMatch(platform.toString(), /\.fm-navbar|\.entry-home\s+[^{]*\{/);
   assert.doesNotMatch(platform.toString(), /url\(|overflow(?:-x)?:\s*(hidden|clip)/);
-  assert.match(academic, /\.p5-tabs\s*\{[^}]*overflow-x:\s*auto/);
 });
 
 test('academic and dialog subheadings keep a compact hierarchy after the host heading reset', () => {
@@ -136,11 +135,6 @@ test('academic and dialog subheadings keep a compact hierarchy after the host he
       rule(`${scope} ${heading}`, 'font-weight', weight);
     }
   }
-  const entry = postcss.parse(folders());
-  let rowSize;
-  entry.walkRules('.folder-row h3', node => node.walkDecls('font-size', declaration => { rowSize = declaration.value; }));
-  assert.match(rowSize ?? '', /^\d+(?:\.\d+)?px$/);
-  assert.ok(parseFloat(rowSize) >= 16 && parseFloat(rowSize) <= 24, 'Folder row titles retain a compact, legible hierarchy');
   // News inherits the shared h3 hierarchy above instead of the former Home-specific reset.
   rule('.p5-dialog > header h2', 'min-width', '0');
   rule('.p5-dialog > header h2', 'overflow-wrap', 'anywhere');

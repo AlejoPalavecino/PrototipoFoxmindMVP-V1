@@ -85,3 +85,21 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
   - pure 1181/0 y transport 153/0;
   - en navegador pasan `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
 - **Queda para la parte siguiente:** las reglas muertas dentro de hojas que todavía tienen alguna regla viva, las variables, Fredoka y las imágenes.
+
+## 16d · Reglas muertas dentro de las hojas que siguen
+
+- **Rama:** `claude/rediseno-cierre-reglas`, pull request contra `claude/rediseno-cierre-hojas`.
+- **Método:** el mismo criterio corregido de la 16c, aplicado regla por regla en las 33 hojas del tema anterior que todavía tienen alguna regla viva:
+  - se borra cada regla muerta y cada bloque `@media` o `@supports` que queda vacío;
+  - los `@keyframes` y `@font-face` no se tocan;
+  - se comprobó con un analizador propio que, en cada hoja, la lista de reglas vivas (con su bloque `@` y su texto) es idéntica antes y después.
+- **Se retiran 2655 reglas y 90 bloques `@` vacíos**, unas 2950 líneas. Entre ellas están todas las de `:has(.fm-navbar-private)`, la barra que salió en la 16b, y las del banner y el sendero de la colección anterior de Mi estudio.
+- **Pruebas:**
+  - `brand-foundation` comprueba que `parity-foundation.css` ya no menciona la barra privada anterior;
+  - `expedition-desk` comprueba que la hoja de la colección ya no tiene el banner ni el sendero anteriores;
+  - `platform-glass` deja de exigir `.p5-tabs` y `.folder-row`, que ningún componente usa.
+- **Resultados:**
+  - `next build`, `lint:boundaries` y `docs:check` sin errores;
+  - fast 3760/0, pure 1181/0 y transport 153/0;
+  - en navegador pasan `brujula-browser`, `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
+- **Queda:** las variables sin uso, Fredoka, las imágenes `*-reference` y la galería.

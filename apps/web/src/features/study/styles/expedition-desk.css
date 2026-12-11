@@ -20,11 +20,7 @@
 
 /* Menú de herramientas: el mismo catálogo que la bienvenida, en una lista */
 #foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu { font-family: var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu :is(.parity-foxy-toolCopy strong) { display: block; color: var(--xp-ink); font: 900 15px/1.25 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu :is(.parity-foxy-toolCopy small) { display: block; color: var(--xp-muted); font: 600 13px/1.35 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu .parity-foxy-toolExample { display: none; }
 #foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu :is(.study-exact-tool-icon, .parity-foxy-toolIcon) { width: 38px; height: 38px; border: 0; border-radius: 12px; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu .parity-foxy-toolArrow { display: none; }
 
 /* Riel de la carpeta y su pliegue */
 #foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-rail { background: var(--xp-mist); border-right-color: var(--xp-line); }

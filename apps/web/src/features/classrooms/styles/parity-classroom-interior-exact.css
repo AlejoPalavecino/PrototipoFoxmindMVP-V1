@@ -5,7 +5,3 @@
 }
 .classroom-loading--compact { padding-block: 0 12px; }
 .classroom-loading--compact > [role=status] { margin-inline: 0; padding: 13px 16px; }
-#foxmind-product.fm3d-theme #classroom-main .classroom-success {
-  background: #e7f4ec; color: #24523e; border: 1px solid #afd0bd;
-  border-radius: 13px; margin: 0 0 16px; padding: 12px 16px;
-}

@@ -36,10 +36,8 @@ test('marca: Expedición toma sus colores de la guía', () => {
     assert.equal(token(app, appToken), token(brand, brandToken), `${appToken} debe valer ${brandToken}`);
 });
 
-test('marca: el fondo de las vistas privadas es crema', () => {
-  const css = sheet('parity-foundation.css');
-  assert.equal(token(css, '--fm-canvas'), '#fdf6ee');
-  assert.match(css, /:has\(\.fm-navbar-private\) \.p5-app\[class\]\{background:var\(--fm-crema\)/);
+test('marca: las reglas de la barra privada anterior salieron con ella (16d)', () => {
+  assert.doesNotMatch(sheet('parity-foundation.css'), /fm-navbar-private/);
 });
 
 test('marca: no quedan los naranjas retirados en los estilos de la app', () => {

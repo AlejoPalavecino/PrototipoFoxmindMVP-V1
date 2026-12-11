@@ -72,3 +72,14 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Scope:** ["apps/web/src/application/shell/styles/", "apps/web/src/application/navigation/styles/", "apps/web/src/features/", "tests/expedition-navigation.test.mjs", "tests/expedition-classrooms.test.mjs", "tests/brand-banners.test.mjs", "tests/rediseno-agenda-evento.test.mjs"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:6044e44db5bf549ead2d80ebd2bf1384669397a5f26443675e3ff667627d6571"}
 - **Blocker:** none
+
+### TASK-005 — Retirar las reglas muertas de las hojas que siguen
+- **State:** DONE
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/brand-foundation.test.mjs; tests/expedition-desk.test.mjs; tests/platform-glass.test.mjs
+- **Acceptance:** parte 16d. Cada hoja del tema anterior conserva exactamente sus reglas vivas (comprobado antes y después) y pierde las que dependen de clases sin uso. Las islas se ven igual.
+- **Scope:** ["apps/web/styles/globals.css", "apps/web/src/application/shell/styles/", "apps/web/src/application/navigation/styles/", "apps/web/src/features/", "tests/brand-foundation.test.mjs", "tests/expedition-desk.test.mjs", "tests/platform-glass.test.mjs"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:45858b245d4364b043e22cf30fb237161c61a13ddb6b69d38308951c7e01f647"}
+- **Blocker:** none
