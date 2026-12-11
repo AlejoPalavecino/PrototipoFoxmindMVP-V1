@@ -16,7 +16,7 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
   setDirty: (value: boolean) => void;
   setError: (value: string) => void;
 }) {
-  return (<Dialogo titulo="Acomodá esta sesión" sub="Busquemos un momento que te sirva." onClose={() => setEditing(undefined)}>
+  return (<Dialogo cerrarAfuera={false} titulo="Acomodá esta sesión" sub="Busquemos un momento que te sirva." onClose={() => setEditing(undefined)}>
     <form className="fmr-estudio-form" onSubmit={(event) => {
       event.preventDefault();
       if (!editing.title.trim())

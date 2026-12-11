@@ -30,7 +30,7 @@ export function StudyContextDialog({
   overview?: ReactNode;
 }) {
   return (
-    <Dialogo
+    <Dialogo cerrarAfuera={false}
       sub="Vincular un aula es opcional. Tus archivos siempre son privados."
       titulo="El contexto de tu carpeta"
       ancho

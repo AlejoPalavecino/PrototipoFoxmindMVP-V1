@@ -105,3 +105,29 @@ test('rediseño: vacío, carga y error dicen qué pasa y qué se puede hacer', (
 test('rediseño: los componentes tienen entrada propia, fuera de la entrada común', () => {
   assert.doesNotMatch(readFileSync('apps/shared-ui/index.ts', 'utf8'), /rediseno/);
 });
+
+// Terminación (TASK-002): un diálogo con un formulario a medio editar no se cierra por un clic afuera, como el
+// diálogo anterior de Mi estudio; sí con Escape, con «Cerrar» y con sus botones.
+test('Dialogo con cerrarAfuera={false} ignora el clic en el fondo', async () => {
+  const { hookView } = await import('./agenda-ui-helpers.test.mjs');
+  const { Dialogo } = ui();
+  for (const [cerrarAfuera, esperado] of [[undefined, 1], [false, 0]]) {
+    let cerradas = 0;
+    // Dialogo delega en la capa común: se dibuja ésa, con las props que le pasa.
+    const capa = Dialogo({ titulo: 'Contexto', onClose: () => { cerradas += 1; }, children: 'x', ...(cerrarAfuera === undefined ? {} : { cerrarAfuera }) });
+    const view = hookView(props => { const tree = capa.type(props); return tree; }, capa.props);
+    try {
+      try { await view.flush(); } catch { /* sin DOM, abrir el diálogo nativo falla: alcanza con el árbol */ }
+      const buscar = node => node && typeof node === 'object' ? (node.type === 'dialog' ? node : [].concat(node.props?.children ?? []).map(buscar).find(Boolean)) : null;
+      const dialogo = buscar(view.tree);
+      const fondo = {};
+      dialogo.props.onMouseDown({ target: fondo, currentTarget: fondo });
+      assert.equal(cerradas, esperado);
+    } finally { view.close?.(); }
+  }
+  for (const archivo of [// El editor de creaciones no entra: su cierre ya pregunta «¿Descartás tus cambios?».
+    'apps/web/src/features/study/workspace/study-context-dialog.tsx',
+    'apps/web/src/features/study/ui/study-material-editor.tsx', 'apps/web/src/features/study/practice/exam-planning/study-exam-session-editor.tsx']) {
+    assert.match(readFileSync(archivo, 'utf8'), /<Dialogo[^>]*cerrarAfuera=\{false\}/u, archivo);
+  }
+});

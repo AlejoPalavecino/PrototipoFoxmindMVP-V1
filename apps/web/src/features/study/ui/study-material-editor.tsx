@@ -84,6 +84,6 @@ export function StudyMaterialEditor({ material, units, busy, modal, onClose, onS
   </form>;
 
   return modal
-    ? <Dialogo titulo="Editar material" onClose={requestClose}>{fields}</Dialogo>
+    ? <Dialogo cerrarAfuera={false} titulo="Editar material" onClose={requestClose}>{fields}</Dialogo>
     : fields;
 }

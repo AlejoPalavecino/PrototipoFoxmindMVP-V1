@@ -5,7 +5,9 @@ import { FoxmindIcon } from '../FoxmindIcon';
 import { useAnfitrionAvisos } from './Avisos';
 import { buscarPorLetra, moverIndice } from './teclado';
 
-type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void };
+type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void;
+  /** En `false`, un clic en el fondo no la cierra: para un formulario que se puede perder a medio editar. */
+  cerrarAfuera?: boolean };
 type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos columnas, como la ventana de una herramienta. */ ancho?: boolean };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
@@ -14,14 +16,14 @@ export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-pan
 export function Dialogo({ ancho, ...props }: PropsDialogo) { return <Capa {...props} clase={ancho ? 'fmr-dialogo fmr-dialogo-ancho' : 'fmr-dialogo'} cerrar="Cerrar" />; }
 
 /** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
-function Capa({ titulo, sub, children, pie, onClose, clase, cerrar }: PropsCapa & { clase: string; cerrar: string }) {
+function Capa({ titulo, sub, children, pie, onClose, clase, cerrar, cerrarAfuera = true }: PropsCapa & { clase: string; cerrar: string }) {
   const ref = useRef<HTMLDialogElement>(null), tituloId = useId(), recibirAvisos = useAnfitrionAvisos();
   useEffect(() => openDialog(ref.current!), []);
   useEffect(() => recibirAvisos?.(ref.current!), [recibirAvisos]);
   return (
     <dialog ref={ref} className={clase} aria-labelledby={tituloId}
       onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
-      onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      onMouseDown={event => { if (cerrarAfuera && event.target === event.currentTarget) onClose(); }}>
       <div className="fmr-capa-caja">
         <header>
           <div><h2 id={tituloId}>{titulo}</h2>{sub && <p>{sub}</p>}</div>
