@@ -68,7 +68,8 @@
 .fmr .fmr-cor-final input { font-size: var(--fmr-t-xl); font-weight: 900; text-align: center; }
 
 /* Pie fijo con guardar y publicar; publicar siempre pide confirmación (AT-15). */
-.fmr .fmr-cor-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+/* Al final de la página, sin flotar (maqueta): el pie fijo de resolver no se hereda acá. */
+.fmr .fmr-cor-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 4px; }
 .fmr .fmr-cor-pie p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-cor-confirmar, .fmr .fmr-cor-form { display: flex; flex-direction: column; gap: 14px; }
 .fmr .fmr-cor-notas { display: flex; flex-direction: column; gap: 10px; margin: 0; padding-left: 20px; }

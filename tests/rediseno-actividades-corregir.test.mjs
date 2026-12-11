@@ -87,3 +87,33 @@ test('la corrección y el intento consultado se abren con el marco del rediseño
   }
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /grading\/styles\/rediseno\/corregir\.css/);
 });
+
+// La maqueta: «Guardar sin publicar» y «Publicar nota» están al final de la página, sin barra flotante. El pie
+// fijo («siempre a mano») es una decisión de 7c sólo para resolver; la corrección no la hereda.
+test('el pie de la corrección queda al final de la página, sin flotar', async () => {
+  const sheets = new Map();
+  const visit = path => {
+    if (sheets.has(path)) return;
+    const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '');
+    sheets.set(path, css);
+    for (const [, target] of css.matchAll(/@import\s+"([^"]+\.css)"/gu)) visit(new URL(target, `file:///${path}`).pathname.slice(1));
+  };
+  visit('apps/web/src/application/shell/styles/product.css');
+  const { GradingEditor } = loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
+  const api = { call: async () => structuredClone(gradingView) };
+  const view = hookView(GradingEditor, gradingFixtureProps('GradingEditor', { api, roomId: 'room', attemptId: 'attempt', onClose() {}, onChanged: async () => {} }));
+  try {
+    await view.flush();
+    const pie = descendants(view.tree, node => node.type === 'footer' && descendants(node, hijo => hijo.type === 'button' && text(hijo) === 'Guardar corrección privada').length)[0];
+    assert.ok(pie, 'el pie lleva guardar y publicar');
+    const clases = String(pie.props.className).split(/\s+/u).filter(Boolean);
+    const flotan = [];
+    for (const [path, css] of sheets) {
+      for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+        const alPie = selectors.split(',').some(selector => clases.some(clase => new RegExp(`\\.${clase}(?![\\w-])[^\\s>+~]*$`, 'u').test(selector.trim())));
+        if (alPie && /(?:^|;)\s*position\s*:\s*(?:sticky|fixed)/u.test(body)) flotan.push(`${path}: ${selectors.trim()}`);
+      }
+    }
+    assert.deepEqual(flotan, [], 'ninguna regla hace flotar el pie de la corrección');
+  } finally { view.close(); }
+});

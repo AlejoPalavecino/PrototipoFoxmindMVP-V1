@@ -131,3 +131,14 @@ La parte 7.0 sólo mueve la dirección. `aula-rutas.ts` acepta un detalle en Act
 - **Scope:** ["apps/web/src/application/workflows/classroom-workspace/Aula.tsx", "apps/web/src/application/workflows/classroom-workspace/aula-rediseno.tsx", "apps/web/src/application/workflows/classroom-workspace/ClassroomDialogs.tsx", "apps/web/src/application/workflows/activity-session/Activities.tsx", "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx", "apps/web/src/features/materials/publishing/MaterialPublishing.tsx", "apps/web/src/features/materials/reader/MaterialReaderWorkspace.tsx", "apps/web/src/features/grading/progress/StudentRecord.tsx", "apps/web/src/features/classrooms/enrollment/InvitationBatchDialog.tsx", "apps/web/src/application/shell/styles/product.css", "tests/rediseno-actividades-isla.test.mjs"]
 - **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; node scripts/check-frontend-architecture.mjs; navegador: rediseno-aulas-cabecera, -rutas, -coleccion, p5-integration, p6-library, student-summary-scroll, p8-progress, p7-history, p7-participation, p7-practical, brujula-browser, brujula-complete-browser, p8-grading, p8-publication, p8-corrections", "result": "fast 3600 pass / 0 fail; tsc sin errores; límites del frontend pasan; las 15 pruebas de navegador pasan, dos después de ajustar lo que dependía de la isla", "candidate": "sha256:025ac7c2e47123cc0be218adf15298dc9f1946c6dcb1088148d54dac9c823251"}
 - **Blocker:** none
+
+### TASK-011 — El pie de la corrección no flota
+- **State:** DONE
+- **Depends on:** TASK-009
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-actividades-corregir.test.mjs
+- **Acceptance:** Arreglo autorizado por el usuario el 2026-12-11 («Seguí con la barra flotante de Corregir»), en su propio pull request. En la corrección, el pie con el estado, «Guardar corrección privada» y «Publicar» queda al final de la página, sin flotar, como pide la maqueta. El pie fijo de 7c («siempre a mano») sigue sólo en resolver. Ninguna regla de las hojas de `product.css` da `position: sticky` o `fixed` a las clases del pie de la corrección. Los textos, el orden de los botones y el lugar de la devolución no cambian.
+- **Scope:** ["apps/web/src/features/grading/editing/GradingEditor.tsx", "apps/web/src/features/grading/styles/rediseno/corregir.css", "tests/rediseno-actividades-corregir.test.mjs", "odd/tasks/rediseno-actividades.md", "docs/work-log/2026-12-11-root-rediseno-corregir-pie.md"]
+- **Evidence:** {"command": "node scripts/run-complete-suite.mjs --group fast; resto con executeFastFile", "result": "fast: 2366 pasan; 3 fallan sólo en Windows (rutas C:\\C:\\ en tests/rediseno-estudio-retiro.test.mjs); los 280 archivos restantes: 1394 pasan, 0 fallan", "candidate": "sha256:f7ec6073fcffdec7988dfb574ad01d2496c9c057f46e776c92e858ddd058004c"}
+- **Blocker:** none

@@ -182,7 +182,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
             onChanged={async () => { await load(); await onChanged(); }} /> : null}
         </aside>
       </div>
-      <footer className="fmr-res-pie fmr-cor-pie">
+      <footer className="fmr-cor-pie">
         <p role="status">{data.grade.isPublished ? 'Calificación publicada · solo consulta.' : saved ? 'Corrección privada guardada. No se ha publicado.'
           : dirty ? 'Hay cambios sin guardar.' : 'Corrección privada: el estudiante no ve esta calificación.'}</p>
         <div className="fmr-res-acciones">
