@@ -3,6 +3,7 @@ export { StudyUpload } from './ui/study-upload.tsx';
 export { StudyCollectionView, StudyPlanEditor, StudyWizard } from './ui/study-wizard.tsx';
 export { alTerminarAnalisis } from './folders/analisis-en-curso.ts';
 export { StudyWorkspace } from './ui/study-workspace.tsx';
+export { Notice } from './ui/estudio-nota.tsx';
 export { createStudyClient, StudyError } from './api.ts';
 export { validateStudyPlan, studyGenerationData, studyAnswerValue, studyGenerationIssue, studyDetailAfterCommand } from './model/study-transitions.ts';
 export { createStudyRevisionController } from './model/study-revision-controller.ts';
