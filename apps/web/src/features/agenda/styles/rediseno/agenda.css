@@ -100,8 +100,9 @@
 /* Con sus dos botones el pie no entra a 390 px: baja a dos renglones en lugar de desplazar el diálogo de costado. */
 .fmr .fmr-dialogo:has(.fmr-ag-dia-lista) footer { flex-wrap: wrap; }
 .fmr .fmr-ag-dia-lista { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.fmr .fmr-ag-item { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 0; }
-.fmr .fmr-ag-dia-lista li + li .fmr-ag-item { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-ag-item { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px; border-radius: var(--fmr-r-md); }
+/* Filas separadas por fondo alterno, como `.tabla` de la maqueta: sin rayas (terminación). */
+.fmr .fmr-ag-dia-lista > li:nth-child(odd) .fmr-ag-item { background: var(--fmr-hundido); }
 .fmr .fmr-ag-item-hora { font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .fmr .fmr-ag-item-hora small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-ag-item-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
