@@ -105,3 +105,26 @@ test('rediseño: vacío, carga y error dicen qué pasa y qué se puede hacer', (
 test('rediseño: los componentes tienen entrada propia, fuera de la entrada común', () => {
   assert.doesNotMatch(readFileSync('apps/shared-ui/index.ts', 'utf8'), /rediseno/);
 });
+
+// Terminación (TASK-005): las filas de tablas y listas se separan con espacio y fondo alterno, como `.tabla` de la
+// maqueta, nunca con una raya entre una fila y la siguiente (`fila + fila { border-top }`).
+test('ninguna tabla ni lista del rediseño separa sus filas con rayas', () => {
+  const sheets = new Map();
+  const visit = path => {
+    if (sheets.has(path)) return;
+    const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '');
+    sheets.set(path, css);
+    for (const [, target] of css.matchAll(/@import\s+"([^"]+\.css)"/gu)) visit(new URL(target, `file:///${path}`).pathname.slice(1));
+  };
+  visit('apps/web/src/application/shell/styles/product.css');
+  const rayas = [];
+  for (const [path, css] of sheets) {
+    for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+      // El conector punteado de los pasos (`li + li::before`) es de la maqueta y no separa filas.
+      const entreFilas = selectors.split(',').some(selector => /\.fmr\b/u.test(selector) && !/::(?:before|after)/u.test(selector)
+        && /(?:\btr|\bli|\barticle|-fila|-item)\b[^,{]*\+/u.test(selector));
+      if (entreFilas && /border-(?:top|bottom)\s*:\s*(?!0|none)/u.test(body)) rayas.push(`${path}: ${selectors.trim()}`);
+    }
+  }
+  assert.deepEqual(rayas, []);
+});

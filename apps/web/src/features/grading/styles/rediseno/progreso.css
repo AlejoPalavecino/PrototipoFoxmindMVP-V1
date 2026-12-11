@@ -65,8 +65,9 @@
 .fmr .fmr-prog-siguiente p { color: var(--fmr-txt-2); }
 
 /* Recorrido de cada estudiante. */
-.fmr .fmr-prog-recorridos > article { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 0; }
-.fmr .fmr-prog-recorridos > article + article { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-recorridos > article { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+/* Filas separadas por fondo alterno, como `.tabla` de la maqueta: sin rayas (terminación). */
+.fmr .fmr-prog-recorridos > article:nth-of-type(odd) { background: var(--fmr-hundido); }
 .fmr .fmr-prog-persona { display: flex; flex: 1 1 200px; gap: 10px; align-items: center; min-width: 0; }
 .fmr .fmr-prog-persona > span, .fmr .fmr-prog-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--fmr-info-suave); font-size: var(--fmr-t-sm); font-weight: 800; }
@@ -87,8 +88,8 @@
 .fmr .fmr-prog-anillo small, .fmr .fmr-prog-nota span { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-prog-nota { gap: 6px; }
 .fmr .fmr-prog-nota > p { color: var(--fmr-txt-2); font-weight: 700; }
-.fmr .fmr-prog-devoluciones > article { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0; }
-.fmr .fmr-prog-devoluciones > article + article { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-devoluciones > article { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+.fmr .fmr-prog-devoluciones > article:nth-of-type(odd) { background: var(--fmr-hundido); }
 .fmr .fmr-prog-devoluciones > article > div { flex: 1 1 180px; min-width: 0; }
 .fmr .fmr-prog-devoluciones small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-prog-icono { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); }
@@ -109,8 +110,8 @@
 .fmr .fmr-prog-conteo span:nth-child(2) i { background: var(--fmr-aviso); }
 .fmr .fmr-prog-conteo span:nth-child(3) i { background: var(--fmr-hundido-2); }
 .fmr .fmr-prog-actividades { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.fmr .fmr-prog-actividades > li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 0; }
-.fmr .fmr-prog-actividades > li + li { border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-prog-actividades > li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+.fmr .fmr-prog-actividades > li:nth-child(odd) { background: var(--fmr-hundido); }
 .fmr .fmr-prog-actividades > li > div { display: flex; flex: 1 1 200px; flex-direction: column; min-width: 0; }
 .fmr .fmr-prog-actividades small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-prog-metrica { display: flex; flex-direction: column; gap: 6px; }
