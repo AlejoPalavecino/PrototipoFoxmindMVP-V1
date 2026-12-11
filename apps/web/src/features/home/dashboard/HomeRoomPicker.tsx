@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClassroomItem, HomeResponse } from '../../../../../../src/core/domain/home/home.ts';
 import type { HomeClient } from '../api/home-api.ts';
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
-import { Cover } from '../../../../../shared-ui/academic-cover.tsx';
-export function HomeRoomPicker({data,client,title,onSelect,onClose,onUnauthorized,onClassrooms,tone='focus'}:{
+import { Boton, Dialogo, TarjetasOpcion } from '../../../../../shared-ui/rediseno/index.ts';
+import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+export function HomeRoomPicker({data,client,title,onSelect,onClose,onUnauthorized,onClassrooms}:{
   data:HomeResponse;client?:HomeClient;title:string;onSelect:(room:ClassroomItem)=>void;onClose:()=>void;
-  onUnauthorized:()=>void;onClassrooms?:()=>void;tone?:string;
+  onUnauthorized:()=>void;onClassrooms?:()=>void;
 }) {
   const source=data.modules.classrooms;
   const [items,setItems]=useState<ClassroomItem[]>(source.status==='ready'?source.items:[]);
@@ -41,18 +41,19 @@ export function HomeRoomPicker({data,client,title,onSelect,onClose,onUnauthorize
     }finally{pending.current=false;if(!request.signal.aborted)setLoading(false);}
   }
   const chosen=rooms.find(item=>item.id===selected);
-  return <Dialog title={title} onClose={onClose} className={`fm-home-room-dialog fm-home-room-dialog--${tone}`}>
-    <p>Elegí un aula para continuar.</p>
-    <fieldset className="fm-home-room-options" aria-busy={loading}><legend className="sr-only">Aulas activas</legend>
-      {rooms.map(item=><label key={item.id} className="fm-home-room-option">
-        <input type="radio" name="home-classroom" value={item.id} checked={selected===item.id} onChange={()=>setSelected(item.id)}/>
-        <Cover kind={item.classroom.coverKey}/><span><strong>{item.classroom.name}</strong><small>{item.classroom.division} · {item.classroom.subject}</small></span>
-      </label>)}
-    </fieldset>
-    {!rooms.length&&!failed?<p role="status">{cursor?'Buscá más aulas disponibles.':'No tenés aulas activas disponibles.'}</p>:null}
-    {failed?<p role="alert">No pudimos cargar tus aulas. <button disabled={loading} onClick={()=>void more()}>Reintentar</button></p>:null}
-    {cursor&&!failed&&client?<button disabled={loading} onClick={()=>void more()}>{loading?'Cargando aulas…':'Cargar más aulas'}</button>:null}
-    {onClassrooms&&(!rooms.length||cursor&&!client)?<button onClick={onClassrooms}>Ir a Mis aulas</button>:null}
-    <footer><button onClick={onClose}>Cancelar</button><button className="primary" disabled={!chosen||loading||failed} onClick={()=>{if(chosen)onSelect(chosen);}}>Continuar</button></footer>
-  </Dialog>;
+  const pie = <>
+    <Boton variante="plano" onClick={onClose}>Cancelar</Boton>
+    <Boton variante="primario" disabled={!chosen||loading||failed} onClick={()=>{if(chosen)onSelect(chosen);}}>Continuar</Boton>
+  </>;
+  return <Dialogo titulo={title} sub="Elegí un aula para continuar." onClose={onClose} pie={pie}>
+    <div className="fmr-inicio-selector" aria-busy={loading}>
+      {rooms.length?<TarjetasOpcion name="home-classroom" label="Aulas activas" value={selected} onChange={setSelected}
+        options={rooms.map(item=>({value:item.id,titulo:item.classroom.name,desc:`${item.classroom.division} · ${item.classroom.subject}`,
+          icono:<img className="fmr-inicio-portada" src={learningCover(item.classroom.coverKey)} alt="" width="40" height="40"/>}))}/>:null}
+      {!rooms.length&&!failed?<p role="status">{cursor?'Buscá más aulas disponibles.':'No tenés aulas activas disponibles.'}</p>:null}
+      {failed?<p role="alert">No pudimos cargar tus aulas. <button type="button" className="fmr-enlace" disabled={loading} onClick={()=>void more()}>Reintentar</button></p>:null}
+      {cursor&&!failed&&client?<Boton tamano="ch" disabled={loading} onClick={()=>void more()}>{loading?'Cargando aulas…':'Cargar más aulas'}</Boton>:null}
+      {onClassrooms&&(!rooms.length||cursor&&!client)?<Boton tamano="ch" onClick={onClassrooms}>Ir a Mis aulas</Boton>:null}
+    </div>
+  </Dialogo>;
 }

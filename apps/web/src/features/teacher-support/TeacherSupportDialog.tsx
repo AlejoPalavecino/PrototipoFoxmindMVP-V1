@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TeacherSupportEvidence, TeacherSupportRecord } from '../../../../../src/core/contracts/teacher-support.ts';
 import { initials } from '../../../../shared-ui/academic-cover.tsx';
-import { Dialog, Notice } from '../../../../shared-ui/feedback.tsx';
+import { Notice } from '../../../../shared-ui/feedback.tsx';
+import { Dialogo } from '../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
 import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
@@ -161,7 +162,7 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
   if (presentation === 'page') return <section data-support-page className={styles.page} aria-labelledby="ficha-estudiante-titulo">
     <h2 id="ficha-estudiante-titulo">{title}</h2>{body}
   </section>;
-  return <Dialog title={title} onClose={onClose} className={styles.dialog}>{body}</Dialog>;
+  return <Dialogo titulo={title} ancho onClose={onClose}><div className={`${styles.dialog} fmr-ficha`}>{body}</div></Dialogo>;
 }
 
 const formatGrade = (grade: string) => Number(grade).toLocaleString('es-AR', {maximumFractionDigits: 2});
