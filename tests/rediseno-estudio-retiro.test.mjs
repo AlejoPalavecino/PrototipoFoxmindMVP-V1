@@ -5,8 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../', import.meta.url).pathname;
+// fileURLToPath y no `.pathname`: en Windows, `.pathname` deja `/C:/…` y `join` lo convierte en `C:\C:\…`.
+const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(join(root, path), 'utf8');
 const study = 'apps/web/src/features/study/';
 const retirados = [
@@ -40,7 +42,8 @@ test('the stylesheets no longer carry the retired classes', () => {
   const retiradas = ['study-tool-dock', 'study-tool-segments', 'study-tool-fields', 'study-composer-dock', 'study-composer-topic', 'study-rail-mini',
     'study-welcome', 'study-welcome-intents', 'study-welcome-suggestion', 'study-exact-tools-panel', 'study-exact-creation-item', 'parity-ai-composer',
     'parity-ai-conversation', 'parity-ai-messages', 'parity-chat-key-hint'];
-  const hojas = [...archivos(study + 'styles'), 'apps/web/src/application/shell/styles/parity-ai-fidelity.css'].filter(path => path.endsWith('.css'));
+  // parity-ai-fidelity.css se retiró con el tema anterior (terminación, TASK-004): si ya no está, no hay nada que revisar.
+  const hojas = [...archivos(study + 'styles'), 'apps/web/src/application/shell/styles/parity-ai-fidelity.css'].filter(path => path.endsWith('.css') && existsSync(join(root, path)));
   for (const hoja of hojas) {
     const css = read(hoja);
     for (const clase of retiradas) assert.doesNotMatch(css, new RegExp(`\\.${clase}(?![\\w-])`), `${hoja}: .${clase}`);
