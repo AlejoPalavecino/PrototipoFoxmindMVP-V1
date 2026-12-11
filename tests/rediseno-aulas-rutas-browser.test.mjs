@@ -59,6 +59,25 @@ test('cada pestaña del aula tiene su dirección y las viejas redirigen', { time
         assert.equal(ruta(page), `/aulas/${room.id}/biblioteca`);
       });
 
+      await t.test('después de Atrás la pestaña sigue la dirección aunque Next no termine la navegación', async () => {
+        // Next cancela las dos navegaciones si el historial se mueve mientras otra está pendiente, y el aula puede no
+        // enterarse de la vuelta. Se simula ese resultado: la dirección real vuelve al muro y Next no lo procesa (un
+        // `popstate` sin estado sólo reescribe su entrada). La pestaña sigue al `popstate` sin sumar entradas.
+        await page.goto(`${origin}/aulas/${room.id}/muro`);
+        await esperarPestana(page, 'wall');
+        await page.locator('[data-section="library"]').click();
+        await page.waitForURL(`**/aulas/${room.id}/biblioteca`);
+        await esperarPestana(page, 'library');
+        const entradas = await page.evaluate(() => history.length);
+        await page.evaluate(muro => {
+          history.replaceState(history.state, '', muro);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+        }, `/aulas/${room.id}/muro`);
+        await esperarPestana(page, 'wall');
+        assert.equal(ruta(page), `/aulas/${room.id}/muro`);
+        assert.equal(await page.evaluate(() => history.length), entradas, 'seguir la dirección no suma entradas al historial');
+      });
+
       await t.test('un estudiante en una pestaña del docente cae en el plan sin dejarla en el historial', async () => {
         await student.goto(`${origin}/aulas/${room.id}/muro`);
         await esperarPestana(student, 'wall');

@@ -39,6 +39,7 @@ export function ClassroomsApp({
   requestedHomeTarget,
   requestedIntent,
   requestedSection,
+  historySection,
   onSectionChange,
   requestedStudent,
   onStudentChange,
@@ -59,6 +60,8 @@ export function ClassroomsApp({
   requestedTarget?: { classroomId: string; activityId: string | null };
   /** La pestaña de la dirección del aula y el aviso de cada cambio, para escribirla de vuelta. */
   requestedSection?: string;
+  /** La pestaña de la dirección después de cada Atrás o Adelante del navegador (ver usePestanaEnDireccion). */
+  historySection?: { tab?: string; visit: number };
   onSectionChange?: (tab: string, reemplazar: boolean) => void;
   requestedStudent?: string;
   onStudentChange?: (studentId: string | null) => void;
@@ -236,6 +239,7 @@ export function ClassroomsApp({
           showPresentation('classrooms', message);
         }}
         initialSection={requestedSection}
+        historySection={historySection}
         onSectionChange={onSectionChange}
         requestedStudent={requestedStudent}
         onStudentChange={onStudentChange}
