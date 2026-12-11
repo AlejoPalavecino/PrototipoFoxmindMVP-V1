@@ -97,7 +97,8 @@ test('the screen mounts the collection and, since 11g, the folder in the redesig
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.match(screen, /<ArmazonRediseno user=\{session\.user\} actual="\/carpetas-de-estudio" principalId="study-main"/u);
   assert.match(screen, /onStudyClassroom=\{\(classroomId\) => \{\s*setEntryClassroomId\(classroomId\);\s*setEntryPreview\(true\);\s*setWizard\(true\);/u);
-  assert.match(screen, /<div id="foxmind-product" className="fm3d-theme fmr-estudio-isla">/u);
+  assert.match(screen, /<div className="fmr-estudio-isla">/u);
+  assert.doesNotMatch(screen, /fm3d-theme|foxmind-product/u, "desde la terminación la carpeta no lleva el tema anterior");
   assert.doesNotMatch(screen, /collectionStatus/u);
   assert.match(read('apps/web/src/application/shell/styles/product.css'), /@import "..\/..\/..\/features\/study\/styles\/rediseno\/coleccion-estudio\.css";/u);
   const css = read('apps/web/src/features/study/styles/rediseno/coleccion-estudio.css');

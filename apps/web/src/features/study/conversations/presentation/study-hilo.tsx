@@ -1,5 +1,5 @@
 import { Boton, BienvenidaChat } from '../../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 import type { ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import type { useChatFollow } from '../../../../../../shared-ui/use-chat-follow';
 import type { ReactNode } from 'react';

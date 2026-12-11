@@ -19,7 +19,7 @@ test('adding study sessions to Agenda requires explicit confirmation in a FoxMin
   });
   const buttonText = node => Array.isArray(node.props.children) ? node.props.children.filter(value=>typeof value==='string').join('') : node.props.children;
   const trigger = () => descendants(view.tree, node => node.type === 'button' && buttonText(node) === 'Revisar Agenda')[0];
-  const confirmation = () => descendants(view.tree, node => node.type?.name === 'Dialog' && node.props.title === 'Estos momentos van a tu agenda')[0];
+  const confirmation = () => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Estos momentos van a tu agenda')[0];
   try {
     await view.flush();
     trigger().props.onClick(); await view.flush();

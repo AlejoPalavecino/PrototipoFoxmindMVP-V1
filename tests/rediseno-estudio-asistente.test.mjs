@@ -93,3 +93,29 @@ test('la pantalla dibuja el asistente con el rediseño sobre la colección y al 
   for (const rule of css.match(/^[^@/\s*}][^{]*\{/gmu) ?? []) assert.match(rule, /^\.fmr /u, `la regla «${rule}» empieza por .fmr`);
   assert.doesNotMatch(css, /var\(--(?!fmr-)/u, 'sólo variables --fmr-*');
 });
+
+test('el riel deja volver y también avanzar a los pasos ya alcanzados, siempre que sigan siendo válidos', async () => {
+  const { view } = mount({ fromPreview: false });
+  try {
+    await view.flush();
+    const riel = () => descendants(view.tree, node => node.type?.name === 'RielAsistente')[0].props;
+    assert.equal(riel().alcanzado, 0, 'un asistente recién abierto no alcanzó ningún paso más');
+    assert.equal(riel().puedeIr(2), false, 'sin recorrido ni materia no se salta al paso 3');
+  } finally { view.close(); }
+  const { view: resumen } = mount();
+  try {
+    await resumen.flush();
+    await resumen.flush();
+    const riel = () => descendants(resumen.tree, node => node.type?.name === 'RielAsistente')[0].props;
+    assert.equal(riel().paso, 3);
+    riel().onIr(0);
+    await resumen.flush();
+    assert.equal(riel().paso, 0);
+    assert.equal(riel().alcanzado, 3, 'volver no olvida hasta dónde se llegó');
+    assert.equal(riel().puedeIr(3), true, 'con el plan del aula copiado y los datos válidos se puede volver al resumen');
+    assert.equal(riel().puedeIr(1), true);
+    riel().onIr(3);
+    await resumen.flush();
+    assert.equal(riel().paso, 3);
+  } finally { resumen.close(); }
+});

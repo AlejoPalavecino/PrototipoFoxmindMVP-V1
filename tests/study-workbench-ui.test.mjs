@@ -38,7 +38,7 @@ test('los temas muestran su dominio real y Agregar material abre la biblioteca',
  try{
   await view.flush();
   const rail=await temas();
-  const topicButtons=descendants(rail,node=>node.type==='button'&&node.props.className==='study-rail-topic');
+  const topicButtons=descendants(rail,node=>node.type==='button'&&node.props.className==='fmr-estudio-s-rail-topic');
   assert.equal(topicButtons.length,3);
   const meters=descendants(rail,node=>node.type==='span'&&node.props.role==='img').map(label);
   // Exposición 2/2 correctas = 3 de 3; Contraste (0.5+0)/2 = 1 de 3; Apertura sin evidencia.
@@ -47,13 +47,13 @@ test('los temas muestran su dominio real y Agregar material abre la biblioteca',
   assert.ok(descendants(rail,node=>node.type==='section'&&label(node)==='Próximo repaso').length);
   assert.equal(descendants(rail,node=>node.type==='span'&&[node.props.children].flat().join('').includes('Sin confirmar')).length,0);
   topicButtons[1].props.onClick();await view.flush();
-  const after=descendants(expand(by(node=>node.type?.name==='StudyRail')),node=>node.type==='button'&&node.props.className==='study-rail-topic');
+  const after=descendants(expand(by(node=>node.type?.name==='StudyRail')),node=>node.type==='button'&&node.props.className==='fmr-estudio-s-rail-topic');
   assert.equal(after[1].props['aria-pressed'],false);
   assert.equal(after[0].props['aria-pressed'],true);
   assert.equal(by(node=>node.type?.name==='BotonTemas').props.practicados,2,'Temas 2/3: dos con práctica corregida');
-  const add=descendants(rail,node=>node.type==='button'&&node.props.className==='study-rail-add')[0];
+  const add=descendants(rail,node=>node.type==='button'&&node.props.className==='fmr-estudio-s-rail-add')[0];
   add.props.onClick({currentTarget:{}});await view.flush();
-  assert.ok(descendants(view.tree,node=>node.type?.name==='FoxyDialog'&&node.props.title==='Biblioteca de contexto').length);
+  assert.ok(descendants(view.tree,node=>node.type?.name==='Dialogo'&&node.props.titulo==='Biblioteca de contexto').length);
  }finally{view.close();}
 });
 
@@ -102,7 +102,7 @@ test('la bienvenida ofrece cuatro intenciones y elegir una abre su ventana (11i)
   assert.equal(ventana.props.ventana.inicial.cantidad,'5');
   assert.deepEqual(ventana.props.ventana.etapas[0].campos.map(campo=>campo.k),['temas','cantidad','correccion','dificultad','tipos','nota']);
   assert.deepEqual(ventana.props.temasCarpeta.map(topic=>topic.id),units[0].topics.map(topic=>topic.id),'los temas de la carpeta son las opciones');
-  assert.equal(descendants(view.tree,node=>node.type?.name==='FoxyDialog').length,0,'no abre otro cuadro además de la ventana');
+  assert.equal(descendants(view.tree,node=>node.type?.name==='Dialogo').length,0,'no abre otro cuadro además de la ventana');
  }finally{view.close();}
 });
 
@@ -115,7 +115,7 @@ test('Imagen aparece sólo con generación de imágenes y Organizar mi repaso ab
   assert.deepEqual(barra.props.grupos.flatMap(grupo=>grupo.items).map(item=>item.nombre).slice(-1),['Crear una imagen'],'el menú Herramientas tiene las mismas');
   barra.props.onHerramienta('PLAN');await view.flush();
   assert.equal(descendants(view.tree,node=>node.type?.name==='StudyToolWindow').length,0);
-  assert.equal(by(node=>node.type?.name==='Dialog'&&node.props.className==='parity-study-plan-dialog').props.title,'Un plan para llegar con calma');
+  assert.equal(by(node=>node.type?.name==='Dialogo'&&node.props.ancho===true).props.titulo,'Un plan para llegar con calma');
   assert.ok(by(node=>node.type?.name==='StudyExamPlanner').props.initialRequest.topicIds.length,'parte de los temas elegidos');
  }finally{view.close();}
 });

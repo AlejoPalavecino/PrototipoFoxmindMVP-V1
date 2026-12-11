@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { SHARED_STUDY_STRATEGY_MAX_CHARS as maxLength } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { SharedStrategyClient } from '../api/study-http.ts';
 import styles from './study-shared-strategy.module.css';
@@ -94,7 +95,7 @@ export function StudySharedStrategyDialog({client, folderId, room, onClose}: {
     }
   }
 
-  return <Dialog title="Compartir una estrategia" onClose={() => { if (!mutating.current) onClose(); }}>
+  return <Dialogo titulo="Compartir una estrategia" onClose={() => { if (!mutating.current) onClose(); }}>
     <div className={styles.content} ref={content} aria-busy={loading || saving}>
       <p>Contale al docente qué te ayuda a aprender. Va a ver solamente el texto que confirmes.</p>
       {loading ? <p role="status">Consultando estrategia…</p> : null}
@@ -109,13 +110,14 @@ export function StudySharedStrategyDialog({client, folderId, room, onClose}: {
           <legend>Compartir con</legend>
           <label className={styles.room}><input type="radio" name="strategy-room" checked={selected} onChange={() => setSelected(true)}/><span>Docente de {room.name}</span></label>
         </fieldset>
-        <footer><button type="button" onClick={onClose}>Cerrar</button><button type="button" className="primary" disabled={!canReview} onClick={() => { setStatus(''); setScreen('review'); }}>Revisar texto</button></footer>
+        <footer><button type="button" onClick={onClose}>Cerrar</button>
+          <button type="button" className="fmr-btn fmr-btn-primario" disabled={!canReview} onClick={() => { setStatus(''); setScreen('review'); }}>Revisar texto</button></footer>
       </> : null}
       {ready && screen === 'review' ? <>
         <h3 tabIndex={-1}>Así lo va a ver el docente de {room.name}</h3>
         <blockquote>{text}</blockquote>
         <footer><button type="button" disabled={saving} onClick={() => setScreen('editor')}>Volver a editar</button>
-          <button type="button" className="primary" disabled={saving || !canReview} onClick={() => void change('share')}>Confirmar y compartir</button></footer>
+          <button type="button" className="fmr-btn fmr-btn-primario" disabled={saving || !canReview} onClick={() => void change('share')}>Confirmar y compartir</button></footer>
       </> : null}
       {ready && snapshot && (screen==='shared' || screen==='withdraw') ? <>
         <h3 tabIndex={-1}>Compartida con el docente de {room.name}</h3>
@@ -123,10 +125,10 @@ export function StudySharedStrategyDialog({client, folderId, room, onClose}: {
         {screen==='withdraw' ? <>
           <p>El docente dejará de ver este texto en tu ficha.</p>
           <footer><button type="button" disabled={saving} onClick={() => setScreen('shared')}>Cancelar</button>
-            <button type="button" className="primary" disabled={saving} onClick={() => void change('withdraw')}>Confirmar retiro</button></footer>
+            <button type="button" className="fmr-btn fmr-btn-primario" disabled={saving} onClick={() => void change('withdraw')}>Confirmar retiro</button></footer>
         </> : <footer><button type="button" onClick={() => { setText(snapshot.text); setSelected(true); setStatus(''); setScreen('editor'); }}>Cambiar estrategia</button>
           <button type="button" onClick={() => { setStatus(''); setScreen('withdraw'); }}>Retirar estrategia</button></footer>}
       </> : null}
     </div>
-  </Dialog>;
+  </Dialogo>;
 }

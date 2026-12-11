@@ -39,8 +39,8 @@ export function StudyRail({
   const map = studyTopicMap(topics, detail.practices, now);
   const states = new Map(map.topics.map((entry) => [entry.topicId, entry.state]));
   return (
-    <div className="study-rail">
-      <header className="study-rail-identity">
+    <div className="fmr-estudio-s-rail">
+      <header className="fmr-estudio-s-rail-identity">
         <img src={learningCover(folder.bannerKey)} alt="" />
         <div>
           <strong>{folder.name}</strong>
@@ -61,20 +61,20 @@ export function StudyRail({
                 <li key={topic.id}>
                   <button
                     type="button"
-                    className="study-rail-topic"
+                    className="fmr-estudio-s-rail-topic"
                     aria-pressed={chosen}
                     disabled={disabled}
                     title={chosen ? 'Incluido en tu próximo pedido' : 'Tocá para incluirlo en tu próximo pedido'}
                     onClick={() => onTopic(topic.id)}
                   >
-                    <span className="study-rail-topic-title">{topic.title}</span>
+                    <span className="fmr-estudio-s-rail-topic-title">{topic.title}</span>
                     {mastery.level ? (<>
-                      <span className="study-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
-                        {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'on' : ''} />)}
+                      <span className="fmr-estudio-s-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
+                        {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'fmr-es-on' : ''} />)}
                       </span>
-                      {state !== 'UNPRACTICED' && <small className={`study-rail-state is-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
+                      {state !== 'UNPRACTICED' && <small className={`fmr-estudio-s-rail-state fmr-es-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
                     </>) : (
-                      <small className="study-rail-unpracticed">Sin practicar</small>
+                      <small className="fmr-estudio-s-rail-unpracticed">Sin practicar</small>
                     )}
                   </button>
                 </li>
@@ -87,13 +87,13 @@ export function StudyRail({
         <h3>
           Materiales <b>{sourceCount}</b>
         </h3>
-        <button type="button" className="study-rail-add" disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
+        <button type="button" className="fmr-estudio-s-rail-add" disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
           <FoxmindIcon name="plus" />
           Agregar material
         </button>
       </section>
       {next && (
-        <section className="study-rail-review" aria-label="Próximo repaso">
+        <section className="fmr-estudio-s-rail-review" aria-label="Próximo repaso">
           <h3>Próximo repaso</h3>
           <p>
             <b>{studyReviewWhen(next.startAt, next.timeZone)}</b>

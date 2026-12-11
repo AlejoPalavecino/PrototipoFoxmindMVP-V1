@@ -12,6 +12,5 @@ export { canManageStudyMaterial, filterStudyCreations, startStudyConversation, s
 export { studyUploadPolicy, validateStudyUpload, requireStudyPlan } from './model/study-file-policy.ts';
 export type { StudyUploadPurpose } from './model/study-file-policy.ts';
 export { studyInstant, studyLocalMinute } from './model/study-time.ts';
-export { default as studySurface } from './ui/study.module.css';
 
 export { useStudyFolders } from './folders/use-study-folders.ts';

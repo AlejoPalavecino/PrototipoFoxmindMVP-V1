@@ -14,7 +14,7 @@ test('saved generation card opens its exact resource and forwards the cited sour
  const chosen = [], sources = [], first = { id: 'exact', title: 'Exact', markdown: 'saved' }, last = { id: 'last', title: 'Unrelated' };
  const refs = [{ id: 'source', version: '1' }];
  const tree = StudyMessageList({ detail: { creations: [first, last], practices: [] }, messages: [{ id: 'message', role: 'assistant', creationId: 'exact', sourceRefs: refs }], generation: generation(), busy: false, active: true, onCreation: value => chosen.push(value), onPractice() {}, onSources: value => sources.push(value), onReload() {} });
- descendants(tree, node => node.type === 'button' && node.props.className === 'study-exact-generation-result')[0].props.onClick();
+ descendants(tree, node => node.type === 'button' && node.props.className === 'fmr-estudio-generation-result')[0].props.onClick();
  assert.deepEqual(chosen, [first]);
  button(tree, 'Fuentes consultadas · 1').props.onClick(); assert.deepEqual(sources, [refs]);
  assert.equal(text(tree).includes('Unrelated'), false);

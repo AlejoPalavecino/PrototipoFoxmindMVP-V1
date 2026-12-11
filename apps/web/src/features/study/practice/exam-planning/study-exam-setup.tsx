@@ -1,6 +1,7 @@
 
 import type { StudyDetail } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
+import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 const steps = ['Fecha', 'Temas', 'Horarios'];
 
@@ -35,28 +36,30 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
   onGenerate: () => void;
 }) {
   const allChosen = allTopics.length > 0 && allTopics.every((topic) => topics.includes(topic.id));
-  return (<form className="study-plan-setup" onSubmit={(event) => {
+  return (<form className="fmr-estudio-form" onSubmit={(event) => {
     event.preventDefault();
     // Enter on an early step moves forward; only the last step prepares the plan.
     if (step < 3) onNext();
     else onGenerate();
   }} onChange={onDirty}>
-    <ol className="study-plan-steps" aria-label="Pasos para organizar tu repaso">
+    <ol className="fmr-hz-etapas" aria-label="Pasos para organizar tu repaso">
       {steps.map((label, index) => {
         const number = index + 1;
-        return <li key={label} aria-current={number === step ? 'step' : undefined} className={number < step ? 'is-done' : ''}>
+        return <li key={label} aria-current={number === step ? 'step' : undefined} data-estado={number < step ? 'hecha' : number === step ? 'ahora' : 'falta'}>
           {number < step
-            ? <button type="button" disabled={busy || saving} onClick={() => setStep(number)} aria-label={`Volver al paso ${number}: ${label}`}><span>{number}</span>{label}</button>
-            : <span className="study-plan-step"><span>{number}</span>{label}</span>}
+            ? <button type="button" className="fmr-estudio-paso" disabled={busy || saving} onClick={() => setStep(number)}
+              aria-label={`Volver al paso ${number}: ${label}`}><b aria-hidden="true"><FoxmindIcon name="check" /></b><span>{label}</span></button>
+            : <span className="fmr-estudio-paso"><b aria-hidden="true">{number}</b><span>{label}</span></span>}
         </li>;
       })}
     </ol>
     <fieldset disabled={busy || saving}>
-      <div className="study-plan-stage" hidden={step !== 1}>
-        <p className="study-exact-subtitle">Contanos para qué te preparás y cuándo. Foxy reparte el repaso hasta ese día.</p>
-        <label>
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 1}>
+        <p className="fmr-estudio-sub">Contanos para qué te preparás y cuándo. Foxy reparte el repaso hasta ese día.</p>
+        <label className="fmr-estudio-campo">
           ¿Para qué te estás preparando?
           <input
+            className="fmr-entrada"
             autoFocus
             required
             maxLength={120}
@@ -64,18 +67,20 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
             placeholder="Por ejemplo: evaluación sobre los temas de tu carpeta"
             onChange={(event) => setTitle(event.target.value)} />
         </label>
-        <div className="study-exact-form-pair">
-          <label>
+        <div className="fmr-estudio-par">
+          <label className="fmr-estudio-campo">
             Empezar el
             <input
+              className="fmr-entrada"
               type="date"
               required
               value={start}
               onChange={(event) => setStart(event.target.value)} />
           </label>
-          <label>
+          <label className="fmr-estudio-campo">
             Fecha de la evaluación
             <input
+              className="fmr-entrada"
               type="date"
               required
               value={date}
@@ -83,14 +88,14 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
           </label>
         </div>
       </div>
-      <div className="study-plan-stage" hidden={step !== 2}>
-        <fieldset className="study-exact-choice-group study-plan-topics">
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 2}>
+        <fieldset className="fmr-estudio-opciones fmr-estudio-s-plan-topics">
           <legend>¿Qué temas querés incluir?</legend>
-          <button type="button" className="study-plan-all" onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
+          <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-plan-all`} onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
             {allChosen ? 'Quitar todos' : 'Elegir todos'}
           </button>
           <div>
-            {allTopics.map((topic) => (<label key={topic.id}>
+            {allTopics.map((topic) => (<label key={topic.id} className="fmr-estudio-marca">
               <input type="checkbox" aria-label={topic.title} checked={topics.includes(topic.id)} onChange={(event) => setTopics(event.target.checked
                 ? [...topics, topic.id]
                 : topics.filter((id) => id !== topic.id))} />
@@ -99,11 +104,11 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
           </div>
         </fieldset>
       </div>
-      <div className="study-plan-stage" hidden={step !== 3}>
-        <fieldset className="study-exact-choice-group">
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 3}>
+        <fieldset className="fmr-estudio-opciones">
           <legend>Tiempo por sesión</legend>
           <div>
-            {[15, 25, 40].map((value) => (<label key={value}>
+            {[15, 25, 40].map((value) => (<label key={value} className="fmr-estudio-marca">
               <input
                 type="radio"
                 name="review-minutes"
@@ -113,10 +118,11 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
             </label>))}
           </div>
         </fieldset>
-        <div className="study-exact-form-pair">
-          <label>
+        <div className="fmr-estudio-par">
+          <label className="fmr-estudio-campo">
             Cantidad de sesiones
             <input
+              className="fmr-entrada"
               required
               type="number"
               min={2}
@@ -124,30 +130,31 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
               value={count}
               onChange={(event) => setCount(Number(event.target.value))} />
           </label>
-          <label>
+          <label className="fmr-estudio-campo">
             Horario preferido
             <input
+              className="fmr-entrada"
               type="time"
               required
               value={time}
               onChange={(event) => setTime(event.target.value)} />
           </label>
         </div>
-        <p className="study-exact-context-switch-note">
+        <p className="fmr-estudio-nota-pie">
           {folderName} · Vas a ver la propuesta y elegir qué sesiones van a tu Agenda.
         </p>
       </div>
     </fieldset>
-    <footer className="study-exact-dialog-footer">
-      <button type="button" disabled={busy || saving} onClick={() => (step > 1 ? setStep(step - 1) : onClose?.())}>
+    <footer className="fmr-estudio-pie">
+      <button type="button" className={claseBoton()} disabled={busy || saving} onClick={() => (step > 1 ? setStep(step - 1) : onClose?.())}>
         {step > 1 ? 'Atrás' : 'Cancelar'}
       </button>
       {/* Distinct keys: reusing one element would turn it into the submit button mid-click and send the form. */}
       {step < 3
-        ? <button key="next" type="button" className="primary" disabled={busy || saving} onClick={onNext}>
+        ? <button key="next" type="button" className={claseBoton({ variante: 'primario' })} disabled={busy || saving} onClick={onNext}>
           Siguiente <FoxmindIcon name="arrow-right" />
         </button>
-        : <button key="submit" type="submit" className="primary" disabled={busy || saving}>
+        : <button key="submit" type="submit" className={claseBoton({ variante: 'primario' })} disabled={busy || saving}>
           <FoxmindIcon name="spark" />
           Preparar mi plan
         </button>}
