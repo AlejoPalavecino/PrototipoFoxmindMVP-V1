@@ -2,7 +2,7 @@ import { studyFolderSettings } from '../folders/study-folder-persistence.ts';
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
-import { Notice } from '../../../../../shared-ui/feedback';
+import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail } from '../model/study-contracts.ts';
 
 export function StudyContext({

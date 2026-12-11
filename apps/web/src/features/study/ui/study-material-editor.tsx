@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from './estudio-nota.tsx';
 import type { StudyFolder, StudyUnit } from '../model/study-contracts';
 import { StudyConfirmation } from './study-confirmation';
 import s from './study.module.css';

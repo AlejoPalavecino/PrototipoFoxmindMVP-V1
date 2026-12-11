@@ -2,45 +2,72 @@
    Las hojas parity-ai llegan a un id y tres clases, así que esta suma el id raíz duplicado y la clase del chat. */
 
 /* Cabecera: Historial, Herramientas, Creaciones y Nuevo chat */
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar { gap: 10px; padding: 10px 14px; background: linear-gradient(180deg, #f7fbfd, #fff); border-bottom-color: var(--xp-line); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat) { min-height: 42px; padding: 0 12px; border: 1.5px solid var(--xp-line-strong); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 14px/1 var(--xp-font); box-shadow: none; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button:hover { background: var(--xp-sky); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button[aria-expanded=true] { border-color: var(--xp-lake); background: var(--xp-lake); color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger { border-color: var(--xp-pine); color: var(--xp-pine); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger:hover { background: var(--xp-pine-soft); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger[aria-expanded=true] { border-color: var(--xp-pine); background: var(--xp-pine); color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-creationCount { min-width: 20px; padding: 2px 6px; border-radius: 99px; background: #e8eff4; color: var(--xp-lake); font: 900 11px/1.2 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat { border-color: var(--xp-orange-button); background: var(--xp-orange-button); color: #fff; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat:hover:not(:disabled) { background: var(--xp-orange-button-hover); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar { gap: 10px; padding: 10px 14px; background: linear-gradient(180deg, #f7fbfd, #fff); border-bottom-color: var(--xp-line); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat),
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat) { min-height: 42px; padding: 0 12px; border: 1.5px solid var(--xp-line-strong); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 14px/1 var(--xp-font); box-shadow: none; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button:hover,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button:hover { background: var(--xp-sky); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button[aria-expanded=true],
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > button[aria-expanded=true] { border-color: var(--xp-lake); background: var(--xp-lake); color: #fff; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger { border-color: var(--xp-pine); color: var(--xp-pine); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger:hover,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger:hover { background: var(--xp-pine-soft); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger[aria-expanded=true],
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-shortcuts > .parity-ai-toolsTrigger[aria-expanded=true] { border-color: var(--xp-pine); background: var(--xp-pine); color: #fff; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger[aria-expanded=true] > svg:last-child,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-creationCount,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-creationCount { min-width: 20px; padding: 2px 6px; border-radius: 99px; background: #e8eff4; color: var(--xp-lake); font: 900 11px/1.2 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat { border-color: var(--xp-orange-button); background: var(--xp-orange-button); color: #fff; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat:hover:not(:disabled),
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-newChat:hover:not(:disabled) { background: var(--xp-orange-button-hover); }
 @media (max-width: 650px) {
-  #foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger > svg:last-child { display: none; }
-  #foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat) { width: 42px; min-width: 42px; padding: 0; }
+  #foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger > svg:last-child,
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar .parity-ai-toolsTrigger > svg:last-child { display: none; }
+  #foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat),
+.fmr .fmr-estudio-isla .parity-ai-chat > .parity-ai-compactBar :is(.parity-ai-shortcuts > button, .parity-ai-newChat) { width: 42px; min-width: 42px; padding: 0; }
 }
 
 /* Menú de herramientas: el mismo catálogo que la bienvenida, en una lista */
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu { font-family: var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu :is(.study-exact-tool-icon, .parity-foxy-toolIcon) { width: 38px; height: 38px; border: 0; border-radius: 12px; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu,
+.fmr .fmr-estudio-isla .parity-ai-toolsMenu { font-family: var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-toolsMenu :is(.study-exact-tool-icon, .parity-foxy-toolIcon),
+.fmr .fmr-estudio-isla .parity-ai-toolsMenu :is(.study-exact-tool-icon, .parity-foxy-toolIcon) { width: 38px; height: 38px; border: 0; border-radius: 12px; }
 
 /* Riel de la carpeta y su pliegue */
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-rail { background: var(--xp-mist); border-right-color: var(--xp-line); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-rail .study-rail-identity { padding-right: 40px; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold { position: absolute; z-index: 1; top: 16px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 1.5px solid var(--xp-line-strong); border-radius: 10px; background: #fff; color: var(--xp-lake); box-shadow: none; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold:hover { background: var(--xp-sky); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold[aria-expanded=true] > svg { transform: rotate(180deg); }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railMini .parity-ai-railFold { position: static; width: 44px; height: 40px; }
-#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .study-rail .study-rail-topic[aria-pressed=true] { border-color: var(--xp-lake-soft); box-shadow: inset 3px 0 var(--xp-lake); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-rail,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-rail { background: var(--xp-mist); border-right-color: var(--xp-line); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-rail .study-rail-identity,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-rail .study-rail-identity { padding-right: 40px; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-railFold { position: absolute; z-index: 1; top: 16px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 1.5px solid var(--xp-line-strong); border-radius: 10px; background: #fff; color: var(--xp-lake); box-shadow: none; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold:hover,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-railFold:hover { background: var(--xp-sky); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railFold[aria-expanded=true] > svg,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-railFold[aria-expanded=true] > svg { transform: rotate(180deg); }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .parity-ai-railMini .parity-ai-railFold,
+.fmr .fmr-estudio-isla .parity-ai-chat .parity-ai-railMini .parity-ai-railFold { position: static; width: 44px; height: 40px; }
+#foxmind-product#foxmind-product.fm3d-theme .parity-ai-chat .study-rail .study-rail-topic[aria-pressed=true],
+.fmr .fmr-estudio-isla .parity-ai-chat .study-rail .study-rail-topic[aria-pressed=true] { border-color: var(--xp-lake-soft); box-shadow: inset 3px 0 var(--xp-lake); }
 
 /* Bienvenida: cuatro intenciones y más herramientas */
 
 /* Aviso de material, formulario acoplado y composer */
 /* El aviso y el formulario se alinean con el composer, que mide como máximo 1000 px y va centrado. */
-#foxmind-product#foxmind-product.fm3d-theme .study-material-alert { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border: 1px solid #f0d995; border-radius: 16px; background: #fff6dc; color: var(--xp-ink); font-family: var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > svg { flex: none; width: 22px; height: 22px; color: #8a5a00; }
-#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > p { flex: 1; margin: 0; font: 600 14px/1.45 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--xp-lake); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 14px/1 var(--xp-font); box-shadow: none; }
+#foxmind-product#foxmind-product.fm3d-theme .study-material-alert,
+.fmr .fmr-estudio-isla .study-material-alert { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border: 1px solid #f0d995; border-radius: 16px; background: #fff6dc; color: var(--xp-ink); font-family: var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > svg,
+.fmr .fmr-estudio-isla .study-material-alert > svg { flex: none; width: 22px; height: 22px; color: #8a5a00; }
+#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > p,
+.fmr .fmr-estudio-isla .study-material-alert > p { flex: 1; margin: 0; font: 600 14px/1.45 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-material-alert > button,
+.fmr .fmr-estudio-isla .study-material-alert > button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--xp-lake); border-radius: 12px; background: #fff; color: var(--xp-lake); font: 800 14px/1 var(--xp-font); box-shadow: none; }
 @media (max-width: 650px) {
-  #foxmind-product#foxmind-product.fm3d-theme .study-material-alert { flex-wrap: wrap; }
+  #foxmind-product#foxmind-product.fm3d-theme .study-material-alert,
+.fmr .fmr-estudio-isla .study-material-alert { flex-wrap: wrap; }
 }
 
 /* Con una creación o práctica abierta, la columna del chat se angosta: la ayuda del teclado cede su lugar al botón. */

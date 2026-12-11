@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { SHARED_STUDY_STRATEGY_MAX_CHARS as maxLength } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { SharedStrategyClient } from '../api/study-http.ts';
 import styles from './study-shared-strategy.module.css';

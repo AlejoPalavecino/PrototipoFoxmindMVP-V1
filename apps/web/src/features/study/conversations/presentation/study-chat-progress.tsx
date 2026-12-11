@@ -1,7 +1,7 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import s from '../../ui/study.module.css';
 import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 import { AsyncFeedback } from '../../../../../../shared-ui/AsyncFeedback';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import type {

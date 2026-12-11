@@ -115,7 +115,7 @@ test('Imagen aparece sólo con generación de imágenes y Organizar mi repaso ab
   assert.deepEqual(barra.props.grupos.flatMap(grupo=>grupo.items).map(item=>item.nombre).slice(-1),['Crear una imagen'],'el menú Herramientas tiene las mismas');
   barra.props.onHerramienta('PLAN');await view.flush();
   assert.equal(descendants(view.tree,node=>node.type?.name==='StudyToolWindow').length,0);
-  assert.equal(by(node=>node.type?.name==='Dialog'&&node.props.className==='parity-study-plan-dialog').props.title,'Un plan para llegar con calma');
+  assert.equal(by(node=>node.type?.name==='Dialogo'&&node.props.ancho===true).props.titulo,'Un plan para llegar con calma');
   assert.ok(by(node=>node.type?.name==='StudyExamPlanner').props.initialRequest.topicIds.length,'parte de los temas elegidos');
  }finally{view.close();}
 });

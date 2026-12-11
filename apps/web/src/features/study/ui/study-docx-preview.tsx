@@ -1,7 +1,8 @@
 import { readStudyDocxPreview } from '../folders/study-folder-persistence.ts';
 import { useEffect, useState } from 'react';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from './estudio-nota.tsx';
 
 import s from './study.module.css';
 

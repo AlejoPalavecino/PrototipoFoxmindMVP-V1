@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
 import styles from '../../../../../shared-ui/interactive-diagram.module.css';

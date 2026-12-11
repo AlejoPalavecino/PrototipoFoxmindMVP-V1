@@ -1,4 +1,5 @@
-.fm3d-theme {
+.fm3d-theme,
+.fmr .fmr-estudio-isla {
   min-height: 100vh;
   background: var(--fm-canvas);
   color: var(--fm-ink);
@@ -52,7 +53,8 @@
 .fm3d-theme :is(.input, .p5-app input, .p5-app select, .p5-app textarea)[aria-invalid='true'] {
   border-color: var(--fm-danger);
 }
-.fm3d-theme .p5-dialog { border-radius: var(--fm-radius-dialog); }
+.fm3d-theme .p5-dialog,
+.fmr .fmr-estudio-isla .p5-dialog { border-radius: var(--fm-radius-dialog); }
 @media (prefers-reduced-motion: reduce) {
   .fm3d-theme *, .fm3d-theme *::before, .fm3d-theme *::after {
     scroll-behavior: auto;

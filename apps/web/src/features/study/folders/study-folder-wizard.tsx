@@ -14,10 +14,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { type EditorUnit } from '../../../../../shared-ui/academic-plan';
 import { AiProgress } from '../../../../../shared-ui/AiProgress';
-
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import type { StudyCollection, StudyFolder, StudyUnit } from '../model/study-contracts.ts';
 import { validateStudyPlan } from '../model/study-transitions.ts';
+import { studyFolderCanGo, useStudyFolderSteps } from './wizard/study-folder-navigation.ts';
 import { studyUploadRequest, type StudyUploadStatus } from '../api/study-upload-client';
 import { requireStudyPlan, validateStudyUpload } from '../model/study-file-policy';
 import { studyCsrf } from '../model/study-csrf.ts';
@@ -35,11 +36,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
   onCreated: (folder: StudyFolder) => void;
 }) {
   const entry = !folder && fromPreview ? catalog.classrooms.find(room => room.id === initialClassroomId && !room.archived) : undefined;
-  // El paso actual y el más lejano al que se llegó: el riel deja ir a cualquiera de ellos, como el del asistente de aulas.
-  const [{ paso: step, alcanzado }, setNavegacion] = useState(() => ({ paso: folder?.wizardStep ?? 0, alcanzado: folder?.wizardStep ?? 0 }));
-  const setStep = (paso: number) => setNavegacion(actual => ({ paso, alcanzado: Math.max(actual.alcanzado, paso) }));
-  // Cambiar de origen o de aula cambia el recorrido: lo que venía después hay que volver a confirmarlo.
-  const olvidarPasos = () => setNavegacion(actual => ({ ...actual, alcanzado: Math.min(actual.alcanzado, 1) }));
+  const { step, alcanzado, setStep, olvidarPasos } = useStudyFolderSteps(folder?.wizardStep ?? 0);
   const [name, setName] = useState(folder?.name ?? entry?.name ?? '');
   const [subject, setSubject] = useState(folder?.subject ?? entry?.subject ?? '');
   const [year, setYear] = useState(String(folder?.academicYear ?? entry?.academicYear ?? new Date().getFullYear()));
@@ -299,27 +296,8 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
       setStep(next);
     }
   }
-  // Saltar hacia adelante por el riel exige lo mismo que «Continuar», sin sus efectos: nada se sube, se analiza ni se copia desde acá.
-  function pasoValido(paso: number) {
-    if (paso === 0)
-      return !!subject.trim() && !validateStudyPlan(name, year, units, false);
-    if (paso === 1) {
-      if (method === 'classroom')
-        return !!linked && draft.current?.planOrigin?.classroomId === linked;
-      if (method === 'ai')
-        return !requireStudyPlan(file?.ready ? planId : null) && draft.current?.planFileId === planId && units.length > 0 && !analysisFailed;
-      return method === 'manual' && units.length > 0;
-    }
-    return !validateStudyPlan(name, year, units) && !(method === 'ai' && analysisFailed);
-  }
-  function puedeIr(destino: number) {
-    if (destino <= step)
-      return true;
-    for (let paso = step; paso < destino; paso++)
-      if (!pasoValido(paso))
-        return false;
-    return true;
-  }
+  const puedeIr = (destino: number) => studyFolderCanGo(step, destino, { name, subject, year, units, method, linked, planId, analysisFailed,
+    importedFrom: draft.current?.planOrigin?.classroomId, analyzedFile: draft.current?.planFileId, fileReady: !!file?.ready });
   function advance() {
     if (lock.current || leave)
       return;

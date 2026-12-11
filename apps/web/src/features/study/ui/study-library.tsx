@@ -1,7 +1,8 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
 import { StudyUpload } from './study-upload';

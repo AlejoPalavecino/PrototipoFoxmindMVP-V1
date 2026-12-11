@@ -1,5 +1,6 @@
 /* Warm fox palette over the approved learning composition, shared by every application surface. */
-.fm3d-theme {
+.fm3d-theme,
+.fmr .fmr-estudio-isla {
   --fm-canvas: #fbf6ee; --fm-ink: #38271f; --fm-muted: #736052;
   --fm-border: #e9ddcf; --fm-line: #e9ddcf; --fm-control-border: #a48b74;
   --fm-control-line: #a48b74; --fm-accent: #ae481c; --fm-accent-soft: #fce5cf;
@@ -8,18 +9,25 @@
   --fm-font-heading: 'Fredoka Auth','Segoe UI',sans-serif;
 }
 .fm3d-theme :is(.fm3-classrooms,.entry-page,.agenda-main,.agenda-dialog) { --fm-ink: #38271f; --fm-muted: #736052; --fm-font-heading: 'Fredoka Auth','Segoe UI',sans-serif; }
-.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4) { letter-spacing: -.015em; }
-.fm3d-theme :is(.fm3-classrooms .p5-main,.fm3-classrooms .p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4) { font-weight: 500; }
-.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page) :is(button,.button) { border-radius: 12px; }
+.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4),
+.fmr .fmr-estudio-isla :is(.p5-main,.p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4) { letter-spacing: -.015em; }
+.fm3d-theme :is(.fm3-classrooms .p5-main,.fm3-classrooms .p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4),
+.fmr .fmr-estudio-isla :is(.fm3-classrooms .p5-main,.fm3-classrooms .p5-dialog,.entry-page,.agenda-main,.agenda-dialog) :is(h1,h2,h3,h4) { font-weight: 500; }
+.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page) :is(button,.button),
+.fmr .fmr-estudio-isla :is(.p5-main,.p5-dialog,.entry-page) :is(button,.button) { border-radius: 12px; }
 .fm3d-theme :is(.p5-main,.p5-dialog,.entry-page) :is(button.primary,.button-primary),
-.fm3d-theme .entry-auth-polish:is(.auth-register,.auth-sign-in) .button-primary { background: var(--fm-accent); color: #fff; border-color: transparent; border-radius: 24px; }
-.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page) :is(button.primary,.button-primary):hover:enabled { background: #873715; border-color: transparent; }
+.fm3d-theme .entry-auth-polish:is(.auth-register,.auth-sign-in) .button-primary,
+.fmr .fmr-estudio-isla :is(.p5-main,.p5-dialog,.entry-page) :is(button.primary,.button-primary) { background: var(--fm-accent); color: #fff; border-color: transparent; border-radius: 24px; }
+.fm3d-theme :is(.p5-main,.p5-dialog,.entry-page) :is(button.primary,.button-primary):hover:enabled,
+.fmr .fmr-estudio-isla :is(.p5-main,.p5-dialog,.entry-page) :is(button.primary,.button-primary):hover:enabled { background: #873715; border-color: transparent; }
 .fm3d-theme :is(button,a,input,select,textarea,summary):focus-visible { outline-color: #a44820; }
 
 .fm3d-theme .education-generation-summary, .fm3d-theme .education-generation-setup .p7-check:has(input:checked) { background: #fff0df; border-color: #dba87c; }
 .fm3d-theme .education-indeterminate { background: #edcfb1; }
-.fm3d-theme :is(.p5-main,.p5-dialog) :is(.p7-generation,.p5-extraction) > .education-ai-progress { background: #fff4e5; border-color: #e8ceb3; }
-.fm3d-theme .p5-dialog .p8-grading > article { background: #fff8ee; border-color: #ead9c6; }
+.fm3d-theme :is(.p5-main,.p5-dialog) :is(.p7-generation,.p5-extraction) > .education-ai-progress,
+.fmr .fmr-estudio-isla :is(.p5-main,.p5-dialog) :is(.p7-generation,.p5-extraction) > .education-ai-progress { background: #fff4e5; border-color: #e8ceb3; }
+.fm3d-theme .p5-dialog .p8-grading > article,
+.fmr .fmr-estudio-isla .p5-dialog .p8-grading > article { background: #fff8ee; border-color: #ead9c6; }
 
 .fm3d-theme select option { color: #38271f; }
 .fm3d-theme select:disabled { background: #f3ece3; color: #766555; }
@@ -29,6 +37,7 @@
   .fm3d-theme select option::checkmark { color: #ae481c; }
 }
 @media(forced-colors:active) {
-  .fm3d-theme { --fm-canvas: Canvas; --fm-ink: CanvasText; --fm-border: CanvasText; --fm-accent: Highlight; }
+  .fm3d-theme,
+.fmr .fmr-estudio-isla { --fm-canvas: Canvas; --fm-ink: CanvasText; --fm-border: CanvasText; --fm-accent: Highlight; }
   .fm3d-theme :is(button,a,input,select,textarea,summary):focus-visible { outline-color: Highlight; }
 }

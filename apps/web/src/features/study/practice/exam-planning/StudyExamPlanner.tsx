@@ -8,7 +8,8 @@ import type { StudyGenerationInput } from '../../model/study-generation.ts';
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { StudyDetail } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { Notice } from '../../ui/estudio-nota.tsx';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
 import { studyReviewSheet } from '../../model/study-sheets.ts';
@@ -162,7 +163,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
     }
 
   })();
-  return (<div className="study-exact-planner">
+  return (<div className="study-exact-planner fmr-estudio-planner">
     {!exam && error && <Notice error>{error}</Notice>}
     {!exam ? (renderStudyExamSetup({
       step,
@@ -191,9 +192,9 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
       onGenerate: generate
 
     })) : (<>
-      <div className="study-exact-plan-scroller">
+      <div className="study-exact-plan-scroller fmr-estudio-plan-lista">
         {error && <Notice error>{error}</Notice>}
-        <p className="study-exact-subtitle">
+        <p className="fmr-estudio-sub">
           Una propuesta flexible. Ajustala a tu ritmo antes de agendar.
         </p>
         {renderStudyExamOverview({ exam, sessions, longDate })}
@@ -229,14 +230,14 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
         </div>
         {agendaNotice && <Notice>{agendaNotice} <a href="/agenda">Abrir Agenda</a></Notice>}
       </div>
-      <footer className="study-exact-dialog-footer">
-        <button disabled={busy || saving} onClick={onClose}>
+      <footer className="fmr-estudio-pie">
+        <button className={claseBoton()} disabled={busy || saving} onClick={onClose}>
           Cerrar
         </button>
-        <button disabled={busy || saving || !dirty} onClick={() => void save().catch(() => { })}>
+        <button className={claseBoton()} disabled={busy || saving || !dirty} onClick={() => void save().catch(() => { })}>
           Guardar plan
         </button>
-        <button className="primary" disabled={busy || saving || !pendingSelection.length} onClick={() => setConfirmation(true)}>
+        <button className={claseBoton({ variante: 'primario' })} disabled={busy || saving || !pendingSelection.length} onClick={() => setConfirmation(true)}>
           <FoxmindIcon name="calendar" />
           Revisar Agenda
         </button>

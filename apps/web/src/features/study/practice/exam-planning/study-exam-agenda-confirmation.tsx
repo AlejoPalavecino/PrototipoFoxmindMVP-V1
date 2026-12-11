@@ -1,7 +1,8 @@
 
 import type { StudyExam } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Dialog, Notice } from '../../../../../../shared-ui/feedback';
+import { Dialogo, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { Notice } from '../../ui/estudio-nota.tsx';
 type Session = StudyExam['sessions'][number];
 export function renderStudyExamAgendaConfirmation({ sessions, activities, selection, saving, busy, error, longDate, local, setConfirmation, onConfirm }: {
   sessions: Session[];
@@ -15,7 +16,7 @@ export function renderStudyExamAgendaConfirmation({ sessions, activities, select
   setConfirmation: (value: boolean) => void;
   onConfirm: () => void;
 }) {
-  return (<Dialog title="Estos momentos van a tu agenda" className="study-exact-schedule-confirm" onClose={() => {
+  return (<Dialogo titulo="Estos momentos van a tu agenda" onClose={() => {
     if (!saving)
       setConfirmation(false);
 
@@ -41,20 +42,20 @@ export function renderStudyExamAgendaConfirmation({ sessions, activities, select
           </div>
         </div>))}
     </div>
-    <p className="study-exact-context-switch-note">
+    <p className="fmr-estudio-nota-pie">
       Se guardará el plan y se agregarán sólo las sesiones elegidas. No cambia las fechas de
       tus actividades del aula.
     </p>
     {error && <Notice error>{error}</Notice>}
-    <footer className="study-exact-dialog-footer">
-      <button disabled={busy || saving} onClick={() => setConfirmation(false)}>
+    <footer className="fmr-estudio-pie">
+      <button className={claseBoton()} disabled={busy || saving} onClick={() => setConfirmation(false)}>
         Volver al plan
       </button>
-      <button className="primary" disabled={busy || saving} onClick={onConfirm}>
+      <button className={claseBoton({ variante: 'primario' })} disabled={busy || saving} onClick={onConfirm}>
         <FoxmindIcon name="check" />
         Agregar a mi Agenda
       </button>
     </footer>
-  </Dialog>);
+  </Dialogo>);
 
 }

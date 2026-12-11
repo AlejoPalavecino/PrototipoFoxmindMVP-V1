@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
 import { DocumentReader } from '../../../../../shared-ui/document-reader';

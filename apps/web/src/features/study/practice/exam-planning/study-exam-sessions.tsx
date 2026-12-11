@@ -1,7 +1,7 @@
 
 import type { StudyDetail, StudyExam } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 type Session = StudyExam['sessions'][number];
 export function renderStudyExamSessions({ exam, sessions, activities, selection, scheduled, busy, saving, setSelection, setEditing, longDate, local, allTopics }: {
   exam: StudyExam;

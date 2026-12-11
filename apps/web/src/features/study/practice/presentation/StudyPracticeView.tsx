@@ -2,7 +2,7 @@ import type { StudyRun as Run } from '../../model/study-commands.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { StudyPractice, StudySource } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
 import { studyPracticeSheet } from '../../model/study-sheets.ts';
 import { StudyConfirmation } from '../../ui/study-confirmation';

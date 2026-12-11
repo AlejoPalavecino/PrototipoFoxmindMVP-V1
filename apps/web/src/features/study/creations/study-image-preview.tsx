@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { VisualCreationCover } from '../../../../../shared-ui/interactive-diagram';
 import type { StudyCreation } from '../model/study-contracts.ts';

@@ -49,7 +49,8 @@
   font: inherit;
 }
 .focusFooter :global(.p5-primary) { color: white; background: #a8461a; border-color: #a8461a; }
-:global(#foxmind-product.fm3d-theme) dialog.readerDialog:global(.p5-dialog)[open] {
+:global(#foxmind-product.fm3d-theme) dialog.readerDialog:global(.p5-dialog)[open],
+:global(.fmr .fmr-estudio-isla) dialog.readerDialog:global(.p5-dialog)[open] {
   width: min(970px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
 }

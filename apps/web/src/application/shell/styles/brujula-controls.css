@@ -1,7 +1,12 @@
 /* Canonical shared controls from the approved Brújula HTML. Component-specific
    variants keep their own icon, tab, link and calendar geometry. */
-.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>p {font-size:13px;line-height:1.55;color:#60667d;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>header .p5-close {display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#5d607a;font-size:22px;line-height:1;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button {min-height:37px;padding:8px 13px;border:1px solid #dbe1f0;border-radius:12px;font-size:12px;font-weight:600;line-height:1.4;box-shadow:none;}
-.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button.primary {background:#b8420a;border-color:#b8420a;color:white;}
-.fm3d-theme dialog.p5-dialog>header .p5-close {display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#5d607a;font-size:22px;line-height:1;}
+.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>p,
+.fmr .fmr-estudio-isla .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>p {font-size:13px;line-height:1.55;color:#60667d;}
+.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>header .p5-close,
+.fmr .fmr-estudio-isla .fm3-classrooms.p5-app .p5-main dialog.p5-dialog>header .p5-close {display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#5d607a;font-size:22px;line-height:1;}
+.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button,
+.fmr .fmr-estudio-isla .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button {min-height:37px;padding:8px 13px;border:1px solid #dbe1f0;border-radius:12px;font-size:12px;font-weight:600;line-height:1.4;box-shadow:none;}
+.fm3d-theme .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button.primary,
+.fmr .fmr-estudio-isla .fm3-classrooms.p5-app .p5-main dialog.p5-dialog .p5-actions>button.primary {background:#b8420a;border-color:#b8420a;color:white;}
+.fm3d-theme dialog.p5-dialog>header .p5-close,
+.fmr .fmr-estudio-isla dialog.p5-dialog>header .p5-close {display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#5d607a;font-size:22px;line-height:1;}

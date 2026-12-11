@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import { studyProgressSharingConsent as consent } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { StudyProgressSharing } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { ProgressSharingClient } from '../api/study-http.ts';

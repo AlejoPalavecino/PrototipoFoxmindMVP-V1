@@ -111,7 +111,7 @@ test('pasar al último paso no reutiliza el botón Siguiente como envío del for
  const view=hookView(StudyExamPlanner,{detail:{folder:{name:'Mi repaso',units:[{topics:[{id:'t',title:'Luz'}]}]},exams:[]},busy:false,onDirtyChange(){},onGenerate(){},
   initialRequest:{message:'Parcial',topicIds:['t']}});
  const action=()=>descendants(view.tree,node=>node.type==='footer')[0];
- const primary=()=>[action().props.children].flat(Infinity).filter(Boolean).find(node=>node.props?.className==='primary');
+ const primary=()=>[action().props.children].flat(Infinity).filter(Boolean).find(node=>/fmr-btn-primario/.test(node.props?.className??''));
  try{
   await view.flush();
   descendants(view.tree,node=>node.type==='input'&&node.props.type==='date')[1].props.onChange({target:{value:'2031-03-01'}});await view.flush();

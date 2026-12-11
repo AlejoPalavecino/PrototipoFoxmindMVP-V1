@@ -7,7 +7,8 @@
 #classroom-main:where(:has(.classroom-workspace)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):where(:not(.br-authoring *)) { min-height:39px; padding:9px 12px; border:1px solid #d4d9e9; border-radius:11px; background:#fff; color:#252646; font:400 13px/1.55 'Brújula',sans-serif; }
 #classroom-main:has(.classroom-workspace) { padding-top:23px; }
 @media(max-width: 520px) {
-  .fm3d-theme dialog.p5-dialog > header .fm-dialog-close-label span { display: none; }
+  .fm3d-theme dialog.p5-dialog > header .fm-dialog-close-label span,
+.fmr .fmr-estudio-isla dialog.p5-dialog > header .fm-dialog-close-label span { display: none; }
 }
 #classroom-main .p5-section-head { margin:0 0 20px; padding:0; gap:16px; background:none; border:0; }
 #classroom-main .p5-section-head::before { content:none; }

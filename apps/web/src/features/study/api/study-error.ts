@@ -38,7 +38,8 @@ export class StudyError extends ClientError {
     super(
       code,
       status,
-      quota ? `${quota.availableMicrousd > 0 ? 'Tu saldo de IA de este mes no alcanza para esta generación.' : 'No te queda saldo de IA este mes.'} Se renueva el ${renovacion.format(new Date(quota.renewsAt))}. Revisá tu saldo en el menú.`
+      quota ? `${quota.availableMicrousd > 0 ? 'Tu saldo de IA de este mes no alcanza para esta generación.' : 'No te queda saldo de IA este mes.'}
+        Se renueva el ${renovacion.format(new Date(quota.renewsAt))}. Revisá tu saldo en el menú.`.replace('.\n        ', '. ')
         : messages[code] ?? 'No pudimos completar la acción. Conservamos lo que escribiste; volvé a intentar.',
     );
   }

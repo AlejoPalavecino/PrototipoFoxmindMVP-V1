@@ -3,7 +3,8 @@
 .byline > img, .byline > span:global(.fm-account-avatar) { width: 32px; height: 32px; flex: none; border-radius: 50%; }
 .byline > span:global(.fm-account-avatar) { display: grid; place-items: center; overflow: hidden; background: #e5dcf3; color: #4b3566; }
 .byline :global(.fm-account-avatar img) { width: 100%; height: 100%; object-fit: cover; }
-:global(.fm3d-theme:has(.fm-navbar-private)) .dialog.dialog { width: min(690px, calc(100% - 24px)); }
+:global(.fm3d-theme:has(.fm-navbar-private)) .dialog.dialog,
+:global(.fmr .fmr-estudio-isla:has(.fm-navbar-private)) .dialog.dialog { width: min(690px, calc(100% - 24px)); }
 .attachmentDialog { display: grid; gap: 16px; overflow-wrap: anywhere; }
 .attachmentDialog > p { margin: 0; color: #575368; }
 .uploadZone {
@@ -12,7 +13,9 @@
 }
 .uploadZone > svg { width: 28px; height: 28px; color: #42647e; }
 .attachmentDialog .uploadZone > small { font-size: 12px; line-height: 1.5; color: #52697c; }
-:global(.fm3d-theme) .dialog .attachmentDialog .filePicker, .attachmentDialog .filePicker {
+:global(.fm3d-theme) .dialog .attachmentDialog .filePicker,
+.attachmentDialog .filePicker,
+:global(.fmr .fmr-estudio-isla) .dialog .attachmentDialog .filePicker {
   position: relative; display: inline-grid; place-items: center; min-height: 44px; min-width: 140px;
   box-sizing: border-box; padding: 8px 25px;
   border-radius: 10px; color: #fff; background: #b8420a; font-size: 14px; line-height: 1.4; font-weight: 750; cursor: pointer;
@@ -21,7 +24,8 @@
 .filePicker input { position: absolute; inset: 0; width: 100%; max-width: 100%; opacity: 0; cursor: pointer; }
 .filePicker:focus-within { outline: 3px solid #b86c3e; outline-offset: 3px; }
 .fileSelected { margin: 0; max-width: 100%; font-size: 13px; }
-:global(.fm3d-theme) .dialog .attachmentDialog .folderChoice {
+:global(.fm3d-theme) .dialog .attachmentDialog .folderChoice,
+:global(.fmr .fmr-estudio-isla) .dialog .attachmentDialog .folderChoice {
   display: flex; flex-direction: row; align-items: flex-start; gap: 10px; padding: 13px;
   border: 1px solid #d6e6de; border-radius: 12px; background: #f0f7f3;
 }
@@ -44,7 +48,9 @@
 .attachments li button { padding: 6px; min-width: 44px; min-height: 44px; flex: none; }
 .attachments button svg { width: 16px; height: 16px; }
 @media(max-width: 520px) {
-  :global(.fm3d-theme) .dialog .attachmentDialog .filePicker, .attachmentDialog .filePicker {
+  :global(.fm3d-theme) .dialog .attachmentDialog .filePicker,
+.attachmentDialog .filePicker,
+:global(.fmr .fmr-estudio-isla) .dialog .attachmentDialog .filePicker {
     width: 100%; min-width: 0;
   }
   .attachButton { width: 44px; min-width: 44px; padding: 6px; }
@@ -76,7 +82,8 @@
 }
 .compactContext { min-width: 0; flex: 1 1 10rem; display: flex; gap: 6px; align-items: center; }
 .shortcuts { display: flex; align-items: center; gap: 5px; }
-:global(.fm3d-theme) .compactBar button {
+:global(.fm3d-theme) .compactBar button,
+:global(.fmr .fmr-estudio-isla) .compactBar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +98,8 @@
   font-weight: 700;
 }
 .compactBar :is(button,a) svg { width: 17px; height: 17px; flex: none; }
-:global(.fm3d-theme) .compactBar .newChat { color: #914011; background: #fff1e4; border-color: #f1d0b8; }
+:global(.fm3d-theme) .compactBar .newChat,
+:global(.fmr .fmr-estudio-isla) .compactBar .newChat { color: #914011; background: #fff1e4; border-color: #f1d0b8; }
 .compactBody { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .compactBody > :first-child { flex: 1; }
 /* Workbench: rail · chat · open creation. Below 1100px the rail moves out and the panel becomes a sheet over the chat. */
@@ -113,13 +121,20 @@
   .compactContext { flex: 1 1 auto; }
   .shortcuts { gap: 4px; }
   .shortcuts > button > span, .newChat > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  :global(.fm3d-theme) .compactBar.compactBar .shortcuts > button, :global(.fm3d-theme) .compactBar.compactBar .newChat { width: 44px; min-width: 44px; padding: 0; }
+  :global(.fm3d-theme) .compactBar.compactBar .shortcuts > button,
+:global(.fm3d-theme) .compactBar.compactBar .newChat,
+:global(.fmr .fmr-estudio-isla) .compactBar.compactBar .shortcuts > button,
+:global(.fmr .fmr-estudio-isla) .compactBar.compactBar .newChat { width: 44px; min-width: 44px; padding: 0; }
 }
 @media (max-width:360px) {
-  :global(.fm3d-theme) .compactBar.compactBar .shortcuts > button, :global(.fm3d-theme) .compactBar.compactBar .newChat { width: 40px; min-width: 40px; }
+  :global(.fm3d-theme) .compactBar.compactBar .shortcuts > button,
+:global(.fm3d-theme) .compactBar.compactBar .newChat,
+:global(.fmr .fmr-estudio-isla) .compactBar.compactBar .shortcuts > button,
+:global(.fmr .fmr-estudio-isla) .compactBar.compactBar .newChat { width: 40px; min-width: 40px; }
 }
 /* The reference exposes quick attach as an icon beside Biblioteca. Keep its name accessible. */
-:global(#foxmind-product.fm3d-theme .parity-ai-chat) .attachButton { width:36px; min-width:36px; height:36px; padding:7px; }
+:global(#foxmind-product.fm3d-theme .parity-ai-chat) .attachButton,
+:global(.fmr .fmr-estudio-isla .parity-ai-chat) .attachButton { width:36px; min-width:36px; height:36px; padding:7px; }
 :global(.parity-ai-chat) .attachButton>span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 /* Tools dropdown: fixed to the viewport because the chat frame clips overflow. */
 .toolsMenu { position: fixed; z-index: 60; top: 64px; right: 16px; width: min(360px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto; padding: 10px; background: #fff; border: 1px solid var(--fm-border, #dce2ef); border-radius: 18px; box-shadow: 0 22px 40px -24px rgba(27, 58, 82, .55), 0 1px 0 rgba(27, 58, 82, .08); }

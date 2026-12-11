@@ -1,4 +1,5 @@
-import { Dialog, Notice } from '../../../../../../shared-ui/feedback';
+import { Dialog } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 export function StudyRenameDialog({
   busy,
   title,

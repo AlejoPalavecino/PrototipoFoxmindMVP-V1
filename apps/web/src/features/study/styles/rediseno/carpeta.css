@@ -81,3 +81,30 @@
 .fmr .fmr-estudio-acciones { display: grid; gap: 6px; margin-top: 8px; }
 .fmr .fmr-estudio-guardado { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-guardado svg { width: 14px; height: 14px; }
+
+/* Terminación (TASK-002): avisos, campos y pie de las ventanas de la carpeta con el diseño del rediseño; «Organizar mi repaso» incluido. */
+.fmr .fmr-estudio-nota { display: block; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-aviso-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.5; }
+.fmr .fmr-estudio-nota-error { border-color: transparent; background: var(--fmr-error-suave); color: var(--fmr-error); }
+.fmr .fmr-estudio-nota button { margin-left: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.fmr .fmr-estudio-nota a { color: inherit; font-weight: 800; }
+.fmr .fmr-estudio-sub { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-nota-pie { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-form { display: grid; gap: 16px; }
+.fmr .fmr-estudio-campo { display: grid; gap: 6px; min-width: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-estudio-campo textarea.fmr-entrada { min-height: 88px; resize: vertical; }
+.fmr .fmr-estudio-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fmr .fmr-estudio-opciones { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-estudio-opciones legend { margin-bottom: 8px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-estudio-opciones > div { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.fmr .fmr-estudio-marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.fmr .fmr-estudio-marca input { width: 18px; height: 18px; margin: 0; accent-color: var(--fmr-brasa); }
+.fmr .fmr-estudio-pie { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+/* Los pasos del repaso son los de las herramientas del chat; sólo el paso ya hecho es un botón. */
+.fmr .fmr-estudio-paso { display: contents; }
+.fmr .fmr-hz-etapas button.fmr-estudio-paso { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.fmr .fmr-hz-etapas button.fmr-estudio-paso:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
+.fmr .fmr-estudio-planner-lista { display: grid; gap: 16px; }
+@media (max-width: 680px) { .fmr .fmr-estudio-par { grid-template-columns: minmax(0, 1fr); } }
+/* El plan ya se desplaza dentro de la ventana del rediseño: su lista no suma otro margen ni otro desplazamiento. */
+.fmr .fmr-dialogo .fmr-estudio-plan-lista { padding: 0; overflow: visible; }
+.fmr .fmr-dialogo .fmr-estudio-planner { display: grid; gap: 16px; }

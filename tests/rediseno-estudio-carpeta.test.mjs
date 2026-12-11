@@ -144,3 +144,47 @@ test('ninguna hoja del producto oculta los temas del diálogo de contexto en nin
   assert.match(dialog, /<section className="study-rail-sheet" aria-label="Temas y materiales">\{overview\}<\/section>/u);
   assert.match(read('apps/web/src/features/study/ui/study-workspace.tsx'), /overview=\{rail\(\)\}/u, 'la carpeta pasa los temas al diálogo');
 });
+
+// Terminación (odd/tasks/rediseno-terminacion.md, TASK-002): la carpeta deja de vivir en una isla del tema anterior.
+test('la carpeta no renderiza el tema anterior y sus hojas siguen aplicando dentro de la pantalla', () => {
+  const screen = read('apps/web/src/screens/study-screen.tsx');
+  assert.doesNotMatch(screen, /fm3d-theme|foxmind-product/u, 'ni el tema ni el id del producto anterior');
+  assert.match(screen, /<div className="fmr-estudio-isla">/u);
+  assert.match(screen, /<div className="fmr">\{contenido\}<\/div>/u, 'sin sesión la pantalla igual lleva las variables del rediseño');
+  assert.match(screen, /id="study-main"/u);
+  // Cada regla del tema anterior que consume la carpeta tiene su par dentro de la pantalla: sin el envoltorio no se pierde el estilo.
+  const hojas = ['features/study/styles/parity-study-exact.css', 'features/study/styles/expedition-desk.css', 'features/study/styles/expedition-practice.css',
+    'features/study/styles/expedition-collection.css', 'application/shell/styles/foxmind-3d-tokens.css', 'application/shell/styles/workspace-foundation.css'];
+  for (const hoja of hojas) {
+    const css = read(`apps/web/src/${hoja}`).replace(/\/\*[\s\S]*?\*\//gu, '');
+    for (const [, selectores] of css.matchAll(/([^{}@;]+)\{/gu)) {
+      const lista = selectores.split(',').map(selector => selector.trim()).filter(Boolean);
+      if (lista.some(selector => /fm3d-theme/u.test(selector)) && !lista.some(selector => /fmr-estudio-isla/u.test(selector))) {
+        assert.ok(!/study-|parity-ai|p5-dialog|p5-form-footer|p5-close/u.test(selectores) && !/^\.fm3d-theme\s*$/u.test(lista[0]),
+          `${hoja}: «${lista[0]}» necesita su par en .fmr-estudio-isla`);
+      }
+    }
+  }
+});
+
+test('Organizar mi repaso: el plan abre en una ventana del rediseño con pasos, campos y botones del rediseño', async () => {
+  const { view, named } = carpeta();
+  try {
+    await view.flush();
+    named('BarraChat').props.onHerramienta('PLAN'); await view.flush();
+    const ventana = named('Dialogo');
+    assert.equal(ventana.props.titulo, 'Un plan para llegar con calma');
+    assert.equal(ventana.props.ancho, true);
+    assert.equal(descendants(view.tree, node => node.type?.name === 'Dialog').length, 0, 'el plan ya no usa el diálogo anterior');
+  } finally { view.close(); }
+  const { StudyExamPlanner } = componentWithPorts('apps/web/src/features/study/practice/study-practice.tsx', {});
+  const plan = hookView(StudyExamPlanner, { detail: { folder: { name: 'Mi repaso', units: [{ topics: [{ id: 't', title: 'Luz' }] }] }, exams: [] }, busy: false, onDirtyChange() {}, onGenerate() {} });
+  try {
+    await plan.flush();
+    const marcado = renderToStaticMarkup(plan.tree);
+    assert.match(marcado, /class="[^"]*fmr-hz-etapas/u, 'los pasos son los de las herramientas del chat');
+    assert.match(marcado, /<input[^>]*class="fmr-entrada"/u);
+    assert.match(marcado, /class="fmr-btn fmr-btn-primario"[^>]*>Siguiente/u);
+    assert.doesNotMatch(marcado, /study-exact-dialog-footer|class="primary"/u);
+  } finally { plan.close(); }
+});
