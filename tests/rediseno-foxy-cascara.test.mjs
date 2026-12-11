@@ -16,10 +16,12 @@ const espacio = (state, props = {}) => {
   return hookView(FoxyWorkspace, { controller: { send: async () => 'accepted', select: async () => true }, state, classrooms: [], ...props });
 };
 
-test('Foxy se dibuja dentro del armazón del rediseño, con su isla y sin el menú anterior', () => {
+test('Foxy se dibuja dentro del armazón del rediseño, sin el tema anterior ni el menú anterior', () => {
   const pantalla = fs.readFileSync('apps/web/src/screens/foxy-screen.tsx', 'utf8');
   assert.match(pantalla, /<ArmazonRediseno[\s\S]*actual="\/foxy-ai"[\s\S]*principalId="foxy-main"/);
-  assert.match(pantalla, /id="foxmind-product" className="fm3d-theme fmr-foxy-isla"/);
+  // Terminación, TASK-001: la isla del tema anterior ya no existe; el fondo y la letra son los del rediseño.
+  assert.match(pantalla, /<div className="fmr-foxy-isla">/);
+  assert.doesNotMatch(pantalla, /fm3d-theme|foxmind-product|shared-ui\/feedback/);
   assert.match(pantalla, /<main id="foxy-main" className="fmr-foxy-principal" tabIndex=\{-1\}>/);
   assert.doesNotMatch(pantalla, /AccountNavbar/);
   // El chat lee el saldo que ya escucha el menú: no abre otra conexión.

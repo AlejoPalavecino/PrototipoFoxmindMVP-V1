@@ -200,3 +200,8 @@
 .fmr .fmr-foxy-ctx-items li span { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-foxy-ctx-nota { display: flex; align-items: center; gap: 6px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-foxy-ctx-nota svg { flex: none; width: 16px; height: 16px; color: var(--fmr-ok); }
+
+/* Antes de abrir la conversación: carga, error y salidas, sobre el fondo del rediseño. */
+.fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px; }
+.fmr .fmr-foxy-acciones > .fmr-estado { flex-basis: 100%; }
+.fmr .fmr-foxy-isla > .fmr-foxy-principal > :is(.fmr-carga, .fmr-estado) { margin: 24px; }
