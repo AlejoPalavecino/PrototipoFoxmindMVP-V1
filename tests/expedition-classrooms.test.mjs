@@ -39,10 +39,9 @@ test('portadas: cada una de las 7 del catálogo tiene su propia ilustración y l
   assert.equal(learningCover(undefined), learningCover('general'));
 });
 
-test('asistente: la hoja Expedición está en la cascada, anclada, y el tilde de la portada elegida no desplaza su nombre', () => {
-  const css = sheet('expedition-wizard.css');
-  assertAnchored(css);
-  assert.match(css, /\.class-cover-option:has\(input:checked\) svg \{[^}]*position: absolute/);
+test('asistente: la hoja Expedición del asistente anterior se retiró (16c)', () => {
+  assert.equal(existsSync('apps/web/src/features/classrooms/styles/expedition-wizard.css'), false);
+  assert.ok(!appStylesheets().some(item => item.endsWith('expedition-wizard.css')), 'fuera de la cascada');
 });
 
 // El interior del aula se retiró en 7e junto con la isla: lo cubre rediseno-actividades-isla.

@@ -1,4 +1,4 @@
-/* Approved Brújula assets and base tokens. Auth uses brujula-auth.css. */
+/* Approved Brújula assets and base tokens. */
 @font-face { font-family: 'Brújula'; src: url('/brujula/lexend.woff') format('woff'); font-display: swap; font-weight: 400; font-style: normal; }
 .fm3d-theme:has(.fm-navbar-private) {
   --fm-sidebar: 218px; --fm-ink: #252646; --fm-muted: #60667d; --fm-border: #e0e4f0;

@@ -28,6 +28,8 @@ Todas las páginas ya pasan por el armazón nuevo, pero tres pantallas envuelven
 
 Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición y 3D. Por la regla del mapa, el cierre retira sólo lo que no tiene consumidores. Retirar las capas enteras necesita antes migrar lo que queda en las islas, y eso es trabajo de pantalla, no de cierre. Se informa al usuario.
 
+**Decisión del usuario (2026-12-11):** «Retirar sólo lo huérfano». El corte 16 retira las hojas, reglas, variables e imágenes que ninguna isla usa, comprobado con búsquedas. Las islas y lo que usan quedan pendientes para un corte de pantallas aparte.
+
 ## 16a · Un solo armazón
 
 - **Rama:** `claude/rediseno-cierre-armazon`, pull request contra `claude/rediseno-integracion`.
@@ -57,3 +59,27 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
 - **Configuración:** inventario y rutas de la suite, línea base de tamaños y supresiones de eslint, sin las entradas de archivos que ya no existen.
 - **Documentación:** `architecture-migration.md`, `frontend/README.md` y `docs/design/README.md` nombran el armazón nuevo.
 - **Resultados:** `tsc` de api y web, `eslint`, `lint:boundaries` y `docs:check` sin errores; fast 3760/0, pure 1181/0, transport 153/0. Se dejan de correr 24 casos de la barra anterior.
+
+## 16c · Hojas sin reglas vivas
+
+- **Rama:** `claude/rediseno-cierre-hojas`, pull request contra `claude/rediseno-cierre-componentes`.
+- **Método:**
+  - se recorre la cascada desde `product.css`, sin las hojas del rediseño;
+  - una regla está muerta si cada selector de su lista (cortada sólo en comas de primer nivel, para respetar `:is(...)`) tiene al menos una clase que no aparece como palabra en el código de producción de `apps/web/src`, `apps/web/pages` y `apps/shared-ui`;
+  - las clases armadas con plantilla (`prefijo-${…}`) cuentan como usadas por su prefijo;
+  - las reglas sin clases (elementos, ids, `:root`) cuentan como vivas;
+  - se revisó a mano la única concatenación (`'is-' + estado`): las reglas con `.is-selected` y `.is-taught` dependían además de clases sin uso.
+- **Se retiran 23 hojas sin ninguna regla viva**, con sus `@import`:
+  - `folders-account`, `folders-tabs`, `foxmind-3d-account`, `foxmind-3d-files`, `foxmind-3d-shell`;
+  - `workspace-learning`, `workspace-account`, `brujula-fidelity`, `brujula-auth`, `brujula-grading`, `brujula-authoring`, `brujula-account-menu`;
+  - `classroom-workspace`, `classroom-curriculum-workspace`, `classroom-collection-workspace`, `classroom-content-workspace`, `classroom-activity-redesign`, `classroom-sections-redesign`, `classroom-interior-redesign`;
+  - `parity-catalog-fidelity`, `parity-agenda-account-fidelity`, `expedition-navigation` y `expedition-wizard`.
+- **Pruebas:**
+  - `expedition-navigation` y `expedition-classrooms` comprueban que sus hojas salieron de la cascada, en lugar de leer sus reglas;
+  - `brand-banners` y `rediseno-agenda-evento` dejan de leer las hojas retiradas.
+- **Resultados:**
+  - `tsc`, `eslint`, `lint:boundaries` y `docs:check` sin errores;
+  - fast 3760/0;
+  - pure 1181/0 y transport 153/0;
+  - en navegador pasan `brujula-complete-browser`, `brujula-responsive-browser`, `entry-glass-browser` y `rediseno-estudio-coleccion-browser`.
+- **Queda para la parte siguiente:** las reglas muertas dentro de hojas que todavía tienen alguna regla viva, las variables, Fredoka y las imágenes.

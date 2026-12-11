@@ -41,7 +41,7 @@ test('la agenda anterior se retiró: sin componentes, hojas ni escenas, y la ent
     'event-editor/EventFields.tsx', 'event-editor/EventColorFields.tsx', 'styles/expedition-agenda.css', 'styles/brujula-agenda.css',
     'styles/workspace-agenda.css']) assert.equal(existsSync(`apps/web/src/features/agenda/${archivo}`), false, archivo);
   for (const escena of ['agenda-1200', 'agenda-2400']) assert.equal(existsSync(`apps/web/public/brand/banners/${escena}.webp`), false, escena);
-  for (const hoja of ['product.css', 'workspace.css', 'parity-agenda-account-fidelity.css', 'brand-banners.css'])
+  for (const hoja of ['product.css', 'workspace.css', 'brand-banners.css'])
     assert.doesNotMatch(readFileSync(`apps/web/src/application/shell/styles/${hoja}`, 'utf8'), /agenda-main|expedition-agenda|brujula-agenda|workspace-agenda/, hoja);
   for (const nombre of ['AgendaRediseno', 'DetalleEvento', 'EditorEvento', 'eventOccurrence', 'useEventEditor', 'createAgendaClient'])
     assert.equal(typeof agenda[nombre], 'function', nombre);

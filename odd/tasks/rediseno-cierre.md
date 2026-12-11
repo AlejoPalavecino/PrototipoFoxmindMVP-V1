@@ -61,3 +61,14 @@ La unión es un merge sin reescritura de historia. Los conflictos fueron de ensa
 - **Scope:** ["apps/shared-ui/", "apps/web/src/application/navigation/", "tests/", "scripts/complete-suite-inventory.json", "scripts/complete-suite-routes.json", "scripts/frontend-size-baseline.json", "eslint-suppressions.json", "docs/engineering/", "docs/design/README.md"]
 - **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:86a4bd78364158f10ae5f022c0602894c7748a938e3a93f2ce45170537ad01dd"}
 - **Blocker:** none
+
+### TASK-004 — Retirar las hojas sin reglas vivas
+- **State:** DONE
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/expedition-navigation.test.mjs; tests/expedition-classrooms.test.mjs; tests/brand-banners.test.mjs
+- **Acceptance:** parte 16c. Salen de la cascada las 23 hojas cuyas reglas necesitan, todas, alguna clase que el código no usa. Las islas conservan las hojas que todavía las pintan (decisión del usuario del 2026-12-11: retirar sólo lo huérfano).
+- **Scope:** ["apps/web/src/application/shell/styles/", "apps/web/src/application/navigation/styles/", "apps/web/src/features/", "tests/expedition-navigation.test.mjs", "tests/expedition-classrooms.test.mjs", "tests/brand-banners.test.mjs", "tests/rediseno-agenda-evento.test.mjs"]
+- **Evidence:** {"command":"node scripts/run-complete-suite.mjs --group fast; node scripts/run-ci-suite.mjs --suite pure; node scripts/run-ci-suite.mjs --suite transport","result":"fast 3760/0, pure 1181/0, transport 153/0","candidate":"sha256:f6d4efbc5536e61d6924395720cbdc1b070e17187cf532ec3becf178894a9165"}
+- **Blocker:** none

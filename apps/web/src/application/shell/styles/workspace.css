@@ -1,9 +1,7 @@
 /* Shared product presentation: warm learning concept, responsive tasks and controls. */
 @import './workspace-foundation.css';
 @import '../../navigation/styles/workspace-navigation.css';
-@import '../../../features/classrooms/styles/workspace-learning.css';
 @import './workspace-editors.css';
-@import '../../../features/identity/styles/workspace-account.css';
 @import './education-controls.css';
 @import './education-flows.css';
 @import './sky-theme.css';
@@ -13,22 +11,10 @@
 @import '../../../features/home/dashboard/styles/home-reference-shell.css';
 @import './workspace-desk.css';
 @import '../../../features/home/dashboard/styles/home-warm-navigation.css';
-@import '../../../features/classrooms/styles/classroom-workspace.css';
-@import '../../../features/classrooms/styles/classroom-curriculum-workspace.css';
-@import '../../../features/classrooms/styles/classroom-collection-workspace.css';
-@import '../../../features/activity-authoring/styles/classroom-content-workspace.css';
-@import '../../../features/activity-authoring/styles/classroom-activity-redesign.css';
-@import '../../../features/classrooms/styles/classroom-sections-redesign.css';
-@import '../../../features/classrooms/styles/classroom-interior-redesign.css';
 @import './brujula.css';
 @import './brujula-workspaces.css';
-@import './brujula-fidelity.css';
 @import '../../../features/identity/styles/brujula-account.css';
-@import '../../../features/identity/styles/brujula-auth.css';
 @import '../../../features/classrooms/styles/brujula-wizard.css';
 @import './brujula-controls.css';
-@import '../../../features/grading/styles/brujula-grading.css';
-@import '../../../features/identity/styles/brujula-authoring.css';
-@import '../../navigation/styles/brujula-account-menu.css';
 @import './brujula-parity.css';
 @import '../../../features/home/dashboard/styles/teacher-home.css';

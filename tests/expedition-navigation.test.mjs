@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
 
 function luminance(hex) {
@@ -12,18 +12,9 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
 const sheet = name => { const path = appStylesheets().find(item => item.endsWith(name)); assert.ok(path, `${name} debe formar parte de la cascada real`); return readFileSync(path, 'utf8'); };
 const token = (css, name) => css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
 
-test('barra: la hoja Expedición está en la cascada y cada regla se ancla con el id raíz duplicado', () => {
-  // Older sheets reach (1,6,0) on this header; a duplicated root id (2,x,y) wins without !important.
-  const css = sheet('expedition-navigation.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const selectors = [...css.matchAll(/(?:^|[}\n])\s*([^@{}\n][^{}]*?)\s*\{/g)].map(match => match[1].trim()).filter(selector => selector && !selector.startsWith('@'));
-  assert.ok(selectors.length > 20);
-  for (const selector of selectors) {
-    let depth = 0, part = '';
-    for (const char of `${selector},`) {
-      if (char === '(') depth++; if (char === ')') depth--;
-      if (char === ',' && depth === 0) { assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim()); part = ''; } else part += char;
-    }
-  }
+test('barra: la hoja de la barra Expedición se retiró con el menú anterior (16c)', () => {
+  assert.equal(existsSync('apps/web/src/application/navigation/styles/expedition-navigation.css'), false);
+  assert.ok(!appStylesheets().some(item => item.endsWith('expedition-navigation.css')), 'fuera de la cascada');
 });
 
 test('barra: los colores sobre el lago son legibles y el foco se ve', () => {

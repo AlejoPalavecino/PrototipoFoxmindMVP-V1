@@ -61,9 +61,9 @@ test('banners: las hojas Expedición ya no pintan las escenas que brand-banners 
   const sheet = name => readFileSync(sheets.find(file => file.endsWith(name)), 'utf8');
   const retired = {
     'expedition-collection.css': /welcome-learn/,
-    'expedition-wizard.css': /ambient-960/,
   };
   for (const [name, pattern] of Object.entries(retired)) assert.doesNotMatch(sheet(name), pattern, name);
+  assert.ok(!sheets.some(file => file.endsWith('expedition-wizard.css')), 'la hoja del asistente anterior se retiró (16c)');
   for (const orphan of ['agenda-hero-1600', 'agenda-banner-1600', 'agenda-banner-800', 'agenda-foxy-note-640'])
     assert.ok(!existsSync(`apps/web/public/foxmind-3d/agenda-reference/${orphan}.webp`), `${orphan} no tiene uso`);
   // El Inicio del rediseño usa sus escenas de /rediseno/; las del Inicio anterior se retiraron (corte 4, 4d.3c).
