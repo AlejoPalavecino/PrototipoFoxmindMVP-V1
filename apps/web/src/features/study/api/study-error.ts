@@ -1,7 +1,8 @@
 import { readAiMonthlyQuotaRejection } from '../../../../../../src/core/contracts/ai-quota.ts';
 import { ClientError } from '../../../../../../src/core/contracts/client-error.ts';
 
-const usd = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 6 });
+// El saldo de IA se cuenta en porcentaje, como en el menú: acá no se muestran montos de dinero, sólo cuándo se renueva.
+const renovacion = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
 const messages: Record<string, string> = {
   AI_INPUT_LIMIT:
     'El material supera el límite para una generación. Organizalo en carpetas más pequeñas o revisá el aula vinculada.',
@@ -17,7 +18,7 @@ const messages: Record<string, string> = {
   AI_BUSY: 'Foxy está ocupado con otra solicitud. Esperá un momento y volvé a intentar.',
   AI_TIMEOUT: 'Foxy alcanzó el tiempo máximo para responder. Podés volver a intentar.',
   AI_RATE_LIMITED: 'El proveedor de IA alcanzó una cuota de solicitudes. Esperá antes de volver a intentar.',
-  AI_MONTHLY_BUDGET_EXCEEDED: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.',
+  AI_MONTHLY_BUDGET_EXCEEDED: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu saldo en el menú.',
   AI_BUDGET_EXCEEDED:
     'No se pudo reservar saldo de IA para esta generación. Podés volver a intentar.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED:
@@ -37,7 +38,7 @@ export class StudyError extends ClientError {
     super(
       code,
       status,
-      quota ? `Te quedan ${usd.format(quota.availableMicrousd / 1_000_000)} de IA este mes. Para esta generación hacen falta ${usd.format(quota.requiredMicrousd / 1_000_000)}. Revisá tu cuota en la cabecera.`
+      quota ? `${quota.availableMicrousd > 0 ? 'Tu saldo de IA de este mes no alcanza para esta generación.' : 'No te queda saldo de IA este mes.'} Se renueva el ${renovacion.format(new Date(quota.renewsAt))}. Revisá tu saldo en el menú.`
         : messages[code] ?? 'No pudimos completar la acción. Conservamos lo que escribiste; volvé a intentar.',
     );
   }

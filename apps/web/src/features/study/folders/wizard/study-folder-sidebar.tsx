@@ -9,15 +9,17 @@ const TEXTOS: TextosRiel = {
   grupo: 'Un lugar para tus temas',
 };
 
-/** El riel del asistente de aulas, con los textos de la carpeta. Se vuelve sólo a pasos ya hechos, como antes. */
-export function renderStudyFolderSidebar({ step, disabled, banner, name, subject, goTo }: {
+/** El riel del asistente de aulas, con los textos de la carpeta. Deja ir a los pasos ya alcanzados que sigan siendo válidos. */
+export function renderStudyFolderSidebar({ step, alcanzado, puedeIr, disabled, banner, name, subject, goTo }: {
   step: number;
+  alcanzado: number;
+  puedeIr: (destino: number) => boolean;
   disabled: boolean;
   banner: string;
   name: string;
   subject: string;
   goTo: (step: number) => void;
 }) {
-  return <RielAsistente pasos={steps} paso={step} alcanzado={step} bloqueado={disabled} puedeIr={() => true} onIr={goTo}
+  return <RielAsistente pasos={steps} paso={step} alcanzado={alcanzado} bloqueado={disabled} puedeIr={puedeIr} onIr={goTo}
     portada={banner} nombre={name} grupo={subject} textos={TEXTOS} />;
 }

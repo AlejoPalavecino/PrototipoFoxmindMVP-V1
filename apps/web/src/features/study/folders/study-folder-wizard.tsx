@@ -35,7 +35,12 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
   onCreated: (folder: StudyFolder) => void;
 }) {
   const entry = !folder && fromPreview ? catalog.classrooms.find(room => room.id === initialClassroomId && !room.archived) : undefined;
-  const [step, setStep] = useState(folder?.wizardStep ?? 0), [name, setName] = useState(folder?.name ?? entry?.name ?? '');
+  // El paso actual y el más lejano al que se llegó: el riel deja ir a cualquiera de ellos, como el del asistente de aulas.
+  const [{ paso: step, alcanzado }, setNavegacion] = useState(() => ({ paso: folder?.wizardStep ?? 0, alcanzado: folder?.wizardStep ?? 0 }));
+  const setStep = (paso: number) => setNavegacion(actual => ({ paso, alcanzado: Math.max(actual.alcanzado, paso) }));
+  // Cambiar de origen o de aula cambia el recorrido: lo que venía después hay que volver a confirmarlo.
+  const olvidarPasos = () => setNavegacion(actual => ({ ...actual, alcanzado: Math.min(actual.alcanzado, 1) }));
+  const [name, setName] = useState(folder?.name ?? entry?.name ?? '');
   const [subject, setSubject] = useState(folder?.subject ?? entry?.subject ?? '');
   const [year, setYear] = useState(String(folder?.academicYear ?? entry?.academicYear ?? new Date().getFullYear()));
   // A new folder with exactly one available classroom starts linked to it; the student can still pick another origin.
@@ -294,6 +299,27 @@ export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview =
       setStep(next);
     }
   }
+  // Saltar hacia adelante por el riel exige lo mismo que «Continuar», sin sus efectos: nada se sube, se analiza ni se copia desde acá.
+  function pasoValido(paso: number) {
+    if (paso === 0)
+      return !!subject.trim() && !validateStudyPlan(name, year, units, false);
+    if (paso === 1) {
+      if (method === 'classroom')
+        return !!linked && draft.current?.planOrigin?.classroomId === linked;
+      if (method === 'ai')
+        return !requireStudyPlan(file?.ready ? planId : null) && draft.current?.planFileId === planId && units.length > 0 && !analysisFailed;
+      return method === 'manual' && units.length > 0;
+    }
+    return !validateStudyPlan(name, year, units) && !(method === 'ai' && analysisFailed);
+  }
+  function puedeIr(destino: number) {
+    if (destino <= step)
+      return true;
+    for (let paso = step; paso < destino; paso++)
+      if (!pasoValido(paso))
+        return false;
+    return true;
+  }
   function advance() {
     if (lock.current || leave)
       return;
@@ -379,7 +405,9 @@ sidebar: renderStudyFolderSidebar({
           banner,
           name,
           subject,
-          goTo
+          goTo,
+          alcanzado,
+          puedeIr
         }),
 content: step === 0 ? (renderStudyFolderIdentity({
                 name,
@@ -424,6 +452,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                 },
                 onOrigin: origin => {
                   setError('');
+                  olvidarPasos();
                   if (origin === 'classroom') {
                     setProgramSource('classroom');
                     setMethod('classroom');
@@ -437,6 +466,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                   setDirty(true);
                 },
                 onClassroom: id => {
+                  olvidarPasos();
                   setLinked(id);
                   setMethod('classroom');
                   setDirty(true);
