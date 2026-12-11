@@ -36,7 +36,8 @@ Script descartable fuera del repositorio. Carga `product.css` en Chromium a 1280
 - GREEN: `tests/rediseno-agenda-evento.test.mjs` da 21 pasan y 0 fallan. Las pruebas que montan la pantalla sin proveedor siguen viendo el párrafo.
 - `tsc -p apps/web/tsconfig.json --noEmit`: sin errores.
 - Suite rápida: pasan 2367 y fallan 3, todas por las rutas de Windows de `tests/rediseno-estudio-retiro.test.mjs`. Los 280 archivos que quedaron sin correr se pasaron por `executeFastFile`: 1394 pasan y 0 fallan.
-- `docs:check` y `taskboard.py check`: sin problemas.
+- `docs:check`: sin problemas.
+- `taskboard.py check odd/tasks/rediseno-agenda.md`: TASK-006 es válida. El validador marca TASK-001 a TASK-005 porque su `Scope` lleva rutas de carpeta terminadas en `/`. Esos errores ya estaban en la versión anterior del tablero (comprobado sobre `HEAD~1`) y no se tocan acá.
 
 ## Fallos, omisiones y límites
 
