@@ -22,8 +22,8 @@ export default function Fixture() {
     division: payload.division ?? '', academicYear: payload.academicYear ?? 2026, timezone: payload.timezone ?? 'UTC', coverKey: payload.coverKey ?? 'general',
     archived: false, teacher: 'Alex Sintético', role: 'teacher', revision: saved.revision, plans: [],
     units: (payload.units ?? []).map((unit, i) => ({ ...unit, id: `unit-${i}`, topics: unit.topics.map((topic, j) => ({ ...topic, id: `topic-${i}-${j}`, status: 'PENDING' })) })) };
-  return <div className={`p5-app fm3-classrooms entry-wizard-reference ${surface.scope}`} data-qa-fixture="wizard-reference">
-    <main className="p5-main">{!ready ? null : outcome ? <><section role="status"><h1>{outcome}</h1><p>Resultado de una fixture: no se creó ni modificó un aula real.</p></section>
+  return <div className={`fmr-h-app fm3-classrooms entry-wizard-reference ${surface.scope}`} data-qa-fixture="wizard-reference">
+    <main className="fmr-h-main">{!ready ? null : outcome ? <><section role="status"><h1>{outcome}</h1><p>Resultado de una fixture: no se creó ni modificó un aula real.</p></section>
       {saved.publishedClassroomId ? opened ? <Plan api={fixture.api} room={room} reload={async () => {}} />
         : <ColeccionAulas accountRole="teacher" teach={[room]} study={[]} search="" onSearch={() => {}} onCreate={() => {}} onJoin={() => {}} onContinue={() => {}} onDelete={() => {}} onEnter={() => setOpened(true)} /> : null}</>
       : <Wizard key={mode} api={fixture.api} draft={fixture.initial} onExit={() => setOutcome('Salida sintética con borrador guardado')}

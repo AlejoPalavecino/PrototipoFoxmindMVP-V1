@@ -58,7 +58,7 @@ test('la pantalla de resolver se dibuja en el lugar de Actividades con su hoja d
   const activities = readFileSync('apps/web/src/application/workflows/activity-session/Activities.tsx', 'utf8');
   assert.match(activities, /\{session \? \(\s*<div hidden=\{!active\}>\s*<AttemptSession/);
   const sesion = readFileSync('apps/web/src/application/workflows/activity-session/AttemptSession.tsx', 'utf8');
-  assert.match(sesion, /className="brujula-activity-screen fmr-resolver"/);
+  assert.match(sesion, /className="fmr-h-b-activity-screen fmr-resolver"/);
   assert.doesNotMatch(sesion, /ActivityScreen/);
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /participation\/styles\/rediseno\/resolver\.css/);
   const css = readFileSync('apps/web/src/features/participation/styles/rediseno/resolver.css', 'utf8');

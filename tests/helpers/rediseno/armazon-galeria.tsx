@@ -24,8 +24,8 @@ function Pantalla() {
     buscar: <BotonBuscar search={async () => ({ items: [], nextCursor: null })} destinos={items.map(({ href, label }) => ({ href, label }))} onNavigate={ir} />,
     saldo: <SaldoIA estado={saldo} avisar={avisar} memoria={memoria} />, onNavigate: ir, onCerrarSesion: () => setRegistro('salir'),
   }}>
-    <div id="foxmind-product" className="fm3d-theme"><div className="p5-app">
-      <main id="principal" className="p5-main" tabIndex={-1}><h1>Notificaciones</h1><p data-qa="registro">{registro}</p>
+    <div id="foxmind-product" className="fm3d-theme"><div className="fmr-h-app">
+      <main id="principal" className="fmr-h-main" tabIndex={-1}><h1>Notificaciones</h1><p data-qa="registro">{registro}</p>
         {Array.from({ length: 30 }, (_, i) => <p key={i}>Aviso de prueba número {i + 1}.</p>)}</main>
     </div></div>
   </Armazon>;

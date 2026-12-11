@@ -21,7 +21,7 @@ test('opening an exact submitted attempt prioritizes feedback and avoids duplica
     await view.flush();
     const list = descendants(view.tree, n => n.props.className === 'fmr-act')[0];
     assert.equal(list.props.hidden, true, 'history must not push the requested feedback below the viewport');
-    const detail = descendants(view.tree, n => n.props.className === 'p7-history-detail')[0];
+    const detail = descendants(view.tree, n => n.props.className === 'fmr-h-history-detail')[0];
     assert.equal(text(detail).includes('Respuesta guardada'), false, 'answers belong to the safe result or pending fallback, not both');
     assert.ok(button(view, 'Volver a mis intentos'));
     button(view, 'Volver a mis intentos').props.onClick(); await view.flush();

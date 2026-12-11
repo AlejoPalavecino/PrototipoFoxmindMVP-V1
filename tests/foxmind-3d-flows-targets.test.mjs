@@ -18,7 +18,7 @@ for (const [kind, extra, component, expected] of [
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],
 ]) test(`D9 Home ${kind} opens the real contextual ${component} without automatic mutation`, async () => {
   const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
-  const calls = [], view = hookView(Aula, { id, initialCode: null, onExit() {}, rediseno: { isla: 'p5-app' },
+  const calls = [], view = hookView(Aula, { id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' },
     homeTarget: { kind, classroomId: id, ...extra },
     api: { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room : []; } } });
   try {

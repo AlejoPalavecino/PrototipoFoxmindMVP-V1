@@ -48,7 +48,7 @@ export default function QA() {
  const mode=requestedMode==='mixed'?(accountRole==='teacher'?'teach':'study'):requestedMode;
  const client=useMemo<HomeClient>(()=>({read:async()=>fixture(mode),page:async(q)=>{const rooms=fixture('teach').modules.classrooms;const classroom=rooms.status==='ready'?rooms.items[0].classroom:null;return {subjectId:id,generatedAt:'2026-10-25T12:00:00Z',module:q.module,page:q.cursor&&classroom?{...empty(),items:[{id:'next',title:'Segundo recurso',classroom,extension:'pdf',publishedAt:'2026-10-25T12:00:00Z',target:{kind:'material',classroomId:id,materialId:id}}]}:empty()};}}),[mode,accountRole]);
  const act=(value:any)=>setAction(typeof value==='string'?value:JSON.stringify(value));
- return <div className="p5-app fm3-classrooms entry-home"><a className="skip-link" href="#classroom-main">Saltar al contenido</a><main id="classroom-main" className="p5-main"><Home key={mode} accountRole={accountRole} displayName="Alex Prueba" subjectId={id} homeClient={client} onCreate={()=>act('create')} onJoin={()=>act('join')} onClassrooms={()=>act('classrooms')} onAgenda={()=>act('agenda')} onAction={act}/></main><output data-qa-action>{action}</output></div>;
+ return <div className="fmr-h-app fm3-classrooms entry-home"><a className="skip-link" href="#classroom-main">Saltar al contenido</a><main id="classroom-main" className="fmr-h-main"><Home key={mode} accountRole={accountRole} displayName="Alex Prueba" subjectId={id} homeClient={client} onCreate={()=>act('create')} onJoin={()=>act('join')} onClassrooms={()=>act('classrooms')} onAgenda={()=>act('agenda')} onAction={act}/></main><output data-qa-action>{action}</output></div>;
 }
 `);
 console.log(dest);

@@ -155,7 +155,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         const opened = await openGradeNotification(student, activity.attempt, 'Calificación publicada');
         assert.equal((await opened.json()).attempt.id, activity.attempt);
         const resultRegion = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = resultRegion.locator('.p8-final-grade');
+        const gradeDisplay = resultRegion.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

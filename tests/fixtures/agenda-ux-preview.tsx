@@ -3,12 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Agenda } from '../../apps/web/src/features/agenda/calendar/Agenda';
 import { expandAgendaEvent, type PrivateEvent } from '../../src/core/domain/agenda/index';
 import { type AgendaClient } from '../../apps/web/src/features/agenda/api/api';
-import '../../apps/shared-ui/design-tokens.css';
-import '../../apps/web/styles/globals.css';
-import '../../apps/web/src/application/shell/styles/academic.css';
-import '../../apps/web/src/application/shell/styles/folders.css';
-import '../../apps/web/src/application/shell/styles/foxmind-3d.css';
-import '../../apps/web/src/application/shell/styles/workspace.css';
+import '../../apps/web/src/application/shell/styles/product.css';
 
 const stamp = '2026-11-12T12:00:00Z', zone = 'America/Argentina/Buenos_Aires';
 const scenario = new URLSearchParams(location.search).get('scenario');
@@ -35,5 +30,5 @@ const api: AgendaClient = {
 };
 sessionStorage.setItem('foxmind-agenda-view', JSON.stringify({ month: '2026-11', day: '2026-11-12', zone }));
 createRoot(document.getElementById('root')!).render(<div className="fm3d-theme">
-  <div className="p5-app fm3-classrooms"><Agenda api={api} onOpen={target => calls.push(target)} /></div>
+  <div className="fmr-h-app fm3-classrooms"><Agenda api={api} onOpen={target => calls.push(target)} /></div>
 </div>);

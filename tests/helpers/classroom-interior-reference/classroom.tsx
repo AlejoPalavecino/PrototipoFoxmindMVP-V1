@@ -9,7 +9,7 @@ import { redesignClient } from '../fixtures/redesign-client';
 export default function ClassroomFixture() {
   const router = useRouter(), mode = String(router.query.mode ?? 'teacher');
   const api = useMemo(() => mode === 'interactive' ? redesignClient() : mode === 'literature' ? literatureClient() : classroomClient(mode), [mode]);
-  return <div className={`p5-app fm3-classrooms classroom-interior-reference ${surface.scope}`} data-qa-fixture="true">
-    <main id="classroom-main" className="p5-main"><ClassroomView key={mode} id={id} api={api} initialCode={mode === 'literature' ? 'LIT-DM26' : '012345'} onExit={() => void router.push('/mis-aulas')} onMembershipEnded={() => void router.push('/mis-aulas')} /></main>
+  return <div className={`fmr-h-app fm3-classrooms classroom-interior-reference ${surface.scope}`} data-qa-fixture="true">
+    <main id="classroom-main" className="fmr-h-main"><ClassroomView key={mode} id={id} api={api} initialCode={mode === 'literature' ? 'LIT-DM26' : '012345'} onExit={() => void router.push('/mis-aulas')} onMembershipEnded={() => void router.push('/mis-aulas')} /></main>
   </div>;
 }

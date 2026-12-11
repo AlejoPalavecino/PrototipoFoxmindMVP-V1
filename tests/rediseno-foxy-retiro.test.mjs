@@ -54,6 +54,6 @@ test('los estilos de lo retirado ya no están en las hojas', () => {
   }
   // Lo que Mi estudio y el visual de Foxy todavía usan sigue.
   const fidelity = read(sheets[0]);
-  assert.match(fidelity, /\.parity-ai-tray/);
+  assert.match(fidelity, /\.fmr-h-ai-tray/);
   assert.match(fidelity, /\.parity-foxy-visualReady/);
 });

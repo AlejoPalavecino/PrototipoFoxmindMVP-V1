@@ -39,7 +39,7 @@ async function homeAlertOwners(page) {
       owner: routeAnnouncement ? 'framework-route-announcement'
         : element.closest('[aria-label="Tu bandeja de notificaciones"]') ? 'news'
           : element.closest('.fmr-inicio') ? 'classroom-lists'
-            : element.closest('.p5-gate') ? 'account-gate' : 'other',
+            : element.closest('.fmr-h-gate') ? 'account-gate' : 'other',
       parentClass: element.parentElement?.className ?? '',
       visible: Boolean(element.getClientRects().length),
     };

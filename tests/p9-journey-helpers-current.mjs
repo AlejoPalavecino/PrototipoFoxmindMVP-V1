@@ -146,7 +146,7 @@ export async function openOwnResult(world, activity, attemptId) {
   }
   assert.equal(opened.status(), 200);
   const data = await opened.json();
-  const grade = region.locator('.p8-final-grade');
+  const grade = region.locator('.fmr-h-final-grade');
   await grade.getByText('Calificación publicada', { exact: true }).waitFor();
   await grade.getByText(`${data.grade.finalGrade.replace('.', ',')} / 10`, { exact: true }).waitFor();
   assert.equal(await region.getByRole('alert').count(), 0);

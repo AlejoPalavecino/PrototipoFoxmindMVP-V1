@@ -101,7 +101,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
       await check('independent device initially consults, explicit transfer warns and rotates only the same attempt',async()=>{
         await openClassroom(device,runtime.origin,'P7 participation classroom');await device.getByRole('button',{name:'Actividades',exact:true}).click();
         await device.getByRole('article',{name:'Open assignment',exact:true}).getByRole('button',{name:'Abrir Open assignment',exact:true}).click();
-        await device.locator('.brujula-activity-options').getByRole('button',{name:'Continuar borrador',exact:true}).click();
+        await device.locator('.fmr-h-b-activity-options').getByRole('button',{name:'Continuar borrador',exact:true}).click();
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).waitFor();assert.equal(await device.getByLabel('Seleccionar archivo del trabajo',{exact:true}).count(),0);
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).click();
         await device.getByText('los cambios sin guardar de la otra sesión no se transfieren',{exact:false}).waitFor();

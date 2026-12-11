@@ -128,7 +128,7 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         assert.equal(own.grade.finalGrade, '0.00'); assert.equal(own.grade.isEffective, true); assert.equal(own.grade.publishedAt, publishedAt);
         assert.ok(!/Private E-only correction rationale|"(?:corrections|reason|actor|audit|correct|scoringRule)"/.test(JSON.stringify(own)));
         const resultRegion = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = resultRegion.locator('.p8-final-grade');
+        const gradeDisplay = resultRegion.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${'0,00'} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

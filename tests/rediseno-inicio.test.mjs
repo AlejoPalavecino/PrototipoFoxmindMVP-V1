@@ -176,7 +176,7 @@ test('la lista de aulas del docente se pide una vez, sólo con GET, y se cancela
 test('Inicio no usa el tema anterior: ni envoltorio, ni aviso, ni diálogos viejos', () => {
   const leer = ruta => fs.readFileSync(ruta, 'utf8');
   const pantalla = leer('apps/web/src/screens/home-screen.tsx');
-  assert.doesNotMatch(pantalla, /fm3d-theme|foxmind-product|temaAnterior|p5-app|classrooms-surface|<Notice\b|shared-ui\/feedback/u);
+  assert.doesNotMatch(pantalla, /fm3d-theme|foxmind-product|temaAnterior|fmr-h-app|classrooms-surface|<Notice\b|shared-ui\/feedback/u);
   assert.match(pantalla, /EstadoError/u, 'sin sesión, el fallo ocupa el lugar del contenido');
   assert.match(pantalla, /useAvisosSiHay/u, 'con sesión, el fallo emerge como aviso');
   const docente = leer('apps/web/src/features/home/inicio/InicioDocente.tsx');

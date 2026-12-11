@@ -178,7 +178,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
         const ownResponse = await openGradeNotification(student, activity.attempt, 'Calificación corregida');
         assert.equal((await ownResponse.json()).attempt.id, activity.attempt);
         const own = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = own.locator('.p8-final-grade');
+        const gradeDisplay = own.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${activity.expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

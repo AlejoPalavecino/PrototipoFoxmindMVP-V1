@@ -99,7 +99,7 @@ test('P7 actual academic notification events navigate mobile activities/history 
         await student.goto(`${runtime.origin}/mis-aulas`); await openNotice(student, 'Nuevo intento habilitado', 'Ver actividad');
         await student.getByRole('region', { name: 'Intento histórico confirmado' }).getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();
         await student.getByText('Reentrega pendiente: todavía no es una nueva entrega recibida.', { exact: true }).waitFor();
-        await student.locator('.p7-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click(); await student.getByRole('button', { name: 'Continuar en esta pestaña', exact: true }).click();
+        await student.locator('.fmr-h-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click(); await student.getByRole('button', { name: 'Continuar en esta pestaña', exact: true }).click();
         await student.getByRole('button', { name: 'Confirmar transferencia', exact: true }).click();
         assert.equal((await notifications(teacher)).filter(n => n.eventType === 'SUBMISSION_RECEIVED').length, 1);
       });

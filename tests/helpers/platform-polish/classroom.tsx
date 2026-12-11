@@ -6,5 +6,5 @@ import {classroomClient,id} from './classroom-data';
 export default function Fixture() {
   const router=useRouter(),mode=String(router.query.mode??'teacher');
   const api=useMemo(()=>classroomClient(mode),[mode]);
-  return <div className={`p5-app fm3-classrooms ${surface.scope}`}>    <main className="p5-main"><ClassroomView key={mode} id={id} api={api} initialCode={null} onExit={()=>void router.push('/mis-aulas')}/></main></div>;
+  return <div className={`fmr-h-app fm3-classrooms ${surface.scope}`}>    <main className="fmr-h-main"><ClassroomView key={mode} id={id} api={api} initialCode={null} onExit={()=>void router.push('/mis-aulas')}/></main></div>;
 }

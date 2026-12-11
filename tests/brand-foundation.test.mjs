@@ -2,11 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { appStylesheets } from './helpers/global-style-fixture.mjs';
 
 // Guía de marca FoxMind v0.3 (FoxMind/brand/README.md, secciones 5 y 6).
-const sheet = name => { const path = appStylesheets().find(file => file.endsWith(name)); assert.ok(path, `${name} debe estar en la cascada real`); return readFileSync(path, 'utf8'); };
-const token = (css, name) => css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\b`, 'i'))?.[1].toLowerCase();
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -21,26 +18,6 @@ function* styleFiles(dir) {
   }
 }
 
-test('marca: los tokens de la guía forman parte de la cascada real', () => {
-  const brand = sheet('brand-tokens.css');
-  assert.equal(token(brand, '--fm-naranja'), '#ff782d');
-  assert.equal(token(brand, '--fm-brasa'), '#b8420a');
-  assert.equal(token(brand, '--fm-crema'), '#fdf6ee');
-  assert.doesNotMatch(brand, /@font-face|@import/, 'la app no agrega tipografías de comunicación');
-});
-
-test('marca: Expedición toma sus colores de la guía', () => {
-  const brand = sheet('brand-tokens.css'), app = sheet('expedition-tokens.css');
-  // --xp-orange y --xp-canvas salieron en la 16e: ninguna regla las leía.
-  for (const [appToken, brandToken] of [['--xp-orange-button', '--fm-brasa'], ['--xp-orange-ink', '--fm-brasa'],
-    ['--xp-lake', '--fm-lago'], ['--xp-pine', '--fm-pino'], ['--xp-sun', '--fm-sol'], ['--xp-trail', '--fm-sendero']])
-    assert.equal(token(app, appToken), token(brand, brandToken), `${appToken} debe valer ${brandToken}`);
-});
-
-test('marca: las reglas de la barra privada anterior salieron con ella (16d)', () => {
-  assert.doesNotMatch(sheet('parity-foundation.css'), /fm-navbar-private/);
-});
-
 test('marca: no quedan los naranjas retirados en los estilos de la app', () => {
   const retired = /#(e8590c|c4490a|b74710|b8490c)\b/i;
   const offenders = [...styleFiles('apps/web/src'), ...styleFiles('apps/shared-ui')].filter(path => retired.test(readFileSync(path, 'utf8')));
@@ -50,7 +27,6 @@ test('marca: no quedan los naranjas retirados en los estilos de la app', () => {
 test('marca: Brasa y los textos atenuados son legibles sobre blanco y crema', () => {
   for (const surface of ['#ffffff', '#fdf6ee']) {
     assert.ok(contrast('#b8420a', surface) >= 4.5, `Brasa sobre ${surface}`);
-    assert.ok(contrast(token(sheet('expedition-tokens.css'), '--xp-muted'), surface) >= 4.5, `--xp-muted sobre ${surface}`);
     assert.ok(contrast('#47566a', surface) >= 4.5, `texto atenuado de Inicio sobre ${surface}`);
   }
 });

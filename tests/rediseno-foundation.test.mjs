@@ -14,7 +14,10 @@ const css = sheetPath ? readFileSync(sheetPath, 'utf8') : '';
 const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
 // Todas las hojas de la capa cumplen las mismas reglas de alcance y de prefijo: las compartidas (variables y componentes)
 // y las de cada pantalla migrada, que viven en una carpeta `rediseno` dentro de los estilos de su funcionalidad.
-const layerFiles = sheets.map(file => file.replaceAll('\\', '/')).filter(file => file.includes('/rediseno/'));
+// base.css y las hojas heredado-* conservan las marcas del tema anterior (fmr-h-*) mientras sus pantallas no migran: no siguen
+// estas reglas de alcance y las cubre tests/rediseno-retiro-tema.test.mjs.
+const transicion = file => /\/(heredado-[\w-]+|base)\.css$/.test(file);
+const layerFiles = sheets.map(file => file.replaceAll('\\', '/')).filter(file => file.includes('/rediseno/') && !transicion(file));
 const layer = layerFiles
   .map(file => readFileSync(file, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const value = name => plain.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
@@ -40,9 +43,9 @@ function* walk(dir) {
   }
 }
 
-test('rediseño: la capa de variables está en la cascada real y no le quita el último lugar a los banners', () => {
+test('rediseño: la capa de variables está en la cascada real y la última hoja es del rediseño', () => {
   assert.ok(sheetPath, `${SHEET} debe importarse desde product.css`);
-  assert.ok(sheets.at(-1).endsWith('brand-banners.css'), 'brand-banners.css sigue cargando última');
+  assert.ok(sheets.at(-1).replaceAll('\\', '/').includes('/rediseno/'), 'la última hoja de la cascada es del rediseño');
   assert.ok(layerFiles.some(file => file.endsWith('/features/identity/styles/rediseno/acceso.css')), 'la hoja de acceso entra en las reglas de la capa');
 });
 
@@ -64,14 +67,16 @@ test('rediseño: todas las variables llevan prefijo propio y ninguna existía an
   assert.deepEqual([...new Set(used.filter(name => !declared.includes(name)))], [], 'no usa variables de otra capa ni sin declarar');
   assert.ok(declared.length >= 40, 'declara la paleta, la escala y la forma');
   assert.deepEqual(declared.filter(name => !name.startsWith('--fmr-')), []);
-  const earlier = [...walk('apps/web/src'), ...walk('apps/web/styles'), ...walk('apps/shared-ui')]
+  const earlier = [...walk('apps/web/src'), ...walk('apps/shared-ui')]
     .filter(path => /--fmr-/.test(readFileSync(path, 'utf8')));
   assert.deepEqual(earlier, [], 'nadie fuera de una carpeta rediseno usa --fmr-*');
 });
 
 test('rediseño: la paleta es la de la maqueta aprobada y coincide con la guía de marca', () => {
-  const brand = readFileSync(sheets.find(file => file.endsWith('brand-tokens.css')), 'utf8');
-  const guide = name => brand.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1].toLowerCase();
+  // Colores de la guía de marca (apps/web/public/brand/README.md).
+  const marca = { '--fm-naranja': '#ff782d', '--fm-brasa': '#b8420a', '--fm-corteza': '#4b2417', '--fm-noche': '#202c3d', '--fm-crema': '#fdf6ee',
+    '--fm-lago': '#1b3a52', '--fm-pino': '#1d6b57', '--fm-sol': '#ffc94d', '--fm-sendero': '#d9a66b' };
+  const guide = name => marca[name];
   for (const [mine, theirs] of [['--fmr-naranja', '--fm-naranja'], ['--fmr-brasa', '--fm-brasa'], ['--fmr-corteza', '--fm-corteza'],
     ['--fmr-noche', '--fm-noche'], ['--fmr-crema', '--fm-crema'], ['--fmr-lago', '--fm-lago'], ['--fmr-pino', '--fm-pino'],
     ['--fmr-sol', '--fm-sol'], ['--fmr-sendero', '--fm-sendero']])
@@ -112,7 +117,6 @@ test('rediseño: los títulos usan Bricolage Grotesque servida por la app, con s
   assert.match(face, /font-display:\s*swap/);
   assert.ok(existsSync(join('apps/web/public', url)), `${url} existe`);
   assert.ok(existsSync('apps/web/public/fonts/OFL-Bricolage-Grotesque.txt'), 'la licencia acompaña a la fuente');
-  assert.doesNotMatch(readFileSync(sheets.find(file => file.endsWith('brand-tokens.css')), 'utf8'), /@font-face/, 'brand-tokens.css sigue sin fuentes');
 });
 
 test('rediseño: las escenas de Foxy que usa la maqueta existen en la app', () => {

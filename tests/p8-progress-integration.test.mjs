@@ -76,8 +76,8 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(await region(page).getByRole('alert').count(), 0);
       }
       async function assertSelfValuesHidden(page) {
-        assert.equal(await region(page).locator('.parity-own-summary').count(), 0);
-        assert.equal(await region(page).locator('.parity-own-grade').count(), 0);
+        assert.equal(await region(page).locator('.fmr-h-own-summary').count(), 0);
+        assert.equal(await region(page).locator('.fmr-h-own-grade').count(), 0);
         assert.equal(await region(page).getByRole('region', { name: 'Avance del plan', exact: true }).count(), 0);
       }
       async function assertUnitProgress(page, plan) {
@@ -142,13 +142,13 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(data.scope, 'classroom'); assert.equal(data.studentCount, 1);
         assert.equal(data.completion.percentage, null); assert.equal(data.performance.average, null);
         assert.equal(data.completion.pending, 0); assert.equal(data.completion.pendingResubmissions, 0);
-        const completion = region(teacher).locator('.parity-teacher-metrics > section')
+        const completion = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Entregas recibidas', { exact: true }) });
         assert.match(await completion.locator('strong').innerText(), /^0\s*\/\s*0$/); assert.ok(!(await completion.innerText()).includes('%'));
-        const grades = region(teacher).locator('.parity-teacher-charts > section')
+        const grades = region(teacher).locator('.fmr-h-teacher-charts > section')
           .filter({ has: teacher.getByRole('heading', { name: 'Resultados publicados', exact: true }) });
         await grades.getByRole('heading', { name: 'Todavía no hay notas publicadas', exact: true }).waitFor();
-        assert.equal(await grades.locator('.parity-grade-summary').count(), 0);
+        assert.equal(await grades.locator('.fmr-h-grade-summary').count(), 0);
         assert.equal(await grades.getByRole('img', { name: /^Distribución de notas:/ }).count(), 0);
         assert.equal(await hash(), before);
       });
@@ -190,7 +190,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(expectedOwn.scope, 'self'); assert.equal(expectedOwn.completion.percentage, '50.00'); assert.equal(expectedOwn.completion.pendingResubmissions, 1);
         assert.equal(expectedOwn.performance.average, '8.35'); assert.deepEqual(expectedOwn.plan, { total: 2, taught: 1, percentage: '50.00', units: detail.units.map((unit, index) => ({ id: unit.id, name: unit.name, total: unit.topics.length, taught: index === 0 ? 1 : 0 })) });
         assert.ok(!/Private feedback|"(?:students|studentCount|gradedStudents|reason|audit|actor|correct|scoringRule)"/.test(JSON.stringify(expectedOwn)));
-        await region(student).locator('.parity-own-grade > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
+        await region(student).locator('.fmr-h-own-grade > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
         const ring = region(student).getByRole('img', { name: '50% de entregas confirmadas', exact: true });
         await ring.getByText('1 de 2', { exact: true }).waitFor();
         await assertUnitProgress(student, expectedOwn.plan);
@@ -213,13 +213,13 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         expectedClass = await progressRead(teacher, progressPath, () => reenterProgress(teacher));
         assert.equal(expectedClass.performance.average, '8.35'); assert.equal(expectedClass.performance.gradedStudents, 1);
         assert.deepEqual(expectedClass.completion, expectedOwn.completion); assert.equal(await hash(), before);
-        const received = region(teacher).locator('.parity-teacher-metrics > section')
+        const received = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Entregas recibidas', { exact: true }) });
         assert.match(await received.locator('strong').innerText(), /^1\s*\/\s*2$/);
-        const worked = region(teacher).locator('.parity-teacher-metrics > section')
+        const worked = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Plan trabajado', { exact: true }) });
         await worked.getByText('50%', { exact: true }).waitFor(); await worked.getByText('1 de 2 temas dados', { exact: true }).waitFor();
-        await region(teacher).locator('.parity-grade-summary > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
+        await region(teacher).locator('.fmr-h-grade-summary > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
         await teacher.screenshot({ path: join(scratch, 'teacher-class-progress.png'), fullPage: true });
       });
       await check('failed section re-entry hides retained values, and visible retry needs an actual admitted GET200', async () => {
