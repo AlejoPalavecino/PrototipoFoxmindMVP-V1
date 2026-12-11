@@ -319,7 +319,7 @@ export async function questionnaireJourney(world, type) {
   const comments = [1, 2, 3].map(n => `${type} distinct feedback for exact question ${n}`);
   for (let index = 0; index < comments.length; index++) await region.getByLabel(`Devolución de la pregunta ${index + 1}`, { exact: true }).fill(comments[index]);
   pending = T.page.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-  await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
+  await region.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click();
   const correctionResponse = await pending; assert.equal(correctionResponse.status(), 200);
   const correction = await correctionResponse.json(), expectedGrade = type === 'QUESTIONNAIRE' ? '7.50' : '5.50';
   assert.equal(correction.grade.finalGrade, expectedGrade); assert.equal(correction.grade.isPublished, false);
@@ -330,10 +330,10 @@ export async function questionnaireJourney(world, type) {
   const privateHistory = await ok(page, 'GET', `${root}/attempts/${attemptId}/history`);
   assert.ok(!JSON.stringify(privateHistory).includes(comments[0]));
   const cancelPublication = await academicHash(runtime.db);
-  await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
+  await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
   await region.getByRole('button', { name: 'Cancelar publicación', exact: true }).click();
   assert.equal(await academicHash(runtime.db), cancelPublication);
-  await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
+  await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
   pending = T.page.waitForResponse(r => r.url().endsWith('/publish-grade'));
   await region.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
   const published = await pending; assert.equal(published.status(), 200); await published.json();

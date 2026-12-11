@@ -144,3 +144,15 @@ test('la devolución va debajo del trabajo entregado, sin pestañas, y los boton
     assert.deepEqual(hijos, ['fmr-cor-pie']);
   } finally { view.close(); }
 });
+
+// AT-23: el aula archivada y la calificación publicada (sólo consulta) se dicen con EstadoVista.
+test('AT-23 · la corrección de un aula archivada o ya publicada usa EstadoVista', async () => {
+  const { GradingEditor } = loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
+  const estados = async cambios => {
+    const datos = structuredClone(gradingView); cambios(datos);
+    const view = hookView(GradingEditor, gradingFixtureProps('GradingEditor', { api: { call: async () => structuredClone(datos) }, roomId: 'room', attemptId: 'attempt', onClose() {}, onChanged: async () => {} }));
+    try { await view.flush(); return descendants(view.tree, node => node.type?.name === 'EstadoVista').map(node => `${node.props.estado}:${text(node)}`); } finally { view.close(); }
+  };
+  assert.deepEqual(await estados(datos => { datos.archived = true; datos.canSave = false; }), ['archivada:Aula archivada · la corrección es de solo consulta.']);
+  assert.deepEqual(await estados(datos => { Object.assign(datos.grade, { id: 'g', isPublished: true, finalGrade: '8.00', pending: false }); }), ['consulta:Calificación publicada · solo consulta.']);
+});

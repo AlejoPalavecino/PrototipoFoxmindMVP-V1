@@ -8,7 +8,7 @@ import type {
 } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -334,7 +334,7 @@ export function AttemptHistory({
         </div>
       ) : null}
       {!teacher && data.delivered ? <p className="fmr-acts-aviso">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</p> : null}
-      {data.pendingResubmission ? <p className="fmr-acts-aviso">Reentrega pendiente: todavía no es una nueva entrega recibida.</p> : null}
+      {data.pendingResubmission ? <EstadoVista estado="reentrega">Reentrega pendiente: todavía no es una nueva entrega recibida.</EstadoVista> : null}
       {filter === 'unpublished' ? <p className="fmr-acts-aviso">Entregas con corrección todavía no publicada.</p> : null}
       {!visibleAttempts.length ? (
         <div className="fmr-act-vacio">

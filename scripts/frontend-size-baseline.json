@@ -158,7 +158,7 @@
       "lineLength": 235
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 686
+      "fileLines": 685
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221
@@ -186,7 +186,7 @@
       "lineLength": 212
     },
     "apps/web/src/features/participation/receipts/AttemptReceipt.tsx": {
-      "lineLength": 212
+      "lineLength": 200
     },
     "apps/web/src/features/study/api/study-error.ts": {
       "lineLength": 208

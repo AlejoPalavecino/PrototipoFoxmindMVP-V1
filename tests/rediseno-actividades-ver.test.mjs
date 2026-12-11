@@ -109,3 +109,41 @@ test('la lista y la vista se dibujan en su lugar, sin portal, con su hoja del re
   const pantalla = readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
   assert.match(pantalla, /aulaHref\(ruta\.id, 'activities', '', actividad \?\? undefined\)/);
 });
+
+// AT-23: los estados que la maqueta no dibuja (plazo cerrado, reentrega, sólo consulta, aula archivada y sin entrega)
+// se escriben con la misma pieza del rediseño, «EstadoVista», y no con párrafos sueltos ni clases de la pantalla anterior.
+test('AT-23 · EstadoVista dibuja cada estado con icono, texto y rol de estado', () => {
+  const { EstadoVista } = loadTsModule('apps/shared-ui/rediseno/controles.tsx');
+  for (const estado of ['cerrado', 'reentrega', 'consulta', 'archivada', 'sin-entrega']) {
+    const salida = renderToStaticMarkup(React.createElement(EstadoVista, { estado }, `Texto ${estado}`));
+    assert.match(salida, new RegExp(`^<p class="fmr-estado" data-estado="${estado}" role="status"><svg[^>]*aria-hidden="true"`), estado);
+    assert.match(salida, new RegExp(`Texto ${estado}</p>$`), estado);
+  }
+  assert.match(renderToStaticMarkup(React.createElement(EstadoVista, { estado: 'cerrado', como: 'span' }, 'Plazo cerrado')), /^<span class="fmr-estado"/);
+});
+
+test('AT-23 · la reentrega pendiente se dice con EstadoVista en el historial', async () => {
+  const alumna = { ...room, role: 'student' };
+  const view = hookView(AttemptHistory, { room: alumna, activityId: 'a1', initialView: 'history', onClose() {}, onChanged: async () => {}, onResume() {},
+    activityPreview: { ...activities[0], instructions: 'Compará', questions: [], instructionFiles: [], materials: [] },
+    api: { call: async () => ({ activity: { ...activities[0] }, attempts: [], pendingResubmission: true, delivered: false }) } });
+  try {
+    await view.flush();
+    const estado = descendants(view.tree, node => node.type?.name === 'EstadoVista' && node.props.estado === 'reentrega')[0];
+    assert.ok(estado, 'la reentrega pendiente usa EstadoVista');
+    assert.match(text(estado), /Reentrega pendiente: todavía no es una nueva entrega recibida/);
+  } finally { view.close(); }
+});
+
+test('AT-23 · sin entrega y sólo consulta del progreso, y el comprobante, sin clases de la pantalla anterior', () => {
+  const { EstadoEntrega } = loadTsModule('apps/web/src/features/grading/progress/Progress.tsx');
+  const dibujo = actividad => renderToStaticMarkup(React.createElement(EstadoEntrega, { activity: actividad }));
+  assert.match(dibujo({ expected: true, firstSubmission: null, review: null }), /data-estado="sin-entrega"[^>]*>(?:<svg.*?<\/svg>)?Sin entrega confirmada</);
+  assert.match(dibujo({ expected: false, firstSubmission: null, review: null }), /data-estado="consulta"[^>]*>(?:<svg.*?<\/svg>)?Solo consulta: no se cuenta como pendiente</);
+  assert.doesNotMatch(dibujo({ expected: true, firstSubmission: { late: true }, review: null }), /data-estado/, 'una entrega recibida no es un estado especial');
+  const { AttemptReceipt } = loadTsModule('apps/web/src/features/participation/receipts/AttemptReceipt.tsx');
+  const comprobante = renderToStaticMarkup(React.createElement(AttemptReceipt, { delivery: { submittedAt: '2026-03-02T12:00:00Z', submittedLate: false, appliedDeadlineAt: null },
+    title: 'TP', zone: 'UTC', number: 1, content: 'Un archivo' }));
+  assert.doesNotMatch(comprobante, /parity-/);
+  assert.match(comprobante, /A tiempo · Solo consulta/);
+});

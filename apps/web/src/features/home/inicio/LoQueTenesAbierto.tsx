@@ -1,5 +1,5 @@
 import type { HomeActivityType, HomeResponse, HomeTarget, PendingItem } from '../../../../../../src/core/domain/home/home.ts';
-import { EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoError, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { destinoPendiente } from './banda-estudiante.ts';
 
@@ -15,9 +15,10 @@ function fecha(item: PendingItem, timeZone: string) {
 
 /** El estado de cada pendiente, sin la cantidad de archivos del borrador (decisión del corte 4). */
 function estado(item: PendingItem) {
-  if (item.reception === 'closed') return <small>Plazo cerrado</small>;
+  if (item.reception === 'closed') return <EstadoVista estado="cerrado" como="span">Plazo cerrado</EstadoVista>;
   if (item.activityType === 'ASSIGNMENT')
-    return <small>{item.state === 'resubmission' ? 'Reentrega habilitada' : item.attemptId ? 'Borrador guardado, falta entregar' : 'Todavía no subiste tu archivo'}</small>;
+    return item.state === 'resubmission' ? <EstadoVista estado="reentrega" como="span">Reentrega habilitada</EstadoVista>
+      : <small>{item.attemptId ? 'Borrador guardado, falta entregar' : 'Todavía no subiste tu archivo'}</small>;
   const progreso = item.questionProgress;
   if (progreso && progreso.total > 0 && progreso.answered > 0) return <span className="fmr-inicio-progreso">
     <span className="fmr-inicio-barra" role="progressbar" aria-label={`Preguntas respondidas de ${item.title}`} aria-valuenow={progreso.answered}

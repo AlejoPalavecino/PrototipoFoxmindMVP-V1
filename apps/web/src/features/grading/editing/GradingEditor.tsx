@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GradingEditingOperations, GradingPublicationOperations, GradingAiReviewOperations, GradeCorrectionsOperations } from '../model/grading-operations.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { PublishedGradeCorrection } from '../publication/PublishedGradeCorrection.tsx';
 import { CorregirConFoxy } from '../ai-review/CorregirConFoxy.tsx';
 import { BrujulaRubricScoring, BrujulaPublishedRubric, liveRubricSuggestion, rubricInputs, validRubricScore } from '../ui/brujula-grading-rubric.tsx';
@@ -80,7 +80,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
           <FoxmindIcon name={data.grade.isPublished ? 'check' : 'lock'}/>{data.grade.isPublished ? 'Publicada' : 'Corrección privada'}
         </span>
       </header>
-      {data.archived ? aviso('Aula archivada · la corrección es de solo consulta.', 'aviso') : null}
+      {data.archived ? <EstadoVista estado="archivada">Aula archivada · la corrección es de solo consulta.</EstadoVista> : null}
       {sinNota ? aviso('Esta actividad es sin nota: la entrega recibe sólo una devolución escrita.') : null}
       <div className="fmr-cor-columnas">
         <div className="fmr-cor-izquierda">
@@ -179,8 +179,9 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
         </aside>}
       </div>
       <footer className="fmr-cor-pie">
-        <p role="status">{data.grade.isPublished ? 'Calificación publicada · solo consulta.' : saved ? 'Corrección privada guardada. No se ha publicado.'
-          : dirty ? 'Hay cambios sin guardar.' : 'Corrección privada: el estudiante no ve esta calificación.'}</p>
+        {data.grade.isPublished ? <EstadoVista estado="consulta">Calificación publicada · solo consulta.</EstadoVista>
+          : <p role="status">{saved ? 'Corrección privada guardada. No se ha publicado.'
+            : dirty ? 'Hay cambios sin guardar.' : 'Corrección privada: el estudiante no ve esta calificación.'}</p>}
         <div className="fmr-res-acciones">
           {data.canSave ? <button type="button" className={claseBoton({})} disabled={busy || aiBusy || !validInputs || feedbackLength > 5000} onClick={() => void run(async () => {
             const next = await operations.save( { revision: data.revision, overallGrade: data.activity.type === 'ASSIGNMENT' && !sinNota ? overall || null : null,

@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { GradingProgressOperations } from '../model/grading-operations.ts';
-import type { ProgressData } from '../../../../../../src/core/contracts/grading.ts';
+import type { ProgressActivity, ProgressData } from '../../../../../../src/core/contracts/grading.ts';
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
 import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -622,20 +622,7 @@ export function Progress({
                     <li key={activity.id}>
                       <div>
                         <strong>{activity.title}</strong>
-                        <small>
-                          {activity.review?.state === 'saved'
-                            ? 'Revisión privada guardada'
-                            : activity.review?.state === 'pending'
-                              ? 'Entrega por revisar'
-                              : activity.review?.state === 'published'
-                                ? 'Devolución publicada'
-                                : !activity.expected
-                                  ? 'Solo consulta: no se cuenta como pendiente'
-                                  : activity.firstSubmission
-                                    ? `Entregada · ${activity.firstSubmission.late ? 'Tarde' : 'A tiempo'}`
-                                    : 'Sin entrega confirmada'}
-                          {activity.pendingResubmission ? ' · Reentrega pendiente' : ''}
-                        </small>
+                        <EstadoEntrega activity={activity} />
                       </div>
                       <span>{activity.grade === null ? '' : `${decimal(activity.grade)} / 10`}</span>
                       {activity.review && onReview ? (
@@ -683,4 +670,16 @@ export function Progress({
       ) : null}
     </section>
   );
+}
+
+/** Cómo va una actividad para el estudiante; «sin entrega» y «sólo consulta» se dibujan con EstadoVista (AT-23). */
+export function EstadoEntrega({ activity }: { activity: ProgressActivity }) {
+  const estado = activity.review?.state;
+  const resto = activity.pendingResubmission ? ' · Reentrega pendiente' : '';
+  if (estado === 'saved') return <small>Revisión privada guardada{resto}</small>;
+  if (estado === 'pending') return <small>Entrega por revisar{resto}</small>;
+  if (estado === 'published') return <small>Devolución publicada{resto}</small>;
+  if (!activity.expected) return <><EstadoVista estado="consulta" como="span">Solo consulta: no se cuenta como pendiente</EstadoVista>{resto ? <small>{resto}</small> : null}</>;
+  if (activity.firstSubmission) return <small>Entregada · {activity.firstSubmission.late ? 'Tarde' : 'A tiempo'}{resto}</small>;
+  return <><EstadoVista estado="sin-entrega" como="span">Sin entrega confirmada</EstadoVista>{resto ? <small>{resto}</small> : null}</>;
 }
