@@ -49,6 +49,7 @@ test('el ciclo lectivo es de sólo lectura y archivar o reactivar pide confirmac
   const archivada = ajustes({ archived: true, acceso: 'x', onInvite() {} });
   await archivada.view.flush();
   assert.match(text(archivada.view.tree), /Archivada · solo consulta/);
+  assert.equal(descendants(archivada.view.tree, n => n.type?.name === 'EstadoVista' && n.props.estado === 'archivada').length, 1, 'el aula archivada usa EstadoVista');
   assert.equal(botones(archivada.view.tree, /Invitar por correo/)[0].props.disabled, true, 'un aula archivada no invita');
   botones(archivada.view.tree, /Reactivar aula/)[0].props.onClick();
   assert.equal(archivada.confirmaciones[0].title, 'Reactivar aula');

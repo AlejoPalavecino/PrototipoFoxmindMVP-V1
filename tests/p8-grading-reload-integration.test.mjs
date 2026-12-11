@@ -52,16 +52,13 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       await openClassroom(teacher, runtime.origin, roomName); await selectClassroomSection(teacher, 'activities', 'Actividades');
       const region = await openTeacherGrading(teacher, 'Targeted TP');
       await region.getByLabel('Nota final', { exact: true }).fill('8,50');
-      await region.getByRole('button', { name: 'Devolución', exact: true }).click();
       await region.getByLabel('Devolución general opcional', { exact: true }).fill('Persisted targeted feedback');
       const saved = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-      await region.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click(); assert.equal((await saved).status(), 200);
+      await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await saved).status(), 200);
       await region.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
       const persistedHash = async () => digest(JSON.stringify((await runtime.db.query('SELECT to_jsonb(g) value FROM attempt_grades g WHERE attempt_id=$1', [attemptId])).rows));
       const before = await persistedHash();
-      await region.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
       await region.getByLabel('Nota final', { exact: true }).fill('2,00');
-      await region.getByRole('button', { name: 'Devolución', exact: true }).click();
       await region.getByLabel('Devolución general opcional', { exact: true }).fill('Unsaved local feedback');
       const reload = () => observedUiAction(teacher, async () => {
         await region.getByRole('button', { name: 'Recargar corrección', exact: true }).click();
@@ -80,7 +77,6 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       assert.equal(await region.getByLabel('Devolución general opcional', { exact: true }).inputValue(), 'Persisted targeted feedback');
       assert.equal(await region.getByText('Tus cambios no se han confirmado.', { exact: false }).count(), 0);
       assert.equal(await persistedHash(), before);
-      await region.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
       await region.getByText('Nota guardada: 8,50', { exact: true }).waitFor();
       await teacher.screenshot({ path: join(scratch, 'teacher-tp-reload-confirmed-200.png'), fullPage: true });
       assert.equal(await teacher.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

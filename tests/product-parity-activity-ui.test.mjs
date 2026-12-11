@@ -173,7 +173,7 @@ test('E05 un fallo al publicar conserva disponible la corrección privada con no
   }));
   try {
     await view.flush();
-    click(view, 'Publicar calificación'); await view.flush();
+    click(view, 'Publicar devolución'); await view.flush();
     assert.equal(publications, 0);
     assert.equal(component(view, 'FeedbackGrade').props.grade, '0.00');
     click(view, 'Confirmar publicación'); await view.flush();

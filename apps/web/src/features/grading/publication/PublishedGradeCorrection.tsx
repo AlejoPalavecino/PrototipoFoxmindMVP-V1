@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { GradeCorrectionsOperations } from '../model/grading-operations.ts';
 import type { GradeCorrectionsData } from '../../../../../../src/core/contracts/grading.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
+import { EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function PublishedGradeCorrection({ operations, roomId, attemptId, onChanged }: {
   operations: GradeCorrectionsOperations; roomId: string; attemptId: string; onChanged: () => Promise<void>;
@@ -28,7 +29,7 @@ export function PublishedGradeCorrection({ operations, roomId, attemptId, onChan
     {!data ? <Notice>Cargando historial de rectificaciones…</Notice> : <>
       <p>Calificación publicada actual: <strong>{data.grade.finalGrade.replace('.', ',')}</strong></p>
       <p>Solo se rectifica la calificación final. Las respuestas, los puntos por pregunta, los criterios evaluados y las devoluciones se conservan.</p>
-      {data.archived ? <Notice>Aula archivada · rectificaciones de solo consulta.</Notice> : null}
+      {data.archived ? <EstadoVista estado="archivada">Aula archivada · rectificaciones de solo consulta.</EstadoVista> : null}
       <label>Nueva calificación · 0 a 10<input aria-label="Nueva calificación publicada" inputMode="decimal" disabled={!writable}
         value={grade.replace('.', ',')} onChange={e => { setGrade(e.target.value.replace(',', '.')); change(); }} /></label>
       <label>Motivo obligatorio<textarea aria-label="Motivo de la rectificación" maxLength={5000} disabled={!writable}

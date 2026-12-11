@@ -12,7 +12,7 @@ import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Capabilities live only in this mounted tab's memory, never URLs, cookies or shared storage. */
 export function AttemptSession({ api, room, initial, onClose, onChanged, onViewResult, active = true }: {
@@ -100,8 +100,9 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       {attempt?.status === 'SUBMITTED' && onViewResult ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => onViewResult(attempt.id)}>Consultar devolución</button> : null}
       {error ? aviso(<>{error} No se confirmaron cambios. Vuelve a consultar el estado antes de continuar.</>, 'error') : null}
       {controlWarning && attempt?.status === 'DRAFT' ? aviso('Recuperamos tus respuestas guardadas. Los cambios sin guardar de otra pestaña no se transfieren.') : null}
-      {!data.expected ? aviso('Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.') : null}
-      {data.archived ? aviso('Aula archivada: solo consulta.') : !data.reception.open ? aviso('Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.') : null}
+      {!data.expected ? <EstadoVista estado="consulta">Solo consulta: esta actividad no forma parte de tus entregas esperadas. El docente puede habilitar la primera entrega con un plazo individual futuro.</EstadoVista> : null}
+      {data.archived ? <EstadoVista estado="archivada">Aula archivada: solo consulta.</EstadoVista> : !data.reception.open
+        ? <EstadoVista estado="cerrado">Recepción cerrada. Puedes consultar el estado confirmado; comenzar o abrir antes no reserva una entrega a tiempo.</EstadoVista> : null}
       {attempt ? <><p className="fmr-solo-lector">Intento {attempt.number} · {attempt.status === 'SUBMITTED' ? 'Entregado · solo consulta' : 'Borrador · todavía sin entregar'}</p>
         {attempt.status === 'DRAFT' && !ownsEditor && data.canTransfer ? <div className="fmr-res-retomar"><p>Tu borrador guardado está listo. Para seguir trabajando, activá la edición en esta pestaña.</p>
           <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => setConfirm(true)}>Continuar en esta pestaña</button></div> : null}

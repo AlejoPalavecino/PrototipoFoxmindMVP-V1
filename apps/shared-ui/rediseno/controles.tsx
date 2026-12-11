@@ -1,6 +1,8 @@
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
 import { moverIndice } from './teclado';
+import { FoxmindIcon } from '../FoxmindIcon';
+import type { IconKey } from '../foxmind-assets';
 
 /** Casilla u opción dibujada sobre un control nativo: el teclado y el lector de pantalla son los del navegador. */
 export function Marca({ radio = false, children, ...input }: { radio?: boolean; children: ReactNode } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
@@ -66,4 +68,14 @@ export function EstadoError({ titulo, children, onReintentar }: { titulo: string
       <div><h3>{titulo}</h3>{children && <p>{children}</p>}{onReintentar && <button type="button" className="fmr-enlace" onClick={onReintentar}>Reintentar</button>}</div>
     </div>
   );
+}
+
+/** Estados que el diseño original no dibuja (AT-23): plazo cerrado, reentrega, sólo consulta, aula archivada y sin entrega. */
+export type EstadoVistaClave = 'cerrado' | 'reentrega' | 'consulta' | 'archivada' | 'sin-entrega';
+const iconoEstado: Record<EstadoVistaClave, IconKey> = { cerrado: 'clock', reentrega: 'refresh', consulta: 'lock', archivada: 'lock', 'sin-entrega': 'clock' };
+
+/** Un estado con icono y texto, para leer de un vistazo qué se puede (o no) hacer. «span» sirve dentro de una línea, sin anunciarse. */
+export function EstadoVista({ estado, como = 'p', children }: { estado: EstadoVistaClave; como?: 'p' | 'span'; children: ReactNode }) {
+  const Elemento = como;
+  return <Elemento className="fmr-estado" data-estado={estado} role={como === 'p' ? 'status' : undefined}><FoxmindIcon name={iconoEstado[estado]} />{children}</Elemento>;
 }
