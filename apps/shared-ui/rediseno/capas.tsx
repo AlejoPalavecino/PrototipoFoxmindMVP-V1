@@ -112,9 +112,13 @@ export function teclaDesplegable(estado: EstadoDesplegable, tecla: string, etiqu
 
 export type Opcion = { value: string; label: string; sub?: string };
 
-/** Desplegable propio (no el control nativo). El foco se queda en el botón y la opción activa se anuncia con aria-activedescendant. */
-export function Desplegable({ id, label, name, options, value, onChange }: {
+/**
+ * Desplegable propio (no el control nativo). El foco se queda en el botón y la opción activa se anuncia con aria-activedescendant.
+ * `botonId` deja que un `<label htmlFor>` visible lo nombre; `invalido` y `describedBy` marcan un error del campo.
+ */
+export function Desplegable({ id, label, name, options, value, onChange, botonId, disabled, invalido, describedBy }: {
   id: string; label: string; name?: string; options: readonly Opcion[]; value: string; onChange: (value: string) => void;
+  botonId?: string; disabled?: boolean; invalido?: boolean; describedBy?: string;
 }) {
   const elegido = Math.max(0, options.findIndex(option => option.value === value));
   const [estado, setEstado] = useState<EstadoDesplegable>({ abierto: false, activo: elegido });
@@ -138,7 +142,8 @@ export function Desplegable({ id, label, name, options, value, onChange }: {
   return (
     <div className="fmr-sel" ref={raiz}>
       {name && <input type="hidden" name={name} value={options[elegido].value} />}
-      <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded={estado.abierto} aria-controls={`${id}-lista`} aria-label={label}
+      <button type="button" id={botonId} disabled={disabled} aria-invalid={invalido || undefined} aria-describedby={describedBy}
+        role="combobox" aria-haspopup="listbox" aria-expanded={estado.abierto} aria-controls={`${id}-lista`} aria-label={label}
         aria-activedescendant={estado.abierto ? `${id}-op-${estado.activo}` : undefined} onClick={() => (estado.abierto ? setEstado({ ...estado, abierto: false }) : abrir())} onKeyDown={alTeclear}
         onKeyUp={event => { if (event.key === ' ') event.preventDefault(); /* si no, al soltar Espacio el botón recibe un clic y deshace lo que hizo la tecla */ }}>
         <span>{options[elegido].label}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>

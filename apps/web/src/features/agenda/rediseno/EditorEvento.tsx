@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { EventKind, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AgendaClient } from '../api/api.ts';
 import { useEventEditor } from '../event-editor/useEventEditor.ts';
 import { eventDraft } from '../event-editor/event-draft.ts';
@@ -70,11 +70,9 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
       onSubmit={envio => { envio.preventDefault(); if (!descarte) void editor.save(); }}>
       {!initialScope && serie && occurrenceDate ? <div className="fmr-campo">
         <label htmlFor={`${formId}-alcance`}>Aplicar a</label>
-        <select id={`${formId}-alcance`} className="fmr-entrada" aria-label="Aplicar cambios del evento" value={alcance} disabled={editor.busy}
-          onChange={e => pedir(e.target.value as Alcance)}>
-          <option value="single">Solo este evento</option>
-          <option value="series">Toda la serie</option>
-        </select>
+        <Desplegable id={`${formId}-alcance-lista`} botonId={`${formId}-alcance`} label="Aplicar cambios del evento" value={alcance} disabled={editor.busy}
+          options={[{ value: 'single', label: 'Solo este evento' }, { value: 'series', label: 'Toda la serie' }]}
+          onChange={value => pedir(value as Alcance)} />
       </div> : !initialScope && serie ? <p className="fmr-ag-aviso" data-tipo="info">Estás editando toda la serie, incluidas sus fechas pasadas.</p> : null}
       <fieldset className="fmr-ag-campos" disabled={editor.busy}>
         {editor.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{editor.error}</p> : null}

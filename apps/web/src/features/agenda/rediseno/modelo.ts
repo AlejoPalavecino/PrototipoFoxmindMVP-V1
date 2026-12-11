@@ -86,6 +86,8 @@ export function filasDia(items: readonly AgendaItem[], day: string, zone: string
 const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 const fecha = (value: string, opciones: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', ...opciones }).format(new Date(`${value}T12:00:00Z`));
 export const fechaLarga = (day: string) => capitalizar(dayLabel(day));
+/** «29 de diciembre», para las frases de repetición. */
+export const fechaDiaMes = (day: string) => fecha(day, { day: 'numeric', month: 'long' });
 export const diaCorto = (day: string) => capitalizar(fecha(day, { weekday: 'short' }).replace('.', ''));
 export const mesCorto = (day: string) => fecha(day, { month: 'short' }).replace('.', '');
 

@@ -1,17 +1,34 @@
 import type { EventColor } from '../../../../../../src/core/domain/agenda/index.ts';
 import { EVENT_COLORS, EVENT_KINDS, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Marca } from '../../../../../shared-ui/rediseno/index.ts';
+import { Desplegable, Marca } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { categoryLabels } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
 import { eventColorOptions } from '../model/event-colors.ts';
-import { changeDraftEnd, changeDraftStart, changeDraftUntil, toggleAllDay } from '../event-editor/event-draft.ts';
+import { changeDraftEnd, changeDraftStart, changeDraftUntil, draftRepeat, toggleAllDay } from '../event-editor/event-draft.ts';
 import { repeatPreview } from '../event-editor/event-summary.ts';
 import type { DraftField, DraftIssue, EventDraft } from '../event-editor/event-draft-types.ts';
 import { nombreZona } from './evento.ts';
-import { listaDias, nombreDia, ordinalSemana, tonoCategoria, tonoColor } from './modelo.ts';
+import { fechaDiaMes, fraseSerie, listaDias, nombreDia, ordinalSemana, tonoCategoria, tonoColor } from './modelo.ts';
 import type { ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Props = { draft: EventDraft; onChange: (draft: EventDraft) => void; issues: readonly DraftIssue[] };
+
+/** El desplegable marca su error con las mismas referencias que `aria`. */
+const errorDe = (issues: readonly DraftIssue[], field: DraftField) =>
+  issues.some(issue => issue.field === field) ? { invalido: true, describedBy: `agenda-error-${field}` } : {};
+
+/**
+ * La serie en una frase, como en la maqueta: «Todos los martes, hasta el 29 de diciembre, de 10:00 a 11:00.».
+ * Cada semana nombra el día del inicio («Todos los martes»); el resto, la frase del detalle.
+ */
+export function resumenSerie(draft: EventDraft): string {
+  if (!draft.weekly || !/^\d{4}-\d{2}-\d{2}$/.test(draft.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(draft.until)) return '';
+  const repeat = draftRepeat(draft);
+  const frase = repeat.kind === 'WEEKLY' ? `Todos los ${listaDias([agendaWeekday(draft.startDate)])}` : fraseSerie(repeat, draft.startDate);
+  const horario = draft.allDay || !draft.startTime || !draft.endTime ? '' : `, de ${draft.startTime} a ${draft.endTime}`;
+  return `${frase}, hasta el ${fechaDiaMes(draft.until)}${horario}.`;
+}
 
 /** Marca un control con su error: el mismo `id` que usaba el editor anterior, para que el foco y el lector lo encuentren. */
 export function aria(issues: readonly DraftIssue[], field: DraftField) {
@@ -76,10 +93,9 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
     <div className="fmr-ag-fila">
       <div className="fmr-campo">
         <label htmlFor="ag-ev-tipo">Tipo de evento</label>
-        <select id="ag-ev-tipo" className="fmr-entrada" name="category" value={draft.category}
-          onChange={e => onChange({ ...draft, category: e.target.value as EventDraft['category'] })} {...aria(issues, 'category')}>
-          {EVENT_KINDS.map(categoria => <option key={categoria} value={categoria}>{categoryLabels[categoria]}</option>)}
-        </select>
+        <Desplegable id="ag-ev-tipo-lista" botonId="ag-ev-tipo" label="Tipo de evento" name="category" value={draft.category}
+          options={EVENT_KINDS.map(categoria => ({ value: categoria, label: categoryLabels[categoria] }))}
+          onChange={value => onChange({ ...draft, category: value as EventDraft['category'] })} {...errorDe(issues, 'category')} />
         <Falla issues={issues} field="category" />
       </div>
       <fieldset className="fmr-ag-colores">
@@ -146,13 +162,12 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
 
     {!unaFecha ? <div className="fmr-campo">
       <label htmlFor="ag-ev-repite">Repetición</label>
-      <select id="ag-ev-repite" className="fmr-entrada" name="repeat" value={draft.weekly ? (draft.frequency ?? 'WEEKLY') : 'NONE'}
-        onChange={e => {
-          const frecuencia = e.target.value as 'NONE' | NonNullable<EventDraft['frequency']>;
+      <Desplegable id="ag-ev-repite-lista" botonId="ag-ev-repite" label="Repetición" name="repeat" value={draft.weekly ? (draft.frequency ?? 'WEEKLY') : 'NONE'}
+        options={opcionesRepeticion(draft.startDate)}
+        onChange={value => {
+          const frecuencia = value as 'NONE' | NonNullable<EventDraft['frequency']>;
           onChange({ ...draft, weekly: frecuencia !== 'NONE', frequency: frecuencia === 'NONE' ? 'WEEKLY' : frecuencia });
-        }}>
-        {opcionesRepeticion(draft.startDate).map(opcion => <option key={opcion.value} value={opcion.value}>{opcion.label}</option>)}
-      </select>
+        }} />
       {draft.weekly && draft.frequency === 'MONTHLY' ? <p className="fmr-ayuda">Los meses sin ese día se omiten.</p> : null}
       {draft.weekly && draft.frequency === 'MONTHLY_WEEKDAY' && /^\d{4}-\d{2}-(29|30|31)$/.test(draft.startDate)
         ? <p className="fmr-ayuda">Los meses sin un quinto {nombreDia(draft.startDate)} se omiten.</p> : null}
@@ -166,16 +181,16 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
         <Falla issues={issues} field="until" />
         <p className="fmr-ayuda">Hasta 53 fechas. La fecha final incluye ese día.</p>
       </div>
+      {resumenSerie(draft) ? <p className="fmr-ag-resumen"><FoxmindIcon name="refresh" /><span>{resumenSerie(draft)}</span></p> : null}
       {vista ? <p className="fmr-ag-repaso" data-tipo={vista.overLimit ? 'error' : undefined} aria-live="polite">
         {vista.count} {vista.count === 1 ? 'fecha' : 'fechas'}{vista.overLimit ? ': supera el límite de 53' : ''}</p> : null}
     </> : null}
 
     <div className="fmr-campo">
       <label htmlFor="ag-ev-aviso">Avisarme</label>
-      <select id="ag-ev-aviso" className="fmr-entrada" name="reminder" value={draft.reminderMinutes ?? ''}
-        onChange={e => onChange({ ...draft, reminderMinutes: reminderLabels.find(opcion => String(opcion.value ?? '') === e.target.value)?.value })}>
-        {reminderLabels.map(opcion => <option key={opcion.value ?? 'none'} value={opcion.value ?? ''}>{opcion.label}</option>)}
-      </select>
+      <Desplegable id="ag-ev-aviso-lista" botonId="ag-ev-aviso" label="Avisarme" name="reminder" value={String(draft.reminderMinutes ?? '')}
+        options={reminderLabels.map(opcion => ({ value: String(opcion.value ?? ''), label: opcion.label }))}
+        onChange={value => onChange({ ...draft, reminderMinutes: reminderLabels.find(opcion => String(opcion.value ?? '') === value)?.value })} />
       {draft.allDay && draft.reminderMinutes !== undefined ? <p className="fmr-ayuda">El día empieza a medianoche · {nombreZona(draft.zone)}</p> : null}
     </div>
     <div className="fmr-campo">

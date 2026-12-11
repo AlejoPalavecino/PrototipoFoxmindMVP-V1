@@ -78,14 +78,14 @@ Cierre de lo que la revisión del 2026-12-11 encontró abierto tras los cortes 1
 - **Blocker:** none
 
 ### TASK-005 — Fidelidad: Agenda, tablas y «Volver a Foxy»
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-002
-- **Verification:** tests/rediseno-agenda-evento.test.mjs
-- **Scope:** ["apps/web/src/features/agenda/rediseno/CamposEvento.tsx"]
+- **Verification:** tests/rediseno-agenda-evento.test.mjs, tests/rediseno-agenda-browser.test.mjs, tests/brujula-material-agenda-browser.test.mjs
+- **Scope:** ["apps/web/src/features/agenda/rediseno/CamposEvento.tsx", "apps/web/src/features/agenda/rediseno/EditorEvento.tsx", "apps/web/src/features/agenda/rediseno/modelo.ts", "apps/web/src/features/agenda/styles/rediseno/agenda.css", "apps/shared-ui/rediseno/capas.tsx"]
 - **Acceptance:** El editor resume la repetición en una frase y usa los selectores del rediseño; las tablas no tienen líneas entre filas; una actividad abierta desde Foxy ofrece volver a la conversación.
-- **Evidence:** pendiente
+- **Evidence:** parte Agenda (frase de la serie y desplegables): rediseno-agenda-evento 22/22 con RED previo; tsc web sin errores; fast 2368 pasan y 3 fallan sólo en Windows (rediseno-estudio-retiro), resto 1394/0. Faltan tablas y «Volver a Foxy».
 - **Blocker:** none
 
 ### TASK-006 — Corregir como la maqueta

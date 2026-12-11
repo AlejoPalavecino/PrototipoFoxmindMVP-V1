@@ -217,7 +217,7 @@ test('el editor ofrece sólo guardar y cancelar; la acción principal y el alcan
   const nuevo = renderToStaticMarkup(createElement(EditorEvento, { api: {}, day, zone, onClose() {}, onSaved() {} }));
   assert.match(nuevo, /Crear evento/);
   const reunion = renderToStaticMarkup(createElement(EditorEvento, { api: {}, day, zone, tipoNuevo: 'MEETING', onClose() {}, onSaved() {} }));
-  assert.match(reunion, /<option value="MEETING" selected="">Reunión<\/option>/);
+  assert.match(reunion, /<input type="hidden" name="category" value="MEETING"\/>[\s\S]*?<span>Reunión<\/span>/);
   assert.match(reunion, /<label class="fmr-ag-color fmr-ag-violeta" title="Automático: el de «Reunión»"><input type="radio" aria-label="Automático" name="color" checked=""/);
   assert.match(nuevo, /Sólo lo ves vos\. No cambia actividades ni fechas de entrega\./);
   const serie = privateEvent({ repeat: { kind: 'WEEKLY', untilDate: '2026-11-24' } });
@@ -232,10 +232,10 @@ test('el editor ofrece sólo guardar y cancelar; la acción principal y el alcan
   const fecha = hookView(EditorEvento, { api: {}, event: serie, occurrenceDate: day, day, zone, onClose() {}, onSaved() {} });
   try {
     await fecha.flush();
-    const alcance = descendants(fecha.tree, node => node.type === 'select' && node.props['aria-label'] === 'Aplicar cambios del evento')[0];
+    const alcance = descendants(fecha.tree, node => node.props?.label === 'Aplicar cambios del evento' && Array.isArray(node.props.options))[0];
     assert.equal(alcance.props.value, 'single');
     assert.equal(campos(fecha).props.unaFecha, true, 'una fecha de la serie no se repite');
-    alcance.props.onChange({ target: { value: 'series' } });
+    alcance.props.onChange('series');
     await fecha.flush();
     assert.equal(campos(fecha).props.unaFecha, false);
   } finally { fecha.close(); }
@@ -314,11 +314,14 @@ test('los campos: fecha, horas, todo el día, repetición con su final y su tope
   assert.match(html, /maxLength="4000"/);
   assert.doesNotMatch(html, /datetime-local|type="number"|<details/);
   assert.match(html, /Horario de Buenos Aires \(UTC−3\)/);
-  const tipos = html.match(/<select id="ag-ev-tipo"[\s\S]*?<\/select>/)[0];
-  assert.deepEqual([...tipos.matchAll(/<option value="([A-Z]+)"[^>]*>([^<]+)</g)].map(m => `${m[1]}:${m[2]}`),
+  // Las listas son el desplegable del rediseño: sus opciones se leen de sus props.
+  const arbol = CamposEvento({ draft, issues: [], onChange() {} });
+  const lista = label => descendants(arbol, node => node.props?.label === label && Array.isArray(node.props.options))[0].props.options.map(o => o.label);
+  const tipos = descendants(arbol, node => node.props?.label === 'Tipo de evento' && Array.isArray(node.props.options))[0].props.options;
+  assert.deepEqual(tipos.map(o => `${o.value}:${o.label}`),
     ['CLASS:Clase', 'MEETING:Reunión', 'ACTIVITY:Tarea', 'EVALUATION:Evaluación', 'STUDY:Estudio', 'REMINDER:Recordatorio', 'OTHER:Otro']);
-  for (const opcion of ['No se repite', 'Todos los días', 'Todas las semanas, los martes', 'Todos los meses, el día 27']) assert.ok(html.includes(opcion), opcion);
-  for (const aviso of ['Sin aviso', 'Al momento', '5 minutos antes', '15 minutos antes', '30 minutos antes', '1 hora antes', '1 día antes']) assert.ok(html.includes(`>${aviso}</option>`), aviso);
+  for (const opcion of ['No se repite', 'Todos los días', 'Todas las semanas, los martes', 'Todos los meses, el día 27']) assert.ok(lista('Repetición').includes(opcion), opcion);
+  assert.deepEqual(lista('Avisarme'), ['Sin aviso', 'Al momento', '5 minutos antes', '15 minutos antes', '30 minutos antes', '1 hora antes', '1 día antes']);
   assert.doesNotMatch(html, /name="until"/, 'sin repetición no hay final');
   const repetido = renderToStaticMarkup(CamposEvento({ draft: { ...draft, weekly: true, frequency: 'DAILY', until: '2027-01-30' }, issues: [], onChange() {} }));
   assert.match(repetido, /Repetir hasta \(incluido\)[\s\S]*name="until"[^>]*required|required[^>]*name="until"/);
@@ -597,4 +600,15 @@ test('guardar o eliminar un evento avisa arriba a la derecha sin empujar el cale
     assert.equal(avisos[1].accion, undefined, 'eliminar no ofrece ver ni deshacer (decisión de 12a.2)');
     assert.doesNotMatch(m.html(), /fmr-ag-aviso/);
   } finally { m.close(); }
+});
+
+// Terminación (TASK-005): el editor resume la repetición en una frase, como la maqueta, y sus listas usan el desplegable del rediseño.
+test('el editor resume la serie en una frase y no usa listas nativas', () => {
+  const base = { ...agenda.eventDraft(undefined, day, zone), title: 'Plan', startTime: '10:00', endTime: '11:00' };
+  const html = draft => renderToStaticMarkup(CamposEvento({ draft, issues: [], onChange() {} }));
+  assert.doesNotMatch(html(base), /<select/, 'sin <select> nativo');
+  assert.match(html({ ...base, weekly: true, frequency: 'WEEKLY', until: '2026-12-29' }), /Todos los martes, hasta el 29 de diciembre, de 10:00 a 11:00\./);
+  assert.match(html({ ...base, weekly: true, frequency: 'MONTHLY_WEEKDAY', until: '2027-03-30' }), /El cuarto martes de cada mes, hasta el 30 de marzo, de 10:00 a 11:00\./);
+  assert.match(html({ ...base, allDay: true, weekly: true, frequency: 'DAILY', until: '2026-11-05' }), /Todos los días, hasta el 5 de noviembre\./);
+  assert.doesNotMatch(html(base), /hasta el/, 'sin repetición no hay frase');
 });

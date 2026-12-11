@@ -195,3 +195,6 @@
 .fmr .fmr-ag-dias-sem button:disabled { cursor: default; }
 .fmr .fmr-ag-dias-sem button:focus-visible { outline: 2px solid transparent; box-shadow: var(--fmr-foco); }
 .fmr .fmr-ag-dias .fmr-ayuda { margin-top: 6px; }
+/* Terminación: la serie en una frase, en un pozo como `.ev-resumen` de la maqueta. */
+.fmr .fmr-ag-resumen { display: flex; gap: 8px; align-items: center; margin: 0; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-ag-resumen svg { flex: none; width: 18px; height: 18px; }
