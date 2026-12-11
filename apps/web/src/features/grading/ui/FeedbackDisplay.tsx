@@ -8,7 +8,7 @@ export function FeedbackGrade({ grade, title, children }: {
 }) {
   return <header className={`${styles.resultHeading} parity-result-heading`}>
     <div><h4>Tu calificación y devolución</h4>{children}</div>
-    <div className={`p8-final-grade ${styles.gradeBadge}`}><span>{title}</span>
+    <div className={`fmr-h-final-grade ${styles.gradeBadge}`}><span>{title}</span>
       {grade === null ? <strong>Sin nota</strong> : <strong>{grade.replace('.', ',')} <small>/ 10</small></strong>}</div>
   </header>;
 }

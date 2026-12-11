@@ -101,12 +101,12 @@
 .replyContent > p { min-width: 0; }
 .threads article:focus,
 .wall :is(button, textarea):focus-visible { outline: 3px solid #9a3e00; outline-offset: 2px; }
-.threads :global(.p6-wall-selected) { box-shadow: inset 0 0 0 2px #bc7856; }
+.threads :global(.fmr-h-wall-selected) { box-shadow: inset 0 0 0 2px #bc7856; }
 .composer fieldset { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; }
 .composer label { display: grid; gap: 4px; }
 .composer textarea { min-width: 0; resize: vertical; }
 .composer small { color: #475f73; }
-.composer :global(.p5-actions) { justify-content: flex-end; flex-wrap: wrap; }
+.composer :global(.fmr-h-actions) { justify-content: flex-end; flex-wrap: wrap; }
 .empty { display: grid; justify-items: center; gap: 6px; padding: clamp(18px, 5vw, 36px); text-align: center; }
 .empty svg { width: 31px; height: 31px; color: #32634c; }
 .empty h3 { margin: 4px 0; font-size: 19px; }

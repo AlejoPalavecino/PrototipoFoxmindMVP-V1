@@ -2,7 +2,7 @@ import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 function ProcessIcon({ complete = false }: { complete?: boolean }) {
-  return <svg className="fm3d-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  return <svg className="fmr-h-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {complete ? <path d="m20 6-11 11-5-5"/> : <><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></>}
   </svg>;
 }

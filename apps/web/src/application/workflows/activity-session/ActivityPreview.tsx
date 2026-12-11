@@ -13,16 +13,16 @@ import { ActivityCurriculum } from './ActivityCurriculum.tsx';
 export function ActivityPreview({ api, activity, teacher, room, effectiveDeadlineAt, instructionsLocked = false }: { api: ClassroomClient; activity: ActivityDetail; teacher: boolean; room?: Detail; effectiveDeadlineAt?: string | null; instructionsLocked?: boolean }) {
   const [materialsOpen, setMaterialsOpen] = useState(false);
   const modo = activity.gradingMode ?? (activity.evaluationRubric?.length ? 'RUBRIC' : 'GRADE');
-  return <section className="p7-preview fmr-act-consigna" aria-label={teacher ? 'Vista previa docente' : 'Consulta de actividad'}>
+  return <section className="fmr-h-preview fmr-act-consigna" aria-label={teacher ? 'Vista previa docente' : 'Consulta de actividad'}>
     <div className="fmr-act-hoja">
       <small className="fmr-solo-lector">{activityTypeLabels[activity.type]}</small>
-      {activity.objective ? <div className="fmr-act-objetivo"><b>Para qué lo hacemos</b><p className="p7-multiline">{activity.objective}</p></div> : null}
+      {activity.objective ? <div className="fmr-act-objetivo"><b>Para qué lo hacemos</b><p className="fmr-h-multiline">{activity.objective}</p></div> : null}
       <h2><FoxmindIcon name="book"/>Tu desafío</h2>
-      <p className="p7-multiline">{activity.instructions || (instructionsLocked
+      <p className="fmr-h-multiline">{activity.instructions || (instructionsLocked
         ? 'Al abrir la consigna completa se inicia tu borrador. Podés volver más tarde y confirmar la entrega cuando esté lista.'
         : 'Sin consigna adicional.')}</p>
       <ActivityCurriculum room={room} activity={activity}/>
-      {activity.teacherComment ? <section><h3>Comentario para el aula</h3><p className="p7-multiline">{activity.teacherComment}</p></section> : null}
+      {activity.teacherComment ? <section><h3>Comentario para el aula</h3><p className="fmr-h-multiline">{activity.teacherComment}</p></section> : null}
       {activity.instructionFiles.length ? <ActivityMaterials api={api} activity={activity} includeLibrary={false}/> : null}
       <p className="fmr-act-recursos"><FoxmindIcon name="folder"/><span>El material de clase puede ayudarte.</span>
         <button type="button" className="fmr-btn fmr-btn-ch" onClick={() => setMaterialsOpen(true)}><FoxmindIcon name="book"/>Consultar material</button></p>
@@ -62,7 +62,7 @@ function ActivityDeadline({ activity, effectiveDeadlineAt }: { activity: Activit
 }
 
 export function ActivityContext({api,activity,room,effectiveDeadlineAt}:{api:ClassroomClient;activity:ActivityDetail;room?:Detail;effectiveDeadlineAt?:string|null}){
- return <aside className="brujula-activity-context fmr-act-tarjeta fmr-res-contexto"><ActivityDeadline activity={activity} effectiveDeadlineAt={effectiveDeadlineAt}/><ActivityCurriculum room={room} activity={activity} split/>
+ return <aside className="fmr-h-b-activity-context fmr-act-tarjeta fmr-res-contexto"><ActivityDeadline activity={activity} effectiveDeadlineAt={effectiveDeadlineAt}/><ActivityCurriculum room={room} activity={activity} split/>
       {activity.materials.length?<><h4>Material de consulta</h4><ul>{activity.materials.map(m => <li key={m.id}><a href={api.fileUrl(m.fileId)} target="_blank" rel="noreferrer">{m.title}</a></li>)}</ul></>:null}
     </aside>;
 }

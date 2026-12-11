@@ -130,8 +130,7 @@
 }
 :is(dialog).picker { width: min(460px, calc(100vw - 24px)); }
 .choices { display: grid; gap: 8px; }
-.choices > button,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button {
+.choices > button {
   display: grid;
   grid-template-columns: 44px minmax(0,1fr) 22px;
   align-items: center;
@@ -145,12 +144,9 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.choices > button:hover,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button:hover { background: #f4f7fa; }
-.choices > button[aria-pressed=true],
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button[aria-pressed=true] { border-color: #af5a2c; background: #fff5eb; }
-.choices small,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices small { display:block; color:#46576b; }
+.choices > button:hover { background: #f4f7fa; }
+.choices > button[aria-pressed=true] { border-color: #af5a2c; background: #fff5eb; }
+.choices small { display:block; color:#46576b; }
 .choices i {
   display: grid;
   place-items: center;

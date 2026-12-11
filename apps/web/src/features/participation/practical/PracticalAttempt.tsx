@@ -108,7 +108,7 @@ export function PracticalAttempt({
             files.length ? `${files.length} archivos` : response.trim() ? 'Respuesta escrita' : 'Entrega sin archivos'
           }
         />
-        <div className="parity-receipt-actions fmr-res-acciones">
+        <div className="fmr-h-receipt-actions fmr-res-acciones">
           <AttemptAnswers operations={attachments} data={data} />
           {onClose ? (
             <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onClose}>
@@ -119,7 +119,7 @@ export function PracticalAttempt({
       </div>
     );
   return (
-    <section className="p7-practical fmr-res-tp" aria-label="Archivos y entrega del trabajo práctico">
+    <section className="fmr-h-practical fmr-res-tp" aria-label="Archivos y entrega del trabajo práctico">
       {error ? (
         <p className="fmr-res-aviso" data-tipo="error" role="alert">
           {error} {submitted ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.' : null}
@@ -231,7 +231,7 @@ export function PracticalAttempt({
         </>
       ) : null}
       {files.length ? (
-        <ul className="p7-attachment-list fmr-res-archivos">
+        <ul className="fmr-h-attachment-list fmr-res-archivos">
           {files.map(item => (
             <li key={item.id}>
               <span className="fmr-res-glifo">
@@ -350,7 +350,7 @@ export function PracticalAttempt({
       ) : null}
       {responseOpen && submitted ? (
         <Dialogo titulo="Respuesta escrita" onClose={() => setResponseOpen(false)}>
-          <p className="p7-multiline">{response}</p>
+          <p className="fmr-h-multiline">{response}</p>
         </Dialogo>
       ) : null}
       {confirm && editable ? (
@@ -384,7 +384,7 @@ export function PracticalAttempt({
             </>
           }
         >
-          <section className="p7-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega del trabajo práctico">
+          <section className="fmr-h-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega del trabajo práctico">
             <p>
               {files.length
                 ? `Vas a entregar ${files.length === 1 ? '1 archivo aprobado' : `${files.length} archivos aprobados`}.`
@@ -402,7 +402,7 @@ export function PracticalAttempt({
             {response.trim() ? (
               <section aria-label="Texto que vas a entregar">
                 <h5>Texto que vas a entregar</h5>
-                <p className="p7-multiline">{response}</p>
+                <p className="fmr-h-multiline">{response}</p>
               </section>
             ) : null}
             {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}

@@ -133,8 +133,8 @@ export function ClassroomsScreen() {
   return <>
     <Head><title>Mis aulas · FoxMind</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
     {user ? <>
-      {error ? <div className="p5-app p5-gate"><Notice error>{error}</Notice></div> : null}
-      {target.requested && !target.target ? <div className="p5-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
+      {error ? <div className="fmr-h-app fmr-h-gate"><Notice error>{error}</Notice></div> : null}
+      {target.requested && !target.target ? <div className="fmr-h-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
         {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
       <VolverFoxyContext.Provider value={volverFoxy}><ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
         requestedInvitation={invitation} requestedTarget={target.target}
@@ -160,7 +160,7 @@ export function ClassroomsScreen() {
             .then(navigated => { if (!navigated && departureNotice === pending) departureNotice = undefined; })
             .catch(() => { if (departureNotice === pending) departureNotice = undefined; });
         }} /></VolverFoxyContext.Provider>}
-    </> : <div className="p5-app"><main className="p5-main">
+    </> : <div className="fmr-h-app"><main className="fmr-h-main">
       {error ? <Notice error>{error} <button onClick={() => void load()}>Volver a intentar</button></Notice> : <Notice>Comprobando tu sesión…</Notice>}
       <Link href={authHref('sign-in', destination)}>Iniciar sesión</Link>
     </main></div>}

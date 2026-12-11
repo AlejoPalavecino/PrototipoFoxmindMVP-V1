@@ -54,7 +54,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
   const savedNotes = data?.activity.questions.flatMap((question, index) => question.feedback?.trim()
     ? [{ number: index + 1, id: question.id, prompt: question.prompt, feedback: question.feedback }] : []) ?? [];
 
-  return <section className="p8-grading fmr-corregir" aria-label="Corrección privada del intento">
+  return <section className="fmr-h-grading fmr-corregir" aria-label="Corrección privada del intento">
     <header className="fmr-res-barra"><button type="button" className="fmr-res-volver" disabled={!canNavigate} aria-label="Volver al historial" onClick={() => leaveEditor(onClose)}><FoxmindIcon name="arrow-left"/></button>
       <div><strong>Corregir entrega</strong><small>{data?.activity.title}</small></div></header>
     <nav className="fmr-cor-nav" aria-label="Navegar entre entregas">
@@ -90,7 +90,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
             aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>Consigna y objetivo de la actividad</button> : null}
           {data.activity.type === 'ASSIGNMENT' || data.attempt.attachments.length ? <section className="fmr-cor-entregado">
             {data.attempt.practicalResponse ? <div className="fmr-cor-respuesta"><small>Respuesta escrita</small>
-              <p className="p7-multiline">{data.attempt.practicalResponse}</p></div> : null}
+              <p className="fmr-h-multiline">{data.attempt.practicalResponse}</p></div> : null}
             {data.attempt.attachments.length ? <ul>{data.attempt.attachments.map(file => <li key={file.id}>{file.ready
               ? <a href={operations.fileUrl(file.id)} target="_blank" rel="noreferrer">Descargar {file.name}</a> : `${file.name} · No disponible`}</li>)}</ul> : null}
             {!data.attempt.practicalResponse && !data.attempt.attachments.length ? <p>Sin texto ni archivos adjuntos.</p> : null}
@@ -102,9 +102,9 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
           </nav> : null}
           {activeQuestion ? <article className="fmr-cor-pregunta" key={activeQuestion.id}>
             <h5>Pregunta {questionIndex + 1} · {activeQuestion.points.replace('.', ',')} puntos disponibles</h5>
-            <p className="p7-multiline">{activeQuestion.prompt}</p>
+            <p className="fmr-h-multiline">{activeQuestion.prompt}</p>
             <div className="fmr-cor-respuesta"><small>Respuesta del estudiante</small>
-              {activeQuestion.type === 'DEVELOPMENT' ? <p className="p7-multiline">{activeQuestion.answer.text || 'Sin respuesta'}</p>
+              {activeQuestion.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{activeQuestion.answer.text || 'Sin respuesta'}</p>
                 : <ul>{activeQuestion.options.map(option => <li key={option.id}>{option.text}{activeQuestion.answer.optionIds.includes(option.id) ? ' · Seleccionada' : ''}{option.correct ? ' · Clave correcta' : ''}</li>)}</ul>}
             </div>
             {activeQuestion.manual ? <label className="fmr-cor-campo">Puntos de la pregunta {questionIndex + 1}
@@ -193,8 +193,8 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
         </div>
       </footer>
       {guideOpen ? <Dialogo titulo="Consigna y objetivo de la actividad" onClose={() => setGuideOpen(false)}>
-        {data.activity.objective ? <p className="p7-multiline">{data.activity.objective}</p> : null}
-        {data.activity.instructions ? <p className="p7-multiline">{data.activity.instructions}</p> : null}
+        {data.activity.objective ? <p className="fmr-h-multiline">{data.activity.objective}</p> : null}
+        {data.activity.instructions ? <p className="fmr-h-multiline">{data.activity.instructions}</p> : null}
       </Dialogo> : null}
       {confirming && (sinNota || data.grade.finalGrade !== null) ? <Dialogo titulo="Así verá la devolución el estudiante" onClose={() => { if (!busy) setConfirming(false); }}>
         <section aria-label="Confirmar publicación de calificación" className="fmr-cor-confirmar">
@@ -202,7 +202,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
           <FeedbackSections value={data.grade.overallFeedback} />
           <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>
           {savedNotes.length ? <section aria-label="Orientaciones por pregunta"><h5>Orientaciones por pregunta</h5><ol className="fmr-cor-notas">
-            {savedNotes.map(note => <li key={note.id} value={note.number}><p className="p7-multiline">{note.prompt}</p>
+            {savedNotes.map(note => <li key={note.id} value={note.number}><p className="fmr-h-multiline">{note.prompt}</p>
               <QuestionFeedback feedback={note.feedback}/></li>)}
           </ol></section> : null}
           {error ? aviso(error, 'error') : null}

@@ -346,7 +346,7 @@ export function AttemptHistory({
           {!teacher ? <p>Cuando confirmes una entrega, vas a encontrar su comprobante y devolución acá.</p> : null}
         </div>
       ) : (
-        <ul className="p7-history-list fmr-act-lista">
+        <ul className="fmr-h-history-list fmr-act-lista">
           {visibleAttempts.map(fila)}
         </ul>
       )}
@@ -409,7 +409,7 @@ export function AttemptHistory({
     </li>;
   }
   // La corrección y el intento consultado se abren en el lugar de la actividad (7d), con el marco del rediseño.
-  const foco = grading || selected ? <section className="brujula-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
+  const foco = grading || selected ? <section className="fmr-h-b-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
       {grading ? null : <header className="fmr-res-barra">
         <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={onClose}><FoxmindIcon name="arrow-left" /></button>
         <div><strong>{titulo}</strong><small>{room.name}</small></div>
@@ -451,7 +451,7 @@ export function AttemptHistory({
         />
       ) : null}
       {selected?.attempt ? (
-        <section className="p7-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
+        <section className="fmr-h-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
           <button
             type="button"
             className={claseBoton({ variante: 'plano', tamano: 'ch' })}

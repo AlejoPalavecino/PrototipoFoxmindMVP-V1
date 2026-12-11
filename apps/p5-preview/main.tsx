@@ -1,8 +1,5 @@
-// Standalone fixture preserves the former preview entry stylesheet order.
-import '../shared-ui/design-tokens.css';
-import '../web/src/application/shell/styles/academic.css';
-import '../web/src/application/shell/styles/folders.css';
-import '../web/src/application/shell/styles/workspace.css';
+// Standalone fixture: carga las mismas hojas que el producto (product.css).
+import '../web/src/application/shell/styles/product.css';
 import { createRoot } from 'react-dom/client';
 import { ClassroomsApp } from '../web/src/application/workflows/classroom-collection/ClassroomsApp.tsx';
 import { createClassroomClient } from '../web/src/application/transport/classroom-client.ts';

@@ -1,6 +1,0 @@
-.fm3d-theme .p5-dialog .p7-history-detail { border: 0; padding: 0; margin-top: 16px; background: transparent; }
-.fm3d-theme .p7-history-detail > h3 { margin: 20px 0 4px; outline: none; }
-.fm3d-theme .p7-history-detail > p { color: var(--fm-muted); margin: 0 0 20px; }
-.fm3d-theme .p5-dialog .p8-result { padding: 0; border: 0; background: transparent; }
-.fm3d-theme .student-saved-answers { border: 1px solid var(--fm-border); border-radius: 12px; padding: 14px; margin-block: 16px; }
-.fm3d-theme .student-saved-answers > summary { font-weight: 600; color: var(--fm-accent); cursor: pointer; }

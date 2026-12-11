@@ -35,7 +35,7 @@ export function DocumentReader({ title, markdown, explanation, illustrations, me
     {exercise && <section className={styles.challenge} aria-label="Ponete a prueba">
       <strong>Ponete a prueba</strong>
       <FoxyMarkdown markdown={exercise[1]!.trim()}/>
-      <button type="button" className="p5-primary fmr-btn fmr-btn-primario" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
+      <button type="button" className="fmr-h-primary fmr-btn fmr-btn-primario" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
         {revealed ? 'Ocultar respuesta' : 'Ver respuesta'}
       </button>
       {revealed && <FoxyMarkdown markdown={exercise[2]!.trim()}/>}

@@ -41,7 +41,7 @@ function propuesta(proposal: GradingAiProposal, criteria: EvaluationRubric) {
       <span>{criteria[mark.criterionIndex]?.name ?? `Criterio ${mark.criterionIndex + 1}`}</span><b>{niveles[mark.level]}</b></li>)}</ul></dd></div> : null}
     {puntos.length ? <div><dt>Puntos por pregunta</dt><dd><ul>{puntos.map(question => <li key={question.ref}>
       <span>{/^Q[1-9]\d*$/.test(question.ref) ? `Pregunta ${question.ref.slice(1)}` : question.ref}</span><b>{coma(question.points ?? '')}</b></li>)}</ul></dd></div> : null}
-    <div><dt>Devolución</dt><dd className="p7-multiline">{proposal.overallFeedback}</dd></div>
+    <div><dt>Devolución</dt><dd className="fmr-h-multiline">{proposal.overallFeedback}</dd></div>
     {proposal.warnings.length ? <div><dt>Para revisar</dt><dd><ul>{proposal.warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></dd></div> : null}
   </dl>;
 }

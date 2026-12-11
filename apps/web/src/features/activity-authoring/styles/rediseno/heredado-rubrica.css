@@ -1,0 +1,8 @@
+/* FoxMind · rediseño. Rúbrica de evaluación.
+   Reglas del tema anterior que siguen aplicando a marcas vivas en el código, movidas sin cambios de aspecto y con los
+   colores resueltos (ya no existe la paleta anterior). Se retiran junto con la marca cuando su pantalla deje de usarla. */
+.evaluation-rubric, .evaluation-rubric-editor { border: 1px solid #e0e4f0; border-radius: 12px; padding: 16px; margin-block: 16px; background: #f8f9fd; }
+.evaluation-rubric ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.evaluation-rubric li header { display: flex; justify-content: space-between; gap: 16px; }
+.evaluation-rubric li p { margin-bottom: 0; white-space: pre-wrap; }
+.evaluation-rubric-criterion { display: grid; gap: 8px; padding: 12px; border: 1px solid #e0e4f0; border-radius: 10px; margin-bottom: 12px; background: #fff; }

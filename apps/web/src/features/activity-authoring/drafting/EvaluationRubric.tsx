@@ -13,9 +13,9 @@ export function EvaluationRubric({ criteria }: { criteria?: Rubric }) {
 export function EvaluationRubricEditor({ criteria, onChange, disabled, compact = false }: { criteria: Rubric; onChange: (criteria: Rubric) => void; disabled?: boolean; compact?: boolean }) {
   const total = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
   const rows=criteria.length?criteria:[{name:'',description:'',weight:0}];
-  return <fieldset className="evaluation-rubric-editor fmr-rubrica" disabled={disabled} aria-label="Rúbrica de evaluación">{!compact ? <h3 className="brujula-authoring-card-title">Rúbrica de evaluación</h3> : null}
+  return <fieldset className="evaluation-rubric-editor fmr-rubrica" disabled={disabled} aria-label="Rúbrica de evaluación">{!compact ? <h3 className="fmr-h-b-authoring-card-title">Rúbrica de evaluación</h3> : null}
     <p>Indicá qué vas a observar y cuánto pesa cada criterio en la calificación.</p>
-    <p className="brujula-rubric-total" role="status">Total {total} % {total === 100 ? null : total < 100 ? `· Faltan ${100 - total} puntos porcentuales` : `· Sobran ${total - 100} puntos porcentuales`}</p>
+    <p className="fmr-h-b-rubric-total" role="status">Total {total} % {total === 100 ? null : total < 100 ? `· Faltan ${100 - total} puntos porcentuales` : `· Sobran ${total - 100} puntos porcentuales`}</p>
     {rows.map((criterion, index) => <div className="evaluation-rubric-criterion fmr-rubrica-criterio" key={index}>
       <header><strong>Criterio {index+1}</strong>{rows.length>1?<button type="button" aria-label={`Quitar criterio ${index+1}`} onClick={() => onChange(rows.filter((_, i) => i !== index))}>×</button>:null}</header>
       <label>Nombre del criterio<input aria-label={`Criterio ${index+1}`} placeholder="Ej. Uso de evidencias" maxLength={120} required value={criterion.name} onChange={event => onChange(rows.map((row, i) => i === index ? { ...row, name: event.target.value } : row))}/></label>

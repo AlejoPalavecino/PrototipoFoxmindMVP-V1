@@ -1,0 +1,7 @@
+/* FoxMind · rediseño. Chat de Foxy compartido.
+   Reglas del tema anterior que siguen aplicando a marcas vivas en el código, movidas sin cambios de aspecto y con los
+   colores resueltos (ya no existe la paleta anterior). Se retiran junto con la marca cuando su pantalla deje de usarla. */
+@media (prefers-reduced-motion:reduce) {
+  .fmr-h-ai-chat *, .fmr-h-ai-tray * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.fmr-h-ai-tray h2[tabindex="-1"]:focus { outline: none; }

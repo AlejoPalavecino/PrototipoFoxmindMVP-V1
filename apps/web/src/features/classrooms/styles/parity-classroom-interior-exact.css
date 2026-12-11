@@ -1,7 +1,0 @@
-/* The compact classroom shell shares one geometry across the role-specific panels. */
-.classroom-loading { padding-block: 12px; }
-.classroom-loading > [role=status] {
-  max-width: 460px; padding: 24px; margin-inline: auto; background: #fff; border: 1px solid #c4d2df; border-radius: 18px;
-}
-.classroom-loading--compact { padding-block: 0 12px; }
-.classroom-loading--compact > [role=status] { margin-inline: 0; padding: 13px 16px; }

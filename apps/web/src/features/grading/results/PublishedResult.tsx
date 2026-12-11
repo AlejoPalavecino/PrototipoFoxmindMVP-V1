@@ -25,7 +25,7 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
       .then(next => { if (!controller.signal.aborted) setData(next); }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
   }, [operations, roomId, attemptId, refresh]);
-  return <section className={`p8-result fmr-cor-resultado${audience === 'student' ? ' parity-student-result' : ''}`} aria-label="Resultado publicado del intento">
+  return <section className={`fmr-h-result fmr-cor-resultado${audience === 'student' ? ' parity-student-result' : ''}`} aria-label="Resultado publicado del intento">
     {data?.status !== 'published' && !receipt ? <h4>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : 'Tu calificación y devolución'}</h4> : null}
     {error ? aviso(`${error} No se pudo consultar el resultado.`, true) : !data ? aviso('Cargando resultado…')
       : data.status === 'pending' ? <>{receipt}{aviso(`Resultado pendiente de publicación. ${pendiente[audience]}`)}{pendingContent}</> : <>
@@ -43,9 +43,9 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
           {receipt ? <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('receipt')}>Consultar comprobante de entrega</button> : null}
         </div> : null}
         {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" onClose={() => setPanel(null)}>{data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><h5>Pregunta {index + 1}</h5>
-          <span>{q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`} / {q.points.replace('.', ',')} puntos</span></header><p className="p7-multiline">{q.prompt}</p>
+          <span>{q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`} / {q.points.replace('.', ',')} puntos</span></header><p className="fmr-h-multiline">{q.prompt}</p>
           <h6>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</h6>
-          {q.type === 'DEVELOPMENT' ? <p className="p7-multiline">{q.answer.text || 'Sin respuesta'}</p>
+          {q.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{q.answer.text || 'Sin respuesta'}</p>
             : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{option.text}</li>)}</ul>}
           {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</Dialogo> : null}
         {data.attachments.length ? <><h5>Archivos entregados</h5><ul>{data.attachments.map(file => <li key={file.id}>{file.ready

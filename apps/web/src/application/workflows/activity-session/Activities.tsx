@@ -461,7 +461,7 @@ export function Activities({
           }
           actions={
             !teacher && consultation && (consultation.canStart || consultation.canTransfer) ? (
-              <div className="brujula-activity-options fmr-act-opciones">
+              <div className="fmr-h-b-activity-options fmr-act-opciones">
                 {consultation.activity.type === 'ASSIGNMENT' && !consultation.attempt ? (
                   <button className="fmr-btn" disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
                     Ver consigna
@@ -487,7 +487,7 @@ export function Activities({
                 </button>
               </div>
             ) : writable && preview ? (
-              <div className="brujula-activity-options fmr-act-opciones">
+              <div className="fmr-h-b-activity-options fmr-act-opciones">
                 <button className="fmr-btn" disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
                   {preview.activity.status === 'DRAFT' ? 'Editar borrador' : 'Editar actividad'}
                 </button>

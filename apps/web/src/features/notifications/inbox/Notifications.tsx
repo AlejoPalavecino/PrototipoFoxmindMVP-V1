@@ -179,7 +179,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     unavailable={unavailable} onDismissUnavailable={() => { setUnavailable(false); setFocusBack({ trigger: unavailableOrigin.current }); unavailableOrigin.current = undefined; }}
     onFilter={changeFilter} onReadAll={markAll} onToggle={toggleItem} onOpen={openItem} onReload={() => void run(load)}
     onMore={() => { if (nextCursor) void run(op => load(op, nextCursor)); }} />;
-  return <a className="p6-notifications-toggle nt-nav-link" href="/notificaciones"
+  return <a className="fmr-h-notifications-toggle nt-nav-link" href="/notificaciones"
     aria-label={`Notificaciones${unread ? `: ${unread} sin leer` : ''}`}>
     <FoxmindIcon name="bell" /><span className="entry-sr-only">Notificaciones</span>
     {unread ? <span className="entry-unread-count">{unread}</span> : null}
