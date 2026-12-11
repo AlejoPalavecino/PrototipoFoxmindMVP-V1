@@ -7,7 +7,7 @@ import { useSaldoCompartido } from '../application/navigation/saldo-compartido.t
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
-import { Notice } from '../features/study/ui/estudio-nota.tsx';
+import { Notice } from '../features/study/index.ts';
 import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
 import { useStudyFolders, StudyCollectionView, StudyWizard, alTerminarAnalisis } from '../features/study/index.ts';
