@@ -62,4 +62,17 @@ En una corrida local de 5 veces, la prueba no había fallado.
 
 - La prueba nueva simula el resultado de la cancelación de Next, no la carrera misma. La carrera real queda cubierta por el recorrido que ya tenía la prueba, que no es determinístico.
 - El script de reproducción hacía muchos ingresos seguidos, y la API sintética cortó algunas vueltas con «Se alcanzó el límite de intentos». Esas vueltas no se cuentan en la tabla.
-- `#150` sigue con su rojo de integración hasta que esta corrección llegue a su cadena o se vuelva a correr su CI. Este corte no toca esa rama.
+- La integración de `#145` y `#150` ya había usado su único reintento y seguía en rojo por la misma carrera.
+
+## Adelanto a la cadena del corte 16
+
+El usuario pidió después: «Asegurate que den en verde».
+
+- **Qué se llevó:** el código y las pruebas de este corte se llevaron a `claude/rediseno-integracion` (#145) en un commit propio, sin el tablero ni este registro.
+- **Cómo se propagó:** se pasaron por merge, sin reescribir historia, a #146, #147, #148, #149, #150, #151 y esta rama.
+- **Qué queda en este pull request:** el árbol de esta rama no cambió con el merge. Contra su base, este pull request ahora sólo muestra el tablero, este registro y `AGENTS.md`. La evidencia del tablero se tomó contra la base anterior.
+- **Verificación en la rama de #145:**
+  - `tsc` y `eslint` pasaron;
+  - suite rápida: 3783 pasaron, ninguna falló;
+  - la prueba de navegador de las pestañas pasó 8 de 8 en tres corridas.
+- **Verificación en cada rama intermedia:** `tsc` y la prueba unitaria de las pestañas pasaron.
