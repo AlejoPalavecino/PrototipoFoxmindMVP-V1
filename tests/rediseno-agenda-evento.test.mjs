@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 import { deferred, descendants, hookView } from './agenda-ui-helpers.test.mjs';
 import { day, privateEvent, zone } from './agenda-event-form-helpers.test.mjs';
 
@@ -375,7 +376,7 @@ test('colores: «Automático» muestra el del tipo, el dorado guardado se conser
 });
 
 // La agenda entera, con la API inyectada.
-function montar({ list, open, get, put, hoy = '2026-11-01T12:00:00.000Z', vista = { month: '2026-11', day: '2026-11-01', zone: 'UTC' }, props = {} } = {}) {
+function montar({ list, open, get, put, hoy = '2026-11-01T12:00:00.000Z', vista = { month: '2026-11', day: '2026-11-01', zone: 'UTC' }, props = {}, Componente = AgendaRediseno } = {}) {
   const lecturas = [];
   const api = {
     async list(range, cursor, signal) { lecturas.push({ ...range }); return list ? list(range, signal) : { serverTime: hoy, items: [], nextCursor: null }; },
@@ -388,7 +389,7 @@ function montar({ list, open, get, put, hoy = '2026-11-01T12:00:00.000Z', vista 
   globalThis.window = new EventTarget();
   globalThis.sessionStorage = { getItem: () => JSON.stringify(vista), setItem() {} };
   Date.now = () => Date.parse(hoy);
-  const view = hookView(AgendaRediseno, { api, onOpen() {}, ...props });
+  const view = hookView(Componente, { api, onOpen() {}, ...props });
   return { view, lecturas, html: () => renderToStaticMarkup(view.tree),
     close() { view.close(); globalThis.window = antes.window; globalThis.sessionStorage = antes.storage; Date.now = antes.now; } };
 }
@@ -562,5 +563,38 @@ test('una serie actualizada conserva la fecha elegida hasta «Ver inicio de la s
     await m.view.flush();
     assert.match(m.html(), /role="status">[^<]*eliminad/i);
     assert.equal(descendants(m.view.tree, node => esBoton(node) && /^Ver /.test(text(node.props.children))).length, 0);
+  } finally { m.close(); }
+});
+
+// «Avisos que no empujan» (maqueta): dentro del armazón, la confirmación sale en el aviso común, arriba a la derecha,
+// con «Ver evento» como acción, y el calendario no se mueve. Sin proveedor (pantalla suelta) sigue en la página.
+test('guardar o eliminar un evento avisa arriba a la derecha sin empujar el calendario', async () => {
+  const avisos = [];
+  const ui = componentWithPorts('apps/shared-ui/rediseno/index.ts', {});
+  const { AgendaRediseno: ConAvisos } = componentWithPorts('apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx', {
+    '../../../../../shared-ui/rediseno/index.ts': { ...ui, useAvisosSiHay: () => aviso => avisos.push(aviso) },
+  });
+  const m = montar({ vista: { month: '2026-10', day, zone }, hoy: '2026-10-27T12:00:00.000Z', Componente: ConAvisos });
+  try {
+    await m.view.flush();
+    await pulsar(m.view, 'Crear evento');
+    const event = privateEvent({ schedule: { kind: 'ALL_DAY', startDate: '2026-09-01', endDateExclusive: '2026-09-02' }, repeat: { kind: 'WEEKLY', untilDate: '2026-12-01' } });
+    pieza(m.view, 'EditorEvento').props.onSaved({ kind: 'saved', mode: 'updated', event });
+    await m.view.flush();
+    assert.equal(avisos.length, 1);
+    assert.equal(avisos[0].tipo, 'ok');
+    assert.equal(avisos[0].titulo, 'Cambios guardados.');
+    assert.equal(avisos[0].accion.label, 'Ver inicio de la serie');
+    assert.doesNotMatch(m.html(), /fmr-ag-aviso/, 'la confirmación no ocupa lugar en la página');
+    avisos[0].accion.fn();
+    await m.view.flush();
+    assert.equal(pieza(m.view, 'MesAgenda').props.day, '2026-09-01', 'la acción del aviso lleva al evento');
+    await pulsar(m.view, 'Crear evento');
+    pieza(m.view, 'EditorEvento').props.onSaved({ kind: 'removed', id: event.id });
+    await m.view.flush();
+    assert.equal(avisos.length, 2);
+    assert.match(avisos[1].titulo, /eliminad/i);
+    assert.equal(avisos[1].accion, undefined, 'eliminar no ofrece ver ni deshacer (decisión de 12a.2)');
+    assert.doesNotMatch(m.html(), /fmr-ag-aviso/);
   } finally { m.close(); }
 });

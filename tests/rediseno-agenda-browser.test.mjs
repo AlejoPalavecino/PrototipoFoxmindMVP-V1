@@ -88,7 +88,7 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       assert.equal(await nuevo.getByRole('radio', { name: 'Automático', exact: true }).isChecked(), true);
       await nuevo.getByLabel('Título', { exact: true }).fill(`Evento nuevo de ${rol}`);
       await nuevo.getByRole('button', { name: 'Crear evento', exact: true }).click();
-      await page.locator('.fmr-ag-aviso[data-tipo="ok"]', { hasText: 'Evento creado.' }).waitFor();
+      await page.getByRole('region', { name: 'Avisos' }).getByText('Evento creado.', { exact: true }).waitFor(); // aviso común, arriba a la derecha
       await page.screenshot({ path: join(scratch, `agenda-${rol}-creado-390.png`) });
 
       // 12c: la API real y la base migrada aceptan el rojo; «Tipos y colores» guarda en el navegador.
@@ -140,7 +140,7 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       await dias.scrollIntoViewIfNeeded();
       await entra('Crear evento', 'repeticion');
       await taller.getByRole('button', { name: 'Crear evento', exact: true }).click();
-      await page.locator('.fmr-ag-aviso[data-tipo="ok"]', { hasText: 'Evento creado.' }).waitFor();
+      await page.getByRole('region', { name: 'Avisos' }).getByText('Evento creado.', { exact: true }).waitFor(); // aviso común, arriba a la derecha
       await page.goto(`${runtime.origin}/agenda?date=2027-03-08`);
       await page.locator('.fmr-ag-celda[data-dia="2027-03-08"]').click();
       await page.getByRole('dialog').getByRole('button', { name: `Ver Taller de ${rol}`, exact: true }).click();

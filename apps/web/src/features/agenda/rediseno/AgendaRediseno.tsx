@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { expandAgendaEvent, seriesSchedules, type AgendaTarget, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoError, PanelPestana, Pestanas, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import type { AgendaClient } from '../api/api.ts';
 import { calendarRange, dateAt, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
@@ -57,6 +57,15 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
   const recargarActual = useRef(recargar);
   useEffect(() => { recargarActual.current = recargar; });
   const result = useAgendaResult(view, recargar, () => { setEditing(null); setDiaAbierto(null); });
+  // «Avisos que no empujan»: dentro del armazón la confirmación sale arriba a la derecha y el calendario no se mueve.
+  // Suelta, sin proveedor, la pantalla sigue confirmando en la página.
+  const avisar = useAvisosSiHay();
+  const verGuardado = (event: PrivateEvent) => { setMode(actual => actual === 'WEEK' ? 'DAY' : actual); result.showEvent(event); };
+  const etiquetaVer = (event: PrivateEvent) => event.repeat.kind !== 'NONE' ? 'Ver inicio de la serie' : 'Ver evento';
+  const guardado = (outcome: Parameters<typeof result.saved>[0]) => {
+    const { notice, event } = result.saved(outcome);
+    avisar?.({ tipo: 'ok', titulo: notice, ...(event ? { accion: { label: etiquetaVer(event), fn: () => verGuardado(event) } } : {}) });
+  };
   const requested = useAgendaEventTarget(api, requestedEvent, view.select);
 
   // Direcciones `?date&view=day` y `?create=1`, una vez por destino. Se aplican al dibujar, no en un efecto.
@@ -114,8 +123,8 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
       <Boton variante="primario" onClick={() => crear()}><FoxmindIcon name="plus" />Crear evento</Boton>
     </header>
     {avisos}
-    {result.notice ? <p className="fmr-ag-aviso" data-tipo="ok" role="status">{result.notice}{result.event ? <> <Boton tamano="ch" variante="plano"
-      onClick={() => { if (mode === 'WEEK') setMode('DAY'); result.showEvent(); }}>{result.event.repeat.kind !== 'NONE' ? 'Ver inicio de la serie' : 'Ver evento'}</Boton></> : null}</p> : null}
+    {!avisar && result.notice ? <p className="fmr-ag-aviso" data-tipo="ok" role="status">{result.notice}{result.event ? <> <Boton tamano="ch" variante="plano"
+      onClick={() => verGuardado(result.event!)}>{etiquetaVer(result.event)}</Boton></> : null}</p> : null}
     {(requestedEvent && !requested.error && !requested.event) || busy ? <p className="fmr-ag-nota" role="status">Abriendo en tu agenda…</p> : null}
     {error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{error}</p> : null}
     {requested.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{requested.error}</p> : null}
@@ -161,10 +170,10 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
       onCierre={item => void abrir(item.target)} /> : null}
     {details && !editing ? <DetalleEvento api={api} event={details.event} occurrenceDate={details.occurrenceDate} onBack={cerrarDetalle}
       onEdit={scope => setEditing({ ...details, scope })}
-      onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); result.saved({ kind: 'removed', id: details.event.id }); }} /> : null}
+      onRemoved={() => { cerrarDetalle(); setDiaAbierto(null); guardado({ kind: 'removed', id: details.event.id }); }} /> : null}
     {cambiandoColores ? <ColoresAgenda colores={colores} onClose={() => setCambiandoColores(false)} /> : null}
     {editing ? <EditorEvento api={api} event={editing.event} occurrenceDate={editing.occurrenceDate} initialScope={editing.scope} day={view.day} zone={view.zone} tipoNuevo={tipoNuevo(role)}
-      onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); result.saved(outcome); }} /> : null}
+      onClose={() => setEditing(null)} onSaved={outcome => { cerrarDetalle(); guardado(outcome); }} /> : null}
   </main>;
 }
 
