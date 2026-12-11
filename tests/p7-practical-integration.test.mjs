@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, digest, api } from './p4-integration-helpers.mjs';
+import { account, digest, api, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf, rejectSame, domainSnapshot } from './p6-integration-helpers.mjs';
 import { watchResponse } from './helpers/browser-action-observer.mjs';
 import { runAdmittedAction } from './helpers/browser-admission-step.mjs';
@@ -31,7 +31,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    const teacher=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
    const student=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
    const device=await student.context().newPage(),suffix=Date.now(),pageErrors=[];
-   for(const page of [teacher,student,device])page.on('pageerror',e=>pageErrors.push(e.message));
+   for(const page of [teacher,student,device])trackPageErrors(page, pageErrors);
    await account(teacher,runtime.origin,runtime.inbox,`p7-tp-teacher-${suffix}@example.test`, undefined, "teacher");
    await account(student,runtime.origin,runtime.inbox,`p7-tp-student-${suffix}@example.test`, undefined, "student");
    const room=await classroom(teacher,student,'P7 practical classroom');

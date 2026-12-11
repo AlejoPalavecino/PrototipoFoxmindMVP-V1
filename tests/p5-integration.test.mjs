@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { selectClassroomSection } from './p9-journey-helpers-current.mjs';
 import { openClassroom } from './p6-integration-helpers.mjs';
 
@@ -42,7 +42,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
     const guestContext = await browser.newContext();
     const page = await context.newPage(), studentPage = await studentContext.newPage();
     const recipientPage = await recipientContext.newPage(), guest = await guestContext.newPage();
-    const errors = []; for (const current of [page, studentPage, recipientPage]) current.on('pageerror', error => errors.push(error.message));
+    const errors = []; for (const current of [page, studentPage, recipientPage]) trackPageErrors(current, errors);
     const { origin, inbox } = runtime; let db = runtime.db;
     const suffix = Date.now(), recipientEmail = `p5-late-${suffix}@example.test`;
     let teacher, student, recipient, draft, room, file, code, invitation;

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, domainSnapshot } from './p6-integration-helpers.mjs';
 
 // Sole actual verification of the human-authorized overview preservation correction; not a full T4 sweep.
@@ -20,7 +20,7 @@ test('both actual pre-start overviews remain safe read-only views until explicit
     try {
       const teacher = await (await browser.newContext()).newPage(), student = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const suffix = Date.now(), errors = [];
-      student.on('pageerror', error => errors.push(error.message));
+      trackPageErrors(student, errors);
       await account(teacher, runtime.origin, runtime.inbox, `p7-overview-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `p7-overview-student-${suffix}@example.test`, undefined, "student");
       const room = await classroom(teacher, student, 'Overview preservation classroom');

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf } from './p6-integration-helpers.mjs';
 
 async function request(page, method, path, body, headers) {
@@ -65,7 +65,7 @@ test('P8 actual all-type student delivery -> teacher private correction -> reloa
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       recorders.push(recordSafeUiResponses(teacher), recordSafeUiResponses(student));
-      const errors = []; for (const page of [teacher, student]) { page.setDefaultTimeout(12000); page.on('pageerror', e => errors.push(e.message)); }
+      const errors = []; for (const page of [teacher, student]) { page.setDefaultTimeout(12000); trackPageErrors(page, errors); }
       const suffix = Date.now(); await account(teacher, runtime.origin, runtime.inbox, `p8-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `p8-student-${suffix}@example.test`, undefined, "student");
       const name = 'P8 private correction classroom', room = await classroom(teacher, student, name), detail = await ok(teacher, 'GET', `/classrooms/${room.id}`);

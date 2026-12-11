@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest, fileSnapshot } from './p4-integration-helpers.mjs';
+import { account, api, digest, fileSnapshot, trackPageErrors } from './p4-integration-helpers.mjs';
 import { office, zip } from './p4-fixtures.mjs';
 
 test('P4 integrated browser, persisted P3 sessions and actual private services', { timeout: 330000 }, async t => {
@@ -17,7 +17,7 @@ test('P4 integrated browser, persisted P3 sessions and actual private services',
     const page = await context.newPage();
     const peerContext = await browser.newContext(), peer = await peerContext.newPage();
     const anonymous = await browser.newContext(), guest = await anonymous.newPage();
-    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    const errors = []; trackPageErrors(page, errors);
     const draft = randomUUID(), classroom = randomUUID(), enrollment = randomUUID(), period = randomUUID();
     let owner, student, ready;
     const doc = await PDFDocument.create(); doc.addPage();

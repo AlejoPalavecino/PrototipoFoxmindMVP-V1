@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { openClassroom, planPdf, upload, rejectSame } from './p6-integration-helpers.mjs';
 import { selectClassroomSection } from './p9-journey-helpers-current.mjs';
 
@@ -54,7 +54,7 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
       const student = await (await browser.newContext()).newPage();
       const assignedNotice = page.getByRole('region', { name: 'Actividades del aula', exact: true })
         .locator(':scope > [role="status"]').filter({ hasText: /^Actividad asignada a P7 authoring classroom\.$/ });
-      const errors = []; page.on('pageerror', error => errors.push(error.message));
+      const errors = []; trackPageErrors(page, errors);
       const suffix = Date.now();
       await account(page, runtime.origin, runtime.inbox, `p7-author-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `p7-reader-${suffix}@example.test`, undefined, "student");
@@ -301,7 +301,7 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       const context = await browser.newContext({ viewport: { width: 320, height: 900 } });
       await context.addCookies([{ name: 'foxmind_session', value: token, url: runtime.origin, httpOnly: true, sameSite: 'Lax' }]);
       const page = await context.newPage();
-      const errors = []; page.on('pageerror', error => errors.push(error.message));
+      const errors = []; trackPageErrors(page, errors);
       await page.goto(`${runtime.origin}/mis-aulas`);
       const change = async operation => {
         const detail = await api(page, 'GET', `/classrooms/${room}`); assert.equal(detail.status, 200);

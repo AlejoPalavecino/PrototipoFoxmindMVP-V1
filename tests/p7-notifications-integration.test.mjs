@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api } from './p4-integration-helpers.mjs';
+import { account, api, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom } from './p6-integration-helpers.mjs';
 import { visibleNavigation } from './entry-glass-browser-helpers.mjs';
 
@@ -29,7 +29,7 @@ test('P7 actual academic notification events navigate mobile activities/history 
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 320, height: 812 } })).newPage();
       const lateStudent = await (await browser.newContext()).newPage(), errors = [];
-      for (const page of [teacher, student, lateStudent]) page.on('pageerror', e => errors.push(e.message));
+      for (const page of [teacher, student, lateStudent]) trackPageErrors(page, errors);
       const suffix = Date.now();
       await account(teacher, runtime.origin, runtime.inbox, `notify-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `notify-student-${suffix}@example.test`, undefined, "student");

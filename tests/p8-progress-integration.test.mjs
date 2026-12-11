@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 
 async function selectClassroomSection(page, key, label) {
@@ -27,7 +27,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       for (const [index, page] of [teacher, student].entries()) {
-        page.setDefaultTimeout(12000); page.on('pageerror', error => errors.push(error.message));
+        page.setDefaultTimeout(12000); trackPageErrors(page, errors);
         page.on('response', response => {
           const path = new URL(response.url()).pathname;
           if (path.startsWith('/api/v1/')) responses.push({ page: index ? 'student' : 'teacher', path,

@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, password } from './p4-integration-helpers.mjs';
+import { account, api, password, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom } from './p6-integration-helpers.mjs';
 import { navigationLink, visibleNavigation } from './entry-glass-browser-helpers.mjs';
 
@@ -30,7 +30,7 @@ test('glass actual account, shared navigation, authorized news and responsive vi
     const browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 1448, height: 1086 }, deviceScaleFactor: 1 });
     const page = await context.newPage(), errors = [], evidence = [];
-    page.on('pageerror', error => errors.push(error.message));
+    trackPageErrors(page, errors);
     const peerContext = await browser.newContext({ viewport: { width: 1448, height: 1086 }, deviceScaleFactor: 1 });
     const peer = await peerContext.newPage();
     try {
