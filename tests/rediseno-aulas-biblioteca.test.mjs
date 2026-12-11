@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
+import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 
 const modelo = () => loadTsModule('apps/web/src/features/materials/catalog/biblioteca.ts');
 const text = node => typeof node === 'string' ? node : typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('')
@@ -224,4 +225,114 @@ test('la biblioteca nueva usa la capa del rediseño, subir abre el diálogo nuev
   for (const selector of selectores) for (const parte of selector.split(/,(?![^(]*\))/)) assert.match(parte.trim(), /^\.fmr /, parte);
   assert.deepEqual([...new Set([...hoja.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]).filter(v => !v.startsWith('--fmr-')))], []);
   assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /@import "\.\.\/\.\.\/\.\.\/features\/materials\/styles\/rediseno\/biblioteca\.css";/);
+});
+
+
+// «Retirar» con «Deshacer» (terminación, DO-3b). Sin cambiar el contrato: el borrado sale cuando el aviso se cierra sin deshacer.
+function bibliotecaConAvisos(avisos) {
+  const ui = componentWithPorts('apps/shared-ui/rediseno/index.ts', {});
+  return componentWithPorts('apps/web/src/features/materials/catalog/BibliotecaRediseno.tsx', {
+    '../../../../../shared-ui/rediseno/index.ts': { ...ui, useAvisosSiHay: () => avisos ? aviso => avisos.push(aviso) : null },
+  }).BibliotecaRediseno;
+}
+const filas = tree => descendants(tree, n => n.type === 'article').map(n => n.props['data-material-id']);
+const retirar = async (view, id) => {
+  boton(view.tree, new RegExp(`^Abrir material: ${id}$`)).props.onClick(); await view.flush();
+  deTipo(view.tree, 'LectorMaterial').props.onRetirar(); await view.flush();
+};
+
+test('el lector ofrece «Retirar» sólo a quien puede y con el material disponible', async () => {
+  const view = lector({ api: api([]), material: material(), onRetirar() {} });
+  try { await view.flush(); assert.ok(boton(view.tree, /^Retirar$/)); } finally { view.close(); }
+  const sinPermiso = lector({ api: api([]), material: material() });
+  try { await sinPermiso.flush(); assert.equal(boton(sinPermiso.tree, /Retirar/), undefined, 'el estudiante no retira'); } finally { sinPermiso.close(); }
+  const noListo = lector({ api: api([]), material: material({ ready: false }), onRetirar() {} });
+  try { await noListo.flush(); assert.equal(boton(noListo.tree, /Retirar/), undefined, 'un material no disponible no se retira desde acá'); } finally { noListo.close(); }
+});
+
+test('«Retirar» saca el material de la lista con «Deshacer»; deshacer no envía nada y el borrado sale al cerrarse el aviso', async () => {
+  const avisos = [], cambios = [], recargas = [];
+  const view = hookView(bibliotecaConAvisos(avisos), { api: api([material({ id: 'm', title: 'Guía' }), material({ id: 'n', title: 'Mapa' })],
+    { change: async (...args) => { cambios.push(args); } }), room: aula(), reload: async () => { recargas.push(1); } });
+  try {
+    await view.flush();
+    await retirar(view, 'Guía');
+    assert.deepEqual(filas(view.tree), ['n'], 'sale de la lista enseguida');
+    assert.equal(deTipo(view.tree, 'LectorMaterial'), undefined, 'se cierra la lectura');
+    assert.equal(deTipo(view.tree, 'Dialogo'), undefined, 'sin ventana: el aviso ofrece deshacer');
+    assert.equal(avisos[0].titulo, 'Retiramos «Guía»');
+    assert.equal(avisos[0].accion.label, 'Deshacer');
+    assert.deepEqual(cambios, [], 'todavía no se envió nada');
+    avisos[0].accion.fn(); await view.flush();
+    assert.deepEqual(filas(view.tree), ['m', 'n'], 'deshacer lo devuelve');
+    avisos[0].alCerrar(); await view.flush();
+    assert.deepEqual(cambios, [], 'deshacer no envía nada');
+    await retirar(view, 'Guía');
+    avisos[1].alCerrar(); await view.flush(); await view.flush();
+    assert.deepEqual(cambios, [['aula', '4', { action: 'delete', id: 'm', confirm: true }]]);
+    assert.equal(recargas.length, 1, 'se vuelve a leer el aula');
+    assert.deepEqual(filas(view.tree), ['n'], 'sigue fuera de la lista');
+    avisos[1].alCerrar(); await view.flush();
+    assert.equal(cambios.length, 1, 'un mismo aviso no envía dos veces');
+  } finally { view.close(); }
+  assert.equal(cambios.length, 1, 'salir después de confirmar no repite el borrado');
+});
+
+test('si el borrado falla o el material está vinculado, vuelve a la lista y el aviso explica por qué', async () => {
+  for (const [material_, falla, patron] of [
+    [material({ id: 'v', title: 'Vinculado', linked: true, activityIds: ['a'] }), Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' }), /vinculado a una actividad/],
+    [material({ id: 'v', title: 'Vinculado', linked: false }), Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' }), /El aula cambió o el material ya no se puede retirar/],
+    [material({ id: 'v', title: 'Vinculado', linked: false }), new Error('El servicio no está disponible.'), /El servicio no está disponible\./],
+  ]) {
+    const avisos = [];
+    const view = hookView(bibliotecaConAvisos(avisos), { api: api([material_], { change: async () => { throw falla; } }), room: aula(), reload: async () => {} });
+    try {
+      await view.flush();
+      await retirar(view, 'Vinculado');
+      assert.deepEqual(filas(view.tree), []);
+      avisos[0].alCerrar(); await view.flush(); await view.flush();
+      assert.deepEqual(filas(view.tree), ['v'], 'vuelve a la lista');
+      assert.equal(avisos[1].tipo, 'error');
+      assert.match(avisos[1].titulo, /No pudimos retirar «Vinculado»/);
+      assert.match(avisos[1].texto, patron);
+    } finally { view.close(); }
+  }
+});
+
+test('dos retiros seguidos salen de a uno y el segundo lleva la revisión nueva del aula; salir de la biblioteca confirma lo pendiente', async () => {
+  const avisos = [], cambios = [], props = { room: aula(), reload: async () => { props.room = aula({ revision: '5' }); } };
+  Object.assign(props, { api: api([material({ id: 'm', title: 'Guía' }), material({ id: 'n', title: 'Mapa' }), material({ id: 'o', title: 'Otra' })],
+    { change: async (...args) => { cambios.push(args); } }) });
+  const view = hookView(bibliotecaConAvisos(avisos), props);
+  const buscar = () => descendants(view.tree, n => n.type === 'input' && n.props.type === 'search')[0];
+  try {
+    await view.flush();
+    await retirar(view, 'Guía'); await retirar(view, 'Mapa');
+    avisos[0].alCerrar(); await view.flush(); await view.flush();
+    buscar().props.onChange({ target: { value: ' ' } }); await view.flush(); buscar().props.onChange({ target: { value: '' } }); await view.flush();
+    avisos[1].alCerrar(); await view.flush(); await view.flush();
+    assert.deepEqual(cambios.map(([, revision, operacion]) => [revision, operacion.id]), [['4', 'm'], ['5', 'n']]);
+    await retirar(view, 'Otra');
+  } finally { view.close(); }
+  // El envío espera la revisión nueva del aula (hasta 1,5 s) antes de salir.
+  for (let intento = 0; intento < 60 && cambios.length < 3; intento++) await new Promise(resolve => setTimeout(resolve, 50));
+  assert.deepEqual(cambios.map(([, , operacion]) => operacion.id), ['m', 'n', 'o'], 'lo que quedaba en el aviso se confirma al salir');
+});
+
+test('sin proveedor de avisos se conserva la confirmación: no se envía hasta confirmar y un fallo se explica en la ventana', async () => {
+  const cambios = [];
+  const view = hookView(bibliotecaConAvisos(null), { api: api([material({ id: 'm', title: 'Guía', linked: false })], { change: async (...args) => { cambios.push(args); throw Object.assign(new Error('CONFLICT'), { code: 'CONFLICT' }); } }),
+    room: aula(), reload: async () => {} });
+  try {
+    await view.flush();
+    await retirar(view, 'Guía');
+    const ventana = deTipo(view.tree, 'Dialogo');
+    assert.equal(ventana.props.titulo, 'Eliminar material');
+    assert.deepEqual(filas(view.tree), ['m'], 'sigue en la lista hasta confirmar');
+    assert.deepEqual(cambios, []);
+    await boton(ventana.props.pie, /^Confirmar eliminación del material$/).props.onClick(); await view.flush(); await view.flush();
+    assert.equal(cambios.length, 1);
+    assert.match(text(view.tree), /El aula cambió o el material ya no se puede retirar/);
+    assert.ok(deTipo(view.tree, 'Dialogo'), 'la ventana sigue abierta con el motivo');
+  } finally { view.close(); }
 });
