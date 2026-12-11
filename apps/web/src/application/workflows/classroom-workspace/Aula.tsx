@@ -36,7 +36,7 @@ export function Aula({
   api, supportClient, id,
   onExit, onMembershipEnded,
   initialCode,
-  initialSection, onSectionChange,
+  initialSection, historySection, onSectionChange,
   requestedStudent, onStudentChange, requestedActivity, onActivityChange,
   wallTarget, homeTarget,
   onWallChanged,
@@ -48,6 +48,7 @@ export function Aula({
   onMembershipEnded: (confirmed: boolean) => void;
   initialCode: string | null;
   initialSection?: string; onSectionChange?: (tab: string, reemplazar: boolean) => void; // ver usePestanaEnDireccion
+  historySection?: { tab?: string; visit: number };
   /** La ficha (5f.3) y la actividad (7b) abiertas en la dirección del aula, y cómo cambiarlas. */
   requestedStudent?: string; onStudentChange?: (studentId: string | null) => void;
   requestedActivity?: string; onActivityChange?: (activityId: string | null) => void;
@@ -95,7 +96,7 @@ export function Aula({
     if (room?.accessCode !== undefined) setCode(room.accessCode);
   }, [room?.accessCode]);
   const teacher = room?.role === 'teacher';
-  usePestanaEnDireccion(tab, setTab, !!room && !teacher, initialSection, onSectionChange);
+  usePestanaEnDireccion(tab, setTab, !!room && !teacher, initialSection, onSectionChange, historySection);
   const memberResource = useClassroomResource<Member[]>(api, `/${id}/members`, tab === 'members' && !!room);
   const historyResource = useClassroomResource<Member[]>(api, `/${id}/history`, tab === 'history' && !!teacher);
   const invitationResource = useClassroomResource<Invitation[]>(
