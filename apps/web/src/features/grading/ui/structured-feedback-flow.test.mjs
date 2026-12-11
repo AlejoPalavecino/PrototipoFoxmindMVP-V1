@@ -48,14 +48,14 @@ test('structured teacher feedback saves privately, previews the saved version an
       .props.onChange({ target: { value } });
     change('x'.repeat(5000));
     await editor.flush();
-    assert.equal(findButton(editor, 'Guardar corrección privada').props.disabled, true);
+    assert.equal(findButton(editor, 'Guardar borrador').props.disabled, true);
     change('Agregá un ejemplo');
     await editor.flush();
-    assert.equal(findButton(editor, 'Publicar calificación').props.disabled, true);
-    findButton(editor, 'Guardar corrección privada').props.onClick();
+    assert.equal(findButton(editor, 'Publicar devolución').props.disabled, true);
+    findButton(editor, 'Guardar borrador').props.onClick();
     await editor.flush();
     assert.equal(parseFeedback(data.grade.overallFeedback).nextStep, 'Agregá un ejemplo');
-    findButton(editor, 'Publicar calificación').props.onClick();
+    findButton(editor, 'Publicar devolución').props.onClick();
     await editor.flush();
     const preview = descendants(editor.tree, node => node.type?.name === 'FeedbackSections')[0];
     assert.equal(preview.props.value, data.grade.overallFeedback);

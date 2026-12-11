@@ -22,11 +22,11 @@ test('actual all-type history keeps private saving separate from explicit saved-
   const history = flat(await readFile(new URL('../apps/web/src/application/workflows/activity-session/AttemptHistory.tsx', import.meta.url), 'utf8'));
   const editor = await readFile(new URL('../apps/web/src/features/grading/editing/GradingEditor.tsx', import.meta.url), 'utf8');
   assert.match(history, /teacher && attempt.status === 'SUBMITTED'.*Corregir intento/);
-  assert.match(history, /<GradingEditor/); assert.match(editor, /Guardar corrección privada/);
+  assert.match(history, /<GradingEditor/); assert.match(editor, /Guardar borrador/);
   assert.match(editor, /overallGrade: data.activity.type === 'ASSIGNMENT'/); assert.match(await readFile(new URL('../apps/web/src/features/grading/editing/use-grading-draft.ts', import.meta.url), 'utf8'), /manualPoints/);
   assert.match(editor, /No se ha publicado/); assert.ok(!editor.includes('Aprobado'));
   assert.match(editor, /operations.save\(/);
-  const saving = editor.slice(editor.indexOf('operations.save('), editor.indexOf('Guardar corrección privada'));
+  const saving = editor.slice(editor.indexOf('operations.save('), editor.indexOf('Guardar borrador'));
   assert.ok(!saving.includes('/publish-grade')); assert.ok(!saving.includes('confirm: true'));
   assert.match(editor, /canPublish = .*data.grade.id.*!data.grade.pending.*!dirty.*!busy/);
   assert.match(editor, /setConfirming\(true\)/); assert.match(editor, /Cancelar publicación/);

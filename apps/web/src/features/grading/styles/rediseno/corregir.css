@@ -14,9 +14,9 @@
 
 /* Dos columnas: el trabajo entregado y, al costado, la rúbrica, la nota y la devolución. */
 .fmr .fmr-cor-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 16px; align-items: start; }
-.fmr .fmr-cor-trabajo, .fmr .fmr-cor-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fmr .fmr-cor-izquierda, .fmr .fmr-cor-trabajo, .fmr .fmr-cor-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .fmr .fmr-cor-lado { padding: 18px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
-.fmr :is(.fmr-cor-trabajo, .fmr-cor-lado) h5 { display: flex; gap: 8px; align-items: center; font-size: var(--fmr-t-md); }
+.fmr :is(.fmr-cor-trabajo, .fmr-cor-devolucion, .fmr-cor-lado) h5 { display: flex; gap: 8px; align-items: center; font-size: var(--fmr-t-md); }
 .fmr .fmr-cor-trabajo > .fmr-btn { align-self: flex-start; }
 .fmr .fmr-cor-entregado ul, .fmr .fmr-cor-pregunta ul { margin: 0; padding-left: 20px; }
 .fmr .fmr-cor-respuesta { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
@@ -29,13 +29,9 @@
 .fmr .fmr-corregir :is(input, select, textarea):focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-corregir [aria-invalid='true'] { border-color: var(--fmr-error); }
 
-/* Pestañas «Rúbrica y nota» y «Devolución». */
-.fmr .fmr-cor-pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
-.fmr .fmr-cor-pestanas button { min-height: 38px; border: 0; border-radius: var(--fmr-r-sm); background: transparent; color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
-.fmr .fmr-cor-pestanas button[aria-pressed='true'] { background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e1); }
+/* La devolución se escribe debajo del trabajo entregado; la rúbrica y la nota quedan en el lateral. */
 .fmr .fmr-cor-panel, .fmr .fmr-cor-devolucion { display: flex; flex-direction: column; gap: 12px; }
 .fmr .fmr-cor-devolucion label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
-.fmr :is(.fmr-cor-panel, .fmr-cor-devolucion)[hidden] { display: none; }
 
 /* Rúbrica por niveles: cada criterio se califica Logrado, En proceso o Inicial (10, 6,5 y 3). */
 .fmr .fmr-cor-rubrica { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }

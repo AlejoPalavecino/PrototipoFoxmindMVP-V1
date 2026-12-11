@@ -59,7 +59,7 @@ test('una actividad sin nota se corrige sólo con la devolución y se publica co
     assert.equal(boton(view, 'Publicar devolución').props.disabled, true); // sin devolución no hay nada que publicar
     porEtiqueta(view, 'Devolución general').props.onChange({ target: { value: 'Muy buen planteo.' } });
     await view.flush();
-    await boton(view, 'Guardar corrección privada').props.onClick(); await view.flush();
+    await boton(view, 'Guardar borrador').props.onClick(); await view.flush();
     const guardado = llamadas.find(llamada => llamada.metodo === 'POST').cuerpo;
     assert.equal(guardado.overallGrade, null);
     assert.equal('rubricMarks' in guardado, false);
@@ -104,7 +104,7 @@ test('el pie de la corrección queda al final de la página, sin flotar', async 
   const view = hookView(GradingEditor, gradingFixtureProps('GradingEditor', { api, roomId: 'room', attemptId: 'attempt', onClose() {}, onChanged: async () => {} }));
   try {
     await view.flush();
-    const pie = descendants(view.tree, node => node.type === 'footer' && descendants(node, hijo => hijo.type === 'button' && text(hijo) === 'Guardar corrección privada').length)[0];
+    const pie = descendants(view.tree, node => node.type === 'footer' && descendants(node, hijo => hijo.type === 'button' && text(hijo) === 'Guardar borrador').length)[0];
     assert.ok(pie, 'el pie lleva guardar y publicar');
     const clases = String(pie.props.className).split(/\s+/u).filter(Boolean);
     const flotan = [];
@@ -115,5 +115,32 @@ test('el pie de la corrección queda al final de la página, sin flotar', async 
       }
     }
     assert.deepEqual(flotan, [], 'ninguna regla hace flotar el pie de la corrección');
+  } finally { view.close(); }
+});
+
+// TASK-006: corregir como en la maqueta. Los botones se llaman «Guardar borrador» y «Publicar devolución», y la devolución
+// se escribe debajo del trabajo entregado, sin pestañas; la rúbrica y la nota quedan en el lateral.
+test('la devolución va debajo del trabajo entregado, sin pestañas, y los botones se llaman Guardar borrador y Publicar devolución', async () => {
+  const { GradingEditor } = loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
+  const api = { call: async () => structuredClone(gradingView) };
+  const view = hookView(GradingEditor, gradingFixtureProps('GradingEditor', { api, roomId: 'room', attemptId: 'attempt', onClose() {}, onChanged: async () => {} }));
+  try {
+    await view.flush();
+    assert.ok(boton(view, 'Guardar borrador'), 'guardar se llama «Guardar borrador»');
+    assert.ok(boton(view, 'Publicar devolución'), 'publicar se llama «Publicar devolución» también con nota');
+    assert.equal(boton(view, 'Guardar corrección privada'), undefined);
+    assert.equal(boton(view, 'Publicar calificación'), undefined);
+    assert.equal(porEtiqueta(view, 'Secciones de evaluación'), undefined, 'sin pestañas');
+    const trabajo = descendants(view.tree, node => node.props?.['aria-label'] === 'Trabajo entregado')[0];
+    const lateral = descendants(view.tree, node => String(node.props?.className).includes('fmr-cor-lado'))[0];
+    const devolucion = nodo => descendants(nodo, hijo => hijo.props?.['aria-label'] === 'Devolución general opcional').length;
+    assert.equal(devolucion(lateral), 0, 'la devolución ya no está en el lateral');
+    const columna = descendants(view.tree, node => node.props?.className === 'fmr-cor-izquierda')[0];
+    assert.ok(columna && trabajo && descendants(columna, nodo => nodo.props?.['aria-label'] === 'Trabajo entregado').length, 'el trabajo está en la columna izquierda');
+    assert.equal(devolucion(columna), 1, 'la devolución está en la columna del trabajo, debajo de la entrega');
+    assert.equal(descendants(view.tree, node => String(node.props?.className).includes('fmr-cor-devolucion') && node.props.hidden).length, 0);
+    // El pie sigue siendo lo último de la página.
+    const hijos = descendants(view.tree, node => node.type === 'footer').map(pie => pie.props.className);
+    assert.deepEqual(hijos, ['fmr-cor-pie']);
   } finally { view.close(); }
 });

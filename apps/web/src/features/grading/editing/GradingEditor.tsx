@@ -23,7 +23,6 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [panel, setPanel] = useState<'rubric' | 'feedback'>('rubric');
   const [guideOpen, setGuideOpen] = useState(false);
   const { data, clear, overall, setOverall, feedback, setFeedback, marks, setMarks, override, setOverride,
     points, setPoints, comments, setComments, dirty, confirming, setConfirming, leave, setLeave, restore,
@@ -38,7 +37,6 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
   // Sin nota (AT-12): la corrección es sólo la devolución; nunca se carga rúbrica ni nota.
   const sinNota = data?.activity.gradingMode === 'UNGRADED';
   const hasRubric = !sinNota && criteria.length > 0;
-  const seccion = sinNota ? 'feedback' : panel;
   const supportsFinal = !!data && !sinNota && (hasRubric || 'finalGradeOverride' in data.grade || 'calculatedGrade' in data.grade);
   const suggested = liveRubricSuggestion(criteria, marks);
   const calculated = data?.grade.calculatedGrade !== undefined ? data.grade.calculatedGrade : data?.grade.finalGrade;
@@ -85,6 +83,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
       {data.archived ? aviso('Aula archivada · la corrección es de solo consulta.', 'aviso') : null}
       {sinNota ? aviso('Esta actividad es sin nota: la entrega recibe sólo una devolución escrita.') : null}
       <div className="fmr-cor-columnas">
+        <div className="fmr-cor-izquierda">
         <section className="fmr-act-tarjeta fmr-cor-trabajo" aria-label="Trabajo entregado">
           <h5><FoxmindIcon name="file"/>Trabajo entregado</h5>
           {data.activity.objective || data.activity.instructions ? <button type="button" className={plano}
@@ -121,18 +120,28 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
                   onChange={e => { setComments(previous => ({ ...previous, [activeQuestion.id]: e.target.value })); change(); }} /></label>}
           </article> : null}
         </section>
+        <section className="fmr-act-tarjeta fmr-cor-devolucion" aria-label="Devolución para el estudiante">
+          <h5>Devolución para el estudiante</h5>
+          {data.grade.isPublished ? <FeedbackSections value={data.grade.overallFeedback} /> : <>
+            {feedbackSections.map(([key, label]) => <label key={key}>
+              {key === 'general' ? general : label}
+              <textarea aria-label={key === 'general' ? general : label} rows={2} value={feedback[key]} disabled={!writable} aria-describedby="grading-feedback-limit"
+                aria-invalid={feedbackLength > 5000 || undefined}
+                onChange={e => { setFeedback(previous => ({ ...previous, [key]: e.target.value })); change(); }} />
+            </label>)}
+            <small id="grading-feedback-limit">Devolución general y secciones · {feedbackLength} / 5000 caracteres</small>
+            {feedbackLength > 5000 ? aviso('Acortá la devolución antes de guardar. Se cuentan los títulos de las secciones.', 'error') : null}
+          </>}
+        </section>
+        </div>
 
-        <aside className="fmr-cor-lado" aria-label="Corrección y devolución">
+        {sinNota && !data.grade.isPublished ? null : <aside className="fmr-cor-lado" aria-label="Corrección y devolución">
           <h5><FoxmindIcon name="edit"/>Evaluación</h5>
-          {sinNota ? null : <div className="fmr-cor-pestanas" role="group" aria-label="Secciones de evaluación">
-            <button type="button" aria-pressed={seccion === 'rubric'} onClick={() => setPanel('rubric')}>Rúbrica y nota</button>
-            <button type="button" aria-pressed={seccion === 'feedback'} onClick={() => setPanel('feedback')}>Devolución</button>
-          </div>}
           {aiAvailable && data.canSave && !sinNota && !data.grade.isPublished ? <CorregirConFoxy operations={aiReview} revision={data.revision}
             criteria={criteria} studentName={data.attempt.firstName} dirty={dirty} disabled={busy}
             onBusyChange={setAiBusy} onApplied={async () => { await load(); setSaved(true); await onChanged(); }} /> : null}
 
-          <div className="fmr-cor-panel" hidden={seccion !== 'rubric'}>
+          <div className="fmr-cor-panel">
           {data.grade.isPublished ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>
             : hasRubric ? <BrujulaRubricScoring criteria={criteria} marks={marks} disabled={!writable}
               onChange={(index, score) => { setMarks(previous => ({ ...previous, [index]: score })); change(); }}/> : null}
@@ -165,22 +174,9 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
               <small>{data.grade.finalGrade === null ? 'Calificación pendiente de corrección manual' : `Nota guardada: ${data.grade.finalGrade.replace('.', ',')}`}</small>
             </section>}
           </div>
-          <section className="fmr-cor-devolucion" hidden={seccion !== 'feedback'} aria-label="Devolución para el estudiante">
-            <h5>Devolución para el estudiante</h5>
-            {data.grade.isPublished ? <FeedbackSections value={data.grade.overallFeedback} /> : <>
-              {feedbackSections.map(([key, label]) => <label key={key}>
-                {key === 'general' ? general : label}
-                <textarea aria-label={key === 'general' ? general : label} rows={2} value={feedback[key]} disabled={!writable} aria-describedby="grading-feedback-limit"
-                  aria-invalid={feedbackLength > 5000 || undefined}
-                  onChange={e => { setFeedback(previous => ({ ...previous, [key]: e.target.value })); change(); }} />
-              </label>)}
-              <small id="grading-feedback-limit">Devolución general y secciones · {feedbackLength} / 5000 caracteres</small>
-              {feedbackLength > 5000 ? aviso('Acortá la devolución antes de guardar. Se cuentan los títulos de las secciones.', 'error') : null}
-            </>}
-          </section>
           {data.grade.isPublished ? <PublishedGradeCorrection operations={corrections} roomId={roomId} attemptId={attemptId}
             onChanged={async () => { await load(); await onChanged(); }} /> : null}
-        </aside>
+        </aside>}
       </div>
       <footer className="fmr-cor-pie">
         <p role="status">{data.grade.isPublished ? 'Calificación publicada · solo consulta.' : saved ? 'Corrección privada guardada. No se ha publicado.'
@@ -191,8 +187,8 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
               overallFeedback: storedFeedback, ...(hasRubric ? { rubricMarks: rubricInputs(criteria, marks) } : {}),
               ...(supportsFinal ? { finalGradeOverride: override || null } : {}), questions: data.activity.questions.map(q => ({ questionId: q.id, points: q.manual ? points[q.id] || null : null, feedback: comments[q.id] || null })) });
             restore(next); setSaved(true); await onChanged();
-          })}>{busy ? 'Guardando…' : 'Guardar corrección privada'}</button> : null}
-          {data.canSave ? <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!canPublish} onClick={() => setConfirming(true)}>{sinNota ? 'Publicar devolución' : 'Publicar calificación'}</button> : null}
+          })}>{busy ? 'Guardando…' : 'Guardar borrador'}</button> : null}
+          {data.canSave ? <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!canPublish} onClick={() => setConfirming(true)}>Publicar devolución</button> : null}
         </div>
       </footer>
       {guideOpen ? <Dialogo titulo="Consigna y objetivo de la actividad" onClose={() => setGuideOpen(false)}>

@@ -86,13 +86,12 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         await openClassroom(teacher, runtime.origin, name); await selectClassroomSection(teacher, 'activities', 'Actividades');
         const grading = await openTeacherGrading(teacher, title);
         await grading.getByLabel('Puntos de la pregunta 1', { exact: true }).fill('6');
-        await grading.getByRole('button', { name: 'Devolución', exact: true }).click();
         await grading.getByLabel('Devolución general opcional', { exact: true }).fill('Preserved E overall feedback');
         const saveResponse = teacher.waitForResponse(response => response.url().endsWith('/grading') && response.request().method() === 'POST');
-        await grading.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click();
+        await grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
         assert.equal((await saveResponse).status(), 200);
         await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
-        await grading.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const publishResponse = teacher.waitForResponse(response => response.url().endsWith('/publish-grade') && response.request().method() === 'POST');
         const initialAuditResponse = teacher.waitForResponse(response => response.url().endsWith('/grade-corrections') && response.request().method() === 'GET');
         await grading.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
