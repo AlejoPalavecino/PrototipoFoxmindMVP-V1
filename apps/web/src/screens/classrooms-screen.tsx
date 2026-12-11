@@ -46,12 +46,24 @@ export function ClassroomsScreen() {
   const sinComprobar = ruta?.actividad && adentro.current.has(ruta.actividad) ? `/mis-aulas?${new URLSearchParams({ aula: ruta.id })}` : vieja;
   const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : sinComprobar, user?.id);
   // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
+  // Atrás y Adelante: Next dibuja cada navegación como una transición de React, y si el historial se mueve
+  // mientras otra está pendiente, cancela las dos. El aula puede no llegar a ver la pestaña intermedia y recibir otra vez
+  // la de antes, sin enterarse de la vuelta. El `popstate` del navegador sí llega siempre: con él, el aula toma la
+  // pestaña de la dirección real.
+  const [vuelta, setVuelta] = useState<{ tab?: string; visit: number }>({ visit: 0 });
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const volver = () => setVuelta(anterior => ({ tab: rutaAula(window.location.pathname + window.location.search)?.tab, visit: anterior.visit + 1 }));
+    window.addEventListener('popstate', volver);
+    return () => window.removeEventListener('popstate', volver);
+  }, []);
   const cambiarPestana = (tab: string, reemplazar: boolean) => {
     if (!ruta) return;
     // La actividad abierta (AT-1) se conserva mientras se siga en Actividades.
     const misma = tab === ruta.tab;
     const href = aulaHref(ruta.id, tab, misma ? ruta.consulta : '', misma ? ruta.actividad : undefined);
-    if (href === router.asPath) return;
+    // La dirección real, no `router.asPath`, que puede quedar atrás mientras Next termina una navegación.
+    if (href === window.location.pathname + window.location.search) return;
     const opciones = { shallow: true, scroll: false };
     void (reemplazar ? router.replace(href, undefined, opciones) : router.push(href, undefined, opciones));
   };
@@ -116,7 +128,7 @@ export function ClassroomsScreen() {
       <ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
         requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
-        requestedSection={ruta?.tab} onSectionChange={cambiarPestana}
+        requestedSection={ruta?.tab} historySection={vuelta} onSectionChange={cambiarPestana}
         requestedStudent={ruta?.estudiante} onStudentChange={ruta ? cambiarFicha : undefined}
         requestedActivity={ruta?.actividad} onActivityChange={ruta ? cambiarActividad : undefined}
         rediseno={{ user, onCerrarSesion: () => void logout(), cerrando: busy }}
