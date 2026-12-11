@@ -100,8 +100,8 @@ test('Inicio se arma con el menú nuevo y el rediseño de cada rol', async () =>
         assert.deepEqual(docente.props.estudiantes, { [ROOM]: 24 }, '«Tus aulas» muestra los estudiantes que ya trae la lista de aulas');
         assert.equal(docente.props.semaforo.type.name, 'SemaforoDocente');
         const ficha = docente.props.semaforo.props.renderFicha({ classroomId: ROOM, studentId: 's', firstName: 'Tomás', lastName: 'Ejemplo' }, () => {}, () => {});
-        assert.equal(descendants(ficha, node => node.type?.name === 'TeacherSupportDialog').length, 1, 'la ficha es la vigente, con su tema');
-        assert.match(ficha.props.className, /fm3d-theme/);
+        assert.equal(ficha.type?.name, 'TeacherSupportDialog', 'la ficha es la vigente y se entrega sin envoltorio del tema anterior');
+        assert.equal(ficha.props.className, undefined);
       } else {
         const alumno = componente(view, 'InicioEstudiante');
         assert.equal(componente(view, 'Home'), undefined, 'el estudiante ya no ve el Inicio anterior');
@@ -170,4 +170,21 @@ test('la lista de aulas del docente se pide una vez, sólo con GET, y se cancela
   view.close();
   assert.deepEqual(calls.map(([path, method]) => [path, method]), [['', undefined]]);
   assert.equal(calls[0][2]?.aborted, true, 'salir de Inicio cancela la lectura');
+});
+
+// ---- Terminación: Inicio sin el tema anterior ----
+test('Inicio no usa el tema anterior: ni envoltorio, ni aviso, ni diálogos viejos', () => {
+  const leer = ruta => fs.readFileSync(ruta, 'utf8');
+  const pantalla = leer('apps/web/src/screens/home-screen.tsx');
+  assert.doesNotMatch(pantalla, /fm3d-theme|foxmind-product|temaAnterior|p5-app|classrooms-surface|<Notice\b|shared-ui\/feedback/u);
+  assert.match(pantalla, /EstadoError/u, 'sin sesión, el fallo ocupa el lugar del contenido');
+  assert.match(pantalla, /useAvisosSiHay/u, 'con sesión, el fallo emerge como aviso');
+  const docente = leer('apps/web/src/features/home/inicio/InicioDocente.tsx');
+  assert.doesNotMatch(docente, /dialogo\b/u, 'el selector ya no necesita que la pantalla lo envuelva');
+  const selector = leer('apps/web/src/features/home/dashboard/HomeRoomPicker.tsx');
+  assert.match(selector, /<Dialogo\b/u);
+  assert.doesNotMatch(selector, /shared-ui\/feedback|fm-home-room|<Dialog\b/u);
+  const ficha = leer('apps/web/src/features/teacher-support/TeacherSupportDialog.tsx');
+  assert.match(ficha, /<Dialogo\b/u);
+  assert.doesNotMatch(ficha, /<Dialog\b/u);
 });

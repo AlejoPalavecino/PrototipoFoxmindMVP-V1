@@ -160,3 +160,13 @@
   /* El botón de cada pendiente baja a su renglón alineado con el texto, no con la fecha. */
   .fmr .fmr-inicio-pend .fmr-btn { margin-left: 74px; }
 }
+
+/* Selector de aula al crear una actividad (Dialogo del rediseño): las aulas son tarjetas de opción con su portada. */
+.fmr .fmr-inicio-selector { display: grid; gap: 14px; justify-items: start; }
+.fmr .fmr-inicio-selector > p { margin: 0; color: var(--fmr-txt-2); }
+.fmr .fmr-inicio-selector > .fmr-tarjetas { width: 100%; }
+.fmr .fmr-inicio-selector .fmr-inicio-portada { width: 40px; height: 40px; border-radius: 10px; }
+
+/* Ficha del estudiante en Inicio: va en el Dialogo del rediseño; su interior conserva las piezas de la ficha y toma los títulos de marca. */
+.fmr .fmr-ficha :is(h3, h4) { font-family: var(--fmr-f-titulo); }
+.fmr .fmr-ficha { min-width: 0; }

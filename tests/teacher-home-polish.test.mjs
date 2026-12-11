@@ -7,7 +7,13 @@ const page = items => ({status:'ready',items,totalItems:items.length,nextCursor:
 const room = id => ({id,title:id,classroom:{id,name:id,division:'A',role:'teacher',archived:false,coverKey:'books'},target:{kind:'classroom',classroomId:id,section:'plan'}});
 const data = {subjectId:'owner',timeZone:'UTC',generatedAt:'2026-11-11T12:00:00Z',modules:{classrooms:page([room('first'),room('second')]),review:page([]),queries:page([])}};
 const text = node => typeof node==='string'?node:Array.isArray(node)?node.map(text).join(' '):text(node?.props?.children??'');
-const button = (view,label) => descendants(view.tree,node=>node.type==='button'&&text(node).trim()===label)[0];
+// El selector es del rediseño: sus botones son `Boton` y los de la base van en el `pie` del `Dialogo`.
+const esBoton = label => node => (node.type==='button'||node.type?.name==='Boton')&&text(node).trim()===label;
+const button = (view,label) => {
+  const pie = descendants(view.tree,node=>node.type?.name==='Dialogo')[0]?.props.pie;
+  return descendants(view.tree,esBoton(label))[0]??(pie&&descendants(pie,esBoton(label))[0]);
+};
+const tarjetas = view => descendants(view.tree,node=>node.type?.name==='TarjetasOpcion')[0];
 
 test('Room picker loads more authorized classrooms, retries, and requires a selection',async()=>{
   const {HomeRoomPicker}=loadTsModule('apps/web/src/features/home/dashboard/HomeRoomPicker.tsx');
@@ -19,9 +25,8 @@ test('Room picker loads more authorized classrooms, retries, and requires a sele
     button(view,'Cargar más aulas').props.onClick();await view.flush();
     assert.match(text(view.tree),/No pudimos/);fail=false;
     button(view,'Reintentar').props.onClick();await view.flush();
-    const options=descendants(view.tree,node=>node.type==='input'&&node.props.type==='radio');
-    assert.equal(options.length,3);
-    options[2].props.onChange();await view.flush();
+    assert.equal(tarjetas(view).props.options.length,3);
+    tarjetas(view).props.onChange('third');await view.flush();
     button(view,'Continuar').props.onClick();assert.equal(calls[0].id,'third');
   }finally{view.close();}
 });
@@ -50,7 +55,7 @@ test('A single eligible classroom discovered after pagination is preselected',as
     client:{page:async()=>({subjectId:'owner',module:'classrooms',page:page([room('only')])})}});
   try{
     await view.flush();button(view,'Cargar más aulas').props.onClick();await view.flush();
-    assert.equal(descendants(view.tree,n=>n.type==='input')[0].props.checked,true);
+    assert.equal(tarjetas(view).props.value,'only');
     assert.equal(button(view,'Continuar').props.disabled,false);
   }finally{view.close();}
 });
@@ -62,7 +67,7 @@ test('A classroom page belonging to another account is rejected',async()=>{
     client:{page:async()=>({subjectId:'someone-else',module:'classrooms',page:page([room('private')])})}});
   try{
     await view.flush();button(view,'Cargar más aulas').props.onClick();await view.flush();
-    assert.equal(revoked,1);assert.equal(descendants(view.tree,n=>n.type==='input').length,0);
+    assert.equal(revoked,1);assert.equal(tarjetas(view),undefined);
   }finally{view.close();}
 });
 
