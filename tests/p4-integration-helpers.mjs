@@ -10,7 +10,15 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   const responses = []; const record = response => {
     if (response.status() >= 400 || response.url().includes('/auth/')) responses.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname}`);
   };
-  page.on?.('response', record);
+  // Si el formulario no aparece, distinguir «la página no arrancó» de «la sesión quedó colgada»: peticiones fallidas,
+  // errores de consola o de página y pedidos sin respuesta.
+  const events = [], pending = new Set();
+  const started = request => pending.add(request), ended = request => pending.delete(request);
+  const failed = request => { pending.delete(request); events.push(`requestfailed ${new URL(request.url()).pathname} ${request.failure()?.errorText ?? ''}`); };
+  const consoled = message => { if (message.type() === 'error') events.push(`console ${message.text().slice(0, 160)}`); };
+  const crashed = error => events.push(`pageerror ${String(error?.message ?? error).slice(0, 160)}`);
+  const listeners = [['response', record], ['request', started], ['requestfinished', ended], ['requestfailed', failed], ['console', consoled], ['pageerror', crashed]];
+  for (const [name, listener] of listeners) page.on?.(name, listener);
   await page.goto(`${origin}/register`);
   try {
     // Registration is one screen: role, names, email and password, then the sent notice.
@@ -20,8 +28,11 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
     }
   } catch (error) {
     const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600);
-    throw new Error(`${error.message}\nRegistration page ${page.url()}: ${text}\nResponses: ${responses.slice(-12).join('; ') || 'none'}`, { cause: error });
-  } finally { page.off?.('response', record); }
+    const hydrated = await page.evaluate(() => Boolean(window.next?.router)).catch(() => 'unknown');
+    const open = [...pending].map(request => new URL(request.url()).pathname).slice(-12).join('; ') || 'none';
+    throw new Error(`${error.message}\nRegistration page ${page.url()}: ${text}\nResponses: ${responses.slice(-12).join('; ') || 'none'}`
+      + `\nHydrated: ${hydrated}\nPending: ${open}\nEvents: ${events.slice(-12).join('; ') || 'none'}`, { cause: error });
+  } finally { for (const [name, listener] of listeners) page.off?.(name, listener); }
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await page.getByText('recibir un correo de verificación', { exact: false }).waitFor();
   await page.goto(`${origin}/sign-in`);
