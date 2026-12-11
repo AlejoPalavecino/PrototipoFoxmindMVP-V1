@@ -8,8 +8,12 @@ async function redesignNavigation(page) {
   if (!await dialog.isVisible()) {
     const open = page.locator('header.fmr-tapa').getByRole('button', { name: 'Abrir menú', exact: true });
     if (!await open.isVisible()) return null;
-    await open.press('Enter');
-    await dialog.waitFor();
+    // Si el armazón se vuelve a montar justo al tocar (al volver de una actividad), el menú abierto se pierde:
+    // se vuelve a tocar, hasta tres veces, antes de dar el menú por roto.
+    for (let intento = 1; ; intento += 1) {
+      await open.press('Enter');
+      try { await dialog.waitFor({ timeout: intento < 3 ? 4000 : 12000 }); break; } catch (error) { if (intento >= 3) throw error; }
+    }
     // El diálogo entra deslizándose; se mide recién cuando termina la animación.
     await dialog.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
   }

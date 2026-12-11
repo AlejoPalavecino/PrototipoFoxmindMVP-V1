@@ -20,6 +20,10 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   const listeners = [['response', record], ['request', started], ['requestfinished', ended], ['requestfailed', failed], ['console', consoled], ['pageerror', crashed]];
   for (const [name, listener] of listeners) page.on?.(name, listener);
   await page.goto(`${origin}/register`);
+  // En el runner del CI, Docker crea y reinicia redes durante las pruebas y Chromium aborta las cargas en curso con
+  // net::ERR_NETWORK_CHANGED: sin su JavaScript, la página queda en «Cargando tu cuenta…». Se recarga una sola vez,
+  // sólo ante ese corte de red; cualquier otra falla sigue saliendo con su diagnóstico.
+  if (events.some(event => event.includes('ERR_NETWORK_CHANGED'))) { events.length = 0; await page.reload(); }
   try {
     // Registration is one screen: role, names, email and password, then the sent notice.
     if (role) await page.getByRole('radio', { name: role === 'teacher' ? 'Docente' : 'Estudiante', exact: true }).check();
