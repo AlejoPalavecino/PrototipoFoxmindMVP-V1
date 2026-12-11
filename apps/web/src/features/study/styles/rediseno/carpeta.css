@@ -815,25 +815,37 @@
 .fmr .fmr-estudio-form fieldset:not(.fmr-estudio-opciones) { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
 
 /* Esquemas interactivos y su lector: los controles y marcos toman las formas del rediseño (pastilla con aro, tarjeta crema) en lugar de los azules grisáceos del tema anterior. */
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_atlas_"], [class*="typed-diagram_atlas_"]), .fmr .fmr-estudio-isla :is([class*="interactive-diagram_board_"], [class*="typed-diagram_board_"]) { border: 0; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_cover_"], [class*="typed-diagram_cover_"]) { border-color: transparent; border-radius: var(--fmr-r-lg); background: var(--fmr-naranja-suave); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_coverIcon_"], [class*="typed-diagram_coverIcon_"]) { border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-brasa); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_cover_"], [class*="typed-diagram_cover_"]) h3 { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.fmr .fmr-estudio-isla :is(:is([class*="interactive-diagram_secondary_"], [class*="typed-diagram_secondary_"]), :is([class*="interactive-diagram_reveal_"], [class*="typed-diagram_reveal_"]), :is([class*="interactive-diagram_toolbar_"], [class*="typed-diagram_toolbar_"]) > button, :is([class*="interactive-diagram_actions_"], [class*="typed-diagram_actions_"]) button, :is([class*="interactive-diagram_focusFooter_"], [class*="typed-diagram_focusFooter_"]) :is(button, a), :is([class*="interactive-diagram_focusNav_"], [class*="typed-diagram_focusNav_"]) button, :is([class*="interactive-diagram_exitProjection_"], [class*="typed-diagram_exitProjection_"])) {
+.fmr .fmr-estudio-isla [class*="-diagram_atlas_"], .fmr .fmr-estudio-isla [class*="-diagram_board_"] { border: 0; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea); }
+.fmr .fmr-estudio-isla [class*="-diagram_cover_"] { border-color: transparent; border-radius: var(--fmr-r-lg); background: var(--fmr-naranja-suave); }
+.fmr .fmr-estudio-isla [class*="-diagram_coverIcon_"] { border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-brasa); }
+.fmr .fmr-estudio-isla [class*="-diagram_cover_"] h3 { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.fmr .fmr-estudio-isla [class*="-diagram_secondary_"],
+.fmr .fmr-estudio-isla [class*="-diagram_reveal_"],
+.fmr .fmr-estudio-isla [class*="-diagram_toolbar_"] > button,
+.fmr .fmr-estudio-isla [class*="-diagram_actions_"] button,
+.fmr .fmr-estudio-isla [class*="-diagram_focusFooter_"] button,
+.fmr .fmr-estudio-isla [class*="-diagram_focusFooter_"] a,
+.fmr .fmr-estudio-isla [class*="-diagram_focusNav_"] button,
+.fmr .fmr-estudio-isla [class*="-diagram_exitProjection_"] {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-txt);
   box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte), inset 0 -2px 0 rgba(75, 36, 23, .08); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; text-decoration: none; cursor: pointer; }
-.fmr .fmr-estudio-isla :is(:is([class*="interactive-diagram_secondary_"], [class*="typed-diagram_secondary_"]), :is([class*="interactive-diagram_toolbar_"], [class*="typed-diagram_toolbar_"]) > button, :is([class*="interactive-diagram_actions_"], [class*="typed-diagram_actions_"]) button, :is([class*="interactive-diagram_focusFooter_"], [class*="typed-diagram_focusFooter_"]) :is(button, a), :is([class*="interactive-diagram_focusNav_"], [class*="typed-diagram_focusNav_"]) button):hover:not(:disabled) { background: var(--fmr-hundido); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_challenge_"], [class*="typed-diagram_challenge_"]) :is([class*="interactive-diagram_reveal_"], [class*="typed-diagram_reveal_"]), .fmr .fmr-estudio-isla :is([class*="interactive-diagram_focusFooter_"], [class*="typed-diagram_focusFooter_"]) .fmr-btn-primario { background: var(--fmr-brasa); color: #fff; box-shadow: inset 0 -3px 0 var(--fmr-brasa-borde); }
+.fmr .fmr-estudio-isla [class*="-diagram_secondary_"],
+.fmr .fmr-estudio-isla [class*="-diagram_toolbar_"] > button,
+.fmr .fmr-estudio-isla [class*="-diagram_actions_"] button,
+.fmr .fmr-estudio-isla [class*="-diagram_focusFooter_"] button,
+.fmr .fmr-estudio-isla [class*="-diagram_focusFooter_"] a,
+.fmr .fmr-estudio-isla [class*="-diagram_focusNav_"] button):hover:not(:disabled { background: var(--fmr-hundido); }
+.fmr .fmr-estudio-isla [class*="-diagram_challenge_"] [class*="-diagram_reveal_"], .fmr .fmr-estudio-isla [class*="-diagram_focusFooter_"] .fmr-btn-primario { background: var(--fmr-brasa); color: #fff; box-shadow: inset 0 -3px 0 var(--fmr-brasa-borde); }
 .fmr .fmr-estudio-isla svg { flex: none; }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_modes_"], [class*="typed-diagram_modes_"]) { gap: 4px; padding: 4px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_modes_"], [class*="typed-diagram_modes_"]) button { min-height: 36px; padding: 0 16px; box-shadow: none; background: transparent; }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_modes_"], [class*="typed-diagram_modes_"]) button[aria-checked="true"] { background: var(--fmr-sup); color: var(--fmr-brasa); box-shadow: var(--fmr-e1); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_type_"], [class*="typed-diagram_type_"]) { color: var(--fmr-pino); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_challenge_"], [class*="typed-diagram_challenge_"]) { border: 0; border-radius: var(--fmr-r-md); background: var(--fmr-naranja-suave); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_challenge_"], [class*="typed-diagram_challenge_"]) strong { color: var(--fmr-brasa); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_detail_"], [class*="typed-diagram_detail_"]), .fmr .fmr-estudio-isla :is([class*="interactive-diagram_caption_"], [class*="typed-diagram_caption_"]) { background: var(--fmr-hundido); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_caption_"], [class*="typed-diagram_caption_"]) small { color: var(--fmr-pino); }
-.fmr .fmr-estudio-isla :is([class*="interactive-diagram_example_"], [class*="typed-diagram_example_"]) { border-left-color: var(--fmr-sendero); background: var(--fmr-aviso-suave); }
+.fmr .fmr-estudio-isla [class*="-diagram_modes_"] { gap: 4px; padding: 4px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-isla [class*="-diagram_modes_"] button { min-height: 36px; padding: 0 16px; box-shadow: none; background: transparent; }
+.fmr .fmr-estudio-isla [class*="-diagram_modes_"] button[aria-checked="true"] { background: var(--fmr-sup); color: var(--fmr-brasa); box-shadow: var(--fmr-e1); }
+.fmr .fmr-estudio-isla [class*="-diagram_type_"] { color: var(--fmr-pino); }
+.fmr .fmr-estudio-isla [class*="-diagram_challenge_"] { border: 0; border-radius: var(--fmr-r-md); background: var(--fmr-naranja-suave); }
+.fmr .fmr-estudio-isla [class*="-diagram_challenge_"] strong { color: var(--fmr-brasa); }
+.fmr .fmr-estudio-isla [class*="-diagram_detail_"], .fmr .fmr-estudio-isla [class*="-diagram_caption_"] { background: var(--fmr-hundido); }
+.fmr .fmr-estudio-isla [class*="-diagram_caption_"] small { color: var(--fmr-pino); }
+.fmr .fmr-estudio-isla [class*="-diagram_example_"] { border-left-color: var(--fmr-sendero); background: var(--fmr-aviso-suave); }
 .fmr .fmr-estudio-isla [class*="markdown_editorial_"] > section { border-inline-start-color: var(--fmr-sendero); background: var(--fmr-hundido); }
 .fmr .fmr-estudio-isla [class*="markdown_editorial_"] { color: var(--fmr-txt); }
 /* El lienzo del esquema (SVG): fondo blanco, cajas crema y trazos grises cálidos; lo activo conserva el naranja. */
