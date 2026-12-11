@@ -8,7 +8,7 @@ import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
 import styles from './document-editor.module.css';
 
-export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta }: {
+export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta, botonClase }: {
   title: string;
   markdown: string;
   kind: string;
@@ -18,6 +18,8 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
   availableIllustrations?: readonly DocumentIllustration[];
   /** Cabecera del formato FoxMind (ruta en el plan, destinatario, color de la materia). */
   meta?: Partial<FoxMindDocumentMeta>;
+  /** Clase de los botones, cuando van dentro de un pie con botones del rediseño. */
+  botonClase?: string;
 }) {
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
@@ -64,10 +66,10 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
         {availableIllustrations.map(image => <option key={image.url} value={image.url}>{image.caption}</option>)}
       </select>
     </label> : null}
-    <button type="button" aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>
+    <button type="button" className={botonClase} aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>
       <FoxmindIcon name="download"/>Ver el PDF
     </button>
-    <button type="button" onClick={() => void downloadWord()}><FoxmindIcon name="download"/>Descargar Word</button>
+    <button type="button" className={botonClase} onClick={() => void downloadWord()}><FoxmindIcon name="download"/>Descargar Word</button>
     {error && <small role="alert" className={styles.downloadError}>{error}</small>}
     {preview && <VistaPreviaPdf titulo={title} nombre={title} crear={pdfBytes} onClose={() => setPreview(false)} />}
   </>;

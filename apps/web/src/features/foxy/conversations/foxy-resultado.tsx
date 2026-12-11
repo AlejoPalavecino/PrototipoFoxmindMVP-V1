@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { creationPresentation } from '../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { AccionesMensaje, Boton, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesMensaje, Boton, claseBoton, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
+import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
+import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
+import { teacherPlanningSheet } from '../resources/teacher-planning-sheet.ts';
 import { foxyQuizComposition, readFoxyQuiz, type FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
@@ -70,7 +73,7 @@ export const fuentesDeCitas = (citas: readonly FoxyCitation[]): FuenteChat[] => 
 
 export type SumarPlanAgenda = (plan: { titulo: string; minutos: number }, cita: CitaAgenda) => Promise<ResultadoAgenda>;
 
-export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, onCargarFuentes, onAbrir, onHandoff, onOtra, otraDeshabilitada = false, onAgenda, onIr }: {
+export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, onCargarFuentes, onAbrir, onHandoff, onOtra, otraDeshabilitada = false, onAgenda, onIr, puedeActividad = false }: {
   turn: FoxyTurn; answer: Answer; titulo: string;
   /** Aulas donde ya está la creación, del catálogo de Creaciones. */
   destinos?: readonly string[];
@@ -83,6 +86,8 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
   onOtra?: () => void; otraDeshabilitada?: boolean;
   /** Sólo el plan de clase se suma a la agenda (FX-8). */
   onAgenda?: SumarPlanAgenda; onIr?: (href: string) => void;
+  /** Hay un aula activa donde puede crear actividades (docente): sólo entonces se ofrece «Convertir en actividad». */
+  puedeActividad?: boolean;
 }) {
   const minutos = Number(foxyPlanOptions(turn.message)?.minutes ?? 60);
   const quiz = turn.purpose === 'ACTIVITY_IDEAS' ? readFoxyQuiz(answer.markdown) : null;
@@ -103,6 +108,10 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
       {onAgenda && turn.purpose === 'LESSON_PLAN' && <SumarAgenda titulo={titulo} minutos={minutos} onIr={onIr}
         onSumar={cita => onAgenda({ titulo, minutos }, cita)} />}
       {onHandoff && turn.purpose === 'ACTIVITY_IDEAS' && <Boton tamano="ch" onClick={() => onHandoff('ACTIVITY')}><FoxmindIcon name="edit" />Preparar en Actividades</Boton>}
+      {/* Guarda el recurso si hace falta y abre el traspaso: el aula, la unidad y los criterios los elige quien enseña (FX-12). */}
+      {onHandoff && puedeActividad && turn.purpose === 'LESSON_PLAN' && <Boton tamano="ch" onClick={() => onHandoff('ACTIVITY')}><FoxmindIcon name="edit" />Convertir en actividad</Boton>}
+      {!quiz && <DocumentDownloads title={titulo} markdown={answer.markdown} kind={presentacion.label} botonClase={claseBoton({ tamano: 'ch' })}
+        sheet={teacherPlanningSheet(turn.purpose, titulo, resourceBodyWithoutRepeatedTitle(titulo, answer.markdown))} />}
     </>}>{cuerpo}</TarjetaResultado>
     {fuentes && <FuentesChat fuentes={fuentesDeCitas(fuentes)} />}
     <AccionesMensaje onCopiar={copiar} onOtra={onOtra} otraDeshabilitada={otraDeshabilitada} />
