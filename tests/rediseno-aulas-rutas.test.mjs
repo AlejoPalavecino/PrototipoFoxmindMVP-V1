@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import React from 'react';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { hookView } from './agenda-ui-helpers.test.mjs';
 
 const rutas = () => loadTsModule('apps/web/src/application/navigation/aula-rutas.ts');
 const destinos = () => loadTsModule('apps/web/src/application/navigation/destinations.ts');
@@ -109,4 +111,40 @@ test('la página de archivos se retiró y el acceso a archivos se conserva (AU-1
     assert.ok(fs.existsSync(conservado), conservado);
   const { parseFileContext } = loadTsModule('apps/web/src/features/files/api/client.ts');
   assert.equal(typeof parseFileContext, 'function');
+});
+
+test('después de Atrás la pestaña sigue la dirección aunque su valor no haya cambiado', async () => {
+  // Next cancela las dos navegaciones si el historial se mueve mientras otra está pendiente: el aula recibe otra vez la
+  // sección de antes (Muro) con la pestaña ya en Biblioteca. Sólo el `popstate` avisa la vuelta.
+  const { usePestanaEnDireccion } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/use-classroom-navigation.ts');
+  const entrada = { seccion: 'wall', historial: { visit: 0 } };
+  const avisos = [];
+  let elegir, redibujar;
+  const Aula = () => {
+    const [, setVez] = React.useState(0);
+    redibujar = () => setVez(vez => vez + 1);
+    const [tab, setTab] = React.useState('wall');
+    elegir = setTab;
+    usePestanaEnDireccion(tab, setTab, false, entrada.seccion, tab => avisos.push(tab), entrada.historial);
+    return tab;
+  };
+  const view = hookView(Aula, {});
+  await view.flush();
+  elegir('library');
+  await view.flush();
+  assert.equal(view.tree, 'library');
+  assert.deepEqual(avisos, ['wall', 'library'], 'cada pestaña nueva se escribe en la dirección');
+  redibujar();
+  await view.flush();
+  assert.equal(view.tree, 'library', 'la misma sección no alcanza para saber que hubo una vuelta');
+  entrada.historial = { tab: 'wall', visit: 1 };
+  redibujar();
+  await view.flush();
+  assert.equal(view.tree, 'wall', 'el popstate devuelve la pestaña de la dirección');
+  entrada.seccion = 'library';
+  await view.flush();
+  redibujar();
+  await view.flush();
+  assert.equal(view.tree, 'library', 'un cambio de sección se sigue como antes');
+  view.close();
 });
