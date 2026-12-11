@@ -79,7 +79,7 @@ test('P9 first actual invitation SMTP failure and natural retry recovery', { tim
         const receipt = await response.json();
         assert.equal(receipt.status, 'created'); assert.equal(receipt.email, recipient);
         await batch.getByRole('listitem').filter({ hasText: recipient }).getByText('Invitación en cola', { exact: true }).waitFor();
-        await batch.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await batch.getByRole('button', { name: 'Cerrar', exact: true }).last().click(); // 7e: Dialogo trae además su «Cerrar» en la cabecera
         invitation = (await ok(page, 'GET', `${rootOf(room)}/invitations`)).find(row => row.id === receipt.invitationId);
         assert.ok(invitation?.generation, 'The queued invitation must exist with a generation in the real public listing');
         evidence.invitation = { id: invitation.id, generation: invitation.generation, delivery: 'queued' };
