@@ -217,8 +217,8 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
 
   }
   const Work = inline ? 'div' : 'main';
-  return (<section className={`study-exact-practice-shell${inline ? ' study-exact-practice-inline' : ''}${enVentana ? ' fmr-practica-ventana' : ''}`} aria-label="Práctica personal">
-    {!enVentana && <header className="study-exact-focus-header">
+  return (<section className={`fmr-estudio-practice-shell${inline ? ' fmr-estudio-practice-inline' : ''}${enVentana ? ' fmr-practica-ventana' : ''}`} aria-label="Práctica personal">
+    {!enVentana && <header className="fmr-estudio-focus-header">
       <button type="button" aria-label="Volver al chat de la carpeta" onClick={onClose}>
         <FoxmindIcon name="arrow-left" />
         {inline && closeLabel}
@@ -232,17 +232,17 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
         Sólo para vos
       </span>
     </header>}
-    <Work className="study-exact-focus-content">
-      <article className="study-exact-practice-work">
-        <div className="study-exact-practice-heading">
-          <span className="study-practice-cover-icon"><FoxmindIcon name={practice.kind === 'MOCK_EXAM' ? 'clipboard' : 'edit'} /></span>
+    <Work className="fmr-estudio-focus-content">
+      <article className="fmr-estudio-practice-work">
+        <div className="fmr-estudio-practice-heading">
+          <span className="fmr-estudio-s-practice-cover-icon"><FoxmindIcon name={practice.kind === 'MOCK_EXAM' ? 'clipboard' : 'edit'} /></span>
           <div>
             <p>{practice.kind === 'MOCK_EXAM' ? 'Simulacro de evaluación' : 'Práctica personal'} · Sin nota académica</p>
             <h1>{practice.title ?? 'Práctica personal'}</h1>
           </div>
-          {!!sources?.items.length && <button type="button" className="study-practice-source-button" aria-haspopup="dialog"
+          {!!sources?.items.length && <button type="button" className="fmr-estudio-s-practice-source-button" aria-haspopup="dialog"
             onClick={() => setSourcesOpen(true)}><FoxmindIcon name="book" />{sources.items.length === 1 ? 'Ver apunte' : 'Ver fuentes'}</button>}
-          <span className="study-practice-print"><SheetPdfButton kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} /></span>
+          <span className="fmr-estudio-s-practice-print"><SheetPdfButton kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} /></span>
         </div>
         {error && (<Notice error>
           {error}

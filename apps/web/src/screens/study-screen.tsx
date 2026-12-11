@@ -12,7 +12,6 @@ import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
 import { useStudyFolders, StudyCollectionView, StudyWizard, alTerminarAnalisis } from '../features/study/index.ts';
 import { StudyWorkspace } from '../features/study/index.ts';
-import { studySurface as s } from '../features/study/index.ts';
 export function StudyScreen() {
   const router = useRouter();
   const [session, setSession] = useState<AccountSession>();
@@ -174,7 +173,7 @@ export function StudyScreen() {
   const carpeta = !error && session?.authenticated && collection && id && !wizard && detail?.folder.id === id;
   const contenido = (
     <div className="fmr-estudio-isla">
-      <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : `p5-main ${s.root}`} tabIndex={-1}>
+      <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : 'fmr-estudio-coleccion-pantalla'} tabIndex={-1}>
         {error && (
           <Notice error>
             {error}

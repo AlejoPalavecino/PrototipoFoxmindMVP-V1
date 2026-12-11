@@ -35,7 +35,7 @@ test('el formulario avanza por fecha, temas y horarios y envía a Gemini los tem
    const dates=descendants(view.tree,node=>node.type==='input'&&node.props.type==='date');dates[0].props.onChange({target:{value:'2030-01-10'}});dates[1].props.onChange({target:{value:'2030-01-20'}});
    await view.flush();
    const next=async()=>{descendants(view.tree,node=>node.type==='button'&&[node.props.children].flat().includes('Siguiente '))[0].props.onClick();await view.flush();};
-   const stage=()=>descendants(view.tree,node=>node.props?.className==='study-plan-stage'&&!node.props.hidden).length===1&&descendants(view.tree,node=>node.props?.['aria-current']==='step')[0];
+   const stage=()=>descendants(view.tree,node=>node.props?.className==='fmr-estudio-s-plan-stage'&&!node.props.hidden).length===1&&descendants(view.tree,node=>node.props?.['aria-current']==='step')[0];
    // Enter on the first step moves forward instead of generating.
    descendants(view.tree,node=>node.type==='form')[0].props.onSubmit({preventDefault(){}});await view.flush();
    assert.equal(request,undefined,'no genera antes del último paso');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
@@ -134,36 +134,57 @@ test('ninguna hoja del producto oculta los temas del diálogo de contexto en nin
   const hiding = [];
   for (const [path, css] of sheets) {
     for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
-      const targetsSheet = selectors.split(',').some(selector => /\.study-rail-sheet(?![\w-])[^\s>+~]*$/u.test(selector.trim()));
+      const targetsSheet = selectors.split(',').some(selector => /\.(?:study|fmr-estudio-s)-rail-sheet(?![\w-])[^\s>+~]*$/u.test(selector.trim()));
       if (targetsSheet && /(?:^|;)\s*display\s*:\s*none/u.test(body)) hiding.push(`${path}: ${selectors.trim()}`);
     }
   }
   assert.ok(sheets.size > 10, 'se recorrieron las hojas que importa product.css');
   assert.deepEqual(hiding, [], 'la sección de temas queda visible');
   const dialog = read('apps/web/src/features/study/workspace/study-context-dialog.tsx');
-  assert.match(dialog, /<section className="study-rail-sheet" aria-label="Temas y materiales">\{overview\}<\/section>/u);
+  assert.match(dialog, /<section className="fmr-estudio-s-rail-sheet" aria-label="Temas y materiales">\{overview\}<\/section>/u);
   assert.match(read('apps/web/src/features/study/ui/study-workspace.tsx'), /overview=\{rail\(\)\}/u, 'la carpeta pasa los temas al diálogo');
 });
 
 // Terminación (odd/tasks/rediseno-terminacion.md, TASK-002): la carpeta deja de vivir en una isla del tema anterior.
-test('la carpeta no renderiza el tema anterior y sus hojas siguen aplicando dentro de la pantalla', () => {
+test('la carpeta no renderiza el tema anterior ni su envoltorio', () => {
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.doesNotMatch(screen, /fm3d-theme|foxmind-product/u, 'ni el tema ni el id del producto anterior');
   assert.match(screen, /<div className="fmr-estudio-isla">/u);
   assert.match(screen, /<div className="fmr">\{contenido\}<\/div>/u, 'sin sesión la pantalla igual lleva las variables del rediseño');
   assert.match(screen, /id="study-main"/u);
-  // Cada regla del tema anterior que consume la carpeta tiene su par dentro de la pantalla: sin el envoltorio no se pierde el estilo.
-  const hojas = ['features/study/styles/parity-study-exact.css', 'features/study/styles/expedition-desk.css', 'features/study/styles/expedition-practice.css',
-    'features/study/styles/expedition-collection.css', 'application/shell/styles/foxmind-3d-tokens.css', 'application/shell/styles/workspace-foundation.css'];
+});
+
+const archivos = (dir, ext, salida = []) => {
+  for (const nombre of readdirSync(new URL(`../${dir}`, import.meta.url))) {
+    const ruta = `${dir}/${nombre}`;
+    if (nombre === 'node_modules' || nombre === '.next') continue;
+    if (statSync(new URL(`../${ruta}`, import.meta.url)).isDirectory()) archivos(ruta, ext, salida);
+    else if (ext.test(nombre)) salida.push(ruta);
+  }
+  return salida;
+};
+
+test('ninguna hoja engancha la isla de Mi estudio con clases ni variables del tema anterior', () => {
+  const hojas = [...archivos('apps/web/src', /\.css$/u), ...archivos('apps/shared-ui', /\.css$/u)];
+  assert.ok(hojas.length > 50);
   for (const hoja of hojas) {
-    const css = read(`apps/web/src/${hoja}`).replace(/\/\*[\s\S]*?\*\//gu, '');
-    for (const [, selectores] of css.matchAll(/([^{}@;]+)\{/gu)) {
-      const lista = selectores.split(',').map(selector => selector.trim()).filter(Boolean);
-      if (lista.some(selector => /fm3d-theme/u.test(selector)) && !lista.some(selector => /fmr-estudio-isla/u.test(selector))) {
-        assert.ok(!/study-|parity-ai|p5-dialog|p5-form-footer|p5-close/u.test(selectores) && !/^\.fm3d-theme\s*$/u.test(lista[0]),
-          `${hoja}: «${lista[0]}» necesita su par en .fmr-estudio-isla`);
-      }
+    const css = read(hoja).replace(/\/\*[\s\S]*?\*\//gu, '');
+    for (const [, selectores, cuerpo] of css.matchAll(/([^{}@;]+)\{([^{}]*)\}/gu)) {
+      if (!/fmr-estudio-isla/u.test(selectores)) continue;
+      assert.doesNotMatch(selectores, /p5-|parity-|study-exact-|fm3d-theme|foxmind-product/u, `${hoja}: «${selectores.trim()}» mezcla la isla con el tema anterior`);
+      assert.doesNotMatch(cuerpo, /var\(--fm-|var\(--xp-/u, `${hoja}: «${selectores.trim()}» usa variables del tema anterior`);
     }
+  }
+});
+
+test('el marcado de Mi estudio no usa clases del tema anterior ni su diálogo', () => {
+  const fuentes = [...archivos('apps/web/src/features/study', /\.tsx$/u), 'apps/web/src/screens/study-screen.tsx'].filter(ruta => !/\.test\./u.test(ruta));
+  assert.ok(fuentes.length > 40);
+  for (const ruta of fuentes) {
+    const src = read(ruta);
+    assert.doesNotMatch(src, /\bp5-[a-z]|\bparity-(ai|foxy)-|\bstudy-exact-/u, `${ruta} conserva clases del tema anterior`);
+    // El asistente de carpetas conserva el cascarón <dialog class="fmr-asist"> aprobado (igual que el de aulas); se retira con ambos.
+    if (!/wizard\/study-folder-shell\.tsx$/u.test(ruta)) assert.doesNotMatch(src, /<Dialog[\s>]|\bDialog\b[^o]*from '[^']*shared-ui\/feedback'/u, `${ruta} usa el Dialog anterior`);
   }
 });
 

@@ -8,10 +8,7 @@
 /* Estado de las carpetas y tarjetas con sendero de avance */
 
 /* Asistente: origen del recorrido */
-#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin > label:has(input:checked),
-.fmr .fmr-estudio-isla .study-folder-origin > label:has(input:checked) { border-color: var(--xp-lake); background: var(--xp-sky); box-shadow: inset 3px 0 var(--xp-lake); }
-#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin-note,
-.fmr .fmr-estudio-isla .study-folder-origin-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 12px 14px; border: 1px solid #a9d6c4; border-radius: 14px; background: var(--xp-pine-soft); color: var(--xp-ink); font: 600 14px/1.45 var(--xp-font); }
-#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin-note > svg,
-.fmr .fmr-estudio-isla .study-folder-origin-note > svg { flex: none; width: 20px; height: 20px; color: var(--xp-pine); }
+#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin > label:has(input:checked) { border-color: var(--xp-lake); background: var(--xp-sky); box-shadow: inset 3px 0 var(--xp-lake); }
+#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 12px 14px; border: 1px solid #a9d6c4; border-radius: 14px; background: var(--xp-pine-soft); color: var(--xp-ink); font: 600 14px/1.45 var(--xp-font); }
+#foxmind-product#foxmind-product.fm3d-theme .study-folder-origin-note > svg { flex: none; width: 20px; height: 20px; color: var(--xp-pine); }
 

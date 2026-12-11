@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.ts';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
@@ -26,12 +26,12 @@ export function StudyDiagramReader({ diagram, title, sourceUnavailable, sources,
       </button> : undefined} />
     {sourceUnavailable && <Notice>Una fuente ya no está disponible. Esta creación se conserva como historial.</Notice>}
     <InteractiveDiagram diagram={diagram} />
-    <footer className={inline ? styles.focusFooter : 'study-exact-dialog-footer'}>
+    <footer className={inline ? styles.focusFooter : 'fmr-estudio-dialog-footer'}>
       {!inline && <button type="button" onClick={onClose}>Volver al chat</button>}
       {onRepeat && <button type="button" onClick={onRepeat}><FoxmindIcon name="refresh" />Volver a preparar</button>}
     </footer>
     {showSources && sources && <StudyReferencedMaterialsDialog {...sources} onClose={() => setShowSources(false)} />}
   </>;
   return inline ? <VisualFocusPage onClose={onClose}>{body}</VisualFocusPage> :
-    <Dialog title="Tu creación" className={`study-exact-reading-dialog ${styles.readerDialog}`} onClose={onClose}>{body}</Dialog>;
+    <Dialogo titulo="Tu creación" ancho onClose={onClose}><div className={`fmr-estudio-reading-dialog ${styles.readerDialog}`}>{body}</div></Dialogo>;
 }

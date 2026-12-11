@@ -14,7 +14,7 @@ test('Mesa de trabajo: la hoja Expedición está en la cascada y se ancla por en
   const selectors = selectorsOf(sheet());
   assert.ok(selectors.length >= 25); // 11n retiró el dock, la bienvenida y el redactor anteriores
   for (const selector of selectors) for (const part of selector.split(/,(?![^(]*\))/))
-    assert.match(part.trim(), /^(#foxmind-product#foxmind-product\.fm3d-theme|\.fmr \.fmr-estudio-isla) /, part.trim());
+    assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
 });
 
 test('Mesa de trabajo: Herramientas en pino y Nuevo chat en el naranja de botón', () => {
@@ -34,7 +34,7 @@ test('Práctica y repaso: la hoja Expedición está en la cascada y se ancla con
   const selectors = selectorsOf(practiceSheet());
   assert.ok(selectors.length >= 30);
   for (const selector of selectors) for (const part of selector.split(/,(?![^(]*\))/))
-    assert.match(part.trim(), /^(#foxmind-product#foxmind-product\.fm3d-theme|\.fmr \.fmr-estudio-isla) /, part.trim());
+    assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
 });
 
 test('Práctica y repaso: el sendero distingue correcta, para repasar y actual, y el paso del repaso va en lago', () => {
@@ -51,7 +51,7 @@ test('Colección y asistente: hoja anclada, sin el banner ni el sendero de la co
   assert.ok(path, 'expedition-collection.css debe formar parte de la cascada real');
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const selector of selectorsOf(css)) for (const part of selector.split(/,(?![^(]*\))/))
-    assert.match(part.trim(), /^(#foxmind-product#foxmind-product\.fm3d-theme|\.fmr \.fmr-estudio-isla) /, part.trim());
+    assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
   // El banner y el sendero de la colección anterior salieron en la 16d: la colección de Mi estudio usa el rediseño.
   assert.doesNotMatch(css, /study-collection-banner|study-folder-trail-bar/);
 });
@@ -61,7 +61,7 @@ test('Foxy AI: hoja anclada e íconos con color fuera del diálogo', () => {
   assert.ok(path, 'expedition-foxy.css debe formar parte de la cascada real');
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const selector of selectorsOf(css)) for (const part of selector.split(/,(?![^(]*\))/))
-    assert.match(part.trim(), /^(#foxmind-product#foxmind-product\.fm3d-theme|\.fmr \.fmr-estudio-isla) /, part.trim());
+    assert.match(part.trim(), /^#foxmind-product#foxmind-product\.fm3d-theme /, part.trim());
   assert.match(css, /^#foxmind-product#foxmind-product\.fm3d-theme \.parity-foxy-toolIcon\.mint \{[^}]*background: var\(--xp-pine-soft\)/m, 'el color no depende de estar dentro del diálogo');
   // Corte 9, 9c.2: la elección de formato vive en la ventana del rediseño; el control segmentado anterior se retiró.
   assert.doesNotMatch(css, /parity-foxy-seg|parity-foxy-inlineTool/);

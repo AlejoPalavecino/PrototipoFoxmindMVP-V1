@@ -52,7 +52,7 @@ test('Study chat sources open in a dismissible dialog while the draft stays in t
     await view.flush();
     button(view.tree, 'Fuentes consultadas · 2').props.onClick();
     await view.flush();
-    const dialog = descendants(view.tree, node => node.type?.name === 'Dialog' && node.props.title === 'Fuentes consultadas')[0];
+    const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Fuentes consultadas')[0];
     assert.deepEqual(descendants(dialog, node => node.type === 'li').map(node => node.props.children), ['Apunte', 'Fuente no disponible']);
     dialog.props.onClose();
     await view.flush();
@@ -85,7 +85,7 @@ for (const [scenario, expectedTarget] of [
     composer().props.onChange({ target: { value: 'Mi borrador' } });
     await view.flush();
     const open = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Fuentes')[0];
-    const dialog = title => descendants(view.tree, node => node.type?.name === 'FoxyDialog' && node.props.title === title)[0];
+    const dialog = title => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === title)[0];
     ownerDocument.activeElement = launcher;
     open.props.onClick({ currentTarget: launcher });
     await view.flush();

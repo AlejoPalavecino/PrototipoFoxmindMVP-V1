@@ -25,7 +25,7 @@ export function renderStudyExamAgendaConfirmation({ sessions, activities, select
       {selection.length} {selection.length === 1 ? 'sesión personal' : 'sesiones personales'}{' '}
       de repaso
     </p>
-    <div className="study-exact-agenda-confirm">
+    <div className="fmr-estudio-agenda-confirm">
       {sessions
         .filter((session) => selection.includes(session.id))
         .map((session) => (<div key={session.id}>
@@ -38,7 +38,7 @@ export function renderStudyExamAgendaConfirmation({ sessions, activities, select
               {longDate(session.startAt)} · {local(session.startAt).slice(11)}–
               {local(session.endAt).slice(11)}
             </small>
-            <p className="study-exact-review-activity">{activities.get(session.id)}</p>
+            <p className="fmr-estudio-review-activity">{activities.get(session.id)}</p>
           </div>
         </div>))}
     </div>

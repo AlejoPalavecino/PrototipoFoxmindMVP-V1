@@ -1,4 +1,4 @@
-import { Dialog } from '../../../../../../shared-ui/feedback';
+import { Dialogo, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../../ui/estudio-nota.tsx';
 export function StudyRenameDialog({
   busy,
@@ -16,22 +16,23 @@ export function StudyRenameDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog
-      title="Renombrar conversación"
-      className="study-exact-rename-dialog"
+    <Dialogo
+      titulo="Renombrar conversación"
       onClose={() => {
         if (!busy) onClose();
       }}
     >
       <form
+        className="fmr-estudio-form"
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();
         }}
       >
-        <label>
+        <label className="fmr-estudio-campo">
           Nombre de la conversación
           <input
+            className="fmr-entrada"
             autoFocus
             required
             maxLength={120}
@@ -40,15 +41,15 @@ export function StudyRenameDialog({
           />
         </label>
         {error && <Notice error>{error}</Notice>}
-        <footer className="study-exact-dialog-footer">
-          <button type="button" disabled={busy} onClick={onClose}>
+        <footer className="fmr-estudio-pie">
+          <button type="button" className={claseBoton()} disabled={busy} onClick={onClose}>
             Cancelar
           </button>
-          <button className="primary" disabled={busy}>
+          <button className={claseBoton({ variante: 'primario' })} disabled={busy}>
             Guardar
           </button>
         </footer>
       </form>
-    </Dialog>
+    </Dialogo>
   );
 }

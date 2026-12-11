@@ -2,7 +2,6 @@ import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
 import { useEffect, useState } from 'react';
 import type { StudyFolder } from '../model/study-contracts.ts';
 import { Notice } from './estudio-nota.tsx';
-import s from './study.module.css';
 import { studyUploadPolicy, validateStudyUpload } from '../model/study-file-policy';
 import { studyUploadRequest as call, type StudyUploadStatus as Status } from '../api/study-upload-client';
 import { studyCsrf } from '../model/study-csrf.ts';
@@ -57,7 +56,7 @@ export function StudyUpload({
     }
   }
   return (
-    <section className={s.upload}>
+    <section className="fmr-estudio-m-upload">
       <label>
         {purpose === 'plan' ? 'Documento del plan' : 'Agregar material propio'}
         <input

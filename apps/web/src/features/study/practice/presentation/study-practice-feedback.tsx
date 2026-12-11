@@ -10,7 +10,7 @@ import { developmentErrorLabels, developmentLevelLabels, practiceEvaluations, ty
 
 /** F1 (D4): la devolución de desarrollo por niveles, sin nota, con la cita de la fuente que lo resuelve. */
 function Evaluation({ evaluation }: { evaluation: StudyDevelopmentEvaluation }) {
-  return <div className={`study-practice-evaluation is-${evaluation.level.toLowerCase()}`}>
+  return <div className={`fmr-estudio-s-practice-evaluation fmr-es-${evaluation.level.toLowerCase()}`}>
     <p><strong>{developmentLevelLabels[evaluation.level]}</strong>
       {evaluation.errorType && <span> · Tipo de error: {developmentErrorLabels[evaluation.errorType]}</span>}</p>
     {evaluation.strengths && <p>Lo que estuvo bien: {evaluation.strengths}</p>}
@@ -85,19 +85,19 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
   const evaluations = practiceEvaluations(practice.feedback);
   const unsure = new Set(practice.unsureQuestionIds ?? []);
   const correct = [...outcomes.values()].filter((score) => score === 1).length;
-  return (<section className="study-exact-practice-review">
+  return (<section className="fmr-estudio-practice-review">
     <h2 ref={heading as RefObject<HTMLHeadingElement>} tabIndex={-1}>
       Tu orientación
     </h2>
     <p>{outcomes.size > 0 && <strong>{correct} de {outcomes.size} correctas. </strong>}Revisá el porqué de cada respuesta.</p>
-    {onSelectAttempt && attempts.length > 1 && <div className="study-practice-attempts" role="group" aria-label="Intentos completados">
+    {onSelectAttempt && attempts.length > 1 && <div className="fmr-estudio-s-practice-attempts" role="group" aria-label="Intentos completados">
       {attempts.map((attempt) => <button key={attempt.id} type="button" aria-pressed={attempt.id === practice.id}
         disabled={busy} onClick={() => onSelectAttempt(attempt.id)}>Intento {attempt.attemptNumber ?? 1}</button>)}
     </div>}
-    {hasDevelopmentAnswers && !evaluations.size && <div className="study-practice-orientation">
+    {hasDevelopmentAnswers && !evaluations.size && <div className="fmr-estudio-s-practice-orientation">
       <FoxyMarkdown markdown={formatModelFeedback(formatResult(practice.feedback))} />
     </div>}
-    <ol className="study-practice-outcomes">
+    <ol className="fmr-estudio-s-practice-outcomes">
       {practice.questions.map((question, index) => {
         const score = outcomes.get(question.id), evaluation = evaluations.get(question.id);
         const level = question.type === 'DEVELOPMENT' && evaluation ? developmentLevelLabels[evaluation.level] : undefined;
@@ -105,7 +105,7 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
           + (unsure.has(question.id) ? ' · Marcaste «no estoy seguro»' : '');
         const justification = question.type === 'TRUE_FALSE' ? practice.justifications?.[question.id] : undefined;
         const expected = question.options?.filter((option) => question.correctOptionIds?.includes(option.id)).map((option) => option.text);
-        return <li key={question.id} className={score === 1 ? 'is-correct' : score === undefined ? 'is-development' : 'needs-review'}>
+        return <li key={question.id} className={score === 1 ? 'fmr-es-correct' : score === undefined ? 'fmr-es-development' : 'fmr-es-needs-review'}>
           <FoxmindIcon name={score === 1 ? 'check' : score === undefined ? 'edit' : 'help'} />
           <div>
             <h3>{question.prompt}</h3>
@@ -114,7 +114,7 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
             {justification && <p>Tu justificación: {justification}</p>}
             {score !== 1 && !!expected?.length && <p>Respuesta esperada: {expected.join(' · ')}</p>}
             {question.explanation && <FoxyMarkdown markdown={question.explanation} />}
-            {!!question.criteria?.length && <div className="study-practice-criteria"><p>Criterios de corrección:</p>
+            {!!question.criteria?.length && <div className="fmr-estudio-s-practice-criteria"><p>Criterios de corrección:</p>
               <ul>{question.criteria.map((criterion, at) => <li key={at}>{criterion}</li>)}</ul></div>}
             {evaluation && <Evaluation evaluation={evaluation} />}
           </div>

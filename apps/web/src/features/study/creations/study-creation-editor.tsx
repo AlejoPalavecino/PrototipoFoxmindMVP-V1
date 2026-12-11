@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
@@ -68,12 +68,13 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
     }
   }
   return (
-    <Dialog
-      title={editing ? 'Editar creación' : 'Tu creación'}
-      className="study-exact-reading-dialog study-document-reader"
+    <Dialogo
+      titulo={editing ? 'Editar creación' : 'Tu creación'}
+      ancho
       onClose={() => (editing ? cancel() : onClose())}
     >
-      <p className="study-exact-subtitle">
+      <div className="fmr-estudio-reading-dialog fmr-estudio-s-document-reader">
+      <p className="fmr-estudio-subtitle">
         {editing
           ? 'Los cambios quedan en tu creación privada.'
           : label}
@@ -102,20 +103,20 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
           <strong>Contenido</strong>
           <DocumentEditor id={editorId} value={body} onChange={setBody} disabled={saving || disabled}/>
           {error && <Notice error>{error}</Notice>}
-          <footer className="study-exact-dialog-footer">
+          <footer className="fmr-estudio-dialog-footer">
             <button type="button" disabled={saving} onClick={cancel}>
               Cancelar
             </button>
-            <button className="primary" disabled={disabled || saving || !dirty}>
+            <button className={claseBoton({ variante: 'primario' })} disabled={disabled || saving || !dirty}>
               {saving ? 'Guardando…' : 'Guardar cambios'}
             </button>
           </footer>
         </form>
       ) : (
         <>
-          <article className="study-exact-reader-content">
-            <div className="study-exact-reader-title">
-              <span className="study-exact-tool-icon sky">
+          <article className="fmr-estudio-reader-content">
+            <div className="fmr-estudio-reader-title">
+              <span className="fmr-estudio-tool-icon fmr-es-sky">
                 <FoxmindIcon name={outline ? 'layers' : explanation ? 'book' : 'file'} />
               </span>
               <div>
@@ -125,7 +126,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
             </div>
             <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>
           </article>
-          <footer className="study-exact-dialog-footer">
+          <footer className="fmr-estudio-dialog-footer">
             <button onClick={onClose}>Cerrar</button>
             <button disabled={disabled} onClick={() => {
               setTitle(creation.title);
@@ -142,9 +143,9 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
         </>
       )}
       {discard && (
-        <Dialog title="¿Descartás tus cambios?" onClose={() => setDiscard(false)}>
+        <Dialogo titulo="¿Descartás tus cambios?" onClose={() => setDiscard(false)}>
           <p>Podés volver al editor y seguir con tu idea. La versión guardada se conserva.</p>
-          <footer className="study-exact-dialog-footer">
+          <footer className="fmr-estudio-dialog-footer">
             <button onClick={() => setDiscard(false)}>Seguir editando</button>
             <button
               onClick={() => {
@@ -157,8 +158,9 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
               Descartar
             </button>
           </footer>
-        </Dialog>
+        </Dialogo>
       )}
-    </Dialog>
+      </div>
+    </Dialogo>
   );
 }

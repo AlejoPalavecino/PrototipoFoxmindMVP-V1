@@ -1,7 +1,7 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
@@ -71,9 +71,9 @@ export function StudyLibrary({
     }
   }
   return (
-    <div className="study-exact-library">
-      <div className="study-exact-library-scope">
-        <span className={`study-exact-tool-icon ${room ? 'mint' : 'sky'}`}>
+    <div className="fmr-estudio-library">
+      <div className="fmr-estudio-library-scope">
+        <span className={`fmr-estudio-tool-icon ${room ? 'fmr-es-mint' : 'fmr-es-sky'}`}>
           <FoxmindIcon name={room ? 'layers' : 'lock'} />
         </span>
         <div>
@@ -82,7 +82,7 @@ export function StudyLibrary({
         </div>
         <button onClick={onContext}>{room ? 'Cambiar' : 'Vincular aula'}</button>
       </div>
-      <nav className="study-exact-dialog-tabs" aria-label="Contenido de la biblioteca">
+      <nav className="fmr-estudio-dialog-tabs" aria-label="Contenido de la biblioteca">
         <button aria-pressed={tab === 'materials'} onClick={() => setTab('materials')}>
           Materiales<span>{materials.length}</span>
         </button>
@@ -93,8 +93,8 @@ export function StudyLibrary({
       {error && <Notice error>{error}</Notice>}
       {tab === 'materials' ? (
         <>
-          <div className="study-exact-library-actions">
-            <button className="primary" disabled={!writable} onClick={() => setUpload(true)}>
+          <div className="fmr-estudio-library-actions">
+            <button className="fmr-btn fmr-btn-primario" disabled={!writable} onClick={() => setUpload(true)}>
               <FoxmindIcon name="plus" />
               Agregar material
             </button>
@@ -103,7 +103,7 @@ export function StudyLibrary({
               Sólo en tu carpeta
             </span>
           </div>
-          <label className="study-exact-search">
+          <label className="fmr-estudio-search">
             <FoxmindIcon name="search" />
             <span className="sr-only">Buscar material</span>
             <input
@@ -113,7 +113,7 @@ export function StudyLibrary({
               onChange={event => setQuery(event.target.value)}
             />
           </label>
-          <div className="study-exact-filter-row" aria-label="Filtrar materiales">
+          <div className="fmr-estudio-filter-row" aria-label="Filtrar materiales">
             {[
               ['', 'Todos'],
               ['CLASSROOM', 'Del aula'],
@@ -124,17 +124,17 @@ export function StudyLibrary({
               </button>
             ))}
           </div>
-          <div className="study-exact-library-list">
+          <div className="fmr-estudio-library-list">
             {matches.map(source => (
-              <article key={source.id} className="study-exact-library-file" data-origin={source.origin.toLowerCase()}>
+              <article key={source.id} className="fmr-estudio-library-file" data-origin={source.origin.toLowerCase()}>
                 <button
                   type="button"
-                  className="study-exact-library-file-main"
+                  className="fmr-estudio-library-file-main"
                   disabled={!source.available}
                   onClick={() => setReading(source)}
                 >
                   <span
-                    className={`study-exact-document-icon ${source.extension?.startsWith('ppt') ? 'peach' : source.extension?.startsWith('doc') ? 'mint' : 'sky'}`}
+                    className={`fmr-estudio-document-icon ${source.extension?.startsWith('ppt') ? 'fmr-es-peach' : source.extension?.startsWith('doc') ? 'fmr-es-mint' : 'fmr-es-sky'}`}
                   >
                     <FoxmindIcon name="file" />
                     <small>{source.extension?.toUpperCase() ?? 'Archivo'}</small>
@@ -146,7 +146,7 @@ export function StudyLibrary({
                         ? 'Propio · Esta carpeta'
                         : `Del aula · ${room?.name ?? 'Aula vinculada'}`}
                     </small>
-                    <span className="study-exact-source-status">
+                    <span className={`fmr-estudio-source-status${!source.available ? " fmr-es-error" : source.readable === false ? " fmr-es-processing" : ""}`}>
                       <FoxmindIcon name={source.available ? 'check' : 'warning'} />
                       {!source.available
                         ? 'Sin acceso'
@@ -160,7 +160,7 @@ export function StudyLibrary({
                   <>
                     <button
                       type="button"
-                      className="study-exact-icon"
+                      className="fmr-estudio-icon"
                       disabled={!writable}
                       aria-label={`Editar ${source.title}`}
                       title="Editar material"
@@ -170,7 +170,7 @@ export function StudyLibrary({
                     </button>
                     <button
                       type="button"
-                      className="study-exact-icon"
+                      className="fmr-estudio-icon"
                       disabled={!writable}
                       aria-label={`Quitar ${source.title}`}
                       title="Quitar material"
@@ -184,7 +184,7 @@ export function StudyLibrary({
             ))}
           </div>
           {!matches.length && (
-            <div className="study-exact-library-empty">
+            <div className="fmr-estudio-library-empty">
               <FoxmindIcon name="book" />
               <h3>{materials.length ? 'No encontramos ese material' : 'Tus ideas también tienen fuentes'}</h3>
               <p>
@@ -194,7 +194,7 @@ export function StudyLibrary({
               </p>
             </div>
           )}
-          <p className="study-exact-library-footnote">
+          <p className="fmr-estudio-library-footnote">
             <FoxmindIcon name={room ? 'check' : 'lock'} />
             {room
               ? 'Los materiales del aula se consultan actualizados. Tus archivos propios no se comparten.'
@@ -203,9 +203,9 @@ export function StudyLibrary({
           {attachments}
         </>
       ) : (
-        <div className="study-exact-folder-plan">
+        <div className="fmr-estudio-folder-plan">
           {plan && (
-            <div className="study-exact-plan-file">
+            <div className="fmr-estudio-plan-file">
               <span>
                 <FoxmindIcon name="file" /> Documento original del plan
               </span>
@@ -238,9 +238,8 @@ export function StudyLibrary({
         </div>
       )}
       {upload && (
-        <Dialog
-          title="Agregar material"
-          className="study-exact-upload-dialog"
+        <Dialogo
+          titulo="Agregar material"
           onClose={() => {
             if (!working) setUpload(false);
           }}
@@ -258,7 +257,7 @@ export function StudyLibrary({
               onReady={(fileId, title) => void add({ fileId, title })}
             />
           )}
-        </Dialog>
+        </Dialogo>
       )}
       {reading &&
         (reading.extension === 'docx' ? (
@@ -270,7 +269,8 @@ export function StudyLibrary({
             onClose={() => setReading(undefined)}
           />
         ) : (
-          <Dialog title={reading.title} className="study-exact-reader" onClose={() => setReading(undefined)}>
+          <Dialogo titulo={reading.title} ancho onClose={() => setReading(undefined)}>
+            <div className="fmr-estudio-reader">
             <p>
               {reading.origin === 'OWN'
                 ? 'Material privado · Esta carpeta'
@@ -281,14 +281,15 @@ export function StudyLibrary({
             ) : (
               <p>Podés descargar el original para consultar este formato.</p>
             )}
-            <footer className="study-exact-dialog-footer">
+            <footer className="fmr-estudio-dialog-footer">
               <button onClick={() => setReading(undefined)}>
                 <FoxmindIcon name="arrow-left" />
                 Volver a la biblioteca
               </button>
               <a href={href(reading) + '?mode=download'}>Descargar</a>
             </footer>
-          </Dialog>
+            </div>
+          </Dialogo>
         ))}
       {removing && (
         <StudyConfirmation

@@ -54,7 +54,7 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
       })}
     </ol>
     <fieldset disabled={busy || saving}>
-      <div className="study-plan-stage" hidden={step !== 1}>
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 1}>
         <p className="fmr-estudio-sub">Contanos para qué te preparás y cuándo. Foxy reparte el repaso hasta ese día.</p>
         <label className="fmr-estudio-campo">
           ¿Para qué te estás preparando?
@@ -88,10 +88,10 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
           </label>
         </div>
       </div>
-      <div className="study-plan-stage" hidden={step !== 2}>
-        <fieldset className="fmr-estudio-opciones study-plan-topics">
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 2}>
+        <fieldset className="fmr-estudio-opciones fmr-estudio-s-plan-topics">
           <legend>¿Qué temas querés incluir?</legend>
-          <button type="button" className={`${claseBoton({ tamano: 'ch' })} study-plan-all`} onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
+          <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-plan-all`} onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
             {allChosen ? 'Quitar todos' : 'Elegir todos'}
           </button>
           <div>
@@ -104,7 +104,7 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
           </div>
         </fieldset>
       </div>
-      <div className="study-plan-stage" hidden={step !== 3}>
+      <div className="fmr-estudio-s-plan-stage" hidden={step !== 3}>
         <fieldset className="fmr-estudio-opciones">
           <legend>Tiempo por sesión</legend>
           <div>

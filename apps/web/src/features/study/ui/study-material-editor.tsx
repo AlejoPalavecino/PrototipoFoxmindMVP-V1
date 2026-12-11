@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyFolder, StudyUnit } from '../model/study-contracts';
 import { StudyConfirmation } from './study-confirmation';
-import s from './study.module.css';
 
 export function StudyMaterialEditor({ material, units, busy, modal, onClose, onSave, onDirtyChange }: {
   material: NonNullable<StudyFolder['materials']>[number];
@@ -56,16 +55,16 @@ export function StudyMaterialEditor({ material, units, busy, modal, onClose, onS
     }
   }
 
-  const fields = <form className={modal ? 'study-exact-material-editor' : s.unit} onSubmit={event => {
+  const fields = <form className={modal ? 'fmr-estudio-material-editor' : 'fmr-estudio-m-unit'} onSubmit={event => {
     event.preventDefault();
     void save();
   }}>
     {!modal && <h3>Editar material propio</h3>}
     <label>Título del material<input disabled={disabled} value={title} onChange={event => setTitle(event.target.value)} /></label>
-    <fieldset disabled={disabled} className="study-exact-choice-group">
+    <fieldset disabled={disabled} className="fmr-estudio-choice-group">
       <legend>Temas relacionados</legend>
       <div>{units.flatMap(unit => unit.topics).map(topic => (
-        <label className={s.check} key={topic.id}>
+        <label className="fmr-estudio-m-check" key={topic.id}>
           <input type="checkbox" aria-label={topic.title} checked={topicIds.includes(topic.id)} onChange={event => {
             const selected = event.target.checked;
             setTopicIds(ids => selected ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
@@ -75,9 +74,9 @@ export function StudyMaterialEditor({ material, units, busy, modal, onClose, onS
       ))}</div>
     </fieldset>
     {error && <Notice error>{error}</Notice>}
-    <footer className={modal ? 'study-exact-dialog-footer' : s.actions}>
+    <footer className={modal ? 'fmr-estudio-dialog-footer' : 'fmr-estudio-m-actions'}>
       <button type="button" disabled={disabled} onClick={requestClose}>Cancelar</button>
-      <button type="submit" className="primary" disabled={disabled || !dirty}>Guardar material</button>
+      <button type="submit" className="fmr-btn fmr-btn-primario" disabled={disabled || !dirty}>Guardar material</button>
     </footer>
     {discard && <StudyConfirmation title="¿Descartás los cambios del material?"
       description="El material conservará el título y los temas guardados."
@@ -85,6 +84,6 @@ export function StudyMaterialEditor({ material, units, busy, modal, onClose, onS
   </form>;
 
   return modal
-    ? <Dialog title="Editar material" onClose={requestClose}>{fields}</Dialog>
+    ? <Dialogo titulo="Editar material" onClose={requestClose}>{fields}</Dialogo>
     : fields;
 }

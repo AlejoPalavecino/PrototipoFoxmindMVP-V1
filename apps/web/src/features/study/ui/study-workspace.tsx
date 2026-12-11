@@ -39,7 +39,6 @@ import { useStudyGeneration } from '../model/use-study-generation';
 import { type StudyGenerationInput } from '../model/study-generation';
 import { StudyPracticeView, StudyExamPlanner } from '../practice/study-practice';
 import { studyPracticeNextSteps } from '../practice/study-practice-next-steps.ts';
-import s from './study.module.css';
 import { startStudyConversation, studyInitialPreferences } from '../model/study-discovery';
 import type { StudyRun } from '../model/study-commands.ts';
 import { useStudyPractice } from '../practice/use-study-practice.ts';
@@ -503,7 +502,7 @@ export function StudyWorkspace({
             onNueva={() => { if (!busy && !attachments.busy && active) openChat('new'); }}
             antes={<BotonTemas practicados={practicados} total={topics.length} deshabilitado={busy} onAbrir={(launcher) => openPanelFrom('context', launcher)} />}
             despues={
-              <button type="button" className={`${claseBoton({ tamano: 'ch' })} study-exact-folder-options-launch`} aria-haspopup="dialog"
+              <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-folder-options-launch`} aria-haspopup="dialog"
                 aria-label="Opciones de la carpeta" title="Opciones de la carpeta" disabled={busy}
                 onClick={(event) => openPanelFrom('options', event.currentTarget)}>
                 <FoxmindIcon name="more" />

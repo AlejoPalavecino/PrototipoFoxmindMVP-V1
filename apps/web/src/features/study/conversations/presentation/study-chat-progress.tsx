@@ -1,5 +1,4 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import s from '../../ui/study.module.css';
 import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import { Notice } from '../../ui/estudio-nota.tsx';
 import { AsyncFeedback } from '../../../../../../shared-ui/AsyncFeedback';
@@ -32,12 +31,12 @@ export function StudyChatProgress({
           !current ||
           generation.local.conversationId === current.id) && (
           <>
-            <article className={`${s.userMessage} parity-ai-userMessage`}>
+            <article className="fmr-estudio-m-userMessage">
               <ChatByline user identity={identity} />
-              <div className={`${s.prose} parity-ai-prose`}>{generation.local.data.message}</div>
+              <div className="fmr-estudio-m-prose">{generation.local.data.message}</div>
             </article>
             {generation.local.phase === 'SENDING' || generation.local.phase === 'SYNCING' ? (
-              <div className="study-exact-generation" role="status">
+              <div className="fmr-estudio-generation" role="status">
                 <img src="/brujula/foxy-logotipo-redondo.webp" alt="Foxy" />
                 <div>
                   <small>Foxy está trabajando en tu idea</small>
@@ -48,7 +47,7 @@ export function StudyChatProgress({
                         ? 'Preparando tu propuesta'
                         : 'Abriendo tu conversación'}
                   </strong>
-                  <span className="study-exact-generation-track" aria-hidden="true" />
+                  <span className="fmr-estudio-generation-track" aria-hidden="true" />
                 </div>
                 {generation.local.phase === 'SENDING' && generation.local.conversationId && (
                   <button
@@ -60,7 +59,7 @@ export function StudyChatProgress({
                 )}
               </div>
             ) : (
-              <section className="study-exact-generation-notice" role="status">
+              <section className="fmr-estudio-generation-notice" role="status">
                 <p>
                   {generation.local.phase === 'UNCERTAIN'
                     ? 'No pudimos confirmar el estado de la solicitud. Tu indicación se conserva en esta pantalla.'
@@ -82,14 +81,14 @@ export function StudyChatProgress({
       {generation.error && <Notice error>{generation.error}</Notice>}
       {pending && (
         <>
-          <article className={`${s.userMessage} parity-ai-userMessage`}>
+          <article className="fmr-estudio-m-userMessage">
             <ChatByline user identity={identity} />
-            <div className={`${s.prose} parity-ai-prose`}>{pending}</div>
+            <div className="fmr-estudio-m-prose">{pending}</div>
           </article>
           {partial ? (
-            <article className={`${s.foxyMessage} parity-ai-foxyMessage study-partial-answer`} aria-live="polite" aria-busy="true">
+            <article className="fmr-estudio-m-foxyMessage study-partial-answer" aria-live="polite" aria-busy="true">
               <ChatByline />
-              <div className={`${s.prose} parity-ai-prose`}><FoxyMarkdown markdown={partial} /></div>
+              <div className="fmr-estudio-m-prose"><FoxyMarkdown markdown={partial} /></div>
             </article>
           ) : (
             <AsyncFeedback
@@ -100,7 +99,7 @@ export function StudyChatProgress({
             />
           )}
           <button
-            className={`${s.stop} parity-ai-stop`}
+            className="fmr-estudio-m-stop"
             type="button"
             disabled={cancelling || !canStop}
             onClick={() => void stop()}

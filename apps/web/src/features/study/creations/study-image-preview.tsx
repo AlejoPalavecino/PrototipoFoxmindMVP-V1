@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { VisualCreationCover } from '../../../../../shared-ui/interactive-diagram';
@@ -15,18 +15,20 @@ export function StudyImagePreview({ folderId, creation, onClose, onRepeat }: {
   const src = `/api/v1/study-folders/${encodeURIComponent(folderId)}/images/${encodeURIComponent(creation.id)}`;
 
   return (
-    <Dialog title="Tu imagen" className="study-exact-reading-dialog study-exact-image-dialog" onClose={onClose}>
-      <article className="study-exact-reader-content">
+    <Dialogo titulo="Tu imagen" ancho onClose={onClose}>
+      <div className="fmr-estudio-reading-dialog fmr-estudio-image-dialog">
+      <article className="fmr-estudio-reader-content">
         <VisualCreationCover title={creation.title} label="Mi Estudio · Ilustración" image />
         {failed ? <Notice error>No pudimos cargar la imagen. Volvé a abrirla para intentar de nuevo.</Notice> : (
-          <img className="study-exact-image-preview" src={src} alt={creation.title} onError={() => setFailed(true)} />
+          <img className="fmr-estudio-image-preview" src={src} alt={creation.title} onError={() => setFailed(true)} />
         )}
       </article>
-      <footer className="study-exact-dialog-footer">
+      <footer className="fmr-estudio-dialog-footer">
         <button type="button" onClick={onClose}>Volver al chat</button>
         {onRepeat && <button type="button" onClick={onRepeat}><FoxmindIcon name="refresh" />Volver a preparar</button>}
         <a href={`${src}?mode=download`} download><FoxmindIcon name="download" />Descargar imagen</a>
       </footer>
-    </Dialog>
+      </div>
+    </Dialogo>
   );
 }

@@ -14,7 +14,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { type EditorUnit } from '../../../../../shared-ui/academic-plan';
 import { AiProgress } from '../../../../../shared-ui/AiProgress';
-import { Dialog } from '../../../../../shared-ui/feedback';
 import { Notice } from '../ui/estudio-nota.tsx';
 import type { StudyCollection, StudyFolder, StudyUnit } from '../model/study-contracts.ts';
 import { validateStudyPlan } from '../model/study-transitions.ts';

@@ -1,7 +1,6 @@
-import { Dialog } from '../../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../../shared-ui/rediseno/index.ts';
 import type { StudySource, StudyTurn } from '../../model/study-contracts.ts';
 import type { ChatAttachment } from '../../../../shared/chat-attachments';
-import s from '../../ui/study.module.css';
 export function StudySourcesDialog({
   citedSources,
   sources,
@@ -14,8 +13,8 @@ export function StudySourcesDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog labeledClose title="Fuentes consultadas" onClose={() => onClose()}>
-      <ul className={`${s.citedSources} parity-ai-citedSources`}>
+    <Dialogo titulo="Fuentes consultadas" onClose={() => onClose()}>
+      <ul className="fmr-estudio-m-citedSources">
         {citedSources.map((ref) => {
           const source = sources.find((item) => item.id === ref.id && item.version === ref.version);
           const attachment = attachments.find((item) => item.id === ref.id);
@@ -31,6 +30,6 @@ export function StudySourcesDialog({
           );
         })}
       </ul>
-    </Dialog>
+    </Dialogo>
   );
 }

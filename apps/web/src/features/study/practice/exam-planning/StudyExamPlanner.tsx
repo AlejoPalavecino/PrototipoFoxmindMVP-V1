@@ -163,7 +163,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
     }
 
   })();
-  return (<div className="study-exact-planner fmr-estudio-planner">
+  return (<div className="fmr-estudio-planner fmr-estudio-planner">
     {!exam && error && <Notice error>{error}</Notice>}
     {!exam ? (renderStudyExamSetup({
       step,
@@ -192,13 +192,13 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
       onGenerate: generate
 
     })) : (<>
-      <div className="study-exact-plan-scroller fmr-estudio-plan-lista">
+      <div className="fmr-estudio-plan-scroller fmr-estudio-plan-lista">
         {error && <Notice error>{error}</Notice>}
         <p className="fmr-estudio-sub">
           Una propuesta flexible. Ajustala a tu ritmo antes de agendar.
         </p>
         {renderStudyExamOverview({ exam, sessions, longDate })}
-        <div className="study-exact-plan-print"><SheetPdfButton kind="Plan de repaso" sheet={() => studyReviewSheet(exam, sessions, allTopics, activities)} /></div>
+        <div className="fmr-estudio-plan-print"><SheetPdfButton kind="Plan de repaso" sheet={() => studyReviewSheet(exam, sessions, allTopics, activities)} /></div>
         {exam.warnings?.map((warning, index) => (<Notice key={index}>
           {({
             EXAM_IN_PAST: 'La fecha del examen ya pasó. Elegí una nueva fecha.',
@@ -207,7 +207,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
             OVERLAP: 'Hay horarios que se superponen. Revisá las sesiones.',
           } as Record<string, string>)[warning] ?? warning}
         </Notice>))}
-        <div className={exam.guidance ? 'study-exact-plan-content' : undefined}>
+        <div className={exam.guidance ? 'fmr-estudio-plan-content' : undefined}>
           {renderStudyExamSessions({
             exam,
             sessions,
@@ -222,7 +222,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
             local,
             allTopics,
           })}
-          {exam.guidance && <aside className="study-exact-plan-advice">
+          {exam.guidance && <aside className="fmr-estudio-plan-advice">
             <FoxmindIcon name="spark" />
             <h4>Un poco, con intención</h4>
             <FoxyMarkdown markdown={exam.guidance} />

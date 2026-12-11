@@ -1,6 +1,5 @@
 /* Shared presentation values for all opted-in FoxMind surfaces. */
-.fm3d-theme,
-.fmr .fmr-estudio-isla {
+.fm3d-theme {
   --fm-canvas: #fcfaf7;
   --fm-surface: #fff;
   --fm-ink: #080b30;
@@ -37,6 +36,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fm3d-theme,
-.fmr .fmr-estudio-isla { --fm-motion: 0ms; }
+  .fm3d-theme { --fm-motion: 0ms; }
 }

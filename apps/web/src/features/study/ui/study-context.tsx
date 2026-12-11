@@ -75,13 +75,13 @@ export function StudyContext({
   return (
     <form
       id="study-context-form"
-      className="study-exact-context"
+      className="fmr-estudio-context"
       onSubmit={event => {
         event.preventDefault();
         void save();
       }}
     >
-      <div className="study-exact-context-modes" aria-label="Tipo de contexto">
+      <div className="fmr-estudio-context-modes" aria-label="Tipo de contexto">
         {(
           [
             {
@@ -115,7 +115,7 @@ export function StudyContext({
         ))}
       </div>
       {mode === 'classroom' && (
-        <div className="study-exact-class-picks" aria-label="Elegir aula">
+        <div className="fmr-estudio-class-picks" aria-label="Elegir aula">
           {catalog.classrooms.map(item => (
             <button
               type="button"
@@ -139,10 +139,10 @@ export function StudyContext({
         </div>
       )}
       {mode === 'classroom' && !room ? (
-        <p className="study-exact-context-prompt">Elegí un aula para consultar lo que se incluye.</p>
+        <p className="fmr-estudio-context-prompt">Elegí un aula para consultar lo que se incluye.</p>
       ) : (
-        <section className="study-exact-context-preview">
-          <div className="study-exact-context-summary">
+        <section className={`fmr-estudio-context-preview${mode === "general" ? " fmr-es-general" : ""}`}>
+          <div className="fmr-estudio-context-summary">
             <img src={learningCover(folder.bannerKey)} alt="" />
             <div>
               <h3>{folder.name}</h3>
@@ -154,11 +154,11 @@ export function StudyContext({
             </div>
           </div>
           {!unchanged && room && (
-            <p className="study-exact-context-switch-note">
+            <p className="fmr-estudio-context-switch-note">
               Al guardar se consultarán los materiales disponibles del aula elegida.
             </p>
           )}
-          <div className="study-exact-context-counts" aria-label="Información incluida">
+          <div className="fmr-estudio-context-counts" aria-label="Información incluida">
             {groups.map(group => (
               <button
                 type="button"
@@ -174,7 +174,7 @@ export function StudyContext({
               </button>
             ))}
           </div>
-          <ul className="study-exact-context-items">
+          <ul className="fmr-estudio-context-items">
             {section === 'plan'
               ? folder.units.map(unit => (
                   <li key={unit.id}>
@@ -207,7 +207,7 @@ export function StudyContext({
                     </li>
                   ))}
           </ul>
-          <p className="study-exact-context-footnote">
+          <p className="fmr-estudio-context-footnote">
             <FoxmindIcon name="check" />
             {room
               ? 'El contenido del aula se consulta actualizado, sin volver a subirlo.'
@@ -215,7 +215,7 @@ export function StudyContext({
           </p>
         </section>
       )}
-      <p className="study-exact-context-switch-note">
+      <p className="fmr-estudio-context-switch-note">
         El vínculo se aplica a esta carpeta. Cambiarlo o quitarlo conserva tus archivos y conversaciones.
       </p>
       {error && <Notice error>{error}</Notice>}

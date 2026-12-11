@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { studyProgressSharingConsent as consent } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { StudyProgressSharing } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
@@ -60,7 +60,7 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
   }
 
   const since = sharing ? new Date(sharing.consentedAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  return <Dialog title={consent.title} onClose={() => { if (!saving) onClose(); }}>
+  return <Dialogo titulo={consent.title} onClose={() => { if (!saving) onClose(); }}>
     <div className={styles.content} aria-busy={loading || saving}>
       {loading ? <p role="status">Consultando…</p> : null}
       {status ? <Notice>{status}</Notice> : null}
@@ -81,7 +81,7 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
         <label className={styles.room}><input type="checkbox" checked={age} onChange={event => setAge(event.target.checked)} /><span>{consent.age}</span></label>
         <footer>
           <button type="button" disabled={saving} onClick={onClose}>Ahora no</button>
-          <button type="button" className="primary" disabled={saving || !age} onClick={() => void change('share')}>Compartir con el docente de {room.name}</button>
+          <button type="button" className="fmr-btn fmr-btn-primario" disabled={saving || !age} onClick={() => void change('share')}>Compartir con el docente de {room.name}</button>
         </footer>
       </> : null}
       {!loading && sharing ? <>
@@ -92,7 +92,7 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
           <p>{consent.withdraw}</p>
           <footer>
             <button type="button" disabled={saving} onClick={() => setWithdrawing(false)}>Cancelar</button>
-            <button type="button" className="primary" disabled={saving} onClick={() => void change('withdraw')}>Dejar de compartir</button>
+            <button type="button" className="fmr-btn fmr-btn-primario" disabled={saving} onClick={() => void change('withdraw')}>Dejar de compartir</button>
           </footer>
         </> : <footer>
           <button type="button" onClick={onClose}>Cerrar</button>
@@ -100,5 +100,5 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
         </footer>}
       </> : null}
     </div>
-  </Dialog>;
+  </Dialogo>;
 }

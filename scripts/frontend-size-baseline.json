@@ -231,11 +231,11 @@
       "lineLength": 253
     },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 674,
+      "fileLines": 673,
       "useState": 18
     },
     "apps/web/src/features/study/workspace/StudySharedStrategyDialog.tsx": {
-      "lineLength": 222
+      "lineLength": 200
     },
     "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {
       "lineLength": 232

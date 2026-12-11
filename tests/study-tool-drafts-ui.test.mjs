@@ -56,7 +56,7 @@ test('sin materiales la herramienta no envía y ofrece agregar material',async()
   const add=by(node=>node.type==='button'&&[node.props.children].flat().includes('Agregar material'));
   add.props.onClick({currentTarget:{}});
   await view.flush();
-  assert.ok(descendants(view.tree,node=>node.type?.name==='FoxyDialog'&&node.props.title==='Biblioteca de contexto').length,'abre la biblioteca');
+  assert.ok(descendants(view.tree,node=>node.type?.name==='Dialogo'&&node.props.titulo==='Biblioteca de contexto').length,'abre la biblioteca');
  }finally{view.close();}
 });
 
