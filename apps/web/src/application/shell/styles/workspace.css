@@ -1,6 +1,7 @@
 /* Shared product presentation: warm learning concept, responsive tasks and controls. */
 @import './workspace-foundation.css';
 @import '../../navigation/styles/workspace-navigation.css';
+@import '../../../features/classrooms/styles/workspace-learning.css';
 @import './workspace-editors.css';
 @import './education-controls.css';
 @import './education-flows.css';

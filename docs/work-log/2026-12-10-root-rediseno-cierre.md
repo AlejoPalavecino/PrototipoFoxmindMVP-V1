@@ -65,13 +65,15 @@ Esas islas todavía usan las hojas y variables de Brújula, Paridad, Expedición
 - **Rama:** `claude/rediseno-cierre-hojas`, pull request contra `claude/rediseno-cierre-componentes`.
 - **Método:**
   - se recorre la cascada desde `product.css`, sin las hojas del rediseño;
-  - una regla está muerta si cada selector de su lista (cortada sólo en comas de primer nivel, para respetar `:is(...)`) tiene al menos una clase que no aparece como palabra en el código de producción de `apps/web/src`, `apps/web/pages` y `apps/shared-ui`;
+  - una regla está muerta si cada selector de su lista (cortada sólo en comas de primer nivel) necesita al menos una clase que no aparece como palabra en el código de producción de `apps/web/src`, `apps/web/pages` y `apps/shared-ui`;
+  - dentro de `:is`, `:where` y `:has` alcanza con una alternativa viva para que la regla siga viva, y lo que está dentro de `:not` no cuenta;
   - las clases armadas con plantilla (`prefijo-${…}`) cuentan como usadas por su prefijo;
   - las reglas sin clases (elementos, ids, `:root`) cuentan como vivas;
   - se revisó a mano la única concatenación (`'is-' + estado`): las reglas con `.is-selected` y `.is-taught` dependían además de clases sin uso.
-- **Se retiran 23 hojas sin ninguna regla viva**, con sus `@import`:
+- **Corrección del método:** la primera pasada exigía todas las clases de un `:is(...)` y tomaba en cuenta las de `:not(...)`. Con el criterio corregido, de las 23 hojas sólo `workspace-learning` tenía una regla viva: `.fm3d-theme :is(.p7-activity, .p7-question, …)`. Probablemente no aplica, porque el editor de preguntas ya no está dentro de una isla, pero la búsqueda no lo demuestra. Por eso la hoja queda con esa única regla, en su mismo lugar de la cascada.
+- **Se retiran 22 hojas sin ninguna regla viva**, con sus `@import`, y se reduce `workspace-learning` a su única regla viva:
   - `folders-account`, `folders-tabs`, `foxmind-3d-account`, `foxmind-3d-files`, `foxmind-3d-shell`;
-  - `workspace-learning`, `workspace-account`, `brujula-fidelity`, `brujula-auth`, `brujula-grading`, `brujula-authoring`, `brujula-account-menu`;
+  - `workspace-account`, `brujula-fidelity`, `brujula-auth`, `brujula-grading`, `brujula-authoring`, `brujula-account-menu`;
   - `classroom-workspace`, `classroom-curriculum-workspace`, `classroom-collection-workspace`, `classroom-content-workspace`, `classroom-activity-redesign`, `classroom-sections-redesign`, `classroom-interior-redesign`;
   - `parity-catalog-fidelity`, `parity-agenda-account-fidelity`, `expedition-navigation` y `expedition-wizard`.
 - **Pruebas:**
