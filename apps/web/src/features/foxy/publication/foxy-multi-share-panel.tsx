@@ -75,37 +75,37 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
   const failed = rows?.filter(row => row.state === 'FAILED') ?? [];
   const working = !rows || rows.some(row => row.state === 'PREPARING' || row.state === 'PENDING');
   const inactive = locked || busy || !source;
-  if (rows) return <section className="foxy-multiShare" aria-label="Revisión final">
+  if (rows) return <section className="fmr-foxy-multi" aria-label="Revisión final">
     <h4>Revisión final</h4>
     <p>Revisá en qué aulas, unidades y temas va a quedar «{rows[0]?.title}». Nada se comparte hasta que confirmes.</p>
-    <ul className="foxy-multiShare-review">
+    <ul className="fmr-foxy-multi-revision">
       {rows.map(row => <li key={row.classroomId} data-state={row.state}>
         <strong>{row.classroomName}</strong><span>{located(row)}</span><span role="status">{shareRowLabels[row.state]}</span>
         {row.error && <small role="alert">{row.error}</small>}
       </li>)}
     </ul>
-    {!working && ready.length > 0 && <label className="foxy-multiShare-check"><input type="checkbox" checked={reviewed} disabled={inactive}
+    {!working && ready.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
       onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
-    <div className="foxy-multiShare-actions">
-      <button type="button" disabled={busy} onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
-      {failed.length > 0 && <button type="button" disabled={inactive || working}
+    <div className="fmr-foxy-multi-acciones">
+      <button className="fmr-btn" type="button" disabled={busy} onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
+      {failed.length > 0 && <button className="fmr-btn" type="button" disabled={inactive || working}
         onClick={() => source && void run(source.key, rows, current => prepareShareRows(current, ports, abort.current.signal, replace))}>Reintentar las que fallaron</button>}
-      {ready.length > 0 && <button type="button" className="p5-primary" disabled={inactive || working || !reviewed} onClick={() => void confirm()}>
+      {ready.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || working || !reviewed} onClick={() => void confirm()}>
         {ready.length === 1 ? `Compartir en ${destination} de 1 aula` : `Compartir en ${destination} de ${ready.length} aulas`}</button>}
     </div>
   </section>;
-  return <section className="foxy-multiShare" aria-label="Compartir en varias aulas">
+  return <section className="fmr-foxy-multi" aria-label="Compartir en varias aulas">
     <p>Elegí las aulas y, para cada una, la unidad y el tema. Primero se prepara una copia para cada aula y después la revisás antes de compartir.</p>
     <label>Título<input value={title} maxLength={200} disabled={inactive} onChange={event => setTitle(event.currentTarget.value)} /></label>
     {rooms.length === 0 && <p>No tenés aulas activas para compartir.</p>}
-    <ul className="foxy-multiShare-rooms">
+    <ul className="fmr-foxy-multi-aulas">
       {rooms.map(room => {
         const pick = picks[room.id], unit = pick?.detail?.units.find(item => item.id === pick.unitId);
         return <li key={room.id}>
           <label><input type="checkbox" checked={!!pick} disabled={inactive || (!pick && chosen.length >= multiShareLimit)}
             onChange={event => toggle(room, event.currentTarget.checked)} />{room.name}</label>
           {pick && !pick.detail && <small role={pick.error ? 'alert' : 'status'}>{pick.error ? 'No pudimos cargar el aula.' : 'Cargando aula…'}</small>}
-          {pick?.detail && <span className="foxy-multiShare-place">
+          {pick?.detail && <span className="fmr-foxy-multi-lugar">
             <select aria-label={`Unidad en ${room.name}`} value={pick.unitId ?? ''} disabled={inactive}
               onChange={event => patch(room.id, { unitId: event.currentTarget.value || null, topicId: null })}>
               <option value="">Material adicional</option>
@@ -121,7 +121,7 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
       })}
     </ul>
     {!source && <p>Guardá los cambios antes de compartir.</p>}
-    <button type="button" className="p5-primary" disabled={inactive || !title.trim() || !chosen.length || chosen.some(room => !picks[room.id]!.detail)}
+    <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !title.trim() || !chosen.length || chosen.some(room => !picks[room.id]!.detail)}
       onClick={() => void prepare()}>{chosen.length > 1 ? `Preparar para ${chosen.length} aulas` : 'Preparar'}</button>
   </section>;
 }

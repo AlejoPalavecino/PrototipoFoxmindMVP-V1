@@ -75,7 +75,7 @@ test('the creation panel names its type, saved state and close control and keeps
   try {
     await f.view.flush();
     const html = renderToStaticMarkup(f.view.tree);
-    assert.match(html, /parity-foxy-panelTag[^>]*>Plan de clase</u);
+    assert.match(html, /fmr-foxy-rec-etiqueta[^>]*>Plan de clase</u);
     assert.match(html, /Privado · guardado/u);
     for (const label of ['Leer', 'Editar', 'Ver el PDF', 'Descargar Word', 'Preparar en Actividades', 'Llevar a Biblioteca'])
       assert.match(html, new RegExp(`>${label}<`, 'u'), label);
@@ -105,7 +105,7 @@ test('the same panel tags a rubric by what it contains', async () => {
   const rubric = panelFixture({ creationLabel: 'Pensar una rúbrica', markdown: '## Criterio\n- A: bien\n- B: mal' });
   try {
     await rubric.view.flush();
-    assert.match(renderToStaticMarkup(rubric.view.tree), /parity-foxy-panelTag[^>]*>Rúbrica</u);
+    assert.match(renderToStaticMarkup(rubric.view.tree), /fmr-foxy-rec-etiqueta[^>]*>Rúbrica</u);
   } finally { rubric.view.close(); }
 });
 

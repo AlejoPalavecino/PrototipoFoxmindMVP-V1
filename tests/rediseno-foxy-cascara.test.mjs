@@ -102,3 +102,17 @@ test('la hoja de Foxy respeta la capa del rediseño', () => {
   assert.doesNotMatch(css, /outline:\s*none/);
   assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /@import "\.\.\/\.\.\/\.\.\/features\/foxy\/styles\/rediseno\/foxy\.css";/);
 });
+
+// Terminación, TASK-001: lo que Foxy dibuja dentro de la creación abierta ya no usa clases del tema anterior.
+const claseVieja = /\b(p5-(primary|action|close|dialog|notice)|parity-(foxy|ai)-|brujula-dialog-body|foxy-multiShare|fm3d)/;
+const sinTemaAnterior = rutas => { for (const ruta of rutas) assert.doesNotMatch(fs.readFileSync(ruta, 'utf8'), claseVieja, ruta); };
+const flujo = 'apps/web/src/application/workflows/foxy-workspace';
+
+test('la creación abierta, el traspaso a actividades y el compartir en varias aulas usan el diseño nuevo', () => {
+  sinTemaAnterior([
+    `${flujo}/FoxyResourceWorkspace.tsx`, `${flujo}/FoxyActivityHandoffPanel.tsx`, `${flujo}/FoxyQuizReview.tsx`, `${flujo}/foxy-quiz-preview.tsx`,
+    `${flujo}/foxy-resource-multi-share.tsx`, 'apps/web/src/features/foxy/workspace/foxy-creation-panel.tsx',
+    'apps/web/src/features/foxy/publication/foxy-multi-share-panel.tsx', 'apps/web/src/features/foxy/publication/foxy-publication-management-panel.tsx',
+    'apps/web/src/features/foxy/resources/foxy-activity-multi-room.tsx',
+  ]);
+});

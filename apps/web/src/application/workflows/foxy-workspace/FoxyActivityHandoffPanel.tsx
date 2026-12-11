@@ -91,10 +91,10 @@ export function FoxyActivityHandoffPanel({
             Revisá el contenido y los criterios. El recurso original se conserva y la actividad se guarda como borrador
             privado.
           </p>
-          <button type="button" className="p5-action" disabled={!clean || blocked} onClick={() => open('ACTIVITY')}>
+          <button type="button" className="fmr-btn" disabled={!clean || blocked} onClick={() => open('ACTIVITY')}>
             Preparar en Actividades
           </button>{' '}
-          <button type="button" className="p5-action" disabled={!clean || blocked} onClick={() => open('RUBRIC')}>
+          <button type="button" className="fmr-btn" disabled={!clean || blocked} onClick={() => open('RUBRIC')}>
             Usar rúbrica en una actividad
           </button>
         </>
@@ -213,12 +213,12 @@ export function FoxyActivityHandoffPanel({
                 onChange={evaluationRubric => setForm({ ...form, evaluationRubric })}
               />
             )}
-            <button className="p5-primary" type="submit" disabled={!room || !clean || loading}>
+            <button className="fmr-btn fmr-btn-primario" type="submit" disabled={!room || !clean || loading}>
               Revisar borrador
             </button>
           </fieldset>
           {!review && runtime.multiShare && (
-            <details className="foxy-multiShare-open">
+            <details className="fmr-foxy-multi-abrir">
               <summary>Crear el borrador en varias aulas a la vez</summary>
               <FoxyActivityMultiRoom
                 content={{ title: form.title, objective: form.objective, instructions: form.instructions, teacherComment: form.teacherComment,
@@ -271,7 +271,7 @@ export function FoxyActivityHandoffPanel({
               </label>
               {state.pending ? (
                 <button
-                  className="p5-primary"
+                  className="fmr-btn fmr-btn-primario"
                   type="button"
                   disabled={state.busy}
                   onClick={() => void runtime.activityHandoff.retry()}
@@ -282,14 +282,14 @@ export function FoxyActivityHandoffPanel({
                 <>
                   <button
                     type="button"
-                    className="p5-action"
+                    className="fmr-btn"
                     disabled={blocked}
                     onClick={() => runtime.activityHandoff.reset()}
                   >
                     Volver a editar
                   </button>
                   <button
-                    className="p5-primary"
+                    className="fmr-btn fmr-btn-primario"
                     type="button"
                     disabled={!reviewed || blocked || !clean}
                     onClick={() => void runtime.activityHandoff.confirm()}
@@ -307,7 +307,7 @@ export function FoxyActivityHandoffPanel({
         <div>
           <p role="status">Borrador privado guardado. Tu recurso original sigue disponible.</p>
           <button
-            className="p5-primary"
+            className="fmr-btn fmr-btn-primario"
             type="button"
             onClick={() =>
               onNavigate(
