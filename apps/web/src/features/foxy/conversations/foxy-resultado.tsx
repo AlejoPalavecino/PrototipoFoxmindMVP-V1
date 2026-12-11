@@ -95,7 +95,7 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
     pedidas.current = true; onCargarFuentes();
   }, [fuentes, onCargarFuentes]);
   const cuerpo = quiz ? <FoxyQuizCuerpo quiz={quiz} />
-    : <div className="parity-ai-chatMarkdown"><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>;
+    : <div><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>;
   return <>
     <TarjetaResultado icono={presentacion.icon} tipo={presentacion.label} titulo={titulo} meta={meta} pie={<>
       <Boton tamano="ch" variante="primario" onClick={onAbrir}><FoxmindIcon name="pencil" />Editar y guardar</Boton>

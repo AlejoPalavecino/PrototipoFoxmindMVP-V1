@@ -139,3 +139,64 @@
 .fmr .fmr-foxy-multi-revision li[data-state="FAILED"] span[role="status"] { color: var(--fmr-error); }
 .fmr .fmr-foxy-multi-revision small { flex-basis: 100%; color: var(--fmr-error); }
 .fmr .fmr-foxy-multi-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Imágenes y esquemas: el formulario, el lector y la línea de pedidos (terminación, TASK-001). */
+.fmr .fmr-foxy-form, .fmr .fmr-foxy-vis-form { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+.fmr .fmr-foxy-form[hidden] { display: none; }
+.fmr .fmr-foxy-opciones { display: grid; gap: 8px; }
+.fmr .fmr-foxy-opciones > div { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.fmr .fmr-foxy-opciones label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fmr .fmr-foxy-opciones p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-vis-alcance { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-vis-alcance svg { flex: none; width: 20px; height: 20px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-vis-alcance p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-vis-texto { white-space: pre-wrap; }
+.fmr .fmr-foxy-vis-imagen { margin: 0; }
+.fmr .fmr-foxy-vis-imagen img { display: block; max-width: 100%; border-radius: var(--fmr-r-md); }
+.fmr .fmr-foxy-vis-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 700; }
+.fmr .fmr-foxy-vis-lectura { width: min(970px, calc(100vw - 32px)); }
+.fmr .fmr-foxy-vis-hilo, .fmr .fmr-foxy-vis-listo { display: grid; gap: 10px; }
+.fmr .fmr-foxy-vis-pedido, .fmr .fmr-foxy-vis-turno { min-width: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-vis-turno { border: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
+
+/* Espera de una solicitud visual: etapas reales, sin porcentajes. */
+.fmr .fmr-foxy-espera { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-espera img { flex: none; border-radius: 50%; }
+.fmr .fmr-foxy-espera > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.fmr .fmr-foxy-espera small, .fmr .fmr-foxy-espera-tiempo { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
+.fmr .fmr-foxy-espera-autor { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.fmr .fmr-foxy-espera-giro { flex: none; width: 18px; height: 18px; border: 3px solid var(--fmr-linea-fuerte); border-top-color: var(--fmr-brasa); border-radius: 50%; animation: fmr-foxy-giro 1s linear infinite; }
+@keyframes fmr-foxy-giro { to { transform: rotate(360deg); } }
+.fmr .fmr-foxy-espera-pasos { display: grid; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-espera-pasos li { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-espera-pasos li[data-state="done"] { color: var(--fmr-ok); }
+.fmr .fmr-foxy-espera-pasos li[data-state="current"] { color: var(--fmr-txt); font-weight: 800; }
+.fmr .fmr-foxy-espera-parcial { padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+
+/* «¿Con qué contexto trabajamos?»: modos, aulas, vista previa y cuentas. */
+.fmr .fmr-foxy-ctx-modos, .fmr .fmr-foxy-ctx-aulas { display: grid; gap: 8px; }
+.fmr .fmr-foxy-ctx-modos button, .fmr .fmr-foxy-ctx-aulas button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-foxy-ctx-modos button > div, .fmr .fmr-foxy-ctx-aulas button > span { display: grid; flex: 1; min-width: 0; }
+.fmr .fmr-foxy-ctx-modos button small, .fmr .fmr-foxy-ctx-aulas button small { color: var(--fmr-txt-2); font-weight: 600; }
+.fmr .fmr-foxy-ctx-modos button svg, .fmr .fmr-foxy-ctx-aulas button svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-foxy-ctx-aulas img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.fmr .fmr-foxy-ctx-modos button[aria-pressed="true"], .fmr .fmr-foxy-ctx-aulas button[aria-pressed="true"] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); }
+.fmr .fmr-foxy-ctx-modos button:disabled, .fmr .fmr-foxy-ctx-aulas button:disabled { opacity: .6; cursor: default; }
+.fmr .fmr-foxy-ctx-vista { display: grid; gap: 12px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-foxy-ctx-general { justify-items: start; }
+.fmr .fmr-foxy-ctx-general > svg { width: 24px; height: 24px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-ctx-general p, .fmr .fmr-foxy-ctx-vista p { margin: 0; }
+.fmr .fmr-foxy-ctx-general > span { display: inline-flex; align-items: center; gap: 6px; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-foxy-ctx-resumen { display: flex; align-items: center; gap: 12px; }
+.fmr .fmr-foxy-ctx-resumen img { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.fmr .fmr-foxy-ctx-pedido, .fmr .fmr-foxy-ctx-cambio { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.fmr .fmr-foxy-ctx-cuentas button { display: grid; gap: 2px; justify-items: start; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-foxy-ctx-cuentas button[aria-pressed="true"] { border-color: var(--fmr-brasa); background: var(--fmr-naranja-suave); }
+.fmr .fmr-foxy-ctx-cuentas button svg { width: 18px; height: 18px; color: var(--fmr-lago); }
+.fmr .fmr-foxy-ctx-cuentas span { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
+.fmr .fmr-foxy-ctx-items { display: grid; gap: 6px; max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.fmr .fmr-foxy-ctx-items li { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--fmr-r-sm); background: var(--fmr-sup); }
+.fmr .fmr-foxy-ctx-items li span { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-nota { display: flex; align-items: center; gap: 6px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-foxy-ctx-nota svg { flex: none; width: 16px; height: 16px; color: var(--fmr-ok); }

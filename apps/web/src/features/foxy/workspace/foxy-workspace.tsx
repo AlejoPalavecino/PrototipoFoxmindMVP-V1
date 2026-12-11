@@ -28,7 +28,6 @@ import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
 import { teacherAttachmentPath, teacherAttachmentFilePath } from '../../../shared/chat-attachments';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
 import { FoxyFuentes } from '../context/foxy-fuentes';
 import { FoxyVentana } from '../tools/foxy-ventana';

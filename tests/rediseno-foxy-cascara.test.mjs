@@ -116,3 +116,16 @@ test('la creación abierta, el traspaso a actividades y el compartir en varias a
     'apps/web/src/features/foxy/resources/foxy-activity-multi-room.tsx',
   ]);
 });
+
+test('las imágenes y esquemas, el contexto, los diálogos y la espera usan el diseño nuevo, sin FoxyDialog', () => {
+  const rutas = [
+    `${flujo}/FoxyWorkspaceSession.tsx`, 'apps/web/src/features/foxy/visuals/foxy-visual-reader-dialog.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-reader.tsx',
+    'apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-publication-panel.tsx',
+    'apps/web/src/features/foxy/context/foxy-context-picker.tsx', 'apps/web/src/features/foxy/context/foxy-source-report.tsx',
+    'apps/web/src/features/foxy/conversations/foxy-rename-dialog.tsx', 'apps/web/src/features/foxy/conversations/foxy-wait.tsx',
+    'apps/web/src/features/foxy/conversations/foxy-resultado.tsx', 'apps/web/src/features/foxy/conversations/foxy-transcript.tsx',
+    'apps/web/src/features/foxy/workspace/foxy-workspace.tsx',
+  ];
+  sinTemaAnterior(rutas);
+  for (const ruta of rutas) assert.doesNotMatch(fs.readFileSync(ruta, 'utf8'), /\bFoxyDialog\b/, ruta);
+});

@@ -65,7 +65,7 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
         onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada} onAgenda={onPlanAgenda} onIr={onNavigate} />
       : <>
         {turn.purpose !== 'CHAT' && <h4>{answer.title}</h4>}
-        <div className={styles.chatMarkdown + ' parity-ai-chatMarkdown'}><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>
+        <div className={styles.chatMarkdown}><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>
       </>}
     {answer.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
     {answer.missingInformation?.map((missing, index) => <p key={index}>{missing}</p>)}

@@ -131,7 +131,7 @@ export function FoxyVisualReaderDialog(props: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="foxy-visual-reader-title"
-      className={`p5-dialog parity-foxy-dialog parity-foxy-readingDialog parity-foxy-visualReader ${mode === 'read' ? styles.readerDialog : ''} ${mode === 'discard' ? 'parity-foxy-discardDialog' : ''}`}
+      className={`fmr-dialogo fmr-foxy-rec-raiz ${mode === 'discard' ? '' : 'fmr-dialogo-ancho'} ${mode === 'read' ? 'fmr-foxy-vis-lectura' : ''}`}
       onCancel={event => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
@@ -140,6 +140,7 @@ export function FoxyVisualReaderDialog(props: Props) {
         else leave(true);
       }}
     >
+      <div className="fmr-capa-caja">
       {reading ? (
         reader
       ) : (
@@ -153,7 +154,7 @@ export function FoxyVisualReaderDialog(props: Props) {
             </div>
             <button
               type="button"
-              className="p5-close"
+              className="fmr-icono"
               disabled={locked}
               aria-label="Cerrar diálogo"
               onClick={() => leave(true)}
@@ -161,11 +162,11 @@ export function FoxyVisualReaderDialog(props: Props) {
               <FoxmindIcon name="close" />
             </button>
           </header>
-          <div className="brujula-dialog-body">
+          <div className="fmr-capa-cuerpo">
             {mode === 'edit' && draft && (
               <form
                 id="foxy-visual-edit"
-                className="parity-foxy-editor"
+                className="fmr-foxy-rec-editor"
                 onSubmit={event => {
                   event.preventDefault();
                   void save();
@@ -173,6 +174,7 @@ export function FoxyVisualReaderDialog(props: Props) {
               >
                 <label htmlFor="foxy-visual-title">Título</label>
                 <input
+                  className="fmr-entrada"
                   id="foxy-visual-title"
                   maxLength={200}
                   required
@@ -182,6 +184,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 />
                 <label htmlFor="foxy-visual-content">Contenido</label>
                 <textarea
+                  className="fmr-entrada"
                   id="foxy-visual-content"
                   maxLength={12000}
                   rows={10}
@@ -191,6 +194,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 />
                 <button
                   type="button"
+                  className="fmr-btn"
                   disabled={locked || !!state.pending}
                   onClick={() => {
                     actions.restore();
@@ -203,13 +207,13 @@ export function FoxyVisualReaderDialog(props: Props) {
                 {state.conflict && (
                   <section aria-label="Conflicto de edición">
                     <p>Versión guardada: {info?.editorial?.title ?? info?.payload?.title}</p>
-                    <p className="parity-foxy-visualText">
+                    <p className="fmr-foxy-vis-texto">
                       {info?.editorial?.description ?? info?.payload?.description}
                     </p>
-                    <button type="button" onClick={() => actions.resolveConflict(true)}>
+                    <button type="button" className="fmr-btn" onClick={() => actions.resolveConflict(true)}>
                       Conservar mis cambios
                     </button>
-                    <button type="button" onClick={() => actions.resolveConflict(false)}>
+                    <button type="button" className="fmr-btn" onClick={() => actions.resolveConflict(false)}>
                       Usar versión guardada
                     </button>
                   </section>
@@ -218,7 +222,7 @@ export function FoxyVisualReaderDialog(props: Props) {
             )}
             {mode === 'share' && (
               <>
-                <div className="parity-foxy-scopeBanner">
+                <div className="fmr-foxy-vis-alcance">
                   <FoxmindIcon name="file" />
                   <div>
                     <strong>{props.sharingTitle ?? info?.editorial?.title ?? info?.payload?.title}</strong>
@@ -233,7 +237,7 @@ export function FoxyVisualReaderDialog(props: Props) {
               <p>Podés reintentar la misma solicitud para consultar el resultado. Tu creación guardada se conserva.</p>
             )}
           </div>
-          <footer className="parity-foxy-dialogFooter">
+          <footer className="fmr-foxy-rec-pie">
             {mode === 'edit' ? (
               <>
                 <button type="button" disabled={locked} onClick={() => leave(false)}>
@@ -242,7 +246,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 <button
                   type="submit"
                   form="foxy-visual-edit"
-                  className="p5-primary"
+                  className="fmr-btn fmr-btn-primario"
                   disabled={locked || state.loading || state.conflict || !draft || !validVisualEditorial(draft)}
                 >
                   {state.busy ? 'Guardando…' : state.pending ? 'Reintentar guardado' : 'Guardar cambios'}
@@ -259,7 +263,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 </button>
                 <button
                   type="button"
-                  className="parity-foxy-danger"
+                  className="fmr-btn fmr-foxy-peligro"
                   onClick={() => {
                     actions.discard();
                     if (exit) props.onClose();
@@ -282,8 +286,9 @@ export function FoxyVisualReaderDialog(props: Props) {
           </footer>
         </>
       )}
+      </div>
       {!props.inline && notice && (
-        <p className="parity-foxy-saveNotice" role="status">
+        <p className="fmr-foxy-vis-aviso" role="status">
           {notice}
         </p>
       )}
@@ -294,7 +299,7 @@ export function FoxyVisualReaderDialog(props: Props) {
       {reader}
       {dialog}
       {notice && (
-        <p className="parity-foxy-saveNotice" role="status">
+        <p className="fmr-foxy-vis-aviso" role="status">
           {notice}
         </p>
       )}

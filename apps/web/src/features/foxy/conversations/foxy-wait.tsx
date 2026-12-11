@@ -24,17 +24,17 @@ export function FoxyWait({ title, generating=false, queued=false, sending=false,
   const elapsed=generating&&!partialText?waitElapsed(startedAt,now):'';
   const step=sending?0:queued?1:2;
   const stages=[{label:sending?'Enviando tu pedido':'Pedido recibido'},{label:'En cola'},{label:'Preparando la propuesta'}];
-  return <div className={partialText ? styles.answer + ' parity-ai-answer' : `parity-foxy-wait ${generating?'generation':''}`}>
+  return <div className={partialText ? styles.answer + ' fmr-foxy-espera-parcial' : `fmr-foxy-espera ${generating?'fmr-foxy-espera-genera':''}`}>
     {partialText ? <><ChatByline/><p role="status" aria-live="polite">Foxy está escribiendo…</p>
       <p className={styles.partialText}>{partialText}</p></> : <>
     <img src="/brujula/foxy-logotipo-redondo.webp" alt="" width={36} height={36}/>
-    {!generating&&<span className="parity-foxy-spinner" aria-hidden="true"/>}
-    <div role="status" aria-live="polite">{generating&&<span className="parity-foxy-waitAuthor">Foxy está preparando tu propuesta</span>}<strong>{title}</strong>
-      {generating&&<ol className="parity-foxy-steps" aria-label="Etapas de la propuesta">
+    {!generating&&<span className="fmr-foxy-espera-giro" aria-hidden="true"/>}
+    <div role="status" aria-live="polite">{generating&&<span className="fmr-foxy-espera-autor">Foxy está preparando tu propuesta</span>}<strong>{title}</strong>
+      {generating&&<ol className="fmr-foxy-espera-pasos" aria-label="Etapas de la propuesta">
         {stages.map((stage,index)=><li key={index} data-state={index<step?'done':index===step?'current':'pending'} aria-current={index===step?'step':undefined}>{stage.label}</li>)}
       </ol>}
       <small>{delayed?'Está tardando más de lo habitual. Seguimos esperando la respuesta.':generating?'Podés seguir en este chat. La propuesta queda acá para revisarla.':'Un momento para preparar una respuesta.'}</small>
     </div>
-    {elapsed&&<span className="parity-foxy-elapsed">{elapsed}</span>}</>}{onStop&&<button type="button" disabled={disabled} onClick={onStop}>Detener</button>}
+    {elapsed&&<span className="fmr-foxy-espera-tiempo">{elapsed}</span>}</>}{onStop&&<button className="fmr-btn fmr-btn-ch" type="button" disabled={disabled} onClick={onStop}>Detener</button>}
   </div>;
 }
