@@ -127,6 +127,8 @@ test('ninguna tabla ni lista del rediseño separa sus filas con rayas', () => {
     }
   }
   assert.deepEqual(rayas, []);
+});
+
 // Terminación (TASK-002): un diálogo con un formulario a medio editar no se cierra por un clic afuera, como el
 // diálogo anterior de Mi estudio; sí con Escape, con «Cerrar» y con sus botones.
 test('Dialogo con cerrarAfuera={false} ignora el clic en el fondo', async () => {
