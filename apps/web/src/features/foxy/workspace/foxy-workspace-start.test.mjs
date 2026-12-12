@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { componentWithPorts } from "../../../../../../tests/foxmind-3d-flows-loader.test.mjs";
-import { hookView, descendants } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
+import { hookView, descendants, chatToolButtons } from "../../../../../../tests/agenda-ui-helpers.test.mjs";
 
 for (const existing of [true, false]) for (const success of [true, false]) test(`first message creates before sending and preserves text on creation failure: ${success}, previous conversation: ${existing}`, async () => {
   const state = { capabilities: { textGeneration: { enabled: true } }, conversations: [], current: null,
@@ -18,7 +18,7 @@ for (const existing of [true, false]) for (const success of [true, false]) test(
   try {
     await view.flush();
     if (existing) {
-      descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew();
+      descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
       await view.flush();
     }
     const textarea = () => descendants(view.tree, n => n.type === 'textarea')[0];
@@ -44,10 +44,9 @@ test('visual tools open a fresh draft even when another conversation is selected
     state, classrooms: [], onOpenVisual: draft => calls.push(draft) });
   try {
     await view.flush();
-    descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew();
+    descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    const tool = descendants(layout.props.tools, n => n.type === 'button').find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas'));
+    const tool = chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas'));
     assert.ok(tool, 'Visual tools must be offered in a new chat');
     tool.props.onClick();
     assert.equal(calls.length, 1);
@@ -62,35 +61,37 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
     turns: [], activeTurn: null, nextAfterSequence: null, pending: null, error: null, busy: false };
   const calls = [], controller = { async send(...args) { calls.push(args); return 'accepted'; } };
   const { FoxyWorkspace } = componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx", {});
-  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
+  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onOpenVisual() {} });
   try {
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    const buttons = descendants(layout.props.tools, n => n.type === 'button');
+    const buttons = chatToolButtons(view.tree);
     for (const label of ['Preparar un apunte', 'Imágenes y esquemas', 'Crear una actividad', 'Planificar una clase', 'Pensar una rúbrica'])
       assert.ok(buttons.some(n => renderToStaticMarkup(n).includes(label)));
     buttons.find(n => renderToStaticMarkup(n).includes('Pensar una rúbrica')).props.onClick(); await view.flush();
     assert.equal(descendants(view.tree, n => n.type === 'select').length, 0);
-    const setup=descendants(view.tree,n=>n.type?.name==='FoxyToolDialog')[0];assert.ok(setup);assert.equal(calls.length,0);
-    await setup.props.onPrepare('Evaluar una exposición',[]);await view.flush();
+    const setup=descendants(view.tree,n=>n.type?.name==='FoxyVentana')[0];assert.ok(setup);assert.equal(setup.props.id,'RUBRIC');assert.equal(calls.length,0);
+    await setup.props.onPreparar('Evaluar una exposición',[]);await view.flush();
     assert.equal(calls[0][0], 'RUBRIC'); assert.equal(calls[0][1], 'Evaluar una exposición');
   } finally { view.close(); }
 });
 
-test('diagram mode sends to the real visual callback and never to text chat', async () => {
+test('diagram mode opens the visual workspace and never the text chat; without it the tool is not offered', async () => {
   const current = { id: randomUUID(), title: 'Clase', context: { kind: 'GENERAL' } };
   const state = { capabilities: { textGeneration: { enabled: true }, diagramGeneration: { enabled: true } }, conversations: [current], current,
     turns: [], activeTurn: null, nextAfterSequence: null, pending: null, error: null, busy: false };
-  const sent = [], diagrams = [], controller = { async send(...args) { sent.push(args); } };
+  const sent = [], opened = [], controller = { async send(...args) { sent.push(args); } };
   const { FoxyWorkspace } = componentWithPorts("apps/web/src/features/foxy/workspace/foxy-workspace.tsx", {});
-  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onCreateDiagram: async prompt => { diagrams.push(prompt); return true; } });
+  const sinVisual = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
+  try {
+    await sinVisual.flush();
+    assert.ok(!chatToolButtons(sinVisual.tree).some(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')));
+  } finally { sinVisual.close(); }
+  const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onOpenVisual: (...args) => opened.push(args) });
   try {
     await view.flush();
-    const layout = descendants(view.tree, n => n.type?.name === 'FoxyChatLayout')[0];
-    descendants(layout.props.tools, n => n.type === 'button').find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
-    assert.equal(diagrams.length,0);assert.equal(sent.length,0);
-    await descendants(view.tree,n=>n.type?.name==='FoxyToolDialog')[0].props.onPrepare('Relacionar agua y plantas',[]);await view.flush();
-    assert.deepEqual(diagrams, ['Relacionar agua y plantas']); assert.equal(sent.length, 0);
+    chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
+    assert.equal(opened.length, 1); assert.equal(sent.length, 0);
+    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyVentana').length, 0);
   } finally { view.close(); }
 });
 
@@ -116,7 +117,7 @@ for (const resolution of ['discard', 'save', 'cancel', 'creation-failure']) test
   const view = hookView(BoundWorkspace, {});
   try {
     await view.flush();
-    descendants(view.tree,n=>n.type?.name==='FoxyChatLayout')[0].props.onNew(); await view.flush();
+    descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva(); await view.flush();
     const textarea = () => descendants(view.tree, n => n.type === 'textarea')[0];
     textarea().props.onChange({ target: { value: 'Primer mensaje' } }); await view.flush();
     const submit = () => descendants(view.tree, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} });

@@ -65,16 +65,3 @@ test('D9 foreign subject payload and identity failure in a widget clear the enti
   try { await view.flush(); await view.tree.retry('review'); await view.flush(); assert.equal(view.tree.data, null); assert.ok(view.tree.error); }
   finally { view.close(); }
 }));
-
-test('D9 Home never fabricates old classroom cards or a false up-to-date state when its aggregate API fails', () => windowCase(async () => {
-  const { Home } = loadTsModule("apps/web/src/features/home/dashboard/Home.tsx");
-  const view = hookView(Home, { displayName: 'Synthetic', subjectId: A,
-    homeClient: { read: async () => { throw new Error('Unavailable'); } },
-    data: { teach: [{ id: 'old', name: 'Old authorized classroom' }], study: [], drafts: [], invitations: [] },
-    onAction() {}, onCreate() {}, onJoin() {}, onClassrooms() {} });
-  try {
-    await view.flush(); assert.equal(descendants(view.tree, node => node.props.role === 'alert').length, 1);
-    assert.equal(descendants(view.tree, node => node.type?.name === 'HomeModule').length, 0);
-    assert.equal(descendants(view.tree, node => node.type?.name === 'HomeShortcuts').length, 0);
-  } finally { view.close(); }
-}));

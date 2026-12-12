@@ -8,3 +8,4 @@ export { MaterialCatalog } from './catalog/MaterialCatalog.tsx';
 export { MaterialPublishing } from './publishing/MaterialPublishing.tsx';
 export { MaterialReaderWorkspace } from './reader/MaterialReaderWorkspace.tsx';
 export type { LibraryProps } from './model/library-props.ts';
+export { BibliotecaRediseno } from './catalog/BibliotecaRediseno.tsx';

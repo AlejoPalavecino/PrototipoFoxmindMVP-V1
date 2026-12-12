@@ -1,0 +1,61 @@
+/*
+ * El muro del aula con el rediseño (odd/tasks/rediseno-aulas.md, parte 5e.3). Reglas de la capa: todo empieza por .fmr,
+ * las clases llevan prefijo fmr- y sólo usa variables --fmr-*. La etiqueta .fmr-etq es la del plan (plan.css).
+ */
+.fmr .fmr-muro { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-muro :is(h3, p) { margin: 0; }
+
+/* Publicar, en línea arriba del muro. */
+.fmr .fmr-muro-composer { padding: 18px 20px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-muro-form { display: flex; flex-direction: column; gap: 12px; }
+.fmr .fmr-muro-area { width: 100%; min-height: 72px; resize: vertical; font: inherit; line-height: 1.5; }
+.fmr .fmr-muro-fila-fin { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: flex-end; }
+.fmr .fmr-muro-alcance { margin-right: auto; }
+
+.fmr .fmr-muro-nota { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; border-radius: var(--fmr-r-md);
+  background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-muro-nota[data-tipo="ok"] { background: var(--fmr-ok-suave); }
+.fmr .fmr-muro-nota[data-tipo="error"] { background: var(--fmr-error-suave); }
+
+/* Cada publicación: avatar a la izquierda y el contenido al lado. */
+.fmr .fmr-muro-lista { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-muro-lista > .fmr-muro-post { padding: 18px 20px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-muro-lista > .fmr-muro-post[data-fijada] { border-color: var(--fmr-brasa-borde); }
+.fmr .fmr-muro-post { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+.fmr .fmr-muro-post[data-seleccion] { box-shadow: 0 0 0 3px var(--fmr-foco-color); }
+.fmr .fmr-muro-c { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fmr .fmr-muro-linea { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.fmr .fmr-muro-cab { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.fmr .fmr-muro-cab strong { color: var(--fmr-txt); overflow-wrap: anywhere; }
+.fmr .fmr-muro-cab time, .fmr .fmr-muro-tenue { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-muro-tipo { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.fmr .fmr-muro-fijado { display: inline-flex; gap: 4px; align-items: center; background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
+.fmr .fmr-muro-post svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fmr .fmr-muro-titulo { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); line-height: 1.25; overflow-wrap: anywhere; }
+.fmr .fmr-muro-cuerpo { max-width: 68ch; color: var(--fmr-txt); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fmr .fmr-muro-borrado { color: var(--fmr-txt-3); font-style: italic; }
+.fmr .fmr-muro-pie { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.fmr .fmr-muro-responder { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fmr-t-sm); }
+.fmr .fmr-muro-acc { display: flex; flex: none; gap: 2px; }
+
+/* Avatar: el docente siempre el mismo color; cada estudiante, uno de tres. */
+.fmr .fmr-muro-av { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--fmr-info-suave);
+  color: var(--fmr-noche); font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-muro-av[data-color="2"] { background: var(--fmr-naranja-suave); }
+.fmr .fmr-muro-av[data-color="3"] { background: var(--fmr-ok-suave); }
+.fmr .fmr-muro-av[data-color="4"] { background: var(--fmr-aviso-suave); }
+.fmr .fmr-muro-av-ch { width: 30px; height: 30px; }
+
+/* Respuestas: cuelgan de la publicación con una línea que las une. */
+.fmr .fmr-muro-resp { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; padding-left: 16px; border-left: 3px solid var(--fmr-linea); }
+.fmr .fmr-muro-resp > .fmr-muro-post { align-self: stretch; padding: 10px 0; }
+.fmr .fmr-muro-a { display: inline-flex; gap: 3px; align-items: center; padding: 0 8px 0 4px; border-radius: var(--fmr-r-pill); background: var(--fmr-info-suave);
+  color: var(--fmr-lago); font-size: var(--fmr-t-sm); font-weight: 800; white-space: nowrap; }
+.fmr .fmr-muro-a svg { width: 13px; height: 13px; }
+.fmr .fmr-muro-resp-form { display: flex; flex-direction: column; align-self: stretch; gap: 8px; padding: 12px 0 4px; }
+
+@media (max-width: 640px) {
+  .fmr .fmr-muro-composer, .fmr .fmr-muro-lista > .fmr-muro-post { padding: 14px; }
+  .fmr .fmr-muro-av { width: 30px; height: 30px; }
+  .fmr .fmr-muro-resp { padding-left: 10px; }
+}

@@ -1,3 +1,4 @@
+import { EVENT_KINDS, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
 import { draftPayload } from './event-draft.ts';
 import { validDraftDate, validDraftTime } from './event-draft-time.ts';
 import { repeatPreview } from './event-summary.ts';
@@ -9,12 +10,14 @@ function fieldIssues(draft: EventDraft): DraftIssue[] {
   const issues: DraftIssue[] = [];
   if (!eventColorOptions.some(option => option.value === draft.color)) issues.push({ field: 'color', message: 'Elegí un color de evento válido.' });
   if (!draft.title.trim() || draft.title.trim().length > 160) issues.push({ field: 'title', message: 'Escribí un título de hasta 160 caracteres.' });
-  if (!['CLASS', 'EVALUATION', 'ACTIVITY'].includes(draft.category)) issues.push({ field: 'category', message: 'Elegí un tipo de evento.' });
+  if (!EVENT_KINDS.some(kind => kind === draft.category)) issues.push({ field: 'category', message: 'Elegí un tipo de evento.' });
   if (!validDraftDate(draft.startDate)) issues.push({ field: 'startDate', message: 'Elegí una fecha de inicio válida.' });
   if (!draft.allDay && !validDraftTime(draft.startTime)) issues.push({ field: 'startTime', message: 'Ingresá una hora de inicio válida.' });
   if (!validDraftDate(draft.endDate) || draft.endDate < draft.startDate) issues.push({ field: 'endDate', message: 'El último día debe ser igual o posterior al inicio.' });
   if (!draft.allDay && !validDraftTime(draft.endTime)) issues.push({ field: 'endTime', message: 'Ingresá una hora de fin válida.' });
-  if (draft.weekly && (!repeatPreview(draft) || repeatPreview(draft)!.overLimit)) issues.push({ field: 'until', message: 'Elegí una fecha final posterior o igual al inicio, con un máximo de 53 eventos.' });
+  const habil = !draft.weekly || draft.frequency !== 'WEEKDAYS' || !validDraftDate(draft.startDate) || agendaWeekday(draft.startDate) <= 5;
+  if (!habil) issues.push({ field: 'startDate', message: '«De lunes a viernes» empieza un día hábil: cambiá la fecha de inicio o la repetición.' });
+  else if (draft.weekly && (!repeatPreview(draft) || repeatPreview(draft)!.overLimit)) issues.push({ field: 'until', message: 'Elegí una fecha final posterior o igual al inicio, con un máximo de 53 eventos.' });
   if (draft.description.length > 4000) issues.push({ field: 'description', message: 'Las notas admiten hasta 4000 caracteres.' });
   if (!draft.allDay) {
     try { new Intl.DateTimeFormat('es-AR', { timeZone: draft.zone }); }

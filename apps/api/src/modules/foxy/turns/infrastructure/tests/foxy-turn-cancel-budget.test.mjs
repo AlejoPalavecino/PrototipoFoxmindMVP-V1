@@ -11,7 +11,7 @@ const imports = () => Promise.all([
   import('../../../../../platform/ai/monthly-budget.ts'),
 ]);
 const configuration = { maxOutputTokens: 1000, inputUsdPerMillion: 1, outputUsdPerMillion: 4,
-  dailyBudgetUsd: 1, dailyActorRequests: 20, dailyGlobalRequests: 40 };
+  dailyBudgetUsd: 1, dailyGlobalRequests: 40 };
 
 async function dispatchedTurn({ query }, ownerId, budget, turns) {
   const context = { kind: 'GENERAL' }, hash = 'a'.repeat(64), tx = { query };
@@ -78,7 +78,7 @@ test('user cancel of a dispatched visual job charges the full reserved amount to
   await withAgendaDatabase(async ({ transaction }) => transaction(async ({ query, database }) => {
     const { teacherActor: ownerId } = await homeFixture(query), tx = { query }, context = { kind: 'GENERAL' };
     const { conversation } = await createFoxyConversationRepository().create(tx, ownerId, { requestId: crypto.randomUUID(), title: 'Privado', context }, 'a'.repeat(64));
-    const budget = createFoxyVisualBudget({ limits: { dailyBudgetUsd: 1, dailyActorRequests: 5, dailyGlobalRequests: 10 } });
+    const budget = createFoxyVisualBudget({ limits: { dailyBudgetUsd: 1, dailyGlobalRequests: 10 } });
     const jobs = createFoxyVisualRepository({ assets: createFoxyPrivateAssetRepository(), settleCancelled: budget.settleCancelled });
     const profile = { kind: 'IMAGE', model: 'gemini-3.1-flash-lite-image', profileVersion: 'foxy-gemini-image-v1', maxInputTokens: 65536, maxOutputTokens: 4096,
       inputUsdPerMillion: '0.25', outputUsdPerMillion: '30', textOutputUsdPerMillion: '1.5', imageOutputUsdPerMillion: '30' };

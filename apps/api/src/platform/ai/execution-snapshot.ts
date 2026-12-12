@@ -19,10 +19,12 @@ export const priorFoxyPromptVersion = 'foxy-chat-v4';
 export const previousTeachingFoxyPromptVersion = 'foxy-chat-v5';
 export const previousRubricFoxyPromptVersion = 'foxy-chat-v6';
 export const previousPresentationFoxyPromptVersion = 'foxy-chat-v7';
-export const foxyPromptVersion = 'foxy-chat-v8';
+export const previousExcerptFoxyPromptVersion = 'foxy-chat-v8';
+// V9 (corte 9e): each reference may carry the exact passage the answer relied on.
+export const foxyPromptVersion = 'foxy-chat-v9';
 const foxyHistoricalPromptVersions: readonly string[] = [
   legacyFoxyPromptVersion, previousFoxyPromptVersion, priorFoxyPromptVersion, previousTeachingFoxyPromptVersion, previousRubricFoxyPromptVersion,
-  previousPresentationFoxyPromptVersion,
+  previousPresentationFoxyPromptVersion, previousExcerptFoxyPromptVersion,
 ];
 
 export function supportsFoxyPromptVersion(promptVersion: string): boolean {
@@ -31,11 +33,13 @@ export function supportsFoxyPromptVersion(promptVersion: string): boolean {
 
 const versions: Record<AiExecutionTask, [string, string]> = {
   curriculum: ['study-plan-v1', 'study-plan-v1'], activities: [activityPromptVersion, 'activity-proposal-v1'],
-  analysis: [studentAnalysisPromptVersion, 'student-report-v1'], grading: ['grading-proposal-v1', 'grading-proposal-v1'],
+  analysis: [studentAnalysisPromptVersion, 'student-report-v1'], grading: ['grading-proposal-v2', 'grading-proposal-v1'],
   foxy: [foxyPromptVersion, 'foxy-answer-v1'], study: [studyPromptVersion, 'study-v1'],
 };
 const historicalPrompts: Partial<Record<AiExecutionTask, readonly string[]>> = {
   analysis: ['student-report-v1'],
+  // 14b: el prompt v2 pide un nivel por criterio; la respuesta sigue el contrato v1 ampliado y los trabajos v1 en cola siguen válidos.
+  grading: ['grading-proposal-v1'],
   activities: [legacyActivityPromptVersion, previousActivityPromptVersion],
   study: ['study-v1', 'study-v2', 'study-v3', 'study-v4', 'study-v5', 'study-v6', 'study-v7'],
   foxy: foxyHistoricalPromptVersions,

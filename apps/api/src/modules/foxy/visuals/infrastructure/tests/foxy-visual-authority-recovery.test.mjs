@@ -17,7 +17,7 @@ async function fixture(pool,api,{shortLease=false,classroom=false,noClaim=false}
  const conversation=(await uow.run(owner,true,(tx,a)=>conversations.create(tx,a.id,{requestId:randomUUID(),title:'Sintético',context},'a'.repeat(64)))).conversation;
  const jobs=createFoxyVisualRepository({assets,privateQuotaBytes:configuration.privateQuotaBytes}),service=createFoxyVisualService({uow,conversations,jobs,configuration});
  const started=await service.start(owner,conversation.id,{requestId:randomUUID(),revision:'0',kind:'IMAGE',prompt:'Imagen sintética',selection:{topicIds:[],sourceIds:activity?[`activity:${activity.id}`]:[]},aspectRatio:'1:1'});
- const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database,configuration,budget}),lease=noClaim?null:await queue.claim();short=false;
+ const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database,configuration,budget}),lease=noClaim?null:await queue.claim();short=false;
  const assetAuthority=createFoxyPrivateAssetAuthority({database,maxJobAgeMs:300000}),authority=createFoxyVisualClaimAuthority({database,maxJobAgeMs:300000,assets:assetAuthority}),completion=createFoxyVisualCompletion({database,budget,maxJobAgeMs:300000});
  const tx=run=>database.$transaction(raw=>run({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)}));
  return {query,f,owner,started,lease,budget,queue,authority,assetAuthority,completion,tx,database,activity};

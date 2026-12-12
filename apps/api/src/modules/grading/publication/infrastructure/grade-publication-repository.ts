@@ -2,10 +2,10 @@ import type { GradePublicationRepository } from '../application/grade-publicatio
 export const grade_publicationRepository: GradePublicationRepository = {
   lockQuestionGrades(tx, input) { return tx.query<Awaited<ReturnType<GradePublicationRepository['lockQuestionGrades']>>[number]>(`SELECT question_id,earned_numerator::text AS numerator,earned_denominator::text AS denominator
          FROM question_grades WHERE attempt_grade_id=$1::uuid AND activity_id=$2::uuid FOR UPDATE`, input.gradeId, input.activityId); },
-  publishGrade(tx, input) { return tx.query<Awaited<ReturnType<GradePublicationRepository['publishGrade']>>[number]>(`UPDATE attempt_grades SET final_grade=$2::numeric,is_published=true,
+  publishGrade(tx, input) { return tx.query<Awaited<ReturnType<GradePublicationRepository['publishGrade']>>[number]>(`UPDATE attempt_grades SET final_grade=$2::numeric,ungraded=$3::boolean,is_published=true,
         published_at=clock_timestamp(),updated_at=clock_timestamp() WHERE id=$1::uuid AND NOT is_published
         RETURNING id,final_grade::text,overall_feedback,is_published,published_at,rubric_snapshot,rubric_marks,
-        suggested_grade::text,final_grade_override::text,calculated_grade::text`, input.gradeId, input.finalGrade); },
+        suggested_grade::text,final_grade_override::text,calculated_grade::text`, input.gradeId, input.finalGrade, input.ungraded); },
   updateQuestionGrade(tx, input) { return tx.query<Awaited<ReturnType<GradePublicationRepository['updateQuestionGrade']>>[number]>(`UPDATE question_grades SET earned_numerator=$3::numeric,
         earned_denominator=$4::numeric,updated_at=clock_timestamp() WHERE attempt_grade_id=$1::uuid AND question_id=$2::uuid RETURNING id`, input.gradeId, input.questionId, input.numerator, input.denominator); },
   setEffectiveGrade(tx, input) { return tx.query<Awaited<ReturnType<GradePublicationRepository['setEffectiveGrade']>>[number]>(`UPDATE student_activities SET effective_grade_id=$2::uuid,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING id`, input.obligationId, input.gradeId); },

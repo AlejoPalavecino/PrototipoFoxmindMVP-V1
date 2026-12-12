@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 
 export function useClassroomNavigation(tab: string, room: Detail | null, wallTarget: NotificationTarget | null | undefined,
   rosterLoaded: boolean, memberCount: number) {
   const tabs = useRef<HTMLElement>(null);
-  const roster = useRef<HTMLUListElement>(null);
+  // La tabla de Estudiantes con el rediseño (5f.3) ocupa el lugar del plantel del docente.
+  const tabla = useRef<HTMLDivElement>(null);
   const rosterRevealPending = useRef(true);
   const teacher = room?.role === 'teacher';
   useEffect(() => {
@@ -29,12 +30,36 @@ export function useClassroomNavigation(tab: string, room: Detail | null, wallTar
     rosterRevealPending.current = false;
     // Keep the heading and tabs stable when entering from the top of the classroom.
     if (window.scrollY <= 1) return;
-    const button = roster.current?.querySelector<HTMLButtonElement>('[data-open-summary]');
+    const button = tabla.current?.querySelector<HTMLButtonElement>('[data-open-summary]');
     if (!button) return;
     const bounds = button.getBoundingClientRect();
     if (bounds.top < 140 || bounds.bottom > window.innerHeight - 100) {
       button.scrollIntoView({ block: 'center', inline: 'nearest' });
     }
   }, [tab, teacher, rosterLoaded, memberCount]);
-  return { tabs, roster };
+  return { tabs, tabla };
+}
+
+/**
+ * La pestaña del aula y su dirección (`/aulas/<id>/<pestaña>`) se siguen: si la dirección cambia (atrás, adelante) el aula
+ * la toma, y cada cambio de pestaña se avisa para escribirla. Una pestaña que el estudiante no tiene cae en el plan
+ * y se avisa con `reemplazar`, para no dejar en el historial una dirección que vuelve a redirigir.
+ *
+ * Seguir sólo el valor de `seccion` no alcanza para Atrás y Adelante. Next dibuja cada navegación como una transición, y
+ * si el historial se mueve mientras otra está pendiente, cancela las dos. De Muro a Biblioteca y enseguida atrás, el aula
+ * puede no llegar a ver Biblioteca y recibir otra vez Muro: el valor no cambió y la pestaña quedaba en Biblioteca.
+ * `historial` es la pestaña de la dirección real después de cada `popstate`, con un contador que cambia en cada uno.
+ */
+export function usePestanaEnDireccion(tab: string, setTab: (tab: string) => void, estudiante: boolean,
+  seccion: string | undefined, avisar: ((tab: string, reemplazar: boolean) => void) | undefined,
+  historial?: { tab?: string; visit: number }) {
+  const reemplazar = useRef(false);
+  const seguir = useEffectEvent(() => { if (seccion && seccion !== tab) setTab(seccion); });
+  useEffect(() => { seguir(); }, [seccion]);
+  const volver = useEffectEvent(() => { if (historial?.tab && historial.tab !== tab) setTab(historial.tab); });
+  useEffect(() => { if (historial?.visit) volver(); }, [historial?.visit]);
+  const avisarCambio = useEffectEvent(() => { avisar?.(tab, reemplazar.current); reemplazar.current = false; });
+  useEffect(() => { avisarCambio(); }, [tab]);
+  const corregir = useEffectEvent(() => { reemplazar.current = true; setTab('plan'); });
+  useEffect(() => { if (estudiante && (tab === 'history' || tab === 'settings')) corregir(); }, [estudiante, tab]);
 }

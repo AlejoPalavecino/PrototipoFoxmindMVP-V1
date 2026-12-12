@@ -2,7 +2,9 @@ import type { StudyRun as Run } from '../../model/study-commands.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { StudyPractice, StudySource } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
+import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
+import { studyPracticeSheet } from '../../model/study-sheets.ts';
 import { StudyConfirmation } from '../../ui/study-confirmation';
 import { StudyReferencedMaterialsDialog } from '../../ui/study-referenced-materials-dialog';
 import { renderStudyPracticeQuestion } from './study-practice-question.tsx';
@@ -17,7 +19,7 @@ import { practiceCorrectsImmediately } from '../../model/study-practice-options.
 type PracticeMarks = { justifications: Record<string, string>; unsure: string[] };
 import { clearChatTiming, commitChatTiming, startChatTiming, trackChatTiming } from '../../../../shared/chat-timing.ts';
 export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, folderName, inline = false, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview,
-  topics, onReviewTopic }: {
+  topics, onReviewTopic, enVentana = false }: {
   practice: StudyPractice;
   practices?: StudyPractice[];
   busy: boolean;
@@ -36,6 +38,8 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   /** Temas de la carpeta, para nombrarlos en el informe, y el repaso de uno de ellos. */
   topics?: readonly { id: string; title: string }[];
   onReviewTopic?: (topicId: string) => void;
+  /** 11j: adentro de la ventana de la práctica, que ya trae el título y el botón de cerrar. */
+  enVentana?: boolean;
 }) {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>(practice.answers ?? {});
   const [index, setIndex] = useState(0), [review, setReview] = useState(false), [confirmation, setConfirmation] = useState(false);
@@ -213,8 +217,8 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
 
   }
   const Work = inline ? 'div' : 'main';
-  return (<section className={`study-exact-practice-shell${inline ? ' study-exact-practice-inline' : ''}`} aria-label="Práctica personal">
-    <header className="study-exact-focus-header">
+  return (<section className={`fmr-estudio-practice-shell${inline ? ' fmr-estudio-practice-inline' : ''}${enVentana ? ' fmr-practica-ventana' : ''}`} aria-label="Práctica personal">
+    {!enVentana && <header className="fmr-estudio-focus-header">
       <button type="button" aria-label="Volver al chat de la carpeta" onClick={onClose}>
         <FoxmindIcon name="arrow-left" />
         {inline && closeLabel}
@@ -227,17 +231,18 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
         <FoxmindIcon name="lock" />
         Sólo para vos
       </span>
-    </header>
-    <Work className="study-exact-focus-content">
-      <article className="study-exact-practice-work">
-        <div className="study-exact-practice-heading">
-          <span className="study-practice-cover-icon"><FoxmindIcon name={practice.kind === 'MOCK_EXAM' ? 'clipboard' : 'edit'} /></span>
+    </header>}
+    <Work className="fmr-estudio-focus-content">
+      <article className="fmr-estudio-practice-work">
+        <div className="fmr-estudio-practice-heading">
+          <span className="fmr-estudio-s-practice-cover-icon"><FoxmindIcon name={practice.kind === 'MOCK_EXAM' ? 'clipboard' : 'edit'} /></span>
           <div>
             <p>{practice.kind === 'MOCK_EXAM' ? 'Simulacro de evaluación' : 'Práctica personal'} · Sin nota académica</p>
             <h1>{practice.title ?? 'Práctica personal'}</h1>
           </div>
-          {!!sources?.items.length && <button type="button" className="study-practice-source-button" aria-haspopup="dialog"
+          {!!sources?.items.length && <button type="button" className="fmr-estudio-s-practice-source-button" aria-haspopup="dialog"
             onClick={() => setSourcesOpen(true)}><FoxmindIcon name="book" />{sources.items.length === 1 ? 'Ver apunte' : 'Ver fuentes'}</button>}
+          <span className="fmr-estudio-s-practice-print"><SheetPdfButton kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} /></span>
         </div>
         {error && (<Notice error>
           {error}

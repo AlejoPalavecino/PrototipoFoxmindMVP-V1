@@ -1,0 +1,104 @@
+/* Corregir una entrega con el rediseño (corte 7, 7d): la rúbrica por niveles (Logrado, En proceso, Inicial), la nota
+   final, la devolución, la publicación con confirmación y el resultado publicado. Se dibuja fuera de la isla anterior. */
+
+.fmr .fmr-corregir { display: flex; flex-direction: column; gap: 16px; color: var(--fmr-txt); font-family: var(--fmr-f-texto); }
+.fmr .fmr-corregir :is(h4, h5, p, dl, dd) { margin: 0; }
+.fmr .fmr-corregir svg, .fmr .fmr-cor-resultado svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-cor-nav, .fmr .fmr-cor-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.fmr .fmr-cor-cab { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.fmr .fmr-cor-persona { display: flex; gap: 12px; align-items: center; }
+.fmr .fmr-cor-persona h4 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.15; }
+.fmr .fmr-cor-persona p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-iniciales { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--fmr-naranja-suave);
+  color: var(--fmr-corteza); font-weight: 800; }
+
+/* Dos columnas: el trabajo entregado y, al costado, la rúbrica, la nota y la devolución. */
+.fmr .fmr-cor-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 16px; align-items: start; }
+.fmr .fmr-cor-izquierda, .fmr .fmr-cor-trabajo, .fmr .fmr-cor-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fmr .fmr-cor-lado { padding: 18px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr :is(.fmr-cor-trabajo, .fmr-cor-devolucion, .fmr-cor-lado) h5 { display: flex; gap: 8px; align-items: center; font-size: var(--fmr-t-md); }
+.fmr .fmr-cor-trabajo > .fmr-btn { align-self: flex-start; }
+.fmr .fmr-cor-entregado ul, .fmr .fmr-cor-pregunta ul { margin: 0; padding-left: 20px; }
+.fmr .fmr-cor-respuesta { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-cor-respuesta small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-cor-pregunta { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); }
+.fmr .fmr-cor-campo { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.fmr .fmr-cor-campo :is(input, select), .fmr .fmr-cor-devolucion textarea, .fmr .fmr-cor-pregunta textarea { min-height: 44px; padding: 10px 12px;
+  border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; }
+.fmr .fmr-cor-devolucion textarea, .fmr .fmr-cor-pregunta textarea { width: 100%; min-height: 76px; resize: vertical; }
+.fmr .fmr-corregir :is(input, select, textarea):focus-visible { box-shadow: var(--fmr-foco); }
+.fmr .fmr-corregir [aria-invalid='true'] { border-color: var(--fmr-error); }
+
+/* La devolución se escribe debajo del trabajo entregado; la rúbrica y la nota quedan en el lateral. */
+.fmr .fmr-cor-panel, .fmr .fmr-cor-devolucion { display: flex; flex-direction: column; gap: 12px; }
+.fmr .fmr-cor-devolucion label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+
+/* Rúbrica por niveles: cada criterio se califica Logrado, En proceso o Inicial (10, 6,5 y 3). */
+.fmr .fmr-cor-rubrica { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-cor-rubrica legend, .fmr .fmr-cor-rubrica h5 { padding: 0; font-size: var(--fmr-t-md); font-weight: 800; }
+.fmr .fmr-cor-ayuda { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-criterios { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.fmr .fmr-cor-criterio { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-cor-criterio-cab, .fmr .fmr-cor-criterio dt { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; }
+.fmr .fmr-cor-criterio dt small { flex-basis: 100%; color: var(--fmr-txt-2); }
+.fmr .fmr-cor-criterio p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); line-height: 1.45; }
+.fmr .fmr-cor-criterio :is(.fmr-cor-criterio-cab, dt) span { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-cor-criterio dd { margin: 0; font-weight: 800; }
+.fmr .fmr-cor-niveles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.fmr .fmr-cor-niveles button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 6px 8px;
+  border: 0; border-radius: 10px; background: var(--fmr-sup); color: var(--fmr-txt-2); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte);
+  font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; cursor: pointer; }
+.fmr .fmr-cor-niveles button small { font-size: var(--fmr-t-xs); font-weight: 700; opacity: 0.8; }
+.fmr .fmr-cor-niveles button:hover { background: var(--fmr-hundido-2); }
+.fmr .fmr-cor-niveles button[aria-checked='true'] { background: var(--fmr-noche); color: #fff; box-shadow: none; }
+.fmr .fmr-cor-niveles button:focus-visible { box-shadow: var(--fmr-foco); }
+.fmr .fmr-cor-niveles button:disabled { cursor: default; opacity: 0.6; }
+.fmr .fmr-cor-anterior { color: var(--fmr-aviso); font-weight: 700; }
+.fmr .fmr-cor-sugerida { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px;
+  border-radius: var(--fmr-r-md); background: var(--fmr-noche); color: #fff; font-weight: 800; }
+.fmr .fmr-cor-sugerida strong { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
+
+/* Nota final, siempre de 0 a 10 (AT-14). */
+.fmr .fmr-cor-nota { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-cor-sugerencia { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-final input { font-size: var(--fmr-t-xl); font-weight: 900; text-align: center; }
+
+/* Pie fijo con guardar y publicar; publicar siempre pide confirmación (AT-15). */
+/* Al final de la página, sin flotar (maqueta): el pie fijo de resolver no se hereda acá. */
+.fmr .fmr-cor-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 4px; }
+.fmr .fmr-cor-pie p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-confirmar, .fmr .fmr-cor-form { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-cor-notas { display: flex; flex-direction: column; gap: 10px; margin: 0; padding-left: 20px; }
+
+/* Resultado publicado e intento consultado. */
+.fmr .fmr-cor-resultado { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-cor-resultado > .fmr-btn { align-self: flex-start; }
+.fmr .fmr-cor-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.fmr .fmr-foco-intento > .fmr-res-cuerpo > .fmr-btn { align-self: flex-start; }
+
+@media (max-width: 900px) {
+  .fmr .fmr-cor-columnas { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .fmr .fmr-cor-niveles { grid-template-columns: 1fr; }
+}
+
+/* «Corregir con Foxy» (corte 14, REQ-005): la tarjeta celeste propone; con la propuesta lista pasa a verde. */
+.fmr .fmr-cor-foxy { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--fmr-r-md);
+  background: linear-gradient(180deg, var(--fmr-info-suave), var(--fmr-sup) 140px); box-shadow: inset 0 0 0 1.5px var(--fmr-cielo-1); }
+.fmr .fmr-cor-foxy[data-estado='lista'] { background: var(--fmr-ok-suave); box-shadow: inset 0 0 0 1.5px var(--fmr-pino); }
+.fmr .fmr-cor-foxy > header { display: flex; flex-wrap: nowrap; gap: 12px; align-items: flex-start; justify-content: flex-start; }
+.fmr .fmr-cor-foxy > header > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-cor-foxy > header img { flex: none; }
+.fmr .fmr-cor-foxy > header strong { font-size: var(--fmr-t-md); }
+.fmr .fmr-cor-foxy p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-cor-foxy p[data-tipo='error'] { color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-cor-foxy > .fmr-btn { justify-content: center; }
+.fmr .fmr-cor-foxy-o { text-align: center; font-weight: 700; }
+.fmr .fmr-cor-foxy-propuesta { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.fmr .fmr-cor-foxy-propuesta dt { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-cor-foxy-propuesta dd { margin: 0; }
+.fmr .fmr-cor-foxy-propuesta ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-cor-foxy-propuesta li { display: flex; gap: 8px; justify-content: space-between; }
+.fmr .fmr-cor-foxy-nota { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 800; }
+.fmr .fmr-cor-foxy-nota small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }

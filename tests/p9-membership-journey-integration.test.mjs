@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 import { waitForAttemptClock } from './helpers/attempt-clock.mjs';
-import { account } from './p4-integration-helpers.mjs';
+import { account, trackPageErrors } from './p4-integration-helpers.mjs';
 import { withJourney, ok, request, rootOf, detail, createActivity, startPublic, session, editorHeaders,
   inviteExplicitly, rejectUnchanged, academicHash } from './p9-journey-helpers-current.mjs';
 
@@ -11,7 +11,7 @@ test('P9 joined membership: peer/foreign roles, stale editor/session, removal/re
     const { runtime, T, S, P, room } = world, root = rootOf(room);
     await inviteExplicitly(world, P);
     const foreignTeacher = await (await world.browser.newContext()).newPage();
-    foreignTeacher.on('pageerror', error => world.errors.push(error.message));
+    trackPageErrors(foreignTeacher, world.errors);
     await account(foreignTeacher, runtime.origin, runtime.inbox, `p9-foreign-teacher-${Date.now()}@example.test`, undefined, 'teacher');
     const foreign = await classroom(foreignTeacher, S.page, 'P9 foreign classroom'), foreignRoot = rootOf(foreign);
     assert.equal((await ok(S.page, 'GET', foreignRoot)).role, 'student');
@@ -78,9 +78,9 @@ test('P9 joined membership: peer/foreign roles, stale editor/session, removal/re
     assert.equal((await progress()).performance.average, '7.00');
     await openClassroom(T.page, runtime.origin, 'P9 membership classroom');
     await T.page.getByRole('button', { name: 'Progreso', exact: true }).click();
-    const aggregate = T.page.locator('.parity-progress-panel').filter({ has: T.page.getByRole('heading', { name: 'Resultados publicados', exact: true }) });
+    const aggregate = T.page.locator('.fmr-h-progress-panel').filter({ has: T.page.getByRole('heading', { name: 'Resultados publicados', exact: true }) });
     await aggregate.getByText('Promedio del grupo · 2 estudiantes con nota', { exact: true }).waitFor();
-    assert.match(await aggregate.locator('.parity-grade-summary b').innerText(), /^7\s*\/\s*10$/, 'Current classroom average remains exactly seven of ten');
+    assert.match(await aggregate.locator('.fmr-h-grade-summary b').innerText(), /^7\s*\/\s*10$/, 'Current classroom average remains exactly seven of ten');
     const cookie = (await device.context().cookies()).map(c => `${c.name}=${c.value}`).join('; ');
     assert.equal((await request(device, 'POST', '/auth/logout', {})).status, 204);
     const beforeRevoked = await academicHash(runtime.db);

@@ -9,6 +9,8 @@ import { studyReviewActivityLimit } from './review.ts';
 import { arrangeChoices } from '../activities/choice-order.ts';
 import { isRecord } from '../shared/record.ts';
 export type SourceRef = { id: string; version: string };
+/** 11k: la fuente de una respuesta, con la página o sección y el pasaje exacto en que se apoyó, si se conocen. */
+export type CitedSourceRef = SourceRef & { locator?: string; quote?: string };
 export type StudyDocument = {kind:'pdf';bytes:Uint8Array}|{kind:'text';text:string};
 export type StudySource = SourceRef & { title: string; text: string; document?:StudyDocument; available?:boolean };
 export type StudyTopic = { id: string; title: string };
@@ -26,8 +28,16 @@ export type StudyInput = {
   questionKinds?: StudyQuestionKind[];
   /** F4: tipo de esquema pedido en Conectar ideas; sin valor, Foxy elige. */
   diagramType?: FoxyDiagramRequest;
+  /** ES-9: cómo explica Foxy en «Explicame un tema»; sin valor, Foxy elige. */
+  explanationStyle?: StudyExplanationStyle;
   reviewMinutes?: number[];
 };
+/** ES-9: con un ejemplo de todos los días, paso a paso o con una analogía. */
+export type StudyExplanationStyle = 'EXAMPLE' | 'STEPS' | 'ANALOGY';
+export const studyExplanationStyles: readonly StudyExplanationStyle[] = ['EXAMPLE', 'STEPS', 'ANALOGY'];
+export function isStudyExplanationStyle(value: unknown): value is StudyExplanationStyle {
+  return studyExplanationStyles.includes(value as StudyExplanationStyle);
+}
 export type StudyDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | 'ADAPTIVE';
 export const studyDifficulties: readonly StudyDifficulty[] = ['EASY', 'MEDIUM', 'HARD', 'ADAPTIVE'];
 /** Tipos que puede elegir el estudiante (F1). El desarrollo se pide corto o extenso. */
@@ -60,7 +70,7 @@ export type StudyPractice = { title: string; questions: StudyQuestion[] };
 export type GeneratedReviewSession = { title: string; topicIds: string[]; activity: string };
 export type StudyResult = {
   status: 'COMPLETE' | 'INSUFFICIENT'; title: string; markdown: string;
-  sourceRefs: SourceRef[]; missingInformation: string[]; practice?: StudyPractice;
+  sourceRefs: CitedSourceRef[]; missingInformation: string[]; practice?: StudyPractice;
   units?: { title: string; topics: string[] }[];
   diagram?: FoxyDiagram;
   reviewSessions?: GeneratedReviewSession[];

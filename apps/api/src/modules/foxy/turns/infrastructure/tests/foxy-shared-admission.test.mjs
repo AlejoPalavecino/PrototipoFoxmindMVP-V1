@@ -5,7 +5,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { withAgendaDatabase } from "../../../../../../../../tests/agenda-database-helpers.test.mjs";
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
-const cfg = { maxConcurrency: 1, deadlineMs: 30000, dailyActorRequests: 5, dailyGlobalRequests: 20,
+const cfg = { maxConcurrency: 1, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
 const metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
 const fakeProgress = { completion: { expected: 1, delivered: 1, pending: 0, onTime: 1, late: 0, pendingResubmissions: 0, percentage: '100' },
@@ -45,7 +45,14 @@ async function candidate(kind, f, query, database, options) {
   const worker = new StudentAiWorker({ database, progressView: async () => fakeProgress, configuration: options, provider: {} });
   const member = { enrollment_id: f.rooms.teach.enrollment, classroom_id: f.rooms.teach.id, student_id: f.pupil, owner_id: f.teacherActor };
   const tx = { query };
-  return { claim: () => worker.claim(tx, member), reset: () => query('DELETE FROM student_ai_reports WHERE enrollment_id=$1::uuid', member.enrollment_id) };
+  // AU-10 (5f.1): el worker sólo genera la lectura que el docente pidió, así que el control positivo parte de un pedido en cola.
+  const request = () => query(`INSERT INTO student_ai_reports(id,enrollment_id,classroom_id,owner_id,evidence_hash,state,reference_map)
+    VALUES(gen_random_uuid(),$1::uuid,$2::uuid,$3::uuid,'pedido','QUEUED','{}'::jsonb)`, member.enrollment_id, member.classroom_id, member.owner_id);
+  await request();
+  return { claim: () => worker.claim(tx, member), reset: async () => {
+    await query('DELETE FROM student_ai_reports WHERE enrollment_id=$1::uuid', member.enrollment_id);
+    await request();
+  } };
 }
 async function activeFoxy(api, f, query, owner) {
   const tx = { query }, conversations = api.createFoxyConversationRepository(), turns = api.createFoxyTurnRepository();

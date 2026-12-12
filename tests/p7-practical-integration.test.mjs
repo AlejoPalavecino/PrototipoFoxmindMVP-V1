@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, digest, api } from './p4-integration-helpers.mjs';
+import { account, digest, api, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf, rejectSame, domainSnapshot } from './p6-integration-helpers.mjs';
 import { watchResponse } from './helpers/browser-action-observer.mjs';
 import { runAdmittedAction } from './helpers/browser-admission-step.mjs';
@@ -31,7 +31,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    const teacher=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
    const student=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
    const device=await student.context().newPage(),suffix=Date.now(),pageErrors=[];
-   for(const page of [teacher,student,device])page.on('pageerror',e=>pageErrors.push(e.message));
+   for(const page of [teacher,student,device])trackPageErrors(page, pageErrors);
    await account(teacher,runtime.origin,runtime.inbox,`p7-tp-teacher-${suffix}@example.test`, undefined, "teacher");
    await account(student,runtime.origin,runtime.inbox,`p7-tp-student-${suffix}@example.test`, undefined, "student");
    const room=await classroom(teacher,student,'P7 practical classroom');
@@ -46,7 +46,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    let failed=false;const check=(name,run)=>t.test(name,{skip:failed?'Earlier shared actual TP prerequisite failed':false},async()=>{try{await run();}catch(e){failed=true;throw e;}});
    const open=async (page,resume=false)=>{await openClassroom(page,runtime.origin,'P7 practical classroom');await page.getByRole('button',{name:'Actividades',exact:true}).click();
     await page.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
-    await page.locator('.brujula-activity-options').getByRole('button',{name:resume?'Continuar borrador':'Preparar entrega',exact:true}).click();};
+    await page.locator('.fmr-h-b-activity-options').getByRole('button',{name:resume?'Continuar borrador':'Preparar entrega',exact:true}).click();};
    const uiUpload=async(name)=>{
     await student.getByLabel('Seleccionar archivo del trabajo',{exact:true}).setInputFiles({name,mimeType:'application/pdf',buffer:bytes});
     await student.getByText('Archivo seleccionado · todavía no cargado',{exact:false}).waitFor();
@@ -165,7 +165,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     await rejectSame(runtime.db,()=>request(device,'POST',`/classrooms/${room.id}/attempts/${attempt.id}/attachments-remove`,{revision:persisted.attempt.revision,fileId:replacement.id},editorHeaders(newEditor)),409);
     await teacher.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
     await teacher.getByRole('region',{name:'Vista previa docente',exact:true}).waitFor();
-    await teacher.getByRole('button',{name:'Ver entregas',exact:true}).click();
+    await teacher.getByRole('group',{name:'Vista de la actividad'}).getByRole('button',{name:/^Entregas/}).click();
     const gradingPath=`/api/v1/classrooms/${room.id}/attempts/${attempt.id}/grading`;
     const grading=watchResponse(teacher,r=>new URL(r.url()).pathname===gradingPath&&r.request().method()==='GET',30000);
     try {

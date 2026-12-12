@@ -1,0 +1,8 @@
+/* FoxMind · rediseño. Íconos, ilustraciones y avatar compartidos.
+   Reglas del tema anterior que siguen aplicando a marcas vivas en el código, movidas sin cambios de aspecto y con los
+   colores resueltos (ya no existe la paleta anterior). Se retiran junto con la marca cuando su pantalla deje de usarla. */
+.fmr-h-illustration { display: block; overflow: hidden; width: 100%; background: #fcfaf7; border-radius: 12px; }
+.fmr-h-illustration img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fmr-h-icon { display: inline-block; flex: 0 0 auto; vertical-align: middle; color: inherit; }
+.fm-account-avatar { display: inline-grid; place-items: center; flex: none; overflow: hidden; }
+.fm-account-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }

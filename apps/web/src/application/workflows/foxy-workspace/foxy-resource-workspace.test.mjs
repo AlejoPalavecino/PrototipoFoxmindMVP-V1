@@ -22,12 +22,12 @@ test('opening a saved resource starts in reading mode with personal PDF and Word
  try{await f.view.flush();
   const html=renderToStaticMarkup(f.view.tree);
   assert.match(html,/<h3>Introducción<\/h3>/);
-  const sharing=descendants(f.view.tree,n=>n.props.className==='parity-foxy-sharing')[0];assert.ok(sharing);assert.equal(sharing.props.hidden,true);
+  const sharing=descendants(f.view.tree,n=>n.props.className==='fmr-foxy-rec-compartir')[0];assert.ok(sharing);assert.equal(sharing.props.hidden,true);
   assert.doesNotMatch(html,/Descargar TXT/u);
-  assert.match(html,/Descargar PDF/u);
+  assert.match(html,/Ver el PDF/u);
   assert.match(html,/Descargar Word/u);
   const edit=descendants(f.view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes('>Editar</button>'))[0];assert.ok(edit);edit.props.onClick();await f.view.flush();
-  assert.equal(descendants(f.view.tree,n=>n.props.className==='parity-foxy-editor')[0].props.hidden,false);
+  assert.equal(descendants(f.view.tree,n=>n.props.className==='fmr-foxy-rec-editor')[0].props.hidden,false);
   assert.deepEqual(f.calls,[]);
  }finally{f.view.close();}
 });
@@ -136,9 +136,9 @@ test('newer discarded history row never exposes an older selected READY preview 
 
 test('handoff opens sharing directly for a saved resource while a conflict prioritizes the local editor', async () => {
  const clean=fixture({initialHandoffMode:'RUBRIC',resource:{...resource,dirty:false,draft:{title:resource.resource.title,markdown:resource.resource.markdown}}});
- try{await clean.view.flush();assert.equal(descendants(clean.view.tree,n=>n.props.className==='parity-foxy-sharing')[0].props.hidden,false);assert.deepEqual(clean.calls,[]);}finally{clean.view.close();}
+ try{await clean.view.flush();assert.equal(descendants(clean.view.tree,n=>n.props.className==='fmr-foxy-rec-compartir')[0].props.hidden,false);assert.deepEqual(clean.calls,[]);}finally{clean.view.close();}
  const conflict=fixture({initialHandoffMode:'RUBRIC',resource:{...resource,errorCode:'CONFLICT'}});
- try{await conflict.view.flush();const editor=descendants(conflict.view.tree,n=>n.props.className==='parity-foxy-editor')[0];assert.equal(editor.props.hidden,false);assert.ok(descendants(editor,n=>n.type?.name==='DocumentEditor'&&n.props.value===resource.draft.markdown).length);assert.equal(descendants(conflict.view.tree,n=>n.props.className==='parity-foxy-sharing')[0].props.hidden,true);assert.deepEqual(conflict.calls,[]);}finally{conflict.view.close();}
+ try{await conflict.view.flush();const editor=descendants(conflict.view.tree,n=>n.props.className==='fmr-foxy-rec-editor')[0];assert.equal(editor.props.hidden,false);assert.ok(descendants(editor,n=>n.type?.name==='DocumentEditor'&&n.props.value===resource.draft.markdown).length);assert.equal(descendants(conflict.view.tree,n=>n.props.className==='fmr-foxy-rec-compartir')[0].props.hidden,true);assert.deepEqual(conflict.calls,[]);}finally{conflict.view.close();}
 });
 
 test('history identifies a previously shared version before selecting a destination again', async () => {
@@ -178,7 +178,7 @@ test('teacher and student readers use the same saved Word and PDF inputs', async
    for(const name of ['Descargar Word']){
     const [download]=descendants(view.tree,node=>node.type?.name==='DocumentDownloads');
     assert.equal(download.props.markdown,markdown);
-    assert.match(renderToStaticMarkup(download),/Descargar PDF/u);
+    assert.match(renderToStaticMarkup(download),/Ver el PDF/u);
     const actions=hookView(download.type,download.props);
     await actions.flush();
     const [button]=descendants(actions.tree,node=>node.type==='button'&&renderToStaticMarkup(node).includes(name));

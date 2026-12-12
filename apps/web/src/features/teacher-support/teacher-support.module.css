@@ -130,8 +130,7 @@
 }
 :is(dialog).picker { width: min(460px, calc(100vw - 24px)); }
 .choices { display: grid; gap: 8px; }
-.choices > button,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button {
+.choices > button {
   display: grid;
   grid-template-columns: 44px minmax(0,1fr) 22px;
   align-items: center;
@@ -145,12 +144,9 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.choices > button:hover,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button:hover { background: #f4f7fa; }
-.choices > button[aria-pressed=true],
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices > button[aria-pressed=true] { border-color: #af5a2c; background: #fff5eb; }
-.choices small,
-:global(#foxmind-product.fm3d-theme .p5-app .parity-home) .choices small { display:block; color:#46576b; }
+.choices > button:hover { background: #f4f7fa; }
+.choices > button[aria-pressed=true] { border-color: #af5a2c; background: #fff5eb; }
+.choices small { display:block; color:#46576b; }
 .choices i {
   display: grid;
   place-items: center;
@@ -165,6 +161,11 @@
 .cover img { width:100%; height:100%; object-fit:cover; display:block; }
 
 :is(dialog).dialog { width:min(760px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); }
+/* La ficha como página dentro del aula (5f.3): la misma ficha en una tarjeta. */
+.page { display:grid; gap:14px; max-width:860px; padding:22px 24px; border:1.5px solid #dfe6ee; border-radius:20px; background:#fff; }
+.page > h2 { margin:0; font-size:24px; color:#20374c; }
+.page .button { min-height:40px; padding:0 14px; border:1px solid #c9d4df; border-radius:999px; background:#fff; color:#20374c; font-weight:700; }
+.page .button:hover { background:#fff3e6; }
 .detail { display:grid; gap:14px; min-width:0; color:#20374c; overflow-wrap:anywhere; }
 .detail .roomName { color:#46586a; }
 .roomName small { display:block; font-size:12px; }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { withP5Database } from '../scripts/p5-database.mjs';
 
-const configuration = { maxConcurrency: 1, deadlineMs: 30000, dailyActorRequests: 2, dailyGlobalRequests: 2,
+const configuration = { maxConcurrency: 1, deadlineMs: 30000, dailyGlobalRequests: 2,
   maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
 const proposal = { schemaVersion: 'grading-proposal-v1', overallGrade: '7.00', overallFeedback: 'Bien', questions: [], warnings: [] };
 async function setup(pool) {

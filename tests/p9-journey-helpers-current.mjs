@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account } from './p4-integration-helpers.mjs';
+import { account, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 import { watchResponse } from './helpers/browser-action-observer.mjs';
 import { rootOf, capturedInvitation, createActivity, changeActivity, ok, session, rejectUnchanged,
@@ -34,7 +34,7 @@ export async function inviteExplicitly(world, actor = world.S) {
   const response = watchResponse(actor.page, r => r.request().method() === 'POST'
     && new URL(r.url()).pathname === `/api/v1/classrooms/invitations/${invitation.id}/accept`, 12000);
   try {
-    await selected.getByRole('button', { name: 'Aceptar y unirme', exact: true }).click();
+    await selected.getByRole('button', { name: 'Sumarme a esta aula', exact: true }).click();
     const accepted = await response.value();
     assert.equal(accepted.status(), 200); await accepted.json();
     assert.equal(await membershipCount(), before + 1);
@@ -43,7 +43,7 @@ export async function inviteExplicitly(world, actor = world.S) {
 }
 
 export async function openFirstDeliveryForGrading(page) {
-  await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+  await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
   await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
 }
 
@@ -58,15 +58,16 @@ export async function openActivity(page, origin, room, activity, beforePrepare=a
 }
 
 /** A new real account/captured email and owned disposable fixture for each coherent journey. */
-export async function withJourney(label, run, { peer = false, classroomQuotaBytes } = {}) {
-  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }) };
+export async function withJourney(label, run, { peer = false, classroomQuotaBytes, gradingProvider } = {}) {
+  const options = { classrooms: true, ...(classroomQuotaBytes === undefined ? {} : { classroomQuotaBytes }),
+    ...(gradingProvider ? { gradingProvider } : {}) };
   return withP4IntegrationRuntime(async runtime => {
     const scratch = await mkdtemp(join(tmpdir(), `foxmind-p9-${label}-`));
     console.log(`P9 ${label} retained evidence: ${scratch}`);
     const browser = await chromium.launch({ headless: true }), pages = [], errors = [], responses = [], pendingResponses = new Set();
     const observe = page => {
       const index = pages.length; pages.push(page);
-      page.setDefaultTimeout(12000); page.on('pageerror', error => errors.push(error.message));
+      page.setDefaultTimeout(12000); trackPageErrors(page, errors);
       page.on('requestfailed', request => {
         const path = new URL(request.url()).pathname;
         if (path.startsWith('/api/v1/')) responses.push({ page: index, path, method: request.method(), failed: true });
@@ -145,7 +146,7 @@ export async function openOwnResult(world, activity, attemptId) {
   }
   assert.equal(opened.status(), 200);
   const data = await opened.json();
-  const grade = region.locator('.p8-final-grade');
+  const grade = region.locator('.fmr-h-final-grade');
   await grade.getByText('Calificación publicada', { exact: true }).waitFor();
   await grade.getByText(`${data.grade.finalGrade.replace('.', ',')} / 10`, { exact: true }).waitFor();
   assert.equal(await region.getByRole('alert').count(), 0);
@@ -228,7 +229,7 @@ export async function questionnaireJourney(world, type) {
     await region.getByLabel(`Devolución de la pregunta ${index + 1}`, { exact: true }).fill(comment);
   }
   pending = T.page.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-  await region.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click();
+  await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
   const correctionResponse = await pending; assert.equal(correctionResponse.status(), 200);
   const correction = await correctionResponse.json(), expectedGrade = type === 'QUESTIONNAIRE' ? '7.50' : '5.50';
   assert.equal(correction.grade.finalGrade, expectedGrade); assert.equal(correction.grade.isPublished, false);
@@ -239,10 +240,10 @@ export async function questionnaireJourney(world, type) {
   const privateHistory = await ok(page, 'GET', `${root}/attempts/${attemptId}/history`);
   assert.ok(!JSON.stringify(privateHistory).includes(comments[0]));
   const cancelPublication = await academicHash(runtime.db);
-  await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+  await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
   await region.getByRole('button', { name: 'Cancelar publicación', exact: true }).click();
   assert.equal(await academicHash(runtime.db), cancelPublication);
-  await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+  await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
   pending = T.page.waitForResponse(r => r.url().endsWith('/publish-grade'));
   await region.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
   const published = await pending; assert.equal(published.status(), 200); await published.json();

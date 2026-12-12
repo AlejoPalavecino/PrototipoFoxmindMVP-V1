@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { NestFactory } from '@nestjs/core';
 
 const ai = { model: 'synthetic', apiKey: 'synthetic', maxConcurrency: 2, deadlineMs: 1000, maxInputTokens: 1000,
-  maxOutputTokens: 100, dailyActorRequests: 3, dailyGlobalRequests: 9, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
+  maxOutputTokens: 100, dailyGlobalRequests: 9, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
 const config = { signingKey: Buffer.alloc(32, 1), deliveryKey: Buffer.alloc(32, 2), classroomQuotaBytes: 1000000n, webOrigin: 'http://127.0.0.1:3005' };
 const sender = { send: async () => {}, close() {} };
 const gradingProvider = { countGradingAiTokens: async () => { throw new Error('unexpected count'); }, generateGradingAi: async () => { throw new Error('unexpected generate'); } };

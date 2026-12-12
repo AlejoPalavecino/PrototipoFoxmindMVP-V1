@@ -1,0 +1,127 @@
+/* Crear y editar una actividad con el rediseño (corte 7, 7a.3b): diálogo «Nueva actividad», los dos pasos del editor
+   y su pie. El editor se dibuja en el lugar de Actividades del aula; las piezas que conservan su módulo de estilos
+   (tipo, alcance, preguntas, rúbrica) sólo reciben aquí el marco y los controles genéricos. */
+
+/* El lugar de Actividades no ocupa espacio en las otras pestañas. */
+.fmr .fmr-actividad-lugar:empty { display: none; }
+
+/* Diálogo «Nueva actividad». */
+.fmr .fmr-na-caminos { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 14px; }
+.fmr .fmr-na-camino { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 172px; padding: 20px;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); color: var(--fmr-txt);
+  font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-na-camino:hover { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-na-camino strong { font-size: var(--fmr-t-md); }
+.fmr .fmr-na-camino small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-na-camino-ic { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px;
+  border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-na-camino-ic img { width: 38px; height: auto; }
+.fmr .fmr-na-camino-ic svg { width: 24px; height: 24px; }
+@media (max-width: 560px) { .fmr .fmr-na-caminos { grid-template-columns: 1fr; } }
+
+/* Marco del editor. */
+.fmr .fmr-crear { display: flex; flex-direction: column; gap: 16px; max-width: 1100px; color: var(--fmr-txt); font-family: var(--fmr-f-texto); }
+.fmr .fmr-crear h1, .fmr .fmr-crear h2, .fmr .fmr-crear h3, .fmr .fmr-crear p { margin: 0; }
+.fmr .fmr-crear-volver { display: inline-flex; gap: 6px; align-items: center; align-self: flex-start; padding: 6px 0; border: 0;
+  background: none; color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
+.fmr .fmr-act-vueltas { display: flex; flex-wrap: wrap; gap: 4px 20px; align-self: flex-start; }
+.fmr a.fmr-crear-volver { text-decoration: none; }
+.fmr .fmr-crear-volver:hover { color: var(--fmr-txt); }
+.fmr .fmr-crear svg { flex: none; width: 18px; height: 18px; }
+.fmr .fmr-crear-cab { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.fmr .fmr-crear-cab h1 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
+.fmr .fmr-crear-cab p { margin-top: 4px; color: var(--fmr-txt-2); }
+
+/* Etapas. */
+.fmr .fmr-tramo { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-tramo li { display: flex; align-items: center; gap: 8px; }
+.fmr .fmr-tramo li + li::before { content: ''; width: 26px; border-top: 3px dotted var(--fmr-sendero); }
+.fmr .fmr-tramo li[data-estado='hecho'] + li::before { border-top-style: solid; border-color: var(--fmr-pino); }
+.fmr .fmr-tramo :is(button, .fmr-tramo-paso) { display: inline-flex; gap: 8px; align-items: center; padding: 4px; border: 0; border-radius: var(--fmr-r-pill);
+  background: none; color: var(--fmr-txt-3); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; cursor: pointer; }
+.fmr .fmr-tramo b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-tramo b svg { width: 14px; height: 14px; }
+.fmr .fmr-tramo li[data-estado='hecho'] b { background: var(--fmr-pino); color: #fff; }
+.fmr .fmr-tramo li[data-estado='ahora'] :is(button, .fmr-tramo-paso) { color: var(--fmr-txt); }
+.fmr .fmr-tramo li[data-estado='ahora'] b { background: var(--fmr-sol); color: var(--fmr-noche); }
+@media (max-width: 700px) { .fmr .fmr-tramo li:not([data-estado='ahora']) span { display: none; } }
+
+/* Avisos y estado. */
+.fmr .fmr-crear-aviso { padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); }
+.fmr .fmr-crear-aviso[data-tipo='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-crear-estado { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+
+/* Pasos, tarjetas y secciones. */
+.fmr .fmr-crear form { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-crear-paso, .fmr .fmr-crear-pila { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-crear-paso[hidden], .fmr .fmr-crear [hidden] { display: none; }
+.fmr .fmr-crear-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .fmr .fmr-crear-dos { grid-template-columns: 1fr; } }
+.fmr .fmr-crear-tarjeta { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 18px 20px;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-crear-sec, .fmr .fmr-crear-tarjeta > legend { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 700; }
+.fmr .fmr-crear-tarjeta > legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; }
+.fmr .fmr-crear-sub { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-crear-campos { gap: 14px; }
+.fmr .fmr-crear-titulo { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 700; }
+.fmr .fmr-crear-multi { white-space: pre-wrap; }
+.fmr .fmr-crear-datos { display: grid; gap: 10px; margin: 0; }
+.fmr .fmr-crear-datos > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-crear-datos dt { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-crear-datos dd { margin: 0; }
+
+/* Controles de las piezas que conservan su módulo. El tipo y el alcance ya son tarjetas: su envoltorio no agrega otra. */
+.fmr .fmr-crear-pieza { min-width: 0; }
+.fmr .fmr-crear-pieza > fieldset { margin: 0; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-crear fieldset { min-width: 0; }
+.fmr .fmr-crear input:not([type='checkbox'], [type='radio']), .fmr .fmr-crear textarea, .fmr .fmr-crear select {
+  box-sizing: border-box; max-width: 100%; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md);
+  background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; }
+.fmr .fmr-crear input[type='checkbox'], .fmr .fmr-crear input[type='radio'] { accent-color: var(--fmr-brasa); }
+
+/* Hoja de la vista previa y clave docente. */
+.fmr .fmr-crear-hoja { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-crear-clave { padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+
+/* Pie. */
+.fmr .fmr-crear-pie { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: flex-end; padding-top: 4px; }
+.fmr .fmr-crear-pie > :first-child:not(:only-child) { margin-right: auto; }
+@media (max-width: 640px) { .fmr .fmr-crear-pie > * { flex: 1 1 100%; } }
+.fmr .fmr-crear-datos dd > span { display: block; }
+
+/* Rúbrica: el editor se comparte con Foxy; aquí sólo toma el aspecto del rediseño. */
+.fmr .fmr-crear .fmr-rubrica { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+.fmr .fmr-crear .fmr-rubrica > p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-crear .fmr-rubrica-criterio { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; margin: 0; padding: 14px 16px;
+  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-crear .fmr-rubrica-criterio > header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+.fmr .fmr-crear .fmr-rubrica-criterio > header button { width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--fmr-r-sm); background: none;
+  color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-lg); cursor: pointer; }
+.fmr .fmr-crear .fmr-rubrica-criterio > label { display: grid; gap: 6px; min-width: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-crear .fmr-rubrica-criterio > label:last-child { grid-column: 1 / -1; }
+.fmr .fmr-crear .fmr-rubrica-criterio :is(input, textarea) { width: 100%; min-height: 40px; padding: 8px 12px; font-weight: 700; }
+.fmr .fmr-crear .fmr-rubrica-criterio textarea { min-height: 76px; resize: vertical; }
+.fmr .fmr-crear .fmr-rubrica-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-crear .fmr-rubrica-acciones button { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup);
+  box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); color: var(--fmr-txt); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; cursor: pointer; }
+.fmr .fmr-crear .fmr-rubrica-acciones button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) { .fmr .fmr-crear .fmr-rubrica-criterio { grid-template-columns: 1fr; } }
+
+/* Crear con Foxy (7a.4): el pedido, la espera y la revisión de la propuesta. */
+.fmr .fmr-tramo .fmr-tramo-paso { cursor: default; }
+.fmr .fmr-foxy-campos { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fmr .fmr-foxy-idea { background: var(--fmr-naranja-suave); }
+.fmr .fmr-foxy-idea .fmr-crear-sec { display: flex; gap: 8px; align-items: center; }
+.fmr .fmr-foxy-idea textarea { min-height: 7rem; resize: vertical; }
+.fmr .fmr-foxy-fuentes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
+.fmr .fmr-foxy-fuentes > legend { padding: 0 6px; font-weight: 800; }
+.fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fmr .fmr-foxy-carga { flex-direction: row; align-items: center; gap: 18px; }
+.fmr .fmr-foxy-carga img { flex: none; width: 80px; height: auto; }
+.fmr .fmr-foxy-carga > :last-child { flex: 1; min-width: 0; }
+.fmr .fmr-foxy-propuesta { flex-direction: row; align-items: center; gap: 12px; background: var(--fmr-info-suave); border-color: transparent; }
+.fmr .fmr-foxy-propuesta img { flex: none; }
+.fmr .fmr-foxy-lista { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-foxy-lista li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+@media (max-width: 640px) { .fmr .fmr-foxy-carga { flex-direction: column; text-align: center; } }

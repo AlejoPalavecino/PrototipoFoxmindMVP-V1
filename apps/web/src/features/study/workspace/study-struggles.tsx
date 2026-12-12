@@ -22,11 +22,11 @@ export function StudyStruggles({ map, titles, disabled, onRecover, sharingRemind
 }) {
   if (!map.struggles.length && !map.recovered.length) return null;
   return (
-    <section className="study-struggles" aria-label="Qué me está costando">
+    <section className="fmr-estudio-s-struggles" aria-label="Qué me está costando">
       <h3>Qué me está costando</h3>
       {sharingReminder && map.struggles.length > 0 && <StudySharingReminder {...sharingReminder} />}
       {map.recovered.map((topicId) => (
-        <p key={topicId} className="study-struggles-recovered" role="status">
+        <p key={topicId} className="fmr-estudio-s-struggles-recovered" role="status">
           <FoxmindIcon name="check" />Recuperaste {titles[topicId] ?? 'un tema'}: ya está en «Lo tenés».
         </p>
       ))}
@@ -43,7 +43,7 @@ export function StudyStruggles({ map, titles, disabled, onRecover, sharingRemind
               </details>
             )}
             {onRecover && (
-              <ol className="study-struggles-steps">
+              <ol className="fmr-estudio-s-struggles-steps">
                 {steps.map(({ step, label, icon }) => (
                   <li key={step}>
                     <button type="button" disabled={disabled} aria-label={`${label}: ${title}`} onClick={() => onRecover(step, struggle.topicId)}>

@@ -11,11 +11,11 @@ export function ClassroomWizardCover({
   onUpdate: (key: keyof Payload, value: unknown) => void;
 }) {
   return (
-    <fieldset className="class-cover-picker">
+    <fieldset className="class-cover-picker fmr-asist-portadas">
       <legend>Una portada para reconocerla</legend>
       <div>
         {coverOptions(payload.coverKey).map(cover => (
-          <label className="class-cover-option" key={cover.key}>
+          <label className="class-cover-option fmr-asist-portada" key={cover.key}>
             <img src={learningCover(cover.key)} alt="" />
             <span>
               <input

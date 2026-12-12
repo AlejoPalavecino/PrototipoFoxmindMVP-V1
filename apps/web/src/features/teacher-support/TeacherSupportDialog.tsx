@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TeacherSupportEvidence, TeacherSupportRecord } from '../../../../../src/core/contracts/teacher-support.ts';
 import { initials } from '../../../../shared-ui/academic-cover.tsx';
-import { Dialog, Notice } from '../../../../shared-ui/feedback.tsx';
+import { Notice } from '../../../../shared-ui/feedback.tsx';
+import { Dialogo } from '../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
 import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
@@ -10,9 +11,13 @@ import { SharedStudyBlock, SharedStudySignalNote } from './SharedStudyBlock.tsx'
 import styles from './teacher-support.module.css';
 import { TeacherWritingPanel } from './TeacherWritingPanel.tsx';
 
-export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove,progress,analysis }: {
+/**
+ * La ficha del estudiante. En Inicio es un diálogo; dentro del aula (`presentation="page"`, parte 5f.3) es una página con su
+ * propia dirección: volver a Estudiantes queda arriba, en el aula, y la ficha no repite «Cerrar ficha».
+ */
+export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove,progress,analysis,presentation='dialog' }: {
   client: TeacherSupportReader; student: SupportStudent; onClose: () => void; onRevoked: () => void;
-  onRemove?: () => void; progress?: ReactNode; analysis?: ReactNode;
+  onRemove?: () => void; progress?: ReactNode; analysis?: ReactNode; presentation?: 'dialog'|'page';
 }) {
   const {classroomId,studentId,firstName,lastName} = student;
   const name = `${firstName} ${lastName}`;
@@ -98,7 +103,7 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
 
   useEffect(() => {
     if (source || panel || returnTo.current) {
-      const dialog = content.current?.closest('dialog');
+      const dialog = content.current?.closest('dialog, [data-support-page]');
       const title = dialog?.querySelector<HTMLHeadingElement>('h2');
       if (title) { title.tabIndex = -1; title.focus(); }
     }
@@ -132,8 +137,7 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
   const detached = !!source || !!panel;
   const title = failure === 'access' ? 'Ficha no disponible' : source ? reading?.title ?? 'Leer entrega'
     : panel === 'progress' ? `El recorrido de ${name}` : panel === 'analysis' ? 'Análisis individual' : panel === 'writing' ? 'Análisis de escritura' : name;
-  return <Dialog title={title} onClose={onClose} className={styles.dialog}>
-    <div ref={content} className={styles.detail}>
+  const body = <div ref={content} className={styles.detail}>
       {failure === 'access' ? <Notice error>La ficha o la entrega ya no está disponible para tu cuenta.</Notice>
         : failure === 'load' ? <Notice error>No pudimos cargar {source ? 'la entrega' : 'la ficha'}. <button type="button" onClick={() => (source ? setEvidenceRetry : setRecordRetry)(value => value + 1)}>Reintentar</button></Notice>
         : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={initials(firstName,lastName)} classroom={record?.classroomName} /> : <p role="status">Cargando la entrega…</p>
@@ -152,10 +156,13 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
         {!detached && record && progress ? <button type="button" className="button" data-support-return="progress" onClick={() => { returnTo.current='progress'; setPanel('progress'); }}>Ver progreso individual</button> : null}
         {!detached && record && analysis ? <button type="button" className="button" data-support-return="analysis" onClick={() => { returnTo.current='analysis'; setPanel('analysis'); }}>Análisis con IA</button> : null}
         {!detached && record && onRemove ? <button type="button" className={`button ${styles.remove}`} onClick={onRemove}>Dar de baja del aula</button> : null}
-        <button type="button" className="button" onClick={onClose}>Cerrar ficha</button>
+        {presentation === 'dialog' ? <button type="button" className="button" onClick={onClose}>Cerrar ficha</button> : null}
       </footer>
-    </div>
-  </Dialog>;
+    </div>;
+  if (presentation === 'page') return <section data-support-page className={styles.page} aria-labelledby="ficha-estudiante-titulo">
+    <h2 id="ficha-estudiante-titulo">{title}</h2>{body}
+  </section>;
+  return <Dialogo titulo={title} ancho onClose={onClose}><div className={`${styles.dialog} fmr-ficha`}>{body}</div></Dialogo>;
 }
 
 const formatGrade = (grade: string) => Number(grade).toLocaleString('es-AR', {maximumFractionDigits: 2});

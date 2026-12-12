@@ -7,7 +7,7 @@ const teacher=randomUUID(),student=randomUUID(),request={id:teacher};
 const image={kind:'IMAGE',model:'gemini-3.1-flash-lite-image',profileVersion:'foxy-gemini-image-v1',maxInputTokens:65536,maxOutputTokens:4096,inputUsdPerMillion:'0.25',outputUsdPerMillion:'30',textOutputUsdPerMillion:'1.5',imageOutputUsdPerMillion:'30'};
 const diagram={kind:'DIAGRAM',model:'synthetic-text',profileVersion:'foxy-diagram-provider-v1',maxInputTokens:1000,maxOutputTokens:500,inputUsdPerMillion:'0.25',outputUsdPerMillion:'1.5'};
 const visualConfiguration={enabled:{IMAGE:true,DIAGRAM:true},profiles:{IMAGE:image,DIAGRAM:diagram},privateQuotaBytes:10485760n,maxConcurrency:1,maxJobAgeMs:300000,deadlineMs:30000};
-const visualBudgetLimits={dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10};
+const visualBudgetLimits={dailyBudgetUsd:1,dailyGlobalRequests:10};
 function fixture(options={}){
  const calls=[],database={$transaction:async run=>run({$queryRawUnsafe:async(sql,...args)=>{calls.push(['sql',sql]);if(/FROM users/u.test(sql))return [{id:args[0],account_role:args[0]===student?'student':'teacher',email_verified_at:new Date()}];if(/count\(\*\)/iu.test(sql))return [{count:0}];return [];}})};
  const authenticate=async(_tx,req)=>req.id,files={store:{database,draftQuotaBytes:0n},storage:{get:async()=>{calls.push(['get']);throw Error('unexpected')},put:async()=>{calls.push(['put']);throw Error('unexpected')},remove:async()=>{calls.push(['remove']);},drain:async()=>{calls.push(['drain']);}},scanner:{scan:async()=>{calls.push(['scan']);}}};

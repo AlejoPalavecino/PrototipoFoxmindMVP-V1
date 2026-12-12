@@ -1,16 +1,5 @@
 import type { EventOccurrence } from '../../../../../../src/core/domain/agenda/index.ts';
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-export function selectedDayHeading(day: string): { title: string; subtitle: string } {
-  const date = new Date(`${day}T12:00:00Z`);
-  const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', ...options }).format(date);
-  return {
-    title: capitalize(format({ weekday: 'long', day: 'numeric' })),
-    subtitle: capitalize(format({ month: 'long', year: 'numeric' })),
-  };
-}
-
 export function deadlineParts(instant: string, timeZone: string): { day: string; month: string; time: string } {
   const date = new Date(instant);
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-AR', { timeZone, ...options }).format(date);

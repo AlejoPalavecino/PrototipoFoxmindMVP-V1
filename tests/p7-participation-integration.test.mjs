@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, password } from './p4-integration-helpers.mjs';
+import { account, password, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf, rejectSame } from './p6-integration-helpers.mjs';
 import { observedUiAction, rateLimitSeconds } from './p8-current-ui-helpers.mjs';
 import { assertAttemptWrite } from '../.build/api/apps/api/src/modules/participation/attempts/infrastructure/attempt-access.js';
@@ -44,7 +44,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
       const student=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
       const device=await(await browser.newContext()).newPage();
       const suffix=Date.now(),email=`p7-participation-${suffix}@example.test`;
-      const errors=[];for(const page of [teacher,student,device])page.on('pageerror',error=>errors.push(error.message));
+      const errors=[];for(const page of [teacher,student,device])trackPageErrors(page, errors);
       await account(teacher,runtime.origin,runtime.inbox,`p7-participation-teacher-${suffix}@example.test`, undefined, "teacher");
       const studentUser=await account(student,runtime.origin,runtime.inbox,email, undefined, "student");
       await device.goto(runtime.origin+'/sign-in');
@@ -94,14 +94,14 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         await student.getByRole('button',{name:'Materiales',exact:true}).click();
         const materials=student.getByRole('dialog',{name:'Materiales de la actividad',exact:true});
         await materials.getByRole('link',{name:'Descargar instructions.pdf',exact:true}).waitFor();
-        await materials.getByRole('button',{name:'Cerrar diálogo',exact:true}).click();
+        await materials.getByRole('button',{name:'Cerrar',exact:true}).click();
         assert.equal((await request(student,'GET',`/files/${fileId}/content`)).status,200);
         assert.equal((await session(device,assignment)).editor,undefined);
       });
       await check('independent device initially consults, explicit transfer warns and rotates only the same attempt',async()=>{
         await openClassroom(device,runtime.origin,'P7 participation classroom');await device.getByRole('button',{name:'Actividades',exact:true}).click();
         await device.getByRole('article',{name:'Open assignment',exact:true}).getByRole('button',{name:'Abrir Open assignment',exact:true}).click();
-        await device.locator('.brujula-activity-options').getByRole('button',{name:'Continuar borrador',exact:true}).click();
+        await device.locator('.fmr-h-b-activity-options').getByRole('button',{name:'Continuar borrador',exact:true}).click();
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).waitFor();assert.equal(await device.getByLabel('Seleccionar archivo del trabajo',{exact:true}).count(),0);
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).click();
         await device.getByText('los cambios sin guardar de la otra sesión no se transfieren',{exact:false}).waitFor();

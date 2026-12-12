@@ -19,7 +19,7 @@ test('adding study sessions to Agenda requires explicit confirmation in a FoxMin
   });
   const buttonText = node => Array.isArray(node.props.children) ? node.props.children.filter(value=>typeof value==='string').join('') : node.props.children;
   const trigger = () => descendants(view.tree, node => node.type === 'button' && buttonText(node) === 'Revisar Agenda')[0];
-  const confirmation = () => descendants(view.tree, node => node.type?.name === 'Dialog' && node.props.title === 'Estos momentos van a tu agenda')[0];
+  const confirmation = () => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Estos momentos van a tu agenda')[0];
   try {
     await view.flush();
     trigger().props.onClick(); await view.flush();
@@ -79,7 +79,7 @@ test('folder details continue without a file; the origin step asks where the pat
     await view.flush();field().props.onChange({target:{value:'Biología'}});subject().props.onChange({target:{value:'Ciencias naturales'}});
     await view.flush();await next();
     assert.equal(form().props['data-wizard-step'],1,'valid folder details reach Cargar plan without a file');
-    const notices=()=>descendants(view.tree,n=>n.props.error===true).map(n=>String(n.props.children));
+    const notices=()=>descendants(view.tree,n=>n.props.error===true||n.props['data-tipo']==='error').map(n=>String(n.props.children));
     const origin=async value=>{descendants(view.tree,n=>n.type==='input'&&n.props.name==='study-origin'&&n.props.value===value)[0].props.onChange();await view.flush();};
     await next();
     assert.equal(form().props['data-wizard-step'],1);

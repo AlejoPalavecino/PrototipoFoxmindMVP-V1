@@ -12,10 +12,11 @@ async function openRecord(teacher, origin, classroom) {
   const { page } = teacher;
   await page.goto(`${origin}/mis-aulas?aula=${classroom.id}`);
   await selectClassroomSection(page, 'members', 'Estudiantes');
-  await page.getByRole('button', { name: 'Ver ficha', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Tomás Ejemplo' })).toBeVisible();
-  return dialog;
+  await page.getByRole('button', { name: 'Ver ficha de Tomás Ejemplo', exact: true }).click();
+  // Dentro del aula la ficha es una página (5f.3).
+  const fiche = page.locator('[data-support-page]');
+  await expect(fiche.getByRole('heading', { name: 'Tomás Ejemplo' })).toBeVisible();
+  return fiche;
 }
 
 async function rejectWithoutValue(actor, method, path, body) {
@@ -162,7 +163,8 @@ test('Análisis de escritura a pedido y estrategia compartida por el estudiante 
         assert.deepEqual((await accepted(teacher, 'GET', recordPath)).sharedStrategies, []);
         await teacher.page.bringToFront();
         await teacher.page.evaluate(() => window.dispatchEvent(new Event('focus')));
-        await expect(teacher.page.getByRole('dialog').getByRole('heading', { name: 'Estrategia compartida por el estudiante' })).toHaveCount(0);
+        await expect(teacher.page.locator('[data-support-page]').getByRole('heading', { name: 'Tomás Ejemplo' })).toBeVisible();
+        await expect(teacher.page.locator('[data-support-page]').getByRole('heading', { name: 'Estrategia compartida por el estudiante' })).toHaveCount(0);
         await safeStrategy(student, 'PUT', { classroomId: classroom.id, text: strategyText });
         const revision = (await accepted(student, 'GET', folder.path)).folder.revision;
         const updated = await accepted(student, 'PATCH', folder.path, { revision, linkedClassroomId: null });

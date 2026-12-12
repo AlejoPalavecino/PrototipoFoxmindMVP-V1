@@ -1,0 +1,45 @@
+/*
+ * Mi estudio con el rediseño (odd/tasks/rediseno-estudio.md, parte 11d): secciones, tarjetas de carpeta, «Aulas que
+ * todavía no estudiás acá» y la vista previa del plan. Reusa la cabecera, la búsqueda, la grilla y los renglones de
+ * Mis aulas (classrooms/styles/rediseno/coleccion.css). Todo empieza por .fmr y sólo usa variables --fmr-*.
+ */
+.fmr .fmr-estudio { display: flex; flex-direction: column; gap: 22px; }
+/* En columna, la búsqueda de Mis aulas tomaría su base de 260 px como alto. */
+.fmr .fmr-estudio > .fmr-coleccion-buscar { flex: none; width: 100%; }
+/* En pantallas angostas, la portada chica y el texto quedan en un renglón y el botón pasa abajo. */
+.fmr .fmr-estudio .fmr-coleccion-borrador .fmr-coleccion-crece { flex: 1 1 160px; }
+.fmr .fmr-estudio-seccion { display: flex; flex-direction: column; gap: 10px; }
+.fmr .fmr-estudio-seccion h2,
+.fmr .fmr-estudio-archivadas summary { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); }
+.fmr .fmr-estudio-carpeta { padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-estudio-carpeta:focus-visible { outline: 3px solid var(--fmr-sol); outline-offset: 3px; }
+.fmr .fmr-estudio-avance { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fmr .fmr-estudio-etq { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: var(--fmr-r-pill);
+  background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-estudio-etq[data-compartida] { background: var(--fmr-info-suave); color: var(--fmr-txt); }
+.fmr .fmr-estudio-etq svg { width: 14px; height: 14px; }
+
+/* La tarjeta «Crear carpeta» al final de la grilla: punteada, como en Mis aulas de la maqueta. */
+.fmr .fmr-estudio-nueva { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-height: 220px; padding: 24px;
+  border: 2px dashed var(--fmr-linea-fuerte); border-radius: var(--fmr-r-lg); background: none; color: var(--fmr-txt); font: inherit; cursor: pointer; }
+.fmr .fmr-estudio-nueva:hover { border-color: var(--fmr-brasa); background: var(--fmr-sup); }
+.fmr .fmr-estudio-nueva:focus-visible { outline: 3px solid var(--fmr-sol); outline-offset: 3px; }
+.fmr .fmr-estudio-nueva > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fmr-hundido-2); }
+.fmr .fmr-estudio-nueva svg { width: 20px; height: 20px; }
+.fmr .fmr-estudio-nueva small { color: var(--fmr-txt-2); font-weight: 600; }
+
+/* Archivadas: plegadas al final; se despliegan solas cuando hay una búsqueda. */
+.fmr .fmr-estudio-archivadas { display: flex; flex-direction: column; gap: 12px; }
+.fmr .fmr-estudio-archivadas summary { display: flex; gap: 6px; align-items: center; width: fit-content; cursor: pointer; }
+.fmr .fmr-estudio-archivadas[open] summary { margin-bottom: 12px; }
+
+/* Vista previa del plan de un aula (ES-11). */
+.fmr .fmr-estudio-plan-cabecera { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; padding: 12px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-plan-cabecera img { flex: none; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.fmr .fmr-estudio-plan-cabecera span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fmr .fmr-estudio-plan-cabecera small { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-estudio-plan { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 0 20px; }
+.fmr .fmr-estudio-plan > li > strong { display: block; margin-bottom: 4px; }
+.fmr .fmr-estudio-plan ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding-left: 18px; color: var(--fmr-txt-2); }
+.fmr .fmr-estudio-plan small,
+.fmr .fmr-estudio-plan-vacio { color: var(--fmr-txt-2); }

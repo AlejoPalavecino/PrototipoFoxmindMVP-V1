@@ -27,10 +27,10 @@ export function StudyCoverPicker({ value, onChange, }: {
     ...primary,
     ...(current && !primary.some((item) => item.key === current.key) ? [current] : []),
   ];
-  return (<fieldset className="class-cover-picker">
+  return (<fieldset className="class-cover-picker fmr-asist-portadas">
     <legend>Una portada para reconocerla</legend>
     <div>
-      {visible.map((cover) => (<label className="class-cover-option" key={cover.key}>
+      {visible.map((cover) => (<label className="fmr-estudio-class-cover-option fmr-asist-portada" key={cover.key}>
         <img src={learningCover(cover.key)} alt="" />
         <span>
           <input

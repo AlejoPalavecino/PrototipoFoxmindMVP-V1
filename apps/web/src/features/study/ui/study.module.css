@@ -18,12 +18,6 @@
 .citations > button{font-size:12px;font-weight:600;min-height:44px}
 .citedSources{line-height:1.6;margin:0;padding-left:20px;overflow-wrap:anywhere}
 .citations > button:focus-visible{outline:3px solid #a7714e;outline-offset:3px}
-:global(.fm3d-theme) .root[class][class] select,
-:global(.fm3d-theme) .wizard[class][class] select{
- appearance:none;padding-right:36px!important;
- background-image:url('/brujula/select-chevron.svg')!important;
- background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px!important;
-}
 @media(max-width:600px){
  .back{margin-bottom:10px}
  .heading{margin-top:0;margin-bottom:16px;gap:12px}
@@ -64,7 +58,6 @@
 .root .composer button { min-height: 44px; }
 .root .composer { padding-block: 10px; }
 .materialsPanel { max-width: 860px; margin: 0 auto; }
-:global(.fm3d-theme) .materialDialog.materialDialog[open] { display: flex; flex-direction: column; overflow: hidden; }
 .materialDialog > header { flex: none; }
 .materialDialog > :global(.brujula-dialog-body) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .materialsHeading, .planDocument, .planUnit li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
@@ -122,9 +115,6 @@
   background: white;
 }
 .root .composer:focus-within { border-color: #a48abf; box-shadow: 0 0 0 2px #f1eafa; }
-:global(.fm3d-theme) .root .composer textarea {
-  min-height: 46px; height: 52px; border: 0; padding: 4px; background: white; font-size: 16px; box-shadow: none;
-}
 .root .composer textarea:focus-visible { outline: 0; }
 .root .composer .inline { margin-top: 4px; }
 .composerTools { display: flex; gap: 6px; }
@@ -141,7 +131,6 @@
   .root .composer { margin-inline: 9px; padding: 7px 9px; }
 }
 @media(max-width:390px) {
-  :global(.fm3d-theme) .root .composer .inline button { padding-inline: 7px; font-size: 11px; }
   .root .composerTools { gap: 4px; }
 }
 @media(max-width:520px) {
@@ -149,12 +138,10 @@
   .root .composer .inline { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; }
   .root .composerTools button { white-space: nowrap; }
 }
-:global(.fm3d-theme:has(.fm-navbar-private)) .materialDialog.materialDialog[open] { width: min(900px, calc(100% - 24px)); }
 .fileLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .fileLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 .fileLinks .previewButton { min-height: 44px; }
 .fileLinks small { flex-basis: 100%; color: #606077; }
-.root .dialogBody .confirmationFooter .confirmDanger { background: var(--fm-danger); border-color: var(--fm-danger); color: #fff; }
 .docxPreview { padding: clamp(16px, 4vw, 32px); border: 1px solid #dbe1f0; border-radius: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 
 .workspaceFrame { min-width:0; min-height:22rem; height:calc(100dvh - 64px); display:flex; flex-direction:column; }

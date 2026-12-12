@@ -1,6 +1,6 @@
 import { requireReady } from '../../../files/public.ts';
 import type { PracticalSubmissionsRepository } from '../application/practical-submissions.ts';
-export const repository: Omit<PracticalSubmissionsRepository, 'enqueueSubmittedAttemptGradingAi' | 'assertAttemptWrite' | 'activityEvent' | 'practicalAttachments' | 'submissionReceipt'> = {
+export const repository: Omit<PracticalSubmissionsRepository, 'assertAttemptWrite' | 'activityEvent' | 'practicalAttachments' | 'submissionReceipt'> = {
  requireReady,
 saveResponse(tx, input){return tx.query<Awaited<ReturnType<PracticalSubmissionsRepository['saveResponse']>>[number]>('UPDATE attempts SET practical_response=$2,revision=revision+1,updated_at=clock_timestamp() WHERE id=$1::uuid RETURNING id', input.attemptId, input.text)},
 selectedAttachment(tx, input){return tx.query<Awaited<ReturnType<PracticalSubmissionsRepository['selectedAttachment']>>[number]>(`SELECT file_id FROM attempt_attachments WHERE attempt_id=$1::uuid

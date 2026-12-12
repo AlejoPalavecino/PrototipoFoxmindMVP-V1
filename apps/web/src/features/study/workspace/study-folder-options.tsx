@@ -1,6 +1,5 @@
-import { Dialog } from '../../../../../shared-ui/feedback';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { StudyConfirmation } from '../ui/study-confirmation';
-import s from '../ui/study.module.css';
 export function StudyFolderOptions({
   folderName,
   busy,
@@ -28,8 +27,8 @@ export function StudyFolderOptions({
   onProgressSharing?: () => void;
 }) {
   return (
-    <Dialog title="Opciones de la carpeta" onClose={onClose}>
-      <div className={`${s.dialogBody} parity-ai-dialogBody`}>
+    <Dialogo titulo="Opciones de la carpeta" onClose={onClose}>
+      <div className="fmr-estudio-m-dialogBody">
         <p>Tu carpeta es privada.</p>
         {onSharedStrategy ? <button type="button" disabled={busy} onClick={onSharedStrategy}>Compartir estrategia</button> : null}
         {onProgressSharing ? <button type="button" disabled={busy} onClick={onProgressSharing}>Compartir mi estudio con el docente</button> : null}
@@ -38,7 +37,7 @@ export function StudyFolderOptions({
         </button>
         <p>Archivar conserva tu trabajo y cancela avisos pendientes.</p>
         <button
-          className={`${s.danger} parity-ai-danger`}
+          className="fmr-estudio-m-danger"
           disabled={busy}
           type="button"
           onClick={() => onDelete()}
@@ -57,6 +56,6 @@ export function StudyFolderOptions({
           />
         )}
       </div>
-    </Dialog>
+    </Dialogo>
   );
 }

@@ -11,7 +11,10 @@ export interface CompletionProgress {
 export interface ProgressActivity {
   id: string; title: string; type: ActivityType; expected: boolean;
   firstSubmission: { id: string; number: number; submittedAt: string; appliedDeadlineAt: string | null; late: boolean } | null;
-  pendingResubmission: boolean; grade: string | null;
+  pendingResubmission: boolean;
+  /** Nula sin corrección publicada y en una devolución sin nota (AT-12), que nunca entra en promedios. */
+  grade: string | null;
+  gradingMode?: import('./activities.ts').GradingMode;
   /** Attempt that produced the effective published grade; null without a published result. */
   publishedAttemptId?: string | null;
   /** Teacher-only status of the latest confirmed submission. Never a private grade. */
@@ -29,8 +32,12 @@ export type ProgressData = { revision: string; archived: boolean; plan: { total:
     performance: { gradedStudents: number; average: string | null };
     /** D5: «Temas que le cuestan al grupo»; nulo con menos de tres estudiantes que comparten. */
     studyGroup?: SharedStudyGroup | null }
-  | ({ scope: 'self' | 'member' } & StudentProgress)
+  | ({ scope: 'member' } & StudentProgress)
+  | ({ scope: 'self';
+    /** AU-14: de sus notas publicadas, por tema del plan: promedio 8 o más («Lo que mejor te sale») y menos de 6 («Para reforzar»). */
+    topics: { best: TopicResult[]; reinforce: TopicResult[] } } & StudentProgress)
 );
+export interface TopicResult { topicId: string; name: string; average: string; graded: number }
 
 export interface Summary {
   firstName: string; lastName: string; email?: string; division?: string; progress?: boolean;

@@ -26,22 +26,22 @@ test('autoría manual requiere revisión y confirmación explícita antes de asi
   try {
     await view.flush();
     const steps = descendants(view.tree, node => node.type === 'ol' && node.props['aria-label'] === 'Etapas de edición')[0];
-    assert.equal(descendants(steps, node => node.type === 'li').length, 3);
-    assert.match(text(steps), /Alcance.*Contenido.*Revisión/);
+    assert.equal(descendants(steps, node => node.type === 'li').length, 2);
+    assert.match(text(steps), /La actividad.*Corrección y entrega/);
     const choose = async label => {
-      const button = descendants(view.tree, node => node.type === 'button' && text(node).trim() === label)[0];
+      const button = descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
       assert.ok(button, label);
       assert.equal(Boolean(button.props.disabled), false, label);
       button.props.onClick();
       await view.flush();
     };
+    assert.ok(descendants(view.tree, node => node.type === 'fieldset' && node.props['aria-label'] === 'Consigna').length);
     await choose('Continuar');
-    const fieldsets = descendants(view.tree, node => node.type === 'fieldset' && !node.props.hidden);
-    assert.ok(fieldsets.some(node => node.props['aria-label'] === 'Consigna'));
-    assert.ok(fieldsets.some(node => node.props['aria-label'] === 'Plazo de entrega'));
-    await choose('Continuar a revisión');
+    assert.ok(descendants(view.tree, node => node.type === 'fieldset' && node.props['aria-label'] === 'Plazo de entrega').length);
+    await choose('Ver cómo la va a ver tu grupo');
     assert.ok(descendants(view.tree, node => node.props?.['aria-label'] === 'Revisión del borrador').length);
     assert.equal(calls.length, 0);
+    await choose('Listo');
     await choose('Publicar actividad');
     assert.equal(calls.length, 0);
     await choose('Asignar al aula');
@@ -88,8 +88,22 @@ test('el asistente conserva el tema del Plan en su unidad para la autoría manua
     let editor;
     try {
       await activities.flush();
+      // 7a.3b: el contexto abre «Nueva actividad»; los dos caminos conservan el tema del Plan.
+      const path = descendants(activities.tree, node => node.type === 'button' &&
+        descendants(node, item => item.type === 'strong' && text(item) === (isAI ? 'Crear con Foxy' : 'Crear a mano')).length)[0];
+      assert.ok(path, method);
+      path.props.onClick();
+      await activities.flush();
+      if (isAI) {
+        const generation = descendants(activities.tree, node => node.type?.name === 'ActivityGeneration')[0];
+        assert.ok(generation);
+        assert.deepEqual(generation.props.creationContext, context, 'Foxy recibe el tema del Plan sin ampliarlo a la unidad');
+        assert.equal(generation.props.initialRequest, undefined, 'elegir Foxy no genera todavía');
+        assert.ok(calls.every(call => call[1] === 'GET'));
+        continue;
+      }
       const authoring = descendants(activities.tree, node => node.type?.name === 'ActivityAuthoring')[0];
-      assert.ok(authoring, 'el contexto abre el asistente directamente');
+      assert.ok(authoring, 'Crear a mano abre el editor con el contexto');
       assert.deepEqual(authoring.props.creationContext, context);
       editor = hookView(authoring.type, authoring.props);
       await editor.flush();
@@ -110,58 +124,12 @@ test('el asistente conserva el tema del Plan en su unidad para la autoría manua
       const type = descendants(editor.tree, node => node.type?.name === 'ActivityTypeChoice')[0];
       assert.ok(type);
       type.props.update('ASSIGNMENT');
-      const methodChoice = descendants(editor.tree, node => node.type === 'label' &&
-        descendants(node, input => input.props.name === 'activity-method').length && text(node).includes(method))[0];
-      assert.ok(methodChoice, method);
-      descendants(methodChoice, node => node.type === 'input')[0].props.onChange();
       await editor.flush();
-      if (isAI) {
-        const idea = descendants(editor.tree, node => node.type === 'textarea' && node.props.placeholder?.startsWith('Contale'))[0];
-        assert.ok(idea);
-        idea.props.onChange({ target: { value: 'Prepará una consigna sobre el tema.' } });
-        await editor.flush();
-      }
-      const nextLabel = isAI ? 'Generar propuesta' : 'Continuar';
-      const next = descendants(editor.tree, node => node.type === 'button' && text(node).trim() === nextLabel)[0];
-      assert.ok(next, nextLabel);
-      assert.equal(next.props.disabled, false);
-      next.props.onClick();
-      await editor.flush();
-      await activities.flush();
-
-      const generation = descendants(activities.tree, node => node.type?.name === 'ActivityGeneration')[0];
-      if (isAI) {
-        assert.ok(generation);
-        assert.deepEqual(generation.props.initialRequest.topicIds, context.topicIds);
-        assert.deepEqual(generation.props.initialRequest.unitIds, [], 'no se amplía el alcance a la unidad completa');
-      } else {
-        assert.equal(generation, undefined);
-        assert.ok(descendants(editor.tree, node => node.type === 'form' && node.props['data-authoring-step'] === 1).length);
-        const retained = descendants(editor.tree, node => node.type?.name === 'ActivityAssignment')[0];
-        assert.deepEqual(retained.props.value.topicIds, context.topicIds);
-        assert.deepEqual(retained.props.value.unitIds, []);
-      }
+      assert.equal(descendants(activities.tree, node => node.type?.name === 'ActivityGeneration').length, 0);
+      const retained = descendants(editor.tree, node => node.type?.name === 'ActivityAssignment')[0];
+      assert.deepEqual(retained.props.value.topicIds, context.topicIds);
+      assert.deepEqual(retained.props.value.unitIds, []);
       assert.ok(calls.every(call => call[1] === 'GET'), 'la navegación no guarda ni publica la actividad');
     } finally { editor?.close(); activities.close(); }
-  }
-});
-
-test('Inicio carga solo el catálogo real para la sidebar de ambos roles y cancela al salir', async () => {
-  const { ClassroomsApp } = loadTsModule('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx');
-  for (const role of ['teacher', 'student']) {
-    const calls = [];
-    const room = { id: 'room', name: 'Aula real', coverKey:'biology', archived: false };
-    const archived = { id: 'archived', name: 'Aula archivada', archived: true };
-    const view = hookView(ClassroomsApp, { initialPresentation: 'home', accountRole: role, displayName: 'Prueba', api: { call: async (...args) => {
-      calls.push(args); return role === 'teacher' ? { teach: [room, archived], study: [] } : { teach: [], study: [room, archived] };
-    } } });
-    try {
-      await view.flush();
-      assert.deepEqual(calls.map(call => call[0]), ['']);
-      const navbar = descendants(view.tree, node => node.type?.name === 'AppNavbar')[0];
-      assert.deepEqual(navbar.props.classroomLinks, [{ href: '/mis-aulas?aula=room', label: 'Aula real', coverKey:'biology', current: false }]);
-      assert.equal(calls[0][3].aborted, false);
-    } finally { view.close(); }
-    assert.equal(calls[0][3].aborted, true);
   }
 });

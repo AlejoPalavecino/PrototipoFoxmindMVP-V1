@@ -1,0 +1,477 @@
+'use client';
+import { useState, useEffect, useEffectEvent, useMemo, useRef, type SetStateAction, type ReactNode } from 'react';
+import { ApiError, type ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
+import { type AcademicTarget, type NotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
+import { type Detail, type Invitation, type Member } from '../../../../../../src/core/contracts/classrooms.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
+import { AulaSinDatos, EncabezadoAula } from './aula-rediseno.tsx';
+import type { HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
+import { homeClassroomTab, homeNotificationTarget } from './classroom-home-target.ts';
+import { PlanRecorrido } from './ClassroomPlan.tsx';
+import { BibliotecaRediseno, Library } from '../../../features/materials/index.ts';
+import { createMaterialsApi } from '../../../features/materials/api.ts';
+import { MuroRediseno } from '../../../features/communication/index.ts';
+import { Activities } from '../activity-session/Activities.tsx';
+import { Progress, StudentAiSummary } from '../../../features/grading/index.ts';
+import {
+  useRosterSupport,
+  type TeacherSupportReader,
+} from '../../../features/teacher-support/index.ts';
+import { EstudiantesAula } from './EstudiantesAula.tsx';
+import { createGradingProgressApi, createStudentSummaryApi } from '../../../features/grading/api.ts';
+import { useClassroomResource } from './use-classroom-resource.ts';
+import { ClassroomSettings } from '../../../features/classrooms/index.ts';
+import { ClassroomDialogs } from './ClassroomDialogs.tsx';
+import { GrupoRediseno } from '../../../features/classrooms/index.ts';
+import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
+import { type Summary } from '../../../../../../src/core/contracts/grading.ts';
+import { ClassroomMembers } from '../../../features/classrooms/index.ts';
+import { ClassroomLoading } from '../../../features/classrooms/index.ts';
+import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-navigation.ts';
+import { useClassroomSettings } from '../../../features/classrooms/index.ts';
+import { useSettingsReload } from '../../../features/classrooms/index.ts';
+import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
+
+export function Aula({
+  api, supportClient, id,
+  onExit, onMembershipEnded,
+  initialCode,
+  initialSection, historySection, onSectionChange,
+  requestedStudent, onStudentChange, requestedActivity, onActivityChange,
+  wallTarget, homeTarget,
+  onWallChanged,
+}: {
+  api: ClassroomClient;
+  supportClient?: TeacherSupportReader;
+  id: string;
+  onExit: () => void;
+  onMembershipEnded: (confirmed: boolean) => void;
+  initialCode: string | null;
+  initialSection?: string; onSectionChange?: (tab: string, reemplazar: boolean) => void; // ver usePestanaEnDireccion
+  historySection?: { tab?: string; visit: number };
+  /** La ficha (5f.3) y la actividad (7b) abiertas en la dirección del aula, y cómo cambiarlas. */
+  requestedStudent?: string; onStudentChange?: (studentId: string | null) => void;
+  requestedActivity?: string; onActivityChange?: (activityId: string | null) => void;
+  wallTarget?: NotificationTarget | null;
+  homeTarget?: HomeTarget | null;
+  onWallChanged?: () => void;
+}) {
+  const materialsApi = useMemo(() => createMaterialsApi(api), [api]);
+  const progressOperations = useMemo(() => createGradingProgressApi(api, id), [api, id]);
+  const activeWallTarget = wallTarget?.classroomId === id ? wallTarget : null;
+  const activeHomeTarget =
+    homeTarget && 'classroomId' in homeTarget && homeTarget.classroomId !== id ? null : homeTarget;
+  const [tab, setTab] = useState(
+    activeWallTarget
+      ? 'postId' in activeWallTarget
+        ? 'wall'
+        : 'activities'
+      : (initialSection ?? homeClassroomTab(activeHomeTarget)),
+  );
+  const [actionStates, setActionStates] = useState<Record<string, { error: string; busy: boolean }>>({});
+  const { error = '', busy = false } = actionStates[tab] ?? {};
+  const invitationAction = actionStates.invitations ?? { error: '', busy: false };
+  const [notice, setRoomNotice] = useState('');
+  const navigation = useRef({ id, tab });
+  if (navigation.current.id !== id || navigation.current.tab !== tab) navigation.current = { id, tab };
+  const currentNavigation = navigation.current;
+  const setNotice = (message: SetStateAction<string>) => {
+    if (navigation.current === currentNavigation) setRoomNotice(message);
+  };
+  const detail = useClassroomResource<Detail>(api, `/${id}`, true);
+  const room = detail.data;
+  const activitySummary = useClassroomResource<{ activities: ActivitySummary[] }>(api, `/${id}/activities`, !!room);
+  const pendingActivityCount = activitySummary.data?.activities?.reduce((count, activity) => {
+    if (activity.status !== 'PUBLISHED') return count;
+    return (
+      count +
+      (room?.role === 'teacher'
+        ? (activity.pendingReviewCount ?? 0)
+        : ['PENDING', 'DRAFT', 'RESUBMISSION'].includes(activity.studentState ?? 'PENDING')
+          ? 1
+          : 0)
+    );
+  }, 0);
+  useEffect(() => {
+    if (room?.accessCode !== undefined) setCode(room.accessCode);
+  }, [room?.accessCode]);
+  const teacher = room?.role === 'teacher';
+  usePestanaEnDireccion(tab, setTab, !!room && !teacher, initialSection, onSectionChange, historySection);
+  const memberResource = useClassroomResource<Member[]>(api, `/${id}/members`, tab === 'members' && !!room);
+  const historyResource = useClassroomResource<Member[]>(api, `/${id}/history`, tab === 'history' && !!teacher);
+  const invitationResource = useClassroomResource<Invitation[]>(
+    api,
+    `/${id}/invitations`,
+    tab === 'settings' && !!teacher,
+  );
+  const members = memberResource.data ?? [];
+  const activeSupport = teacher && !room?.archived && tab === 'members' ? supportClient : undefined;
+  const [supportRevision, setSupportRevision] = useState(0);
+  const supportByMember = useRosterSupport(
+    activeSupport,
+    id,
+    members
+      .map(member => member.studentId)
+      .filter(Boolean)
+      .join(','),
+    supportRevision,
+  );
+  // La ficha es una página con su dirección (5f.3); sin dirección (pruebas, Inicio) se recuerda acá.
+  const [fichaLocal, setFichaLocal] = useState<string | null>(null);
+  const fichaId = tab !== 'members' ? null : onStudentChange ? (requestedStudent ?? null) : fichaLocal;
+  const abrirFicha = (studentId: string | null) => (onStudentChange ? onStudentChange(studentId) : setFichaLocal(studentId));
+  const analysisOperations = useMemo(() => createStudentSummaryApi(api, id, fichaId ?? ''), [api, id, fichaId]);
+  const refreshRoster = () => {
+    setSupportRevision(value => value + 1);
+    return memberResource.reload();
+  };
+  const history = historyResource.data ?? [];
+  const invitations = invitationResource.data ?? [];
+  const rosterLoaded = memberResource.status === 'ready';
+  const load = detail.reload;
+  const identity = useRef({ id });
+  if (identity.current.id !== id) identity.current = { id };
+  const activeIdentity = identity.current;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const settingsOperation = useRef(0);
+  const isCurrentRoom = () => mounted.current && identity.current === activeIdentity;
+  const { tabs, tabla } = useClassroomNavigation(tab, room, activeWallTarget, rosterLoaded, members.length);
+  const [planActivity, setPlanActivity] = useState<AcademicTarget | null>(null);
+  const [planMaterial, setPlanMaterial] = useState<{ roomId: string; id: string } | null>(null);
+  useEffect(() => {
+    setPlanMaterial(null);
+  }, [activeHomeTarget]);
+  const [selectedTopic, setSelectedTopic] = useState<{ roomId: string; id: string } | null>(null);
+  const [creationContext, setCreationContext] = useState<ClassroomCreationContext | null>(null);
+  // Subir con el diálogo del rediseño: desde un tema del plan (con su destino) o desde la biblioteca nueva
+  // (5d.2), que también puede pedir Inicio.
+  const [upload, setUpload] = useState<{ tab: 'plan' | 'library'; context: ClassroomCreationContext | null } | null>(null);
+  const [visited, setVisited] = useState({ roomId: id, tabs: [tab] });
+  useEffect(() => {
+    setVisited(previous => ({
+      roomId: id,
+      tabs: previous.roomId === id ? Array.from(new Set([...previous.tabs, tab])) : [tab],
+    }));
+  }, [id, tab]);
+  const retained = (section: string) => tab === section || (visited.roomId === id && visited.tabs.includes(section));
+  const destinationValue =
+    activeWallTarget ??
+    (activeHomeTarget && 'classroomId' in activeHomeTarget && activeHomeTarget.classroomId === id
+      ? homeNotificationTarget(activeHomeTarget)
+      : null);
+  const destinationKey = JSON.stringify(destinationValue),
+    stableDestination = useRef({ key: destinationKey, value: destinationValue });
+  if (stableDestination.current.key !== destinationKey)
+    stableDestination.current = { key: destinationKey, value: destinationValue };
+  const destination = stableDestination.current.value;
+  const [code, setCode] = useState(initialCode),
+    [inviting, setInviting] = useState(false),
+    [summary, setSummary] = useState<(Summary & { studentId: string }) | null>(null);
+  const [confirm, setConfirm] = useState<{
+    title: string;
+    text: string;
+    run: () => Promise<void>;
+    scope?: string;
+    confirmLabel?: string;
+  } | null>(null);
+  const { settings, setSettings, settingsRevision, setSettingsRevision, settingsConflict, setSettingsConflict } =
+    useClassroomSettings(id, room);
+  useEffect(() => {
+    setFichaLocal(null);
+    setConfirm(null);
+    setInviting(false);
+    setSummary(null);
+    setRoomNotice('');
+    setActionStates({});
+    setCode(initialCode);
+    setPlanActivity(null);
+    setCreationContext(null);
+    setUpload(null);
+  }, [id, initialCode]);
+  useEffect(() => {
+    if (tab !== 'members') setFichaLocal(null);
+    setConfirm(null);
+    setInviting(false);
+    setSummary(null);
+    setPlanMaterial(null);
+    setUpload(actual => (actual?.tab === tab ? actual : null));
+    setRoomNotice('');
+  }, [tab]);
+  // Después del reinicio por pestaña: Inicio puede pedir subir a la biblioteca.
+  useEffect(() => setUpload(activeHomeTarget?.kind === 'upload-material' ? { tab: 'library', context: null } : null), [activeHomeTarget]);
+  const openInitialTab = useEffectEvent(() =>
+    setTab(
+      activeWallTarget
+        ? 'postId' in activeWallTarget
+          ? 'wall'
+          : 'activities'
+        : (initialSection ?? homeClassroomTab(activeHomeTarget)),
+    ),
+  );
+  useEffect(() => {
+    openInitialTab();
+  }, [id]);
+  useEffect(() => {
+    if (activeWallTarget) {
+      setPlanActivity(null);
+      setTab('postId' in activeWallTarget ? 'wall' : 'activities');
+    }
+  }, [activeWallTarget]);
+  useEffect(() => {
+    if (!activeWallTarget && activeHomeTarget) {
+      setPlanActivity(null);
+      setTab(homeClassroomTab(activeHomeTarget));
+      if (activeHomeTarget.kind === 'classroom' && activeHomeTarget.topicId)
+        setSelectedTopic({ roomId: id, id: activeHomeTarget.topicId });
+    }
+  }, [activeHomeTarget, activeWallTarget, id]);
+  async function action(task: () => Promise<void>, section = tab) {
+    if (section === 'settings') settingsOperation.current++;
+    setActionStates(previous => ({ ...previous, [section]: { busy: true, error: '' } }));
+    try {
+      await task();
+    } catch (e) {
+      if (!isCurrentRoom()) return;
+      if ((e as { status?: number }).status === 409 && section === 'settings') setSettingsConflict(true);
+      setActionStates(previous => ({ ...previous, [section]: { busy: false, error: (e as Error).message } }));
+      return;
+    }
+    if (isCurrentRoom()) setActionStates(previous => ({ ...previous, [section]: { busy: false, error: '' } }));
+  }
+  const reloadSettings = useSettingsReload({
+    actionStates,
+    settingsOperation,
+    reload: detail.reloadWithResult,
+    isCurrentRoom,
+    setSettings,
+    setSettingsRevision,
+    setSettingsConflict,
+    setActionStates,
+  });
+  function openProgressActivity(activityId?: string, attemptId?: string) {
+    setSummary(null);
+    setPlanActivity(
+      activityId
+        ? { kind: teacher ? 'submission' : 'activity', classroomId: id, activityId, attemptId: attemptId ?? null }
+        : null,
+    );
+    setTab('activities');
+  }
+  if (!room) return <AulaSinDatos error={detail.error} fallo={detail.status === 'error'} onReload={() => void load()} />;
+  // El plan como recorrido (5c.2) es una pieza nueva.
+  const planDelAula = retained('plan') ? (
+    <div hidden={tab !== 'plan'} key={`${id}-plan`}>
+      <PlanRecorrido
+        api={api} room={room} reload={load}
+        selectedTopicId={selectedTopic?.roomId === id ? selectedTopic.id : undefined}
+        onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
+        onCreateActivity={room.role === 'teacher' && !room.archived
+          ? context => { setPlanActivity(null); setCreationContext(context); setTab('activities'); } : undefined}
+        onAddMaterial={room.role === 'teacher' && !room.archived ? context => setUpload({ tab: 'plan', context }) : undefined}
+        onOpenMaterial={materialId => setPlanMaterial({ roomId: id, id: materialId })}
+        onOpenActivity={activityId => {
+          setPlanActivity({ kind: 'activity', classroomId: id, activityId, attemptId: null });
+          setTab('activities');
+        }}
+      />
+    </div>
+  ) : null;
+  // La biblioteca con el rediseño (5d.2).
+  const bibliotecaDelAula = retained('library') ? <div hidden={tab !== 'library'} key={`${id}-library`}>
+    <BibliotecaRediseno api={materialsApi} room={room} reload={load} active={tab === 'library'}
+      targetMaterialId={activeHomeTarget?.kind === 'material' ? activeHomeTarget.materialId : undefined}
+      onUpload={teacher && !room.archived ? () => setUpload({ tab: 'library', context: null }) : undefined} />
+  </div> : null;
+  // El muro con el rediseño (5e.3); queda montado al cambiar de pestaña para no perder lo escrito.
+  const muroDelAula = retained('wall') ? <div hidden={tab !== 'wall'} key={`${id}-wall`}>
+    <MuroRediseno api={api} room={room} reload={load} active={tab === 'wall'} target={destination && 'postId' in destination ? destination : null}
+      onChanged={onWallChanged} openComposer={activeHomeTarget?.kind === 'publish-notice'} />
+  </div> : null;
+  // «Salir del aula» del estudiante, desde el menú de la cabecera (AU-6).
+  const pedirSalida = () => setConfirm({
+    title: 'Salir del aula',
+    text: room.archived
+      ? 'Perderás acceso a esta aula y a sus archivos. Tus entregas confirmadas se conservarán. Para volver, el docente tendrá que reactivar el aula y enviarte una invitación nueva.'
+      : 'Perderás acceso al aula. Tu historial se conserva y para volver necesitarás una invitación nueva del docente.',
+    confirmLabel: room.archived ? 'Confirmar salida' : undefined,
+    run: async () => {
+      try {
+        await api.call(`/${id}/leave`, 'POST', {});
+      } catch (error) {
+        if (!isCurrentRoom()) throw error;
+        // A failed response may follow a committed departure, or be a rejected request.
+        try {
+          await api.call(`/${id}`);
+        } catch (accessError) {
+          if (!(accessError instanceof ApiError) || accessError.code !== 'FORBIDDEN') throw error;
+          if (isCurrentRoom()) onMembershipEnded(false);
+          return;
+        }
+        throw error;
+      }
+      if (isCurrentRoom()) onMembershipEnded(true);
+    },
+  });
+  // Código e invitaciones, en Ajustes desde la 5g.
+  const miembros = (part: 'code' | 'invitations') => <ClassroomMembers part={part} api={api} id={id} room={room} busy={busy}
+    code={code} setCode={setCode} setNotice={setNotice} setConfirm={setConfirm} isCurrentRoom={isCurrentRoom}
+    invitations={invitations} invitationAction={invitationAction} invitationResource={invitationResource} action={action} />;
+  const accesoDelAula = <>{miembros('code')}{miembros('invitations')}</>;
+  const darDeBaja = (studentId: string) => setConfirm({
+    title: 'Dar de baja del aula',
+    text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
+    run: async () => {
+      await api.call(`/${id}/members/${studentId}/remove`, 'POST', {});
+      abrirFicha(null);
+      await Promise.all([refreshRoster(), historyResource.reload(), load()]);
+    },
+  });
+  // Ajustes con el rediseño (5g): datos, corrección asistida, portada, código e invitaciones y estado.
+  const ajustesDelAula = teacher && tab === 'settings' ? <ClassroomSettings key={`${id}-settings`} api={api} id={id} room={room}
+    settings={settings} setSettings={setSettings} settingsRevision={settingsRevision} setSettingsRevision={setSettingsRevision}
+    settingsConflict={settingsConflict} setSettingsConflict={setSettingsConflict} reloadSettings={reloadSettings}
+    isCurrentRoom={isCurrentRoom} busy={busy} load={load} action={action} setNotice={setNotice} setConfirm={setConfirm}
+    acceso={accesoDelAula} onInvite={() => setInviting(true)} /> : null;
+  // Compañeros del estudiante e Historial del docente con el rediseño (5j). Los registros se abren como página.
+  const enGrupo = (tab === 'members' && !teacher) || tab === 'history';
+  const grupoDelAula = enGrupo && !summary ? <GrupoRediseno key={`${id}-${tab}`} modo={tab === 'history' ? 'historial' : 'companeros'}
+    aula={room.name} personas={tab === 'history' ? history : members} ocupado={busy}
+    estado={(tab === 'history' ? historyResource : memberResource).status} error={(tab === 'history' ? historyResource : memberResource).error}
+    onReintentar={() => void (tab === 'history' ? historyResource : memberResource).reload()}
+    onRegistros={tab === 'history' ? persona => void action(async () => {
+      const result = await api.call<Summary>(`/${id}/members/${persona.studentId}`);
+      if (isCurrentRoom() && navigation.current === currentNavigation)
+        setSummary({ ...result, email: persona.email, division: room.division, progress: true, studentId: persona.studentId! });
+    }) : undefined} /> : null;
+  // Progreso del docente y «Mi progreso» del estudiante con el rediseño (5k).
+  // Con un registro abierto queda montado y oculto, como antes: al volver no se pide de nuevo.
+  const progresoDelAula = tab === 'progress' ? <div hidden={!!summary}>
+    <Progress
+      operations={progressOperations}
+      classroomId={id}
+      expectedScope={teacher ? 'classroom' : 'self'}
+      onOpenActivity={openProgressActivity}
+      onReview={teacher ? openProgressActivity : undefined}
+      onOpenResult={!teacher ? (activityId, attemptId) => {
+        setPlanActivity({ kind: 'grade', classroomId: id, activityId, attemptId });
+        setTab('activities');
+      } : undefined}
+      onShowActivities={() => openProgressActivity()}
+      onOpenStudent={teacher ? studentId => void action(async () => {
+        const result = await api.call<Summary>(`/${id}/members/${studentId}`);
+        if (isCurrentRoom() && navigation.current === currentNavigation) setSummary({ ...result, progress: true, studentId });
+      }) : undefined}
+    />
+  </div> : null;
+  // Estudiantes del docente con el rediseño (5f.3): la tabla o la ficha como página.
+  const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
+    room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
+    progress={progressOperations} vuelta={supportRevision} fichaId={fichaId} abrirFicha={abrirFicha}
+    onInvitar={() => setInviting(true)} onRevoked={() => void refreshRoster()} onRemove={darDeBaja}
+    onRegistros={member => void action(async () => {
+      const result = await api.call<Summary>(`/${id}/members/${member.studentId}`);
+      if (isCurrentRoom()) setSummary({ ...result, email: member.email, division: room.division, progress: false, studentId: member.studentId! });
+    })}
+    fichaProgreso={studentId => <Progress operations={progressOperations} classroomId={id} studentId={studentId}
+      onOpenActivity={openProgressActivity} onReview={openProgressActivity} />}
+    fichaLectura={studentId => <StudentAiSummary operations={analysisOperations} classroomId={id} studentId={studentId} />} /> : null;
+  return (
+    <>
+      <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
+        onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()}
+        onLeave={teacher ? undefined : pedirSalida} />
+      {planDelAula}{bibliotecaDelAula}{muroDelAula}{estudiantesDelAula}{grupoDelAula}{progresoDelAula}{ajustesDelAula}
+      {/* Corte 7, 7e: el aula ya no tiene la isla del tema anterior; todo lo de cada pestaña usa la capa .fmr. */}
+      <div hidden={!!summary}>
+        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+        {tab === 'plan' && planMaterial?.roomId === id ? (
+          <Library
+            api={materialsApi}
+            room={room}
+            reload={load}
+            active
+            presentation="reader"
+            targetMaterialId={planMaterial.id}
+            onReaderClose={() => setPlanMaterial(null)}
+          />
+        ) : null}
+        {upload?.tab === tab && teacher && !room.archived ? (
+          <Library
+            api={materialsApi}
+            room={room}
+            reload={load}
+            active
+            presentation="upload"
+            uploadContext={upload.context}
+            onUploadClose={() => setUpload(null)}
+          />
+        ) : null}
+        {retained('activities') ? (
+          <div className="fmr-actividad-lugar" hidden={tab !== 'activities'} key={`${id}-activities`}>
+            <Activities
+              api={api}
+              room={room}
+              reload={load}
+              active={tab === 'activities'} onActivityRoute={onActivityChange}
+              activityRoute={onActivityChange ? (requestedActivity ?? null) : undefined}
+              target={planActivity ?? (destination && 'kind' in destination ? destination : null)}
+              creationContext={creationContext}
+              onCreationContextConsumed={() => setCreationContext(null)}
+              openAuthoring={activeHomeTarget?.kind === 'create-activity' && (activeHomeTarget.mode ?? true)}
+              submissionFilter={activeHomeTarget?.kind === 'submissions' ? 'unpublished' : undefined}
+              onChanged={() => {
+                void activitySummary.reload();
+                onWallChanged?.();
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+      <ClassroomDialogs
+        api={api}
+        id={id}
+        tab={tab}
+        inviting={inviting}
+        setInviting={setInviting}
+        onInvitationsChanged={invitationResource.reload}
+        actionStates={actionStates}
+        confirm={confirm}
+        setConfirm={setConfirm}
+        isCurrentRoom={isCurrentRoom}
+        summary={summary}
+        setSummary={setSummary}
+        action={action}
+        onOpenActivity={(activityId, attemptId) => {
+          setSummary(null);
+          setPlanActivity({
+            kind: attemptId ? 'submission' : 'activity',
+            classroomId: id,
+            activityId,
+            attemptId: attemptId ?? null,
+          });
+          setTab('activities');
+        }}
+        onRemoveStudent={
+          summary && !room.archived && members.some(member => member.studentId === summary.studentId)
+            ? () =>
+                setConfirm({
+                  title: 'Dar de baja del aula',
+                  text: 'Se conservarán sus entregas y resultados en Historial. Dejará de integrar los indicadores del grupo actual.',
+                  run: async () => {
+                    await api.call(`/${id}/members/${summary.studentId}/remove`, 'POST', {});
+                    await Promise.all([memberResource.reload(), historyResource.reload(), load()]);
+                    setSummary(null);
+                  },
+                })
+            : undefined
+        }
+      />
+    </>
+  );
+}

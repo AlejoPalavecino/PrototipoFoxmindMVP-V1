@@ -68,7 +68,7 @@ dialog.dialog { width: min(720px, calc(100% - 22px)) !important; max-width: none
 
 .fileFeedback[data-state=success]{color:#24623e;background:#e3f1e7;border:1px solid #91b9a0}
 
-.upload :global(.p5-form-footer) { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.upload :global(.fmr-h-form-footer) { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
 /* Exact classroom library: two-step upload and material sheet. */
 .detailsFields { display:grid; gap:12px; }
@@ -113,12 +113,6 @@ dialog.dialog { width: min(720px, calc(100% - 22px)) !important; max-width: none
 
 @media(max-width:520px) { .activityChoices { grid-template-columns:minmax(0,1fr); }
 }
-
-:global(#foxmind-product.fm3d-theme #classroom-main) :is(dialog.dialog,dialog.readerDialog) { max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
-
-:global(#foxmind-product.fm3d-theme #classroom-main) :is(dialog.dialog,dialog.readerDialog)>header h2 { min-width:0; overflow-wrap:anywhere; font-family:Nunito,sans-serif; font-size:21px; font-weight:800; line-height:1.3; color:#202c3d; }
-
-:global(#foxmind-product.fm3d-theme #classroom-main) .dialog .form label { font-size:13px; font-weight:800; color:#26364a; }
 
 @media(max-width:360px) { .steps li { overflow-wrap:anywhere; }
 }

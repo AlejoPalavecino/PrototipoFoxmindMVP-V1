@@ -1,28 +1,63 @@
 # Preparar y asignar actividades
 
-Crear actividad ofrece dos caminos: manual y con IA. Ambos terminan en contenido privado revisable antes de asignarlo al aula.
+«Crear actividad» abre el diálogo «Nueva actividad», con dos caminos: «Crear con Foxy» y «Crear a mano» (corte 7, 7a.3b). También lo abren el Plan, la biblioteca e Inicio, y desde el Plan los dos caminos conservan el tema elegido. Ambos terminan en contenido privado revisable antes de asignarlo al aula.
 
-## Manual: tres etapas
+## A mano: dos pasos
 
-Alcance → Contenido (Consigna, Preguntas y Rúbrica) → Revisión → Confirmar la publicación. El editor pide tipo y alcance curricular con temas individuales o unidades completas, título, objetivo, consignas, materiales y rúbrica con criterios ponderados que sumen 100 %. Permite comentario docente, configuración de entrega/plazo y preguntas según tipo. Guardar borrador no publica; Asignar al aula es la decisión explícita.
+[El editor](../../../apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx) tiene dos pasos y se dibuja fuera de la isla del tema anterior:
 
-El recorrido IA pide alcance e idea docente en la primera etapa. «Ajustes y fuentes» permite ajustar la generación sin iniciar una solicitud. «Generar propuesta» es la acción explícita; al terminar, la propuesta se aplica una sola vez como borrador privado y abre Contenido. El docente revisa consigna, preguntas y rúbrica en el mismo editor, pasa por Revisión y confirma la publicación. Si cambia el alcance o la idea, hace falta generar una propuesta actualizada. Las claves y los puntos se conservan privados.
+1. **La actividad** ([`PasoActividad`](../../../apps/web/src/features/activity-authoring/drafting/PasoActividad.tsx)): tipo, temas individuales o unidades completas, título, objetivo, consignas, preguntas según el tipo, materiales y comentario docente.
+2. **Corrección y entrega** ([`PasoEntrega`](../../../apps/web/src/features/activity-authoring/drafting/PasoEntrega.tsx)): «Cómo se corrige», la rúbrica con criterios ponderados que sumen 100 %, el plazo y la recepción, y un resumen «Antes de publicar» con la vista previa.
 
-Ambos caminos comparten jerarquía, editor de consignas y revisión final. Materiales/comentario y rúbrica se despliegan cuando se necesitan; los errores conducen al campo correspondiente. La ficha de actividad separa «Qué tenés que hacer», contexto, materiales y plazo, y muestra las entregas por intento. Antes de abrir Revisión, el editor identifica la primera pregunta inválida y la abre para corregirla. El modo IA agrega selección de fuentes y progreso del trabajo. La asignación requiere confirmación docente. [Regresión del editor](../../work-log/2026-11-17-root-classroom-audit-fixes.md).
+- **Avanzar.** «Continuar» pide tipo, temas, título, objetivo y consignas. En preguntas comprueba la consigna, los puntos y, en las de selección, las opciones, claves y regla de puntuación. Si hay un error, vuelve al paso que lo tiene y abre la primera pregunta afectada. La rúbrica se pide al publicar, porque vive en el segundo paso.
+- **Guardar.** «Guardar borrador» está en los dos pasos y no publica (AT-22). Salir con cambios sin guardar pregunta si guardarlos o descartarlos.
+- **Publicar.** «Publicar actividad» está en el segundo paso, comprueba todo, rúbrica incluida, y pide confirmar. «Asignar al aula» es la decisión explícita.
+- **Vista previa.** Es un diálogo que separa lo que va a ver el grupo de las preguntas con su clave, que sólo ve el docente.
 
-En Alcance, «Guardar borrador» y la acción para continuar quedan después de la selección de temas y del resto de los campos. Al desplazarse, toda la altura de la pantalla queda disponible para seleccionar los temas.
+## Con Foxy
 
-Al pasar a Revisión, el editor comprueba la consigna, los puntos y, en preguntas de selección, las opciones, claves y regla de puntuación. Si hay un error abre la primera pregunta afectada e indica qué corregir. Se aplica también al editar una propuesta de IA.
+«Crear con Foxy» abre la propuesta de Foxy, que pide alcance e idea docente. «Ajustes y fuentes» permite ajustar la generación sin iniciar una solicitud. «Generar propuesta» es la acción explícita; al terminar, la propuesta se aplica una sola vez como borrador privado y abre el editor. El docente revisa consigna, preguntas y rúbrica en el mismo editor y confirma la publicación. Si cambia el alcance o la idea, hace falta generar una propuesta actualizada. Las claves y los puntos se conservan privados.
+
+Desde la parte 7a.4 tiene el diseño nuevo, con dos pasos a la vista: «Pedido a Foxy» y «Revisá la propuesta».
+
+- **Pedido a Foxy:** alcance, tipo, «Tu idea para Foxy», material y nivel, fuentes (hasta 6) y extensión, en tarjetas.
+- **Espera:** Foxy pensando junto al progreso real del trabajo, sin porcentajes inventados.
+- **Revisá la propuesta:**
+  - un aviso «Propuesta de Foxy» dice cuántos materiales leyó, contados desde la evidencia de la propuesta;
+  - la consigna, las preguntas y la rúbrica se editan en la misma tarjeta;
+  - las fuentes de cada consigna o pregunta y la vista del estudiante están a un botón (AT-9).
+- **Siempre a mano:** «Generaciones recientes» y «Actualizar fuentes y generaciones» quedan en el pie, junto a «Usar propuesta revisada como borrador». Al usarla se abre el editor, donde siguen la corrección y la entrega.
+
+Las ventanas usan el diálogo del rediseño. No cambia el contrato ni la regla de cuándo se puede usar una propuesta.
+
+La ficha de actividad separa «Qué tenés que hacer», contexto, materiales y plazo, y muestra las entregas por intento. El modo IA agrega selección de fuentes y progreso del trabajo. [Regresión del editor](../../work-log/2026-11-17-root-classroom-audit-fixes.md).
 
 ## Contrato y compatibilidad
 
-El transporte del aula usa POST /classrooms/:id/activities con revisión y operación create/save/publish/withdraw/metadata/deadline. La UI envía `unitIds`, `topicIds`, `objective`, `teacherComment` y `evaluationRubric` además del contenido, archivos, materiales, preguntas y plazo. El servicio valida forma/revisión/permisos; el proxy no los sustituye.
+El transporte del aula usa POST /classrooms/:id/activities con revisión y operación create/save/publish/withdraw/metadata/deadline/gradingMode. La UI envía `unitIds`, `topicIds`, `objective`, `teacherComment` y `evaluationRubric` además del contenido, archivos, materiales, preguntas y plazo. El servicio valida forma/revisión/permisos; el proxy no los sustituye.
 
 En escrituras con `unitIds`, cada unidad se expande a sus temas actuales dentro de la transacción. `topicIds` agrega temas individuales de la misma aula; se deduplican los cruces entre ambas selecciones. El orden empieza por temas explícitos, seguido por los temas de cada unidad en orden curricular. El alcance confirmado admite hasta 100 temas. Dos ids que difieren sólo en mayúsculas son el mismo (Postgres compara uuid sin distinguirlas): repetidos así en `unitIds` o `topicIds` se rechazan con 400 `INVALID_INPUT`. Los DTO devuelven `topicIds` ya expandidos y `unitIds` derivados de los temas guardados. `unitId` y `topicId` conservan la referencia al primer tema. Si se edita una selección ya confirmada, enviar sus temas explícitos con `unitIds: []` para conservar el alcance.
 
 La API conserva compatibilidad con escrituras `unitId` + `topicId` o `topicIds` de una sola unidad, y con actividades existentes sin objetivo/rúbrica. `teacherBrief` es la idea privada de generación, de hasta 1200 caracteres, disponible en el detalle docente y separada de `objective`. Omitirla al guardar conserva el valor existente. En un TP puede aceptar instrucciones escritas o archivo aprobado. Los requisitos del editor nuevo no son una migración retroactiva ni permiso para endurecer contratos sin aprobación.
 
 Desarrollo no tiene opciones. Selección simple requiere al menos dos opciones y una correcta; múltiple, dos o más correctas y regla EXACT/PARTIAL admitida. El estudiante no recibe claves ni reglas privadas de puntuación.
+
+## Cómo se corrige
+
+Cada actividad guarda `gradingMode` (corte 7, AT-12): `RUBRIC` (con rúbrica), `GRADE` (con nota) o `UNGRADED` (sin nota). La columna `activities.grading_mode` llega con la migración aditiva `202612090004_activity_grading_mode`. Las actividades que ya tenían rúbrica quedaron con rúbrica y las demás, con nota.
+
+- **Elegirlo.** Se elige al crear (`create` con `gradingMode` opcional; sin él, con nota) o al guardar el contenido (`save` con `gradingMode` en el contenido). Una propuesta de Foxy o de la generación nace con rúbrica si trae rúbrica; si no, con nota.
+- **Cambiarlo.** El guardado del contenido se rechaza desde el primer intento. Por eso, entre el primer intento y la primera entrega, el modo se cambia con su propio comando, `gradingMode`.
+- **Cuándo queda fijo.** Desde la primera entrega el comando responde CONFLICT. El disparador `preserve_grading_mode_after_submission` lo impide también escribiendo directo en la base. Sólo rechaza cambiar el modo, nunca borrados.
+- **Rúbrica.** Es obligatoria sólo con rúbrica: publicar con rúbrica sin criterios responde INVALID_INPUT. Una actividad publicada pasa a «con rúbrica» sólo si ya tiene rúbrica.
+- **Qué ve cada uno.** El resumen y el detalle traen `gradingMode`. Sólo el detalle docente trae `gradingModeLocked`.
+- **En el editor.** El paso «Corrección y entrega» tiene el selector ([`GradingModeChoice`](../../../apps/web/src/features/activity-authoring/drafting/GradingModeChoice.tsx)). Una actividad nueva arranca con rúbrica, como en la maqueta. El editor de rúbrica aparece sólo con rúbrica, y el borrador envía la rúbrica sólo en ese modo; cambiar de modo no borra la que estaba escrita hasta guardar. Con la actividad iniciada, «Guardar organización» manda el modo con su comando aparte, y con `gradingModeLocked` el selector queda deshabilitado. Con el contenido bloqueado y sin rúbrica, «Con rúbrica» no se ofrece.
+
+## Verdadero o falso
+
+Es un atajo del editor, no un tipo nuevo (AT-2). «Agregar verdadero o falso» crea una pregunta de selección simple con las opciones «Verdadero» (correcta) y «Falso». El docente puede cambiar cuál es la correcta, como en cualquier selección simple. La API y el estudiante la ven como una selección simple más.
+
+Publicar una devolución sin nota es la parte 7a.2.
 
 ## Bloqueo y plazos
 

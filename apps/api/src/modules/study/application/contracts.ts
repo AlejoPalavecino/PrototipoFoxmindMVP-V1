@@ -22,7 +22,7 @@ export interface StudyDatabase {
 export type StudyAuthentication = (tx: StudyQuery, request: RequestContext, write: boolean) => Promise<string>;
 export type StudyImageRaster = { mimeType: 'image/png' | 'image/jpeg'; bytes: Uint8Array };
 export interface StudyImages {
-    generate?(input: { message: string }, context: { ownerId: string; requestId: string; folderId: string; authorize?: () => Promise<void> }): Promise<StudyImageRaster>;
+    generate?(input: { message: string; topic?: string }, context: { ownerId: string; requestId: string; folderId: string; authorize?: () => Promise<void> }): Promise<StudyImageRaster>;
     store(tx: StudyQuery, ownerId: string, folderId: string, id: string, raster: StudyImageRaster): Promise<void>;
     read(tx: StudyQuery, ownerId: string, folderId: string, id: string): Promise<StudyImageRaster | undefined>;
 }

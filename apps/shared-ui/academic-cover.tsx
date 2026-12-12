@@ -30,7 +30,7 @@ export function initials(firstName: string, lastName: string) {
 
 export function WizardCover({ payload, onUpdate, label = 'Portada del aula' }: { payload: Payload; onUpdate: (key: keyof Payload, value: unknown) => void; label?:string }) {
   return <fieldset className="wizard-cover-picker"><legend>{label}</legend>
-    <div className="p5-covers">{coverOptions(payload.coverKey).map(cover => <label key={cover.key} className={payload.coverKey === cover.key ? 'selected' : ''}>
+    <div className="fmr-h-covers">{coverOptions(payload.coverKey).map(cover => <label key={cover.key} className={payload.coverKey === cover.key ? 'selected' : ''}>
       <Cover kind={cover.key} /><span><input type="radio" name="coverKey" value={cover.key} checked={payload.coverKey === cover.key}
         onChange={() => onUpdate('coverKey', cover.key)} />{cover.label}</span>
     </label>)}</div>

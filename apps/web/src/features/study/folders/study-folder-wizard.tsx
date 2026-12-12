@@ -9,31 +9,36 @@ import { steps } from './wizard/study-folder-steps.ts';
 import { StudyFolderSharing, type StudyFolderSharingChoice } from './wizard/study-folder-sharing.tsx';
 import { STUDY_PROGRESS_SHARING_CONSENT_VERSION } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import { studyDraftOperations } from './study-folder-persistence.ts';
+import { seguirAnalisis } from './analisis-en-curso.ts';
 import { useEffect, useRef, useState } from 'react';
 
 import { type EditorUnit } from '../../../../../shared-ui/academic-plan';
 import { AiProgress } from '../../../../../shared-ui/AiProgress';
-
-import { Dialog, Notice } from '../../../../../shared-ui/feedback';
+import { Notice } from '../ui/estudio-nota.tsx';
 import type { StudyCollection, StudyFolder, StudyUnit } from '../model/study-contracts.ts';
 import { validateStudyPlan } from '../model/study-transitions.ts';
+import { studyFolderCanGo, useStudyFolderSteps } from './wizard/study-folder-navigation.ts';
 import { studyUploadRequest, type StudyUploadStatus } from '../api/study-upload-client';
 import { requireStudyPlan, validateStudyUpload } from '../model/study-file-policy';
 import { studyCsrf } from '../model/study-csrf.ts';
 const api = studyDraftOperations;
 type Operation = 'upload' | 'check' | 'import' | 'analyze' | 'save' | 'create';
 type PlanFile = Pick<StudyUploadStatus, 'id' | 'name' | 'ready'>;
-export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCreated, onSaved, }: {
+export function StudyWizard({ catalog, folder, initialClassroomId, fromPreview = false, onClose, onCreated, onSaved, }: {
   catalog: StudyCollection;
   folder?: StudyFolder;
   initialClassroomId?: string;
+  /** 11e: viene de «Crear mi carpeta con este plan»; arranca con los datos del aula y abre en el resumen. */
+  fromPreview?: boolean;
   onClose: () => void;
   onSaved?: () => void;
   onCreated: (folder: StudyFolder) => void;
 }) {
-  const [step, setStep] = useState(folder?.wizardStep ?? 0), [name, setName] = useState(folder?.name ?? '');
-  const [subject, setSubject] = useState(folder?.subject ?? '');
-  const [year, setYear] = useState(String(folder?.academicYear ?? new Date().getFullYear()));
+  const entry = !folder && fromPreview ? catalog.classrooms.find(room => room.id === initialClassroomId && !room.archived) : undefined;
+  const { step, alcanzado, setStep, olvidarPasos } = useStudyFolderSteps(folder?.wizardStep ?? 0);
+  const [name, setName] = useState(folder?.name ?? entry?.name ?? '');
+  const [subject, setSubject] = useState(folder?.subject ?? entry?.subject ?? '');
+  const [year, setYear] = useState(String(folder?.academicYear ?? entry?.academicYear ?? new Date().getFullYear()));
   // A new folder with exactly one available classroom starts linked to it; the student can still pick another origin.
   // A link to a specific classroom is honored only if the catalog authorizes it, and never replaced by another one.
   const openRooms = catalog.classrooms.filter(room => !room.archived);
@@ -42,7 +47,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
     : initialClassroomId
       ? catalog.classrooms.find(room => room.id === initialClassroomId)?.id ?? ''
       : openRooms.length === 1 ? openRooms[0]!.id : '';
-  const [banner, setBanner] = useState(folder?.bannerKey ?? 'literature'), [linked, setLinked] = useState(initialLink);
+  const [banner, setBanner] = useState(folder?.bannerKey ?? entry?.bannerKey ?? 'literature'), [linked, setLinked] = useState(initialLink);
   const [programSource, setProgramSource] = useState(initialLink ? 'classroom' : 'own');
   const [units, setUnits] = useState<StudyUnit[]>(folder?.units ?? []);
   const [planId, setPlanId] = useState(folder?.planFileId ?? null);
@@ -62,6 +67,18 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
+  // Desde la vista previa del plan: se crea el borrador, se copia el plan del aula y se abre el resumen para confirmar.
+  // Las reglas no cambian: sin materia, el estudiante la completa en el primer paso.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!entry || opened.current || !subject.trim()) return;
+    opened.current = true;
+    void run('import', async () => {
+      await selectedPlan(await ensureDraft());
+      setSaved(true);
+      setStep(3);
+    });
+  });
   useEffect(() => {
     if (!folder?.planFileId)
       return;
@@ -244,7 +261,9 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
             revision: current.revision,
             planFileId: planId
           })).folder;
-        const result = await api.analyzePlan(current.id, draft.current!.revision);
+        // 11e.2: el análisis sigue aunque el estudiante vuelva a Mi estudio; al terminar, el borrador queda en El recorrido.
+        const result = await seguirAnalisis(current.id, api.analyzePlan(current.id, draft.current!.revision)
+          .then(analyzed => api.save(analyzed.folder.id, { revision: analyzed.folder.revision, wizardStep: 2 })));
         draft.current = result.folder;
         setUnits(result.folder.units);
       }
@@ -276,6 +295,8 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
       setStep(next);
     }
   }
+  const puedeIr = (destino: number) => studyFolderCanGo(step, destino, { name, subject, year, units, method, linked, planId, analysisFailed,
+    importedFrom: draft.current?.planOrigin?.classroomId, analyzedFile: draft.current?.planFileId, fileReady: !!file?.ready });
   function advance() {
     if (lock.current || leave)
       return;
@@ -346,6 +367,7 @@ export function StudyWizard({ catalog, folder, initialClassroomId, onClose, onCr
         : 'La carpeta se activa sólo al confirmar.';
   return (renderStudyFolderShell({
 step, blocked, heading, headingText: steps[step].heading, description: steps[step].description, error, leave, analyzing: operation === 'analyze', working: !!operation, status,
+onBackground: () => (onSaved ?? onClose)(),
 onClose: () => {
     if (!lock.current) {
       if (dirty)
@@ -360,7 +382,9 @@ sidebar: renderStudyFolderSidebar({
           banner,
           name,
           subject,
-          goTo
+          goTo,
+          alcanzado,
+          puedeIr
         }),
 content: step === 0 ? (renderStudyFolderIdentity({
                 name,
@@ -405,6 +429,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                 },
                 onOrigin: origin => {
                   setError('');
+                  olvidarPasos();
                   if (origin === 'classroom') {
                     setProgramSource('classroom');
                     setMethod('classroom');
@@ -418,6 +443,7 @@ content: step === 0 ? (renderStudyFolderIdentity({
                   setDirty(true);
                 },
                 onClassroom: id => {
+                  olvidarPasos();
                   setLinked(id);
                   setMethod('classroom');
                   setDirty(true);

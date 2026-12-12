@@ -91,7 +91,7 @@ test('Opening grading focuses the work area by hiding the history list and resto
   try {
     await view.flush();
     const reviewButton = () => descendants(view.tree, n => n.type === 'button' && n.props['aria-label'] === 'Revisar entrega · Intento 1')[0];
-    const history = () => descendants(view.tree, n => n.props?.className === 'education-attempt-history')[0];
+    const history = () => descendants(view.tree, n => n.props?.className === 'fmr-act')[0];
     const editor = () => descendants(view.tree, n => n.type?.name === 'GradingEditor')[0];
     assert.equal(history().props.hidden, false);
     assert.ok(reviewButton());

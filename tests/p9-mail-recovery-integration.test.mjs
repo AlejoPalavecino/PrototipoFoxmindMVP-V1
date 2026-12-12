@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { withJourney, rootOf, academicHash, capturedInvitation, ok } from './p9-journey-helpers-current.mjs';
+import { withJourney, rootOf, academicHash, capturedInvitation, ok, selectClassroomSection } from './p9-journey-helpers-current.mjs';
 import { openClassroom } from './p6-integration-helpers.mjs';
 import { observedUiAction } from './p8-current-ui-helpers.mjs';
 import { assertMailpitContinuity } from '../scripts/p9-runtime-controls.mjs';
@@ -40,10 +40,15 @@ test('P9 first actual invitation SMTP failure and natural retry recovery', { tim
       void historyRead.catch(() => {});
       await page.getByRole('button', { name: 'Historial', exact: true }).click();
       const historyResponse = await historyRead;
-      const memberReads = Promise.all([read('/members'), read('/invitations')]);
-      void memberReads.catch(() => {});
+      const memberRead = read('/members');
+      void memberRead.catch(() => {});
       await page.getByRole('button', { name: 'Estudiantes', exact: true }).click();
-      const [memberResponse, invitationResponse] = await memberReads;
+      const memberResponse = await memberRead;
+      // Desde la 5g del rediseño, el código y las invitaciones enviadas viven en Ajustes: ahí se leen y se ven.
+      const invitationRead = read('/invitations');
+      void invitationRead.catch(() => {});
+      await selectClassroomSection(page, 'settings', 'Ajustes');
+      const invitationResponse = await invitationRead;
       const responses = [detailResponse, memberResponse, historyResponse, invitationResponse];
       const bodies = await Promise.all(responses.map(async response => {
         assert.equal(response.status(), 200, 'Public classroom reentry must load actual admitted state');
@@ -79,7 +84,7 @@ test('P9 first actual invitation SMTP failure and natural retry recovery', { tim
         const receipt = await response.json();
         assert.equal(receipt.status, 'created'); assert.equal(receipt.email, recipient);
         await batch.getByRole('listitem').filter({ hasText: recipient }).getByText('Invitación en cola', { exact: true }).waitFor();
-        await batch.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await batch.getByRole('button', { name: 'Cerrar', exact: true }).last().click(); // 7e: Dialogo trae además su «Cerrar» en la cabecera
         invitation = (await ok(page, 'GET', `${rootOf(room)}/invitations`)).find(row => row.id === receipt.invitationId);
         assert.ok(invitation?.generation, 'The queued invitation must exist with a generation in the real public listing');
         evidence.invitation = { id: invitation.id, generation: invitation.generation, delivery: 'queued' };

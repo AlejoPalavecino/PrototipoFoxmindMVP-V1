@@ -70,29 +70,29 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
   const inactive = locked || busy || !source;
   if (review) {
     const pending = review.filter(row => row.state === 'PENDING' || row.state === 'UNCERTAIN');
-    return <section className="foxy-multiShare" aria-label="Revisión final de los borradores">
+    return <section className="fmr-foxy-multi" aria-label="Revisión final de los borradores">
       <h4>Revisión final</h4>
       <p>Se va a crear un borrador privado de «{content.title}» en cada aula. Los estudiantes no lo ven hasta que lo asignes desde Actividades.</p>
-      <ul className="foxy-multiShare-review">
+      <ul className="fmr-foxy-multi-revision">
         {review.map(row => <li key={row.classroomId} data-state={row.state === 'CREATED' ? 'PUBLISHED' : row.state}>
           <strong>{row.classroomName}</strong><span>{row.unitName} · {row.topicNames.join(', ')}</span><span role="status">{activityRoomLabels[row.state]}</span>
-          {row.activityId && onOpen && <button type="button" onClick={() => onOpen(row.classroomId, row.activityId!)}>Abrir borrador</button>}
+          {row.activityId && onOpen && <button className="fmr-btn fmr-btn-plano" type="button" onClick={() => onOpen(row.classroomId, row.activityId!)}>Abrir borrador</button>}
           {row.error && <small role="alert">{row.error}</small>}
         </li>)}
       </ul>
-      {pending.length > 0 && <label className="foxy-multiShare-check"><input type="checkbox" checked={reviewed} disabled={inactive}
+      {pending.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
         onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
       {error && <p role="alert">{error}</p>}
-      <div className="foxy-multiShare-actions">
-        <button type="button" disabled={busy} onClick={back}>Cambiar aulas</button>
-        {pending.length > 0 && <button type="button" className="p5-primary" disabled={inactive || !reviewed} onClick={() => void create()}>
+      <div className="fmr-foxy-multi-acciones">
+        <button className="fmr-btn" type="button" disabled={busy} onClick={back}>Cambiar aulas</button>
+        {pending.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !reviewed} onClick={() => void create()}>
           {pending.length === 1 ? 'Crear 1 borrador privado' : `Crear ${pending.length} borradores privados`}</button>}
       </div>
     </section>;
   }
-  return <section className="foxy-multiShare" aria-label="Borrador en varias aulas">
+  return <section className="fmr-foxy-multi" aria-label="Borrador en varias aulas">
     <p>Usa el título, el objetivo, las consignas y la rúbrica de arriba. Elegí las aulas y, en cada una, la unidad y los temas.</p>
-    <ul className="foxy-multiShare-rooms">
+    <ul className="fmr-foxy-multi-aulas">
       {rooms.map(room => {
         const pick = picks[room.id], done = created[room.id], unit = pick?.detail?.units.find(item => item.id === pick.unitId);
         return <li key={room.id}>
@@ -101,7 +101,7 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
               on ? { ...rest, [room.id]: { detail: null, unitId: '', topicIds: [], error: false } } : rest); }} />{room.name}</label>
           {done && <span role="status">{activityRoomLabels.CREATED}</span>}
           {pick && !done && !pick.detail && <small role={pick.error ? 'alert' : 'status'}>{pick.error ? 'No pudimos cargar el aula.' : 'Cargando aula…'}</small>}
-          {pick?.detail && !done && <span className="foxy-multiShare-place">
+          {pick?.detail && !done && <span className="fmr-foxy-multi-lugar">
             <select aria-label={`Unidad en ${room.name}`} value={pick.unitId} disabled={inactive}
               onChange={event => patch(room.id, { unitId: event.currentTarget.value, topicIds: [] })}>
               <option value="">Elegí una unidad</option>
@@ -117,6 +117,6 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
     </ul>
     {!source && <p>Guardá los cambios del recurso antes de continuar.</p>}
     {error && <p role="alert">{error}</p>}
-    <button type="button" className="p5-primary" disabled={inactive || !complete} onClick={toReview}>Revisar borradores</button>
+    <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !complete} onClick={toReview}>Revisar borradores</button>
   </section>;
 }

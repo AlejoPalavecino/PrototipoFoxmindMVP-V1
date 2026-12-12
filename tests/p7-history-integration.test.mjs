@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf } from './p6-integration-helpers.mjs';
 import { selectClassroomSection } from './p9-journey-helpers-current.mjs';
 import { observedUiAction, rateLimitSeconds, watchActionResponse } from './p8-current-ui-helpers.mjs';
@@ -37,7 +37,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       journey = createJourneyObserver({ teacher, student });
       journey.setStage('teacher', 'setup', 'bootstrap'); journey.setStage('student', 'setup', 'bootstrap');
-      const errors = []; for (const page of [teacher, student]) page.on('pageerror', e => errors.push(e.message));
+      const errors = []; for (const page of [teacher, student]) trackPageErrors(page, errors);
       const suffix = Date.now(); await account(teacher, runtime.origin, runtime.inbox, `history-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `history-student-${suffix}@example.test`, undefined, "student");
       const room = await classroom(teacher, student, 'P7 history classroom'), detail = await ok(teacher, 'GET', `/classrooms/${room.id}`);
@@ -89,7 +89,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
         const before = await originalHash(activity);
         await openClassroom(teacher, runtime.origin, 'P7 history classroom'); await teacher.getByRole('button', { name: 'Actividades', exact: true }).click();
         await teacher.getByRole('article', { name: activity.title, exact: true }).getByRole('button', { name: `Abrir ${activity.title}`, exact: true }).click();
-        await teacher.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await teacher.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         await teacher.getByRole('button', { name: 'Ver devolución · Intento 1', exact: true }).click();
         await teacher.getByRole('button', { name: 'Habilitar otro intento', exact: true }).click();
         await teacher.getByRole('button', { name: 'Confirmar nuevo intento', exact: true }).click();
@@ -107,14 +107,14 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await originalAttempt.getByRole('button', { name: 'Ver respuestas y orientación por pregunta', exact: true }).click();
           const answers = student.getByRole('dialog', { name: 'Respuestas y orientación por pregunta', exact: true });
           await answers.getByText('Original answer', { exact: false }).waitFor();
-          await answers.getByRole('button', { name: 'Cerrar diálogo', exact: true }).click();
+          await answers.getByRole('button', { name: 'Cerrar', exact: true }).click();
         }
         await originalAttempt.getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();
         journey.setStage('student', activity.type, 'transfer');
         try {
         const sessionWatch = watchResponse(student, response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/v1/classrooms/${room.id}/activities/${activity.id}/session`, 30000);
         let continued;
-        try { await student.locator('.p7-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+        try { await student.locator('.fmr-h-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
           const response = await sessionWatch.value(); assert.equal(response.status(), 200); continued = await response.json();
         } finally { sessionWatch.dispose(); }
         assert.equal(continued.attempt.status, 'DRAFT'); assert.equal(continued.canTransfer, true);
@@ -182,7 +182,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await student.getByRole('button', { name: 'Quitar revised-work.pdf', exact: true }).waitFor();
           await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
           const confirmation = student.getByRole('region', { name: 'Confirmar entrega del trabajo práctico', exact: true });
-          const submit = confirmation.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
+          const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
           const mutationPath = `${attemptPath}/submit-practical`;
           const isSubmission = request => request.method() === 'POST' && new URL(request.url()).pathname === mutationPath;
           let submissions = 0;
@@ -263,7 +263,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             assert.equal(sent.confirm, true); assert.equal(sent.confirmIncomplete, false); assert.equal(sent.revision, ack.revision);
           } catch (error) {
             const confirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
-            const buttons = await confirmation.getByRole('button').allTextContents();
+            const buttons = await student.getByRole('dialog').getByRole('button').evaluateAll(elements => elements.map(element => element.getAttribute('aria-label') ?? element.textContent ?? ''));
             const errorFlags = await student.getByRole('alert').evaluateAll(elements => {
               const visible = elements.filter(element => element.getClientRects().length).map(element => element.textContent ?? '');
               return { rateLimit: visible.some(text => /límite|espera antes/i.test(text)),

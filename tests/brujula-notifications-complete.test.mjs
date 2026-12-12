@@ -39,7 +39,7 @@ test('el centro filtra y pagina desde el servidor y marca toda la bandeja autori
     assert.equal(find('h3', 'Nueva consulta de estudiante'), undefined);
     assert.ok(find('h3', 'Calificación publicada'));
     assert.ok(find('button', 'Todas 3'));
-    assert.ok(find('button', 'No leídas 3'));
+    assert.ok(find('button', 'Sin leer 3'));
     find('button', 'Cargar más notificaciones').props.onClick();
     await view.flush();
     assert.ok(calls.some(([path]) => path === '/notifications/page?unread=false&kind=activity&cursor=activity-cursor'));
@@ -48,7 +48,7 @@ test('el centro filtra y pagina desde el servidor y marca toda la bandeja autori
     await view.flush();
     assert.deepEqual(calls.filter(([, method]) => method === 'POST'), [['/notifications/read-all', 'POST']]);
     assert.equal(find('button', 'Marcar todas como leídas').props.disabled, true);
-    assert.ok(find('button', 'No leídas 0'));
+    assert.ok(find('button', 'Sin leer 0'));
   } finally { view.close(); }
 });
 

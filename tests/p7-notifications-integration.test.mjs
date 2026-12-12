@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api } from './p4-integration-helpers.mjs';
+import { account, api, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom } from './p6-integration-helpers.mjs';
 import { visibleNavigation } from './entry-glass-browser-helpers.mjs';
 
@@ -29,7 +29,7 @@ test('P7 actual academic notification events navigate mobile activities/history 
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 320, height: 812 } })).newPage();
       const lateStudent = await (await browser.newContext()).newPage(), errors = [];
-      for (const page of [teacher, student, lateStudent]) page.on('pageerror', e => errors.push(e.message));
+      for (const page of [teacher, student, lateStudent]) trackPageErrors(page, errors);
       const suffix = Date.now();
       await account(teacher, runtime.origin, runtime.inbox, `notify-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `notify-student-${suffix}@example.test`, undefined, "student");
@@ -99,7 +99,7 @@ test('P7 actual academic notification events navigate mobile activities/history 
         await student.goto(`${runtime.origin}/mis-aulas`); await openNotice(student, 'Nuevo intento habilitado', 'Ver actividad');
         await student.getByRole('region', { name: 'Intento histórico confirmado' }).getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();
         await student.getByText('Reentrega pendiente: todavía no es una nueva entrega recibida.', { exact: true }).waitFor();
-        await student.locator('.p7-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click(); await student.getByRole('button', { name: 'Continuar en esta pestaña', exact: true }).click();
+        await student.locator('.fmr-h-history-list').getByRole('button', { name: 'Continuar borrador', exact: true }).click(); await student.getByRole('button', { name: 'Continuar en esta pestaña', exact: true }).click();
         await student.getByRole('button', { name: 'Confirmar transferencia', exact: true }).click();
         assert.equal((await notifications(teacher)).filter(n => n.eventType === 'SUBMISSION_RECEIVED').length, 1);
       });

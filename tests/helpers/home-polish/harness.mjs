@@ -16,7 +16,6 @@ fs.writeFileSync(path.join(dest, 'apps/web/pages/index.tsx'), `
 import {useMemo,useState} from 'react';
 import {useRouter} from 'next/router';
 import { Home } from '../src/features/home/index.ts';
-import {AppNavbar} from '../../shared-ui/AppNavbar';
 import type {HomeResponse,HomeRoom,HomeItem} from '../../../src/core/domain/index';
 import type { HomeClient } from '../src/features/home/index.ts';
 const id='11111111-1111-4111-8111-111111111111';
@@ -49,7 +48,7 @@ export default function QA() {
  const mode=requestedMode==='mixed'?(accountRole==='teacher'?'teach':'study'):requestedMode;
  const client=useMemo<HomeClient>(()=>({read:async()=>fixture(mode),page:async(q)=>{const rooms=fixture('teach').modules.classrooms;const classroom=rooms.status==='ready'?rooms.items[0].classroom:null;return {subjectId:id,generatedAt:'2026-10-25T12:00:00Z',module:q.module,page:q.cursor&&classroom?{...empty(),items:[{id:'next',title:'Segundo recurso',classroom,extension:'pdf',publishedAt:'2026-10-25T12:00:00Z',target:{kind:'material',classroomId:id,materialId:id}}]}:empty()};}}),[mode,accountRole]);
  const act=(value:any)=>setAction(typeof value==='string'?value:JSON.stringify(value));
- return <div className="p5-app fm3-classrooms entry-home"><a className="skip-link" href="#classroom-main">Saltar al contenido</a><AppNavbar logoHref="/mis-aulas" displayName="Alex Prueba" links={[{href:'/inicio',label:'Inicio',current:true},{href:'/mis-aulas',label:'Mis aulas'},{href:'/agenda',label:'Agenda'}]} onNavigate={act}/><main id="classroom-main" className="p5-main"><Home key={mode} accountRole={accountRole} displayName="Alex Prueba" subjectId={id} homeClient={client} onCreate={()=>act('create')} onJoin={()=>act('join')} onClassrooms={()=>act('classrooms')} onAgenda={()=>act('agenda')} onAction={act}/></main><output data-qa-action>{action}</output></div>;
+ return <div className="fmr-h-app fm3-classrooms entry-home"><a className="skip-link" href="#classroom-main">Saltar al contenido</a><main id="classroom-main" className="fmr-h-main"><Home key={mode} accountRole={accountRole} displayName="Alex Prueba" subjectId={id} homeClient={client} onCreate={()=>act('create')} onJoin={()=>act('join')} onClassrooms={()=>act('classrooms')} onAgenda={()=>act('agenda')} onAction={act}/></main><output data-qa-action>{action}</output></div>;
 }
 `);
 console.log(dest);

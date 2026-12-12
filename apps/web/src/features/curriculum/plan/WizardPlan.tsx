@@ -1,5 +1,5 @@
-import { type PlanSourceProps } from '../../../../../shared-ui/academic-plan';
 export { WizardCurriculum } from '../../../../../shared-ui/academic-plan';
+export { FuentePrograma as WizardPlanSource } from '../../../../../shared-ui/rediseno/fuente-programa.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import type { CurriculumUnit } from '../../../../../../src/core/domain/curriculum/plan.ts';
 
@@ -26,57 +26,6 @@ export function WizardPlan(props: Props) {
   );
 }
 
-/** Classroom wizard program upload (the study folders use the shared source directly). */
-export function WizardPlanSource(props: PlanSourceProps) {
-  const { file, disabled } = props;
-  return (
-    <section
-      aria-label="Archivo del plan de estudio"
-      aria-busy={props.uploading}
-      className={`program-file${file?.ready ? ' ready' : ''}`}
-      onDragOver={event => {
-        if (event.dataTransfer.types.includes('Files')) event.preventDefault();
-      }}
-      onDrop={event => {
-        event.preventDefault();
-        if (disabled) return;
-        if (event.dataTransfer.files.length !== 1) {
-          props.onError('Elegí un solo archivo por vez.');
-          return;
-        }
-        void props.onFile(event.dataTransfer.files[0]);
-      }}
-    >
-      <FoxmindIcon name={file?.ready ? 'check' : 'file'} />
-      <div>
-        <h4>{file?.ready ? 'Tu programa está listo' : 'Empezá por tu programa'}</h4>
-        <p>{file?.name ?? 'PDF, Word o PowerPoint · Hasta 20 MB'}</p>
-        {file && !file.ready ? <p>El archivo debe aprobar la revisión antes de continuar.</p> : null}
-      </div>
-      <label className="program-picker">
-        {file ? 'Cambiar archivo' : 'Elegir archivo'}
-        <input
-          ref={props.inputRef}
-          type="file"
-          aria-label="Archivo del plan de estudio"
-          accept=".pdf,.doc,.docx,.ppt,.pptx"
-          disabled={disabled}
-          onChange={event => {
-            const target = event.target;
-            void props.onFile(target.files?.[0]).finally(() => {
-              target.value = '';
-            });
-          }}
-        />
-      </label>
-      {file && !file.ready ? (
-        <button type="button" disabled={disabled} onClick={props.onRefresh}>
-          Consultar estado
-        </button>
-      ) : null}
-    </section>
-  );
-}
 function ClassroomCurriculum({
   units,
   onUnits,
@@ -91,17 +40,17 @@ function ClassroomCurriculum({
   const change = (index: number, unit: CurriculumUnit) => units.map((item, i) => (i === index ? unit : item));
   const total = units.reduce((n, unit) => n + unit.topics.length, 0);
   return (
-    <div data-curriculum-editor className="class-curriculum">
+    <div data-curriculum-editor className="class-curriculum fmr-asist-plan">
       {onUndo ? (
         <button type="button" data-curriculum-undo onClick={onUndo}>
           Deshacer
         </button>
       ) : null}
-      <div className="class-unit-list">
+      <div className="class-unit-list fmr-asist-unidades">
         {units.map((unit, index) => (
-          <section className="class-unit-editor" key={index} data-edit-unit>
+          <section className="class-unit-editor fmr-asist-unidad" key={index} data-edit-unit>
             <header>
-              <span className="unit-number">{String(index + 1).padStart(2, '0')}</span>
+              <span className="unit-number fmr-asist-unidad-n">{String(index + 1).padStart(2, '0')}</span>
               <label htmlFor={`class-unit-${index}`}>Unidad {index + 1}</label>
               {units.length > 1 ? (
                 <button
@@ -123,7 +72,7 @@ function ClassroomCurriculum({
               value={unit.name}
               onChange={event => onUnits(change(index, { ...unit, name: event.target.value.replace(/[\r\n]+/g, ' ') }))}
             />
-            <div className="class-topic-list">
+            <div className="class-topic-list fmr-asist-temas">
               {unit.topics.map((topic, topicIndex) => (
                 <div key={topicIndex}>
                   <span aria-hidden="true" />

@@ -25,6 +25,8 @@ export interface StudyProgressSharingRepository {
   folder(tx: StudyQuery, folderId: string, owner: string, write: boolean): Promise<SharingFolder | undefined>;
   audience(tx: StudyQuery, owner: string, classroomId: string): Promise<string | undefined>;
   visibleToStudent(tx: StudyQuery, folderId: string, owner: string): Promise<StudyProgressSharing | undefined>;
+  /** 11a: las carpetas del estudiante cuyo permiso vale hoy, para «Compartida / Sólo vos» del listado. */
+  sharedFolderIds(tx: StudyQuery, owner: string): Promise<string[]>;
   upsert(tx: StudyQuery, input: { folderId: string; classroomId: string; periodId: string; consentVersion: string }): Promise<StudyProgressSharing>;
   withdraw(tx: StudyQuery, folderId: string): Promise<void>;
 }

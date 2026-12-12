@@ -12,7 +12,7 @@ export function Notice({
 }) {
   return (
     <div
-      className={error ? 'p5-notice error' : 'p5-notice'}
+      className={error ? 'fmr-h-notice error' : 'fmr-h-notice'}
       role={error ? 'alert' : 'status'}
     >
       {children}
@@ -43,7 +43,7 @@ export function Dialog({
   }, []);
   return (
     <dialog
-      className={`p5-dialog ${className}`}
+      className={`fmr-h-dialog ${className}`}
       ref={ref}
       aria-labelledby={titleId}
       aria-label={label}
@@ -65,7 +65,7 @@ export function Dialog({
         <button
           type="button"
           aria-label="Cerrar diálogo"
-          className={labeledClose ? 'p5-close fm-dialog-close-label' : 'p5-close'}
+          className={labeledClose ? 'fmr-h-close fm-dialog-close-label' : 'fmr-h-close'}
           onClick={onClose}
         >
           <FoxmindIcon name="close" />

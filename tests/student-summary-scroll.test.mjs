@@ -80,7 +80,9 @@ test('student summary remains visible, keyboard reachable and stable after a ros
             const button = page.getByRole('navigation', { name: 'Secciones del aula', exact: true }).getByRole('button', { name: label, exact: true });
             await button.focus(); assert.equal(await button.evaluate(node => node === document.activeElement), true); await button.press('Enter');
           }
-          await page.locator(`[data-classroom-tab="${key}"]`).waitFor();
+          // 7e: sin la isla no hay sección con data-classroom-tab; la pestaña elegida queda marcada en las secciones.
+          if (!(await mobile.isVisible())) await page.getByRole('navigation', { name: 'Secciones del aula', exact: true })
+            .getByRole('button', { name: label, exact: true }).and(page.locator('[aria-current="page"]')).waitFor();
         }
         const summary = page.locator('[data-open-summary]').first();
         await summary.scrollIntoViewIfNeeded(); await summary.focus();
@@ -94,35 +96,8 @@ test('student summary remains visible, keyboard reachable and stable after a ros
         boundaryEvidence.push({ width, ...observed });
         await page.screenshot({ path: `.test-artifacts/browser-alignment/summary-boundary-${width}.png` });
       }
-      const cssEvidence = [];
-      for (const width of [768, 1280]) {
-        await page.setViewportSize({ width, height: 486 });
-        const comparison = await page.evaluate(() => {
-          const matches = [];
-          const inspect = (rules, media = '') => { for (const rule of rules) {
-            if (rule.selectorText?.replace(/["']/g, '').replace(/\s*>\s*/g, '>') === '.fm3d-theme .fm-home-navigation[data-private=true]>.fm3d-shell-nav'
-              && /min-width:\s*801px/.test(media)) matches.push(rule);
-            if (rule.cssRules) inspect(rule.cssRules, `${media} ${rule.conditionText ?? ''}`);
-          } };
-          for (const sheet of document.styleSheets) inspect(sheet.cssRules);
-          if (matches.length !== 1) throw new Error(`Expected one canonical sidebar navigation rule, found ${matches.length}`);
-          const rule = matches[0], node = document.querySelector('header.fm3d-shell > nav.fm3d-shell-nav');
-          const snapshot = () => { const style = getComputedStyle(node), box = node.getBoundingClientRect(); return {
-            position: style.position, inset: style.inset, display: style.display, width: style.width, height: style.height,
-            left: box.left, right: box.right, top: box.top, bottom: box.bottom,
-          }; };
-          const before = snapshot(), saved = ['position', 'inset'].map(name => ({ name, value: rule.style.getPropertyValue(name), priority: rule.style.getPropertyPriority(name) }));
-          let without;
-          try { for (const property of saved) rule.style.removeProperty(property.name); without = snapshot(); }
-          finally { for (const property of saved) rule.style.setProperty(property.name, property.value, property.priority); }
-          return { before, without, restored: snapshot(), properties: saved };
-        });
-        assert.deepEqual(comparison.properties.map(({ name, value }) => ({ name, value })), [{ name: 'position', value: 'static' }, { name: 'inset', value: 'auto' }]);
-        assert.deepEqual(comparison.without, comparison.before, `Two navigation declarations do not alter CSSOM at ${width}`);
-        assert.deepEqual(comparison.restored, comparison.before);
-        cssEvidence.push({ width, ...comparison });
-      }
-      await writeFile('.test-artifacts/browser-alignment/summary-boundaries-and-cssom.json', JSON.stringify({ originalViewport: { width: 894, height: 486 }, originalGeometry: geometry, boundaryEvidence, cssEvidence }, null, 2));
+      // La comprobación de CSSOM sobre la regla de la barra del tema anterior (.fm3d-shell-nav) se retiró con ese tema (TASK-004).
+      await writeFile('.test-artifacts/browser-alignment/summary-boundaries-and-cssom.json', JSON.stringify({ originalViewport: { width: 894, height: 486 }, originalGeometry: geometry, boundaryEvidence }, null, 2));
     } catch (error) {
       await mkdir('.test-artifacts/browser-alignment', { recursive: true });
       await writeFile('.test-artifacts/browser-alignment/student-summary-diagnostic.json', JSON.stringify({ geometry, pending: [...pending.values()], failures, errors }, null, 2));

@@ -8,10 +8,13 @@ const cases = [
   {"name": "listActivities", "input": {"classroomId": "room", "includeDrafts": true}, "sql": "SELECT * FROM activities WHERE classroom_id=$1::uuid\n        AND ($2::boolean OR status='PUBLISHED') ORDER BY created_at DESC,id", "args": ["room", true]},
   {"name": "listPendingReviews", "input": {"classroomId": "room"}, "sql": "SELECT t.activity_id,count(*)::int AS count\n        FROM attempts t JOIN activities a ON a.id=t.activity_id\n        LEFT JOIN attempt_grades g ON g.attempt_id=t.id\n        WHERE a.classroom_id=$1::uuid AND t.status='SUBMITTED' AND NOT COALESCE(g.is_published,false)\n        GROUP BY t.activity_id", "args": ["room"]},
   {"name": "listStudentActivityStates", "input": {"classroomId": "room", "studentId": "student"}, "sql": "SELECT sa.activity_id,sa.is_expected AS expected,t.status::text AS status,t.attempt_number AS number,\n        COALESCE(g.is_published,false) AS published,t.individual_deadline_at AS individual_deadline,sa.first_submission_deadline_at AS first_deadline\n        FROM student_activities sa JOIN enrollments e ON e.id=sa.enrollment_id\n        LEFT JOIN LATERAL(SELECT a.* FROM attempts a WHERE a.student_activity_id=sa.id ORDER BY a.attempt_number DESC LIMIT 1)t ON true\n        LEFT JOIN attempt_grades g ON g.attempt_id=t.id WHERE sa.classroom_id=$1::uuid AND e.student_id=$2::uuid", "args": ["room", "student"]},
-  {"name": "createDraft", "input": {"activityId": "activity", "now": "2026-01-01", "classroomId": "room", "type": "ASSIGNMENT"}, "sql": "INSERT INTO activities(id,updated_at,classroom_id,type) VALUES($1::uuid,$2,$3::uuid,$4::\"ActivityType\") RETURNING id", "args": ["activity", "2026-01-01", "room", "ASSIGNMENT"]},
+  {"name": "createDraft", "input": {"activityId": "activity", "now": "2026-01-01", "classroomId": "room", "type": "ASSIGNMENT", "gradingMode": "RUBRIC"}, "sql": "INSERT INTO activities(id,updated_at,classroom_id,type,grading_mode) VALUES($1::uuid,$2,$3::uuid,$4::\"ActivityType\",$5::\"GradingMode\") RETURNING id", "args": ["activity", "2026-01-01", "room", "ASSIGNMENT", "RUBRIC"]},
+  {"name": "hasSubmission", "input": {"activityId": "activity"}, "sql": "SELECT EXISTS(SELECT 1 FROM attempts WHERE activity_id=$1::uuid AND status='SUBMITTED') AS submitted", "args": ["activity"]},
+  {"name": "updateGradingMode", "input": {"activityId": "activity", "gradingMode": "UNGRADED", "now": "2026-01-01"}, "sql": "UPDATE activities SET grading_mode=$2::\"GradingMode\",updated_at=$3 WHERE id=$1::uuid RETURNING id", "args": ["activity", "UNGRADED", "2026-01-01"]},
+  {"name":"lockTopicActivities","input":{"classroomId":"room","topicId":"topic","activityIds":["activity"]},"sql":"SELECT * FROM activities WHERE classroom_id=$1::uuid\n        AND (id=ANY($3::uuid[]) OR id IN (SELECT at.activity_id FROM activity_topics at WHERE at.topic_id=$2::uuid AND at.classroom_id=$1::uuid))\n        ORDER BY id FOR UPDATE","args":["room","topic",["activity"]]},
   {"name": "updateMetadata", "input": {"activityId": "activity", "title": null, "unitId": "unit", "topicId": null, "now": "2026-01-01"}, "sql": "UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,updated_at=$5 WHERE id=$1::uuid RETURNING id", "args": ["activity", null, "unit", null, "2026-01-01"]},
   {"name": "updateDeadline", "input": {"activityId": "activity", "deadline": null, "allowLate": false, "now": "2026-01-01"}, "sql": "UPDATE activities SET deadline_at=$2,allow_late_submissions=$3,updated_at=$4 WHERE id=$1::uuid RETURNING id", "args": ["activity", null, false, "2026-01-01"]},
-  {"name": "saveContent", "input": {"activityId": "activity", "title": null, "unitId": "unit", "topicId": null, "instructions": "text", "attachmentRequired": false, "deadline": null, "allowLate": true, "now": "2026-01-01", "aiGradingRubric": null, "evaluationRubric": null, "hasObjective": false, "objective": null, "hasTeacherComment": true, "teacherComment": null, "hasTeacherBrief": true, "teacherBrief": "brief"}, "sql": "UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,instructions_text=$5,\n            attachments_required=$6,deadline_at=$7,allow_late_submissions=$8,updated_at=$9,\n            ai_grading_rubric=COALESCE($10::text,ai_grading_rubric),evaluation_rubric=COALESCE($11::jsonb,evaluation_rubric),\n            objective=CASE WHEN $12::boolean THEN $13::text ELSE objective END,\n            teacher_comment=CASE WHEN $14::boolean THEN $15::text ELSE teacher_comment END,\n            teacher_brief=CASE WHEN $16::boolean THEN $17::text ELSE teacher_brief END WHERE id=$1::uuid RETURNING id", "args": ["activity", null, "unit", null, "text", false, null, true, "2026-01-01", null, null, false, null, true, null, true, "brief"]},
+  {"name": "saveContent", "input": {"activityId": "activity", "title": null, "unitId": "unit", "topicId": null, "instructions": "text", "attachmentRequired": false, "deadline": null, "allowLate": true, "now": "2026-01-01", "aiGradingRubric": null, "evaluationRubric": null, "hasObjective": false, "objective": null, "hasTeacherComment": true, "teacherComment": null, "hasTeacherBrief": true, "teacherBrief": "brief", "gradingMode": null}, "sql": "UPDATE activities SET title=$2,unit_id=$3::uuid,topic_id=$4::uuid,instructions_text=$5,\n            attachments_required=$6,deadline_at=$7,allow_late_submissions=$8,updated_at=$9,\n            ai_grading_rubric=COALESCE($10::text,ai_grading_rubric),evaluation_rubric=COALESCE($11::jsonb,evaluation_rubric),\n            objective=CASE WHEN $12::boolean THEN $13::text ELSE objective END,\n            teacher_comment=CASE WHEN $14::boolean THEN $15::text ELSE teacher_comment END,\n            teacher_brief=CASE WHEN $16::boolean THEN $17::text ELSE teacher_brief END,\n            grading_mode=COALESCE($18::\"GradingMode\",grading_mode) WHERE id=$1::uuid RETURNING id", "args": ["activity", null, "unit", null, "text", false, null, true, "2026-01-01", null, null, false, null, true, null, true, "brief", null]},
   {"name": "publishActivity", "input": {"activityId": "activity", "now": "2026-01-01"}, "sql": "UPDATE activities SET status='PUBLISHED',published_at=$2,updated_at=$2 WHERE id=$1::uuid RETURNING id", "args": ["activity", "2026-01-01"]},
   {"name": "withdrawActivity", "input": {"activityId": "activity", "now": "2026-01-01"}, "sql": "UPDATE activities SET status='WITHDRAWN',updated_at=$2 WHERE id=$1::uuid RETURNING id", "args": ["activity", "2026-01-01"]},
   {"name": "findMaterial", "input": {"materialId": "material", "classroomId": "room"}, "sql": "SELECT file_id,deleted_at FROM materials WHERE id=$1::uuid AND classroom_id=$2::uuid FOR SHARE", "args": ["material", "room"]},
@@ -53,7 +56,7 @@ test('authoring commands and results reject invalid consumer types', async () =>
     'declare const repository: AuthoringRepository;',
     'declare const tx: Transaction;',
     "repository.findActivity(tx, { activityId: 'a', classroomId: 'c', lock: 'share' });",
-    "repository.createDraft(tx, { activityId: 'a', classroomId: 'c', now: new Date(), type: 'ASSIGNMENT' });",
+    "repository.createDraft(tx, { activityId: 'a', classroomId: 'c', now: new Date(), type: 'ASSIGNMENT', gradingMode: 'GRADE' });",
     '// @ts-expect-error The lock is a bounded mode, never an SQL fragment.',
     "repository.findActivity(tx, { activityId: 'a', classroomId: 'c', lock: 'SHARE; DROP TABLE activities' });",
     '// @ts-expect-error Required classroom scope cannot be omitted.',
@@ -63,7 +66,7 @@ test('authoring commands and results reject invalid consumer types', async () =>
     '// @ts-expect-error Positional query values are no longer accepted.',
     "repository.updateDeadline(tx, 'a', null, false, new Date());",
     '// @ts-expect-error Domain activity types are enforced.',
-    "repository.createDraft(tx, { activityId: 'a', classroomId: 'c', now: new Date(), type: 'OTHER' });",
+    "repository.createDraft(tx, { activityId: 'a', classroomId: 'c', now: new Date(), type: 'OTHER', gradingMode: 'GRADE' });",
     "repository.listPendingReviews(tx, { classroomId: 'c' }).then(rows => {",
     '  const count: number = rows[0].count;',
     '  // @ts-expect-error Pending review counts are concrete numbers.',
@@ -88,10 +91,11 @@ test('content save preserves omitted, empty and explicit-null field parameters',
     for (const present of [false, true]) {
       const input = { ...baseline.input, aiGradingRubric, evaluationRubric: present ? '[]' : null,
         hasObjective: present, objective: present ? '' : null,
-        hasTeacherComment: present, teacherComment: null, hasTeacherBrief: present, teacherBrief: null };
+        hasTeacherComment: present, teacherComment: null, hasTeacherBrief: present, teacherBrief: null,
+        gradingMode: present ? 'UNGRADED' : null };
       const tx = { query: async (sql, ...args) => {
         assert.equal(sql, baseline.sql);
-        assert.deepEqual(args.slice(9), [aiGradingRubric, present ? '[]' : null, present, present ? '' : null, present, null, present, null]);
+        assert.deepEqual(args.slice(9), [aiGradingRubric, present ? '[]' : null, present, present ? '' : null, present, null, present, null, present ? 'UNGRADED' : null]);
         return [];
       } };
       await createAuthoringRepository().saveContent(tx, input);

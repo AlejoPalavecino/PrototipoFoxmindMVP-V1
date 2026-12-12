@@ -7,6 +7,7 @@ export type AttemptStatusEnum = 'DRAFT' | 'SUBMITTED';
 export type EligibilityReasonEnum = 'INITIAL_ENROLLMENT' | 'REENTRY' | 'TEACHER_AUTHORIZATION';
 export type EndReasonEnum = 'LEFT' | 'REMOVED';
 export type EntryMethodEnum = 'CODE' | 'INVITATION';
+export type GradingModeEnum = 'RUBRIC' | 'GRADE' | 'UNGRADED';
 export type JobStatusEnum = 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 export type PostTypeEnum = 'NOTICE' | 'QUERY';
 export type QuestionTypeEnum = 'DEVELOPMENT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
@@ -59,6 +60,7 @@ export interface ActivitiesRow {
   objective: string | null;
   teacher_comment: string | null;
   teacher_brief: string | null;
+  grading_mode: GradingModeEnum;
 }
 export interface ActivityAiGenerationsRow {
   id: string;
@@ -153,6 +155,7 @@ export interface AgendaEventsRow {
   exceptions: unknown;
   reminder_minutes: number | null;
   reminder_time_zone: string | null;
+  repeat_weekdays: number[] | null;
 }
 export interface AiExecutionPolicyRow {
   singleton: boolean;
@@ -254,6 +257,7 @@ export interface AttemptGradesRow {
   suggested_grade: string | null;
   final_grade_override: string | null;
   calculated_grade: string | null;
+  ungraded: boolean;
 }
 export interface AttemptsRow {
   id: string;
@@ -674,6 +678,8 @@ export interface GradingAiJobsRow {
   apply_request_id: string | null;
   apply_input_hash: string | null;
   execution_profile: unknown | null;
+  request_id: string | null;
+  criteria_snapshot: unknown | null;
 }
 export interface InvitationsRow {
   id: string;
@@ -697,6 +703,13 @@ export interface MaterialRevisionsRow {
   classroom_id: string;
   classroom_revision: bigint;
   command_hash: string;
+  created_at: Date;
+}
+export interface MaterialTopicsRow {
+  material_id: string;
+  topic_id: string;
+  unit_id: string;
+  classroom_id: string;
   created_at: Date;
 }
 export interface MaterialsRow {
@@ -1005,6 +1018,7 @@ export interface WallPostsRow {
   removed_at: Date | null;
   removed_by_id: string | null;
   title: string | null;
+  pinned_at: Date | null;
 }
 export interface WallRepliesRow {
   id: string;
@@ -1017,4 +1031,5 @@ export interface WallRepliesRow {
   edited_at: Date | null;
   removed_at: Date | null;
   removed_by_id: string | null;
+  reply_to_id: string | null;
 }

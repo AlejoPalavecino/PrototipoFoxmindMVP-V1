@@ -46,15 +46,13 @@ test('P9 joined practical: real private validated attachment, explicit receipt, 
     await openFirstDeliveryForGrading(T.page);
     const grading = T.page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
     await grading.getByLabel('Nota final', { exact: true }).fill('8,50');
-    await grading.getByRole('button', { name: 'Devolución', exact: true }).click();
     await grading.getByLabel('Devolución general opcional', { exact: true }).fill('Specific practical overall feedback');
-    await grading.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
     response = T.page.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-    await grading.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click();
+    await grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
     const saved = await response; assert.equal(saved.status(), 200); assert.equal((await saved.json()).grade.finalGrade, '8.50');
     await grading.getByText('Nota guardada: 8,50', { exact: true }).waitFor();
     assert.deepEqual(await ok(S.page, 'GET', `${root}/attempts/${attemptId}/result`), { status: 'pending', attemptId });
-    await grading.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+    await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
     response = T.page.waitForResponse(r => r.url().endsWith('/publish-grade'));
     await grading.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
     const published = await response; assert.equal(published.status(), 200); await published.json();

@@ -21,7 +21,8 @@ export async function privateHomeEvents(tx: HomeSql, actor: HomeActor, timeZone:
       ELSE jsonb_build_object('kind','TIMED','timeZone',time_zone,'startLocal',start_local,'endLocal',end_local)
         || CASE WHEN start_offset_minutes IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('startOffsetMinutes',start_offset_minutes) END
         || CASE WHEN end_offset_minutes IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('endOffsetMinutes',end_offset_minutes) END END,
-      'repeat',CASE WHEN repeat_kind='NONE' THEN jsonb_build_object('kind','NONE') ELSE jsonb_build_object('kind',repeat_kind,'untilDate',repeat_until::text) END)
+      'repeat',CASE WHEN repeat_kind='NONE' THEN jsonb_build_object('kind','NONE') ELSE jsonb_build_object('kind',repeat_kind,'untilDate',repeat_until::text)
+        || CASE WHEN repeat_kind='CUSTOM' THEN jsonb_build_object('weekdays',to_jsonb(repeat_weekdays)) ELSE '{}'::jsonb END END)
       || CASE WHEN color IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('color',color) END AS payload
     FROM agenda_events WHERE owner_id=$1::uuid AND id=ANY($2::uuid[])`,actor.userId,parents.map(row=>row.id));
   const occurrences=rows.flatMap(row=>expandAgendaEvent({...parseAgendaEvent(row.payload),id:row.id,revision:String(row.revision),createdAt:row.created_at.toISOString(),updatedAt:row.updated_at.toISOString(),exceptions:row.exceptions},range));

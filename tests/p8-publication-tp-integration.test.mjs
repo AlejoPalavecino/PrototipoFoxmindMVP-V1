@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf } from './p6-integration-helpers.mjs';
 import { openPublicationPractical } from './p8-publication-browser-helpers.mjs';
 
@@ -37,7 +37,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
     try {
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
-      const errors = []; for (const page of [teacher, student]) { page.setDefaultTimeout(12000); page.on('pageerror', e => errors.push(e.message)); }
+      const errors = []; for (const page of [teacher, student]) { page.setDefaultTimeout(12000); trackPageErrors(page, errors); }
       const suffix = Date.now(), studentEmail = `p8-student-${suffix}@example.test`;
       await account(teacher, runtime.origin, runtime.inbox, `p8-teacher-${suffix}@example.test`, undefined, 'teacher');
       await account(student, runtime.origin, runtime.inbox, studentEmail, undefined, 'student');
@@ -93,12 +93,10 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();
         const entered = activity.type === 'ASSIGNMENT' ? '8,50' : activity.type === 'QUESTIONNAIRE' ? '8,35' : '0';
         await region.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill(entered);
-        await region.getByRole('button', { name: 'Devolución', exact: true }).click();
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Private general feedback');
         const saved = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-        await region.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click(); assert.equal((await saved).status(), 200);
+        await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await saved).status(), 200);
         const expected = activity.type === 'ASSIGNMENT' ? '8.50' : activity.type === 'QUESTIONNAIRE' ? '8.35' : '0.00'; activity.expected = expected;
-        await region.getByRole('button', { name: 'Rúbrica y nota', exact: true }).click();
         await region.getByText(`Nota guardada: ${expected.replace('.', ',')}`, { exact: true }).waitFor();
         assert.equal(await protectedHash(), before);
         const persisted = await ok(teacher, 'GET', path); assert.equal(persisted.grade.finalGrade, expected); assert.equal(persisted.grade.isPublished, false);
@@ -107,9 +105,8 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         const own = await ok(student, 'GET', `/classrooms/${room.id}/attempts/${activity.attempt}/history`);
         assert.ok(!/"(?:finalGrade|overallFeedback|manualPoints|earned|correct|scoringRule)"/.test(JSON.stringify(own)));
         assert.deepEqual(await ok(student, 'GET', `/classrooms/${room.id}/attempts/${activity.attempt}/result`), { status: 'pending', attemptId: activity.attempt });
-        await region.getByRole('button', { name: 'Devolución', exact: true }).click();
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Unsaved local text must not be released');
-        assert.equal(await region.getByRole('button', { name: 'Publicar calificación', exact: true }).isDisabled(), true);
+        assert.equal(await region.getByRole('button', { name: 'Publicar devolución', exact: true }).isDisabled(), true);
         const reload = () => observedUiAction(teacher, async () => {
           await region.getByRole('button', { name: 'Recargar corrección', exact: true }).click();
           const discard = teacher.getByRole('dialog', { name: 'Tenés cambios sin guardar', exact: true });
@@ -130,10 +127,10 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
           return digest(JSON.stringify(rows));
         };
         const cancelBefore = await sourceState();
-        await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         await region.getByRole('button', { name: 'Cancelar publicación', exact: true }).click();
         assert.equal(await sourceState(), cancelBefore);
-        await region.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await region.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         let publication = teacher.waitForResponse(r => r.url().endsWith('/publish-grade') && r.request().method() === 'POST');
         await region.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
         let released = await publication;
@@ -158,7 +155,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         const opened = await openGradeNotification(student, activity.attempt, 'Calificación publicada');
         assert.equal((await opened.json()).attempt.id, activity.attempt);
         const resultRegion = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = resultRegion.locator('.p8-final-grade');
+        const gradeDisplay = resultRegion.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();
@@ -201,17 +198,19 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         await archive(true);
         assert.equal((await request(student, 'POST', `${roomPath}/leave`, {}, { 'x-csrf-token': 'invalid' })).status, 403);
         await openClassroom(student, runtime.origin, name, 'archived');
-        await selectClassroomSection(student, 'members', 'Compañeros');
-        const leave = student.getByRole('button', { name: 'Salir de esta aula', exact: true });
-        await leave.focus();
+        // «Salir del aula» está en el menú del estudiante, en la cabecera (AU-6).
+        const menu = student.getByRole('button', { name: 'Más acciones del aula', exact: true });
+        await menu.focus();
         await student.keyboard.press('Enter');
+        await student.getByRole('menuitem', { name: 'Salir del aula' }).press('Enter');
         const dialog = student.getByRole('dialog', { name: 'Salir del aula' });
         await dialog.getByText(/Tus entregas confirmadas se conservarán/).waitFor();
         await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
         await dialog.waitFor({ state: 'hidden' });
-        await student.waitForFunction(() => document.activeElement?.textContent?.trim() === 'Salir de esta aula');
+        await student.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Más acciones del aula');
         assert.equal((await ok(student, 'GET', roomPath)).archived, true);
-        await leave.click();
+        await menu.click();
+        await student.getByRole('menuitem', { name: 'Salir del aula' }).click();
         const confirmLeave = dialog.getByRole('button', { name: 'Confirmar salida', exact: true });
         let releaseLeave;
         const release = new Promise(resolve => { releaseLeave = resolve; });

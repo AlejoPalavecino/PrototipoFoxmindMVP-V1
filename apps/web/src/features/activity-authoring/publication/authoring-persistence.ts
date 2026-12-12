@@ -1,4 +1,4 @@
-import type { ActivityType } from '../../../../../../src/core/contracts/activities.ts';
+import type { ActivityType, GradingMode } from '../../../../../../src/core/contracts/activities.ts';
 import type { ActivityAuthoringOperations, ActivityDeadline, ActivityDraftPayload, ActivityMetadata, PersistedActivity } from '../model/authoring-operations.ts';
 
 /** Owns persisted identity/revision only; form values and visual state stay with React. */
@@ -24,6 +24,8 @@ export function createAuthoringPersistence(api: ActivityAuthoringOperations, ini
       write(type, saved => api.updateMetadata(saved.revision, saved.id, metadata)),
     deadline: (type: ActivityType, deadline: ActivityDeadline, allowLate: boolean) =>
       write(type, saved => api.updateDeadline(saved.revision, saved.id, deadline, allowLate)),
+    gradingMode: (type: ActivityType, gradingMode: GradingMode) =>
+      write(type, saved => api.updateGradingMode(saved.revision, saved.id, gradingMode)),
     publish: (type: ActivityType) =>
       write(type, saved => api.publish(saved.revision, saved.id)),
   };

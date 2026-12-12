@@ -1,5 +1,6 @@
 import { FOXY_PDF_RENDERER_VERSION, canReplayFoxyPdf, type FoxyPdfRendererVersion } from '../domain/pdf-renderer-version.ts';
 import { drawTaggedResource } from './resource-pdf-tagged.ts';
+import { renderFoxMindSheetPdf } from './resource-pdf-foxmind.ts';
 import { createHash } from 'node:crypto';
 import { PDFDocument, PDFName, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 
@@ -67,6 +68,11 @@ export async function renderFoxyTextPdf(input: { title: string; markdown: string
   const snapshot = { title: input?.title, markdown: input?.markdown };
   validate(snapshot, signal);
   if (!canReplayFoxyPdf(rendererVersion)) throw new Error('Invalid PDF renderer version');
+  if (rendererVersion === 'foxy-pdf-v3') {
+    const sheet = await renderFoxMindSheetPdf(snapshot, MAX_PAGES, signal);
+    if (sheet.bytes.length > MAX_PDF_BYTES) throw new Error('PDF resource exceeds size limit');
+    return { bytes: sheet.bytes, digest: createHash('sha256').update(sheet.bytes).digest('hex'), pageCount: sheet.pageCount, rendererVersion };
+  }
   const document = await PDFDocument.create();
   const metadataDate = new Date('2000-01-01T00:00:00.000Z');
   document.setCreationDate(metadataDate);

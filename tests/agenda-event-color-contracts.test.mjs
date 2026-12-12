@@ -4,7 +4,7 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { privateEvent } from './agenda-event-form-helpers.test.mjs';
 import { randomUUID } from 'node:crypto';
 
-export const colors = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE'];
+export const colors = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'RED', 'PINK', 'PURPLE', 'GRAPHITE'];
 export function payload(color) {
   const { id, revision, ...event } = privateEvent();
   return { ...event, ...(color === undefined ? {} : { color }) };

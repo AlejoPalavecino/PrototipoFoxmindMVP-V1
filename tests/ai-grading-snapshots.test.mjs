@@ -79,13 +79,11 @@ test('grading runtime resolves one saved provider for count and generation', asy
   assert.equal(base.maxInputTokens, 5);
 });
 
-test('enqueue stores active grading profile and analysis retries preserve the original snapshot', async () => {
-  const { enqueueSubmittedAttemptGradingAi } = loadTsModule(`${root}assistance/infrastructure/grading-ai/enqueue.ts`);
+test('requested grading stores active grading profile and analysis retries preserve the original snapshot', async () => {
+  // AU-1: el trabajo nace a pedido del docente, con el perfil activo de corrección.
+  const { repository } = loadTsModule(`${root}assistance/infrastructure/grading-ai/service-repository.ts`);
   let insert;
-  await enqueueSubmittedAttemptGradingAi({ async query(sql) {
-    if (sql.startsWith('SELECT')) return [{ ai_grading_enabled: true, ai_grading_epoch: 0n }];
-    insert = sql; return [{ id: 'job' }];
-  } }, {});
+  await repository.request({ async query(sql) { insert = sql; return [{ id: 'job' }]; } }, {});
   assert.match(insert, /execution_profile/u);
   assert.match(insert, /active_profiles->'grading'/u);
   const { StudentAiWorker } = loadTsModule(`${root}student-analysis/infrastructure/student-ai/worker.ts`, { stubs: shared });

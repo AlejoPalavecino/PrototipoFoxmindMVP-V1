@@ -42,6 +42,7 @@ Se conserva el monolito modular: una aplicación backend compone capacidades esp
 | apps/api/src/bootstrap | Conexión de módulos, configuración del host y ciclos de vida |
 | apps/api/src/platform | Base de datos, diagnóstico, paginación, soporte técnico IA compartido y transporte HTTP común (`platform/http`) |
 | src/core/domain | Reglas neutrales agrupadas por dominio; sin dependencias de framework |
+| src/core/render | Dibujo isomorfo de documentos (hoja FoxMind en PDF): sólo importa el dominio, `pdf-lib` y `@pdf-lib/fontkit`; recibe tipografías e imágenes como bytes |
 | src/core/contracts | DTOs académicos, contratos de cliente y contrato SQL separados de las reglas |
 | prisma | Modelo físico y migraciones; incluye integridad no expresable sólo con el esquema Prisma |
 | tests, scripts, ci | Contratos, runners, fixtures, controles y operación; no son código descartable por no estar en producción |

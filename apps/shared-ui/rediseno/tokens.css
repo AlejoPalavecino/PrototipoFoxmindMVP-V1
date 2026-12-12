@@ -1,0 +1,110 @@
+/* FoxMind · rediseño. Variables y base tomadas de design/foxmind-rediseno/css/base.css (maqueta aprobada el 2026-12-07).
+   Esta capa es la única que carga el producto (el tema anterior se retiró en la terminación del rediseño):
+   - sólo alcanza a lo que está dentro de un elemento con la clase .fmr;
+   - todas sus variables llevan el prefijo --fmr-;
+   - la base usa :where(.fmr) para pesar lo mismo que una regla de elemento y dejar que cada componente la pise.
+   tests/rediseno-foundation.test.mjs comprueba las tres cosas. */
+
+@font-face { font-family: 'Nunito'; src: url('/foxmind/nunito.ttf') format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/foxmind/literata-variable.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/foxmind/literata-italic-variable.woff2') format('woff2'); font-weight: 400 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
+
+.fmr {
+  /* Marca */
+  --fmr-naranja: #FF782D;
+  --fmr-brasa: #B8420A;
+  --fmr-brasa-hover: #A23808;
+  --fmr-brasa-borde: #8A2F06;
+  --fmr-corteza: #4B2417;
+  --fmr-noche: #202C3D;
+  --fmr-crema: #FDF6EE;
+  --fmr-lago: #1B3A52;
+  --fmr-lago-2: #24485F;
+  --fmr-pino: #1D6B57;
+  --fmr-sol: #FFC94D;
+  --fmr-sendero: #D9A66B;
+  --fmr-cielo-1: #CFE6FB;
+  --fmr-cielo-2: #8CC2F0;
+  --fmr-cielo-3: #5A9FE0;
+
+  /* Superficies y texto */
+  --fmr-fondo: var(--fmr-crema);
+  --fmr-sup: #FFFFFF;
+  --fmr-hundido: #F6ECDF;
+  --fmr-hundido-2: #EFE2D2;
+  --fmr-linea: #E6D9C8;
+  --fmr-linea-fuerte: #8F7A62; /* La maqueta usa #CDBBA5 (1,87:1 sobre blanco); los bordes de controles necesitan 3:1. */
+  --fmr-txt: var(--fmr-noche);
+  --fmr-txt-2: #4D5868;
+  --fmr-txt-3: #68707C;
+
+  /* Estados */
+  --fmr-ok: var(--fmr-pino);
+  --fmr-ok-suave: #E2F0EA;
+  --fmr-aviso: #8A5A00;
+  --fmr-aviso-suave: #FFF1CC;
+  --fmr-error: #A8261B;
+  --fmr-error-suave: #FBE7E3;
+  --fmr-info: var(--fmr-lago);
+  --fmr-info-suave: #E3F0FB;
+  --fmr-naranja-suave: #FFE9DA;
+
+  /* Tipografía: escala 1,2 */
+  --fmr-f-texto: 'Nunito', system-ui, sans-serif;
+  --fmr-f-titulo: 'Bricolage Grotesque', 'Nunito', system-ui, sans-serif;
+  --fmr-t-xs: 0.78rem;
+  --fmr-t-sm: 0.875rem;
+  --fmr-t-md: 1rem;
+  --fmr-t-lg: 1.2rem;
+  --fmr-t-xl: 1.44rem;
+  --fmr-t-2xl: 1.73rem;
+  --fmr-t-3xl: 2.3rem;
+
+  /* Forma: tres niveles de elevación y nada más */
+  --fmr-r-sm: 10px;
+  --fmr-r-md: 14px;
+  --fmr-r-lg: 20px;
+  --fmr-r-pill: 999px;
+  --fmr-e1: 0 1px 1px rgba(75, 36, 23, .05), 0 3px 10px rgba(75, 36, 23, .06);
+  --fmr-e2: 0 2px 4px rgba(75, 36, 23, .06), 0 12px 28px rgba(75, 36, 23, .13);
+  --fmr-e3: 0 4px 10px rgba(32, 44, 61, .10), 0 28px 64px rgba(32, 44, 61, .26);
+
+  /* Foco: aro lago con separación blanca en claro; aro sol sobre el lago */
+  --fmr-foco-color: #1B3A52;
+  --fmr-foco-color-oscuro: #FFC94D;
+  --fmr-foco: 0 0 0 3px #fff, 0 0 0 5px var(--fmr-foco-color);
+
+  --fmr-nav-w: 248px;
+  --fmr-suave: cubic-bezier(.2, .7, .2, 1);
+
+  background: var(--fmr-fondo);
+  color: var(--fmr-txt);
+  font-family: var(--fmr-f-texto);
+  font-size: var(--fmr-t-md);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Base. Neutraliza las reglas de elemento de globals.css dentro de la capa. */
+:where(.fmr) :is(h1, h2, h3, h4, p, ul, ol, figure, dl, dd) { margin: 0; }
+:where(.fmr) :is(ul, ol) { padding: 0; list-style: none; }
+:where(.fmr) :is(h1, h2, h3, h4) { font-family: var(--fmr-f-titulo); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+:where(.fmr) h1 { font-size: var(--fmr-t-2xl); letter-spacing: -0.02em; }
+:where(.fmr) h2 { font-size: var(--fmr-t-lg); }
+:where(.fmr) h3 { font-size: var(--fmr-t-md); }
+:where(.fmr) h4 { font-size: var(--fmr-t-sm); }
+:where(.fmr) p { color: inherit; line-height: inherit; }
+:where(.fmr) a { color: var(--fmr-brasa); font-weight: 800; text-underline-offset: 3px; }
+:where(.fmr) img { max-width: 100%; }
+
+/* El contorno transparente no se ve en pantalla y se vuelve visible con colores forzados.
+   El radio va con :where para que un botón redondo o una píldora conserven su forma al recibir el foco. */
+:where(.fmr) :focus-visible { border-radius: var(--fmr-r-sm); }
+.fmr :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
+.fmr .fmr-oscuro :focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
+.fmr ::selection { background: #FFD9BF; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fmr *, .fmr *::before, .fmr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

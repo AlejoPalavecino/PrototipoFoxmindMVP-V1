@@ -3,11 +3,9 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { InboxNotificationTarget } from '../../../../../../src/core/contracts/notifications.ts';
 import type { PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Dialog, Notice } from '../../../../../shared-ui/feedback.tsx';
-import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { agendaSurface, EventDetails, EventForm, eventOccurrence, type AgendaClient } from '../../../features/agenda/index.ts';
-import { InvitationPreview } from '../../../features/classrooms/index.ts';
-import styles from './notification-review.module.css';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { DetalleEvento, EditorEvento, eventOccurrence, type AgendaClient } from '../../../features/agenda/index.ts';
+import { VistaPrevia } from '../../../features/classrooms/index.ts';
 
 export type ReviewTarget = Extract<InboxNotificationTarget, { kind: 'event' | 'invitation' }>;
 type Props = { target: ReviewTarget; api: ClassroomClient; agenda: AgendaClient;
@@ -84,39 +82,37 @@ export function NotificationReview({ target, api, agenda, onClose, onChanged }: 
     const schedule = eventOccurrence(event, date)?.schedule;
     const zone = schedule?.kind === 'TIMED' ? schedule.timeZone
       : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    return <div id="notification-agenda-dialog" className={`${agendaSurface.scope} ${styles.agendaHost}`}>
-      {editScope ? <EventForm api={agenda} event={event} occurrenceDate={date} initialScope={editScope} day={date} zone={zone}
+    // La pantalla ya es del rediseño (13a): el detalle y el editor de Agenda se abren en su lugar, sin capa propia.
+    return editScope ? <EditorEvento api={agenda} event={event} occurrenceDate={date} initialScope={editScope} day={date} zone={zone}
         onClose={() => { setReturnedFromEdit(true); setEditScope(null); }}
         onSaved={outcome => onChanged(outcome.kind === 'removed' ? 'Evento eliminado.' : 'Cambios guardados.')} />
-        : <EventDetails api={agenda} event={event} occurrenceDate={date} onBack={() => onClose()}
-          focusEdit={returnedFromEdit} onEdit={setEditScope} onRemoved={() => onChanged('Evento eliminado.')} />}
-    </div>;
+        : <DetalleEvento api={agenda} event={event} occurrenceDate={date} onBack={() => onClose()}
+          focusEdit={returnedFromEdit} onEdit={setEditScope} onRemoved={() => onChanged('Evento eliminado.')} />;
   }
   if (resource.kind === 'invitation') {
     const { invitation } = resource;
     const close = () => { if (!acceptance.current) onClose(); };
-    return <Dialog captureEscape className="parity-collection-dialog invitation-dialog" title="Hay un lugar para vos" onClose={close}>
-      <p className="collection-dialog-subtitle">Revisá el grupo antes de sumarte.</p>
-      <InvitationPreview classroom={invitation} expiresAt={invitation.expiresAt} />
-      {acceptError ? <Notice error>{acceptError}</Notice> : null}
-      <footer className="p5-form-footer">
-        <button type="button" disabled={busy} onClick={close}>Ahora no</button>
-        <button type="button" className="primary" disabled={busy} onClick={() => void accept(invitation)}>
-          <FoxmindIcon name="arrow-right"/>{busy ? 'Confirmando…' : 'Aceptar y unirme'}
-        </button>
-      </footer>
-    </Dialog>;
+    // Como en Mis aulas: «Ahora no» sólo cierra; no responde a la invitación.
+    return <Dialogo titulo="Hay un lugar para vos" sub="Revisá el grupo antes de sumarte." onClose={close} pie={<>
+      <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={close}>Ahora no</button>
+      <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} aria-busy={busy || undefined}
+        onClick={() => void accept(invitation)}>{busy ? 'Confirmando…' : 'Sumarme a esta aula'}</button>
+    </>}>
+      <VistaPrevia aula={invitation} vence={invitation.expiresAt} />
+      {acceptError ? <p className="fmr-nt-error-texto" role="alert">{acceptError}</p> : null}
+    </Dialogo>;
   }
   const unavailable = resource.kind === 'error' && !resource.retryable;
   const close = () => onClose(unavailable);
-  return <Dialog captureEscape title={unavailable ? 'Este contenido ya no está disponible'
-    : target.kind === 'event' ? 'Tu evento' : 'Revisar invitación'} className={styles.statusDialog} onClose={close}>
-    {resource.kind === 'loading' ? <Notice>Abriendo {target.kind === 'event' ? 'el evento' : 'la invitación'}…</Notice>
-      : <Notice error>{unavailable ? 'Puede haberse retirado o puede que ya no tengas acceso. Podés seguir revisando tus otras notificaciones.'
-        : 'No pudimos abrir este contenido. Podés volver a intentarlo.'}</Notice>}
-    <footer className="p5-form-footer">
-      <button type="button" onClick={close}>Volver a notificaciones</button>
-      {resource.kind === 'error' && resource.retryable ? <button type="button" className="primary" onClick={() => setRetry(value => value + 1)}>Reintentar</button> : null}
-    </footer>
-  </Dialog>;
+  return <Dialogo titulo={unavailable ? 'Este contenido ya no está disponible'
+    : target.kind === 'event' ? 'Tu evento' : 'Revisar invitación'} onClose={close} pie={<>
+    <button type="button" className={claseBoton({ variante: resource.kind === 'error' && resource.retryable ? 'plano' : 'primario' })}
+      onClick={close}>Volver a notificaciones</button>
+    {resource.kind === 'error' && resource.retryable
+      ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => setRetry(value => value + 1)}>Reintentar</button> : null}
+  </>}>
+    {resource.kind === 'loading' ? <p role="status">Abriendo {target.kind === 'event' ? 'el evento' : 'la invitación'}…</p>
+      : <p className="fmr-nt-error-texto" role="alert">{unavailable ? 'Puede haberse retirado o puede que ya no tengas acceso. Podés seguir revisando tus otras notificaciones.'
+        : 'No pudimos abrir este contenido. Podés volver a intentarlo.'}</p>}
+  </Dialogo>;
 }

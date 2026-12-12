@@ -158,13 +158,12 @@ export async function saveGradingWithReadRecovery(page, { roomId, roomName, acti
         await grading.getByRole('button', { name: 'Volver al historial', exact: true }).click();
         await page.getByRole('region', { name: 'Entregas e historial de intentos', exact: true })
           .getByLabel('Volver a actividades', { exact: true }).click();
-        await page.getByRole('navigation', { name: 'Ubicación', exact: true })
-          .getByRole('button', { name: 'Mis aulas', exact: true }).click();
+        await page.getByRole('button', { name: 'Volver a Mis aulas', exact: true }).click();
         await page.getByRole('link', { name: new RegExp(`^Entrar al aula ${RegExp.escape(roomName)}(?: · Docente: .+)?$`) }).click();
         const activities = await observedUiAction(page, () => selectClassroomSection(page, 'activities', 'Actividades'), activitiesRead);
         assert.equal(activities.status(), 200);
         await openTeacherActivity(page, activityTitle);
-        await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+        await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
         reopenGrading = () => page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
       }
       const restored = await observedUiAction(page, reopenGrading,
@@ -262,7 +261,7 @@ export async function openTeacherActivity(page, title) {
 
 export async function openTeacherGrading(page, title) {
   await openTeacherActivity(page, title);
-  await page.getByRole('button', { name: 'Ver entregas', exact: true }).click();
+  await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
   await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
   return page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
 }
@@ -297,7 +296,7 @@ export async function openGradeNotification(page, attemptId, title) {
     const seconds = await rateLimitSeconds(own);
     const region = page.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
     await region.getByRole('alert').waitFor();
-    assert.equal(await region.locator('.p8-final-grade').count(), 0);
+    assert.equal(await region.locator('.fmr-h-final-grade').count(), 0);
     console.log(`P8 notification result honors actual Retry-After=${seconds}s once by refreshing only the result`);
     await page.waitForTimeout(seconds * 1000);
     const restored = await observedUiAction(page, () => region.getByRole('button', { name: 'Actualizar resultado', exact: true }).click(), resultPath);

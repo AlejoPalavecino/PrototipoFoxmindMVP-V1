@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FoxyDialog } from '../../../../../shared-ui/FoxyChatLayout';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { StudyDetail, StudyCollection } from '../model/study-contracts.ts';
 import { StudyContext } from '../ui/study-context';
@@ -26,32 +26,33 @@ export function StudyContextDialog({
   onReload: () => Promise<void>;
   onClose: () => void;
   onLibrary: () => void;
-  /** Temas, materiales y repaso: on narrow screens the side rail is hidden, so they live here. */
+  /** Temas, materiales y repaso: desde 11g la carpeta no tiene columna lateral, así que viven sólo acá, en todo ancho. */
   overview?: ReactNode;
 }) {
   return (
-    <FoxyDialog
-      description="Vincular un aula es opcional. Tus archivos siempre son privados."
-      title="El contexto de tu carpeta"
-      className="study-exact-context-dialog"
+    <Dialogo cerrarAfuera={false}
+      sub="Vincular un aula es opcional. Tus archivos siempre son privados."
+      titulo="El contexto de tu carpeta"
+      ancho
       onClose={onClose}
-      footer={
+      pie={
         <>
-          <button disabled={working} onClick={onClose}>
+          <button className={claseBoton()} disabled={working} onClick={onClose}>
             Cancelar
           </button>
-          <button disabled={working} onClick={onLibrary}>
+          <button className={claseBoton()} disabled={working} onClick={onLibrary}>
             <FoxmindIcon name="book" />
             Abrir biblioteca
           </button>
-          <button type="submit" form="study-context-form" className="primary" disabled={!ready}>
+          <button type="submit" form="study-context-form" className={claseBoton({ variante: 'primario' })} disabled={!ready}>
             <FoxmindIcon name="check" />
             {working ? 'Guardando…' : 'Guardar contexto'}
           </button>
         </>
       }
     >
-      {overview && <section className="study-rail-sheet" aria-label="Temas y materiales">{overview}</section>}
+      <div className="fmr-estudio-context-dialog">
+      {overview && <section className="fmr-estudio-s-rail-sheet" aria-label="Temas y materiales">{overview}</section>}
       <StudyContext
         onSaveAvailability={onReady}
         onWorkingChange={onWorking}
@@ -62,6 +63,7 @@ export function StudyContextDialog({
         onClose={onClose}
         onLibrary={onLibrary}
       />
-    </FoxyDialog>
+      </div>
+    </Dialogo>
   );
 }

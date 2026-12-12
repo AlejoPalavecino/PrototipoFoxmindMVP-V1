@@ -23,25 +23,24 @@ function fixture(session) {
 }
 const fields = tree => descendants(tree, node => typeof node.props.name === 'string').map(node => node.props.name);
 
-for (const viewName of ['profile', 'settings']) test(`D2 ${viewName} keeps personal fields and account security in their own screen`, async () => {
+// Desde la 13b, Perfil y Configuración son una sola pantalla (PE-3): datos y seguridad siguen en formularios separados.
+test('D2 Mi perfil keeps personal fields and account security in separate forms of one screen', async () => {
   const oldWindow = globalThis.window, oldStorage = globalThis.sessionStorage;
   globalThis.window = new EventTarget(); globalThis.sessionStorage = { getItem: () => null };
   let view, childView;
   try {
-    const f = fixture(); view = hookView(f.AccountScreen, { view: viewName }); await view.flush();
-    const child = descendants(view.tree, node => ['AccountProfile', 'AccountSettings'].includes(node.type?.name))[0];
-    if (child) { childView = hookView(child.type, child.props); await childView.flush(); }
-    const content = childView ? childView.tree : view.tree;
-    const names = fields(content);
-    if (viewName === 'profile') {
-      assert.ok(names.includes('firstName') && names.includes('lastName'));
-      assert.equal(names.includes('currentPassword'), false); assert.equal(names.includes('newPassword'), false);
-      assert.ok(descendants(content, node => node.props.id === 'profile-email' && node.props.readOnly).length);
-    } else {
-      assert.ok(names.includes('currentPassword') && names.includes('newPassword'));
-      assert.equal(names.includes('firstName'), false); assert.equal(names.includes('lastName'), false);
-    }
-    assert.equal(f.calls.filter(([type]) => type === 'mutate').length, 0, 'Opening either screen performs no mutation');
+    const f = fixture(); view = hookView(f.AccountScreen, { view: 'profile' }); await view.flush();
+    const child = name => descendants(view.tree, node => node.type?.name === name)[0];
+    assert.ok(child('AccountProfile') && child('AccountSettings'), 'datos y seguridad, en la misma pantalla');
+    childView = hookView(child('AccountProfile').type, child('AccountProfile').props); await childView.flush();
+    const personal = fields(childView.tree);
+    assert.ok(personal.includes('firstName') && personal.includes('lastName'));
+    assert.equal(personal.includes('currentPassword'), false); assert.equal(personal.includes('newPassword'), false);
+    assert.ok(descendants(childView.tree, node => node.props.id === 'profile-email' && node.props.readOnly).length);
+    const security = fields(child('AccountSettings').type(child('AccountSettings').props));
+    assert.ok(security.includes('currentPassword') && security.includes('newPassword'));
+    assert.equal(security.includes('firstName'), false); assert.equal(security.includes('lastName'), false);
+    assert.equal(f.calls.filter(([type]) => type === 'mutate').length, 0, 'Opening the screen performs no mutation');
   } finally {
     childView?.close(); view?.close(); if (oldWindow === undefined) delete globalThis.window; else globalThis.window = oldWindow;
     if (oldStorage === undefined) delete globalThis.sessionStorage; else globalThis.sessionStorage = oldStorage;

@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 
 async function selectClassroomSection(page, key, label) {
@@ -27,7 +27,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       for (const [index, page] of [teacher, student].entries()) {
-        page.setDefaultTimeout(12000); page.on('pageerror', error => errors.push(error.message));
+        page.setDefaultTimeout(12000); trackPageErrors(page, errors);
         page.on('response', response => {
           const path = new URL(response.url()).pathname;
           if (path.startsWith('/api/v1/')) responses.push({ page: index ? 'student' : 'teacher', path,
@@ -76,8 +76,8 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(await region(page).getByRole('alert').count(), 0);
       }
       async function assertSelfValuesHidden(page) {
-        assert.equal(await region(page).locator('.parity-own-summary').count(), 0);
-        assert.equal(await region(page).locator('.parity-own-grade').count(), 0);
+        assert.equal(await region(page).locator('.fmr-h-own-summary').count(), 0);
+        assert.equal(await region(page).locator('.fmr-h-own-grade').count(), 0);
         assert.equal(await region(page).getByRole('region', { name: 'Avance del plan', exact: true }).count(), 0);
       }
       async function assertUnitProgress(page, plan) {
@@ -142,13 +142,13 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(data.scope, 'classroom'); assert.equal(data.studentCount, 1);
         assert.equal(data.completion.percentage, null); assert.equal(data.performance.average, null);
         assert.equal(data.completion.pending, 0); assert.equal(data.completion.pendingResubmissions, 0);
-        const completion = region(teacher).locator('.parity-teacher-metrics > section')
+        const completion = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Entregas recibidas', { exact: true }) });
         assert.match(await completion.locator('strong').innerText(), /^0\s*\/\s*0$/); assert.ok(!(await completion.innerText()).includes('%'));
-        const grades = region(teacher).locator('.parity-teacher-charts > section')
+        const grades = region(teacher).locator('.fmr-h-teacher-charts > section')
           .filter({ has: teacher.getByRole('heading', { name: 'Resultados publicados', exact: true }) });
         await grades.getByRole('heading', { name: 'Todavía no hay notas publicadas', exact: true }).waitFor();
-        assert.equal(await grades.locator('.parity-grade-summary').count(), 0);
+        assert.equal(await grades.locator('.fmr-h-grade-summary').count(), 0);
         assert.equal(await grades.getByRole('img', { name: /^Distribución de notas:/ }).count(), 0);
         assert.equal(await hash(), before);
       });
@@ -190,7 +190,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(expectedOwn.scope, 'self'); assert.equal(expectedOwn.completion.percentage, '50.00'); assert.equal(expectedOwn.completion.pendingResubmissions, 1);
         assert.equal(expectedOwn.performance.average, '8.35'); assert.deepEqual(expectedOwn.plan, { total: 2, taught: 1, percentage: '50.00', units: detail.units.map((unit, index) => ({ id: unit.id, name: unit.name, total: unit.topics.length, taught: index === 0 ? 1 : 0 })) });
         assert.ok(!/Private feedback|"(?:students|studentCount|gradedStudents|reason|audit|actor|correct|scoringRule)"/.test(JSON.stringify(expectedOwn)));
-        await region(student).locator('.parity-own-grade > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
+        await region(student).locator('.fmr-h-own-grade > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
         const ring = region(student).getByRole('img', { name: '50% de entregas confirmadas', exact: true });
         await ring.getByText('1 de 2', { exact: true }).waitFor();
         await assertUnitProgress(student, expectedOwn.plan);
@@ -213,13 +213,13 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         expectedClass = await progressRead(teacher, progressPath, () => reenterProgress(teacher));
         assert.equal(expectedClass.performance.average, '8.35'); assert.equal(expectedClass.performance.gradedStudents, 1);
         assert.deepEqual(expectedClass.completion, expectedOwn.completion); assert.equal(await hash(), before);
-        const received = region(teacher).locator('.parity-teacher-metrics > section')
+        const received = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Entregas recibidas', { exact: true }) });
         assert.match(await received.locator('strong').innerText(), /^1\s*\/\s*2$/);
-        const worked = region(teacher).locator('.parity-teacher-metrics > section')
+        const worked = region(teacher).locator('.fmr-h-teacher-metrics > section')
           .filter({ has: teacher.getByText('Plan trabajado', { exact: true }) });
         await worked.getByText('50%', { exact: true }).waitFor(); await worked.getByText('1 de 2 temas dados', { exact: true }).waitFor();
-        await region(teacher).locator('.parity-grade-summary > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
+        await region(teacher).locator('.fmr-h-grade-summary > b').filter({ hasText: /^8,35\s*\/\s*10$/ }).waitFor();
         await teacher.screenshot({ path: join(scratch, 'teacher-class-progress.png'), fullPage: true });
       });
       await check('failed section re-entry hides retained values, and visible retry needs an actual admitted GET200', async () => {
@@ -233,7 +233,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await selectClassroomSection(teacher, 'members', 'Estudiantes');
         const old = await ok(teacher, 'GET', `${root}/members/${studentUser.id}`);
         assert.deepEqual(Object.keys(old).sort(), ['firstName', 'lastName', 'attempts'].sort());
-        const after = responses.length; await teacher.getByRole('button', { name: 'Ver ficha', exact: true }).click();
+        const after = responses.length; await teacher.getByRole('button', { name: /^Ver ficha de / }).click();
         const support = await observed(teacher, `${root}/members/${studentUser.id}/support`, 'GET', after);
         assert.equal(support.status(), 200);
         assert.equal((await support.json()).studentId, studentUser.id);
@@ -246,9 +246,10 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await region(teacher).locator('[aria-label="Rendimiento académico"]').filter({ hasText: /^Promedio publicado: 8,35$/ }).waitFor();
         await region(teacher).getByRole('region', { name: 'Actividades del seguimiento', exact: true }).getByRole('listitem')
           .filter({ hasText: 'Progress delivered' }).getByText('Devolución publicada · Reentrega pendiente', { exact: true }).waitFor();
-        await teacher.getByRole('dialog', { name: `El recorrido de ${studentUser.firstName} ${studentUser.lastName}`, exact: true }).waitFor();
+        await teacher.getByRole('heading', { name: `El recorrido de ${studentUser.firstName} ${studentUser.lastName}`, exact: true }).waitFor();
         await teacher.getByRole('button', { name: /Volver a la ficha/ }).click();
-        await teacher.getByRole('button', { name: 'Cerrar ficha', exact: true }).click();
+        await teacher.getByRole('button', { name: 'Volver a Estudiantes', exact: true }).click();
+        await teacher.getByRole('region', { name: 'Estudiantes del aula', exact: true }).waitFor();
       });
       await check('restart preserves all academic/private data; archive permits reads; rejected cross-scope reads never write', async () => {
         const before = await hash(); await runtime.restartData(); assert.equal(await hash(), before);
@@ -263,7 +264,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         await ok(teacher, 'POST', `${root}/archive`, { revision: (await ok(teacher, 'GET', root)).revision, archived: false });
       });
       await check('actual removal excludes current metrics, retains teacher historical mobile view and revokes student/session access', async () => {
-        await teacher.getByRole('button', { name: 'Ver ficha', exact: true }).click();
+        await teacher.getByRole('button', { name: /^Ver ficha de / }).click();
         await teacher.getByRole('button', { name: 'Dar de baja del aula', exact: true }).click();
         const after = responses.length; await teacher.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
         assert.equal((await observed(teacher, `${root}/members/${studentUser.id}/remove`, 'POST', after)).status(), 200);
@@ -273,7 +274,7 @@ test('P8 actual separate completion/performance/plan, own/class/history, retry, 
         assert.equal(current.completion.expected, 0); assert.equal(current.completion.percentage, null); assert.equal(current.performance.average, null);
         await teacher.setViewportSize({ width: 375, height: 812 });
         await selectClassroomSection(teacher, 'history', 'Historial');
-        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: 'Ver registros', exact: true }).click());
+        const historical = await progressRead(teacher, memberPath, () => teacher.getByRole('button', { name: /^Ver registros de / }).click());
         assert.equal(historical.currentMember, false); assert.deepEqual(historical.completion, expectedOwn.completion);
         assert.equal(historical.performance.average, '8.35');
         await region(teacher).getByText('Historial académico conservado.', { exact: true }).waitFor();

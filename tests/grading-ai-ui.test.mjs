@@ -17,34 +17,33 @@ const field = (tree, pattern, kind) => descendants(tree, node => node.type === '
   .flatMap(node => descendants(node, child => child.type === kind))[0];
 
 async function roomView(role) {
-  const { ClassroomView } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx');
+  const { Aula } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/Aula.tsx');
   const calls = [], api = { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room(role) : []; } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {} }); await view.flush();
+  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' } }); await view.flush();
   return { view, calls };
 }
 
-test('guardar los datos del aula conserva la configuración de corrección asistida y muestra su interruptor con el estado actual', async () => {
+test('AU-1: Ajustes ya no muestra la corrección asistida y guardar no envía aiGradingEnabled', async () => {
   const { ClassroomSettings } = loadTsModule('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx');
   for (const aiGradingEnabled of [false, true]) {
     const calls = [];
     const view = hookView(ClassroomSettings, {
       api: { call: async (...args) => { calls.push(args); return { revision: '3' }; } }, id,
       room: { ...room('teacher'), aiGradingEnabled, aiGradingAvailable: true },
-      settings: { name: 'Ciencias actualizada', subject: 'Ciencias', division: 'A', academicYear: 2026, coverKey: 'explore', aiGradingEnabled },
+      settings: { name: 'Ciencias actualizada', subject: 'Ciencias', division: 'A', academicYear: 2026, coverKey: 'explore' },
       setSettings() {}, settingsRevision: '2', setSettingsRevision() {},
       settingsConflict: false, setSettingsConflict() {}, reloadSettings: async () => {},
       isCurrentRoom: () => true, busy: false, load: async () => {}, action: async work => work(), setNotice() {}, setConfirm() {},
     });
     try {
       await view.flush();
-      const toggle = descendants(view.tree, n => n.props?.role === 'switch')[0];
-      assert.ok(toggle, 'decisión del 2026-11-24: la corrección asistida tiene un interruptor visible en Ajustes');
-      assert.equal(toggle.props['aria-checked'], aiGradingEnabled);
+      // Corte 14 (REQ-006): la corrección con IA se pide desde la mesa de corrección; no hay interruptor por aula.
+      assert.equal(descendants(view.tree, n => n.props?.role === 'switch').length, 0);
+      assert.doesNotMatch(textOf(view.tree), /Corrección asistida/);
       const form = descendants(view.tree, n => n.type === 'form')[0]; assert.ok(form);
       form.props.onSubmit({ preventDefault() {} }); await view.flush();
       assert.deepEqual(calls, [[`/${id}/settings`, 'PATCH', {
-        name: 'Ciencias actualizada', subject: 'Ciencias', division: 'A', academicYear: 2026,
-        coverKey: 'explore', aiGradingEnabled, revision: '2',
+        name: 'Ciencias actualizada', subject: 'Ciencias', division: 'A', academicYear: 2026, coverKey: 'explore', revision: '2',
       }]]);
     } finally { view.close(); }
   }

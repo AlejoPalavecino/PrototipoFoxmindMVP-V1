@@ -2,7 +2,6 @@ import { assertAttemptWrite } from '../modules/participation/attempts/infrastruc
 import { activityEvent } from '../modules/participation/attempts/infrastructure/activity-events.ts';
 import { practicalAttachments, questionnaireUnanswered } from '../modules/participation/attempts/infrastructure/session-readers.ts';
 import { submissionReceipt } from '../modules/participation/attempts/infrastructure/submission-receipt.ts';
-import { enqueueSubmittedAttemptGradingAi } from '../modules/grading/assistance/infrastructure/grading-ai/enqueue.ts';
 import { readActivityTopics } from '../modules/activities/generation/infrastructure/activity-topics.ts';
 import { ActivityParticipationService as ActivityParticipationServiceApplication } from '../modules/participation/attempts/application/activity-participation.ts';
 import { repository as ActivityParticipationServiceRepository } from '../modules/participation/attempts/infrastructure/activity-participation-repository.ts';
@@ -17,10 +16,10 @@ export class ActivityHistoryService extends ActivityHistoryServiceApplication {
 import { QuestionnaireAttemptService as QuestionnaireAttemptServiceApplication } from '../modules/participation/questionnaires/application/questionnaire-attempts.ts';
 import { repository as QuestionnaireAttemptServiceRepository } from '../modules/participation/questionnaires/infrastructure/questionnaire-attempts-repository.ts';
 export class QuestionnaireAttemptService extends QuestionnaireAttemptServiceApplication {
- constructor(...args: ConstructorParameters<typeof QuestionnaireAttemptServiceApplication> extends [...infer Args, unknown] ? Args : never){super(...args,{...QuestionnaireAttemptServiceRepository,enqueueSubmittedAttemptGradingAi,assertAttemptWrite,activityEvent,questionnaireUnanswered,submissionReceipt});}
+ constructor(...args: ConstructorParameters<typeof QuestionnaireAttemptServiceApplication> extends [...infer Args, unknown] ? Args : never){super(...args,{...QuestionnaireAttemptServiceRepository,assertAttemptWrite,activityEvent,questionnaireUnanswered,submissionReceipt});}
 }
 import { PracticalSubmissionService as PracticalSubmissionServiceApplication } from '../modules/participation/practical-submissions/application/practical-submissions.ts';
 import { repository as PracticalSubmissionServiceRepository } from '../modules/participation/practical-submissions/infrastructure/practical-submissions-repository.ts';
 export class PracticalSubmissionService extends PracticalSubmissionServiceApplication {
- constructor(...args: ConstructorParameters<typeof PracticalSubmissionServiceApplication> extends [...infer Args, unknown] ? Args : never){super(...args,{...PracticalSubmissionServiceRepository,enqueueSubmittedAttemptGradingAi,assertAttemptWrite,activityEvent,practicalAttachments,submissionReceipt});}
+ constructor(...args: ConstructorParameters<typeof PracticalSubmissionServiceApplication> extends [...infer Args, unknown] ? Args : never){super(...args,{...PracticalSubmissionServiceRepository,assertAttemptWrite,activityEvent,practicalAttachments,submissionReceipt});}
 }

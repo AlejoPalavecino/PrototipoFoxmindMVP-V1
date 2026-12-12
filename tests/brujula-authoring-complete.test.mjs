@@ -8,7 +8,8 @@ const room={id:'room',name:'Ciencias',division:'A',role:'teacher',archived:false
 const draft={id:'existing',type:'ASSIGNMENT',status:'DRAFT',title:'Actividad',objective:'Objetivo guardado',teacherComment:'Comentario guardado',unitId:'unit',topicId:'topic',topicIds:['topic'],evaluationRubric:[{name:'Evidencia',description:'Relaciona conceptos',weight:100}],instructions:'Resolver',attachmentRequired:false,questions:[],instructionFiles:[],materials:[],deadlineAt:null,allowLate:false,locked:false};
 const find=(v,p)=>descendants(v.tree,p);
 async function clickButton(view, label) {
- const button = find(view, node => node.type === 'button' && text(node).trim() === label)[0];
+ const button = find(view, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0]
+  ?? find(view, node => node.type === 'button' && descendants(node, item => item.type === 'strong' && text(item) === label).length)[0];
  assert.ok(button, `Missing action: ${label}`);
  assert.equal(Boolean(button.props.disabled), false, label);
  button.props.onClick();
@@ -17,6 +18,7 @@ async function clickButton(view, label) {
 async function openNewEditor(view) {
  await view.flush();
  await clickButton(view, 'Crear actividad');
+ await clickButton(view, 'Crear a mano');
  const editor = find(view, node => node.type?.name === 'ActivityAuthoring')[0];
  assert.ok(editor, 'Creating opens the shared editor at Alcance');
  assert.equal(editor.props.data.activity.id, '', 'Opening does not persist a draft');
@@ -24,7 +26,6 @@ async function openNewEditor(view) {
 }
 async function reachReview(view) {
  await clickButton(view, 'Continuar');
- await clickButton(view, 'Continuar a revisión');
 }
 for(const assigned of [false,true])test(`confirmed ${assigned?'assignment':'draft save'} opens its canonical activity sheet`,async()=>{
  const {Activities}=loadTsModule('apps/web/src/application/workflows/activity-session/Activities.tsx');const result={revision:'r2',activity:{...draft,id:'saved',status:assigned?'PUBLISHED':'DRAFT'}};
@@ -57,15 +58,15 @@ test('reviewing an incomplete saved draft cannot bypass required publication fie
  const view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {api:{call:async(...args)=>calls.push(args)},room,data:{activity:{...draft,objective:''},revision:'r1'},materials:[],initialReview:true,onSaved:async()=>{},onClose(){}}));
  try{await view.flush();await clickButton(view, 'Publicar actividad');assert.equal(calls.length,0);
   assert.match(text(view.tree),/Escribí el objetivo de aprendizaje/);
-  assert.equal(find(view,n=>n.type==='form')[0].props['data-authoring-step'],1);
-  assert.equal(find(view,n=>n.type==='button'&&text(n)==='Asignar al aula').length,0);}finally{view.close();}
+  assert.equal(find(view,n=>n.type==='form')[0].props['data-authoring-step'],0,'vuelve a «La actividad», donde está el objetivo');
+  assert.equal(find(view,n=>n.type?.name==='Boton'&&text(n)==='Asignar al aula').length,0);}finally{view.close();}
 });
 
 test('confirmed publication followed by navigation failure retries only reads and never labels it private',async()=>{
  const {ActivityAuthoring}=loadTsModule('apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx'),calls=[];let navigation=0;
  const view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {api:{call:async(...args)=>{calls.push(args);return {revision:'r2'};}},room,data:{activity:draft,revision:'r1'},materials:[],initialReview:true,onSaved:async()=>{if(++navigation===1)throw new Error('Read unavailable');},onClose(){}}));
  try{await view.flush();await clickButton(view, 'Publicar actividad');assert.equal(calls.length,0);
-  await clickButton(view, 'Asignar al aula');assert.deepEqual(calls.map(args=>args[2].operation.action),['save','publish']);assert.doesNotMatch(text(view.tree),/Borrador privado/);assert.match(text(view.tree),/Actividad asignada a Ciencias/);find(view,n=>n.type==='button'&&text(n)==='Abrir actividad asignada')[0].props.onClick();await view.flush();assert.equal(navigation,2);assert.equal(calls.length,2);}finally{view.close();}
+  await clickButton(view, 'Asignar al aula');assert.deepEqual(calls.map(args=>args[2].operation.action),['save','publish']);assert.doesNotMatch(text(view.tree),/Borrador privado/);assert.match(text(view.tree),/Actividad asignada a Ciencias/);find(view,n=>n.type?.name==='Boton'&&text(n)==='Abrir actividad asignada')[0].props.onClick();await view.flush();assert.equal(navigation,2);assert.equal(calls.length,2);}finally{view.close();}
 });
 
 test('late save refresh cannot reopen an editor the teacher already closed',async()=>{
@@ -146,25 +147,26 @@ ${'`$x$`'} y $\unsupported{q}$ quedan legibles.
  assert.match(word,/&lt;script&gt;texto literal&lt;\/script&gt;/);
 });
 
-test('manual flow exposes scope, content and deadline before a read-only review',async()=>{
+test('manual flow has two steps: the activity, then correction and delivery with a read-only preview',async()=>{
  const {ActivityAuthoring}=loadTsModule('apps/web/src/features/activity-authoring/drafting/ActivityAuthoring.tsx');
  const calls=[],view=hookView(ActivityAuthoring,authoringFixtureProps('ActivityAuthoring', {api:{call:async(...a)=>{calls.push(a);return {revision:'r2'};}},room,data:{activity:{...draft,id:''},revision:'r1'},materials:[],onSaved:async()=>{},onClose(){}}));
+ const step=className=>find(view,n=>n.type==='div'&&n.props.className===className)[0];
  try{await view.flush();const steps=find(view,n=>n.type==='ol'&&n.props['aria-label']==='Etapas de edición')[0];
- assert.equal(steps.props.children.length,3);
- assert.match(text(steps),/Alcance.*Contenido.*Revisión/);
+ assert.equal(steps.props.children.length,2);
+ assert.match(text(steps),/La actividad.*Corrección y entrega/);
  assert.ok(find(view,n=>n.type?.name==='ActivityAssignment').length);
+ assert.ok(find(view,n=>n.type==='fieldset'&&n.props['aria-label']==='Consigna').length);
+ assert.equal(Boolean(step('fmr-crear-paso').props.hidden),false);
+ assert.equal(step('fmr-crear-dos').props.hidden,true);
  assert.equal(calls.length,0);
  await clickButton(view, 'Continuar');
- for (const label of ['Consigna', 'Plazo de entrega']) {
-  const fieldset = find(view, node => node.type === 'fieldset' && node.props['aria-label'] === label)[0];
-  assert.equal(Boolean(fieldset.props.hidden), false, label);
- }
- const rubric = find(view, node => node.type === 'button' && text(node).trim().startsWith('Rúbrica'))[0];
- assert.ok(rubric);
- rubric.props.onClick();
+ assert.equal(step('fmr-crear-paso').props.hidden,true);
+ assert.equal(Boolean(step('fmr-crear-dos').props.hidden),false);
+ assert.ok(find(view,n=>n.type==='fieldset'&&n.props['aria-label']==='Plazo de entrega').length);
+ find(view, node => node.type?.name === 'GradingModeChoice')[0].props.update('RUBRIC');
  await view.flush();
  assert.deepEqual(find(view, node => node.type?.name === 'EvaluationRubricEditor')[0].props.criteria, draft.evaluationRubric);
- await clickButton(view, 'Continuar a revisión');
+ await clickButton(view, 'Ver cómo la va a ver tu grupo');
  assert.ok(find(view,n=>n.props?.['aria-label']==='Revisión del borrador').length);
  assert.equal(calls.length,0);
  }finally{view.close();}

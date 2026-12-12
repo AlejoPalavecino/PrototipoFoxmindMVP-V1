@@ -20,7 +20,7 @@ test('actual UI wires all-type history/reopening and target navigation without f
   const [activities, history, view] = await Promise.all([
     'workflows/activity-session/Activities.tsx',
     'workflows/activity-session/AttemptHistory.tsx',
-    'workflows/classroom-workspace/ClassroomWorkspace.tsx',
+    'workflows/classroom-workspace/Aula.tsx',
   ].map(name => readFile(new URL(`../apps/web/src/application/${name}`, import.meta.url), 'utf8')));
   assert.match(activities, /<AttemptHistory/); assert.ok(!activities.includes("teacher && activity.type === 'ASSIGNMENT'"));
   assert.match(history, /Confirmar nuevo intento/); assert.match(history, /offsetMinutes/); assert.match(history, /currentMember/);

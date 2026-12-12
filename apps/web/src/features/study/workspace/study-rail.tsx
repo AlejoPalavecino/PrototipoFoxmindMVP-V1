@@ -6,48 +6,6 @@ import { studyTopicMap, studyTopicStateLabels } from '../../../../../../src/core
 import { StudyStruggles, type StudyRecoveryStep } from './study-struggles.tsx';
 import type { StudySharingReminderProps } from './study-sharing-reminder.tsx';
 
-/** The folded rail: folder cover, how many topics go in the next request, and direct doors to materials and review. */
-export function StudyRailMini({
-  bannerKey,
-  folderName,
-  selectedCount,
-  sourceCount,
-  disabled,
-  onTopics,
-  onMaterials,
-  onReview,
-}: {
-  bannerKey: string;
-  folderName: string;
-  selectedCount: number;
-  sourceCount: number;
-  disabled: boolean;
-  onTopics: (launcher: HTMLButtonElement) => void;
-  onMaterials: (launcher: HTMLButtonElement) => void;
-  onReview: () => void;
-}) {
-  return (
-    <div className="study-rail-mini">
-      <img src={learningCover(bannerKey)} alt="" title={folderName} />
-      <button type="button" aria-haspopup="dialog" aria-label={`Temas: ${selectedCount ? `${selectedCount} elegidos` : 'todos'}. Cambiar temas`}
-        onClick={(event) => onTopics(event.currentTarget)}>
-        <FoxmindIcon name="book" />
-        {selectedCount > 0 && <b>{selectedCount}</b>}
-        <small>Temas</small>
-      </button>
-      <button type="button" disabled={disabled} aria-label="Organizar mi repaso" onClick={onReview}>
-        <FoxmindIcon name="calendar" />
-        <small>Repaso</small>
-      </button>
-      <button type="button" aria-haspopup="dialog" aria-label={`Materiales: ${sourceCount}`} onClick={(event) => onMaterials(event.currentTarget)}>
-        <FoxmindIcon name="foxy-folder" />
-        <b>{sourceCount}</b>
-        <small>Material</small>
-      </button>
-    </div>
-  );
-}
-
 /** Folder identity, topics with mastery, materials and next review: the left rail of the study workbench. */
 export function StudyRail({
   detail,
@@ -81,8 +39,8 @@ export function StudyRail({
   const map = studyTopicMap(topics, detail.practices, now);
   const states = new Map(map.topics.map((entry) => [entry.topicId, entry.state]));
   return (
-    <div className="study-rail">
-      <header className="study-rail-identity">
+    <div className="fmr-estudio-s-rail">
+      <header className="fmr-estudio-s-rail-identity">
         <img src={learningCover(folder.bannerKey)} alt="" />
         <div>
           <strong>{folder.name}</strong>
@@ -103,20 +61,20 @@ export function StudyRail({
                 <li key={topic.id}>
                   <button
                     type="button"
-                    className="study-rail-topic"
+                    className="fmr-estudio-s-rail-topic"
                     aria-pressed={chosen}
                     disabled={disabled}
                     title={chosen ? 'Incluido en tu próximo pedido' : 'Tocá para incluirlo en tu próximo pedido'}
                     onClick={() => onTopic(topic.id)}
                   >
-                    <span className="study-rail-topic-title">{topic.title}</span>
+                    <span className="fmr-estudio-s-rail-topic-title">{topic.title}</span>
                     {mastery.level ? (<>
-                      <span className="study-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
-                        {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'on' : ''} />)}
+                      <span className="fmr-estudio-s-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
+                        {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'fmr-es-on' : ''} />)}
                       </span>
-                      {state !== 'UNPRACTICED' && <small className={`study-rail-state is-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
+                      {state !== 'UNPRACTICED' && <small className={`fmr-estudio-s-rail-state fmr-es-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
                     </>) : (
-                      <small className="study-rail-unpracticed">Sin practicar</small>
+                      <small className="fmr-estudio-s-rail-unpracticed">Sin practicar</small>
                     )}
                   </button>
                 </li>
@@ -129,13 +87,13 @@ export function StudyRail({
         <h3>
           Materiales <b>{sourceCount}</b>
         </h3>
-        <button type="button" className="study-rail-add" disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
+        <button type="button" className="fmr-estudio-s-rail-add" disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
           <FoxmindIcon name="plus" />
           Agregar material
         </button>
       </section>
       {next && (
-        <section className="study-rail-review" aria-label="Próximo repaso">
+        <section className="fmr-estudio-s-rail-review" aria-label="Próximo repaso">
           <h3>Próximo repaso</h3>
           <p>
             <b>{studyReviewWhen(next.startAt, next.timeZone)}</b>

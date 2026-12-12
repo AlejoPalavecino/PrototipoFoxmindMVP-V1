@@ -39,7 +39,7 @@ export interface FoxmindIconProps {
 export function FoxmindIcon({ name, className = '' }: FoxmindIconProps) {
   return (
     <svg
-      className={`fm3d-icon ${className}`}
+      className={`fmr-h-icon ${className}`}
       width="24"
       height="24"
       viewBox="0 0 24 24"

@@ -6,8 +6,7 @@ import { transactionDatabase } from "../../../../../../../../tests/classroom-ai-
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
 const hash = 'a'.repeat(64), metadata = { model: 'synthetic', promptVersion: 'foxy-chat-v1', schemaVersion: 'foxy-answer-v1' };
-const configuration = { maxConcurrency: 1, deadlineMs: 30000, maxDispatches: 2, maxJobAgeMs: 300000,
-  dailyActorRequests: 5, dailyGlobalRequests: 20, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
+const configuration = { maxConcurrency: 1, deadlineMs: 30000, maxDispatches: 2, maxJobAgeMs: 300000, dailyGlobalRequests: 20, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 1 };
 async function enqueue(api, query, owner, context = { kind: 'GENERAL' }) {
   const tx = { query }, conversationRepo = api.createFoxyConversationRepository(), turnRepo = api.createFoxyTurnRepository();
   const { conversation } = await conversationRepo.create(tx, owner, { requestId: randomUUID(), title: 'Cola', context }, hash);

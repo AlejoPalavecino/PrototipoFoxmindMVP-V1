@@ -22,9 +22,16 @@ export function useAgendaResult(view: { month: string; zone: string; select(day:
     // The calendar reports read failures separately. A confirmed write remains a success.
     void currentReload.current();
   };
-  const showEvent = () => {
-    if (!event) return;
-    view.select(eventFocusDay(event, view.zone)); setFocusEventId(event.id); setFocusRequest(value => value + 1);
+  /** Guarda y devuelve lo que se confirmó, para mostrarlo en el aviso común del armazón. */
+  const savedWithNotice = (outcome: EventEditorOutcome) => {
+    saved(outcome);
+    return { notice: outcome.kind === 'removed' ? 'Evento eliminado.' : outcome.mode === 'created' ? 'Evento creado.' : 'Cambios guardados.',
+      event: outcome.kind === 'saved' ? outcome.event : undefined };
   };
-  return { notice, event, focusEventId, focusRequest, saved, showEvent };
+  /** Sin argumento, el último evento guardado; el aviso común pasa el suyo, porque puede tocarse después de otro guardado. */
+  const showEvent = (target: PrivateEvent | undefined = event) => {
+    if (!target) return;
+    view.select(eventFocusDay(target, view.zone)); setFocusEventId(target.id); setFocusRequest(value => value + 1);
+  };
+  return { notice, event, focusEventId, focusRequest, saved: savedWithNotice, showEvent };
 }

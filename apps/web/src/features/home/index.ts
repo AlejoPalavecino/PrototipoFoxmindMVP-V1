@@ -1,13 +1,3 @@
 export { type HomeClient, HomeClientError } from './api/home-api.ts';
 export { useHome } from './dashboard/use-home.ts';
-export { HomeModule } from './queue/HomeModule.tsx';
-export { HomeFocus } from './dashboard/HomeFocus.tsx';
-export { HomeModulePanel } from './queue/HomeModulePanel.tsx';
-export { HomeWorkList } from './queue/HomeWorkList.tsx';
-export { HomeMiniagenda } from './dashboard/HomeMiniagenda.tsx';
-export { HomeShortcuts, HomeTeacherTools, ClassroomActions } from './dashboard/HomeShortcuts.tsx';
-export { homeParticipation, homeLabels, type HomeAction, type HomeRowItem, homeTime } from './model/home-labels.ts';
-export { homeGreetingDate, homeReviewSummary, homeCalendarWeek, homeAgendaDate, homeAgendaTime, shouldShowHomeModule, homeSetupSummary, homeReviewCount, type HomeActivityStat, homeActivityStats, homeFoxySuggestion } from './model/home-presentation.ts';
-export { HomeAgendaRow, HomeRow } from './queue/HomeRow.tsx';
-export { HomeCover } from './dashboard/HomeCover.tsx';
-export { Home, type HomeProps } from './dashboard/Home.tsx';
+export { InicioDocente, InicioEstudiante } from './inicio/index.ts';

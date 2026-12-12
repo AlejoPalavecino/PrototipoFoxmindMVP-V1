@@ -12,7 +12,7 @@ fs.copyFileSync(path.join(helpers,'api-fixture.ts'),path.join(pages,'api/v1/[...
 fs.copyFileSync(path.join(root,'apps/web/pages/_app.tsx'),path.join(pages,'_app.tsx'));
 fs.copyFileSync(path.join(root,'apps/web/postcss.config.mjs'),path.join(dest,'apps/web/postcss.config.mjs'));
 fs.copyFileSync(path.join(root,'apps/web/tsconfig.json'),path.join(dest,'apps/web/tsconfig.json'));
-for(const view of ['sign-in','register','forgot-password']){
+for(const view of ['sign-in','register']){
   fs.writeFileSync(path.join(pages,`${view}.tsx`),`import { AccountScreen } from '../src/screens/identity-screen.tsx';
 export default function Fixture(){return <div data-qa-fixture="auth-reference"><AccountScreen view="${view}"/></div>}`);
 }

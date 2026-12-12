@@ -9,6 +9,14 @@ import { withMailpit } from './mailpit-test-runtime.mjs';
 import { identityTestEnvironment } from './p33-identity-test-env.mjs';
 import { readIntegrationOptions, createOwnedServiceControls } from './p9-runtime-controls.mjs';
 
+// Synthetic only: no request leaves the machine and the key is a placeholder the provider override never uses.
+const syntheticAiEnvironment = {
+  AI_ENABLED: 'true', AI_BACKEND: 'gemini-developer', AI_MODEL: 'synthetic-grading', AI_API_KEY: 'synthetic-only', AI_DAILY_GLOBAL_REQUESTS: '200', AI_DAILY_BUDGET_USD: '10',
+  AI_MAX_INPUT_TOKENS: '100000', AI_MAX_OUTPUT_TOKENS: '16384', AI_INPUT_USD_PER_MILLION: '1', AI_OUTPUT_USD_PER_MILLION: '2',
+  AI_DEADLINE_MS: '90000', AI_MAX_CONCURRENCY: '2', AI_MAX_DISPATCHES: '2', AI_MAX_JOB_AGE_MS: '300000',
+};
+const refuseProvider = new Proxy({}, { get: () => async () => { throw Object.assign(new Error('Synthetic provider unavailable'), { code: 'AI_UNAVAILABLE' }); } });
+
 async function freePort() {
   const server = createServer();
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
@@ -17,7 +25,7 @@ async function freePort() {
 /** Real persisted P3 identity plus owned private services; optional integrated classrooms. */
 export async function withP4IntegrationRuntime(callback, options = {}) {
   // Reject ignored/unsafe options before allocating any Docker or filesystem resources.
-  const { classrooms, classroomQuotaBytes } = readIntegrationOptions(options);
+  const { classrooms, classroomQuotaBytes, gradingProvider } = readIntegrationOptions(options);
   return withP4Services(async runtime => {
     let db, api, web, failure, result;
     async function stopOwnedApi() {
@@ -65,8 +73,12 @@ export async function withP4IntegrationRuntime(callback, options = {}) {
           FILES_SCANNER_PORT: String(infra.scannerPort), FILES_DRAFT_QUOTA_BYTES: '500000',
           ...(classrooms ? { CLASSROOMS_ENABLED: '1', CLASSROOMS_QUOTA_BYTES: String(classroomQuotaBytes),
             CLASSROOMS_SIGNING_KEY: randomBytes(32).toString('base64url'),
-            CLASSROOMS_DELIVERY_KEY: randomBytes(32).toString('base64url') } : {}) });
-        api = await createApplication(configuration); await api.listen(0, '127.0.0.1');
+            CLASSROOMS_DELIVERY_KEY: randomBytes(32).toString('base64url') } : {}),
+          ...(gradingProvider ? syntheticAiEnvironment : {}) });
+        // Only the grading runtime gets a provider; every other AI capability stays off with a synthetic override.
+        const applicationOptions = gradingProvider ? { ai: { provider: refuseProvider, gradingProvider } } : {};
+        api = await createApplication(configuration, applicationOptions);
+        await api.listen(0, '127.0.0.1');
         const apiPort = api.getHttpServer().address().port;
         web = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', 'apps/web', '--hostname', '127.0.0.1', '--port', String(port)], {
           env: { ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', FOXMIND_API_ORIGIN: `http://127.0.0.1:${apiPort}` },
@@ -107,13 +119,13 @@ export async function withP4IntegrationRuntime(callback, options = {}) {
             const { InvitationDeliveryWorker } = await import("../.build/api/apps/api/src/bootstrap/academic-delivery-composition.js");
             await api.get(InvitationDeliveryWorker).onModuleDestroy();
           },
-          async restartApi() { await stopOwnedApi(); api = await createApplication(configuration); await api.listen(apiPort, '127.0.0.1'); },
+          async restartApi() { await stopOwnedApi(); api = await createApplication(configuration, applicationOptions); await api.listen(apiPort, '127.0.0.1'); },
           async restartData() {
             await stopOwnedApi(); await db.end(); db = undefined;
             await runtime.restartData();
             db = new pg.Client({ connectionString: runtime.databaseUrl, connectionTimeoutMillis: 2000, query_timeout: 5000 }); await db.connect();
             prisma(['migrate', 'diff', '--from-config-datasource', '--to-schema', 'prisma/schema.prisma', '--exit-code']);
-            api = await createApplication(configuration); await api.listen(apiPort, '127.0.0.1');
+            api = await createApplication(configuration, applicationOptions); await api.listen(apiPort, '127.0.0.1');
           },
         });
       });

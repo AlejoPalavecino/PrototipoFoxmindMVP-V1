@@ -8,7 +8,7 @@ import { reserveAiMonthlyBudget, settleAiMonthlyBudget, type MonthlyBudgetJob, t
 type Transaction = SqlTransaction;
 type ClassroomAiConfiguration = AiExecutionSettings & { maxOutputTokens: number; inputUsdPerMillion: number; outputUsdPerMillion: number;
   model?: string } & DailyLimits;
-type DailyLimits = { dailyBudgetUsd: number; dailyActorBudgetUsd?: number; dailyActorRequests: number; dailyGlobalRequests: number };
+type DailyLimits = { dailyBudgetUsd: number; dailyGlobalRequests: number };
 type BudgetJob = { id: string; owner_id: string };
 export type BudgetTable = 'classroom_curriculum_extractions' | 'activity_ai_generations' | 'student_ai_reports' | 'teacher_writing_reports' | 'grading_ai_jobs' | 'foxy_turns' | 'foxy_visual_jobs' | 'study_ai_dispatches';
 const tasks: Partial<Record<BudgetTable, AiExecutionTask>> = { classroom_curriculum_extractions: 'curriculum', activity_ai_generations: 'activities',
@@ -30,8 +30,6 @@ function decimal(value: number): [bigint, bigint] {
   return scale >= 0 ? [BigInt(whole! + fraction), 10n ** BigInt(scale)]
     : [BigInt(whole! + fraction) * 10n ** BigInt(-scale), 1n];
 }
-/** Default per-actor daily cap as a fraction (1/10) of the global cap, with a one-reservation floor, when AI_DAILY_ACTOR_BUDGET_USD is unset. */
-export const DEFAULT_ACTOR_SHARE = 10n;
 export function tokenCost(tokens: number, rate: number): bigint {
   const [numerator, denominator] = decimal(rate);
   return (BigInt(tokens) * numerator + denominator - 1n) / denominator;
@@ -41,24 +39,17 @@ export async function lockAiDailyLedger(tx: Transaction, day: Date | string, own
   return tx.query<{ scope: string; reserved_microusd: bigint }>(`SELECT scope,reserved_microusd FROM ai_usage_daily
     WHERE day=$1::date AND scope IN ('global',$2) AND capability='study-plan-v1' ORDER BY (scope='global') DESC FOR UPDATE`, day, ownerId);
 }
+/** The only daily cap is the global one (AR-7): each account is bounded by its monthly balance. The owner row still records usage. */
 async function requireDailyBudget(tx: Transaction, ownerId: string, amount: bigint, config: DailyLimits) {
   const [num, den] = decimal(config.dailyBudgetUsd), globalMaximum = num * 1000000n / den;
-  // Without a dedicated per-actor cap each owner gets one tenth of the global cap, so a few accounts cannot drain it for everyone.
-  // Floor: one reservation of this size, so a large single request (e.g. an image) is never unreachable; the global cap still applies.
-  const share = globalMaximum / DEFAULT_ACTOR_SHARE;
-  const actorMaximum = config.dailyActorBudgetUsd === undefined ? (amount > share ? amount : share)
-    : (([actorNum, actorDen]) => actorNum * 1000000n / actorDen)(decimal(config.dailyActorBudgetUsd));
   for (const scope of ['global', ownerId]) {
-    const maximum = scope === 'global' ? globalMaximum : actorMaximum;
     await tx.query(`INSERT INTO ai_usage_daily(day,scope,capability) VALUES(${aiOperationalDaySql},$1,'study-plan-v1')
       ON CONFLICT DO NOTHING RETURNING scope`, scope);
     const [usage] = await tx.query<{ request_count: number; total: string }>(`SELECT request_count,
       (reserved_microusd+consumed_microusd)::text AS total FROM ai_usage_daily
       WHERE day=${aiOperationalDaySql} AND scope=$1 AND capability='study-plan-v1' FOR UPDATE`, scope);
-    const cap = scope === 'global' ? config.dailyGlobalRequests : config.dailyActorRequests;
-    if (usage!.request_count >= cap || BigInt(usage!.total) + amount > maximum) {
-      const code = scope === 'global' ? 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' : 'AI_BUDGET_EXCEEDED';
-      throw Object.assign(new Error(code), { code });
+    if (scope === 'global' && (usage!.request_count >= config.dailyGlobalRequests || BigInt(usage!.total) + amount > globalMaximum)) {
+      throw Object.assign(new Error('AI_GLOBAL_DAILY_BUDGET_EXCEEDED'), { code: 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' });
     }
   }
 }

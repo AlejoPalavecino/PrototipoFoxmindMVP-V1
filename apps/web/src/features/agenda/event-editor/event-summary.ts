@@ -1,13 +1,15 @@
 import { dayLabel, shiftDay } from '../model/calendar.ts';
 import { validDraftDate } from './event-draft-time.ts';
 import type { EventDraft, RepeatPreview } from './event-draft-types.ts';
-import { agendaRepeatDates } from '../../../../../../src/core/domain/agenda/index.ts';
+import { agendaRepeatDates, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
+import { draftRepeat } from './event-draft.ts';
 
 export function repeatPreview(draft: EventDraft): RepeatPreview | null {
   if (!draft.weekly || !validDraftDate(draft.startDate) || !validDraftDate(draft.until) || draft.until < draft.startDate) return null;
-  if (draft.frequency === 'DAILY' || draft.frequency === 'MONTHLY') {
+  if (draft.frequency !== undefined && draft.frequency !== 'WEEKLY') {
+    if (draft.frequency === 'WEEKDAYS' && agendaWeekday(draft.startDate) > 5) return null;
     try {
-      const dates = agendaRepeatDates(draft.startDate, { kind: draft.frequency, untilDate: draft.until });
+      const dates = agendaRepeatDates(draft.startDate, draftRepeat(draft));
       return { count: dates.length, firstDate: draft.startDate, lastDate: dates.at(-1)!, untilDate: draft.until, overLimit: false };
     } catch { return { count: 54, firstDate: draft.startDate, lastDate: draft.until, untilDate: draft.until, overLimit: true }; }
   }
@@ -21,7 +23,8 @@ export function draftSummary(draft: EventDraft): string {
   const end = draft.endDate !== draft.startDate && validDraftDate(draft.endDate) ? ` hasta ${dayLabel(draft.endDate)}` : '';
   const schedule = draft.allDay ? `Día completo${end}` : `${draft.startTime || 'Inicio pendiente'}–${draft.endTime || 'Fin pendiente'}${end}`;
   const preview = repeatPreview(draft);
-  const label = draft.frequency === 'DAILY' ? 'Cada día' : draft.frequency === 'MONTHLY' ? 'Cada mes' : 'Cada semana';
+  const label = { DAILY: 'Cada día', WEEKLY: 'Cada semana', MONTHLY: 'Cada mes', WEEKDAYS: 'De lunes a viernes',
+    MONTHLY_WEEKDAY: 'Cada mes', CUSTOM: 'Días elegidos' }[draft.frequency ?? 'WEEKLY'];
   const repeat = preview ? ` · ${label}: ${preview.count} eventos hasta ${dayLabel(preview.lastDate)}${preview.overLimit ? ' (máximo 53)' : ''}` : '';
   return `${draft.title.trim() || 'Sin título'} · ${start} · ${schedule}${repeat}`;
 }

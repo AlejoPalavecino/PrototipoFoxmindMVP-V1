@@ -99,7 +99,7 @@ test('draft payload keeps files and rubric while stripping question identity and
   const draft = {
     title: 'Title', objective: 'Objective', teacherComment: '', scope: { unitIds: [], topicIds: ['topic'] },
     instructions: 'Instructions', type: 'QUESTIONNAIRE', attachmentRequired: true, aiGradingRubric: 'Private',
-    evaluationRubric: [{ name: 'Evidence', description: 'Clear', weight: 100 }],
+    evaluationRubric: [{ name: 'Evidence', description: 'Clear', weight: 100 }], gradingMode: 'RUBRIC',
     files: [{ id: 'file' }], materialIds: ['material'], allowLate: true,
     questions: [{ id: 'question', type: 'SINGLE_CHOICE', prompt: 'Question', points: '2', options: [{ id: 'option', text: 'Option' }] }],
   };
@@ -149,7 +149,7 @@ test('typed authoring UI saves without publishing and publishes only after expli
   const api = createActivityAuthoringApi({ call: async (...args) => { calls.push(args); return { revision: `r${calls.length + 1}` }; } }, 'room');
   const saved = [];
   const view = hookView(ActivityAuthoring, { api, room, data: { activity, revision: 'r1' }, materials: [], initialReview: true, onSaved: async (...args) => saved.push(args), onClose() {} });
-  const button = label => descendants(view.tree, node => node.type === 'button' && text(node).trim() === label)[0];
+  const button = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
   try {
     await view.flush();
     descendants(view.tree, node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });

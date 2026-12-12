@@ -35,7 +35,7 @@ test('P6 Library actual publication, immutable private material and durable expl
         await openClassroom(page, runtime.origin);
         await page.getByRole('button', { name: 'Biblioteca', exact: true }).click();
         const library = page.getByRole('region', { name: 'Biblioteca del aula', exact: true });
-        await library.getByRole('button', { name: 'Subir archivo', exact: true }).click();
+        await library.getByRole('button', { name: 'Subir material', exact: true }).click();
         const uploadDialog = page.getByRole('dialog', { name: 'Subir archivo', exact: true });
         await uploadDialog.getByLabel('Archivo del material', { exact: true }).setInputFiles({ name: 'extra.pdf', mimeType: 'application/pdf', buffer: bytes });
         await uploadDialog.getByRole('status').filter({ hasText: 'extra.pdf' }).getByText('Archivo aprobado. Ya podés publicarlo.', { exact: true }).waitFor();
@@ -51,12 +51,13 @@ test('P6 Library actual publication, immutable private material and durable expl
         await student.getByRole('button', { name: 'Biblioteca', exact: true }).click();
         const card = student.getByRole('article', { name: 'Extra through browser', exact: true });
         await card.waitFor();
-        assert.equal(await student.getByRole('button', { name: 'Subir archivo', exact: true }).count(), 0);
+        assert.equal(await student.getByRole('button', { name: 'Subir material', exact: true }).count(), 0);
         await card.getByRole('button', { name: 'Abrir material: Extra through browser', exact: true }).click();
         const reader = student.getByRole('region', { name: 'Lectura de Extra through browser', exact: true });
         await reader.waitFor();
         assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Eliminar material', exact: true }).count(), 0);
+        assert.equal(await reader.getByRole('button', { name: 'Relacionar con otros temas', exact: true }).count(), 0, 'el estudiante no relaciona');
         const href = await reader.getByRole('link', { name: 'Abrir archivo', exact: true }).getAttribute('href');
         assert.ok(href);
         const url = new URL(href, runtime.origin);
@@ -91,7 +92,17 @@ test('P6 Library actual publication, immutable private material and durable expl
         await reader.getByText('Sin unidad ni tema', { exact: true }).waitFor();
         assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Eliminar material', exact: true }).count(), 0);
+        // AU-5 (parte 5d.2): el docente lo relaciona con un tema desde el lector y la biblioteca lo muestra allí.
+        await reader.getByRole('button', { name: 'Relacionar con otros temas', exact: true }).click();
+        const relate = page.getByRole('dialog', { name: 'Relacionar con otros temas', exact: true });
+        await relate.getByRole('checkbox', { name: topic.name, exact: true }).check();
+        await relate.getByRole('button', { name: 'Guardar temas', exact: true }).click();
+        await relate.waitFor({ state: 'hidden' });
+        await page.getByText('Guardamos 1 tema relacionado para «Reorganized linked material».', { exact: true }).waitFor();
+        await card.getByText('También en 1 tema', { exact: true }).waitFor();
+        assert.deepEqual((await list(student)).find(row => row.id === linked.id).relatedTopicIds, [topic.id]);
         await reader.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await reader.waitFor({ state: 'hidden' });
         const edited = (await list(student)).find(row => row.id === linked.id);
         assert.equal(edited.fileId, linked.fileId); assert.equal(edited.unitId, null); assert.equal(edited.topicId, null);
         assert.equal((await api(student, 'GET', `/files/${edited.fileId}/content`)).digest, digest(bytes));

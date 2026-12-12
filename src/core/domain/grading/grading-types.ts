@@ -11,7 +11,7 @@ export interface GradingQuestion {
 export interface GradingActivity {
   id: string; type: GradingActivityType; title: string | null; unitId: string | null; topicId: string | null; topicIds: string[];
   status: 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN'; publishedAt: string | null; deadlineAt: string | null;
-  allowLate: boolean; locked: boolean; zone: string; aiGradingRubric?: string; evaluationRubric?: import('./evaluation-rubric.ts').EvaluationRubric; instructions: string | null;
+  allowLate: boolean; locked: boolean; zone: string; gradingMode?: 'RUBRIC' | 'GRADE' | 'UNGRADED'; aiGradingRubric?: string; evaluationRubric?: import('./evaluation-rubric.ts').EvaluationRubric; instructions: string | null;
   objective?: string | null; teacherComment?: string | null; attachmentRequired: boolean; instructionFiles: (GradeAttachment & { extension: string })[];
   materials: { id: string; title: string; fileId: string; extension: string }[]; questions: GradingQuestion[];
 }
@@ -29,9 +29,10 @@ export interface GradeCorrectionsData {
   corrections: { id: string; previousGrade: string; newGrade: string; reason: string; actor: { id: string; firstName: string; lastName: string }; correctedAt: string }[];
 }
 export type PublishedResultData = { status: 'pending'; attemptId: string } | {
-  status: 'published'; activity: { id: string; title: string; type: GradingActivityType };
+  status: 'published'; activity: { id: string; title: string; type: GradingActivityType; gradingMode?: 'RUBRIC' | 'GRADE' | 'UNGRADED' };
   attempt: { id: string; number: number; submittedAt: string };
-  grade: RubricGradeFields & { id: string; finalGrade: string; publishedAt: string; overallFeedback: string | null; isEffective: boolean };
+  /** `finalGrade` es nulo sólo en una devolución sin nota (AT-12). */
+  grade: RubricGradeFields & { id: string; finalGrade: string | null; publishedAt: string; overallFeedback: string | null; isEffective: boolean };
   questions: { id: string; type: GradingQuestionType; prompt: string; points: string;
     answer: { text: string | null; selectedOptions: GradeOption[] }; earned: GradeRational; feedback: string | null }[];
   attachments: GradeAttachment[];

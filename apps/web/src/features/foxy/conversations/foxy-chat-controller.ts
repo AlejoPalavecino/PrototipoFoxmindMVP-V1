@@ -120,7 +120,7 @@ export function createFoxyChatController(options: Options) {
         update({ busy: false, pending: null, error: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.' }); return 'invalid' as const;
       }
       if ((error as { code?: string }).code === 'AI_BUDGET_EXCEEDED') {
-        update({ busy: false, pending: null, error: 'Alcanzaste tu límite diario de IA. Volvé a intentar cuando se renueve.' }); return 'invalid' as const;
+        update({ busy: false, pending: null, error: 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.' }); return 'invalid' as const;
       }
       if ((error as { code?: string }).code === 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED') {
         update({ busy: false, pending: null, error: 'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.' }); return 'invalid' as const;
@@ -235,6 +235,25 @@ export function createFoxyChatController(options: Options) {
           } catch { /* Keep the last known revision; another explicit retry remains safe. */ }
           if (valid(version)) update({ busy: false, error: 'La conversación cambió en otra sesión. Conservamos tu título para que puedas revisarlo y volver a guardar.' });
         } else update({ busy: false, error: 'No pudimos guardar el título. Conservamos lo que escribiste; volvé a intentar.' });
+        return false;
+      }
+    },
+    /** FX-10: borra una conversación del Historial con su revisión. Si era la abierta, el chat queda vacío. */
+    async remove(item: Pick<FoxyConversation, 'id' | 'revision'>) {
+      const open = state.current?.id === item.id;
+      if (disposed || state.busy || state.pending || (open && state.activeTurn)) return false;
+      const version = epoch; update({ busy: true, error: null });
+      try {
+        await options.client.removeConversation(item.id, { revision: item.revision, confirm: true }, abort.signal);
+        if (!valid(version)) return false;
+        const conversations = state.conversations.filter(conversation => conversation.id !== item.id);
+        if (open) { reset(); update({ ...emptyContext(), conversations, current: null, turns: [], activeTurn: null, nextAfterSequence: null, pending: null, busy: false, error: null }); }
+        else update({ conversations, busy: false });
+        return true;
+      } catch (error) {
+        if (valid(version)) update({ busy: false, error: (error as { code?: string }).code === 'CONFLICT'
+          ? 'La conversación cambió en otra sesión. Abrí de nuevo el Historial y volvé a intentar.'
+          : 'No pudimos borrar la conversación. Volvé a intentar.' });
         return false;
       }
     },

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf } from './p6-integration-helpers.mjs';
 import { openPublicationPractical } from './p8-publication-browser-helpers.mjs';
 
@@ -35,7 +35,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       const errors = [];
       for (const [index, page] of [teacher, student].entries()) {
-        page.setDefaultTimeout(12000); page.on('pageerror', e => errors.push(e.message));
+        page.setDefaultTimeout(12000); trackPageErrors(page, errors);
         page.on('response', response => {
           const path = new URL(response.url()).pathname;
           if (path.startsWith('/api/v1/classrooms')) responses.push({ page: index === 0 ? 'teacher' : 'student',
@@ -100,12 +100,11 @@ test('P8 actual all-type published final correction, teacher-only audit, student
         await openClassroom(teacher, runtime.origin, name); await selectClassroomSection(teacher, 'activities', 'Actividades');
         const grading = await openTeacherGrading(teacher, activity.title);
         await grading.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill('6');
-        await grading.getByRole('button', { name: 'Devolución', exact: true }).click();
         await grading.getByLabel('Devolución general opcional', { exact: true }).fill('Preserved overall feedback');
         let observed = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
-        await grading.getByRole('button', { name: 'Guardar corrección privada', exact: true }).click(); assert.equal((await observed).status(), 200);
+        await grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await observed).status(), 200);
         await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
-        await grading.getByRole('button', { name: 'Publicar calificación', exact: true }).click();
+        await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const published = teacher.waitForResponse(r => r.url().endsWith('/publish-grade') && r.request().method() === 'POST');
         const firstAudit = teacher.waitForResponse(r => r.url().endsWith('/grade-corrections') && r.request().method() === 'GET');
         await grading.getByRole('button', { name: 'Confirmar publicación', exact: true }).click(); assert.equal((await published).status(), 200);
@@ -179,7 +178,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
         const ownResponse = await openGradeNotification(student, activity.attempt, 'Calificación corregida');
         assert.equal((await ownResponse.json()).attempt.id, activity.attempt);
         const own = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = own.locator('.p8-final-grade');
+        const gradeDisplay = own.locator('.fmr-h-final-grade');
         await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
         assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${activity.expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();

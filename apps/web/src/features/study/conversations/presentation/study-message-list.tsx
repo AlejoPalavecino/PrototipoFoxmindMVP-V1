@@ -1,12 +1,12 @@
 import { creationExcerpt, creationPresentation } from '../../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import s from '../../ui/study.module.css';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { StudyGenerationStatus } from '../../ui/study-generation-status';
 import { studyGenerationResult } from '../../model/study-generation';
-import type { StudyDetail, StudyTurn, StudyCreation } from '../../model/study-contracts.ts';
+import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice } from '../../model/study-contracts.ts';
+import { AccionesTurno, type NombresFuentes } from './study-turn-actions';
 import type { StudyGenerationPresentation } from '../../workspace/study-chat-presentation';
 export function StudyMessageList({
   identity,
@@ -22,6 +22,9 @@ export function StudyMessageList({
   onReload,
   sourceCount = 1,
   onAddMaterial,
+  practiceCard,
+  nombres,
+  onGuardarApunte,
 }: {
   identity?: ChatIdentity;
   detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'>;
@@ -36,6 +39,12 @@ export function StudyMessageList({
   onReload: () => void;
   sourceCount?: number;
   onAddMaterial?: (launcher: HTMLButtonElement) => void;
+  /** 11j: la práctica se presenta con su tarjeta, que al terminar pasa a ser el informe. */
+  practiceCard?: (practice: StudyPractice) => ReactNode;
+  /** 11m: con los nombres, las respuestas con pasajes muestran «Se apoyó en». */
+  nombres?: NombresFuentes;
+  /** 11m: «Guardar como apunte» en las respuestas de texto. */
+  onGuardarApunte?: (turnId: string) => void;
 }) {
   const requestIndexes = messages.flatMap((message, index) => (message.generation ? [index] : []));
   const lastRequestIndex = requestIndexes.at(-1) ?? -1;
@@ -57,15 +66,15 @@ export function StudyMessageList({
             <article
               className={
                 message.role === 'user'
-                  ? `${s.userMessage} parity-ai-userMessage`
-                  : `${s.foxyMessage} parity-ai-foxyMessage`
+                  ? `fmr-estudio-m-userMessage`
+                  : `fmr-estudio-m-foxyMessage`
               }
             >
               <ChatByline user={message.role === 'user'} identity={identity} />
-              {result ? (
+              {practice && practiceCard ? practiceCard(practice) : result ? (
                 <button
                   type="button"
-                  className="study-exact-generation-result"
+                  className="fmr-estudio-generation-result"
                   onClick={() => {
                     if (result.kind === 'creation')
                       onCreation(creation);
@@ -73,24 +82,24 @@ export function StudyMessageList({
                     else onPractice(result.id);
                   }}
                 >
-                  <span className="study-exact-tool-icon sky">
+                  <span className="fmr-estudio-tool-icon fmr-es-sky">
                     <FoxmindIcon name={card.icon} />
                   </span>
                   <span>
                     <small>{card.label}</small>
                     <strong>{result.title}</strong>
-                    {description && <span className="creation-shelf-description">{description}</span>}
+                    {description && <span className="fmr-estudio-creation-shelf-description">{description}</span>}
                     <b>{card.action}</b>
                   </span>
                   <FoxmindIcon name="chevron-right" />
                 </button>
               ) : message.creationId || message.practiceId || message.examId ? (
-                <div className="study-exact-generation-notice">
+                <div className="fmr-estudio-generation-notice">
                   <p>No pudimos abrir la propuesta guardada. Volvé a consultar la carpeta.</p>
                   <button onClick={() => onReload()}>Actualizar</button>
                 </div>
               ) : (
-                <div className={`${s.prose} parity-ai-prose`}>
+                <div className="fmr-estudio-m-prose">
                   {message.role === 'user' ? (
                     (message.content ?? message.text)
                   ) : (
@@ -98,15 +107,7 @@ export function StudyMessageList({
                   )}
                 </div>
               )}
-              {message.role !== 'user' && message.sourceRefs?.length ? (
-                <div className={`${s.citations} parity-ai-citations`}>
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => onSources(message.sourceRefs ?? [])}
-                  >{`Fuentes consultadas · ${message.sourceRefs.length}`}</button>
-                </div>
-              ) : null}
+              <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} nombres={nombres} onSources={onSources} onGuardar={onGuardarApunte} deshabilitado={busy || !active} />
             </article>
             {request && (
               <StudyGenerationStatus

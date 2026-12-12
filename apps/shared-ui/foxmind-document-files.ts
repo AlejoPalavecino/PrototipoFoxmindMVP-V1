@@ -1,4 +1,5 @@
 import type { FoxMindDocument, FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
+import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { createFoxMindDocx } from '../../src/core/domain/documents/foxmind-docx.ts';
 import { downloadBlob } from './text-document';
 
@@ -30,14 +31,19 @@ export function foxMindToday(): string {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 }
 
-export async function downloadFoxMindPdf(document_: FoxMindDocument, meta: FoxMindDocumentMeta): Promise<void> {
+/** Los bytes del PDF FoxMind: los usan la vista previa y la descarga (DO-1, un solo dibujo). */
+export async function createFoxMindPdfBytes(document_: FoxMindSheetDocument, meta: FoxMindDocumentMeta): Promise<Uint8Array> {
   const { createFoxMindPdf } = await import('./foxmind-pdf');
   const [nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logo] = await Promise.all([
     asset('/foxmind/nunito-regular.woff'), asset('/foxmind/nunito-extrabold.woff'),
     asset('/foxmind/literata-regular.woff'), asset('/foxmind/literata-semibold.woff'), asset('/foxmind/literata-italic.woff'),
     asset('/foxmind/foxmind-trazo-marca.png'), pngFrom('/foxmind/logo.webp'),
   ]);
-  const bytes = await createFoxMindPdf(document_, meta, { nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logoPng: logo.bytes });
+  return createFoxMindPdf(document_, meta, { nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logoPng: logo.bytes });
+}
+
+export async function downloadFoxMindPdf(document_: FoxMindDocument, meta: FoxMindDocumentMeta): Promise<void> {
+  const bytes = await createFoxMindPdfBytes(document_, meta);
   downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), document_.title, 'pdf');
 }
 

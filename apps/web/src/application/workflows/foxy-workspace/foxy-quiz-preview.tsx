@@ -24,7 +24,7 @@ export function FoxyQuizPreview({ question }: { question: FoxyQuizQuestion }) {
       <input type={multiple ? 'checkbox' : 'radio'} name="foxy-quiz-preview" checked={selected.includes(position)} onChange={() => choose(position)} />
       <span>{option.text}</span>
     </label>)}
-    <button type="button" className="p5-primary" disabled={!selected.length || confirmed} onClick={() => setConfirmed(true)}>Confirmar respuesta</button>
+    <button type="button" className="fmr-btn fmr-btn-primario" disabled={!selected.length || confirmed} onClick={() => setConfirmed(true)}>Confirmar respuesta</button>
     {confirmed && <div role="status">
       {selected.slice().sort((left, right) => left - right).map(position =>
         <p key={position} className={styles.feedback}>{multiple && <strong>{question.options[position]?.text}: </strong>}{question.options[position]?.feedback}</p>)}

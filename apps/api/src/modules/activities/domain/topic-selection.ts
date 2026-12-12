@@ -24,3 +24,16 @@ export function activityTopics(input: Record<string, unknown>, required: boolean
     || (required && (input.unitId === null || topicIds.length === 0))) return fail('INVALID_INPUT');
   return { unitId: input.unitId as string | null, topicId: topicId as string | null, topicIds: topicIds as string[] };
 }
+
+/**
+ * Los temas de una actividad después de relacionarla con un tema desde el plan, o null si no cambian (AU-5, 5d.3). Relacionar
+ * suma el tema al final; quitar lo saca. El primero es donde nace: no se relaciona ni se quita así.
+ */
+export function relatedTopicList(topics: string[], topicId: string, picked: boolean): string[] | null {
+  const current = topics.map(id => id.toLowerCase()), index = current.indexOf(topicId);
+  if (!picked) return index > 0 ? current.filter(id => id !== topicId) : null;
+  if (index === 0) return fail('INVALID_INPUT');
+  if (index > 0) return null;
+  if (current.length >= 100) return fail('INVALID_INPUT');
+  return [...current, topicId];
+}

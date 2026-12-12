@@ -11,6 +11,7 @@ export interface FoxyTextInput {
 }
 export interface FoxyTextResponse {
   schemaVersion: 'foxy-text-response-v1'; status: 'READY' | 'INSUFFICIENT_CONTENT'; title: string; markdown: string;
-  references: { sourceKey: string; documentKey: string | null; page: number | null }[];
+  /** `quote` (corte 9e, foxy-chat-v9): exact passage of the source the answer relied on; absent before v9. */
+  references: { sourceKey: string; documentKey: string | null; page: number | null; quote?: string | null }[];
   warnings: string[]; missingInformation: string[];
 }

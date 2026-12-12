@@ -1,0 +1,201 @@
+/*
+ * Agenda con el rediseño (odd/tasks/rediseno-agenda.md, parte 12a.1). Cabecera, barra, Mes, Semana y Día, el día
+ * completo y los laterales «Hoy» y «Lo que viene». Reglas de la capa: todo empieza por .fmr, las clases llevan prefijo
+ * fmr- y sólo usa variables --fmr-*. Colores de evento de design/foxmind-rediseno/css/pantallas.css: fondo suave, texto
+ * con contraste AA sobre ese fondo y un punto pleno.
+ */
+.fmr .fmr-ag { display: flex; flex-direction: column; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-ag-sesion { align-items: flex-start; }
+.fmr .fmr-ag-cab { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.fmr .fmr-ag-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-ag-cab p { margin: 6px 0 0; color: var(--fmr-txt-2); }
+.fmr .fmr-ag-aviso { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 800; }
+.fmr .fmr-ag-aviso[data-tipo="error"] { background: var(--fmr-error-suave); color: var(--fmr-error); }
+.fmr .fmr-ag-nota { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-ag-crece { flex: 1; min-width: 0; }
+
+.fmr .fmr-ag-dos { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.fmr .fmr-ag-tarjeta { min-width: 0; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-ag-tarjeta h2 { margin: 0 0 12px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+
+/* Barra: período a la izquierda; vista, «Hoy» y pasos a la derecha. */
+.fmr .fmr-ag-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fmr .fmr-ag-barra h2 { margin: 0; min-width: 0; }
+.fmr .fmr-ag-controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* `contain: inline-size` deja a las pestañas sin ancho propio dentro de una fila flexible: acá toman el de sus tres botones. */
+.fmr .fmr-ag-controles .fmr-pestanas { flex: 0 0 auto; contain: none; }
+.fmr .fmr-ag-pasos { display: flex; gap: 4px; align-items: center; }
+.fmr .fmr-ag-calendario [role="tabpanel"] { border-radius: var(--fmr-r-md); }
+
+/* Colores de evento */
+.fmr .fmr-ag-azul { --fmr-ag-bg: #E3F0FB; --fmr-ag-fg: #1B3A52; --fmr-ag-pt: #5A9FE0; }
+.fmr .fmr-ag-verde { --fmr-ag-bg: #E2F0EA; --fmr-ag-fg: #185A49; --fmr-ag-pt: #2E9C7F; }
+.fmr .fmr-ag-naranja { --fmr-ag-bg: #FFE9DA; --fmr-ag-fg: #A23808; --fmr-ag-pt: #FF782D; }
+.fmr .fmr-ag-ambar { --fmr-ag-bg: #FFF1CC; --fmr-ag-fg: #7A4F00; --fmr-ag-pt: #E0A100; }
+.fmr .fmr-ag-rojo { --fmr-ag-bg: #FBE7E3; --fmr-ag-fg: #A8261B; --fmr-ag-pt: #D9483B; }
+.fmr .fmr-ag-rosa { --fmr-ag-bg: #FBE4EE; --fmr-ag-fg: #8F1F57; --fmr-ag-pt: #D6478A; }
+.fmr .fmr-ag-violeta { --fmr-ag-bg: #EEE6F9; --fmr-ag-fg: #54358F; --fmr-ag-pt: #8A63D2; }
+.fmr .fmr-ag-gris { --fmr-ag-bg: #EFE2D2; --fmr-ag-fg: #3A4352; --fmr-ag-pt: #8B8073; }
+.fmr .fmr-ag-pt { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--fmr-ag-pt); }
+
+/* Mes */
+.fmr .fmr-ag-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--fmr-r-md); background: var(--fmr-linea); }
+.fmr .fmr-ag-dn { padding: 8px; background: var(--fmr-sup); color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; text-align: center; }
+.fmr .fmr-ag-celda { display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 0; min-height: 92px; padding: 8px; border: 0; background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-ag-celda:hover { background: #FFFAF4; }
+.fmr .fmr-ag-celda[data-otro-mes] { background: #FBF4EA; color: var(--fmr-txt-3); }
+.fmr .fmr-ag-celda[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--fmr-naranja); }
+.fmr .fmr-ag-celda:focus-visible { position: relative; z-index: 1; box-shadow: inset 0 0 0 3px var(--fmr-foco-color); }
+.fmr .fmr-ag-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: var(--fmr-t-sm); font-variant-numeric: tabular-nums; }
+.fmr .fmr-ag-celda[data-hoy] .fmr-ag-num { background: var(--fmr-noche); color: #fff; }
+.fmr .fmr-ag-ev { overflow: hidden; padding: 2px 6px; border-radius: 5px; background: var(--fmr-ag-bg); color: var(--fmr-ag-fg); font-size: 0.7rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.fmr .fmr-ag-mas { color: var(--fmr-txt-3); font-size: 0.7rem; font-weight: 700; }
+
+/* Semana */
+.fmr .fmr-ag-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--fmr-r-md); background: var(--fmr-linea); }
+.fmr .fmr-ag-col { display: flex; flex-direction: column; min-width: 0; min-height: 320px; background: var(--fmr-sup); }
+.fmr .fmr-ag-col-cab { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 10px 0 8px; border: 0; background: none; color: var(--fmr-txt-3); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; cursor: pointer; }
+.fmr .fmr-ag-col-cab .fmr-ag-num { width: 30px; height: 30px; color: var(--fmr-txt); font-size: var(--fmr-t-md); }
+.fmr .fmr-ag-col-cab:hover .fmr-ag-num { background: var(--fmr-hundido); }
+.fmr .fmr-ag-col[data-hoy] .fmr-ag-col-cab .fmr-ag-num { background: var(--fmr-noche); color: #fff; }
+.fmr .fmr-ag-col-cab[aria-pressed="true"] .fmr-ag-num { box-shadow: 0 0 0 2px var(--fmr-naranja); }
+.fmr .fmr-ag-col-evs { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0 5px 10px; }
+.fmr .fmr-ag-libre { padding-top: 4px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; text-align: center; }
+
+/* Fichas de Semana y Día */
+.fmr .fmr-ag-ficha { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: var(--fmr-ag-bg); color: var(--fmr-ag-fg); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; line-height: 1.3; text-align: left; cursor: pointer; }
+.fmr .fmr-ag-ficha:hover { filter: brightness(.97); }
+.fmr .fmr-ag-ficha small { font-weight: 700; opacity: .9; }
+.fmr .fmr-ag-ficha span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.fmr .fmr-ag-ficha[data-ancha] { width: 100%; padding: 10px 14px; border-radius: 10px; font-size: var(--fmr-t-sm); }
+.fmr .fmr-ag-ficha[data-ancha] span { font-size: var(--fmr-t-md); }
+.fmr .fmr-ag-ficha:disabled { cursor: progress; }
+
+/* Día */
+.fmr .fmr-ag-dia { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-ag-dia li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-ag-dia li:first-child { border-top: 0; }
+.fmr .fmr-ag-dia li > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fmr .fmr-ag-hora { padding-top: 5px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Leyenda */
+.fmr .fmr-ag-leyenda { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 0; padding: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); list-style: none; }
+.fmr .fmr-ag-leyenda li { display: flex; align-items: center; }
+
+/* Laterales */
+.fmr .fmr-ag-lado { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.fmr .fmr-ag-sobre { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-ag-renglones { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-ag-renglon { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--fmr-r-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-ag-renglon:hover { background: var(--fmr-hundido); }
+.fmr .fmr-ag-renglon strong { display: flex; align-items: center; font-weight: 800; }
+.fmr .fmr-ag-renglon small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-renglon-hora { flex: none; min-width: 52px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fmr .fmr-ag-fecha { display: grid; flex: none; place-items: center; align-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--fmr-hundido); font-size: var(--fmr-t-md); line-height: 1; }
+.fmr .fmr-ag-fecha small { color: var(--fmr-txt-3); font-size: 0.62rem; }
+.fmr .fmr-ag-ver-dia { margin-top: 14px; }
+
+/* Día completo (diálogo) */
+.fmr .fmr-dialogo:has(.fmr-ag-dia-lista) { width: min(600px, calc(100vw - 24px)); }
+/* Con sus dos botones el pie no entra a 390 px: baja a dos renglones en lugar de desplazar el diálogo de costado. */
+.fmr .fmr-dialogo:has(.fmr-ag-dia-lista) footer { flex-wrap: wrap; }
+.fmr .fmr-ag-dia-lista { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-ag-item { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px; border-radius: var(--fmr-r-md); }
+/* Filas separadas por fondo alterno, como `.tabla` de la maqueta: sin rayas (terminación). */
+.fmr .fmr-ag-dia-lista > li:nth-child(odd) .fmr-ag-item { background: var(--fmr-hundido); }
+.fmr .fmr-ag-item-hora { font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.fmr .fmr-ag-item-hora small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-ag-item-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.fmr .fmr-ag-item-txt strong { display: flex; align-items: center; font-weight: 800; line-height: 1.3; }
+.fmr .fmr-ag-item-txt strong::before { content: ''; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--fmr-ag-pt); }
+.fmr .fmr-ag-item-txt p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-item-txt .fmr-ag-item-notas { color: var(--fmr-txt); font-weight: 400; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.fmr .fmr-ag-item-meta { display: flex; gap: 7px; align-items: center; }
+.fmr .fmr-ag-item-meta svg { flex: none; width: 16px; height: 16px; }
+
+/* Detalle de un evento (12a.2) */
+.fmr .fmr-ag-aviso[data-tipo="info"] { background: var(--fmr-info-suave); color: var(--fmr-info); }
+.fmr .fmr-ag-evento { display: grid; gap: 6px; padding: 16px 18px; border-left: 5px solid var(--fmr-ag-pt); border-radius: var(--fmr-r-md); background: var(--fmr-ag-bg); color: var(--fmr-ag-fg); }
+.fmr .fmr-ag-evento h3 { margin: 0 0 4px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; overflow-wrap: anywhere; }
+.fmr .fmr-ag-evento p { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 800; }
+.fmr .fmr-ag-evento svg { flex: none; width: 16px; height: 16px; }
+.fmr .fmr-ag-nota-ev { margin: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ag-nota-ev h4 { margin: 0 0 4px; font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-ag-nota-ev p { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.fmr .fmr-ag-datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.fmr .fmr-ag-datos dt { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-ag-datos dd { margin: 0; font-weight: 700; }
+.fmr .fmr-ag-privado { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-privado svg { flex: none; width: 16px; height: 16px; }
+.fmr .fmr-ag-resumen { display: flex; align-items: flex-start; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-ag-resumen .fmr-ag-pt { margin-top: 6px; }
+.fmr .fmr-ag-resumen p { display: grid; gap: 2px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-ag-resumen small { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-ag-alcance { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-alcance legend { margin-bottom: 8px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-btn.fmr-ag-peligro { border-color: var(--fmr-error); background: var(--fmr-error); color: #fff; }
+.fmr .fmr-dialogo:has(.fmr-ag-evento, .fmr-ag-resumen) footer { flex-wrap: wrap; }
+
+/* Editor de un evento (12a.2) */
+.fmr .fmr-dialogo:has(.fmr-ag-form) { width: min(620px, calc(100vw - 24px)); }
+.fmr .fmr-dialogo:has(.fmr-ag-form) footer { flex-wrap: wrap; }
+.fmr .fmr-ag-form { display: grid; gap: 16px; min-width: 0; }
+.fmr .fmr-ag-form[hidden] { display: none; }
+.fmr .fmr-ag-campos { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: start; }
+.fmr .fmr-ag-banderas { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.fmr .fmr-ag-banderas p { margin: 0; }
+.fmr .fmr-ag-colores { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-ag-colores legend { margin-bottom: 6px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-ag-colores > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-ag-color { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; background: var(--fmr-ag-pt); color: #fff; cursor: pointer; }
+.fmr .fmr-ag-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fmr .fmr-ag-color i { font-size: var(--fmr-t-xs); font-style: normal; font-weight: 900; }
+.fmr .fmr-ag-color:has(input:checked) { border-color: var(--fmr-txt); box-shadow: inset 0 0 0 3px var(--fmr-sup); }
+.fmr .fmr-ag-color:has(input:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
+.fmr .fmr-ag-nota-color { margin: -6px 0 0; }
+.fmr .fmr-ag-enlace { padding: 0; border: 0; background: none; color: var(--fmr-lago); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.fmr .fmr-ag-repaso { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-ag-repaso[data-tipo="error"] { color: var(--fmr-error); }
+.fmr .fmr-ag-opcional { color: var(--fmr-txt-3); font-weight: 600; }
+.fmr .fmr-ag-form textarea.fmr-entrada { min-height: 88px; resize: vertical; }
+
+@media (max-width: 1100px) {
+  .fmr .fmr-ag-dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .fmr .fmr-ag-cab h1 { font-size: var(--fmr-t-2xl); }
+  .fmr .fmr-ag-tarjeta { padding: 18px 16px; }
+  .fmr .fmr-ag-celda { min-height: 56px; padding: 6px 4px; }
+  .fmr .fmr-ag-ev { height: 6px; padding: 0; background: var(--fmr-ag-pt); font-size: 0; }
+  .fmr .fmr-ag-mas { display: none; }
+  .fmr .fmr-ag-semana { grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-ag-col { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; min-height: 0; }
+  .fmr .fmr-ag-col-evs { padding: 10px 8px 10px 0; }
+  .fmr .fmr-ag-libre { padding-top: 6px; text-align: left; }
+  .fmr .fmr-ag-dia li { grid-template-columns: 64px minmax(0, 1fr); }
+  .fmr .fmr-ag-item { grid-template-columns: 58px minmax(0, 1fr); }
+  .fmr .fmr-ag-item > .fmr-btn { grid-column: 2; justify-self: start; }
+}
+
+/* 12c: «Cambiar colores» al pie de la leyenda y el diálogo «Tipos y colores». */
+.fmr .fmr-ag-pie-leyenda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
+.fmr .fmr-ag-pie-leyenda .fmr-ag-leyenda { margin: 0; }
+.fmr .fmr-dialogo:has(.fmr-ag-tipos) footer { flex-wrap: wrap; }
+.fmr .fmr-ag-tipos { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-ag-tipo legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.fmr .fmr-ag-tipo legend small { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-ag-tipo > div { gap: 6px; }
+.fmr .fmr-ag-tipo .fmr-ag-color { width: 30px; height: 30px; }
+/* 12d: «Qué días» de la repetición personalizada, como `.dias-sem` de la maqueta. */
+.fmr .fmr-ag-dias > div { gap: 6px; }
+.fmr .fmr-ag-dias-sem button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: var(--fmr-txt-2);
+  font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); cursor: pointer; }
+.fmr .fmr-ag-dias-sem button:hover { background: var(--fmr-hundido); }
+.fmr .fmr-ag-dias-sem button[aria-pressed="true"] { background: var(--fmr-brasa); color: #fff; box-shadow: none; }
+.fmr .fmr-ag-dias-sem button:disabled { cursor: default; }
+.fmr .fmr-ag-dias-sem button:focus-visible { outline: 2px solid transparent; box-shadow: var(--fmr-foco); }
+.fmr .fmr-ag-dias .fmr-ayuda { margin-top: 6px; }
+/* Terminación: la serie en una frase, en un pozo como `.ev-resumen` de la maqueta. */
+.fmr .fmr-ag-resumen { display: flex; gap: 8px; align-items: center; margin: 0; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-weight: 700; }
+.fmr .fmr-ag-resumen svg { flex: none; width: 18px; height: 18px; }

@@ -14,10 +14,10 @@ test('lost response and failed refresh retain local practical text and require r
  const view=hookView(()=>{const[,setTick]=useState(0);tick=setTick;return PracticalAttempt(participationFixtureProps('PracticalAttempt', {api,classroomId:id,data,editor:{token:'a'.repeat(43),epoch:'1'},refresh}));},{});
  const button=name=>descendants(view.tree,n=>n.type==='button'&&n.props.children===name)[0];
  try{await view.flush();descendants(view.tree,n=>n.type==='textarea')[0].props.onChange({target:{value:'Texto local\n😀'}});await view.flush();
-  button('Guardar borrador').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type==='textarea')[0].props.value,'Texto local\n😀');assert.equal(descendants(view.tree,n=>n.type?.name==='Dialog').length,0);
+  button('Guardar borrador').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type==='textarea')[0].props.value,'Texto local\n😀');assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,0);
   button('Guardar borrador').props.onClick();await view.flush();assert.equal(mutations,1);assert.equal(data.attempt.revision,'1');
   button('Guardar borrador').props.onClick();await view.flush();assert.equal(serverText,'Texto local\n😀');assert.equal(data.attempt.revision,'2');
-  button('Revisar entrega').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='Dialog').length,1);assert.equal(mutations,2);
+  button('Revisar entrega').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,1);assert.equal(mutations,2);
  }finally{view.close();}
 });
 test('attachment client uses actual reservation and binary transport with fresh CSRF and dedicated editor headers', async()=>{

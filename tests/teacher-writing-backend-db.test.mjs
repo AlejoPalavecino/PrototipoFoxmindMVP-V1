@@ -8,7 +8,7 @@ import { PrismaService } from '../.build/api/apps/api/src/platform/database/pris
 import { reserveAiMonthlyBudget } from '../.build/api/apps/api/src/platform/ai/monthly-budget.js';
 
 const configuration = { model: 'synthetic-test-model', maxInputTokens: 5000, maxOutputTokens: 512, deadlineMs: 5000,
-  maxConcurrency: 2, dailyActorRequests: 20, dailyGlobalRequests: 40, dailyBudgetUsd: 10,
+  maxConcurrency: 2, dailyGlobalRequests: 40, dailyBudgetUsd: 10,
   inputUsdPerMillion: 1, outputUsdPerMillion: 2 };
 const feedback = { strengths: [{ text: 'Justifica una decisión en esta entrega.', evidenceRefs: ['A1'] }],
   improvements: [], nextStep: null };

@@ -1,6 +1,8 @@
 
 
 export type ActivityType = 'ASSIGNMENT' | 'QUESTIONNAIRE' | 'EVALUATION';
+/** «Cómo se corrige» (corte 7, AT-12). */
+export type GradingMode = 'RUBRIC' | 'GRADE' | 'UNGRADED';
 
 export interface ActivityQuestion {
   id?: string;
@@ -18,12 +20,15 @@ export interface ActivitySummary {
   unitIds?: string[];
   status: 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN'; publishedAt: string | null; deadlineAt: string | null;
   allowLate: boolean; locked: boolean; zone: string;
+  gradingMode: GradingMode;
 }
 
 export interface ActivityDetail extends ActivitySummary {
   objective?: string | null; teacherBrief?: string | null; teacherComment?: string | null;
   evaluationRubric?: import('../domain/grading/evaluation-rubric.ts').EvaluationRubric;
   aiGradingRubric?: string;
+  /** Sólo para el docente: una entrega ya llegó y «Cómo se corrige» quedó fijo. */
+  gradingModeLocked?: boolean;
   instructions: string | null; attachmentRequired: boolean; questions: ActivityQuestion[];
   instructionFiles: { id: string; name: string; extension: string; ready: boolean }[];
   materials: { id: string; title: string; fileId: string; extension: string }[];

@@ -6,7 +6,7 @@ import { withAgendaDatabase } from './agenda-database-helpers.test.mjs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { privateEvent } from './agenda-event-form-helpers.test.mjs';
 
-const tokens = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PINK', 'PURPLE', 'GRAPHITE'];
+const tokens = ['BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'RED', 'PINK', 'PURPLE', 'GRAPHITE'];
 function payload(color) {
   const { id, revision, ...event } = privateEvent();
   return { ...event, ...(color === undefined ? {} : { color }) };

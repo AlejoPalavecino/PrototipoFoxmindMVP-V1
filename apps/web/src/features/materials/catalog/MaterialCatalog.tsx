@@ -135,12 +135,12 @@ export function MaterialCatalog({
         const visibleError = error || (controls.showError ? controls.error : '');
         return (
           <section ref={root} aria-label="Biblioteca del aula" className={styles.library}>
-            <header className="p5-section-head cl-section">
+            <header className="fmr-h-section-head cl-section">
               <div>
                 <h2>Biblioteca</h2>
                 <p>Archivos y apuntes compartidos con el aula.</p>
               </div>
-              <div className="p5-actions">
+              <div className="fmr-h-actions">
                 {writable ? (
                   <button
                     className="primary"
@@ -293,7 +293,7 @@ export function MaterialCatalog({
                             : 'Material y archivo eliminados. El espacio fue liberado.'}
                         </Notice>
                       ) : material.ready ? (
-                        <div className="p5-actions">
+                        <div className="fmr-h-actions">
                           <button
                             type="button"
                             aria-label={`Abrir material: ${material.title}`}

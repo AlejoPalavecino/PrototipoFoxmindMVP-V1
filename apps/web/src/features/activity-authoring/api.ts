@@ -28,6 +28,7 @@ export function createActivityAuthoringApi(transport: AuthoringTransport, roomId
     updateMetadata: (revision, id, metadata, signal) => write(revision, { action: 'metadata', id, ...metadata }, signal),
     publish: (revision, id, signal) => write(revision, { action: 'publish', id }, signal),
     updateDeadline: (revision, id, deadline, allowLate, signal) => write(revision, { action: 'deadline', id, deadline, allowLate }, signal),
+    updateGradingMode: (revision, id, gradingMode, signal) => write(revision, { action: 'gradingMode', id, gradingMode }, signal),
     resolveDeadline: (local, signal) => transport.call(`${base}/deadline`, 'POST', { local }, signal),
     generation: createActivityGenerationApi(transport, roomId),
   };

@@ -5,7 +5,7 @@ import { withAgendaDatabase } from "../../../../../../../../tests/agenda-databas
 import { transactionDatabase } from "../../../../../../../../tests/classroom-ai-database.test.mjs";
 import { homeFixture } from "../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs";
 
-const configuration={maxConcurrency:1,deadlineMs:30000,maxJobAgeMs:300000,dailyActorRequests:5,dailyGlobalRequests:20,maxOutputTokens:100,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1};
+const configuration={maxConcurrency:1,deadlineMs:30000,maxJobAgeMs:300000,dailyGlobalRequests:20,maxOutputTokens:100,inputUsdPerMillion:2,outputUsdPerMillion:3,dailyBudgetUsd:1};
 async function fixture(pool, dispatch) {
   const [{createFoxyConversationRepository},{createFoxyTurnRepository},{createFoxyTurnQueue},{createFoxyTextBudget}] = await Promise.all([
     import("../../../conversations/infrastructure/conversation-repository.ts"),import("../turn-repository.ts"),import("../turn-queue.ts"),import("../text-budget.ts")]);

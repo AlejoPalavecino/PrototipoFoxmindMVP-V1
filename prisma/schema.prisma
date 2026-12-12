@@ -1,6 +1,6 @@
 // Database invariants not expressible here live in the custom migration.
 // Partial unique indexes (B8): Prisma does not model them; they exist only in the SQL migrations. Reviewed list in
-// tests/partial-unique-indexes-database.test.mjs: attempts_one_draft, classroom_codes_one_live, foxy_publications_visual_editorial_unique, foxy_turns_one_active, grading_ai_jobs_auto_attempt_unique, invitations_one_pending, membership_periods_one_open, topics_one_next.
+// tests/partial-unique-indexes-database.test.mjs: attempts_one_draft, classroom_codes_one_live, foxy_publications_visual_editorial_unique, foxy_turns_one_active, grading_ai_jobs_auto_attempt_unique, invitations_one_pending, membership_periods_one_open, topics_one_next, wall_posts_one_pinned.
 
 generator client {
   provider = "prisma-client"
@@ -59,6 +59,12 @@ enum ActivityType {
   ASSIGNMENT
   QUESTIONNAIRE
   EVALUATION
+}
+
+enum GradingMode {
+  RUBRIC
+  GRADE
+  UNGRADED
 }
 
 enum ActivityStatus {
@@ -183,6 +189,7 @@ model AgendaEvent {
   end_at               DateTime? @db.Timestamptz(6)
   repeat_kind          String
   repeat_until         DateTime? @db.Date
+  repeat_weekdays      Int[]    @db.SmallInt
   revision             BigInt   @default(0)
   created_at           DateTime @default(now()) @db.Timestamptz(6)
   updated_at           DateTime @default(now()) @updatedAt @db.Timestamptz(6)
@@ -423,6 +430,7 @@ model Topic {
   materials    Material[]  @relation("Material_topic")
   activities   Activity[]  @relation("Activity_topic")
   activity_links ActivityTopic[] @relation("ActivityTopic_topic")
+  material_links MaterialTopic[] @relation("MaterialTopic_topic")
 
   @@unique([id, unit_id, classroom_id])
   @@index([unit_id, position])
@@ -474,6 +482,7 @@ model Material {
   unit           Unit?              @relation("Material_unit", fields: [unit_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   topic          Topic?             @relation("Material_topic", fields: [topic_id, unit_id, classroom_id], references: [id, unit_id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   activity_links ActivityMaterial[] @relation("Link_material")
+  related_topics MaterialTopic[] @relation("MaterialTopic_material")
   foxy_publication FoxyPublication? @relation("FoxyPublicationMaterial")
   foxy_confirmation_requests FoxyPublicationConfirmRequest[] @relation("FoxyConfirmationMaterial")
 
@@ -589,6 +598,7 @@ model Activity {
   deadline_at            DateTime?                 @db.Timestamptz(6)
   allow_late_submissions Boolean                   @default(false)
   first_started_at       DateTime?                 @db.Timestamptz(6)
+  grading_mode           GradingMode               @default(GRADE)
   classroom              Classroom                 @relation("Activity_classroom", fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   unit                   Unit?                     @relation("Activity_unit", fields: [unit_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   topic                  Topic?                    @relation("Activity_topic", fields: [topic_id, unit_id, classroom_id], references: [id, unit_id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
@@ -796,6 +806,7 @@ model AttemptGrade {
   calculated_grade Decimal? @db.Decimal
   graded_by_id        String            @db.Uuid
   published_at        DateTime?         @db.Timestamptz(6)
+  ungraded            Boolean           @default(false)
   is_published        Boolean           @default(false)
   graded_by           User              @relation("AttemptGrade_graded_by_id", fields: [graded_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   attempt             Attempt           @relation("Grade_attempt", fields: [attempt_id, student_activity_id, activity_id], references: [id, student_activity_id, activity_id], onDelete: Restrict, onUpdate: NoAction)
@@ -858,6 +869,8 @@ model WallPost {
   edited_at     DateTime?      @db.Timestamptz(6)
   removed_at    DateTime?      @db.Timestamptz(6)
   removed_by_id String?        @db.Uuid
+  // AU-7: una sola fijada por aula (índice parcial wall_posts_one_pinned).
+  pinned_at     DateTime?      @db.Timestamptz(6)
   author        User           @relation("WallPost_author_id", fields: [author_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   removed_by    User?          @relation("WallPost_removed_by_id", fields: [removed_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   classroom     Classroom      @relation("WallPost_classroom", fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -884,9 +897,15 @@ model WallReply {
   removed_by    User?          @relation("WallReply_removed_by_id", fields: [removed_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   post          WallPost       @relation("Reply_post", fields: [post_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   notifications Notification[] @relation("Notification_reply")
+  // Parte 5e.2: la respuesta a la que contesta, siempre del mismo hilo.
+  reply_to_id   String?        @db.Uuid
+  reply_to      WallReply?     @relation("Reply_reply_to", fields: [reply_to_id, post_id], references: [id, post_id], onDelete: Restrict, onUpdate: NoAction)
+  answers       WallReply[]    @relation("Reply_reply_to")
 
   @@unique([id, classroom_id])
+  @@unique([id, post_id])
   @@index([post_id, created_at])
+  @@index([reply_to_id, post_id])
   @@map("wall_replies")
 }
 
@@ -1081,6 +1100,21 @@ model AiMonthlyBudgetMovement {
   @@map("ai_monthly_budget_movements")
 }
 
+model MaterialTopic {
+  material_id String @db.Uuid
+  topic_id String @db.Uuid
+  unit_id String @db.Uuid
+  classroom_id String @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  material Material @relation("MaterialTopic_material", fields: [material_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
+  topic Topic @relation("MaterialTopic_topic", fields: [topic_id, unit_id, classroom_id], references: [id, unit_id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([material_id, topic_id])
+  @@index([topic_id])
+  @@index([classroom_id])
+  @@map("material_topics")
+}
+
 model ActivityTopic {
   activity_id String @db.Uuid
   topic_id String @db.Uuid
@@ -1206,6 +1240,8 @@ model GradingAiJob {
   epoch BigInt
   snapshot_hash String?
   proposal Json?
+  request_id String? @db.Uuid
+  criteria_snapshot Json?
   apply_request_id String? @db.Uuid
   apply_input_hash String?
   state String @default("QUEUED")
@@ -1226,6 +1262,7 @@ model GradingAiJob {
   owner User @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([state, created_at], map: "grading_ai_jobs_state_created_idx")
+  @@unique([owner_id, request_id], map: "grading_ai_jobs_owner_request_unique")
   @@index([attempt_id], map: "grading_ai_jobs_attempt_id_idx")
   @@map("grading_ai_jobs")
 }

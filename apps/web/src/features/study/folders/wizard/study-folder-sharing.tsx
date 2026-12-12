@@ -12,7 +12,7 @@ export function StudyFolderSharing({ room, choice }: { room: string; choice: Mut
   const [value, setValue] = useState(choice.current);
   const update = (next: StudyFolderSharingChoice) => { choice.current = next; setValue(next); };
   return (
-    <div className="study-exact-ready-note study-folder-sharing">
+    <div className="fmr-estudio-ready-note fmr-estudio-s-folder-sharing fmr-asist-compartir">
       <FoxmindIcon name="shield" />
       <div>
         <b>¿Querés compartir tu estudio con el docente de {room}?</b>

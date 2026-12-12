@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
-import { Notice } from '../../../../../shared-ui/feedback.tsx';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import styles from './publishing.module.css';
 import { emptyMaterial, type MaterialKind } from './material-draft.ts';
@@ -88,7 +88,7 @@ export function MaterialForm({
       }}
     >
       <fieldset disabled={busy}>
-        <legend className="sr-only">{label}</legend>
+        <legend className="fmr-solo-lector">{label}</legend>
         <div hidden={step === 'organization'} className={styles.detailsFields}>
           <label>
             Título
@@ -176,12 +176,12 @@ export function MaterialForm({
               Actividades vinculadas <small>(opcional)</small>
             </strong>
             {activityError ? (
-              <Notice error>
-                {activityError}
-                <button type="button" onClick={() => setRetry(current => current + 1)}>
+              <p className="fmr-aula-aviso" data-tipo="error" role="alert">
+                {activityError}{' '}
+                <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setRetry(current => current + 1)}>
                   Reintentar
                 </button>
-              </Notice>
+              </p>
             ) : null}
             {!activityError && activities.length === 0 ? (
               <p>Cuando haya actividades compartidas en esta aula, vas a poder vincularlas.</p>
@@ -218,17 +218,17 @@ export function MaterialForm({
             ))}
           </div>
         </section>
-        <footer className="p5-form-footer">
-          <button type="button" onClick={onCancel}>
+        <footer className="fmr-res-acciones">
+          <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onCancel}>
             Cancelar
           </button>
           {step === 'organization' && onBack ? (
-            <button type="button" onClick={onBack}>
+            <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onBack}>
               Volver
             </button>
           ) : null}
           <button
-            className="primary"
+            className={claseBoton({ variante: 'primario' })}
             aria-label={step === 'details' ? 'Preparar y continuar' : label}
             disabled={blocked || invalidDescription || !title.trim() || (kind === 'TEXT' && !body.trim())}
           >

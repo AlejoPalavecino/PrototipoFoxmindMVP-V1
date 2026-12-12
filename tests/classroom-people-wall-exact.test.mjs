@@ -16,7 +16,7 @@ const props = { room, id: room.id, busy: false, teacher: true, tab: 'members', m
 test('wall uses reference list without filters and archived classrooms have no publishing action', async () => {
   const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
   for (const archived of [false,true]) {
-    const view=hookView(Wall,{room:{...room,archived},api:{call:async()=>({revision:'1',posts:[],nextCursor:null})},reload:async()=>{}});
+    const view=hookView(Wall,{room:{...room,archived},api:{call:async()=>({revision:'1',posts:[],nextCursor:null,pinned:null})},reload:async()=>{}});
     try { await view.flush();
       assert.equal(descendants(view.tree,n=>n.props['aria-label']==='Filtrar publicaciones').length,0);
       const text=n=>typeof n==='string'?n:Array.isArray(n)?n.map(text).join(''):text(n?.props?.children??'');
@@ -27,7 +27,7 @@ test('wall uses reference list without filters and archived classrooms have no p
 
 test('wall composing opens the reference role dialog and posting action', async () => {
   const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
-  const view=hookView(Wall,{room,api:{call:async()=>({revision:'1',posts:[],nextCursor:null})},reload:async()=>{}});
+  const view=hookView(Wall,{room,api:{call:async()=>({revision:'1',posts:[],nextCursor:null,pinned:null})},reload:async()=>{}});
   try { await view.flush();
     descendants(view.tree,n=>n.type==='button'&&n.props.className==='primary')[0].props.onClick(); await view.flush();
     const dialog=descendants(view.tree,n=>n.type?.name==='Dialog')[0];
@@ -39,10 +39,10 @@ test('wall composing opens the reference role dialog and posting action', async 
 test('reply dialog preserves permissions and closes after confirmed save even if refresh fails', async () => {
   const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
   const post={id:'post',authorName:'Docente sintético',initials:'DS',body:'Mensaje',createdAt:'2026-11-16T12:00:00Z',editedAt:null,removedAt:null,
-    canEdit:false,canRemove:false,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null};
+    canEdit:false,canRemove:false,authorRole:'teacher',replyToId:null,replyToName:null,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:false};
   const calls=[];
   const previous=globalThis.requestAnimationFrame; globalThis.requestAnimationFrame=fn=>fn();
-  const view=hookView(Wall,{room:{...room,role:'student'},api:{call:async(path,method,body)=>{calls.push({method,body});return {revision:'1',posts:[post],nextCursor:null};}},reload:async()=>{throw Error('refresh unavailable');}});
+  const view=hookView(Wall,{room:{...room,role:'student'},api:{call:async(path,method,body)=>{calls.push({method,body});return {revision:'1',posts:[post],nextCursor:null,pinned:null};}},reload:async()=>{throw Error('refresh unavailable');}});
   try {await view.flush();
     assert.equal(descendants(view.tree,n=>n.type==='button'&&/Editar|Eliminar/.test(n.props['aria-label']??'')).length,0);
     descendants(view.tree,n=>n.props['data-reply-trigger']==='post')[0].props.onClick(); await view.flush();
@@ -54,22 +54,24 @@ test('reply dialog preserves permissions and closes after confirmed save even if
   } finally {view.close(); globalThis.requestAnimationFrame=previous;}
 });
 
+// 5j: Compañeros del estudiante e Historial del docente con el rediseño; el docente ve a su grupo en Estudiantes (rediseno-aulas-estudiantes).
 test('people match role rows, hide incidental search/email, and mark self only from explicit identity', () => {
-  const { ClassroomRoster } = loadTsModule('apps/web/src/features/classrooms/members/ClassroomRoster.tsx');
+  const { GrupoRediseno } = loadTsModule('apps/web/src/features/classrooms/members/GrupoRediseno.tsx');
   const members = [{ firstName:'Alex', lastName:'Prueba', studentId:'one', email:'synthetic@example.test', isSelf:false },
     { firstName:'Alex', lastName:'Prueba', studentId:'two', isSelf:true }];
-  const teacher = renderToStaticMarkup(React.createElement(ClassroomRoster, {...props,members}));
-  assert.match(teacher, /Aprendemos en grupo/); assert.match(teacher, /Ver ficha/);
-  assert.doesNotMatch(teacher, /type="search"|synthetic@example/);
-  const student = renderToStaticMarkup(React.createElement(ClassroomRoster, {...props,members,teacher:false}));
-  assert.match(student, /Tu grupo/); assert.equal((student.match(/<small>Vos<\/small>/g)||[]).length,1);
-  assert.doesNotMatch(student, /Ver ficha|Invitar estudiantes|synthetic@example/);
+  const base = { aula:'Biología', personas:members, estado:'ready', onReintentar(){} };
+  const student = renderToStaticMarkup(React.createElement(GrupoRediseno, {...base, modo:'companeros'}));
+  assert.match(student, /2 estudiantes en Biología/); assert.equal((student.match(/>Vos<\/small>/g)||[]).length,1);
+  assert.doesNotMatch(student, /type="search"|Ver ficha|Ver registros|Invitar estudiantes|synthetic@example/);
+  const history = renderToStaticMarkup(React.createElement(GrupoRediseno, {...base, modo:'historial', onRegistros(){}}));
+  assert.match(history, /Sus registros académicos se conservan/); assert.equal((history.match(/>Ver registros</g)||[]).length,2);
+  assert.doesNotMatch(history, />Vos<|type="search"|synthetic@example/);
 });
 
-test('settings offer the full cover catalog and preserve the read-only year and AI state when saving', async () => {
+test('settings offer the full cover catalog, keep the read-only year and no longer send the AI switch', async () => {
   const { ClassroomSettings } = loadTsModule('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx');
   const calls=[];
-  const view=hookView(ClassroomSettings,{...props,settings:{name:room.name,subject:room.subject,division:room.division,academicYear:2026,coverKey:'math',aiGradingEnabled:true},
+  const view=hookView(ClassroomSettings,{...props,settings:{name:room.name,subject:room.subject,division:room.division,academicYear:2026,coverKey:'math'},
     settingsRevision:'3',api:{call:async(...args)=>{calls.push(args);return {revision:'4'};}},setSettings:noop,
     setSettingsRevision:noop,setSettingsConflict:noop,setNotice:noop,load:async()=>{},reloadSettings:async()=>{}});
   try {
@@ -79,7 +81,7 @@ test('settings offer the full cover catalog and preserve the read-only year and 
     // Decision of 2026-11-24: the full cover catalog, the same one the wizard offers.
     assert.deepEqual(inputs.filter(n=>n.props.type==='radio').map(n=>n.props.value),['literature','math','biology','society','science','creative','general']);
     descendants(view.tree,node=>node.type==='form')[0].props.onSubmit({preventDefault:noop}); await view.flush();
-    assert.equal(calls[0][2].academicYear,2026); assert.equal(calls[0][2].aiGradingEnabled,true); assert.equal(calls[0][2].coverKey,'math');
+    assert.equal(calls[0][2].academicYear,2026); assert.equal(Object.hasOwn(calls[0][2],'aiGradingEnabled'),false); assert.equal(calls[0][2].coverKey,'math');
   } finally {view.close();}
 });
 

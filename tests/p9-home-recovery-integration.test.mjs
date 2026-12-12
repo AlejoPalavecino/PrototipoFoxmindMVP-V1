@@ -15,8 +15,10 @@ const newsPath = '/api/v1/classrooms/notifications/page';
 const homePath = '/api/v1/home';
 const waitLists = page => Promise.all(listPaths.map(path => page.waitForResponse(response => new URL(response.url()).pathname === path && response.request().method() === 'GET')));
 const newsRegion = page => page.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true });
-const homeCards = page => page.locator('.parity-home-rooms .class-card');
-const homeError = page => page.locator('.fm-home-global-error');
+// Inicio del rediseño (corte 4): cada aula es un enlace con su nombre en negrita y el error global es el del rediseño.
+const homeCards = page => page.locator('a.fmr-inicio-aula');
+const homeCard = (page, name) => homeCards(page).filter({ has: page.locator('strong').getByText(name, { exact: true }) });
+const homeError = page => page.locator('.fmr-inicio .fmr-estado-error');
 const waitHome = page => page.waitForResponse(response => new URL(response.url()).pathname === homePath && response.request().method() === 'GET');
 
 // Advance only the browser clock to exercise the existing 60-second focus refresh.
@@ -36,8 +38,8 @@ async function homeAlertOwners(page) {
       region: element.closest('section[aria-label]')?.getAttribute('aria-label') ?? null,
       owner: routeAnnouncement ? 'framework-route-announcement'
         : element.closest('[aria-label="Tu bandeja de notificaciones"]') ? 'news'
-          : element.closest('.fm-home-global-error,.parity-home-rooms') ? 'classroom-lists'
-            : element.closest('.p5-gate') ? 'account-gate' : 'other',
+          : element.closest('.fmr-inicio') ? 'classroom-lists'
+            : element.closest('.fmr-h-gate') ? 'account-gate' : 'other',
       parentClass: element.parentElement?.className ?? '',
       visible: Boolean(element.getClientRects().length),
     };
@@ -112,7 +114,7 @@ async function refreshNews(page) {
   await news.getByRole('button', { name: 'Actualizar notificaciones', exact: true }).click();
   const body = await successfulJson(await pending, 'notifications');
   assert.ok(Array.isArray(body.items), 'Notification page contains actual items');
-  await news.locator('.nt-list[aria-busy="false"]').waitFor();
+  await news.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
   assert.equal(await news.getByRole('alert').count(), 0, 'The notification error clears after successful recovery');
   return body;
 }
@@ -190,25 +192,26 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
           await retryHome.click();
           const home = await successfulJson(await pending, 'Home recovery');
           assert.ok(home.modules.classrooms.items.some(item => item.classroom.id === room.id && item.classroom.role === 'student'));
-          await homeCards(page).getByRole('heading', { name: roomName, exact: true }).waitFor();
+          await homeCard(page, roomName).waitFor();
           assert.equal(notificationRequests.length, 0, 'Home retry does not fetch the independently owned notifications');
         } finally { page.off('request', captureNotification); }
         const reopened = page.waitForResponse(response => new URL(response.url()).pathname === newsPath && response.request().method() === 'GET');
         void reopened.catch(() => {});
-        await page.locator('header.fm3d-shell .fm-brujula-nav-notices a[href="/notificaciones"]').press('Enter');
+        // Inicio usa el menú del rediseño: Notificaciones es un ítem con su contador.
+        await (await visibleNavigation(page)).getByRole('link', { name: /^Notificaciones/ }).press('Enter');
         await page.waitForURL('**/notificaciones');
         const reopenedPage = await successfulJson(await reopened, 'notifications reopen');
         assert.ok(reopenedPage.items.some(item => item.classroomId === room.id), 'Reopened page contains the actual classroom notification');
         const news = newsRegion(page);
-        await news.locator('.nt-list[aria-busy="false"]').waitFor();
+        await news.locator('.fmr-nt-lista[aria-busy="false"]').waitFor();
         await news.getByRole('heading', { name: 'Nuevo aviso del docente', exact: true }).waitFor();
         await drainReads(observation, newsPath);
         await actorContext.setOffline(true);
-        await news.getByRole('group', { name: 'Estado de lectura', exact: true }).getByRole('button', { name: /^No leídas/ }).click();
+        await news.getByRole('group', { name: 'Estado de lectura', exact: true }).getByRole('button', { name: /^Sin leer/ }).click();
         const alert = news.getByRole('alert');
         await alert.waitFor();
         assert.ok((await alert.innerText()).trim(), 'Notification error text must be observed');
-        assert.equal(await news.locator('.nt-row').count(), 0, 'Notification failure conceals old rows');
+        assert.equal(await news.locator('.fmr-nt-fila').count(), 0, 'Notification failure conceals old rows');
         await drainReads(observation, newsPath);
         await actorContext.setOffline(false);
         const notifications = await refreshNews(page); await drainReads(observation, newsPath);
@@ -241,14 +244,17 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await page.waitForURL('**/mis-aulas'); await completedLists(await lists);
         const loaded = page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/drafts/${draft.body.id}` && response.request().method() === 'GET');
         void loaded.catch(() => {});
-        await page.getByRole('button', { name: /^Borradores/ }).click();
-        await page.getByRole('article').filter({ has: page.getByRole('heading', { name: draftName, exact: true }) }).getByRole('button', { name: 'Continuar creación', exact: true }).click();
+        await page.getByRole('tab', { name: /^Borradores/ }).click();
+        await page.locator('.fmr-coleccion-borrador').filter({ hasText: draftName }).getByRole('button', { name: 'Retomar', exact: true }).click();
         assert.equal((await successfulJson(await loaded, 'draft read')).id, draft.body.id);
         const wizard = page.getByRole('dialog', { name: 'Crear un aula', exact: true });
         await wizard.getByRole('heading', { name: 'Dale identidad a tu aula', exact: true }).waitFor();
         for (const width of [1280, 375]) {
           await page.setViewportSize({ width, height: 812 });
-          for (const name of ['Inicio', 'Mis aulas', 'Agenda', 'Mi perfil', 'Configuración', 'FoxMind']) {
+          // Al cruzar los 1000 px el armazón cambia la barra lateral por la cabecera del celular: se espera ese cambio
+          // antes de juntar los enlaces, para no quedar esperando uno que ya se desmontó.
+          await page.locator(width >= 1000 ? 'aside.fmr-nav' : 'header.fmr-tapa').waitFor({ state: 'attached' });
+          for (const name of ['Inicio', 'Mis aulas', 'Agenda', 'Mi perfil', 'FoxMind']) {
             for (const control of await page.getByRole('link', { name, exact: true }).all()) {
               await control.evaluate(element => element.focus());
               assert.equal(await wizard.evaluate(element => element.contains(document.activeElement)), true, `Modal blocks focus on ${name} at ${width}`);
@@ -293,10 +299,10 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await (await profileAction(page)).waitFor();
         const account = page.getByRole('dialog', { name: 'Mi cuenta', exact: true });
         if (await account.isVisible()) await account.getByRole('button', { name: 'Cerrar Mi cuenta', exact: true }).click();
-        const restored = page.getByRole('dialog', { name: 'Menú de navegación', exact: true });
-        await visibleNavigation(page);
+        // Al salir del asistente, Mis aulas vuelve con el menú del rediseño (corte 5, parte 5b.1).
+        const restored = await visibleNavigation(page);
         for (const name of ['Inicio', 'Mis aulas', 'Agenda']) await restored.getByRole('link', { name, exact: true }).waitFor();
-        await restored.getByRole('button', { name: 'Cerrar menú de navegación', exact: true }).click();
+        await page.locator('dialog.fmr-nav-movil').getByRole('button', { name: 'Cerrar menú', exact: true }).click();
       }, teacherContext);
 
       await check('ordinary login lands on Inicio while explicit Inicio and revocation preserve the exact gate', async () => {
@@ -316,7 +322,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
           await anonymous.getByRole('button', { name: 'Iniciar sesión', exact: true }).click(); await anonymous.waitForURL('**/inicio');
           const home = await successfulJson(await homeRead, 'explicit Inicio');
           assert.ok(home.modules.classrooms.items.some(item => item.classroom.id === room.id && item.classroom.role === 'student'));
-          await homeCards(anonymous).getByRole('heading', { name: roomName, exact: true }).waitFor();
+          await homeCard(anonymous, roomName).waitFor();
           await drainReads(observation, homePath);
           assert.equal((await api(anonymous, 'POST', '/auth/logout')).status, 204, 'Logout clears the real session and returns the accepted no-content contract');
           const denied = await rejectSame(runtime.db, () => api(anonymous, 'GET', '/classrooms'), 401);
@@ -335,7 +341,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
       await check('verified account navigation320/375/1280 stays visible and keyboard reachable', async page => {
         const ready = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/account' && response.request().method() === 'GET');
         await page.goto(`${runtime.origin}/profile`); await successfulJson(await ready, 'account navigation');
-        const profile = page.getByRole('form', { name: 'Datos de perfil', exact: true });
+        const profile = page.getByRole('form', { name: 'Tus datos', exact: true });
         await profile.getByText('Files Fixture', { exact: true }).waitFor();
         // Responsive navigation is resolved anew after each viewport change.
         for (const width of [320, 375, 1280]) {

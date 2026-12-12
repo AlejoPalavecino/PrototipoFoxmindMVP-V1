@@ -1,43 +1,25 @@
-import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../../shared-ui/parity-assets';
+import { RielAsistente, type TextosRiel } from '../../../../../../shared-ui/rediseno/index.ts';
 import { steps } from './study-folder-steps.ts';
-export function renderStudyFolderSidebar({ step, disabled, banner, name, subject, goTo }: {
+
+const TEXTOS: TextosRiel = {
+  titulo: 'Crear una carpeta',
+  pasos: 'Pasos de creación de la carpeta',
+  previa: 'Así se va a ver tu carpeta',
+  nombre: 'Tu próxima carpeta',
+  grupo: 'Un lugar para tus temas',
+};
+
+/** El riel del asistente de aulas, con los textos de la carpeta. Deja ir a los pasos ya alcanzados que sigan siendo válidos. */
+export function renderStudyFolderSidebar({ step, alcanzado, puedeIr, disabled, banner, name, subject, goTo }: {
   step: number;
+  alcanzado: number;
+  puedeIr: (destino: number) => boolean;
   disabled: boolean;
   banner: string;
   name: string;
   subject: string;
   goTo: (step: number) => void;
 }) {
-  return (<aside className="class-builder-rail">
-    <ol aria-label="Pasos de creación de la carpeta">
-      {steps.map((item, index) => (<li key={item.label} className={index === step ? 'current' : index < step ? 'complete' : ''}>
-        <button
-          type="button"
-          disabled={disabled || index > step}
-          aria-label={`Paso ${index + 1}: ${item.label}`}
-          aria-current={index === step ? 'step' : undefined}
-          onClick={() => goTo(index)}>
-          <span>{index < step ? <FoxmindIcon name="check" /> : index + 1}</span>
-          <div>
-            <b>{item.label}</b>
-            <small>{item.detail}</small>
-          </div>
-        </button>
-      </li>))}
-    </ol>
-    <div className="class-builder-preview">
-      <img src={learningCover(banner)} alt="" />
-      <div>
-        <span>Así se va a ver tu carpeta</span>
-        <b>{name || 'Tu próxima carpeta'}</b>
-        <small>{subject || 'Un lugar para tus temas'}</small>
-      </div>
-    </div>
-    <p className="class-private">
-      <FoxmindIcon name="lock" />
-      Tu borrador es sólo tuyo.
-    </p>
-  </aside>);
-
+  return <RielAsistente pasos={steps} paso={step} alcanzado={alcanzado} bloqueado={disabled} puedeIr={puedeIr} onIr={goTo}
+    portada={banner} nombre={name} grupo={subject} textos={TEXTOS} />;
 }

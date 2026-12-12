@@ -6,14 +6,6 @@ import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 const button = (tree, label) => descendants(tree, node => node.type === 'button' &&
   (node.props['aria-label'] ?? node.props.children) === label)[0];
 const noDisclosure = tree => assert.equal(descendants(tree, node => ['details', 'summary'].includes(node.type)).length, 0);
-const props = { query: { q: 'mi búsqueda', context: 'ALL', type: 'ALL', status: 'ALL' }, classrooms: [],
-  page: { items: [], next: null, loading: false, error: null } };
-
-test('creation filter chips preserve the current search and issue complete queries', async () => {
-  const {FoxyCollectionPanel}=componentWithPorts('apps/web/src/features/foxy/collections/foxy-collection-panel.tsx',{});
-  const requests=[],view=hookView(FoxyCollectionPanel,{...props,onQuery:query=>requests.push(query)});
-  try{await view.flush();noDisclosure(view.tree);assert.equal(button(view.tree,'Filtros'),undefined);button(view.tree,'Clases').props.onClick();assert.deepEqual(requests,[{...props.query,type:'PLAN'}]);assert.equal(descendants(view.tree,node=>node.type==='input')[0].props.value,'mi búsqueda');}finally{view.close();}
-});
 
 test('a ready Foxy visual opens the generator on demand and keeps the request draft', async () => {
   const { FoxyVisualWorkspace } = componentWithPorts('apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', {});
@@ -60,7 +52,7 @@ test('Study chat sources open in a dismissible dialog while the draft stays in t
     await view.flush();
     button(view.tree, 'Fuentes consultadas · 2').props.onClick();
     await view.flush();
-    const dialog = descendants(view.tree, node => node.type?.name === 'Dialog' && node.props.title === 'Fuentes consultadas')[0];
+    const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Fuentes consultadas')[0];
     assert.deepEqual(descendants(dialog, node => node.type === 'li').map(node => node.props.children), ['Apunte', 'Fuente no disponible']);
     dialog.props.onClose();
     await view.flush();
@@ -92,8 +84,8 @@ for (const [scenario, expectedTarget] of [
     const composer = () => descendants(view.tree, node => node.type === 'textarea')[0];
     composer().props.onChange({ target: { value: 'Mi borrador' } });
     await view.flush();
-    const open = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Biblioteca')[0];
-    const dialog = title => descendants(view.tree, node => node.type?.name === 'FoxyDialog' && node.props.title === title)[0];
+    const open = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Fuentes')[0];
+    const dialog = title => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === title)[0];
     ownerDocument.activeElement = launcher;
     open.props.onClick({ currentTarget: launcher });
     await view.flush();

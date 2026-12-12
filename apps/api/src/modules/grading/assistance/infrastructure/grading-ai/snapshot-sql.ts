@@ -2,15 +2,16 @@ import { createHash } from 'node:crypto';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { GradingAiLease } from './sql-queue.ts';
 import { createGradingAiSnapshot, type GradingAiSnapshotInput } from './snapshot.ts';
+import type { EvaluationRubric } from '../../../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 
-type Activity = { id: string; type: GradingAiSnapshotInput['activity']['type']; title: string | null; instructions: string | null; epoch: string; rubric: string; practicalResponse:string };
+type Activity = { id: string; type: GradingAiSnapshotInput['activity']['type']; title: string | null; instructions: string | null; epoch: string; rubric: string; practicalResponse:string; criteria: EvaluationRubric | null };
 type Question = { id: string; type: 'DEVELOPMENT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE'; prompt: string; points: string; text: string | null };
 type Option = { id: string; question_id: string; text: string; correct: boolean };
 type Selection = { question_id: string; option_id: string };
 /** Read a stable academic snapshot under the classroom lock; file content is not read in this transaction. */
 export async function gradingAiSnapshotFromSql(tx: Transaction, job: GradingAiLease, texts: Record<string, string> = {}, listOnly = false, fenceOnly = false) {
   const [activity] = await tx.query<Activity>(`SELECT a.id,a.type,a.title,a.instructions_text AS instructions,
-    j.epoch::text AS epoch,j.rubric_snapshot AS rubric,attempt.practical_response AS "practicalResponse" FROM grading_ai_jobs j JOIN activities a ON a.id=j.activity_id JOIN attempts attempt ON attempt.id=j.attempt_id
+    j.epoch::text AS epoch,j.rubric_snapshot AS rubric,attempt.practical_response AS "practicalResponse",j.criteria_snapshot AS criteria FROM grading_ai_jobs j JOIN activities a ON a.id=j.activity_id JOIN attempts attempt ON attempt.id=j.attempt_id
     WHERE j.id=$1::uuid AND j.attempt_id=$2::uuid`, job.id, job.attemptId);
   if (!activity) throw new Error('SOURCE_UNAVAILABLE');
   const readFiles = () => tx.query<{ id: string; digest: string | null; ready: boolean; kind: string }>(`SELECT f.id,c.digest,
@@ -50,9 +51,12 @@ export async function gradingAiSnapshotFromSql(tx: Transaction, job: GradingAiLe
     COALESCE((SELECT jsonb_agg(jsonb_build_object('questionId',q.question_id,'n',q.earned_numerator::text,
     'd',q.earned_denominator::text,'feedback',q.feedback) ORDER BY q.question_id) FROM question_grades q WHERE q.attempt_grade_id=g.id),'[]') AS questions
     FROM attempt_grades g WHERE g.attempt_id=$1::uuid`, job.attemptId);
-  const fingerprint = createHash('sha256').update(JSON.stringify({ activity, attemptId: job.attemptId, files, questions, options, selections, grades })).digest('hex');
+  // 14b: los criterios entran a la huella sólo si el trabajo los congeló, así las propuestas anteriores conservan la suya.
+  const { criteria, ...fenced } = activity;
+  const fingerprint = createHash('sha256').update(JSON.stringify({ activity: fenced, attemptId: job.attemptId, files, questions, options, selections, grades,
+    ...(criteria ? { criteria } : {}) })).digest('hex');
   const textFor = (id: string) => fenceOnly ? 'contenido validado por digest' : texts[id];
-  return { files, fingerprint, snapshot: createGradingAiSnapshot({ epoch: activity.epoch, rubricSnapshot: activity.rubric,
+  return { files, fingerprint, snapshot: createGradingAiSnapshot({ epoch: activity.epoch, rubricSnapshot: activity.rubric, criteria,
     activity: { id: activity.id, type: activity.type, title: activity.title, instructions: activity.instructions,
       questions: questions.map(q => ({ ...q, manual: q.type === 'DEVELOPMENT' && !!q.text?.trim(),
         options: options.filter(o => o.question_id === q.id).map(o => ({ id: o.id, text: o.text, correct: o.correct })),

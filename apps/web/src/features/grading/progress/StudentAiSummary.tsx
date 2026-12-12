@@ -7,7 +7,8 @@ import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../..
 type Finding = StudentSummaryFinding;
 type Summary = StudentSummary;
 const messages: Record<Summary['state'], string> = {
-  PENDING: 'El análisis está pendiente de generación.',
+  AVAILABLE: 'Todavía no se pidió una lectura con la evidencia actual.',
+  PENDING: 'La lectura está pedida y se va a generar en unos minutos.',
   RUNNING: 'El análisis se está generando.',
   READY: 'Análisis disponible.',
   INSUFFICIENT_EVIDENCE: 'Todavía no hay evidencia suficiente para generar un análisis.',
@@ -18,7 +19,7 @@ const messages: Record<Summary['state'], string> = {
 const budgetMessages: Record<AiBudgetRejectionCode, string> = {
   AI_MONTHLY_BUDGET_EXCEEDED: 'El saldo mensual de IA disponible no alcanza para este análisis. Revisá tu cuota en la cabecera.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 'FoxMind alcanzó su límite diario general de IA. Volvé a consultar más tarde.',
-  AI_BUDGET_EXCEEDED: 'Alcanzaste tu límite diario de IA. Volvé a consultar más tarde.',
+  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido. Volvé a consultar más tarde.',
 };
 
 function Findings({ title, items, references }: { title: string; items: Finding[]; references: Map<string, string> }) {
@@ -52,6 +53,16 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<Summary | null>(null), [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // AU-10: la lectura sólo se genera a pedido del docente, con su saldo de IA.
+  const ask = () => {
+    setAsking(true); setError('');
+    void operations.request()
+      .then(value => setData(value))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setAsking(false));
+  };
+  const canAsk = !!data && (data.state === 'AVAILABLE' || data.state === 'STALE' || (data.state === 'FAILED' && !isAiBudgetRejectionCode(data.error)));
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setData(null); setError('');
@@ -61,11 +72,13 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [operations, classroomId, studentId, refresh]);
-  return <section aria-label="Análisis individual con IA" aria-busy={loading}>
+  return <section aria-label="Análisis individual con IA" aria-busy={loading || asking}>
     <h3>Análisis individual con IA</h3>
     {loading ? <Notice>Cargando análisis…</Notice> : null}
     {error ? <Notice error>No se pudo cargar el análisis. <button type="button" onClick={() => setRefresh(value => value + 1)}>Reintentar</button></Notice> : null}
     {data ? <Analysis data={data} /> : null}
-    <button type="button" disabled={loading} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
+    {canAsk ? <p><small>Foxy resume la ficha y sugiere por dónde empezar. Usa parte de tu saldo mensual de IA.</small></p> : null}
+    {canAsk ? <button type="button" disabled={loading || asking} onClick={ask}>{asking ? 'Pidiendo la lectura…' : 'Pedir lectura'}</button> : null}
+    <button type="button" disabled={loading || asking} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
   </section>;
 }

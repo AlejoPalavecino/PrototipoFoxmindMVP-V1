@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 export const source = 'C:/Users/alejo/Documents/ProyectosAlejo/FoxMind/FoxMind-Recovery-2026-10-24-cleanup/worktrees/classroom-gemini/ProtipoFoxMind';
 export const keyFile = resolve(source, '.env.gemini.key.local');
 export const runtimeFile = resolve(source, '.env.gemini.runtime.local');
-const fields = ['AI_ENABLED', 'AI_BACKEND', 'AI_MODEL', 'AI_DAILY_ACTOR_REQUESTS', 'AI_DAILY_GLOBAL_REQUESTS',
+const fields = ['AI_ENABLED', 'AI_BACKEND', 'AI_MODEL', 'AI_DAILY_GLOBAL_REQUESTS',
   'AI_DAILY_BUDGET_USD', 'AI_MAX_INPUT_TOKENS', 'AI_MAX_OUTPUT_TOKENS', 'AI_INPUT_USD_PER_MILLION',
   'AI_OUTPUT_USD_PER_MILLION', 'AI_DEADLINE_MS', 'AI_MAX_CONCURRENCY', 'AI_MAX_DISPATCHES', 'AI_MAX_JOB_AGE_MS'];
 

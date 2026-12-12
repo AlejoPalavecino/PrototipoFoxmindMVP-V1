@@ -8,13 +8,15 @@ const id = '11111111-1111-4111-8111-111111111111';
 const room = role => ({ id, revision: '2', role, archived: false, name: 'Ciencias', subject: 'Ciencias',
   division: 'A', academicYear: 2026, teacher: 'Docente sintético', timezone: 'UTC', coverKey: 'explore', plans: [], units: [] });
 
-test('D2 settings is the only new literal auth continuation; unsafe variants stay closed', () => {
+test('D2 Mi perfil es la continuación literal de la cuenta; /settings lleva ahí y las variantes inseguras siguen cerradas', () => {
   const { classroomDestination, classroomAuthHref } = ({...loadTsModule("apps/web/src/application/clients/classroom-client.ts"),classroomDestination:loadTsModule('apps/web/src/application/navigation/destinations.ts').safeDestination,classroomAuthHref:loadTsModule('apps/web/src/application/navigation/destinations.ts').authHref,classroomHomeHref:loadTsModule('apps/web/src/application/navigation/destinations.ts').classroomHomeHref,classroomHomeDestination:loadTsModule('apps/web/src/application/navigation/destinations.ts').classroomHomeDestination});
-  assert.equal(classroomDestination('/settings'), '/settings');
+  assert.equal(classroomDestination('/profile'), '/profile');
+  // Configuración pasó a ser parte de Mi perfil (PE-3, 13b): un destino viejo sigue llevando ahí.
+  assert.equal(classroomDestination('/settings'), '/profile');
   for (const view of ['sign-in', 'register', 'verify-email'])
-    assert.equal(classroomAuthHref(view, '/settings'), `/${view}?next=%2Fsettings`);
+    for (const target of ['/profile', '/settings']) assert.equal(classroomAuthHref(view, target), `/${view}?next=%2Fprofile`);
   for (const unsafe of ['/settings/', '/settings?tab=password', '/settings#token=x', '//settings',
-    'https://example.test/settings', '/%73ettings', '/profile', ['/settings']]) {
+    'https://example.test/settings', '/%73ettings', '/profile/', '/profile?tab=password', ['/profile']]) {
     assert.equal(classroomDestination(unsafe), null, String(unsafe));
     assert.equal(classroomAuthHref('sign-in', unsafe), '/sign-in');
   }
@@ -23,33 +25,31 @@ test('D2 settings is the only new literal auth continuation; unsafe variants sta
 });
 
 for (const role of ['teacher', 'student']) test(`D3 ordinary ${role} classroom entry opens Plan without an academic write`, async () => {
-  const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
+  const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
   const calls = [], api = { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room(role) : []; } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {} });
+  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' } });
   try {
     await view.flush();
-    assert.equal(descendants(view.tree, node => node.type?.name === 'Plan').length, 1);
+    assert.equal(descendants(view.tree, node => node.type?.name === 'PlanRecorrido').length, 1);
     assert.equal(descendants(view.tree, node => node.type?.name === 'Activities').length, 0);
     assert.ok(calls.every(([, method]) => !method || method === 'GET'), 'Opening Plan never creates an attempt or saves anything');
   } finally { view.close(); }
 });
 
 test('a confirmed archived departure cannot navigate after the classroom view unmounts', async () => {
-  const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
+  const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
   let finish;
   const departures = [];
   const api = { call: async path => {
     if (path.endsWith('/leave')) return new Promise(resolve => { finish = resolve; });
     return path === `/${id}` ? { ...room('student'), archived: true } : [];
   } };
-  const view = hookView(ClassroomView, { api, id, initialCode: null, onExit() {},
+  const view = hookView(Aula, { api, id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' },
     onMembershipEnded: confirmed => departures.push(confirmed) });
   await view.flush();
-  const [navigation] = descendants(view.tree, node => node.type?.name === 'ClassroomNavigation');
-  navigation.props.onSelect('members');
-  await view.flush();
-  const [leave] = descendants(view.tree, node => node.type === 'button' && node.props.children === 'Salir de esta aula');
-  leave.props.onClick();
+  // «Salir del aula» está en el menú del estudiante, en la cabecera (AU-6).
+  const [navigation] = descendants(view.tree, node => node.type?.name === 'EncabezadoAula');
+  navigation.props.onLeave();
   await view.flush();
   const [dialogs] = descendants(view.tree, node => node.type?.name === 'ClassroomDialogs');
   const departure = dialogs.props.confirm.run();
@@ -60,17 +60,17 @@ test('a confirmed archived departure cannot navigate after the classroom view un
 });
 
 for (const [name, destination, component] of [
-  ['wall', { classroomId: id, postId: id }, 'Wall'],
+  ['wall', { classroomId: id, postId: id }, 'MuroRediseno'],
   ['activity', { kind: 'ACTIVITY', classroomId: id, activityId: id }, 'Activities'],
   ['result', { kind: 'GRADE', classroomId: id, activityId: id, attemptId: id, gradeId: id }, 'Activities'],
 ]) test(`D3 explicit ${name} destination retains priority over ordinary Plan`, async () => {
-  const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
-  const view = hookView(ClassroomView, { api: { call: async path => path === `/${id}` ? room('student') : [] },
+  const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
+  const view = hookView(Aula, { rediseno: { isla: 'fmr-h-app' }, api: { call: async path => path === `/${id}` ? room('student') : [] },
     id, initialCode: null, wallTarget: destination, onExit() {} });
   try {
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type?.name === component).length, 1);
-    assert.equal(descendants(view.tree, node => node.type?.name === 'Plan').length, 0);
+    assert.equal(descendants(view.tree, node => node.type?.name === 'PlanRecorrido').length, 0);
   } finally { view.close(); }
 });
 

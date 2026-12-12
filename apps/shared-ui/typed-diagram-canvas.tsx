@@ -6,7 +6,7 @@ import styles from './typed-diagram.module.css';
 /** F4 (D1): dibujo de un esquema v3 con la geometría de `diagramLayout`, la misma del PNG. */
 export type DiagramSelection = { kind: 'node' | 'edge' | 'row'; index: number };
 /** Casillero oculto en «Ponete a prueba»: número visible y, una vez comprobado, lo elegido. */
-export type MaskedSlot = { number: number; pick?: string; correct?: boolean };
+export type MaskedSlot = { number: number; pick?: string; correct?: boolean; active?: boolean };
 
 export type DiagramCanvasProps = {
   diagram: FoxyDiagram;
@@ -15,6 +15,8 @@ export type DiagramCanvasProps = {
   selection?: DiagramSelection;
   onSelect?(selection: DiagramSelection): void;
   masked?: ReadonlyMap<string, MaskedSlot>;
+  /** 10f: en «Ponete a prueba», tocar un casillero (índice desde 0). */
+  onSlot?(index: number): void;
   /** En Presentar: qué nodos (o filas de un cuadro) ya se mostraron. */
   shown?(kind: 'node' | 'row', index: number): boolean;
   svgRef?: Ref<SVGSVGElement>;
@@ -51,7 +53,7 @@ function Hit({ label, pressed, onSelect, className, children }: {
 }
 
 function slotText(slot: MaskedSlot): string[] {
-  return slot.pick ? wrapText(slot.pick, 18, 3) : [`? ${slot.number}`];
+  return slot.pick ? wrapText(slot.pick, 18, 3) : [`¿? ${slot.number}`];
 }
 function slotClass(slot: MaskedSlot | undefined): string {
   if (!slot) return '';
@@ -59,11 +61,13 @@ function slotClass(slot: MaskedSlot | undefined): string {
   return slot.correct ? styles.right! : styles.wrong!;
 }
 
-export function DiagramCanvas({ diagram, layout, label, selection, onSelect, masked, shown, svgRef }: DiagramCanvasProps) {
+export function DiagramCanvas({ diagram, layout, label, selection, onSelect, masked, onSlot, shown, svgRef }: DiagramCanvasProps) {
   const index = new Map(diagram.nodes.map((node, position) => [node.id, position]));
   const visible = (kind: 'node' | 'row', position: number) => !shown || shown(kind, position);
   const pressed = (kind: DiagramSelection['kind'], position: number) => selection?.kind === kind && selection.index === position;
   const select = (kind: DiagramSelection['kind'], position: number) => onSelect ? () => onSelect({ kind, index: position }) : undefined;
+  const tap = (slot: MaskedSlot) => onSlot ? () => onSlot(slot.number - 1) : undefined;
+  const slotLabel = (slot: MaskedSlot) => `Casillero ${slot.number}: ${slot.pick ?? 'vacío'}`;
   return <svg ref={svgRef} className={styles.canvas} viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label={label}
     xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style={{ maxWidth: Math.round(layout.width * 1.1), minWidth: Math.min(520, Math.round(layout.width * 1.1)) }}>
     <rect width={layout.width} height={layout.height} className={styles.paper} />
@@ -80,8 +84,8 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
       if (!visible('node', box.index)) return <rect key={box.id} x={box.x} y={box.y} width={box.w} height={box.h} rx={10} className={styles.pending} />;
       const text = slot ? slotText(slot) : box.lines;
       const offset = box.caption ? layoutFont.caption * 1.6 : 0;
-      return <Hit key={box.id} label={slot ? `Casillero ${slot.number}` : node.label} pressed={pressed('node', box.index)}
-        onSelect={select('node', box.index)} className={`${styles.box} ${slotClass(slot)}`}>
+      return <Hit key={box.id} label={slot ? slotLabel(slot) : node.label} pressed={slot ? Boolean(slot.active) : pressed('node', box.index)}
+        onSelect={slot ? tap(slot) : select('node', box.index)} className={`${styles.box} ${slotClass(slot)}`}>
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={10} />
         {layout.axis && <circle cx={layout.axis[0][0]} cy={box.y + box.h / 2} r={7} className={styles.dot} />}
         {box.caption && <Lines values={[box.caption]} x={box.x + 12} y={box.y + 8} size={layoutFont.caption} weight={700} />}
@@ -114,7 +118,8 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
         onSelect={select('row', cell.row!)} className={className}>{body}</Hit>;
       if (columnHeader) return <Hit key={position} label={diagram.nodes[cell.column!]!.label} pressed={pressed('node', cell.column!)}
         onSelect={select('node', cell.column!)} className={className}>{body}</Hit>;
-      return <g key={position} className={className} aria-label={slot ? `Casillero ${slot.number}` : undefined}>{body}</g>;
+      if (slot) return <Hit key={position} label={slotLabel(slot)} pressed={Boolean(slot.active)} onSelect={tap(slot)} className={className}>{body}</Hit>;
+      return <g key={position} className={className}>{body}</g>;
     })}
   </svg>;
 }

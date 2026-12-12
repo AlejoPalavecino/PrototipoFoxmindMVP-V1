@@ -20,6 +20,7 @@ export function createGradingAiReviewApi(transport: GradingTransport, roomId: st
   const path = `/${roomId}/attempts/${attemptId}/grading-ai`;
   return {
     load: signal => transport.call(path, 'GET', undefined, signal),
+    request: (input, signal) => transport.call(path, 'POST', input, signal),
     apply: (jobId, input, signal) => transport.call(`${path}/${jobId}/apply`, 'POST', input, signal),
     discard: (jobId, input, signal) => transport.call(`${path}/${jobId}/discard`, 'POST', input, signal),
   };
@@ -41,5 +42,6 @@ export function createGradingProgressApi(transport: GradingTransport, roomId: st
   return { load: (studentId, signal) => transport.call(studentId ? `/${roomId}/members/${studentId}/progress` : `/${roomId}/progress`, undefined, undefined, signal) };
 }
 export function createStudentSummaryApi(transport: GradingTransport, roomId: string, studentId: string): StudentSummaryOperations {
-  return { load: signal => transport.call(`/${roomId}/members/${studentId}/ai-summary`, undefined, undefined, signal) };
+  const path = `/${roomId}/members/${studentId}/ai-summary`;
+  return { load: signal => transport.call(path, undefined, undefined, signal), request: () => transport.call(path, 'POST', {}) };
 }

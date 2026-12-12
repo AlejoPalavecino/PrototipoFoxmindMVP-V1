@@ -47,7 +47,7 @@ test('archived classroom settings disable editing while reactivation remains a s
   const archivedRoom = { ...room, revision: '2', archived: true, subject: 'Ciencias', academicYear: 2026, coverKey: 'biology' };
   const view = hookView(ClassroomSettings, {
     id: room.id, room: archivedRoom, busy: false,
-    settings: { name: 'Ciencias', subject: 'Ciencias', division: 'A', academicYear: 2026, coverKey: 'biology', aiGradingEnabled: false },
+    settings: { name: 'Ciencias', subject: 'Ciencias', division: 'A', academicYear: 2026, coverKey: 'biology' },
     api: { call: async (...args) => calls.push(args) }, load: async () => {}, setConfirm: value => confirmations.push(value),
   });
   try {

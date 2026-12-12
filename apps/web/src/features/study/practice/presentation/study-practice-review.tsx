@@ -12,7 +12,7 @@ export function renderStudyPracticeReview({ practice, heading, empty, unchecked,
   setIndex: (index: number) => void;
   setReview: (review: boolean) => void;
 }) {
-  return (<section className="study-exact-practice-review">
+  return (<section className="fmr-estudio-practice-review">
     <h2 ref={heading as RefObject<HTMLHeadingElement>} tabIndex={-1}>
       Revisá tus respuestas
     </h2>

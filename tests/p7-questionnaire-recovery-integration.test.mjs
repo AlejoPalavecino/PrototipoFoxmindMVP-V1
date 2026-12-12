@@ -71,7 +71,7 @@ test('questionnaire recovery from ambiguous acknowledgement and stale focus epoc
         await openClassroom(student, runtime.origin, 'Answer recovery classroom');
         await student.getByRole('button', { name: 'Actividades', exact: true }).click();
         await student.getByRole('article', { name: 'Recovery questionnaire', exact: true }).getByRole('button', { name: 'Abrir Recovery questionnaire', exact: true }).click();
-        await student.locator('.brujula-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+        await student.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
         assert.equal(await input.isDisabled(), true);
         let entered, release; const waiting = new Promise(r => entered = r), gate = new Promise(r => release = r); let intercepted = false;
         await student.route(`**/activities/${id}/session`, async route => {

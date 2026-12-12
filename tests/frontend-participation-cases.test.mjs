@@ -109,7 +109,7 @@ test('typed questionnaire saves the draft before review and submits only on expl
   assert.deepEqual(calls.map(call => call.route), ['/room/attempts/attempt/answer']);
   assert.equal(calls[0].input.revision, '0'); assert.equal(calls[0].input.text, 'Borrador local');
   button('Revisar entrega').props.onClick(); await view.flush(); assert.equal(calls.length, 1);
-  assert.ok(descendants(view.tree, node => node.type?.name === 'Dialog').length);
+  assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo').length);
   button('Confirmar entrega').props.onClick(); await view.flush();
   assert.equal(calls[1].route, '/room/attempts/attempt/submit-answers');
   assert.deepEqual(calls[1].input, { revision: '1', confirm: true, confirmIncomplete: false });
@@ -147,7 +147,7 @@ test('typed practical retains text after lost acknowledgement and recovers CAS b
   button('Guardar borrador').props.onClick(); await view.flush();
   assert.equal(mutations, 2); assert.equal(data.attempt.revision, '2');
   button('Revisar entrega').props.onClick(); await view.flush();
-  assert.equal(mutations, 2); assert.ok(descendants(view.tree, node => node.type?.name === 'Dialog').length);
+  assert.equal(mutations, 2); assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo').length);
 });
 
 test('retrying a failed questionnaire save keeps the attempt open until Save and exit is selected', async t => {

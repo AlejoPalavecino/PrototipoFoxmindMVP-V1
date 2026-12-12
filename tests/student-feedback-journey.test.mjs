@@ -19,13 +19,13 @@ test('opening an exact submitted attempt prioritizes feedback and avoids duplica
     api: { call: async path => path.endsWith('/attempts/attempt/history') ? session : { activity, attempts: [attempt], delivered: true } }, onClose() {}, onChanged: async () => {} });
   try {
     await view.flush();
-    const list = descendants(view.tree, n => n.props.className === 'education-attempt-history')[0];
+    const list = descendants(view.tree, n => n.props.className === 'fmr-act')[0];
     assert.equal(list.props.hidden, true, 'history must not push the requested feedback below the viewport');
-    const detail = descendants(view.tree, n => n.props.className === 'p7-history-detail')[0];
+    const detail = descendants(view.tree, n => n.props.className === 'fmr-h-history-detail')[0];
     assert.equal(text(detail).includes('Respuesta guardada'), false, 'answers belong to the safe result or pending fallback, not both');
     assert.ok(button(view, 'Volver a mis intentos'));
     button(view, 'Volver a mis intentos').props.onClick(); await view.flush();
-    assert.equal(descendants(view.tree, n => n.props.className === 'education-attempt-history')[0].props.hidden, false);
+    assert.equal(descendants(view.tree, n => n.props.className === 'fmr-act')[0].props.hidden, false);
   } finally { view.close(); }
 });
 
@@ -97,8 +97,8 @@ for (const [component, endpoint, type] of [
       const delivered = hookView(answers.type, answers.props);
       try {
         await delivered.flush(); button(delivered, 'Ver lo que entregué').props.onClick(); await delivered.flush();
-        const dialog = descendants(delivered.tree, n => n.type?.name === 'Dialog')[0];
-        assert.equal(dialog?.props.title, 'Tu entrega');
+        const dialog = descendants(delivered.tree, n => n.type?.name === 'Dialogo')[0];
+        assert.equal(dialog?.props.titulo, 'Tu entrega');
         assert.match(text(dialog), /Respuesta guardada/);
       } finally { delivered.close(); }
       button(view, 'Volver a actividades').props.onClick(); await view.flush();

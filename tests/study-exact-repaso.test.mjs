@@ -35,7 +35,7 @@ test('el formulario avanza por fecha, temas y horarios y envía a Gemini los tem
    const dates=descendants(view.tree,node=>node.type==='input'&&node.props.type==='date');dates[0].props.onChange({target:{value:'2030-01-10'}});dates[1].props.onChange({target:{value:'2030-01-20'}});
    await view.flush();
    const next=async()=>{descendants(view.tree,node=>node.type==='button'&&[node.props.children].flat().includes('Siguiente '))[0].props.onClick();await view.flush();};
-   const stage=()=>descendants(view.tree,node=>node.props?.className==='study-plan-stage'&&!node.props.hidden).length===1&&descendants(view.tree,node=>node.props?.['aria-current']==='step')[0];
+   const stage=()=>descendants(view.tree,node=>node.props?.className==='fmr-estudio-s-plan-stage'&&!node.props.hidden).length===1&&descendants(view.tree,node=>node.props?.['aria-current']==='step')[0];
    // Enter on the first step moves forward instead of generating.
    descendants(view.tree,node=>node.type==='form')[0].props.onSubmit({preventDefault(){}});await view.flush();
    assert.equal(request,undefined,'no genera antes del último paso');
@@ -111,7 +111,7 @@ test('pasar al último paso no reutiliza el botón Siguiente como envío del for
  const view=hookView(StudyExamPlanner,{detail:{folder:{name:'Mi repaso',units:[{topics:[{id:'t',title:'Luz'}]}]},exams:[]},busy:false,onDirtyChange(){},onGenerate(){},
   initialRequest:{message:'Parcial',topicIds:['t']}});
  const action=()=>descendants(view.tree,node=>node.type==='footer')[0];
- const primary=()=>[action().props.children].flat(Infinity).filter(Boolean).find(node=>node.props?.className==='primary');
+ const primary=()=>[action().props.children].flat(Infinity).filter(Boolean).find(node=>/fmr-btn-primario/.test(node.props?.className??''));
  try{
   await view.flush();
   descendants(view.tree,node=>node.type==='input'&&node.props.type==='date')[1].props.onChange({target:{value:'2031-03-01'}});await view.flush();

@@ -1,0 +1,7 @@
+/* FoxMind · rediseño. Estado de carga del aula.
+   Reglas del tema anterior que siguen aplicando a marcas vivas en el código, movidas sin cambios de aspecto y con los
+   colores resueltos (ya no existe la paleta anterior). Se retiran junto con la marca cuando su pantalla deje de usarla. */
+.classroom-loading { padding-block: 12px; }
+.classroom-loading > [role=status] { max-width: 460px; padding: 24px; margin-inline: auto; background: #fff; border: 1px solid #c4d2df; border-radius: 18px; }
+.classroom-loading--compact { padding-block: 0 12px; }
+.classroom-loading--compact > [role=status] { margin-inline: 0; padding: 13px 16px; }

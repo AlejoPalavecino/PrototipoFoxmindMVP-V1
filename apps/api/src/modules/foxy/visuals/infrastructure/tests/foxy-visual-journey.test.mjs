@@ -45,7 +45,7 @@ test('failed enqueue rolls back asset reservation and does not advance the conve
 });
 test('shared budget marks one dispatch and settles unknown usage at full quote exactly once', {timeout:120000},async()=>{
  const api=await modules(),[{createFoxyVisualQueue},{createFoxyVisualBudget}]=await Promise.all([import("../../../../../bootstrap/foxy-service-factories.ts"),import("../visual-budget.ts")]);
- await withAiDatabase(async({pool})=>{const x=await setup(pool,api),started=await x.service.start(x.owner,x.conversation.id,command()),budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
+ await withAiDatabase(async({pool})=>{const x=await setup(pool,api),started=await x.service.start(x.owner,x.conversation.id,command()),budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
   assert.equal(lease.jobId,started.job.id);assert.equal(lease.assetId,started.job.assetId);
   const tx=run=>x.database.$transaction(raw=>run({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)}));
   assert.equal(await tx(t=>budget.reserve(t,lease,12)),'RESERVED');assert.equal(await tx(t=>budget.reserve(t,lease,12)),'ALREADY_DISPATCHED');
@@ -61,7 +61,7 @@ test('shared budget marks one dispatch and settles unknown usage at full quote e
 });
 test('known provider usage exceeding profile caps is recorded without clipping to reservation', {timeout:120000},async()=>{
  const api=await modules(),[{createFoxyVisualQueue},{createFoxyVisualBudget}]=await Promise.all([import("../../../../../bootstrap/foxy-service-factories.ts"),import("../visual-budget.ts")]);
- await withAiDatabase(async({pool})=>{const x=await setup(pool,api);await x.service.start(x.owner,x.conversation.id,command());const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
+ await withAiDatabase(async({pool})=>{const x=await setup(pool,api);await x.service.start(x.owner,x.conversation.id,command());const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
   const tx=fn=>x.database.$transaction(raw=>fn({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)}));assert.equal(await tx(t=>budget.reserve(t,lease,12)),'RESERVED');
   assert.equal(await tx(t=>budget.settle(t,lease,{inputTokens:70000,outputTokens:5000,textOutputTokens:500,imageOutputTokens:4500})),true);
   const rows=await x.query("SELECT reserved_microusd,consumed_microusd FROM ai_usage_daily WHERE capability='study-plan-v1' AND scope IN ('global',$1)",x.f.teacherActor);
@@ -72,7 +72,7 @@ test('known provider usage exceeding profile caps is recorded without clipping t
 });
 test('discarding linked asset before dispatch prevents budget reservation and dispatch marker', {timeout:120000},async()=>{
  const api=await modules(),[{createFoxyVisualQueue},{createFoxyVisualBudget}]=await Promise.all([import("../../../../../bootstrap/foxy-service-factories.ts"),import("../visual-budget.ts")]);
- await withAiDatabase(async({pool})=>{const x=await setup(pool,api);await x.service.start(x.owner,x.conversation.id,command());const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyActorRequests:5,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
+ await withAiDatabase(async({pool})=>{const x=await setup(pool,api);await x.service.start(x.owner,x.conversation.id,command());const budget=createFoxyVisualBudget({limits:{dailyBudgetUsd:1,dailyGlobalRequests:10}}),queue=createFoxyVisualQueue({database:x.database,configuration,budget}),lease=await queue.claim();
   await x.query("UPDATE foxy_visual_assets SET state='DISCARDED',discarded_at=clock_timestamp(),revision=revision+1 WHERE id=$1",lease.assetId);
   const result=await x.database.$transaction(raw=>budget.reserve({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)},lease,12));assert.equal(result,'NOT_CURRENT');
   const [row]=await x.query('SELECT dispatch_count,reserved_microusd FROM foxy_visual_jobs WHERE id=$1',lease.jobId);assert.equal(row.dispatch_count,0);assert.equal(BigInt(row.reserved_microusd),0n);

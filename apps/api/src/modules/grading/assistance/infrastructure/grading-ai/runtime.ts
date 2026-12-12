@@ -52,7 +52,7 @@ export class GradingAiRuntime {
         WHERE j.id=$1::uuid AND j.lease_nonce=$2::uuid AND j.state='RUNNING'
           AND j.lease_until>clock_timestamp() AND j.owner_id=$3::uuid AND j.classroom_id=$4::uuid
           AND j.activity_id=$5::uuid AND j.attempt_id=$6::uuid AND a.status='SUBMITTED'
-          AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.ai_grading_enabled AND c.ai_grading_epoch=j.epoch
+          AND ${taughtBy(sql`c`, sql`j.owner_id`, 'any')} AND c.ai_grading_epoch=j.epoch
           AND c.archived_at IS NULL AND u.email_verified_at IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM attempt_grades g WHERE g.attempt_id=j.attempt_id AND g.is_published)
           AND (EXISTS (SELECT 1 FROM attempt_attachments x WHERE x.attempt_id=j.attempt_id AND x.file_id=$7::uuid)

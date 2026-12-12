@@ -14,31 +14,6 @@ const list = (items, total = items.length, page = 1) => ({classrooms,counts:{hig
 const button = (view, label) => descendants(view.tree,node=>node.type==='button' && (node.props['aria-label'] ?? node.props.children)===label)[0];
 const component = (view, name) => descendants(view.tree,node=>node.type?.name===name)[0];
 
-test('the widget filters by room, ignores stale requests and never lists insufficient evidence', async () => {
-  const { TeacherSupportWidget } = loadTsModule(feature + '/TeacherSupportWidget.tsx');
-  const slow = deferred();
-  const client = {list:async room => room==='two'?slow.promise:list([student,noEvidence])};
-  const view = hookView(TeacherSupportWidget,{client});
-  try {
-    await view.flush();
-    assert.ok(button(view,'Ver ficha de Tomás Prueba en Fotografía y luz'));
-    assert.equal(button(view,'Ver ficha de Ada Prueba en Fotografía y luz'),undefined);
-    button(view,'Filtrar por aula').props.onClick();
-    await view.flush();
-    component(view,'SupportPicker').props.onSelect('two');
-    await view.flush();
-    assert.equal(button(view,'Ver ficha de Tomás Prueba en Fotografía y luz'),undefined);
-    button(view,'Filtrar por aula').props.onClick();
-    await view.flush();
-    component(view,'SupportPicker').props.onSelect(null);
-    await view.flush();
-    slow.resolve(list([{...student,firstName:'Otro',classroomId:'two',classroomName:'Biología'}]));
-    await view.flush();
-    assert.ok(button(view,'Ver ficha de Tomás Prueba en Fotografía y luz'));
-    assert.equal(button(view,'Ver ficha de Otro Prueba en Biología'),undefined);
-  } finally { view.close(); }
-});
-
 test('record and reading use their own requests, and access removal invalidates the current record', async () => {
   const { TeacherSupportDialog } = loadTsModule(feature + '/TeacherSupportDialog.tsx');
   let revoked=0, evidenceCalls=0;

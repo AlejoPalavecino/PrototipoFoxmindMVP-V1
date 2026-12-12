@@ -126,10 +126,15 @@ test('practice masks the slots, checks the picks and starts another round', asyn
   for (const slot of practice.slots) assert.equal(byLabel(view.tree, diagram.nodes[slot.node].label), undefined, 'el nodo oculto no se nombra');
   assert.match(text(find(view.tree, n => n.type === 'svg')[0]), /\? 1/);
   assert.equal(button(view.tree, 'Comprobar').props.disabled, true);
-  const selects = () => find(view.tree, n => n.type === 'select');
-  assert.equal(selects().length, practice.slots.length);
-  selects()[0].props.onChange({target: {value: practice.slots[0].answer}});
-  selects()[1].props.onChange({target: {value: practice.slots[0].answer}});
+  // 10f: se toca el casillero y después la opción del banco (ya no hay listas desplegables).
+  assert.equal(find(view.tree, n => n.type === 'select').length, 0);
+  const bank = label => find(view.tree, n => n.type === 'button' && !n.props['aria-label'] && n.props.children === label)[0];
+  bank(practice.slots[0].answer).props.onClick();
+  await view.flush();
+  byLabel(view.tree, 'Casillero 2: vacío').props.onClick();
+  await view.flush();
+  const other = practice.bank.find(option => option !== practice.slots[1].answer);
+  bank(other).props.onClick();
   await view.flush();
   const form = find(view.tree, n => n.type === 'form')[0];
   form.props.onSubmit({preventDefault() {}});
@@ -141,7 +146,7 @@ test('practice masks the slots, checks the picks and starts another round', asyn
   button(view.tree, 'Otra ronda').props.onClick();
   await view.flush();
   assert.doesNotMatch(text(find(view.tree, n => n.type === 'form')[0]), /Acertaste/);
-  assert.equal(selects()[0].props.value, '');
+  assert.ok(byLabel(view.tree, 'Casillero 1: vacío'));
  } finally { view.close(); }
 });
 
@@ -210,10 +215,10 @@ test('the export size follows the figure and the SVG fills it', async () => {
  assert.equal(diagramExportSize(diagramSamples.TIMELINE).width, 900);
 });
 
-test('both roles download the image and the PDF, and a failure is reported', async () => {
+test('both roles download the image and open the PDF preview, and a failure is reported', async () => {
  const calls = [];
- const exporter = {downloadDiagramPng: async diagram => calls.push(['png', diagram.title]),
-  downloadDiagramPdf: async () => { calls.push(['pdf']); throw new Error('sin lienzo'); }};
+ const exporter = {downloadDiagramPng: async diagram => { calls.push(['png', diagram.title]); if (calls.length > 1) throw new Error('sin lienzo'); },
+  createDiagramPdfBytes: async diagram => { calls.push(['pdf', diagram.title]); return new Uint8Array([37]); }};
  const {TypedDiagram} = componentWithPorts('apps/shared-ui/typed-diagram.tsx', {'./diagram-export': exporter});
  const exportButtons = tree => raw(tree, n => n.type?.name === 'ExportButtons')[0];
  for (const teacher of [false, true]) {
@@ -234,9 +239,17 @@ test('both roles download the image and the PDF, and a failure is reported', asy
   await press('Descargar imagen');
   assert.deepEqual(calls.at(-1), ['png', 'Ciclo del agua']);
   assert.doesNotMatch(text(panel.tree), /No pudimos/);
-  await press('Descargar PDF');
-  assert.deepEqual(calls.at(-1), ['pdf']);
-  assert.match(text(panel.tree), /No pudimos descargar el PDF/);
+  await press('Ver el PDF');
+  // La vista previa del mismo PDF (10e) arma el archivo con createDiagramPdfBytes.
+  const preview = find(panel.tree, n => n.type?.name === 'VistaPreviaPdf')[0];
+  assert.equal(preview.props.titulo, 'Ciclo del agua');
+  assert.deepEqual([...await preview.props.crear()], [37]);
+  assert.deepEqual(calls.at(-1), ['pdf', 'Ciclo del agua']);
+  preview.props.onClose();
+  for (let i = 0; i < 3; i++) await panel.flush();
+  assert.equal(find(panel.tree, n => n.type?.name === 'VistaPreviaPdf').length, 0);
+  await press('Descargar imagen');
+  assert.match(text(panel.tree), /No pudimos descargar la imagen/);
   assert.equal(find(panel.tree, n => n.type === 'button').every(n => !n.props.disabled), true);
  } finally { panel.close(); }
 });

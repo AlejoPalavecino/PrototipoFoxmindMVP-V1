@@ -8,7 +8,7 @@ export const text = node => typeof node === 'string' || typeof node === 'number'
 const expand = node => {
   if (Array.isArray(node)) return node.map(expand);
   if (!React.isValidElement(node)) return node;
-  if (['WizardGeneral', 'WizardPlan', 'WizardPlanSource', 'WizardCover', 'ClassroomWizardCover', 'WizardReview', 'WizardCurriculum', 'ClassroomCurriculum', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction'].includes(node.type?.name)) return expand(node.type(node.props));
+  if (['WizardGeneral', 'WizardPlan', 'WizardPlanSource', 'FuentePrograma', 'WizardCover', 'ClassroomWizardCover', 'WizardReview', 'WizardCurriculum', 'ClassroomCurriculum', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction', 'RielAsistente'].includes(node.type?.name)) return expand(node.type(node.props));
   return React.cloneElement(node, undefined, expand(node.props.children));
 };
 function mount(Component, props) {
@@ -48,9 +48,9 @@ export async function wizard({ draft = initialDraft(), upload, call, fileStatus,
 "./PlanExtraction.tsx":{PlanExtraction: ({ extraction }) => React.createElement('button', { type: 'button', onClick: extraction.cancel }, 'Continuar manualmente')},
 "../../../features/curriculum/index.ts":{...loadTsModule('apps/web/src/features/curriculum/index.ts'),classroomZones: () => [{ value: 'UTC', label: 'UTC' }],usePlanExtraction: options => { extractionInputs.push(options); return { busy: extractionBusy, view: extractionView, message:'', messageError:false, cancel: () => {}, retry: async()=>{}, ...extractionState }; }},
 "./classroom-zones.ts":{classroomZones: () => [{ value: 'UTC', label: 'UTC' }]},
-"./index.ts":{EntryIcon: noop,FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop},
-"../../../../../shared-ui/index.ts":{EntryIcon: noop,FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop},
-"../../../../../shared-ui/index.ts":{EntryIcon: noop,FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop}});
+"./index.ts":{FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop},
+"../../../../../shared-ui/index.ts":{FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop},
+"../../../../../shared-ui/index.ts":{FoxmindIcon: noop,FoxmindIllustration: noop,AiProgress: noop}});
   const api = { call: async (...args) => { calls.push(args); return call ? call(...args) : { ...draft, revision: '2', payload: args[2]?.payload ?? draft.payload }; },
     upload: async (...args) => { uploads.push(args); return upload ? upload(...args) : ready('replacement'); }, fileStatus: fileStatus ?? (async id => ready(id)), fileUrl: () => '/fixture.pdf' };
   const view = mount(Wizard, { api, draft, onExit: () => exits.push(true), onPublished: (...args) => published.push(args) });

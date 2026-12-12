@@ -27,8 +27,11 @@ export function createFoxyCitationService(options: Options) {
             ? await options.citations.textActivity(tx, citation.sourceId.slice('activity:'.length), turn.classroom_id!) : false;
           const attached = citation.sourceKind === 'ATTACHMENT' && citation.available
             ? await options.citations.attachment(tx, { attachmentId: citation.sourceId.slice('attachment:'.length), ownerId: actor.id, conversationId }) : false;
+          const availability = found ? 'AVAILABLE' : textOnly || attached ? 'TEXT_ONLY' : 'UNAVAILABLE';
+          // Corte 9e: the excerpt follows the source; once it is no longer available the passage is not shown either.
           items.push({ id: citation.citationKey, sourceKind: citation.sourceKind, sourceTitle: safeTitle(citation.sourceTitle),
-            documentTitle: safeTitle(found?.original_name ?? null), page: citation.page, availability: found ? 'AVAILABLE' : textOnly || attached ? 'TEXT_ONLY' : 'UNAVAILABLE',
+            documentTitle: safeTitle(found?.original_name ?? null), page: citation.page, availability,
+            excerpt: availability === 'UNAVAILABLE' ? null : citation.quote ?? null,
             href: found ? `/api/v1/foxy-ai/conversations/${conversationId}/turns/${turnId}/citations/${citation.citationKey}/file` : null });
         }
         return items;

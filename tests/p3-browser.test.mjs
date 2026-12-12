@@ -12,8 +12,7 @@ async function submit(page, name) { const button = page.getByRole('button', { na
 function logoutButton(page) {
   const path = new URL(page.url()).pathname;
   const container = path === '/verify-email' ? page.getByRole('region', { name: 'Verificá tu correo', exact: true })
-    : path === '/settings' ? page.getByRole('region', { name: 'Configuración de la cuenta', exact: true })
-    : path === '/profile' ? page.getByRole('complementary', { name: 'Configuración de cuenta', exact: true }) : page;
+    : path === '/profile' ? page.getByRole('region', { name: 'Tu cuenta', exact: true }) : page;
   return container.getByRole('button', { name: 'Cerrar sesión', exact: true });
 }
 async function logout(page) {
@@ -84,7 +83,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
     try {
       await t.test('register and unverified sign-in use real session gates', async () => {
         await page.goto(`${origin}/register`);
-        await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+        await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
         await fill(page, { Nombre: 'Ada', Apellido: 'Learner', 'Correo electrónico': email, 'Contraseña': original });
         await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo de verificación');
         assert.deepEqual(await state(page), { authenticated: false });
@@ -95,7 +94,8 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         assert.equal(await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).isEnabled(), true);
         await submit(page, 'Iniciar sesión'); await page.waitForURL('**/verify-email'); await visible(page, 'Revisá tu correo');
         const active = await state(page); assert.equal(active.authenticated, true); assert.equal(active.user.emailVerified, false);
-        await page.goto(`${origin}/profile`); await visible(page, 'Primero verifica tu correo');
+        // Desde la 13b, Mi perfil sin el correo verificado lleva a verificarlo, sin guardar un destino.
+        await page.goto(`${origin}/profile`); await page.waitForURL(url => url.pathname === '/verify-email' && !url.search);
         assert.equal(await page.getByRole('button', { name: 'Guardar cambios', exact: true }).count(), 0);
       });
       let verification;
@@ -118,7 +118,9 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         await fill(page, { Nombre: 'Ada María', Apellido: 'Lovelace' }); await submit(page, 'Guardar cambios');
         await visible(page, 'Guardaste los cambios');
         assert.equal(await page.getByLabel('Correo electrónico', { exact: true }).getAttribute('readonly'), '');
-        assert.equal(await page.getByLabel('Rol', { exact: true }).getAttribute('readonly'), '');
+        // El rol se lee en la tarjeta de presentación: no hay un campo para cambiarlo.
+        assert.equal(await page.getByLabel('Rol', { exact: true }).count(), 0);
+        await page.getByRole('region', { name: 'Vista previa de tu perfil', exact: true }).getByText(/^(Docente|Estudiante) · /).waitFor();
         assert.equal(await page.getByRole('combobox').count(), 0);
         await restartApi(); await page.reload(); await page.getByLabel('Nombre', { exact: true }).waitFor();
         assert.equal(await page.getByLabel('Nombre', { exact: true }).inputValue(), 'Ada María');
@@ -127,7 +129,8 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('password change renews current session and revokes another real browser session', async () => {
         await login(second, origin, email, original); await second.waitForURL('**/inicio');
         const before = (await context.cookies()).find(cookie => cookie.name === 'foxmind_session');
-        await page.goto(`${origin}/settings`);
+        // /settings se retiró en la 13b: redirige a Mi perfil, donde está la contraseña.
+        await page.goto(`${origin}/settings`); await page.waitForURL('**/profile');
         await fill(page, { 'Contraseña actual': original, 'Nueva contraseña': changed, 'Repetir contraseña': changed }); await submit(page, 'Cambiar contraseña');
         await visible(page, 'Tu sesión continúa');
         const after = (await context.cookies()).find(cookie => cookie.name === 'foxmind_session');
@@ -142,7 +145,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('captured recovery requires explicit confirmation and revokes all sessions without login', async () => {
         await login(second, origin, email, changed); await second.waitForURL('**/inicio');
         await logout(page); await page.waitForURL('**/sign-in');
-        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo electrónico': email }); await submit(page, 'Enviar enlace de recuperación');
+        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo de tu cuenta': email }); await submit(page, 'Enviar enlace de recuperación');
         await visible(page, 'Si existe una cuenta'); [recovery] = await capture(inbox, email, 'recover-password');
         await openProof(page, recovery); await visible(page, 'Confirmar nueva contraseña');
         assert.equal((await state(second)).authenticated, true);
@@ -158,13 +161,13 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
       await t.test('expired verification and recovery links reject without changing credentials', async () => {
         await logout(page); await page.waitForURL('**/sign-in');
         const expiredEmail = `Expired${Date.now()}@example.test`;
-        await page.goto(`${origin}/register`); await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+        await page.goto(`${origin}/register`); await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
         await fill(page, { Nombre: 'Expiry', Apellido: 'Learner', 'Correo electrónico': expiredEmail, 'Contraseña': original });
         await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo');
         const [verify] = await capture(inbox, expiredEmail, 'verify-email');
         await db.query("UPDATE account_tokens SET expires_at=clock_timestamp() WHERE user_id=(SELECT id FROM users WHERE email=$1)", [expiredEmail]);
         await openProof(page, verify); await submit(page, 'Confirmar verificación'); await page.getByRole('alert').waitFor();
-        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo electrónico': expiredEmail }); await submit(page, 'Enviar enlace de recuperación');
+        await page.goto(`${origin}/forgot-password`); await fill(page, { 'Correo de tu cuenta': expiredEmail }); await submit(page, 'Enviar enlace de recuperación');
         await visible(page, 'Si existe una cuenta'); const [reset] = await capture(inbox, expiredEmail, 'recover-password');
         await db.query("UPDATE account_tokens SET expires_at=clock_timestamp() WHERE purpose='PASSWORD_RESET' AND user_id=(SELECT id FROM users WHERE email=$1)", [expiredEmail]);
         await openProof(page, reset); await fill(page, { 'Nueva contraseña': recovered, 'Repetir contraseña': recovered }); await submit(page, 'Confirmar nueva contraseña'); await page.getByRole('alert').waitFor();
@@ -191,7 +194,7 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         for (const mailbox of [`"Quoted Learner ${Date.now()}"@example.test`, `Élève${Date.now()}@bücher.example`]) {
           await logout(page); await page.waitForURL('**/sign-in');
           await page.goto(`${origin}/register`);
-          await page.getByRole('radio', { name: 'Estudiante', exact: true }).check(); await submit(page, 'Continuar');
+          await page.getByRole('radio', { name: 'Estudiante', exact: true }).check();
           await fill(page, { Nombre: 'Élève', Apellido: 'Learner', 'Correo electrónico': mailbox, 'Contraseña': original });
           await submit(page, 'Crear cuenta'); await visible(page, 'recibir un correo');
           await capture(inbox, mailbox, 'verify-email');
@@ -203,15 +206,15 @@ test('P3 real browser accounts, captured mail, session rotation, recovery, failu
         await logout(page); await page.waitForURL('**/sign-in');
         for (const width of [320, 375, 1280]) {
           await page.setViewportSize({ width, height: 900 }); await page.goto(`${origin}/register`); await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor();
-          await page.getByRole('button', { name: 'Continuar', exact: true }).waitFor({ state: 'visible' });
+          await page.getByRole('button', { name: 'Crear cuenta', exact: true }).waitFor({ state: 'visible' });
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
           await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement !== document.body));
           await page.screenshot({ path: `.test-artifacts/p3-register-${width}.png`, fullPage: true });
         }
         await page.route('**/api/v1/auth/session', route => route.abort()); await page.reload(); await visible(page, 'No se pudo comprobar tu sesión');
         await page.unroute('**/api/v1/auth/session'); await submit(page, 'Volver a intentar');
-        // Registration opens on the role stop, so the recovered form shows Continuar; Crear cuenta waits on the data stop.
-        await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor(); await page.getByRole('button', { name: 'Continuar', exact: true }).waitFor({ state: 'visible' });
+        // Registration is a single screen, so the recovered form shows Crear cuenta right away.
+        await page.getByRole('heading', { name: 'Creá tu cuenta', exact: true }).waitFor(); await page.getByRole('button', { name: 'Crear cuenta', exact: true }).waitFor({ state: 'visible' });
         assert.equal((await state(page)).authenticated, false);
         assert.equal(external.length, 0, 'account documents fetch no third-party resources');
         assert.deepEqual(errors, [], 'no browser runtime exception');

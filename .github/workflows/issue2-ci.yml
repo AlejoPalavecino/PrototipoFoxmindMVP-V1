@@ -60,9 +60,6 @@ jobs:
           if [[ -f src/core/domain/grading/grading-ai.ts && ! -f tests/grading-ai-contract.test.mjs ]]; then
             echo 'Falta el test requerido del contrato de corrección IA.' >&2; exit 1
           fi
-          if [[ -f apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts && ! -f tests/grading-ai-enqueue.test.mjs ]]; then
-            echo 'Falta el test requerido de encolado de corrección IA.' >&2; exit 1
-          fi
           # Each implemented slice requires its own focused proof; later revisions accumulate checks.
           for pair in \
             'apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts:tests/grading-ai-provider.test.mjs' \
@@ -74,7 +71,7 @@ jobs:
             'apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts:tests/grading-ai-attachment-reader.test.mjs' \
             'apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.ts:tests/grading-ai-durable-reader.test.mjs' \
             'apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.ts:tests/grading-ai-instruction-reader.test.mjs' \
-            'apps/web/src/features/grading/ai-review/GradingAiReview.tsx:tests/grading-ai-review-ui.test.mjs'; do
+            'apps/web/src/features/grading/ai-review/CorregirConFoxy.tsx:tests/rediseno-correccion-ia-web.test.mjs'; do
             source=${pair%%:*}; required=${pair#*:}
             if [[ -f "$source" && ! -f "$required" ]]; then
               echo "Falta test requerido para $source: $required" >&2; exit 1
@@ -127,6 +124,13 @@ jobs:
           docker pull postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f
           docker pull chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
           docker pull clamav/clamav:1.5.4@sha256:638d90201ee7ee6a82d249a2fc23b132e578673b5f1f2766852b127676ca1ef6
+      - name: Keep fixture interfaces out of the browser's network-change watch
+        # Each owned fixture creates a Docker bridge and veth pair; their IPv6 link-local address
+        # arriving after DAD makes Chromium report ERR_NETWORK_CHANGED and abort in-flight requests.
+        # Only interfaces created from now on lose IPv6; lo and eth0 keep it.
+        run: |
+          sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+          sysctl net.ipv6.conf.default.disable_ipv6 net.ipv6.conf.lo.disable_ipv6
       - name: Run owned disposable integration suite
         run: node scripts/run-ci-suite.mjs --suite ${{ matrix.suite }}
 
@@ -156,6 +160,13 @@ jobs:
           docker pull clamav/clamav:1.5.4@sha256:638d90201ee7ee6a82d249a2fc23b132e578673b5f1f2766852b127676ca1ef6
           docker pull axllent/mailpit:v1.31.6
           docker pull axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+      - name: Keep fixture interfaces out of the browser's network-change watch
+        # Each owned fixture creates a Docker bridge and veth pair; their IPv6 link-local address
+        # arriving after DAD makes Chromium report ERR_NETWORK_CHANGED and abort in-flight requests.
+        # Only interfaces created from now on lose IPv6; lo and eth0 keep it.
+        run: |
+          sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+          sysctl net.ipv6.conf.default.disable_ipv6 net.ipv6.conf.lo.disable_ipv6
       - name: Run selected complete-suite group
         run: npm run test:complete -- --group ${{ matrix.group }}
 
@@ -187,5 +198,12 @@ jobs:
           docker pull clamav/clamav:1.5.4@sha256:638d90201ee7ee6a82d249a2fc23b132e578673b5f1f2766852b127676ca1ef6
           docker pull axllent/mailpit:v1.31.6
           docker pull axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+      - name: Keep fixture interfaces out of the browser's network-change watch
+        # Each owned fixture creates a Docker bridge and veth pair; their IPv6 link-local address
+        # arriving after DAD makes Chromium report ERR_NETWORK_CHANGED and abort in-flight requests.
+        # Only interfaces created from now on lose IPv6; lo and eth0 keep it.
+        run: |
+          sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+          sysctl net.ipv6.conf.default.disable_ipv6 net.ipv6.conf.lo.disable_ipv6
       - name: Run selected complete-suite group
         run: npm run test:complete -- --group ${{ matrix.group }}

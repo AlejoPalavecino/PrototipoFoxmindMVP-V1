@@ -41,7 +41,7 @@ function AttachmentDialog({ folderName, onUpload, onClose }: {
     finally { setBusy(false); }
   }
   return <FoxyDialog title="Sumá una fuente a tu biblioteca" description={`Se incluye en las próximas consultas ${folderName ? 'de esta carpeta.' : 'de este chat.'}`} className={`${s.dialog} parity-foxy-attachmentDialog`} onClose={() => { if (!busy) onClose(); }}
-    footer={<><button type="button" disabled={busy} onClick={onClose}>Volver a biblioteca</button><button type="button" className="p5-primary" disabled={!file || busy} onClick={() => void upload()}>Agregar material</button></>}>
+    footer={<><button type="button" disabled={busy} onClick={onClose}>Volver a biblioteca</button><button type="button" className="fmr-h-primary" disabled={!file || busy} onClick={() => void upload()}>Agregar material</button></>}>
     <div className={s.attachmentDialog}>
       <div className={s.uploadZone}>
         <FoxmindIcon name="upload"/>

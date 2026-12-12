@@ -1,7 +1,7 @@
 
 import type { StudyDetail, StudyExam } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../../../../../shared-ui/feedback';
+import { Notice } from '../../ui/estudio-nota.tsx';
 type Session = StudyExam['sessions'][number];
 export function renderStudyExamSessions({ exam, sessions, activities, selection, scheduled, busy, saving, setSelection, setEditing, longDate, local, allTopics }: {
   exam: StudyExam;
@@ -17,11 +17,11 @@ export function renderStudyExamSessions({ exam, sessions, activities, selection,
   local: (instant: string) => string;
   allTopics: StudyDetail['folder']['units'][number]['topics'];
 }) {
-  return (<div className="study-exact-plan-review">
-    <div className="study-exact-session-list">
+  return (<div>
+    <div className="fmr-estudio-session-list">
       {sessions.map((session, index) => {
         const agendaEvent = scheduled.get(session.id);
-        return <section className="study-exact-session" key={session.id}>
+        return <section className="fmr-estudio-session" key={session.id}>
         <header>
           <span>{index + 1}</span>
           <div>
@@ -31,7 +31,7 @@ export function renderStudyExamSessions({ exam, sessions, activities, selection,
               {local(session.endAt).slice(11)}
             </p>
           </div>
-          {agendaEvent ? <strong className="study-exact-plan-scheduled"><FoxmindIcon name="check" />En agenda</strong> : <label>
+          {agendaEvent ? <strong className="fmr-estudio-plan-scheduled"><FoxmindIcon name="check" />En agenda</strong> : <label>
             <input
               type="checkbox"
               checked={selection.includes(session.id)}
@@ -48,7 +48,7 @@ export function renderStudyExamSessions({ exam, sessions, activities, selection,
             .map((topic) => topic.title)
             .join(' · ')}
         </p>
-        <p className="study-exact-review-activity">{activities.get(session.id)}</p>
+        <p className="fmr-estudio-review-activity">{activities.get(session.id)}</p>
         {exam.conflicts
           ?.filter((conflict) => conflict.sessionId === session.id)
           .map((conflict) => (<Notice key={conflict.occurrenceId}>

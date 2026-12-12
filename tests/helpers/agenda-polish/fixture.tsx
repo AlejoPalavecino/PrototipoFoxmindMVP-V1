@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Agenda } from '../src/features/agenda/index.ts';
 import { AgendaClientError, type AgendaClient } from "../src/features/agenda/index.ts";
-import { AppNavbar } from '../../shared-ui/AppNavbar';
 import { expandAgendaEvent, type AcademicDeadline, type PrivateEvent } from '../../../src/core/domain/index';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -39,5 +38,5 @@ export default function QA() {
       async open(target) { record('open', target); return target; },
     };
   }, [mode]);
-  return <div className="p5-app fm3-classrooms"><a className="skip-link" href="#agenda-main">Saltar al contenido</a><AppNavbar logoHref="/mis-aulas" displayName="Alex Prueba" links={[{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas' }, { href: '/agenda', label: 'Agenda', current: true }]} onNavigate={value => setAction(value)} />{ready ? <Agenda key={mode} api={api} onOpen={target => setAction(JSON.stringify(target))} /> : null}<output data-qa-action>{action}</output></div>;
+  return <div className="fmr-h-app fm3-classrooms"><a className="skip-link" href="#agenda-main">Saltar al contenido</a>{ready ? <Agenda key={mode} api={api} onOpen={target => setAction(JSON.stringify(target))} /> : null}<output data-qa-action>{action}</output></div>;
 }

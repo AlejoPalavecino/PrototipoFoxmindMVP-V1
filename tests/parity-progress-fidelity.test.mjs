@@ -19,7 +19,7 @@ async function overview(scope, callback) {
 test('student overview includes published zero and never turns a missing grade into a result', async () => {
   const calls = [], { view, tree } = await overview('self', id => calls.push(id));
   try {
-    const feedback = descendants(tree, node => node.props.className?.split(' ').includes('parity-feedback'))[0];
+    const feedback = descendants(tree, node => node.props.className?.split(' ').includes('fmr-h-feedback'))[0];
     assert.match(text(feedback), /zero/);
     assert.doesNotMatch(text(feedback), /waiting|missing/);
     const open = descendants(feedback, node => node.type === 'button')[0];

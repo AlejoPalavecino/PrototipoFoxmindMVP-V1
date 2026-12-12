@@ -1,6 +1,6 @@
 import { randomUUID, randomBytes } from 'node:crypto';
 import type { QuestionnaireAttemptsRepository } from '../application/questionnaire-attempts.ts';
-export const repository: Omit<QuestionnaireAttemptsRepository, 'enqueueSubmittedAttemptGradingAi' | 'assertAttemptWrite' | 'activityEvent' | 'questionnaireUnanswered' | 'submissionReceipt'> = {
+export const repository: Omit<QuestionnaireAttemptsRepository, 'assertAttemptWrite' | 'activityEvent' | 'questionnaireUnanswered' | 'submissionReceipt'> = {
  randomUUID,
 
 

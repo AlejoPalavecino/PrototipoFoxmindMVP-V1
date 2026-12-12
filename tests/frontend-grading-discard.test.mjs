@@ -8,7 +8,7 @@ import { gradingView } from './helpers/audit-grade-dto.mjs';
 const { GradingEditor } = loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
 const button = (view, text) => descendants(view.tree, node => node.type === 'button' && node.props.children === text)[0];
 const field = (view, label) => descendants(view.tree, node => node.props['aria-label'] === label)[0];
-const discardDialog = view => descendants(view.tree, node => node.type?.name === 'Dialog' && node.props.title === 'Tenés cambios sin guardar')[0];
+const discardDialog = view => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Tenés cambios sin guardar')[0];
 
 async function editor(t) {
   const data = structuredClone(gradingView), calls = [];

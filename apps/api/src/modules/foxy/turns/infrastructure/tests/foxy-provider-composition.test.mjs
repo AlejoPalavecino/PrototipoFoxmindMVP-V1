@@ -16,7 +16,7 @@ test('application selects Foxy provider from production config or explicit overr
       FILES_S3_ACCESS_KEY_ID:'a'.repeat(32),FILES_S3_SECRET_ACCESS_KEY:'b'.repeat(64),FILES_SCANNER_HOST:'127.0.0.1',FILES_SCANNER_PORT:'9',
       FILES_DRAFT_QUOTA_BYTES:'1000000',CLASSROOMS_ENABLED:'1',CLASSROOMS_QUOTA_BYTES:'100000000',
       CLASSROOMS_SIGNING_KEY:randomBytes(32).toString('base64url'),CLASSROOMS_DELIVERY_KEY:randomBytes(32).toString('base64url')};
-    const ai={AI_ENABLED:'true',AI_BACKEND:'gemini-developer',AI_MODEL:'synthetic',AI_API_KEY:'synthetic-only',AI_DAILY_ACTOR_REQUESTS:'5',AI_DAILY_GLOBAL_REQUESTS:'20',
+    const ai={AI_ENABLED:'true',AI_BACKEND:'gemini-developer',AI_MODEL:'synthetic',AI_API_KEY:'synthetic-only',AI_DAILY_GLOBAL_REQUESTS:'20',
       AI_MAX_INPUT_TOKENS:'1000',AI_MAX_OUTPUT_TOKENS:'100',AI_DAILY_BUDGET_USD:'1',AI_INPUT_USD_PER_MILLION:'2',AI_OUTPUT_USD_PER_MILLION:'3',
       AI_DEADLINE_MS:'30000',AI_MAX_CONCURRENCY:'1',AI_MAX_DISPATCHES:'1',AI_MAX_JOB_AGE_MS:'300000'};
     for(const [env,options,enabled] of [[{AI_ENABLED:'false'},{foxy:{textProvider:fakeProvider}},false],[ai,{},true],
@@ -45,13 +45,13 @@ test('application passes only operational AI configuration into Foxy runtime', {
         FILES_S3_ACCESS_KEY_ID:'a'.repeat(32),FILES_S3_SECRET_ACCESS_KEY:'b'.repeat(64),FILES_SCANNER_HOST:'127.0.0.1',FILES_SCANNER_PORT:'9',
         FILES_DRAFT_QUOTA_BYTES:'1000000',CLASSROOMS_ENABLED:'1',CLASSROOMS_QUOTA_BYTES:'100000000',
         CLASSROOMS_SIGNING_KEY:randomBytes(32).toString('base64url'),CLASSROOMS_DELIVERY_KEY:randomBytes(32).toString('base64url'),
-        AI_ENABLED:'true',AI_BACKEND:'gemini-developer',AI_MODEL:'synthetic',AI_API_KEY:'synthetic-only',AI_DAILY_ACTOR_REQUESTS:'5',AI_DAILY_GLOBAL_REQUESTS:'20',
+        AI_ENABLED:'true',AI_BACKEND:'gemini-developer',AI_MODEL:'synthetic',AI_API_KEY:'synthetic-only',AI_DAILY_GLOBAL_REQUESTS:'20',
         AI_MAX_INPUT_TOKENS:'1000',AI_MAX_OUTPUT_TOKENS:'100',AI_DAILY_BUDGET_USD:'1',AI_INPUT_USD_PER_MILLION:'2',AI_OUTPUT_USD_PER_MILLION:'3',
         AI_DEADLINE_MS:'30000',AI_MAX_CONCURRENCY:'1',AI_MAX_DISPATCHES:'1',AI_MAX_JOB_AGE_MS:'300000'};
       const app=await createApplication(readConfiguration(env),{foxy:{textProvider:fakeProvider}});
       try { await app.init(); assert.equal(captured.length,1); const projection=captured[0];
         assert.equal(Object.hasOwn(projection,'apiKey'),false); assert.equal(Object.hasOwn(projection,'backend'),false);
-        for(const key of ['model','maxInputTokens','maxOutputTokens','deadlineMs','maxConcurrency','maxJobAgeMs','dailyActorRequests','dailyGlobalRequests','inputUsdPerMillion','outputUsdPerMillion','dailyBudgetUsd']) assert.ok(Object.hasOwn(projection,key),key);
+        for(const key of ['model','maxInputTokens','maxOutputTokens','deadlineMs','maxConcurrency','maxJobAgeMs','dailyGlobalRequests','inputUsdPerMillion','outputUsdPerMillion','dailyBudgetUsd']) assert.ok(Object.hasOwn(projection,key),key);
       } finally {await app.close();}
     });
   } finally {moduleMock.restore();}

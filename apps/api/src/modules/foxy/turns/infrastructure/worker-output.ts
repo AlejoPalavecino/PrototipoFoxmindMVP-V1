@@ -21,7 +21,9 @@ export function workerAnswer(value: unknown, grounding: FoxyGrounding) {
     : response.markdown !== '' || response.references.length > 0 || !missingInformation.length) return invalid();
   const citations = response.references.map((raw: unknown) => {
     let ref: Record<string, unknown>;
-    try { ref = strictObject(raw, ['sourceKey', 'documentKey', 'page']); } catch { return invalid(); }
+    const quoted = raw !== null && typeof raw === 'object' && Object.hasOwn(raw, 'quote');
+    try { ref = strictObject(raw, ['sourceKey', 'documentKey', 'page', ...(quoted ? ['quote'] : [])]); } catch { return invalid(); }
+    if (quoted && ref.quote !== null && (typeof ref.quote !== 'string' || [...ref.quote].length > 300)) return invalid();
     const mapping = grounding.referenceMap.find(source => source.sourceKey === ref.sourceKey);
     if (!mapping || (ref.documentKey !== null && (typeof ref.documentKey !== 'string' || !mapping.documentKeys.includes(ref.documentKey)))) return invalid();
     const document = ref.documentKey === null ? null : grounding.documents.find(doc => doc.documentKey === ref.documentKey
@@ -29,7 +31,8 @@ export function workerAnswer(value: unknown, grounding: FoxyGrounding) {
     if (ref.documentKey !== null && !document) return invalid();
     if (ref.page !== null && (typeof ref.page !== 'number' || !Number.isSafeInteger(ref.page) || ref.page < 1
       || !document || document.pageCount === null || ref.page > document.pageCount)) return invalid();
-    return { sourceId: mapping.sourceId, documentKey: ref.documentKey as string | null, page: ref.page as number | null };
+    const quote = typeof ref.quote === 'string' && ref.quote.trim() ? ref.quote.trim() : null;
+    return { sourceId: mapping.sourceId, documentKey: ref.documentKey as string | null, page: ref.page as number | null, ...(quote ? { quote } : {}) };
   });
   const markdown = response.status === 'INSUFFICIENT_CONTENT' ? missingInformation.join('\n') : response.markdown;
   try {

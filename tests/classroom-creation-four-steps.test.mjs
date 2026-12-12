@@ -114,27 +114,27 @@ test('edición estructurada se normaliza antes de revisión y publicar resiste d
   } finally { release({ id: 'once', code: null }); f.close(); }
 });
 
-for (const origin of ['home', 'classrooms']) test(`publicar desde ${origin} regresa a Mis Aulas y recarga la colección`, async () => {
+test('publicar desde Mis aulas deja el aula creada en la colección y la recarga', async () => {
   const { ClassroomsApp } = loadTsModule('apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx');
   const calls = [], navigations = [], draft = initialDraft();
-  const view = hookView(ClassroomsApp, { initialPresentation: origin, displayName: 'Docente sintético', accountRole: 'teacher',
+  const view = hookView(ClassroomsApp, { displayName: 'Docente sintético', accountRole: 'teacher', rediseno: { user: { id: 'docente' }, onCerrarSesion() {} },
     api: { call: async (path, method) => { calls.push([path, method]); return path === '' ? { teach: [], study: [] } : path === '/drafts' && method === 'POST' ? draft : []; } },
     onNavigate: (...args) => navigations.push(args),
   });
   try {
     await view.flush();
-    descendants(view.tree, node => node.type?.name === (origin === 'home' ? 'Home' : 'ClassroomCollectionHero'))[0].props.onCreate();
+    descendants(view.tree, node => node.type?.name === 'ColeccionRediseno')[0].props.coleccion.onCreate();
     await view.flush();
     const activeWizard = descendants(view.tree, node => typeof node.props.onPublished === 'function')[0];
     assert.ok(activeWizard);
     const readsBefore = calls.filter(([path]) => path === '').length;
     activeWizard.props.onPublished('created-room', 'code'); await view.flush();
     assert.equal(descendants(view.tree, node => typeof node.props.onPublished === 'function').length, 0);
-    assert.ok(descendants(view.tree, node => node.type?.name === 'ClassroomCollection').length);
-    assert.match(text(view.tree), /Aula creada/);
+    const coleccion = descendants(view.tree, node => node.type?.name === 'ColeccionRediseno')[0];
+    assert.ok(coleccion);
+    assert.match(coleccion.props.aviso.texto, /Aula creada/);
     assert.ok(calls.filter(([path]) => path === '').length > readsBefore);
-    assert.equal(navigations.length, origin === 'home' ? 1 : 0);
-    if (origin === 'home') assert.equal(navigations[0][0], 'classrooms');
+    assert.equal(navigations.length, 0);
   } finally { view.close(); }
 });
 

@@ -1,50 +1,49 @@
 import { useState } from 'react';
 import { FoxmindIcon } from './FoxmindIcon';
-import { downloadBlob, downloadTextDocument } from './text-document';
+import { downloadTextDocument } from './text-document';
+import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
+import { useSubjectColor } from './subject-color-context';
 import type { DocumentIllustration } from './document-pdf';
+import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
 import styles from './document-editor.module.css';
 
-export function DocumentDownloads({ title, markdown, kind, illustrations, availableIllustrations, meta }: {
+export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta, botonClase }: {
   title: string;
   markdown: string;
   kind: string;
+  /** Hoja FoxMind armada desde otro recurso (plan de clase, rúbrica): el PDF la usa en lugar de la plantilla anterior. */
+  sheet?: FoxMindSheetDocument;
   illustrations?: readonly DocumentIllustration[];
   availableIllustrations?: readonly DocumentIllustration[];
   /** Cabecera del formato FoxMind (ruta en el plan, destinatario, color de la materia). */
   meta?: Partial<FoxMindDocumentMeta>;
+  /** Clase de los botones, cuando van dentro de un pie con botones del rediseño. */
+  botonClase?: string;
 }) {
-  const [pending, setPending] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
+  const subjectColor = useSubjectColor();
   const [illustrationUrl, setIllustrationUrl] = useState('');
   // Los documentos en formato FoxMind usan la plantilla propia; los anteriores conservan su salida.
   const foxMind = isFoxMindMarkdown(markdown);
   async function foxMindFiles() {
     const files = await import('./foxmind-document-files');
     return { files, document: markdownToFoxMindDocument(title, markdown),
-      meta: { kindLabel: kind, trail: [], date: files.foxMindToday(), ...meta } };
+      meta: { kindLabel: kind, trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}), ...meta } };
   }
-  async function downloadPdf() {
-    setPending(true);
-    setError('');
-    try {
-      if (foxMind) {
-        const { files, document, meta: header } = await foxMindFiles();
-        await files.downloadFoxMindPdf(document, header);
-        return;
-      }
-      const { createPrivateDocumentPdf } = await import('./document-pdf');
-      const illustration = availableIllustrations?.find(image => image.url === illustrationUrl);
-      const included = illustrations ?? [];
-      const bytes = await createPrivateDocumentPdf({ title, markdown, kind,
-        illustrations: illustration && !included.some(image => image.url === illustration.url)
-          ? [...included, illustration] : included });
-      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), title, 'pdf');
-    } catch {
-      setError('No pudimos descargar el PDF. Volvé a intentarlo.');
-    } finally {
-      setPending(false);
+  /** El mismo PDF para la vista previa, Imprimir y Descargar (DO-1). Siempre la revisión guardada (DO-5). */
+  async function pdfBytes(): Promise<Uint8Array> {
+    if (foxMind || sheet) {
+      const { files, document, meta: header } = await foxMindFiles();
+      return files.createFoxMindPdfBytes(sheet ?? document, header);
     }
+    const { createPrivateDocumentPdf } = await import('./document-pdf');
+    const illustration = availableIllustrations?.find(image => image.url === illustrationUrl);
+    const included = illustrations ?? [];
+    return createPrivateDocumentPdf({ title, markdown, kind,
+      illustrations: illustration && !included.some(image => image.url === illustration.url)
+        ? [...included, illustration] : included });
   }
   async function downloadWord() {
     setError('');
@@ -60,17 +59,33 @@ export function DocumentDownloads({ title, markdown, kind, illustrations, availa
     }
   }
   return <>
-    {availableIllustrations?.length && !foxMind ? <label className={styles.illustrationPicker}>
+    {availableIllustrations?.length && !foxMind && !sheet ? <label className={styles.illustrationPicker}>
       Ilustración para el PDF
-      <select disabled={pending} value={illustrationUrl} onChange={event => setIllustrationUrl(event.currentTarget.value)}>
+      <select value={illustrationUrl} onChange={event => setIllustrationUrl(event.currentTarget.value)}>
         <option value="">Sin ilustración adicional</option>
         {availableIllustrations.map(image => <option key={image.url} value={image.url}>{image.caption}</option>)}
       </select>
     </label> : null}
-    <button type="button" onClick={() => void downloadPdf()} disabled={pending}>
-      <FoxmindIcon name="download"/>{pending ? 'Preparando PDF…' : 'Descargar PDF'}
+    <button type="button" className={botonClase} aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>
+      <FoxmindIcon name="download"/>Ver el PDF
     </button>
-    <button type="button" onClick={() => void downloadWord()}><FoxmindIcon name="download"/>Descargar Word</button>
+    <button type="button" className={botonClase} onClick={() => void downloadWord()}><FoxmindIcon name="download"/>Descargar Word</button>
     {error && <small role="alert" className={styles.downloadError}>{error}</small>}
+    {preview && <VistaPreviaPdf titulo={title} nombre={title} crear={pdfBytes} onClose={() => setPreview(false)} />}
   </>;
 }
+
+/** Sólo PDF, en la hoja FoxMind: el plan de repaso y la práctica de Mi estudio (corte 10, parte 10d). */
+export function SheetPdfButton({ sheet, kind, meta }: { sheet: () => FoxMindSheetDocument; kind: string; meta?: Partial<FoxMindDocumentMeta> }) {
+  const [preview, setPreview] = useState<FoxMindSheetDocument>();
+  const subjectColor = useSubjectColor();
+  async function pdfBytes(): Promise<Uint8Array> {
+    const files = await import('./foxmind-document-files');
+    return files.createFoxMindPdfBytes(preview!, { kindLabel: kind, trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}), ...meta });
+  }
+  return <>
+    <button type="button" aria-haspopup="dialog" onClick={() => setPreview(sheet())}><FoxmindIcon name="download" />Ver el PDF</button>
+    {preview && <VistaPreviaPdf titulo={preview.title} nombre={preview.title} crear={pdfBytes} onClose={() => setPreview(undefined)} />}
+  </>;
+}
+

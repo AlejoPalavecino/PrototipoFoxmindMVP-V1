@@ -18,7 +18,7 @@ const states: Record<TeacherWritingAnalysis['state'],string> = {
 const budgets: Record<AiBudgetRejectionCode,string> = {
   AI_MONTHLY_BUDGET_EXCEEDED:'No alcanza tu saldo mensual de IA. Podés consultar la cuota desde la cabecera.',
   AI_GLOBAL_DAILY_BUDGET_EXCEEDED:'Se alcanzó el límite diario de IA de FoxMind. Volvé a consultar más tarde.',
-  AI_BUDGET_EXCEEDED:'Alcanzaste tu límite diario de IA. Volvé a consultar más tarde.',
+  AI_BUDGET_EXCEEDED:'No se pudo reservar saldo de IA para este pedido. Volvé a consultar más tarde.',
 };
 
 export function TeacherWritingPanel({client,student,onEvidence,onRevoked,active=true,focusKey}: {

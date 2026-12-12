@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClassroomClient } from '../apps/web/src/application/transport/classroom-client.ts';
-import { safeDestination as classroomDestination, authHref as classroomAuthHref, classroomHomeDestination, classroomHomeHref } from '../apps/web/src/application/navigation/destinations.ts';
+import { safeDestination as classroomDestination, authHref as classroomAuthHref, classroomHomeDestination, classroomHomeHref, origenFoxy } from '../apps/web/src/application/navigation/destinations.ts';
 import { createWebClassroomClient } from '../apps/web/src/application/clients/classroom-client.ts';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
@@ -109,7 +109,7 @@ test('a late session response cannot restore a private classroom screen after ac
       sessionSignal = signal;
       return new Promise(resolve => { finish = resolve; });
     } })},
-"../application/navigation/destinations":{safeDestination:classroomDestination,authHref:classroomAuthHref,classroomHomeDestination,classroomHomeHref},
+"../application/navigation/destinations":{safeDestination:classroomDestination,authHref:classroomAuthHref,classroomHomeDestination,classroomHomeHref,origenFoxy},
 "../application/clients/classroom-client.ts":{createWebClassroomClient: (_fetch, onFailure) => {
       requireAccount = onFailure;
       return {};
@@ -132,7 +132,10 @@ test('authentication continuation accepts only the classroom destination and one
   assert.equal(classroomDestination(destination), destination);
   assert.equal(classroomDestination('/mis-aulas'), '/mis-aulas');
   assert.equal(classroomAuthHref('sign-in', destination), `/sign-in?next=${encodeURIComponent(destination)}`);
-  for (const value of [undefined, ['multiple'], '//evil.test', 'https://evil.test', '/mis-aulas#token=hidden', '/mis-aulas?invitacion=bad', `/mis-aulas?invitacion=${id}&invitacion=${id}`, '/profile', '/mis-aulas?next=https://evil.test']) assert.equal(classroomDestination(value), null);
+  for (const value of [undefined, ['multiple'], '//evil.test', 'https://evil.test', '/mis-aulas#token=hidden', '/mis-aulas?invitacion=bad', `/mis-aulas?invitacion=${id}&invitacion=${id}`, '/files', '/mis-aulas?next=https://evil.test']) assert.equal(classroomDestination(value), null);
+  // Desde la 13b Mi perfil reúne Configuración: `/profile` es un destino y `/settings` lleva ahí.
+  assert.equal(classroomDestination('/profile'), '/profile');
+  assert.equal(classroomDestination('/settings'), '/profile');
 });
 
 test('expired-session responses and denied CSRF re-enter the appropriate account gate', async () => {

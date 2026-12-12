@@ -7,8 +7,7 @@ import { reserveAiTextBudget, settleAiTextBudget } from '../apps/api/src/platfor
 // B3: the budget lock is per owner. One owner's stalled reservation must not stop another owner's,
 // while the exact global daily cap still holds under concurrency.
 const configuration = { backend: 'gemini-developer', apiKey: 'synthetic-only', model: 'synthetic-model',
-  maxInputTokens: 100, maxOutputTokens: 10, deadlineMs: 8000, maxConcurrency: 4,
-  dailyActorRequests: 10, dailyGlobalRequests: 3, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
+  maxInputTokens: 100, maxOutputTokens: 10, deadlineMs: 8000, maxConcurrency: 4, dailyGlobalRequests: 3, dailyBudgetUsd: 1, inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
 const timeout = (promise, ms, message) => Promise.race([promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms))]);
 

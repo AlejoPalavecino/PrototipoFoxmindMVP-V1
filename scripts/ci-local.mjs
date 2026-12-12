@@ -35,13 +35,12 @@ export const gradingAiPairs = [
   ['apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts', 'tests/grading-ai-attachment-reader.test.mjs'],
   ['apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.ts', 'tests/grading-ai-durable-reader.test.mjs'],
   ['apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.ts', 'tests/grading-ai-instruction-reader.test.mjs'],
-  ['apps/web/src/features/grading/ai-review/GradingAiReview.tsx', 'tests/grading-ai-review-ui.test.mjs'],
+  ['apps/web/src/features/grading/ai-review/CorregirConFoxy.tsx', 'tests/rediseno-correccion-ia-web.test.mjs'],
 ];
 
 export function gradingAiRequirements(cwd) {
   const has = path => existsSync(join(cwd, path)), missing = [];
   if (has('src/core/domain/grading/grading-ai.ts') && !has('tests/grading-ai-contract.test.mjs')) missing.push('tests/grading-ai-contract.test.mjs');
-  if (has('apps/api/src/modules/grading/assistance/infrastructure/grading-ai/enqueue.ts') && !has('tests/grading-ai-enqueue.test.mjs')) missing.push('tests/grading-ai-enqueue.test.mjs');
   for (const [source, required] of gradingAiPairs) if (has(source) && !has(required)) missing.push(required);
   const host = 'apps/api/src/bootstrap/academic-classrooms.module.ts';
   if (has(host) && readFileSync(join(cwd, host), 'utf8').includes('GradingAiRuntime'))

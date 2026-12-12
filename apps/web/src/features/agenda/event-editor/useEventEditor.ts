@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { seriesSchedules, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
+import { seriesSchedules, type EventKind, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import type { AgendaClient } from '../api/api.ts';
 import { eventDraft, isDraftDirty } from './event-draft.ts';
 import { eventFailure } from './event-validation.ts';
@@ -7,9 +7,9 @@ import { removeEditor, reviewEditor, saveEditor, type EditorActions } from './ev
 import type { DraftIssue, EventDraft, EventEditor, EventEditorOutcome } from './event-draft-types.ts';
 
 export function useEventEditor(api: AgendaClient, original: PrivateEvent | undefined, day: string,
-  zone: string, onSaved: (outcome: EventEditorOutcome) => void, occurrenceDate?: string): EventEditor {
+  zone: string, onSaved: (outcome: EventEditorOutcome) => void, occurrenceDate?: string, newCategory?: EventKind): EventEditor {
   const makeBaseline=(source=original)=>{
-    if (!source || !occurrenceDate) return eventDraft(source, day, zone);
+    if (!source || !occurrenceDate) return eventDraft(source, day, zone, newCategory);
     const replacement = source.exceptions?.find(item => item.date === occurrenceDate)?.replacement;
     const schedule = replacement?.schedule ?? seriesSchedules(source).find(schedule => (schedule.kind === 'ALL_DAY' ? schedule.startDate : schedule.startLocal.slice(0,10)) === occurrenceDate) ?? source.schedule;
     return eventDraft({...source,...replacement,reminder: replacement ? replacement.reminder : source.reminder,schedule,repeat:{kind:'NONE'}},occurrenceDate,zone);

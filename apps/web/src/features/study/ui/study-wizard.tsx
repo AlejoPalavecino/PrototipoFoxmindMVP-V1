@@ -1,20 +1,19 @@
 import type { StudyUnit } from '../model/study-contracts.ts';
-import s from './study.module.css';
 export { StudyCollectionView } from '../folders/study-folder-collection';
 export function StudyPlanEditor({ units, onChange }: { units: StudyUnit[]; onChange: (u: StudyUnit[]) => void }) {
   return (
-    <div className={`${s.plan} parity-ai-plan`}>
-      <p className={`${s.planSummary} parity-ai-planSummary`}>
+    <div className="fmr-estudio-m-plan">
+      <p className="fmr-estudio-m-planSummary">
         {units.length} {units.length === 1 ? 'unidad' : 'unidades'} · {units.reduce((n, u) => n + u.topics.length, 0)}{' '}
         temas.
       </p>
       {units.map((u, i) => (
-        <section key={u.id} className={`${s.unit} parity-ai-unit`}>
+        <section key={u.id} className="fmr-estudio-m-unit">
           <h3>
             Unidad {i + 1} · {u.title || 'Sin nombre'}
           </h3>
-          <div className={`${s.unitFields} parity-ai-unitFields`}>
-            <div className={`${s.inline} parity-ai-inline`}>
+          <div className="fmr-estudio-m-unitFields">
+            <div className="fmr-estudio-m-inline">
               <label>
                 Unidad {i + 1}
                 <input
@@ -32,7 +31,7 @@ export function StudyPlanEditor({ units, onChange }: { units: StudyUnit[]; onCha
               </button>
             </div>
             {u.topics.map((t, j) => (
-              <div className={`${s.inline} parity-ai-inline`} key={t.id}>
+              <div className="fmr-estudio-m-inline" key={t.id}>
                 <label>
                   Tema {j + 1}
                   <input

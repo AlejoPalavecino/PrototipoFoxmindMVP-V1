@@ -7,15 +7,18 @@ const id = '11111111-1111-4111-8111-111111111111';
 const room = { id, role: 'teacher', revision: '2', archived: false, name: 'Contextual', subject: 'Ciencias',
   division: 'A', academicYear: 2026, teacher: 'Synthetic', timezone: 'UTC', coverKey: 'explore', units: [], plans: [] };
 for (const [kind, extra, component, expected] of [
-  ['classroom', { section: 'plan' }, 'Plan', {}],
-  ['material', { materialId: id }, 'Library', { targetMaterialId: id }],
-  ['upload-material', {}, 'Library', { openUpload: true }],
+  ['classroom', { section: 'plan' }, 'PlanRecorrido', {}],
+  // Parte 5d.2 del rediseño: el material va a la biblioteca nueva y subir abre el diálogo de subida de siempre.
+  ['material', { materialId: id }, 'BibliotecaRediseno', { targetMaterialId: id }],
+  ['upload-material', {}, 'Library', { presentation: 'upload' }],
   ['create-activity', {}, 'Activities', { openAuthoring: true }],
-  ['publish-notice', {}, 'Wall', {}],
+  ['create-activity', { mode: 'foxy' }, 'Activities', { openAuthoring: 'foxy' }],
+  // Parte 5e.3: «Publicar aviso» desde Inicio abre el muro nuevo con el título enfocado.
+  ['publish-notice', {}, 'MuroRediseno', { openComposer: true }],
   ['submissions', { activityId: id, filter: 'unpublished' }, 'Activities', { submissionFilter: 'unpublished' }],
 ]) test(`D9 Home ${kind} opens the real contextual ${component} without automatic mutation`, async () => {
-  const { ClassroomView } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/ClassroomWorkspace.tsx");
-  const calls = [], view = hookView(ClassroomView, { id, initialCode: null, onExit() {},
+  const { Aula } = loadTsModule("apps/web/src/application/workflows/classroom-workspace/Aula.tsx");
+  const calls = [], view = hookView(Aula, { id, initialCode: null, onExit() {}, rediseno: { isla: 'fmr-h-app' },
     homeTarget: { kind, classroomId: id, ...extra },
     api: { call: async (...args) => { calls.push(args); return args[0] === `/${id}` ? room : []; } } });
   try {

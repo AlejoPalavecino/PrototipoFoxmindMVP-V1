@@ -6,7 +6,7 @@ export function QuestionEditor({ question, index, update, remove, fixedType = fa
   question: ActivityQuestion; index: number; update: (question: ActivityQuestion) => void; remove?: () => void; fixedType?: boolean;
 }) {
   const correctGroup = useId();
-  return <fieldset className="p7-question"><legend>Pregunta {index + 1}</legend>
+  return <fieldset className="fmr-h-question"><legend>Pregunta {index + 1}</legend>
     <label>Tipo de pregunta<select aria-label="Tipo de pregunta" disabled={fixedType} value={question.type} onChange={e => {
       const type = e.target.value as ActivityQuestion['type'];
       update({ ...question, type, scoringRule: type === 'DEVELOPMENT' ? null : 'EXACT', options: type === 'DEVELOPMENT' ? []
@@ -18,9 +18,9 @@ export function QuestionEditor({ question, index, update, remove, fixedType = fa
     {question.type === 'MULTIPLE_CHOICE' ? <label>Regla de puntuación<select aria-label="Regla de puntuación" value={question.scoringRule ?? 'EXACT'} onChange={e => update({ ...question, scoringRule: e.target.value as 'EXACT' | 'PARTIAL' })}>
       <option value="EXACT">Coincidencia exacta</option><option value="PARTIAL">Puntaje parcial sin opciones incorrectas</option>
     </select></label> : null}
-    {question.options.map((option, position) => <div className="p7-option" key={position}>
+    {question.options.map((option, position) => <div className="fmr-h-option" key={position}>
       <label>Opción {position + 1}<input value={option.text} onChange={e => update({ ...question, options: question.options.map((o, n) => n === position ? { ...o, text: e.target.value } : o) })} /></label>
-      <label className="p7-check"><input type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'} name={correctGroup} checked={option.correct ?? false} onChange={e => update({ ...question,
+      <label className="fmr-h-check"><input type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'} name={correctGroup} checked={option.correct ?? false} onChange={e => update({ ...question,
         options: question.options.map((o, n) => ({ ...o, correct: n === position ? e.target.checked : question.type === 'SINGLE_CHOICE' && e.target.checked ? false : o.correct })) })} />Correcta</label>
       <button type="button" onClick={() => update({ ...question, options: question.options.filter((_, n) => n !== position) })}>Quitar opción</button>
     </div>)}

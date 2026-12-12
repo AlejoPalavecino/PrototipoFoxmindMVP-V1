@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { withGradingFixture } from './p8-grading-helpers.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 
-const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyActorRequests: 20, dailyGlobalRequests: 20,
+const configuration = { maxConcurrency: 2, deadlineMs: 30000, dailyGlobalRequests: 20,
   maxInputTokens: 10000, maxOutputTokens: 200, inputUsdPerMillion: 1, outputUsdPerMillion: 1, dailyBudgetUsd: 5 };
 const reader = { read: async () => { throw new Error('fixture sin archivos'); } };
 
@@ -12,7 +12,6 @@ test('entrega por servicio hasta resultado publicado con IA sintética y Postgre
   await withGradingFixture(async f => {
     const { pool, database, service, room, teacher, student, T, S, create } = f;
     service.ports.gradingAiAvailable = true;
-    await pool.query('UPDATE classrooms SET ai_grading_enabled=true WHERE id=$1', [room]);
     const calls = [], provider = {
       countGradingAiTokens: async input => { calls.push(['count', input]); return 30; },
       generateGradingAi: async input => {
@@ -27,8 +26,12 @@ test('entrega por servicio hasta resultado publicado con IA sintética y Postgre
     try {
       for (const type of ['ASSIGNMENT', 'QUESTIONNAIRE', 'EVALUATION']) await t.test(type, async () => {
         const activity = await create(type); // actual service creates, publishes, opens and submits
-        const queued = (await pool.query('SELECT id,state FROM grading_ai_jobs WHERE attempt_id=$1', [activity.attempt])).rows[0];
-        assert.ok(queued); assert.equal(queued.state, 'QUEUED');
+        // AU-1: confirmar no encola; el docente pide «Corregir con Foxy» con la revisión vigente.
+        assert.equal((await pool.query('SELECT count(*)::int n FROM grading_ai_jobs WHERE attempt_id=$1', [activity.attempt])).rows[0].n, 0);
+        const requested = await service.requestGradingAi(T, room, activity.attempt,
+          { requestId: randomUUID(), revision: (await service.getAttemptGrading(T, room, activity.attempt)).revision });
+        const queued = (await pool.query('SELECT id,state,origin FROM grading_ai_jobs WHERE attempt_id=$1', [activity.attempt])).rows[0];
+        assert.ok(queued); assert.equal(queued.state, 'QUEUED'); assert.equal(queued.origin, 'MANUAL'); assert.equal(requested.id, queued.id);
         assert.equal((await pool.query("SELECT count(*)::int n FROM notifications WHERE attempt_id=$1 AND event_type='GRADE_PUBLISHED'", [activity.attempt])).rows[0].n, 0);
         assert.equal(await runtime.runOnce(), true);
         const view = await service.getGradingAi(T, room, activity.attempt);
