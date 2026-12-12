@@ -122,12 +122,12 @@ Cierre de lo que la revisión del 2026-12-11 encontró abierto tras los cortes 1
 - **Blocker:** none
 
 ### TASK-009 — Integración en main
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** scripts/run-complete-suite.mjs
 - **Scope:** ["docs/engineering/study/README.md"]
 - **Acceptance:** `main` contiene la pila y las ramas de este tablero; fast, owned-db y wrappers en verde; push a `main`; pull requests de la pila cerrados.
-- **Evidence:** pendiente
+- **Evidence:** {"command": "gh workflow run issue2-ci.yml --ref claude/rediseno-integracion-main; git merge --no-ff origin/claude/rediseno-term-retiro; tsc apps/web y apps/api; node scripts/check-documentation.mjs; git merge-base --is-ancestor", "result": "CI completo en verde sobre el ensayo 2cb504c2 (run 48934607575, 8 de 8 jobs: verify, complete-suite fast/critical/owned-services, integration-owned, full-suite owned-db/owned-browser/wrappers; ningún corte ERR_NETWORK_CHANGED). Merge 8110dc2f en main, con el mismo árbol que el ensayo (dcf988bc); push a main. tsc web y api sin errores; documentación con 0 problemas. Las puntas de #153 a #164 (salvo el ensayo #156) y de claude/rediseno-terminacion son ancestros de origin/main. PR #153 a #164 cerrados sin borrar ramas.", "candidate": "pendiente: taskboard.py fingerprint no está disponible en el contenedor de la nube; calcularlo en la copia de Windows"}
 - **Blocker:** none

@@ -99,3 +99,45 @@ La rama `claude/rediseno-term-retiro` las une, junto con #157, y agrega lo sigui
 - Docker está apagado, así que no hubo app real. La revisión visual se hizo con páginas estáticas y fixtures.
 - El PDF v3 no pasó por un validador externo.
 - Las hojas `heredado-*` (unas 400 reglas) se pueden reducir a medida que cada pantalla se verifique en un navegador real.
+
+## Integración en main (TASK-009, 2026-12-12)
+
+**Ensayo y CI.** El ensayo `claude/rediseno-integracion-main` (PR #156) contenía `origin/main` y `claude/rediseno-term-retiro`. El CI completo pasó en el run 48934607575 sobre `2cb504c2`: los 8 jobs en verde (verify; complete-suite fast, critical y owned-services; integration-owned; full-suite owned-db, owned-browser y wrappers).
+
+**Fallos en el camino y sus causas:**
+
+| Run | Fallo | Causa | Arreglo |
+|---|---|---|---|
+| 48891269284 | P9 Inicio | La navegación caía al menú anterior mientras cambiaba el ancho de la ventana | `8e46abe`: esperar al Armazón ya asentado |
+| 48897476154 | p6-plan, «module factory is not available» | Un chunk cortado por ERR_NETWORK_CHANGED | `3061d70`: `trackPageErrors` descarta los errores del documento cortado |
+| 48903394656 | P9 correo | Las invitaciones se mudaron a Ajustes (5g) | `5cd17d7` |
+| 48909719016 | P8 nota, `page.goto` cortado | ERR_NETWORK_CHANGED | `9fa6349`: `gotoAcrossNetworkChange` reintenta una sola vez y sólo por esa causa |
+| 48913798861 | P9 servicios | El token CSRF reutilizado (F5) | `a7cc438` |
+| 48920824418 | ARQ-07 «Failed to fetch»; agenda sin `docker run` en 20 s | Efectos del runner | Se relanzó sin cambios, con acuerdo del usuario, sólo como dato |
+| 48923892779 | `student-summary-scroll` | Importaba `AppNavbar.tsx`, retirado en 16b, y exigía CSS de TASK-004 | `0e5e59d9` |
+
+**Auditoría antes del último run.** Se corrieron localmente los 54 archivos de owned-browser con los argumentos y el entorno limpio del CI, sin cortar en el primer fallo.
+- Pasaron todos: 220 pruebas. El único fallo determinista era `student-summary-scroll`.
+- Durante la corrida se vigilaron 1024 cambios de interfaces, sin ningún ERR_NETWORK_CHANGED. El kernel local no tiene IPv6.
+- Hipótesis: en el runner, las interfaces de Docker de cada fixture reciben su dirección IPv6 de enlace local después de DAD, y Chromium lo toma como cambio de red.
+- `0b7cda45` desactiva IPv6 sólo en las interfaces nuevas, antes de las suites con Docker y navegador. En el run verde no hubo ningún corte ni reintento.
+
+**Merge.**
+- `8110dc2f` es un merge `--no-ff` de `origin/claude/rediseno-term-retiro` en `main`.
+- Hubo conflicto en `docs/engineering/study/README.md`; se resolvió con la versión del ensayo, y el árbol resultante es idéntico al del ensayo (`dcf988bc`).
+- tsc web y api sin errores, después de `db:generate` en el worktree; documentación con 0 problemas.
+- Se hizo push a `main`.
+
+**Pull requests.**
+- Las puntas de #153 a #164 y de `claude/rediseno-terminacion` son ancestros de `origin/main`.
+- #156 es el ensayo: un merge paralelo con el mismo árbol, que no es ancestro.
+- Se cerraron #153 a #164, incluido #156, con un comentario que cita el merge. No se borraron ramas ni worktrees.
+
+**Límites abiertos:**
+- Nadie recorrió la app real, porque Docker está apagado en la máquina del usuario. Las migraciones nuevas, entre ellas `202612110001_foxy_pdf_v3`, llegan al entorno local sólo con `local:up`.
+- Las hojas `heredado-*` se pueden reducir.
+- El PDF v3 no pasó por un validador externo.
+- ERR_NETWORK_CHANGED era un efecto del runner. La mitigación por IPv6 se apoya en un solo run verde.
+- El `candidate` de TASK-009 queda por calcular con `taskboard.py fingerprint`, que no existe en el contenedor. Tampoco se pudo correr `taskboard.py check`.
+- No se desplegó.
+
