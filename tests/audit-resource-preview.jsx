@@ -2,7 +2,7 @@ import surface from '../apps/web/src/application/shell/styles/classrooms-surface
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Aula } from '../apps/web/src/application/workflows/classroom-workspace/Aula.tsx';
-import { AppNavbar } from '../apps/shared-ui/AppNavbar.tsx';
+import { Armazon } from '../apps/shared-ui/rediseno/menu.tsx';
 import '../apps/web/src/application/shell/styles/product.css';
 const roomId = 'a1111111-1111-4111-8111-111111111111';
 const secondId = 'd1111111-1111-4111-8111-111111111111';
@@ -51,8 +51,11 @@ function SummaryApp() {
     },
   };
   return <div className="fm3d-theme" data-qa-fixture="true"><div className={`fmr-h-app fm3-classrooms classroom-interior-reference ${surface.scope}`}>
-    <AppNavbar logoHref="/mis-aulas" displayName="Docente Fixture" links={[{ href: '/inicio', label: 'Inicio' }, { href: '/mis-aulas', label: 'Mis aulas', current: true }, { href: '/agenda', label: 'Agenda' }]} />
-    <main id="classroom-main" className="fmr-h-main"><Aula api={api} id={roomId} initialCode={null} onExit={() => {}} rediseno={{ isla: "fmr-h-app" }} /></main>
+    {/* 16b retiró el menú anterior: el resumen se mide contra el armazón del rediseño (barra lateral o cabecera del celular). */}
+    <Armazon principalId="classroom-main" menu={{ inicio: '/inicio', actual: '/mis-aulas', persona: { nombre: 'Docente Fixture', rol: 'Docente' },
+      items: [{ href: '/inicio', label: 'Inicio', icono: 'home' }, { href: '/mis-aulas', label: 'Mis aulas', icono: 'layers' }, { href: '/agenda', label: 'Agenda', icono: 'calendar' }] }}>
+      <main id="classroom-main" className="fmr-h-main"><Aula api={api} id={roomId} initialCode={null} onExit={() => {}} rediseno={{ isla: "fmr-h-app" }} /></main>
+    </Armazon>
   </div></div>;
 }
 function App() {
