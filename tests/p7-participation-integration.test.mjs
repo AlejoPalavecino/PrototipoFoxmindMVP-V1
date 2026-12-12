@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, password } from './p4-integration-helpers.mjs';
+import { account, password, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf, rejectSame } from './p6-integration-helpers.mjs';
 import { observedUiAction, rateLimitSeconds } from './p8-current-ui-helpers.mjs';
 import { assertAttemptWrite } from '../.build/api/apps/api/src/modules/participation/attempts/infrastructure/attempt-access.js';
@@ -44,7 +44,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
       const student=await(await browser.newContext({viewport:{width:1280,height:900}})).newPage();
       const device=await(await browser.newContext()).newPage();
       const suffix=Date.now(),email=`p7-participation-${suffix}@example.test`;
-      const errors=[];for(const page of [teacher,student,device])page.on('pageerror',error=>errors.push(error.message));
+      const errors=[];for(const page of [teacher,student,device])trackPageErrors(page, errors);
       await account(teacher,runtime.origin,runtime.inbox,`p7-participation-teacher-${suffix}@example.test`, undefined, "teacher");
       const studentUser=await account(student,runtime.origin,runtime.inbox,email, undefined, "student");
       await device.goto(runtime.origin+'/sign-in');

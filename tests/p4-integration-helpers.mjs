@@ -4,6 +4,26 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 export const password = 'Integration private files password 😀';
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+/**
+ * Junta los errores de página por documento. Si un documento perdió un recurso por net::ERR_NETWORK_CHANGED (Docker
+ * cambia redes en el runner y Chromium aborta las cargas en curso) y después se reemplaza, como hace `account` al
+ * recargar, sus errores se retiran de `sink`: los provocó el corte, no la aplicación, y ese documento ya no existe.
+ * Cualquier otro error, o el de un documento cortado que sigue en pantalla, queda en `sink` y hace fallar la prueba.
+ */
+export function trackPageErrors(page, sink, map = error => error.message) {
+  let current = { cut: false, errors: [] };
+  page.on('pageerror', error => { const entry = map(error); sink.push(entry); current.errors.push(entry); });
+  page.on('requestfailed', request => {
+    if (request.frame() === page.mainFrame() && request.failure()?.errorText?.includes('ERR_NETWORK_CHANGED')) current.cut = true;
+  });
+  page.on('request', request => {
+    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
+    const previous = current; current = { cut: false, errors: [] };
+    if (!previous.cut || !previous.errors.length) return;
+    for (const entry of previous.errors) { const index = sink.indexOf(entry); if (index >= 0) sink.splice(index, 1); }
+    console.log(`Page errors of a document cut by ERR_NETWORK_CHANGED and then replaced: ${JSON.stringify(previous.errors)}`);
+  });
+}
 export async function account(page, origin, inbox, email, beforeVerification, role) {
   // If the form never becomes editable, say why: the page text and identity responses tell a missing session
   // from a cooldown or a disabled form, which a bare locator timeout cannot.

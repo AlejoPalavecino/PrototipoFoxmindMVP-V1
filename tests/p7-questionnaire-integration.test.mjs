@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, domainSnapshot } from './p6-integration-helpers.mjs';
 
 async function request(page, method, path, body, headers = {}) {
@@ -33,7 +33,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
       const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const device = await student.context().newPage(), errors = [], suffix = Date.now();
-      for (const page of [teacher, student, device]) page.on('pageerror', error => errors.push(error.message));
+      for (const page of [teacher, student, device]) trackPageErrors(page, errors);
       await account(teacher, runtime.origin, runtime.inbox, `p7-answer-teacher-${suffix}@example.test`, undefined, "teacher");
       await account(student, runtime.origin, runtime.inbox, `p7-answer-student-${suffix}@example.test`, undefined, "student");
       const room = await classroom(teacher, student, 'P7 answers classroom');

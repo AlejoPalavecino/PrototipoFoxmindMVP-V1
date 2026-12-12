@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 import { waitForAttemptClock } from './helpers/attempt-clock.mjs';
-import { account } from './p4-integration-helpers.mjs';
+import { account, trackPageErrors } from './p4-integration-helpers.mjs';
 import { withJourney, ok, request, rootOf, detail, createActivity, startPublic, session, editorHeaders,
   inviteExplicitly, rejectUnchanged, academicHash } from './p9-journey-helpers-current.mjs';
 
@@ -11,7 +11,7 @@ test('P9 joined membership: peer/foreign roles, stale editor/session, removal/re
     const { runtime, T, S, P, room } = world, root = rootOf(room);
     await inviteExplicitly(world, P);
     const foreignTeacher = await (await world.browser.newContext()).newPage();
-    foreignTeacher.on('pageerror', error => world.errors.push(error.message));
+    trackPageErrors(foreignTeacher, world.errors);
     await account(foreignTeacher, runtime.origin, runtime.inbox, `p9-foreign-teacher-${Date.now()}@example.test`, undefined, 'teacher');
     const foreign = await classroom(foreignTeacher, S.page, 'P9 foreign classroom'), foreignRoot = rootOf(foreign);
     assert.equal((await ok(S.page, 'GET', foreignRoot)).role, 'student');

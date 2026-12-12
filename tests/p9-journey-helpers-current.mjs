@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account } from './p4-integration-helpers.mjs';
+import { account, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom } from './p6-integration-helpers.mjs';
 import { watchResponse } from './helpers/browser-action-observer.mjs';
 import { rootOf, capturedInvitation, createActivity, changeActivity, ok, session, rejectUnchanged,
@@ -67,7 +67,7 @@ export async function withJourney(label, run, { peer = false, classroomQuotaByte
     const browser = await chromium.launch({ headless: true }), pages = [], errors = [], responses = [], pendingResponses = new Set();
     const observe = page => {
       const index = pages.length; pages.push(page);
-      page.setDefaultTimeout(12000); page.on('pageerror', error => errors.push(error.message));
+      page.setDefaultTimeout(12000); trackPageErrors(page, errors);
       page.on('requestfailed', request => {
         const path = new URL(request.url()).pathname;
         if (path.startsWith('/api/v1/')) responses.push({ page: index, path, method: request.method(), failed: true });

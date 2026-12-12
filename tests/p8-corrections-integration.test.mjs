@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, digest } from './p4-integration-helpers.mjs';
+import { account, api, digest, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, openClassroom, planPdf } from './p6-integration-helpers.mjs';
 import { openPublicationPractical } from './p8-publication-browser-helpers.mjs';
 
@@ -35,7 +35,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
       const student = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
       const errors = [];
       for (const [index, page] of [teacher, student].entries()) {
-        page.setDefaultTimeout(12000); page.on('pageerror', e => errors.push(e.message));
+        page.setDefaultTimeout(12000); trackPageErrors(page, errors);
         page.on('response', response => {
           const path = new URL(response.url()).pathname;
           if (path.startsWith('/api/v1/classrooms')) responses.push({ page: index === 0 ? 'teacher' : 'student',

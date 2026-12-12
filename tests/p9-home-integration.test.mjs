@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { withP4IntegrationRuntime } from '../scripts/p4-integration-runtime.mjs';
-import { account, api, password } from './p4-integration-helpers.mjs';
+import { account, api, password, trackPageErrors } from './p4-integration-helpers.mjs';
 import { classroom, rejectSame } from './p6-integration-helpers.mjs';
 
 const listPaths = ['/api/v1/classrooms', '/api/v1/classrooms/drafts', '/api/v1/classrooms/invitations'];
@@ -244,7 +244,7 @@ test('P9 actual Inicio, exclusive account roles, safe news and additive account 
       const empty = await (await browser.newContext()).newPage();
       const anonymous = await (await browser.newContext()).newPage();
       const suffix = Date.now(), teacherEmail = `p9-home-a-${suffix}@example.test`, peerEmail = `p9-home-b-${suffix}@example.test`, emptyEmail = `p9-home-empty-${suffix}@example.test`;
-      const errors = []; page.on('pageerror', error => errors.push(error.message));
+      const errors = []; trackPageErrors(page, errors);
       const admissionStarted = Date.now(), admissionCounts = new Map(), admissionLimited = [], admissionPending = new Set();
       for (const [label, current] of [['main', page], ['peer', peer], ['other-teacher', otherTeacher], ['empty', empty], ['anonymous', anonymous]]) {
         current.on('request', request => {

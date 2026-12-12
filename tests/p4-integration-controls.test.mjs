@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
-import { api } from './p4-integration-helpers.mjs';
+import { EventEmitter } from 'node:events';
+import { api, trackPageErrors } from './p4-integration-helpers.mjs';
 
 test('browser API helper accepts a successful empty logout response with a JSON content type', async () => {
   const page = { evaluate: (fn, args) => runInNewContext(`(${fn.toString()})(args)`, {
@@ -40,3 +41,29 @@ for (const [args, expected] of [[['--help'], 0], [['--invalid'], 2], [['--help',
     assert.doesNotMatch(result.stdout + result.stderr, /Prisma generation|database\/storage\/scanner ready/);
   });
 }
+
+test('page errors of a document cut by ERR_NETWORK_CHANGED are dropped only once that document is replaced', () => {
+  const page = new EventEmitter(), main = {}, other = {}, errors = [];
+  page.mainFrame = () => main;
+  const navigation = (frame = main) => ({ isNavigationRequest: () => true, frame: () => frame });
+  const failed = (errorText, frame = main) => ({ frame: () => frame, failure: () => ({ errorText }) });
+  const log = console.log; console.log = () => {};
+  try {
+    trackPageErrors(page, errors);
+    page.emit('request', navigation());
+    page.emit('pageerror', new Error('app bug'));
+    page.emit('request', navigation());
+    assert.deepEqual(errors, ['app bug'], 'An error of a document without a network cut is kept after navigating');
+    page.emit('requestfailed', failed('net::ERR_NETWORK_CHANGED'));
+    page.emit('pageerror', new Error('module factory is not available'));
+    assert.deepEqual(errors, ['app bug', 'module factory is not available'], 'A cut document still on screen keeps its errors');
+    page.emit('request', navigation(other));
+    assert.equal(errors.length, 2, 'A subframe navigation does not replace the document');
+    page.emit('request', navigation());
+    assert.deepEqual(errors, ['app bug'], 'Replacing the cut document drops only its errors');
+    page.emit('requestfailed', failed('net::ERR_CONNECTION_RESET'));
+    page.emit('pageerror', new Error('other failure'));
+    page.emit('request', navigation());
+    assert.deepEqual(errors, ['app bug', 'other failure'], 'Any other network failure keeps the errors');
+  } finally { console.log = log; }
+});
