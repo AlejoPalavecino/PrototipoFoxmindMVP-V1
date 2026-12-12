@@ -293,3 +293,5 @@ El 2026-12-11, para DO-3, el usuario decidió:
 - aprobó que la API lea las fuentes e imágenes desde apps/web/public/foxmind;
 - aprobó subir de 3 a 10 s el plazo del generador de PDF;
 - aprobó que la hoja dibuje los signos ≤, ≥ y ≠.
+
+El 2026-12-11, con el corte 16 publicado en pull requests, el usuario pidió: «Corregí la carrera de las pestañas del aula en un corte aparte». El corte corrige una falla de la parte 5a: después de Atrás, la pestaña del aula no seguía a la dirección si Next cancelaba la navegación. Esa falla dejó en rojo la integración de #144, #145 y #150. El tablero es odd/tasks/aulas-pestanas-historial.md y el registro, docs/work-log/2026-12-11-root-aulas-pestanas-historial.md. Se interpreta, como en los demás cortes, que autoriza commit, push de rama y pull request; no concede push a main, merge ni despliegue. El código llegó a main con la integración del rediseño; el 2026-12-12 el usuario autorizó llevar a main el tablero y el registro, y cerrar los pull requests del rediseño ya contenidos en main.
