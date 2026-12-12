@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { EventEmitter } from 'node:events';
-import { api, trackPageErrors } from './p4-integration-helpers.mjs';
+import { api, gotoAcrossNetworkChange, trackPageErrors } from './p4-integration-helpers.mjs';
 
 test('browser API helper accepts a successful empty logout response with a JSON content type', async () => {
   const page = { evaluate: (fn, args) => runInNewContext(`(${fn.toString()})(args)`, {
@@ -65,5 +65,22 @@ test('page errors of a document cut by ERR_NETWORK_CHANGED are dropped only once
     page.emit('pageerror', new Error('other failure'));
     page.emit('request', navigation());
     assert.deepEqual(errors, ['app bug', 'other failure'], 'Any other network failure keeps the errors');
+  } finally { console.log = log; }
+});
+
+test('a navigation cut by ERR_NETWORK_CHANGED is retried exactly once and any other failure is not', async () => {
+  const log = console.log; console.log = () => {};
+  try {
+    const run = async outcomes => {
+      let calls = 0;
+      const page = { goto: async () => { const outcome = outcomes[calls++]; if (outcome) throw new Error(outcome); return 'loaded'; } };
+      try { return { result: await gotoAcrossNetworkChange(page, 'http://127.0.0.1:1/register'), calls }; }
+      catch (error) { return { error: error.message, calls }; }
+    };
+    assert.deepEqual(await run([]), { result: 'loaded', calls: 1 });
+    assert.deepEqual(await run(['page.goto: net::ERR_NETWORK_CHANGED at /register']), { result: 'loaded', calls: 2 });
+    assert.deepEqual(await run(['page.goto: net::ERR_NETWORK_CHANGED', 'page.goto: net::ERR_NETWORK_CHANGED']),
+      { error: 'page.goto: net::ERR_NETWORK_CHANGED', calls: 2 }, 'A second cut is not retried');
+    assert.deepEqual(await run(['page.goto: net::ERR_CONNECTION_REFUSED']), { error: 'page.goto: net::ERR_CONNECTION_REFUSED', calls: 1 });
   } finally { console.log = log; }
 });

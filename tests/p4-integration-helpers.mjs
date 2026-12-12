@@ -24,6 +24,14 @@ export function trackPageErrors(page, sink, map = error => error.message) {
     console.log(`Page errors of a document cut by ERR_NETWORK_CHANGED and then replaced: ${JSON.stringify(previous.errors)}`);
   });
 }
+/** Navega y, si Chromium corta la navegación misma con net::ERR_NETWORK_CHANGED (redes de Docker en el runner), reintenta una sola vez. */
+export async function gotoAcrossNetworkChange(page, url, action = () => page.goto(url)) {
+  try { return await action(); } catch (error) {
+    if (!String(error?.message).includes('ERR_NETWORK_CHANGED')) throw error;
+    console.log(`Navigation cut by ERR_NETWORK_CHANGED, retried once: ${new URL(url).pathname}`);
+    return action();
+  }
+}
 export async function account(page, origin, inbox, email, beforeVerification, role) {
   // If the form never becomes editable, say why: the page text and identity responses tell a missing session
   // from a cooldown or a disabled form, which a bare locator timeout cannot.
@@ -39,11 +47,11 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   const crashed = error => events.push(`pageerror ${String(error?.message ?? error).slice(0, 160)}`);
   const listeners = [['response', record], ['request', started], ['requestfinished', ended], ['requestfailed', failed], ['console', consoled], ['pageerror', crashed]];
   for (const [name, listener] of listeners) page.on?.(name, listener);
-  await page.goto(`${origin}/register`);
+  await gotoAcrossNetworkChange(page, `${origin}/register`);
   // En el runner del CI, Docker crea y reinicia redes durante las pruebas y Chromium aborta las cargas en curso con
   // net::ERR_NETWORK_CHANGED: sin su JavaScript, la página queda en «Cargando tu cuenta…». Se recarga una sola vez,
   // sólo ante ese corte de red; cualquier otra falla sigue saliendo con su diagnóstico.
-  if (events.some(event => event.includes('ERR_NETWORK_CHANGED'))) { events.length = 0; await page.reload(); }
+  if (events.some(event => event.includes('ERR_NETWORK_CHANGED'))) { events.length = 0; await gotoAcrossNetworkChange(page, `${origin}/register`, () => page.reload()); }
   try {
     // Registration is one screen: role, names, email and password, then the sent notice.
     if (role) await page.getByRole('radio', { name: role === 'teacher' ? 'Docente' : 'Estudiante', exact: true }).check();
@@ -59,7 +67,7 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
   } finally { for (const [name, listener] of listeners) page.off?.(name, listener); }
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await page.getByText('recibir un correo de verificación', { exact: false }).waitFor();
-  await page.goto(`${origin}/sign-in`);
+  await gotoAcrossNetworkChange(page, `${origin}/sign-in`);
   await page.getByLabel('Correo electrónico', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
@@ -76,7 +84,7 @@ export async function account(page, origin, inbox, email, beforeVerification, ro
     if (!link) await delay(100);
   }
   assert.ok(link, 'Actual captured verification email is required');
-  await page.goto(link);
+  await gotoAcrossNetworkChange(page, link);
   await page.getByRole('button', { name: 'Confirmar verificación', exact: true }).click();
   await page.getByRole('heading', { name: /^Tu cuenta está lista, / }).waitFor();
   return (await api(page, 'GET', '/auth/session')).body.user;
