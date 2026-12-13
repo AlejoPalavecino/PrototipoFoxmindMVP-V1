@@ -16,7 +16,7 @@ FoxMind es una plataforma educativa para organizar aulas, planes, materiales, ac
 |---|---|---|
 | Ejecución y lenguaje | Node.js 24, TypeScript 5.9.3 | Herramientas, servicios y tipado |
 | Interfaz | Next.js 16.4.5, React 19.3.1 | Páginas, componentes y proxies HTTP; Pages Router en apps/web/pages |
-| Estilos | CSS compartido y por pantalla, Tailwind CSS 4.3.3 | Brújula sobre componentes existentes; no asumir que todos los estilos históricos pueden retirarse |
+| Estilos | CSS compartido y por pantalla, Tailwind CSS 4.3.3 | Capa única del rediseño (`apps/shared-ui/rediseno/`, variables `--fmr-`); los temas anteriores se retiraron |
 | API | NestJS common/core 12.1.3, platform-express 12.3.2 | Composición, transporte y ciclo de vida |
 | Persistencia | Prisma 7.10.0, pg 8.23.1, PostgreSQL 17.10 local | Acceso transaccional; migraciones SQL para restricciones adicionales |
 | Archivos | SDK S3 3.1152.0, almacenamiento compatible con S3, ClamAV | Custodia privada, validación y escaneo |
@@ -37,7 +37,7 @@ Se conserva el monolito modular: una aplicación backend compone capacidades esp
 | apps/web/src/application | Shell, navegación, clientes/transportes, workflows entre features y transporte servidor |
 | apps/web/src/screens | Composición de pantallas a partir de las entradas públicas de features |
 | apps/web/src/features | Dominios organizados por caso de uso, con UI/estado/estilos propios y contratos/adaptadores acotados |
-| apps/shared-ui | Presentación genérica, controles y estilos Brújula; sin dependencia de features |
+| apps/shared-ui | Presentación genérica, controles y capa del rediseño; sin dependencia de features |
 | apps/api/src/modules | Casos de uso y puertos por dominio; adaptadores de persistencia/proveedor y presentación HTTP |
 | apps/api/src/bootstrap | Conexión de módulos, configuración del host y ciclos de vida |
 | apps/api/src/platform | Base de datos, diagnóstico, paginación, soporte técnico IA compartido y transporte HTTP común (`platform/http`) |

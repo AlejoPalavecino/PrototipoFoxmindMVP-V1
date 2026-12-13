@@ -23,7 +23,7 @@ Una web Next.js usa la API modular NestJS. La API comprueba quién puede operar 
 | Si necesitás encontrar… | Empezá por |
 |---|---|
 | Una página, navegación o flujo de interfaz | [Rutas y proxies Next](apps/web/pages), [pantallas](apps/web/src/screens), [funciones de producto](apps/web/src/features) y [composición](apps/web/src/application). |
-| Estilos y componentes | [Controles compartidos](apps/shared-ui), [estilos del entorno autenticado](apps/web/src/application/shell/styles) y [guía de diseño Brújula](docs/design/README.md). |
+| Estilos y componentes | [Controles compartidos](apps/shared-ui), [estilos del entorno autenticado](apps/web/src/application/shell/styles) y [guía de diseño del rediseño](docs/design/README.md). |
 | Una regla o un endpoint del backend | [Módulos por dominio](apps/api/src/modules), [composición de la API](apps/api/src/bootstrap) y [servicios técnicos compartidos](apps/api/src/platform). |
 | Reglas independientes del framework y tipos compartidos | [Dominio](src/core/domain) y [contratos](src/core/contracts). |
 | Tablas, relaciones y evolución de la base | [Esquema Prisma](prisma/schema.prisma), [migraciones SQL](prisma/migrations) y [modelo de datos](docs/engineering/data-model.md). |
