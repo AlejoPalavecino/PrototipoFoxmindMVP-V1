@@ -1,6 +1,7 @@
 import { studyFolderSettings } from '../folders/study-folder-persistence.ts';
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail } from '../model/study-contracts.ts';
@@ -81,8 +82,8 @@ export function StudyContext({
         void save();
       }}
     >
-      <div className="fmr-estudio-context-modes" aria-label="Tipo de contexto">
-        {(
+      <Segmentado etiqueta="Tipo de contexto" clase="fmr-estudio-context-modes" disabled={busy || saving} valor={mode} onElegir={valor => { setMode(valor); if (valor === 'general') setLink(''); }}
+        opciones={(
           [
             {
               value: 'general',
@@ -92,17 +93,7 @@ export function StudyContext({
             },
             { value: 'classroom', title: 'Vincular a un aula', note: 'Plan y materiales actualizados.', icon: 'book' },
           ] as const
-        ).map(item => (
-          <button
-            type="button"
-            key={item.value}
-            disabled={busy || saving}
-            aria-pressed={mode === item.value}
-            onClick={() => {
-              setMode(item.value);
-              if (item.value === 'general') setLink('');
-            }}
-          >
+        ).map(item => ({ valor: item.value, contenido: <>
             <span>
               <FoxmindIcon name={item.icon} />
             </span>
@@ -111,9 +102,7 @@ export function StudyContext({
               <small>{item.note}</small>
             </div>
             <FoxmindIcon name={mode === item.value ? 'check' : 'chevron-right'} />
-          </button>
-        ))}
-      </div>
+          </> }))} />
       {mode === 'classroom' && (
         <div className="fmr-estudio-class-picks" aria-label="Elegir aula">
           {catalog.classrooms.map(item => (

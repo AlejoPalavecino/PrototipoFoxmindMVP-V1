@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
 import { selectedActivityTopics, type ActivityScope } from '../model/activity-scope.ts';
 import styles from './ActivityAuthoring.module.css';
 
@@ -14,10 +15,8 @@ export function ActivityAssignment({ room, value, update, disabled = false }: {
   const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.filter(current => current !== id) : [...ids, id];
   return <fieldset className={`${styles.scope} parity-compose-scope`} disabled={disabled} aria-label="Alcance de la actividad">
     <h3>¿Qué va a trabajar tu grupo?</h3>
-    <div className={`${styles.scopeToggle} parity-compose-toggle`} role="group" aria-label="Modo de selección">
-      <button type="button" aria-pressed={mode === 'topics'} onClick={() => setMode('topics')}>Temas</button>
-      <button type="button" aria-pressed={mode === 'units'} onClick={() => setMode('units')}>Unidades completas</button>
-    </div>
+    <Segmentado etiqueta="Modo de selección" clase={`${styles.scopeToggle} parity-compose-toggle`} valor={mode} onElegir={setMode}
+      opciones={[{ valor: 'topics', contenido: 'Temas' }, { valor: 'units', contenido: 'Unidades completas' }]} />
     <p className={`${styles.scopeSummary} parity-compose-summary`} role="status"><FoxmindIcon name="list-checks"/>
       {selected.length ? `${selected.length} ${selected.length === 1 ? 'tema' : 'temas'} en ${groups.length} ${groups.length === 1 ? 'unidad' : 'unidades'}` : 'Elegí qué querés trabajar'}
     </p>

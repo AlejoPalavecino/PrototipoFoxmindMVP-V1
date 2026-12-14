@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { EvaluationRubric, EvaluationRubricEditor } from '../drafting/EvaluationRubric.tsx';
 import type { ActivityProposal } from '../../../../../../src/core/domain/activities/activity-generation.ts';
 import { QuestionEditor } from '../drafting/QuestionEditor.tsx';
-import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, Nota, Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../drafting/ActivityAuthoring.module.css';
 import { generationWarnings, generationSourceTitle, type GenerationSource } from './generation-feedback.ts';
 
@@ -19,11 +19,10 @@ export function ActivityGenerationProposal({ proposal, update, disabled, sources
   return <section className="fmr-crear-tarjeta fmr-foxy-revision" aria-label="Revisar propuesta privada">
     <h3 className="fmr-solo-lector">Propuesta de Foxy</h3><p className="fmr-crear-sub">Editá el contenido y los criterios antes de guardar el borrador.</p>
     {proposal.warnings.map(warning => <Nota key={warning}>{generationWarnings[warning]}</Nota>)}
-    <div className={styles.sectionSwitch} role="group" aria-label="Contenido de la propuesta">
-      <button type="button" aria-pressed={tab === 'instructions'} onClick={() => setTab('instructions')}>Consigna</button>
-      {proposal.questions.length ? <button type="button" aria-pressed={tab === 'questions'} onClick={() => setTab('questions')}>Preguntas <span>{proposal.questions.length}</span></button> : null}
-      <button type="button" aria-pressed={tab === 'rubric'} onClick={() => setTab('rubric')}>Rúbrica</button>
-    </div>
+    <Segmentado etiqueta="Contenido de la propuesta" clase={styles.sectionSwitch} valor={tab} onElegir={setTab} opciones={[
+      { valor: 'instructions', contenido: 'Consigna' },
+      ...(proposal.questions.length ? [{ valor: 'questions' as const, contenido: <>Preguntas <span>{proposal.questions.length}</span></> }] : []),
+      { valor: 'rubric', contenido: 'Rúbrica' }]} />
     <fieldset className="fmr-crear-campos" hidden={tab !== 'instructions'} disabled={disabled} aria-label="Consigna propuesta">
       <label className="fmr-campo">Título propuesto<input className="fmr-entrada fmr-crear-titulo" maxLength={200} value={proposal.title} onChange={e => patch({ title: e.target.value })} /></label>
       <label className="fmr-campo">Objetivo propuesto<textarea className="fmr-entrada" maxLength={1000} value={proposal.objective} onChange={e => patch({ objective: e.target.value })} /></label>

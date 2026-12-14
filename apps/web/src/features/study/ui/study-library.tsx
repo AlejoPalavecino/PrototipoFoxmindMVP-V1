@@ -1,7 +1,7 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
@@ -82,14 +82,8 @@ export function StudyLibrary({
         </div>
         <button onClick={onContext}>{room ? 'Cambiar' : 'Vincular aula'}</button>
       </div>
-      <nav className="fmr-estudio-dialog-tabs" aria-label="Contenido de la biblioteca">
-        <button aria-pressed={tab === 'materials'} onClick={() => setTab('materials')}>
-          Materiales<span>{materials.length}</span>
-        </button>
-        <button aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>
-          Plan de estudio
-        </button>
-      </nav>
+      <Segmentado como="nav" etiqueta="Contenido de la biblioteca" clase="fmr-estudio-dialog-tabs" valor={tab} onElegir={setTab}
+        opciones={[{ valor: 'materials', contenido: <>Materiales<span>{materials.length}</span></> }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
       {error && <Notice error>{error}</Notice>}
       {tab === 'materials' ? (
         <>
@@ -113,17 +107,8 @@ export function StudyLibrary({
               onChange={event => setQuery(event.target.value)}
             />
           </label>
-          <div className="fmr-estudio-filter-row" aria-label="Filtrar materiales">
-            {[
-              ['', 'Todos'],
-              ['CLASSROOM', 'Del aula'],
-              ['OWN', 'Mis materiales'],
-            ].map(([value, label]) => (
-              <button key={value} aria-pressed={origin === value} onClick={() => setOrigin(value)}>
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmentado etiqueta="Filtrar materiales" clase="fmr-estudio-filter-row" valor={origin} onElegir={setOrigin}
+            opciones={[{ valor: '', contenido: 'Todos' }, { valor: 'CLASSROOM', contenido: 'Del aula' }, { valor: 'OWN', contenido: 'Mis materiales' }]} />
           <div className="fmr-estudio-library-list">
             {matches.map(source => (
               <article key={source.id} className="fmr-estudio-library-file" data-origin={source.origin.toLowerCase()}>

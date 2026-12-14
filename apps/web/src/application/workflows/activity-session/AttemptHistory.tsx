@@ -9,7 +9,7 @@ import type {
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
-import { Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, Segmentado, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -275,15 +275,10 @@ export function AttemptHistory({
       </header>
       {error ? <Nota tono="error">{error} Actualiza el historial antes de volver a intentar.</Nota> : null}
       {activityPreview && !privateDraft ? (
-        <div className={`fmr-act-pest${!teacher ? ' parity-secondary-history' : ''}`} role="group" aria-label="Vista de la actividad">
-          <button type="button" aria-pressed={view === 'overview'} onClick={() => setView('overview')}>
-            <FoxmindIcon name="book" />Consigna
-          </button>
-          <button type="button" aria-pressed={view === 'history'} onClick={() => setView('history')}>
-            <FoxmindIcon name={teacher ? 'users' : 'history'} />{teacher ? 'Entregas' : 'Mis intentos'}
-            {visibleAttempts.length ? <span>{visibleAttempts.length}</span> : null}
-          </button>
-        </div>
+        <Segmentado etiqueta="Vista de la actividad" clase={`fmr-act-pest${!teacher ? ' parity-secondary-history' : ''}`} valor={view} onElegir={setView} opciones={[
+          { valor: 'overview', contenido: <><FoxmindIcon name="book" />Consigna</> },
+          { valor: 'history', contenido: <><FoxmindIcon name={teacher ? 'users' : 'history'} />{teacher ? 'Entregas' : 'Mis intentos'}
+            {visibleAttempts.length ? <span>{visibleAttempts.length}</span> : null}</> }]} />
       ) : null}
       {activityPreview && (view === 'overview' || privateDraft) ? (
         <ActivityPreview api={api} activity={activityPreview} teacher={teacher} room={room}
@@ -327,11 +322,8 @@ export function AttemptHistory({
           entregadas={latestDeliveries.size} esperadas={data.expectedStudentCount} />
       ) : null}
       {teacher && !allAttempts ? (
-        <div className="fmr-acts-filtros" role="group" aria-label="Filtrar entregas">
-          {([['all', 'Todas'], ['pending', 'Por revisar'], ['saved', 'Revisadas'], ['published', 'Publicadas']] as const).map(([key, text]) => (
-            <button type="button" key={key} aria-pressed={deliveryFilter === key} onClick={() => setDeliveryFilter(key)}>{text}</button>
-          ))}
-        </div>
+        <Segmentado etiqueta="Filtrar entregas" clase="fmr-acts-filtros" valor={deliveryFilter} onElegir={setDeliveryFilter}
+          opciones={([['all', 'Todas'], ['pending', 'Por revisar'], ['saved', 'Revisadas'], ['published', 'Publicadas']] as const).map(([valor, contenido]) => ({ valor, contenido }))} />
       ) : null}
       {!teacher && data.delivered ? <Nota tono="neutro">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</Nota> : null}
       {data.pendingResubmission ? <EstadoVista estado="reentrega">Reentrega pendiente: todavía no es una nueva entrega recibida.</EstadoVista> : null}

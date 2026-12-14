@@ -3,7 +3,7 @@ import type { ChatAttachment } from '../../../../../../src/core/contracts/chat-a
 import type { FoxySelection } from '../../../../../../src/core/domain/foxy/foxy-ai';
 import type { FoxySourceKind } from '../../../../../../src/core/domain/foxy/source-query';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Boton, Dialogo, EstadoCarga, Panel, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, Panel, Segmentado, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { FoxyCurriculum, FoxySource } from '../api/foxy-client';
 import type { FoxyChatState } from '../conversations/foxy-chat-view-types';
 
@@ -183,21 +183,9 @@ export function FoxyFuentes({
                     )}
                   </fieldset>
                 )}
-                <div className="fmr-foxy-f-tipos" role="group" aria-label="Tipo de fuente">
-                  {tipos.map(tipo => (
-                    <button
-                      key={tipo.value}
-                      type="button"
-                      aria-pressed={kind === tipo.value}
-                      onClick={() => {
-                        setKind(tipo.value);
-                        if (!sources[tipo.value].items.length) void cargar(tipo.value);
-                      }}
-                    >
-                      {tipo.label}
-                    </button>
-                  ))}
-                </div>
+                <Segmentado etiqueta="Tipo de fuente" clase="fmr-foxy-f-tipos" valor={kind}
+                  onElegir={valor => { setKind(valor); if (!sources[valor].items.length) void cargar(valor); }}
+                  opciones={tipos.map(tipo => ({ valor: tipo.value, contenido: tipo.label }))} />
               </>
             )}
             <ul className="fmr-foxy-f-lista" aria-label={completa ? 'Materiales del aula' : tipos.find(t => t.value === kind)?.label}>

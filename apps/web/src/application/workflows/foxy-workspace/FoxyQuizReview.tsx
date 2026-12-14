@@ -3,7 +3,7 @@ import { foxyQuizQuestionKind, type FoxyQuiz } from '../../../../../../src/core/
 import { FoxyQuizPreview } from './foxy-quiz-preview';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import styles from './foxy-quiz-review.module.css';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
   quiz: FoxyQuiz;
@@ -37,16 +37,13 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
     setError('No pudimos guardar la consigna. Podés volver a intentarlo.');
   }
   return <section className={styles.reader} aria-label="Revisión del quiz">
-    <div className={styles.modes} role="group" aria-label="Modo de lectura">
-      <button type="button" aria-pressed={!preview} disabled={disabled || draft !== null} onClick={() => { setPreview(false); setFeedback(null); }}>Revisión docente</button>
-      <button type="button" aria-pressed={preview} disabled={disabled || draft !== null} onClick={() => { setPreview(true); setFeedback(null); }}>Vista estudiante</button>
-    </div>
+    <Segmentado etiqueta="Modo de lectura" clase={styles.modes} disabled={disabled || draft !== null} valor={preview ? 'estudiante' : 'docente'}
+      onElegir={modo => { setPreview(modo === 'estudiante'); setFeedback(null); }}
+      opciones={[{ valor: 'docente', contenido: 'Revisión docente' }, { valor: 'estudiante', contenido: 'Vista estudiante' }]} />
     <p>{preview ? quiz.instructions : quiz.objective}</p>
     <div className={styles.paper}>
-      <nav className={styles.modes} aria-label="Preguntas del borrador">
-        {quiz.questions.map((_, position) => <button key={position} type="button" aria-pressed={position === index}
-          disabled={disabled || draft !== null} onClick={() => showQuestion(position)}>Pregunta {position + 1}</button>)}
-      </nav>
+      <Segmentado como="nav" etiqueta="Preguntas del borrador" clase={styles.modes} disabled={disabled || draft !== null} valor={index} onElegir={showQuestion}
+        opciones={quiz.questions.map((_, position) => ({ valor: position, contenido: `Pregunta ${position + 1}` }))} />
       {draft !== null ? <form className={styles.editor} onSubmit={(event) => { event.preventDefault(); void savePrompt(); }}>
         <label>Consigna<textarea value={draft} maxLength={2000} required disabled={disabled}
           onChange={(event) => setDraft(event.currentTarget.value)} /></label>

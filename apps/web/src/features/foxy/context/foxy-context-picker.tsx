@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../shared-ui/parity-assets';
 
 export type FoxyContextPreview = {
@@ -92,8 +92,8 @@ export function FoxyContextPicker({
       }
     >
       {applyError && <p role="alert">{applyError}</p>}
-      <div className="fmr-foxy-ctx-modos" aria-label="Tipo de contexto">
-        {(
+      <Segmentado etiqueta="Tipo de contexto" clase="fmr-foxy-ctx-modos" disabled={busy} valor={mode} onElegir={valor => { setMode(valor); if (valor === 'general') setSelected('GENERAL'); }}
+        opciones={(
           [
             {
               value: 'general',
@@ -108,18 +108,7 @@ export function FoxyContextPicker({
               note: 'Plan, materiales y actividades actualizados.',
             },
           ] as const
-        ).map(item => (
-          <button
-            type="button"
-            disabled={busy}
-            key={item.value}
-            data-context-mode={item.value}
-            aria-pressed={mode === item.value}
-            onClick={() => {
-              setMode(item.value);
-              if (item.value === 'general') setSelected('GENERAL');
-            }}
-          >
+        ).map(item => ({ valor: item.value, atributos: { 'data-context-mode': item.value }, contenido: <>
             <span>
               <FoxmindIcon name={item.icon} />
             </span>
@@ -128,9 +117,7 @@ export function FoxyContextPicker({
               <small>{item.note}</small>
             </div>
             <FoxmindIcon name={mode === item.value ? 'check' : 'chevron-right'} />
-          </button>
-        ))}
-      </div>
+          </> }))} />
       {mode === 'classroom' && (
         <div className="fmr-foxy-ctx-aulas" aria-label="Elegir aula">
           {classrooms
