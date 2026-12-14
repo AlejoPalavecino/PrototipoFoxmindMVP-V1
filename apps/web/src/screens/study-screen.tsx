@@ -1,4 +1,5 @@
 import { AsyncFeedback } from '../../../shared-ui/AsyncFeedback';
+import { iniciales } from '../../../shared-ui/rediseno/index.ts';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react';
@@ -196,7 +197,7 @@ export function StudyScreen() {
                   cancelGeneration={folders.cancelGeneration}
                   identity={{
                     avatarKey: session.user.avatarKey,
-                    initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? ''),
+                    initials: iniciales(session.user.firstName, session.user.lastName),
                   }}
                   key={detail.folder.id}
                   detail={detail}

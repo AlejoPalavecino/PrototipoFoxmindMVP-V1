@@ -23,9 +23,6 @@ export function Cover({ kind = 'explore', priority = false }: { kind?: string; p
   </div>;
 }
 
-export function initials(firstName: string, lastName: string) {
-  return (firstName[0] ?? '') + (lastName[0] ?? '');
-}
 
 
 export function WizardCover({ payload, onUpdate, label = 'Portada del aula' }: { payload: Payload; onUpdate: (key: keyof Payload, value: unknown) => void; label?:string }) {

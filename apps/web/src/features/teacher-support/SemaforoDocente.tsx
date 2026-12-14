@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TeacherSupportEntry, TeacherSupportList } from '../../../../../src/core/contracts/teacher-support.ts';
-import { Desplegable, EstadoCarga, EstadoError, claseBoton } from '../../../../shared-ui/rediseno/index.ts';
-import { initials } from '../../../../shared-ui/academic-cover.tsx';
+import { Avatar, Desplegable, EstadoCarga, EstadoError, claseBoton } from '../../../../shared-ui/rediseno/index.ts';
 import { priorities, priorityLabels, supportReason } from './SupportPriority.tsx';
 import { supportAccessEnded, type TeacherSupportReader } from './model.ts';
 
@@ -84,7 +83,7 @@ export function SemaforoDocente({ client, renderFicha }: {
               <ul id="inicio-semaforo-lista" className="fmr-inicio-lista">{visibles.map(alumno => {
                 const nombre = `${alumno.firstName} ${alumno.lastName}`;
                 return <li key={`${alumno.classroomId}:${alumno.studentId}`} className="fmr-inicio-renglon">
-                  <span className="fmr-inicio-avatar" aria-hidden="true">{initials(alumno.firstName, alumno.lastName)}</span>
+                  <Avatar clase="fmr-inicio-avatar" nombres={[alumno.firstName, alumno.lastName]} />
                   <span className="fmr-inicio-crece"><strong>{nombre}</strong><small>{supportReason(alumno)} · {alumno.classroomName}</small></span>
                   <span className={`fmr-inicio-etiqueta fmr-inicio-sem-${alumno.priority}`}>Prioridad {priorityLabels[alumno.priority as keyof typeof priorityLabels].toLowerCase()}</span>
                   <button type="button" className={claseBoton({ tamano: 'ch' })} aria-label={`Ver ficha de ${nombre} en ${alumno.classroomName}`}

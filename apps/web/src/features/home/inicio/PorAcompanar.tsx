@@ -1,11 +1,10 @@
 import type { HomeResponse, HomeTarget, ReviewItem } from '../../../../../../src/core/domain/home/home.ts';
-import { EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
+import { Avatar, EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { homeTime } from '../model/home-labels.ts';
 
 type Modulo = 'review' | 'queries';
 const TIPO = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
-const iniciales = (nombre: string) => nombre.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('');
 
 /** Entregas de una misma actividad en una sola tarjeta, en el orden que trae la API. */
 function porActividad(items: ReviewItem[]) {
@@ -56,7 +55,7 @@ function entregas(data: HomeResponse, items: ReviewItem[], ocupado: boolean, onA
       </header>
       {filas.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}
         aria-label={`Revisar ${fila.studentName ?? fila.title}`}>
-        <span className="fmr-inicio-avatar" aria-hidden="true">{fila.studentName ? iniciales(fila.studentName) : <FoxmindIcon name="file" />}</span>
+        {fila.studentName ? <Avatar clase="fmr-inicio-avatar" nombres={[fila.studentName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="file" /></span>}
         <span className="fmr-inicio-crece"><strong>{fila.studentName ?? 'Entregas de esta actividad'}</strong>
           <small>Llegó el {homeTime(fila.oldestSubmittedAt, data.timeZone)}{fila.readyToPublish > 0 ? ' · Devolución guardada · privada' : ''}</small></span>
         <span className="fmr-inicio-ir" aria-hidden="true">Revisar<FoxmindIcon name="chevron-right" /></span>
@@ -69,7 +68,7 @@ function consultas(data: HomeResponse, ocupado: boolean, onAction: (target: Home
   const page = data.modules.queries;
   if (page.status !== 'ready') return null;
   return <div className="fmr-inicio-lista">{page.items.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}>
-    <span className="fmr-inicio-avatar" aria-hidden="true">{fila.authorName ? iniciales(fila.authorName) : <FoxmindIcon name="users" />}</span>
+    {fila.authorName ? <Avatar clase="fmr-inicio-avatar" nombres={[fila.authorName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="users" /></span>}
     <span className="fmr-inicio-crece"><strong>{fila.authorName ? `${fila.authorName} te consulta` : fila.title}</strong>
       <small>{fila.authorName ? `«${fila.title}» · ` : ''}{fila.classroom.name} · {homeTime(fila.updatedAt, data.timeZone)}</small></span>
     <span className="fmr-inicio-ir" aria-hidden="true">Responder<FoxmindIcon name="chevron-right" /></span>

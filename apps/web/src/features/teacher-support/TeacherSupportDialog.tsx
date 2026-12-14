@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TeacherSupportEvidence, TeacherSupportRecord } from '../../../../../src/core/contracts/teacher-support.ts';
-import { initials } from '../../../../shared-ui/academic-cover.tsx';
 import { Notice } from '../../../../shared-ui/feedback.tsx';
-import { Dialogo } from '../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, iniciales } from '../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
 import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
@@ -140,7 +139,7 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
   const body = <div ref={content} className={styles.detail}>
       {failure === 'access' ? <Notice error>La ficha o la entrega ya no está disponible para tu cuenta.</Notice>
         : failure === 'load' ? <Notice error>No pudimos cargar {source ? 'la entrega' : 'la ficha'}. <button type="button" onClick={() => (source ? setEvidenceRetry : setRecordRetry)(value => value + 1)}>Reintentar</button></Notice>
-        : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={initials(firstName,lastName)} classroom={record?.classroomName} /> : <p role="status">Cargando la entrega…</p>
+        : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={iniciales(firstName, lastName)} classroom={record?.classroomName} /> : <p role="status">Cargando la entrega…</p>
         : panel ? panel === 'progress' ? progress : panel === 'analysis' ? analysis : null
         : record ? <SupportRecordContent record={record} onEvidence={openEvidence} division={student.division} email={student.email}/> : <p role="status">Cargando la ficha…</p>}
       {record && panel==='writing' && writingClient && failure!=='access' ? <div hidden={!!source}>

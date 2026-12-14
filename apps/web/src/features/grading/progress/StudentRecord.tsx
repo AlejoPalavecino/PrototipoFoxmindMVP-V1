@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { GradingProgressOperations, StudentSummaryOperations } from '../model/grading-operations.ts';
 import type { Summary } from '../../../../../../src/core/contracts/grading.ts';
 import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { initials } from '../../../../../shared-ui/academic-cover.tsx';
+import { Avatar } from '../../../../../shared-ui/rediseno/index.ts';
 import { Progress } from './Progress.tsx';
 import { StudentAiSummary } from './StudentAiSummary.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
@@ -25,7 +25,7 @@ export function StudentRecord({ progressOperations, summaryOperations, classroom
         const latest=summary.attempts.filter(item=>item.activityId===activityId).sort((a,b)=>b.number-a.number)[0];
         onOpenActivity?.(activityId,latest?.id);
       }}/></Dialogo> : <>
-      <section className="fmr-act-tarjeta fmr-prog-reg-tarjeta"><span className="fmr-cor-iniciales" aria-hidden="true">{initials(summary.firstName,summary.lastName)}</span>
+      <section className="fmr-act-tarjeta fmr-prog-reg-tarjeta"><Avatar clase="fmr-cor-iniciales" nombres={[summary.firstName, summary.lastName]} />
         <small>Estudiante{summary.division ? ` · ${summary.division}` : ''}</small><h2>{name}</h2>{summary.email ? <p>{summary.email}</p> : null}
         <dl className="fmr-prog-reg-datos"><div><dt>Actividades entregadas</dt><dd>{submitted}</dd></div><div><dt>Resultados publicados</dt><dd>{published}</dd></div></dl>
         <div className="fmr-res-acciones"><button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} onClick={()=>setProgress(true)}><FoxmindIcon name="progress"/>Ver progreso individual</button>

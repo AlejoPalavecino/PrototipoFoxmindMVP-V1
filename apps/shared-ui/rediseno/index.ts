@@ -4,6 +4,7 @@ export { rediseñoFoxy, rediseñoEscenas, rediseñoScope, type RediseñoAsset, t
 export { moverIndice, buscarPorLetra } from './teclado';
 export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
 export { Nota, type TonoNota } from './Nota';
+export { Avatar, iniciales } from './avatar';
 export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, EstadoVista, type Pestana, type EstadoVistaClave } from './controles';
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, gruposMenu, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { useConfirmar, type PedidoConfirmacion } from './confirmar';

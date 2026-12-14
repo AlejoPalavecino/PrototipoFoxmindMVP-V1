@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { AccountAvatar } from '../AccountAvatar';
+import { iniciales } from './avatar';
 import { useAnfitrionAvisos } from './Avisos';
 import { openDialog } from '../dialog-focus';
 import { foxmindAssets } from '../foxmind-assets';
@@ -44,7 +45,6 @@ function suscribirAncho(aviso: () => void) {
 }
 const esEscritorio = () => window.matchMedia?.(ESCRITORIO).matches ?? true;
 
-const iniciales = (nombre: string) => nombre.trim().split(/\s+/).slice(0, 2).map(parte => Array.from(parte)[0]).join('').toUpperCase() || 'F';
 
 /** Contenido del menú. Sin estado propio: el plegado y el ancho los decide `Armazon`. */
 export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, persona, buscar, saldo, onNavigate, onCerrarSesion, cerrando, plegado = false, onPlegar }: PropsMenu) {
@@ -84,7 +84,7 @@ export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, person
       {saldo}
       <div className="fmr-nav-cuenta-fila">
         <a className="fmr-nav-yo" href="/profile" aria-label={`Mi perfil de ${persona.nombre}`} title="Mi perfil" onClick={event => seguir(event, '/profile')}>
-          <AccountAvatar className="fmr-nav-av" avatarKey={persona.avatarKey} initials={iniciales(persona.nombre)} />
+          <AccountAvatar className="fmr-nav-av" avatarKey={persona.avatarKey} initials={iniciales(persona.nombre) || 'F'} />
           <span className="fmr-nav-txt">{persona.nombre}<small>{persona.rol}</small></span>
         </a>
         {onCerrarSesion && <button type="button" className="fmr-nav-salir" aria-label="Cerrar sesión" title="Cerrar sesión" disabled={cerrando} onClick={onCerrarSesion}>
