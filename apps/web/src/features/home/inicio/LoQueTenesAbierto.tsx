@@ -36,7 +36,7 @@ export function LoQueTenesAbierto({ data, ocupado = false, onAction, onList, onR
   data: HomeResponse; ocupado?: boolean; onAction: (target: HomeTarget) => void; onList: () => void; onRetry?: () => void;
 }) {
   const page = data.modules.pending, items = page.status === 'ready' ? page.items : [];
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-abierto-titulo" aria-busy={ocupado || undefined}>
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-abierto-titulo" aria-busy={ocupado || undefined}>
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-abierto-titulo">Lo que tenés abierto</h2>
         <p className="fmr-inicio-sub">{items.length ? 'Ordenado por fecha de cierre' : 'Acá aparecen tus actividades sin entregar'}</p></div>

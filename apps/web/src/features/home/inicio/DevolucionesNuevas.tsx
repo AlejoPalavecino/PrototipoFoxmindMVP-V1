@@ -12,7 +12,7 @@ const nota = (valor: string) => Number(valor).toLocaleString('es-AR', { maximumF
 export function DevolucionesNuevas({ data, onAction, onRetry }: { data: HomeResponse; onAction: (target: HomeTarget) => void; onRetry: () => void }) {
   const page = data.modules.feedback;
   if (page.status === 'not-applicable' || (page.status === 'ready' && !page.items.length)) return null;
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-devoluciones-titulo">
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-devoluciones-titulo">
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-devoluciones-titulo">Devoluciones nuevas</h2><p className="fmr-inicio-sub">Lo que tu docente ya te corrigió</p></div>
     </header>

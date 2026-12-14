@@ -12,7 +12,7 @@ import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import { claseBoton, Dialogo, EstadoVista, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { CampoPlazo, claseBoton, Dialogo, EstadoVista, Nota, OcurrenciaPlazo } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Capabilities live only in this mounted tab's memory, never URLs, cookies or shared storage. */
 export function AttemptSession({ api, room, initial, onClose, onChanged, onViewResult, active = true }: {
@@ -170,12 +170,10 @@ export function FirstSubmissionAuthorization({ api, room, activityId, onClose, o
     {error ? <Nota tono="error">{error}</Nota> : null}
     <label className="fmr-cor-campo">Estudiante para primera entrega<select aria-label="Estudiante para primera entrega" value={student} onChange={e => setStudent(e.target.value)} required>
       <option value="">Selecciona un estudiante</option>{roster?.students.filter(member => !member.expected && member.reason !== null).map(member => <option key={member.studentId} value={member.studentId}>{member.lastName}, {member.firstName}</option>)}</select></label>
-    <label className="fmr-cor-campo">Plazo individual futuro · {room.timezone}<input aria-label="Plazo individual futuro" type="datetime-local" step={60} required value={local}
-      onChange={e => { setLocal(e.target.value); setResolution(null); setOffset(null); }} /></label>
+    <CampoPlazo claseCampo="fmr-cor-campo" etiqueta={<>Plazo individual futuro · {room.timezone}</>} aria="Plazo individual futuro" requerido valor={local}
+      onCambio={valor => { setLocal(valor); setResolution(null); setOffset(null); }} />
     <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy || !local} onClick={() => void run(async () => { await deadline(); })}>Verificar plazo individual</button>
-    {resolution?.reason === 'AMBIGUOUS' ? <label className="fmr-cor-campo">Ocurrencia del plazo individual<select aria-label="Ocurrencia del plazo individual" value={offset ?? ''}
-      onChange={e => setOffset(e.target.value === '' ? null : Number(e.target.value))}><option value="">Selecciona una ocurrencia</option>
-      {resolution.choices.map(choice => <option key={choice.instant} value={choice.offsetMinutes}>{choice.offset} · {choice.instant}</option>)}</select></label> : null}
+    <OcurrenciaPlazo claseCampo="fmr-cor-campo" resolucion={resolution} etiqueta="Ocurrencia del plazo individual" aria="Ocurrencia del plazo individual" elegida={offset} onElegir={setOffset} />
     <footer className="fmr-res-acciones"><button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={onClose}>Cancelar autorización</button>
       <button className={claseBoton({ variante: 'primario' })} disabled={busy || !student || !local || !roster?.published}>Confirmar primera entrega</button></footer>
   </form></Dialogo>;

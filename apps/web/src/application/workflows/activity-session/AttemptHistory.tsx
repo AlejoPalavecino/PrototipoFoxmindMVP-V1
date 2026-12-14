@@ -9,7 +9,7 @@ import type {
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
-import { Dialogo, EstadoVista, Segmentado, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { CampoPlazo, Dialogo, EstadoVista, OcurrenciaPlazo, Segmentado, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -506,20 +506,8 @@ export function AttemptHistory({
             su calificación se conservan. El estudiante debe transferir explícitamente la edición y confirmar una nueva
             entrega.
           </p>
-          <label className="fmr-cor-campo">
-            Plazo individual opcional · {room.timezone}
-            <input
-              aria-label="Plazo individual de reentrega"
-              type="datetime-local"
-              step={60}
-              value={local}
-              onChange={e => {
-                setLocal(e.target.value);
-                setResolution(null);
-                setOffset(null);
-              }}
-            />
-          </label>
+          <CampoPlazo claseCampo="fmr-cor-campo" etiqueta={<>Plazo individual opcional · {room.timezone}</>} aria="Plazo individual de reentrega" valor={local}
+            onCambio={valor => { setLocal(valor); setResolution(null); setOffset(null); }} />
           <p>
             Sin plazo individual se aplica el plazo general vigente. Si la recepción ya cerró, debes indicar un plazo
             individual futuro.
@@ -536,23 +524,8 @@ export function AttemptHistory({
           >
             Verificar plazo de reentrega
           </button>
-          {resolution?.reason === 'AMBIGUOUS' ? (
-            <label className="fmr-cor-campo">
-              Ocurrencia del plazo de reentrega
-              <select
-                aria-label="Ocurrencia del plazo de reentrega"
-                value={offset ?? ''}
-                onChange={e => setOffset(e.target.value === '' ? null : Number(e.target.value))}
-              >
-                <option value="">Selecciona una ocurrencia</option>
-                {resolution.choices.map(choice => (
-                  <option key={choice.instant} value={choice.offsetMinutes}>
-                    {choice.offset} · {choice.instant}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+          <OcurrenciaPlazo claseCampo="fmr-cor-campo" resolucion={resolution} etiqueta="Ocurrencia del plazo de reentrega" aria="Ocurrencia del plazo de reentrega"
+            elegida={offset} onElegir={setOffset} />
           <footer className="fmr-res-acciones">
             <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => setReopening(null)}>
               Cancelar nuevo intento

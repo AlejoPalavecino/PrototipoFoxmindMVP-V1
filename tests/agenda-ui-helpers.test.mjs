@@ -73,7 +73,7 @@ export function descendants(node, predicate) {
   // Expand shared, stateless presentation just as the DOM renderer does.
   if ([
     'StudyMaterialAlert', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
-    'StudyMessageList', 'Segmentado',
+    'StudyMessageList', 'Segmentado', 'CampoPlazo', 'OcurrenciaPlazo',
     'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',

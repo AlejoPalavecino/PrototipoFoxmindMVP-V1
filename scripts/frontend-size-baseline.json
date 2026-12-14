@@ -24,7 +24,7 @@
       "lineLength": 268
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 584,
+      "fileLines": 557,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {

@@ -62,7 +62,7 @@ export function InicioHoy({ data, agendaClient, ocupado = false, onAction, onAge
   const actual = lectura?.clave === clave ? lectura : null;
   const dia = actual?.dia ?? null, fallo = !agendaClient || Boolean(actual?.fallo);
 
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-hoy-titulo" aria-busy={(!dia && !fallo) || undefined}>
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-hoy-titulo" aria-busy={(!dia && !fallo) || undefined}>
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-hoy-titulo">Hoy</h2><p className="fmr-inicio-sub">{homeGreetingDate(data.generatedAt, data.timeZone)}</p></div>
       <button type="button" className="fmr-enlace" onClick={onAgenda}>Ver agenda</button>

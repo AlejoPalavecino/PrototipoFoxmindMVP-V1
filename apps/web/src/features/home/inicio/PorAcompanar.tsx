@@ -27,7 +27,7 @@ export function PorAcompanar({ data, tab, ocupado = false, onTab, onAction, onRe
 }) {
   const cuenta = (modulo: Modulo) => { const page = data.modules[modulo]; return page.status === 'ready' && page.totalItems !== null ? String(page.totalItems) : '—'; };
   const page = data.modules[tab];
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || undefined}>
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || undefined}>
     <header className="fmr-inicio-cabeza">
       <h2 id="inicio-acompanar-titulo">Por acompañar</h2>
       <Pestanas id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
