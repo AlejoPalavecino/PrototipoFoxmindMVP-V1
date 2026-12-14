@@ -26,16 +26,38 @@ El tablero ([audit-frontend-remediation](../../odd/tasks/audit-frontend-remediat
 | H11 | #178 | #175 |
 | H14 y H15 | #179 | main |
 | H7 | #180 → #181 → #182 → #183 | main, encadenadas |
+| H4 | #184 → #185 | main, encadenadas |
+| H9 | #187 → #188 | #183 |
+| H10 | #189 | #188 |
+| H12 | #190 | #189 |
+| H8 | #191 → #192 → #193 | #190, encadenadas |
 
 H7 lo implementó un trabajador en su worktree. El coordinador verificó la cadena completa desde afuera, con la web compilada: 128/128. Quedan fuera de `Nota` `fmr-pdf-aviso` (un pie que puede quedar vacío), `fmr-estudio-aviso` (un contenedor), `fmr-foxy-rec-aviso` (en el archivo que parte #177) y `fmr-h-notice` de `PlanExtraction.tsx`.
 
 H11 deja los textos de los tres rechazos de cupo en `src/core/contracts/ai-budget-copy.ts`. Va en `contracts` y no en `domain` porque lee el contrato de cupo.
 
+H4 crea `src/core/http` (plazos, cancelación, sobre de error y token CSRF). Esa capa sólo puede importar `http` y `contracts`. Foxy y Mi estudio la usan con sus plazos de siempre: 30 s, 120 s y 65 s.
+
+H9, H10, H12 y H8 los implementó un trabajador en su worktree, en siete ramas apiladas, cada una con su prueba de guarda en rojo sobre la rama anterior.
+- Piezas nuevas en `apps/shared-ui/rediseno/`: `useConfirmar`, `Avatar`, `Segmentado` y `CampoPlazo`.
+- Se retira el `Dialog` anterior.
+- Las hojas de CSS que usan varias features pasan a `shared-ui`.
+
+El coordinador verificó la punta (12d) desde afuera, con la API y la web compiladas:
+- `tsc`, límites, arquitectura del frontend y `docs:check` en verde;
+- 122/122 pruebas: las seis guardas nuevas, `audit-complete-suite` y las de navegador de las pantallas tocadas.
+
+Quedan fuera:
+- las nueve familias de CSS de avatar, porque se ven distinto;
+- los usos de `aria-pressed` que no son un grupo, en una lista de excepciones con su motivo;
+- `FoxyDialog` y su `fmr-h-dialog`;
+- los botones de los tres archivos de Foxy de #177.
+
 ## Fallos, omisiones y límites
 
-- `tests/rediseno-agenda-browser.test.mjs` falla en el worktree con «Owned integration web process exited», también sobre `main` sin cambios: no levanta el servidor web propio en esta máquina. El CI de cada PR la corre.
+- `tests/rediseno-agenda-browser.test.mjs` falló al principio en el worktree con «Owned integration web process exited», también sobre `main`: le faltaba la web compilada. Con `npm run web:build` pasa.
 - No se corrieron las suites con base de datos. `backend.test.mjs` y `p33-registration-profile.test.mjs` exigen el runner con base propia y fallan fuera de él.
 
 ## Primer paso pendiente
 
-Ver el tablero.
+Revisar e integrar los PR en el orden de cada cadena. La integración la decide el usuario, porque esta autorización no incluye merge. Después, pasar a DONE las tareas del tablero.

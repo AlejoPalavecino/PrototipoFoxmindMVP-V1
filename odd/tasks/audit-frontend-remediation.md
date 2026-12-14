@@ -118,25 +118,25 @@ Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR
 - **Blocker:** none
 
 ### TASK-008 — H8 y H12: piezas compartidas y acoplamiento por CSS
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-008, REQ-012
 - **Verification:** pruebas de las pantallas tocadas
 - **Acceptance:** ninguna feature usa clases de otra; avatar, selector segmentado, campo de plazo, selector de contexto y mensajes del hilo compartidos.
 - **Scope:** ["apps/shared-ui", "apps/web/src"]
-- **Evidence:** none
+- **Evidence:** {"command": "rediseno-estilos-compartidos, rediseno-avatar, rediseno-segmentado, rediseno-tarjeta-plazo y navegador de las pantallas tocadas", "result": "PR #190 (H12), #191 a #193 (H8), encadenadas sobre #189; RED en la rama anterior en cada guard; verificación externa de la punta 12d con build-api y web:build: tsc, lint:boundaries, check-frontend-architecture, docs:check y 122/122"}
 - **Blocker:** none
 
 ### TASK-009 — H9 y H10: diálogos y botones
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-009, REQ-010
 - **Verification:** pruebas de las pantallas tocadas
 - **Acceptance:** sin `Dialog` viejo, sin `window.confirm` y sin `fmr-btn` armado a mano.
 - **Scope:** ["apps/shared-ui", "apps/web/src"]
-- **Evidence:** none
+- **Evidence:** {"command": "rediseno-confirmaciones, rediseno-botones y navegador de agenda, estudio, historial e Inicio", "result": "PR #187 y #188 (H9) y #189 (H10), encadenadas sobre #183; RED en la rama anterior en cada guard; verificación externa de la punta 12d con build-api y web:build: tsc, lint:boundaries, check-frontend-architecture, docs:check y 122/122"}
 - **Blocker:** none
 
 ### TASK-010 — H14 y H15: catálogos y convención de nombres
@@ -162,12 +162,12 @@ Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR
 - **Blocker:** none
 
 ### TASK-012 — H4 y H11: transporte común y errores de IA
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-004, REQ-011
 - **Verification:** pruebas de clientes de Foxy y Mi estudio y de mensajes de IA
 - **Acceptance:** `src/core/http` con su regla de límites; Foxy y Mi estudio usan ese transporte con los mismos plazos; un texto por código de IA.
 - **Scope:** ["src/core/http", "apps/web/src/features/foxy", "apps/web/src/features/study"]
-- **Evidence:** {"command": "ai-budget-copy y las que nombran las pantallas de IA; navegador con web:build", "result": "H11 en PR #178 (sobre #175): RED sin migrar, GREEN; 459/460 y navegador 11/11. H4 en curso"}
-- **Blocker:** ninguno: #167 y #168 no tocan los clientes de Foxy ni de Mi estudio.
+- **Evidence:** {"command": "ai-budget-copy, core-http-request, audit-boundaries-guard y navegador de Foxy y Mi estudio con web:build", "result": "H11 en PR #178 (sobre #175): RED sin migrar, GREEN; 459/460 y navegador 11/11. H4 en PR #184 y #185: RED sin la regla de límites; 116/116"}
+- **Blocker:** ninguno
