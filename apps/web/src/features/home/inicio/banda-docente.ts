@@ -1,6 +1,7 @@
 import type { HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import type { RediseñoFoxyKey } from '../../../../../shared-ui/rediseno/index.ts';
 import { homeAgendaTime, homeGreetingDate } from '../model/home-presentation.ts';
+import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
 
 // Las acciones con `href` son enlaces a otra pantalla; las demás las resuelve quien monta la banda.
 export type AccionBanda = {
@@ -13,7 +14,6 @@ export type BandaDocente = {
   escena?: 'inicioDocente' | 'inicioEstudiante';
 };
 
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 const accion = (id: AccionBanda['id'], label: string, primaria = false, target?: HomeTarget): AccionBanda =>
   target ? { id, label, primaria, target } : { id, label, primaria };
 

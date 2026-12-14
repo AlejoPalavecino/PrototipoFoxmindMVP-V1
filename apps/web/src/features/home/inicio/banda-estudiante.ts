@@ -1,8 +1,8 @@
 import type { HomeActivityType, HomeResponse, PendingItem } from '../../../../../../src/core/domain/home/home.ts';
 import { homeGreetingDate } from '../model/home-presentation.ts';
 import type { AccionBanda, BandaDocente } from './banda-docente.ts';
+import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
 
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 const QUE: Record<HomeActivityType, string> = { ASSIGNMENT: 'el trabajo práctico', QUESTIONNAIRE: 'el cuestionario', EVALUATION: 'la evaluación' };
 const miEstudio = (primaria = false): AccionBanda => ({ id: 'mi-estudio', label: 'Repasar en Mi estudio', primaria, href: '/carpetas-de-estudio' });
 const unirse = (primaria = false): AccionBanda => ({ id: 'unirse', label: 'Ingresar con un código', primaria });

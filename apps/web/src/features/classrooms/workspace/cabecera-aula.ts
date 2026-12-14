@@ -1,6 +1,7 @@
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { learningCoverKey } from '../../../../../shared-ui/parity-assets.ts';
 import { COVER_COLORS } from '../../../../../shared-ui/subject-color.ts';
+import { palabra } from '../../../../../shared-ui/rediseno/texto.ts';
 
 /**
  * Color de la cabecera según la portada (AU-2: se deriva, no se guarda). Matemática, Arte y Literatura usan los de la
@@ -44,20 +45,19 @@ export function texturaAula(id: string, oscuro: boolean): Forma[] {
   });
 }
 
-const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 /** Las tres cifras de la cabecera. `pendientes` es lo que hoy calcula el aula: por corregir o por hacer. */
 export function cifrasAula(room: Detail, pendientes?: number): { valor: string; texto: string }[] {
   const temas = room.units.flatMap(unit => unit.topics), dados = temas.filter(topic => topic.status === 'TAUGHT').length;
   const temasDados = { valor: `${dados} de ${temas.length}`, texto: 'temas dados' };
   const espera = pendientes === undefined ? '—' : String(pendientes);
   if (room.role === 'teacher') return [
-    ...(room.studentCount === undefined ? [] : [{ valor: String(room.studentCount), texto: plural(room.studentCount, 'estudiante', 'estudiantes') }]),
+    ...(room.studentCount === undefined ? [] : [{ valor: String(room.studentCount), texto: palabra(room.studentCount, 'estudiante', 'estudiantes') }]),
     temasDados,
-    { valor: espera, texto: plural(pendientes ?? 0, 'entrega por corregir', 'entregas por corregir') },
+    { valor: espera, texto: palabra(pendientes ?? 0, 'entrega por corregir', 'entregas por corregir') },
   ];
   return [
     { valor: room.teacher, texto: 'docente' },
     temasDados,
-    { valor: espera, texto: plural(pendientes ?? 0, 'actividad abierta', 'actividades abiertas') },
+    { valor: espera, texto: palabra(pendientes ?? 0, 'actividad abierta', 'actividades abiertas') },
   ];
 }

@@ -4,10 +4,10 @@ import { Desplegable, EstadoCarga, EstadoError } from '../../../../shared-ui/red
 import { initials } from '../../../../shared-ui/academic-cover.tsx';
 import { priorities, priorityLabels, supportReason } from './SupportPriority.tsx';
 import { supportAccessEnded, type TeacherSupportReader } from './model.ts';
+import { plural } from '../../../../shared-ui/rediseno/texto.ts';
 
 type Elegido = TeacherSupportEntry & { division?: string };
 const MUESTRA = 3;
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /**
  * Semáforo de acompañamiento del Inicio docente (corte 4, parte 4c.2), con el diseño nuevo. Tres niveles por inscripción, como fija la especificación: una

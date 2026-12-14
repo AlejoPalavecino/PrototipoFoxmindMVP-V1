@@ -1,8 +1,8 @@
 import { readAiMonthlyQuotaRejection } from '../../../../../../src/core/contracts/ai-quota.ts';
 import { ClientError } from '../../../../../../src/core/contracts/client-error.ts';
+import { aiRenewalDay } from '../../../../../../src/core/domain/shared/renewal-day.ts';
 
 // El saldo de IA se cuenta en porcentaje, como en el menú: acá no se muestran montos de dinero, sólo cuándo se renueva.
-const renovacion = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
 const messages: Record<string, string> = {
   AI_INPUT_LIMIT:
     'El material supera el límite para una generación. Organizalo en carpetas más pequeñas o revisá el aula vinculada.',
@@ -39,7 +39,7 @@ export class StudyError extends ClientError {
       code,
       status,
       quota ? `${quota.availableMicrousd > 0 ? 'Tu saldo de IA de este mes no alcanza para esta generación.' : 'No te queda saldo de IA este mes.'}
-        Se renueva el ${renovacion.format(new Date(quota.renewsAt))}. Revisá tu saldo en el menú.`.replace('.\n        ', '. ')
+        Se renueva el ${aiRenewalDay(quota.renewsAt)}. Revisá tu saldo en el menú.`.replace('.\n        ', '. ')
         : messages[code] ?? 'No pudimos completar la acción. Conservamos lo que escribiste; volvé a intentar.',
     );
   }
