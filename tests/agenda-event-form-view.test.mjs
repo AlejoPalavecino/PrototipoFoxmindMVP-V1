@@ -14,12 +14,14 @@ test('shared notices preserve accessible status and error semantics', () => {
 });
 
 test('shared dialog preserves heading, close action and Escape cancellation', async () => {
-  const { Dialog } = loadTsModule('apps/shared-ui/feedback.tsx', { stubs: {"./dialog-focus":{openDialog: () => () => {}}} });
+  const { Dialogo } = loadTsModule('apps/shared-ui/rediseno/capas.tsx', { stubs: {"../dialog-focus":{openDialog: () => () => {}}} });
   let closed = 0, prevented = 0;
-  const view = hookView(Dialog, { title: 'Revisar', className: 'agenda-dialog', onClose: () => closed++, children: 'Contenido' });
+  const envoltura = hookView(Dialogo, { titulo: 'Revisar', clase: 'agenda-dialog', onClose: () => closed++, children: 'Contenido' });
+  await envoltura.flush();
+  const view = hookView(envoltura.tree.type, envoltura.tree.props); // `Dialogo` delega en la capa modal: se prueba esa capa
   try {
     await view.flush();
-    assert.equal(view.tree.props.className, 'fmr-h-dialog agenda-dialog');
+    assert.equal(view.tree.props.className, 'fmr-dialogo agenda-dialog');
     const heading = descendants(view.tree, node => node.type === 'h2')[0];
     assert.equal(heading.props.children, 'Revisar');
     assert.ok(heading.props.id);
@@ -31,5 +33,5 @@ test('shared dialog preserves heading, close action and Escape cancellation', as
     assert.equal(closed, 1); assert.equal(prevented, 0);
     cancel(dialog);
     assert.equal(closed, 2); assert.equal(prevented, 1);
-  } finally { view.close(); }
+  } finally { view.close(); envoltura.close(); }
 });

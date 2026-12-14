@@ -39,7 +39,7 @@ test('lector modal muestra archivo real y actividades autorizadas vinculadas', a
   const view=hookView(MaterialReader,materialsFixtureProps({room,material,api:{fileUrl:()=>'/file',call:async()=>({activities:[{id:'a',title:'Actividad vinculada'},{id:'b',title:'Otra actividad'}]})},onClose(){},onEdit(){},onDelete(){}}));
   try {
     await view.flush();
-    assert.equal(view.tree.type.name,'Dialog');
+    assert.equal(view.tree.type.name,'Dialogo');
     const text=JSON.stringify(view.tree);
     assert.match(text,/Lectura.pdf/);
     assert.match(text,/Actividad vinculada/);

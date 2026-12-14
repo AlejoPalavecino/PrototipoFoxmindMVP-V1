@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
-import { Dialog } from '../../../../../../shared-ui/feedback';
 import { AiProgress } from '../../../../../../shared-ui/AiProgress';
-import { claseBoton, Nota } from '../../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, Nota } from '../../../../../../shared-ui/rediseno/index.ts';
 
 /** Asistente de carpetas con el diseño del asistente de aulas (11e): riel a la izquierda y el paso a la derecha. */
 export function renderStudyFolderShell({ step, blocked, heading, headingText, description, error, leave, analyzing, working, status, onBackground, onClose, onAdvance, onResume, onDiscard, sidebar, content, footer }: {
@@ -9,7 +8,7 @@ step: number; blocked: boolean; heading: RefObject<HTMLHeadingElement | null>; h
 leave: boolean; analyzing: boolean; working: boolean; status: string; onBackground: () => void; onClose: () => void; onAdvance: () => void; onResume: () => void; onDiscard: () => void; sidebar: ReactNode; content: ReactNode; footer: ReactNode;
 }) {
   const estado = status === 'Borrador guardado' && !working ? 'saved' : 'pending';
-  return (<Dialog title="Crear una carpeta" className="fmr-asist fmr-estudio-wizard" onClose={onClose}>
+  return (<Dialogo titulo="Crear una carpeta" clase="fmr-asist fmr-estudio-wizard" cerrarAfuera={false} onClose={onClose}>
     <form
       className="fmr-asist-form"
       data-wizard-step={step}
@@ -57,5 +56,5 @@ leave: boolean; analyzing: boolean; working: boolean; status: string; onBackgrou
         {footer}
       </section>
     </form>
-  </Dialog>);
+  </Dialogo>);
 }

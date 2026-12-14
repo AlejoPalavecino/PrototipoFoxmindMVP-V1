@@ -72,15 +72,15 @@ test('el asistente usa el riel compartido del rediseño con los textos de la car
   const { view } = mount({ fromPreview: false });
   try {
     await view.flush();
-    const dialog = descendants(view.tree, node => node.type?.name === 'Dialog')[0];
-    assert.match(dialog.props.className, /^fmr-asist /);
+    const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
+    assert.match(dialog.props.clase, /^fmr-asist /);
     const riel = descendants(view.tree, node => node.type?.name === 'RielAsistente')[0];
     assert.equal(riel.props.textos.titulo, 'Crear una carpeta');
     const markup = renderToStaticMarkup(riel.type(riel.props));
     assert.match(markup, /Así se va a ver tu carpeta/);
     assert.match(markup, /Tu próxima carpeta/);
   } finally { view.close(); }
-  assert.match(read('apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx'), /import \{ claseBoton, RielAsistente, Nota \} from '..\/..\/..\/..\/..\/shared-ui\/rediseno\/index\.ts';/u);
+  assert.match(read('apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx'), /import \{ claseBoton, Dialogo, RielAsistente, Nota \} from '..\/..\/..\/..\/..\/shared-ui\/rediseno\/index\.ts';/u);
 });
 
 test('la pantalla dibuja el asistente con el rediseño sobre la colección y al retomar un borrador', () => {

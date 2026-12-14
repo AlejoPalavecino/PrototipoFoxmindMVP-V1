@@ -86,7 +86,7 @@ dialog.projected[open] {
 .cover button.secondary { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 44px; }
 .sourceList { padding-left: 1.25rem; }
 .sourceList li { margin-bottom: 8px; }
-:is(:global(.fmr-h-dialog), .focusPage) .cover h3 {
+:is(:global(.fmr-h-dialog), :global(.fmr-dialogo), .focusPage) .cover h3 {
   font-size: clamp(22px, 3vw, 32px);
   font-weight: 850;
   letter-spacing: -.025em;

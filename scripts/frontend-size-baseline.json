@@ -35,7 +35,7 @@
       "useState": 16
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
-      "fileLines": 617,
+      "fileLines": 616,
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
@@ -148,7 +148,7 @@
       "lineLength": 235
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 685
+      "fileLines": 684
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221

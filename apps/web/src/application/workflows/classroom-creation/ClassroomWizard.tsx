@@ -17,13 +17,12 @@ import {
 import { useEffect, useRef, useState, useMemo } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Draft, Payload } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { WizardPlan, WizardPlanSource } from '../../../features/curriculum/index.ts';
 import { WizardSuggestions } from '../../../features/curriculum/index.ts';
 import { usePlanExtraction } from '../../../features/curriculum/index.ts';
 import { classroomZones } from '../../../features/curriculum/index.ts';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton, RielAsistente, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, RielAsistente, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 const steps = [
   {
@@ -405,7 +404,7 @@ export function Wizard({
     setError('');
   };
   return (
-    <Dialog key="wizard" title="Crear un aula" className="fmr-asist" onClose={saveAndExit}>
+    <Dialogo key="wizard" titulo="Crear un aula" clase="fmr-asist" cerrarAfuera={false} onClose={saveAndExit}>
       <form
         className="fmr-asist-form"
         data-wizard-step={step}
@@ -612,6 +611,6 @@ export function Wizard({
           </footer>
         </section>
       </form>
-    </Dialog>
+    </Dialogo>
   );
 }

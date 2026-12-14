@@ -1,3 +1,4 @@
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { useEffect, useState } from 'react';
 import { canPreviewMaterial } from '../api/material-preview.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
@@ -5,7 +6,6 @@ import { type Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import { type Material } from '../../../../../../src/core/contracts/materials.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { materialSize } from '../model/material-presentation.ts';
 import styles from './reader.module.css';
 export function MaterialReader({ api, room, material, onClose }: {
@@ -38,7 +38,7 @@ export function MaterialReader({ api, room, material, onClose }: {
             setActivityError('No pudimos cargar las actividades vinculadas.'); });
         return () => controller.abort();
     }, [api, room.id, material.id, material.activityIds, retry]);
-    return <Dialog className={styles.readerDialog} title={material.title} onClose={onClose}>
+    return <Dialogo clase={styles.readerDialog} titulo={material.title} onClose={onClose}>
     <section className={styles.reader} aria-label={`Lectura de ${material.title}`}>
       <p className={styles.readerClassroom}>{room.name}</p>
       <div className={styles.readerFile}>
@@ -58,5 +58,5 @@ export function MaterialReader({ api, room, material, onClose }: {
         <button type="button" onClick={onClose}>Cerrar</button>
       </footer>
     </section>
-  </Dialog>;
+  </Dialogo>;
 }
