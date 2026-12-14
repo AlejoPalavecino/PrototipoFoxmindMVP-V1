@@ -36,7 +36,7 @@ El detalle de cada hallazgo está en la issue #169. Cada uno se resuelve sin cam
 
 ## Seguimiento Git
 
-Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR y su base. TASK-005 va encima de TASK-004 porque los dos tocan las mismas líneas de `Notifications.tsx`.
+Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR y su base. TASK-005 va encima de TASK-004 porque los dos tocan las mismas líneas de `Notifications.tsx`. H11 (#178) va encima de H6 (#175) porque reusa su día de renovación. La cadena de `Nota` es #180 → #181 → #182 → #183. H9, H10, H8 y H12 van encima de #183 porque tocan los mismos archivos.
 
 ## Tasks
 
@@ -96,30 +96,30 @@ Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR
 - **Blocker:** none
 
 ### TASK-006 — H6: utilidades copiadas
-- **State:** PLANNED
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** pruebas de inicio, aulas, apoyo docente, saldo y espera
 - **Acceptance:** una sola `plural`, una sola fecha de renovación y un solo contador de espera, con el mismo texto.
 - **Scope:** ["apps/shared-ui", "apps/web/src/features"]
-- **Evidence:** none
+- **Evidence:** {"command": "node --test rediseno-utilidades y las que nombran los archivos tocados; audit-complete-suite; tsc; lint; docs:check", "result": "PR #175; 275/278 y las 3 restantes en verde tras build-api y web:build (12/12, 1/1); audit-complete-suite 12/12"}
 - **Blocker:** none
 
 ### TASK-007 — H7: aviso en línea `Nota`
-- **State:** PLANNED
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** prueba de `Nota` y las de cada feature migrada
 - **Acceptance:** `Nota` en `shared-ui/rediseno` con tonos y roles; las cajas `fmr-*-aviso` y los dos `Notice` migran por feature, en PRs encadenadas.
 - **Scope:** ["apps/shared-ui/rediseno", "apps/web/src/features"]
-- **Evidence:** none
+- **Evidence:** {"command": "cadena 06d con web:build: rediseno-nota, pruebas cambiadas, audit-complete-suite y navegador de aulas, agenda, actividades, corrección y estudio", "result": "PR #180 a #183 encadenadas; RED ENOENT sin Nota.tsx; 128/128"}
 - **Blocker:** none
 
 ### TASK-008 — H8 y H12: piezas compartidas y acoplamiento por CSS
-- **State:** PLANNED
-- **Depends on:** TASK-007
+- **State:** IN_PROGRESS
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-008, REQ-012
 - **Verification:** pruebas de las pantallas tocadas
@@ -129,7 +129,7 @@ Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR
 - **Blocker:** none
 
 ### TASK-009 — H9 y H10: diálogos y botones
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-009, REQ-010
@@ -140,34 +140,34 @@ Issue #169. Las ramas son `claude/front-audit-NN-<tema>`. Cada tarea anota su PR
 - **Blocker:** none
 
 ### TASK-010 — H14 y H15: catálogos y convención de nombres
-- **State:** PLANNED
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-014, REQ-015
 - **Verification:** tsc; docs:check; pruebas que leen los catálogos
 - **Acceptance:** catálogos sin nombres de temas retirados; la guía documenta la convención.
 - **Scope:** ["apps/shared-ui", "docs/engineering/frontend/README.md"]
-- **Evidence:** none
+- **Evidence:** {"command": "tsc; lint:boundaries; docs:check; pruebas que nombran los archivos tocados", "result": "PR #179; 430/431, la que falla (backend.test) exige base propia"}
 - **Blocker:** none
 
 ### TASK-011 — H5: partir FoxyResourceWorkspace
-- **State:** PLANNED
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** pruebas de Foxy
 - **Acceptance:** el componente queda por debajo de 500 líneas sin cambiar comportamiento.
 - **Scope:** ["apps/web/src/application/workflows/foxy-workspace"]
-- **Evidence:** none
+- **Evidence:** {"command": "pruebas de Foxy con web:build; tsc; lint; lint:boundaries; check-frontend-architecture", "result": "PR #177; 831 a 490 líneas; 107/107 y 1187/1188, la que falla (p33) exige runner propio"}
 - **Blocker:** none
 
 ### TASK-012 — H4 y H11: transporte común y errores de IA
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-004, REQ-011
 - **Verification:** pruebas de clientes de Foxy y Mi estudio y de mensajes de IA
 - **Acceptance:** `src/core/http` con su regla de límites; Foxy y Mi estudio usan ese transporte con los mismos plazos; un texto por código de IA.
 - **Scope:** ["src/core/http", "apps/web/src/features/foxy", "apps/web/src/features/study"]
-- **Evidence:** none
-- **Blocker:** revisar antes el avance de #166 (P1, P2, P3 y P5).
+- **Evidence:** {"command": "ai-budget-copy y las que nombran las pantallas de IA; navegador con web:build", "result": "H11 en PR #178 (sobre #175): RED sin migrar, GREEN; 459/460 y navegador 11/11. H4 en curso"}
+- **Blocker:** ninguno: #167 y #168 no tocan los clientes de Foxy ni de Mi estudio.

@@ -14,10 +14,27 @@ Trabajo ajeno: otra sesión trabaja el backend y la base (#166) en el worktree `
 
 El tablero ([audit-frontend-remediation](../../odd/tasks/audit-frontend-remediation.md)) lleva el estado y la evidencia de cada una.
 
+| Hallazgo | PR | Base |
+| --- | --- | --- |
+| Registro | #170 | main |
+| H1 | #171 | main |
+| H2 | #172 | main |
+| H3 | #173 | main |
+| H13 | #174 | #173 |
+| H6 | #175 | main |
+| H5 | #177 | main |
+| H11 | #178 | #175 |
+| H14 y H15 | #179 | main |
+| H7 | #180 → #181 → #182 → #183 | main, encadenadas |
+
+H7 lo implementó un trabajador en su worktree. El coordinador verificó la cadena completa desde afuera, con la web compilada: 128/128. Quedan fuera de `Nota` `fmr-pdf-aviso` (un pie que puede quedar vacío), `fmr-estudio-aviso` (un contenedor), `fmr-foxy-rec-aviso` (en el archivo que parte #177) y `fmr-h-notice` de `PlanExtraction.tsx`.
+
+H11 deja los textos de los tres rechazos de cupo en `src/core/contracts/ai-budget-copy.ts`. Va en `contracts` y no en `domain` porque lee el contrato de cupo.
+
 ## Fallos, omisiones y límites
 
 - `tests/rediseno-agenda-browser.test.mjs` falla en el worktree con «Owned integration web process exited», también sobre `main` sin cambios: no levanta el servidor web propio en esta máquina. El CI de cada PR la corre.
-- No se corrieron las suites con base de datos.
+- No se corrieron las suites con base de datos. `backend.test.mjs` y `p33-registration-profile.test.mjs` exigen el runner con base propia y fallan fuera de él.
 
 ## Primer paso pendiente
 
