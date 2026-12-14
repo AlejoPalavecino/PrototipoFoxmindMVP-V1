@@ -4,20 +4,28 @@ export interface ObjectStorage {
   remove(key: string): Promise<void>;
   drain?(): Promise<void>;
 }
+/** NC3 of the 2026-12-13 audit: what each write asks the object store to encrypt with; absent keeps the bucket default. */
+export type ServerSideEncryptionMode = 'AES256' | 'aws:kms';
+export const serverSideEncryptionModes: readonly ServerSideEncryptionMode[] = ['AES256', 'aws:kms'];
 export class S3Storage implements ObjectStorage {
   readonly client: S3Client;
   readonly bucket: string;
   readonly timeoutMs: number;
   readonly drainTimeoutMs: number;
+  readonly serverSideEncryption: ServerSideEncryptionMode | undefined;
   private readonly owned = new Set<{ key: string; kind: 'read' | 'write'; controller: AbortController; pending: Promise<void>; timedOut: boolean }>();
   private closing = false;
   private destroyed = false;
-  constructor(client: S3Client, bucket: string, timeoutMs = 10000, drainTimeoutMs = 30000) {
+  constructor(client: S3Client, bucket: string, timeoutMs = 10000, drainTimeoutMs = 30000,
+    options: { readonly serverSideEncryption?: ServerSideEncryptionMode } = {}) {
+    const encryption = options.serverSideEncryption;
     if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket) || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000
-      || !Number.isSafeInteger(drainTimeoutMs) || drainTimeoutMs < 1 || drainTimeoutMs > 30000) {
+      || !Number.isSafeInteger(drainTimeoutMs) || drainTimeoutMs < 1 || drainTimeoutMs > 30000
+      || (encryption !== undefined && !serverSideEncryptionModes.includes(encryption))) {
       throw new FileError('SERVICE_UNAVAILABLE');
     }
     this.client = client; this.bucket = bucket; this.timeoutMs = timeoutMs; this.drainTimeoutMs = drainTimeoutMs;
+    this.serverSideEncryption = encryption;
   }
   private key(key: string): void {
     if (!/^p4\/[a-f0-9-]{36}\/[a-zA-Z0-9-]{1,80}$/.test(key)
@@ -59,8 +67,9 @@ export class S3Storage implements ObjectStorage {
   async put(key: string, bytes: Buffer): Promise<void> {
     this.key(key);
     if (!Buffer.isBuffer(bytes) || bytes.length < 1 || bytes.length > 50_000_000) throw new FileError('INVALID_UPLOAD');
+    const encryption = this.serverSideEncryption ? { ServerSideEncryption: this.serverSideEncryption } : {};
     await this.bounded(key, 'write', signal => this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: key,
-      Body: bytes, ContentLength: bytes.length, ContentType: 'application/octet-stream', IfNoneMatch: '*' }), { abortSignal: signal }));
+      Body: bytes, ContentLength: bytes.length, ContentType: 'application/octet-stream', IfNoneMatch: '*', ...encryption }), { abortSignal: signal }));
   }
   async get(key: string, limit: number): Promise<Buffer> {
     this.key(key);

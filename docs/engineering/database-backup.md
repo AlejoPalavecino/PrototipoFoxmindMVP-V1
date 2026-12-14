@@ -17,7 +17,9 @@ node scripts/database-backup.mjs backup --container=<contenedor> --database=<bas
 - `pg_dump` corre dentro del contenedor por su socket local: no hace falta pasar contraseñas ni URLs, y la versión de la herramienta es la del servidor.
 - El resultado tiene formato personalizado y comprimido. Se escribe primero como `.partial` y sólo se renombra cuando `pg_restore --list` lo lee completo y encuentra el historial `_prisma_migrations`.
 - Usá el rol dueño (el que migra), no el login de la app: `foxmind_app` no puede leer `_prisma_migrations`.
-- El archivo contiene datos personales. Guardalo cifrado, fuera del repositorio y de `.test-artifacts/`, con la misma retención que la base.
+- El destino tiene que ser nuevo: si el archivo o su `.partial` ya existen, el comando se niega con `BACKUP_TARGET_EXISTS` antes de correr nada, y nunca pisa una copia anterior.
+- El archivo se crea sólo para su dueño (`0600` en sistemas con permisos POSIX; en Windows rigen los permisos de la carpeta).
+- El archivo contiene datos personales y el script **no lo cifra**. Cifralo antes de moverlo del servidor, por ejemplo `age -r <clave pública> -o copia.dump.age copia.dump`, y borrá el original sin cifrar. Guardalo fuera del repositorio y de `.test-artifacts/`, con la misma retención que la base. Elegir la herramienta y dónde vive la clave es una decisión del despliegue (NC4 de la [auditoría del 13 de diciembre](../work-log/2026-12-13-root-backend-database-audit.md)).
 
 ## Restaurar
 

@@ -1,5 +1,5 @@
 import { S3Client } from '@aws-sdk/client-s3';
-import { S3Storage } from './storage.ts';
+import { S3Storage, serverSideEncryptionModes, type ServerSideEncryptionMode } from './storage.ts';
 import { ClamdScanner } from './scanner.ts';
 import { FileError } from '../../domain/errors.ts';
 import { configureLegacyOfficeConverter, type OfficeConverterEndpoint } from './legacy-office.ts';
@@ -9,6 +9,8 @@ export interface FileInfrastructureConfiguration {
   scannerHost: string; scannerPort: number;
   /** Optional loopback broker for .doc/.ppt (S12); without it legacy Office stays unavailable. */
   officeConverter?: OfficeConverterEndpoint;
+  /** Optional (NC3): every write asks the object store for this encryption; absent keeps the bucket default. */
+  serverSideEncryption?: ServerSideEncryptionMode;
 }
 export interface FileRuntimeConfiguration {
   readonly infrastructure: FileInfrastructureConfiguration;
@@ -25,7 +27,10 @@ function validateInfrastructure(configuration: FileInfrastructureConfiguration):
     || configuration.secretAccessKey.length > 256 || /[\u0000-\u001f\u007f]/.test(configuration.secretAccessKey)
     || !['127.0.0.1', 'localhost', '::1'].includes(configuration.scannerHost)
     || !Number.isInteger(configuration.scannerPort) || configuration.scannerPort < 1 || configuration.scannerPort > 65535
-    || !/^[a-z0-9][a-z0-9-]{2,62}$/.test(configuration.bucket)) throw new FileError('SERVICE_UNAVAILABLE');
+    || !/^[a-z0-9][a-z0-9-]{2,62}$/.test(configuration.bucket)
+    || (configuration.serverSideEncryption !== undefined && !serverSideEncryptionModes.includes(configuration.serverSideEncryption))) {
+    throw new FileError('SERVICE_UNAVAILABLE');
+  }
   return endpoint;
 }
 function officeConverter(url: string | undefined, token: string | undefined): OfficeConverterEndpoint | undefined {
@@ -56,6 +61,11 @@ export function readFilesConfiguration(env: Readonly<Record<string, string | und
     officeConverter: officeConverter(env.FILES_OFFICE_CONVERTER_URL, env.FILES_OFFICE_CONVERTER_TOKEN),
   };
   if (!infrastructure.officeConverter) delete infrastructure.officeConverter;
+  const encryption = env.FILES_S3_SERVER_SIDE_ENCRYPTION;
+  if (encryption !== undefined) {
+    if (!serverSideEncryptionModes.some(mode => mode === encryption)) throw new FileError('SERVICE_UNAVAILABLE');
+    Object.assign(infrastructure, { serverSideEncryption: encryption as ServerSideEncryptionMode });
+  }
   validateInfrastructure(infrastructure);
   return Object.freeze({ infrastructure: Object.freeze(infrastructure), draftQuotaBytes: BigInt(quota) });
 }
@@ -66,7 +76,8 @@ export function createFileInfrastructure(configuration: FileInfrastructureConfig
     credentials: { accessKeyId: configuration.accessKeyId, secretAccessKey: configuration.secretAccessKey },
     forcePathStyle: true, maxAttempts: 1, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
   try {
-    const storage = new S3Storage(client, configuration.bucket);
+    const storage = new S3Storage(client, configuration.bucket, undefined, undefined,
+      configuration.serverSideEncryption ? { serverSideEncryption: configuration.serverSideEncryption } : {});
     const scanner = new ClamdScanner(configuration.scannerHost, configuration.scannerPort);
     configureLegacyOfficeConverter(configuration.officeConverter);
     return { storage, scanner, close: () => storage.close() };

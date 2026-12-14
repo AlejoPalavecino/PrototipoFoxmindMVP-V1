@@ -66,7 +66,7 @@
     "@prisma/client": "7.10.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "fast-xml-parser": "5.12.0",
+    "fast-xml-parser": "5.12.1",
     "file-type": "22.2.0",
     "next": "16.4.5",
     "nodemailer": "10.3.1",
@@ -86,13 +86,15 @@
       "deepmerge-ts": "8.0.2",
       "effect": "3.22.1"
     },
-    "minimatch": "11.0.5",
+    "minimatch": "11.0.13",
     "prisma@7.10.0": {
       "mysql2": "3.24.6"
     },
     "handlebars": "4.7.10",
     "body-parser": "2.4.0",
-    "fast-uri": "3.1.9"
+    "fast-uri": "3.1.9",
+    "ws": "8.23.2",
+    "cross-spawn": "7.1.2"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

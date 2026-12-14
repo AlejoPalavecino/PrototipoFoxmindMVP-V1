@@ -36,6 +36,11 @@ const floors = [
   ["effect", configRequire, "3.22.1", "GHSA-7589-6fvf-x4pw"],
   ["fast-xml-parser", require, "5.12.0", "GHSA-474x-hrwr-fgx4"],
   ["minimatch", createRequire(require.resolve("eslint")), "11.0.1", "GHSA-g3hv-75wg-m249"],
+  ["minimatch", createRequire(require.resolve("eslint")), "11.0.8", "GHSA-cf2h-pxjq-68xw"],
+  // NS1 of the 2026-12-13 audit: advisories published on pins that had not changed since the 2026-11-26 audit.
+  ["fast-xml-parser", require, "5.12.1", "GHSA-7cfw-w2rf-f3jc"],
+  ["ws", createRequire(require.resolve("@google/genai")), "8.22.3", "GHSA-37g9-w4hg-h9qr"],
+  ["cross-spawn", createRequire(require.resolve("eslint")), "7.1.1", "GHSA-ghv9-86vm-4v8m"],
 ];
 for (const [name, resolver, floor, advisory] of floors) {
   test(`${name} resolves to a version patched for ${advisory}`, () => {

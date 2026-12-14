@@ -45,6 +45,17 @@ test('S9 envelopes stay bound to their record, version and key id', () => {
   assert.throws(() => decryptDelivery(current, body, aad));
 });
 
+test('NC7 an envelope too short for its IV, a 16-byte tag and one byte of payload is rejected before decrypting', () => {
+  const short = randomBytes(28).toString('base64'), id = deliveryKeyId(current);
+  assert.throws(() => decryptDelivery(current, short, aad), { message: 'Malformed delivery envelope' });
+  assert.throws(() => decryptDelivery(current, `v2.${id}.${short}`, aad), { message: 'Malformed delivery envelope' });
+  // A tag cut to 4 bytes: the shortest a GCM decipher would accept without an explicit authTagLength.
+  const envelope = encryptDelivery(current, value, aad), [, , body] = envelope.split('.');
+  const bytes = Buffer.from(body, 'base64');
+  const cut = Buffer.concat([bytes.subarray(0, 16), bytes.subarray(28)]).toString('base64');
+  assert.throws(() => decryptDelivery(current, `v2.${id}.${cut}`, aad));
+});
+
 test('S9 CLASSROOMS_DELIVERY_PREVIOUS_KEYS is optional and only accepts distinct valid keys', () => {
   const key = () => randomBytes(32).toString('base64url');
   const env = { CLASSROOMS_ENABLED: '1', CLASSROOMS_QUOTA_BYTES: '1000', CLASSROOMS_SIGNING_KEY: key(), CLASSROOMS_DELIVERY_KEY: key() };

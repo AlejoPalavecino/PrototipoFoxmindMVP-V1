@@ -3,7 +3,7 @@
 // is passed around and the tools always match the server version. See docs/engineering/database-backup.md.
 import { spawn } from 'node:child_process';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { readFile, rename, rm } from 'node:fs/promises';
+import { access, readFile, rename, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const roleMigration = 'prisma/migrations/202611260001_application_role/migration.sql';
@@ -30,15 +30,28 @@ function run(args, { input, output, docker = 'docker' } = {}) {
 const psql = (target, sql, options) => run(['exec', '-i', target.container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-tA',
   '-U', target.user, '-d', target.database], { ...options, input: sql });
 
+/**
+ * NC4 of the 2026-12-13 audit: a dump holds every account's data. It is created only for its owner (0600 where the
+ * platform has modes) and exclusively, so it never truncates another file. Encrypting it is a deployment step:
+ * see docs/engineering/database-backup.md.
+ */
+export function openBackupOutput(path) {
+  return createWriteStream(path, { flags: 'wx', mode: 0o600 });
+}
+const exists = path => access(path).then(() => true, () => false);
+
 /** Writes a custom-format dump and checks that pg_restore can read it back. */
 export async function backupDatabase({ container, database, user, file, docker }) {
   const target = { container: name(container), database: name(database), user: name(user) };
   const partial = `${file}.partial`;
+  if (await exists(file) || await exists(partial)) throw new Error('BACKUP_TARGET_EXISTS');
   try {
     await run(['exec', target.container, 'pg_dump', '-U', target.user, '-d', target.database, '--format=custom', '--compress=6'],
-      { output: createWriteStream(partial), docker });
+      { output: openBackupOutput(partial), docker });
     const list = await run(['exec', '-i', target.container, 'pg_restore', '--list'], { input: createReadStream(partial), docker });
     if (!/TABLE DATA public _prisma_migrations/u.test(list)) throw new Error('BACKUP_INCOMPLETE');
+    // rename would replace a file created meanwhile: check again right before.
+    if (await exists(file)) throw new Error('BACKUP_TARGET_EXISTS');
     await rename(partial, file);
     return { file, entries: list.split('\n').filter(line => line && !line.startsWith(';')).length };
   } catch (error) { await rm(partial, { force: true }); throw error; }

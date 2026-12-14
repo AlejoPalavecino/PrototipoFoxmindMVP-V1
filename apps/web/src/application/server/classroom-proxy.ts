@@ -90,7 +90,12 @@ function body(stream: IncomingMessage, limit: number, expected?: number, deadlin
       clearTimeout(timer); stream.off('data', data); stream.off('end', end); stream.off('error', abort); stream.off('aborted', abort);
       if (error) { stream.pause(); reject(error); } else resolve(Buffer.concat(chunks, received));
     };
-    const data = (chunk: Buffer) => { received += chunk.length; if (received > limit) done(new RangeError('Body too large')); else if (expected !== undefined && received > expected) done(new Error('Length mismatch')); else chunks.push(chunk); };
+    const data = (chunk: Buffer) => {
+      received += chunk.length;
+      if (received > limit) done(new RangeError('Body too large'));
+      else if (expected !== undefined && received > expected) done(new Error('Length mismatch'));
+      else chunks.push(chunk);
+    };
     const end = () => done(expected !== undefined && expected !== received ? new Error('Length mismatch') : undefined);
     const abort = () => done(new Error('Body unavailable'));
     const timer = setTimeout(abort, deadline === undefined ? 10_000 : Math.max(0, deadline - performance.now()));

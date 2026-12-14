@@ -75,9 +75,10 @@ test('size exceptions are a baseline that only shrinks', async t => {
   assert.deepEqual(await at({ 'apps/shared-ui/Gone.tsx': { useState: 12 } }, 9), ['size baseline can shrink: apps/shared-ui/Gone.tsx removed']);
 });
 
-test('measureFrontendSize ignores the proxy owned by the server rewrite', async t => {
+// La exclusión de application/server esperaba la reescritura de los proxies (F1), que ya entró: ahora se miden como el resto.
+test('measureFrontendSize also measures the web server proxies', async t => {
   const root = await fixture(t, { 'apps/web/src/application/server/proxy.ts': 'x'.repeat(500) + '\n' });
-  assert.deepEqual(measureFrontendSize(root), {});
+  assert.deepEqual(measureFrontendSize(root), { 'apps/web/src/application/server/proxy.ts': { lineLength: 500 } });
 });
 
 test('global composition is grouped and pure adapters remain permitted', async t => {

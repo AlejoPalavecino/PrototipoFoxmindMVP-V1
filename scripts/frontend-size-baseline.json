@@ -87,10 +87,6 @@
     "apps/web/src/features/classrooms/enrollment/InvitationBatchDialog.tsx": {
       "lineLength": 304
     },
-    "apps/web/src/features/communication/ui/Wall.tsx": {
-      "fileLines": 566,
-      "useState": 11
-    },
     "apps/web/src/features/files/api/client.ts": {
       "lineLength": 222
     },

@@ -20,4 +20,4 @@ Cada publicación y respuesta trae `authorRole` (`teacher` si la escribió el do
 
 La columna `wall_replies.reply_to_id` (migración `202612090003_wall_reply_to`, aditiva) tiene una clave foránea compuesta `(reply_to_id, post_id)` hacia `wall_replies(id, post_id)`, así que la base rechaza apuntar a otro hilo aunque se escriba directo.
 
-Fuentes: [MuroRediseno](../../../apps/web/src/features/communication/muro/MuroRediseno.tsx), [Wall anterior](../../../apps/web/src/features/communication/ui/Wall.tsx), [servicios académicos](../../../apps/api/src/modules/communication/). [Flujos actuales](../../verification/flows.md): aviso docente, respuesta estudiantil, consulta y respuesta docente.
+Fuentes: [MuroRediseno](../../../apps/web/src/features/communication/muro/MuroRediseno.tsx), [servicios académicos](../../../apps/api/src/modules/communication/). [Flujos actuales](../../verification/flows.md): aviso docente, respuesta estudiantil, consulta y respuesta docente.

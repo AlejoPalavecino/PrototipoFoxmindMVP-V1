@@ -157,8 +157,7 @@ test('Mis aulas usa el rediseño, también en el asistente (5h)', () => {
 
 test('los estilos de la colección anterior salieron de la cascada (5b.2c)', async () => {
   const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
-  const hojas = [...appStylesheets(), 'apps/web/src/application/shell/styles/classrooms-surface.module.css',
-    'apps/web/src/features/classrooms/styles/classroom-experience.module.css'];
+  const hojas = [...appStylesheets(), 'apps/web/src/features/classrooms/styles/classroom-experience.module.css'];
   assert.equal(hojas.some(hoja => hoja.endsWith('expedition-classrooms.css')), false);
   const retiradas = /\.(parity-catalog|cl-catalog|classrooms-welcome|collection-toolbar|collection-count|collection-code-field|collection-notice|collection-hero|collection-reference-hero|draft-nudge|p5-invitations|p5-drafts|folder-pending|cl-search|cl-filter-bar|fm3-classroom-card|fm3-collection-[\w-]+)(?![\w-])/;
   for (const hoja of hojas) {

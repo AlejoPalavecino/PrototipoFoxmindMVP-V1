@@ -124,7 +124,7 @@ test('la hoja nueva vive en la capa .fmr y la bandeja anterior salió de la casc
   for (const linea of estilos.split('\n')) assert.ok(linea.length <= 200, linea.slice(0, 80));
   const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
   const retiradas = /\.(nt-(?!nav-link)[\w-]+|parity-notifications|entry-notifications|p6-notifications)(?![\w-])|#notifications-main/;
-  for (const hoja of [...appStylesheets(), 'apps/web/src/application/shell/styles/classrooms-surface.module.css']) {
+  for (const hoja of appStylesheets()) {
     const css = fs.readFileSync(hoja, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:(is|where|not)\((?:[^()]|\([^()]*\))*\)/g, '');
     for (const selector of css.split('}').map(parte => parte.split('{').at(-2) ?? '').filter(Boolean))
       assert.doesNotMatch(selector, retiradas, `${hoja.replaceAll('\\', '/').split('apps/').at(-1)}:${selector.trim().slice(0, 120)}`);

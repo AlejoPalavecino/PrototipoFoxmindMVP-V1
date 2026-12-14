@@ -14,8 +14,7 @@ function sources(root, directory) {
 }
 
 // Size and complexity limits for production frontend code. Files that already exceed them are listed in
-// scripts/frontend-size-baseline.json; an entry may only shrink. application/server is left out until the
-// proxy rewrite (F1 of the 2026-11-26 audit) lands.
+// scripts/frontend-size-baseline.json; an entry may only shrink.
 export const sizeLimits = { lineLength: 200, fileLines: 500, useState: 10 };
 const baselinePath = 'scripts/frontend-size-baseline.json';
 
@@ -38,7 +37,7 @@ function sizeOf(file, text) {
 export function measureFrontendSize(root = process.cwd()) {
   const over = {};
   for (const file of [...sources(root, 'apps/web/src'), ...sources(root, 'apps/shared-ui')]) {
-    if (!/\.tsx?$/.test(file) || file.startsWith('apps/web/src/application/server/')) continue;
+    if (!/\.tsx?$/.test(file)) continue;
     const metrics = sizeOf(file, readFileSync(resolve(root, file), 'utf8'));
     const exceeded = Object.fromEntries(Object.entries(metrics).filter(([key, value]) => value > sizeLimits[key]));
     if (Object.keys(exceeded).length) over[file] = exceeded;

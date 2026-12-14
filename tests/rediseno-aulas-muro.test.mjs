@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
@@ -102,6 +104,63 @@ test('sin permisos, en un aula archivada o borrada no hay acciones; la borrada d
   }
   const { view } = publicacion({ post: post('p', { removedAt: '2026-12-09T12:00:00Z', body: null, title: null }) });
   try { await view.flush(); assert.match(text(view.tree), /Contenido eliminado/); } finally { view.close(); }
+});
+
+// Traídas del muro anterior (Wall.tsx) al retirarlo: escape del contenido y largo del título en caracteres reales.
+test('el contenido se muestra como texto y lo borrado no deja título ni mensaje', () => {
+  const { PublicacionMuro } = loadTsModule('apps/web/src/features/communication/muro/PublicacionMuro.tsx');
+  const props = { fijada: false, archivada: false, ocupado: false, seleccion: null, respondiendo: null,
+    onResponder() {}, onCancelarRespuesta() {}, onEnviarRespuesta: async () => {}, onAccion() {}, onMas() {} };
+  const peligroso = post('p', { authorName: '<img src=x onerror=alert(1)>', initials: '<>', title: '<script>literal title</script>',
+    body: '<script>alert(1)</script>\nPlain & safe', replies: [contenido('r', { body: '<b>respuesta</b>' })], replyCount: 1 });
+  const html = renderToStaticMarkup(React.createElement(PublicacionMuro, { ...props, post: peligroso }));
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;\nPlain &amp; safe/);
+  assert.match(html, /&lt;script&gt;literal title&lt;\/script&gt;/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /&lt;b&gt;respuesta&lt;\/b&gt;/);
+  assert.doesNotMatch(html, /<script|<img|<b>/);
+  const borrada = renderToStaticMarkup(React.createElement(PublicacionMuro, { ...props, post: { ...peligroso, removedAt: '2026-12-09T13:00:00Z' } }));
+  assert.match(borrada, /Contenido eliminado/);
+  assert.doesNotMatch(borrada, /Plain &amp; safe|literal title/);
+});
+
+test('el título se cuenta en caracteres reales y la respuesta no lleva título', async () => {
+  const { FormularioPublicacion } = loadTsModule('apps/web/src/features/communication/muro/ComponerMuro.tsx');
+  const llamadas = [];
+  const view = hookView(FormularioPublicacion, { id: 'muro', accion: 'Publicar', ocupado: false, onGuardar: async (...a) => { llamadas.push(a); return true; } });
+  try {
+    await view.flush();
+    const enviar = () => descendants(view.tree, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} });
+    const campo = nombre => descendants(view.tree, n => (n.type === 'input' && n.props.name === 'title' && nombre === 'title') || (n.type === 'textarea' && nombre === 'body'))[0];
+    campo('body').props.onChange({ target: { value: 'Mensaje' } });
+    await view.flush(); enviar(); assert.equal(llamadas.length, 0, 'sin título no se publica');
+    campo('title').props.onChange({ target: { value: '😀'.repeat(121) } });
+    await view.flush(); enviar(); assert.equal(llamadas.length, 0, '121 emojis superan los 120 caracteres');
+    assert.match(text(view.tree), /El título admite hasta 120 caracteres/);
+    campo('title').props.onChange({ target: { value: '😀'.repeat(120) } });
+    await view.flush(); enviar(); await view.flush();
+    assert.deepEqual(llamadas, [['Mensaje', '😀'.repeat(120)]], '120 emojis son 120 caracteres aunque ocupen 240 unidades');
+  } finally { view.close(); }
+  const respuesta = hookView(FormularioPublicacion, { id: 'r', accion: 'Responder', ocupado: false, conTitulo: false, onGuardar: async () => true });
+  try { await respuesta.flush(); assert.equal(descendants(respuesta.tree, n => n.type === 'input' && n.props.name === 'title').length, 0); }
+  finally { respuesta.close(); }
+});
+
+test('una respuesta guardada cierra el formulario aunque falle la relectura del aula', async () => {
+  const data = { revision: '7', posts: [post('a')], nextCursor: null, pinned: null };
+  const llamadas = [];
+  const view = muro({ api: cliente(data, llamadas), room: aula({ role: 'student' }), reload: async () => { throw new Error('sin red'); } });
+  try {
+    await view.flush();
+    deTipo(view.tree, 'PublicacionMuro')[0].props.onResponder({ postId: 'a', a: null });
+    await view.flush();
+    await deTipo(view.tree, 'PublicacionMuro')[0].props.onEnviarRespuesta('Respuesta sintética');
+    await view.flush();
+    assert.equal(llamadas.filter(([m]) => m === 'POST').length, 1);
+    assert.deepEqual(llamadas.find(([m]) => m === 'POST')[2], { revision: '7', operation: { action: 'reply', postId: 'a', body: 'Respuesta sintética' } });
+    assert.equal(deTipo(view.tree, 'PublicacionMuro')[0].props.respondiendo, null);
+    assert.match(text(view.tree), /La publicación se guardó, pero todavía no se pudo actualizar el Muro\./);
+  } finally { view.close(); }
 });
 
 function muro(props) {

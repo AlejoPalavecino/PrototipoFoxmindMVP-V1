@@ -2,6 +2,8 @@
 
 La aplicación conserva bytes en almacenamiento compatible con S3 y metadatos/custodia en PostgreSQL. El navegador usa el proxy de archivos; no recibe credenciales ni acceso directo al bucket.
 
+El cifrado en reposo de los bytes depende del almacenamiento. `FILES_S3_SERVER_SIDE_ENCRYPTION` es opcional y acepta `AES256` o `aws:kms`: con un valor, cada escritura pide ese cifrado del lado del servidor; sin él, rige el cifrado por defecto del bucket, y otro valor impide arrancar. MinIO local sin KMS rechaza `AES256`, así que en local queda sin definir. En un despliegue, definila o exigí cifrado por política del bucket (NC3 de la [auditoría del 13 de diciembre](../../work-log/2026-12-13-root-backend-database-audit.md)).
+
 ## Ciclo de una carga
 
 Crear metadatos y reservar cupo → transmitir bytes → validar formato/estructura → escanear los mismos bytes → confirmar disponibilidad → asociar al recurso autorizado. Seleccionar o subir un archivo no confirma una entrega ni publica material.

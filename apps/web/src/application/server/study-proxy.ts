@@ -49,10 +49,14 @@ function select(request:IncomingMessage):{url:URL;method:string;binary:boolean;u
  const classroomPlan=new RegExp(`^${root}/classroom-plans/${uuid}$`,'i');
  const imageRoute=image.test(path);
  const binary=file.test(path)||imageRoute,upload=uploadId.test(path)&&method==='PUT';
- const allowed=path===root?['GET','POST']:folder.test(path)?['GET','PATCH']:commands.test(path)||uploads.test(path)||readReminder.test(path)?['POST']:uploadId.test(path)?['GET','PUT']:binary||docxPreview.test(path)||chatPreview.test(path)||classroomPlan.test(path)||path===`${root}/reminders`?['GET']:[];
+ const allowed=path===root?['GET','POST']:folder.test(path)?['GET','PATCH']
+    :commands.test(path)||uploads.test(path)||readReminder.test(path)?['POST']:uploadId.test(path)?['GET','PUT']
+    :binary||docxPreview.test(path)||chatPreview.test(path)||classroomPlan.test(path)||path===`${root}/reminders`?['GET']:[];
  if(!allowed.length)throw Object.assign(new Error(),{status:404});
  if(!allowed.includes(method))throw Object.assign(new Error(),{status:405});
- const keys=[...url.searchParams.keys()];if(imageRoute&&url.search&&url.search!=='?mode=download'||new Set(keys).size!==keys.length||keys.some(key=>!binary||key!=='mode')||url.searchParams.has('mode')&&!['preview','download'].includes(url.searchParams.get('mode')!))throw new Error();
+ const keys=[...url.searchParams.keys()];
+ if(imageRoute&&url.search&&url.search!=='?mode=download'||new Set(keys).size!==keys.length||keys.some(key=>!binary||key!=='mode')
+   ||url.searchParams.has('mode')&&!['preview','download'].includes(url.searchParams.get('mode')!))throw new Error();
  return{url,method,binary,upload};
 }
 function read(stream: IncomingMessage, limit: number): Promise<Buffer> {
@@ -110,7 +114,9 @@ async function receive(result: IncomingMessage, response: ServerResponse, binary
     return;
   }
   const octet = /^application\/octet-stream(?:\s*;|$)/iu.test(contentType);
-  if (privateImage ? !/^(image\/png|image\/jpeg|application\/octet-stream)(?:\s*;|$)/iu.test(contentType) : !octet && !/^(application\/pdf|image\/png|image\/jpeg|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|application\/vnd\.openxmlformats-officedocument\.presentationml\.presentation|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|application\/zip)(?:\s*;|$)/iu.test(contentType)) throw new Error();
+  const officeDocument = 'application\\/vnd\\.openxmlformats-officedocument\\.(?:wordprocessingml\\.document|presentationml\\.presentation|spreadsheetml\\.sheet)';
+  const servedType = new RegExp(`^(application\\/pdf|image\\/png|image\\/jpeg|${officeDocument}|application\\/zip)(?:\\s*;|$)`, 'iu');
+  if (privateImage ? !/^(image\/png|image\/jpeg|application\/octet-stream)(?:\s*;|$)/iu.test(contentType) : !octet && !servedType.test(contentType)) throw new Error();
   headers['Content-Type'] = contentType;
   headers['Content-Security-Policy'] = "sandbox; default-src 'none'; frame-ancestors 'self'";
   headers['Cross-Origin-Resource-Policy'] = 'same-origin';

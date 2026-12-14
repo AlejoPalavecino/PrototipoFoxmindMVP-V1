@@ -35,7 +35,9 @@ function select(request: IncomingMessage): { url: URL; method: string; binary: b
   const raw = request.url ?? '', method = request.method ?? 'GET';
   if (!raw.startsWith(`${root}/`) || /[\\#]/u.test(raw) || /%|\.\./u.test(raw.split('?')[0]!)) throw new Error();
   const url = new URL(raw, 'http://web.invalid'), path = url.pathname, binary = citationFile.test(path) || publicationFile.test(path) || assetFile.test(path);
-  const allowed = path === `${root}/capabilities` || path === `${root}/creations` || catalog.test(path) || turn.test(path) || visual.test(path) || asset.test(path) || citations.test(path) || binary || publication.test(path) || managementPublication.test(path) ? ['GET']
+  const allowed = path === `${root}/capabilities` || path === `${root}/creations` || catalog.test(path) || turn.test(path)
+    || visual.test(path) || asset.test(path) || citations.test(path) || binary || publication.test(path) || managementPublication.test(path)
+    ? ['GET']
     : activityDraft.test(path) || turnResource.test(path) || cancelGeneration.test(path) || confirmPublication.test(path) || commandPublication.test(path) ? ['POST']
       : preparePublication.test(path) || assetPublications.test(path) || visuals.test(path) ? ['GET', 'POST']
       : assetEditorial.test(path) ? ['PATCH']
@@ -59,7 +61,8 @@ function select(request: IncomingMessage): { url: URL; method: string; binary: b
   if (url.searchParams.has('mode') && !['preview', 'download'].includes(url.searchParams.get('mode')!)) throw new Error();
   if (url.searchParams.has('kind') && !['PLAN', 'MATERIAL', 'ACTIVITY'].includes(url.searchParams.get('kind')!)) throw new Error();
   for (const name of ['limit', 'afterSequence']) if (url.searchParams.has(name) && !/^(?:0|[1-9][0-9]{0,9})$/u.test(url.searchParams.get(name)!)) throw new Error();
-  if ((preparePublication.test(path) || assetPublications.test(path) || visuals.test(path)) && url.searchParams.has('limit') && (Number(url.searchParams.get('limit')) < 1 || Number(url.searchParams.get('limit')) > 50)) throw new Error();
+  if ((preparePublication.test(path) || assetPublications.test(path) || visuals.test(path)) && url.searchParams.has('limit')
+    && (Number(url.searchParams.get('limit')) < 1 || Number(url.searchParams.get('limit')) > 50)) throw new Error();
   if (url.searchParams.has('afterId') && !new RegExp(`^${uuid}$`, 'i').test(url.searchParams.get('afterId')!)) throw new Error();
   if (url.searchParams.has('after') && !/^[A-Za-z0-9_-]{1,4096}$/u.test(url.searchParams.get('after')!)) throw new Error();
   return { url, method, binary };
@@ -118,7 +121,9 @@ async function receive(result: IncomingMessage, response: ServerResponse, binary
     return;
   }
   const octet = /^application\/octet-stream(?:\s*;|$)/iu.test(contentType);
-  if (privateImage ? !/^(image\/png|image\/jpeg|application\/octet-stream)(?:\s*;|$)/iu.test(contentType) : !octet && !/^(application\/pdf|image\/png|image\/jpeg|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)(?:\s*;|$)/iu.test(contentType)) throw new Error();
+  if (privateImage
+    ? !/^(image\/png|image\/jpeg|application\/octet-stream)(?:\s*;|$)/iu.test(contentType)
+    : !octet && !/^(application\/pdf|image\/png|image\/jpeg|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)(?:\s*;|$)/iu.test(contentType)) throw new Error();
   headers['Content-Type'] = contentType;
   headers['Content-Security-Policy'] = "sandbox; default-src 'none'; frame-ancestors 'self'";
   headers['Cross-Origin-Resource-Policy'] = 'same-origin';

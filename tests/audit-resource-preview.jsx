@@ -1,4 +1,3 @@
-import surface from '../apps/web/src/application/shell/styles/classrooms-surface.module.css';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Aula } from '../apps/web/src/application/workflows/classroom-workspace/Aula.tsx';
@@ -50,7 +49,7 @@ function SummaryApp() {
       const release = releaseRemoval; releaseRemoval = undefined; release();
     },
   };
-  return <div className="fm3d-theme" data-qa-fixture="true"><div className={`fmr-h-app fm3-classrooms classroom-interior-reference ${surface.scope}`}>
+  return <div className="fm3d-theme" data-qa-fixture="true"><div className={`fmr-h-app fm3-classrooms classroom-interior-reference`}>
     {/* 16b retiró el menú anterior: el resumen se mide contra el armazón del rediseño (barra lateral o cabecera del celular). */}
     <Armazon principalId="classroom-main" menu={{ inicio: '/inicio', actual: '/mis-aulas', persona: { nombre: 'Docente Fixture', rol: 'Docente' },
       items: [{ href: '/inicio', label: 'Inicio', icono: 'home' }, { href: '/mis-aulas', label: 'Mis aulas', icono: 'layers' }, { href: '/agenda', label: 'Agenda', icono: 'calendar' }] }}>
@@ -61,6 +60,6 @@ function SummaryApp() {
 function App() {
   const [variant, setVariant] = useState(0), [target, setTarget] = useState(null), [currentRoom, setCurrentRoom] = useState(roomId);
   window.auditControl = { setRoom: id => setCurrentRoom(id), releasePending: () => state.pending.splice(0).forEach(fn => fn()), showTeacher: () => { state.role = 'teacher'; setTarget(null); setVariant(x => x + 1); }, showStudent: () => { state.role = 'student'; setTarget(null); setVariant(x => x + 1); }, showTarget: () => { setTarget({ classroomId: roomId, postId, replyId }); setVariant(x => x + 1); }, refresh: () => setVariant(x => x + 1) };
-  return <div className={`fm3d-theme ${surface.scope}`}><Aula key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} rediseno={{ isla: "fmr-h-app" }} /></div>;
+  return <div className="fm3d-theme"><Aula key={variant} api={api} id={currentRoom} initialCode={null} onExit={() => {}} wallTarget={target} rediseno={{ isla: "fmr-h-app" }} /></div>;
 }
 createRoot(document.getElementById('root')).render(summaryScenario ? <SummaryApp /> : <App />);

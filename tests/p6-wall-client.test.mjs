@@ -6,8 +6,6 @@ import { proxyClassroomRequest } from '../apps/web/src/application/server/classr
 import { createClassroomsHandler as createAcademicHandler } from '../.build/api/apps/api/src/bootstrap/academic-http.js';
 const createClassroomsHandler = flatAcademicHandler(createAcademicHandler);
 import { loadTsModule } from './helpers/load-ts-module.mjs';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { flatAcademicHandler } from './helpers/academic-http-fixture.mjs';
 
 const room = 'a1111111-1111-4111-8111-111111111111';
@@ -86,16 +84,3 @@ test('classroom client carries Unicode/multiline body intact, fresh CSRF and cur
   assert.equal(calls[0].path, `/api/v1/classrooms/${room}/wall`);
 });
 
-test('actual Muro content renderer escapes markup and renders removed markers rather than hidden original text', () => {
-  // Compile the actual trusted TSX modules in memory; no emitted workspace files or synthetic renderer.
-  const { WallContentView } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
-  const content = { id: room, authorName: '<img src=x onerror=alert(1)>', initials: '<>',
-    body: '<script>alert(1)</script>\nPlain & safe', createdAt: '2026-10-18T12:00:00Z', editedAt: null, removedAt: null, canEdit: false, canRemove: false };
-  const html = renderToStaticMarkup(React.createElement(WallContentView, { content }));
-  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;\nPlain &amp; safe/);
-  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
-  assert.doesNotMatch(html, /<script|<img|dangerouslySetInnerHTML/);
-  const removed = renderToStaticMarkup(React.createElement(WallContentView, { content: { ...content, removedAt: '2026-10-18T13:00:00Z' } }));
-  assert.match(removed, /Contenido eliminado/);
-  assert.doesNotMatch(removed, /Plain &amp; safe|&lt;script&gt;/);
-});

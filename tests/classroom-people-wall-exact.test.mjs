@@ -13,47 +13,6 @@ const props = { room, id: room.id, busy: false, teacher: true, tab: 'members', m
   memberResource: {status:'ready'}, historyResource: {status:'ready'}, roster: {current:null},
   setInviting: noop, setSummary: noop, setConfirm: noop, action: task => task(), isCurrentRoom: () => true };
 
-test('wall uses reference list without filters and archived classrooms have no publishing action', async () => {
-  const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
-  for (const archived of [false,true]) {
-    const view=hookView(Wall,{room:{...room,archived},api:{call:async()=>({revision:'1',posts:[],nextCursor:null,pinned:null})},reload:async()=>{}});
-    try { await view.flush();
-      assert.equal(descendants(view.tree,n=>n.props['aria-label']==='Filtrar publicaciones').length,0);
-      const text=n=>typeof n==='string'?n:Array.isArray(n)?n.map(text).join(''):text(n?.props?.children??'');
-      assert.equal(descendants(view.tree,n=>n.type==='button'&&text(n).includes('Publicar aviso')).length,archived?0:1);
-    }finally{view.close();}
-  }
-});
-
-test('wall composing opens the reference role dialog and posting action', async () => {
-  const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
-  const view=hookView(Wall,{room,api:{call:async()=>({revision:'1',posts:[],nextCursor:null,pinned:null})},reload:async()=>{}});
-  try { await view.flush();
-    descendants(view.tree,n=>n.type==='button'&&n.props.className==='primary')[0].props.onClick(); await view.flush();
-    const dialog=descendants(view.tree,n=>n.type?.name==='Dialog')[0];
-    assert.equal(dialog.props.title,'Una idea para tu grupo');
-    assert.equal(descendants(dialog,n=>n.type?.name==='TextForm')[0].props.label,'Publicar mensaje');
-  } finally {view.close();}
-});
-
-test('reply dialog preserves permissions and closes after confirmed save even if refresh fails', async () => {
-  const { Wall } = loadTsModule('apps/web/src/features/communication/ui/Wall.tsx');
-  const post={id:'post',authorName:'Docente sintético',initials:'DS',body:'Mensaje',createdAt:'2026-11-16T12:00:00Z',editedAt:null,removedAt:null,
-    canEdit:false,canRemove:false,authorRole:'teacher',replyToId:null,replyToName:null,type:'NOTICE',replies:[],replyCount:0,repliesNextCursor:null,repliesPreviousCursor:null,pinnedAt:null,canPin:false};
-  const calls=[];
-  const previous=globalThis.requestAnimationFrame; globalThis.requestAnimationFrame=fn=>fn();
-  const view=hookView(Wall,{room:{...room,role:'student'},api:{call:async(path,method,body)=>{calls.push({method,body});return {revision:'1',posts:[post],nextCursor:null,pinned:null};}},reload:async()=>{throw Error('refresh unavailable');}});
-  try {await view.flush();
-    assert.equal(descendants(view.tree,n=>n.type==='button'&&/Editar|Eliminar/.test(n.props['aria-label']??'')).length,0);
-    descendants(view.tree,n=>n.props['data-reply-trigger']==='post')[0].props.onClick(); await view.flush();
-    const dialog=descendants(view.tree,n=>n.type?.name==='Dialog'&&n.props.title==='Continuar la conversación')[0];
-    assert.ok(dialog); await descendants(dialog,n=>n.type?.name==='TextForm')[0].props.onSave('Respuesta sintética'); await view.flush();
-    assert.equal(calls.filter(c=>c.method==='POST').length,1);
-    assert.deepEqual(calls.find(c=>c.method==='POST').body,{revision:'1',operation:{action:'reply',postId:'post',body:'Respuesta sintética'}});
-    assert.equal(descendants(view.tree,n=>n.type?.name==='Dialog').length,0);
-  } finally {view.close(); globalThis.requestAnimationFrame=previous;}
-});
-
 // 5j: Compañeros del estudiante e Historial del docente con el rediseño; el docente ve a su grupo en Estudiantes (rediseno-aulas-estudiantes).
 test('people match role rows, hide incidental search/email, and mark self only from explicit identity', () => {
   const { GrupoRediseno } = loadTsModule('apps/web/src/features/classrooms/members/GrupoRediseno.tsx');

@@ -19,7 +19,7 @@ El candidato de origen `codex/frontend-cohesion` conserva su [recibo](../../veri
 | `features/<dominio>/api` y `model` | Adaptadores HTTP y contratos/reglas compartidos dentro del dominio |
 | `apps/shared-ui` | Controles, feedback, Markdown, fechas, portadas y estilos genéricos |
 
-Las features son identity, agenda, classrooms, curriculum, materials, communication, activity-authoring, participation, grading, home, notifications, foxy, study y files. Exponen entradas explícitas `index.ts`; cuando se necesita transporte puro, `api.ts` evita cargar TSX/CSS. Otra feature no importa sus archivos internos. Shared no importa features ni composición. Los directorios anteriores `apps/classrooms-ui`, `apps/agenda-ui`, `apps/web/src/components` y `apps/web/src/lib` están retirados.
+Las features son identity, agenda, classrooms, curriculum, materials, communication, activity-authoring, participation, grading, home, notifications, foxy, study, files y teacher-support. Exponen entradas explícitas `index.ts`; cuando se necesita transporte puro, `api.ts` evita cargar TSX/CSS. Otra feature no importa sus archivos internos. Shared no importa features ni composición. Los directorios anteriores `apps/classrooms-ui`, `apps/agenda-ui`, `apps/web/src/components` y `apps/web/src/lib` están retirados.
 
 `application` se usa porque `src/app` está reservado para App Router y es incompatible con la ubicación actual de `pages`. Los antiguos componentes planos `academic-*` están agrupados en workflows. La coordinación entre dominios permanece allí; las reglas y el estado de cada capacidad pertenecen a su feature. No crear carpetas para funcionalidades pequeñas ni reemplazar un componente grande por un hook que concentre las mismas responsabilidades.
 
@@ -31,12 +31,13 @@ Las features son identity, agenda, classrooms, curriculum, materials, communicat
 | grading | editing, ai-review, publication, results, progress |
 | classrooms | collection, enrollment, creation, workspace, members, settings |
 | foxy | conversations, context, collections, resources, publication, visuals, tools, workspace |
-| agenda | calendar, event-editor, event-details, upcoming |
+| agenda | calendar, event-editor; la presentación del rediseño en `rediseno/` |
 | curriculum | plan, extraction |
 | identity | authentication, profile, settings y controles internos compartidos |
-| home / notifications | dashboard y cola / inbox |
+| home / notifications | inicio, dashboard y cola / inbox; el centro de avisos del rediseño en `rediseno/` |
 | participation | questionnaire, practical, receipts y revisión |
-| communication / files | Piezas pequeñas conservadas sin subdivisión ceremonial |
+| communication / files | Muro (`muro/`) y transporte de archivos, sin subdivisión ceremonial |
+| teacher-support | Semáforo y apoyo docente por estudiante |
 
 ## Composición y contratos
 
@@ -56,7 +57,7 @@ Notice/Dialog viven en `apps/shared-ui/feedback.tsx`; Button/Input/Label, clases
 
 ## Comprobar una pantalla
 
-Revisar roles, carga/vacío/error, confirmación, foco/teclado, mobile/tablet/desktop, contraste y movimiento reducido. Una captura acredita lo visible; no demuestra transacción o persistencia. El guard AST existente comprueba entradas y ciclos; `check-frontend-architecture.mjs` añade imports por dominio, transporte fuera de presentación tipada, estilos genéricos sin dependencia de features, `application/transport` sin imports de `application/clients` (la composición se apoya en el transporte, no al revés) y `application/navigation` sin `fetch` ni `EventSource`: los clientes, como el del saldo de IA, viven en `application/clients`. También limita el tamaño del código de producción de web y shared-ui: líneas de hasta 200 caracteres, archivos de hasta 500 líneas y hasta 10 `useState` por archivo. Los archivos que ya los superaban están en [`frontend-size-baseline.json`](../../../scripts/frontend-size-baseline.json), con su valor actual. Una entrada no puede crecer; cuando baja, la regla pide achicarla con `node scripts/check-frontend-architecture.mjs --shrink-size-baseline`, que nunca agrega archivos ni sube valores. `application/server/` queda fuera hasta que se integre la reescritura del proxy (F1). El inventario y rutas explícitas de suites deben acompañar cada movimiento o prueba nueva.
+Revisar roles, carga/vacío/error, confirmación, foco/teclado, mobile/tablet/desktop, contraste y movimiento reducido. Una captura acredita lo visible; no demuestra transacción o persistencia. El guard AST existente comprueba entradas y ciclos; `check-frontend-architecture.mjs` añade imports por dominio, transporte fuera de presentación tipada, estilos genéricos sin dependencia de features, `application/transport` sin imports de `application/clients` (la composición se apoya en el transporte, no al revés) y `application/navigation` sin `fetch` ni `EventSource`: los clientes, como el del saldo de IA, viven en `application/clients`. También limita el tamaño del código de producción de web y shared-ui: líneas de hasta 200 caracteres, archivos de hasta 500 líneas y hasta 10 `useState` por archivo. Los archivos que ya los superaban están en [`frontend-size-baseline.json`](../../../scripts/frontend-size-baseline.json), con su valor actual. Una entrada no puede crecer; cuando baja, la regla pide achicarla con `node scripts/check-frontend-architecture.mjs --shrink-size-baseline`, que nunca agrega archivos ni sube valores. El inventario y rutas explícitas de suites deben acompañar cada movimiento o prueba nueva.
 
 El formato lo da Prettier con [`.prettierrc.json`](../../../.prettierrc.json) (120 columnas). Hoy se aplicó sólo a los archivos que tenían líneas de más de 400 caracteres; un archivo que se toca puede formatearse con `npx prettier --write <archivo>` en un commit propio. Las pruebas que validan código como texto deben comparar con los espacios colapsados, no con cómo el formateador corta las líneas.
 

@@ -17,8 +17,13 @@ function seal(key: Buffer, value: unknown, aad: string): string {
   const encrypted = Buffer.concat([cipher.update(JSON.stringify(value)), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64');
 }
+/** IV (12) + tag (16) + at least one byte of JSON. */
+const MIN_ENVELOPE_BYTES = 29;
 function open(key: Buffer, value: string, aad: string) {
-  const bytes = Buffer.from(value, 'base64'), decipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12));
+  const bytes = Buffer.from(value, 'base64');
+  // NC7: the tag length is fixed, so a truncated tag can never be accepted as a shorter valid one.
+  if (bytes.length < MIN_ENVELOPE_BYTES) throw new Error('Malformed delivery envelope');
+  const decipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12), { authTagLength: 16 });
   decipher.setAAD(Buffer.from(aad)); decipher.setAuthTag(bytes.subarray(12, 28));
   return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString());
 }
