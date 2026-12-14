@@ -9,8 +9,6 @@
 .fmr .fmr-ag-cab { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
 .fmr .fmr-ag-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
 .fmr .fmr-ag-cab p { margin: 6px 0 0; color: var(--fmr-txt-2); }
-.fmr .fmr-ag-aviso { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 800; }
-.fmr .fmr-ag-aviso[data-tipo="error"] { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-ag-nota { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
 .fmr .fmr-ag-crece { flex: 1; min-width: 0; }
 
@@ -114,7 +112,6 @@
 .fmr .fmr-ag-item-meta svg { flex: none; width: 16px; height: 16px; }
 
 /* Detalle de un evento (12a.2) */
-.fmr .fmr-ag-aviso[data-tipo="info"] { background: var(--fmr-info-suave); color: var(--fmr-info); }
 .fmr .fmr-ag-evento { display: grid; gap: 6px; padding: 16px 18px; border-left: 5px solid var(--fmr-ag-pt); border-radius: var(--fmr-r-md); background: var(--fmr-ag-bg); color: var(--fmr-ag-fg); }
 .fmr .fmr-ag-evento h3 { margin: 0 0 4px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; overflow-wrap: anywhere; }
 .fmr .fmr-ag-evento p { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 800; }

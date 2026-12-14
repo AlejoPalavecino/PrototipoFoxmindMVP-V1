@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { EventKind, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, Desplegable, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AgendaClient } from '../api/api.ts';
 import { useEventEditor } from '../event-editor/useEventEditor.ts';
 import { eventDraft } from '../event-editor/event-draft.ts';
@@ -73,9 +73,9 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
         <Desplegable id={`${formId}-alcance-lista`} botonId={`${formId}-alcance`} label="Aplicar cambios del evento" value={alcance} disabled={editor.busy}
           options={[{ value: 'single', label: 'Solo este evento' }, { value: 'series', label: 'Toda la serie' }]}
           onChange={value => pedir(value as Alcance)} />
-      </div> : !initialScope && serie ? <p className="fmr-ag-aviso" data-tipo="info">Estás editando toda la serie, incluidas sus fechas pasadas.</p> : null}
+      </div> : !initialScope && serie ? <Nota>Estás editando toda la serie, incluidas sus fechas pasadas.</Nota> : null}
       <fieldset className="fmr-ag-campos" disabled={editor.busy}>
-        {editor.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{editor.error}</p> : null}
+        {editor.error ? <Nota tono="error">{editor.error}</Nota> : null}
         {editor.conflict ? <Boton onClick={() => void editor.review()}>Revisar versión guardada y conservar mis cambios</Boton> : null}
         {editor.stored ? <VersionGuardada event={editor.stored} zone={zone} /> : null}
         <CamposEvento draft={editor.draft} onChange={editor.setDraft} issues={editor.issues} unaFecha={!!unaFecha} coloresTipo={coloresTipo} />
@@ -98,11 +98,11 @@ function useFocoEnFalla(ref: RefObject<HTMLFormElement | null>, issues: readonly
 }
 
 function VersionGuardada({ event, zone }: { event: PrivateEvent; zone: string }) {
-  return <div className="fmr-ag-aviso" data-tipo="info" role="status">
+  return <Nota como="div">
     <p><strong>Versión guardada: {event.title}</strong></p>
     <p>{event.description || 'Sin notas.'}</p>
     <p>{draftSummary(eventDraft(event, '', zone))}</p>
     <p>Color: {eventColorLabel(event.color)}</p>
     <p>Tus campos se conservaron. Revisalos antes de guardar sobre esta versión.</p>
-  </div>;
+  </Nota>;
 }

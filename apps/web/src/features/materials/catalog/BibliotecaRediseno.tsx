@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
 import { LectorMaterial } from '../reader/LectorMaterial.tsx';
@@ -99,10 +99,10 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
       <Desplegable id="biblioteca-ubicacion" label="Unidad o tema" options={opcionesUbicacion(room)} value={ubicacion} onChange={setUbicacion} />
       {escribe && onUpload ? <Boton variante="primario" onClick={() => { setAbierto(null); onUpload(); }}><FoxmindIcon name="upload" />Subir material</Boton> : null}
     </div>
-    {error ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{error} <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Actualizar Biblioteca</Boton></p> : null}
-    {aviso ? <p className="fmr-bib-aviso" data-tipo="ok" role="status">{aviso}</p> : null}
+    {error ? <Nota tono="error">{error} <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Actualizar Biblioteca</Boton></Nota> : null}
+    {aviso ? <Nota tono="ok">{aviso}</Nota> : null}
     {cargado && targetMaterialId && !materiales.some(item => item.id === targetMaterialId)
-      ? <p className="fmr-bib-aviso" role="status">El material ya no está disponible para tu cuenta.</p> : null}
+      ? <Nota>El material ya no está disponible para tu cuenta.</Nota> : null}
     {!cargado && !error ? <EstadoCarga texto="Cargando materiales" filas={3} /> : null}
     {cargado ? <p className="fmr-bib-cuenta" role="status">{visibles.length} {visibles.length === 1 ? 'material' : 'materiales'}</p> : null}
     {cargado && !visibles.length ? <EstadoVacio foxy="libros" titulo={filtrando ? 'Ningún material coincide' : 'La biblioteca está vacía'}
@@ -156,7 +156,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
       </>}>
       <p>¿Eliminar «{retiro.confirmando.title}»? Dejará de estar disponible. Sólo se elimina si no está vinculado a actividades ni comparte su archivo.
         El espacio se libera cuando se confirme el borrado del archivo.</p>
-      {retiro.error ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{retiro.error}</p> : null}
+      {retiro.error ? <Nota tono="error">{retiro.error}</Nota> : null}
     </Dialogo> : null}
   </section>;
 }

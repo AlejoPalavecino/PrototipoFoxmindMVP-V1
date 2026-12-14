@@ -4,7 +4,7 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Panel, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Panel, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { canPreviewMaterial } from '../api/material-preview.ts';
 import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
@@ -53,8 +53,8 @@ export function LectorMaterial({ api, room, material, onClose, onRelate, onRetir
         {relacionados.length ? <div><dt>También en</dt><dd><ul>{relacionados.map(tema => <li key={tema.id}>{tema.nombre} <small>{tema.unidad}</small></li>)}</ul></dd></div> : null}
         {actividades.length ? <div><dt>Se usa en</dt><dd><ul>{actividades.map(item => <li key={item.id}>{item.title || 'Borrador sin título'}</li>)}</ul></dd></div> : null}
       </dl>
-      {errorActividades ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{errorActividades}
-        <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Reintentar</Boton></p> : null}
+      {errorActividades ? <Nota tono="error">{errorActividades}
+        <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Reintentar</Boton></Nota> : null}
       {textual && material.body ? <article className="fmr-bib-vista"><h3>Vista previa</h3><p>{material.body}</p></article> : null}
       <footer className="fmr-bib-acciones">
         {!textual && disponible && canPreviewMaterial(material) && material.previewable

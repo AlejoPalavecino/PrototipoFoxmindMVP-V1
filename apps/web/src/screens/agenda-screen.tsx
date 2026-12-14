@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AgendaRediseno } from '../features/agenda/index.ts';
-import { Boton, claseBoton } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, Nota } from '../../../shared-ui/rediseno/index.ts';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
@@ -82,8 +82,8 @@ export function AgendaScreen() {
         requestedView={requestedView}
         role={session.user.accountRole}
         avisos={<>
-          {identity.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{identity.error}</p> : null}
-          {enlaceInvalido ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">El enlace de Agenda no es válido. Podés consultar tu calendario.</p> : null}
+          {identity.error ? <Nota tono="error">{identity.error}</Nota> : null}
+          {enlaceInvalido ? <Nota tono="error">El enlace de Agenda no es válido. Podés consultar tu calendario.</Nota> : null}
         </>}
         onCreateLinkConsumed={() => {
           void router.replace('/agenda', undefined, { shallow: true });
@@ -98,9 +98,9 @@ export function AgendaScreen() {
         }}
       />
     </ArmazonRediseno> : <main id="agenda" className="fmr-ag fmr-ag-sesion">
-      {identity.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">
+      {identity.error ? <Nota tono="error">
         {identity.error} <Boton tamano="ch" onClick={() => void identity.load()}>Volver a intentar</Boton>
-      </p> : <p className="fmr-ag-nota" role="status">Comprobando tu sesión…</p>}
+      </Nota> : <p className="fmr-ag-nota" role="status">Comprobando tu sesión…</p>}
       <Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/agenda')}>Iniciar sesión</Link>
     </main>}
   </>;

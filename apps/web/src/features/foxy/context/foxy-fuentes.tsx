@@ -3,7 +3,7 @@ import type { ChatAttachment } from '../../../../../../src/core/contracts/chat-a
 import type { FoxySelection } from '../../../../../../src/core/domain/foxy/foxy-ai';
 import type { FoxySourceKind } from '../../../../../../src/core/domain/foxy/source-query';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Boton, Dialogo, EstadoCarga, Panel, ZonaSubida } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, Panel, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { FoxyCurriculum, FoxySource } from '../api/foxy-client';
 import type { FoxyChatState } from '../conversations/foxy-chat-view-types';
 
@@ -316,9 +316,9 @@ export function FoxyFuentes({
             />
           )}
           {(falla || error) && (
-            <p className="fmr-foxy-aviso" role="alert">
+            <Nota tono="error">
               {falla || error}
-            </p>
+            </Nota>
           )}
         </section>
       </div>

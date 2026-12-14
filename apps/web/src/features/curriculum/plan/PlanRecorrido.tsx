@@ -5,7 +5,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoVacio, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoVacio, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { RelacionarConTema } from './RelacionarConTema.tsx';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
@@ -100,14 +100,14 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
     </div>
     {!teacher && room.units.some(unit => unit.topics.length > 0)
       ? <a className={claseBoton({ tamano: 'ch' })} href={`/carpetas-de-estudio?crear=1&aula=${encodeURIComponent(room.id)}`}><FoxmindIcon name="book" />Crear carpeta de estudio</a> : null}
-    {progreso.error ? <div className="fmr-plan-aviso" data-tipo="error" role="alert">{progreso.error}
-      {progreso.reloadNeeded ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.retryReload()}>Actualizar Plan</Boton> : null}</div> : null}
-    {progreso.busy ? <p className="fmr-plan-aviso" role="status">Guardando avance…</p> : null}
-    {progreso.notice || (progreso.undo && progreso.writable) ? <div className="fmr-plan-aviso" data-tipo="ok">
+    {progreso.error ? <Nota como="div" tono="error">{progreso.error}
+      {progreso.reloadNeeded ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.retryReload()}>Actualizar Plan</Boton> : null}</Nota> : null}
+    {progreso.busy ? <Nota>Guardando avance…</Nota> : null}
+    {progreso.notice || (progreso.undo && progreso.writable) ? <Nota como="div" tono="ok">
       {progreso.notice ? <p role="status"><span>{progreso.notice}</span>{progreso.undo ? <> <strong>{progreso.undo.name}</strong></> : null}</p> : null}
       {progreso.undo && progreso.writable ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.undoChange()}>Deshacer avance</Boton> : null}
-    </div> : null}
-    {avisoRelacion ? <p className="fmr-plan-aviso" data-tipo="ok" role="status">{avisoRelacion}</p> : null}
+    </Nota> : null}
+    {avisoRelacion ? <Nota tono="ok">{avisoRelacion}</Nota> : null}
     {relacion && temaRelacion?.id && recursos.data && progreso.writable ? <RelacionarConTema api={api} room={room} topic={{ ...temaRelacion, id: temaRelacion.id }}
       tipo={relacion.tipo} data={recursos.data} activityTypeLabels={activityTypeLabels} onClose={() => setRelacion(null)}
       onSaved={async cambios => {

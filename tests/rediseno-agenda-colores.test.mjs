@@ -156,7 +156,7 @@ test('si el navegador no guarda, el diálogo lo dice a la vista', async () => {
     try {
       descendants(view.tree, node => node.type === 'input' && node.props.name === 'ag-color-OTHER' && node.props.value === 'BLUE')[0].props.onChange();
       await view.flush();
-      assert.match(renderToStaticMarkup(view.tree), /<p class="fmr-ag-aviso" data-tipo="error" role="status">Este navegador no guardó los colores: valen hasta que cierres la pestaña\.<\/p>/);
+      assert.match(renderToStaticMarkup(view.tree), /<p class="fmr-nota" data-tono="error" role="status">Este navegador no guardó los colores: valen hasta que cierres la pestaña\.<\/p>/);
     } finally { view.close(); }
   } finally { nav.cerrar(); }
 });

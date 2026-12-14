@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, Campo, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Campo, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 // Corte 9, parte 9f.2 (FX-8): sumar un plan de clase a la agenda. Foxy pide la fecha y la hora; la duración sale del plan.
 // El evento lo crea la capa de aplicación con el alta actual de Agenda, sin un contrato nuevo.
@@ -44,7 +44,7 @@ export function SumarAgenda({ titulo, minutos, onSumar, onIr }: {
       <Campo id="foxy-agenda-fecha" label="Fecha" type="date" required value={fecha} onChange={event => setFecha(event.target.value)} />
       <Campo id="foxy-agenda-hora" label="Hora de inicio" type="time" required value={hora} onChange={event => setHora(event.target.value)}
         ayuda={`La clase dura ${minutos} minutos, como el plan. Después podés cambiarla en Agenda.`} />
-      {error && <p className="fmr-foxy-aviso" role="alert">{error}</p>}
+      {error && <Nota tono="error">{error}</Nota>}
     </Dialogo>}
   </>;
 }

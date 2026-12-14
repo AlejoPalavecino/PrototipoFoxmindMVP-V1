@@ -24,7 +24,6 @@
 /* Lo que todavía dibuja el tema anterior adentro del hilo y arriba del redactor (respuestas, espera, herramienta abierta). */
 .fmr .fmr-estudio-anterior { min-width: 0; }
 .fmr .fmr-estudio-herramienta, .fmr .fmr-estudio-aviso { width: min(100%, 860px); margin: 0 auto; padding: 0 20px 12px; }
-.fmr .fmr-estudio-nota { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
 
 /* D2: la sugerencia de Foxy en la bienvenida. */
 .fmr .fmr-estudio-sug { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-naranja-suave); }
@@ -83,10 +82,6 @@
 .fmr .fmr-estudio-guardado svg { width: 14px; height: 14px; }
 
 /* Terminación (TASK-002): avisos, campos y pie de las ventanas de la carpeta con el diseño del rediseño; «Organizar mi repaso» incluido. */
-.fmr .fmr-estudio-nota { display: block; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-aviso-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.5; }
-.fmr .fmr-estudio-nota-error { border-color: transparent; background: var(--fmr-error-suave); color: var(--fmr-error); }
-.fmr .fmr-estudio-nota button { margin-left: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
-.fmr .fmr-estudio-nota a { color: inherit; font-weight: 800; }
 .fmr .fmr-estudio-sub { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-estudio-nota-pie { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-form { display: grid; gap: 16px; }

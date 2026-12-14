@@ -588,7 +588,7 @@ test('guardar o eliminar un evento avisa arriba a la derecha sin empujar el cale
     assert.equal(avisos[0].tipo, 'ok');
     assert.equal(avisos[0].titulo, 'Cambios guardados.');
     assert.equal(avisos[0].accion.label, 'Ver inicio de la serie');
-    assert.doesNotMatch(m.html(), /fmr-ag-aviso/, 'la confirmación no ocupa lugar en la página');
+    assert.doesNotMatch(m.html(), /fmr-nota/, 'la confirmación no ocupa lugar en la página');
     avisos[0].accion.fn();
     await m.view.flush();
     assert.equal(pieza(m.view, 'MesAgenda').props.day, '2026-09-01', 'la acción del aviso lleva al evento');
@@ -598,7 +598,7 @@ test('guardar o eliminar un evento avisa arriba a la derecha sin empujar el cale
     assert.equal(avisos.length, 2);
     assert.match(avisos[1].titulo, /eliminad/i);
     assert.equal(avisos[1].accion, undefined, 'eliminar no ofrece ver ni deshacer (decisión de 12a.2)');
-    assert.doesNotMatch(m.html(), /fmr-ag-aviso/);
+    assert.doesNotMatch(m.html(), /fmr-nota/);
   } finally { m.close(); }
 });
 

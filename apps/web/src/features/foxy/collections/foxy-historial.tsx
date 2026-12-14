@@ -6,6 +6,7 @@ import {
   type ConversacionHistorial,
   type CreacionHistorial,
   type FiltrosHistorial,
+  Nota,
 } from '../../../../../shared-ui/rediseno/index.ts';
 import type { IconKey } from '../../../../../shared-ui/foxmind-assets';
 import type { FoxyConversation, FoxyCreation } from '../api/foxy-client';
@@ -223,9 +224,9 @@ export function FoxyBorrarConversacion({
       <p>Lo que ya llevaste a un aula sigue ahí: borrar la conversación no lo saca de la Biblioteca ni de Actividades.</p>
       <p>Lo que todavía estaba en preparación para un aula no se termina.</p>
       {error ? (
-        <p className="fmr-foxy-aviso" role="alert">
+        <Nota tono="error">
           {error}
-        </p>
+        </Nota>
       ) : null}
     </Dialogo>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { expandAgendaEvent, seriesSchedules, type AgendaTarget, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, EstadoError, PanelPestana, Pestanas, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoError, PanelPestana, Pestanas, useAvisosSiHay, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import type { AgendaClient } from '../api/api.ts';
 import { calendarRange, dateAt, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
@@ -123,12 +123,12 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
       <Boton variante="primario" onClick={() => crear()}><FoxmindIcon name="plus" />Crear evento</Boton>
     </header>
     {avisos}
-    {!avisar && result.notice ? <p className="fmr-ag-aviso" data-tipo="ok" role="status">{result.notice}{result.event ? <> <Boton tamano="ch" variante="plano"
-      onClick={() => verGuardado(result.event!)}>{etiquetaVer(result.event)}</Boton></> : null}</p> : null}
+    {!avisar && result.notice ? <Nota tono="ok">{result.notice}{result.event ? <> <Boton tamano="ch" variante="plano"
+      onClick={() => verGuardado(result.event!)}>{etiquetaVer(result.event)}</Boton></> : null}</Nota> : null}
     {(requestedEvent && !requested.error && !requested.event) || busy ? <p className="fmr-ag-nota" role="status">Abriendo en tu agenda…</p> : null}
-    {error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{error}</p> : null}
-    {requested.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{requested.error}</p> : null}
-    {requestedEvent && desdePedido.error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{desdePedido.error}</p> : null}
+    {error ? <Nota tono="error">{error}</Nota> : null}
+    {requested.error ? <Nota tono="error">{requested.error}</Nota> : null}
+    {requestedEvent && desdePedido.error ? <Nota tono="error">{desdePedido.error}</Nota> : null}
     <div className="fmr-ag-dos">
       <section className="fmr-ag-tarjeta fmr-ag-calendario" aria-labelledby="ag-periodo">
         <div className="fmr-ag-barra">

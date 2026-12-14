@@ -10,6 +10,7 @@ import {
   type createFoxyVisualEditorController,
   type FoxyVisualEditorState,
 } from './foxy-visual-editor-controller';
+import { Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Props = {
   assetId: string;
@@ -288,9 +289,9 @@ export function FoxyVisualReaderDialog(props: Props) {
       )}
       </div>
       {!props.inline && notice && (
-        <p className="fmr-foxy-vis-aviso" role="status">
+        <Nota tono="ok">
           {notice}
-        </p>
+        </Nota>
       )}
     </dialog>
   );
@@ -299,9 +300,9 @@ export function FoxyVisualReaderDialog(props: Props) {
       {reader}
       {dialog}
       {notice && (
-        <p className="fmr-foxy-vis-aviso" role="status">
+        <Nota tono="ok">
           {notice}
-        </p>
+        </Nota>
       )}
     </div>
   ) : (

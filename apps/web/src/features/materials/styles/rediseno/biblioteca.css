@@ -16,10 +16,6 @@
 .fmr :is(.fmr-bib, .fmr-bib-rel) .fmr-bib-buscar .fmr-entrada { width: 100%; padding-left: 42px; }
 
 .fmr .fmr-bib-cuenta { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr :is(.fmr-bib, .fmr-bib-rel, .fmr-bib-lector) .fmr-bib-aviso { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; padding: 12px 16px;
-  border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
-.fmr .fmr-bib-aviso[data-tipo="ok"] { background: var(--fmr-ok-suave); }
-.fmr .fmr-bib-aviso[data-tipo="error"] { background: var(--fmr-error-suave); }
 
 /* Una fila por material. */
 .fmr .fmr-bib-lista { display: flex; flex-direction: column; gap: 10px; }
