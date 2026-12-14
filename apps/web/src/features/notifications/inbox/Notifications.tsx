@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { InboxNotification, InboxNotificationTarget, NotificationKind, NotificationTarget, NotificationPage } from '../../../../../../src/core/contracts/notifications.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { markAllNotificationsRead, openNotification, readNotificationPage, setNotificationRead } from './notifications-api.ts';
 import { notificationDestination } from './notification-destinations.ts';
 import { CentroAvisos } from '../rediseno/CentroAvisos.tsx';
 
@@ -48,7 +49,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
       const params = new URLSearchParams({ unread: String(filter.unread) });
       if (filter.kind !== 'all') params.set('kind', filter.kind);
       if (cursor) params.set('cursor', cursor);
-      page = await api.call<NotificationPage>(`/notifications/page?${params}`, 'GET', undefined, op.controller.signal);
+      page = await readNotificationPage(api, params, op.controller.signal);
       if (!current(op)) return;
       batch.push(...page.items);
       count++;
@@ -143,7 +144,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
   const restoreList = (op: Operation) => load(op).catch(() => { if (current(op)) setError(refreshError); });
   const noticeAction = (item: InboxNotification, action: 'read' | 'unread' | 'open') => `/notifications/${encodeURIComponent(item.id)}/${action}`;
   const openItem = (item: InboxNotification, trigger?: HTMLElement) => void run(async op => {
-    const target = await api.call<InboxNotificationTarget>(noticeAction(item, 'open'), 'POST', {}, op.controller.signal);
+    const target = await openNotification(api, noticeAction(item, 'open'), op.controller.signal);
     if (!current(op)) return;
     reflectRead(item, true);
     if (onReviewProjected && 'kind' in target && (target.kind === 'event' || target.kind === 'invitation')) {
@@ -157,7 +158,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
   }, { notice: item, write: true, open: true, trigger });
   const toggleItem = (item: InboxNotification, trigger?: HTMLElement) => void run(async op => {
     const read = !item.readAt;
-    await api.call(noticeAction(item, read ? 'read' : 'unread'), 'POST', {}, op.controller.signal);
+    await setNotificationRead(api, noticeAction(item, read ? 'read' : 'unread'), op.controller.signal);
     if (!current(op)) return;
     reflectRead(item, read);
     setStatus(read ? 'Marcaste la notificación como leída.' : 'Marcaste la notificación como no leída.');
@@ -165,7 +166,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     await restoreList(op);
   }, { notice: item, write: true, trigger });
   const markAll = () => void run(async op => {
-    const result = await api.call<{ read: true; updatedCount?: number }>('/notifications/read-all', 'POST', {}, op.controller.signal);
+    const result = await markAllNotificationsRead(api, op.controller.signal);
     if (!current(op)) return;
     const at = new Date().toISOString();
     setItems(previous => filter.unread ? [] : previous?.map(row => row.readAt ? row : { ...row, readAt: at }) ?? null);

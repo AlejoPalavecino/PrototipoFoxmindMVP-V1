@@ -5,6 +5,7 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { WallData, WallRepliesPage, WallTarget, WallThreadData } from '../../../../../../src/core/contracts/communication.ts';
 import { parseWallData, parseWallRepliesPage, parseWallThreadData } from '../../../../../../src/core/domain/communication/wall.ts';
 import { Boton, Dialogo, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { operateWall, readWall, readWallPage, readWallReplies, readWallThread } from './muro-api.ts';
 import { FormularioPublicacion } from './ComponerMuro.tsx';
 import { publicacionesDelMuro, sumarPagina, sumarRespuestas, textosComposer } from './muro.ts';
 import { PublicacionMuro, type AccionMuro, type Respondiendo } from './PublicacionMuro.tsx';
@@ -13,11 +14,11 @@ const GUARDADO_SIN_REFRESCO = 'La publicación se guardó, pero todavía no se p
 
 /** Lee la primera página y, si se llega desde un aviso, trae ese hilo arriba. */
 async function leerMuro(api: ClassroomClient, roomId: string, postId: string | undefined, replyId: string | null | undefined, signal: AbortSignal) {
-  const data = parseWallData(await api.call<WallData>(`/${roomId}/wall`, 'GET', undefined, signal));
+  const data = parseWallData(await readWall(api, roomId, signal));
   if (!postId) return { data, error: '' };
   const suffix = replyId ? `?replyId=${encodeURIComponent(replyId)}` : '';
   try {
-    const elegido = parseWallThreadData(await api.call<WallThreadData>(`/${roomId}/wall/${postId}${suffix}`, 'GET', undefined, signal));
+    const elegido = parseWallThreadData(await readWallThread(api, roomId, postId, suffix, signal));
     return { data: { ...data, revision: elegido.revision, posts: [elegido.post, ...data.posts.filter(post => post.id !== elegido.post.id)] }, error: '' };
   } catch (problema) {
     if (signal.aborted) throw problema;
@@ -82,7 +83,7 @@ export function MuroRediseno({ api, room, reload, target, onChanged, openCompose
   /** Guarda con la revisión leída; después relee el muro y el aula. */
   async function cambiar(operacion: Record<string, unknown>, listo: string, despues?: () => void) {
     if (!data) return false;
-    const ok = await operar(async () => { await api.call(`/${room.id}/wall`, 'POST', { revision: data.revision, operation: operacion }); });
+    const ok = await operar(async () => { await operateWall(api, room.id, { revision: data.revision, operation: operacion }); });
     if (!ok) return false;
     despues?.(); setAviso(listo); onChanged?.();
     setLectura(actual => ({ n: actual.n + 1, trasGuardar: true }));
@@ -95,14 +96,14 @@ export function MuroRediseno({ api, room, reload, target, onChanged, openCompose
   async function masPublicaciones() {
     if (!data?.nextCursor) return;
     await operar(async () => {
-      const pagina = parseWallData(await api.call<WallData>(`/${room.id}/wall?cursor=${encodeURIComponent(data.nextCursor!)}`));
+      const pagina = parseWallData(await readWallPage(api, room.id, data.nextCursor!));
       setData(actual => actual ? sumarPagina(actual, pagina) : pagina);
     });
   }
   async function masRespuestas(postId: string, cursor: string | null, sentido: 'next' | 'previous') {
     if (!cursor) return;
     await operar(async () => {
-      const pagina = parseWallRepliesPage(await api.call<WallRepliesPage>(`/${room.id}/wall/${postId}/replies?cursor=${encodeURIComponent(cursor)}`));
+      const pagina = parseWallRepliesPage(await readWallReplies(api, room.id, postId, cursor));
       setData(actual => actual ? sumarRespuestas(actual, postId, pagina, sentido) : actual);
     });
   }

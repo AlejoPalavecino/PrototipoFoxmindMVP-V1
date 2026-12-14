@@ -42,15 +42,9 @@ import { studyPracticeNextSteps } from '../practice/study-practice-next-steps.ts
 import { startStudyConversation, studyInitialPreferences } from '../model/study-discovery';
 import type { StudyRun } from '../model/study-commands.ts';
 import { useStudyPractice } from '../practice/use-study-practice.ts';
+import { fetchStudyChatPreview } from '../api/study-chat-preview.ts';
 import { studyCsrf } from '../model/study-csrf.ts';
 import { type StudyPracticeChoice } from '../model/study-practice-options.ts';
-async function fetchStudyChatPreview(folderId: string, requestId: string, signal: AbortSignal): Promise<string | null> {
-  const response = await fetch(`/api/v1/study-folders/${encodeURIComponent(folderId)}/chat-previews/${encodeURIComponent(requestId)}`,
-    { credentials: 'same-origin', cache: 'no-store', signal });
-  if (!response.ok) return null;
-  const body = await response.json() as { markdown?: unknown };
-  return typeof body.markdown === 'string' && body.markdown.trim() ? body.markdown : null;
-}
 /** El redactor del chat o, con una herramienta abierta, el pedido de la herramienta (`#study-message`). */
 function enfocarRedactor() {
   document.querySelector<HTMLTextAreaElement>('#study-message, .fmr-estudio .fmr-chat-caja textarea')?.focus();

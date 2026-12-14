@@ -27,6 +27,12 @@ test('typed feature presentation cannot call the raw HTTP transport', async t =>
   assert.ok(checkFrontendArchitecture(root).some(value => value.includes('raw HTTP in feature presentation')));
 });
 
+test('every feature presentation (.tsx) is covered by the raw HTTP rule', async t => {
+  const root = await fixture(t, { 'apps/web/src/features/agenda/calendar/Panel.tsx':
+    "export function Panel() { return fetch('/api/v1/agenda'); }" });
+  assert.ok(checkFrontendArchitecture(root).some(value => value.includes('raw HTTP in feature presentation: apps/web/src/features/agenda/calendar/Panel.tsx')));
+});
+
 test('generic shared styles cannot import feature-owned presentation', async t => {
   const root = await fixture(t, { 'apps/shared-ui/theme.css':
     "@import '../web/src/features/home/dashboard/home.css';" });

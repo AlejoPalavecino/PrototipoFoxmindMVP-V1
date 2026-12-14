@@ -96,7 +96,7 @@ export function checkFrontendArchitecture(root = process.cwd()) {
       continue;
     }
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-    const typedPresentation = /^apps\/web\/src\/features\/(?:materials|activity-authoring|grading)\/.+\.tsx$/.test(file);
+    const typedPresentation = /^apps\/web\/src\/features\/.+\.tsx$/.test(file);
     const transport = file.startsWith('apps/web/src/application/transport/');
     const navigation = file.startsWith('apps/web/src/application/navigation/');
     const inspectImport = specifier => {

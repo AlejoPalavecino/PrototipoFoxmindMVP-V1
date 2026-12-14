@@ -3,6 +3,7 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { InvitationBatchReceipt, InvitationBatchRecipient } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { readInvitationBatch, submitInvitationBatch } from './enrollment-api.ts';
 import { continueInvitationBatch, parseInvitationEmails } from './invitation-batch.ts';
 import s from '../styles/classroom-experience.module.css';
 
@@ -29,7 +30,7 @@ export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: 
   }
   async function recover(requestId: string) {
     try {
-      const value = await api.call<InvitationBatchReceipt>(`/${classroomId}/invitations/batch/${requestId}`);
+      const value = await readInvitationBatch(api, classroomId, requestId);
       if (alive.current) { setReceipt(value); setRecoverId(null); }
       return value;
     } catch (cause) {
@@ -62,7 +63,7 @@ export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: 
       if (!batch) {
         const payload = reservation.current ?? { requestId: crypto.randomUUID(), emails: parsed.emails };
         reservation.current = payload; remember(payload.requestId);
-        batch = await api.call<InvitationBatchReceipt>(`/${classroomId}/invitations/batch`, 'POST', payload);
+        batch = await submitInvitationBatch(api, classroomId, payload);
         if (alive.current) setReceipt(batch);
       }
       const result = await continueInvitationBatch(api, classroomId, batch, () => stopped.current || !alive.current,

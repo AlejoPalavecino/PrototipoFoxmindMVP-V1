@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import { formatAccessCode } from '../../../../../../src/core/domain/classrooms/access-code.ts';
+import { generateClassroomCode, resendInvitation, revokeInvitation } from './members-api.ts';
 import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 type Confirmation = { title: string; text: string; run: () => Promise<void>; scope?: string } | null;
 type Props = {
@@ -36,7 +37,7 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
         <div className="fmr-acceso-codigo"><p>El código todavía no está disponible.</p>
           <button type="button" className={boton} disabled={busy || room.archived} onClick={() => setConfirm({
             title: 'Generar un código nuevo', text: 'El código anterior dejará de funcionar. Las inscripciones actuales se conservan.',
-            run: async () => { const result = await api.call<{ code: string }>(`/${id}/code`, 'POST', {}); if (isCurrentRoom()) setCode(result.code); },
+            run: async () => { const result = await generateClassroomCode(api, id); if (isCurrentRoom()) setCode(result.code); },
           })}>Generar código</button></div>
       )) : null}
       {part !== 'code' && (invitations.length > 0 || invitationResource.status === 'error') ? (
@@ -52,7 +53,7 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
                 {!invitation.acceptedAt && !invitation.revokedAt && !invitation.declinedAt ? (
                   <div className="fmr-acceso-acciones">
                     <button type="button" className={boton} disabled={invitationAction.busy || room.archived} onClick={() => void action(async () => {
-                      await api.call(`/${id}/invitations`, 'POST', { email: invitation.recipient });
+                      await resendInvitation(api, id, invitation.recipient);
                       if (!isCurrentRoom()) return;
                       setNotice('Invitación renovada.');
                       await invitationResource.reload();
@@ -60,7 +61,7 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
                     <button type="button" className={boton} disabled={invitationAction.busy || room.archived} onClick={() => setConfirm({
                       title: 'Revocar invitación', scope: 'invitations', text: 'Esta invitación dejará de permitir el ingreso al aula.',
                       run: async () => {
-                        await api.call(`/${id}/invitations/${invitation.id}/revoke`, 'POST', {});
+                        await revokeInvitation(api, id, invitation.id);
                         await invitationResource.reload();
                       },
                     })}>Revocar</button>
