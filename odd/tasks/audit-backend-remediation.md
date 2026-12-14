@@ -65,19 +65,19 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Blocker:** none
 
 ### TASK-004 — Claves foráneas por aula (PR 3a)
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** pruebas con base propia de migraciones
 - **Acceptance:** la base rechaza la mezcla de aulas en publicaciones e informes.
 - **Scope:** ["prisma", "tests"]
-- **Evidence:** pending
+- **Evidence:** PR #186; classroom-scoped-keys RED→GREEN; con base 213/214 más database.test.mjs por su envoltorio 38/38; rápida 3809/3809.
 - **Blocker:** none
 
 ### TASK-005 — Índices e invariantes (PR 3b)
-- **State:** PLANNED
-- **Depends on:** TASK-004
+- **State:** IN_PROGRESS
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** prueba de índices de claves foráneas y pruebas de restricciones
@@ -99,7 +99,7 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 
 ### TASK-007 — Paginación y DTO de Estudio (PR 4c y 4d)
 - **State:** PLANNED
-- **Depends on:** TASK-006
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-009
 - **Verification:** pruebas de agenda, Inicio, autoría y Estudio
