@@ -10,52 +10,44 @@ import { isAiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai
 import type { PutSharedStudyStrategy, SharedStudyStrategyView } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { PutStudyProgressSharing, StudyProgressSharingView } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { CsrfTokenSource } from '../../../../../../src/core/contracts/csrf.ts';
+import {
+  fetchCsrfToken,
+  fetchJson,
+  readErrorEnvelope,
+  tokenFromSource,
+  withTimeout,
+  type HttpFailure,
+} from '../../../../../../src/core/http/request.ts';
+
+const apiFailure: HttpFailure<StudyError> = (status, code, body) =>
+  new StudyError(code ?? 'SERVICE_UNAVAILABLE', status, readErrorEnvelope(body).quota);
+// Sin sesión, la API no dice por qué: el token se pide y falla como AUTH_REQUIRED.
+const sessionFailure: HttpFailure<StudyError> = (status, code) => new StudyError(code ?? 'AUTH_REQUIRED', status);
 
 export function createStudyClient(fetcher: typeof fetch = fetch, csrf?: CsrfTokenSource) {
   const requests = new Map<string, string>();
   async function call<T>(path = '', method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
-    let response: Response;
     try {
       const headers: Record<string, string> = {};
-      const timeout = AbortSignal.timeout(120000);
-      const requestSignal = signal ? AbortSignal.any([signal,timeout]) : timeout;
+      const requestSignal = withTimeout(signal, 120000);
       if (method !== 'GET') {
-        headers['X-CSRF-Token'] = csrf ? await sharedToken(csrf, requestSignal) : await freshToken(requestSignal);
+        headers['X-CSRF-Token'] = csrf
+          ? await tokenFromSource(csrf, requestSignal, sessionFailure)
+          : await fetchCsrfToken(fetcher, { signal: requestSignal, failure: sessionFailure });
         if (body !== undefined) headers['Content-Type'] = 'application/json';
       }
-      response = await fetcher(`/api/v1/study-folders${path}`, {
-        method,
-        headers,
-        credentials: 'same-origin',
-        cache: 'no-store',
-        signal: requestSignal,
-        body: method === 'GET' ? undefined : JSON.stringify(body),
-      });
-      const result = await response.json();
-      if (!response.ok)
-        throw new StudyError(result?.error?.code ?? 'SERVICE_UNAVAILABLE', response.status, result?.error?.quota);
-      return result as T;
+      return await fetchJson<T, StudyError>(
+        fetcher,
+        `/api/v1/study-folders${path}`,
+        { method, headers, body: method === 'GET' ? undefined : JSON.stringify(body) },
+        { signal: requestSignal, failure: apiFailure },
+      );
     } catch (e) {
       if (e instanceof StudyError) {
         if (e.code === 'CSRF_INVALID') csrf?.invalidate();
         throw e;
       }
       throw new StudyError('SERVICE_UNAVAILABLE', 503);
-    }
-  }
-  async function freshToken(signal: AbortSignal) {
-    const response = await fetcher('/api/v1/auth/csrf', { credentials: 'same-origin', cache: 'no-store', signal });
-    const data = await response.json();
-    if (!response.ok) throw new StudyError(data?.error?.code ?? 'AUTH_REQUIRED', response.status);
-    return data.csrfToken as string;
-  }
-  async function sharedToken(source: CsrfTokenSource, signal: AbortSignal) {
-    try {
-      return await source.token(signal);
-    } catch (error) {
-      const { code, status } = error as { code?: unknown; status?: unknown };
-      if (typeof code === 'string' && typeof status === 'number') throw new StudyError(code, status);
-      throw error;
     }
   }
   return {

@@ -6,7 +6,7 @@ import { cycleEdges, moduleCycleEdges } from './boundary-cycles.mjs';
 import { legacyEdges } from './boundary-legacy-edges.mjs';
 import { migrationBoundary } from './migration-boundaries.mjs';
 
-const roots = ['src/core/contracts', 'src/core/domain', 'src/core/render', 'apps/api/src', 'apps/shared-ui', 'apps/p5-preview', 'apps/web'];
+const roots = ['src/core/contracts', 'src/core/domain', 'src/core/render', 'src/core/http', 'apps/api/src', 'apps/shared-ui', 'apps/p5-preview', 'apps/web'];
 const slash = path => path.split(sep).join('/');
 const hostFiles = new Set(['application.ts', 'main.ts', 'configuration.ts'].map(name => 'apps/api/src/' + name));
 const apiSlice = path => /^apps\/api\/src\/([^/]+)\//.exec(path)?.[1];
@@ -177,6 +177,8 @@ function boundary({ file, target, form, mode, binding }) {
   if (file.startsWith('src/core/domain/') && !target.startsWith('src/core/domain/')) return 'domain dependency';
   // El dibujo de documentos es isomorfo: el navegador y la API lo comparten. Sólo conoce el dominio y las dos librerías PDF.
   if (file.startsWith('src/core/render/') && !/^src\/core\/(?:render|domain)\//.test(target) && !['pdf-lib', '@pdf-lib/fontkit'].includes(target)) return 'render dependency';
+  // El transporte HTTP del navegador es neutral: sólo usa `fetch`, los contratos y sus propios archivos.
+  if (file.startsWith('src/core/http/') && !/^src\/core\/(?:http|contracts)\//.test(target)) return 'http dependency';
   if (roots.filter(root => root.startsWith('apps/') && root !== 'apps/api/src').some(root => file.startsWith(root + '/')) && target.startsWith('apps/api/')) return 'UI to backend';
   if (hostFiles.has(file)) return null;
   const migrated = migrationBoundary({ file, target, form, mode, binding });

@@ -346,6 +346,7 @@
     "tests/audit-activity-ai-lock.test.mjs",
     "tests/audit-architecture.test.mjs",
     "tests/audit-boundaries-guard.test.mjs",
+    "tests/core-http-request.test.mjs",
     "tests/audit-browser-action-observer.test.mjs",
     "tests/audit-ci-execution.test.mjs",
     "tests/audit-ci-runner.test.mjs",
