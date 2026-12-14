@@ -36,6 +36,13 @@ import {
 import { type FoxySourceKind, type FoxySourceCursor } from '../../../../../../src/core/domain/foxy/source-query.ts';
 import { ClientError } from '../../../../../../src/core/contracts/client-error.ts';
 import type { CsrfTokenSource } from '../../../../../../src/core/contracts/csrf.ts';
+import {
+  fetchCsrfToken,
+  fetchJson,
+  tokenFromSource,
+  withTimeout,
+  type HttpFailure,
+} from '../../../../../../src/core/http/request.ts';
 
 export interface FoxyConversation {
   id: string;
@@ -192,6 +199,9 @@ const safeCodes = new Set([
   'REQUEST_TOO_LARGE',
   'SERVICE_UNAVAILABLE',
 ]);
+// Sólo los códigos de la lista llegan a la persona: cualquier otro se muestra como SERVICE_UNAVAILABLE.
+const foxyFailure: HttpFailure<FoxyClientError> = (status, code) =>
+  new FoxyClientError(code && safeCodes.has(code) ? code : 'SERVICE_UNAVAILABLE', status);
 function encodedCursor(value: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   if (bytes.length > 3000) throw new FoxyClientError('INVALID_INPUT', 400);
@@ -211,48 +221,24 @@ export function createWebFoxyClient(
   csrf?: CsrfTokenSource,
 ) {
   async function call<T>(path: string, method = 'GET', data?: unknown, signal?: AbortSignal): Promise<T> {
-    const combined = signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000);
-    async function json<TResponse>(url: string, init: RequestInit): Promise<TResponse> {
-      const response = await fetcher(url, { ...init, credentials: 'same-origin', cache: 'no-store', signal: combined });
-      if (response.status === 204) return undefined as TResponse;
-      let result: unknown;
-      try {
-        result = await response.json();
-      } catch {
-        throw new FoxyClientError('SERVICE_UNAVAILABLE', 503);
-      }
-      if (!response.ok) {
-        const candidate = (result as { error?: { code?: unknown } } | null)?.error?.code;
-        const code = typeof candidate === 'string' && safeCodes.has(candidate) ? candidate : 'SERVICE_UNAVAILABLE';
-        throw new FoxyClientError(code, response.status);
-      }
-      return result as TResponse;
-    }
-    async function freshToken() {
-      const result = await json<{ csrfToken: string }>('/api/v1/auth/csrf', { method: 'GET' });
-      if (!result || typeof result.csrfToken !== 'string' || !result.csrfToken)
-        throw new FoxyClientError('SERVICE_UNAVAILABLE', 503);
-      return result.csrfToken;
-    }
-    async function sharedToken(source: CsrfTokenSource) {
-      try {
-        return await source.token(combined);
-      } catch (error) {
-        if (combined.aborted) throw error;
-        const { code, status } = error as { code?: unknown; status?: unknown };
-        if (typeof code === 'string' && safeCodes.has(code)) throw new FoxyClientError(code, typeof status === 'number' ? status : 503);
-        throw new FoxyClientError('SERVICE_UNAVAILABLE', 503);
-      }
-    }
+    const combined = withTimeout(signal, 30000);
+    const options = { signal: combined, failure: foxyFailure };
     try {
       combined.throwIfAborted();
       const body = method === 'GET' ? undefined : JSON.stringify(data);
       const headers: Record<string, string> = {};
       if (method !== 'GET') {
-        headers['X-CSRF-Token'] = csrf ? await sharedToken(csrf) : await freshToken();
+        headers['X-CSRF-Token'] = csrf
+          ? await tokenFromSource(csrf, combined, foxyFailure)
+          : await fetchCsrfToken(fetcher, options);
         headers['Content-Type'] = 'application/json';
       }
-      return await json<T>(`${root}${path}`, { method, headers, ...(method === 'GET' ? {} : { body }) });
+      return await fetchJson<T, FoxyClientError>(
+        fetcher,
+        `${root}${path}`,
+        { method, headers, ...(method === 'GET' ? {} : { body }) },
+        { ...options, allowNoContent: true },
+      );
     } catch (error) {
       if (signal?.aborted) throw error;
       if (error instanceof FoxyClientError) {
