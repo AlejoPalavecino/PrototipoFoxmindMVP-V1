@@ -5,9 +5,9 @@ import type { PublishedResultData } from '../../../../../../src/core/contracts/g
 import { BrujulaPublishedRubric } from '../ui/brujula-grading-rubric.tsx';
 import { FeedbackGrade, FeedbackSections, QuestionFeedback } from '../ui/FeedbackDisplay.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
-const aviso = (texto: ReactNode, error = false) => <p className="fmr-res-aviso" data-tipo={error ? 'error' : undefined} role={error ? 'alert' : 'status'}>{texto}</p>;
+const aviso = (texto: ReactNode, error = false) => <Nota tono={error ? 'error' : 'neutro'}>{texto}</Nota>;
 
 const pendiente = {
   teacher: 'La entrega está recibida. Revisala y publicá la devolución cuando esté lista para el estudiante.',

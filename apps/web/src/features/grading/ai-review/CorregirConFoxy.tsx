@@ -2,7 +2,7 @@
 import type { EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { GradingAiProposal, GradingAiRubricLevel } from '../../../../../../src/core/domain/grading/grading-ai.ts';
 import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { GradingAiJob, GradingAiReviewOperations } from '../model/grading-operations.ts';
 import { useCorregirConFoxy } from './use-corregir-con-foxy.ts';
 
@@ -64,7 +64,7 @@ export function CorregirConFoxy({ operations, revision, criteria, studentName, d
         <p>{lista ? 'Revisá la nota, los niveles y la devolución. Si la usás, se guarda como tu corrección privada: no se publica nada.'
           : 'Lee la entrega, la compara con la consigna y la rúbrica y te propone la nota y la devolución. Vos aprobás: no se publica nada.'}</p></div>
     </header>
-    {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error} La corrección manual sigue disponible.</p> : null}
+    {error ? <Nota tono="error">{error} La corrección manual sigue disponible.</Nota> : null}
     {loading ? <p role="status">Consultando a Foxy…</p>
       : running ? <><p role="status">Foxy está corrigiendo la entrega de {studentName}. No se publica nada: después lo revisás vos.</p>
         <button type="button" className={plano} disabled={busy} onClick={refresh}>Actualizar</button></>
@@ -81,7 +81,7 @@ export function CorregirConFoxy({ operations, revision, criteria, studentName, d
     {confirm ? <Dialogo titulo={confirm === 'apply' ? '¿Usar la propuesta de Foxy?' : '¿Descartar la propuesta de Foxy?'} onClose={() => { if (!busy) setConfirm(null); }}>
       <p>{confirm === 'apply' ? 'Tus cambios sin guardar se reemplazan por la propuesta. La corrección sigue privada hasta que la publiques.'
         : 'La propuesta se descarta sin cambiar tu corrección. No se puede deshacer, pero podés pedir otra.'}</p>
-      {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      {error ? <Nota tono="error">{error}</Nota> : null}
       <div className="fmr-res-acciones">
         <button type="button" className={plano} disabled={busy} onClick={() => setConfirm(null)}>Cancelar</button>
         <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={bloqueado}

@@ -25,9 +25,6 @@
 .fmr .fmr-res-trabajo > .fmr-btn { align-self: flex-start; }
 .fmr .fmr-res-guia { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-res-guia h3 { margin-bottom: 4px; font-size: var(--fmr-t-md); }
-.fmr .fmr-res-aviso { padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt-2); }
-.fmr .fmr-res-aviso[data-tipo='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
-.fmr .fmr-res-aviso[data-tipo='aviso'] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 .fmr .fmr-res-nota { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-res-retomar, .fmr .fmr-res-transferir { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px;
   border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-naranja-suave); }

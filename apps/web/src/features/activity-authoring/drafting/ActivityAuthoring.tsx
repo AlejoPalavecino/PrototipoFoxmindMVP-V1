@@ -6,7 +6,7 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { selectedActivityTopics } from '../model/activity-scope.ts';
 import { activityReviewProblem, assertDraftRubric, buildActivityDraftPayload, draftRubric, type DraftProblem } from './draft-rules.ts';
 import { createAuthoringPersistence } from '../publication/authoring-persistence.ts';
@@ -59,7 +59,7 @@ export function ActivityAuthoring({ api, room, data, materials, onSaved, onClose
   const [step, setStep] = useState(initialReview ? 1 : 0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const stageHeading = useRef<HTMLHeadingElement>(null);
-  const errorNotice = useRef<HTMLParagraphElement>(null);
+  const errorNotice = useRef<HTMLElement>(null);
   useEffect(() => stageHeading.current?.focus(), [step]);
   useEffect(() => {
     if (error && ventana === null) errorNotice.current?.focus();
@@ -116,7 +116,7 @@ export function ActivityAuthoring({ api, room, data, materials, onSaved, onClose
   if (publicationConfirmed)
     return (
       <section className="fmr-crear fmr-crear-listo" aria-label="Actividad asignada">
-        <p className="fmr-crear-aviso" role="status">{`Actividad asignada a ${room.name}.`}</p>
+        <Nota>{`Actividad asignada a ${room.name}.`}</Nota>
         {error ? <p className="fmr-falla" role="alert">No se pudo abrir la ficha. La asignación ya está confirmada.</p> : null}
         <div className="fmr-crear-pie">
           <Boton disabled={busy} onClick={onClose}>Volver a actividades</Boton>
@@ -154,12 +154,12 @@ export function ActivityAuthoring({ api, room, data, materials, onSaved, onClose
         </ol>
       </header>
       {activity.locked ? (
-        <p className="fmr-crear-aviso">
+        <Nota>
           Ya comenzó la participación. Solo se pueden corregir el título y la organización, extender una fecha existente
           o permitir entregas tardías. Las consignas y sus recursos permanecen bloqueados.
-        </p>
+        </Nota>
       ) : null}
-      {error ? <p className="fmr-crear-aviso" data-tipo="error" role="alert" ref={errorNotice} tabIndex={-1}>{error}</p> : null}
+      {error ? <Nota tono="error" ref={errorNotice} tabIndex={-1}>{error}</Nota> : null}
       <p className="fmr-crear-estado" role="status">
         {busy ? 'Guardando o verificando…' : dirty ? 'Cambios sin guardar. Las preguntas incompletas o inválidas no se guardan.'
           : persisted ? 'Último estado guardado.' : 'Borrador nuevo.'}

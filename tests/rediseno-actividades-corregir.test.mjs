@@ -70,7 +70,7 @@ test('una actividad sin nota se corrige sólo con la devolución y se publica co
     assert.ok(confirmar, 'publicar pide confirmación (AT-15)');
     const nota = descendants(confirmar, node => node.type?.name === 'FeedbackGrade')[0];
     assert.equal(nota.props.grade, null); // se muestra «Sin nota», nunca un cero
-    assert.match(text(descendants(confirmar, node => node.props?.className === 'fmr-res-aviso')), /No lleva nota ni cuenta para promedios/);
+    assert.match(text(descendants(confirmar, node => node.type?.name === 'Nota')), /No lleva nota ni cuenta para promedios/);
   } finally { view.close(); }
 });
 

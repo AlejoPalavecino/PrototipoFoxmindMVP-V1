@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptAttachmentOperations, PracticalAttemptOperations } from '../model/participation-operations.ts';
-import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
@@ -121,9 +121,9 @@ export function PracticalAttempt({
   return (
     <section className="fmr-h-practical fmr-res-tp" aria-label="Archivos y entrega del trabajo práctico">
       {error ? (
-        <p className="fmr-res-aviso" data-tipo="error" role="alert">
+        <Nota tono="error">
           {error} {submitted ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.' : null}
-        </p>
+        </Nota>
       ) : null}
       {submitted ? (
         <>
@@ -308,7 +308,7 @@ export function PracticalAttempt({
           />
         </label>
       )}
-      {invalidResponse ? <p className="fmr-res-aviso" data-tipo="error" role="alert">La respuesta puede tener hasta 5.000 caracteres.</p> : null}
+      {invalidResponse ? <Nota tono="error">La respuesta puede tener hasta 5.000 caracteres.</Nota> : null}
       {editable ? (
         <footer className="parity-work-footer fmr-res-pie">
           <p className="fmr-res-estado" role="status">
@@ -405,7 +405,7 @@ export function PracticalAttempt({
                 <p className="fmr-h-multiline">{response}</p>
               </section>
             ) : null}
-            {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
+            {error ? <Nota tono="error">{error}</Nota> : null}
           </section>
         </Dialogo>
       ) : null}

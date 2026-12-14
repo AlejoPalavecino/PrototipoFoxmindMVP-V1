@@ -5,7 +5,7 @@ import type { ActivityProposal } from '../../../../../../src/core/domain/activit
 import type { ActivityGenerationOperations } from '../model/authoring-operations.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
-import { claseBoton, Dialogo, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, rediseñoFoxy, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { defaultGenerationCounts, defaultGenerationForm, type GenerationFormValue } from './ActivityGenerationForm.tsx';
 import { GenerationSetup } from './GenerationSetup.tsx';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
@@ -189,8 +189,8 @@ export function ActivityGeneration({
         </ol>
       </header>
       <h2 className="fmr-solo-lector">{review ? 'Armá el contenido' : 'Foxy está preparando tu propuesta'}</h2>
-      {configError ? <p className="fmr-crear-aviso" data-tipo="error" role="alert">{configError}</p> : null}
-      {generation.error ? <p className="fmr-crear-aviso" data-tipo="error" role="alert">{generation.error}</p> : null}
+      {configError ? <Nota tono="error">{configError}</Nota> : null}
+      {generation.error ? <Nota tono="error">{generation.error}</Nota> : null}
       {sending || active ? (
         <div className="fmr-crear-tarjeta fmr-foxy-carga">
           <img src={rediseñoFoxy.pensando.src} alt="" width={80} height={112} />
@@ -230,10 +230,10 @@ export function ActivityGeneration({
         <section className="fmr-crear-tarjeta fmr-foxy-estado" aria-label="Estado de generación">
           <h4 className="fmr-crear-sub">{generationStates[view.state] ?? view.state}</h4>
           {view.error ? (
-            <p className="fmr-crear-aviso" data-tipo="error">{generationErrors[view.error] ?? 'No se pudo completar esta generación.'}</p>
+            <Nota tono="error">{generationErrors[view.error] ?? 'No se pudo completar esta generación.'}</Nota>
           ) : null}
           {view.state === 'STALE' ? (
-            <p className="fmr-crear-aviso">El programa o alguna fuente cambió. Revisa las fuentes y solicita una propuesta nueva.</p>
+            <Nota>El programa o alguna fuente cambió. Revisa las fuentes y solicita una propuesta nueva.</Nota>
           ) : null}
           <div className="fmr-foxy-acciones">
             {view.missingInformation?.length ? (
@@ -271,7 +271,7 @@ export function ActivityGeneration({
             ) : null}
           </div>
           {regenerating ? (
-            <div className="fmr-crear-aviso">
+            <Nota como="div">
               <p>
                 Se creará otra propuesta con los parámetros y fuentes del formulario. La anterior y tus ediciones siguen
                 disponibles hasta que elijas reemplazarlas.
@@ -296,12 +296,12 @@ export function ActivityGeneration({
                 </button>
                 <button className={claseBoton({ tamano: 'ch' })} onClick={() => setRegenerating(false)}>Cancelar regeneración</button>
               </div>
-            </div>
+            </Nota>
           ) : null}
         </section>
       ) : null}
       {replacement ? (
-        <div className="fmr-crear-aviso" role="alert">
+        <Nota como="div" rol="alert">
           <p>
             Hay ediciones locales. ¿Reemplazarlas por esta propuesta guardada? La versión del servidor anterior
             permanece en Generaciones recientes.
@@ -320,7 +320,7 @@ export function ActivityGeneration({
             </button>
             <button className={claseBoton({ tamano: 'ch' })} onClick={() => setReplacement(null)}>Conservar ediciones</button>
           </div>
-        </div>
+        </Nota>
       ) : null}
       {review ? (
         <>
@@ -333,7 +333,7 @@ export function ActivityGeneration({
             </p>
           </div>
           {settingsEdited ? (
-            <p className="fmr-crear-aviso">El alcance, la idea o la configuración cambiaron. Generá otra propuesta para usarlos.</p>
+            <Nota>El alcance, la idea o la configuración cambiaron. Generá otra propuesta para usarlos.</Nota>
           ) : null}
           <p className="fmr-crear-estado" role="status">{dirty ? 'Propuesta editada sin aplicar.' : `Propuesta lista · ${review.proposal.title}`}</p>
           <ActivityGenerationProposal
@@ -346,7 +346,7 @@ export function ActivityGeneration({
               setDirty(true);
             }}
           />
-          {invalidRubric ? <p className="fmr-crear-aviso" data-tipo="error" role="alert">Revisá los criterios y comprobá que sus pesos sumen 100 %.</p> : null}
+          {invalidRubric ? <Nota tono="error">Revisá los criterios y comprobá que sus pesos sumen 100 %.</Nota> : null}
         </>
       ) : null}
       <footer className="fmr-crear-pie">

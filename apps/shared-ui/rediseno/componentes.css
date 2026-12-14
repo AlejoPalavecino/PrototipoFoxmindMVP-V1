@@ -180,4 +180,5 @@
 .fmr .fmr-nota[data-tono='aviso'] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 .fmr .fmr-nota[data-tono='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-nota[data-tono='neutro'] { background: var(--fmr-hundido); color: var(--fmr-txt-2); }
+.fmr .fmr-nota > p { flex: 1 1 100%; margin: 0; }
 .fmr .fmr-nota a { color: inherit; font-weight: 800; }

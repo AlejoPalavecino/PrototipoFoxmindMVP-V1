@@ -48,8 +48,6 @@
 @media (max-width: 700px) { .fmr .fmr-tramo li:not([data-estado='ahora']) span { display: none; } }
 
 /* Avisos y estado. */
-.fmr .fmr-crear-aviso { padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); }
-.fmr .fmr-crear-aviso[data-tipo='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 700; }
 .fmr .fmr-crear-estado { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 
 /* Pasos, tarjetas y secciones. */
