@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 
 const fecha = (valor: string) => new Date(valor).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
 const detalle = (item: Invitation) => [item.teacher, item.subject, item.division].filter(Boolean).join(' · ');

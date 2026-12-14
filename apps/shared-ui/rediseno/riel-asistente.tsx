@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../FoxmindIcon';
-import { learningCover } from '../parity-assets';
+import { learningCover } from '../covers';
 
 export type PasoAsistente = { label: string; detail: string };
 

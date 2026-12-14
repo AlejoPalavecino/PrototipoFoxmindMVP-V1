@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../shared-ui/covers';
 import type { StudyDetail } from '../model/study-contracts.ts';
 import { studyMasteryLabel, studyNextReview, studyReviewWhen, studyTopicMastery } from '../model/study-mastery.ts';
 import { studyTopicMap, studyTopicStateLabels } from '../../../../../../src/core/domain/study/topic-map.ts';

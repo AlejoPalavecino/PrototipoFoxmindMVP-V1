@@ -1,4 +1,4 @@
-import { learningCoverKey } from './parity-assets.ts';
+import { learningCoverKey } from './covers.ts';
 
 /**
  * Color de la materia (DO-2, como D7). Sale de la portada del aula o de la carpeta de Mi estudio, con la misma

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { illustrationCatalog, type IllustrationKey } from './raster-catalog';
-import { brujulaCovers } from './brujula-assets';
+import { subjectCoverArt } from './covers';
 
 export interface FoxmindIllustrationProps {
   name: IllustrationKey;
@@ -17,7 +17,7 @@ export function FoxmindIllustration({ name, className = '', priority = false,
   const [width, height, src] = asset.variants[2];
   const [failedSource, setFailedSource] = useState<string>();
   const kind = name.split('/')[0];
-  const brujula = kind === 'covers' ? brujulaCovers[name.split('/')[1]] : undefined;
+  const brujula = kind === 'covers' ? subjectCoverArt[name.split('/')[1]] : undefined;
   return <span className={`fmr-h-illustration fm3d-illustration--${kind} ${className}`}
     aria-hidden="true" style={{ aspectRatio: `${width} / ${height}` }}>
     <img src={brujula ?? src} srcSet={brujula ? undefined : asset.variants.map(([w, , url]) => `${url} ${w}w`).join(', ')}

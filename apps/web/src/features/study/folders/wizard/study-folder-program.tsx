@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../../shared-ui/covers';
 import { type PlanSourceProps } from '../../../../../../shared-ui/academic-plan';
 import { FuentePrograma as WizardPlanSource } from '../../../../../../shared-ui/rediseno/index.ts';
 import type { StudyCollection } from '../../model/study-contracts.ts';

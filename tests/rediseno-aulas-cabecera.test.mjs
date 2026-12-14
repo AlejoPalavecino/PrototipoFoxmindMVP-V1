@@ -124,7 +124,7 @@ test('«Invitar» invita y la portada es su ilustración, decorativa', async () 
     descendants(view.tree, n => n.props?.['aria-label'] === 'Invitar estudiantes')[0].props.onClick();
     assert.equal(invitaciones, 1);
   } finally { view.close(); }
-  const { learningCover } = loadTsModule('apps/shared-ui/parity-assets.ts');
+  const { learningCover } = loadTsModule('apps/shared-ui/covers.ts');
   const marcado = html(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: nada, onNavigate: nada });
   assert.ok(marcado.includes(`src="${learningCover('biology')}"`));
   assert.match(marcado, /<img class="fmr-aula-foto"[^>]*alt=""/);

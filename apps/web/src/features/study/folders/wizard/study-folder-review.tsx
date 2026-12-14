@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../../shared-ui/covers';
 import type { ReactNode } from 'react';
 import type { StudyCollection, StudyUnit } from '../../model/study-contracts.ts';
 export function renderStudyFolderReview({ banner, subject, name, year, linked, classrooms, units, goTo, sharing }: {

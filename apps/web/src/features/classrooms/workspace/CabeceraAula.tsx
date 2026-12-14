@@ -1,7 +1,7 @@
 import type { CSSProperties, RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 import { Boton, Menu } from '../../../../../shared-ui/rediseno/index.ts';
 import { classroomSections } from './ClassroomNavigation.tsx';
 import { cifrasAula, colorAula, colorOscurecido, texturaAula, type Forma } from './cabecera-aula.ts';

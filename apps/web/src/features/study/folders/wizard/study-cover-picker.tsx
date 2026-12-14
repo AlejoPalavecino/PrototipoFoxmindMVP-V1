@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../../shared-ui/covers';
 import { coverOptions } from '../../../../../../shared-ui/academic-cover';
 export function StudyCoverPicker({ value, onChange, }: {
   value: string;
