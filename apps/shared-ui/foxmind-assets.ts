@@ -1,6 +1,6 @@
 /** Same-origin production resource registry. */
 export const foxmindAssets = {
-  /** Logo oficial de la guía de marca (public/brand/README.md). */
+  /** Logo oficial de la guía de marca (docs/design/brand-assets.md). */
   brand: {
     horizontal: { src: '/brand/foxmind-logo-horizontal.webp', width: 960, height: 267 },
     mark: { src: '/brand/foxy-mark-256.webp', width: 256, height: 256 },
