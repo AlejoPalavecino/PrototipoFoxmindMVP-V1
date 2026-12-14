@@ -1,7 +1,7 @@
 import { Boton, Dialogo, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { dateAt, onDay, type AgendaItem } from '../model/calendar.ts';
-import { claveItem, fechaLarga, fraseAviso, fraseRepeticion, ordenar, tipoItem, tonoItem } from './modelo.ts';
+import { claveItem, fechaLarga, fraseAviso, fraseRepeticion, ordenar, tipoItem, tonoItem } from '../model/modelo.ts';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
 

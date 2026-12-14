@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { calendarRange, dateAt, dayLabel, groupAgendaItemsByDay, monthDays, onDay, shiftDay, type AgendaItem } from '../model/calendar.ts';
-import { claveItem, diaCorto, filasDia, ordenar, rango, tipoItem, tonoItem } from './modelo.ts';
+import { claveItem, diaCorto, filasDia, ordenar, rango, tipoItem, tonoItem } from '../model/modelo.ts';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];

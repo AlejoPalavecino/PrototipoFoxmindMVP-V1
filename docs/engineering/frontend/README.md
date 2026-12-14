@@ -31,10 +31,10 @@ Las features son identity, agenda, classrooms, curriculum, materials, communicat
 | grading | editing, ai-review, publication, results, progress |
 | classrooms | collection, enrollment, creation, workspace, members, settings |
 | foxy | conversations, context, collections, resources, publication, visuals, tools, workspace |
-| agenda | calendar, event-editor; la presentación del rediseño en `rediseno/` |
+| agenda | calendar (vista y detalle), event-editor (editor y campos), model |
 | curriculum | plan, extraction |
 | identity | authentication, profile, settings y controles internos compartidos |
-| home / notifications | inicio, dashboard y cola / inbox; el centro de avisos del rediseño en `rediseno/` |
+| home / notifications | inicio, dashboard y cola / inbox (bandeja y centro de avisos) |
 | participation | questionnaire, practical, receipts y revisión |
 | communication / files | Muro (`muro/`) y transporte de archivos, sin subdivisión ceremonial |
 | teacher-support | Semáforo y apoyo docente por estudiante |

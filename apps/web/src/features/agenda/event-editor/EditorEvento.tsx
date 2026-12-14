@@ -2,11 +2,11 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { EventKind, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { Boton, Desplegable, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AgendaClient } from '../api/api.ts';
-import { useEventEditor } from '../event-editor/useEventEditor.ts';
-import { eventDraft } from '../event-editor/event-draft.ts';
-import { draftSummary } from '../event-editor/event-summary.ts';
+import { useEventEditor } from './useEventEditor.ts';
+import { eventDraft } from './event-draft.ts';
+import { draftSummary } from './event-summary.ts';
 import { eventColorLabel } from '../model/event-colors.ts';
-import type { DraftIssue, EventEditorOutcome } from '../event-editor/event-draft-types.ts';
+import type { DraftIssue, EventEditorOutcome } from './event-draft-types.ts';
 import { CamposEvento } from './CamposEvento.tsx';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 

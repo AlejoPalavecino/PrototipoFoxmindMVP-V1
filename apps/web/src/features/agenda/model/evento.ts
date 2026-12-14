@@ -1,5 +1,5 @@
 import { scheduleInstants, seriesSchedules, type EventSchedule, type PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { dayLabel, shiftDay } from '../model/calendar.ts';
+import { dayLabel, shiftDay } from './calendar.ts';
 
 export const fechaInicio = (schedule: EventSchedule) => schedule.kind === 'ALL_DAY' ? schedule.startDate : schedule.startLocal.slice(0, 10);
 

@@ -12,9 +12,9 @@ const agenda = loadTsModule('src/core/domain/agenda/index.ts');
 const { eventDraft, draftPayload, draftRepeat } = loadTsModule('apps/web/src/features/agenda/event-editor/event-draft.ts');
 const { repeatPreview, draftSummary } = loadTsModule('apps/web/src/features/agenda/event-editor/event-summary.ts');
 const { validateDraft } = loadTsModule('apps/web/src/features/agenda/event-editor/event-validation.ts');
-const { CamposEvento, opcionesRepeticion } = loadTsModule('apps/web/src/features/agenda/rediseno/CamposEvento.tsx');
-const { fraseSerie, fraseRepeticion } = loadTsModule('apps/web/src/features/agenda/rediseno/modelo.ts');
-const { DetalleEvento } = loadTsModule('apps/web/src/features/agenda/rediseno/DetalleEvento.tsx');
+const { CamposEvento, opcionesRepeticion } = loadTsModule('apps/web/src/features/agenda/event-editor/CamposEvento.tsx');
+const { fraseSerie, fraseRepeticion } = loadTsModule('apps/web/src/features/agenda/model/modelo.ts');
+const { DetalleEvento } = loadTsModule('apps/web/src/features/agenda/calendar/DetalleEvento.tsx');
 
 const rechaza = (fn) => assert.throws(fn, error => error.code === 'INVALID_INPUT');
 const fechas = (start, repeat) => agenda.agendaRepeatDates(start, repeat);

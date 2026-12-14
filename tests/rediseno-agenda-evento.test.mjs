@@ -12,10 +12,10 @@ import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 import { deferred, descendants, hookView } from './agenda-ui-helpers.test.mjs';
 import { day, privateEvent, zone } from './agenda-event-form-helpers.test.mjs';
 
-const { DetalleEvento } = loadTsModule('apps/web/src/features/agenda/rediseno/DetalleEvento.tsx');
-const { EditorEvento } = loadTsModule('apps/web/src/features/agenda/rediseno/EditorEvento.tsx');
-const { CamposEvento } = loadTsModule('apps/web/src/features/agenda/rediseno/CamposEvento.tsx');
-const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx');
+const { DetalleEvento } = loadTsModule('apps/web/src/features/agenda/calendar/DetalleEvento.tsx');
+const { EditorEvento } = loadTsModule('apps/web/src/features/agenda/event-editor/EditorEvento.tsx');
+const { CamposEvento } = loadTsModule('apps/web/src/features/agenda/event-editor/CamposEvento.tsx');
+const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/calendar/AgendaRediseno.tsx');
 const { AgendaClientError } = loadTsModule('apps/web/src/features/agenda/api/api.ts');
 const agenda = loadTsModule('apps/web/src/features/agenda/index.ts');
 
@@ -574,7 +574,7 @@ test('una serie actualizada conserva la fecha elegida hasta «Ver inicio de la s
 test('guardar o eliminar un evento avisa arriba a la derecha sin empujar el calendario', async () => {
   const avisos = [];
   const ui = componentWithPorts('apps/shared-ui/rediseno/index.ts', {});
-  const { AgendaRediseno: ConAvisos } = componentWithPorts('apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx', {
+  const { AgendaRediseno: ConAvisos } = componentWithPorts('apps/web/src/features/agenda/calendar/AgendaRediseno.tsx', {
     '../../../../../shared-ui/rediseno/index.ts': { ...ui, useAvisosSiHay: () => aviso => avisos.push(aviso) },
   });
   const m = montar({ vista: { month: '2026-10', day, zone }, hoy: '2026-10-27T12:00:00.000Z', Componente: ConAvisos });

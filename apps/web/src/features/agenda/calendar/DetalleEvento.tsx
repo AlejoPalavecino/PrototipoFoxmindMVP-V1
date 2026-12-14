@@ -6,8 +6,8 @@ import type { AgendaClient } from '../api/api.ts';
 import { categoryLabels, dayLabel } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
 import { studyReviewHref } from '../../../shared/study-review-link.ts';
-import { eventOccurrence, horario } from './evento.ts';
-import { fraseSerie, inicioDe, tipoEvento, tonoEvento } from './modelo.ts';
+import { eventOccurrence, horario } from '../model/evento.ts';
+import { fraseSerie, inicioDe, tipoEvento, tonoEvento } from '../model/modelo.ts';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Alcance = 'single' | 'series';

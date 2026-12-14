@@ -87,7 +87,7 @@ test('otra pestaña que cambia los colores se ve; un cambio de otra clave no vue
 });
 
 test('el modelo pinta con los colores elegidos: «Automático», cierres y leyenda; un color propio manda', () => {
-  const modelo = loadTsModule('apps/web/src/features/agenda/rediseno/modelo.ts');
+  const modelo = loadTsModule('apps/web/src/features/agenda/model/modelo.ts');
   const colores = { ...ORIGINALES, CLASS: 'RED', DEADLINE: 'GRAPHITE', STUDY: 'YELLOW' };
   const evento = { id: 'e', title: 'Clase', description: '', category: 'CLASS', schedule: { kind: 'ALL_DAY', startDate: '2026-12-10', endDateExclusive: '2026-12-11' }, repeat: { kind: 'NONE' } };
   const item = { kind: 'PRIVATE_EVENT', occurrenceId: 'e', event: evento };
@@ -106,7 +106,7 @@ test('el modelo pinta con los colores elegidos: «Automático», cierres y leyen
 test('«Tipos y colores»: un grupo por tipo con los ocho colores, guarda al elegir y vuelve a los originales', async () => {
   const nav = navegador();
   try {
-    const { ColoresAgenda } = loadTsModule('apps/web/src/features/agenda/rediseno/ColoresAgenda.tsx');
+    const { ColoresAgenda } = loadTsModule('apps/web/src/features/agenda/calendar/ColoresAgenda.tsx');
     let cierres = 0;
     const colores = { ...ORIGINALES };
     const view = hookView(ColoresAgenda, { colores, onClose: () => { cierres++; } });
@@ -150,7 +150,7 @@ test('«Tipos y colores»: un grupo por tipo con los ocho colores, guarda al ele
 test('si el navegador no guarda, el diálogo lo dice a la vista', async () => {
   const nav = navegador({}, { roto: true });
   try {
-    const { ColoresAgenda } = loadTsModule('apps/web/src/features/agenda/rediseno/ColoresAgenda.tsx');
+    const { ColoresAgenda } = loadTsModule('apps/web/src/features/agenda/calendar/ColoresAgenda.tsx');
     const view = hookView(ColoresAgenda, { colores: { ...ORIGINALES }, onClose() {} });
     await view.flush();
     try {

@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 
-const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx');
-const modelo = loadTsModule('apps/web/src/features/agenda/rediseno/modelo.ts');
+const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/calendar/AgendaRediseno.tsx');
+const modelo = loadTsModule('apps/web/src/features/agenda/model/modelo.ts');
 const { AgendaClientError } = loadTsModule('apps/web/src/features/agenda/api/api.ts');
 
 const HOY = Date.parse('2026-12-10T12:00:00.000Z');

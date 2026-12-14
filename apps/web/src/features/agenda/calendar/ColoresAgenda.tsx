@@ -3,7 +3,7 @@ import { EVENT_COLORS } from '../../../../../../src/core/domain/agenda/index.ts'
 import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { eventColorLabel } from '../model/event-colors.ts';
 import { TIPOS_AGENDA, colorCambiado, guardarColoresTipo, type ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
-import { nombreTipo, tonoCategoria, tonoColor } from './modelo.ts';
+import { nombreTipo, tonoCategoria, tonoColor } from '../model/modelo.ts';
 
 /**
  * «Tipos y colores» (corte 12, parte 12c, AG-5), como en la maqueta: el color de cada tipo y del cierre de actividad.

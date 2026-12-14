@@ -1,10 +1,10 @@
-export { AgendaRediseno } from './rediseno/AgendaRediseno.tsx';
+export { AgendaRediseno } from './calendar/AgendaRediseno.tsx';
 export type { AgendaEventRequest } from './calendar/useAgendaEventTarget.ts';
 export { AgendaClientError } from './api/api.ts';
 export type { AgendaClient } from './api/api.ts';
-export { DetalleEvento } from './rediseno/DetalleEvento.tsx';
-export { EditorEvento } from './rediseno/EditorEvento.tsx';
-export { eventOccurrence } from './rediseno/evento.ts';
+export { DetalleEvento } from './calendar/DetalleEvento.tsx';
+export { EditorEvento } from './event-editor/EditorEvento.tsx';
+export { eventOccurrence } from './model/evento.ts';
 export { useEventEditor } from './event-editor/useEventEditor.ts';
 export type { EventDraft, DraftField, TemporalChoice, DraftIssue, DraftValidation, RepeatPreview, ZoneChoice, EventEditorOutcome, EventEditor } from './event-editor/event-draft-types.ts';
 export { eventDraft, draftPayload, isDraftDirty } from './event-editor/event-draft.ts';
