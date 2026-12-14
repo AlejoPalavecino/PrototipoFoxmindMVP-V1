@@ -682,6 +682,7 @@
       "apps/api/src/modules/study/folders/infrastructure/tests/http.test.mjs",
       "apps/api/src/modules/study/folders/infrastructure/tests/integrations.test.mjs",
       "tests/account-erasure-free-text-database.test.mjs",
+      "tests/classroom-scoped-keys-database.test.mjs",
       "tests/activity-ai-budget.test.mjs",
       "tests/activity-ai-host.test.mjs",
       "tests/activity-ai-jobs.test.mjs",

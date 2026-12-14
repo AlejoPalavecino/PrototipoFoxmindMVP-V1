@@ -345,6 +345,8 @@ model Enrollment {
   periods         MembershipPeriod[] @relation("Membership_enrollment")
   activities      StudentActivity[]  @relation("StudentActivity_enrollment")
 
+  student_ai_reports_scoped StudentAiReport[] @relation("StudentAiReportEnrollmentScope")
+  teacher_writing_reports_scoped TeacherWritingReport[] @relation("TeacherWritingReportEnrollmentScope")
   @@unique([classroom_id, student_id])
   @@unique([id, classroom_id])
   @@index([student_id])
@@ -370,6 +372,8 @@ model MembershipPeriod {
   enrollment    Enrollment  @relation("Membership_enrollment", fields: [enrollment_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
   invitation    Invitation? @relation("Membership_invitation", fields: [invitation_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction)
 
+  teacher_writing_reports_scoped TeacherWritingReport[] @relation("TeacherWritingReportPeriodScope")
+  @@unique([id, enrollment_id, classroom_id], map: "membership_periods_id_enrollment_classroom_key")
   @@index([enrollment_id, joined_at])
   @@map("membership_periods")
 }
@@ -486,6 +490,7 @@ model Material {
   foxy_publication FoxyPublication? @relation("FoxyPublicationMaterial")
   foxy_confirmation_requests FoxyPublicationConfirmRequest[] @relation("FoxyConfirmationMaterial")
 
+  foxy_publications_scoped FoxyPublication[] @relation("FoxyPublicationMaterialScope")
   @@unique([id, classroom_id])
   @@index([classroom_id, unit_id, topic_id])
   @@index([deleted_at, deletion_lease_until])
@@ -535,6 +540,7 @@ model FileObject {
   attempt_attachments   AttemptAttachment[]       @relation("Attachment_file")
   foxy_publication FoxyPublication?
 
+  foxy_publications_scoped FoxyPublication[] @relation("FoxyPublicationFileScope")
   @@unique([id, classroom_id])
   @@index([classroom_id])
   @@index([classroom_draft_id])
@@ -1225,6 +1231,7 @@ model StudentAiReport {
   classroom Classroom @relation(fields: [classroom_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   owner User @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  enrollment_scope Enrollment @relation("StudentAiReportEnrollmentScope", fields: [enrollment_id, classroom_id], references: [id, classroom_id], onDelete: NoAction, onUpdate: NoAction, map: "student_ai_reports_enrollment_classroom_fkey")
   @@unique([enrollment_id, evidence_hash])
   @@index([enrollment_id, created_at(sort: Desc)], map: "student_ai_reports_enrollment_idx")
   @@map("student_ai_reports")
@@ -1413,6 +1420,8 @@ model FoxyPublication {
   classroom Classroom @relation(fields: [classroom_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   resource FoxyResource? @relation(fields: [resource_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_publications_resource_fkey")
   source_asset FoxyVisualAsset? @relation(fields: [source_asset_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_publications_asset_fkey")
+  material_scope Material? @relation("FoxyPublicationMaterialScope", fields: [material_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_publications_material_classroom_fkey")
+  file_scope FileObject? @relation("FoxyPublicationFileScope", fields: [file_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_publications_file_classroom_fkey")
   @@unique([id, owner_id], map: "foxy_publications_id_owner_key")
   @@unique([owner_id, request_id], map: "foxy_publications_request_key")
   @@map("foxy_publications")
@@ -1762,6 +1771,8 @@ model TeacherWritingReport {
   enrollment Enrollment @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   membership_period MembershipPeriod @relation(fields: [membership_period_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  enrollment_scope Enrollment @relation("TeacherWritingReportEnrollmentScope", fields: [enrollment_id, classroom_id], references: [id, classroom_id], onDelete: NoAction, onUpdate: NoAction, map: "teacher_writing_reports_enrollment_classroom_fkey")
+  period_scope MembershipPeriod @relation("TeacherWritingReportPeriodScope", fields: [membership_period_id, enrollment_id, classroom_id], references: [id, enrollment_id, classroom_id], onDelete: NoAction, onUpdate: NoAction, map: "teacher_writing_reports_period_classroom_fkey")
   @@unique([owner_id, membership_period_id, evidence_hash])
   @@index([state, created_at], map: "teacher_writing_queue_idx")
   @@map("teacher_writing_reports")

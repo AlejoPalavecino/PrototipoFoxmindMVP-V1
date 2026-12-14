@@ -62,6 +62,20 @@ test('replay remains idempotent after classroom archive while new preparation is
   }));
 });
 
+// NB1 of the 2026-12-13 audit: unit and topic are checked against the publication's classroom when written.
+test('a publication cannot name the unit or topic of another classroom', {timeout:120000},async()=>{
+  await withAgendaDatabase(async({transaction})=>transaction(async({query})=>{const x=await fixture(query),input=intent(x);
+    const {publication}=await x.publications.prepare(x.tx,x.f.teacherActor,x.resource.id,input),foreign=x.f.rooms.foreign;
+    const outside=error=>error?.code==='23503'&&/outside its/u.test(error.message);
+    await query('SAVEPOINT scope');
+    await assert.rejects(query('UPDATE foxy_publications SET unit_id=$2::uuid,topic_id=NULL WHERE id=$1::uuid',publication.id,foreign.unit),outside);
+    await query('ROLLBACK TO SAVEPOINT scope');
+    await assert.rejects(query('UPDATE foxy_publications SET topic_id=$2::uuid WHERE id=$1::uuid',publication.id,foreign.topic),outside);
+    await query('ROLLBACK TO SAVEPOINT scope');
+    await query('UPDATE foxy_publications SET topic_id=NULL WHERE id=$1::uuid',publication.id);
+  }));
+});
+
 test('private publication intention does not prevent removing otherwise unused topic and unit', {timeout:120000},async()=>{
   await withAgendaDatabase(async({transaction})=>transaction(async({query})=>{const x=await fixture(query),input=intent(x);
     const first=await x.publications.prepare(x.tx,x.f.teacherActor,x.resource.id,input);assert.equal(first.created,true);
@@ -94,7 +108,7 @@ test('inspect revalidates ownership and deleted origin, returns archived classro
 
 test('prepare replay of a now-inaccessible stored destination denies opaquely before uniqueness error', {timeout:120000},async()=>{
  await withAgendaDatabase(async({transaction})=>transaction(async({query})=>{const x=await fixture(query),input=intent(x),created=await x.publications.prepare(x.tx,x.f.teacherActor,x.resource.id,input);
-  await query('UPDATE foxy_publications SET classroom_id=$2::uuid WHERE id=$1::uuid',created.publication.id,x.f.rooms.foreign.id);
+  await query('UPDATE foxy_publications SET classroom_id=$2::uuid,unit_id=NULL,topic_id=NULL WHERE id=$1::uuid',created.publication.id,x.f.rooms.foreign.id);
   await assert.rejects(x.publications.prepare(x.tx,x.f.teacherActor,x.resource.id,input),isCode('NOT_FOUND','FORBIDDEN'));
  }));
 });

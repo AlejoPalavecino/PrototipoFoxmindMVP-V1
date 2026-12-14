@@ -30,7 +30,8 @@ const unindexed = [
   'student_activities(authorized_by_id)', 'student_activities(effective_grade_id,id,effective_grade_published)',
   'student_ai_reports(classroom_id)', 'student_ai_reports(owner_id)', 'study_folder_uploads(folder_id)', 'study_image_assets(folder_id)',
   'study_plan_versions(uploaded_by_id)', 'study_review_sessions(folder_id)', 'teacher_writing_reports(classroom_id)',
-  'teacher_writing_reports(enrollment_id)', 'teacher_writing_reports(membership_period_id)',
+  'teacher_writing_reports(enrollment_id)', 'teacher_writing_reports(enrollment_id,classroom_id)',
+  'teacher_writing_reports(membership_period_id)', 'teacher_writing_reports(membership_period_id,enrollment_id,classroom_id)',
   'wall_posts(author_id)', 'wall_posts(removed_by_id)', 'wall_replies(author_id)', 'wall_replies(removed_by_id)',
 ];
 
