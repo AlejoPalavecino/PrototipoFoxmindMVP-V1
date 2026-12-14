@@ -35,7 +35,7 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 
 ## PR 3a · Claves por aula (NB1 y NB2)
 
-- **Publicaciones de Foxy.** La migración `202612140003_classroom_scoped_keys` agrega claves compuestas `(material_id, classroom_id)` y `(file_id, classroom_id)`. Se suman a las de una columna que ya existían y se crean con `NOT VALID` y `VALIDATE`.
+- **Publicaciones de Foxy.** La migración `202612140003_classroom_scoped_references` agrega claves compuestas `(material_id, classroom_id)` y `(file_id, classroom_id)`. Se suman a las de una columna que ya existían y se crean con `NOT VALID` y `VALIDATE`.
 - **Unidad y tema, sin clave.** El primer intento usó claves compuestas también para la unidad y el tema, y rompió `foxy-publication-repository`: una publicación no debe impedir que se retire un tema o una unidad sin otro uso. Por eso esas dos referencias siguen siendo blandas. Un disparador `foxy_publication_plan_scope` las verifica contra el aula al escribirlas, y un retiro posterior deja la referencia como antes.
 - **Informes de análisis.** `student_ai_reports` y `teacher_writing_reports` referencian la inscripción por `(enrollment_id, classroom_id)`. El de escritura docente también referencia el período por `(membership_period_id, enrollment_id, classroom_id)`, con un índice único nuevo en `membership_periods`.
 - **Esquema de Prisma.** Lleva las relaciones nuevas, sin reformatear el archivo, y la prueba de deriva sale limpia. Las dos claves nuevas de `teacher_writing_reports` entran en la lista revisada de claves sin índice, porque nadie consulta por esas columnas y sus padres no se borran.
@@ -44,3 +44,4 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
   - `foxy-publication-repository`: suma un caso, y la unidad o el tema de otra aula se rechazan al escribir.
   - El caso que mueve una publicación a otra aula ahora limpia también la unidad y el tema.
   - Con los flags del CI, 213 de 214 en las pruebas con base de publicaciones, informes, índices, borrado, PREPARE, tipos de filas y retención. El que faltaba es `tests/database.test.mjs`, que exige su envoltorio: con `node scripts/test-database.mjs`, 38 de 38. Suite rápida: 3809 de 3809. `docs:check`: 0 problemas.
+- **Nombre de la migración.** Pasó a llamarse `202612140003_classroom_scoped_references`. Con «keys» en el nombre, gitleaks (regla `generic-api-key`) tomaba la línea siguiente del inventario de migraciones como el valor de una clave: un falso positivo que apareció en la 3b. Se renombró en vez de sumar una excepción al escáner de secretos. La migración no estaba aplicada fuera de las bases de prueba.
