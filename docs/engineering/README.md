@@ -15,7 +15,7 @@ Backend por capacidades y frontend por casos de uso están integrados en `main`.
 | [Calificación](grading/README.md) | Corrección privada, publicación, precisión y progreso |
 | [Inicio](home/README.md) | Lecturas por rol, pendientes, avisos y búsqueda |
 | [Agenda](agenda/README.md) | Eventos privados, calendario y contexto académico |
-| [Interfaz](frontend/README.md) | Composición de pantallas y sistema Brújula |
+| [Interfaz](frontend/README.md) | Composición de pantallas y capa del rediseño |
 | [IA](ai/README.md) | Seis familias textuales con perfiles por trabajo, visuales y cuota mensual compartida |
 
 La documentación se actualiza con el cambio según la [política](../documentation-policy.md). Las guías explican responsabilidades actuales; el código y las pruebas enlazados permiten verificar los detalles.
