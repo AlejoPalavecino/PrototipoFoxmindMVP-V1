@@ -12,7 +12,7 @@ export type PedidoConfirmacion = {
 };
 
 /**
- * Reemplazo de `window.confirm`: una confirmación con `Dialogo`. `preguntar` abre el diálogo y corre `accion` sólo si se
+ * Confirmación del navegador reemplazada por con `Dialogo`. `preguntar` abre el diálogo y corre `accion` sólo si se
  * confirma; Escape, la cruz, «Seguir» y el fondo no hacen nada. Quien lo usa pinta `dialogo` dentro de su árbol `.fmr`.
  * Con `esperar` la respuesta llega como promesa, para el código que no pinta nada.
  */
