@@ -20,6 +20,7 @@ export function startAiMonthlyBudgetRuntime(database: SqlDatabase) {
     try {
       const result = await transaction(runMonthlyIntegrityAudit);
       if (result && Number(result.discrepancies) > 0) console.warn('Monthly AI budget integrity discrepancies', Number(result.discrepancies));
+      if (result && result.expired_operations > 0) console.warn('Monthly AI budget expired reservations (platform exposure, microusd)', result.expired_operations, result.expired_exposure_microusd);
     } catch {
       console.warn('Monthly AI budget integrity audit unavailable');
     }

@@ -1054,6 +1054,8 @@ model AiMonthlyIntegrityCheck {
   day           DateTime @id @db.Date
   checked_at    DateTime @default(dbgenerated("statement_timestamp()")) @db.Timestamptz(6)
   discrepancies Int
+  expired_operations        Int    @default(0)
+  expired_exposure_microusd BigInt @default(0)
 
   @@map("ai_monthly_integrity_checks")
 }

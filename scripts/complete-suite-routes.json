@@ -702,6 +702,7 @@
       "tests/agenda-recurrence.test.mjs",
       "tests/agenda-regressions.test.mjs",
       "tests/ai-execution-policy-database.test.mjs",
+      "tests/ai-expired-exposure-database.test.mjs",
       "tests/database-roles.test.mjs",
       "tests/ai-budget-owner-lock-database.test.mjs",
       "tests/foreign-key-indexes-database.test.mjs",
