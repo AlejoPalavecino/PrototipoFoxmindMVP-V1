@@ -28,6 +28,12 @@ test('ci-local runs the same verify commands, regressions and gitleaks image as 
   assert.deepEqual(gradingAiPairs, pairs);
 });
 
+test('secret scan also covers direct pushes to main, not only pull requests', () => {
+  const triggers = secretScan.slice(secretScan.indexOf('on:'), secretScan.indexOf('permissions:'));
+  assert.match(triggers, /pull_request:/);
+  assert.match(triggers, /push:\s*\n\s*branches: \[main\]/);
+});
+
 test('grading AI requirements report each implemented slice that lacks its focused proof', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ci-local-test-'));
   try {
