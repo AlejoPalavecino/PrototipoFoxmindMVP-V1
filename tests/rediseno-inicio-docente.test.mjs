@@ -314,7 +314,7 @@ test('hoy: los siete tipos de la agenda (12b) con su nombre y su color; un repas
     assert.doesNotMatch(salida, /Actividad ·/);
   } finally { v.close(); }
   const { readFileSync } = await import('node:fs');
-  const hoja = readFileSync('apps/web/src/features/home/styles/rediseno/inicio.css', 'utf8');
+  const hoja = readFileSync('apps/shared-ui/rediseno/inicio.css', 'utf8');
   for (const [, , color] of tipos) assert.match(hoja, new RegExp(`\\.fmr \\.fmr-inicio-ev-${color} \\{ --fmr-ev:`), color);
 });
 

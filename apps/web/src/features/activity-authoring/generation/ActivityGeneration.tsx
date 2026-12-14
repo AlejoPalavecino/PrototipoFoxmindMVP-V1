@@ -198,7 +198,7 @@ export function ActivityGeneration({
         </div>
       ) : null}
       {!settingsOpen && !active && !sending ? (
-        <div className="fmr-foxy-acciones">
+        <div className="fmr-crear-acciones">
           <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={openSettings}>
             {review ? 'Editar alcance e idea' : 'Abrir alcance e idea'}
           </button>
@@ -235,7 +235,7 @@ export function ActivityGeneration({
           {view.state === 'STALE' ? (
             <Nota>El programa o alguna fuente cambió. Revisa las fuentes y solicita una propuesta nueva.</Nota>
           ) : null}
-          <div className="fmr-foxy-acciones">
+          <div className="fmr-crear-acciones">
             {view.missingInformation?.length ? (
               <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('missing')}>
                 Detalle de la información faltante
@@ -283,7 +283,7 @@ export function ActivityGeneration({
                   cargo.
                 </label>
               ) : null}
-              <div className="fmr-foxy-acciones">
+              <div className="fmr-crear-acciones">
                 <button
                   className={claseBoton({ variante: 'primario', tamano: 'ch' })}
                   disabled={generation.busy || (view.error === 'PROVIDER_OUTCOME_UNKNOWN' && !charge)}
@@ -306,7 +306,7 @@ export function ActivityGeneration({
             Hay ediciones locales. ¿Reemplazarlas por esta propuesta guardada? La versión del servidor anterior
             permanece en Generaciones recientes.
           </p>
-          <div className="fmr-foxy-acciones">
+          <div className="fmr-crear-acciones">
             <button
               className={claseBoton({ tamano: 'ch' })}
               onClick={() => {
@@ -350,7 +350,7 @@ export function ActivityGeneration({
         </>
       ) : null}
       <footer className="fmr-crear-pie">
-        <span className="fmr-foxy-acciones">
+        <span className="fmr-crear-acciones">
           <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('history')}>
             Generaciones recientes
           </button>

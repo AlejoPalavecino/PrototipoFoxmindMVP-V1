@@ -89,7 +89,7 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       <div><strong>{activity.title ?? 'Actividad'}</strong><small>{room.name}</small></div>
       {attempt?.status === 'DRAFT' ? tools : null}
     </header>
-    {attempt?.status !== 'SUBMITTED' ? <div className="fmr-res-cab">
+    {attempt?.status !== 'SUBMITTED' ? <div className="fmr-res-encab">
       <span className="fmr-act-etq">{activityTypeLabels[activity.type]}</span>
       <h1>{activity.title ?? 'Actividad'}</h1>
       <p><FoxmindIcon name="calendar"/>{deadline}</p>

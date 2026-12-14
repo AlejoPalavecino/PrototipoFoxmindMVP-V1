@@ -21,7 +21,6 @@
 .fmr .fmr-plan-seg b { display: block; height: 100%; border-radius: var(--fmr-r-pill); background: var(--fmr-sol); }
 .fmr .fmr-plan-hoy .fmr-btn { background: rgba(255, 255, 255, .94); box-shadow: none; }
 
-
 /* Unidades plegables. */
 .fmr .fmr-plan-rec { display: flex; flex-direction: column; gap: 14px; }
 .fmr .fmr-unidad { padding: 6px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
@@ -60,9 +59,6 @@
 .fmr .fmr-paso-txt strong { display: block; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
 .fmr .fmr-paso:is([data-estado="ahora"], [data-abierto]) .fmr-paso-txt strong { font-weight: 900; }
 .fmr .fmr-paso-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
-.fmr .fmr-etq { flex: none; padding: 3px 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; white-space: nowrap; }
-.fmr .fmr-etq[data-tipo="dado"] { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
-.fmr .fmr-etq[data-tipo="ahora"] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 
 /* Lo que se abre debajo de un tema. */
 .fmr .fmr-paso-cuerpo { display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 2px 0 12px 26px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
@@ -76,9 +72,6 @@
   font: inherit; font-size: var(--fmr-t-sm); text-align: left; text-decoration: none; cursor: pointer; }
 .fmr .fmr-mini:hover strong { text-decoration: underline; }
 .fmr .fmr-mini > svg { flex: none; color: var(--fmr-txt-3); }
-.fmr .fmr-mini-txt { min-width: 0; }
-.fmr .fmr-mini-txt strong { display: block; font-weight: 800; overflow-wrap: anywhere; }
-.fmr .fmr-mini-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-tipo { flex: none; min-width: 38px; padding: 3px 6px; border-radius: 6px; background: var(--fmr-lago); color: #fff; font-size: .62rem; font-weight: 900; text-align: center; }
 .fmr .fmr-tipo[data-ext="pdf"] { background: #A8261B; }
 .fmr .fmr-tipo[data-ext="docx"] { background: #2B5FA8; }

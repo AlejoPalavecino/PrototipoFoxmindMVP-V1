@@ -1,7 +1,7 @@
 /*
  * Mi estudio con el rediseño (odd/tasks/rediseno-estudio.md, parte 11d): secciones, tarjetas de carpeta, «Aulas que
  * todavía no estudiás acá» y la vista previa del plan. Reusa la cabecera, la búsqueda, la grilla y los renglones de
- * Mis aulas (classrooms/styles/rediseno/coleccion.css). Todo empieza por .fmr y sólo usa variables --fmr-*.
+ * Mis aulas (apps/shared-ui/rediseno/coleccion.css). Todo empieza por .fmr y sólo usa variables --fmr-*.
  */
 .fmr .fmr-estudio { display: flex; flex-direction: column; gap: 22px; }
 /* En columna, la búsqueda de Mis aulas tomaría su base de 260 px como alto. */

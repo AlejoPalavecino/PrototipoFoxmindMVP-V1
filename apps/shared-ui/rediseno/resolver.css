@@ -14,9 +14,9 @@
   background: var(--fmr-sup); color: var(--fmr-txt); cursor: pointer; }
 .fmr .fmr-res-volver:hover { border-color: var(--fmr-linea-fuerte); }
 .fmr .fmr-res-herramientas { display: flex; flex-wrap: wrap; gap: 6px; }
-.fmr .fmr-res-cab { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.fmr .fmr-res-cab h1 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
-.fmr .fmr-res-cab p { display: inline-flex; gap: 6px; align-items: center; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-res-encab { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.fmr .fmr-res-encab h1 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
+.fmr .fmr-res-encab p { display: inline-flex; gap: 6px; align-items: center; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 
 /* Cuerpo: el trabajo y, antes de empezar, el contexto al costado. */
 .fmr .fmr-res-cuerpo { display: flex; flex-direction: column; gap: 16px; }

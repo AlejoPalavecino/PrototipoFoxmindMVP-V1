@@ -60,8 +60,8 @@ test('la pantalla de resolver se dibuja en el lugar de Actividades con su hoja d
   const sesion = readFileSync('apps/web/src/application/workflows/activity-session/AttemptSession.tsx', 'utf8');
   assert.match(sesion, /className="fmr-h-b-activity-screen fmr-resolver"/);
   assert.doesNotMatch(sesion, /ActivityScreen/);
-  assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /participation\/styles\/rediseno\/resolver\.css/);
-  const css = readFileSync('apps/web/src/features/participation/styles/rediseno/resolver.css', 'utf8');
+  assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /shared-ui\/rediseno\/resolver\.css/);
+  const css = readFileSync('apps/shared-ui/rediseno/resolver.css', 'utf8');
   for (const clase of ['.fmr-resolver', '.fmr-res-pie', '.fmr-res-navegar', '.fmr-res-opcion', '.fmr-res-subir', '.fmr-res-comprobante'])
     assert.ok(css.includes(clase), clase);
   for (const archivo of ['apps/web/src/features/participation/practical/PracticalAttempt.tsx', 'apps/web/src/features/participation/questionnaire/QuestionnaireAttempt.tsx'])

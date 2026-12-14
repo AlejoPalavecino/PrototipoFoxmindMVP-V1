@@ -5,9 +5,9 @@
 @import "../../../../../shared-ui/rediseno/heredado-carpetas.css";
 @import "../../../../../shared-ui/rediseno/heredado-iconos.css";
 @import "../../../features/activity-authoring/styles/rediseno/heredado-rubrica.css";
-@import "../../../features/activity-authoring/styles/rediseno/heredado-aula.css";
+@import "../../../../../shared-ui/rediseno/heredado-aula-actividades.css";
 @import "../../../features/classrooms/styles/rediseno/heredado-aula.css";
-@import "../../../features/grading/styles/rediseno/heredado-progreso.css";
+@import "../../../../../shared-ui/rediseno/heredado-progreso.css";
 @import "../../../../../shared-ui/rediseno/heredado-foxy.css";
 /* Rediseño: tokens, componentes y una hoja por pantalla. */
 @import "../../../../../shared-ui/rediseno/tokens.css";
@@ -15,11 +15,11 @@
 @import "../../../../../shared-ui/rediseno/armazon.css";
 @import "../../../../../shared-ui/rediseno/chat.css";
 @import "../../../features/identity/styles/rediseno/acceso.css";
-@import "../../../features/home/styles/rediseno/inicio.css";
-@import "../../../features/classrooms/styles/rediseno/coleccion.css";
+@import "../../../../../shared-ui/rediseno/inicio.css";
+@import "../../../../../shared-ui/rediseno/coleccion.css";
 @import "../../../features/study/styles/rediseno/coleccion-estudio.css";
 @import "../../../features/classrooms/styles/rediseno/aula.css";
-@import "../../../features/classrooms/styles/rediseno/asistente.css";
+@import "../../../../../shared-ui/rediseno/asistente.css";
 @import "../../../features/study/styles/rediseno/asistente-estudio.css";
 @import "../../../features/study/styles/rediseno/carpeta.css";
 @import "../../../features/curriculum/styles/rediseno/plan.css";
@@ -28,7 +28,7 @@
 @import "../../../features/grading/styles/rediseno/progreso.css";
 @import "../../../features/activity-authoring/styles/rediseno/crear.css";
 @import "../../../features/activity-authoring/styles/rediseno/actividades.css";
-@import "../../../features/participation/styles/rediseno/resolver.css";
+@import "../../../../../shared-ui/rediseno/resolver.css";
 @import "../../../features/grading/styles/rediseno/corregir.css";
 @import "../../../features/agenda/styles/rediseno/agenda.css";
 @import "../../../features/notifications/styles/rediseno/notificaciones.css";
