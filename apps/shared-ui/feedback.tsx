@@ -2,7 +2,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { openDialog } from './dialog-focus';
 import { FoxmindIcon } from './FoxmindIcon';
+import { Nota } from './rediseno/Nota';
 
+/** Envoltorio de `Nota`: error -> tono error (alerta); el resto -> tono aviso, el color cálido del aviso heredado. */
 export function Notice({
   children,
   error = false,
@@ -10,14 +12,7 @@ export function Notice({
   children: ReactNode;
   error?: boolean;
 }) {
-  return (
-    <div
-      className={error ? 'fmr-h-notice error' : 'fmr-h-notice'}
-      role={error ? 'alert' : 'status'}
-    >
-      {children}
-    </div>
-  );
+  return <Nota como="div" tono={error ? 'error' : 'aviso'}>{children}</Nota>;
 }
 export function Dialog({
   title,
