@@ -181,6 +181,7 @@
       "tests/database-tls-configuration.test.mjs",
       "tests/files-storage-encryption.test.mjs",
       "tests/home-diagnostics.test.mjs",
+      "tests/mail-loopback-relay.test.mjs",
       "tests/monthly-ai-quota-transport.test.mjs",
       "tests/monthly-ai-quota-client.test.mjs",
       "tests/monthly-ai-quota-errors.test.mjs",

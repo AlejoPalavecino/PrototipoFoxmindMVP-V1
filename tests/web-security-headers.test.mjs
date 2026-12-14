@@ -25,8 +25,23 @@ test('every route opts out of powerful features and isolates its browsing contex
   for (const feature of ['fullscreen', 'clipboard-write']) assert.equal(policy[feature], undefined, feature);
 });
 
-test('HSTS is sent only when the request reached the edge over HTTPS', async () => {
-  const rules = await headerRules();
+async function headerRulesIn(environment) {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = environment;
+  try { return await headerRules(); } finally { if (previous === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous; }
+}
+
+// NC6 of the 2026-12-13 audit: a production edge that forgets x-forwarded-proto must not drop HSTS.
+test('NC6 a production build sends HSTS on every route, whatever the edge reports', async () => {
+  const hsts = (await headerRulesIn('production')).filter(rule => valueOf(rule, 'Strict-Transport-Security'));
+  assert.equal(hsts.length, 1);
+  assert.equal(hsts[0].source, '/:path*');
+  assert.equal(hsts[0].has, undefined);
+  assert.match(valueOf(hsts[0], 'Strict-Transport-Security'), /^max-age=\d{8,}; includeSubDomains$/);
+});
+
+test('outside production, HSTS is sent only when the request reached the edge over HTTPS', async () => {
+  const rules = await headerRulesIn('development');
   const hsts = rules.filter(rule => valueOf(rule, 'Strict-Transport-Security'));
   assert.equal(hsts.length, 1);
   const [rule] = hsts;
