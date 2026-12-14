@@ -23,7 +23,7 @@ import { WizardSuggestions } from '../../../features/curriculum/index.ts';
 import { usePlanExtraction } from '../../../features/curriculum/index.ts';
 import { classroomZones } from '../../../features/curriculum/index.ts';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton, RielAsistente } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, RielAsistente, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 const steps = [
   {
@@ -426,7 +426,7 @@ export function Wizard({
             <p>{steps[step].description}</p>
           </header>
           <div className="fmr-asist-area">
-            {error ? <p className="fmr-asist-aviso" data-tipo="error" role="alert">{error}</p> : null}
+            {error ? <Nota tono="error">{error}</Nota> : null}
             <div key={step} className="class-step-content fmr-asist-contenido">
               <fieldset disabled={blocked}>
                 {step === 0 ? (
@@ -508,7 +508,7 @@ export function Wizard({
                 ) : step === 2 ? (
                   <>
                     {!file?.ready ? (
-                      <p className="fmr-asist-aviso" role="status">Estamos verificando el programa. Si necesitás reemplazarlo, volvé a El programa.</p>
+                      <Nota>Estamos verificando el programa. Si necesitás reemplazarlo, volvé a El programa.</Nota>
                     ) : null}
                     {method === 'ai' && !analyze && !payload.units?.length ? (
                       <button

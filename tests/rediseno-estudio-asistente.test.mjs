@@ -80,7 +80,7 @@ test('el asistente usa el riel compartido del rediseño con los textos de la car
     assert.match(markup, /Así se va a ver tu carpeta/);
     assert.match(markup, /Tu próxima carpeta/);
   } finally { view.close(); }
-  assert.match(read('apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx'), /import \{ claseBoton, RielAsistente \} from '..\/..\/..\/..\/..\/shared-ui\/rediseno\/index\.ts';/u);
+  assert.match(read('apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx'), /import \{ claseBoton, RielAsistente, Nota \} from '..\/..\/..\/..\/..\/shared-ui\/rediseno\/index\.ts';/u);
 });
 
 test('la pantalla dibuja el asistente con el rediseño sobre la colección y al retomar un borrador', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import type { LibraryProps } from '../model/library-props.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { LectorMaterial } from './LectorMaterial.tsx';
 export function MaterialReaderWorkspace({ api, room, targetMaterialId, materials, material, active = true, onReaderClose }: LibraryProps) {
     const [reading, setReading] = useState<Material>();
@@ -37,8 +37,8 @@ export function MaterialReaderWorkspace({ api, room, targetMaterialId, materials
     // Lector del plan con el rediseño (7e): el mismo de la Biblioteca, sin la isla del tema anterior.
     return <Dialogo titulo={loaded ? 'Material no disponible' : 'Abriendo material'} onClose={close}
       pie={<button type="button" className={claseBoton({ variante: 'plano' })} onClick={close}>Cerrar</button>}>
-    {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error} <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })}
-      onClick={() => setRetry(value => value + 1)}>Reintentar</button></p>
+    {error ? <Nota tono="error">{error} <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })}
+      onClick={() => setRetry(value => value + 1)}>Reintentar</button></Nota>
             : loaded ? <p>El material ya no está disponible para tu cuenta.</p> : <p role="status">Cargando material…</p>}
   </Dialogo>;
 }

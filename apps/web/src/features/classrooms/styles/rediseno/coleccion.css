@@ -15,8 +15,6 @@
 .fmr .fmr-coleccion-crece small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
 
 /* Avisos de la colección: van arriba y se leen sin moverse. */
-.fmr .fmr-coleccion-aviso { margin: 0; padding: 13px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-weight: 700; }
-.fmr .fmr-coleccion-aviso[data-tipo="success"] { background: var(--fmr-ok-suave); }
 
 /* Pestañas y búsqueda en un renglón; en pantallas angostas, una debajo de la otra. */
 .fmr .fmr-coleccion-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }

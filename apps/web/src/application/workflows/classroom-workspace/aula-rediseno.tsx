@@ -1,11 +1,11 @@
 import type { RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { CabeceraAula, PestanasAula } from '../../../features/classrooms/index.ts';
 
 /** Aviso de que el aula no se pudo leer, con «Actualizar aula» como hasta ahora. */
 function ErrorAula({ error, onReload }: { error: string; onReload: () => void }) {
-  return <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error} <Boton tamano="ch" onClick={onReload}>Actualizar aula</Boton></p>;
+  return <Nota tono="error">{error} <Boton tamano="ch" onClick={onReload}>Actualizar aula</Boton></Nota>;
 }
 
 /** Mientras el aula no llegó: su error o la carga. Un error sin mensaje no muestra nada, como antes. */
@@ -22,8 +22,8 @@ export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef
   return <>
     <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} onNavigate={onSelect} onLeave={onLeave} />
     {error ? <ErrorAula error={error} onReload={onReload} /> : null}
-    {room.archived ? <p className="fmr-aula-aviso">Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</p> : null}
-    {notice ? <p className="fmr-aula-aviso" data-tipo="success" role="status">{notice}</p> : null}
+    {room.archived ? <Nota>Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</Nota> : null}
+    {notice ? <Nota tono="ok">{notice}</Nota> : null}
     <PestanasAula teacher={room.role === 'teacher'} selected={tab} onSelect={onSelect} tabsRef={tabsRef} />
   </>;
 }

@@ -6,7 +6,7 @@ import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
 import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -557,10 +557,10 @@ export function Progress({
         </div>
       ) : null}
       {error ? (
-        <p className="fmr-aula-aviso" data-tipo="error" role="alert">
+        <Nota tono="error">
           {error}{' '}
           <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRefresh(value => value + 1)}>Reintentar progreso</button>
-        </p>
+        </Nota>
       ) : null}
       {data && data.scope === 'classroom' ? (
         <section aria-label="Estudiantes actuales" className="parity-progress-content fmr-prog-contenido">
@@ -570,7 +570,7 @@ export function Progress({
       ) : null}
       {data && data.scope !== 'classroom' ? (
         <>
-          {data.scope === 'member' && !data.currentMember ? <p className="fmr-aula-aviso" role="status">Historial académico conservado.</p> : null}
+          {data.scope === 'member' && !data.currentMember ? <Nota>Historial académico conservado.</Nota> : null}
           {data.scope === 'self' ? (
             <StudentOverview
               data={data}

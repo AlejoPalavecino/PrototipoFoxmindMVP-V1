@@ -25,7 +25,7 @@ test('cada vista de Progreso lleva las clases de la capa nueva junto a las anter
     assert.match(fuente, new RegExp(`[" ]${clase}["\` ]`), clase);
   // El error y el aviso de historial conservado ya no usan el aviso del tema anterior.
   assert.doesNotMatch(fuente, /<Notice/);
-  assert.match(fuente, /<p className="fmr-aula-aviso" data-tipo="error" role="alert">/);
+  assert.match(fuente, /<Nota tono="error">/);
   const { TemasDelEstudiante } = loadTsModule('apps/web/src/features/grading/progress/TemasDelEstudiante.tsx');
   const temas = renderToStaticMarkup(React.createElement(TemasDelEstudiante, { temas: { reinforce: [{ topicId: 't', name: 'Fracciones' }], best: [] } }));
   assert.match(temas, /class="[^"]*fmr-prog-temas"/);
