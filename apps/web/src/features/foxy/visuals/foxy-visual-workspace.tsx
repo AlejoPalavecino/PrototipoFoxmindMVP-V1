@@ -8,7 +8,7 @@ import styles from '../workspace/foxy-workspace.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyWait } from '../conversations/foxy-wait';
 import { ChatByline, type ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 type Props = {
   capabilities: Record<FoxyVisualKind, boolean>;
   topics?: { id: string; name: string }[];
@@ -220,19 +220,10 @@ export type FoxyVisualTranscript = {
   onOpen: (id: string) => void;
 };
 
-const budgetMessages: Record<AiBudgetRejectionCode, string> = {
-  AI_MONTHLY_BUDGET_EXCEEDED:
-    'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.',
-  AI_GLOBAL_DAILY_BUDGET_EXCEEDED:
-    'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.',
-  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.',
-};
-
 function terminalVisualMessage(job: FoxyVisualJob) {
   if (job.state === 'CANCELLED') return 'Detuviste la propuesta. Podés preparar otra cuando quieras.';
-  return isAiBudgetRejectionCode(job.errorCode)
-    ? budgetMessages[job.errorCode]
-    : 'No pudimos completar esta propuesta. Podés volver a prepararla desde Herramientas.';
+  return aiBudgetMessage(job.errorCode)
+    ?? 'No pudimos completar esta propuesta. Podés volver a prepararla desde Herramientas.';
 }
 export function FoxyVisualTimeline({
   titles,

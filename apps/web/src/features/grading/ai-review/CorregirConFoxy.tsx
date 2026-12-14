@@ -1,15 +1,12 @@
 'use client';
 import type { EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { GradingAiProposal, GradingAiRubricLevel } from '../../../../../../src/core/domain/grading/grading-ai.ts';
-import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
 import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { GradingAiJob, GradingAiReviewOperations } from '../model/grading-operations.ts';
 import { useCorregirConFoxy } from './use-corregir-con-foxy.ts';
+import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 
-const motivos: Record<AiBudgetRejectionCode | 'AI_TIMEOUT' | 'AI_INPUT_LIMIT' | 'AI_CANCELLED', string> = {
-  AI_MONTHLY_BUDGET_EXCEEDED: 'Tu saldo de IA de este mes no alcanza para corregir esta entrega.',
-  AI_GLOBAL_DAILY_BUDGET_EXCEEDED: 'FoxMind alcanzó su límite diario general de IA.',
-  AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido.',
+const motivos: Record<'AI_TIMEOUT' | 'AI_INPUT_LIMIT' | 'AI_CANCELLED', string> = {
   AI_TIMEOUT: 'Foxy tardó demasiado en corregir esta entrega.',
   AI_INPUT_LIMIT: 'La entrega es demasiado extensa para que Foxy la corrija.',
   AI_CANCELLED: 'El pedido se canceló antes de terminar.',
@@ -20,7 +17,7 @@ const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
 function motivo(job: GradingAiJob) {
   const code = job.error ?? '';
-  return isAiBudgetRejectionCode(code) || code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.';
+  return aiBudgetMessage(code) ?? (code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.');
 }
 function estado(job: GradingAiJob | null) {
   if (!job) return null;

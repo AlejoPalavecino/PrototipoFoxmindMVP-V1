@@ -4,7 +4,7 @@ import type { ActivityProposal } from '../../../../../../src/core/domain/activit
 import type { ActivityGenerationOperations } from '../model/authoring-operations.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { GenerationFormValue } from './generation-form.ts';
-import { generationErrors, type GenerationSource, type GenerationView } from './generation-feedback.ts';
+import { generationError, type GenerationSource, type GenerationView } from './generation-feedback.ts';
 import { createGenerationRequests } from './generation-requests.ts';
 
 export function useActivityGeneration(api: ActivityGenerationOperations, room: Detail, onApplied: (id: string, signal: AbortSignal) => Promise<void>) {
@@ -23,7 +23,7 @@ export function useActivityGeneration(api: ActivityGenerationOperations, room: D
   const catalogIntent = useRef(0);
   const report = useCallback((e: unknown) => {
     const failure = e as Error & { code?: string };
-    setError(generationErrors[failure.code ?? ''] ?? failure.message ?? 'No se pudo completar la acción.');
+    setError(generationError(failure.code ?? '') ?? failure.message ?? 'No se pudo completar la acción.');
   }, []);
   useEffect(() => {
     const client = api, controller = new AbortController();

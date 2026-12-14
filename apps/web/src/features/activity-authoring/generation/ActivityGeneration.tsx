@@ -11,7 +11,7 @@ import { GenerationSetup } from './GenerationSetup.tsx';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { ActivityGenerationProposal } from './ActivityGenerationProposal.tsx';
 import {
-  generationErrors,
+  generationError,
   generationStates,
   generationWarnings,
   generationSourceTitle,
@@ -230,7 +230,7 @@ export function ActivityGeneration({
         <section className="fmr-crear-tarjeta fmr-foxy-estado" aria-label="Estado de generación">
           <h4 className="fmr-crear-sub">{generationStates[view.state] ?? view.state}</h4>
           {view.error ? (
-            <p className="fmr-crear-aviso" data-tipo="error">{generationErrors[view.error] ?? 'No se pudo completar esta generación.'}</p>
+            <p className="fmr-crear-aviso" data-tipo="error">{generationError(view.error) ?? 'No se pudo completar esta generación.'}</p>
           ) : null}
           {view.state === 'STALE' ? (
             <p className="fmr-crear-aviso">El programa o alguna fuente cambió. Revisa las fuentes y solicita una propuesta nueva.</p>

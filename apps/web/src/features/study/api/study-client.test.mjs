@@ -37,7 +37,7 @@ test('Study explains a monthly quota rejection with the renewal date and no mone
   });
   for (let i = 0; i < 2; i++) {
     await assert.rejects(client.command(id, '1', 'GENERATE', { kind: 'IMAGE', message: 'Una célula' }), {
-      code, status: 429, message: /^Tu saldo de IA de este mes no alcanza para esta generación\. Se renueva el 1 de diciembre\./u,
+      code, status: 429, message: /^Tu saldo de IA de este mes no alcanza para este pedido\. Se renueva el 1 de diciembre\./u,
     });
   }
   const message = await client.command(id, '1', 'GENERATE', { kind: 'IMAGE', message: 'Una célula' }).catch(error => error.message);

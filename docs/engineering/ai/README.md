@@ -98,6 +98,8 @@ Queda un control operativo diario, global para toda la instalación, con dos top
 
 El código `AI_BUDGET_EXCEEDED` sigue en el contrato. Lo conservan los trabajos ya guardados con ese error y lo usan las colas cuando una reserva se rechaza sin un motivo más preciso. La web lo muestra como «No se pudo reservar saldo de IA para este pedido».
 
+Los textos de estos tres rechazos salen de un solo lugar, [`ai-budget-copy.ts`](../../../src/core/contracts/ai-budget-copy.ts), para que todas las pantallas digan lo mismo. El rechazo mensual remite al saldo del pie del menú y, si la API manda el detalle, dice cuándo se renueva. Cada pantalla puede sumar después qué hacer, como «Podés continuar manualmente».
+
 ### Concurrencia de reservas y liquidaciones
 
 El trabajo de presupuesto se serializa por dueño con `pg_advisory_xact_lock(78123001, hashtext(owner_id))`: una reserva trabada de una cuenta (por ejemplo, porque otra transacción tiene la fila de su trabajo) no detiene las de otras cuentas. La exactitud del tope global depende de la fila `global` de `ai_usage_daily`, que cada reserva bloquea con `FOR UPDATE` antes de comprobar y sumar; todos los escritores bloquean la fila `global` antes que la de la cuenta, así no hay deadlocks entre cuentas. Los barridos de recuperación que recorren varias cuentas usan `pg_try_advisory_xact_lock` y dejan para la próxima pasada las cuentas ocupadas. La fila `global` sigue siendo el único punto compartido entre cuentas, desde la comprobación hasta el commit; reducirlo más (mover el chequeo global al final o repartir el tope) cambia qué error ve el usuario cuando se superan dos topes a la vez. [Prueba de concurrencia](../../../tests/ai-budget-owner-lock-database.test.mjs).
