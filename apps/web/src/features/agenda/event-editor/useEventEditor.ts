@@ -7,7 +7,8 @@ import { removeEditor, reviewEditor, saveEditor, type EditorActions } from './ev
 import type { DraftIssue, EventDraft, EventEditor, EventEditorOutcome } from './event-draft-types.ts';
 
 export function useEventEditor(api: AgendaClient, original: PrivateEvent | undefined, day: string,
-  zone: string, onSaved: (outcome: EventEditorOutcome) => void, occurrenceDate?: string, newCategory?: EventKind): EventEditor {
+  zone: string, onSaved: (outcome: EventEditorOutcome) => void, occurrenceDate?: string, newCategory?: EventKind,
+  confirm: (message: string) => Promise<boolean> = async () => false): EventEditor {
   const makeBaseline=(source=original)=>{
     if (!source || !occurrenceDate) return eventDraft(source, day, zone, newCategory);
     const replacement = source.exceptions?.find(item => item.date === occurrenceDate)?.replacement;
@@ -40,9 +41,8 @@ export function useEventEditor(api: AgendaClient, original: PrivateEvent | undef
     } finally { locked.current = false; setBusy(false); }
   };
   const state: EditorActions = { api, original, draft, occurrenceDate, id, version, conflict: conflicted, completed,
-    onSaved, setIssues, setError, setStored, run,
+    onSaved, setIssues, setError, setStored, run, confirm,
     clearConflict: () => { conflicted.current = false; setConflict(false); } };
   return { draft, setDraft: (value: EventDraft) => { if (!locked.current) setDraft(value); }, busy, dirty, error,
-    issues, conflict, stored, save: () => saveEditor(state), remove: () => removeEditor(state), review: () => reviewEditor(state),
-    requestClose: () => !locked.current && (!dirty || window.confirm('¿Descartar los cambios del evento?')) };
+    issues, conflict, stored, save: () => saveEditor(state), remove: () => removeEditor(state), review: () => reviewEditor(state) };
 }

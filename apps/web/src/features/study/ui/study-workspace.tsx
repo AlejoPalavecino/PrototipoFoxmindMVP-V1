@@ -21,7 +21,7 @@ import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, useConfirmar, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -155,15 +155,13 @@ export function StudyWorkspace({
         launcher.focus({ preventScroll: true });
     });
   }
+  // Descartar lo que falta guardar se pregunta con un diálogo propio; si no se confirma, la vista sigue como estaba.
+  const confirmacion = useConfirmar(), saleAlLink = useRef(false), enlaceVolver = useRef<HTMLAnchorElement>(null);
+  const descartar = (titulo: string, mensaje: string, accion: () => void) => confirmacion.preguntar({ titulo, mensaje, confirmar: 'Cerrar', seguir: 'Seguir acá' }, accion);
   function closePanel() {
-    if (
-      busy ||
-      contextWorking ||
-      (panelDirty && !window.confirm('Tenés cambios sin guardar. ¿Querés cerrar esta vista?'))
-    )
-      return;
-    PanelDirty(false);
-    dismissPanel();
+    const cerrar = () => { PanelDirty(false); dismissPanel(); };
+    if (busy || contextWorking) return;
+    if (panelDirty) descartar('¿Cerrás esta vista?', 'Tenés cambios sin guardar. ¿Querés cerrar esta vista?', cerrar); else cerrar();
   }
   const [contextReady, setContextReady] = useState(false),
     [contextWorking, setContextWorking] = useState(false);
@@ -388,11 +386,12 @@ export function StudyWorkspace({
       }}
     />
   );
-  function closePractice() {
-    if (busy || (panelDirty && !window.confirm('Hay respuestas sin guardar. ¿Querés cerrar?'))) return false;
-    PanelDirty(false);
-    Practice('');
-    return true;
+  /** `true`: la práctica se cerró ahora. `false`: no se cerró; si hay respuestas sin guardar se pregunta y, al confirmar, se cierra y se corre `despues`. */
+  function closePractice(despues?: () => void) {
+    const cerrar = () => { PanelDirty(false); Practice(''); };
+    if (busy) return false;
+    if (panelDirty) { descartar('¿Cerrás la práctica?', 'Hay respuestas sin guardar. ¿Querés cerrar?', () => { cerrar(); despues?.(); }); return false; }
+    cerrar(); return true;
   }
   const pasos = (settings?: StudyPractice['settings']) => active ? studyPracticeNextSteps({ known: topics, settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
     plan: (chosen) => { setSelectedExam(undefined); Panel('exam');
@@ -408,7 +407,7 @@ export function StudyWorkspace({
       sources={practiceSources.length ? { folderId: f.id, items: practiceSources } : undefined}
       folderName={f.name}
       closeLabel="Cerrar práctica"
-      onClose={closePractice}
+      onClose={() => void closePractice()}
       onNewAttempt={newAttempt}
       onSelectAttempt={Practice}
       practices={detail.practices}
@@ -484,7 +483,8 @@ export function StudyWorkspace({
         titulo={f.name}
         volver={
           <Link className={`${claseBoton({ tamano: 'ch', variante: 'plano' })} fmr-estudio-volver`} href="/carpetas-de-estudio" aria-label="Volver a Mi estudio"
-            onClick={(event) => { if (openedPractice && !closePractice()) event.preventDefault(); }}>
+            ref={enlaceVolver} onClick={(event) => { if (saleAlLink.current) { saleAlLink.current = false; return; }
+              if (openedPractice && !closePractice(() => { saleAlLink.current = true; enlaceVolver.current?.click(); })) event.preventDefault(); }}>
             <FoxmindIcon name="arrow-left" />
           </Link>
         }
@@ -641,7 +641,7 @@ export function StudyWorkspace({
           onRepeat={active ? () => { Creation(undefined); prepareAgain(creation.id, creation.kind, creation.title); } : undefined} />
       )}
       {!inlineDiagram && creationReader}
-      {practiceReader}
+      {practiceReader}{confirmacion.dialogo}
       {panel === 'exam' && (
         <Dialogo
           ancho

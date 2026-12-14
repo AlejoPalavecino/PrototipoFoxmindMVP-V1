@@ -37,23 +37,6 @@ test('invalid draft publishes ordered inline issues without any API call', async
   } finally { view.close(); }
 });
 
-test('close is blocked while busy and dirty choice can reject or accept discard', async () => {
-  const pending = deferred(); let confirms = 0, accept = false;
-  const restore = installWindow(() => { confirms++; return accept; });
-  const view = await editorView({ async put() { return pending.promise; } });
-  try {
-    assert.equal(view.tree.requestClose(), true); assert.equal(confirms, 0);
-    const baseline = view.tree.draft;
-    view.tree.setDraft({ ...baseline, title: 'Mi plan' }); await view.flush();
-    assert.equal(view.tree.dirty, true); assert.equal(view.tree.requestClose(), false);
-    accept = true; assert.equal(view.tree.requestClose(), true); assert.equal(confirms, 2);
-    const saving = view.tree.save(); await view.flush();
-    assert.equal(view.tree.requestClose(), false); assert.equal(confirms, 2);
-    pending.resolve(privateEvent()); await saving; await view.flush();
-    view.tree.setDraft(baseline); await view.flush(); assert.equal(view.tree.dirty, false);
-  } finally { view.close(); restore(); }
-});
-
 test('weekly create needs no past-series confirmation but editing does and cancellation preserves changes', async () => {
   let confirmations = 0, writes = 0;
   const restore = installWindow(() => { confirmations++; return false; });

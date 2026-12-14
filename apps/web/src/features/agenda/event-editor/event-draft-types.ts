@@ -35,5 +35,4 @@ export interface EventEditor {
   busy: boolean; dirty: boolean; error: string;
   issues: readonly DraftIssue[]; conflict: boolean; stored?: PrivateEvent;
   save(): Promise<void>; remove(): Promise<void>; review(): Promise<void>;
-  requestClose(): boolean;
 }

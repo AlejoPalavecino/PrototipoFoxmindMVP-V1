@@ -441,6 +441,7 @@
     "tests/rediseno-estudio-generar.test.mjs",
     "tests/rediseno-estudio-herramientas.test.mjs",
     "tests/rediseno-estudio-practica.test.mjs",
+    "tests/rediseno-confirmaciones.test.mjs",
     "tests/rediseno-estudio-fuentes.test.mjs",
     "tests/rediseno-estudio-guardar-apunte.test.mjs",
     "tests/rediseno-estudio-acciones.test.mjs",
