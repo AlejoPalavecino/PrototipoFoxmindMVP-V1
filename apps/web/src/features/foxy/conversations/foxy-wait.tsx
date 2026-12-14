@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChatByline } from '../../../../../shared-ui/FoxyChatLayout';
 import styles from '../workspace/foxy-workspace.module.css';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Elapsed wait, shown only after a few seconds so a quick answer does not flash a counter. */
 export function waitElapsed(startedAt: number, now: number) {
@@ -35,6 +36,6 @@ export function FoxyWait({ title, generating=false, queued=false, sending=false,
       </ol>}
       <small>{delayed?'Está tardando más de lo habitual. Seguimos esperando la respuesta.':generating?'Podés seguir en este chat. La propuesta queda acá para revisarla.':'Un momento para preparar una respuesta.'}</small>
     </div>
-    {elapsed&&<span className="fmr-foxy-espera-tiempo">{elapsed}</span>}</>}{onStop&&<button className="fmr-btn fmr-btn-ch" type="button" disabled={disabled} onClick={onStop}>Detener</button>}
+    {elapsed&&<span className="fmr-foxy-espera-tiempo">{elapsed}</span>}</>}{onStop&&<button className={claseBoton({ tamano: 'ch' })} type="button" disabled={disabled} onClick={onStop}>Detener</button>}
   </div>;
 }

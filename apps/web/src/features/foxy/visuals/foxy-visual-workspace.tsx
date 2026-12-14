@@ -9,6 +9,7 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyWait } from '../conversations/foxy-wait';
 import { ChatByline, type ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
 import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 type Props = {
   capabilities: Record<FoxyVisualKind, boolean>;
   topics?: { id: string; name: string }[];
@@ -64,11 +65,11 @@ export function FoxyVisualWorkspace(props: Props) {
         <section className={styles.visualPreview} aria-label="Vista previa del recurso visual">
           <h3>{selected.kind === 'IMAGE' ? 'Imagen generada' : 'Esquema generado'}</h3>
           <div className={styles.resourceActions}>
-            <a className="fmr-btn" href={safePreview} target="_blank" rel="noopener noreferrer">
+            <a className={claseBoton()} href={safePreview} target="_blank" rel="noopener noreferrer">
               Abrir en grande
             </a>
             {safeDownload && (
-              <a className="fmr-btn" href={safeDownload}>
+              <a className={claseBoton()} href={safeDownload}>
                 Descargar imagen
               </a>
             )}
@@ -81,7 +82,7 @@ export function FoxyVisualWorkspace(props: Props) {
         </section>
       ) : null}
       {safePreview && (
-        <button className="fmr-btn"
+        <button className={claseBoton()}
           type="button"
           aria-expanded={generatorOpen}
           aria-controls="foxy-visual-form"
@@ -129,7 +130,7 @@ export function FoxyVisualWorkspace(props: Props) {
         </label>
         <button
           type="button"
-          className="fmr-btn fmr-btn-plano fmr-btn-ch"
+          className={claseBoton({ variante: 'plano', tamano: 'ch' })}
           onClick={() =>
             setBrief('Prepará una explicación visual con un ejemplo cotidiano y sus ideas principales.')
           }
@@ -198,7 +199,7 @@ export function FoxyVisualWorkspace(props: Props) {
         <div role="alert">
           <p>{props.error}</p>
           {props.pending && props.actions.retry ? (
-            <button className="fmr-btn" type="button" disabled={props.busy} onClick={() => props.actions.retry?.()}>
+            <button className={claseBoton()} type="button" disabled={props.busy} onClick={() => props.actions.retry?.()}>
               Reintentar solicitud
             </button>
           ) : null}
@@ -283,7 +284,7 @@ export function FoxyVisualTimeline({
               <div>
                 <b>Foxy</b>
                 <h3>{titles?.[job.id] ?? creationPresentation(job.kind).label}</h3>
-                <button className="fmr-btn fmr-btn-plano" type="button" onClick={() => onOpen(job.id)}>
+                <button className={claseBoton({ variante: 'plano' })} type="button" onClick={() => onOpen(job.id)}>
                   <FoxmindIcon name={creationPresentation(job.kind).icon} />
                   {creationPresentation(job.kind).action}
                 </button>
@@ -298,12 +299,12 @@ export function FoxyVisualTimeline({
         <div role="alert">
           <p>{error}</p>
           {pending ? (
-            <button className="fmr-btn" type="button" disabled={busy} onClick={onRetry}>
+            <button className={claseBoton()} type="button" disabled={busy} onClick={onRetry}>
               Reintentar solicitud
             </button>
           ) : (
             onRefresh && (
-              <button className="fmr-btn" type="button" disabled={busy} onClick={onRefresh}>
+              <button className={claseBoton()} type="button" disabled={busy} onClick={onRefresh}>
                 Volver a consultar
               </button>
             )

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { FoxyMultiSharePanel } from '../../../features/foxy/index.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** F3 (D3): aulas activas del docente donde hay una versión compartida de la creación, sin repetir. */
 export function sharedClassroomIds(classrooms: readonly { id: string; role?: string; archived?: boolean }[], ids: readonly (string | null | undefined)[]) {
@@ -15,7 +16,7 @@ export function SharedRoomsNote({ rooms, canUpdate, disabled, onUpdate }: { room
     <>
       <p>{rooms.length ? `${roomCount(rooms.length)} ` : ''}Editar esta creación no modifica lo que ya compartiste.</p>
       {rooms.length > 0 && canUpdate && (
-        <button type="button" className="fmr-btn" disabled={disabled} onClick={onUpdate}>
+        <button type="button" className={claseBoton()} disabled={disabled} onClick={onUpdate}>
           Actualizar en {rooms.length === 1 ? 'esa aula' : 'esas aulas'}
         </button>
       )}

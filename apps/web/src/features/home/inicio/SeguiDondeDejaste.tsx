@@ -1,5 +1,5 @@
 import type { HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
-import { EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoError, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
 
 /**
@@ -26,7 +26,7 @@ export function SeguiDondeDejaste({ data, onAction, onRetry }: { data: HomeRespo
             <strong>{carpeta.subject}</strong>
             <p>{carpeta.lastPractice ? `Practicaste ${carpeta.lastPractice.questions} ${carpeta.lastPractice.questions === 1 ? 'pregunta' : 'preguntas'} el ${dia(carpeta.lastPractice.finalizedAt)}.`
               : 'Todavía no practicaste en esta carpeta.'}{carpeta.suggestedTopic ? ` Foxy te sugiere repasar «${carpeta.suggestedTopic.title}».` : ''}</p>
-            <button type="button" className="fmr-btn fmr-btn-ch" onClick={() => onAction(carpeta.target)}>{carpeta.suggestedTopic ? 'Repasar este tema' : 'Abrir la carpeta'}</button>
+            <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => onAction(carpeta.target)}>{carpeta.suggestedTopic ? 'Repasar este tema' : 'Abrir la carpeta'}</button>
           </div>
         </div>}
   </section>;

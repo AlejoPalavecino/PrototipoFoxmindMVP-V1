@@ -3,6 +3,7 @@ import type { FoxyVisualPublicationState, FoxyVisualPublicationActions } from '.
 import styles from '../workspace/foxy-workspace.module.css';
 import { FoxyMultiSharePanel } from '../publication/foxy-multi-share-panel.tsx';
 import { visualSharePorts } from '../publication/foxy-multi-share.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Props = {
   state: FoxyVisualPublicationState;
@@ -40,7 +41,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
               .filter(item => item.state !== 'DISCARDED')
               .map(item => (
                 <li key={item.id}>
-                  <button className="fmr-btn" type="button" disabled={locked} onClick={() => void actions.selectPreparation(item.id)}>
+                  <button className={claseBoton()} type="button" disabled={locked} onClick={() => void actions.selectPreparation(item.id)}>
                     {item.title} · {classrooms.find(room => room.id === item.classroomId)?.name ?? 'Aula'}
                     {(item.editorialRevision ?? '0') !== state.editorialRevision ? ' · Versión anterior' : ''}
                     {item.state === 'PUBLISHED' ? ' · Publicada' : ''}
@@ -51,7 +52,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
         </details>
       )}
       {state.nextAfterId && (
-        <button className="fmr-btn" type="button" disabled={locked || state.loadingHistory} onClick={() => void actions.loadMore()}>
+        <button className={claseBoton()} type="button" disabled={locked || state.loadingHistory} onClick={() => void actions.loadMore()}>
           Ver más preparaciones
         </button>
       )}
@@ -112,11 +113,11 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
         <input value={state.title} disabled={locked} onChange={event => actions.setTitle(event.currentTarget.value)} />
       </label>
       {state.pending ? (
-        <button className="fmr-btn" type="button" disabled={state.busy} onClick={() => actions.retry()}>
+        <button className={claseBoton()} type="button" disabled={state.busy} onClick={() => actions.retry()}>
           Reintentar solicitud
         </button>
       ) : (
-        <button className="fmr-btn fmr-btn-primario"
+        <button className={claseBoton({ variante: 'primario' })}
           type="button"
           disabled={
             state.busy || !state.destination || !state.classroomId || !state.title.trim() || !state.assetRevision
@@ -132,7 +133,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
       {pub?.state === 'PREPARING' && <p role="status">Preparando recurso…</p>}
       {pub?.state === 'FAILED' && <p>No pudimos preparar el recurso.</p>}
       {pub && !state.receipt && (
-        <button className="fmr-btn" type="button" disabled={locked} onClick={() => actions.refresh()}>
+        <button className={claseBoton()} type="button" disabled={locked} onClick={() => actions.refresh()}>
           Actualizar preparación
         </button>
       )}
@@ -171,7 +172,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
                 : ''}
             </p>
           )}
-          <button className="fmr-btn" type="button" disabled={locked} onClick={() => actions.review()}>
+          <button className={claseBoton()} type="button" disabled={locked} onClick={() => actions.review()}>
             Revisar publicación
           </button>
           <label>
@@ -185,7 +186,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           </label>
           <button
             type="button"
-            className="fmr-btn fmr-btn-primario"
+            className={claseBoton({ variante: 'primario' })}
             disabled={locked || !state.reviewReady || !state.reviewed || !snapshot}
             onClick={() => actions.confirm()}
           >

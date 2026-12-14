@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { ActivityDetail } from '../../../../../../src/core/contracts/activities.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
@@ -25,7 +25,7 @@ export function ActivityPreview({ api, activity, teacher, room, effectiveDeadlin
       {activity.teacherComment ? <section><h3>Comentario para el aula</h3><p className="fmr-h-multiline">{activity.teacherComment}</p></section> : null}
       {activity.instructionFiles.length ? <ActivityMaterials api={api} activity={activity} includeLibrary={false}/> : null}
       <p className="fmr-act-recursos"><FoxmindIcon name="folder"/><span>El material de clase puede ayudarte.</span>
-        <button type="button" className="fmr-btn fmr-btn-ch" onClick={() => setMaterialsOpen(true)}><FoxmindIcon name="book"/>Consultar material</button></p>
+        <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setMaterialsOpen(true)}><FoxmindIcon name="book"/>Consultar material</button></p>
       {teacher && activity.questions.length ? <section className="fmr-act-preguntas" aria-label="Preguntas de la actividad">
         <h3><FoxmindIcon name="edit"/>Preguntas de la actividad</h3>
         <p className="fmr-act-privado"><FoxmindIcon name="lock"/>Referencias de respuesta visibles sólo para vos.</p>

@@ -3,7 +3,7 @@ import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/
 import type { StartFoxyVisual } from '../../../../../../src/core/domain/foxy/visual.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
@@ -42,8 +42,8 @@ type VisualDraft = Pick<StartFoxyVisual, 'kind' | 'aspectRatio' | 'prompt'> & {
 
 function PendingLeaveDialog({ cancel, proceed, reason }: { cancel: () => void; proceed: () => void; reason?:'unsaved'|'pending'|'busy' }) {
   return <Dialogo titulo="Antes de salir" onClose={cancel} pie={<>
-      <button type="button" className="fmr-btn" onClick={proceed}>{reason==='unsaved'?'Descartar cambios y continuar':'Cerrar vista y continuar'}</button>
-      <button type="button" className="fmr-btn fmr-btn-primario" onClick={cancel}>Seguir acá</button>
+      <button type="button" className={claseBoton()} onClick={proceed}>{reason==='unsaved'?'Descartar cambios y continuar':'Cerrar vista y continuar'}</button>
+      <button type="button" className={claseBoton({ variante: 'primario' })} onClick={cancel}>Seguir acá</button>
     </>}>
     <p>{reason==='unsaved'?'Tenés cambios sin guardar. La versión guardada se conserva.':'La solicitud está pendiente y puede haberse completado. Podés consultar el resultado al volver.'}</p>
   </Dialogo>;
@@ -69,7 +69,7 @@ function DiagramSourceLinks({ classroomId, sourceIds, load }: {
   }, [classroomId, load, open]);
   const selected = materials?.filter(material => sourceIds.includes('material:' + material.id));
   return <>
-    <button className="fmr-btn fmr-btn-ch" type="button" onClick={() => setOpen(true)}>
+    <button className={claseBoton({ tamano: 'ch' })} type="button" onClick={() => setOpen(true)}>
       <FoxmindIcon name="book" />Ver fuentes
     </button>
     {open && <Dialogo titulo="Materiales del pedido" onClose={() => setOpen(false)}>
@@ -334,8 +334,8 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
     {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <Dialogo ancho titulo="Imágenes y esquemas" sub="Contale a Foxy qué necesitás. Después podés revisar y editar." pie={<>
-      <button type="button" className="fmr-btn" disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
-      {(visualDraft||visualCreating||!selectedVisual)&&<button type="submit" form="foxy-visual-form" className="fmr-btn fmr-btn-primario" disabled={chatBusy||!!state.visual?.busy||!!state.visual?.pending||resolvingVisualSources||visualDraftLoading||!!draftPreview?.error}><FoxmindIcon name="spark"/>Preparar propuesta</button>}
+      <button type="button" className={claseBoton()} disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
+      {(visualDraft||visualCreating||!selectedVisual)&&<Boton type="submit" form="foxy-visual-form" variante="primario" disabled={chatBusy||!!state.visual?.busy||!!state.visual?.pending||resolvingVisualSources||visualDraftLoading||!!draftPreview?.error}><FoxmindIcon name="spark"/>Preparar propuesta</Boton>}
     </>} onClose={() => {
       if (resolvingVisual.current||visualDraft && (submittingVisualDraft.current || runtime.getState().chat?.busy)) return;
       visualDraftRequest.current = null;

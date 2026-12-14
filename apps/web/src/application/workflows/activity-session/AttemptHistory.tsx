@@ -266,7 +266,7 @@ export function AttemptHistory({
         <div className="fmr-act-acciones">
           {teacher ? (view === 'overview' || privateDraft ? actions : null) : actions}
           {!teacher && data?.delivered && !actions ? (
-            <button type="button" className="fmr-btn fmr-btn-primario"
+            <button type="button" className={claseBoton({ variante: 'primario' })}
               onClick={() => { if (latestSubmitted) void run(() => inspect(latestSubmitted.id)); }}>
               {latestSubmitted?.gradePublished ? 'Ver devolución' : 'Ver mi entrega'}
             </button>
@@ -293,7 +293,7 @@ export function AttemptHistory({
         <div className="fmr-act-vacio">
           <strong>Solo vos podés ver este borrador.</strong>
           <p>Revisá la consigna antes de compartirla con el aula.</p>
-          {onReview ? <button type="button" className="fmr-btn fmr-btn-primario" onClick={onReview}>Revisar para asignar</button> : null}
+          {onReview ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onReview}>Revisar para asignar</button> : null}
         </div>
       ) : view !== 'history' && activityPreview ? null : !data ? (
         error ? null : <Nota tono="neutro">Cargando historial…</Nota>
@@ -319,7 +319,7 @@ export function AttemptHistory({
             <p>{latestDeliveries.size}{data.expectedStudentCount !== undefined ? ` de ${data.expectedStudentCount}` : ''} estudiantes compartieron su trabajo.</p>
           ) : null}
         </div>
-        {teacher ? (allAttempts ? <button type="button" className="fmr-btn fmr-btn-ch" onClick={() => setHistoryStudent(null)}>Volver a entregas</button> : null)
+        {teacher ? (allAttempts ? <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setHistoryStudent(null)}>Volver a entregas</button> : null)
           : visibleAttempts.length ? <span>{visibleAttempts.length} {visibleAttempts.length === 1 ? 'intento' : 'intentos'}</span> : null}
       </div>
       {teacher && !allAttempts && data.expectedStudentCount ? (
@@ -385,20 +385,20 @@ export function AttemptHistory({
       <span className="fmr-act-etq" data-tono={tono}><i />{estadoFila}</span>
       <div className="fmr-act-fila-acciones">
         {!teacher || (allAttempts && attempt.status === 'SUBMITTED') ? (
-          <button type="button" className="fmr-btn fmr-btn-ch" disabled={busy} onClick={() => void run(() => inspect(attempt.id))}>Consultar intento {attempt.number}</button>
+          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => void run(() => inspect(attempt.id))}>Consultar intento {attempt.number}</button>
         ) : null}
         {!teacher && attempt.status === 'DRAFT' ? (
-          <button type="button" className="fmr-btn fmr-btn-ch" disabled={busy} onClick={() => void run(async () => {
+          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => void run(async () => {
             const session = await api.call<AttemptSessionData>(`${path}/session`);
             onClose();
             onResume(session);
           })}>Continuar borrador</button>
         ) : null}
         {allAttempts && canReopenAttempt(attempt) ? (
-          <button type="button" className="fmr-btn fmr-btn-ch" disabled={busy} onClick={() => openReopening(attempt)}>Habilitar otro intento</button>
+          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => openReopening(attempt)}>Habilitar otro intento</button>
         ) : null}
         {teacher && attempt.status === 'SUBMITTED' ? (
-          <button type="button" className={`fmr-btn fmr-btn-ch${attempt.gradePublished ? ' fmr-btn-plano' : ''}`} disabled={busy}
+          <button type="button" className={claseBoton({ tamano: 'ch', variante: attempt.gradePublished ? 'plano' : undefined })} disabled={busy}
             onClick={() => { setGrading(attempt.id); setSelected(null); setReopening(null); }}
             aria-label={allAttempts ? `Corregir intento ${attempt.number}` : `${attempt.gradePublished ? 'Ver devolución' : 'Revisar entrega'} · Intento ${attempt.number}`}>
             {allAttempts ? `Corregir intento ${attempt.number}` : attempt.gradePublished ? 'Ver devolución' : 'Revisar entrega'}

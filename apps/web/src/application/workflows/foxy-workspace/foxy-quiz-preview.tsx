@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { foxyQuizQuestionKind, type FoxyQuizQuestion } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import styles from './foxy-quiz-review.module.css';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** What the student sees. Nothing is saved: the teacher only checks how the question reads and what feedback it gives. */
 export function FoxyQuizPreview({ question }: { question: FoxyQuizQuestion }) {
@@ -24,7 +25,7 @@ export function FoxyQuizPreview({ question }: { question: FoxyQuizQuestion }) {
       <input type={multiple ? 'checkbox' : 'radio'} name="foxy-quiz-preview" checked={selected.includes(position)} onChange={() => choose(position)} />
       <span>{option.text}</span>
     </label>)}
-    <button type="button" className="fmr-btn fmr-btn-primario" disabled={!selected.length || confirmed} onClick={() => setConfirmed(true)}>Confirmar respuesta</button>
+    <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!selected.length || confirmed} onClick={() => setConfirmed(true)}>Confirmar respuesta</button>
     {confirmed && <div role="status">
       {selected.slice().sort((left, right) => left - right).map(position =>
         <p key={position} className={styles.feedback}>{multiple && <strong>{question.options[position]?.text}: </strong>}{question.options[position]?.feedback}</p>)}

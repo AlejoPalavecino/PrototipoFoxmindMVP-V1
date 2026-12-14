@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Classroom } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Detail } from '../model/classroom-port.ts';
 import { activityRoomInputs, activityRoomLabels, createActivityDrafts, type ActivityContent, type ActivityDraftPort, type ActivityRoom } from './foxy-activity-multi-room.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Choice = { detail: Detail | null; unitId: string; topicIds: string[]; error: boolean };
 type Props = {
@@ -76,7 +77,7 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
       <ul className="fmr-foxy-multi-revision">
         {review.map(row => <li key={row.classroomId} data-state={row.state === 'CREATED' ? 'PUBLISHED' : row.state}>
           <strong>{row.classroomName}</strong><span>{row.unitName} · {row.topicNames.join(', ')}</span><span role="status">{activityRoomLabels[row.state]}</span>
-          {row.activityId && onOpen && <button className="fmr-btn fmr-btn-plano" type="button" onClick={() => onOpen(row.classroomId, row.activityId!)}>Abrir borrador</button>}
+          {row.activityId && onOpen && <button className={claseBoton({ variante: 'plano' })} type="button" onClick={() => onOpen(row.classroomId, row.activityId!)}>Abrir borrador</button>}
           {row.error && <small role="alert">{row.error}</small>}
         </li>)}
       </ul>
@@ -84,8 +85,8 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
         onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
       {error && <p role="alert">{error}</p>}
       <div className="fmr-foxy-multi-acciones">
-        <button className="fmr-btn" type="button" disabled={busy} onClick={back}>Cambiar aulas</button>
-        {pending.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !reviewed} onClick={() => void create()}>
+        <button className={claseBoton()} type="button" disabled={busy} onClick={back}>Cambiar aulas</button>
+        {pending.length > 0 && <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !reviewed} onClick={() => void create()}>
           {pending.length === 1 ? 'Crear 1 borrador privado' : `Crear ${pending.length} borradores privados`}</button>}
       </div>
     </section>;
@@ -117,6 +118,6 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
     </ul>
     {!source && <p>Guardá los cambios del recurso antes de continuar.</p>}
     {error && <p role="alert">{error}</p>}
-    <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !complete} onClick={toReview}>Revisar borradores</button>
+    <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !complete} onClick={toReview}>Revisar borradores</button>
   </section>;
 }

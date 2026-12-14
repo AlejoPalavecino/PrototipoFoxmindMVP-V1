@@ -3,6 +3,7 @@ import { foxyQuizQuestionKind, type FoxyQuiz } from '../../../../../../src/core/
 import { FoxyQuizPreview } from './foxy-quiz-preview';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import styles from './foxy-quiz-review.module.css';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
   quiz: FoxyQuiz;
@@ -51,13 +52,13 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
           onChange={(event) => setDraft(event.currentTarget.value)} /></label>
         {error && <p role="alert">{error}</p>}
         <div className={styles.modes}>
-          <button className="fmr-btn" type="button" disabled={disabled} onClick={() => {setDraft(null);setError('');}}>Cancelar</button>
-          <button className="fmr-btn fmr-btn-primario" type="submit" disabled={disabled || !draft.trim()}>Guardar consigna</button>
+          <button className={claseBoton()} type="button" disabled={disabled} onClick={() => {setDraft(null);setError('');}}>Cancelar</button>
+          <button className={claseBoton({ variante: 'primario' })} type="submit" disabled={disabled || !draft.trim()}>Guardar consigna</button>
         </div>
       </form> : preview ? <FoxyQuizPreview key={index} question={question} /> : <>
         {kind !== 'SINGLE' && <p className={styles.kind}>{kind === 'MULTIPLE' ? 'Selección múltiple' : 'Desarrollo con criterios'}</p>}
         <h4>{question.prompt}</h4>
-        <button type="button" className="fmr-btn" disabled={disabled} onClick={() => setDraft(question.prompt)}><FoxmindIcon name="edit" />Editar consigna</button>
+        <button type="button" className={claseBoton()} disabled={disabled} onClick={() => setDraft(question.prompt)}><FoxmindIcon name="edit" />Editar consigna</button>
         {'criteria' in question && <div className={styles.criteria}>
           <strong>Criterios de corrección</strong>
           <ul>{question.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
@@ -68,7 +69,7 @@ export function FoxyQuizReview({ quiz, disabled, onEditPrompt }: {
             <div><strong>{option.text}</strong>{option.correct && <span className={styles.correct}>Correcta</span>}
               {feedback === position && <p className={styles.feedback} role="status">{option.feedback}</p>}
             </div>
-            <button type="button" className="fmr-btn" aria-expanded={feedback === position}
+            <button type="button" className={claseBoton()} aria-expanded={feedback === position}
               onClick={() => setFeedback(feedback === position ? null : position)}>
               {feedback === position ? 'Ocultar devolución' : 'Ver devolución'}
             </button>

@@ -6,6 +6,7 @@ import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../.
 import { FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import { actividadDesdeFoxyHref } from '../../navigation/destinations';
 import { rutaFoxy } from '../../navigation/foxy-rutas';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 // La conversación de Foxy desde la que se abre la actividad (la dirección actual), para «Volver a Foxy».
 const conversacionActual = () => (typeof window === 'undefined' ? null : rutaFoxy(window.location.pathname)?.chat ?? null);
 const criteriaNote = ' Los criterios de desarrollo se guardan con la actividad para la corrección asistida; los estudiantes no los ven.';
@@ -94,10 +95,10 @@ export function FoxyActivityHandoffPanel({
             Revisá el contenido y los criterios. El recurso original se conserva y la actividad se guarda como borrador
             privado.
           </p>
-          <button type="button" className="fmr-btn" disabled={!clean || blocked} onClick={() => open('ACTIVITY')}>
+          <button type="button" className={claseBoton()} disabled={!clean || blocked} onClick={() => open('ACTIVITY')}>
             Preparar en Actividades
           </button>{' '}
-          <button type="button" className="fmr-btn" disabled={!clean || blocked} onClick={() => open('RUBRIC')}>
+          <button type="button" className={claseBoton()} disabled={!clean || blocked} onClick={() => open('RUBRIC')}>
             Usar rúbrica en una actividad
           </button>
         </>
@@ -216,7 +217,7 @@ export function FoxyActivityHandoffPanel({
                 onChange={evaluationRubric => setForm({ ...form, evaluationRubric })}
               />
             )}
-            <button className="fmr-btn fmr-btn-primario" type="submit" disabled={!room || !clean || loading}>
+            <button className={claseBoton({ variante: 'primario' })} type="submit" disabled={!room || !clean || loading}>
               Revisar borrador
             </button>
           </fieldset>
@@ -274,7 +275,7 @@ export function FoxyActivityHandoffPanel({
               </label>
               {state.pending ? (
                 <button
-                  className="fmr-btn fmr-btn-primario"
+                  className={claseBoton({ variante: 'primario' })}
                   type="button"
                   disabled={state.busy}
                   onClick={() => void runtime.activityHandoff.retry()}
@@ -285,14 +286,14 @@ export function FoxyActivityHandoffPanel({
                 <>
                   <button
                     type="button"
-                    className="fmr-btn"
+                    className={claseBoton()}
                     disabled={blocked}
                     onClick={() => runtime.activityHandoff.reset()}
                   >
                     Volver a editar
                   </button>
                   <button
-                    className="fmr-btn fmr-btn-primario"
+                    className={claseBoton({ variante: 'primario' })}
                     type="button"
                     disabled={!reviewed || blocked || !clean}
                     onClick={() => void runtime.activityHandoff.confirm()}
@@ -310,7 +311,7 @@ export function FoxyActivityHandoffPanel({
         <div>
           <p role="status">Borrador privado guardado. Tu recurso original sigue disponible.</p>
           <button
-            className="fmr-btn fmr-btn-primario"
+            className={claseBoton({ variante: 'primario' })}
             type="button"
             onClick={() =>
               onNavigate(
