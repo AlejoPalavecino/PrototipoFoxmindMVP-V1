@@ -9,7 +9,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | PR | Rama | Base | Contenido | Estado |
 | --- | --- | --- | --- | --- |
 | 1a | `claude/audit-b1-tls-correo` | `main` | NC5, NC6, NC2 y autorización | #167 abierta |
-| 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | En curso |
+| 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
+| 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | En curso |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -22,3 +23,11 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Decisión.** Lo recomendado en la issue era cobrarle al usuario la reserva vencida. Al leer la [guía de IA](../engineering/ai/README.md) apareció la regla vigente: una reserva que vence porque el proceso se cayó o no llegó la medición le devuelve el saldo al usuario, y el costo lo absorbe FoxMind. Las pruebas de carrera y de conciliación fijan esa regla. Se le planteó el conflicto al usuario, que eligió conservarla (2026-12-14).
 - **Cambio.** La migración aditiva `202612140001_ai_expired_exposure` suma `expired_operations` y `expired_exposure_microusd` a `ai_monthly_integrity_checks`. El control diario cuenta los movimientos `EXPIRED` de las últimas 24 horas y la API los avisa en el registro. Se regeneraron los tipos de filas.
 - **Pruebas.** RED en `ai-expired-exposure-database`: el saldo y las discrepancias estaban bien, pero faltaba el campo. Después, GREEN junto con `ai-monthly-budget-database`, `ai-quota-completion-race` (con los flags del CI) y `row-types-database`, sobre una base propia en Docker.
+- **Corrección.** La PR 1b no sumaba la migración a `tests/helpers/migration-inventory.mjs`, y la suite rápida lo detectó al correr el bloque 2. Se agregó en la 1b, y la suite rápida pasó 3809 de 3809.
+
+## PR 2 · Texto libre en el borrado de cuenta (NB4)
+
+- **Visuales de Foxy.** La migración `202612140002_account_erasure_free_text` reemplaza `guard_foxy_visual_job`. Además de lo que ya permitía, acepta una única escritura nueva: `prompt`, `selection` y `snapshot` juntos a `[eliminado]`, `{}` y `{}`. El resto de la fila sigue inmutable y el `DELETE`, prohibido. La fila se conserva porque es el recibo del gasto que el usuario decidió conservar el 2026-11-29. El paso de Foxy del borrado hace esa escritura.
+- **Recibos de lotes.** El paso de aulas borra los recibos de las aulas que invitaron al correo, antes de anonimizar las invitaciones. Una regla de retención nueva los borra a los 7 días, que es menos que los 14 días de gracia.
+- **Pruebas.** RED en `account-erasure-free-text-database`: el texto de la visual seguía, y las tres guardas negativas ya se cumplían. GREEN con los flags del CI, junto con `account-erasure-database`, `data-retention-database` (que además verifica que ninguna tabla de la retención tenga disparadores de `DELETE`), `foxy-conversation-retention-database`, `sql-prepare-database` y `row-types-database`.
+- **Fallo propio corregido.** La primera versión de la prueba volvía a correr el paso de Foxy sobre conversaciones ya borradas, y su disparador lo rechaza. En el flujo real cada paso corre una vez por cuenta, así que se quitó esa segunda llamada.

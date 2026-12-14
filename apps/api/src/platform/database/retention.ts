@@ -22,6 +22,9 @@ export const retentionRules: readonly RetentionRule[] = Object.freeze([
   ...['foxy_conversation_requests', 'foxy_resource_requests', 'foxy_publication_confirm_requests',
     'classroom_ai_requests', 'activity_ai_requests']
     .map(table => ({ table, expired: `created_at < clock_timestamp() - interval '90 days'` })),
+  // Batch invitation receipts after 7 days: they only replay a batch, and they list recipient addresses (NB4 of the
+  // 2026-12-13 audit), so none outlives the 14-day grace of an account deletion.
+  { table: 'classroom_invitation_batches', expired: `created_at < clock_timestamp() - interval '7 days'` },
   // Daily AI counters after 13 months, like the monthly billing trail.
   { table: 'ai_usage_daily', expired: `day < (clock_timestamp() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date - interval '13 months'` },
 ]);

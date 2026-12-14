@@ -36,6 +36,10 @@ export const classroomsErasureStep = {
     }
     await tx.query(`UPDATE membership_periods m SET ended_at=greatest(clock_timestamp(),m.joined_at),end_reason='LEFT',ended_by_id=$1::uuid,
       updated_at=clock_timestamp() FROM enrollments e WHERE e.id=m.enrollment_id AND e.student_id=$1::uuid AND m.ended_at IS NULL`, account.id);
+    // NB4: a batch receipt lists recipient addresses inside its envelope. Drop the recent receipts of every classroom that
+    // invited this address; older ones already expired (7-day retention, shorter than the 14-day grace).
+    await tx.query(`DELETE FROM classroom_invitation_batches b USING invitations i WHERE i.classroom_id=b.classroom_id
+      AND i.recipient_email_normalized=$1`, account.email);
     await tx.query(`DELETE FROM invitations WHERE recipient_email_normalized=$1 AND accepted_at IS NULL AND declined_at IS NULL`, account.email);
     await tx.query(`UPDATE invitations SET recipient_email_normalized=$2 WHERE recipient_email_normalized=$1`, account.email, `eliminada+${account.id}@invalid`);
     return 'DONE';

@@ -227,6 +227,7 @@
     "tests/academic-backend-modules.test.mjs",
     "tests/academic-features.test.mjs",
     "tests/account-avatar-selection.test.mjs",
+    "tests/account-erasure-free-text-database.test.mjs",
     "tests/activity-ai-adapter.test.mjs",
     "tests/activity-ai-budget.test.mjs",
     "tests/activity-ai-contracts.test.mjs",
