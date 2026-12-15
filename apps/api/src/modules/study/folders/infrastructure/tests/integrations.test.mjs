@@ -45,7 +45,7 @@ test('DOCX preview reads only a current folder source and rechecks it after extr
 });
 
 test('DOCX preview can read the main XML of a large material without expanding other entries', async () => {
- const { parseActivityDocument } = await import('../../../../files/custody/infrastructure/activity-document.ts');
+ const { parseActivityDocument } = await import('../../../../files/custody/infrastructure/document-text/activity-document.ts');
  const document = Buffer.from('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Contenido de lectura</w:t></w:r></w:p></w:body></w:document>');
  const large = office('docx', [{ name: 'word/media/resource.bin', bytes: Buffer.alloc(33_000_000) }],
   entries => entries.map(entry => entry.name === 'word/document.xml' ? { ...entry, bytes: document } : entry));

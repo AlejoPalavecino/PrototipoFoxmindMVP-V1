@@ -116,7 +116,7 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Verification:** suites completas y guardas de límites
 - **Acceptance:** sin cambios de comportamiento y con las guardas nuevas en verde.
 - **Scope:** ["apps/api/src", "src/core/contracts", "scripts", "tests", "docs"]
-- **Evidence:** 5a (ND1): guarda de `membership_periods` 34→11, mismo SQL estático (803/100), fast 3821/3821, owned-db 1010/1010.
+- **Evidence:** 5a (ND1): guarda de `membership_periods` 34→11, mismo SQL estático (803/100), fast 3821/3821, owned-db 1010/1010. 5b (ND3, primera parte): 18 traslados en subcarpetas de custody, sin otro cambio; fast 3821/3821, owned-db 1010/1010 y wrappers en verde.
 - **Blocker:** none
 
 ### TASK-009 — Integración en main

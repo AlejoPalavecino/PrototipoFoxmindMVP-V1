@@ -5,7 +5,7 @@ import { view } from '../../domain/file-view.ts';
 import { randomUUID, createHash } from 'node:crypto';
 import { FileError } from '../../domain/errors.ts';
 import { validateUploadIntent, assertFileUsable, type UploadIntent } from '../../domain/policy.ts';
-import { inspectContent } from './content.ts';
+import { inspectContent } from './document-text/content.ts';
 import { FileStore, FileIdentityError, targetOf, uuid, type FileRow } from './store.ts';
 import type { FileScope, FileDatabase, FileAccess } from '../application/contracts.ts';
 import type { ObjectStorage } from './storage.ts';

@@ -4,7 +4,7 @@ import { createFoxyPrivateAssetFiles } from '../modules/files/custody/infrastruc
 import { createFoxyPrivateImageInspector } from '../modules/files/custody/infrastructure/foxy-private-image-inspector.ts';
 import { createLibraryMaterialPublisher } from './academic-materials-composition.ts';
 import type { FoxyFileOperations } from '../modules/foxy/application/file-operations.ts';
-import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachment-repository.ts';
+import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-repository.ts';
 
 export function createFoxyFileOperations(files: FileService): FoxyFileOperations {
   return {

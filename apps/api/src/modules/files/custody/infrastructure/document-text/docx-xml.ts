@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import { PlanDocumentError } from '../../../domain/plan-document-error.ts';
 
 type XmlNode = Record<string, unknown>;
 function collect(nodes: unknown, output: string[], depth = 0): void {

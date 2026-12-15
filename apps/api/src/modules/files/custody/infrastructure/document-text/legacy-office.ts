@@ -1,5 +1,5 @@
-import { DOCUMENT_MAX_BYTES } from '../../../../../../../src/core/domain/documents/document-formats.ts';
-import { FileError } from '../../domain/errors.ts';
+import { DOCUMENT_MAX_BYTES } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
+import { FileError } from '../../../domain/errors.ts';
 
 const compoundFile = Buffer.from('d0cf11e0a1b11ae1', 'hex');
 /** Loopback broker (scripts/office-converter-broker.mjs) that alone may run the disposable converter container. */

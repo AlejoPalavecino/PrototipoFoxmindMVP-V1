@@ -15,7 +15,7 @@
     "complexity": 49
   },
   {
-    "file": "apps/api/src/modules/files/custody/infrastructure/content-worker.ts",
+    "file": "apps/api/src/modules/files/custody/infrastructure/document-text/content-worker.ts",
     "name": "archive",
     "complexity": 50
   },

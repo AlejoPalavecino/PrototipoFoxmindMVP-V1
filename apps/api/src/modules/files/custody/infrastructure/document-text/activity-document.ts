@@ -1,8 +1,8 @@
-import { DOCUMENT_MAX_BYTES, type DocumentExtension } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import { DOCUMENT_MAX_BYTES, type DocumentExtension } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import { convertLegacyOffice, legacyOffice } from './legacy-office.ts';
 import { Worker } from 'node:worker_threads';
-import type { ActivityGenerationSource } from '../../../../../../../src/core/domain/activities/activity-generation.ts';
-import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import type { ActivityGenerationSource } from '../../../../../../../../src/core/domain/activities/activity-generation.ts';
+import { PlanDocumentError } from '../../../domain/plan-document-error.ts';
 
 export async function parseActivityDocument(bytes: Uint8Array, extension: DocumentExtension | 'docx-preview', signal: AbortSignal): Promise<Omit<ActivityGenerationSource, 'sourceId'>> {
   if (signal.aborted) throw new PlanDocumentError();

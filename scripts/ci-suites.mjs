@@ -293,8 +293,8 @@ export function validateCompleteRoutes({ entries, exclusions, routes }) {
 // route by `run-complete-suite --group critical`. They stay routed in owned-db for the full suite.
 // Areas: file custody, AI cost limits, classroom membership and codes, exclusive roles, grading AI authorization.
 export const criticalOwnedFiles = [
-  'apps/api/src/modules/files/custody/infrastructure/tests/chat-attachment-custody.test.mjs',
-  'apps/api/src/modules/files/custody/infrastructure/tests/chat-attachment-transfer.test.mjs',
+  'apps/api/src/modules/files/custody/infrastructure/chat-attachments/tests/chat-attachment-custody.test.mjs',
+  'apps/api/src/modules/files/custody/infrastructure/chat-attachments/tests/chat-attachment-transfer.test.mjs',
   'apps/api/src/modules/files/custody/infrastructure/tests/foxy-begin-transaction.test.mjs',
   'apps/api/src/modules/files/custody/infrastructure/tests/foxy-private-asset-files.test.mjs',
   'apps/api/src/modules/files/custody/infrastructure/tests/foxy-publication-files.test.mjs',

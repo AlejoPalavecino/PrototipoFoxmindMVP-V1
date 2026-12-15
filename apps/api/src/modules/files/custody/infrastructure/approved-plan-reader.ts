@@ -4,7 +4,7 @@ import type { ApprovedPlanReader } from '../../../../../../../src/core/domain/cu
 import type { FileTransaction } from '../application/contracts.ts';
 import type { FileCustodyPort } from '../application/ports.ts';
 import { requireReady } from '../../domain/readiness.ts';
-import { parsePlanDocument } from './docx-text.ts';
+import { parsePlanDocument } from './document-text/docx-text.ts';
 import { PlanDocumentError } from '../../domain/plan-document-error.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 

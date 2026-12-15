@@ -1,6 +1,6 @@
 import { FileService, requireReady } from './service.ts';
 import { FileError } from '../../domain/errors.ts';
-import { parseActivityDocument } from './activity-document.ts';
+import { parseActivityDocument } from './document-text/activity-document.ts';
 import { createGradingAiAttachmentReader, type GradingAttachmentGrant, type GradingAttachmentSnapshot } from './grading-ai-attachment-reader.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
 

@@ -1,13 +1,13 @@
 import { isDocumentExtension } from '../../../../src/core/domain/documents/document-formats.ts';
 import {createHash} from 'node:crypto';
-import { inspectContent } from '../modules/files/custody/infrastructure/content.ts';
-import { parseActivityDocument } from '../modules/files/custody/infrastructure/activity-document.ts';
+import { inspectContent } from '../modules/files/custody/infrastructure/document-text/content.ts';
+import { parseActivityDocument } from '../modules/files/custody/infrastructure/document-text/activity-document.ts';
 import type { FileService } from '../modules/files/custody/infrastructure/service.ts';
 import { createStudyFiles } from '../modules/study/sources/infrastructure/uploads/service.ts';
 import { studyFileError, studyFileReady } from '../modules/study/sources/domain/upload-policy.ts';
 import type { StudyUploadRow, StudyFilePorts } from '../modules/study/sources/application/upload-ports.ts';
 import type { StudyDocumentRead, StudyOptions, StudyQuery, StudySource } from '../modules/study/application/contracts.ts';
-import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachment-repository.ts';
+import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-repository.ts';
 import { readyFolderAttachments, readyMaterialFileForStudent } from '../modules/files/custody/infrastructure/study-source-reads.ts';
 import { folderReadState, folderUpload, ownUpload } from '../modules/study/sources/infrastructure/source-reads.ts';
 

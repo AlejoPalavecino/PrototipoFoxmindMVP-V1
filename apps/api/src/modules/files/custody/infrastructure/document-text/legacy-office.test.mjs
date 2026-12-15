@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { convertLegacyOffice, configureLegacyOfficeConverter } from './legacy-office.ts';
-import { readFilesConfiguration } from './configuration.ts';
+import { readFilesConfiguration } from '../configuration.ts';
 
 const token = 'k'.repeat(43);
 const compound = Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(600)]);

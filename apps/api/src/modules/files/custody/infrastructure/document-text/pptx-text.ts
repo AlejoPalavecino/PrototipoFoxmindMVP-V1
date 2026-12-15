@@ -1,8 +1,8 @@
 import { XMLParser } from 'fast-xml-parser';
 import { extractDocumentText, validatedOfficeXml } from './docx-xml.ts';
 import { readOfficeParts } from './docx-archive.ts';
-import { PlanDocumentError } from '../../domain/plan-document-error.ts';
-import { isRecord } from '../../../../../../../src/core/domain/shared/record.ts';
+import { PlanDocumentError } from '../../../domain/plan-document-error.ts';
+import { isRecord } from '../../../../../../../../src/core/domain/shared/record.ts';
 
 const relations = ['http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   'http://purl.oclc.org/ooxml/officeDocument/relationships'];

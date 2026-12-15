@@ -2,7 +2,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { S3Storage, serverSideEncryptionModes, type ServerSideEncryptionMode } from './storage.ts';
 import { ClamdScanner } from './scanner.ts';
 import { FileError } from '../../domain/errors.ts';
-import { configureLegacyOfficeConverter, type OfficeConverterEndpoint } from './legacy-office.ts';
+import { configureLegacyOfficeConverter, type OfficeConverterEndpoint } from './document-text/legacy-office.ts';
 
 export interface FileInfrastructureConfiguration {
   endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string;

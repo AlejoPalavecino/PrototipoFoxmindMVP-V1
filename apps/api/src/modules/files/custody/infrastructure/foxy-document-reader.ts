@@ -2,7 +2,7 @@ import { DOCUMENT_MAX_BYTES, isDocumentExtension } from '../../../../../../../sr
 import { createHash } from 'node:crypto';
 import type { FoxyGroundingFile, FoxyParsedDocument } from '../../../../../../../src/core/domain/foxy/grounding.ts';
 import { FileError } from '../../domain/errors.ts';
-import { parseActivityDocument } from './activity-document.ts';
+import { parseActivityDocument } from './document-text/activity-document.ts';
 import { requireReady, type FileService } from './service.ts';
 import type { FileRow } from './store.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
