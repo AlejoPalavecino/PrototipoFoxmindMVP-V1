@@ -47,5 +47,5 @@ test('the shared folders use the same rule as what the teacher sees: active, lin
 test('the API wires the port and the web contract reads the field', () => {
   assert.match(readFileSync(new URL('../apps/api/src/bootstrap/study-composition.ts', import.meta.url), 'utf8'),
     /sharedFolderIds: \(tx, owner\) => studyProgressSharingRepository\.sharedFolderIds\(tx, owner\)/u);
-  assert.match(readFileSync(new URL('../apps/web/src/features/study/model/study-contracts.ts', import.meta.url), 'utf8'), /progressShared\?: boolean;/u);
+  assert.match(readFileSync(new URL('../src/core/contracts/study.ts', import.meta.url), 'utf8'), /progressShared\?: boolean;/u);
 });

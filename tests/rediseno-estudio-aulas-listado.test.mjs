@@ -31,6 +31,6 @@ test('the listing passes the new classroom fields through unchanged', async () =
 
 test('the port and the web contract declare the fields as optional', () => {
   assert.match(read('apps/api/src/modules/study/application/ports.ts'), /subject\?: string; bannerKey\?: string; topicCount\?: number/u);
-  const web = read('apps/web/src/features/study/model/study-contracts.ts');
+  const web = read('src/core/contracts/study.ts');
   for (const field of [/subject\?: string;/u, /bannerKey\?: string;/u, /topicCount\?: number;/u]) assert.match(web, field);
 });

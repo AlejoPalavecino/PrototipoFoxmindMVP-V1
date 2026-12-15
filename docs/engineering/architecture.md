@@ -169,6 +169,8 @@ Las páginas nuevas tienen la forma `Page<T>`, `{ items, nextCursor }`, definida
 
 Las listas de aulas (`GET /classrooms`) y de actividades de un aula (`GET /classrooms/:id/activities`) aceptan `?limit&cursor` opcional: `parseListPageQuery`, `readListPosition` y `cutListPage` de `src/core/domain/shared/page.ts`. Sin parámetros, la respuesta es la de siempre, byte por byte; con ellos, se suma `nextCursor`. La consulta lee `limit + 1` filas después de la posición `(created_at, id)` y guarda en el cursor el instante con microsegundos. Las aulas se paginan sobre la lista combinada y se siguen repartiendo en `teach` y `study`. Sus cursores se firman con la clave de aulas (`signingKey`), con los espacios de nombres `classrooms-cursor-v1:` y `activities-cursor-v1:`.
 
+Los DTO de Estudio viven en `src/core/contracts/study.ts` (P5). La web los importa por `apps/web/src/features/study/model/study-contracts.ts`, que sólo los reexporta. La API comprueba en compilación, en `apps/api/src/modules/study/application/contracts.ts`, que su proyección de carpeta y de resumen cumple esos DTO: si un lado cambia un campo que el otro lee, la API deja de compilar.
+
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
 Tres piezas compartidas reemplazan copias por módulo (D14):

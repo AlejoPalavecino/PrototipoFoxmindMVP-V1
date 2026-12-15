@@ -1,9 +1,11 @@
+import type * as SharedStudy from '../../../../../../src/core/contracts/study.ts';
 import type { StudyInput, StudyResult } from '../../../../../../src/core/domain/study/engine.ts';
 import type { AiBudgetRejectionCode, AiMonthlyQuotaRejection } from '../../../../../../src/core/contracts/ai-quota.ts';
 import type { StudyFeedbackInput, StudyFeedbackResult, StudyGenerationIntent, StudySource, StudyReviewWindow, StudyAgendaConflict, StudyNextReview } from '../domain/state.ts';
 import type { RequestContext } from '../../../../../../src/core/contracts/request-context.ts';
 export { STUDY_GENERATION_PENDING_MS, projectFolder, projectFolderSummary } from '../domain/state.ts';
 export type { StudySource, StudyMaterial, StudyPlanOrigin, StudyFolder, StudyFolderSummary, StudySummaryRow, StudyPreferences, StudyGenerationIntent, StoredStudyPractice, StudyFeedbackInput, StudyFeedbackResult, StudyState, StudyReviewWindow, StudyAgendaConflict, StudyNextReview, FolderRow } from '../domain/state.ts';
+import type { StudyFolder, StudyFolderSummary } from '../domain/state.ts';
 export interface StudyGenerationView extends StudyGenerationIntent {
     status: 'PENDING' | 'COMPLETE' | 'FAILED' | 'CANCELLED' | 'INSUFFICIENT';
     reason?: 'INTERRUPTED';
@@ -67,3 +69,12 @@ export interface StudyDocumentRead {
     version: string;
     load(): Promise<{ text: string; document?: StudySource['document'] }>;
 }
+
+/**
+ * P5 (2026-12-13 audit): what the API projects must satisfy the Study DTOs that the web reads, so a change on one side
+ * fails to compile instead of drifting. Every field the web expects must be there with a compatible type; the API may
+ * send more.
+ */
+type Satisfies<Projected extends Shared, Shared> = Projected;
+export type StudyFolderWire = Satisfies<StudyFolder, SharedStudy.StudyFolder>;
+export type StudyFolderSummaryWire = Satisfies<StudyFolderSummary & { progressShared: boolean }, SharedStudy.StudyFolderSummary>;
