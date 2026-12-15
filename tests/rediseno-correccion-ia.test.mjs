@@ -7,6 +7,7 @@ import { GradingAiService } from '../apps/api/src/modules/grading/assistance/app
 const room = '11111111-1111-4111-8111-111111111111', attempt = '22222222-2222-4222-8222-222222222222';
 const activity = '33333333-3333-4333-8333-333333333333', teacher = '44444444-4444-4444-8444-444444444444';
 const request = id => ({ requestId: id ?? crypto.randomUUID(), revision: '2' });
+const exhausted = { availableMicrousd: 0, renewsAt: '2027-01-01T03:00:00.000Z' };
 
 function fake({ available = true, budget = true, published = false, mode = 'GRADED', jobs = [], epoch = 0n } = {}) {
   const inserted = [];
@@ -16,7 +17,7 @@ function fake({ available = true, budget = true, published = false, mode = 'GRAD
     bodyHash: () => 'hash', currentSnapshot: async () => ({}), apply: async () => [], discard: async () => [],
     job: async () => jobs.slice(-1),
     jobByRequest: async (_tx, input) => jobs.filter(job => job.request_id === input.requestId && job.owner_id === input.ownerId),
-    hasMonthlyBudget: async () => budget,
+    exhaustedMonthlyBudget: async () => budget ? null : exhausted,
     request: async (_tx, input) => {
       const job = { id: crypto.randomUUID(), owner_id: input.ownerId, classroom_id: input.classroomId, activity_id: input.activityId,
         attempt_id: input.attemptId, request_id: input.requestId, epoch, state: 'QUEUED', snapshot_hash: null, proposal: null, error_code: null };
@@ -77,10 +78,10 @@ test('una propuesta vencida por el epoch del aula no impide pedir otra', async (
   assert.equal(f.inserted.length, 1);
 });
 
-test('sin saldo mensual no se crea el trabajo y se informa el motivo', async () => {
+test('sin saldo mensual no se crea el trabajo y se informa el motivo con el saldo y la renovación (P3)', async () => {
   const f = fake({ budget: false });
   assert.deepEqual(await f.service.requestGradingAi({}, room, attempt, request()),
-    { id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED' });
+    { id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED', quota: exhausted });
   assert.equal(f.inserted.length, 0);
 });
 
@@ -196,7 +197,7 @@ function applyFake({ frozen, current }) {
     { bodyHash: () => 'hash', job: async () => [job], apply: async () => [{ id: job.id }], discard: async () => [],
       currentSnapshot: async () => ({ fingerprint: 'a'.repeat(64), snapshot: { spec: { type: 'ASSIGNMENT', questions: [], criteria: frozen.length },
         references: { questions: {} }, criteria: frozen } }),
-      jobByRequest: async () => [], hasMonthlyBudget: async () => true, request: async () => [] });
+      jobByRequest: async () => [], exhaustedMonthlyBudget: async () => null, request: async () => [] });
   const proposal = { schemaVersion: 'grading-proposal-v2', ...body,
     rubricMarks: frozen.map((_criterion, criterionIndex) => ({ criterionIndex, level: criterionIndex ? 'INITIAL' : 'ACHIEVED' })) };
   return { saved, apply: () => service.applyGradingAi({}, room, attempt, job.id,

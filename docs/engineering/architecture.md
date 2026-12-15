@@ -163,6 +163,8 @@ El transporte HTTP es propio (D3 de la auditoría, decisión del 2026-11-28): `p
 
 Desde P1 de la auditoría del 2026-12-13, `sendJson` da a todo error la misma forma: `{ error: { code, requestId, details? } }`. El `requestId` es el del encabezado `X-Request-Id`, y `sendJson` lo escribe cuando el host no lo puso. Cualquier otro campo del error pasa a `details`. `quota` queda además en `error.quota` durante una versión, porque la web todavía la lee ahí. No cambia ningún código ni estado.
 
+Los códigos y sus estados están en un solo catálogo, `src/core/contracts/api-errors.ts` (P2). Cada host conserva su tabla, y `tests/api-error-catalog.test.mjs` exige que coincida con el catálogo: un código nuevo o un estado distinto falla hasta que el catálogo lo diga. Cuando falta saldo mensual (P3), el 429 de Foxy y el de Estudio traen la cuota del rechazo. Los pedidos de corrección con IA y de lectura del estudiante que se rechazan antes de crear el trabajo responden `FAILED` con `AI_MONTHLY_BUDGET_EXCEEDED` y `quota: { availableMicrousd, renewsAt }`. Esa forma no lleva el costo, porque no se conoce hasta que el trabajo corre. Un `FAILED` guardado de antes no trae cuota.
+
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
 Tres piezas compartidas reemplazan copias por módulo (D14):

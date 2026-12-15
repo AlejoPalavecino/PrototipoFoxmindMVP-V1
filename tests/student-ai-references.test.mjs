@@ -23,3 +23,15 @@ test('teacher sees the named activity alongside its evidence reference', async (
     assert.match(html, /Volver a consultar/);
   } finally { view.close(); }
 });
+
+test("P3: a report refused for budget says when the balance renews, and only from a valid quota", async () => {
+  const { StudentAiSummary } = loadTsModule("apps/web/src/features/grading/progress/StudentAiSummary.tsx");
+  const failed = { state: "FAILED", generatedAt: null, evidenceHash: "a".repeat(64), error: "AI_MONTHLY_BUDGET_EXCEEDED", report: null };
+  for (const [data, expected] of [
+    [{ ...failed, quota: { availableMicrousd: 0, renewsAt: "2027-01-01T03:00:00.000Z" } }, /no alcanza para este análisis\. Revisá tu cuota en la cabecera\. Se renueva el 1 de enero\./],
+    [{ ...failed, quota: { availableMicrousd: 0 } }, /Revisá tu cuota en la cabecera\.<\//],
+  ]) {
+    const view = hookView(StudentAiSummary, gradingFixtureProps("StudentAiSummary", { api: { call: async () => data }, classroomId: "room", studentId: "student" }));
+    try { await view.flush(); assert.match(renderToStaticMarkup(view.tree), expected); } finally { view.close(); }
+  }
+});

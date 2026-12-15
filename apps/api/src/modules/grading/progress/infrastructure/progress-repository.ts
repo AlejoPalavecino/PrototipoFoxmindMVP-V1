@@ -1,5 +1,5 @@
 import type { ProgressRepository } from '../application/progress.ts';
-import { readAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
+import { exhaustedAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
 export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayReferences'> = {
 
 
@@ -50,16 +50,16 @@ export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayRe
         WHERE e.classroom_id=$1::uuid AND e.student_id=$2::uuid FOR SHARE OF e,m`, input.classroomId, input.studentId);},
  latestReady(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['latestReady']>>[number]>(`SELECT report,updated_at FROM student_ai_reports
         WHERE enrollment_id=$1::uuid AND state='READY' ORDER BY updated_at DESC,id DESC LIMIT 1`, input.enrollmentId);},
- /** AU-10: el docente pide la lectura. Sin saldo no se encola; un pedido que falló antes de llegar al proveedor se puede repetir. */
+ /** AU-10: el docente pide la lectura. Sin saldo no se encola y devuelve el saldo agotado (P3); un pedido que falló antes de llegar al proveedor se puede repetir. */
  async requestReport(tx, input) {
-  const quota = await readAiMonthlyBudget(tx, input.ownerId);
-  if (!quota || quota.remainingMicrousd <= 0) return false;
+  const exhausted = await exhaustedAiMonthlyBudget(tx, input.ownerId);
+  if (exhausted) return exhausted;
   await tx.query(`INSERT INTO student_ai_reports(id,enrollment_id,classroom_id,owner_id,evidence_hash,state,reference_map,execution_profile)
       VALUES(gen_random_uuid(),$1::uuid,$2::uuid,$3::uuid,$4,'QUEUED',$5::jsonb,(SELECT active_profiles->'analysis' FROM ai_execution_policy WHERE singleton))
       ON CONFLICT(enrollment_id,evidence_hash) DO UPDATE SET state='QUEUED',owner_id=EXCLUDED.owner_id,updated_at=clock_timestamp()
       WHERE student_ai_reports.state IN ('FAILED','STALE') AND student_ai_reports.dispatch_count=0 RETURNING id`,
   input.enrollmentId, input.classroomId, input.ownerId, input.evidenceHash, JSON.stringify(input.references));
-  return true;
+  return null;
  },
  report(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['report']>>[number]>(`SELECT state,report,updated_at,error_code,reference_map FROM student_ai_reports
         WHERE enrollment_id=$1::uuid AND evidence_hash=$2 ORDER BY created_at DESC,id DESC LIMIT 1`, input.enrollmentId, input.evidenceHash);},

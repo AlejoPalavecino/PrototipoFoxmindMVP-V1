@@ -10,7 +10,7 @@ export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado }
 export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';
 export { Armazon, MenuPrincipal, leerPlegado, guardarPlegado, type ItemMenu, type AulaMenu, type PropsMenu } from './menu';
 export {
-  SaldoIA, PanelSaldo, DetalleSaldoIA, fechaRenovacion, porcentajeUsado, nivelSaldo, fraseSaldo, usoPorHerramienta, tomarAviso,
+  SaldoIA, PanelSaldo, DetalleSaldoIA, fechaRenovacion, fechaDeRenovacion, porcentajeUsado, nivelSaldo, fraseSaldo, usoPorHerramienta, tomarAviso,
   type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta,
 } from './saldo';
 export {

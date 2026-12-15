@@ -18,6 +18,8 @@ const fecha = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', 
 const renueva = (s: SaldoSnapshot) => fecha.format(new Date(s.renewsAt));
 /** Día y mes en que se renueva el saldo, en la hora de Buenos Aires. */
 export const fechaRenovacion = renueva;
+/** Fecha de renovación de un saldo agotado que trae un FAILED (P3), que no es un saldo completo. */
+export const fechaDeRenovacion = (renewsAt: string) => fecha.format(new Date(renewsAt));
 const parte = (micro: number, limite: number) => (limite > 0 ? Math.floor(micro * 100 / limite) : 0);
 const textoParte = (micro: number, limite: number) => { const p = parte(micro, limite); return p === 0 && micro > 0 ? 'menos de 1 %' : `${p} %`; };
 

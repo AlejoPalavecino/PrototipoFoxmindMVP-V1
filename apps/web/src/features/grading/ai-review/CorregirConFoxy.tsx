@@ -1,8 +1,8 @@
 'use client';
 import type { EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { GradingAiProposal, GradingAiRubricLevel } from '../../../../../../src/core/domain/grading/grading-ai.ts';
-import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { isAiBudgetRejectionCode, readAiMonthlyQuotaExhausted, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { Dialogo, claseBoton, fechaDeRenovacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { GradingAiJob, GradingAiReviewOperations } from '../model/grading-operations.ts';
 import { useCorregirConFoxy } from './use-corregir-con-foxy.ts';
 
@@ -20,7 +20,9 @@ const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
 function motivo(job: GradingAiJob) {
   const code = job.error ?? '';
-  return isAiBudgetRejectionCode(code) || code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.';
+  const texto = isAiBudgetRejectionCode(code) || code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.';
+  const quota = code === 'AI_MONTHLY_BUDGET_EXCEEDED' ? readAiMonthlyQuotaExhausted(job.quota) : undefined;
+  return quota ? `${texto} Se renueva el ${fechaDeRenovacion(quota.renewsAt)}.` : texto;
 }
 function estado(job: GradingAiJob | null) {
   if (!job) return null;

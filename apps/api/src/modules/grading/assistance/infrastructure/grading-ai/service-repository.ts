@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {isVerifiedRead} from '../../../../classrooms/public.ts';
 import {gradingAiSnapshotFromSql} from './snapshot-sql.ts';
-import {readAiMonthlyBudget} from '../../../../../platform/ai/monthly-budget.ts';
+import {exhaustedAiMonthlyBudget} from '../../../../../platform/ai/monthly-budget.ts';
 import type {GradingAiRepository} from '../../application/grading-ai/service.ts';
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
@@ -16,7 +16,7 @@ job(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['job']>>[n
     AND ($3::uuid IS NULL OR id=$3::uuid) ORDER BY created_at DESC,id DESC LIMIT 1 FOR ${isVerifiedRead(tx) ? 'SHARE' : 'UPDATE'}`, input.classroomId, input.attemptId, input.jobId)},
 jobByRequest(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['jobByRequest']>>[number]>(`SELECT * FROM grading_ai_jobs
     WHERE owner_id=$1::uuid AND request_id=$2::uuid FOR UPDATE`, input.ownerId, input.requestId)},
-async hasMonthlyBudget(tx, ownerId){const quota = await readAiMonthlyBudget(tx, ownerId); return !!quota && quota.remainingMicrousd > 0;},
+exhaustedMonthlyBudget(tx, ownerId){return exhaustedAiMonthlyBudget(tx, ownerId);},
 // AU-1: el docente pide la propuesta. El trabajo nace con la rúbrica y el epoch vigentes del aula, como el automático;
 // 14b: congela además la rúbrica por criterios de una actividad «con rúbrica».
 request(tx, input){return tx.query<Awaited<ReturnType<GradingAiRepository['request']>>[number]>(`INSERT INTO grading_ai_jobs

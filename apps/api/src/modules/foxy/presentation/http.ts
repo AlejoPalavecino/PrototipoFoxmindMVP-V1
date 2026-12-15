@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { foxyRoute, type FoxyHttpServices } from './http-routes.ts';
 import { publicError, sendJson } from '../../../platform/http/json-response.ts';
+import { readAiMonthlyQuotaRejection } from '../../../../../../src/core/contracts/ai-quota.ts';
 
 const statuses: Record<string, number> = { AUTH_REQUIRED: 401, EMAIL_VERIFICATION_REQUIRED: 403, FORBIDDEN: 403,
   CSRF_INVALID: 403, ORIGIN_NOT_ALLOWED: 403, RATE_LIMITED: 429, INVALID_INPUT: 400, PAYLOAD_TOO_LARGE: 413, RESPONSE_TOO_LARGE: 413,
@@ -9,7 +10,9 @@ const statuses: Record<string, number> = { AUTH_REQUIRED: 401, EMAIL_VERIFICATIO
 const json = (response: ServerResponse, status: number, body?: unknown): void => sendJson(response, status, body);
 function reject(response: ServerResponse, error: unknown): void {
   const { code, status } = publicError(error, statuses);
-  json(response, status, { error: { code } });
+  // P3: el 429 por saldo trae la cuota del rechazo, igual que Estudio; el sobre la copia a details.quota.
+  const quota = code === 'AI_MONTHLY_BUDGET_EXCEEDED' ? readAiMonthlyQuotaRejection((error as { quota?: unknown } | null)?.quota) : undefined;
+  json(response, status, { error: { code, ...(quota ? { quota } : {}) } });
 }
 export function createFoxyHandler(services: FoxyHttpServices, options: {
   admit(request: IncomingMessage, write: boolean, response: ServerResponse): Promise<void>;

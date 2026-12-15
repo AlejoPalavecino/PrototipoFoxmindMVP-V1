@@ -263,6 +263,9 @@ test('«Pedir lectura» (AU-10): sólo el docente de un aula activa, con saldo; 
     });
     const sinSaldo = await pedir(f);
     assert.equal(sinSaldo.state, 'FAILED'); assert.equal(sinSaldo.error, 'AI_MONTHLY_BUDGET_EXCEEDED');
+    // P3: el FAILED trae el saldo que queda y la renovación, sin inventar el costo del pedido.
+    const renueva = (await local.database.$transaction(raw => readAiMonthlyBudget({ query: (sql, ...args) => raw.$queryRawUnsafe(sql, ...args) }, f.teacher))).renewsAt;
+    assert.deepEqual(sinSaldo.quota, { availableMicrousd: 0, renewsAt: renueva });
     assert.equal((await filas()).length, 2, 'sin saldo no hay fila nueva');
     assert.equal((await f.classrooms.getStudentAiReport(f.T, f.room, f.student)).state, 'STALE', 'la última lectura se sigue viendo');
     // Aula archivada: no se pide, como ninguna escritura.

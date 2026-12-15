@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import type { StudentSummaryOperations, StudentSummary, StudentSummaryFinding } from '../model/grading-operations.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
-import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { isAiBudgetRejectionCode, readAiMonthlyQuotaExhausted, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { fechaDeRenovacion } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Finding = StudentSummaryFinding;
 type Summary = StudentSummary;
@@ -22,6 +23,13 @@ const budgetMessages: Record<AiBudgetRejectionCode, string> = {
   AI_BUDGET_EXCEEDED: 'No se pudo reservar saldo de IA para este pedido. Volvé a consultar más tarde.',
 };
 
+/** P3: sin saldo, el aviso suma la fecha en que se renueva cuando el FAILED la trae. */
+function budgetMessage(data: Summary) {
+  const code = data.error as AiBudgetRejectionCode;
+  const quota = code === 'AI_MONTHLY_BUDGET_EXCEEDED' ? readAiMonthlyQuotaExhausted(data.quota) : undefined;
+  return quota ? `${budgetMessages[code]} Se renueva el ${fechaDeRenovacion(quota.renewsAt)}.` : budgetMessages[code];
+}
+
 function Findings({ title, items, references }: { title: string; items: Finding[]; references: Map<string, string> }) {
   return <section><h4>{title}</h4>{items.length ? <ul>{items.map((item, index) =>
     <li key={index}><p>{item.text}</p>{item.evidenceRefs.length ?
@@ -32,7 +40,7 @@ function Findings({ title, items, references }: { title: string; items: Finding[
 function Analysis({ data }: { data: Summary }) {
   const references = new Map((data.state === 'READY' ? data.evidenceReferences ?? [] : []).map(item => [item.ref, item.title]));
   return <>
-    <Notice>{data.state === 'FAILED' && isAiBudgetRejectionCode(data.error) ? budgetMessages[data.error] : messages[data.state]}</Notice>
+    <Notice>{data.state === 'FAILED' && isAiBudgetRejectionCode(data.error) ? budgetMessage(data) : messages[data.state]}</Notice>
     {data.generatedAt ? <p>Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</p> : null}
     {data.report && (data.state === 'READY' || data.state === 'STALE') ? <>
       <p>{data.report.overview}</p>

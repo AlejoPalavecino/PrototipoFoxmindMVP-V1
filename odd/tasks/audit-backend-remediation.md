@@ -76,25 +76,25 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Blocker:** none
 
 ### TASK-005 — Índices e invariantes (PR 3b)
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
 - **Verification:** prueba de índices de claves foráneas y pruebas de restricciones
 - **Acceptance:** cada estado inválido de NB6 se rechaza en la base.
 - **Scope:** ["prisma", "tests"]
-- **Evidence:** pending
+- **Evidence:** #194. Local: integrity-invariants en RED y después en GREEN, owned-db 1008 de 1008, rápida 3809 de 3809. CI de la PR y `full-suite` 49414741937 en verde.
 - **Blocker:** none
 
 ### TASK-006 — Sobre de error, catálogo y saldo agotado (PR 4a y 4b)
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-008
 - **Verification:** tests/api-error-characterization.test.mjs y las de Foxy y corrección
 - **Acceptance:** un solo formato de error en todos los transportes.
 - **Scope:** ["apps/api/src", "apps/web/src", "src/core/contracts", "tests"]
-- **Evidence:** pending
+- **Evidence:** 4a en #195: rápida 3810 de 3810 y owned-db 1008 de 1008. 4b en curso.
 - **Blocker:** none
 
 ### TASK-007 — Paginación y DTO de Estudio (PR 4c y 4d)

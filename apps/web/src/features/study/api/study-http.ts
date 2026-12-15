@@ -7,6 +7,7 @@ import type {
 } from '../model/study-commands.ts';
 import { StudyError } from './study-error.ts';
 import { isAiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
+import { apiErrorDetails } from '../../../../../../src/core/contracts/api-errors.ts';
 import type { PutSharedStudyStrategy, SharedStudyStrategyView } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { PutStudyProgressSharing, StudyProgressSharingView } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { CsrfTokenSource } from '../../../../../../src/core/contracts/csrf.ts';
@@ -33,7 +34,7 @@ export function createStudyClient(fetcher: typeof fetch = fetch, csrf?: CsrfToke
       });
       const result = await response.json();
       if (!response.ok)
-        throw new StudyError(result?.error?.code ?? 'SERVICE_UNAVAILABLE', response.status, result?.error?.quota);
+        throw new StudyError(result?.error?.code ?? 'SERVICE_UNAVAILABLE', response.status, apiErrorDetails(result)?.quota);
       return result as T;
     } catch (e) {
       if (e instanceof StudyError) {
