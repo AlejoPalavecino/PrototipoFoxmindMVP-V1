@@ -1,14 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { classroomHomeHref } from '../../navigation/destinations';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
 import { DocumentReader } from '../../../../../shared-ui/document-reader';
 import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.ts';
-import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { DocumentIllustration } from '../../../../../shared-ui/document-pdf';
 import {
   formatFoxyModelMarkdown,
-  TeacherPlanningReader, teacherPlanningSheet,
+  TeacherPlanningReader,
   TeacherRubricEditor,
   TeacherLessonTimeBar,
   FoxyCreationPanelFrame,
@@ -22,9 +20,10 @@ import type { createFoxyWorkspaceActions } from '../../../features/foxy/index.ts
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { FoxyActivityHandoffPanel } from './FoxyActivityHandoffPanel';
 import { FoxyQuizReview } from './FoxyQuizReview';
+import { FoxyLibraryPreparation } from './FoxyLibraryPreparation';
+import { FoxyResourceFooter } from './FoxyResourceFooter';
 import { encodeFoxyQuiz, parseFoxyQuiz, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import { FoxyPublicationManagementPanel, textSharePorts } from '../../../features/foxy/index.ts';
-import { ResourceMultiShare, SharedRoomsNote, sharedClassroomIds } from './foxy-resource-multi-share';
+import { SharedRoomsNote, sharedClassroomIds } from './foxy-resource-multi-share';
 import { foxySurface as styles } from '../../../features/foxy/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
@@ -126,10 +125,8 @@ export function FoxyResourceWorkspace(props: Props) {
     if (props.panel) queueMicrotask(() => panelHeading.current?.focus({ preventScroll: true }));
   }, [props.panel, resourceId]);
   if (resource.status === 'closed' && !ui.openingResource) return null;
-  const draft = resource.draft,
-    destination = preparation.destination;
+  const draft = resource.draft;
   const markdown = resource.resource?.revision === '0' ? formatFoxyModelMarkdown(savedMarkdown) : savedMarkdown;
-  const currentUnit = destination?.units.find(unit => unit.id === preparation.metadata.unitId);
   const inspected = history.inspection,
     pub = inspected?.publication;
   const samePublication = (id: string) => !!pub && id.toLowerCase() === pub.id.toLowerCase();
@@ -139,15 +136,6 @@ export function FoxyResourceWorkspace(props: Props) {
       history.items.some(item => samePublication(item.id) && item.state === 'DISCARDED') ||
       (!!preparation.result && samePublication(preparation.result.id) && preparation.result.state === 'DISCARDED') ||
       (props.management?.receipt?.action === 'DISCARD' && samePublication(props.management.receipt.publicationId)));
-  const available =
-    !!pub && !discardedKnown && !history.staleResource && (pub.state === 'READY' || pub.state === 'PUBLISHED');
-  const link = (mode: 'preview' | 'download') => {
-    if (!available || !pub || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(pub.id)) return null;
-    const url = props.publicationFileUrl(pub.id, mode),
-      expected = `/api/v1/foxy-ai/publications/${pub.id}/file?mode=${mode}`;
-    return url === expected ? url : null;
-  };
-  const preview = link('preview');
   const confirmLocked =
     confirmation.busy || !!confirmation.pending || !!props.handoffState?.busy || !!props.handoffState?.pending;
   const managementLocked = !!props.management?.busy || !!props.management?.pending;
@@ -166,15 +154,6 @@ export function FoxyResourceWorkspace(props: Props) {
   const receiptRoom = publishedClassroomId
     ? classrooms.find(room => room.id.toLowerCase() === publishedClassroomId.toLowerCase())
     : undefined;
-  const roomId =
-    receiptRoom?.id && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(receiptRoom.id) ? receiptRoom.id : null;
-  const libraryHref = roomId
-    ? classroomHomeHref(
-        confirmation.receipt?.materialId
-          ? { kind: 'material', classroomId: roomId, materialId: confirmation.receipt.materialId }
-          : { kind: 'classroom', classroomId: roomId, section: 'library' },
-      )
-    : null;
   const inline = !!props.panel;
   const middle = (
     <>
@@ -366,351 +345,30 @@ export function FoxyResourceWorkspace(props: Props) {
                 locked={mutationLocked || preparation.busy || !!preparation.pending}
               />
             )}
-            <section
-              id={`${controlsId}-share`}
-              className={`${styles.resourceFields} fmr-foxy-campos`}
-              aria-labelledby="foxy-publish-title"
-              hidden={!sharingOpen || handoffOpen}
-            >
-              <h3 id="foxy-publish-title" className="fmr-solo-lector">Preparar para Biblioteca</h3>
-              <p>La preparación es privada y todavía no es visible para estudiantes.</p>
-              {props.handoffRuntime?.multiShare && resource.resource && !quiz && <ResourceMultiShare updateRooms={updateRooms}
-                classrooms={classrooms} locked={mutationLocked} onShared={() => void actions.history.refreshList()}
-                ports={textSharePorts(props.handoffRuntime.multiShare, resource.resource)}
-                source={resource.dirty || resource.busy || resource.pending || resource.conflict ? null
-                  : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }} />}
-              <label htmlFor="foxy-destination">Aula de destino</label>
-              <select
-                id="foxy-destination"
-                value={destination?.id ?? ''}
-                disabled={mutationLocked || !!preparation.pending || preparation.busy}
-                onChange={e => {
-                  if (e.currentTarget.value) void actions.preparation.selectDestination(e.currentTarget.value);
-                }}
-              >
-                <option value="">Elegí un aula</option>
-                {classrooms.filter(room => room.role === 'teacher' && !room.archived).map(room => <option key={room.id} value={room.id}>{room.name}</option>)}
-              </select>
-              {ui.loadingDestinationId && <p role="status">Cargando aula…</p>}
-              <label htmlFor="foxy-publication-title">Título en Biblioteca</label>
-              <input
-                id="foxy-publication-title"
-                value={preparation.metadata.title}
-                disabled={mutationLocked || !!preparation.pending || preparation.busy}
-                onChange={e => actions.preparation.setTitle(e.currentTarget.value)}
-              />
-              <label htmlFor="foxy-unit">Unidad</label>
-              <select
-                id="foxy-unit"
-                value={preparation.metadata.unitId ?? ''}
-                disabled={!destination || mutationLocked || !!preparation.pending || preparation.busy}
-                onChange={e => actions.preparation.selectUnit(e.currentTarget.value || null)}
-              >
-                <option value="">Material adicional</option>
-                {destination?.units.filter(unit => unit.id).map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
-              </select>
-              <label htmlFor="foxy-topic">Tema</label>
-              <select
-                id="foxy-topic"
-                value={preparation.metadata.topicId ?? ''}
-                disabled={!currentUnit || mutationLocked || !!preparation.pending || preparation.busy}
-                onChange={e => actions.preparation.selectTopic(e.currentTarget.value || null)}
-              >
-                <option value="">Sin tema</option>
-                {currentUnit?.topics.filter(topic => topic.id).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
-              </select>
-              {preparation.error && <p role="alert">{preparation.error}</p>}
-              {preparation.pending ? (
-                <button
-                  type="button"
-                  className={button}
-                  disabled={mutationLocked}
-                  onClick={() => void actions.preparation.retry()}
-                >
-                  Reintentar preparación
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="fmr-btn fmr-btn-primario"
-                  disabled={!preparation.canPrepare || mutationLocked}
-                  onClick={() => void actions.preparation.prepare()}
-                >
-                  Preparar PDF
-                </button>
-              )}
-
-              {history.error && (
-                <p role="alert">
-                  {history.error}{' '}
-                  <button type="button" className={button} onClick={() => void actions.history.refreshList()}>
-                    Reintentar historial
-                  </button>
-                </p>
-              )}
-              {history.items.length > 1 && (
-                <details>
-                  <summary>Versiones preparadas</summary>
-                  <ul>
-                    {history.items.map(item => (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          className={button}
-                          disabled={mutationLocked}
-                          onClick={() => void actions.history.select(item.id)}
-                        >
-                          {item.title} · {classrooms.find(room => room.id === item.classroomId)?.name ?? 'Aula'}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-              {history.nextAfterId && (
-                <button type="button" className={button} onClick={() => void actions.history.loadMore()}>
-                  Ver más preparaciones
-                </button>
-              )}
-              {history.inspectionError && (
-                <p role="alert">
-                  {history.inspectionError}{' '}
-                  <button type="button" className={button} onClick={() => void actions.history.refreshSelected()}>
-                    Actualizar
-                  </button>
-                </p>
-              )}
-              {history.staleResource && <p>Esta preparación corresponde a una versión anterior del recurso.</p>}
-              {pub?.state === 'PREPARING' && !discardedKnown && (
-                <p role="status">Preparando archivo. Todavía no es visible para estudiantes.</p>
-              )}
-              {pub?.state === 'FAILED' && !discardedKnown && (
-                <p>La preparación falló. El recurso guardado se conserva.</p>
-              )}
-              {pub?.state === 'READY' && !discardedKnown && !history.staleResource && <p>PDF listo para revisar.</p>}
-              {discardedKnown && pub?.state !== 'DISCARDED' && (
-                <p role="status">Actualizando el estado de la preparación descartada.</p>
-              )}
-              {pub && (!discardedKnown || pub.state === 'DISCARDED') && props.management && (
-                <FoxyPublicationManagementPanel
-                  publication={pub}
-                  management={props.management}
-                  actions={actions.management}
-                  locked={
-                    confirmLocked || resource.busy || !!resource.pending || preparation.busy || !!preparation.pending
-                  }
-                />
-              )}
-              {preview && (
-                <a href={preview} target="_blank" rel="noopener noreferrer">
-                  Abrir vista previa PDF
-                </a>
-              )}
-              {!discardedKnown && (
-                <>
-                  {confirmation.error && <p role="alert">{confirmation.error}</p>}
-                  {published ? (
-                    <div>
-                      <p role="status">
-                        Publicado en la Biblioteca
-                        {receiptRoom
-                          ? ` de ${receiptRoom.name}`
-                          : confirmation.review?.classroomName
-                            ? ` de ${confirmation.review.classroomName}`
-                            : ''}
-                        .
-                      </p>
-                      {libraryHref && (
-                        <a
-                          href={libraryHref}
-                          onClick={event => {
-                            if (
-                              !event.metaKey &&
-                              !event.ctrlKey &&
-                              !event.shiftKey &&
-                              !event.altKey &&
-                              event.button === 0
-                            ) {
-                              event.preventDefault();
-                              void actions.requestNavigate(libraryHref);
-                            }
-                          }}
-                        >
-                          Abrir Biblioteca
-                        </a>
-                      )}
-                    </div>
-                  ) : (
-                    <>
-                      {pub?.state === 'READY' && (
-                        <button
-                          type="button"
-                          className={button}
-                          disabled={!confirmation.canReview || confirmation.reviewing || managementLocked}
-                          onClick={() => void actions.confirmation.review()}
-                        >
-                          Revisar publicación
-                        </button>
-                      )}
-                      {confirmation.review && (
-                        <div className={styles.confirmation}>
-                          <h4>Confirmá la publicación</h4>
-                          <p>Título en Biblioteca: {confirmation.review.publication.title}</p>
-                          <p>
-                            Destino: {confirmation.review.classroomName}
-                            {confirmation.review.unitName ? ` · ${confirmation.review.unitName}` : ''}
-                            {confirmation.review.topicName ? ` · ${confirmation.review.topicName}` : ''}
-                          </p>
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={confirmation.reviewed}
-                              disabled={confirmLocked}
-                              onChange={e => actions.confirmation.setReviewed(e.currentTarget.checked)}
-                            />{' '}
-                            Revisé el recurso y quiero compartirlo con los estudiantes
-                          </label>
-                          {confirmation.pending ? (
-                            <button
-                              type="button"
-                              className={button}
-                              disabled={managementLocked}
-                              onClick={() => void actions.confirmation.retry()}
-                            >
-                              Reintentar confirmación
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="fmr-btn fmr-btn-primario"
-                              disabled={!confirmation.canConfirm || managementLocked}
-                              onClick={() => void actions.confirmation.confirm()}
-                            >
-                              Publicar en Biblioteca
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </>
-              )}
-            </section>
+            <FoxyLibraryPreparation id={`${controlsId}-share`} hidden={!sharingOpen || handoffOpen} resource={resource} preparation={preparation}
+              history={history} confirmation={confirmation} management={props.management} multiShare={props.handoffRuntime?.multiShare}
+              classrooms={classrooms} ui={ui} actions={actions} quiz={!!quiz} updateRooms={updateRooms} pub={pub} discardedKnown={discardedKnown}
+              published={!!published} receiptRoom={receiptRoom} confirmLocked={confirmLocked} mutationLocked={mutationLocked}
+              publicationFileUrl={props.publicationFileUrl} />
           </section>
         </div>
       )}
     </>
   );
   const footerEl = resource.resource && draft && (
-    <footer className={inline ? 'fmr-foxy-rec-pie' : 'fmr-foxy-rec-pie'}>
-      {discardEdit ? (
-        <>
-          <button className="fmr-btn" type="button" onClick={() => setDiscardEdit(false)}>
-            Seguir editando
-          </button>
-          <button
-            type="button"
-            className="fmr-btn fmr-foxy-peligro"
-            onClick={() => {
-              actions.resource.updateDraft({ title: resource.resource!.title, markdown: resource.resource!.markdown });
-              setDiscardEdit(false);
-              setEditingOpen(false);
-            }}
-          >
-            Descartar
-          </button>
-        </>
-      ) : showEditor ? (
-        <>
-          <button className="fmr-btn" type="button" disabled={mutationLocked || resource.busy} onClick={cancelEdit}>
-            Cancelar
-          </button>
-          {resource.pending ? (
-            <button className="fmr-btn" type="button" disabled={mutationLocked} onClick={() => void actions.resource.retry()}>
-              Reintentar guardado
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="fmr-btn fmr-btn-primario"
-              disabled={!resource.dirty || resource.busy || mutationLocked || invalidTitle || invalidText}
-              onClick={() => {
-                void Promise.resolve(actions.resource.save()).then(result => {
-                  if (result === 'saved') setEditingOpen(false);
-                });
-              }}
-            >
-              Guardar cambios
-            </button>
-          )}
-        </>
-      ) : sharingOpen ? (
-        <button className="fmr-btn" type="button" onClick={() => { setSharingOpen(false); setUpdateRooms(null); }}>
-          <FoxmindIcon name="arrow-left" />
-          Volver a la creación
-        </button>
-      ) : (
-        <>
-          {!inline && (
-            <button className="fmr-btn" type="button" onClick={() => actions.resource.close()}>
-              Cerrar
-            </button>
-          )}
-          {!quiz && (
-            <>
-              {!inline && (
-                <button className="fmr-btn"
-                  type="button"
-                  onClick={() => {
-                    setEditingOpen(true);
-                    setSharingOpen(false);
-                  }}
-                >
-                  <FoxmindIcon name="edit" />
-                  Editar
-                </button>
-              )}
-              <DocumentDownloads
-                title={resource.resource.title}
-                markdown={markdown}
-                kind={props.documentKind ?? props.creationLabel ?? 'Recurso de enseñanza'}
-                sheet={teacherPlanningSheet(purpose, resource.resource.title, resourceBodyWithoutRepeatedTitle(resource.resource.title, markdown))}
-                illustrations={props.illustrations} availableIllustrations={props.availableIllustrations}
-              />
-            </>
-          )}
-          {props.handoffRuntime && props.handoffState && (
-            <button
-              type="button"
-              className={inline && quiz ? 'fmr-btn fmr-btn-primario' : undefined}
-              disabled={quiz ? resource.dirty || resource.busy || !!resource.pending : undefined}
-              onClick={() => {
-                props.handoffRuntime!.activityHandoff.reset();
-                setHandoffOpen(true);
-                setSharingOpen(true);
-              }}
-            >
-              {props.creationLabel === 'Pensar una rúbrica'
-                ? 'Usar rúbrica en una actividad'
-                : 'Preparar en Actividades'}
-            </button>
-          )}
-          {!quiz && (
-            <button
-              type="button"
-              className="fmr-btn fmr-btn-primario"
-              onClick={() => {
-                setHandoffOpen(false);
-                setSharingOpen(true);
-              }}
-            >
-              <FoxmindIcon name="book" />
-              Llevar a Biblioteca
-            </button>
-          )}
-        </>
-      )}
-    </footer>
+    <FoxyResourceFooter mode={discardEdit ? 'discard' : showEditor ? 'edit' : sharingOpen ? 'sharing' : 'reading'} resource={resource}
+      saved={resource.resource} markdown={markdown} actions={actions} inline={inline} quiz={!!quiz} purpose={purpose}
+      mutationLocked={mutationLocked} invalid={invalidTitle || invalidText} creationLabel={props.creationLabel} documentKind={props.documentKind}
+      illustrations={props.illustrations} availableIllustrations={props.availableIllustrations}
+      onKeepEditing={() => setDiscardEdit(false)} onDiscarded={() => { setDiscardEdit(false); setEditingOpen(false); }}
+      onCancel={cancelEdit} onSaved={() => setEditingOpen(false)} onBack={() => { setSharingOpen(false); setUpdateRooms(null); }}
+      onEdit={() => { setEditingOpen(true); setSharingOpen(false); }}
+      onHandoff={props.handoffRuntime && props.handoffState ? () => {
+        props.handoffRuntime!.activityHandoff.reset();
+        setHandoffOpen(true);
+        setSharingOpen(true);
+      } : undefined}
+      onLibrary={() => { setHandoffOpen(false); setSharingOpen(true); }} />
   );
   if (inline) {
     const tag = foxyCreationTag(props.creationLabel, !!quiz);

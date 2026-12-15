@@ -92,8 +92,8 @@ test('una tabla larga repite la cabecera en cada hoja y no parte las filas', asy
 });
 
 test('Foxy pasa la hoja a las descargas y el PDF la usa en lugar de la plantilla anterior', () => {
-  const workspace = readFileSync(new URL('../apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx', import.meta.url), 'utf8');
-  assert.match(workspace, /sheet=\{teacherPlanningSheet\(purpose, resource\.resource\.title,/u);
+  const footer = readFileSync(new URL('../apps/web/src/application/workflows/foxy-workspace/FoxyResourceFooter.tsx', import.meta.url), 'utf8');
+  assert.match(footer, /sheet=\{teacherPlanningSheet\(props\.purpose, saved\.title,/u);
   const downloads = readFileSync(new URL('../apps/shared-ui/document-downloads.tsx', import.meta.url), 'utf8');
   assert.match(downloads, /createFoxMindPdfBytes\(sheet \?\? document, header\)/u);
 });

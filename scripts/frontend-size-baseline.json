@@ -41,9 +41,6 @@
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
       "useState": 15
     },
-    "apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx": {
-      "fileLines": 831
-    },
     "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx": {
       "lineLength": 331,
       "useState": 13
