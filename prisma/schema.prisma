@@ -1307,6 +1307,7 @@ model FoxyConversationRequest {
   owner User @relation(fields: [owner_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   conversation FoxyConversation @relation(fields: [conversation_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction)
   @@id([owner_id, request_id])
+  @@index([conversation_id, owner_id], map: "foxy_conversation_requests_conversation_owner_idx")
   @@map("foxy_conversation_requests")
 }
 
@@ -1374,6 +1375,7 @@ model FoxyResourceRequest {
   created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   resource FoxyResource @relation(fields: [resource_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_resource_requests_resource_fkey")
   @@id([owner_id, request_id])
+  @@index([resource_id, owner_id], map: "foxy_resource_requests_resource_owner_idx")
   @@map("foxy_resource_requests")
 }
 
@@ -1424,6 +1426,7 @@ model FoxyPublication {
   file_scope FileObject? @relation("FoxyPublicationFileScope", fields: [file_id, classroom_id], references: [id, classroom_id], onDelete: Restrict, onUpdate: NoAction, map: "foxy_publications_file_classroom_fkey")
   @@unique([id, owner_id], map: "foxy_publications_id_owner_key")
   @@unique([owner_id, request_id], map: "foxy_publications_request_key")
+  @@index([resource_id, owner_id], map: "foxy_publications_resource_owner_idx")
   @@map("foxy_publications")
 }
 
@@ -1506,6 +1509,7 @@ model FoxyVisualAsset {
   @@index([owner_id, created_at(sort: Desc), id(sort: Desc)], map: "foxy_visual_assets_owner_created_idx")
   @@index([state, last_activity_at, id], map: "foxy_visual_assets_cleanup_idx")
   @@index([discarded_at, lease_until, id], map: "foxy_visual_assets_deletion_idx")
+  @@index([conversation_id, owner_id], map: "foxy_visual_assets_conversation_owner_idx")
   @@map("foxy_visual_assets")
 }
 
@@ -1594,6 +1598,7 @@ model FoxyChatAttachmentLink {
   conversation FoxyConversation @relation(fields: [conversation_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction)
   attachment ChatAttachment @relation(fields: [attachment_id, owner_id], references: [id, owner_id], onDelete: Restrict, onUpdate: NoAction)
   @@id([conversation_id, attachment_id])
+  @@index([attachment_id, owner_id], map: "foxy_chat_attachment_links_attachment_owner_idx")
   @@map("foxy_chat_attachment_links")
 }
 

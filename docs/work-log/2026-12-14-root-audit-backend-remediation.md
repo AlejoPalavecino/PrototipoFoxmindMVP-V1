@@ -11,7 +11,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 1a | `claude/audit-b1-tls-correo` | `main` | NC5, NC6, NC2 y autorización | #167 abierta |
 | 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
 | 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
-| 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | En curso |
+| 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
+| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | En curso |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -45,3 +46,15 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
   - El caso que mueve una publicación a otra aula ahora limpia también la unidad y el tema.
   - Con los flags del CI, 213 de 214 en las pruebas con base de publicaciones, informes, índices, borrado, PREPARE, tipos de filas y retención. El que faltaba es `tests/database.test.mjs`, que exige su envoltorio: con `node scripts/test-database.mjs`, 38 de 38. Suite rápida: 3809 de 3809. `docs:check`: 0 problemas.
 - **Nombre de la migración.** Pasó a llamarse `202612140003_classroom_scoped_references`. Con «keys» en el nombre, gitleaks (regla `generic-api-key`) tomaba la línea siguiente del inventario de migraciones como el valor de una clave: un falso positivo que apareció en la 3b. Se renombró en vez de sumar una excepción al escáner de secretos. La migración no estaba aplicada fuera de las bases de prueba.
+
+## PR 3b · Índices e invariantes (NB3 y NB6)
+
+- **Índices (NB3).** La migración `202612140004_integrity_invariants` indexa las cinco claves hijas que el borrado de la purga de Foxy revisa en cada fila: publicaciones y pedidos de un recurso, pedidos y visuales de una conversación, y vínculos de un adjunto. En `foreign-key-indexes-database` pasan de la lista revisada sin índice a la de indexadas. El esquema de Prisma declara los índices, y los tipos de filas regenerados no cambian.
+- **Invariantes (NB6).** Cuatro restricciones, con `NOT VALID` y `VALIDATE`:
+  - una respuesta del muro no se contesta a sí misma;
+  - una publicación fijada no está retirada (el retiro ya desfija);
+  - los días elegidos de la agenda no se repiten, con una función inmutable que cuenta los distintos;
+  - una actividad publicada con rúbrica tiene rúbrica. Es la misma regla que aplica el dominio al publicar, así que los borradores y las retiradas no se tocan.
+- **Pruebas.** `integrity-invariants-database` dio RED sin la migración, porque las restricciones no existían. Con la migración da GREEN. Cada rechazo tiene que venir de la restricción nueva, por nombre, y no de una regla anterior que rechace la misma escritura.
+- **Verificación local de la 3b.** Grupo owned-db completo: 1008 de 1008. `node scripts/test-database.mjs`: 38 de 38. Suite rápida: 3809 de 3809. `docs:check`: 0 problemas.
+- **Riesgos revisados.** `evaluation_rubric` no admite nulo, así que la restricción no tiene el hueco de `jsonb_array_length(NULL)`. La función de días es ejecutable por cualquier rol, porque EXECUTE es de PUBLIC por defecto y el rol de la aplicación no lo revoca. El dominio ya rechaza días repetidos (exige orden creciente) y fijar una publicación retirada (CONFLICT), así que ninguna petición válida pasa a fallar.

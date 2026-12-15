@@ -229,6 +229,7 @@
     "tests/account-avatar-selection.test.mjs",
     "tests/account-erasure-free-text-database.test.mjs",
     "tests/classroom-scoped-keys-database.test.mjs",
+    "tests/integrity-invariants-database.test.mjs",
     "tests/activity-ai-adapter.test.mjs",
     "tests/activity-ai-budget.test.mjs",
     "tests/activity-ai-contracts.test.mjs",
