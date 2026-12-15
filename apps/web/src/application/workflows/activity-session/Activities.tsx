@@ -16,7 +16,7 @@ import { AttemptHistory } from './AttemptHistory.tsx';
 import { AttemptSession, FirstSubmissionAuthorization } from './AttemptSession.tsx';
 import { openActivitySession } from '../../../features/participation/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { localActivityDraft } from '../../../features/activity-authoring/index.ts';
 import { consumeActivityResponse } from '../../../features/participation/index.ts';
 import { useActivityList, useDeliveryCounts } from './use-activity-list.ts';
@@ -378,11 +378,11 @@ export function Activities({
       data-activity-focus={active && (editing || generating || detailOpen) ? '' : undefined}
     >
       <section className="fmr-acts" aria-label="Actividades del aula" hidden={!active}>
-        {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error} Los cambios no confirmados no se consideran guardados.</p> : null}
-        {notice && !editing ? <p className="fmr-acts-aviso" role="status">{notice}</p> : null}
-        {!loaded && !error ? <p className="fmr-acts-aviso" role="status">Cargando actividades…</p> : null}
-        {openAuthoring && !writable ? <p className="fmr-acts-aviso">No podés crear actividades en esta aula con tus permisos actuales.</p> : null}
-        {active && choosing ? <p className="fmr-acts-aviso" role="status">Preparando tu espacio de trabajo…</p> : null}
+        {error ? <Nota tono="error">{error} Los cambios no confirmados no se consideran guardados.</Nota> : null}
+        {notice && !editing ? <Nota tono="neutro">{notice}</Nota> : null}
+        {!loaded && !error ? <Nota tono="neutro">Cargando actividades…</Nota> : null}
+        {openAuthoring && !writable ? <Nota tono="neutro">No podés crear actividades en esta aula con tus permisos actuales.</Nota> : null}
+        {active && choosing ? <Nota tono="neutro">Preparando tu espacio de trabajo…</Nota> : null}
         {!editing && !generating && !detailOpen ? (
           listaActividades({ room, activities, loaded, view, setView, deliveryCounts, busy, writable,
             onCreate: () => { cancelResponse(); setNotice(''); setCreating(true); },
@@ -595,7 +595,7 @@ export function Activities({
               ? 'La actividad guardada será visible para los estudiantes. Los cambios que no hayas guardado en el editor no se publicarán.'
               : 'La actividad dejará de estar visible para estudiantes. Solo se permite antes de la primera participación.'}
           </p>
-          {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error}</p> : null}
+          {error ? <Nota tono="error">{error}</Nota> : null}
           <footer className="fmr-res-acciones">
             <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => setConfirm(null)}>
               Cancelar

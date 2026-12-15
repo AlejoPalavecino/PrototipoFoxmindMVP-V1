@@ -9,7 +9,7 @@ import type {
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
-import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
@@ -273,7 +273,7 @@ export function AttemptHistory({
           ) : null}
         </div>
       </header>
-      {error ? <p className="fmr-acts-aviso" data-tipo="error" role="alert">{error} Actualiza el historial antes de volver a intentar.</p> : null}
+      {error ? <Nota tono="error">{error} Actualiza el historial antes de volver a intentar.</Nota> : null}
       {activityPreview && !privateDraft ? (
         <div className={`fmr-act-pest${!teacher ? ' parity-secondary-history' : ''}`} role="group" aria-label="Vista de la actividad">
           <button type="button" aria-pressed={view === 'overview'} onClick={() => setView('overview')}>
@@ -296,7 +296,7 @@ export function AttemptHistory({
           {onReview ? <button type="button" className="fmr-btn fmr-btn-primario" onClick={onReview}>Revisar para asignar</button> : null}
         </div>
       ) : view !== 'history' && activityPreview ? null : !data ? (
-        error ? null : <p className="fmr-acts-aviso" role="status">Cargando historial…</p>
+        error ? null : <Nota tono="neutro">Cargando historial…</Nota>
       ) : (
         entregas()
       )}
@@ -333,9 +333,9 @@ export function AttemptHistory({
           ))}
         </div>
       ) : null}
-      {!teacher && data.delivered ? <p className="fmr-acts-aviso">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</p> : null}
+      {!teacher && data.delivered ? <Nota tono="neutro">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</Nota> : null}
       {data.pendingResubmission ? <EstadoVista estado="reentrega">Reentrega pendiente: todavía no es una nueva entrega recibida.</EstadoVista> : null}
-      {filter === 'unpublished' ? <p className="fmr-acts-aviso">Entregas con corrección todavía no publicada.</p> : null}
+      {filter === 'unpublished' ? <Nota tono="neutro">Entregas con corrección todavía no publicada.</Nota> : null}
       {!visibleAttempts.length ? (
         <div className="fmr-act-vacio">
           <strong>{teacher

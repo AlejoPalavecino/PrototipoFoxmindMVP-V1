@@ -40,7 +40,7 @@ test('AI setup requires a topic and teacher idea, and never generates while disa
       const generate = descendants(view.tree, n => n.type === 'button' && text(n) === 'Generar propuesta')[0];
       assert.equal(generate.props.disabled, props.disabled);
       if (error) {
-        const alert = descendants(view.tree, n => n.props.role === 'alert')[0];
+        const alert = descendants(view.tree, n => n.type?.name === 'Nota' && n.props.tono === 'error')[0];
         assert.match(text(alert), error);
       }
     } finally { view.close(); }

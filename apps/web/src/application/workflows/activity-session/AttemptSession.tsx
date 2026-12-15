@@ -12,7 +12,7 @@ import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 import type { AttemptExitRef } from '../../../features/participation/index.ts';
 import { ActivityContext, ActivityMaterials } from './ActivityPreview.tsx';
 import { activityTypeLabels, EvaluationRubric } from '../../../features/activity-authoring/index.ts';
-import { claseBoton, Dialogo, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, EstadoVista, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Capabilities live only in this mounted tab's memory, never URLs, cookies or shared storage. */
 export function AttemptSession({ api, room, initial, onClose, onChanged, onViewResult, active = true }: {
@@ -81,7 +81,7 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       if (!exitRef.current?.busy) void run(refresh);
     }}><FoxmindIcon name="refresh"/>Actualizar</button>
   </div>;
-  const aviso = (texto: ReactNode, tipo?: 'error') => <p className="fmr-res-aviso" data-tipo={tipo} role={tipo ? 'alert' : 'status'}>{texto}</p>;
+  const aviso = (texto: ReactNode, tipo?: 'error') => <Nota tono={tipo ? 'error' : 'neutro'}>{texto}</Nota>;
   // Resolver con el rediseño (7c), fuera de la isla del tema anterior: la pantalla deja sólo la actividad a la vista.
   return <section className="fmr-h-b-activity-screen fmr-resolver" aria-label={activity.title ?? 'Actividad'} data-focused>
     <header className="fmr-res-barra">
@@ -167,7 +167,7 @@ export function FirstSubmissionAuthorization({ api, room, activityId, onClose, o
     await onChanged(); onClose();
   }); }}>
     <p>Solo estudiantes actuales con actividad de consulta. Esta autorización crea una obligación inicial con un plazo futuro; no crea una entrega ni un intento adicional.</p>
-    {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
+    {error ? <Nota tono="error">{error}</Nota> : null}
     <label className="fmr-cor-campo">Estudiante para primera entrega<select aria-label="Estudiante para primera entrega" value={student} onChange={e => setStudent(e.target.value)} required>
       <option value="">Selecciona un estudiante</option>{roster?.students.filter(member => !member.expected && member.reason !== null).map(member => <option key={member.studentId} value={member.studentId}>{member.lastName}, {member.firstName}</option>)}</select></label>
     <label className="fmr-cor-campo">Plazo individual futuro · {room.timezone}<input aria-label="Plazo individual futuro" type="datetime-local" step={60} required value={local}

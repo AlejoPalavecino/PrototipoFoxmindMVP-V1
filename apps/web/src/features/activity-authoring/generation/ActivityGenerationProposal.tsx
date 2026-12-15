@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { EvaluationRubric, EvaluationRubricEditor } from '../drafting/EvaluationRubric.tsx';
 import type { ActivityProposal } from '../../../../../../src/core/domain/activities/activity-generation.ts';
 import { QuestionEditor } from '../drafting/QuestionEditor.tsx';
-import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../drafting/ActivityAuthoring.module.css';
 import { generationWarnings, generationSourceTitle, type GenerationSource } from './generation-feedback.ts';
 
@@ -18,7 +18,7 @@ export function ActivityGenerationProposal({ proposal, update, disabled, sources
   const patch = (value: Partial<ActivityProposal>) => update({ ...proposal, ...value });
   return <section className="fmr-crear-tarjeta fmr-foxy-revision" aria-label="Revisar propuesta privada">
     <h3 className="fmr-solo-lector">Propuesta de Foxy</h3><p className="fmr-crear-sub">Editá el contenido y los criterios antes de guardar el borrador.</p>
-    {proposal.warnings.map(warning => <p className="fmr-crear-aviso" role="status" key={warning}>{generationWarnings[warning]}</p>)}
+    {proposal.warnings.map(warning => <Nota key={warning}>{generationWarnings[warning]}</Nota>)}
     <div className={styles.sectionSwitch} role="group" aria-label="Contenido de la propuesta">
       <button type="button" aria-pressed={tab === 'instructions'} onClick={() => setTab('instructions')}>Consigna</button>
       {proposal.questions.length ? <button type="button" aria-pressed={tab === 'questions'} onClick={() => setTab('questions')}>Preguntas <span>{proposal.questions.length}</span></button> : null}

@@ -14,8 +14,6 @@
 .fmr .fmr-acts { display: flex; flex-direction: column; gap: 16px; max-width: 1100px; color: var(--fmr-txt); font-family: var(--fmr-f-texto); }
 .fmr .fmr-acts h2, .fmr .fmr-acts h3, .fmr .fmr-acts p { margin: 0; }
 .fmr .fmr-acts svg { flex: none; width: 18px; height: 18px; }
-.fmr .fmr-acts-aviso { padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt-2); }
-.fmr .fmr-acts-aviso[data-tipo='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-acts-cab { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
 .fmr .fmr-acts-cab h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
 .fmr .fmr-acts-cab p { margin-top: 4px; color: var(--fmr-txt-2); }

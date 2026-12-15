@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GradingEditingOperations, GradingPublicationOperations, GradingAiReviewOperations, GradeCorrectionsOperations } from '../model/grading-operations.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { PublishedGradeCorrection } from '../publication/PublishedGradeCorrection.tsx';
 import { CorregirConFoxy } from '../ai-review/CorregirConFoxy.tsx';
 import { BrujulaRubricScoring, BrujulaPublishedRubric, liveRubricSuggestion, rubricInputs, validRubricScore } from '../ui/brujula-grading-rubric.tsx';
@@ -12,7 +12,7 @@ import { feedbackSections, serializeFeedback } from '../ui/overall-feedback.ts';
 import { useGradingDraft } from './use-grading-draft.ts';
 import { useGradingPersistence } from './use-grading-persistence.ts';
 
-const aviso = (texto: string, tipo?: 'error' | 'aviso') => <p className="fmr-res-aviso" data-tipo={tipo} role={tipo === 'error' ? 'alert' : 'status'}>{texto}</p>;
+const aviso = (texto: string, tipo?: 'error' | 'aviso') => <Nota tono={tipo ?? 'neutro'}>{texto}</Nota>;
 const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
 export function GradingEditor({ operations, publication, aiReview, aiAvailable = false, corrections, roomId, attemptId, onClose, onChanged, onPrevious, onNext, onHistory, onReopen }: {

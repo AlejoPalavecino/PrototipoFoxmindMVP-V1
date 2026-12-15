@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptReadingOperations, QuestionnaireAttemptOperations } from '../model/participation-operations.ts';
 import { QuestionnaireDraft } from './questionnaire-draft.ts';
-import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
@@ -193,12 +193,12 @@ export function QuestionnaireAttempt({
   return (
     <section className="fmr-h-questionnaire fmr-res-cuestionario" aria-label="Respuestas y entrega">
       {error || draft.error ? (
-        <p className="fmr-res-aviso" data-tipo="error" role="alert">
+        <Nota tono="error">
           {error || draft.error}{' '}
           {submitted
             ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.'
             : 'Tus respuestas siguen en pantalla. Podés reintentar el guardado.'}
-        </p>
+        </Nota>
       ) : null}
       {submitted ? (
         <AttemptReceipt
@@ -298,7 +298,7 @@ export function QuestionnaireAttempt({
           </fieldset>
         </article>
       ) : (
-        <p className="fmr-res-aviso" role="status">Esta actividad todavía no tiene preguntas.</p>
+        <Nota tono="neutro">Esta actividad todavía no tiene preguntas.</Nota>
       )}
       {editable ? (
         <footer ref={measureFooter} className="parity-work-footer fmr-res-pie">
@@ -391,9 +391,9 @@ export function QuestionnaireAttempt({
               {count} de {questions.length} preguntas respondidas
             </h4>
             {confirm > 0 ? (
-              <p className="fmr-res-aviso" data-tipo="aviso" role="status">
+              <Nota tono="aviso">
                 {`Quedan ${confirm} ${confirm === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}
-              </p>
+              </Nota>
             ) : null}
             {nav(reviewIndex, setReviewIndex, 'Revisar respuestas')}
             {reviewed && reviewAnswer ? (
@@ -416,7 +416,7 @@ export function QuestionnaireAttempt({
               </article>
             ) : null}
             <p>Al confirmar, tu docente recibe las respuestas y el intento queda disponible para consultar.</p>
-            {error ? <p className="fmr-res-aviso" data-tipo="error" role="alert">{error}</p> : null}
+            {error ? <Nota tono="error">{error}</Nota> : null}
           </section>
         </Dialogo>
       ) : null}
