@@ -2,7 +2,7 @@
 export type { AcademicNotification } from '../application/notification-targets.ts';
 import type { AcademicNotification } from '../application/notification-targets.ts';
 import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
-import { taughtBy, teacherOf } from '../../../classrooms/public.ts';
+import { studiedClassroomExists, taughtBy, teacherOf } from '../../../classrooms/public.ts';
 /** The identical current-recipient/target predicate protects list, read and open. */
 export const academicNotificationSelection = sql`SELECT n.id,n.classroom_id AS "classroomId",c.name AS "classroomName",c.division AS "classroomDivision",
   CASE WHEN n.event_type='SUBMISSION_RECEIVED' THEN concat(student.first_name,' ',student.last_name) ELSE NULL END AS "actorName",
@@ -19,7 +19,6 @@ export const academicNotificationSelection = sql`SELECT n.id,n.classroom_id AS "
       OR (n.event_type='ATTEMPT_REOPENED' AND attempt.id IS NOT NULL AND owner.student_id=$1::uuid)
       OR (n.event_type='SUBMISSION_RECEIVED' AND attempt.status='SUBMITTED' AND ${taughtBy(sql`c`, sql`$1::uuid`, 'any')}))
     AND ((n.event_type='SUBMISSION_RECEIVED' AND ${taughtBy(sql`c`, sql`$1::uuid`, 'any')}) OR
-      (n.event_type<>'SUBMISSION_RECEIVED' AND ${teacherOf(sql`c`)}<>$1::uuid AND EXISTS(SELECT 1 FROM enrollments e
-        JOIN membership_periods m ON m.enrollment_id=e.id WHERE e.classroom_id=c.id AND e.student_id=$1::uuid AND m.ended_at IS NULL)))`;
+      (n.event_type<>'SUBMISSION_RECEIVED' AND ${teacherOf(sql`c`)}<>$1::uuid AND ${studiedClassroomExists(sql`e`, sql`m`, sql`c.id`, sql`$1::uuid`)}))`;
 
 export { academicTarget } from '../application/notification-targets.ts';

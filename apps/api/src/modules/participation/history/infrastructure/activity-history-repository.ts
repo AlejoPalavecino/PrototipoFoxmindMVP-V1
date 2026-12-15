@@ -1,3 +1,5 @@
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { currentEnrollment } from '../../../classrooms/public.ts';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { requireReady } from '../../../files/public.ts';
 import type { ActivityHistoryRepository } from '../application/activity-history.ts';
@@ -9,13 +11,13 @@ export const repository: Omit<ActivityHistoryRepository, 'readActivityTopics' | 
  expectedStudents(tx, input) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['expectedStudents']>>[number]>(`SELECT e.student_id AS "studentId",u.first_name AS "firstName",u.last_name AS "lastName"
       FROM student_activities sa JOIN enrollments e ON e.id=sa.enrollment_id JOIN users u ON u.id=e.student_id
       WHERE sa.classroom_id=$1::uuid AND sa.activity_id=$2::uuid AND sa.is_expected
-      AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)
+      AND ${currentEnrollment(sql`m`, sql`e`)}
       ORDER BY u.last_name,u.first_name,e.student_id`, input.classroomId, input.activityId);},
  history(tx, input) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['history']>>[number]>(`SELECT a.id,a.attempt_number AS number,a.status::text,a.opened_at AS "openedAt",
       a.submitted_at AS "submittedAt",a.applied_deadline_at AS "appliedDeadlineAt",a.individual_deadline_at AS "individualDeadlineAt",
       a.submitted_late AS "submittedLate",COALESCE(g.is_published,false) AS "gradePublished",
       CASE WHEN g.is_published THEN 'published' WHEN g.id IS NOT NULL THEN 'saved' ELSE 'pending' END AS "reviewState",e.student_id AS "studentId",u.first_name AS "firstName",u.last_name AS "lastName",
-      EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL) AS "currentMember"
+      ${currentEnrollment(sql`m`, sql`e`)} AS "currentMember"
       FROM attempts a JOIN student_activities sa ON sa.id=a.student_activity_id JOIN enrollments e ON e.id=sa.enrollment_id
       JOIN users u ON u.id=e.student_id LEFT JOIN attempt_grades g ON g.attempt_id=a.id WHERE sa.classroom_id=$1::uuid AND a.activity_id=$2::uuid
       AND ($3::uuid IS NULL OR e.student_id=$3::uuid) ORDER BY a.attempt_number DESC,a.opened_at DESC,a.id`, input.classroomId, input.activityId, input.studentId);},
@@ -26,7 +28,7 @@ export const repository: Omit<ActivityHistoryRepository, 'readActivityTopics' | 
  viewClock(tx) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['viewClock']>>[number]>('SELECT clock_timestamp() AS now');},
  lockObligation(tx, input) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['lockObligation']>>[number]>(`SELECT sa.* FROM student_activities sa JOIN enrollments e ON e.id=sa.enrollment_id
         WHERE sa.activity_id=$1::uuid AND sa.classroom_id=$2::uuid AND e.student_id=$3::uuid
-          AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL) FOR UPDATE OF e,sa`, input.activityId, input.classroomId, input.studentId);},
+          AND ${currentEnrollment(sql`m`, sql`e`)} FOR UPDATE OF e,sa`, input.activityId, input.classroomId, input.studentId);},
  lockAttempts(tx, input) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['lockAttempts']>>[number]>(`SELECT * FROM attempts WHERE student_activity_id=$1::uuid
         ORDER BY attempt_number DESC FOR UPDATE`, input.obligationId);},
  reopenClock(tx) {return tx.query<Awaited<ReturnType<ActivityHistoryRepository['reopenClock']>>[number]>('SELECT clock_timestamp() AS now');},

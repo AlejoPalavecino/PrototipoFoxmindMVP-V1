@@ -18,7 +18,7 @@ const contracts = [
   {"method":"updatePublishedGrade","fields":[{"name":"gradeId","type":"string"},{"name":"newGrade","type":"string"}],"write":false},
   {"method":"notifyCorrection","fields":[{"name":"studentId","type":"string"},{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"attemptId","type":"string"},{"name":"gradeId","type":"string"}],"write":false}
  ] },
- { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"91ac6b73fba810b992509dacd4c5c728f11212bdb05158927d4ba9885ce5596c"}, methods: [
+ { ...{"domain":"grading","file":"apps/api/src/modules/grading/progress/application/progress.ts","repoFile":"apps/api/src/modules/grading/progress/infrastructure/progress-repository.ts","repoName":"ProgressRepository","exportName":"repository","sqlHash":"d301713ceb6512d8b8a908e63dc4d12e0be4a24e73491a2bb98cb7df3299ad6e"}, methods: [
   {"method":"progressRows","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"students","fields":[{"name":"classroomId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"topics","fields":[{"name":"classroomId","type":"string"}],"write":false},

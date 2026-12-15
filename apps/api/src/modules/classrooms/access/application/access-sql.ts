@@ -39,3 +39,23 @@ export function taughtClassroomRow(columns: SqlFragment, classroom: SqlFragment,
 export function teacherOf(room: SqlFragment): SqlFragment {
   return sql`${room}.teacher_id`;
 }
+
+/*
+ * What "a student currently in a classroom" means in SQL (ND1 of the 2026-12-13 audit): an enrollment with a membership
+ * period that has not ended. Same rules as the teacher fragments above: explicit aliases, fragments only.
+ */
+
+/** `JOIN membership_periods period ON period.enrollment_id=enrollment.id AND period.ended_at IS NULL`. */
+export function currentPeriodJoin(period: SqlFragment, enrollment: SqlFragment): SqlFragment {
+  return sql`JOIN membership_periods ${period} ON ${period}.enrollment_id=${enrollment}.id AND ${period}.ended_at IS NULL`;
+}
+
+/** `EXISTS(SELECT 1 FROM membership_periods period WHERE period.enrollment_id=enrollment.id AND period.ended_at IS NULL)`. */
+export function currentEnrollment(period: SqlFragment, enrollment: SqlFragment): SqlFragment {
+  return sql`EXISTS(SELECT 1 FROM membership_periods ${period} WHERE ${period}.enrollment_id=${enrollment}.id AND ${period}.ended_at IS NULL)`;
+}
+
+/** `EXISTS(SELECT 1 FROM enrollments e JOIN <current period m> WHERE e.classroom_id=classroom AND e.student_id=student)`. */
+export function studiedClassroomExists(enrollment: SqlFragment, period: SqlFragment, classroom: SqlFragment, student: SqlFragment): SqlFragment {
+  return sql`EXISTS(SELECT 1 FROM enrollments ${enrollment} ${currentPeriodJoin(period, enrollment)} WHERE ${enrollment}.classroom_id=${classroom} AND ${enrollment}.student_id=${student})`;
+}
