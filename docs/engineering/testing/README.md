@@ -28,6 +28,8 @@ En GitHub, el workflow `FoxMind checks` (`.github/workflows/issue2-ci.yml`) tien
 
 El resto, es decir `owned-db` completo, `owned-browser` y `wrappers`, va en el job `full-suite`. Sólo corre a mano, desde Actions → FoxMind checks → Run workflow, antes de integrar una pila a `main`. Una corrida manual corre el gate y `full-suite`, que juntos cubren la suite completa. Las demás pruebas acompañan el desarrollo: corré las del área que tocás, con TDD.
 
+El escaneo de secretos ([`secret-scan.yml`](../../../.github/workflows/secret-scan.yml)) corre con Gitleaks en cada PR y en cada push a `main`, sobre los archivos del commit y sin historial: un secreto que se agrega y se borra dentro del mismo push no lo ve.
+
 Cuando GitHub Actions no está disponible (por ejemplo, sin minutos), [`scripts/ci-local.mjs`](../../../scripts/ci-local.mjs) corre en esta máquina los mismos trabajos de `issue2-ci.yml` y `secret-scan.yml`. Con `--publish` deja cada resultado como estado `local/<trabajo>` en el commit probado; se niega a publicar si hay archivos versionados con cambios. `--jobs` elige trabajos y `--install` corre `npm ci` antes. Algunas suites de identidad tienen topes que una máquina lenta no alcanza aunque el código esté bien: la compilación de la API tiene 30 s y en una notebook Windows tarda de 20 a 38 s. `--timeout-scale N` (de 1 a 10) define `FOXMIND_TEST_TIMEOUT_SCALE` y estira sólo los topes que leen [`test-timeout-scale.mjs`](../../../scripts/test-timeout-scale.mjs). Cada estado publicado lo anota como «tiempos xN». En CI la variable no existe y los topes quedan iguales.
 
 Antes de mergear un PR sin Actions disponible:
