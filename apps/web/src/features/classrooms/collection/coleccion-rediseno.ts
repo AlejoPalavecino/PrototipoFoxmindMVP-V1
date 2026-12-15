@@ -1,9 +1,9 @@
 import type { Classroom, Draft } from '../../../../../../src/core/contracts/classrooms.ts';
+import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
 
 /** Los pasos del asistente de aula, con los mismos nombres que `ClassroomWizard` (lo comprueba una prueba). */
 export const PASOS_AULA = ['Tu aula', 'El programa', 'El recorrido', 'Todo listo'] as const;
 
-const plural = (cantidad: number, uno: string, varios: string) => `${cantidad} ${cantidad === 1 ? uno : varios}`;
 
 /** Resumen de la cabecera de Mis aulas. Los estudiantes se suman sólo si se conoce la cantidad de cada aula activa. */
 export function resumenColeccion(rol: 'teacher' | 'student', aulas: Classroom[]): string {

@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChatByline } from '../../../../../shared-ui/FoxyChatLayout';
+import { tiempoEspera } from '../../../../../shared-ui/rediseno/texto.ts';
 import styles from '../workspace/foxy-workspace.module.css';
 
-/** Elapsed wait, shown only after a few seconds so a quick answer does not flash a counter. */
-export function waitElapsed(startedAt: number, now: number) {
-  const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
-  if (seconds < 5) return '';
-  return seconds < 60 ? `Van ${seconds} s` : `Van ${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`;
-}
 
 /**
  * Waiting card. For generated creations it lists only stages the server state proves: sent, queued, preparing.
@@ -21,7 +16,7 @@ export function FoxyWait({ title, generating=false, queued=false, sending=false,
   useEffect(()=>{if(!generating||partialText)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[generating,partialText]);
   const sentAt=since?Date.parse(since):NaN;
   const startedAt=Number.isFinite(sentAt)&&sentAt<=now&&now-sentAt<3600000?sentAt:mountedAt;
-  const elapsed=generating&&!partialText?waitElapsed(startedAt,now):'';
+  const elapsed=generating&&!partialText?tiempoEspera(startedAt,now):'';
   const step=sending?0:queued?1:2;
   const stages=[{label:sending?'Enviando tu pedido':'Pedido recibido'},{label:'En cola'},{label:'Preparando la propuesta'}];
   return <div className={partialText ? styles.answer + ' fmr-foxy-espera-parcial' : `fmr-foxy-espera ${generating?'fmr-foxy-espera-genera':''}`}>

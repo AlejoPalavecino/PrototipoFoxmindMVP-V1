@@ -298,6 +298,7 @@
       "tests/rediseno-foundation.test.mjs",
       "tests/rediseno-overlays.test.mjs",
       "tests/rediseno-chat-cascara.test.mjs",
+      "tests/rediseno-utilidades.test.mjs",
       "tests/rediseno-chat-herramienta.test.mjs",
       "tests/rediseno-chat-resultado.test.mjs",
       "tests/rediseno-foxy-rutas.test.mjs",

@@ -183,7 +183,7 @@ test('the quiz window drives the quiz request with its format and question count
 
 
 test('a generated creation waits through real stages only and never shows a percentage', () => {
-  const { FoxyWait, waitElapsed } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-wait.tsx', {});
+  const { FoxyWait } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-wait.tsx', {});
   const stages = html => [...html.matchAll(/<li data-state="(\w+)"[^>]*>([^<]+)</gu)].map(match => [match[2], match[1]]);
   const queued = renderToStaticMarkup(React.createElement(FoxyWait, { title: 'Tu solicitud está en cola', generating: true, queued: true, onStop() {} }));
   assert.deepEqual(stages(queued), [['Pedido recibido', 'done'], ['En cola', 'current'], ['Preparando la propuesta', 'pending']]);
@@ -191,9 +191,6 @@ test('a generated creation waits through real stages only and never shows a perc
   assert.deepEqual(stages(running), [['Pedido recibido', 'done'], ['En cola', 'done'], ['Preparando la propuesta', 'current']]);
   assert.match(running, />Detener</u);
   assert.doesNotMatch(queued + running, /%|role="progressbar"/u);
-  assert.equal(waitElapsed(0, 4999), '');
-  assert.equal(waitElapsed(0, 12000), 'Van 12 s');
-  assert.equal(waitElapsed(0, 75000), 'Van 1 min 15 s');
 });
 
 test('a finished creation is a card in the thread whose «Editar y guardar» opens the panel (9f.1)', () => {

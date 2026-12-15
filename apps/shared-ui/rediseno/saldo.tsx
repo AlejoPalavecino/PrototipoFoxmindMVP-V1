@@ -4,6 +4,7 @@ import type { AvisoDatos } from './Avisos';
 import { Dialogo, Panel } from './capas';
 import { Boton } from './formulario';
 import { rediseñoFoxy } from './assets';
+import { diaRenovacion } from './texto';
 
 /** Lo que el saldo necesita del contrato `AiQuotaSnapshot`: los montos llegan en microdólares y acá se muestran sólo como porcentaje. */
 export type SaldoSnapshot = {
@@ -14,8 +15,7 @@ export type EstadoSaldo = { snapshot: SaldoSnapshot | null; connected: boolean; 
 type Memoria = Pick<Storage, 'getItem' | 'setItem'>;
 export type UsoHerramienta = { id: string; nombre: string; texto: string; ancho: number };
 
-const fecha = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
-const renueva = (s: SaldoSnapshot) => fecha.format(new Date(s.renewsAt));
+const renueva = (s: SaldoSnapshot) => diaRenovacion(s.renewsAt);
 /** Día y mes en que se renueva el saldo, en la hora de Buenos Aires. */
 export const fechaRenovacion = renueva;
 const parte = (micro: number, limite: number) => (limite > 0 ? Math.floor(micro * 100 / limite) : 0);

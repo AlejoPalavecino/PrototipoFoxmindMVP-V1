@@ -2,9 +2,9 @@ import type { HomeActivityType, HomeResponse, HomeTarget, PendingItem } from '..
 import { EstadoError, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { destinoPendiente } from './banda-estudiante.ts';
+import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
 
 export const TIPO_ACTIVIDAD: Record<HomeActivityType, string> = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' };
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 function fecha(item: PendingItem, timeZone: string) {
   if (!item.deadlineAt) return { dia: '—', mes: '' };

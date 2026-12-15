@@ -15,7 +15,7 @@ export {
 } from './saldo';
 export {
   ChatCascara, ContextoChat, BarraChat, BienvenidaChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
-  itemsHerramientas, tiempoEspera, decidirEnvio, enviaConTecla, marcaFoxy, type HerramientaChat, type GrupoHerramientas,
+  itemsHerramientas, decidirEnvio, enviaConTecla, marcaFoxy, type HerramientaChat, type GrupoHerramientas,
 } from './chat';
 export {
   VentanaHerramienta, faltaEnEtapa, alternarOpcion, ajustarNumero, camposVisibles,
@@ -28,3 +28,4 @@ export {
 export { VistaPreviaPdf } from './vista-previa-pdf';
 export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } from './riel-asistente';
 export { FuentePrograma } from './fuente-programa';
+export { plural, palabra, diaRenovacion, tiempoEspera } from './texto';

@@ -6,6 +6,7 @@ import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
 import { Dialogo, Menu, type MenuItem } from './capas';
 import { Boton, claseBoton } from './formulario';
 import { nivelSaldo, porcentajeUsado, type EstadoSaldo, type SaldoSnapshot } from './saldo';
+import { diaRenovacion, tiempoEspera } from './texto';
 
 // Chat común del rediseño (corte 8, odd/tasks/rediseno-chat.md), tomado de design/foxmind-rediseno/js/chat.js.
 // Foxy AI (corte 9) y la carpeta de Mi estudio (corte 11) lo adoptan; estos componentes no piden datos ni llaman a la IA.
@@ -118,12 +119,6 @@ export function MensajeFoxy({ children }: { children: ReactNode }) {
   </div>;
 }
 
-/** Tiempo de espera, sólo pasados unos segundos para que una respuesta rápida no muestre un contador. */
-export function tiempoEspera(desde: number, ahora: number) {
-  const segundos = Math.max(0, Math.floor((ahora - desde) / 1000));
-  if (segundos < 5) return '';
-  return segundos < 60 ? `Van ${segundos} s` : `Van ${Math.floor(segundos / 60)} min ${String(segundos % 60).padStart(2, '0')} s`;
-}
 
 /**
  * Espera de Foxy (FX-5): lista sólo las etapas que el servidor confirma, sin porcentajes ni pasos inventados.
@@ -164,7 +159,6 @@ export function decidirEnvio(texto: string, saldo: SaldoSnapshot | null | undefi
 /** Enter envía; Shift+Enter, o mientras se compone una letra con tilde, agrega una línea. */
 export const enviaConTecla = (tecla: { key: string; shiftKey: boolean; isComposing?: boolean }) => tecla.key === 'Enter' && !tecla.shiftKey && !tecla.isComposing;
 
-const fechaRenovacion = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
 
 /** Chip del saldo usado. Lleva al detalle, que vive en el menú principal. */
 export function SaldoChat({ estado, onVer }: { estado: EstadoSaldo | null | undefined; onVer: () => void }) {
@@ -231,7 +225,7 @@ export function RedactorChat({
       pie={<><Boton variante="plano" onClick={() => { setAviso(false); onVerSaldo(); }}>Ver en qué lo usé</Boton><Boton variante="primario" onClick={() => setAviso(false)}>Entendido</Boton></>}>
       <div className="fmr-saldo-tope-cuerpo">
         <img src={rediseñoFoxy.puf.src} width={rediseñoFoxy.puf.width} height={rediseñoFoxy.puf.height} alt="" />
-        <p>{`Foxy vuelve a responder el ${fechaRenovacion.format(new Date(s.renewsAt))}. Lo que tenías escrito queda en su lugar.`}</p>
+        <p>{`Foxy vuelve a responder el ${diaRenovacion(s.renewsAt)}. Lo que tenías escrito queda en su lugar.`}</p>
       </div>
     </Dialogo>}
   </form>;
