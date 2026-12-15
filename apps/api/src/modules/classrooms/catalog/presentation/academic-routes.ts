@@ -1,6 +1,7 @@
 import type { AcademicRoute } from '../../../../../../../src/core/contracts/academic-http.ts';
 import type { CatalogHttpOperations } from '../application/http-operations.ts';
 import { fail } from '../../../../../../../src/core/domain/classrooms/policy.ts';
+import { parseListPageQuery } from '../../../../../../../src/core/domain/shared/page.ts';
 /** Ordered segments retain the original global route precedence during migration. */
 export function createCatalogRoutes(operations: CatalogHttpOperations): AcademicRoute[] {
     return [{
@@ -8,7 +9,7 @@ export function createCatalogRoutes(operations: CatalogHttpOperations): Academic
             async handle({ request: req, method, path, search, exact }) {
                 let value: unknown;
                 if (!path.length && method === 'GET')
-                    value = await operations.mine(req);
+                    value = await operations.mine(req, parseListPageQuery(search, () => fail('INVALID_INPUT')));
                 else if (path.join('/') === 'search' && method === 'GET')
                     value = await operations.search(req, search);
                 else if (path.join('/') === 'drafts' && method === 'GET')

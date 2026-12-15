@@ -1,7 +1,8 @@
+import type { ListPageQuery } from '../../../../../../../src/core/domain/shared/page.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 /** Minimal structural operations consumed by the classrooms/catalog transport. */
 export interface CatalogHttpOperations {
-    mine(request: RequestContext): Promise<unknown>;
+    mine(request: RequestContext, page?: ListPageQuery | null): Promise<unknown>;
     search(request: RequestContext, query: URLSearchParams): Promise<unknown>;
     listDrafts(request: RequestContext): Promise<unknown>;
     createDraft(request: RequestContext): Promise<unknown>;

@@ -25,6 +25,9 @@ const invalid = [
     `cursor=${'a'.repeat(2049)}`, 'kind=admin', 'kind=agenda&kind=classroom', 'kind=', 'recipient=another-user']
     .map(q => ['GET', `/notifications/page?${q}`]),
   ...['page=0', 'page=1&page=2', `teacherId=${room}`, 'classroomId=x'].map(q => ['GET', `/teacher-support?${q}`]),
+  // P4: the classroom and activity lists take only `limit` (1–50) and `cursor`.
+  ...['limit=0', 'limit=51', 'limit=1.5', 'limit=1&limit=2', 'cursor=', `cursor=${'a'.repeat(2049)}`, 'limit=1&actor=other']
+    .flatMap(q => [['GET', `?${q}`], ['GET', `/${room}/activities?${q}`]]),
   // Query strings on routes whose contract has none.
   ['GET', `/${room}/members/${member}/support?page=1`], ['GET', '/drafts?forged=1'], ['GET', '/notifications?unread=true'],
   ['GET', '?actor=other'], ['GET', `/${room}/progress?studentId=${member}`], ['GET', `/${room}/members/${member}/progress?studentId=${member}`],
@@ -101,4 +104,18 @@ test('the classroom proxy forwards those queries intact and relays the API rejec
     }
     assert.equal(seen.length, invalid.length);
   } finally { await web.close(); await upstream.close(); }
+});
+
+test('the classroom and activity lists pass an optional page to the service, and none without parameters (P4)', async () => {
+  const calls = [];
+  const service = new Proxy({}, { get: (_target, name) => async (...args) => { calls.push([name, args.slice(1)]); return {}; } });
+  const handler = createClassroomsHandler(service, { admit: async () => {} });
+  for (const path of ['', '?limit=2', '?cursor=abc', `/${room}/activities`, `/${room}/activities?limit=5&cursor=abc`]) {
+    const res = await exchange(handler, path, 'GET');
+    assert.equal(res.statusCode, 200, path);
+  }
+  assert.deepEqual(calls, [
+    ['mine', [null]], ['mine', [{ limit: 2, cursor: null }]], ['mine', [{ limit: 50, cursor: 'abc' }]],
+    ['listActivities', [room, null]], ['listActivities', [room, { limit: 5, cursor: 'abc' }]],
+  ]);
 });

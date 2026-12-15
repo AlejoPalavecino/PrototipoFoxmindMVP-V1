@@ -5,6 +5,7 @@ import type { ClassroomFileOperations } from '../../../materials/public.ts';
 import { isVerifiedRead, isClassroomTeacher } from '../../../classrooms/public.ts';
 import { revision } from '../../../classrooms/public.ts';
 import { fail, object, text, uuid } from '../../../classrooms/public.ts';
+import { cutListPage, readListPosition, type ListCursorCodec, type ListPageQuery } from '../../../../../../../src/core/domain/shared/page.ts';
 import { activityOperation, activityPayload, activityType, exactActivityObject, gradingMode, type ActivityPayload, type ActivityType } from '../../domain/activity-policy.ts';
 import { relatedTopicList } from '../../domain/topic-selection.ts';
 import { deadlineChoices, resolveDeadline } from '../../domain/activity-time.ts';
@@ -25,11 +26,14 @@ export class ActivityAuthoringService {
   private readonly ports: AcademicFeatureContext['ports'];
   private readonly readyClassroomFile: ClassroomFileOperations['readyClassroomFile'];
   private readonly advanceRevision: RevisionPort;
+  private readonly cursors?: ListCursorCodec;
   private readonly studentActivityView: (tx: Transaction, row: ActivityRow, zone: string, studentId: string, archived?: boolean) => ReturnType<ActivityAuthoringService['activityView']>;
-  constructor(context: Pick<AcademicFeatureContext, 'run' | 'classroom' | 'ports'>, dependencies: Pick<ClassroomFileOperations, 'readyClassroomFile'> & { advanceRevision: RevisionPort; studentActivityView: ActivityAuthoringService['studentActivityView'] }, private readonly repository: AuthoringRepository, private readonly operations: AuthoringOperations) {
+  constructor(context: Pick<AcademicFeatureContext, 'run' | 'classroom' | 'ports'>, dependencies: Pick<ClassroomFileOperations, 'readyClassroomFile'> & { advanceRevision: RevisionPort; studentActivityView: ActivityAuthoringService['studentActivityView'];
+    /** P4: signs the cursor of `?limit&cursor`; without it the list cannot be paged. */
+    cursors?: ListCursorCodec }, private readonly repository: AuthoringRepository, private readonly operations: AuthoringOperations) {
     this.run = context.run.bind(context); this.classroom = context.classroom.bind(context); this.ports = context.ports;
     this.readyClassroomFile = dependencies.readyClassroomFile; this.advanceRevision = dependencies.advanceRevision;
-    this.studentActivityView = dependencies.studentActivityView;
+    this.studentActivityView = dependencies.studentActivityView; this.cursors = dependencies.cursors;
   }
   async activity(tx: Transaction, classroomId: string, id: string): Promise<ActivityRow> {
     if (!uuid(id)) return fail('FORBIDDEN');
@@ -38,19 +42,25 @@ export class ActivityAuthoringService {
     return row;
   }
 
-  listActivities(request: RequestContext, classroomId: string) {
+  /** Without `page` every activity, as always; with it one page and its `nextCursor` (P4). */
+  listActivities(request: RequestContext, classroomId: string, page: ListPageQuery | null = null) {
     return this.run(request, false, async (tx, actor) => {
       const room = await this.classroom(tx, actor, classroomId);
       const teacher = isClassroomTeacher(room, actor.id);
-      const rows = await this.repository.listActivities(tx, { classroomId, includeDrafts: teacher });
+      const cursors = this.cursors, scope = [actor.id, classroomId, teacher], invalid = (): never => fail('INVALID_INPUT');
+      if (page && !cursors) return invalid();
+      const after = page?.cursor ? readListPosition(cursors!, page.cursor, scope, invalid) : null;
+      const read = await this.repository.listActivities(tx, { classroomId, includeDrafts: teacher, ...(page ? { page: { limit: page.limit + 1, after } } : {}) });
+      const cut = page ? cutListPage(cursors!, scope, read, page.limit) : { rows: read, nextCursor: null }, rows = cut.rows;
       const pending = teacher ? await this.repository.listPendingReviews(tx, { classroomId }) : [];
       const pendingByActivity = new Map(pending.map(item => [item.activity_id,item.count]));
       const own = teacher ? [] : await this.repository.listStudentActivityStates(tx, { classroomId, studentId: actor.id });
       const ownByActivity=new Map(own.map(item=>[item.activity_id,item]));
-      return { revision: room.revision.toString(), activities: await Promise.all(rows.map(async row => ({ ...this.activitySummary(row, room.timezone),
+      const result = { revision: room.revision.toString(), activities: await Promise.all(rows.map(async row => ({ ...this.activitySummary(row, room.timezone),
         ...(teacher ? {pendingReviewCount:pendingByActivity.get(row.id) ?? 0} : {}),
         ...(!teacher ? {studentState:studentActivityState(row,ownByActivity.get(row.id),actor.now)} : {}),
         ...await this.operations.readActivityTopicScope(tx, row.id, row.unit_id, row.topic_id) }))) };
+      return page ? { ...result, nextCursor: cut.nextCursor } : result;
     });
   }
 
