@@ -1,6 +1,6 @@
 import { fromBuffer, type Entry, type ZipFile } from 'yauzl';
 import { crc32 } from 'node:zlib';
-import { PlanDocumentError } from '../../domain/plan-document-error.ts';
+import { PlanDocumentError } from '../../../domain/plan-document-error.ts';
 
 function next(zip: ZipFile): Promise<Entry | null> {
   return new Promise((resolve, reject) => {

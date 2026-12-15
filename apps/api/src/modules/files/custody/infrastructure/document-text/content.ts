@@ -1,7 +1,7 @@
-import { documentMimeTypes } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import { documentMimeTypes } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import { convertLegacyOffice, legacyOffice } from './legacy-office.ts';
 import { Worker } from 'node:worker_threads';
-import { FileError } from '../../domain/errors.ts';
+import { FileError } from '../../../domain/errors.ts';
 
 /** Untrusted parsers run with bounded V8 heap and wall time; their output contains no raw input/errors. */
 export async function inspectContent(bytes: Buffer, extension: string): Promise<string> {

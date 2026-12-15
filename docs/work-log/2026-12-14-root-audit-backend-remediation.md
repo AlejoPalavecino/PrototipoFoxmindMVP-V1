@@ -18,7 +18,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
 | 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
 | 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 abierta; `full-suite` 49566699516 disparado |
-| 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | PR abierta |
+| 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 abierta; `full-suite` 49581178566 disparado |
+| 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -155,3 +156,13 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Mismo SQL:** comparé todo el SQL estático de la API antes y después con `staticSqlReport`: 803 consultas estáticas y 100 dinámicas en los dos lados. Cambian 6: cuatro por el espacio de `EXISTS (` y dos porque `m.ended_at IS NULL` pasa del `WHERE` al `ON` de un `JOIN` interno, que filtra igual. Las tres consultas fijadas en `home/notifications/infrastructure/repository.test.ts` cambian de la misma forma.
 - **Huellas de SQL revisado:** se recalcularon las de `progress`, `activity-eligibility`, `activity-events`, `activity-participation` y `activity-history` en las dos pruebas de contratos de repositorio y en `tests/grading-participation-modules.test.mjs`.
 - **Verificación local:** `tsc` de la API, límites, fast 3821/3821 y owned-db 1010/1010, que prepara el SQL estático contra una base migrada.
+
+## PR 5b · Texto de documentos y adjuntos de chat (ND3, primera parte)
+
+- **Diseño:** la issue proponía capacidades nuevas. El primer intento las creó y `check-boundaries` lo rechazó con 11 violaciones de «capability private API»: una capacidad no puede importar la infraestructura de otra, y custody, el texto de documentos y los adjuntos se usan entre sí. Por eso la división va en subcarpetas de `custody/infrastructure`, como ya decía la guía de archivos.
+- **Traslado:** 18 archivos, sólo con `git mv`:
+  - `document-text/`: `docx-*`, `pptx-text`, `legacy-office`, `pdf-inflate-guard`, `content`, `content-worker`, `activity-document`, `activity-document-worker`, `plan-document-worker` y sus pruebas;
+  - `chat-attachments/`: `chat-attachment-repository`, `chat-attachment-service` y sus pruebas.
+- **Referencias:** 93 líneas en imports, rutas de workers por `new URL`, simulaciones de módulos, scripts, el workflow de CI, las líneas base de complejidad y de límites de pruebas, los inventarios de la suite y los enlaces de la documentación vigente. En los registros históricos sólo se corrigió un enlace que `docs:check` daba por roto.
+- **Sólo se mueven archivos:** cada par es idéntico al original salvo los especificadores relativos, y git detecta los 18 como renombres.
+- **Verificación local:** con `.build` borrado, `tsc` de la API, límites, `docs:check`, fast 3821/3821, owned-db 1010/1010 y wrappers en verde. La primera corrida rápida detectó un template `../${file}` que el script de traslado había reescrito mal; se corrigió a mano.

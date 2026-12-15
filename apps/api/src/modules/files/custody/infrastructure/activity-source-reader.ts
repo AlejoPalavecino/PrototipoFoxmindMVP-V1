@@ -3,7 +3,7 @@ import { FileService } from './service.ts';
 import type { FileAccess, FileTransaction } from '../application/contracts.ts';
 import { FileError } from '../../domain/errors.ts';
 import { activitySourceSnapshot } from './activity-source-snapshot.ts';
-import { parseActivityDocument } from './activity-document.ts';
+import { parseActivityDocument } from './document-text/activity-document.ts';
 import { createHash } from 'node:crypto';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 

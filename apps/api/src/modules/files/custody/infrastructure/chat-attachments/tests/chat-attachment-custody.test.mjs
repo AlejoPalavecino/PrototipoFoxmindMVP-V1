@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import pg from 'pg';
 import { PDFDocument } from 'pdf-lib';
-import { withAgendaDatabase } from '../../../../../../../../tests/agenda-database-helpers.test.mjs';
+import { withAgendaDatabase } from '../../../../../../../../../tests/agenda-database-helpers.test.mjs';
 import { createChatAttachmentService } from '../chat-attachment-service.ts';
 import { attachmentKey, attachmentSources, readAttachment } from '../chat-attachment-repository.ts';
 

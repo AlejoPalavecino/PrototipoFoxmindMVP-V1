@@ -20,4 +20,4 @@ export { createFoxyPrivateAssetFiles } from '../modules/files/custody/infrastruc
 export { createDurableFoxyPublicationRasterSource } from '../modules/files/custody/infrastructure/foxy-publication-raster-source.ts';
 export { S3Storage, type ObjectStorage } from '../modules/files/custody/infrastructure/storage.ts';
 export { ClamdScanner } from '../modules/files/custody/infrastructure/scanner.ts';
-export { extractDocxPlanDocument } from '../modules/files/custody/infrastructure/docx-text.ts';
+export { extractDocxPlanDocument } from '../modules/files/custody/infrastructure/document-text/docx-text.ts';

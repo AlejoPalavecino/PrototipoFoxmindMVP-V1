@@ -4,12 +4,12 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { PDFDocument } from 'pdf-lib';
-import { withAgendaDatabase } from '../../../../../../../../tests/agenda-database-helpers.test.mjs';
-import { parseCreateFoxyConversation } from '../../../../../../../../src/core/domain/foxy/validation.ts';
-import { createFoxyConversationRepository } from '../../../../foxy/conversations/infrastructure/conversation-repository.ts';
+import { withAgendaDatabase } from '../../../../../../../../../tests/agenda-database-helpers.test.mjs';
+import { parseCreateFoxyConversation } from '../../../../../../../../../src/core/domain/foxy/validation.ts';
+import { createFoxyConversationRepository } from '../../../../../foxy/conversations/infrastructure/conversation-repository.ts';
 import { createChatAttachmentService } from '../chat-attachment-service.ts';
 import { attachmentKey, attachmentSources } from '../chat-attachment-repository.ts';
-import { refreshFoxyAttachmentSnapshot } from '../../../../foxy/turns/infrastructure/claim-authority-check.ts';
+import { refreshFoxyAttachmentSnapshot } from '../../../../../foxy/turns/infrastructure/claim-authority-check.ts';
 
 pg.types.setTypeParser(20, BigInt);
 

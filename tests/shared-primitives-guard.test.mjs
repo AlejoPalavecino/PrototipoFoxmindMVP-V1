@@ -30,7 +30,7 @@ const DIRECT_ERRORS = [
   'apps/api/src/modules/identity/accounts/infrastructure/account-erasure.ts',
   'apps/api/src/modules/classrooms/access/infrastructure/errors.ts',
   'apps/api/src/modules/files/custody/application/identity-error.ts',
-  'apps/api/src/modules/files/custody/infrastructure/pdf-inflate-guard.ts',
+  'apps/api/src/modules/files/custody/infrastructure/document-text/pdf-inflate-guard.ts',
   'apps/api/src/modules/files/domain/policy.ts',
   'apps/api/src/modules/foxy/conversations/infrastructure/conversation-repository.ts',
   'apps/api/src/modules/identity/domain/errors.ts',

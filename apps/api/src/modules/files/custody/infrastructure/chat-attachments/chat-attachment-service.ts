@@ -1,12 +1,12 @@
-import type { SqlDatabase, SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
-import type { ChatAttachmentScope } from '../../../../../../../src/core/contracts/chat-attachments.ts';
-import { CHAT_ATTACHMENT_BYTES, CHAT_ATTACHMENT_COUNT, attachmentError, type parseChatAttachmentIntent } from '../../chat-attachments/public.ts';
-import { legacyOffice } from './legacy-office.ts';
+import type { SqlDatabase, SqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { ChatAttachmentScope } from '../../../../../../../../src/core/contracts/chat-attachments.ts';
+import { CHAT_ATTACHMENT_BYTES, CHAT_ATTACHMENT_COUNT, attachmentError, type parseChatAttachmentIntent } from '../../../chat-attachments/public.ts';
+import { legacyOffice } from '../document-text/legacy-office.ts';
 import { attachmentDigest, attachmentKey, parseAttachment, publicAttachment, readyAttachments, type AttachmentRow } from './chat-attachment-repository.ts';
-import type { ObjectStorage } from './storage.ts';
-import { STUDY_MATERIAL_LIMIT } from '../../../../../../../src/core/domain/study/folders.ts';
-import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { ObjectStorage } from '../storage.ts';
+import { STUDY_MATERIAL_LIMIT } from '../../../../../../../../src/core/domain/study/folders.ts';
+import { sqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 type Target = Omit<ChatAttachmentScope, 'ownerId'>;
 type Authenticate = (tx: SqlTransaction, request: RequestContext, write: boolean) => Promise<string>;

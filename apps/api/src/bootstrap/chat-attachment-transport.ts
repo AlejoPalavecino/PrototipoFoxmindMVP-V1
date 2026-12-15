@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
-import type { createChatAttachmentService } from '../modules/files/custody/infrastructure/chat-attachment-service.ts';
+import type { createChatAttachmentService } from '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-service.ts';
 import { attachmentError, CHAT_ATTACHMENT_BYTES, parseChatAttachmentIntent } from '../modules/files/chat-attachments/domain/policy.ts';
 import { readStudyBody, studyJson, studyReject } from '../modules/study/folders/presentation/uploads/http.ts';
 import { createTransferGate, type TransferGate } from '../platform/http/transfer-gate.ts';

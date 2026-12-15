@@ -23,8 +23,8 @@ function fixture(t) {
     './study-transport.ts': { createStudyAuthentication(value) { assert.equal(value, security); return authenticate; } },
     './study-file-integration.ts': { createStudyFileIntegration(value, options) { assert.equal(value, files); captures.files = options; return bridge; } },
     './foxy-host.ts': { createFoxyAuthentication(value) { assert.equal(value, security); return 'teacher-authenticate'; } },
-    '../modules/files/custody/infrastructure/content.ts': { inspectContent: 'inspect-content' },
-    '../modules/files/custody/infrastructure/chat-attachment-service.ts': { createChatAttachmentService(options) { captures.attachments = options; return attachments; } },
+    '../modules/files/custody/infrastructure/document-text/content.ts': { inspectContent: 'inspect-content' },
+    '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-service.ts': { createChatAttachmentService(options) { captures.attachments = options; return attachments; } },
     '../modules/study/reviews/infrastructure/agenda-integration.ts': { createStudyAgendaIntegration() { return agenda; } },
     '../modules/study/reviews/infrastructure/runtime.ts': { createStudyReminderRuntime(options) { captures.reminders = options; return reminders; } },
     '../modules/study/generation/application/study-engine.ts': {

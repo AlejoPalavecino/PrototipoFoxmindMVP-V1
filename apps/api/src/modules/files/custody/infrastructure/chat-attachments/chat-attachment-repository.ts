@@ -1,11 +1,11 @@
-import type { DocumentExtension } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import type { DocumentExtension } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import { createHash } from 'node:crypto';
-import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
-import type { ChatAttachmentScope } from '../../../../../../../src/core/contracts/chat-attachments.ts';
-import type { ChatAttachmentSource } from '../../../../../../../src/core/domain/foxy/grounding.ts';
-import { parseActivityDocument } from './activity-document.ts';
-import { attachmentError } from '../../chat-attachments/public.ts';
-import type { ObjectStorage } from './storage.ts';
+import type { SqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
+import type { ChatAttachmentScope } from '../../../../../../../../src/core/contracts/chat-attachments.ts';
+import type { ChatAttachmentSource } from '../../../../../../../../src/core/domain/foxy/grounding.ts';
+import { parseActivityDocument } from '../document-text/activity-document.ts';
+import { attachmentError } from '../../../chat-attachments/public.ts';
+import type { ObjectStorage } from '../storage.ts';
 
 export type AttachmentRow = {
   id: string; owner_id: string; folder_id: string | null; conversation_id: string;

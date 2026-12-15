@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { inspectContent } from '../apps/api/src/modules/files/custody/infrastructure/content.ts';
-import { parseActivityDocument } from '../apps/api/src/modules/files/custody/infrastructure/activity-document.ts';
-import { parsePlanDocument } from '../apps/api/src/modules/files/custody/infrastructure/docx-text.ts';
-import { configureLegacyOfficeConverter } from '../apps/api/src/modules/files/custody/infrastructure/legacy-office.ts';
+import { inspectContent } from '../apps/api/src/modules/files/custody/infrastructure/document-text/content.ts';
+import { parseActivityDocument } from '../apps/api/src/modules/files/custody/infrastructure/document-text/activity-document.ts';
+import { parsePlanDocument } from '../apps/api/src/modules/files/custody/infrastructure/document-text/docx-text.ts';
+import { configureLegacyOfficeConverter } from '../apps/api/src/modules/files/custody/infrastructure/document-text/legacy-office.ts';
 import { createOfficeConverterBroker } from '../scripts/office-converter-broker.mjs';
 import { once } from 'node:events';
 

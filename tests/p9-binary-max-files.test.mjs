@@ -102,7 +102,7 @@ test('previous ASCII generator and reviewed compatibility unit remain checksum-p
     let bytes = readFileSync(new URL(file, import.meta.url));
     if (file === 'p9-positive-max-files.test.mjs') {
       // Only the reviewed worker address moved; preserve the original content pin.
-      const current = 'modules/files/custody/infrastructure/content-worker.js';
+      const current = 'modules/files/custody/infrastructure/document-text/content-worker.js';
       const original = 'modules/files/infrastructure/content-worker.js';
       const source = bytes.toString('utf8');
       assert.equal(source.split(current).length - 1, 1, 'one reviewed worker address in the source');
