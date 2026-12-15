@@ -162,6 +162,8 @@ La [reorganización aprobada](backend-capabilities-plan.md) mantiene esos 13 mó
 
 El transporte HTTP es propio (D3 de la auditoría, decisión del 2026-11-28): `platform/http/json-response.ts` escribe las respuestas JSON (`sendJson`) y resuelve código y estado de un error con la tabla que pasa cada host (`publicError`; un código desconocido cae al respaldo, 503 por defecto). `platform/` no importa clases de error de los módulos. Las capas `presentation` pueden importar `platform/http/` y nada más de `platform/`; el resto de las capas mantiene sus reglas. Migración por hosts según el [tablero](../../odd/tasks/audit-api-transport.md); las diferencias entre hosts que fija `tests/api-error-characterization.test.mjs` se conservan.
 
+Desde P1 de la auditoría del 2026-12-13, `sendJson` da a todo error la misma forma: `{ error: { code, requestId, details? } }`. El `requestId` es el del encabezado `X-Request-Id`, y `sendJson` lo escribe cuando el host no lo puso. Cualquier otro campo del error pasa a `details`. `quota` queda además en `error.quota` durante una versión, porque la web todavía la lee ahí. No cambia ningún código ni estado.
+
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
 Tres piezas compartidas reemplazan copias por módulo (D14):

@@ -119,7 +119,9 @@ test('a chat attachment that trickles bytes below the minimum rate is cut soon a
       });
       const { status, body } = await result;
       assert.equal(status, 408, body);
-      assert.deepEqual(JSON.parse(body), { error: { code: 'REQUEST_TIMEOUT' } });
+      const { error } = JSON.parse(body);
+      assert.match(error.requestId, /^[0-9a-f-]{36}$/u);
+      assert.deepEqual(error, { code: 'REQUEST_TIMEOUT', requestId: error.requestId });
       assert.deepEqual(received, []);
     } finally { t.mock.timers.reset(); }
   } });

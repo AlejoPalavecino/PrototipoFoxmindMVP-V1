@@ -182,7 +182,7 @@ test('Study HTTP distinguishes busy capacity, timeout, provider throttling and i
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
       });
       assert.equal(response.status, status);
-      assert.deepEqual(await response.json(), { error: { code } });
+      assert.deepEqual(await response.json(), { error: { code, requestId: response.headers.get('x-request-id') } });
     }
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
