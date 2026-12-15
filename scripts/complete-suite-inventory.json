@@ -444,6 +444,7 @@
     "tests/rediseno-estudio-generar.test.mjs",
     "tests/rediseno-estudio-herramientas.test.mjs",
     "tests/rediseno-estudio-practica.test.mjs",
+    "tests/rediseno-segmentado.test.mjs",
     "tests/rediseno-avatar.test.mjs",
     "tests/rediseno-estilos-compartidos.test.mjs",
     "tests/rediseno-botones.test.mjs",

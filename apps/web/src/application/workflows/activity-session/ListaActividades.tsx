@@ -3,7 +3,7 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { activityTypeLabels } from '../../../features/activity-authoring/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { ActivityCurriculum } from './ActivityCurriculum.tsx';
 
 export const teacherViews = [
@@ -65,13 +65,9 @@ export function listaActividades({ room, activities, loaded, view, setView, deli
       {writable ? <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={onCreate}><FoxmindIcon name="plus" />Crear actividad</button> : null}
     </header>
     {teacher && loaded ? (
-      <div className="fmr-acts-filtros" role="group" aria-label="Filtrar actividades por estado">
-        {teacherViews.filter(item => item.key !== 'WITHDRAWN' || cuenta('WITHDRAWN')).map(({ key, label }) => (
-          <button type="button" key={key} aria-pressed={view === key} onClick={() => setView(key)}>
-            {label}<span>{cuenta(key)}</span>
-          </button>
-        ))}
-      </div>
+      <Segmentado etiqueta="Filtrar actividades por estado" clase="fmr-acts-filtros" valor={view} onElegir={setView}
+        opciones={teacherViews.filter(item => item.key !== 'WITHDRAWN' || cuenta('WITHDRAWN'))
+          .map(({ key, label }) => ({ valor: key, contenido: <>{label}<span>{cuenta(key)}</span></> }))} />
     ) : null}
     {loaded && !visibles.length ? (
       <div className="fmr-acts-vacio" role="status">

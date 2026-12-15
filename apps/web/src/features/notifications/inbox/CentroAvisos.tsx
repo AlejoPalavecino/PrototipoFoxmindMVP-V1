@@ -1,7 +1,7 @@
 import type { InboxNotification, NotificationKind } from '../../../../../../src/core/contracts/notifications.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Dialogo, claseBoton, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
 import { describeNotice, groupNotices, noticeTime, notificationKinds } from './notice-presentation.ts';
+import { Dialogo, Segmentado, claseBoton, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
 
 export interface PropsCentro {
   role: 'teacher' | 'student';
@@ -53,20 +53,13 @@ export function CentroAvisos(props: PropsCentro) {
     </header>
     <section className="fmr-nt-bandeja" aria-label="Tu bandeja de notificaciones">
       <div className="fmr-nt-filtros">
-        <div className="fmr-nt-lectura" role="group" aria-label="Estado de lectura">
-          <button type="button" aria-pressed={!onlyUnread} disabled={writing} onClick={() => onFilter(false, kind)}>
-            Todas <span className="fmr-nt-cuenta">{hasCounts ? total : '—'}</span>
-          </button>
-          <button type="button" aria-pressed={onlyUnread} disabled={writing} onClick={() => onFilter(true, kind)}>
-            Sin leer <span className="fmr-nt-cuenta" data-neutra={!unread || undefined}>{hasCounts ? unread : '—'}</span>
-          </button>
-        </div>
-        <div className="fmr-nt-tipos" role="group" aria-label="Tipo de notificación">
-          {(Object.entries(notificationKinds) as [NotificationKind, typeof notificationKinds[NotificationKind]][]).map(([value, { label, icon }]) =>
-            <button type="button" key={value} aria-pressed={kind === value} disabled={writing} onClick={() => onFilter(onlyUnread, value)}>
-              <FoxmindIcon name={icon} />{label}
-            </button>)}
-        </div>
+        <Segmentado etiqueta="Estado de lectura" clase="fmr-nt-lectura" disabled={writing} valor={onlyUnread ? 'unread' : 'all'}
+          onElegir={estado => onFilter(estado === 'unread', kind)} opciones={[
+            { valor: 'all', contenido: <>Todas <span className="fmr-nt-cuenta">{hasCounts ? total : '—'}</span></> },
+            { valor: 'unread', contenido: <>Sin leer <span className="fmr-nt-cuenta" data-neutra={!unread || undefined}>{hasCounts ? unread : '—'}</span></> }]} />
+        <Segmentado etiqueta="Tipo de notificación" clase="fmr-nt-tipos" disabled={writing} valor={kind} onElegir={value => onFilter(onlyUnread, value)}
+          opciones={(Object.entries(notificationKinds) as [NotificationKind, typeof notificationKinds[NotificationKind]][])
+            .map(([valor, { label, icon }]) => ({ valor, contenido: <><FoxmindIcon name={icon} />{label}</> }))} />
       </div>
       <p className={status ? 'fmr-nt-hecho' : 'fmr-solo-lector'} role="status" aria-atomic="true">
         {status ? <><FoxmindIcon name="check" />{status}</> : null}
