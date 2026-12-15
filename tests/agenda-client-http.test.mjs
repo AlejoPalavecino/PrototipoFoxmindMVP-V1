@@ -114,7 +114,9 @@ async function fixture(run) {
     if (actor) headers.set('cookie', `foxmind_session=${actor.verifier}`);
     for (const [key, value] of Object.entries(overrides)) headers.set(key, value);
     const response = await fetch(new URL(path, base), { ...init, headers });
-    wire.push({ path, method: init.method ?? 'GET', status: response.status, body: await response.clone().text() });
+    // The request id is kept out of the enumerable fields, so the exchanges still compare as before.
+    wire.push(Object.defineProperty({ path, method: init.method ?? 'GET', status: response.status, body: await response.clone().text() },
+      'requestId', { value: response.headers.get('x-request-id') }));
     assert.equal(response.headers.get('cache-control'), 'no-store');
     return response;
   }, code => notices.push(code));
@@ -134,7 +136,8 @@ async function rejected(f, operation, status, code) {
   const responses = f.wire.slice(start).filter(call => call.path.startsWith('/api/v1/agenda'));
   assert.equal(responses.length, 1, 'one business request, no implicit retry');
   assert.equal(responses[0].status, status);
-  assert.deepEqual(JSON.parse(responses[0].body), { error: { code } });
+  // P1: the error carries the request id of its X-Request-Id header.
+  assert.deepEqual(JSON.parse(responses[0].body), { error: { code, requestId: responses[0].requestId } });
 }
 
 async function unchanged(api, id, event, page) {

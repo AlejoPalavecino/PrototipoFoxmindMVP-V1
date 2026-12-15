@@ -12,7 +12,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
 | 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
 | 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
-| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | En curso |
+| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; `full-suite` disparado en su rama |
+| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | En curso |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -58,3 +59,18 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Pruebas.** `integrity-invariants-database` dio RED sin la migración, porque las restricciones no existían. Con la migración da GREEN. Cada rechazo tiene que venir de la restricción nueva, por nombre, y no de una regla anterior que rechace la misma escritura.
 - **Verificación local de la 3b.** Grupo owned-db completo: 1008 de 1008. `node scripts/test-database.mjs`: 38 de 38. Suite rápida: 3809 de 3809. `docs:check`: 0 problemas.
 - **Riesgos revisados.** `evaluation_rubric` no admite nulo, así que la restricción no tiene el hueco de `jsonb_array_length(NULL)`. La función de días es ejecutable por cualquier rol, porque EXECUTE es de PUBLIC por defecto y el rol de la aplicación no lo revoca. El dominio ya rechaza días repetidos (exige orden creciente) y fijar una publicación retirada (CONFLICT), así que ninguna petición válida pasa a fallar.
+
+## PR 4a · Sobre de error único (P1)
+
+- **Un solo punto.** `sendJson`, en `platform/http/json-response.ts`, normaliza todo cuerpo con `error.code`:
+  - forma `{ error: { code, requestId, details? } }`;
+  - `requestId` sale del encabezado `X-Request-Id`; si el host no lo puso, se genera y se escribe, así que todos los transportes lo mandan en sus errores;
+  - los demás campos del error pasan a `details`, y `quota` queda además en `error.quota` durante una versión;
+  - los cuerpos que no son de error no cambian.
+- **Por qué ahí.** Los errores salen de varios lados: `json` directo, resultados de ruta en Agenda, Foxy y actividades, `studyJson` y el `send` de Inicio. Todos terminan en `sendJson`, así que un ayudante por llamada se habría salteado alguno.
+- **La web no cambia.** El transporte web ya reenvía el cuerpo y `X-Request-Id` de la API. Sus errores propios ya tenían la forma `{ code, requestId }`.
+- **Sin cambios de códigos ni estados** (P2 pide «sin renombrar»). `VALIDATION_ERROR` 422 y el 404 con `INVALID_INPUT` de una ruta desconocida de aulas quedan como están.
+- **Pruebas.** La unidad nueva de `json-response` dio RED y después GREEN. La caracterización de errores (29 cuerpos) y `agenda-client-http` ahora exigen que `requestId` coincida con el encabezado. El primer intento rompía las respuestas falsas de las pruebas que no tienen `getHeader`, así que la lectura del encabezado quedó defensiva.
+- **Otras pruebas actualizadas, por la misma diferencia:** `agenda-http`, `classroom-query-forwarding`, `foxmind-3d-http`, `foxy-exact-attachment-transport`, `study-ai-execution`, `study-upload-deadline`, `study-image-database`, `home-order` y `classroom-attempt-api-database`. Además, la guarda de primitivas compartidas obligó a usar `isRecord`.
+- **Verificación local.** Suite rápida: 3810 de 3810. owned-db: 1008 de 1008. `database.test.mjs`: 38 de 38.
+- **Fallo previo en wrappers.** `backend.test.mjs` · «compiled CLI starts on loopback» vence a los 4 s en esta máquina, y falla igual sobre la base 3b sin la 4a. En el CI de la 3b pasó. El runner se corta en ese wrapper, así que el resto de los wrappers lo cubre el `full-suite` de la rama.

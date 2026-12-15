@@ -136,8 +136,9 @@ test('Home client and proxy send the direction, and both HTTP boundaries reject 
           const response = await fetch(`${origin}/api/v1/home${path}`);
           assert.equal(response.status, 400);
           const body = await response.json();
-          // F2: the web proxy forwards the query unchanged, so the error is the API's own body (a proxy error would carry a requestId).
-          assert.deepEqual(body, { error: invalid }, `${origin === web ? "web" : "api"} ${path}`);
+          // F2: the web proxy forwards the query unchanged, so the error is the API's own body. Since P1 (2026-12-13 audit)
+          // that body carries the request id of the X-Request-Id header, which the proxy forwards too.
+          assert.deepEqual(body, { error: { ...invalid, requestId: response.headers.get('x-request-id') } }, `${origin === web ? "web" : "api"} ${path}`);
         }
       }
       assert.equal(received.length, 3);

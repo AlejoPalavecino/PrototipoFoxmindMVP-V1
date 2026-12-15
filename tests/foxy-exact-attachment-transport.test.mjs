@@ -57,7 +57,7 @@ test('binary route rejects unknown parameters/methods and forwards safe permissi
   });
   await fixture(async ({ origin }) => {
     const response = await fetch(`${origin}${path}`); assert.equal(response.status, 403);
-    assert.deepEqual(await response.json(), { error: { code: 'FORBIDDEN' } });
+    assert.deepEqual(await response.json(), { error: { code: 'FORBIDDEN', requestId: response.headers.get('x-request-id') } });
     assert.equal(response.headers.get('content-disposition'), null);
   }, { error: 'FORBIDDEN' });
 });

@@ -96,7 +96,7 @@ test('the API rejects attempt headers on the member AI summary, like every other
       for (const headers of [{ 'x-attempt-editor': 'a'.repeat(43) }, { 'x-attempt-epoch': '1' }]) {
         const response = await fetch(`${api.url}/classrooms/${f.room}/members/${f.student}/ai-summary`, { headers });
         assert.equal(response.status, 400);
-        assert.deepEqual(await response.json(), { error: { code: 'INVALID_INPUT' } });
+        assert.deepEqual(await response.json(), { error: { code: 'INVALID_INPUT', requestId: response.headers.get('x-request-id') } });
       }
     } finally { await api.close(); }
   });

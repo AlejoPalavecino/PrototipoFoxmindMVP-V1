@@ -150,7 +150,7 @@ test('Study images persist privately, settle both quotas and replay the receipt 
         await pool.query("UPDATE ai_usage_daily SET request_count=CASE WHEN scope='global' THEN 10 ELSE 2 END");
         const global = await request(commands, { ...command, requestId: randomUUID(), revision: afterOperational.folder.revision });
         assert.equal(global.status, 429);
-        assert.deepEqual((await global.json()).error, { code: 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED' });
+        assert.deepEqual((await global.json()).error, { code: 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED', requestId: global.headers.get('x-request-id') });
         assert.equal(counts, 2);
         assert.equal(prompts.length, 2);
 

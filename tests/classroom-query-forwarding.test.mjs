@@ -67,7 +67,9 @@ test('the API rejects every classroom query the proxy no longer checks with 400 
   for (const [method, path, body] of invalid) {
     const res = await exchange(handler, path, method, body);
     assert.equal(res.statusCode, 400, `${method} ${path}`);
-    assert.deepEqual(JSON.parse(res.body), { error: { code: 'INVALID_INPUT' } }, `${method} ${path}`);
+    const { error } = JSON.parse(res.body);
+    assert.match(error.requestId, /^[0-9a-f-]{36}$/u, `${method} ${path}`);
+    assert.deepEqual(error, { code: 'INVALID_INPUT', requestId: error.requestId }, `${method} ${path}`);
   }
   assert.deepEqual(calls, []);
   assert.equal(queries, 0);

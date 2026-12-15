@@ -37,7 +37,8 @@ test('D9 HTTP global identity errors preserve status/code and conceal unrecogniz
     const handler = createHomeHandler({ read: async () => { throw Object.assign(new Error('private SQL detail'), { code }); } }, { admit: async () => {} });
     await server((req, res) => handler(req, res, () => res.end()), async origin => {
       const result = await fetch(`${origin}/home?timeZone=UTC`); assert.equal(result.status, status);
-      assert.deepEqual(await result.json(), { error: { code: code === 'PRIVATE_SQL_FAILURE' ? 'SERVICE_UNAVAILABLE' : code } });
+      assert.deepEqual(await result.json(), { error: { code: code === 'PRIVATE_SQL_FAILURE' ? 'SERVICE_UNAVAILABLE' : code,
+        requestId: result.headers.get('x-request-id') } });
     });
   }
 });

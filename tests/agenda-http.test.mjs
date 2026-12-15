@@ -94,7 +94,7 @@ test('agenda HTTP answers 400 INVALID_INPUT for every shape the web proxy no lon
   ]) {
     const response = await send(path, method, body);
     assert.equal(response.status, 400, `${method} ${path}`);
-    assert.deepEqual(await response.json(), { error: { code: 'INVALID_INPUT' } }, `${method} ${path}`);
+    assert.deepEqual(await response.json(), { error: { code: 'INVALID_INPUT', requestId: response.headers.get('x-request-id') } }, `${method} ${path}`);
   }
   assert.equal(calls.length, 0);
 }));
