@@ -20,7 +20,7 @@ Editar una serie advierte su alcance, incluidas fechas pasadas. Eliminar una ocu
 
 La repetición mensual conserva el día original y omite meses sin ese día. No afirmar esa variante como ensayada en el recorrido actual: la [matriz](../../verification/flows.md) distingue implementación y prueba.
 
-Fuentes: [Agenda](../../../apps/web/src/features/agenda/rediseno/AgendaRediseno.tsx), [detalle](../../../apps/web/src/features/agenda/rediseno/DetalleEvento.tsx), [editor](../../../apps/web/src/features/agenda/rediseno/EditorEvento.tsx), [servicio](../../../apps/api/src/modules/agenda/), [modelo](../data-model.md). Se comprobó crear, consultar, editar a serie semanal y eliminar la serie, con aislamiento entre cuentas.
+Fuentes: [Agenda](../../../apps/web/src/features/agenda/calendar/AgendaRediseno.tsx), [detalle](../../../apps/web/src/features/agenda/calendar/DetalleEvento.tsx), [editor](../../../apps/web/src/features/agenda/event-editor/EditorEvento.tsx), [servicio](../../../apps/api/src/modules/agenda/), [modelo](../data-model.md). Se comprobó crear, consultar, editar a serie semanal y eliminar la serie, con aislamiento entre cuentas.
 
 ## Organización por responsabilidades
 

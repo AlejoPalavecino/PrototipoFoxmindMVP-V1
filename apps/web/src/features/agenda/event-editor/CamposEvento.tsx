@@ -5,11 +5,11 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { categoryLabels } from '../model/calendar.ts';
 import { reminderLabels } from '../model/event-reminders.ts';
 import { eventColorOptions } from '../model/event-colors.ts';
-import { changeDraftEnd, changeDraftStart, changeDraftUntil, draftRepeat, toggleAllDay } from '../event-editor/event-draft.ts';
-import { repeatPreview } from '../event-editor/event-summary.ts';
-import type { DraftField, DraftIssue, EventDraft } from '../event-editor/event-draft-types.ts';
-import { nombreZona } from './evento.ts';
-import { fechaDiaMes, fraseSerie, listaDias, nombreDia, ordinalSemana, tonoCategoria, tonoColor } from './modelo.ts';
+import { changeDraftEnd, changeDraftStart, changeDraftUntil, draftRepeat, toggleAllDay } from './event-draft.ts';
+import { repeatPreview } from './event-summary.ts';
+import type { DraftField, DraftIssue, EventDraft } from './event-draft-types.ts';
+import { nombreZona } from '../model/evento.ts';
+import { fechaDiaMes, fraseSerie, listaDias, nombreDia, ordinalSemana, tonoCategoria, tonoColor } from '../model/modelo.ts';
 import type { ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 type Props = { draft: EventDraft; onChange: (draft: EventDraft) => void; issues: readonly DraftIssue[] };

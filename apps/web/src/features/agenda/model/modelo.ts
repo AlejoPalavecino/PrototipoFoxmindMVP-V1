@@ -1,8 +1,8 @@
 import type { EventColor, EventKind, EventOccurrence, EventRepeat, EventSchedule, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
 import { agendaWeekOfMonth, agendaWeekday } from '../../../../../../src/core/domain/agenda/index.ts';
-import { calendarRange, categoryLabels, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
-import { deadlineParts, eventTimeLabel } from '../model/agenda-presentation.ts';
-import { reminderLabels } from '../model/event-reminders.ts';
+import { calendarRange, categoryLabels, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from './calendar.ts';
+import { deadlineParts, eventTimeLabel } from './agenda-presentation.ts';
+import { reminderLabels } from './event-reminders.ts';
 import { COLORES_ORIGINALES, TIPOS_AGENDA, type ColoresTipo, type TipoAgenda } from '../../../shared/colores-tipo-agenda.ts';
 
 /** Paleta de la maqueta (`design/foxmind-rediseno/js/shell.js`); el rojo es un color guardable desde la parte 12c. */

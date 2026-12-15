@@ -5,7 +5,7 @@ import type { InboxNotification, InboxNotificationTarget, NotificationKind, Noti
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { markAllNotificationsRead, openNotification, readNotificationPage, setNotificationRead } from './notifications-api.ts';
 import { notificationDestination } from './notification-destinations.ts';
-import { CentroAvisos } from '../rediseno/CentroAvisos.tsx';
+import { CentroAvisos } from './CentroAvisos.tsx';
 
 const notificationCountEvent = 'foxmind:notification-count';
 const refreshError = 'El cambio quedó guardado. No pudimos actualizar la bandeja.';

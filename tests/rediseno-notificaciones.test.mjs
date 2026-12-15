@@ -5,7 +5,7 @@ import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants } from './agenda-ui-helpers.test.mjs';
 
 // Corte 13, parte 13a (odd/tasks/rediseno-notificaciones-perfil.md): el centro de avisos con el diseño nuevo.
-const { CentroAvisos } = loadTsModule('apps/web/src/features/notifications/rediseno/CentroAvisos.tsx');
+const { CentroAvisos } = loadTsModule('apps/web/src/features/notifications/inbox/CentroAvisos.tsx');
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node)
   : Array.isArray(node) ? node.map(text).join('') : node?.props ? text(node.props.children) : '';
 const ahora = new Date();

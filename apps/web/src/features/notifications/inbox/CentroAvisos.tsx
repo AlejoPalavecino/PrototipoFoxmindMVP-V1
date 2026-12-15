@@ -1,7 +1,7 @@
 import type { InboxNotification, NotificationKind } from '../../../../../../src/core/contracts/notifications.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Dialogo, claseBoton, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
-import { describeNotice, groupNotices, noticeTime, notificationKinds } from '../inbox/notice-presentation.ts';
+import { describeNotice, groupNotices, noticeTime, notificationKinds } from './notice-presentation.ts';
 
 export interface PropsCentro {
   role: 'teacher' | 'student';

@@ -4,18 +4,18 @@ import { Boton, EstadoError, PanelPestana, Pestanas, useAvisosSiHay } from '../.
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import type { AgendaClient } from '../api/api.ts';
 import { calendarRange, dateAt, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
-import { useAgenda } from '../calendar/useAgenda.ts';
-import { useAgendaView, type AgendaViewTarget } from '../calendar/useAgendaView.ts';
-import { useAgendaResult } from '../calendar/useAgendaResult.ts';
-import { useAgendaEventTarget, type AgendaEventRequest } from '../calendar/useAgendaEventTarget.ts';
+import { useAgenda } from './useAgenda.ts';
+import { useAgendaView, type AgendaViewTarget } from './useAgendaView.ts';
+import { useAgendaResult } from './useAgendaResult.ts';
+import { useAgendaEventTarget, type AgendaEventRequest } from './useAgendaEventTarget.ts';
 import { DetalleEvento } from './DetalleEvento.tsx';
-import { EditorEvento } from './EditorEvento.tsx';
+import { EditorEvento } from '../event-editor/EditorEvento.tsx';
 import { ColoresAgenda } from './ColoresAgenda.tsx';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import { DiaAgenda, MesAgenda, SemanaAgenda } from './Calendario.tsx';
 import { DiaCompleto } from './DiaCompleto.tsx';
 import { Laterales } from './Laterales.tsx';
-import { leyenda, tipoNuevo, tituloPeriodo } from './modelo.ts';
+import { leyenda, tipoNuevo, tituloPeriodo } from '../model/modelo.ts';
 
 type Props = {
   api: AgendaClient;

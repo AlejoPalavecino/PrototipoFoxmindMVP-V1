@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Boton, EstadoCarga, EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { dateAt, onDay, type AgendaItem } from '../model/calendar.ts';
-import { claveItem, fechaLarga, mesCorto, ordenar, rango, tipoItem, tonoItem } from './modelo.ts';
+import { claveItem, fechaLarga, mesCorto, ordenar, rango, tipoItem, tonoItem } from '../model/modelo.ts';
 import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 
 export const PROXIMOS = 4;
