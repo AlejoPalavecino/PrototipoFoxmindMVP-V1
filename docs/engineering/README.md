@@ -1,6 +1,6 @@
 # Ingeniería de FoxMind
 
-Empezá por [arquitectura](architecture.md) y [modelo de datos](data-model.md). Para trabajar, usá el [entorno local](local-development/README.md) y las [verificaciones](testing/README.md).
+Empezá por [arquitectura](architecture.md) y [modelo de datos](data-model.md). Para trabajar, usá el [entorno local](local-development/README.md) y las [verificaciones](testing/README.md). Antes de desplegar, leé los requisitos de [cifrado en un despliegue](deployment-encryption.md).
 
 Backend por capacidades y frontend por casos de uso están integrados en `main`. `npm run lint:boundaries` comprueba los límites de dependencia. [Arquitectura](architecture.md) · [Evidencia de integración](../verification/refactor-integration.json).
 

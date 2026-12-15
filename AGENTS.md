@@ -137,6 +137,17 @@ El 2026-12-14 el usuario pidió resolver los hallazgos de la auditoría del fron
 
 Después autorizó integrar en main esos pull requests en orden («Sí, integrá los PR en main en orden»). Se integraron con un merge commit por PR, en el orden de cada cadena, sobre la rama claude/front-audit-integracion, con el CI completo en verde antes de mover main. La pila de backend de la otra sesión (#167, #168, #176, #186, #194 y #195) no entra. No concede despliegue.
 
+El 2026-12-14 el usuario pidió completar los cinco bloques de la auditoría de backend y base del 13 de diciembre, y aceptó las recomendaciones en las decisiones abiertas:
+
+- NS2: cobrar al actor la reserva vencida, sin freno diario por cuenta;
+- NC2: cifrado de volumen y backups, sin cifrado por columna;
+- NC5: un relay local con TLS verificado, sin elegir proveedor;
+- P1: actualizar la caracterización de errores;
+- P7: sin librería de esquemas;
+- ND9: queda fuera.
+
+Autorizó abrir la issue #166, ramas y PRs encadenadas de unas 400 líneas de autoría, e integrarlas en main con merge commit cuando su CI completo esté en verde. El tablero es odd/tasks/audit-backend-remediation.md y el registro, docs/work-log/2026-12-14-root-audit-backend-remediation.md. No concede despliegue, correr local:up, operar sobre datos retenidos ni prender la bandera del borrado de cuenta.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

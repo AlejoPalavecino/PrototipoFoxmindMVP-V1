@@ -1,0 +1,119 @@
+# Feature: Remediación de la auditoría de backend y base (issue #166)
+
+- **Spec:** #especificacion
+- **Design:** #diseno
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría del 13 de diciembre](../../docs/work-log/2026-12-13-root-backend-database-audit.md) y aceptó las recomendaciones en las decisiones abiertas. Autorizó abrir la issue #166, ramas, PRs encadenadas de unas 400 líneas de autoría y el merge a `main`. No concede despliegue, `local:up`, operar sobre datos retenidos ni prender la bandera del borrado de cuenta. El registro es [2026-12-14-root-audit-backend-remediation](../../docs/work-log/2026-12-14-root-audit-backend-remediation.md). Lo hecho antes del bloque 1 está en [audit-security-hardening](audit-security-hardening.md).
+
+## Especificacion
+
+- **REQ-001:** NC5: el correo sale por SMTP configurable. En producción, hacia un host que no es loopback, exige TLS con verificación del certificado. Hacia loopback sigue el SMTP en claro de hoy.
+- **REQ-002:** NC6: en producción, la web manda HSTS aunque el borde no informe `x-forwarded-proto`.
+- **REQ-003:** NC2: una guía de despliegue exige cifrado de volumen para la base y el almacenamiento, y cifrado de backups.
+- **REQ-004:** NS2: una reserva de IA que vence sin uso informado se cobra al saldo mensual de la cuenta, no a la plataforma.
+- **REQ-005:** NB4: el borrado de cuenta elimina el texto libre de las visuales privadas de Foxy y los correos de los recibos de invitaciones por lote.
+- **REQ-006:** NB1 y NB2: la base rechaza publicaciones de Foxy e informes de IA que apunten a datos de otra aula.
+- **REQ-007:** NB3 y NB6: hay índices en las claves foráneas que recorre la purga de Foxy, y la base rechaza los cuatro estados inválidos de NB6.
+- **REQ-008:** P1 a P3: todas las respuestas de error usan `{error:{code, requestId, details?}}`, con `X-Request-Id`, un catálogo único de códigos y el saldo agotado como 429 con `details.quota`.
+- **REQ-009:** P4 y P5: paginación `Page<T>` con un cursor firmado por una clave de configuración, límites en actividades y aulas, y DTO de Estudio compartidos.
+- **REQ-010:** ND1, ND3, P6 y P7: el predicado de membresía vigente vive en classrooms con su guarda, `files/custody` queda dividido sin cambiar comportamiento, un manifiesto de rutas se prueba contra los proxies, y queda documentado el criterio de guardas propias.
+
+## Diseno
+
+- **Estrategia:** PRs encadenadas, cada una con base en la anterior, de unas 400 líneas de autoría. Se integran de abajo hacia arriba con merge commit, sólo con el CI completo en verde.
+- **NS2:** no se agrega un freno diario por cuenta, porque contradiría AR-7. La reserva vencida pasa de `platform` a `actor` en el movimiento `EXPIRED`.
+- **NC5:** no se elige proveedor. La configuración acepta host, puerto y modo TLS, y la guarda de producción sigue el patrón de NC1.
+- **P7:** sin dependencia nueva.
+
+## Tasks
+
+### TASK-001 — Correo con TLS, HSTS y guía de cifrado (PR 1a)
+- **State:** IN_PROGRESS
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-002, REQ-003
+- **Verification:** pruebas de configuración de correo y de cabeceras de la web
+- **Acceptance:** producción con SMTP remoto sin TLS no arranca; HSTS presente en producción; guía enlazada desde la de backup.
+- **Scope:** ["apps/api/src/modules/identity/mail-delivery", "apps/api/src/modules/classrooms/invitations", "apps/web/next.config.mjs", "docs", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-002 — Reserva vencida a cargo de la cuenta (PR 1b)
+- **State:** PLANNED
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** prueba con base propia del presupuesto mensual
+- **Acceptance:** una reserva vencida suma `actor_microusd` y no `platform_microusd`; el saldo visible la descuenta.
+- **Scope:** ["apps/api/src/platform/ai", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-003 — Borrado de cuenta completo (PR 2)
+- **State:** PLANNED
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** pruebas con base propia del borrado de cuenta
+- **Acceptance:** tras borrar, no queda texto libre de la cuenta en visuales ni correos en recibos.
+- **Scope:** ["prisma/migrations", "apps/api/src/modules/foxy", "apps/api/src/modules/classrooms/invitations", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-004 — Claves foráneas por aula (PR 3a)
+- **State:** PLANNED
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** pruebas con base propia de migraciones
+- **Acceptance:** la base rechaza la mezcla de aulas en publicaciones e informes.
+- **Scope:** ["prisma", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-005 — Índices e invariantes (PR 3b)
+- **State:** PLANNED
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-007
+- **Verification:** prueba de índices de claves foráneas y pruebas de restricciones
+- **Acceptance:** cada estado inválido de NB6 se rechaza en la base.
+- **Scope:** ["prisma", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-006 — Sobre de error, catálogo y saldo agotado (PR 4a y 4b)
+- **State:** PLANNED
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-008
+- **Verification:** tests/api-error-characterization.test.mjs y las de Foxy y corrección
+- **Acceptance:** un solo formato de error en todos los transportes.
+- **Scope:** ["apps/api/src", "apps/web/src", "src/core/contracts", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-007 — Paginación y DTO de Estudio (PR 4c y 4d)
+- **State:** PLANNED
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-009
+- **Verification:** pruebas de agenda, Inicio, autoría y Estudio
+- **Acceptance:** los cursores sobreviven a un reinicio y las listas tienen límite.
+- **Scope:** ["apps/api/src", "apps/web/src", "src/core/contracts", "tests"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-008 — Deuda estructural (PR 5a a 5d)
+- **State:** PLANNED
+- **Depends on:** TASK-007
+- **Owner:** orchestrator
+- **Requirements:** REQ-010
+- **Verification:** suites completas y guardas de límites
+- **Acceptance:** sin cambios de comportamiento y con las guardas nuevas en verde.
+- **Scope:** ["apps/api/src", "src/core/contracts", "scripts", "tests", "docs"]
+- **Evidence:** pending
+- **Blocker:** none
