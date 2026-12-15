@@ -181,7 +181,7 @@ test('si guardar falla se ve el error y no se ofrece deshacer', async () => {
   try {
     await view.flush();
     await porTexto(view, /^Marcar como dado en clase$/).props.onClick(); await view.flush();
-    assert.ok(descendants(view.tree, n => n.props?.role === 'alert' && /Conflicto de revisión/.test(text(n))).length);
+    assert.ok(descendants(view.tree, n => n.props?.role === 'alert' || (n.type?.name === 'Nota' && n.props?.tono === 'error') && /Conflicto de revisión/.test(text(n))).length);
     assert.equal(porTexto(view, /^Deshacer avance$/), undefined);
   } finally { view.close(); }
 });
@@ -238,7 +238,7 @@ test('si los recursos no se pueden leer se dice, con reintentar, sin fingir un t
   const view = hookView(cargar({ data: undefined, error: 'Lectura no disponible', retry: () => { reintentos++; } }), { api: {}, room: aula() });
   try {
     await view.flush();
-    const alerta = descendants(view.tree, n => n.props?.role === 'alert')[0];
+    const alerta = descendants(view.tree, n => n.props?.role === 'alert' || (n.type?.name === 'Nota' && n.props?.tono === 'error'))[0];
     assert.match(text(alerta), /Lectura no disponible/);
     assert.doesNotMatch(text(view.tree), /Todavía no tiene materiales|Sin recursos todavía/);
     porTexto(view, /^Reintentar materiales y actividades$/).props.onClick();
@@ -277,7 +277,7 @@ test('con la lectura real: pide materiales y actividades sólo con GET, abre el 
   const view = hookView(cargar(undefined), { api, room: aula() });
   try {
     await view.flush();
-    assert.match(text(descendants(view.tree, n => n.props?.role === 'alert')[0]), /Lectura no disponible/);
+    assert.match(text(descendants(view.tree, n => n.props?.role === 'alert' || (n.type?.name === 'Nota' && n.props?.tono === 'error'))[0]), /Lectura no disponible/);
     falla = false;
     porTexto(view, /^Reintentar materiales y actividades$/).props.onClick(); await view.flush(); await view.flush();
     assert.deepEqual(calls.map(c => c.join(' ')), ['/aula/library GET', '/aula/activities GET', '/aula/library GET', '/aula/activities GET']);

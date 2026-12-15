@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Dialogo, Marca } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
 import { temasParaRelacionar } from './biblioteca.ts';
 
@@ -61,7 +61,7 @@ export function RelacionarTemas({ api, room, material, onClose, onSaved }: {
         {grupo.temas.map(tema => <Marca key={tema.id} checked={elegidos.has(tema.id)} disabled={ocupado} onChange={() => alternar(tema.id)}>{tema.nombre}</Marca>)}
       </fieldset>) : <p className="fmr-bib-vacio-txt">{busqueda.trim() ? 'Ningún tema coincide con la búsqueda.' : 'El plan no tiene otros temas para relacionar.'}</p>}
       <p className="fmr-bib-rel-cuenta" role="status">{elegidos.size === 1 ? '1 tema elegido' : `${elegidos.size} temas elegidos`}</p>
-      {error ? <p className="fmr-bib-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      {error ? <Nota tono="error">{error}</Nota> : null}
     </div>
   </Dialogo>;
 }

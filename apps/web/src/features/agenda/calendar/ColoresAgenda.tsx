@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { EVENT_COLORS } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { eventColorLabel } from '../model/event-colors.ts';
 import { TIPOS_AGENDA, colorCambiado, guardarColoresTipo, type ColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 import { nombreTipo, tonoCategoria, tonoColor } from '../model/modelo.ts';
@@ -39,6 +39,6 @@ export function ColoresAgenda({ colores, onClose }: { colores: ColoresTipo; onCl
         </fieldset>;
       })}
     </div>
-    <p className={aviso.fallo ? 'fmr-ag-aviso' : 'fmr-solo-lector'} data-tipo={aviso.fallo ? 'error' : undefined} role="status">{aviso.texto}</p>
+    {aviso.fallo ? <Nota tono="error" rol="status">{aviso.texto}</Nota> : <p className="fmr-solo-lector" role="status">{aviso.texto}</p>}
   </Dialogo>;
 }

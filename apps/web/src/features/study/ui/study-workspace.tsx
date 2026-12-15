@@ -21,7 +21,7 @@ import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, ChatCascara, ContextoChat, Dialogo, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -508,7 +508,7 @@ export function StudyWorkspace({
         desplazamiento={{ ref: follow.ref, onScroll: follow.onScroll }}
       >
         {archived && <Notice>Esta carpeta está archivada. Podés consultar tu trabajo y reactivarla desde Opciones.</Notice>}
-        {notice && <p role="status" className={notice === 'Respuesta recibida.' ? 'fmr-solo-lector' : 'fmr-estudio-nota'}>{notice}</p>}
+        {notice && (notice === 'Respuesta recibida.' ? <p role="status" className="fmr-solo-lector">{notice}</p> : <Nota tono="aviso">{notice}</Nota>)}
         <StudyHilo
           identity={identity} current={current} detail={detail} messages={messages} generation={generation}
           chat={{ pending, partial, operation, cancelling, canStop, send, stop }}

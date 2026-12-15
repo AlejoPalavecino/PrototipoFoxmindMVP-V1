@@ -23,7 +23,7 @@ import {
 } from '../collections/foxy-collection-panel';
 
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, MensajePropio, RedactorChat, type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, MensajePropio, RedactorChat, type EstadoSaldo, type GrupoHerramientas, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
@@ -607,14 +607,14 @@ export function FoxyWorkspace({
           <>
             {state.error ? (
               <div className="fmr-chat-redactor fmr-foxy-error" role="alert">
-                <p className="fmr-foxy-aviso">
+                <Nota tono="error">
                   {state.error}
                   {state.pending ? (
                     <Boton tamano="ch" ocupado={state.busy} onClick={() => void controller.retry()}>
                       Reintentar envío
                     </Boton>
                   ) : null}
-                </p>
+                </Nota>
               </div>
             ) : null}
             {composer}

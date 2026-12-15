@@ -6,8 +6,8 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Marca, Panel } from '../../../../../shared-ui/rediseno/index.ts';
 import { relateTopic } from './relate-api.ts';
+import { Boton, Marca, Panel, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { candidatosRelacion, relacionadosConTema, type ResourcePresentation, type TipoRelacion } from './recorrido.ts';
 
 const codigo = (error: unknown) => (error as { code?: string })?.code ?? '';
@@ -71,7 +71,7 @@ export function RelacionarConTema({ api, room, topic, tipo, data, activityTypeLa
         <p><strong>{materiales ? 'La biblioteca todavía no tiene materiales' : 'Esta aula todavía no tiene actividades'}</strong></p>
         <p>{materiales ? 'Con «Subir», en este mismo tema, sumás el primero.' : 'Con «Crear», en este mismo tema, armás la primera.'}</p>
       </div>}
-      {error ? <p className="fmr-plan-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      {error ? <Nota tono="error">{error}</Nota> : null}
     </div>
   </Panel>;
 }

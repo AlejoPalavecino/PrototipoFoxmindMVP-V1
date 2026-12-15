@@ -16,8 +16,6 @@
 
 /* Un envío sin confirmar, con «Reintentar envío», arriba del redactor. */
 .fmr .fmr-foxy-error { padding-bottom: 0; }
-.fmr .fmr-foxy-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); color: var(--fmr-error); font-weight: 700; }
-.fmr .fmr-foxy-aviso .fmr-btn { margin-left: 10px; }
 
 /* Bienvenida: «Retomá» con lo último que creaste. */
 .fmr .fmr-foxy-retoma { display: grid; gap: 6px; }
@@ -111,7 +109,7 @@
 .fmr .fmr-foxy-rec-raiz fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
 .fmr .fmr-foxy-rec-raiz legend { padding: 0 6px; font-weight: 800; }
 .fmr .fmr-foxy-rec-raiz :is(p, small)[role="alert"] { margin: 0; color: var(--fmr-error); font-weight: 700; }
-.fmr .fmr-foxy-rec-raiz [role="status"]:not(.fmr-foxy-aviso) { color: var(--fmr-txt-2); }
+.fmr .fmr-foxy-rec-raiz [role="status"]:not(.fmr-nota) { color: var(--fmr-txt-2); }
 .fmr .fmr-foxy-rec-raiz details > summary { display: list-item; align-content: center; min-height: 44px; cursor: pointer; font-weight: 800; }
 .fmr .fmr-foxy-rec-raiz label { display: grid; gap: 4px; min-width: 0; }
 .fmr .fmr-foxy-rec-raiz label:has(> input[type="checkbox"], > input[type="radio"]) { display: flex; align-items: center; gap: 8px; }
@@ -151,7 +149,6 @@
 .fmr .fmr-foxy-vis-texto { white-space: pre-wrap; }
 .fmr .fmr-foxy-vis-imagen { margin: 0; }
 .fmr .fmr-foxy-vis-imagen img { display: block; max-width: 100%; border-radius: var(--fmr-r-md); }
-.fmr .fmr-foxy-vis-aviso { margin: 0; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 700; }
 .fmr .fmr-foxy-vis-lectura { width: min(970px, calc(100vw - 32px)); }
 .fmr .fmr-foxy-vis-hilo, .fmr .fmr-foxy-vis-listo { display: grid; gap: 10px; }
 .fmr .fmr-foxy-vis-pedido, .fmr .fmr-foxy-vis-turno { min-width: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }

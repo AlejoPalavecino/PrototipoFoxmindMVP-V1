@@ -4,7 +4,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { dado, pesoArchivo } from './recorrido.ts';
 
@@ -24,7 +24,7 @@ export function TemaRecorrido({ api, topic, recursos, error, onRetry, teacher, w
   const subir = writable && creationContext && onAddMaterial ? creationContext : null;
   const crear = writable && creationContext && onCreateActivity ? creationContext : null;
   const recursosTema = error
-    ? <div className="fmr-plan-aviso" data-tipo="error" role="alert">{error} <Boton tamano="ch" onClick={onRetry}>Reintentar materiales y actividades</Boton></div>
+    ? <Nota como="div" tono="error">{error} <Boton tamano="ch" onClick={onRetry}>Reintentar materiales y actividades</Boton></Nota>
     : !recursos ? <EstadoCarga texto="Cargando materiales y actividades" filas={2} />
       : <div className="fmr-paso-cols">
         <div>

@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import type { ToolMode } from '../tools/foxy-tool-options.ts';
@@ -159,8 +159,8 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
     {state.busy && !pendingVisible && !state.activeTurn && <EstadoCarga texto="Cargando conversación" />}
     {visualTimeline && (visualTimeline.pending || visualTimeline.error) && <div className="fmr-foxy-anterior"><FoxyVisualTimeline {...visualTimeline} jobs={[]} /></div>}
     {unread && onJump && <div className="fmr-foxy-nuevos"><Boton tamano="ch" variante="primario" onClick={onJump}>Ver mensajes nuevos</Boton></div>}
-    {!enabled && <p className="fmr-foxy-aviso" role="status">
+    {!enabled && <Nota tono="error" rol="status">
       {mode === 'DIAGRAM' ? 'La generación de esquemas no está disponible en este momento.' : 'La generación de texto no está disponible en este momento.'}
-    </p>}
+    </Nota>}
   </>;
 }

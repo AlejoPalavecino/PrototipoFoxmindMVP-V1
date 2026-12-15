@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, Dialogo, Marca, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Marca, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import type { AgendaClient } from '../api/api.ts';
 import { categoryLabels, dayLabel } from '../model/calendar.ts';
@@ -64,7 +64,7 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
   const titulo = accion === 'remove' ? (alcance === 'series' ? '¿Eliminar toda la serie?' : '¿Eliminar este evento?')
     : accion === 'edit' ? 'Editar evento recurrente' : 'Tu evento';
   if (!valor) return <Dialogo titulo={titulo} onClose={onBack} pie={<Boton onClick={onBack}>Volver a la agenda</Boton>}>
-    <p className="fmr-ag-aviso" data-tipo="error" role="alert">Este evento ya no está disponible.</p>
+    <Nota tono="error">Este evento ya no está disponible.</Nota>
   </Dialogo>;
 
   const cuando = horario(valor.schedule), tono = tonoEvento({ ...valor, reviewSession: event.reviewSession }, colores);
@@ -92,7 +92,7 @@ export function DetalleEvento({ api, event, occurrenceDate, onBack, onEdit, onRe
       <Marca radio name={grupo} value="single" checked={alcance === 'single'} onChange={() => setAlcance('single')}>Solo este evento</Marca>
       <Marca radio name={grupo} value="series" checked={alcance === 'series'} onChange={() => setAlcance('series')}>Toda la serie</Marca>
     </fieldset> : null}
-    {error ? <p className="fmr-ag-aviso" data-tipo="error" role="alert">{error}</p> : null}
+    {error ? <Nota tono="error">{error}</Nota> : null}
   </Dialogo>;
 
   return <Dialogo titulo={titulo} sub={`${categoryLabels[tipoEvento({ category: valor.category, reviewSession: event.reviewSession })]} · Personal`} onClose={cerrar} pie={<>
