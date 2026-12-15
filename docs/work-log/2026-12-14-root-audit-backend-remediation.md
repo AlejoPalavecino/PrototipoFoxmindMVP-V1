@@ -21,7 +21,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 abierta; `full-suite` 49581178566 disparado |
 | 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | #201 abierta; `full-suite` 49597795618 disparado |
 | 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | #202 abierta; `full-suite` 49611800429 disparado |
-| 5c | `claude/audit-b5c-manifiesto-rutas` | 5b2 | P6: manifiesto de rutas y paridad con los proxies | PR abierta |
+| 5c | `claude/audit-b5c-manifiesto-rutas` | 5b2 | P6: manifiesto de rutas y paridad con los proxies | #203 abierta; `full-suite` 49615137634 disparado |
+| 5d | `claude/audit-b5d-guardas` | 5c | P7: guardas propias como criterio | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -190,3 +191,10 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Fuera de alcance:** la auditoría también proponía que los proxies leyeran el manifiesto y generar el OpenAPI desde ahí. La issue #166 pidió el manifiesto y la paridad con los proxies. Reescribir los proxies cambiaría el orden de sus respuestas, que fijan las pruebas y las decisiones de F2, y `docs/api/accounts-sessions.openapi.json` es un contrato vigente. La prueba tampoco prueba que la API sirva cada ruta, porque la API las decide en código.
 - **Límite de la prueba:** una ruta nueva con una palabra que no aparece en ningún lado no se detecta.
 - **Verificación local:** la prueba pasa 9 de 9 en unos 13 s; `tsc` de la API, que incluye el manifiesto, y límites en verde.
+
+## PR 5d · Guardas propias como criterio (P7)
+
+- **Decisión:** se sigue validando con las guardas de cada dominio, sin librería de esquemas, como aceptó el usuario en la issue #166.
+- **Documentación:** `architecture.md` describe dónde viven las guardas, el criterio para escribir una nueva y por qué no se suma una librería.
+- **Guarda:** `tests/input-guards-policy.test.mjs` exige que el código del proyecto (`apps/api/src`, `apps/web/src`, `apps/web/pages`, `apps/shared-ui` y `src`) no importe Zod, TypeBox, Yup, Ajv, Joi, Valibot, Superstruct, io-ts ni class-validator. Mira los imports y no el lockfile, porque zod, valibot y ajv ya llegan como dependencias de otros paquetes.
+  - RED: un `import` de `zod` en `src/core/domain/shared` y un `require` de `@sinclair/typebox/value` en `apps/web/src` la ponen en rojo; sin ellos pasa.

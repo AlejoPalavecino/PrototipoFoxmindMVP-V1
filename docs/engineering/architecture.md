@@ -174,6 +174,15 @@ Los DTO de Estudio viven en `src/core/contracts/study.ts` (P5). La web los impor
 
 La superficie HTTP que la web expone bajo `/api/v1` está en `src/core/contracts/api-routes.ts` (P6): por cada proxy, cada ruta y los métodos que deja pasar. Son datos planos, sin imports. [La prueba de paridad](../../tests/api-routes-parity.test.mjs) hace pedidos a cada proxy con cada ruta y cada método, y exige que pasen sólo los del manifiesto y que el resto dé 405. También prueba con rutas vecinas que no están en el manifiesto, armadas con las palabras del manifiesto y del código del proxy, y exige que den 404. Los proxies siguen decidiendo con sus tablas y condiciones; el manifiesto no las reemplaza. Tampoco describe la API, que decide sus rutas en código, módulo por módulo, ni genera el OpenAPI.
 
+La entrada se valida con las guardas de cada dominio (P7), no con una librería de esquemas. Viven en `src/core/domain/<dominio>` o en la capa de dominio del módulo, por ejemplo `parseAgendaEvent` y `agendaObject` de agenda, `parseListPageQuery` de las listas paginadas o `parseChatAttachmentIntent` de los adjuntos. Una guarda nueva sigue el mismo criterio:
+
+- recibe `unknown` y devuelve el tipo del dominio;
+- rechaza las claves que no conoce, revisa tipos y rangos, y no completa valores por su cuenta;
+- falla con un código del [catálogo de errores](../../src/core/contracts/api-errors.ts) del dominio, con su `CodedError`;
+- la llama la capa de presentación de la API, en el orden que decide la API (sesión, permisos y conflicto antes que la forma, F2); los proxies web no validan el contenido.
+
+El 2026-12-14 el usuario decidió no sumar Zod, TypeBox ni otra librería: las guardas propias ya conservan los códigos públicos y el orden, y una librería sumaría una dependencia sin cambiar el comportamiento. [La prueba de la política](../../tests/input-guards-policy.test.mjs) exige que el código del proyecto no importe ninguna; algunas llegan como dependencias de otros paquetes, y eso no cuenta. Sumar una es una decisión del usuario y cambia esa prueba.
+
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
 Tres piezas compartidas reemplazan copias por módulo (D14):
