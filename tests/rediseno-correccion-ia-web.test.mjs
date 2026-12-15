@@ -140,7 +140,12 @@ test('una propuesta automática anterior (v1) se sigue mostrando y se puede usar
 
 test('sin saldo, una falla o una propuesta vieja dicen el motivo y dejan corregir a mano', async () => {
   const cases = [
-    [{ id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED' }, /saldo de IA de este mes no alcanza/],
+    [{ id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED' }, /saldo de IA de este mes no alcanza para este pedido\. Mirá tu saldo al pie del menú\. Podés/],
+    // P3: con el saldo agotado que trae el FAILED, el motivo dice cuándo se renueva; una cuota inválida no inventa fecha.
+    [{ id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED',
+      quota: { availableMicrousd: 0, renewsAt: '2027-01-01T03:00:00.000Z' } }, /No te queda saldo de IA este mes\. Se renueva el 1 de enero\. Mirá tu saldo al pie del menú\. Podés/],
+    [{ id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED',
+      quota: { availableMicrousd: -1, renewsAt: 'mañana' } }, /no alcanza para este pedido\. Mirá tu saldo al pie del menú\. Podés/],
     [{ id: 'job', state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_TIMEOUT' }, /tardó demasiado/],
     [{ id: 'job', state: 'FAILED', snapshotHash: null, proposal: null, error: 'PROVIDER_ERROR' }, /Foxy no pudo corregir esta entrega/],
     [{ id: 'job', state: 'STALE', snapshotHash: null, proposal: null, error: null }, /quedó desactualizada/],

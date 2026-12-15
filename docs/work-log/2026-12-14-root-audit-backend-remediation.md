@@ -12,8 +12,9 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
 | 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
 | 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
-| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; `full-suite` disparado en su rama |
-| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | PR abierta |
+| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; CI y `full-suite` 49414741937 en verde |
+| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | #195 abierta; `full-suite` 49436609868 disparado |
+| 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -74,3 +75,14 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Otras pruebas actualizadas, por la misma diferencia:** `agenda-http`, `classroom-query-forwarding`, `foxmind-3d-http`, `foxy-exact-attachment-transport`, `study-ai-execution`, `study-upload-deadline`, `study-image-database`, `home-order` y `classroom-attempt-api-database`. Además, la guarda de primitivas compartidas obligó a usar `isRecord`.
 - **Verificación local.** Suite rápida: 3810 de 3810. owned-db: 1008 de 1008. `database.test.mjs`: 38 de 38.
 - **Fallo previo en wrappers.** `backend.test.mjs` · «compiled CLI starts on loopback» vence a los 4 s en esta máquina, y falla igual sobre la base 3b sin la 4a. En el CI de la 3b pasó. El runner se corta en ese wrapper, así que el resto de los wrappers lo cubre el `full-suite` de la rama.
+
+## PR 4b · Catálogo de códigos y saldo agotado (P2 y P3)
+
+- **Catálogo (P2).** `src/core/contracts/api-errors.ts` reúne los 44 códigos públicos y su estado. Es la unión de las tablas de los ocho hosts, que ya coincidían, más `METHOD_NOT_ALLOWED`, que aulas escribe directo. No se renombró nada. `tests/api-error-catalog.test.mjs` recorre cada tabla y falla si un código falta en el catálogo o su estado difiere. Excepción conservada: aulas responde `INVALID_INPUT` con 404 y con 405 a una ruta o un método desconocidos.
+- **Códigos internos fuera del catálogo.** `CANCELLED`, `NOT_CURRENT` e `INVALID_AI_OUTPUT`, entre otros, son estados de trabajos o fallas del proveedor que ningún host publica tal cual.
+- **429 de Foxy (P3).** Ahora reenvía la cuota del rechazo validada, igual que Estudio, y el sobre de la 4a la copia a `details.quota`. La prueba fue RED sin el cambio.
+- **FAILED de corrección y de lectura (P3).** Traen `quota: { availableMicrousd, renewsAt }`. Es una forma propia, `AiMonthlyQuotaExhausted`, porque antes de correr no se sabe cuánto costaría el trabajo y no se inventa un monto. Los puertos pasan de `boolean` al saldo agotado o `null`.
+- **Web.** «Corregir con Foxy» y la lectura del estudiante suman «Se renueva el …» sólo con una cuota válida. Estudio lee la cuota con `apiErrorDetails`, primero de `details`.
+- **Contrato vivo.** `odd/tasks/grading-ai-issue-2.md` se actualiza sin retirarlo ni renombrarlo.
+- **Fuera de alcance.** Los FAILED guardados de antes y los que deja el trabajador no traen cuota.
+- **Verificación local.** Suite rápida: 3815 de 3815. owned-db: 1008 de 1008. Límites: sin excepciones. `docs:check`: 0 problemas. Tablero: 9 tareas válidas.

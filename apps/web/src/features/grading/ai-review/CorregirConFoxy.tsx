@@ -18,7 +18,7 @@ const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
 function motivo(job: GradingAiJob) {
   const code = job.error ?? '';
-  return aiBudgetMessage(code) ?? (code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.');
+  return aiBudgetMessage(code, job.quota) ?? (code in motivos ? motivos[code as keyof typeof motivos] : 'Foxy no pudo corregir esta entrega.');
 }
 function estado(job: GradingAiJob | null) {
   if (!job) return null;

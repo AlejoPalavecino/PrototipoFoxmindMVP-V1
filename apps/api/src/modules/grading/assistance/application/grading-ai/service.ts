@@ -10,6 +10,7 @@ import { fail, object, uuid } from '../../../../classrooms/public.ts';
 import type { Transaction } from '../../../../classrooms/public.ts';
 import type { GradingAiSpec } from '../../../../../../../../src/core/domain/grading/grading-ai.ts';
 import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
+import type { AiMonthlyQuotaExhausted } from '../../../../../../../../src/core/contracts/ai-quota.ts';
 
 type GradingContext = Awaited<ReturnType<GradingService['gradingContext']>>;
 interface Job {
@@ -84,8 +85,9 @@ export class GradingAiService {
         const shown = this.view(context, latest);
         if (['QUEUED', 'RUNNING', 'READY'].includes(shown.state)) return shown;
       }
-      if (!await this.repository.hasMonthlyBudget(tx, actor.id))
-        return { id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED' };
+      // P3: sin saldo no se crea el trabajo, y el FAILED trae el saldo y la renovación (no el costo, que no se conoce).
+      const quota = await this.repository.exhaustedMonthlyBudget(tx, actor.id);
+      if (quota) return { id: null, state: 'FAILED', snapshotHash: null, proposal: null, error: 'AI_MONTHLY_BUDGET_EXCEEDED', quota };
       const [created] = await this.repository.request(tx, { classroomId, activityId: context.activity.id, attemptId,
         ownerId: actor.id, requestId: body.requestId });
       return created ? this.view(context, created) : fail('CONFLICT');
@@ -151,6 +153,7 @@ job(tx: Transaction, input: { classroomId: string; attemptId: string; jobId: str
 apply(tx: Transaction, input: { jobId: string; requestId: string; inputHash: string }):Promise<({ id: string })[]>;
 discard(tx: Transaction, input: { jobId: string; requestId: string; inputHash: string }):Promise<({ id: string })[]>;
 jobByRequest(tx: Transaction, input: { ownerId: string; requestId: string }): Promise<Job[]>;
-hasMonthlyBudget(tx: Transaction, ownerId: string): Promise<boolean>;
+/** The balance when nothing is left this month (P3), or null while some remains. */
+exhaustedMonthlyBudget(tx: Transaction, ownerId: string): Promise<AiMonthlyQuotaExhausted | null>;
 request(tx: Transaction, input: { classroomId: string; activityId: string; attemptId: string; ownerId: string; requestId: string }): Promise<Job[]>;
 }

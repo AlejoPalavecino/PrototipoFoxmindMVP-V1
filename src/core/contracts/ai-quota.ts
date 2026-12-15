@@ -22,6 +22,23 @@ export function readAiMonthlyQuotaRejection(value: unknown): AiMonthlyQuotaRejec
   return { availableMicrousd, requiredMicrousd, renewsAt };
 }
 
+/**
+ * P3 (2026-12-13 audit): a request refused before it runs because no monthly budget is left. What the job would have cost
+ * is not known until it runs, so only the balance and the renewal are given; never an invented amount.
+ */
+export interface AiMonthlyQuotaExhausted {
+  availableMicrousd: number;
+  renewsAt: string;
+}
+
+export function readAiMonthlyQuotaExhausted(value: unknown): AiMonthlyQuotaExhausted | undefined {
+  if (!value || typeof value !== 'object') return;
+  const { availableMicrousd, renewsAt } = value as Partial<AiMonthlyQuotaExhausted>;
+  if (typeof availableMicrousd !== 'number' || !Number.isSafeInteger(availableMicrousd) || availableMicrousd < 0
+    || typeof renewsAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(renewsAt) || !Number.isFinite(Date.parse(renewsAt))) return;
+  return { availableMicrousd, renewsAt };
+}
+
 export interface AiQuotaToolUsage {
   capability: string;
   consumedMicrousd: number;

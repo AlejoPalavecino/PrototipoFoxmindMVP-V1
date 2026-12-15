@@ -28,7 +28,7 @@ function Findings({ title, items, references }: { title: string; items: Finding[
 function Analysis({ data }: { data: Summary }) {
   const references = new Map((data.state === 'READY' ? data.evidenceReferences ?? [] : []).map(item => [item.ref, item.title]));
   return <>
-    <Notice>{(data.state === 'FAILED' && aiBudgetMessage(data.error)) || messages[data.state]}</Notice>
+    <Notice>{(data.state === 'FAILED' && aiBudgetMessage(data.error, data.quota)) || messages[data.state]}</Notice>
     {data.generatedAt ? <p>Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</p> : null}
     {data.report && (data.state === 'READY' || data.state === 'STALE') ? <>
       <p>{data.report.overview}</p>

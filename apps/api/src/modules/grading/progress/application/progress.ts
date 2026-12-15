@@ -5,6 +5,7 @@ import { roundHalfUp } from '../../domain/scoring.ts';
 import { fail, uuid, isClassroomTeacher } from '../../../classrooms/public.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { AiMonthlyQuotaExhausted } from '../../../../../../../src/core/contracts/ai-quota.ts';
 import { sharedStudyGroup } from '../../domain/shared-study-signal.ts';
 import type { ReadSharedStudy } from './teacher-support.ts';
 
@@ -107,8 +108,12 @@ export class ProgressService {
       const snapshot = this.repository.studentSnapshot(progress);
       if (!snapshot) return empty('INSUFFICIENT_EVIDENCE');
       const digest = snapshot.hash;
-      if (ask && !await this.repository.requestReport(tx, { enrollmentId: member.id, classroomId, ownerId: actor.id, evidenceHash: digest,
-        references: snapshot.references })) return { ...empty('FAILED'), evidenceHash: digest, error: 'AI_MONTHLY_BUDGET_EXCEEDED' };
+      if (ask) {
+        // P3: sin saldo no se encola, y el FAILED trae el saldo y la renovación.
+        const quota = await this.repository.requestReport(tx, { enrollmentId: member.id, classroomId, ownerId: actor.id, evidenceHash: digest,
+          references: snapshot.references });
+        if (quota) return { ...empty('FAILED'), evidenceHash: digest, error: 'AI_MONTHLY_BUDGET_EXCEEDED', quota };
+      }
       const [record] = await this.repository.report(tx, { enrollmentId: member.id, evidenceHash: digest });
       if (record?.state === 'READY') {
         const evidenceReferences = this.repository.displayReferences(snapshot, record.reference_map, progress);
@@ -140,6 +145,6 @@ export interface ProgressRepository {
  /** D5: lo que los estudiantes comparten de su estudio; sin él, no hay vista del grupo. */
  sharedStudy?: ReadSharedStudy;
  latestReady(tx: Transaction, input: { enrollmentId: string }): Promise<({ report: unknown; updated_at: Date })[]>;
- requestReport(tx: Transaction, input: { enrollmentId: string; classroomId: string; ownerId: string; evidenceHash: string; references: unknown }): Promise<boolean>;
+ requestReport(tx: Transaction, input: { enrollmentId: string; classroomId: string; ownerId: string; evidenceHash: string; references: unknown }): Promise<AiMonthlyQuotaExhausted | null>;
  report(tx: Transaction, input: { enrollmentId: string; evidenceHash: string }): Promise<({ state: string; report: unknown; updated_at: Date; error_code: string | null; reference_map: unknown })[]>;
 }

@@ -1,5 +1,5 @@
 import type { SqlTransaction } from '../../../../../src/core/contracts/sql.ts';
-import type { AiMonthlyQuotaRejection, AiQuotaSnapshot } from '../../../../../src/core/contracts/ai-quota.ts';
+import type { AiMonthlyQuotaExhausted, AiMonthlyQuotaRejection, AiQuotaSnapshot } from '../../../../../src/core/contracts/ai-quota.ts';
 import { aiOperationalDaySql, aiQuotaZone } from './operational-day.ts';
 
 export interface MonthlyBudgetJob {
@@ -116,6 +116,12 @@ export async function readAiMonthlyBudget(tx: SqlTransaction, ownerId: string, p
     periodStart: account.starts_at.toISOString(), renewsAt: account.ends_at.toISOString(), version: Number(movement?.id ?? 0),
     tools,
   };
+}
+
+/** P3: the balance of an owner with nothing left this month, or null while some remains. */
+export async function exhaustedAiMonthlyBudget(tx: SqlTransaction, ownerId: string): Promise<AiMonthlyQuotaExhausted | null> {
+  const quota = await readAiMonthlyBudget(tx, ownerId);
+  return quota.remainingMicrousd > 0 ? null : { availableMicrousd: Math.max(0, quota.remainingMicrousd), renewsAt: quota.renewsAt };
 }
 
 export async function reserveAiMonthlyBudget(tx: SqlTransaction, job: MonthlyBudgetJob, amount: bigint,

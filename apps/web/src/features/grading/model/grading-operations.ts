@@ -12,6 +12,8 @@ export interface GradingPublicationOperations {
 }
 export interface GradingAiJob {
   id: string | null; state: string; snapshotHash: string | null; proposal: GradingAiProposal | null; error?: string | null;
+  /** P3: con AI_MONTHLY_BUDGET_EXCEEDED, el saldo que queda y la renovación. */
+  quota?: unknown;
 }
 export interface GradingAiDecision { requestId: string; revision: string }
 export interface GradingAiApplication extends GradingAiDecision { snapshotHash: string; proposal: GradingAiProposal }
@@ -39,6 +41,8 @@ export interface StudentSummary {
   state: 'AVAILABLE' | 'PENDING' | 'RUNNING' | 'READY' | 'INSUFFICIENT_EVIDENCE' | 'STALE' | 'FAILED' | 'DISABLED';
   generatedAt: string | null;
   evidenceHash: string | null;
+  /** P3: con AI_MONTHLY_BUDGET_EXCEEDED, el saldo que queda y la renovación. */
+  quota?: unknown;
   evidenceReferences?: { ref: string; title: string }[];
   report: {
     overview: string;
