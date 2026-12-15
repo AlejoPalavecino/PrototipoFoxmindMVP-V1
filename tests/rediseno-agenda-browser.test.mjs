@@ -147,6 +147,26 @@ test('Agenda: Mes, Semana y Día no se desbordan a 390, 768 y 1280 px; día comp
       await page.getByRole('dialog').getByRole('button', { name: `Ver Taller de ${rol}`, exact: true }).click();
       const repetido = await entra('Tu evento', 'detalle-serie');
       await repetido.getByText(/Los lunes y miércoles, hasta el miércoles,? 10 de marzo/).waitFor();
+
+      // H9: guardar sobre una serie pregunta con un diálogo propio (no el del navegador). Escape cierra sólo la pregunta,
+      // el editor conserva lo escrito y el foco queda adentro; «Continuar» escribe.
+      let dialogoNativo = 0;
+      page.on('dialog', async nativo => { dialogoNativo++; await nativo.dismiss(); });
+      await repetido.getByRole('button', { name: 'Editar evento', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Editar evento recurrente', exact: true }).getByRole('button', { name: 'Toda la serie', exact: true }).click();
+      const serieEditor = await entra('Editar evento', 'editar-serie');
+      await serieEditor.getByLabel('Título', { exact: true }).fill(`Taller largo de ${rol}`);
+      await serieEditor.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
+      const pregunta = await entra('¿Querés continuar?', 'confirmar-serie');
+      await pregunta.getByText('Guardar estos cambios afecta toda la serie, incluidas las fechas pasadas. ¿Continuar?', { exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      await pregunta.waitFor({ state: 'detached' });
+      assert.equal(await page.getByRole('dialog', { name: 'Editar evento', exact: true }).getByLabel('Título', { exact: true }).inputValue(), `Taller largo de ${rol}`);
+      assert.equal(await page.evaluate(() => !!document.activeElement?.closest('dialog[aria-labelledby]')), true, 'el foco sigue dentro del editor');
+      await serieEditor.getByRole('button', { name: 'Guardar cambios', exact: true }).click();
+      await (await entra('¿Querés continuar?', 'confirmar-serie-2')).getByRole('button', { name: 'Continuar', exact: true }).click();
+      await page.getByRole('region', { name: 'Avisos' }).getByText(/guardado|actualizado/i).first().waitFor();
+      assert.equal(dialogoNativo, 0, 'ningún diálogo nativo del navegador');
     }
   });
 });

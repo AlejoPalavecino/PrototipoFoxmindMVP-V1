@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { EventKind, PrivateEvent } from '../../../../../../src/core/domain/agenda/index.ts';
-import { Boton, Desplegable, Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, claseBoton, Nota, useConfirmar } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AgendaClient } from '../api/api.ts';
 import { useEventEditor } from './useEventEditor.ts';
 import { eventDraft } from './event-draft.ts';
@@ -28,12 +28,23 @@ type Props = {
 export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurrenceDate, initialScope, tipoNuevo }: Props) {
   const [alcance, setAlcance] = useState<Alcance>(initialScope ?? (occurrenceDate ? 'single' : 'series'));
   const unaFecha = !!event && event.repeat.kind !== 'NONE' && alcance === 'single' ? occurrenceDate : undefined;
-  const editor = useEventEditor(api, event, day, zone, onSaved, unaFecha, tipoNuevo);
+  const confirmacion = useConfirmar(), volverAGuardar = useRef(false), formId = useId();
+  // Guardar sobre una serie alcanza también sus fechas pasadas: se pregunta con un diálogo propio, no con el del navegador.
+  const editor = useEventEditor(api, event, day, zone, onSaved, unaFecha, tipoNuevo, async mensaje => {
+    const sigue = await confirmacion.esperar({ titulo: '¿Querés continuar?', mensaje, seguir: 'Seguir editando' });
+    volverAGuardar.current = !sigue; // el botón de guardar está bloqueado mientras se pregunta: el foco vuelve cuando se libera
+    return sigue;
+  });
   const [descarte, setDescarte] = useState<Descarte | null>(null);
   const formulario = useRef<HTMLFormElement>(null), seguir = useRef<HTMLButtonElement>(null), volverA = useRef<HTMLElement | null>(null);
-  const formId = useId(), coloresTipo = useColoresTipo();
+  const coloresTipo = useColoresTipo();
 
   useFocoEnFalla(formulario, editor.issues, editor.busy);
+  useEffect(() => {
+    if (editor.busy || !volverAGuardar.current) return;
+    volverAGuardar.current = false;
+    formulario.current?.ownerDocument.querySelector<HTMLElement>(`button[form="${formId}"]`)?.focus({ preventScroll: true });
+  }, [editor.busy, formId]);
   useEffect(() => {
     if (descarte) { seguir.current?.focus({ preventScroll: true }); return; }
     const destino = volverA.current;
@@ -85,6 +96,7 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
       <p>{event ? 'El evento conserva su versión anterior hasta que guardes.' : 'Tu evento todavía no se guardó en la agenda.'}</p>
       <div className="fmr-ag-resumen"><p><strong>{editor.draft.title.trim() || 'Tu nuevo evento'}</strong><small>Tenés cambios sin guardar.</small></p></div>
     </> : null}
+    {confirmacion.dialogo}
   </Dialogo>;
 }
 

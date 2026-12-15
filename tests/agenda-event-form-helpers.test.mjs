@@ -11,14 +11,18 @@ export function privateEvent(overrides = {}) {
 }
 export async function editorView(api, event, onSaved = () => {}) {
   const { useEventEditor } = loadTsModule('apps/web/src/features/agenda/index.ts');
-  const view = hookView(() => useEventEditor(api, event, day, zone, onSaved), {});
+  const view = hookView(() => useEventEditor(api, event, day, zone, onSaved, undefined, undefined, async message => confirmacion(message)), {});
   await view.flush();
   return view;
 }
+// La confirmación ya no es `window.confirm`: el editor la recibe inyectada y la pantalla la pinta con `Dialogo`.
+let confirmacion = () => true;
 export function installWindow(confirm = () => true) {
   const previous = globalThis.window;
-  globalThis.window = Object.assign(new EventTarget(), { confirm });
+  confirmacion = confirm;
+  globalThis.window = Object.assign(new EventTarget(), { confirm() { throw new Error('window.confirm ya no se usa'); } });
   return () => {
+    confirmacion = () => true;
     if (previous === undefined) delete globalThis.window;
     else globalThis.window = previous;
   };

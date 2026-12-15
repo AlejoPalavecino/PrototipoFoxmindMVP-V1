@@ -18,38 +18,42 @@ export function studyPracticeNextSteps({ known, settings, close, select, chooseT
   /** Temas que siguen en la carpeta; los borrados se descartan. */
   known: readonly { id: string }[];
   settings?: StudyPracticeSettings;
-  close: () => boolean;
+  /** Cierra la práctica. Si no pudo cerrarla ahora (pregunta antes), correrá `despues` cuando se confirme. */
+  close: (despues: () => void) => boolean;
   select: (topicIds: string[]) => void;
   chooseTool: (tool: { kind: string; title: string }) => void;
   choose: (update: (current: StudyPracticeChoice) => StudyPracticeChoice) => void;
   plan: (topicIds: string[]) => void;
 }) {
+  const cerrando = (paso: () => void) => { if (close(paso)) paso(); };
   const present = (topicIds: readonly string[]) => topicIds.filter((id) => known.some((topic) => topic.id === id));
   return {
     /** Repasar este tema: una explicación paso a paso del tema. */
     onReviewTopic: (topicId: string) => {
-      if (!close()) return;
-      select(present([topicId]));
-      chooseTool({ kind: 'EXPLANATION', title: 'Entender un tema' });
+      cerrando(() => {
+        select(present([topicId]));
+        chooseTool({ kind: 'EXPLANATION', title: 'Entender un tema' });
+      });
     },
     /** Practicar sólo lo que fallé: una práctica nueva con esos temas y la misma configuración. */
     onPracticeMissed: (topicIds: string[]) => {
-      if (!close()) return;
-      select(present(topicIds));
-      if (settings) choose((current) => ({ ...current, ...settings }));
-      chooseTool({ kind: 'QUIZ', title: 'Practicar' });
+      cerrando(() => {
+        select(present(topicIds));
+        if (settings) choose((current) => ({ ...current, ...settings }));
+        chooseTool({ kind: 'QUIZ', title: 'Practicar' });
+      });
     },
     /** Agendar un repaso: el plan de repaso con esos temas; fechas y horarios los elige el estudiante. */
     onPlanReview: (topicIds: string[]) => {
-      if (!close()) return;
-      plan(present(topicIds));
+      cerrando(() => plan(present(topicIds)));
     },
     /** F2: el circuito de «Qué me está costando» para un tema. */
     onRecover: (step: StudyRecoveryStep, topicId: string) => {
-      if (!close()) return;
-      if (step === 'SCHEDULE') return plan(present([topicId]));
-      select(present([topicId]));
-      chooseTool(recoveryTools[step]);
+      cerrando(() => {
+        if (step === 'SCHEDULE') return plan(present([topicId]));
+        select(present([topicId]));
+        chooseTool(recoveryTools[step]);
+      });
     },
   };
 }
