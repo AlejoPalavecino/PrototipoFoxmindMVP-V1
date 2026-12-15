@@ -20,7 +20,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 abierta; `full-suite` 49566699516 disparado |
 | 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 abierta; `full-suite` 49581178566 disparado |
 | 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | #201 abierta; `full-suite` 49597795618 disparado |
-| 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | PR abierta |
+| 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | #202 abierta; `full-suite` 49611800429 disparado |
+| 5c | `claude/audit-b5c-manifiesto-rutas` | 5b2 | P6: manifiesto de rutas y paridad con los proxies | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -177,3 +178,15 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Sólo se mueven archivos:** los 23 pares son idénticos salvo las rutas relativas, y git los detecta como renombres.
 - **Referencias:** las de la 5b, más la lista de la porción 06 de `tests/issue2-ci-workflow.test.mjs`, que arma la ruta de los lectores de corrección con un template; la encontró la suite rápida.
 - **Verificación local:** con `.build` borrado, `tsc`, límites, `docs:check`, fast 3821/3821, owned-db 1010/1010 y wrappers en verde.
+
+## PR 5c · Manifiesto de rutas (P6)
+
+- **Manifiesto:** `src/core/contracts/api-routes.ts` lista, por proxy, cada ruta bajo `/api/v1` y sus métodos. Los parámetros van tipados (`{id}`, `{date}`, `{notification}`, `{index}`, `{citation}`), y cada alternativa de una regex, como `(apply|discard)`, es una entrada aparte.
+- **Prueba de paridad:** `tests/api-routes-parity.test.mjs` levanta cada proxy con una API sintética.
+  - Hacia adelante, pide cada ruta con los cinco métodos: los del manifiesto pasan y los demás dan 405.
+  - Hacia atrás, prueba con GET, bajo cada ruta y cada padre, cada palabra de ruta del manifiesto y del código del proxy; lo que el manifiesto no lista da 404, o 400 si el proxy ni siquiera toma esa ruta.
+  - Los pedidos van sin cuerpo: con un método no permitido, el proxy contesta 405 y cierra la conexión sin leerlo.
+- **Mutaciones que la ponen en rojo:** quitar `/agenda/upcoming` del manifiesto, quitar `grading-ai/{id}/discard`, sumar GET a `/agenda/open` en el proxy de agenda y sumar `/{id}/members/{id}/history` al de aulas.
+- **Fuera de alcance:** la auditoría también proponía que los proxies leyeran el manifiesto y generar el OpenAPI desde ahí. La issue #166 pidió el manifiesto y la paridad con los proxies. Reescribir los proxies cambiaría el orden de sus respuestas, que fijan las pruebas y las decisiones de F2, y `docs/api/accounts-sessions.openapi.json` es un contrato vigente. La prueba tampoco prueba que la API sirva cada ruta, porque la API las decide en código.
+- **Límite de la prueba:** una ruta nueva con una palabra que no aparece en ningún lado no se detecta.
+- **Verificación local:** la prueba pasa 9 de 9 en unos 13 s; `tsc` de la API, que incluye el manifiesto, y límites en verde.

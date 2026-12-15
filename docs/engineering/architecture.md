@@ -172,6 +172,8 @@ Las listas de aulas (`GET /classrooms`) y de actividades de un aula (`GET /class
 
 Los DTO de Estudio viven en `src/core/contracts/study.ts` (P5). La web los importa por `apps/web/src/features/study/model/study-contracts.ts`, que sólo los reexporta. La API comprueba en compilación, en `apps/api/src/modules/study/application/contracts.ts`, que su proyección de carpeta y de resumen cumple esos DTO: si un lado cambia un campo que el otro lee, la API deja de compilar.
 
+La superficie HTTP que la web expone bajo `/api/v1` está en `src/core/contracts/api-routes.ts` (P6): por cada proxy, cada ruta y los métodos que deja pasar. Son datos planos, sin imports. [La prueba de paridad](../../tests/api-routes-parity.test.mjs) hace pedidos a cada proxy con cada ruta y cada método, y exige que pasen sólo los del manifiesto y que el resto dé 405. También prueba con rutas vecinas que no están en el manifiesto, armadas con las palabras del manifiesto y del código del proxy, y exige que den 404. Los proxies siguen decidiendo con sus tablas y condiciones; el manifiesto no las reemplaza. Tampoco describe la API, que decide sus rutas en código, módulo por módulo, ni genera el OpenAPI.
+
 Los cuerpos JSON se leen sólo con `platform/http/json-body.ts` (`readJsonBody`). Cada host pasa su política (límite, tipo de contenido, UTF-8 estricto, plazo, qué hacer con el resto del cuerpo tras un fallo) y traduce el fallo (`media-type`, `too-large`, `aborted`, `timeout`, `malformed`) a su propio error. Las subidas de archivos son flujos binarios con plazo según el tamaño (F8) y conservan sus dos lectores; `tests/json-body-reader.test.mjs` rechaza cualquier otro.
 
 Tres piezas compartidas reemplazan copias por módulo (D14):
