@@ -10,12 +10,12 @@ import { FoxyVisualTimeline, type FoxyVisualTranscript } from '../visuals/foxy-v
 import styles from '../workspace/foxy-workspace.module.css';
 import { foxyRequestDisplay } from './foxy-request-display.ts';
 import { ResultadoFoxy, type SumarPlanAgenda } from './foxy-resultado.tsx';
+import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 
 function failureMessage(turn: FoxyTurn) {
   if (turn.state === 'STALE') return 'El contexto de esta consulta cambió. Revisá los temas y las fuentes antes de enviarla de nuevo.';
-  if (turn.errorCode === 'AI_MONTHLY_BUDGET_EXCEEDED') return 'Tu saldo de IA de este mes no alcanza para esta generación. Mirá el detalle en el saldo, al pie del chat.';
-  if (turn.errorCode === 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED') return 'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.';
-  if (turn.errorCode === 'AI_BUDGET_EXCEEDED') return 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.';
+  const budget = aiBudgetMessage(turn.errorCode);
+  if (budget) return budget;
   if (turn.errorCode === 'AI_INPUT_LIMIT') return 'El contexto supera el límite. Elegí menos temas o fuentes y volvé a enviar.';
   if (turn.errorCode === 'AI_RATE_LIMITED') return 'El proveedor de IA está recibiendo muchas solicitudes. Volvé a intentar en unos minutos.';
   return 'No se pudo completar esta respuesta. Podés revisar tu mensaje y hacer una nueva solicitud.';

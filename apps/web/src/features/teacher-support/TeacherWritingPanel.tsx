@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { TeacherWritingAnalysis, TeacherWritingFinding } from '../../../../../src/core/contracts/teacher-writing.ts';
-import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../src/core/contracts/ai-quota.ts';
 import { Notice } from '../../../../shared-ui/feedback.tsx';
 import { supportAccessEnded, type TeacherWritingReader } from './model.ts';
 import styles from './teacher-support.module.css';
+import { aiBudgetMessage } from '../../../../../src/core/contracts/ai-budget-copy.ts';
 
 const states: Record<TeacherWritingAnalysis['state'],string> = {
   DISABLED:'El análisis de escritura no está disponible por el momento.',
@@ -14,11 +14,6 @@ const states: Record<TeacherWritingAnalysis['state'],string> = {
   READY:'Análisis disponible.',
   STALE:'Cambió la evidencia. Generá un análisis actualizado para ver los hallazgos.',
   FAILED:'No pudimos completar el análisis. Podés volver a intentarlo.',
-};
-const budgets: Record<AiBudgetRejectionCode,string> = {
-  AI_MONTHLY_BUDGET_EXCEEDED:'No alcanza tu saldo mensual de IA. Podés consultar la cuota desde la cabecera.',
-  AI_GLOBAL_DAILY_BUDGET_EXCEEDED:'Se alcanzó el límite diario de IA de FoxMind. Volvé a consultar más tarde.',
-  AI_BUDGET_EXCEEDED:'No se pudo reservar saldo de IA para este pedido. Volvé a consultar más tarde.',
 };
 
 export function TeacherWritingPanel({client,student,onEvidence,onRevoked,active=true,focusKey}: {
@@ -92,7 +87,7 @@ export function TeacherWritingPanel({client,student,onEvidence,onRevoked,active=
     {loading ? <p role="status">Consultando análisis…</p> : null}
     {failed ? <Notice error>No pudimos consultar el análisis. <button type="button" onClick={() => setReload(value=>value+1)}>Reintentar</button></Notice> : null}
     {!loading && result ? <Notice error={result.state==='FAILED'}>
-      {isAiBudgetRejectionCode(result.error) ? budgets[result.error] : states[result.state]}
+      {aiBudgetMessage(result.error) ?? states[result.state]}
     </Notice> : null}
     {!loading && result?.state==='READY' && result.report ? <>
       <WritingFindings title="Puntos fuertes" items={result.report.strengths} onEvidence={onEvidence}/>

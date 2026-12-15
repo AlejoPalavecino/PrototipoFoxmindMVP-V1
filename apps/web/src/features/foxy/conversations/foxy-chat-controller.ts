@@ -2,6 +2,7 @@ import type { CreateFoxyConversation, FoxyPurpose, SendFoxyMessage } from '../..
 import type { FoxySourceKind, FoxySourceCursor } from '../../../../../../src/core/domain/foxy/source-query.ts';
 import type { WebFoxyClient, FoxyCapabilities, FoxyConversation, FoxyConversationCursor, FoxyTurn, FoxyCurriculum, FoxySource, FoxyCitation } from '../api/foxy-client.ts';
 import { clearChatTiming, startChatTiming, trackChatTiming } from '../../../shared/chat-timing.ts';
+import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 
 const FIRST_POLL_MS = 1000, RUNNING_POLL_MS = 1000, QUEUED_POLL_MS = 2000;
 
@@ -116,14 +117,9 @@ export function createFoxyChatController(options: Options) {
       if ((error as { code?: string }).code === 'INVALID_INPUT') {
         update({ busy: false, pending: null, error: 'Revisá el mensaje antes de enviarlo.' }); return 'invalid' as const;
       }
-      if ((error as { code?: string }).code === 'AI_MONTHLY_BUDGET_EXCEEDED') {
-        update({ busy: false, pending: null, error: 'El saldo mensual de IA disponible no alcanza para esta generación. Revisá tu cuota en la cabecera.' }); return 'invalid' as const;
-      }
-      if ((error as { code?: string }).code === 'AI_BUDGET_EXCEEDED') {
-        update({ busy: false, pending: null, error: 'No se pudo reservar saldo de IA para este pedido. Volvé a intentar.' }); return 'invalid' as const;
-      }
-      if ((error as { code?: string }).code === 'AI_GLOBAL_DAILY_BUDGET_EXCEEDED') {
-        update({ busy: false, pending: null, error: 'FoxMind alcanzó su límite diario general de IA. Volvé a intentar cuando se renueve.' }); return 'invalid' as const;
+      const budget = aiBudgetMessage((error as { code?: string }).code, (error as { detail?: unknown }).detail);
+      if (budget) {
+        update({ busy: false, pending: null, error: budget }); return 'invalid' as const;
       }
       update({ busy: false, error: 'No pudimos confirmar el envío. Podés reintentar.' }); return 'uncertain' as const;
     }

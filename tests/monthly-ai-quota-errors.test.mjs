@@ -14,8 +14,8 @@ test('monthly rejection preserves the cause, input and ability to submit after r
     return Response.json({ result: { status: 'COMPLETED' } });
   });
   const submit = () => client.command('test', '1', 'CHAT', { message: 'Explicá la fotosíntesis' });
-  await assert.rejects(submit(), { code: 'AI_MONTHLY_BUDGET_EXCEEDED', message: /saldo mensual/i });
+  await assert.rejects(submit(), { code: 'AI_MONTHLY_BUDGET_EXCEEDED', message: /saldo de IA de este mes/i });
   await submit();
   assert.notEqual(ids[0], ids[1]);
-  assert.match(extractionMessage('AI_MONTHLY_BUDGET_EXCEEDED'), /saldo mensual/i);
+  assert.match(extractionMessage('AI_MONTHLY_BUDGET_EXCEEDED'), /saldo de IA de este mes/i);
 });
