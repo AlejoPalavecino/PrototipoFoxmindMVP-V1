@@ -1,7 +1,7 @@
+import { Dialogo } from './rediseno/capas';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { FoxmindIcon } from './FoxmindIcon';
-import { Dialog } from './feedback';
 import styles from './interactive-diagram.module.css';
 import { DiagramChallenge, TypedDiagram } from './typed-diagram';
 
@@ -159,9 +159,9 @@ export function ClassicDiagram({ diagram, teacher = false }: {
         {revealed ? 'Ocultar respuesta' : 'Ver respuesta'}
       </button>
     </section>}
-    {projected && <Dialog className={styles.projected} title={diagram.title} onClose={() => setProjected(false)}>
+    {projected && <Dialogo clase={styles.projected} titulo={diagram.title} onClose={() => setProjected(false)}>
       {atlas(true)}
       <button type="button" className={styles.exitProjection} onClick={() => setProjected(false)}>Salir de proyección</button>
-    </Dialog>}
+    </Dialogo>}
   </div>;
 }

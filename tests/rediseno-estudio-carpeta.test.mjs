@@ -183,8 +183,7 @@ test('el marcado de Mi estudio no usa clases del tema anterior ni su diálogo', 
   for (const ruta of fuentes) {
     const src = read(ruta);
     assert.doesNotMatch(src, /\bp5-[a-z]|\bparity-(ai|foxy)-|\bstudy-exact-/u, `${ruta} conserva clases del tema anterior`);
-    // El asistente de carpetas conserva el cascarón <dialog class="fmr-asist"> aprobado (igual que el de aulas); se retira con ambos.
-    if (!/wizard\/study-folder-shell\.tsx$/u.test(ruta)) assert.doesNotMatch(src, /<Dialog[\s>]|\bDialog\b[^o]*from '[^']*shared-ui\/feedback'/u, `${ruta} usa el Dialog anterior`);
+    assert.doesNotMatch(src, /<Dialog[\s>]|\bDialog\b[^o]*from '[^']*shared-ui\/feedback'/u, `${ruta} usa el Dialog anterior`);
   }
 });
 

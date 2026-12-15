@@ -23,6 +23,11 @@ test('ninguna pantalla usa window.confirm', () => {
   assert.equal(git('grep', '-n', 'window.confirm', '--', 'apps'), '');
 });
 
+test('el Dialog anterior se retiró: ninguna pantalla lo importa ni feedback.tsx lo exporta', () => {
+  assert.equal(git('grep', '-nE', 'export function Dialog\\(|import \\{[^}]*\\bDialog\\b[^}]*\\} from .*feedback', '--', 'apps'), '');
+  assert.equal(git('grep', '-nE', '<Dialog[ >]', '--', 'apps'), '');
+});
+
 async function editarSerie(replace) {
   const view = hookView(EditorEvento, { api: { replace }, event: privateEvent({ repeat: { kind: 'DAILY', untilDate: '2026-10-28' } }), day, zone, onSaved() {}, onClose() {} });
   await view.flush();

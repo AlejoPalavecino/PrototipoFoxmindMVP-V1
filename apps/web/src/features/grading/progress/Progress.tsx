@@ -3,10 +3,9 @@ import { useEffect, useState } from 'react';
 import type { GradingProgressOperations } from '../model/grading-operations.ts';
 import type { ProgressActivity, ProgressData } from '../../../../../../src/core/contracts/grading.ts';
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -651,7 +650,7 @@ export function Progress({
                 Avance de los temas de la clase
               </button>
               {planOpen ? (
-                <Dialog title="Avance de los temas de la clase" onClose={() => setPlanOpen(false)}>
+                <Dialogo titulo="Avance de los temas de la clase" onClose={() => setPlanOpen(false)}>
                   <Metric
                     title="Avance del plan"
                     value={data.plan.percentage === null ? '—' : `${Math.round(bounded(data.plan.percentage))}%`}
@@ -662,7 +661,7 @@ export function Progress({
                     tone="sun"
                   />
                   <p>Este avance lo registra tu docente para todo el grupo.</p>
-                </Dialog>
+                </Dialogo>
               ) : null}
             </>
           ) : null}

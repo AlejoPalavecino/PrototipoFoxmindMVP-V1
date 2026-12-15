@@ -53,8 +53,8 @@ test('saltar hacia adelante no esquiva las reglas: un dato o un plan inválido c
 test('el asistente usa el diseño nuevo y guarda o sale con los botones de siempre', async () => {
   const f = await wizard();
   try {
-    const ventana = nodes(f.view, n => n.props?.title === 'Crear un aula')[0];
-    assert.match(ventana.props.className, /\bfmr-asist\b/);
+    const ventana = nodes(f.view, n => n.props?.titulo === 'Crear un aula')[0];
+    assert.match(ventana.props.clase, /\bfmr-asist\b/);
     assert.match(text(f.view.tree), /Paso 1 de 4/);
     assert.ok(button(f.view, 'Guardar y salir'));
     assert.equal(button(f.view, 'Atrás'), undefined, 'el primer paso no vuelve');

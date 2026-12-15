@@ -1,5 +1,4 @@
-import { Dialog } from '../../../../../shared-ui/feedback.tsx';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 
 function ProcessIcon({ complete = false }: { complete?: boolean }) {
   return <svg className="fmr-h-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -19,7 +18,7 @@ export function ClassroomProcessing({ stage, message, consultationFailed = false
   const stages = upload ? ['Recibiendo tu programa', 'Dejándolo listo para trabajar']
     : ['Enviando tu solicitud', 'Esperando el análisis', 'Preparando una propuesta para vos'];
   const current = stage === 'validation' ? 1 : stage === 'queued' ? 1 : stage === 'running' ? 2 : 0;
-  return <Dialog title={title} className="parity-classroom-process fmr-asist-proceso" onClose={onBack}>
+  return <Dialogo titulo={title} clase="parity-classroom-process fmr-asist-proceso" cerrarAfuera={false} onClose={onBack}>
     <div className="class-process fmr-asist-proc">
       <img src={`/foxmind/${upload ? 'classroom-world' : 'foxy-reader'}.webp`} alt="" />
       <span className="class-process-step fmr-asist-proc-paso">Paso 2 de 4</span>
@@ -36,5 +35,5 @@ export function ClassroomProcessing({ stage, message, consultationFailed = false
       {failed && onManual ? <button type="button" className={claseBoton({})} disabled={retrying} onClick={onManual}>Armarlo a mano</button> : null}
       {failed && onRetry ? <button type="button" className={`primary ${claseBoton({ variante: 'primario' })}`} disabled={retrying} onClick={onRetry}>{retrying?'Consultando…':retryLabel}</button> : null}
     </footer>
-  </Dialog>;
+  </Dialogo>;
 }

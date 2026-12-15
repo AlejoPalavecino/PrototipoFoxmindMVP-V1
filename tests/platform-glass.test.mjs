@@ -66,7 +66,7 @@ test('dialogs remain native, centered, scrollable and keyboard-visible', () => {
   rule('.fmr-h-dialog', 'max-height', 'calc(100dvh - 32px)');
   rule(':focus-visible', 'outline', '3px solid #214fbd');
   assert.doesNotMatch(platform.toString(), /display:\s*(?:block|flex|grid)[^}]*\}[\s\S]*?\.fmr-h-dialog\[open\]/);
-  assert.match(read('apps/shared-ui/feedback.tsx'), /<dialog/);
+  assert.match(read('apps/shared-ui/rediseno/capas.tsx'), /<dialog/);
 });
 
 test('academic and dialog subheadings keep a compact hierarchy after the host heading reset', () => {

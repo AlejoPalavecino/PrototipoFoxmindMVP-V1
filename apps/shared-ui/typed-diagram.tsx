@@ -3,9 +3,9 @@ import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { diagramLayout } from '../../src/core/domain/foxy/diagram-layout.ts';
 import { diagramTypeLabels, diagramTypeOf } from '../../src/core/domain/foxy/diagram-catalog.ts';
 import { checkPractice, diagramPractice, type DiagramPractice } from '../../src/core/domain/foxy/diagram-practice.ts';
-import { Dialog } from './feedback';
 import { cellKey, DiagramCanvas, nodeKey, type DiagramSelection, type MaskedSlot } from './typed-diagram-canvas';
 import styles from './typed-diagram.module.css';
+import { Dialogo } from './rediseno/capas';
 import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
 import { useSubjectColor } from './subject-color-context';
 
@@ -141,7 +141,7 @@ export function DiagramPresentation({ diagram, onClose }: { diagram: FoxyDiagram
     event.preventDefault();
     move(next);
   }
-  return <Dialog className={styles.presenting} title={diagram.title} onClose={onClose}>
+  return <Dialogo clase={styles.presenting} titulo={diagram.title} onClose={onClose}>
     <div ref={stage} className={styles.stage} tabIndex={-1} onKeyDown={keys} aria-roledescription="presentación">
       <DiagramCanvas diagram={diagram} layout={layout} label={diagram.title}
         shown={(kind, index) => (kind === 'row') === rows ? index <= step : true} />
@@ -158,7 +158,7 @@ export function DiagramPresentation({ diagram, onClose }: { diagram: FoxyDiagram
         <button type="button" onClick={onClose}>Salir de la presentación</button>
       </nav>
     </div>
-  </Dialog>;
+  </Dialogo>;
 }
 
 /** Descarga la imagen o abre «Así queda el PDF» (10e); el módulo de exportación se carga sólo al pedirlo. */
