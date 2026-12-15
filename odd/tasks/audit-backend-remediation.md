@@ -25,47 +25,48 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 
 - **Estrategia:** PRs encadenadas, cada una con base en la anterior, de unas 400 líneas de autoría. Se integran de abajo hacia arriba con merge commit, sólo con el CI completo en verde.
 - **NS2:** no se agrega un freno diario por cuenta (AR-7) ni se cobra el vencimiento al usuario: el usuario eligió conservar la regla vigente. Se suma visibilidad en `ai_monthly_integrity_checks`.
+- **Dependencias:** el orden de la cadena es de Git, no funcional. Cada tarea depende sólo de lo que necesita su comportamiento; las tareas pasan a DONE en TASK-009, con la huella de sus archivos sobre main después de integrar, porque las ramas encadenadas cambian el registro compartido en cada PR.
 - **NC5:** no se elige proveedor ni se meten credenciales en la API: el relay local carga con el TLS.
 - **P7:** sin dependencia nueva.
 
 ## Tasks
 
 ### TASK-001 — Correo con TLS, HSTS y guía de cifrado (PR 1a)
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-001, REQ-002, REQ-003
 - **Verification:** pruebas de configuración de correo y de cabeceras de la web
-- **Acceptance:** producción con SMTP remoto sin TLS no arranca; HSTS presente en producción; guía enlazada desde la de backup.
+- **Acceptance:** el correo sale sólo por el relay de loopback, con la guía que exige TLS y verificación del relay al proveedor (decisión NC5 del 2026-12-14); HSTS presente en producción; guía de cifrado enlazada.
 - **Scope:** ["apps/api/src/modules/identity/mail-delivery", "apps/api/src/modules/classrooms/invitations", "apps/web/next.config.mjs", "docs", "tests"]
-- **Evidence:** pending
+- **Evidence:** PR #167; local: cabeceras RED→GREEN 4/4, correo y documentación 17/17, docs:check 0; CI de la PR en verde. El cierre con huella del candidato va en TASK-009, sobre main.
 - **Blocker:** none
 
 ### TASK-002 — Exposición de reservas vencidas (PR 1b)
-- **State:** PLANNED
-- **Depends on:** TASK-001
+- **State:** VERIFYING
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** prueba con base propia del presupuesto mensual
 - **Acceptance:** el usuario conserva el saldo de la reserva vencida; el control diario guarda cantidad y exposición de las últimas 24 horas.
 - **Scope:** ["apps/api/src/platform/ai", "tests"]
-- **Evidence:** pending
+- **Evidence:** PR #168; ai-expired-exposure RED→GREEN, presupuesto mensual, tipos de filas y carrera de cuota en verde; rápida 3809/3809; CI fast, critical y owned-services en verde.
 - **Blocker:** none
 
 ### TASK-003 — Borrado de cuenta completo (PR 2)
-- **State:** PLANNED
-- **Depends on:** TASK-002
+- **State:** VERIFYING
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** pruebas con base propia del borrado de cuenta
 - **Acceptance:** tras borrar, no queda texto libre de la cuenta en visuales ni correos en recibos.
 - **Scope:** ["prisma/migrations", "apps/api/src/modules/foxy", "apps/api/src/modules/classrooms/invitations", "tests"]
-- **Evidence:** pending
+- **Evidence:** PR #176; account-erasure-free-text RED→GREEN, borrado, retención, PREPARE y tipos de filas en verde; rápida 3809/3809; CI de la PR en verde (fast, critical, owned-services, integration-owned, verify).
 - **Blocker:** none
 
 ### TASK-004 — Claves foráneas por aula (PR 3a)
-- **State:** PLANNED
-- **Depends on:** TASK-003
+- **State:** IN_PROGRESS
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
 - **Verification:** pruebas con base propia de migraciones
@@ -87,7 +88,7 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 
 ### TASK-006 — Sobre de error, catálogo y saldo agotado (PR 4a y 4b)
 - **State:** PLANNED
-- **Depends on:** TASK-005
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-008
 - **Verification:** tests/api-error-characterization.test.mjs y las de Foxy y corrección
@@ -109,11 +110,22 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 
 ### TASK-008 — Deuda estructural (PR 5a a 5d)
 - **State:** PLANNED
-- **Depends on:** TASK-007
+- **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-010
 - **Verification:** suites completas y guardas de límites
 - **Acceptance:** sin cambios de comportamiento y con las guardas nuevas en verde.
 - **Scope:** ["apps/api/src", "src/core/contracts", "scripts", "tests", "docs"]
+- **Evidence:** pending
+- **Blocker:** none
+
+### TASK-009 — Integración en main
+- **State:** PLANNED
+- **Depends on:** TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008
+- **Owner:** orchestrator
+- **Requirements:** REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010
+- **Verification:** full-suite por workflow_dispatch sobre la rama de arriba y CI de cada PR en verde
+- **Acceptance:** cada PR de la cadena entra en main de abajo hacia arriba con merge commit, sólo con el CI en verde, y la issue #166 queda con su lista al día.
+- **Scope:** ["git", "docs/work-log", "odd/tasks"]
 - **Evidence:** pending
 - **Blocker:** none

@@ -10,7 +10,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | --- | --- | --- | --- | --- |
 | 1a | `claude/audit-b1-tls-correo` | `main` | NC5, NC6, NC2 y autorización | #167 abierta |
 | 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
-| 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | En curso |
+| 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
+| 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | En curso |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -31,3 +32,16 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Recibos de lotes.** El paso de aulas borra los recibos de las aulas que invitaron al correo, antes de anonimizar las invitaciones. Una regla de retención nueva los borra a los 7 días, que es menos que los 14 días de gracia.
 - **Pruebas.** RED en `account-erasure-free-text-database`: el texto de la visual seguía, y las tres guardas negativas ya se cumplían. GREEN con los flags del CI, junto con `account-erasure-database`, `data-retention-database` (que además verifica que ninguna tabla de la retención tenga disparadores de `DELETE`), `foxy-conversation-retention-database`, `sql-prepare-database` y `row-types-database`.
 - **Fallo propio corregido.** La primera versión de la prueba volvía a correr el paso de Foxy sobre conversaciones ya borradas, y su disparador lo rechaza. En el flujo real cada paso corre una vez por cuenta, así que se quitó esa segunda llamada.
+
+## PR 3a · Claves por aula (NB1 y NB2)
+
+- **Publicaciones de Foxy.** La migración `202612140003_classroom_scoped_references` agrega claves compuestas `(material_id, classroom_id)` y `(file_id, classroom_id)`. Se suman a las de una columna que ya existían y se crean con `NOT VALID` y `VALIDATE`.
+- **Unidad y tema, sin clave.** El primer intento usó claves compuestas también para la unidad y el tema, y rompió `foxy-publication-repository`: una publicación no debe impedir que se retire un tema o una unidad sin otro uso. Por eso esas dos referencias siguen siendo blandas. Un disparador `foxy_publication_plan_scope` las verifica contra el aula al escribirlas, y un retiro posterior deja la referencia como antes.
+- **Informes de análisis.** `student_ai_reports` y `teacher_writing_reports` referencian la inscripción por `(enrollment_id, classroom_id)`. El de escritura docente también referencia el período por `(membership_period_id, enrollment_id, classroom_id)`, con un índice único nuevo en `membership_periods`.
+- **Esquema de Prisma.** Lleva las relaciones nuevas, sin reformatear el archivo, y la prueba de deriva sale limpia. Las dos claves nuevas de `teacher_writing_reports` entran en la lista revisada de claves sin índice, porque nadie consulta por esas columnas y sus padres no se borran.
+- **Pruebas.**
+  - `classroom-scoped-keys-database`: RED antes de la migración, porque faltaba la clave de la unidad del primer diseño. GREEN después: las claves están validadas, y un informe con la inscripción de un aula y el id de otra se rechaza con 23503.
+  - `foxy-publication-repository`: suma un caso, y la unidad o el tema de otra aula se rechazan al escribir.
+  - El caso que mueve una publicación a otra aula ahora limpia también la unidad y el tema.
+  - Con los flags del CI, 213 de 214 en las pruebas con base de publicaciones, informes, índices, borrado, PREPARE, tipos de filas y retención. El que faltaba es `tests/database.test.mjs`, que exige su envoltorio: con `node scripts/test-database.mjs`, 38 de 38. Suite rápida: 3809 de 3809. `docs:check`: 0 problemas.
+- **Nombre de la migración.** Pasó a llamarse `202612140003_classroom_scoped_references`. Con «keys» en el nombre, gitleaks (regla `generic-api-key`) tomaba la línea siguiente del inventario de migraciones como el valor de una clave: un falso positivo que apareció en la 3b. Se renombró en vez de sumar una excepción al escáner de secretos. La migración no estaba aplicada fuera de las bases de prueba.
