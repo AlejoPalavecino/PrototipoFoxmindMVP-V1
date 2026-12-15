@@ -173,3 +173,11 @@
 .fmr .fmr-estado[data-estado='cerrado'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-estado[data-estado='reentrega'] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 .fmr .fmr-estado[data-estado='archivada'] { background: var(--fmr-info-suave); color: var(--fmr-info); }
+
+/* Aviso en línea común (Nota). Los botones y enlaces de adentro heredan el color y se separan con el gap. */
+.fmr .fmr-nota { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.fmr .fmr-nota[data-tono='ok'] { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
+.fmr .fmr-nota[data-tono='aviso'] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
+.fmr .fmr-nota[data-tono='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
+.fmr .fmr-nota[data-tono='neutro'] { background: var(--fmr-hundido); color: var(--fmr-txt-2); }
+.fmr .fmr-nota a { color: inherit; font-weight: 800; }

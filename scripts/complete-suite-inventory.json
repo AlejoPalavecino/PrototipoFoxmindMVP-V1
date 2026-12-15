@@ -373,6 +373,7 @@
     "tests/rediseno-components.test.mjs",
     "tests/rediseno-controls.test.mjs",
     "tests/rediseno-access.test.mjs",
+    "tests/rediseno-nota.test.mjs",
     "tests/rediseno-shell.test.mjs",
     "tests/rediseno-menu.test.mjs",
     "tests/rediseno-inicio.test.mjs",

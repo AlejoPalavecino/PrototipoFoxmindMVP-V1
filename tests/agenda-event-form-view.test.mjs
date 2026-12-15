@@ -9,8 +9,8 @@ test('shared notices preserve accessible status and error semantics', () => {
   const { Notice } = loadTsModule('apps/shared-ui/feedback.tsx');
   const status = renderToStaticMarkup(React.createElement(Notice, null, 'Guardado'));
   const error = renderToStaticMarkup(React.createElement(Notice, { error: true }, 'No se pudo guardar'));
-  assert.match(status, /role="status"/); assert.match(status, /class="fmr-h-notice"/);
-  assert.match(error, /role="alert"/); assert.match(error, /class="fmr-h-notice error"/);
+  assert.match(status, /role="status"/); assert.match(status, /class="fmr-nota"/); assert.match(status, /data-tono="aviso"/);
+  assert.match(error, /role="alert"/); assert.match(error, /class="fmr-nota"/); assert.match(error, /data-tono="error"/);
 });
 
 test('shared dialog preserves heading, close action and Escape cancellation', async () => {
