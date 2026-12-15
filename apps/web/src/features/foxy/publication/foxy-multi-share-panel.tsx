@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Classroom } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Detail } from '../model/classroom-port.ts';
 import { confirmShareRows, multiShareLimit, prepareShareRows, shareRowLabels, shareRows, type MultiSharePortsWithClassroom, type ShareRow, type ShareTarget } from './foxy-multi-share.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Choice = { detail: Detail | null; unitId: string | null; topicId: string | null; error: boolean };
 type Props = {
@@ -87,11 +88,11 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
     {!working && ready.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
       onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
     <div className="fmr-foxy-multi-acciones">
-      <button className="fmr-btn" type="button" disabled={busy}
+      <button className={claseBoton()} type="button" disabled={busy}
         onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
-      {failed.length > 0 && <button className="fmr-btn" type="button" disabled={inactive || working}
+      {failed.length > 0 && <button className={claseBoton()} type="button" disabled={inactive || working}
         onClick={() => source && void run(source.key, rows, current => prepareShareRows(current, ports, abort.current.signal, replace))}>Reintentar las que fallaron</button>}
-      {ready.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || working || !reviewed} onClick={() => void confirm()}>
+      {ready.length > 0 && <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || working || !reviewed} onClick={() => void confirm()}>
         {ready.length === 1 ? `Compartir en ${destination} de 1 aula` : `Compartir en ${destination} de ${ready.length} aulas`}</button>}
     </div>
   </section>;
@@ -122,7 +123,7 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
       })}
     </ul>
     {!source && <p>Guardá los cambios antes de compartir.</p>}
-    <button type="button" className="fmr-btn fmr-btn-primario" disabled={inactive || !title.trim() || !chosen.length || chosen.some(room => !picks[room.id]!.detail)}
+    <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !title.trim() || !chosen.length || chosen.some(room => !picks[room.id]!.detail)}
       onClick={() => void prepare()}>{chosen.length > 1 ? `Preparar para ${chosen.length} aulas` : 'Preparar'}</button>
   </section>;
 }

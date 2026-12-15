@@ -1,7 +1,7 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
@@ -94,7 +94,7 @@ export function StudyLibrary({
       {tab === 'materials' ? (
         <>
           <div className="fmr-estudio-library-actions">
-            <button className="fmr-btn fmr-btn-primario" disabled={!writable} onClick={() => setUpload(true)}>
+            <button className={claseBoton({ variante: 'primario' })} disabled={!writable} onClick={() => setUpload(true)}>
               <FoxmindIcon name="plus" />
               Agregar material
             </button>

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
 import styles from '../../../../../shared-ui/interactive-diagram.module.css';
 import { FoxyCreationPanelFrame } from '../workspace/foxy-creation-panel';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export type FoxyVisualReaderProps = {
   assetId: string;
@@ -52,7 +53,7 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
   const download = fileUrl === `/api/v1/foxy-ai/assets/${props.assetId}/file?mode=download` ? fileUrl : '';
   const body = props.loading ? <p role="status">Cargando creación…</p> : !info ? <div role="alert">
         <p>{props.error ?? 'Esta creación no está disponible.'}</p>
-        <button type="button" className="fmr-btn" onClick={props.onRetry}>Reintentar</button>
+        <button type="button" className={claseBoton()} onClick={props.onRetry}>Reintentar</button>
       </div> : <article className="fmr-foxy-rec-lectura">
         <VisualCreationCover title={title} label={info.asset.kind === 'DIAGRAM' ? 'Borrador docente · Esquema de conceptos' : 'Borrador docente · Ilustración'}
           description={props.inline ? description : undefined} image={info.asset.kind === 'IMAGE'} action={props.sourceAction} />
@@ -71,8 +72,8 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
         {info.canEdit && props.onEdit && <button type="button" disabled={props.locked || props.editLocked} onClick={props.onEdit}>
           <FoxmindIcon name="edit" />Editar
         </button>}
-        {download && <a className="fmr-btn" href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
-        <button type="button" className="fmr-btn fmr-btn-primario" disabled={props.locked} onClick={props.onShare}>
+        {download && <a className={claseBoton()} href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
+        <button type="button" className={claseBoton({ variante: 'primario' })} disabled={props.locked} onClick={props.onShare}>
           <FoxmindIcon name="book" />Llevar a Biblioteca
         </button>
       </>}

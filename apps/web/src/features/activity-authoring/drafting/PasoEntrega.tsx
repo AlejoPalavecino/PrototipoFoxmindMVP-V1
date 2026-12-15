@@ -6,6 +6,7 @@ import { selectedActivityTopics } from '../model/activity-scope.ts';
 import { EvaluationRubricEditor } from './EvaluationRubric.tsx';
 import { GradingModeChoice, gradingModeLabels } from './GradingModeChoice.tsx';
 import type { useActivityDraft } from './use-activity-draft.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Campos = ReturnType<typeof useActivityDraft>;
 const tipos = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
@@ -76,7 +77,7 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
             </label>
           ) : null}
           {activity.locked ? (
-            <button type="button" className="fmr-btn fmr-btn-ch" onClick={onSaveDeadline}>Guardar plazo y recepción</button>
+            <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={onSaveDeadline}>Guardar plazo y recepción</button>
           ) : null}
         </fieldset>
         <section className="fmr-crear-tarjeta fmr-crear-campos" aria-labelledby="crear-antes">
@@ -89,7 +90,7 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
             )) : 'Ningún tema elegido'}</dd></div>
             <div><dt>Cómo se corrige</dt><dd>{gradingModeLabels[gradingMode]}</dd></div>
           </dl>
-          <button type="button" className="fmr-btn fmr-btn-ancho" aria-haspopup="dialog" onClick={onPreview}>
+          <button type="button" className={claseBoton({ ancho: true })} aria-haspopup="dialog" onClick={onPreview}>
             <FoxmindIcon name="eye" />
             Ver cómo la va a ver tu grupo
           </button>

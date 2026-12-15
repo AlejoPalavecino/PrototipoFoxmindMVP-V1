@@ -1,6 +1,7 @@
 import type { FoxyPublicationSummary, FoxyPublicationRetryReason } from '../../../../../../src/core/domain/foxy/resource.ts';
 import type { createFoxyWorkspaceRuntime } from '../workspace/foxy-workspace-runtime';
 import type { createFoxyWorkspaceActions } from '../workspace/foxy-workspace-actions';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
 type Actions = ReturnType<typeof createFoxyWorkspaceActions>['management'];
@@ -28,13 +29,13 @@ export function FoxyPublicationManagementPanel({ publication, management, action
     {management.busy && <p role="status">Procesando la solicitud…</p>}
     {management.pending && !management.busy && <div>
       <p>No pudimos confirmar la solicitud. Podés reintentar la misma solicitud.</p>
-      <button type="button" className="fmr-btn" disabled={locked} onClick={() => void actions.retryRequest()}>Reintentar solicitud</button>
+      <button type="button" className={claseBoton()} disabled={locked} onClick={() => void actions.retryRequest()}>Reintentar solicitud</button>
     </div>}
     {management.receipt && <p role="status">{management.receipt.action === 'RETRY' ? 'Reintento registrado.' : 'Descarte registrado.'} Actualizando estado.</p>}
     {publication.state === 'FAILED' && <div>
       <p>Se reintentará la versión guardada. Los cambios del borrador se conservan.</p>
       {reason && <p>{reason}</p>}
-      <button type="button" className="fmr-btn" disabled={blocked || !matching || !management.canRetry}
+      <button type="button" className={claseBoton()} disabled={blocked || !matching || !management.canRetry}
         onClick={() => void actions.retryPreparation()}>Reintentar preparación</button>
     </div>}
     {publication.state === 'DISCARDED' && matching && info.cleanupState !== 'NOT_REQUESTED' && <p role="status">
@@ -43,16 +44,16 @@ export function FoxyPublicationManagementPanel({ publication, management, action
           : 'Preparación descartada. La liberación de espacio está pendiente.'}
     </p>}
     {publication.state !== 'PUBLISHED' && publication.state !== 'DISCARDED' && <>
-      {!management.discardReview && <button type="button" className="fmr-btn" disabled={blocked || !matching || !management.canReviewDiscard}
+      {!management.discardReview && <button type="button" className={claseBoton()} disabled={blocked || !matching || !management.canReviewDiscard}
         onClick={() => actions.reviewDiscard()}>Descartar preparación</button>}
       {management.discardReview && <div>
         <p>Descartar «{management.discardReview.title}», versión {management.discardReview.revision}. El recurso y el borrador se conservan.</p>
         <label><input type="checkbox" checked={management.discardReviewed} disabled={blocked}
           onChange={event => actions.setDiscardReviewed(event.currentTarget.checked)} /> Entiendo que se retirará el PDF privado de esta preparación</label>
-        <button type="button" className="fmr-btn" disabled={blocked || !management.canDiscard} onClick={() => void actions.discard()}>Confirmar descarte</button>
-        <button type="button" className="fmr-btn" disabled={blocked} onClick={() => actions.cancelDiscardReview()}>Conservar preparación</button>
+        <button type="button" className={claseBoton()} disabled={blocked || !management.canDiscard} onClick={() => void actions.discard()}>Confirmar descarte</button>
+        <button type="button" className={claseBoton()} disabled={blocked} onClick={() => actions.cancelDiscardReview()}>Conservar preparación</button>
       </div>}
     </>}
-    <button type="button" className="fmr-btn" disabled={management.loading} onClick={() => void actions.refresh()}>Actualizar estado</button>
+    <button type="button" className={claseBoton()} disabled={management.loading} onClick={() => void actions.refresh()}>Actualizar estado</button>
   </section>;
 }

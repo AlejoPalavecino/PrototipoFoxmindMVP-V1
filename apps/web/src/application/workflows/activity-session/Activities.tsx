@@ -463,12 +463,12 @@ export function Activities({
             !teacher && consultation && (consultation.canStart || consultation.canTransfer) ? (
               <div className="fmr-h-b-activity-options fmr-act-opciones">
                 {consultation.activity.type === 'ASSIGNMENT' && !consultation.attempt ? (
-                  <button className="fmr-btn" disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
+                  <button className={claseBoton()} disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
                     Ver consigna
                   </button>
                 ) : null}
                 <button
-                  className="fmr-btn fmr-btn-primario"
+                  className={claseBoton({ variante: 'primario' })}
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -488,17 +488,17 @@ export function Activities({
               </div>
             ) : writable && preview ? (
               <div className="fmr-h-b-activity-options fmr-act-opciones">
-                <button className="fmr-btn" disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
+                <button className={claseBoton()} disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
                   {preview.activity.status === 'DRAFT' ? 'Editar borrador' : 'Editar actividad'}
                 </button>
                 {preview.activity.status !== 'DRAFT' ? (
                   <>
-                    <button className="fmr-btn" disabled={busy} onClick={() => setAuthorization(preview.activity.id)}>
+                    <button className={claseBoton()} disabled={busy} onClick={() => setAuthorization(preview.activity.id)}>
                       Habilitar primera entrega
                     </button>
                     {!preview.activity.locked ? (
                       <button
-                        className="fmr-btn"
+                        className={claseBoton()}
                         disabled={busy}
                         onClick={() =>
                           setConfirm({

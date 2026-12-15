@@ -1,5 +1,5 @@
 import type { HomeActivityType, HomeResponse, HomeTarget, PendingItem } from '../../../../../../src/core/domain/home/home.ts';
-import { EstadoError, EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoError, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { destinoPendiente } from './banda-estudiante.ts';
 import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
@@ -56,7 +56,7 @@ export function LoQueTenesAbierto({ data, ocupado = false, onAction, onList, onR
               {estado(item)}
               {item.late && item.reception === 'open' ? <small className="fmr-inicio-tarde">Vencida · se recibe fuera de plazo</small> : null}
             </span>
-            <button type="button" className={`fmr-btn fmr-btn-ch${indice === 0 ? ' fmr-btn-primario' : ''}`} disabled={ocupado}
+            <button type="button" className={claseBoton({ tamano: 'ch', variante: indice === 0 ? 'primario' : undefined })} disabled={ocupado}
               aria-label={`${accion}: ${item.title}`} onClick={() => onAction(destinoPendiente(item))}>{accion}</button>
           </li>;
         })}</ol>}

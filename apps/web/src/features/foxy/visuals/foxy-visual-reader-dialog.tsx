@@ -10,7 +10,7 @@ import {
   type createFoxyVisualEditorController,
   type FoxyVisualEditorState,
 } from './foxy-visual-editor-controller';
-import { Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Props = {
   assetId: string;
@@ -195,7 +195,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 />
                 <button
                   type="button"
-                  className="fmr-btn"
+                  className={claseBoton()}
                   disabled={locked || !!state.pending}
                   onClick={() => {
                     actions.restore();
@@ -211,10 +211,10 @@ export function FoxyVisualReaderDialog(props: Props) {
                     <p className="fmr-foxy-vis-texto">
                       {info?.editorial?.description ?? info?.payload?.description}
                     </p>
-                    <button type="button" className="fmr-btn" onClick={() => actions.resolveConflict(true)}>
+                    <button type="button" className={claseBoton()} onClick={() => actions.resolveConflict(true)}>
                       Conservar mis cambios
                     </button>
-                    <button type="button" className="fmr-btn" onClick={() => actions.resolveConflict(false)}>
+                    <button type="button" className={claseBoton()} onClick={() => actions.resolveConflict(false)}>
                       Usar versión guardada
                     </button>
                   </section>
@@ -247,7 +247,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 <button
                   type="submit"
                   form="foxy-visual-edit"
-                  className="fmr-btn fmr-btn-primario"
+                  className={claseBoton({ variante: 'primario' })}
                   disabled={locked || state.loading || state.conflict || !draft || !validVisualEditorial(draft)}
                 >
                   {state.busy ? 'Guardando…' : state.pending ? 'Reintentar guardado' : 'Guardar cambios'}
@@ -264,7 +264,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 </button>
                 <button
                   type="button"
-                  className="fmr-btn fmr-foxy-peligro"
+                  className={`${claseBoton()} fmr-foxy-peligro`}
                   onClick={() => {
                     actions.discard();
                     if (exit) props.onClose();

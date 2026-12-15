@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../shared-ui/covers';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export type FoxyContextPreview = {
   units: { id?: string; name: string; topics: { id?: string; name: string }[] }[];
@@ -71,16 +71,16 @@ export function FoxyContextPicker({
       onClose={onClose}
       pie={
         <>
-          <button type="button" className="fmr-btn" disabled={busy} onClick={onClose}>
+          <button type="button" className={claseBoton()} disabled={busy} onClick={onClose}>
             Cancelar
           </button>
-          <button type="button" className="fmr-btn" disabled={busy} onClick={onLibrary}>
+          <button type="button" className={claseBoton()} disabled={busy} onClick={onLibrary}>
             <FoxmindIcon name="book" />
             Abrir biblioteca
           </button>
           <button
             type="button"
-            className="fmr-btn fmr-btn-primario"
+            className={claseBoton({ variante: 'primario' })}
             data-apply-context
             disabled={busy || (mode === 'classroom' && (!room || loading || !!error))}
             onClick={() => onApply(mode === 'general' ? 'GENERAL' : selected)}
@@ -185,7 +185,7 @@ export function FoxyContextPicker({
           {error && (
             <p role="alert">
               {error}{' '}
-              <button className="fmr-btn fmr-btn-ch" type="button" onClick={() => setRetry(value => value + 1)}>
+              <button className={claseBoton({ tamano: 'ch' })} type="button" onClick={() => setRetry(value => value + 1)}>
                 Reintentar
               </button>
             </p>

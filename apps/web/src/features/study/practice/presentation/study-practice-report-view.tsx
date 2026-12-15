@@ -2,6 +2,7 @@ import type { StudyPractice } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { DocumentDownloads } from '../../../../../../shared-ui/document-downloads';
 import { practiceInQuestions, practiceQuestionList, practiceReportMarkdown, practiceTopicSummary, type PracticeReport } from './study-practice-report.ts';
+import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 /** F1: informe de la práctica con resultado por tema, errores por tipo, dudas y los próximos pasos. */
 export function renderStudyPracticeReport({ practice, report, answerText, busy, missedTopics, onReviewTopic, onPracticeMissed, onPlanReview }: {
@@ -49,7 +50,7 @@ export function renderStudyPracticeReport({ practice, report, answerText, busy, 
       <p>{missedTopics.length ? 'Volvé sobre lo que falló mientras está fresco, o agendá un repaso antes de tu evaluación.'
         : 'Respondiste todo bien. Podés agendar un repaso antes de tu evaluación.'}</p>
       <div>
-        {onPracticeMissed && missedTopics.length > 0 && <button type="button" className="fmr-btn fmr-btn-primario" disabled={busy} onClick={() => onPracticeMissed(missedTopics)}>
+        {onPracticeMissed && missedTopics.length > 0 && <button type="button" className={claseBoton({ variante: 'primario' })} disabled={busy} onClick={() => onPracticeMissed(missedTopics)}>
           <FoxmindIcon name="refresh" />Practicar sólo lo que fallé
         </button>}
         {onPlanReview && <button type="button" disabled={busy} onClick={() => onPlanReview(missedTopics)}>

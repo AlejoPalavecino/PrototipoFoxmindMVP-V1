@@ -5,6 +5,7 @@ import type { Material } from '../../../../../../src/core/contracts/materials.ts
 import { ActivityAssignment, ActivityTypeChoice } from './activity-Assignment.tsx';
 import { QuestionsWorkspace } from './QuestionsWorkspace.tsx';
 import type { useActivityDraft } from './use-activity-draft.ts';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Campos = ReturnType<typeof useActivityDraft>;
 
@@ -59,7 +60,7 @@ export function PasoActividad({ campos, activity, room, materials, hidden, busy,
             value={instructions} onChange={e => setInstructions(e.target.value)} />
         </label>
         {activity.teacherBrief ? (
-          <button type="button" className="fmr-btn fmr-btn-ch fmr-btn-plano" aria-haspopup="dialog" onClick={onIdea}>
+          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={onIdea}>
             Consultar idea privada para Foxy
           </button>
         ) : null}

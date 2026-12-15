@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TeacherSupportEntry, TeacherSupportList } from '../../../../../src/core/contracts/teacher-support.ts';
-import { Desplegable, EstadoCarga, EstadoError } from '../../../../shared-ui/rediseno/index.ts';
+import { Desplegable, EstadoCarga, EstadoError, claseBoton } from '../../../../shared-ui/rediseno/index.ts';
 import { initials } from '../../../../shared-ui/academic-cover.tsx';
 import { priorities, priorityLabels, supportReason } from './SupportPriority.tsx';
 import { supportAccessEnded, type TeacherSupportReader } from './model.ts';
@@ -87,7 +87,7 @@ export function SemaforoDocente({ client, renderFicha }: {
                   <span className="fmr-inicio-avatar" aria-hidden="true">{initials(alumno.firstName, alumno.lastName)}</span>
                   <span className="fmr-inicio-crece"><strong>{nombre}</strong><small>{supportReason(alumno)} · {alumno.classroomName}</small></span>
                   <span className={`fmr-inicio-etiqueta fmr-inicio-sem-${alumno.priority}`}>Prioridad {priorityLabels[alumno.priority as keyof typeof priorityLabels].toLowerCase()}</span>
-                  <button type="button" className="fmr-btn fmr-btn-ch" aria-label={`Ver ficha de ${nombre} en ${alumno.classroomName}`}
+                  <button type="button" className={claseBoton({ tamano: 'ch' })} aria-label={`Ver ficha de ${nombre} en ${alumno.classroomName}`}
                     onClick={() => setElegido({ ...alumno, division: aulas.find(item => item.id === alumno.classroomId)?.division })}>Ver ficha</button>
                 </li>;
               })}</ul>
@@ -95,7 +95,8 @@ export function SemaforoDocente({ client, renderFicha }: {
                 <span>{visibles.length} de {plural(total, 'inscripción', 'inscripciones')}</span>
                 <button type="button" className="fmr-enlace" aria-expanded={abierto} aria-controls="inicio-semaforo-lista"
                   onClick={() => setAbierto(valor => !valor)}>{abierto ? 'Mostrar menos' : 'Ver todos'}</button>
-                {abierto && hayMas ? <button type="button" className="fmr-btn fmr-btn-ch" disabled={estado === 'cargando'} onClick={() => setPagina(valor => valor + 1)}>Cargar más</button> : null}
+                {abierto && hayMas ? <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={estado === 'cargando'}
+                  onClick={() => setPagina(valor => valor + 1)}>Cargar más</button> : null}
               </footer> : null}
             </>}
     {elegido && renderFicha ? renderFicha(elegido, () => setElegido(null), revalidar) : null}

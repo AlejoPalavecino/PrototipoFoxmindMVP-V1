@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyFolder, StudyUnit } from '../model/study-contracts';
 import { StudyConfirmation } from './study-confirmation';
@@ -76,7 +76,7 @@ export function StudyMaterialEditor({ material, units, busy, modal, onClose, onS
     {error && <Notice error>{error}</Notice>}
     <footer className={modal ? 'fmr-estudio-dialog-footer' : 'fmr-estudio-m-actions'}>
       <button type="button" disabled={disabled} onClick={requestClose}>Cancelar</button>
-      <button type="submit" className="fmr-btn fmr-btn-primario" disabled={disabled || !dirty}>Guardar material</button>
+      <button type="submit" className={claseBoton({ variante: 'primario' })} disabled={disabled || !dirty}>Guardar material</button>
     </footer>
     {discard && <StudyConfirmation title="¿Descartás los cambios del material?"
       description="El material conservará el título y los temas guardados."
