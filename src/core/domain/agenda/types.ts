@@ -1,4 +1,5 @@
 import { CodedError } from '../shared/coded-error.ts';
+import type { Page } from '../shared/page.ts';
 /** AG-1: siete tipos. `ACTIVITY` conserva su valor y se presenta como «Tarea». */
 export const EVENT_KINDS = ['CLASS', 'MEETING', 'ACTIVITY', 'EVALUATION', 'STUDY', 'REMINDER', 'OTHER'] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
@@ -61,10 +62,8 @@ export interface AcademicDeadline {
   resubmission: boolean;
 }
 export interface AgendaRange { startDate: string; endDateExclusive: string; timeZone: string }
-export interface AgendaPage {
+export interface AgendaPage extends Page<EventOccurrence | AcademicDeadline> {
   serverTime: string;
-  items: (EventOccurrence | AcademicDeadline)[];
-  nextCursor: string | null;
 }
 export class AgendaError extends CodedError<'INVALID_INPUT' | 'CONFLICT' | 'FORBIDDEN' | 'SERVICE_UNAVAILABLE'> {
   readonly details?: unknown;

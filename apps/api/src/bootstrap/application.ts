@@ -22,6 +22,7 @@ import { localInvitationSender } from './academic-delivery-composition.ts';
 import { ClassroomHostLifecycle, installClassroomsTransport } from './academic-host.ts';
 import { LibraryCleanupWorker } from '../modules/materials/library/infrastructure/library-cleanup.ts';
 import { AgendaService } from '../modules/agenda/events/application/agenda-service.ts';
+import { signedAgendaCursors } from '../modules/agenda/events/infrastructure/page-cursor.ts';
 import { createAgendaUnitOfWork } from './agenda-composition.ts';
 import { createAgendaAuthentication, installAgendaTransport } from './agenda-transport.ts';
 import { PrismaService } from '../platform/database/prisma.service.ts';
@@ -124,9 +125,10 @@ class AppModule implements OnModuleDestroy {
         { provide: 'HomeService', inject: [PrismaService, IdentityRuntime],
         useFactory: (database: PrismaService, runtime: IdentityRuntime) => createHomeService(
           createHomeUnitOfWork(database, createAgendaAuthentication(runtime.configuration.security),
-            createDiagnosticSink(line => process.stderr.write(line)))) }, { provide: AgendaService, inject: [PrismaService, IdentityRuntime],
+            createDiagnosticSink(line => process.stderr.write(line)), runtime.configuration.security.pageCursors)) }, { provide: AgendaService, inject: [PrismaService, IdentityRuntime],
         useFactory: (database: PrismaService, runtime: IdentityRuntime) => new AgendaService(
-          createAgendaUnitOfWork(database, createAgendaAuthentication(runtime.configuration.security))) }],
+          createAgendaUnitOfWork(database, createAgendaAuthentication(runtime.configuration.security)),
+          signedAgendaCursors(runtime.configuration.security.pageCursors)) }],
     };
   }
 }

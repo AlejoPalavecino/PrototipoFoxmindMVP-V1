@@ -14,6 +14,15 @@ export interface IdentitySecurityConfiguration {
   csrfToken(sessionVerifier: unknown): string;
   validateCsrf(sessionVerifier: unknown, submitted: unknown): boolean;
   abuseDigest(action: RateAction, identifier: string): string;
+  /**
+   * P4: signs the page cursors of Home and Agenda. Its key is derived from the abuse key with its own label, so it is
+   * stable across restarts and instances without a new variable, and it stays inside the signer.
+   */
+  readonly pageCursors: PageCursorSigner;
+}
+export interface PageCursorSigner {
+  sign(namespace: 'home-cursor-v1:' | 'agenda-cursor-v1:', value: unknown): string;
+  read(namespace: 'home-cursor-v1:' | 'agenda-cursor-v1:', token: string, fail: (code: 'INVALID_INPUT') => never): unknown;
 }
 export interface IdentityApplicationConfiguration { readonly security: IdentitySecurityConfiguration }
 export interface AdmissionBucket { readonly action: RateAction; readonly namespace: 'ip' | 'identifier' | 'identifier-ip' | 'session'; readonly subject: string; readonly budget: Budget }

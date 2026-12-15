@@ -1,25 +1,29 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { HomeError, type HomePageQuery } from '../../../../../../../src/core/domain/home/home.ts';
 import { type HomeActor } from '../../../../../../../src/core/domain/home/ports.ts';
-const signingKey = randomBytes(32);
+import { pageCursorSigner, type PageCursorSigner } from '../../../../platform/pagination/signed-page-cursor.ts';
+
+/**
+ * P4 (2026-12-13 audit): the API signs Home cursors with `pageCursors` from the identity configuration, so a cursor
+ * survives a restart and works on any instance. Only a read built without that signer (direct test wiring) falls back to
+ * one with a key of this process, as every Home cursor did before.
+ */
+const processSigner = pageCursorSigner(randomBytes(32));
+const namespace = 'home-cursor-v1:';
 export function pageOrder(query: HomePageQuery): 'asc' | 'desc' {
   return query.order ?? (['feedback', 'queries', 'materials'].includes(query.module) ? 'desc' : 'asc');
 }
 function scope(actor: HomeActor, query: HomePageQuery) { return [actor.userId, query.module, query.timeZone, pageOrder(query)]; }
-export function readCursor(actor: HomeActor, query: HomePageQuery): string {
+const invalid = (): never => { throw new HomeError('INVALID_INPUT'); };
+export function readCursor(actor: HomeActor, query: HomePageQuery, cursors: PageCursorSigner = processSigner): string {
   if (query.cursor === null) return '';
   try {
-    const [payload, signature, extra] = query.cursor.split('.');
-    if (!payload || !signature || extra) throw new Error();
-    const actual = Buffer.from(signature, 'base64url'), expected = createHmac('sha256', signingKey).update(payload).digest();
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) throw new Error();
-    const decoded: unknown = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    const decoded = cursors.read(namespace, query.cursor, invalid);
     if (!Array.isArray(decoded) || decoded.length !== 5 || JSON.stringify(decoded.slice(0, 4)) !== JSON.stringify(scope(actor, query))
-      || typeof decoded[4] !== 'string' || decoded[4].length > 600) throw new Error();
+      || typeof decoded[4] !== 'string' || decoded[4].length > 600) return invalid();
     return decoded[4];
-  } catch { throw new HomeError('INVALID_INPUT'); }
+  } catch { return invalid(); }
 }
-export function nextCursor(actor: HomeActor, query: HomePageQuery, key: string): string {
-  const payload = Buffer.from(JSON.stringify([...scope(actor, query), key])).toString('base64url');
-  return `${payload}.${createHmac('sha256', signingKey).update(payload).digest('base64url')}`;
+export function nextCursor(actor: HomeActor, query: HomePageQuery, sortKey: string, cursors: PageCursorSigner = processSigner): string {
+  return cursors.sign(namespace, [...scope(actor, query), sortKey]);
 }

@@ -10,13 +10,14 @@ import { feedbackQuery } from './queries-feedback.ts';
 import { queriesQuery, materialsQuery, classroomsQuery } from './queries-content.ts';
 import { draftsQuery, submittedQuery } from './queries-desk.ts';
 import { readCursor, nextCursor, pageOrder } from './cursor.ts';
+import type { PageCursorSigner } from '../../../../platform/pagination/signed-page-cursor.ts';
 import { sql } from '../../../../platform/database/sql.ts';
 const sources = { drafts: draftsQuery, submitted: submittedQuery, pending: pendingQuery, review: reviewQuery, feedback: feedbackQuery,
   queries: queriesQuery, materials: materialsQuery, classrooms: classroomsQuery };
 type SqlModule = Exclude<HomeModuleName, 'agenda' | 'study'>;
 interface PageRow { item: unknown | null; policy: PendingPolicyRow | null; sort_key: string | null; total: number; needs_review: number; ready_to_publish: number }
-export async function readSqlPage<M extends SqlModule>(tx: HomeSql, actor: HomeActor, query: HomePageQuery & { module: M }): Promise<HomeModules[M]> {
-  const after = readCursor(actor, query), descending = pageOrder(query) === 'desc';
+export async function readSqlPage<M extends SqlModule>(tx: HomeSql, actor: HomeActor, query: HomePageQuery & { module: M }, cursors?: PageCursorSigner): Promise<HomeModules[M]> {
+  const after = readCursor(actor, query, cursors), descending = pageOrder(query) === 'desc';
   const comparison = descending ? '<' : '>', order = descending ? 'DESC' : 'ASC';
   const totals = query.module === 'review' ? sql`COALESCE(sum(needs_review),0)::int AS needs_review, COALESCE(sum(ready_to_publish),0)::int AS ready_to_publish`
     : sql`0::int AS needs_review,0::int AS ready_to_publish`;
@@ -28,7 +29,7 @@ export async function readSqlPage<M extends SqlModule>(tx: HomeSql, actor: HomeA
   const actual = rows.filter(row => row.item !== null), visible = actual.slice(0, 5), meta = rows[0];
   const page = { status: 'ready', items: visible.map(row => query.module === 'pending' ? projectPendingPolicy(row.item, row.policy!, actor.now) : row.item),
     totalItems: query.module === 'materials' ? null : meta.total,
-    nextCursor: actual.length > 5 ? nextCursor(actor, query, visible[4].sort_key!) : null,
+    nextCursor: actual.length > 5 ? nextCursor(actor, query, visible[4].sort_key!, cursors) : null,
     ...(query.module === 'review' ? { totals: { attempts: meta.needs_review + meta.ready_to_publish,
       needsReview: meta.needs_review, readyToPublish: meta.ready_to_publish } } : {}) };
   return parseHomeModuleResponse({ subjectId: actor.userId, generatedAt: actor.now, module: query.module, page }).page as HomeModules[M];

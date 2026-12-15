@@ -14,7 +14,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
 | 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; CI y `full-suite` 49414741937 en verde |
 | 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | #195 abierta; `full-suite` 49436609868 disparado |
-| 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | PR abierta |
+| 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 abierta; `full-suite` 49445624776 disparado |
+| 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -86,3 +87,29 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Contrato vivo.** `odd/tasks/grading-ai-issue-2.md` se actualiza sin retirarlo ni renombrarlo.
 - **Fuera de alcance.** Los FAILED guardados de antes y los que deja el trabajador no traen cuota.
 - **Verificación local.** Suite rápida: 3815 de 3815. owned-db: 1008 de 1008. Límites: sin excepciones. `docs:check`: 0 problemas. Tablero: 9 tareas válidas.
+- **Después de abrir la PR.** `student-ai-integration` pasó 9 de 9 con base real. Además se revisó que `quota` llegue al navegador: el host, el proxy y el cliente no rearman el objeto. El `full-suite` 49436609868 de la 4a pasó entero, wrappers incluidos. El fallo local del CLI era de esta máquina.
+
+## PR 4c · `Page<T>` y cursores firmados (P4, primera parte)
+
+- **Decisión sobre la clave:** el firmador `pageCursors` usa un HMAC de `AUTH_ABUSE_HMAC_KEY` con la etiqueta `foxmind.page-cursor.v1`. La clave queda dentro de su clausura: la prueba S4 de `p33-identity-security` exige que la configuración no exponga ningún `Buffer`, y la primera versión, que exponía `pageCursorKey`, la hizo fallar en la suite rápida.
+  - La configuración de identidad siempre está, a diferencia de `CLASSROOMS_SIGNING_KEY`, que falta si las aulas están apagadas.
+  - No suma una variable nueva.
+  - La etiqueta separa su uso del de la clave de abuso, que nunca sale del proceso.
+- **Inicio:** deja su HMAC propio con clave aleatoria por proceso y firma con `pageCursors` y `home-cursor-v1:`.
+  - Antes, un cursor no servía después de un reinicio ni en otra instancia; ahora sí.
+  - El firmador viaja por la unidad de trabajo y el puerto de lectura. Sin él, por ejemplo en las pruebas que arman Inicio directo, se usa uno con clave del proceso, como antes.
+- **Agenda:** el cursor, que era JSON en base64 sin firma, pasa a firmarse con `agenda-cursor-v1:`.
+  - El servicio recibe un codificador (`AgendaCursorCodec`) que inyecta el arranque. La capa de aplicación no importa `platform`.
+  - El codificador sin firma queda sólo para los servicios armados sin configuración.
+- **Riesgo aceptado:** un cursor de Agenda emitido antes del cambio responde `INVALID_INPUT`. La web pide todas las páginas en una sola carga (`useAgenda`), así que el caso se limita a un despliegue en medio de una carga, que se resuelve recargando.
+- **`Page<T>`** está en `src/core/domain/shared/page.ts`, con reexportación en `src/core/contracts/page.ts`. `AgendaPage` y la variante lista de `HomePage` lo usan sin cambiar la forma de cable.
+- **Prueba nueva `tests/audit-page-cursors.test.mjs`:**
+  - el firmador es estable para una configuración, distinto entre configuraciones, no mezcla espacios de nombres y no expone su clave;
+  - un cursor de Inicio lo lee otro proceso con la misma clave, y no lo lee la clave del proceso, otra clave, otra persona ni un cuerpo editado;
+  - Agenda pagina con cursor firmado y rechaza uno sin firma, de otra clave o de otra persona.
+- **Verificación local:**
+  - suite rápida 3818/3818 (incluye `p33-identity-security`, recompilada con `tsconfig.p33-security.json`);
+  - owned-db 1008/1008. Una corrida intermedia se cortó porque falló el contenedor Docker de `foxy-private-asset-files`, sin relación con el cambio; la repetición pasó entera;
+  - límites, `docs:check` y tablero en verde.
+- **CI de la 4b:** `full-suite` (run 49445624776) falló una vez en owned-db: `foxy-visual-publication-journey` (DIAGRAM) quedó en `PROCESSING` tras 4,5 s. La 4b no toca visuales; al relanzar el trabajo pasó.
+- **Siguiente parte:** `?limit&cursor` en actividades y aulas.
