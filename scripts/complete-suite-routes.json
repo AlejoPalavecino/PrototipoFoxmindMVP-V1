@@ -230,6 +230,7 @@
       "tests/attempt-clock-fixture.test.mjs",
       "tests/audit-architecture.test.mjs",
       "tests/audit-boundaries-guard.test.mjs",
+      "tests/core-http-request.test.mjs",
       "tests/migration-rules.test.mjs",
       "tests/sql-interpolation-guard.test.mjs",
       "tests/classroom-access-sql-guard.test.mjs",

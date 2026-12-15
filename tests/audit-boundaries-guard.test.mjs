@@ -451,3 +451,20 @@ test('Foxy shared application ports keep only the module kernel; capability port
   assert.match(files, /FoxyPublicationAuthorityPort/u);
   assert.equal(checkBoundaries(process.cwd()).filter(v => v.includes('module cycle')).length, 0);
 });
+
+test('el transporte HTTP del navegador sólo conoce los contratos y a sí mismo', async () => {
+  await fixture({
+    'src/core/contracts/csrf.ts': 'export interface CsrfTokenSource { token(): Promise<string> }',
+    'src/core/http/request.ts': "import type { CsrfTokenSource } from '../contracts/csrf.ts'; export type Source = CsrfTokenSource;",
+    'src/core/http/other.ts': "export { type Source } from './request.ts';",
+    'apps/web/src/features/study/api/client.ts': "import { type Source } from '../../../../../../src/core/http/request.ts'; export type { Source };",
+  }, async root => {
+    assert.deepEqual(checkBoundaries(root), []);
+    await put(root, 'src/core/http/bad-domain.ts', "import { value } from '../domain/x.ts'; export { value };");
+    await put(root, 'src/core/domain/x.ts', 'export const value = 1;');
+    await put(root, 'src/core/http/bad-app.ts', "import { value } from '../../apps/web/src/features/study/api/client.ts'; export { value };");
+    await put(root, 'src/core/http/bad-package.ts', "import { Injectable } from '@nestjs/common'; export { Injectable };");
+    const findings = checkBoundaries(root).filter(value => value.includes('http dependency'));
+    assert.equal(findings.length, 3, findings.join('\n'));
+  });
+});
