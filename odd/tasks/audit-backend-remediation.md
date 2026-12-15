@@ -116,7 +116,7 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Verification:** suites completas y guardas de límites
 - **Acceptance:** sin cambios de comportamiento y con las guardas nuevas en verde.
 - **Scope:** ["apps/api/src", "src/core/contracts", "scripts", "tests", "docs"]
-- **Evidence:** 5a (ND1): guarda de `membership_periods` 34→11, mismo SQL estático (803/100), fast 3821/3821, owned-db 1010/1010. 5b (ND3, primera parte): 18 traslados en subcarpetas de custody, sin otro cambio; fast 3821/3821, owned-db 1010/1010 y wrappers en verde. 5b2 (ND3, segunda parte): 23 traslados a `readers/` y `foxy-assets/`; fast 3821/3821, owned-db 1010/1010 y wrappers en verde. 5c (P6): manifiesto y paridad con los ocho proxies, 9/9, rojo con cuatro mutaciones.
+- **Evidence:** 5a (ND1): guarda de `membership_periods` 34→11, mismo SQL estático (803/100), fast 3821/3821, owned-db 1010/1010. 5b (ND3, primera parte): 18 traslados en subcarpetas de custody, sin otro cambio; fast 3821/3821, owned-db 1010/1010 y wrappers en verde. 5b2 (ND3, segunda parte): 23 traslados a `readers/` y `foxy-assets/`; fast 3821/3821, owned-db 1010/1010 y wrappers en verde. 5c (P6): manifiesto y paridad con los ocho proxies, 9/9, rojo con cuatro mutaciones. 5d (P7): criterio documentado y guarda de imports, RED con dos sondas.
 - **Blocker:** none
 
 ### TASK-009 — Integración en main
