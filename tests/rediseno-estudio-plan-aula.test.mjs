@@ -69,6 +69,6 @@ test('the web proxy lets only GET through, and the client and contract read the 
   assert.match(proxy, /const classroomPlan=new RegExp\(`\^\$\{root\}\/classroom-plans\/\$\{uuid\}\$`,'i'\);/u);
   assert.match(proxy, /chatPreview\.test\(path\)\|\|classroomPlan\.test\(path\)\|\|path===`\$\{root\}\/reminders`\?\['GET'\]/u);
   assert.match(read('apps/web/src/features/study/folders/study-folder-persistence.ts'), /client\.call<StudyClassroomPlanPreview>\(`\/classroom-plans\/\$\{encodeURIComponent\(classroomId\)\}`\)/u);
-  assert.match(read('apps/web/src/features/study/model/study-contracts.ts'), /export interface StudyClassroomPlanPreview \{/u);
+  assert.match(read('src/core/contracts/study.ts'), /export interface StudyClassroomPlanPreview \{/u);
   assert.match(read('apps/api/src/bootstrap/study-composition.ts'), /previewPlan: previewClassroomPlan,/u);
 });

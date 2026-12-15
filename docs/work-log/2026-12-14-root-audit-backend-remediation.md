@@ -17,6 +17,7 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 abierta; `full-suite` 49445624776 disparado |
 | 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
 | 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
+| 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -134,3 +135,12 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Verificación local:** fast 3819/3819, owned-db 1010/1010 (incluye la prueba nueva), límites y `docs:check` en verde. La primera corrida con base falló porque Docker Desktop no estaba levantado tras un reinicio.
 - **CI de la 4c:** `full-suite` 49464668730 en verde, owned-db y wrappers incluidos.
 - **Siguiente parte:** 4d, los DTO de Estudio.
+
+## PR 4d · DTO de Estudio compartidos (P5)
+
+- **Traslado:** `apps/web/src/features/study/model/study-contracts.ts` pasa a `src/core/contracts/study.ts` con `git mv`, sin cambiar los tipos. Sólo se ajustan dos rutas relativas.
+- **Web:** el archivo viejo queda como `export type *` del nuevo, así sus 63 importadores no cambian. Las tres pruebas que leían su texto leen ahora el contrato.
+- **API:** `study/application/contracts.ts` exige en compilación que `StudyFolder` y `StudyFolderSummary` de la API, más `progressShared` del listado, cumplan los DTO compartidos. La API puede mandar campos de más.
+  - Comprobación: con un campo obligatorio falso en el DTO, `tsc -p apps/api` falla en las dos líneas; sin él, compila.
+- **Límites:** el contrato importa sólo `src/core/contracts` y `src/core/domain`; la capa de aplicación de la API importa el contrato, no `platform`.
+- **Verificación local:** `tsc` de la API y de la web, límites, `docs:check` y fast 3819/3819. Sólo cambian tipos, que no existen en ejecución; owned-db queda para el `full-suite` del CI.

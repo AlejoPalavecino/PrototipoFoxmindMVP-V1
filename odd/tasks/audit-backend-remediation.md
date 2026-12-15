@@ -105,7 +105,7 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Verification:** pruebas de agenda, Inicio, autoría y Estudio
 - **Acceptance:** los cursores sobreviven a un reinicio y las listas tienen límite.
 - **Scope:** ["apps/api/src", "apps/web/src", "src/core/contracts", "tests"]
-- **Evidence:** 4c (cursores firmados de Inicio y Agenda): fast 3818/3818 y owned-db 1008/1008 locales; 4c2 (`?limit&cursor` opcional en aulas y actividades, como pide P4; la web todavía no lo usa): fast 3819/3819 y owned-db 1010/1010 locales; DTO de Estudio pendiente.
+- **Evidence:** 4c (cursores firmados de Inicio y Agenda): fast 3818/3818 y owned-db 1008/1008 locales; 4c2 (`?limit&cursor` opcional en aulas y actividades, como pide P4; la web todavía no lo usa): fast 3819/3819 y owned-db 1010/1010 locales; 4d (DTO de Estudio en `src/core/contracts` con comprobación de la API en compilación) en curso.
 - **Blocker:** none
 
 ### TASK-008 — Deuda estructural (PR 5a a 5d)
