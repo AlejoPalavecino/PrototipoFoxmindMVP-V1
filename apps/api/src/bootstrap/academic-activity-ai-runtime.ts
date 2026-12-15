@@ -1,4 +1,4 @@
-import { createDurableActivitySourceReader } from '../modules/files/custody/infrastructure/activity-source-reader.ts';
+import { createDurableActivitySourceReader } from '../modules/files/custody/infrastructure/readers/activity-source-reader.ts';
 import { type FileService } from '../modules/files/custody/infrastructure/service.ts';
 import { createGeminiActivityGenerationAdapter } from '../modules/activities/generation/infrastructure/providers/activity-adapter.ts';
 import { type AiConfiguration } from '../platform/ai/configuration.ts';

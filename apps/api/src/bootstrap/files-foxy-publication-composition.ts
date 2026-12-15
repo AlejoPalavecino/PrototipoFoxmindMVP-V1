@@ -1,4 +1,4 @@
-import { createDurableFoxyPublicationFiles as createAdapter } from '../modules/files/custody/infrastructure/foxy-publication-files.ts';
+import { createDurableFoxyPublicationFiles as createAdapter } from '../modules/files/custody/infrastructure/foxy-assets/foxy-publication-files.ts';
 import type { FileService } from '../modules/files/custody/infrastructure/service.ts';
 import type { FoxyPublicationAuthorityPort } from '../modules/files/public.ts';
 import { createFoxyUnitOfWork } from '../modules/foxy/conversations/infrastructure/unit-of-work.ts';

@@ -1,12 +1,12 @@
-import { DOCUMENT_MAX_BYTES, documentMimeTypes, isDocumentExtension, type DocumentExtension } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import { DOCUMENT_MAX_BYTES, documentMimeTypes, isDocumentExtension, type DocumentExtension } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import { createHash } from 'node:crypto';
-import type { ApprovedPlanReader } from '../../../../../../../src/core/domain/curriculum/ai.ts';
-import type { FileTransaction } from '../application/contracts.ts';
-import type { FileCustodyPort } from '../application/ports.ts';
-import { requireReady } from '../../domain/readiness.ts';
-import { parsePlanDocument } from './document-text/docx-text.ts';
-import { PlanDocumentError } from '../../domain/plan-document-error.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { ApprovedPlanReader } from '../../../../../../../../src/core/domain/curriculum/ai.ts';
+import type { FileTransaction } from '../../application/contracts.ts';
+import type { FileCustodyPort } from '../../application/ports.ts';
+import { requireReady } from '../../../domain/readiness.ts';
+import { parsePlanDocument } from '../document-text/docx-text.ts';
+import { PlanDocumentError } from '../../../domain/plan-document-error.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 type Grant = Parameters<ApprovedPlanReader['read']>[0];
 interface Options {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { withAgendaDatabase } from './agenda-database-helpers.test.mjs';
-import { cleanDiscardedVisuals } from '../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts';
+import { cleanDiscardedVisuals } from '../apps/api/src/modules/files/custody/infrastructure/foxy-assets/foxy-private-asset-cleanup.ts';
 import { cleanDeletedFolderBytes } from '../apps/api/src/modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts';
 
 // TASK-002b of odd/tasks/audit-closure.md: nothing removed the bytes of discarded Foxy visuals or of deleted study

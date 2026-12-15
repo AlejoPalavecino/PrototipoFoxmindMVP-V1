@@ -19,7 +19,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
 | 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 abierta; `full-suite` 49566699516 disparado |
 | 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 abierta; `full-suite` 49581178566 disparado |
-| 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | PR abierta |
+| 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | #201 abierta; `full-suite` 49597795618 disparado |
+| 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -166,3 +167,13 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Referencias:** 93 líneas en imports, rutas de workers por `new URL`, simulaciones de módulos, scripts, el workflow de CI, las líneas base de complejidad y de límites de pruebas, los inventarios de la suite y los enlaces de la documentación vigente. En los registros históricos sólo se corrigió un enlace que `docs:check` daba por roto.
 - **Sólo se mueven archivos:** cada par es idéntico al original salvo los especificadores relativos, y git detecta los 18 como renombres.
 - **Verificación local:** con `.build` borrado, `tsc` de la API, límites, `docs:check`, fast 3821/3821, owned-db 1010/1010 y wrappers en verde. La primera corrida rápida detectó un template `../${file}` que el script de traslado había reescrito mal; se corrigió a mano.
+
+## PR 5b2 · Lectores y recursos de Foxy (ND3, segunda parte)
+
+- **Traslado:** 23 archivos, sólo con `git mv`:
+  - `readers/`: los diez lectores que consumen Foxy, corrección, actividades y Estudio, y sus pruebas;
+  - `foxy-assets/`: los recursos privados de Foxy, el inspector de imágenes con su worker y los archivos de publicación, y sus pruebas.
+- **Lo que queda en la raíz:** `access`, `attachment-custody`, `cleanup`, `cleanup-worker`, `configuration`, `promotion`, `scanner`, `service`, `storage` y `store`, con sus tres pruebas.
+- **Sólo se mueven archivos:** los 23 pares son idénticos salvo las rutas relativas, y git los detecta como renombres.
+- **Referencias:** las de la 5b, más la lista de la porción 06 de `tests/issue2-ci-workflow.test.mjs`, que arma la ruta de los lectores de corrección con un template; la encontró la suite rápida.
+- **Verificación local:** con `.build` borrado, `tsc`, límites, `docs:check`, fast 3821/3821, owned-db 1010/1010 y wrappers en verde.

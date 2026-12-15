@@ -10,9 +10,9 @@ import type { ClassroomPorts } from '../modules/classrooms/access/application/ru
 import { PrismaService } from '../platform/database/prisma.service.ts';
 import { IdentityRuntime } from './identity-runtime.ts';
 import { FileService } from '../modules/files/custody/infrastructure/service.ts';
-import { createDurableActivitySourceReader } from '../modules/files/custody/infrastructure/activity-source-reader.ts';
-import { createDurableGradingAiAttachmentReader } from '../modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.ts';
-import { createDurableGradingAiInstructionReader } from '../modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.ts';
+import { createDurableActivitySourceReader } from '../modules/files/custody/infrastructure/readers/activity-source-reader.ts';
+import { createDurableGradingAiAttachmentReader } from '../modules/files/custody/infrastructure/readers/durable-grading-ai-attachment-reader.ts';
+import { createDurableGradingAiInstructionReader } from '../modules/files/custody/infrastructure/readers/durable-grading-ai-instruction-reader.ts';
 import type { ClassroomRuntimeConfiguration } from '../modules/classrooms/access/infrastructure/configuration.ts';
 import { ClassroomHostLifecycle, createIdentityClassroomAuthentication } from './academic-host.ts';
 import { LibraryCleanupWorker } from '../modules/materials/library/infrastructure/library-cleanup.ts';
@@ -55,7 +55,7 @@ export class ClassroomsModule {
       ...(ai && (!override || override.gradingProvider) ? [{ provide: GradingAiRuntime, inject: [PrismaService, FileService],
         useFactory: (database: PrismaService, files: FileService) => {
           let runtime: GradingAiRuntime;
-          const authorize = (grant: import("../modules/files/custody/infrastructure/grading-ai-attachment-reader.ts").GradingAttachmentGrant, signal: AbortSignal, tx?: import("../modules/files/custody/application/contracts.ts").FileTransaction) =>
+          const authorize = (grant: import("../modules/files/custody/infrastructure/readers/grading-ai-attachment-reader.ts").GradingAttachmentGrant, signal: AbortSignal, tx?: import("../modules/files/custody/application/contracts.ts").FileTransaction) =>
             runtime.authorizeClaim(grant as GradingAiFileGrant, signal, tx);
           const reader = createDurableGradingAiAttachmentReader({ files, authorize });
           const instructionReader = createDurableGradingAiInstructionReader({ files, authorize });

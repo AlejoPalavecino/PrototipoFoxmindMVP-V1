@@ -1,4 +1,4 @@
-import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { SqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 type Transaction = <T>(work: (tx: SqlTransaction) => Promise<T>) => Promise<T>;
 

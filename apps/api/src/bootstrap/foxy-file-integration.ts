@@ -1,7 +1,7 @@
 import type { FileService } from '../modules/files/custody/infrastructure/service.ts';
-import { createDurableFoxyDocumentReader } from '../modules/files/custody/infrastructure/foxy-durable-document-reader.ts';
-import { createFoxyPrivateAssetFiles } from '../modules/files/custody/infrastructure/foxy-private-asset-files.ts';
-import { createFoxyPrivateImageInspector } from '../modules/files/custody/infrastructure/foxy-private-image-inspector.ts';
+import { createDurableFoxyDocumentReader } from '../modules/files/custody/infrastructure/readers/foxy-durable-document-reader.ts';
+import { createFoxyPrivateAssetFiles } from '../modules/files/custody/infrastructure/foxy-assets/foxy-private-asset-files.ts';
+import { createFoxyPrivateImageInspector } from '../modules/files/custody/infrastructure/foxy-assets/foxy-private-image-inspector.ts';
 import { createLibraryMaterialPublisher } from './academic-materials-composition.ts';
 import type { FoxyFileOperations } from '../modules/foxy/application/file-operations.ts';
 import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-repository.ts';

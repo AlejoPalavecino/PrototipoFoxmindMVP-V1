@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../src/core/domain/foxy/asset.ts';
-import type { FoxyRasterPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';
-import type { FileService } from './service.ts';
-import type { PrivateImageInspector, FoxyPublicationRasterSource } from '../application/reader-contracts.ts';
-import { FileError } from '../../domain/errors.ts';
+import type { FoxyPrivateAssetReadDescriptor } from '../../../../../../../../src/core/domain/foxy/asset.ts';
+import type { FoxyRasterPublicationArtifact } from '../../../../../../../../src/core/domain/foxy/resource.ts';
+import type { FileService } from '../service.ts';
+import type { PrivateImageInspector, FoxyPublicationRasterSource } from '../../application/reader-contracts.ts';
+import { FileError } from '../../../domain/errors.ts';
 type Authority = { authorizeVisualSource(capability: object, signal: AbortSignal): Promise<{ asset: FoxyPrivateAssetReadDescriptor }> };
 export function createDurableFoxyPublicationRasterSource(options: { files: Pick<FileService,'storage'>; authority: Authority; inspector: PrivateImageInspector }): FoxyPublicationRasterSource {
   return { async read(capability: object, signal: AbortSignal): Promise<{bytes: Uint8Array; artifact: FoxyRasterPublicationArtifact}> {

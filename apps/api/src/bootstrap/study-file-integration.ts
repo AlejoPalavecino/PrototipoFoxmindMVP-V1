@@ -8,7 +8,7 @@ import { studyFileError, studyFileReady } from '../modules/study/sources/domain/
 import type { StudyUploadRow, StudyFilePorts } from '../modules/study/sources/application/upload-ports.ts';
 import type { StudyDocumentRead, StudyOptions, StudyQuery, StudySource } from '../modules/study/application/contracts.ts';
 import { attachmentSources, readAttachment } from '../modules/files/custody/infrastructure/chat-attachments/chat-attachment-repository.ts';
-import { readyFolderAttachments, readyMaterialFileForStudent } from '../modules/files/custody/infrastructure/study-source-reads.ts';
+import { readyFolderAttachments, readyMaterialFileForStudent } from '../modules/files/custody/infrastructure/readers/study-source-reads.ts';
 import { folderReadState, folderUpload, ownUpload } from '../modules/study/sources/infrastructure/source-reads.ts';
 
 export function createStudyFileIntegration(files:FileService,options:Pick<StudyFilePorts,'database'|'authenticate'|'quotaBytes'>) {

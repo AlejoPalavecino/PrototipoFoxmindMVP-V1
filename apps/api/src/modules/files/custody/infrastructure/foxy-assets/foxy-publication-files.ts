@@ -1,14 +1,14 @@
-import type { FoxyPublicationFiles } from '../application/reader-contracts.ts';
+import type { FoxyPublicationFiles } from '../../application/reader-contracts.ts';
 import { createHash } from 'node:crypto';
-import type { FoxyPublicationArtifact } from '../../../../../../../src/core/domain/foxy/resource.ts';
+import type { FoxyPublicationArtifact } from '../../../../../../../../src/core/domain/foxy/resource.ts';
 import { isDeepStrictEqual } from 'node:util';
-import { FileService } from './service.ts';
-import { requireReady } from '../../domain/readiness.ts';
-import { FileError } from '../../domain/errors.ts';
-import { targetOf } from './store.ts';
-import type { FileAccess, FileTransaction } from '../application/contracts.ts';
-import type { FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from '../application/foxy-authority-ports.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import { FileService } from '../service.ts';
+import { requireReady } from '../../../domain/readiness.ts';
+import { FileError } from '../../../domain/errors.ts';
+import { targetOf } from '../store.ts';
+import type { FileAccess, FileTransaction } from '../../application/contracts.ts';
+import type { FoxyPublicationAuthorityPort, FoxyPublicationFileAllocatorPort } from '../../application/foxy-authority-ports.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 type Authority = FoxyPublicationAuthorityPort;
 type Claim = Awaited<ReturnType<Authority['authorize']>>;

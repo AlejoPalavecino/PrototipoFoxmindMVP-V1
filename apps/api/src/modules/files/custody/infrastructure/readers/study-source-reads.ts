@@ -1,4 +1,4 @@
-import type { SqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
+import type { SqlTransaction } from '../../../../../../../../src/core/contracts/sql.ts';
 
 /** Files' side of Study's source reads (D6: SQL out of the host). The host composes them into Study's file port. */
 export type ReadyAttachmentRow = { id: string; name: string; extension: string; conversation_id: string };

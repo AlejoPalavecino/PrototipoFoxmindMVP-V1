@@ -1,4 +1,4 @@
-import { createDurableApprovedPlanReader } from '../modules/files/custody/infrastructure/durable-plan-reader.ts';
+import { createDurableApprovedPlanReader } from '../modules/files/custody/infrastructure/readers/durable-plan-reader.ts';
 import { type FileService } from '../modules/files/custody/infrastructure/service.ts';
 import { createGeminiExtractionAdapter } from '../modules/curriculum/generation/infrastructure/providers/gemini-adapter.ts';
 import { type AiConfiguration } from '../platform/ai/configuration.ts';

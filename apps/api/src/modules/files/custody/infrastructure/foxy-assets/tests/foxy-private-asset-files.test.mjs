@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import sharp from 'sharp';
-import {withAiDatabase} from '../../../../../../../../tests/classroom-ai-database.test.mjs';
-import {homeFixture} from '../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs';
+import {withAiDatabase} from '../../../../../../../../../tests/classroom-ai-database.test.mjs';
+import {homeFixture} from '../../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs';
 
 const limit=10485760n,hash='a'.repeat(64),sha=b=>createHash('sha256').update(b).digest('hex');
 async function setup({pool,database},options={}){
  const [{createFoxyConversationRepository},{createFoxyPrivateAssetRepository},{createFoxyPrivateAssetClaims},{createFoxyPrivateAssetAuthority},{createFoxyPrivateAssetFiles},{createFoxyPrivateImageInspector},{FileService},{FileError}]=await Promise.all([
-  import('../../../../foxy/conversations/infrastructure/conversation-repository.ts'),import('../../../../foxy/private-assets/infrastructure/private-asset-repository.ts'),import('../../../../foxy/private-assets/infrastructure/private-asset-claims.ts'),import('../../../../../bootstrap/foxy-service-factories.ts'),import('../foxy-private-asset-files.ts'),import('../foxy-private-image-inspector.ts'),import('../service.ts'),import('../../../domain/errors.ts')]);
+  import('../../../../../foxy/conversations/infrastructure/conversation-repository.ts'),import('../../../../../foxy/private-assets/infrastructure/private-asset-repository.ts'),import('../../../../../foxy/private-assets/infrastructure/private-asset-claims.ts'),import('../../../../../../bootstrap/foxy-service-factories.ts'),import('../foxy-private-asset-files.ts'),import('../foxy-private-image-inspector.ts'),import('../../service.ts'),import('../../../../domain/errors.ts')]);
  const query=async(sql,...args)=>(await pool.query(sql,args)).rows,f=await homeFixture(query),transact=fn=>database.$transaction(raw=>fn({query:(sql,...args)=>raw.$queryRawUnsafe(sql,...args)}));
  const conversation=(await transact(tx=>createFoxyConversationRepository().create(tx,f.teacherActor,{requestId:randomUUID(),title:'Custodia sintética',context:{kind:'GENERAL'}},hash))).conversation;
  const repo=createFoxyPrivateAssetRepository(),request={requestId:randomUUID(),conversationRevision:'0',kind:'IMAGE',aspectRatio:'1:1'};

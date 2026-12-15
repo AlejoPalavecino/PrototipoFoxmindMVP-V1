@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { PDFDocument } from 'pdf-lib';
-import { FileService } from '../service.ts';
-import { office } from '../../../../../../../../tests/p4-fixtures.mjs';
+import { FileService } from '../../service.ts';
+import { office } from '../../../../../../../../../tests/p4-fixtures.mjs';
 
 const api = () => import('../foxy-durable-document-reader.ts');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');

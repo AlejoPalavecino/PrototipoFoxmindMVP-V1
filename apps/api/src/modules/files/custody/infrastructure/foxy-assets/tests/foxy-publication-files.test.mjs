@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { randomUUID,createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName } from 'pdf-lib';
-import { createAgendaDatabaseFixture, withAgendaDatabase } from '../../../../../../../../tests/agenda-database-helpers.test.mjs';
-import { transactionDatabase } from '../../../../../../../../tests/classroom-ai-database.test.mjs';
-import { homeFixture } from '../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs';
+import { createAgendaDatabaseFixture, withAgendaDatabase } from '../../../../../../../../../tests/agenda-database-helpers.test.mjs';
+import { transactionDatabase } from '../../../../../../../../../tests/classroom-ai-database.test.mjs';
+import { homeFixture } from '../../../../../../../../../tests/foxmind-3d-repository-fixture.test.mjs';
 
 const hash='a'.repeat(64);
 async function fixture(pool,{onPut,onScan,scanError,wrapDatabase,claim=true,fileAccess,markdown='Contenido'}={}){
   const [{createDurableFoxyPublicationFiles},{createFoxyPublicationAuthority},{createFoxyPublicationQueue},{createFoxyPublicationRepository},
     {createFoxyResourceRepository},{createFoxyConversationRepository},{createFoxyTurnRepository},{FileService}]=await Promise.all([
-    import('../../../../../bootstrap/files-foxy-publication-composition.ts'),import('../../../../../bootstrap/foxy-service-factories.ts'),import('../../../../foxy/publications/infrastructure/publication-queue.ts'),import('../../../../foxy/publications/infrastructure/publication-repository.ts'),
-    import('../../../../foxy/resources/infrastructure/resource-repository.ts'),import('../../../../foxy/conversations/infrastructure/conversation-repository.ts'),import('../../../../foxy/turns/infrastructure/turn-repository.ts'),import('../service.ts')]);
+    import('../../../../../../bootstrap/files-foxy-publication-composition.ts'),import('../../../../../../bootstrap/foxy-service-factories.ts'),import('../../../../../foxy/publications/infrastructure/publication-queue.ts'),import('../../../../../foxy/publications/infrastructure/publication-repository.ts'),
+    import('../../../../../foxy/resources/infrastructure/resource-repository.ts'),import('../../../../../foxy/conversations/infrastructure/conversation-repository.ts'),import('../../../../../foxy/turns/infrastructure/turn-repository.ts'),import('../../service.ts')]);
   const query=async(sql,...args)=>(await pool.query(sql,args)).rows,f=await homeFixture(query),database=wrapDatabase ? wrapDatabase(transactionDatabase(pool)) : transactionDatabase(pool),tx={query},context={kind:'GENERAL'};
   const conversations=createFoxyConversationRepository(),turns=createFoxyTurnRepository(),resources=createFoxyResourceRepository();
   const {conversation}=await conversations.create(tx,f.teacherActor,{requestId:randomUUID(),title:'Chat',context},hash);
@@ -41,11 +41,11 @@ test('migrations preserve a receivable v1 PDF and the worker delivers new FoxMin
     const [{createFoxyPdfRenderer},{createFoxyPublicationWorker},{createFoxyPublicationQueue},
       {createFoxyPublicationCompletion,createFoxyPublicationFileReader,createFoxyPublicationConfirmationRepository},
       {createFoxyUnitOfWork},{createFileAccess},{createFoxyFileOperations},{FileStore}]
-      = await Promise.all([import('../../../../foxy/publications/infrastructure/pdf-worker.ts'),
-        import('../../../../foxy/publications/infrastructure/publication-worker.ts'),
-        import('../../../../foxy/publications/infrastructure/publication-queue.ts'),import('../../../../../bootstrap/foxy-service-factories.ts'),
-        import('../../../../foxy/conversations/infrastructure/unit-of-work.ts'),import('../access.ts'),
-        import('../../../../../bootstrap/foxy-file-integration.ts'),import('../store.ts')]);
+      = await Promise.all([import('../../../../../foxy/publications/infrastructure/pdf-worker.ts'),
+        import('../../../../../foxy/publications/infrastructure/publication-worker.ts'),
+        import('../../../../../foxy/publications/infrastructure/publication-queue.ts'),import('../../../../../../bootstrap/foxy-service-factories.ts'),
+        import('../../../../../foxy/conversations/infrastructure/unit-of-work.ts'),import('../../access.ts'),
+        import('../../../../../../bootstrap/foxy-file-integration.ts'),import('../../store.ts')]);
     const renderer=createFoxyPdfRenderer({timeoutMs:12000});
     const authenticate=async(_tx,req)=>req.id;
     const fileAccess=createFileAccess({authenticate,authorizeAttemptWrite:async()=>assert.fail('Unexpected action')});
@@ -120,7 +120,7 @@ test('opaque scope allocates, scans and proves only its associated PDF through r
 
 test('mismatched bytes and scanner rejection or outage cannot produce proof', {timeout:120000},async()=>{
   for(const cause of ['digest','size','rejected','outage'])await withAgendaDatabase(async({pool})=>{
-    const {FileError}=await import('../../../domain/errors.ts');
+    const {FileError}=await import('../../../../domain/errors.ts');
     const error=cause==='rejected'?new FileError('FILE_REJECTED'):cause==='outage'?Error('offline'):undefined;
     const x=await fixture(pool,{scanError:error}),signal=x.controller.signal;await x.bridge.ensureFile(x.scope.capability,x.artifact,signal);
     const child=await x.authority.createFileCapability(x.scope.capability,signal);
@@ -155,7 +155,7 @@ test('uncommitted receive reservation fences reclaim after the publication lease
     await x.query("UPDATE foxy_publications SET lease_until=clock_timestamp()+interval '2 seconds' WHERE id=$1::uuid",x.publication.id);
     const receiving=x.bridge.receive(child.capability,x.bytes,signal).then(()=>null,error=>error);
     await entered;await new Promise(r=>setTimeout(r,2200));
-    const {createFoxyPublicationQueue}=await import('../../../../foxy/publications/infrastructure/publication-queue.ts');
+    const {createFoxyPublicationQueue}=await import('../../../../../foxy/publications/infrastructure/publication-queue.ts');
     const queue=createFoxyPublicationQueue({database:transactionDatabase(pool)});
     const claiming=queue.claim();let early;
     try { early=await Promise.race([claiming.then(value=>({done:true,value})),new Promise(r=>setTimeout(()=>r({done:false}),250))]); }
@@ -179,7 +179,7 @@ test('release waits for uncommitted receiving and refuses while the P4 lease is 
     const x=await fixture(pool,{wrapDatabase:gatedDatabase(entered,unblock),onPut:async()=>{storageEntered.open();await storageGate.promise;}}),signal=x.controller.signal;
     await x.bridge.ensureFile(x.scope.capability,x.artifact,signal);const child=await x.authority.createFileCapability(x.scope.capability,signal);
     const receiving=x.bridge.receive(child.capability,x.bytes,signal).catch(e=>e);await entered.promise;
-    const {createFoxyPublicationQueue}=await import('../../../../foxy/publications/infrastructure/publication-queue.ts');const queue=createFoxyPublicationQueue({database:transactionDatabase(pool)});
+    const {createFoxyPublicationQueue}=await import('../../../../../foxy/publications/infrastructure/publication-queue.ts');const queue=createFoxyPublicationQueue({database:transactionDatabase(pool)});
     const releasing=queue.release(x.lease);let early;try{early=await Promise.race([releasing.then(value=>({done:true,value})),new Promise(r=>setTimeout(()=>r({done:false}),250))]);}finally{unblock.open();}
     await storageEntered.promise;let result;try{result=await releasing;}finally{storageGate.open();}await receiving;
     if(early.done)assert.equal(early.value,false);assert.equal(result,false);x.authority.close(x.scope);
@@ -193,7 +193,7 @@ test('uncommitted P4 reservation counts toward global capacity across classrooms
     const signal=a.controller.signal;await a.bridge.ensureFile(a.scope.capability,a.artifact,signal);const child=await a.authority.createFileCapability(a.scope.capability,signal);
     await a.query("UPDATE foxy_publications SET lease_until=clock_timestamp()+interval '2 seconds' WHERE id=$1::uuid",a.publication.id);
     const receiving=a.bridge.receive(child.capability,a.bytes,signal).catch(e=>e);await entered.promise;await new Promise(r=>setTimeout(r,2200));
-    const {createFoxyPublicationQueue}=await import('../../../../foxy/publications/infrastructure/publication-queue.ts');const queue=createFoxyPublicationQueue({database:transactionDatabase(pool)});
+    const {createFoxyPublicationQueue}=await import('../../../../../foxy/publications/infrastructure/publication-queue.ts');const queue=createFoxyPublicationQueue({database:transactionDatabase(pool)});
     const claiming=queue.claim();let early;try{early=await Promise.race([claiming.then(value=>({done:true,value})),new Promise(r=>setTimeout(()=>r({done:false}),250))]);}finally{unblock.open();}
     let claimed;try{claimed=await claiming;}finally{storageGate.open();}await receiving;
     if(early.done)assert.equal(early.value,null);assert.equal(claimed,null,'A P4 and B publication consume both global slots');
@@ -276,8 +276,8 @@ test('runtime restarts with text AI disabled and durably completes an already up
  await withAgendaDatabase(async({pool})=>{const x=await fixture(pool),signal=x.controller.signal;
   const allocated=await x.bridge.ensureFile(x.scope.capability,x.artifact,signal),child=await x.authority.createFileCapability(x.scope.capability,signal);
   await x.bridge.receive(child.capability,x.bytes,signal);x.authority.close(x.scope);
-  const {createFoxyRuntime}=await import(new URL("../../../../../bootstrap/foxy-runtime.ts",import.meta.url));
-  const {createFoxyFileOperations}=await import(new URL("../../../../../bootstrap/foxy-file-integration.ts",import.meta.url));
+  const {createFoxyRuntime}=await import(new URL("../../../../../../bootstrap/foxy-runtime.ts",import.meta.url));
+  const {createFoxyFileOperations}=await import(new URL("../../../../../../bootstrap/foxy-file-integration.ts",import.meta.url));
   const options={database:x.database,fileOperations:createFoxyFileOperations(x.files),storage:x.storage,authenticate:async()=>x.f.teacherActor,classrooms:{run:async()=>{},classroom:async()=>{}},configuration:null,provider:null};
   const first=createFoxyRuntime(options);assert.equal(first.worker,null);first.onModuleInit();await first.onModuleDestroy();
   await x.query("UPDATE foxy_publications SET lease_until=clock_timestamp()-interval '1 second' WHERE id=$1::uuid",x.publication.id);

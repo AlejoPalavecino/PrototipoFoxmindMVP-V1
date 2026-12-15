@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { FileError } from '../../domain/errors.ts';
+import { FileError } from '../../../domain/errors.ts';
 
-import type { GradingAttachmentGrant, GradingAttachmentSnapshot, GradingAttachmentPorts } from '../application/ports.ts';
-export type { GradingAttachmentGrant, GradingAttachmentSnapshot, GradingAttachmentPorts } from '../application/ports.ts';
+import type { GradingAttachmentGrant, GradingAttachmentSnapshot, GradingAttachmentPorts } from '../../application/ports.ts';
+export type { GradingAttachmentGrant, GradingAttachmentSnapshot, GradingAttachmentPorts } from '../../application/ports.ts';
 
 function check(signal: AbortSignal, grant: GradingAttachmentGrant, snapshot: GradingAttachmentSnapshot): 'pdf' | 'docx' {
   if (signal.aborted) throw new FileError('FORBIDDEN');
