@@ -7,6 +7,7 @@ import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, Marca, Panel } from '../../../../../shared-ui/rediseno/index.ts';
+import { relateTopic } from './relate-api.ts';
 import { candidatosRelacion, relacionadosConTema, type ResourcePresentation, type TipoRelacion } from './recorrido.ts';
 
 const codigo = (error: unknown) => (error as { code?: string })?.code ?? '';
@@ -42,7 +43,7 @@ export function RelacionarConTema({ api, room, topic, tipo, data, activityTypeLa
     const ids = [...elegidos].filter(id => validos.has(id));
     const operation = materiales ? { action: 'relateTopic', topicId: topic.id, materialIds: ids } : { action: 'relateTopic', topicId: topic.id, activityIds: ids };
     try {
-      await api.call(`/${room.id}/${materiales ? 'library' : 'activities'}`, 'POST', { revision: room.revision, operation });
+      await relateTopic(api, room.id, materiales, { revision: room.revision, operation });
       await onSaved({ mas: ids.filter(id => !iniciales.has(id)).length, menos: [...iniciales].filter(id => !ids.includes(id)).length });
     } catch (problema) {
       setError(codigo(problema) === 'CONFLICT'

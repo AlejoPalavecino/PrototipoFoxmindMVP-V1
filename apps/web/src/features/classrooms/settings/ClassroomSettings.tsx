@@ -3,6 +3,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Cover, coverOptions } from '../../../../../shared-ui/academic-cover.tsx';
+import { archiveClassroom, saveClassroomSettings } from './settings-api.ts';
 import { EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 
@@ -86,7 +87,7 @@ export function ClassroomSettings({
           event.preventDefault();
           void action(async () => {
             // AU-1: la corrección con IA es a pedido desde la mesa de corrección; Ajustes ya no la enciende.
-            const saved = await api.call<{ revision: string }>(`/${id}/settings`, 'PATCH', {
+            const saved = await saveClassroomSettings(api, id, {
               ...settings,
               revision: settingsRevision,
             });
@@ -184,7 +185,7 @@ export function ClassroomSettings({
                 ? 'La reactivación no modifica fechas límite ni historial.'
                 : 'Mientras esté archivada, no se podrán realizar cambios ni nuevas inscripciones.',
               run: async () => {
-                await api.call(`/${id}/archive`, 'POST', {
+                await archiveClassroom(api, id, {
                   archived: !room.archived,
                   revision: room.revision,
                 });
