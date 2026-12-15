@@ -11,7 +11,7 @@ export function SeguiDondeDejaste({ data, onAction, onRetry }: { data: HomeRespo
   if (page.status === 'not-applicable') return null;
   const carpeta = page.status === 'ready' ? page.items[0] : undefined;
   const dia = (instante: string) => new Intl.DateTimeFormat('es-AR', { timeZone: data.timeZone, day: 'numeric', month: 'long' }).format(new Date(instante));
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-estudio-titulo">
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-estudio-titulo">
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-estudio-titulo">Seguí donde dejaste</h2>
         {carpeta ? <p className="fmr-inicio-sub">Tu estudio en «{carpeta.title}»</p> : null}</div>

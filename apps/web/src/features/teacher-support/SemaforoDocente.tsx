@@ -58,7 +58,7 @@ export function SemaforoDocente({ client, renderFicha }: {
   const visibles = abierto ? filas : filas.slice(0, MUESTRA);
   const total = foto?.total ?? 0, hayMas = !!foto && foto.page * foto.pageSize < total;
   const niveles = priorities.map(nivel => ({ nivel, cantidad: foto?.counts[nivel] ?? 0, label: priorityLabels[nivel] }));
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-semaforo-titulo" aria-busy={estado === 'cargando' || undefined}>
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-semaforo-titulo" aria-busy={estado === 'cargando' || undefined}>
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-semaforo-titulo">Semáforo de acompañamiento</h2>
         {foto ? <p className="fmr-inicio-sub">{plural(total, 'inscripción con prioridad', 'inscripciones con prioridad')}, según entregas recientes</p> : null}</div>

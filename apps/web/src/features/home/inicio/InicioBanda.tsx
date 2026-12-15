@@ -25,7 +25,7 @@ export function InicioBanda({ banda, generadoEn, onAccion }: { banda: BandaDocen
       </div>
       <img className="fmr-inicio-foxy" src={foxy.src} width={foxy.width} height={foxy.height} alt="" aria-hidden="true" />
     </section>
-    {banda.pasos ? <section className="fmr-inicio-tarjeta" aria-labelledby={pasos}>
+    {banda.pasos ? <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby={pasos}>
       <h2 id={pasos}>Cómo sigue</h2>
       <ol className="fmr-inicio-pasos">
         {banda.pasos.map(([paso, detalle], indice) => <li key={paso} aria-current={indice === 0 ? 'step' : undefined}>

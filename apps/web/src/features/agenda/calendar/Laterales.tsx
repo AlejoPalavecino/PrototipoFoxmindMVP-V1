@@ -27,7 +27,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
   const estado = (contenido: () => ReactNode) => error ? <EstadoError titulo="No pudimos cargar tu agenda." onReintentar={onReintentar} />
     : cargando ? <EstadoCarga texto="Cargando tu agenda…" filas={2} /> : contenido();
   return <aside className="fmr-ag-lado" aria-label="Hoy y lo que viene">
-    <section className="fmr-ag-tarjeta" aria-labelledby="ag-hoy-titulo">
+    <section className="fmr-tarjeta fmr-ag-tarjeta" aria-labelledby="ag-hoy-titulo">
       <p className="fmr-ag-sobre">Hoy</p>
       <h2 id="ag-hoy-titulo">{fechaLarga(hoy)}</h2>
       {estado(() => deHoy.length ? <ul className="fmr-ag-renglones">{deHoy.map(item => <li key={claveItem(item)}>
@@ -38,7 +38,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
       </li>)}</ul> : <p className="fmr-ag-nota">No tenés nada agendado para hoy.</p>)}
       <Boton tamano="ch" className="fmr-ag-ver-dia" onClick={() => onDia(hoy)}><FoxmindIcon name="eye" />Ver el día completo</Boton>
     </section>
-    <section className="fmr-ag-tarjeta" aria-labelledby="ag-viene-titulo">
+    <section className="fmr-tarjeta fmr-ag-tarjeta" aria-labelledby="ag-viene-titulo">
       <h2 id="ag-viene-titulo">Lo que viene</h2>
       {estado(() => proximos.length ? <ul className="fmr-ag-renglones">{proximos.map(item => {
         const dia = inicioEn(item, zone);

@@ -26,8 +26,7 @@
 }
 
 /* Tarjetas */
-.fmr .fmr-inicio-tarjeta { min-width: 0; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
-.fmr .fmr-inicio-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-inicio-tarjeta h2 { margin: 0; }
 .fmr .fmr-inicio-cabeza { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 /* La barra de pestañas no toma ancho de su contenido (contain): acá se le da uno, y baja de renglón si no entra. */
 .fmr .fmr-inicio-cabeza .fmr-pestanas { flex: 1 1 260px; max-width: 340px; }
@@ -155,7 +154,6 @@
   .fmr .fmr-inicio-banda-txt { max-width: none; }
   .fmr .fmr-inicio-banda h1 { font-size: var(--fmr-t-2xl); }
   .fmr .fmr-inicio-foxy { right: auto; left: 14px; height: 124px; }
-  .fmr .fmr-inicio-tarjeta { padding: 18px 16px; }
   .fmr .fmr-inicio-ir { display: none; }
   /* El botón de cada pendiente baja a su renglón alineado con el texto, no con la fecha. */
   .fmr .fmr-inicio-pend .fmr-btn { margin-left: 74px; }

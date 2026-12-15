@@ -130,7 +130,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
     {requested.error ? <Nota tono="error">{requested.error}</Nota> : null}
     {requestedEvent && desdePedido.error ? <Nota tono="error">{desdePedido.error}</Nota> : null}
     <div className="fmr-ag-dos">
-      <section className="fmr-ag-tarjeta fmr-ag-calendario" aria-labelledby="ag-periodo">
+      <section className="fmr-tarjeta fmr-ag-tarjeta fmr-ag-calendario" aria-labelledby="ag-periodo">
         <div className="fmr-ag-barra">
           <h2 id="ag-periodo" aria-live="polite">{tituloPeriodo(mode, view.day, view.month, view.zone)}</h2>
           <div className="fmr-ag-controles">

@@ -16,7 +16,7 @@ export function TusAulas({ data, estudiantes = {}, onAction, onClassrooms, onRet
 }) {
   const page = data.modules.classrooms;
   const aulas = page.status === 'ready' ? page.items.filter(item => !item.classroom.archived).slice(0, MUESTRA) : [];
-  return <section className="fmr-inicio-tarjeta" aria-labelledby="inicio-aulas-titulo">
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-aulas-titulo">
     <header className="fmr-inicio-cabeza">
       <h2 id="inicio-aulas-titulo">Tus aulas</h2>
       <button type="button" className="fmr-enlace" onClick={onClassrooms}>Ver todas</button>

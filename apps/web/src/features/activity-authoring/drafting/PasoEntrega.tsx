@@ -6,7 +6,7 @@ import { selectedActivityTopics } from '../model/activity-scope.ts';
 import { EvaluationRubricEditor } from './EvaluationRubric.tsx';
 import { GradingModeChoice, gradingModeLabels } from './GradingModeChoice.tsx';
 import type { useActivityDraft } from './use-activity-draft.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { CampoPlazo, claseBoton, OcurrenciaPlazo } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Campos = ReturnType<typeof useActivityDraft>;
 const tipos = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
@@ -46,23 +46,10 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
       <aside className="fmr-crear-pila">
         <fieldset className="fmr-crear-tarjeta fmr-crear-campos" disabled={busy || room.archived} aria-label="Plazo de entrega">
           <h2 className="fmr-crear-sec">Entrega</h2>
-          <label className="fmr-campo" title={`Horario del aula: ${room.timezone}`}>
-            Cierra el · opcional
-            <input className="fmr-entrada" aria-label="Fecha y hora del aula" type="datetime-local" step={60} value={local}
-              onChange={e => { setLocal(e.target.value); clearResolution(); setOffset(null); }} />
-          </label>
-          {resolution?.reason === 'AMBIGUOUS' ? (
-            <label className="fmr-campo">
-              Ocurrencia de la hora repetida
-              <select className="fmr-entrada" aria-label="Ocurrencia de la hora repetida" value={offset ?? ''}
-                onChange={e => setOffset(e.target.value === '' ? null : Number(e.target.value))}>
-                <option value="">Selecciona una ocurrencia</option>
-                {resolution.choices.map((choice, i) => (
-                  <option key={choice.instant} value={choice.offsetMinutes}>{i + 1} · {choice.offset} · {choice.instant}</option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+          <CampoPlazo claseCampo="fmr-campo" claseEntrada="fmr-entrada" titulo={`Horario del aula: ${room.timezone}`} etiqueta="Cierra el · opcional"
+            aria="Fecha y hora del aula" valor={local} onCambio={valor => { setLocal(valor); clearResolution(); setOffset(null); }} />
+          <OcurrenciaPlazo claseCampo="fmr-campo" claseEntrada="fmr-entrada" resolucion={resolution} etiqueta="Ocurrencia de la hora repetida"
+            aria="Ocurrencia de la hora repetida" elegida={offset} onElegir={setOffset} numerar />
           <label className="fmr-marca">
             <input type="checkbox" aria-label="Permitir entregas tardías" checked={allowLate} onChange={e => setLate(e.target.checked)} />
             <span className="fmr-marca-caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>

@@ -13,8 +13,7 @@
 .fmr .fmr-ag-crece { flex: 1; min-width: 0; }
 
 .fmr .fmr-ag-dos { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-.fmr .fmr-ag-tarjeta { min-width: 0; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
-.fmr .fmr-ag-tarjeta h2 { margin: 0 0 12px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-ag-tarjeta h2 { margin: 0 0 12px; }
 
 /* Barra: período a la izquierda; vista, «Hoy» y pasos a la derecha. */
 .fmr .fmr-ag-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -162,7 +161,6 @@
 }
 @media (max-width: 700px) {
   .fmr .fmr-ag-cab h1 { font-size: var(--fmr-t-2xl); }
-  .fmr .fmr-ag-tarjeta { padding: 18px 16px; }
   .fmr .fmr-ag-celda { min-height: 56px; padding: 6px 4px; }
   .fmr .fmr-ag-ev { height: 6px; padding: 0; background: var(--fmr-ag-pt); font-size: 0; }
   .fmr .fmr-ag-mas { display: none; }

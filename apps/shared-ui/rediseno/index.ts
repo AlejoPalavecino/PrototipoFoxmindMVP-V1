@@ -6,6 +6,7 @@ export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, conAviso, sinAviso, 
 export { Nota, type TonoNota } from './Nota';
 export { Avatar, iniciales } from './avatar';
 export { Segmentado, type OpcionSegmentada } from './segmentado';
+export { CampoPlazo, OcurrenciaPlazo } from './campo-plazo';
 export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, EstadoVista, type Pestana, type EstadoVistaClave } from './controles';
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, gruposMenu, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { useConfirmar, type PedidoConfirmacion } from './confirmar';
