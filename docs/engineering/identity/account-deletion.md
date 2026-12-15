@@ -70,7 +70,8 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
   - las conversaciones se purgan;
   - las que sostienen material publicado se vacían: mensajes, respuestas y adjuntos;
   - de esas quedan sólo las filas mínimas, y el aula conserva su propia copia del material.
-- **Visuales privadas:** se descartan, y un limpiador nuevo borra sus archivos. También sirve para las descartadas fuera del borrado.
+- **Visuales privadas:** se descartan, y un limpiador nuevo borra sus archivos. También sirve para las descartadas fuera del borrado. Su trabajo visual queda como recibo del gasto, pero sin el pedido, la selección ni la instantánea, que pasan a `[eliminado]` y `{}`. El disparador del trabajo sólo admite esa escritura (NB4 de la [auditoría del 13 de diciembre](../../work-log/2026-12-13-root-backend-database-audit.md)).
+- **Recibos de invitaciones por lote:** guardan cifrados los correos de los destinatarios. El paso de aulas borra los recibos de las aulas que invitaron a ese correo, y la retención los borra a los 7 días, antes de que termine la gracia (NB4).
 - **Revisión legal:** antes de encender la bandera.
 
 ## Preguntas que tenía la propuesta (ya contestadas)

@@ -65,4 +65,5 @@ export const migrationInventory = Object.freeze([
   '202612100015_grading_ai_criteria',
   '202612110001_foxy_pdf_v3',
   '202612140001_ai_expired_exposure',
+  '202612140002_account_erasure_free_text',
 ]);
