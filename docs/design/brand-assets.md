@@ -1,5 +1,7 @@
 # Assets de marca
 
+Los archivos viven en `apps/web/public/brand/`. Esta nota estaba ahí y se servía en público; desde el 2026-12-14 vive en la documentación.
+
 Copias de la guía de marca FoxMind (`FoxMind/brand`, v0.3 del 2026-12-03). La guía manda: si cambia, se vuelven a copiar desde ahí.
 
 | Archivo | Origen | Uso en la app |
@@ -11,4 +13,4 @@ Copias de la guía de marca FoxMind (`FoxMind/brand`, v0.3 del 2026-12-03). La g
 | `favicon-16.png`, `favicon-32.png`, `favicon-48.png` | `brand/logo/` | Íconos de 48 px |
 | `apple-touch-icon-180.png` | `brand/logo/` | Acceso directo en iOS |
 
-Los tokens de color viven en `apps/web/src/application/shell/styles/brand-tokens.css`. Las pantallas anteriores al rediseño usan sólo Nunito, que ya está en `public/foxmind/`. Las pantallas del rediseño usan además Bricolage Grotesque en los títulos (decisión del usuario del 2026-12-07): la fuente y su licencia están en `public/fonts/` y la declara `apps/shared-ui/rediseno/tokens.css`, no `brand-tokens.css`.
+Los tokens de color del rediseño viven en `apps/shared-ui/rediseno/tokens.css`. Los títulos usan Bricolage Grotesque (decisión del usuario del 2026-12-07): la fuente y su licencia están en `public/fonts/` y la declara esa misma hoja. El texto usa Nunito, que está en `public/foxmind/`.
