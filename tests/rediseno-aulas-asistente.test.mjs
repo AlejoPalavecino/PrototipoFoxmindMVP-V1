@@ -68,12 +68,12 @@ test('Mis aulas abre el asistente en el menú nuevo y la hoja respeta la capa de
   assert.match(app, /if \(draft\) return <ArmazonRediseno/);
   assert.doesNotMatch(app, /id="foxmind-product" className="fm3d-theme"/, 'el asistente ya no usa el tema anterior');
   assert.match(app, /onEnterClassroom\(id, 'settings'\)/);
-  const hoja = fs.readFileSync('apps/web/src/features/classrooms/styles/rediseno/asistente.css', 'utf8')
+  const hoja = fs.readFileSync('apps/shared-ui/rediseno/asistente.css', 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
   const selectores = [...hoja.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map(m => m[2].trim()).filter(Boolean);
   assert.ok(selectores.length > 40);
   for (const selector of selectores) for (const parte of selector.split(/,(?![^(]*\))/)) assert.match(parte.trim(), /^\.fmr /, parte);
   assert.deepEqual([...new Set([...hoja.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]).filter(v => !v.startsWith('--fmr-')))], []);
   assert.doesNotMatch(hoja, /outline:\s*none/);
-  assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /@import "\.\.\/\.\.\/\.\.\/features\/classrooms\/styles\/rediseno\/asistente\.css";/);
+  assert.match(fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /@import "\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/shared-ui\/rediseno\/asistente\.css";/);
 });

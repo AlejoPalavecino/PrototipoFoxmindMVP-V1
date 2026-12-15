@@ -149,8 +149,8 @@ test('Mis aulas usa el rediseño, también en el asistente (5h)', () => {
   assert.match(app, /rediseno: SesionRediseno;/);
   assert.doesNotMatch(app, /AppNavbar|const anterior|<Notifications /, 'sin el menú ni la colección anteriores (5i)');
   const producto = fs.readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8');
-  assert.match(producto, /classrooms\/styles\/rediseno\/coleccion\.css/);
-  const estilos = fs.readFileSync('apps/web/src/features/classrooms/styles/rediseno/coleccion.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(producto, /shared-ui\/rediseno\/coleccion\.css/);
+  const estilos = fs.readFileSync('apps/shared-ui/rediseno/coleccion.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const regla of estilos.split('}').map(parte => parte.split('{')[0].trim()).filter(selector => selector && !selector.startsWith('@') && !/^(from|to|\d)/.test(selector)))
     for (const selector of regla.split(',')) assert.match(selector.trim(), /^\.fmr /, `regla fuera de la capa: ${selector}`);
 });

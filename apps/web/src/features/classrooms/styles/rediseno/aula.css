@@ -128,12 +128,12 @@
 .fmr .fmr-ajustes-portadas label:has(input:focus-visible) { outline: 3px solid var(--fmr-foco-color); }
 .fmr .fmr-ajustes-guardar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--fmr-linea); }
 .fmr .fmr-ajustes-guardar p { color: var(--fmr-txt-2); font-weight: 700; }
-.fmr .fmr-acceso { display: flex; flex-direction: column; gap: 14px; }
-.fmr .fmr-acceso-codigo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.fmr .fmr-acceso-codigo code { padding: 8px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-size: var(--fmr-t-lg); font-weight: 800; letter-spacing: .08em; }
-.fmr .fmr-acceso-invitaciones { display: flex; flex-direction: column; gap: 8px; }
-.fmr .fmr-acceso-invitaciones ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.fmr .fmr-acceso-invitaciones li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--fmr-linea); }
-.fmr .fmr-acceso-invitaciones li > span { display: flex; flex-direction: column; gap: 2px; font-weight: 700; overflow-wrap: anywhere; }
-.fmr .fmr-acceso-invitaciones small { color: var(--fmr-txt-2); font-weight: 600; }
-.fmr .fmr-acceso-acciones { display: flex; gap: 8px; }
+.fmr .fmr-aula-acceso { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-aula-acceso-codigo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fmr .fmr-aula-acceso-codigo code { padding: 8px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font-size: var(--fmr-t-lg); font-weight: 800; letter-spacing: .08em; }
+.fmr .fmr-aula-acceso-invitaciones { display: flex; flex-direction: column; gap: 8px; }
+.fmr .fmr-aula-acceso-invitaciones ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-aula-acceso-invitaciones li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-aula-acceso-invitaciones li > span { display: flex; flex-direction: column; gap: 2px; font-weight: 700; overflow-wrap: anywhere; }
+.fmr .fmr-aula-acceso-invitaciones small { color: var(--fmr-txt-2); font-weight: 600; }
+.fmr .fmr-aula-acceso-acciones { display: flex; gap: 8px; }

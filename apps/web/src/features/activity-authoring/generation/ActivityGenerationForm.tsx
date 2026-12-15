@@ -35,7 +35,7 @@ export function ActivityGenerationForm({ room, value, update, sources, disabled,
             disabled={inactive(0)} value={value.teacherBrief} onChange={event => patch({ teacherBrief: event.target.value })}
             placeholder="Ej. Que comparen dos explicaciones y justifiquen la que les parece más convincente."/></label>
           <small id="activity-idea-length">{[...value.teacherBrief].length}/{teacherBriefLimit}</small>
-          <div className="fmr-foxy-acciones" role="group" aria-label="Ideas de ejemplo">{examples.map(([label, example]) =>
+          <div className="fmr-crear-acciones" role="group" aria-label="Ideas de ejemplo">{examples.map(([label, example]) =>
             <button key={label} type="button" className={claseBoton({ tamano: 'ch' })} disabled={inactive(0)} onClick={() => patch({ teacherBrief: example })}>{label}</button>)}</div>
         </section>
       </div>

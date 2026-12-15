@@ -1,15 +1,6 @@
 /* Lista de actividades del aula y vista de una actividad con el rediseño (corte 7, 7b). Se dibujan fuera de la isla del
    tema anterior; la entrega, la resolución y la corrección todavía conservan su estilo hasta 7c y 7d. */
 
-/* Etiqueta de estado compartida por la lista y la vista. */
-.fmr .fmr-act-etq { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: var(--fmr-r-pill);
-  background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; white-space: nowrap; }
-.fmr .fmr-act-etq > i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.fmr .fmr-act-etq[data-tono='ok'] { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
-.fmr .fmr-act-etq[data-tono='aviso'] { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
-.fmr .fmr-act-etq[data-tono='info'] { background: var(--fmr-info-suave); color: var(--fmr-info); }
-.fmr .fmr-act-etq[data-tono='error'] { background: var(--fmr-error-suave); color: var(--fmr-error); }
-
 /* Lista. */
 .fmr .fmr-acts { display: flex; flex-direction: column; gap: 16px; max-width: 1100px; color: var(--fmr-txt); font-family: var(--fmr-f-texto); }
 .fmr .fmr-acts h2, .fmr .fmr-acts h3, .fmr .fmr-acts p { margin: 0; }
@@ -85,9 +76,6 @@
 .fmr .fmr-act-preguntas ul li b { padding: 1px 8px; border-radius: var(--fmr-r-pill); background: var(--fmr-ok-suave); font-size: var(--fmr-t-xs); }
 .fmr .fmr-act-privado { display: flex; gap: 6px; align-items: center; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 .fmr .fmr-act-lado { display: flex; flex-direction: column; gap: 12px; }
-.fmr .fmr-act-tarjeta { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
-.fmr .fmr-act-tarjeta h3 { display: flex; gap: 8px; align-items: center; font-size: var(--fmr-t-md); }
-.fmr .fmr-act-tarjeta p { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-act-plazo { display: flex; flex-direction: column; gap: 8px; }
 .fmr .fmr-act-plazo h4 { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); text-transform: uppercase; }
 .fmr .fmr-act-plazo dd { font-weight: 800; }

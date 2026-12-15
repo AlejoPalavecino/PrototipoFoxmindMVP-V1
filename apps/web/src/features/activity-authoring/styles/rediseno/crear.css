@@ -112,9 +112,7 @@
 .fmr .fmr-foxy-idea { background: var(--fmr-naranja-suave); }
 .fmr .fmr-foxy-idea .fmr-crear-sec { display: flex; gap: 8px; align-items: center; }
 .fmr .fmr-foxy-idea textarea { min-height: 7rem; resize: vertical; }
-.fmr .fmr-foxy-fuentes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
-.fmr .fmr-foxy-fuentes > legend { padding: 0 6px; font-weight: 800; }
-.fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fmr .fmr-crear-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fmr .fmr-foxy-carga { flex-direction: row; align-items: center; gap: 18px; }
 .fmr .fmr-foxy-carga img { flex: none; width: 80px; height: auto; }
 .fmr .fmr-foxy-carga > :last-child { flex: 1; min-width: 0; }

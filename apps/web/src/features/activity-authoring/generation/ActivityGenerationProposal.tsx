@@ -43,7 +43,7 @@ export function ActivityGenerationProposal({ proposal, update, disabled, sources
       </fieldset>
     </div> : null}
     {tab === 'rubric' ? <EvaluationRubricEditor criteria={proposal.evaluationRubric ?? []} disabled={disabled} onChange={evaluationRubric => patch({ evaluationRubric })}/> : null}
-    <div className="fmr-foxy-acciones">
+    <div className="fmr-crear-acciones">
       {proposal.evidence.length ? <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('sources')}>Fuentes de cada consigna o pregunta</button> : null}
       <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('preview')}>Previsualizar como estudiante</button>
     </div>

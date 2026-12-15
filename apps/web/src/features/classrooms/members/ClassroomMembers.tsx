@@ -24,9 +24,9 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
     : invitation.deliveryError ? 'No se pudo enviar el correo. Podés reenviar la invitación.'
     : invitation.deliveryStatus === 'COMPLETED' ? 'Correo aceptado para envío.' : 'Correo en cola de envío.';
   return (
-    <div className="fmr-acceso" role="group" aria-label="Acceso e invitaciones al aula">
+    <div className="fmr-aula-acceso" role="group" aria-label="Acceso e invitaciones al aula">
       {part !== 'invitations' ? (code ? (
-        <div className="fmr-acceso-codigo">
+        <div className="fmr-aula-acceso-codigo">
           <code aria-label={`Código de acceso: ${formatAccessCode(code).replace('-', ' ')}`}>{formatAccessCode(code)}</code>
           <button type="button" className={boton} onClick={() => void action(async () => {
             await navigator.clipboard.writeText(code);
@@ -34,14 +34,14 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
           })}><span>Copiar código</span></button>
         </div>
       ) : (
-        <div className="fmr-acceso-codigo"><p>El código todavía no está disponible.</p>
+        <div className="fmr-aula-acceso-codigo"><p>El código todavía no está disponible.</p>
           <button type="button" className={boton} disabled={busy || room.archived} onClick={() => setConfirm({
             title: 'Generar un código nuevo', text: 'El código anterior dejará de funcionar. Las inscripciones actuales se conservan.',
             run: async () => { const result = await generateClassroomCode(api, id); if (isCurrentRoom()) setCode(result.code); },
           })}>Generar código</button></div>
       )) : null}
       {part !== 'code' && (invitations.length > 0 || invitationResource.status === 'error') ? (
-        <section className="fmr-acceso-invitaciones" aria-labelledby={`invitaciones-${id}`}>
+        <section className="fmr-aula-acceso-invitaciones" aria-labelledby={`invitaciones-${id}`}>
           <h3 id={`invitaciones-${id}`}>Invitaciones enviadas</h3>
           {invitationResource.status === 'error' ? <Nota tono="error">{invitationResource.error}{' '}
             <button type="button" className={boton} onClick={() => void invitationResource.reload()}>Reintentar</button></Nota> : null}
@@ -51,7 +51,7 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
               <li key={invitation.id}>
                 <span>{invitation.recipient}<small>{estado(invitation)}</small><small>{envio(invitation)}</small></span>
                 {!invitation.acceptedAt && !invitation.revokedAt && !invitation.declinedAt ? (
-                  <div className="fmr-acceso-acciones">
+                  <div className="fmr-aula-acceso-acciones">
                     <button type="button" className={boton} disabled={invitationAction.busy || room.archived} onClick={() => void action(async () => {
                       await resendInvitation(api, id, invitation.recipient);
                       if (!isCurrentRoom()) return;

@@ -1,6 +1,6 @@
 /*
  * Asistente de carpetas de Mi estudio con el rediseño (odd/tasks/rediseno-estudio.md, parte 11e). Reusa el asistente
- * de aulas (classrooms/styles/rediseno/asistente.css) y sólo agrega lo propio de la carpeta: el aviso de salida, las
+ * de aulas (apps/shared-ui/rediseno/asistente.css) y sólo agrega lo propio de la carpeta: el aviso de salida, las
  * aulas para copiar el recorrido y la elección de compartir con el docente. Todo empieza por .fmr y usa --fmr-*.
  */
 .fmr .fmr-asist-salir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
