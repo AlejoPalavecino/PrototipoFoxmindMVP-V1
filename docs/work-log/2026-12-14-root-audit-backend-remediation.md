@@ -8,21 +8,21 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 
 | PR | Rama | Base | Contenido | Estado |
 | --- | --- | --- | --- | --- |
-| 1a | `claude/audit-b1-tls-correo` | `main` | NC5, NC6, NC2 y autorización | #167 abierta |
-| 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 abierta |
-| 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
-| 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
-| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; CI y `full-suite` 49414741937 en verde |
-| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | #195 abierta; `full-suite` 49436609868 disparado |
-| 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 abierta; `full-suite` 49445624776 disparado |
-| 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
-| 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
-| 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 abierta; `full-suite` 49566699516 disparado |
-| 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 abierta; `full-suite` 49581178566 disparado |
-| 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | #201 abierta; `full-suite` 49597795618 disparado |
-| 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | #202 abierta; `full-suite` 49611800429 disparado |
-| 5c | `claude/audit-b5c-manifiesto-rutas` | 5b2 | P6: manifiesto de rutas y paridad con los proxies | #203 abierta; `full-suite` 49615137634 disparado |
-| 5d | `claude/audit-b5d-guardas` | 5c | P7: guardas propias como criterio | PR abierta |
+| 1a | `claude/audit-b1-tls-correo` | `main` | NC5, NC6, NC2 y autorización | #167 integrada en main |
+| 1b | `claude/audit-b1-reserva-vencida` | 1a | NS2 | #168 integrada en main |
+| 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 integrada en main |
+| 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 integrada en main |
+| 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 integrada en main |
+| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | #195 integrada en main |
+| 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 integrada en main |
+| 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | #197 integrada en main |
+| 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | #198 integrada en main |
+| 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 integrada en main |
+| 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | #200 integrada en main |
+| 5b | `claude/audit-b5b-custodia` | 5a | ND3: texto de documentos y adjuntos de chat | #201 integrada en main |
+| 5b2 | `claude/audit-b5b2-lectores` | 5b | ND3: lectores y recursos de Foxy | #202 integrada en main |
+| 5c | `claude/audit-b5c-manifiesto-rutas` | 5b2 | P6: manifiesto de rutas y paridad con los proxies | #203 integrada en main |
+| 5d | `claude/audit-b5d-guardas` | 5c | P7: guardas propias como criterio | #204 integrada en main |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -198,3 +198,28 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 - **Documentación:** `architecture.md` describe dónde viven las guardas, el criterio para escribir una nueva y por qué no se suma una librería.
 - **Guarda:** `tests/input-guards-policy.test.mjs` exige que el código del proyecto (`apps/api/src`, `apps/web/src`, `apps/web/pages`, `apps/shared-ui` y `src`) no importe Zod, TypeBox, Yup, Ajv, Joi, Valibot, Superstruct, io-ts ni class-validator. Mira los imports y no el lockfile, porque zod, valibot y ajv ya llegan como dependencias de otros paquetes.
   - RED: un `import` de `zod` en `src/core/domain/shared` y un `require` de `@sinclair/typebox/value` en `apps/web/src` la ponen en rojo; sin ellos pasa.
+
+## Integración en main
+
+El 2026-12-15, con el CI de cada PR en verde, se armó la rama `claude/back-audit-integracion` desde `main@dbb14db7`, que ya traía la integración de la auditoría del frontend (#169). Lleva un merge commit por PR, de abajo hacia arriba: #167, #168, #176, #186, #194 a #204.
+
+Hubo conflictos en dos merges, y se resolvieron dentro del merge de cada PR:
+- **#167, `AGENTS.md`:** quedan los dos párrafos de autorización, primero el del frontend y después el de este programa.
+- **#196, `CorregirConFoxy.tsx`, `StudentAiSummary.tsx` y `study-http.ts`:** la auditoría del frontend ya había llevado el texto de saldo a `src/core/contracts/ai-budget-copy.ts` y el transporte a `fetchJson`.
+  - Se conserva esa estructura. `aiBudgetMessage` acepta también el saldo agotado de P3, que no trae costo, y los dos componentes le pasan `job.quota` y `data.quota`.
+  - Así la fecha de renovación de P3 sigue apareciendo, con el texto unificado: «No te queda saldo de IA este mes. Se renueva el 1 de enero. Mirá tu saldo al pie del menú.».
+  - `fechaDeRenovacion` de `saldo.tsx` quedó sin uso y se quitó; además, el merge automático la había dejado apuntando a un formateador que ya no existía.
+  - `rediseno-correccion-ia-web` y `student-ai-references` pasan a fijar ese texto.
+
+**Verificación sobre la rama de integración:**
+- `tsc` de la API y la web, límites, `docs:check` y el tablero en verde; fast 3865/3865 local.
+- CI completo (run 49617862996 sobre `2deefa8c`) en verde: verify, critical, fast, owned-services, owned-db, owned-browser, wrappers e integration-owned.
+
+**Publicación:** main avanzó de `dbb14db7` a `2deefa8c`, el mismo commit que probó el CI. Antes se pasaron las PR a base `main`, y GitHub las marcó como integradas. No hubo despliegue.
+
+## Fallos, omisiones y límites
+
+- Los `full-suite` de 5b, 5b2, 5c y 5d terminaron en verde después de armada la integración; el de la integración cubre el árbol completo.
+- No se corrió `local:up` ni se tocó el entorno local del usuario: las migraciones de 3a y 3b le llegan cuando él lo corra.
+- ND9 y el cifrado por columna quedaron fuera, por decisión del 2026-12-14.
+
