@@ -1,3 +1,5 @@
+import { namespacedPageCursors } from '../platform/pagination/signed-page-cursor.ts';
+import { fail } from '../../../../src/core/domain/classrooms/policy.ts';
 import { validateMailbox } from '../modules/identity/mail-delivery/infrastructure/mail/mailbox.ts';
 import { promoteDraftPlan } from '../modules/files/custody/infrastructure/promotion.ts';
 import type { FileStore } from '../modules/files/custody/infrastructure/store.ts';
@@ -56,7 +58,8 @@ function academicPorts(input: AcademicRuntimeInput): ClassroomPorts {
 export function createAcademicRuntime(input: AcademicRuntimeInput) {
   const ports = academicPorts(input);
   const access = new ClassroomCore(ports,
-    createCatalogOperations(createCatalogRepository(), { readCode: decryptDelivery, codeDigests: classroomCodeLookupDigests }));
+    createCatalogOperations(createCatalogRepository(), { readCode: decryptDelivery, codeDigests: classroomCodeLookupDigests,
+      cursors: namespacedPageCursors(() => ports.signingKey, 'classrooms-cursor-v1:', fail) }));
   const drafts = new DraftService(access);
   const membership = new MembershipService(access, {
     newCode: (tx, id) => newClassroomCode(tx, id, access.ports),
@@ -69,6 +72,7 @@ export function createAcademicRuntime(input: AcademicRuntimeInput) {
   const notifications = new NotificationInboxService(access);
   const authoring: ActivityAuthoringService = new ActivityAuthoringService(access, {
     readyClassroomFile, advanceRevision: advanceClassroomRevision,
+    cursors: namespacedPageCursors(() => ports.signingKey, 'activities-cursor-v1:', fail),
     studentActivityView: (...args): ReturnType<typeof studentActivityView> =>
       studentActivityView(authoring.activityView.bind(authoring), ...args),
   });

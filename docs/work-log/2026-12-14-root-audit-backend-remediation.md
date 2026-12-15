@@ -16,6 +16,7 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | #195 abierta; `full-suite` 49436609868 disparado |
 | 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 abierta; `full-suite` 49445624776 disparado |
 | 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
+| 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -113,3 +114,23 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
   - límites, `docs:check` y tablero en verde.
 - **CI de la 4b:** `full-suite` (run 49445624776) falló una vez en owned-db: `foxy-visual-publication-journey` (DIAGRAM) quedó en `PROCESSING` tras 4,5 s. La 4b no toca visuales; al relanzar el trabajo pasó.
 - **Siguiente parte:** `?limit&cursor` en actividades y aulas.
+
+## PR 4c2 · `?limit&cursor` en aulas y actividades (P4, segunda parte)
+
+- **Contrato:** `GET /classrooms` y `GET /classrooms/:id/activities` aceptan `limit` (1 a 50, 50 por defecto) y `cursor`, opcionales.
+  - Sin parámetros, la respuesta es la de siempre, byte por byte: ni la web ni los demás consumidores cambian.
+  - Con parámetros, se suma `nextCursor`. Cualquier otro parámetro, uno repetido o un límite fuera de rango responde `INVALID_INPUT` en la API, antes del servicio.
+- **Consulta:** la misma de antes, con la posición `(created_at, id)` y `LIMIT`. Sin página, ambos parámetros van nulos, y `LIMIT NULL` lee todo. El orden `created_at DESC, id` ya tenía un desempate único.
+- **Cursor:**
+  - guarda la persona, el aula y el rol (en actividades), más el instante con microsegundos y el id;
+  - se firma con la clave de aulas en `classrooms-cursor-v1:` y `activities-cursor-v1:`;
+  - otra persona, otro rol, un cuerpo editado o uno sin firma responden `INVALID_INPUT`.
+- **Aulas:** se pagina la lista combinada y cada página se reparte en `teach` y `study`, como siempre.
+- **Pruebas:**
+  - `tests/audit-list-pages-database.test.mjs` (owned-db): tres aulas y tres actividades con el mismo instante, de modo que sólo el id desempata; las páginas juntas son la lista completa y en el mismo orden; se rechazan los cursores ajenos o editados;
+  - `classroom-query-forwarding`: los parámetros inválidos de las dos listas se rechazan antes del servicio, y la API le pasa la página al servicio sólo si hay parámetros;
+  - `classroom-list-student-count`, `classrooms-persistence` y `backend-authoring-repository` actualizan el SQL fijado: la condición de acceso va entre paréntesis, se lee `page_stamp` y los parámetros nuevos van nulos sin página.
+- **Clave perezosa:** los codificadores leen `signingKey` con el primer cursor. Al leerla en la composición, `backend-academic-runtime`, que arma el runtime sin clave, falló en la suite rápida.
+- **Verificación local:** fast 3819/3819, owned-db 1010/1010 (incluye la prueba nueva), límites y `docs:check` en verde. La primera corrida con base falló porque Docker Desktop no estaba levantado tras un reinicio.
+- **CI de la 4c:** `full-suite` 49464668730 en verde, owned-db y wrappers incluidos.
+- **Siguiente parte:** 4d, los DTO de Estudio.

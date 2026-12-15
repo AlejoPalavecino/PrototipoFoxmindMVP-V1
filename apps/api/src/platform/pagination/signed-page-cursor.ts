@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type CursorNamespace = 'wall-cursor-v1:' | 'notification-cursor-v1:' | 'search-cursor-v1:'
-  | 'home-cursor-v1:' | 'agenda-cursor-v1:';
+  | 'home-cursor-v1:' | 'agenda-cursor-v1:' | 'classrooms-cursor-v1:' | 'activities-cursor-v1:';
 function mac(key: Buffer, namespace: CursorNamespace, body: string): Buffer {
   return createHmac('sha256', key).update(namespace).update(body).digest();
 }
@@ -29,4 +29,14 @@ export function pageCursorSigner(key: Buffer): PageCursorSigner {
     sign: (namespace: CursorNamespace, value: unknown) => signPageCursor(own, namespace, value),
     read: (namespace: CursorNamespace, token: string, fail: (code: 'INVALID_INPUT') => never) => readPageCursor(own, namespace, token, fail),
   });
+}
+/** P4: a list cursor codec bound to one key and namespace; an invalid token is rejected with the caller's error. */
+/**
+ * P4: a list cursor codec bound to one key and namespace; an invalid token is rejected with the caller's error. The key is
+ * read on the first cursor, so a runtime composed without one (tests) builds fine and fails only if it pages.
+ */
+export function namespacedPageCursors(key: () => Buffer, namespace: CursorNamespace, fail: (code: 'INVALID_INPUT') => never) {
+  let signer: PageCursorSigner | undefined;
+  const bound = () => (signer ??= pageCursorSigner(key()));
+  return Object.freeze({ sign: (value: unknown) => bound().sign(namespace, value), read: (token: string) => bound().read(namespace, token, fail) });
 }

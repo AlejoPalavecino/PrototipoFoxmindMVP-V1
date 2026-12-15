@@ -119,8 +119,9 @@ export function createClassroomsHandler(
         return;
       }
       if (
-        (url.search && !(method === 'GET' && (url.pathname === '/classrooms/search' || url.pathname === '/classrooms/notifications/page' ||
-          url.pathname === '/classrooms/teacher-support' || /^\/classrooms\/[^/]+\/wall(?:\/[^/]+(?:\/replies)?)?$/.test(url.pathname)))) ||
+        (url.search && !(method === 'GET' && (url.pathname === '/classrooms' || url.pathname === '/classrooms/search' || url.pathname === '/classrooms/notifications/page' ||
+          url.pathname === '/classrooms/teacher-support' || /^\/classrooms\/[^/]+\/wall(?:\/[^/]+(?:\/replies)?)?$/.test(url.pathname) ||
+          /^\/classrooms\/[^/]+\/activities$/.test(url.pathname)))) ||
         (!write &&
           (req.headers['transfer-encoding'] ||
             Number(req.headers['content-length'] ?? 0) > 0))

@@ -17,7 +17,7 @@ test('classroom list includes the persisted active student count for teacher and
     const { result, calls } = await list(actorId, [room]);
     assert.deepEqual(result[section], [{ id: room.id, planProgress: room.plan_progress, studentCount: 17 }]);
     assert.equal(result[section === 'teach' ? 'study' : 'teach'].length, 0);
-    assert.deepEqual(calls[0].params, [actorId]);
+    assert.deepEqual(calls[0].params, [actorId, null, null, null], 'without a page there is no position and no limit');
   }
 });
 test('count projection retains the owner or active membership SQL boundary and returns no extra classrooms', async () => {
@@ -25,6 +25,6 @@ test('count projection retains the owner or active membership SQL boundary and r
   assert.deepEqual(result, { teach: [], study: [] });
   assert.equal(calls.length, 1);
   const sql = calls[0].sql;
-  assert.match(sql, /WHERE c\.teacher_id=\$1::uuid OR EXISTS\(SELECT 1 FROM enrollments e\s+JOIN membership_periods m ON m\.enrollment_id=e\.id WHERE e\.classroom_id=c\.id AND e\.student_id=\$1::uuid AND m\.ended_at IS NULL\)/);
+  assert.match(sql, /WHERE \(c\.teacher_id=\$1::uuid OR EXISTS\(SELECT 1 FROM enrollments e\s+JOIN membership_periods m ON m\.enrollment_id=e\.id WHERE e\.classroom_id=c\.id AND e\.student_id=\$1::uuid AND m\.ended_at IS NULL\)\)/);
   assert.match(sql, /SELECT count\(\*\)::int FROM enrollments e WHERE e\.classroom_id=c\.id\s+AND EXISTS \(SELECT 1 FROM membership_periods mp WHERE mp\.enrollment_id=e\.id AND mp\.ended_at IS NULL\)/);
 });

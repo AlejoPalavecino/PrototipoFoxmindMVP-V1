@@ -1,3 +1,4 @@
+import type { ListPageQuery } from '../../../../../../../src/core/domain/shared/page.ts';
 import { ClassroomTransactionRunner } from './context-run.ts';
 import type { createCatalogOperations } from '../../catalog/public.ts';
 import { randomUUID } from 'node:crypto';
@@ -103,6 +104,6 @@ export class ClassroomCore {
   advanceRevision(tx: Transaction, classroomId: string, current: bigint) {
     return advanceClassroomRevision(tx, classroomId, current);
   }
-  mine(request: RequestContext) { return this.catalog.mine(this, request); }
+  mine(request: RequestContext, page?: ListPageQuery | null) { return this.catalog.mine(this, request, page ?? null); }
   detail(request: RequestContext, id: string) { return this.catalog.detail(this, request, id); }
 }

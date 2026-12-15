@@ -1,14 +1,16 @@
 import type { AcademicRoute } from '../../../../../../../src/core/contracts/academic-http.ts';
 import type { AuthoringHttpOperations } from '../application/http-operations.ts';
 import { activityOperation } from '../../domain/activity-policy.ts';
+import { parseListPageQuery } from '../../../../../../../src/core/domain/shared/page.ts';
+import { fail } from '../../../../../../../src/core/domain/classrooms/policy.ts';
 /** Ordered segments retain the original global route precedence during migration. */
 export function createAuthoringRoutes(operations: AuthoringHttpOperations): AcademicRoute[] {
     return [{
             order: 20,
-            async handle({ request: req, method, path, exact }) {
+            async handle({ request: req, method, path, search, exact }) {
                 let value: unknown;
                 if (path.length === 2 && path[1] === 'activities' && method === 'GET')
-                    value = await operations.listActivities(req, path[0]);
+                    value = await operations.listActivities(req, path[0], parseListPageQuery(search, () => fail('INVALID_INPUT')));
                 else if (path.length === 2 && path[1] === 'activities' && method === 'POST') {
                     const data = exact(['revision', 'operation']);
                     activityOperation(data.operation);

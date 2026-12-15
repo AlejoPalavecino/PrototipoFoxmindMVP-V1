@@ -1,3 +1,4 @@
+import type { ListPosition } from '../../../../../../../src/core/domain/shared/page.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
 import type { ActivityType, GradingMode } from '../../domain/activity-policy.ts';
 import type { StudentActivityListRow } from '../../domain/activity-list-state.ts';
@@ -6,7 +7,8 @@ import type { ActivityRow, PendingReviewRow, ActivityIdentity, MaterialLinkRow, 
 /** All operations use the transaction owned by the authoring use case. */
 export interface AuthoringRepository {
   findActivity(tx: Transaction, input: { activityId: string; classroomId: string; lock: 'share' | 'update' }): Promise<ActivityRow[]>;
-  listActivities(tx: Transaction, input: { classroomId: string; includeDrafts: boolean }): Promise<ActivityRow[]>;
+  /** Without `page` it reads every activity, as before; with it, `limit` rows after `after` (P4). */
+  listActivities(tx: Transaction, input: { classroomId: string; includeDrafts: boolean; page?: { limit: number; after: ListPosition | null } }): Promise<(ActivityRow & { page_stamp: string })[]>;
   listPendingReviews(tx: Transaction, input: { classroomId: string }): Promise<PendingReviewRow[]>;
   listStudentActivityStates(tx: Transaction, input: { classroomId: string; studentId: string }): Promise<StudentActivityListRow[]>;
   createDraft(tx: Transaction, input: { activityId: string; now: Date; classroomId: string; type: ActivityType; gradingMode: GradingMode }): Promise<ActivityIdentity[]>;

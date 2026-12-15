@@ -3,8 +3,10 @@ import type { ActivityRow, PendingReviewRow, ActivityIdentity, MaterialLinkRow, 
 import type { AuthoringRepository } from '../application/authoring-repository.ts';
 export function createAuthoringRepository(): AuthoringRepository { return {
 async findActivity(tx, input) { return tx.query<ActivityRow>(`SELECT * FROM activities WHERE id=$1::uuid AND classroom_id=$2::uuid FOR ${input.lock === 'share' ? 'SHARE' : 'UPDATE'}`, input.activityId, input.classroomId); },
-async listActivities(tx, input) { return tx.query<ActivityRow>(`SELECT * FROM activities WHERE classroom_id=$1::uuid
-        AND ($2::boolean OR status='PUBLISHED') ORDER BY created_at DESC,id`, input.classroomId, input.includeDrafts); },
+async listActivities(tx, input) { return tx.query<ActivityRow & { page_stamp: string }>(`SELECT *,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS page_stamp FROM activities WHERE classroom_id=$1::uuid
+        AND ($2::boolean OR status='PUBLISHED')
+        AND ($3::timestamptz IS NULL OR created_at<$3::timestamptz OR (created_at=$3::timestamptz AND id>$4::uuid))
+        ORDER BY created_at DESC,id LIMIT $5`, input.classroomId, input.includeDrafts, input.page?.after?.stamp ?? null, input.page?.after?.id ?? null, input.page?.limit ?? null); },
 async listPendingReviews(tx, input) { return tx.query<PendingReviewRow>(`SELECT t.activity_id,count(*)::int AS count
         FROM attempts t JOIN activities a ON a.id=t.activity_id
         LEFT JOIN attempt_grades g ON g.attempt_id=t.id
