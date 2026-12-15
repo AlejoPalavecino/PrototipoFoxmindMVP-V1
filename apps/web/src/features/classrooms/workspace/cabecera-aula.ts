@@ -1,5 +1,5 @@
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { learningCoverKey } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCoverKey } from '../../../../../shared-ui/covers.ts';
 import { COVER_COLORS } from '../../../../../shared-ui/subject-color.ts';
 import { palabra } from '../../../../../shared-ui/rediseno/texto.ts';
 

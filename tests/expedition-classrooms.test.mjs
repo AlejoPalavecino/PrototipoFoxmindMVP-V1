@@ -28,7 +28,7 @@ export function assertAnchored(css) {
 const sources = dir => readdirSync(dir).flatMap(name => { const path = join(dir, name); return statSync(path).isDirectory() ? sources(path) : /\.(tsx?|mjs)$/.test(name) ? [path] : []; });
 
 test('portadas: cada una de las 7 del catálogo tiene su propia ilustración y las claves heredadas conservan un equivalente', () => {
-  const { learningCover } = loadTsModule('apps/shared-ui/parity-assets.ts');
+  const { learningCover } = loadTsModule('apps/shared-ui/covers.ts');
   const { coverCatalog } = loadTsModule('apps/shared-ui/academic-cover.tsx');
   assert.equal(coverCatalog.length, 7);
   const images = coverCatalog.map(cover => learningCover(cover.key));

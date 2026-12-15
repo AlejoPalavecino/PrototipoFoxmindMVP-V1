@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Boton, Dialogo, EstadoCarga, EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 import type { StudyClassroomPlanPreview, StudyCollection } from '../model/study-contracts.ts';
 import { readStudyClassroomPlan } from './study-folder-persistence.ts';
 

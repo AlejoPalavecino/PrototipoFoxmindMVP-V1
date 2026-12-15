@@ -1,6 +1,6 @@
 import type { FileState } from '../../../../../../src/core/contracts/materials.ts';
 import type { Payload } from '../../../../../../src/core/contracts/classrooms.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 
 export function WizardReview({payload,file,edit}:{payload:Payload;file:FileState|null;edit:(step:number)=>void}) {

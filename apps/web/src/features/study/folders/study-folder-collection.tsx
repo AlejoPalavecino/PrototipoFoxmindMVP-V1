@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Boton, Dialogo, EstadoVacio, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../shared-ui/covers';
 import type { StudyCollection, StudyFolderSummary } from '../model/study-contracts.ts';
 import { studyDraftOperations } from './study-folder-persistence.ts';
 import { aulasSinCarpeta, avanceCarpeta, cuandoFue, pasoCarpeta, seccionesColeccion, temasDelPlan } from './coleccion-estudio.ts';

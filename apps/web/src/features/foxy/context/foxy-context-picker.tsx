@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets';
+import { learningCover } from '../../../../../shared-ui/covers';
 
 export type FoxyContextPreview = {
   units: { id?: string; name: string; topics: { id?: string; name: string }[] }[];

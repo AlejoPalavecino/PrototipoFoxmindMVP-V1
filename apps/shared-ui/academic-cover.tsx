@@ -1,6 +1,6 @@
 'use client';
 import type { Payload } from '../../src/core/contracts/classrooms.ts';
-import { learningCover } from './parity-assets.ts';
+import { learningCover } from './covers.ts';
 // Compatibility for classroom consumers; generic feedback belongs to shared UI.
 
 export const coverCatalog = [

@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
 import type { HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 
 const MUESTRA = 3;
 const clicSimple = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;

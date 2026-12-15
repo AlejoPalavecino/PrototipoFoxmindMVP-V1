@@ -1,6 +1,6 @@
 import type { Payload } from '../../../../../../src/core/contracts/classrooms.ts';
 import { coverOptions } from '../../../../../shared-ui/academic-cover.tsx';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 /** The full cover catalog, with the same names as classroom settings. */
 export function ClassroomWizardCover({

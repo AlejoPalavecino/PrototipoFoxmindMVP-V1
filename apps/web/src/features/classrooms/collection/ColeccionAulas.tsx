@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 're
 import type { Classroom, Draft } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Boton, EstadoVacio, PanelPestana, Pestanas, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 import { filterClassroomCards } from './collection-filter.ts';
 import { pasoBorrador, resumenColeccion } from './coleccion-rediseno.ts';
 

@@ -39,6 +39,15 @@ Las features son identity, agenda, classrooms, curriculum, materials, communicat
 | communication / files | Muro (`muro/`) y transporte de archivos, sin subdivisión ceremonial |
 | teacher-support | Semáforo y apoyo docente por estudiante |
 
+### Nombres de archivo e idioma
+
+Hoy conviven dos estilos: dentro de `features/` hay unos 90 componentes con nombre en PascalCase y 86 en kebab-case, y piezas en español junto a piezas en inglés. No se renombran en masa, porque chocaría con cada rama abierta sin cambiar comportamiento. Para el código nuevo rige esto:
+
+- Un archivo que exporta un componente de React lleva el nombre del componente en PascalCase (`CabeceraAula.tsx`). Los demás módulos (hooks, modelos, clientes, utilidades) van en kebab-case (`use-event-editor.ts`, `study-error.ts`).
+- Las piezas de la interfaz del rediseño se nombran en español, como la maqueta (`Dialogo`, `claseBoton`, las clases `fmr-*`). Contratos, dominio, API y transporte se nombran en inglés.
+- Un nombre no lleva el de un tema visual retirado (Brújula, Paridad, Expedición). Por eso las portadas están en [`covers.ts`](../../../apps/shared-ui/covers.ts).
+- Un archivo existente se renombra sólo cuando el cambio ya lo mueve de lugar.
+
 ## Composición y contratos
 
 `application/navigation/destinations.ts` define continuaciones y destinos globales; `armazon-rediseno.tsx` compone cuenta, búsqueda, aulas, notificaciones y saldo de IA. `application/shell/ApplicationShell.tsx` conserva tema, foco y cleanup. `_app` incorpora `application/shell/styles/product.css` y captura inicial de documento Foxy; `_document` mantiene el orden del script de prueba mediante `application/server/token-capture.ts`. La CSP de páginas no admite `'unsafe-inline'` en scripts. `proxy.ts` genera un nonce por request con `application/server/content-security-policy.ts`, y `_document` lo aplica a los scripts de Next y al de captura. Por eso `_app` define `getInitialProps` y todas las páginas se renderizan por request. `/api` y `/_next` conservan la política de `next.config.mjs`. `style-src` conserva `'unsafe-inline'` a propósito: Next inyecta elementos `<style>` sin nonce en `next dev` y en su página 404 por defecto, y React escribe atributos `style`; restringirlo rompería esas vistas a cambio de poco, porque no hay puntos de inyección de HTML y los scripts ya exigen nonce (comprobado en Chromium el 23/11/2026). `next.config.mjs` agrega a todas las rutas `Permissions-Policy` (cámara, micrófono, geolocalización, pagos, USB y Topics desactivados; pantalla completa y portapapeles quedan permitidos porque los usan el visor de PDF en iframe y la copia del código de invitación) y `Cross-Origin-Opener-Policy: same-origin`, posible porque no hay flujos con ventanas emergentes que necesiten `window.opener`. `Strict-Transport-Security` sólo sale cuando la request trae `x-forwarded-proto: https`, que pone el borde TLS; el desarrollo local por HTTP no la recibe. `public/` sirve sólo recursos que consume la web: los prompts de generación de imágenes y los PNG originales de los que salen las versiones WebP viven en `design/foxmind-ui-lab/assets/`.

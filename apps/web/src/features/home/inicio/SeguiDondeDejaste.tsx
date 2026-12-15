@@ -1,6 +1,6 @@
 import type { HomeResponse, HomeTarget } from '../../../../../../src/core/domain/home/home.ts';
 import { EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 
 /**
  * «Seguí donde dejaste» (corte 4, parte 4d.1; IN-3): la carpeta de Mi estudio que trae el módulo `study`. Dice

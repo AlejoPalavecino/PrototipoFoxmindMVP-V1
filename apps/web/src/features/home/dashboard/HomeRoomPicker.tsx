@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClassroomItem, HomeResponse } from '../../../../../../src/core/domain/home/home.ts';
 import type { HomeClient } from '../api/home-api.ts';
 import { Boton, Dialogo, TarjetasOpcion } from '../../../../../shared-ui/rediseno/index.ts';
-import { learningCover } from '../../../../../shared-ui/parity-assets.ts';
+import { learningCover } from '../../../../../shared-ui/covers.ts';
 export function HomeRoomPicker({data,client,title,onSelect,onClose,onUnauthorized,onClassrooms}:{
   data:HomeResponse;client?:HomeClient;title:string;onSelect:(room:ClassroomItem)=>void;onClose:()=>void;
   onUnauthorized:()=>void;onClassrooms?:()=>void;
