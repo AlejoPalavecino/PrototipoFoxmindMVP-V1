@@ -13,7 +13,7 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 2 | `claude/audit-b2-borrado-cuenta` | 1b | NB4 | #176 abierta |
 | 3a | `claude/audit-b3a-claves-aula` | 2 | NB1 y NB2 | #186 abierta |
 | 3b | `claude/audit-b3b-indices-invariantes` | 3a | NB3 y NB6 | #194 abierta; `full-suite` disparado en su rama |
-| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | En curso |
+| 4a | `claude/audit-b4a-sobre-error` | 3b | P1 | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
