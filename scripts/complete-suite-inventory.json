@@ -288,6 +288,7 @@
     "tests/agenda-notification-parity.test.mjs",
     "tests/agenda-polish-presentation.test.mjs",
     "tests/agenda-proxy.test.mjs",
+    "tests/api-routes-parity.test.mjs",
     "tests/partial-unique-indexes-database.test.mjs",
     "tests/row-types-database.test.mjs",
     "tests/sql-interpolation-guard.test.mjs",
