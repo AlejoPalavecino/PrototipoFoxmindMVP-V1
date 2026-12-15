@@ -38,7 +38,7 @@ import { createFoxyPublicationCompletion } from './foxy-service-factories.ts';
 import { createFoxyPublicationWorker } from '../modules/foxy/publications/infrastructure/publication-worker.ts';
 import { createFoxyPdfRenderer } from '../modules/foxy/publications/infrastructure/pdf-worker.ts';
 import { createFoxyPublicationCleanup } from '../modules/foxy/publications/infrastructure/publication-cleanup.ts';
-import { cleanDiscardedVisuals } from '../modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts';
+import { cleanDiscardedVisuals } from '../modules/files/custody/infrastructure/foxy-assets/foxy-private-asset-cleanup.ts';
 import { FileCleanupWorker } from '../modules/files/custody/infrastructure/cleanup-worker.ts';
 import { createFoxyVisualRuntime, type VisualConfiguration, type VisualProviders, type VisualBudgetLimits } from './foxy-visual-runtime.ts';
 import { sqlTransaction } from '../../../../src/core/contracts/sql.ts';

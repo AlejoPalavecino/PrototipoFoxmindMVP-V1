@@ -136,7 +136,7 @@ TASK-002 sigue en curso: falta 002b, los limpiadores de bytes.
 
 ## TASK-002b: limpiadores de bytes
 
-- **Visuales:** [foxy-private-asset-cleanup](../../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts).
+- **Visuales:** [foxy-private-asset-cleanup](../../apps/api/src/modules/files/custody/infrastructure/foxy-assets/foxy-private-asset-cleanup.ts).
   - Toma las visuales `DISCARDED` sin `blob_deleted_at` y sin un *lease* vigente.
   - Borra la clave fuera de transacción. Después registra, en una transacción corta, `blob_deleted_at`, `quota_released_at` y `charge_bytes=0`, la transición que el disparador de visuales ya preveía. Eso libera la cuota del dueño, que es la suma de `charge_bytes`.
   - Lo programa `foxy-runtime` con el ciclo de `FileCleanupWorker`, cada 60 s.

@@ -6,7 +6,7 @@ import { withP5Database } from '../scripts/p5-database.mjs';
 import { requestGradingAiJob } from './helpers/grading-ai-request.mjs';
 import { GradingAiRuntime } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.ts';
 import { GeminiGradingAiProvider } from '../apps/api/src/modules/grading/assistance/infrastructure/grading-ai/provider.ts';
-import { createGradingAiAttachmentReader } from '../apps/api/src/modules/files/custody/infrastructure/grading-ai-attachment-reader.ts';
+import { createGradingAiAttachmentReader } from '../apps/api/src/modules/files/custody/infrastructure/readers/grading-ai-attachment-reader.ts';
 import { parseActivityDocument } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/document-text/activity-document.js';
 
 const config = { model:'synthetic', maxConcurrency:2, deadlineMs:30000, dailyGlobalRequests:20,

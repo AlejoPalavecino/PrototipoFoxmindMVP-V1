@@ -1,9 +1,9 @@
-import { FileService, requireReady } from './service.ts';
-import { FileError } from '../../domain/errors.ts';
-import { parseActivityDocument } from './document-text/activity-document.ts';
+import { FileService, requireReady } from '../service.ts';
+import { FileError } from '../../../domain/errors.ts';
+import { parseActivityDocument } from '../document-text/activity-document.ts';
 import { createGradingAiAttachmentReader, type GradingAttachmentGrant, type GradingAttachmentSnapshot } from './grading-ai-attachment-reader.ts';
-import type { FileAccess, FileTransaction } from '../application/contracts.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { FileAccess, FileTransaction } from '../../application/contracts.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 type Authorize = (grant: GradingAttachmentGrant, signal: AbortSignal, tx?: FileTransaction) => Promise<void>;
 type Parser<T> = (bytes: Uint8Array, extension: 'pdf' | 'docx', signal: AbortSignal) => Promise<T>;

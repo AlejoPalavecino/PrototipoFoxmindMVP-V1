@@ -52,7 +52,7 @@ El inventario sale del catálogo de una base migrada propia: claves foráneas ha
   - `/cancel-account-deletion` toma el enlace del fragmento, igual que la verificación de correo, y lo canjea una sola vez.
   - El proxy de identidad deja pasar sólo esas dos operaciones.
 - **Limpieza de archivos:** TASK-002b. Dos limpiadores borran los bytes fuera de transacción y sirven también fuera del borrado de cuenta:
-  - [visuales descartadas](../../../apps/api/src/modules/files/custody/infrastructure/foxy-private-asset-cleanup.ts): bytes y cuota liberados juntos;
+  - [visuales descartadas](../../../apps/api/src/modules/files/custody/infrastructure/foxy-assets/foxy-private-asset-cleanup.ts): bytes y cuota liberados juntos;
   - [carpetas de Estudio borradas](../../../apps/api/src/modules/study/sources/infrastructure/uploads/deleted-folder-cleanup.ts): subidas y, después, imágenes.
 
 ## Decisiones del usuario (2026-11-30)

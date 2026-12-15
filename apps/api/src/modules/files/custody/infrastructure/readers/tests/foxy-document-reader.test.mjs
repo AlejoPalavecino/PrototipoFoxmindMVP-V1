@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { PDFDocument } from 'pdf-lib';
-import { office } from '../../../../../../../../tests/p4-fixtures.mjs';
+import { office } from '../../../../../../../../../tests/p4-fixtures.mjs';
 
 const api = () => import('../foxy-document-reader.ts');
 const request = { syntheticSession: true }, room = randomUUID();

@@ -12,8 +12,8 @@ import { S3Storage } from '../.build/api/apps/api/src/modules/files/custody/infr
 import { ClamdScanner } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/scanner.js';
 import { createFileAccess } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/access.js';
 import { attachmentIntegration } from '../.build/api/apps/api/src/bootstrap/attachment-integration.js';
-import { createDurableGradingAiAttachmentReader } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-attachment-reader.js';
-import { createDurableGradingAiInstructionReader } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/durable-grading-ai-instruction-reader.js';
+import { createDurableGradingAiAttachmentReader } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/readers/durable-grading-ai-attachment-reader.js';
+import { createDurableGradingAiInstructionReader } from '../.build/api/apps/api/src/modules/files/custody/infrastructure/readers/durable-grading-ai-instruction-reader.js';
 import { GradingAiRuntime } from '../.build/api/apps/api/src/modules/grading/assistance/infrastructure/grading-ai/runtime.js';
 
 const configuration={maxConcurrency:2,deadlineMs:30000,dailyGlobalRequests:20,maxInputTokens:10000,maxOutputTokens:200,inputUsdPerMillion:1,outputUsdPerMillion:1,dailyBudgetUsd:5};

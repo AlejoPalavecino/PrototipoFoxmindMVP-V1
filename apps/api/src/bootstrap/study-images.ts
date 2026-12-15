@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { studyFail } from '../../../../src/core/domain/study/folders.ts';
 import type { StudyDatabase, StudyImages } from '../modules/study/application/contracts.ts';
 import { createStudyImageAssets } from '../modules/study/generation/infrastructure/study-image-assets.ts';
-import { createFoxyPrivateImageInspector } from '../modules/files/custody/infrastructure/foxy-private-image-inspector.ts';
+import { createFoxyPrivateImageInspector } from '../modules/files/custody/infrastructure/foxy-assets/foxy-private-image-inspector.ts';
 import type { FileScanner } from '../modules/files/custody/infrastructure/scanner.ts';
 import { createGeminiFoxyImageAdapter } from '../modules/foxy/visuals/infrastructure/providers/foxy-image-adapter.ts';
 import { validateVisualProfile } from '../modules/foxy/domain/visual-profile.ts';

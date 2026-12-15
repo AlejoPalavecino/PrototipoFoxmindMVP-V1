@@ -1,11 +1,11 @@
-import { DOCUMENT_MAX_BYTES, isDocumentExtension } from '../../../../../../../src/core/domain/documents/document-formats.ts';
+import { DOCUMENT_MAX_BYTES, isDocumentExtension } from '../../../../../../../../src/core/domain/documents/document-formats.ts';
 import { createHash } from 'node:crypto';
-import type { FoxyGroundingFile, FoxyParsedDocument } from '../../../../../../../src/core/domain/foxy/grounding.ts';
-import { FileError } from '../../domain/errors.ts';
-import { parseActivityDocument } from './document-text/activity-document.ts';
-import { requireReady, type FileService } from './service.ts';
-import type { FileRow } from './store.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { FoxyGroundingFile, FoxyParsedDocument } from '../../../../../../../../src/core/domain/foxy/grounding.ts';
+import { FileError } from '../../../domain/errors.ts';
+import { parseActivityDocument } from '../document-text/activity-document.ts';
+import { requireReady, type FileService } from '../service.ts';
+import type { FileRow } from '../store.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 export interface FoxyDocumentDescriptor { classroomId: string; file: FoxyGroundingFile }
 function notReady(): never { throw new FileError('FILE_NOT_READY'); }

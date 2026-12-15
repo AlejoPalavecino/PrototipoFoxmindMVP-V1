@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { FoxyGroundingFile, FoxyParsedDocument } from '../../../../../../../src/core/domain/foxy/grounding.ts';
-import type { FileAccess, FileTransaction } from '../application/contracts.ts';
-import { FileError } from '../../domain/errors.ts';
+import type { FoxyGroundingFile, FoxyParsedDocument } from '../../../../../../../../src/core/domain/foxy/grounding.ts';
+import type { FileAccess, FileTransaction } from '../../application/contracts.ts';
+import { FileError } from '../../../domain/errors.ts';
 import { createFoxyDocumentReader } from './foxy-document-reader.ts';
-import { FileService } from './service.ts';
+import { FileService } from '../service.ts';
 
-import type { FoxyDocumentGrant as Grant, AuthorizeDocument as Authorize, FoxyDocumentReader } from '../application/reader-contracts.ts';
-import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { FoxyDocumentGrant as Grant, AuthorizeDocument as Authorize, FoxyDocumentReader } from '../../application/reader-contracts.ts';
+import type { RequestContext } from '../../../../../../../../src/core/contracts/request-context.ts';
 
 type RequestState = { capability: object; signal: AbortSignal; grant: Grant };
 function forbidden(): never { throw new FileError('FORBIDDEN'); }
