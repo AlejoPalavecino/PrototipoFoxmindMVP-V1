@@ -9,8 +9,10 @@ import type { DiagnosticSink } from '../../../../../../../src/core/contracts/dia
 import { diagnosticCause } from '../../../../platform/diagnostics.ts';
 import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
+import type { PageCursorSigner } from '../../../../platform/pagination/signed-page-cursor.ts';
 const publicCodes = new Set(['INVALID_INPUT','FORBIDDEN','SERVICE_UNAVAILABLE','AUTH_REQUIRED','EMAIL_VERIFICATION_REQUIRED','CSRF_INVALID','ORIGIN_NOT_ALLOWED','RATE_LIMITED']);
-export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeAuthentication, diagnostics?: DiagnosticSink): HomeUnitOfWork {
+export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeAuthentication, diagnostics?: DiagnosticSink,
+  cursors?: PageCursorSigner): HomeUnitOfWork {
   return {
     async run(request: RequestContext, write, operation) {
       if (write) throw new HomeError('FORBIDDEN');
@@ -21,7 +23,7 @@ export function createHomeUnitOfWork(database: HomeDatabase, authenticate: HomeA
           const userId = agendaId(await authenticate(tx, request, false));
           const [{ now }] = await tx.query<{ now: Date }>('SELECT clock_timestamp() AS now');
           const actor = { userId, now: now.toISOString() }, fingerprint = await membershipFingerprint(tx, userId);
-          const result = await operation({ actor, read: createHomeReadPort(tx, actor) });
+          const result = await operation({ actor, read: createHomeReadPort(tx, actor, cursors) });
           if (await authenticate(tx, request, false) !== userId || await membershipFingerprint(tx, userId) !== fingerprint)
             throw new HomeError('FORBIDDEN');
           return result;

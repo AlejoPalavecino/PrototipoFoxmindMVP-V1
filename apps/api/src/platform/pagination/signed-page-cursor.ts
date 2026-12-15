@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export type CursorNamespace = 'wall-cursor-v1:' | 'notification-cursor-v1:' | 'search-cursor-v1:';
+export type CursorNamespace = 'wall-cursor-v1:' | 'notification-cursor-v1:' | 'search-cursor-v1:'
+  | 'home-cursor-v1:' | 'agenda-cursor-v1:';
 function mac(key: Buffer, namespace: CursorNamespace, body: string): Buffer {
   return createHmac('sha256', key).update(namespace).update(body).digest();
 }
@@ -16,4 +17,16 @@ export function readPageCursor(key: Buffer, namespace: CursorNamespace, token: s
     return fail('INVALID_INPUT');
   if (!timingSafeEqual(supplied, mac(key, namespace, body))) return fail('INVALID_INPUT');
   return JSON.parse(decodedBody.toString());
+}
+/** P4: a signer that keeps its key inside the closure, so the configuration that holds it never exposes the key. */
+export interface PageCursorSigner {
+  sign(namespace: CursorNamespace, value: unknown): string;
+  read(namespace: CursorNamespace, token: string, fail: (code: 'INVALID_INPUT') => never): unknown;
+}
+export function pageCursorSigner(key: Buffer): PageCursorSigner {
+  const own = Buffer.from(key);
+  return Object.freeze({
+    sign: (namespace: CursorNamespace, value: unknown) => signPageCursor(own, namespace, value),
+    read: (namespace: CursorNamespace, token: string, fail: (code: 'INVALID_INPUT') => never) => readPageCursor(own, namespace, token, fail),
+  });
 }

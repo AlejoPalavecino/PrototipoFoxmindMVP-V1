@@ -1,7 +1,7 @@
 import { AgendaError, agendaDate, agendaId, agendaObject, agendaRevision, expandAgendaEvent,
   parseAgendaEvent, parseAgendaRange, type AgendaTarget, type AgendaUnitOfWork,
   type PrivateEvent } from '../../../../../../../src/core/domain/agenda/index.ts';
-import { pageItems } from './pagination.ts';
+import { pageItems, type AgendaCursorCodec } from './pagination.ts';
 import { AcademicAgendaService } from '../../academic-projection/public.ts';
 import type { RequestContext } from '../../../../../../../src/core/contracts/request-context.ts';
 
@@ -11,7 +11,7 @@ function requireEvent(event: PrivateEvent | null): PrivateEvent {
 }
 export class AgendaService {
   private readonly projection: AcademicAgendaService;
-  constructor(private readonly uow: AgendaUnitOfWork) { this.projection = new AcademicAgendaService(uow); }
+  constructor(private readonly uow: AgendaUnitOfWork, private readonly cursors?: AgendaCursorCodec) { this.projection = new AcademicAgendaService(uow); }
   async put(request: RequestContext, id: string, input: unknown) {
     id = agendaId(id);
     const payload = parseAgendaEvent(input);
@@ -58,11 +58,11 @@ export class AgendaService {
       const academic = await unit.academic.list(range);
       return { serverTime: unit.actor.now, ...pageItems([
         ...events.flatMap(event => expandAgendaEvent(event, range)), ...academic,
-      ], range, unit.actor.userId, cursor) };
+      ], range, unit.actor.userId, cursor, this.cursors) };
     });
   }
   upcoming(request: RequestContext, limit = 5) { return this.projection.upcoming(request, limit); }
   open(request: RequestContext, input: unknown): Promise<AgendaTarget> { return this.projection.open(request, input); }
 
 }
-export function createAgendaService(uow: AgendaUnitOfWork): AgendaService { return new AgendaService(uow); }
+export function createAgendaService(uow: AgendaUnitOfWork, cursors?: AgendaCursorCodec): AgendaService { return new AgendaService(uow, cursors); }

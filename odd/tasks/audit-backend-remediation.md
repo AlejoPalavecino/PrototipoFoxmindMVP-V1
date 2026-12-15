@@ -98,14 +98,14 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Blocker:** none
 
 ### TASK-007 — Paginación y DTO de Estudio (PR 4c y 4d)
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-009
 - **Verification:** pruebas de agenda, Inicio, autoría y Estudio
 - **Acceptance:** los cursores sobreviven a un reinicio y las listas tienen límite.
 - **Scope:** ["apps/api/src", "apps/web/src", "src/core/contracts", "tests"]
-- **Evidence:** pending
+- **Evidence:** 4c (cursores firmados de Inicio y Agenda): fast 3818/3818 y owned-db 1008/1008 locales; límite de actividades y aulas y DTO de Estudio pendientes.
 - **Blocker:** none
 
 ### TASK-008 — Deuda estructural (PR 5a a 5d)

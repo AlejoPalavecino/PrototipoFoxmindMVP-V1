@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import { IdentitySecurityError } from '../../../domain/security/errors.ts';
 import { clientAddress, readClientAddressKey } from '../../../../../platform/http/client-address.ts';
+import { pageCursorSigner } from '../../../../../platform/pagination/signed-page-cursor.ts';
 import { parseVerifier } from './verifiers.ts';
 
 import type { Budget, RateRule, RateAction, RateLimits, IdentitySecurityConfiguration as IdentityConfiguration } from '../../application/ports.ts';
@@ -111,6 +112,7 @@ export function readIdentityConfiguration(
         if (submitted !== origin) throw new IdentitySecurityError('ORIGIN_NOT_ALLOWED');
       },
       csrfToken,
+      pageCursors: pageCursorSigner(createHmac('sha256', abuseKey).update('foxmind.page-cursor.v1').digest()),
       validateCsrf(session: unknown, submitted: unknown): boolean {
         try {
           const expected = Buffer.from(csrfToken(session), 'base64url');

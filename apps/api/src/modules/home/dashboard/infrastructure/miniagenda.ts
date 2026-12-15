@@ -7,6 +7,7 @@ import type { HomeSql } from './database-types.ts';
 import { authorizedRooms } from './queries-participation.ts';
 import { baseJson, targetJson, instant } from './query-values.ts';
 import { nextCursor, readCursor } from './cursor.ts';
+import type { PageCursorSigner } from '../../../../platform/pagination/signed-page-cursor.ts';
 import { sql } from '../../../../platform/database/sql.ts';
 const academic = sql`SELECT a.id,
   ${baseJson(sql`a.id`, sql`a.title`, targetJson(sql`activity`, sql`,'activityId',a.id`))}
@@ -20,8 +21,8 @@ const academic = sql`SELECT a.id,
   CROSS JOIN LATERAL (SELECT CASE WHEN c.role='teacher' THEN a.deadline_at
     ELSE GREATEST(a.deadline_at,COALESCE(t.individual_deadline_at,sa.first_submission_deadline_at)) END AS deadline) d
   WHERE c.archived_at IS NULL AND (c.role='teacher' OR (sa.is_expected AND COALESCE(t.status::text,'DRAFT')<>'SUBMITTED'))`;
-export async function readMiniagenda(tx: HomeSql, actor: HomeActor, query: HomePageQuery): Promise<HomeModules['agenda']> {
-  const after = readCursor(actor, query);
+export async function readMiniagenda(tx: HomeSql, actor: HomeActor, query: HomePageQuery, cursors?: PageCursorSigner): Promise<HomeModules['agenda']> {
+  const after = readCursor(actor, query, cursors);
   const privateRows = await privateHomeEvents(tx,actor,query.timeZone);
   const rows = await tx.query<{ item: AgendaItem; sort_key: string; timing: PrivateTiming | null }>(`WITH rooms AS (${authorizedRooms}),
     academic_candidates AS (SELECT * FROM (${academic}) deadlines
@@ -45,5 +46,5 @@ export async function readMiniagenda(tx: HomeSql, actor: HomeActor, query: HomeP
   const preview=query.cursor===null?{preview:{personal:week.filter(item=>item.source==='PRIVATE_EVENT').slice(0,2),deadline:week.find(item=>item.source==='ACADEMIC_DEADLINE'&&item.classroom?.role==='teacher')??null}}:{};
   return parseHomeModuleResponse({ subjectId: actor.userId, generatedAt: actor.now, module: 'agenda',
     page: { status: 'ready', items: visible.map(row => row.item), totalItems: null,...preview,
-      nextCursor: future.length > 3 ? nextCursor(actor, query, visible[2].sort_key) : null } }).page as HomeModules['agenda'];
+      nextCursor: future.length > 3 ? nextCursor(actor, query, visible[2].sort_key, cursors) : null } }).page as HomeModules['agenda'];
 }

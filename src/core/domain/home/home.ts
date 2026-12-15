@@ -1,5 +1,6 @@
 import type { EventColor, EventKind } from '../agenda/types.ts';
 import { CodedError } from '../shared/coded-error.ts';
+import type { Page } from '../shared/page.ts';
 
 export type Participation = 'study' | 'teach' | 'mixed' | 'none';
 export const HOME_MODULES = ['pending', 'review', 'feedback', 'agenda', 'queries', 'materials', 'classrooms', 'drafts', 'submitted', 'study'] as const;
@@ -62,7 +63,7 @@ export interface StudyItem extends HomeItem {
   suggestedTopic: { id: string; title: string; state: 'STRUGGLING' | 'TO_REVIEW' } | null;
 }
 export type HomePage<T> =
-  | { status: 'ready'; items: T[]; totalItems: number | null; nextCursor: string | null }
+  | ({ status: 'ready'; totalItems: number | null } & Page<T>)
   | { status: 'error'; code: 'SERVICE_UNAVAILABLE'; retryable: true }
   | { status: 'not-applicable' };
 export interface HomeModules {
