@@ -252,6 +252,7 @@
     "tests/activity-unknown-start.test.mjs",
     "tests/agenda-academic.test.mjs",
     "tests/agenda-client-http.test.mjs",
+    "tests/ai-expired-exposure-database.test.mjs",
     "tests/client-address.test.mjs",
     "tests/database-backup-output.test.mjs",
     "tests/database-tls-configuration.test.mjs",

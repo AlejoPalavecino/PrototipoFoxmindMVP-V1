@@ -10,10 +10,10 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 
 ## Especificacion
 
-- **REQ-001:** NC5: el correo sale por SMTP configurable. En producción, hacia un host que no es loopback, exige TLS con verificación del certificado. Hacia loopback sigue el SMTP en claro de hoy.
+- **REQ-001:** NC5: la API habla SMTP sólo con un relay en `127.0.0.1` y nunca lee un host del entorno; la guía de despliegue exige que el relay salga con TLS verificado.
 - **REQ-002:** NC6: en producción, la web manda HSTS aunque el borde no informe `x-forwarded-proto`.
 - **REQ-003:** NC2: una guía de despliegue exige cifrado de volumen para la base y el almacenamiento, y cifrado de backups.
-- **REQ-004:** NS2: una reserva de IA que vence sin uso informado se cobra al saldo mensual de la cuenta, no a la plataforma.
+- **REQ-004:** NS2: una reserva vencida sigue sin cobrarse al usuario (regla de la guía de IA, confirmada el 2026-12-14); el control diario registra cuántas vencieron y su exposición, y la API lo avisa.
 - **REQ-005:** NB4: el borrado de cuenta elimina el texto libre de las visuales privadas de Foxy y los correos de los recibos de invitaciones por lote.
 - **REQ-006:** NB1 y NB2: la base rechaza publicaciones de Foxy e informes de IA que apunten a datos de otra aula.
 - **REQ-007:** NB3 y NB6: hay índices en las claves foráneas que recorre la purga de Foxy, y la base rechaza los cuatro estados inválidos de NB6.
@@ -24,8 +24,8 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 ## Diseno
 
 - **Estrategia:** PRs encadenadas, cada una con base en la anterior, de unas 400 líneas de autoría. Se integran de abajo hacia arriba con merge commit, sólo con el CI completo en verde.
-- **NS2:** no se agrega un freno diario por cuenta, porque contradiría AR-7. La reserva vencida pasa de `platform` a `actor` en el movimiento `EXPIRED`.
-- **NC5:** no se elige proveedor. La configuración acepta host, puerto y modo TLS, y la guarda de producción sigue el patrón de NC1.
+- **NS2:** no se agrega un freno diario por cuenta (AR-7) ni se cobra el vencimiento al usuario: el usuario eligió conservar la regla vigente. Se suma visibilidad en `ai_monthly_integrity_checks`.
+- **NC5:** no se elige proveedor ni se meten credenciales en la API: el relay local carga con el TLS.
 - **P7:** sin dependencia nueva.
 
 ## Tasks
@@ -41,13 +41,13 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Evidence:** pending
 - **Blocker:** none
 
-### TASK-002 — Reserva vencida a cargo de la cuenta (PR 1b)
+### TASK-002 — Exposición de reservas vencidas (PR 1b)
 - **State:** PLANNED
 - **Depends on:** TASK-001
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** prueba con base propia del presupuesto mensual
-- **Acceptance:** una reserva vencida suma `actor_microusd` y no `platform_microusd`; el saldo visible la descuenta.
+- **Acceptance:** el usuario conserva el saldo de la reserva vencida; el control diario guarda cantidad y exposición de las últimas 24 horas.
 - **Scope:** ["apps/api/src/platform/ai", "tests"]
 - **Evidence:** pending
 - **Blocker:** none

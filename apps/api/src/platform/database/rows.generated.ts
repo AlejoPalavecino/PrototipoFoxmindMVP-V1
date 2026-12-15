@@ -178,6 +178,8 @@ export interface AiMonthlyIntegrityChecksRow {
   day: Date;
   checked_at: Date;
   discrepancies: number;
+  expired_operations: number;
+  expired_exposure_microusd: bigint;
 }
 export interface AiMonthlyProviderReceiptsRow {
   provider: string;

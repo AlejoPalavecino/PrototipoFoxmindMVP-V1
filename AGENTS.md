@@ -139,9 +139,9 @@ Después autorizó integrar en main esos pull requests en orden («Sí, integrá
 
 El 2026-12-14 el usuario pidió completar los cinco bloques de la auditoría de backend y base del 13 de diciembre, y aceptó las recomendaciones en las decisiones abiertas:
 
-- NS2: cobrar al actor la reserva vencida, sin freno diario por cuenta;
+- NS2: conservar la regla vigente (la reserva vencida no se le cobra al usuario) y registrar su exposición en el control diario; lo confirmó al ver que cobrar contradecía la guía de IA;
 - NC2: cifrado de volumen y backups, sin cifrado por columna;
-- NC5: un relay local con TLS verificado, sin elegir proveedor;
+- NC5: la API habla SMTP sólo con un relay local, que sale con TLS verificado, sin elegir proveedor;
 - P1: actualizar la caracterización de errores;
 - P7: sin librería de esquemas;
 - ND9: queda fuera.
