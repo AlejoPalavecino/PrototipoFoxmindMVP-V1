@@ -18,7 +18,8 @@ const BASELINE = {
   // The eligibility count of every period of an enrollment, the member lock that also locks the period row, and the
   // period read back by enrollment id for a student activity.
   participation: 3,
-  // Shared progress and strategies join the period recorded on the share by its id and also check its classroom.
+  // Shared progress and strategies: the read joins the period recorded on the share by its id; the write looks up the
+  // current period together with its classroom and locks it (FOR SHARE OF c,p) to record it on the share.
   study: 4,
 };
 

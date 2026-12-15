@@ -221,7 +221,7 @@ Qué es «un estudiante que hoy está en el aula» lo define el mismo archivo: u
 - `currentEnrollment(período, inscripción)`: el `EXISTS` de un período vigente para esa inscripción;
 - `studiedClassroomExists(inscripción, período, aula, estudiante)`: el `EXISTS` de una inscripción vigente de ese estudiante en esa aula.
 
-Los demás módulos los usan en lugar de copiar la condición. La [prueba](../../tests/classroom-membership-sql-guard.test.mjs) congela cuántas veces nombra cada módulo `membership_periods` y anota por qué queda cada mención: files no puede importar classrooms sin formar un ciclo, y el resto lee otra cosa (un período ya terminado, todos los períodos o el período guardado en un compartido).
+Los demás módulos los usan en lugar de copiar la condición. La [prueba](../../tests/classroom-membership-sql-guard.test.mjs) congela cuántas veces nombra cada módulo `membership_periods` y anota por qué queda cada mención: files no puede importar classrooms sin formar un ciclo, y el resto lee otra cosa (un período ya terminado, todos los períodos, el período guardado en un compartido o el período vigente que se bloquea para guardarlo).
 
 Las primitivas de fragmentos viven en `src/core/contracts/sql-fragment.ts` porque la capa de aplicación de un módulo puede importar `src/core/contracts` y no `platform/`. Ese directorio también lo ve `apps/web`, pero el web no arma SQL.
 
