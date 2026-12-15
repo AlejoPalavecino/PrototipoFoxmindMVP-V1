@@ -53,6 +53,16 @@ Quedan fuera:
 - `FoxyDialog` y su `fmr-h-dialog`;
 - los botones de los tres archivos de Foxy de #177.
 
+## Integración en main
+
+El 2026-12-15 el usuario autorizó integrar los PR en main en orden. Se armó la rama `claude/front-audit-integracion` desde `main@4a8e7317`, con un merge commit por PR en este orden: #171 a #175, #177 a #179, #180 a #185, #187 a #193 y #170 al final. Los conflictos aparecieron sólo donde una cadena tocaba lo que otra ya había cambiado, y se resolvieron dentro del merge de cada PR:
+- `docs/engineering/frontend/README.md`: el párrafo de piezas compartidas conserva la frase de `texto.ts` (H6) y suma `Nota`, `useConfirmar` y las demás. La frase «Dialog vive en `feedback.tsx`» se va con #188.
+- Imports de la cadena de `Nota` y de H8 a H10 contra H3, H11, H13 y H14: se conservan las funciones de API de cada feature (H3) y las rutas nuevas (`covers`, carpetas de avisos).
+- `ActivityGeneration.tsx`: `<Nota tono="error">` con `generationError()` de H11.
+- `tests/rediseno-confirmaciones` y `tests/rediseno-segmentado` apuntaban a `agenda/rediseno/`, que H13 movió a `calendar/` y `event-editor/`. La primera corrida del CI completo sobre la integración falló por eso en `complete-suite (fast)`. Las rutas se corrigieron en los merges de #187 y #192, y la segunda corrida pasó.
+
+`tsc` pasa en cada uno de los merges. Ningún merge en main queda sin compilar.
+
 ## Fallos, omisiones y límites
 
 - `tests/rediseno-agenda-browser.test.mjs` falló al principio en el worktree con «Owned integration web process exited», también sobre `main`: le faltaba la web compilada. Con `npm run web:build` pasa.
@@ -60,4 +70,4 @@ Quedan fuera:
 
 ## Primer paso pendiente
 
-Revisar e integrar los PR en el orden de cada cadena. La integración la decide el usuario, porque esta autorización no incluye merge. Después, pasar a DONE las tareas del tablero.
+Ninguno para #169. Quedan como posibles pasadas aparte el aviso `fmr-h-notice` de `PlanExtraction.tsx`, `fmr-foxy-rec-aviso` y los botones de los tres archivos de Foxy de #177.

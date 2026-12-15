@@ -135,6 +135,8 @@ El 2026-12-14 el usuario autorizó un commit en main con todo el árbol de traba
 
 El 2026-12-14 el usuario pidió resolver los hallazgos de la auditoría del frontend: primero una issue y después PRs asociadas de unas 400 líneas, encadenadas si pasan ese tope, y autorizó al agente a aplicar sus recomendaciones en las decisiones ambiguas. La issue es #169, el tablero es odd/tasks/audit-frontend-remediation.md y el registro, docs/work-log/2026-12-14-root-frontend-audit-remediation.md. Autoriza crear la issue, ramas, push de rama y pull requests; no concede merge, push a main ni despliegue.
 
+Después autorizó integrar en main esos pull requests en orden («Sí, integrá los PR en main en orden»). Se integraron con un merge commit por PR, en el orden de cada cadena, sobre la rama claude/front-audit-integracion, con el CI completo en verde antes de mover main. La pila de backend de la otra sesión (#167, #168, #176, #186, #194 y #195) no entra. No concede despliegue.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.
