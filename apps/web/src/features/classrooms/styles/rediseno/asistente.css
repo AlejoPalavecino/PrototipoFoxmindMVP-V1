@@ -54,8 +54,6 @@
 @keyframes fmr-asist-gira { to { transform: rotate(360deg); } }
 
 /* Contenido de cada paso: avisos, campos y grupos. */
-.fmr .fmr-asist-aviso { margin: 0; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); font-weight: 700; }
-.fmr .fmr-asist-aviso[data-tipo="error"] { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-asist-area .fmr-asist-contenido > fieldset { display: grid; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-asist-area input[type="text"] { min-height: 44px; }
 .fmr .fmr-asist-datos { display: grid; gap: 14px; }

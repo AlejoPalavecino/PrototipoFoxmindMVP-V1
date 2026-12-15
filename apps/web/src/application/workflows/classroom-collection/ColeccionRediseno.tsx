@@ -1,5 +1,5 @@
 import type { ClassroomCodePreview, Classroom, Draft, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Boton, Dialogo, EstadoCarga, EstadoError } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, EstadoError, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AccountUser } from '../../../features/identity/index.ts';
 import { ColeccionAulas, IngresoConCodigo, InvitacionesEnLinea, collectionLabels } from '../../../features/classrooms/index.ts';
 import { ArmazonRediseno } from '../../navigation/armazon-rediseno.tsx';
@@ -29,10 +29,10 @@ export function ColeccionRediseno(props: {
   const perdida = Boolean(data.invitations && pedida && !data.invitations.some(item => item.id.toLowerCase() === pedida));
   return <ArmazonRediseno user={sesion.user} actual="/mis-aulas" principalId="classroom-main" onCerrarSesion={sesion.onCerrarSesion} cerrando={sesion.cerrando}>
     <main id="classroom-main" className="fmr-coleccion-principal" tabIndex={-1}>
-      {props.aviso ? <p className="fmr-coleccion-aviso" role="status" data-tipo={props.aviso.tipo}>{props.aviso.texto}</p> : null}
+      {props.aviso ? <Nota tono={props.aviso.tipo === 'success' ? 'ok' : 'info'}>{props.aviso.texto}</Nota> : null}
       {props.error ? <EstadoError titulo={props.error} onReintentar={props.onRetry} /> : null}
-      {perdida ? <p className="fmr-coleccion-aviso" role="status" data-tipo="info">Esta invitación no está pendiente para la cuenta actual.
-        Puede haber vencido, haberse usado o corresponder a otro correo. Revisá tus invitaciones o cambiá de cuenta desde tu perfil.</p> : null}
+      {perdida ? <Nota>Esta invitación no está pendiente para la cuenta actual.
+        Puede haber vencido, haberse usado o corresponder a otro correo. Revisá tus invitaciones o cambiá de cuenta desde tu perfil.</Nota> : null}
       {(Object.keys(collectionLabels) as Parte[]).map(parte => errors[parte]
         ? <EstadoError key={parte} titulo={`No pudimos cargar ${collectionLabels[parte]}.`} onReintentar={() => props.onReload(parte)} /> : null)}
       {!data.teach && !errors.rooms ? <EstadoCarga texto="Cargando tus aulas…" /> : null}

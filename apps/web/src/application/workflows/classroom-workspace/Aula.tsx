@@ -31,6 +31,7 @@ import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-n
 import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
+import { Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function Aula({
   api, supportClient, id,
@@ -389,7 +390,7 @@ export function Aula({
       {planDelAula}{bibliotecaDelAula}{muroDelAula}{estudiantesDelAula}{grupoDelAula}{progresoDelAula}{ajustesDelAula}
       {/* Corte 7, 7e: el aula ya no tiene la isla del tema anterior; todo lo de cada pestaña usa la capa .fmr. */}
       <div hidden={!!summary}>
-        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+        {error ? <Nota tono="error">{error}</Nota> : null}
         {tab === 'plan' && planMaterial?.roomId === id ? (
           <Library
             api={materialsApi}

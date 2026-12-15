@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { InvitationBatchReceipt, InvitationBatchRecipient } from '../../../../../../src/core/contracts/classrooms.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { readInvitationBatch, submitInvitationBatch } from './enrollment-api.ts';
 import { continueInvitationBatch, parseInvitationEmails } from './invitation-batch.ts';
@@ -11,7 +11,7 @@ const labels: Record<InvitationBatchRecipient['status'], string> = {
   pending: 'Sin procesar', created: 'Invitación en cola', already_member: 'Ya integra el aula',
   already_invited: 'Ya tiene invitación', failed: 'No se pudo invitar',
 };
-const aviso = (texto: ReactNode) => <p className="fmr-aula-aviso" data-tipo="error" role="alert">{texto}</p>;
+const aviso = (texto: ReactNode) => <Nota tono="error">{texto}</Nota>;
 const plano = claseBoton({ variante: 'plano' }), primario = claseBoton({ variante: 'primario' });
 
 export function InvitationBatchDialog({ api, classroomId, onClose, onChanged }: {

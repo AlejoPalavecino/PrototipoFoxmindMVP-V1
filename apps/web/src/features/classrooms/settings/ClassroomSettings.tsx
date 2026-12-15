@@ -4,7 +4,7 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Cover, coverOptions } from '../../../../../shared-ui/academic-cover.tsx';
 import { archiveClassroom, saveClassroomSettings } from './settings-api.ts';
-import { EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 
 type Settings = {
@@ -76,10 +76,10 @@ export function ClassroomSettings({
   return (
     <div className="fmr-ajustes">
       {settingsConflict ? (
-        <p className="fmr-aula-aviso" data-tipo="error" role="alert">
+        <Nota tono="error">
           La configuración cambió. Tu borrador se conserva.{' '}
           <button type="button" className={boton} onClick={() => void reloadSettings()}>Recargar configuración</button>
-        </p>
+        </Nota>
       ) : null}
       <form
         className="fmr-ajustes-tarjeta"

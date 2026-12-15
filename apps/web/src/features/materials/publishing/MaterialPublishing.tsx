@@ -4,7 +4,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { MaterialChange, MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
 import { type Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { type FileState, type Material } from '../../../../../../src/core/contracts/materials.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 import { createTextDocument } from '../../../../../shared-ui/text-document';
@@ -224,7 +224,7 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
     const uploadDialog = writable && active && uploadExpanded ? <Dialogo titulo={uploadPublished ? 'Material publicado' : confirmDiscard ? 'Descartar el material sin publicar' : kind === 'TEXT' ? 'Escribir un apunte' : 'Subir archivo'} onClose={closeUpload}>
       {uploadPublished ? <div className={styles.upload}>
         <p role="status">El material ya está publicado en el aula.</p>
-        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : busy ? <p role="status">Actualizando el Plan…</p> : null}
+        {error ? <Nota tono="error">{error}</Nota> : busy ? <p role="status">Actualizando el Plan…</p> : null}
         <footer className="fmr-res-acciones"><button className={plano} type="button" disabled={busy} onClick={discardUpload}>Cerrar</button>
           <button className={plano} type="button" disabled={busy} onClick={() => void run(async () => { await Promise.all([reload(), refresh?.()]); discardUpload(); })}>Actualizar Plan y cerrar</button></footer>
       </div> : confirmDiscard ? <div className={styles.upload}>
@@ -234,7 +234,7 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
           <button className={plano} type="button" onClick={discardUpload}>Descartar material</button>
         </footer>
       </div> : <div className={styles.upload}>
-      {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      {error ? <Nota tono="error">{error}</Nota> : null}
       <ol className={styles.steps} aria-label="Pasos de carga"><li aria-current={uploadStep === 'details' ? 'step' : undefined}>{kind === 'TEXT' ? '1. Apunte y detalles' : '1. Archivo y detalles'}</li><li aria-current={uploadStep === 'organization' ? 'step' : undefined}>2. Organización</li></ol>
       {uploadStep === 'details' ? <fieldset className="fmr-material-tipo" disabled={busy}><legend>¿Qué querés compartir?</legend>
         {([['FILE', 'upload', 'Subir un archivo', 'PDF, Word, PowerPoint, imágenes, Excel o ZIP.'], ['TEXT', 'edit', 'Escribir un apunte', 'Un texto breve que tu grupo lee en la app.']] as const).map(([value, icon, label, detail]) =>
@@ -327,7 +327,7 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
         {revisionSource && !revisionSource.file.ready ? fileFeedback(revisionSource.file, busy, () => void run(async () => {
                 setRevisionSource({ ...revisionSource, file: await api.fileStatus(revisionSource.file.id) });
             })) : null}
-        {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+        {error ? <Nota tono="error">{error}</Nota> : null}
         <MaterialForm api={api} key={editing.id} room={room} initial={editing} editing kind={editing.contentKind ?? 'FILE'} busy={busy} label="Guardar datos del material" onCancel={() => { setEditing(null); setError(''); }} onSave={metadata => run(async () => {
                 const onSaved = () => { setEditing(null); setRevisionSource(undefined); setNotice('Datos del material guardados.'); };
                 if (editing.contentKind === 'TEXT' && (metadata.title !== editing.title || metadata.body !== editing.body)) {
@@ -344,7 +344,7 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
     {contextDialog}
     {active && deleting ? <Dialogo titulo="Eliminar material" onClose={() => !busy && setDeleting(null)}>
       <p>¿Eliminar «{deleting.title}»? Dejará de estar disponible. Solo se elimina si no está vinculado a actividades ni comparte su archivo. El espacio se libera cuando se confirme el borrado del archivo.</p>
-      {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error}</p> : null}
+      {error ? <Nota tono="error">{error}</Nota> : null}
       <button className={plano} disabled={busy} onClick={() => void run(async () => {
                 await change({ action: 'delete', id: deleting.id, confirm: true }, () => {
                     setDeleting(null);

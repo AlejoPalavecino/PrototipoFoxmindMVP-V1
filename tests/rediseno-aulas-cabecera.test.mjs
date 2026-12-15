@@ -138,7 +138,7 @@ test('los avisos del aula: archivada, éxito y error con «Actualizar aula»; si
   assert.match(marcado, /Aula archivada · Podés consultar el contenido/);
   assert.match(marcado, /role="status"[^>]*>Aula guardada\./);
   assert.match(marcado, /role="alert"[^>]*>No pudimos leer el aula\.[\s\S]*Actualizar aula/);
-  assert.doesNotMatch(html(EncabezadoAula, { ...props, room: room(), notice: '', error: '' }), /fmr-aula-aviso/);
+  assert.doesNotMatch(html(EncabezadoAula, { ...props, room: room(), notice: '', error: '' }), /fmr-nota/);
   let recargas = 0;
   const error = AulaSinDatos({ error: 'Sin conexión', fallo: true, onReload: () => { recargas++; } });
   const aviso = error.type(error.props);

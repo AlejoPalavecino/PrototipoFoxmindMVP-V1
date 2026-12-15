@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '../../../../../../shared-ui/feedback';
 import { AiProgress } from '../../../../../../shared-ui/AiProgress';
-import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Nota } from '../../../../../../shared-ui/rediseno/index.ts';
 
 /** Asistente de carpetas con el diseño del asistente de aulas (11e): riel a la izquierda y el paso a la derecha. */
 export function renderStudyFolderShell({ step, blocked, heading, headingText, description, error, leave, analyzing, working, status, onBackground, onClose, onAdvance, onResume, onDiscard, sidebar, content, footer }: {
@@ -28,8 +28,8 @@ leave: boolean; analyzing: boolean; working: boolean; status: string; onBackgrou
           <p>{description}</p>
         </header>
         <div className="fmr-asist-area">
-          {error ? <p className="fmr-asist-aviso" data-tipo="error" role="alert">{error}</p> : null}
-          {leave && (<div className="fmr-asist-aviso fmr-asist-salir" role="alert">
+          {error ? <Nota tono="error">{error}</Nota> : null}
+          {leave && (<Nota como="div" rol="alert" className="fmr-asist-salir">
             <p>Hay cambios sin guardar.</p>
             <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} autoFocus onClick={() => onResume()}>
               Seguir editando
@@ -37,7 +37,7 @@ leave: boolean; analyzing: boolean; working: boolean; status: string; onBackgrou
             <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={onDiscard}>
               Salir sin guardar
             </button>
-          </div>)}
+          </Nota>)}
           <div key={step} className="fmr-estudio-class-step-content fmr-asist-contenido">
             {analyzing ? (<div className="fmr-asist-fondo-estudio">
               <AiProgress state="RUNNING" task="plan" hint="Vas a poder revisar y ajustar las unidades antes de crear tu carpeta." />

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 're
 import type { Detail, Member } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ProgressData } from '../../../../../../src/core/contracts/grading.ts';
 import type { TeacherSupportEntry } from '../../../../../../src/core/contracts/teacher-support.ts';
-import { Boton, EstadoCarga } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { EstudiantesRediseno, type FilaEstudiante } from '../../../features/classrooms/index.ts';
 import type { createGradingProgressApi } from '../../../features/grading/api.ts';
 
@@ -66,8 +66,8 @@ export function EstudiantesAula({ room, members, memberResource, contenedor, sup
     if (!alumno || !supportClient) {
       if (memberResource.status !== 'ready' && memberResource.status !== 'error') return <EstadoCarga texto="Estamos abriendo la ficha" />;
       return <section className="fmr-est" aria-label="Ficha no disponible">{volver}
-        <p className="fmr-aula-aviso" role="status">{room.archived ? 'En un aula archivada la ficha se consulta desde Historial.'
-          : 'Este estudiante ya no integra el aula.'}</p></section>;
+        <Nota>{room.archived ? 'En un aula archivada la ficha se consulta desde Historial.'
+          : 'Este estudiante ya no integra el aula.'}</Nota></section>;
     }
     return <div className="fmr-est">
       {volver}

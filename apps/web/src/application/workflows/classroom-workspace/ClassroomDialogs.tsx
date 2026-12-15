@@ -1,6 +1,6 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { StudentRecord } from '../../../features/grading/index.ts';
 import { createGradingProgressApi, createStudentSummaryApi } from '../../../features/grading/api.ts';
 import { InvitationBatchDialog } from '../../../features/classrooms/index.ts';
@@ -31,7 +31,7 @@ export function ClassroomDialogs({ api, id, tab, inviting, setInviting, onInvita
           }, confirm.scope)}>{estado?.busy ? 'Procesando…' : confirm.confirmLabel ?? 'Confirmar'}</button>
         </>}>
           <p>{confirm.text}</p>
-          {estado?.error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{estado.error}</p> : null}
+          {estado?.error ? <Nota tono="error">{estado.error}</Nota> : null}
         </Dialogo>;
       })() : null}
       {summary ? <StudentRecord key={summary.studentId} progressOperations={progressOperations} summaryOperations={summaryOperations} classroomId={id} summary={summary}

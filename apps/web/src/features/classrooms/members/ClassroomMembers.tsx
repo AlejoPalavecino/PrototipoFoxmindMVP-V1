@@ -3,7 +3,7 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Detail, Invitation } from '../../../../../../src/core/contracts/classrooms.ts';
 import { formatAccessCode } from '../../../../../../src/core/domain/classrooms/access-code.ts';
 import { generateClassroomCode, resendInvitation, revokeInvitation } from './members-api.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 type Confirmation = { title: string; text: string; run: () => Promise<void>; scope?: string } | null;
 type Props = {
   part?:'code'|'invitations';
@@ -43,9 +43,9 @@ export function ClassroomMembers({ api, id, room, busy, code, setCode, setNotice
       {part !== 'code' && (invitations.length > 0 || invitationResource.status === 'error') ? (
         <section className="fmr-acceso-invitaciones" aria-labelledby={`invitaciones-${id}`}>
           <h3 id={`invitaciones-${id}`}>Invitaciones enviadas</h3>
-          {invitationResource.status === 'error' ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{invitationResource.error}{' '}
-            <button type="button" className={boton} onClick={() => void invitationResource.reload()}>Reintentar</button></p> : null}
-          {invitationAction.error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{invitationAction.error}</p> : null}
+          {invitationResource.status === 'error' ? <Nota tono="error">{invitationResource.error}{' '}
+            <button type="button" className={boton} onClick={() => void invitationResource.reload()}>Reintentar</button></Nota> : null}
+          {invitationAction.error ? <Nota tono="error">{invitationAction.error}</Nota> : null}
           <ul aria-label="Estado de invitaciones enviadas">
             {invitations.map(invitation => (
               <li key={invitation.id}>

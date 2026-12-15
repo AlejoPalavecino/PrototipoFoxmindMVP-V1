@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import styles from './publishing.module.css';
 import { emptyMaterial, type MaterialKind } from './material-draft.ts';
@@ -176,12 +176,12 @@ export function MaterialForm({
               Actividades vinculadas <small>(opcional)</small>
             </strong>
             {activityError ? (
-              <p className="fmr-aula-aviso" data-tipo="error" role="alert">
+              <Nota tono="error">
                 {activityError}{' '}
                 <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setRetry(current => current + 1)}>
                   Reintentar
                 </button>
-              </p>
+              </Nota>
             ) : null}
             {!activityError && activities.length === 0 ? (
               <p>Cuando haya actividades compartidas en esta aula, vas a poder vincularlas.</p>

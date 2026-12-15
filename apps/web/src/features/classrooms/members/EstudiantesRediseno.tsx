@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode, RefObject } from 'react';
 import { initials } from '../../../../../shared-ui/academic-cover.tsx';
-import { Boton, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoCarga, EstadoVacio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 /** Una fila de la tabla: el plantel con su acompañamiento y su progreso publicado. */
 export interface FilaEstudiante {
@@ -32,7 +32,7 @@ export function EstudiantesRediseno({ aula, filas, cargando, error, onReintentar
       <p className="fmr-est-sub">{cargando ? 'Estamos buscando a tu grupo' : `${cantidad} en ${aula}`}</p>
       {onInvitar ? <Boton variante="primario" onClick={onInvitar}>Invitar estudiantes</Boton> : null}
     </div>
-    {error ? <p className="fmr-aula-aviso" data-tipo="error" role="alert">{error} <Boton tamano="ch" onClick={onReintentar}>Reintentar</Boton></p> : null}
+    {error ? <Nota tono="error">{error} <Boton tamano="ch" onClick={onReintentar}>Reintentar</Boton></Nota> : null}
     {cargando ? <EstadoCarga texto="Estamos buscando a tu grupo" />
       : !filas.length ? <EstadoVacio foxy="celu" titulo="Todavía no hay estudiantes en el aula">
         Compartí el código del aula o invitá a tu grupo por correo.</EstadoVacio>
