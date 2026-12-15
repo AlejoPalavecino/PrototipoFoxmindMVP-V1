@@ -1,8 +1,9 @@
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { digest } from '../../../../platform/crypto/digest.ts';
 import { resolveAttemptContext, type AttemptRow, type Obligation } from './attempt-access.ts';
 import { activityEvent } from './activity-events.ts';
-import { isVerifiedRead } from '../../../classrooms/public.ts';
+import { isVerifiedRead, currentEnrollment } from '../../../classrooms/public.ts';
 import type { ActivityParticipationRepository } from '../application/activity-participation.ts';
 export const repository: ActivityParticipationRepository = {
  randomUUID,
@@ -29,7 +30,7 @@ export const repository: ActivityParticipationRepository = {
         COALESCE(sa.is_expected,false) AS expected,sa.eligibility_reason::text AS reason,sa.first_submission_deadline_at AS "individualDeadlineAt"
         FROM enrollments e JOIN users u ON u.id=e.student_id LEFT JOIN student_activities sa
         ON sa.enrollment_id=e.id AND sa.activity_id=$2::uuid WHERE e.classroom_id=$1::uuid
-        AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)
+        AND ${currentEnrollment(sql`m`, sql`e`)}
         ORDER BY u.last_name,u.first_name,e.id`, input.classroomId, input.activityId);},
  lockMember(tx, input) {return tx.query<Awaited<ReturnType<ActivityParticipationRepository['lockMember']>>[number]>(`SELECT e.id FROM enrollments e JOIN membership_periods m ON m.enrollment_id=e.id
         WHERE e.classroom_id=$1::uuid AND e.student_id=$2::uuid AND m.ended_at IS NULL FOR UPDATE OF e FOR SHARE OF m`, input.classroomId, input.studentId);},

@@ -1,3 +1,5 @@
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { currentEnrollment, currentPeriodJoin } from '../../../classrooms/public.ts';
 import type { ProgressRepository } from '../application/progress.ts';
 import { exhaustedAiMonthlyBudget } from '../../../../platform/ai/monthly-budget.ts';
 export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayReferences'> = {
@@ -25,13 +27,13 @@ export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayRe
         AND g.published_at IS NOT NULL AND EXISTS(SELECT 1 FROM attempts graded WHERE graded.id=g.attempt_id
           AND graded.student_activity_id=sa.id AND graded.activity_id=a.id AND graded.status='SUBMITTED')
       WHERE sa.classroom_id=$1::uuid AND (($2::uuid IS NOT NULL AND e.student_id=$2::uuid)
-        OR ($2::uuid IS NULL AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)))
+        OR ($2::uuid IS NULL AND ${currentEnrollment(sql`m`, sql`e`)}))
       ORDER BY a.published_at,a.id,e.student_id`, input.classroomId, input.studentId);},
  students(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['students']>>[number]>(`SELECT e.student_id AS "studentId",u.first_name AS "firstName",u.last_name AS "lastName",
-      EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL) AS "currentMember"
+      ${currentEnrollment(sql`m`, sql`e`)} AS "currentMember"
       FROM enrollments e JOIN users u ON u.id=e.student_id WHERE e.classroom_id=$1::uuid
       AND (($2::uuid IS NOT NULL AND e.student_id=$2::uuid) OR ($2::uuid IS NULL
-        AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL))) ORDER BY u.last_name,u.first_name,e.student_id`, input.classroomId, input.studentId);},
+        AND ${currentEnrollment(sql`m`, sql`e`)})) ORDER BY u.last_name,u.first_name,e.student_id`, input.classroomId, input.studentId);},
  topics(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['topics']>>[number]>(`SELECT count(*)::int AS total,
       count(*) FILTER(WHERE status='TAUGHT')::int AS taught FROM topics WHERE classroom_id=$1::uuid`, input.classroomId);},
  units(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['units']>>[number]>(`SELECT u.id,u.name,
@@ -46,7 +48,7 @@ export const repository: Omit<ProgressRepository, 'studentSnapshot' | 'displayRe
       JOIN topics t ON t.id=l.topic_id AND t.classroom_id=$1::uuid JOIN units u ON u.id=t.unit_id AND u.classroom_id=t.classroom_id
       ORDER BY position,l.activity_id`, input.classroomId);},
  member(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['member']>>[number]>(`SELECT e.id FROM enrollments e
-        JOIN membership_periods m ON m.enrollment_id=e.id AND m.ended_at IS NULL
+        ${currentPeriodJoin(sql`m`, sql`e`)}
         WHERE e.classroom_id=$1::uuid AND e.student_id=$2::uuid FOR SHARE OF e,m`, input.classroomId, input.studentId);},
  latestReady(tx, input) {return tx.query<Awaited<ReturnType<ProgressRepository['latestReady']>>[number]>(`SELECT report,updated_at FROM student_ai_reports
         WHERE enrollment_id=$1::uuid AND state='READY' ORDER BY updated_at DESC,id DESC LIMIT 1`, input.enrollmentId);},

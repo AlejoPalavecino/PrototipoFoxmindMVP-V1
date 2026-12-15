@@ -109,14 +109,14 @@ El 2026-12-14 el usuario pidió completar los cinco bloques de la [auditoría de
 - **Blocker:** none
 
 ### TASK-008 — Deuda estructural (PR 5a a 5d)
-- **State:** PLANNED
+- **State:** IN_PROGRESS
 - **Depends on:** none
 - **Owner:** orchestrator
 - **Requirements:** REQ-010
 - **Verification:** suites completas y guardas de límites
 - **Acceptance:** sin cambios de comportamiento y con las guardas nuevas en verde.
 - **Scope:** ["apps/api/src", "src/core/contracts", "scripts", "tests", "docs"]
-- **Evidence:** pending
+- **Evidence:** 5a (ND1): guarda de `membership_periods` 34→11, mismo SQL estático (803/100), fast 3821/3821, owned-db 1010/1010.
 - **Blocker:** none
 
 ### TASK-009 — Integración en main

@@ -5,16 +5,16 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import { loadTsModule } from '../../../../../../../tests/helpers/load-ts-module.mjs';
 const contracts = [
- { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-eligibility.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-eligibility-repository.ts","repoName":"ActivityEligibilityRepository","exportName":"repository","sqlHash":"b8a2cc86f1dca0ec90c7293d978f79afdd9767a7e43d2a974910f12943ed4c79"}, methods: [
+ { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-eligibility.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-eligibility-repository.ts","repoName":"ActivityEligibilityRepository","exportName":"repository","sqlHash":"c84a6834b248e1855553f78ccd800ef3984429dff084c3f18eb808146cd1adca"}, methods: [
   {"method":"enrollments","fields":[{"name":"classroomId","type":"string"},{"name":"enrollmentId","type":"string | null"}],"write":false},
   {"method":"activities","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string | null"}],"write":false},
   {"method":"clock","fields":[],"write":false},
   {"method":"insertObligation","fields":[{"name":"id","type":"string"},{"name":"now","type":"Date"},{"name":"classroomId","type":"string"},{"name":"enrollmentId","type":"string"},{"name":"activityId","type":"string"},{"name":"expected","type":"boolean"},{"name":"reason","type":"string"},{"name":"eligibleAt","type":"Date | null"}],"write":false}
  ] },
- { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-events.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-events-repository.ts","repoName":"ActivityEventsRepository","exportName":"repository","sqlHash":"5259861d528955783e52fecc9d14bf272b926c4eee8e5062772434450bdb4c24"}, methods: [
+ { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-events.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-events-repository.ts","repoName":"ActivityEventsRepository","exportName":"repository","sqlHash":"b3beda92cfa39850d9b9a56e858cbfd5fe0eae68a358e3cc07d199fa3ac65a94"}, methods: [
   {"method":"insertEvent","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"event","type":"string"},{"name":"recipientId","type":"string | null"},{"name":"attemptId","type":"string | null"}],"write":false}
  ] },
- { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-participation.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-participation-repository.ts","repoName":"ActivityParticipationRepository","exportName":"repository","sqlHash":"fb2ef411acbb180d56870f2ef1ec2d46d8a0a2e1937c51b8d14d17f92ece81b8"}, methods: [
+ { ...{"domain":"participation","file":"apps/api/src/modules/participation/attempts/application/activity-participation.ts","repoFile":"apps/api/src/modules/participation/attempts/infrastructure/activity-participation-repository.ts","repoName":"ActivityParticipationRepository","exportName":"repository","sqlHash":"96e4db4aae12677690aba939bd537a641b85ecba78b7855d8279a4d25f6307c1"}, methods: [
   {"method":"obligation","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"studentId","type":"string"}],"write":false},
   {"method":"latestAttempt","fields":[{"name":"obligationId","type":"string"}],"write":false},
   {"method":"sessionClock","fields":[],"write":false},
@@ -46,7 +46,7 @@ const contracts = [
   {"method":"associate","fields":[{"name":"attemptId","type":"string"},{"name":"activityId","type":"string"},{"name":"classroomId","type":"string"},{"name":"fileId","type":"string"}],"write":false},
   {"method":"advanceRevision","fields":[{"name":"attemptId","type":"string"}],"write":false}
  ] },
- { ...{"domain":"participation","file":"apps/api/src/modules/participation/history/application/activity-history.ts","repoFile":"apps/api/src/modules/participation/history/infrastructure/activity-history-repository.ts","repoName":"ActivityHistoryRepository","exportName":"repository","sqlHash":"6feb2ae38d64813cfc6bc204d7db99f77c1fccde14a8bd7c8daab7eda41422ec"}, methods: [
+ { ...{"domain":"participation","file":"apps/api/src/modules/participation/history/application/activity-history.ts","repoFile":"apps/api/src/modules/participation/history/infrastructure/activity-history-repository.ts","repoName":"ActivityHistoryRepository","exportName":"repository","sqlHash":"420b1ee4dee7e8d7d37a4d7d128a2759c1fadd2ea107c7db7132cbc040694d87"}, methods: [
   {"method":"expectedStudents","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"}],"write":false},
   {"method":"history","fields":[{"name":"classroomId","type":"string"},{"name":"activityId","type":"string"},{"name":"studentId","type":"string | null"}],"write":false},
   {"method":"attempt","fields":[{"name":"attemptId","type":"string"},{"name":"classroomId","type":"string"}],"write":false},

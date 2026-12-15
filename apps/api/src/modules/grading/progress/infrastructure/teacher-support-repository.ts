@@ -1,6 +1,6 @@
 import type { TeacherSupportEvidence } from '../../../../../../../src/core/contracts/teacher-support.ts';
 import type { Transaction } from '../../../classrooms/public.ts';
-import { isVerifiedRead, taughtBy } from '../../../classrooms/public.ts';
+import { isVerifiedRead, taughtBy, currentEnrollment } from '../../../classrooms/public.ts';
 import type { SupportFacts, SupportGrade, TeacherSupportRepository } from '../application/teacher-support.ts';
 import { sql, type SqlFragment } from '../../../../platform/database/sql.ts';
 
@@ -29,7 +29,7 @@ function facts(tx: Transaction, teacherId: string, classroomIds: string[], stude
       FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id JOIN users u ON u.id=e.student_id
       WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'active')}
         AND c.id=ANY($2::uuid[]) AND ($3::uuid IS NULL OR e.student_id=$3::uuid)
-        AND EXISTS (SELECT 1 FROM membership_periods p WHERE p.enrollment_id=e.id AND p.ended_at IS NULL)
+        AND ${currentEnrollment(sql`p`, sql`e`)}
     ), assignments AS MATERIALIZED (
       SELECT m.enrollment_id,m.today,m.timezone,a.id,a.title,${academicDeadline(sql`a.deadline_at`)} AS deadline_at,
         sa.id AS obligation_id,sa.first_submission_deadline_at
@@ -69,7 +69,7 @@ const publishedEvidence = `
     AND g.is_published AND g.published_at IS NOT NULL AND g.final_grade IS NOT NULL
   JOIN attempts t ON t.id=g.attempt_id AND t.student_activity_id=sa.id AND t.activity_id=a.id AND t.status='SUBMITTED'
   WHERE e.classroom_id=$1::uuid AND e.student_id=$2::uuid
-    AND EXISTS (SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)`;
+    AND ${currentEnrollment(sql`m`, sql`e`)}`;
 
 function grades(tx: Transaction, classroomId: string, studentId: string) {
   return tx.query<SupportGrade>(`

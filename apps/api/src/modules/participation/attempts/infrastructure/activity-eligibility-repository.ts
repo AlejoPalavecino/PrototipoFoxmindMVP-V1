@@ -1,3 +1,5 @@
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
+import { currentEnrollment } from '../../../classrooms/public.ts';
 import { randomUUID, randomBytes } from 'node:crypto';
 import type { ActivityEligibilityRepository } from '../application/activity-eligibility.ts';
 export const repository: ActivityEligibilityRepository = {
@@ -5,7 +7,7 @@ export const repository: ActivityEligibilityRepository = {
  enrollments(tx, input) {return tx.query<Awaited<ReturnType<ActivityEligibilityRepository['enrollments']>>[number]>(`SELECT e.id,
     (SELECT count(*)::int FROM membership_periods h WHERE h.enrollment_id=e.id) AS periods
     FROM enrollments e WHERE e.classroom_id=$1::uuid AND ($2::uuid IS NULL OR e.id=$2::uuid)
-    AND EXISTS(SELECT 1 FROM membership_periods m WHERE m.enrollment_id=e.id AND m.ended_at IS NULL)
+    AND ${currentEnrollment(sql`m`, sql`e`)}
     ORDER BY e.id FOR UPDATE OF e`, input.classroomId, input.enrollmentId);},
  activities(tx, input) {return tx.query<Awaited<ReturnType<ActivityEligibilityRepository['activities']>>[number]>(`SELECT id,deadline_at FROM activities
     WHERE classroom_id=$1::uuid AND status='PUBLISHED' AND ($2::uuid IS NULL OR id=$2::uuid)

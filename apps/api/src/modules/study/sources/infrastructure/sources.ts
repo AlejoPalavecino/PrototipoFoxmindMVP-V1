@@ -1,6 +1,8 @@
 import { DOCUMENT_MAX_BYTES, isDocumentExtension } from '../../../../../../../src/core/domain/documents/document-formats.ts';
 import { studyFail } from '../../../../../../../src/core/domain/study/folders.ts';
 import type { StudyQuery, StudySource, FolderRow, StudyOptions } from '../../application/contracts.ts';
+import { currentPeriodJoin } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 export async function linkedClassrooms(tx: StudyQuery, owner: string) { return tx.query<{
     id: string;
     name: string;
@@ -13,11 +15,11 @@ export async function linkedClassrooms(tx: StudyQuery, owner: string) { return t
 }>(`SELECT c.id,c.name,c.academic_year AS "academicYear",c.archived_at IS NOT NULL AS archived,c.subject,c.cover_key AS "bannerKey",
     (SELECT count(*)::int FROM topics t WHERE t.classroom_id=c.id) AS "topicCount"
     FROM classrooms c JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
-    JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL ORDER BY c.name,c.id`, owner); }
+    ${currentPeriodJoin(sql`p`, sql`e`)} ORDER BY c.name,c.id`, owner); }
 type PlanRoom = { revision: bigint; name: string; subject: string; bannerKey: string };
 const PLAN_ROOM = `SELECT c.revision,c.name,c.subject,c.cover_key AS "bannerKey" FROM classrooms c
         JOIN enrollments e ON e.classroom_id=c.id AND e.student_id=$1::uuid
-        JOIN membership_periods p ON p.enrollment_id=e.id AND p.ended_at IS NULL
+        ${currentPeriodJoin(sql`p`, sql`e`)}
         WHERE c.id=$2::uuid`;
 /** Importar bloquea el aula para leer una revisión estable; la vista previa (11c, ES-11) sólo lee, sin bloqueo ni escritura. */
 export async function importClassroomPlan(tx: StudyQuery, owner: string, id: string) {

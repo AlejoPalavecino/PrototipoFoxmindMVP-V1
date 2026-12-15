@@ -17,7 +17,8 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
 | 4b | `claude/audit-b4b-catalogo-saldo` | 4a | P2 y P3 | #196 abierta; `full-suite` 49445624776 disparado |
 | 4c | `claude/audit-b4c-paginacion` | 4b | P4: `Page<T>` y cursores firmados | PR abierta |
 | 4c2 | `claude/audit-b4c2-limite-listas` | 4c | P4: `?limit&cursor` en aulas y actividades | PR abierta |
-| 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | PR abierta |
+| 4d | `claude/audit-b4d-dto-estudio` | 4c2 | P5: DTO de Estudio compartidos | #199 abierta; `full-suite` 49566699516 disparado |
+| 5a | `claude/audit-b5a-membresia` | 4d | ND1: pertenencia vigente del estudiante | PR abierta |
 
 ## PR 1a · Correo, HSTS y guía de cifrado
 
@@ -144,3 +145,13 @@ Pedido del usuario: completar los cinco bloques de la [auditoría](2026-12-13-ro
   - Comprobación: con un campo obligatorio falso en el DTO, `tsc -p apps/api` falla en las dos líneas; sin él, compila.
 - **Límites:** el contrato importa sólo `src/core/contracts` y `src/core/domain`; la capa de aplicación de la API importa el contrato, no `platform`.
 - **Verificación local:** `tsc` de la API y de la web, límites, `docs:check` y fast 3819/3819. Sólo cambian tipos, que no existen en ejecución; owned-db queda para el `full-suite` del CI.
+
+## PR 5a · Pertenencia vigente del estudiante (ND1)
+
+- **Fragmentos:** `currentPeriodJoin`, `currentEnrollment` y `studiedClassroomExists` en `classrooms/access/application/access-sql.ts`, junto a los del docente (D1). `scripts/static-sql.mjs` los evalúa con su implementación real.
+- **Conversión:** communication, home, study, grading y participation usan los fragmentos. Las menciones de `membership_periods` fuera de classrooms bajan de 34 a 11.
+- **Lo que queda:** files (2), porque importar classrooms formaría un ciclo; home (2), la invitación que mira a quien era miembro al emitirse y el aviso de miembros que lee el período; participation (3), el conteo de todos los períodos, el bloqueo que también bloquea el período y el período leído por inscripción; study (4), el período guardado en el compartido, leído por su id.
+- **Guarda:** `tests/classroom-membership-sql-guard.test.mjs` congela esas cuentas y el SQL exacto de los tres fragmentos. Con las copias de antes, la guarda falla por 23 menciones de más.
+- **Mismo SQL:** comparé todo el SQL estático de la API antes y después con `staticSqlReport`: 803 consultas estáticas y 100 dinámicas en los dos lados. Cambian 6: cuatro por el espacio de `EXISTS (` y dos porque `m.ended_at IS NULL` pasa del `WHERE` al `ON` de un `JOIN` interno, que filtra igual. Las tres consultas fijadas en `home/notifications/infrastructure/repository.test.ts` cambian de la misma forma.
+- **Huellas de SQL revisado:** se recalcularon las de `progress`, `activity-eligibility`, `activity-events`, `activity-participation` y `activity-history` en las dos pruebas de contratos de repositorio y en `tests/grading-participation-modules.test.mjs`.
+- **Verificación local:** `tsc` de la API, límites, fast 3821/3821 y owned-db 1010/1010, que prepara el SQL estático contra una base migrada.

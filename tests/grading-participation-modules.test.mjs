@@ -71,15 +71,15 @@ const reviewedSqlHashes = {
   "grading/grading": "29c0b6f5808f6d8268eb4b0223d76861d7a8b263ca65f40876ffad17484cc38c",
   "grading/grade-publication": "55976532beaa63e6bf55c47fc6bc4809ca65e36efccba3417ad7cf7df83c315d",
   "grading/grade-corrections": "648819d415d18ae7198882f5122df426c86d0045448ed70ffefef9a689c5c917",
-  "grading/progress": "91ac6b73fba810b992509dacd4c5c728f11212bdb05158927d4ba9885ce5596c",
+  "grading/progress": "d301713ceb6512d8b8a908e63dc4d12e0be4a24e73491a2bb98cb7df3299ad6e",
   // Corte 14a (AU-1): se suman la búsqueda por requestId y la inserción a pedido; 14b congela los criterios.
   "grading/grading-ai/service": "6b58e8bdd2f893996c6e0929068be80a939a3323af63cf0f21a8e7babf19d2a6",
   "participation/activity-session": "ba23e0e77db5f89b7b8959b45b205a3f28ebbd7d1995da39d2e4392c715dc39e",
-  "participation/activity-eligibility": "b8a2cc86f1dca0ec90c7293d978f79afdd9767a7e43d2a974910f12943ed4c79",
-  "participation/activity-events": "5259861d528955783e52fecc9d14bf272b926c4eee8e5062772434450bdb4c24",
+  "participation/activity-eligibility": "c84a6834b248e1855553f78ccd800ef3984429dff084c3f18eb808146cd1adca",
+  "participation/activity-events": "b3beda92cfa39850d9b9a56e858cbfd5fe0eae68a358e3cc07d199fa3ac65a94",
   "participation/attempt-access": "1fe1244d38c7cd31453bf0e6c25e8280f84f18b59d6968f0f5f1035c8daa95ef", // gitleaks:allow (SQL fingerprint)
-  "participation/activity-participation": "fb2ef411acbb180d56870f2ef1ec2d46d8a0a2e1937c51b8d14d17f92ece81b8",
-  "participation/activity-history": "6feb2ae38d64813cfc6bc204d7db99f77c1fccde14a8bd7c8daab7eda41422ec",
+  "participation/activity-participation": "96e4db4aae12677690aba939bd537a641b85ecba78b7855d8279a4d25f6307c1",
+  "participation/activity-history": "420b1ee4dee7e8d7d37a4d7d128a2759c1fadd2ea107c7db7132cbc040694d87",
   "participation/questionnaire-attempts": "487e21a89e97046c22d320e35d89d743e3a09e0990f861508efbdc7e860ad691",
   "participation/practical-submissions": "cb6ddcef7d97136afb8d3522a9c84c70bf6841f0d360b4fa2d8b7fb250b2c997",
   "participation/attempt-attachments": "bfd96010428eaeb70fdecd0d30c53dc55370540be9ceeb7e76f70615208205e1"

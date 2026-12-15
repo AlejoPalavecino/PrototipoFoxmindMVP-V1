@@ -1,4 +1,6 @@
 import type { WallRepository } from '../application/wall-repository.ts';
+import { studiedClassroomExists } from '../../../classrooms/public.ts';
+import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 export function createWallRepository(): WallRepository { return {
  async findPost(tx, input) { return tx.query<{ id: string }>('SELECT id FROM wall_posts WHERE classroom_id=$1::uuid AND id=$2::uuid', input.classroomId, input.postId); },
  async createPost(tx, input) { return tx.query<{ id: string }>(`INSERT INTO wall_posts(id,updated_at,classroom_id,author_id,type,body,title)
@@ -15,8 +17,7 @@ export function createWallRepository(): WallRepository { return {
  async createWallNotifications(tx, input) { return tx.query<{ id: string }>(`INSERT INTO notifications(id,updated_at,recipient_id,classroom_id,event_type,post_id,reply_id)
       SELECT gen_random_uuid(),clock_timestamp(),u.id,$1::uuid,$2,$3::uuid,$4::uuid FROM users u
       WHERE u.id<>$5::uuid AND ($6::uuid IS NULL OR u.id=$6::uuid)
-      AND (($6::uuid IS NOT NULL AND u.id=$7::uuid) OR EXISTS(SELECT 1 FROM enrollments e JOIN membership_periods m ON m.enrollment_id=e.id
-        WHERE e.classroom_id=$1::uuid AND e.student_id=u.id AND m.ended_at IS NULL))
+      AND (($6::uuid IS NOT NULL AND u.id=$7::uuid) OR ${studiedClassroomExists(sql`e`, sql`m`, sql`$1::uuid`, sql`u.id`)})
       AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.recipient_id=u.id AND n.event_type=$2 AND n.post_id=$3::uuid
         AND n.reply_id IS NOT DISTINCT FROM $4::uuid) RETURNING id`, input.classroomId, input.event, input.postId, input.replyId, input.actorId, input.recipientId, input.teacherId); },
 }; }

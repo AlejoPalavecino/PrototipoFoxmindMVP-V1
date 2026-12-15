@@ -1,11 +1,9 @@
 import type { HomeSql } from './database-types.ts';
 import type { HomeResponse } from '../../../../../../../src/core/domain/home/home.ts';
-import { taughtBy } from '../../../classrooms/public.ts';
+import { studiedClassroomExists, taughtBy } from '../../../classrooms/public.ts';
 import { sql } from '../../../../../../../src/core/contracts/sql-fragment.ts';
 export const authorizedRooms = sql`SELECT c.*, CASE WHEN ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} THEN 'teacher' ELSE 'student' END AS role
-  FROM classrooms c WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} OR EXISTS (SELECT 1 FROM enrollments e
-  JOIN membership_periods mp ON mp.enrollment_id=e.id AND mp.ended_at IS NULL
-  WHERE e.classroom_id=c.id AND e.student_id=$1::uuid)`;
+  FROM classrooms c WHERE ${taughtBy(sql`c`, sql`$1::uuid`, 'any')} OR ${studiedClassroomExists(sql`e`, sql`mp`, sql`c.id`, sql`$1::uuid`)}`;
 export async function readParticipation(tx: HomeSql, userId: string): Promise<Pick<HomeResponse, 'participation' | 'memberships' | 'setup'>> {
   const [row] = await tx.query<{ study: number; teach: number; archived: number; drafts: number; invitations: number }>(`
     WITH rooms AS (${authorizedRooms}) SELECT
