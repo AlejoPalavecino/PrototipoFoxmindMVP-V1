@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Boton, claseBoton, EstadoCarga, EstadoError } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, EstadoCarga, EstadoError, iniciales } from '../../../shared-ui/rediseno/index.ts';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { getDocumentEntryPath, isFoxyDocument } from '../application/navigation/foxy-document-boundary';
@@ -68,7 +68,7 @@ export function FoxyScreen() {
               <Boton onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton>
               {' '}<a className={claseBoton({ variante: 'plano' })} href="/inicio">Ir a Inicio</a></div>
             : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} onRegister={register}
-              identity={{ avatarKey: session.user.avatarKey, initials: (session.user.firstName[0] ?? '') + (session.user.lastName[0] ?? '') }}
+              identity={{ avatarKey: session.user.avatarKey, initials: iniciales(session.user.firstName, session.user.lastName) }}
               onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);
                 bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', aqui())); }} />
               : <EstadoCarga texto="Comprobando tu sesión…" />}

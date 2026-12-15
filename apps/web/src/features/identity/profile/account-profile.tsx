@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ACCOUNT_AVATARS, accountAvatar, type AccountAvatarKey } from '../../../../../../src/core/domain/identity/account-avatar.ts';
 import { AccountAvatar } from '../../../../../shared-ui/AccountAvatar';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Campo, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index';
+import { Campo, Dialogo, claseBoton, iniciales } from '../../../../../shared-ui/rediseno/index';
 import type { AccountUser } from '../api/account-client';
 import type { AccountSubmit } from '../model/form-types';
 
@@ -30,7 +30,7 @@ export function AccountProfile({ profile, firstName, lastName, locked, busy, onF
     setAvatarKey(savedAvatar); setPicker(null); setValidate(false);
   }, [profile.id, savedAvatar]);
   const dirty = firstName !== profile.firstName || lastName !== profile.lastName || avatarKey !== savedAvatar;
-  const initials = [firstName, lastName].map(value => [...value.trim()][0] ?? '').join('').toLocaleUpperCase('es') || '·';
+  const initials = iniciales(firstName, lastName) || '·';
   const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ') || 'Tu nombre';
   const role = profile.accountRole === 'teacher' ? 'Docente' : 'Estudiante';
   const errors = [nameError(firstName, 'nombre'), nameError(lastName, 'apellido')];

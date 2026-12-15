@@ -1,6 +1,6 @@
 'use client';
 import type { Member } from '../../../../../../src/core/contracts/classrooms.ts';
-import { initials } from '../../../../../shared-ui/academic-cover.tsx';
+import { Avatar } from '../../../../../shared-ui/rediseno/index.ts';
 import { Boton, EstadoCarga, EstadoError, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
 
 const fecha = (valor: string) => new Date(valor).toLocaleDateString('es-AR');
@@ -34,7 +34,7 @@ export function GrupoRediseno({ modo, aula, personas, estado, error, onReintenta
       : <EstadoVacio foxy="celu" titulo="Todavía no hay estudiantes en el aula" />)
       : <ul className="fmr-grupo-lista" aria-label={historial ? 'Inscripciones anteriores' : 'Compañeros del aula'}>
         {personas.map((persona, indice) => <li key={persona.enrollmentId ?? indice} className="fmr-grupo-fila">
-          <span className="fmr-grupo-av" aria-hidden="true">{initials(persona.firstName, persona.lastName)}</span>
+          <Avatar clase="fmr-grupo-av" nombres={[persona.firstName, persona.lastName]} />
           <span className="fmr-grupo-persona">
             <strong>{persona.firstName} {persona.lastName}</strong>
             {!historial && persona.isSelf === true ? <small className="fmr-grupo-vos">Vos</small> : null}

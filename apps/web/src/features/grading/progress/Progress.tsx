@@ -5,7 +5,7 @@ import type { ProgressActivity, ProgressData } from '../../../../../../src/core/
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
 import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Avatar, Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -436,10 +436,7 @@ function TeacherOverview({
         {data.students.map(student => (
           <article key={student.studentId}>
             <div className="fmr-h-progress-person fmr-prog-persona">
-              <span>
-                {student.firstName.charAt(0)}
-                {student.lastName.charAt(0)}
-              </span>
+              <Avatar nombres={[student.firstName, student.lastName]} />
               <b>
                 {student.firstName} {student.lastName}
               </b>
@@ -579,10 +576,7 @@ export function Progress({
             />
           ) : (
             <div className="fmr-h-person-summary fmr-prog-panel fmr-prog-ficha">
-              <span className="fmr-h-person-avatar fmr-prog-av" aria-hidden="true">
-                {data.firstName?.charAt(0)}
-                {data.lastName?.charAt(0)}
-              </span>
+              <Avatar clase="fmr-h-person-avatar fmr-prog-av" nombres={[data.firstName, data.lastName]} />
               <div>
                 <strong aria-label="Cumplimiento de entregas">
                   {data.completion.delivered ?? 0} de {data.completion.expected ?? 0} entregas
