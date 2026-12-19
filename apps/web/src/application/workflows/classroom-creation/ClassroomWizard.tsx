@@ -510,13 +510,11 @@ export function Wizard({
                       <Nota>Estamos verificando el programa. Si necesitás reemplazarlo, volvé a El programa.</Nota>
                     ) : null}
                     {method === 'ai' && !analyze && !payload.units?.length ? (
-                      <button
-                        type="button"
-                        disabled={blocked || !file?.ready || file.id !== payload.planFileId}
-                        onClick={() => setAnalyze(true)}
-                      >
-                        Preparar con Foxy
-                      </button>
+                      <div className="fmr-asist-foxy">
+                        <FoxmindIcon name="spark" /><p>Foxy lee el programa y propone unidades y temas. Después los revisás uno por uno.</p>
+                        <button type="button" className={claseBoton({ variante: 'primario' })} disabled={blocked || !file?.ready || file.id !== payload.planFileId}
+                          onClick={() => setAnalyze(true)}>Preparar con Foxy</button>
+                      </div>
                     ) : null}
                     {method === 'ai' && analyze && !extraction.view && !extraction.message ? (
                       <AiProgress state="SENDING" task="plan" />
@@ -529,7 +527,7 @@ export function Wizard({
                           review
                         />
                         {!extraction.view ? (
-                          <button type="button" disabled={blocked} onClick={continueManually}>
+                          <button type="button" className={`${claseBoton({ variante: 'plano' })} fmr-asist-manual`} disabled={blocked} onClick={continueManually}>
                             Continuar manualmente
                           </button>
                         ) : null}
