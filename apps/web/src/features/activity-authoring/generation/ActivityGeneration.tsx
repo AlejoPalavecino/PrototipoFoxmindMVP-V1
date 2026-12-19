@@ -192,10 +192,7 @@ export function ActivityGeneration({
       {configError ? <Nota tono="error">{configError}</Nota> : null}
       {generation.error ? <Nota tono="error">{generation.error}</Nota> : null}
       {sending || active ? (
-        <div className="fmr-crear-tarjeta fmr-foxy-carga">
-          <img src={rediseñoFoxy.pensando.src} alt="" width={80} height={112} />
-          <AiProgress state={active ? (view.state as 'QUEUED' | 'RUNNING') : 'SENDING'} task="activity" />
-        </div>
+        <AiProgress state={active ? (view.state as 'QUEUED' | 'RUNNING') : 'SENDING'} task="activity" />
       ) : null}
       {!settingsOpen && !active && !sending ? (
         <div className="fmr-crear-acciones">

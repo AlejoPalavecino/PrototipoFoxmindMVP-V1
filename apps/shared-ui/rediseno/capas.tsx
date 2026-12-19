@@ -9,12 +9,16 @@ type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: Reac
   /** En `false`, un clic en el fondo no la cierra: para un formulario que se puede perder a medio editar. */
   cerrarAfuera?: boolean };
 type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos columnas, como la ventana de una herramienta. */ ancho?: boolean;
+  /** El más grande (1080 × 760): para leer un resultado en grande o ver las hojas de un PDF. */ muy?: boolean;
   /** Clase propia de la ventana (tamaño o forma): suma a la base, no la reemplaza. */ clase?: string };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
 export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-panel" cerrar="Cerrar panel" />; }
 /** Diálogo centrado: para una decisión o un formulario corto. */
-export function Dialogo({ ancho, clase, ...props }: PropsDialogo) { return <Capa {...props} clase={['fmr-dialogo', ancho && 'fmr-dialogo-ancho', clase].filter(Boolean).join(' ')} cerrar="Cerrar" />; }
+export function Dialogo({ ancho, muy, clase, ...props }: PropsDialogo) {
+  const tamano = muy ? 'fmr-dialogo-muy' : ancho && 'fmr-dialogo-ancho';
+  return <Capa {...props} clase={['fmr-dialogo', tamano, clase].filter(Boolean).join(' ')} cerrar="Cerrar" />;
+}
 
 /** Capa modal sobre el diálogo nativo: el navegador atrapa el foco, cierra con Escape y `openDialog` devuelve el foco. */
 function Capa({ titulo, sub, children, pie, onClose, clase, cerrar, cerrarAfuera = true }: PropsCapa & { clase: string; cerrar: string }) {

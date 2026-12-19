@@ -116,6 +116,8 @@ test('a failed DELETE brings the draft back with an error, and leaving Mi estudi
 
 test('a notice closed without its action runs alCerrar once; using the action never runs it', () => {
   const avisos = read('apps/shared-ui/rediseno/Avisos.tsx');
-  assert.match(avisos, /if \(!hecho\.current\) \{ hecho\.current = true; aviso\.alCerrar\?\.\(\); \}/);
-  assert.match(avisos, /onClick=\{\(\) => \{ hecho\.current = true; aviso\.accion!\.fn\(\); cerrar\(\); \}\}/);
+  // Lo resuelve el proveedor y no cada aviso: al abrirse un diálogo los avisos se vuelven a montar dentro de él.
+  assert.match(avisos, /if \(resueltos\.current\.has\(aviso\.id\)\) return;\s+resueltos\.current\.add\(aviso\.id\);/);
+  assert.match(avisos, /if \(accion\) accion\(\); else aviso\.alCerrar\?\.\(\);/);
+  assert.match(avisos, /onClick=\{\(\) => onCerrar\(aviso, aviso\.accion!\.fn\)\}/);
 });

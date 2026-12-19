@@ -34,6 +34,8 @@ try {
     if (width === 375) check('a 375 px las pestañas se desplazan dentro de su barra', await page.locator('.fmr-pestanas').evaluate(barra => barra.scrollWidth > barra.clientWidth && barra.clientWidth <= 375));
   }
   await page.evaluate(() => document.fonts.ready);
+  const pestana = await page.locator('.fmr-pestanas [aria-selected=true]').first().evaluate(tab => ({ fondo: getComputedStyle(tab).backgroundColor, raya: getComputedStyle(tab, '::after').backgroundColor }));
+  check('la pestaña activa va subrayada en naranja, sin caja', pestana.raya === 'rgb(255, 120, 45)' && pestana.fondo === 'rgba(0, 0, 0, 0)', JSON.stringify(pestana));
   const css = (selector, property) => page.locator(selector).first().evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
   check('el título usa Bricolage Grotesque', (await css('h1', 'font-family')).includes('Bricolage Grotesque'), await css('h1', 'font-family'));
   check('la fuente de títulos cargó', await page.evaluate(() => document.fonts.check("800 28px 'Bricolage Grotesque'")));
@@ -75,11 +77,16 @@ try {
   check('el aviso no desplaza el contenido', antes.y === despues.y && antes.x === despues.x);
   check('el aviso es un estado', await page.locator('.fmr-aviso').getAttribute('role') === 'status');
   check('la acción cambió el estado', await page.locator('[data-qa=estado]').textContent() === 'archivada');
+  check('el aviso lleva la barra de tiempo', await page.locator('.fmr-aviso .fmr-aviso-reloj').count() === 1 && (await css('.fmr-aviso-reloj', 'animation-name')) === 'fmr-reloj-aviso');
   await page.locator('.fmr-aviso-accion').focus();
   await page.waitForTimeout(4600);
   check('con el foco encima el aviso no se cierra', await page.locator('.fmr-aviso').count() === 1);
+  check('con el foco encima la barra de tiempo se detiene', await css('.fmr-aviso-reloj', 'animation-play-state') === 'paused');
   check('el foco dentro del aviso usa el aro sol', (await css('.fmr-aviso-accion', 'box-shadow')).includes('rgb(255, 201, 77)'));
   await page.keyboard.press('Enter');
+  // Al cerrarse sale deslizando: mientras sale no se anuncia ni recibe foco, y después se quita.
+  check('al cerrarse el aviso sale deslizando, sin rol', await page.locator('.fmr-aviso.fmr-aviso-sale').count() === 1 && await page.locator('.fmr-aviso.fmr-aviso-sale').getAttribute('role') === null);
+  await page.locator('.fmr-aviso').waitFor({ state: 'detached', timeout: 2000 });
   check('«Deshacer» revierte y cierra el aviso', await page.locator('[data-qa=estado]').textContent() === 'activa' && await page.locator('.fmr-aviso').count() === 0);
   for (let i = 0; i < 4; i++) await page.locator('[data-qa=fallar]').click();
   check('se ven tres avisos como máximo', await page.locator('.fmr-aviso').count() === 3);
@@ -99,6 +106,9 @@ try {
   check('el Tab no sale del panel', await page.evaluate(() => !!document.activeElement?.closest('.fmr-panel')));
   await page.locator('.fmr-panel [role=combobox]').focus();
   await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(250);
+  check('la flecha del desplegable abierto gira', (await css('.fmr-panel [role=combobox] svg', 'transform')).startsWith('matrix(-1'), await css('.fmr-panel [role=combobox] svg', 'transform'));
+  check('el velo del panel aparece con un fundido', await page.locator('.fmr-panel').evaluate(panel => getComputedStyle(panel, '::backdrop').animationName) === 'fmr-velo');
   await page.keyboard.press('Escape');
   check('Escape en un desplegable abierto lo cierra sin cerrar el panel', await page.locator('.fmr-panel [role=listbox]').count() === 0 && await page.locator('.fmr-panel[open]').count() === 1);
   await page.locator('[data-qa=quitar-tema]').click();
@@ -171,7 +181,7 @@ try {
   await page.keyboard.press('ArrowRight');
   check('la flecha cambia de tarjeta', await page.locator('input[name=rol][value=student]').isChecked());
   await page.waitForTimeout(300);
-  check('la tarjeta elegida se marca con brasa', (await css('.fmr-tarjeta:has(input:checked)', 'box-shadow')).includes('rgb(184, 66, 10)'));
+  check('la tarjeta elegida se marca con brasa', (await css('.fmr-opcion:has(input:checked)', 'box-shadow')).includes('rgb(184, 66, 10)'));
   await page.locator('#clave').fill('una contraseña larga de prueba');
   await page.keyboard.press('Tab');
   check('Tab llega al botón de mostrar la contraseña', await foco() === 'Mostrar contraseña');
@@ -281,6 +291,7 @@ try {
   if (process.argv[4]) await page.screenshot({ path: process.argv[4] });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
+  await avisoSaldo.waitFor({ state: 'detached', timeout: 2000 }); // «Ver detalle» lo cerró: termina de salir
   await page.locator('[data-qa=saldo-31]').click(); await page.locator('[data-qa=saldo-82]').click(); await page.waitForTimeout(300);
   check('el aviso del 80 % no se repite en el mes', await avisoSaldo.count() === 0);
   await page.locator('[data-qa=saldo-100]').click(); await ventana.waitFor();

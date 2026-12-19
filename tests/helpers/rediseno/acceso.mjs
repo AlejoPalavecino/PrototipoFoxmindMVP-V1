@@ -12,7 +12,7 @@ fs.mkdirSync(path.join(pages, 'api/v1'), { recursive: true });
 for (const rel of ['node_modules', 'src', 'apps/shared-ui', 'apps/web/src', 'apps/web/public', 'apps/web/styles']) {
   const target = path.join(dest, rel);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  if (!fs.existsSync(target)) fs.symlinkSync(path.join(root, rel), target, 'junction');
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) fs.symlinkSync(path.join(root, rel), target, 'junction'); // lstat: ver harness.mjs
 }
 fs.copyFileSync(path.join(root, 'tests/helpers/rediseno/acceso-api.ts'), path.join(pages, 'api/v1/[...path].ts'));
 for (const file of ['_app.tsx', '_document.tsx']) fs.copyFileSync(path.join(root, 'apps/web/pages', file), path.join(pages, file));
@@ -116,7 +116,7 @@ try {
   await page.keyboard.press('ArrowRight');
   check('la flecha elige «Estudiante» y el aviso se va', await page.getByRole('radio', { name: 'Estudiante', exact: true }).isChecked() && await page.locator('.fmr-acceso-caja [role=alert]').count() === 0);
   await page.waitForTimeout(300); // termina la transición del borde
-  check('la tarjeta elegida muestra el aro de foco', (await css('.fmr-tarjeta:has(input:checked)', 'box-shadow')).includes('rgb(27, 58, 82)'));
+  check('la tarjeta elegida muestra el aro de foco', (await css('.fmr-opcion:has(input:checked)', 'box-shadow')).includes('rgb(27, 58, 82)'));
   await captura('register-rol');
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await page.getByRole('heading', { name: 'Revisá tu correo', exact: true }).waitFor();

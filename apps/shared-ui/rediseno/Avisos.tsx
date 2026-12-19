@@ -22,29 +22,44 @@ const MS_AL_VOLVER = 1800;
 export const conAviso = (cola: readonly AvisoDatos[], aviso: AvisoDatos): AvisoDatos[] => [aviso, ...cola].slice(0, MAX_AVISOS);
 export const sinAviso = (cola: readonly AvisoDatos[], id: string) => (cola.some(aviso => aviso.id === id) ? cola.filter(aviso => aviso.id !== id) : cola);
 
-/** Un aviso. Se cierra solo, salvo mientras el puntero o el foco están encima: si no, «Deshacer» no se alcanza con teclado. */
-export function Aviso({ aviso, onCerrar }: { aviso: AvisoDatos; onCerrar: (id: string) => void }) {
+/** Lo que dura la salida: el aviso sigue en la cola, sin rol ni foco, hasta que termina de deslizarse. */
+export const MS_SALIDA = 200;
+type AvisoEnCola = AvisoDatos & { saliendo?: boolean };
+/** Cerrar un aviso: con la acción («Deshacer») o sin ella, lo que dispara `alCerrar`. */
+type Cerrar = (aviso: AvisoDatos, accion?: () => void) => void;
+
+/**
+ * Un aviso. Se cierra solo, salvo mientras el puntero o el foco están encima: si no, «Deshacer» no se alcanza con teclado.
+ * La barra de abajo muestra el tiempo que le queda. Cuando se cierra sale deslizando; el proveedor lo quita al terminar.
+ */
+export function Aviso({ aviso, onCerrar }: { aviso: AvisoEnCola; onCerrar: Cerrar }) {
   const reloj = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const hecho = useRef(false);
-  const cerrar = useCallback(() => {
-    if (!hecho.current) { hecho.current = true; aviso.alCerrar?.(); }
-    onCerrar(aviso.id);
-  }, [aviso, onCerrar]);
-  const esperar = useCallback((ms: number) => { clearTimeout(reloj.current); reloj.current = setTimeout(cerrar, ms); }, [cerrar]);
-  const pausar = () => clearTimeout(reloj.current);
-  useEffect(() => { esperar(aviso.ms ?? MS_AVISO); return () => clearTimeout(reloj.current); }, [aviso.ms, esperar]);
+  /** Cada espera nueva reinicia la barra con su duración; en pausa queda quieta. */
+  const [cuenta, setCuenta] = useState({ vuelta: 0, ms: aviso.ms ?? MS_AVISO, pausa: false });
+  const saliendo = !!aviso.saliendo;
+  const cerrar = useCallback(() => onCerrar(aviso), [aviso, onCerrar]);
+  const programar = useCallback((ms: number) => {
+    clearTimeout(reloj.current);
+    if (!saliendo) reloj.current = setTimeout(cerrar, ms);
+  }, [cerrar, saliendo]);
+  /** Al volver el puntero o el foco: otra espera, más corta, y la barra arranca de nuevo. */
+  const esperar = (ms: number) => { programar(ms); setCuenta(actual => ({ vuelta: actual.vuelta + 1, ms, pausa: false })); };
+  const pausar = () => { clearTimeout(reloj.current); setCuenta(actual => (actual.pausa ? actual : { ...actual, pausa: true })); };
+  useEffect(() => { programar(aviso.ms ?? MS_AVISO); return () => clearTimeout(reloj.current); }, [aviso.ms, programar]);
   const tipo = aviso.tipo ?? 'ok';
   return (
-    <div className={`fmr-aviso fmr-aviso-${tipo}`} role={tipo === 'error' ? 'alert' : 'status'}
+    <div className={`fmr-aviso fmr-aviso-${tipo}${saliendo ? ' fmr-aviso-sale' : ''}`} role={saliendo ? undefined : tipo === 'error' ? 'alert' : 'status'}
+      aria-hidden={saliendo || undefined} inert={saliendo || undefined}
       onMouseEnter={pausar} onMouseLeave={event => { if (!event.currentTarget.contains(document.activeElement)) esperar(MS_AL_VOLVER); }} onFocus={pausar}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) esperar(MS_AL_VOLVER); }}>
       <span className="fmr-aviso-sello" aria-hidden="true"><FoxmindIcon name={tipo === 'error' ? 'warning' : tipo === 'info' ? 'help' : 'check'} /></span>
       <div>
         <strong>{aviso.titulo}</strong>
         {aviso.texto && <p>{aviso.texto}</p>}
-        {aviso.accion && <button type="button" className="fmr-aviso-accion" onClick={() => { hecho.current = true; aviso.accion!.fn(); cerrar(); }}>{aviso.accion.label}</button>}
+        {aviso.accion && <button type="button" className="fmr-aviso-accion" onClick={() => onCerrar(aviso, aviso.accion!.fn)}>{aviso.accion.label}</button>}
       </div>
       <button type="button" className="fmr-aviso-cerrar" aria-label="Cerrar aviso" onClick={cerrar}><FoxmindIcon name="close" /></button>
+      <i key={cuenta.vuelta} className="fmr-aviso-reloj" aria-hidden="true" data-pausa={cuenta.pausa || saliendo ? '' : undefined} style={{ animationDuration: `${cuenta.ms}ms` }} />
     </div>
   );
 }
@@ -60,15 +75,31 @@ export function useAnfitrionAvisos() { return useContext(Anfitrion); }
 
 /** Muestra los avisos sobre el contenido, sin desplazarlo. Va dentro del elemento `.fmr`: fuera de él no hay variables ni foco. */
 export function ProveedorAvisos({ children }: { children: ReactNode }) {
-  const [cola, setCola] = useState<readonly AvisoDatos[]>([]);
+  const [cola, setCola] = useState<readonly AvisoEnCola[]>([]);
   const [capas, setCapas] = useState<readonly HTMLElement[]>([]);
   const serie = useRef(0);
+  /**
+   * Los avisos ya resueltos y sus salidas en curso. Viven acá y no en cada aviso: al abrirse un diálogo los avisos se
+   * vuelven a montar dentro de él, y un estado propio se perdería (la acción o `alCerrar` podrían correr dos veces).
+   */
+  const resueltos = useRef(new Set<string>());
+  const salidas = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => () => { for (const salida of salidas.current.values()) clearTimeout(salida); }, []);
   const registrar = useCallback((capa: HTMLElement) => {
     setCapas(actual => [...actual, capa]);
     return () => setCapas(actual => actual.filter(otra => otra !== capa));
   }, []);
   const avisar = useCallback((aviso: Omit<AvisoDatos, 'id'>) => setCola(actual => conAviso(actual, { ...aviso, id: `aviso-${++serie.current}` })), []);
-  const cerrar = useCallback((id: string) => setCola(actual => sinAviso(actual, id)), []);
+  const cerrar = useCallback<Cerrar>((aviso, accion) => {
+    if (resueltos.current.has(aviso.id)) return;
+    resueltos.current.add(aviso.id);
+    if (accion) accion(); else aviso.alCerrar?.();
+    setCola(actual => actual.map(otro => (otro.id === aviso.id ? { ...otro, saliendo: true } : otro)));
+    salidas.current.set(aviso.id, setTimeout(() => {
+      salidas.current.delete(aviso.id); resueltos.current.delete(aviso.id);
+      setCola(actual => sinAviso(actual, aviso.id));
+    }, MS_SALIDA));
+  }, []);
   const lista = useMemo(() => cola.map(aviso => <Aviso key={aviso.id} aviso={aviso} onCerrar={cerrar} />), [cola, cerrar]);
   const region = <div className="fmr-avisos" role="region" aria-label="Avisos">{lista}</div>;
   return (

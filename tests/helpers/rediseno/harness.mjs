@@ -11,7 +11,8 @@ export function prepare(root = process.cwd()) {
   for (const rel of ['node_modules', 'src', 'apps/shared-ui', 'apps/web/src', 'apps/web/public', 'apps/web/styles']) {
     const target = path.join(dest, rel);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    if (!fs.existsSync(target)) fs.symlinkSync(path.join(root, rel), target, 'junction');
+    // lstat y no exists: un enlace a una carpeta que ya no está (apps/web/styles) existe igual y no se puede volver a crear.
+    if (!fs.lstatSync(target, { throwIfNoEntry: false })) fs.symlinkSync(path.join(root, rel), target, 'junction');
   }
   const galeria = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'index.tsx'), galeria.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
