@@ -16,7 +16,7 @@ import { AttemptHistory } from './AttemptHistory.tsx';
 import { AttemptSession, FirstSubmissionAuthorization } from './AttemptSession.tsx';
 import { openActivitySession } from '../../../features/participation/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import { localActivityDraft } from '../../../features/activity-authoring/index.ts';
 import { consumeActivityResponse } from '../../../features/participation/index.ts';
 import { useActivityList, useDeliveryCounts } from './use-activity-list.ts';
@@ -53,7 +53,7 @@ export function Activities({
   const authoringApi = useMemo(() => createActivityAuthoringApi(api, room.id), [api, room.id]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useConfirmacion();
   const {
     assignment,
     setAssignment,

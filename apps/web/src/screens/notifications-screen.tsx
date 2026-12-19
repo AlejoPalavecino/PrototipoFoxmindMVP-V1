@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { claseBoton } from '../../../shared-ui/rediseno/index.ts';
+import { ConfirmacionComoAviso, claseBoton } from '../../../shared-ui/rediseno/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
@@ -88,7 +88,7 @@ export function NotificationsScreen() {
     {error ? <div className="fmr-nt-error" role="alert"><p>{error}</p>
       <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRetry(value => value + 1)}>Reintentar</button></div> : null}
     {session?.authenticated ? <>
-      {status ? <p className="fmr-nt-hecho" role="status">{status}</p> : null}
+      {status ? <ConfirmacionComoAviso texto={status} onMostrado={() => setStatus('')}><p className="fmr-nt-hecho" role="status">{status}</p></ConfirmacionComoAviso> : null}
       <Notifications key={session.user.id} api={api} refresh={refresh} presentation="center"
         role={session.user.accountRole} onNavigate={href => void router.push(href)}
         onReviewProjected={(target, trigger) => {

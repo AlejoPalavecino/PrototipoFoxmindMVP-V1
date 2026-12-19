@@ -4,7 +4,7 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { MaterialChange, MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
 import { type Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { type FileState, type Material } from '../../../../../../src/core/contracts/materials.ts';
-import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, claseBoton, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
 import { createTextDocument } from '../../../../../shared-ui/text-document';
@@ -58,7 +58,7 @@ export function MaterialPublishing({ api, room, reload, refresh, onPublished, on
     const [uploadExpanded, setUploadExpanded] = useState(Boolean(openUpload) || presentation === 'upload');
     const consumedContext = useRef<ClassroomCreationContext | null>(null);
     const [pendingUploadContext, setPendingUploadContext] = useState<ClassroomCreationContext | null>(null);
-    const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+    const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useConfirmacion();
     const [file, setFile] = useState<FileState | null>(null), [editing, setEditing] = useState<Material | null>(null);
     const [deleting, setDeleting] = useState<Material | null>(null);
     const [kind, setKind] = useState<MaterialKind>('FILE');

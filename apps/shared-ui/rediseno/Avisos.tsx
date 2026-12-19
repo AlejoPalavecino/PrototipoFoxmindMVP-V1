@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { FoxmindIcon } from '../FoxmindIcon';
 
@@ -117,4 +117,39 @@ export function useAvisos() {
   const avisar = useContext(Contexto);
   if (!avisar) throw new Error('useAvisos necesita un ProveedorAvisos');
   return avisar;
+}
+
+/**
+ * La confirmación de una acción («Cambios guardados»). Dentro del armazón se muestra como aviso emergente, arriba a la
+ * derecha, y la página no se mueve. Sin proveedor (pruebas o pantallas sueltas) queda como texto en la página.
+ * Devuelve el texto para la página (vacío si salió como aviso) y el setter, con la misma firma que el de useState.
+ */
+export function useConfirmacion(tipo: AvisoDatos['tipo'] = 'ok') {
+  const avisar = useContext(Contexto);
+  const [texto, setTexto] = useState('');
+  const confirmar = useCallback((siguiente: SetStateAction<string>) => {
+    if (avisar && typeof siguiente === 'string') {
+      if (siguiente) avisar({ tipo, titulo: siguiente });
+      setTexto('');
+      return;
+    }
+    setTexto(siguiente);
+  }, [avisar, tipo]);
+  return [avisar ? '' : texto, confirmar] as const;
+}
+
+/**
+ * Para pantallas cuyo estado vive por encima del armazón: puesto dentro de él, convierte una confirmación en aviso
+ * emergente y avisa que ya la mostró. Sin proveedor dibuja `children`, la confirmación en la página.
+ */
+export function ConfirmacionComoAviso({ texto, onMostrado, children }: { texto?: string; onMostrado: () => void; children?: ReactNode }) {
+  const avisar = useContext(Contexto);
+  const mostrado = useRef(onMostrado);
+  useEffect(() => { mostrado.current = onMostrado; });
+  useEffect(() => {
+    if (!avisar || !texto) return;
+    avisar({ tipo: 'ok', titulo: texto });
+    mostrado.current();
+  }, [avisar, texto]);
+  return avisar ? null : <>{children}</>;
 }

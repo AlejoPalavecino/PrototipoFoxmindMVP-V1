@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GradingEditingOperations, GradingPublicationOperations, GradingAiReviewOperations, GradeCorrectionsOperations } from '../model/grading-operations.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Avatar, Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Avatar, Dialogo, EstadoVista, claseBoton, Nota, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 import { PublishedGradeCorrection } from '../publication/PublishedGradeCorrection.tsx';
 import { CorregirConFoxy } from '../ai-review/CorregirConFoxy.tsx';
 import { BrujulaRubricScoring, BrujulaPublishedRubric, liveRubricSuggestion, rubricInputs, validRubricScore } from '../ui/brujula-grading-rubric.tsx';
@@ -29,6 +29,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
     change: changeDraft, leaveEditor } = useGradingDraft();
   const { load, run, busy, error, saved, setSaved } = useGradingPersistence(operations, restore, clear);
   const [aiBusy, setAiBusy] = useState(false);
+  const avisar = useAvisosSiHay();
   const loadedAttempt = data?.attempt.id;
   const published = data?.grade.isPublished;
   useEffect(() => { if (loadedAttempt) heading.current?.focus(); }, [loadedAttempt, published]);
@@ -188,6 +189,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
               overallFeedback: storedFeedback, ...(hasRubric ? { rubricMarks: rubricInputs(criteria, marks) } : {}),
               ...(supportsFinal ? { finalGradeOverride: override || null } : {}), questions: data.activity.questions.map(q => ({ questionId: q.id, points: q.manual ? points[q.id] || null : null, feedback: comments[q.id] || null })) });
             restore(next); setSaved(true); await onChanged();
+            avisar?.({ tipo: 'ok', titulo: 'Borrador guardado', texto: 'El estudiante todavía no ve esta corrección.' });
           })}>{busy ? 'Guardando…' : 'Guardar borrador'}</button> : null}
           {data.canSave ? <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!canPublish} onClick={() => setConfirming(true)}>Publicar devolución</button> : null}
         </div>
@@ -212,6 +214,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
             <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!canPublish} onClick={() => void run(async () => {
               const next = await publication.publish(data.revision);
               restore(next); await onChanged();
+              avisar?.({ tipo: 'ok', titulo: 'Devolución publicada', texto: 'El estudiante ya puede verla.' });
             })}>Confirmar publicación</button></div>
         </section>
       </Dialogo> : null}

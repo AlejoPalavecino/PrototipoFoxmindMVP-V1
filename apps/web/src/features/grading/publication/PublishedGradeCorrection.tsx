@@ -3,12 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 import type { GradeCorrectionsOperations } from '../model/grading-operations.ts';
 import type { GradeCorrectionsData } from '../../../../../../src/core/contracts/grading.ts';
 import { Notice } from '../../../../../shared-ui/feedback.tsx';
-import { EstadoVista } from '../../../../../shared-ui/rediseno/index.ts';
+import { EstadoVista, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function PublishedGradeCorrection({ operations, roomId, attemptId, onChanged }: {
   operations: GradeCorrectionsOperations; roomId: string; attemptId: string; onChanged: () => Promise<void>;
 }) {
   const [data, setData] = useState<GradeCorrectionsData | null>(null), [grade, setGrade] = useState(''), [reason, setReason] = useState('');
+  const avisar = useAvisosSiHay();
   const [confirming, setConfirming] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(false);
   const load = useCallback(async (signal?: AbortSignal) => {
     const next = await operations.load(signal); setData(next); return next;
@@ -45,7 +46,8 @@ export function PublishedGradeCorrection({ operations, roomId, attemptId, onChan
             const corrected = await operations.correct( { revision: data.revision, newGrade: grade, reason, confirm: true });
             const fresh = await load();
             if (fresh.revision !== corrected.revision || fresh.grade.finalGrade !== corrected.grade.finalGrade) throw new Error('El estado cambió. Revisa la calificación actual.');
-            await onChanged(); setGrade(''); setReason(''); setConfirming(false); setSaved(true);
+            const avisoOk = { tipo: 'ok' as const, titulo: 'Calificación rectificada', texto: 'El estudiante recibió una notificación.' };
+            await onChanged(); setGrade(''); setReason(''); setConfirming(false); if (avisar) avisar(avisoOk); else setSaved(true);
           })}>Confirmar rectificación</button></div>
       </section> : null}
       {saved ? <Notice>Calificación rectificada y estado actualizado. El estudiante ha recibido una notificación.</Notice> : null}

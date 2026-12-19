@@ -5,7 +5,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoVacio, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoVacio, claseBoton, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { RelacionarConTema } from './RelacionarConTema.tsx';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
@@ -75,7 +75,7 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
   };
   // Relacionar con un tema (AU-5, 5d.4): qué tema y qué tipo se está eligiendo, y el aviso de lo que cambió.
   const [relacion, setRelacion] = useState<{ topicId: string; tipo: TipoRelacion } | null>(null);
-  const [avisoRelacion, setAvisoRelacion] = useState('');
+  const [avisoRelacion, setAvisoRelacion] = useConfirmacion();
   const temaRelacion = relacion ? lugares.find(lugar => lugar.topic.id === relacion.topicId)?.topic : undefined;
   const plegar = (clave: string) => setTocadas(actuales => new Map(actuales).set(clave, !unidadVisible(clave)));
 

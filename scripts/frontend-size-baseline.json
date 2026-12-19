@@ -36,7 +36,7 @@
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
-      "useState": 15
+      "useState": 14
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx": {
       "lineLength": 331,
@@ -158,13 +158,13 @@
     },
     "apps/web/src/features/materials/publishing/MaterialPublishing.tsx": {
       "lineLength": 296,
-      "useState": 18
+      "useState": 17
     },
     "apps/web/src/features/materials/reader/MaterialReader.tsx": {
       "lineLength": 218
     },
     "apps/web/src/features/notifications/inbox/Notifications.tsx": {
-      "useState": 12
+      "useState": 11
     },
     "apps/web/src/features/participation/api.ts": {
       "lineLength": 212

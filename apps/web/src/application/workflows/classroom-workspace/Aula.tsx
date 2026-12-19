@@ -31,7 +31,7 @@ import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-n
 import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
-import { Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function Aula({
   api, supportClient, id,
@@ -72,7 +72,7 @@ export function Aula({
   const [actionStates, setActionStates] = useState<Record<string, { error: string; busy: boolean }>>({});
   const { error = '', busy = false } = actionStates[tab] ?? {};
   const invitationAction = actionStates.invitations ?? { error: '', busy: false };
-  const [notice, setRoomNotice] = useState('');
+  const [notice, setRoomNotice] = useConfirmacion();
   const navigation = useRef({ id, tab });
   if (navigation.current.id !== id || navigation.current.tab !== tab) navigation.current = { id, tab };
   const currentNavigation = navigation.current;
@@ -194,7 +194,7 @@ export function Aula({
     setPlanActivity(null);
     setCreationContext(null);
     setUpload(null);
-  }, [id, initialCode]);
+  }, [id, initialCode, setRoomNotice]);
   useEffect(() => {
     if (tab !== 'members') setFichaLocal(null);
     setConfirm(null);
@@ -203,7 +203,7 @@ export function Aula({
     setPlanMaterial(null);
     setUpload(actual => (actual?.tab === tab ? actual : null));
     setRoomNotice('');
-  }, [tab]);
+  }, [tab, setRoomNotice]);
   // Después del reinicio por pestaña: Inicio puede pedir subir a la biblioteca.
   useEffect(() => setUpload(activeHomeTarget?.kind === 'upload-material' ? { tab: 'library', context: null } : null), [activeHomeTarget]);
   const openInitialTab = useEffectEvent(() =>

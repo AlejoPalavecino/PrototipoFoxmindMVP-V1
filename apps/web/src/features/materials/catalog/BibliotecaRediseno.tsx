@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
 import { LectorMaterial } from '../reader/LectorMaterial.tsx';
@@ -28,7 +28,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
   const [ubicacion, setUbicacion] = useState('all');
   const [abierto, setAbierto] = useState<string | null>(null);
   const [relacionando, setRelacionando] = useState(false);
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useConfirmacion();
   const [reintento, setReintento] = useState(0);
   const devolverFoco = useRef<string | null>(null);
   const escribe = room.role === 'teacher' && !room.archived;
@@ -51,7 +51,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
       setError('');
     }).catch((problema: Error) => { if (!controller.signal.aborted) setError(problema.message); });
     return () => controller.abort();
-  }, [api, room.id, room.role, room.revision, reintento]);
+  }, [api, room.id, room.role, room.revision, reintento, setAviso]);
 
   // Al dejar la pestaña se cierra lo abierto, como antes. El material pedido desde afuera (Inicio, la búsqueda) limpia
   // los filtros y, cuando la lista está cargada, se enfoca su fila y se abre si está listo. Se ajusta al renderizar.

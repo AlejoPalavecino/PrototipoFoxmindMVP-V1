@@ -9,7 +9,7 @@ import { ArmazonRediseno, useSaldoArmazon } from '../application/navigation/arma
 import { aiCapabilityLabel } from '../application/navigation/ai-quota-labels.ts';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
 import { accountContent as content, proofViews, type AccountView } from '../features/identity/index';
-import { Boton, claseBoton, rediseñoFoxy } from '../../../shared-ui/rediseno/index';
+import { Boton, ConfirmacionComoAviso, claseBoton, rediseñoFoxy } from '../../../shared-ui/rediseno/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
 
@@ -229,7 +229,8 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
     const ready = verified && profile && !loading;
     const screen = <main id="profile-main" className="fmr-pf-pantalla" tabIndex={-1} aria-busy={loading || busy}>
       <header className="fmr-pf-cab"><h1>Mi perfil</h1><p>{content.profile.description}</p></header>
-      {deletionOpen ? null : answer}
+      {deletionOpen ? null : message && !message.error
+        ? <ConfirmacionComoAviso texto={message.text} onMostrado={() => setMessage(undefined)}>{answer}</ConfirmacionComoAviso> : answer}
       {loading ? <p role="status" className="fmr-pf-tenue">Cargando tu cuenta…</p> : null}
       {!loading && !session ? <div className="fmr-pf-error"><p>No se pudo comprobar tu sesión.</p>
         <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy || waitSeconds > 0} onClick={() => void load()}>Volver a intentar</button></div> : null}

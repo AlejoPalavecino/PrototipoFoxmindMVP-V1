@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, Campo, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Campo, Dialogo, Nota, useAvisosSiHay } from '../../../../../shared-ui/rediseno/index.ts';
 
 // Corte 9, parte 9f.2 (FX-8): sumar un plan de clase a la agenda. Foxy pide la fecha y la hora; la duración sale del plan.
 // El evento lo crea la capa de aplicación con el alta actual de Agenda, sin un contrato nuevo.
@@ -20,6 +20,7 @@ export function SumarAgenda({ titulo, minutos, onSumar, onIr }: {
 }) {
   const [abierto, setAbierto] = useState(false), [fecha, setFecha] = useState(hoy), [hora, setHora] = useState('08:00');
   const [ocupado, setOcupado] = useState(false), [error, setError] = useState(''), [hecho, setHecho] = useState<{ fecha: string; href: string } | null>(null);
+  const avisar = useAvisosSiHay();
   // Un mismo evento por diálogo: reintentar tras una respuesta incierta no duplica la clase.
   const id = useRef(nuevoId());
   const abrir = () => { id.current = nuevoId(); setError(''); setHecho(null); setAbierto(true); };
@@ -29,7 +30,10 @@ export function SumarAgenda({ titulo, minutos, onSumar, onIr }: {
     const resultado = await onSumar({ fecha, hora, id: id.current }).catch((): ResultadoAgenda => ({ ok: false, error: 'No pudimos sumar la clase a tu agenda. Volvé a intentar.' }));
     setOcupado(false);
     if (!resultado.ok) { setError(resultado.error); return; }
-    setHecho({ fecha: resultado.fecha, href: resultado.href }); setAbierto(false);
+    setAbierto(false);
+    if (!avisar) { setHecho({ fecha: resultado.fecha, href: resultado.href }); return; }
+    avisar({ tipo: 'ok', titulo: 'Sumamos la clase a tu agenda', texto: `${fechaLarga(resultado.fecha)}, ${hora}.`,
+      ...(onIr ? { accion: { label: 'Ver agenda', fn: () => onIr(resultado.href) } } : {}) });
   };
   return <>
     <Boton tamano="ch" onClick={abrir}><FoxmindIcon name="calendar" />Sumar a la agenda</Boton>

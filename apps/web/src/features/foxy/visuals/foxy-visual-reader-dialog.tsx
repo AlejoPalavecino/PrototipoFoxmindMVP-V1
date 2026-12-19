@@ -10,7 +10,7 @@ import {
   type createFoxyVisualEditorController,
   type FoxyVisualEditorState,
 } from './foxy-visual-editor-controller';
-import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Nota, claseBoton, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Props = {
   assetId: string;
@@ -35,7 +35,7 @@ export function FoxyVisualReaderDialog(props: Props) {
     state.dirty || state.pending ? 'edit' : props.sharePending ? 'share' : 'read',
   );
   const [exit, setExit] = useState(false),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useConfirmacion();
   const locked = state.busy || !!props.shareLocked;
   const info = state.assetId === props.assetId ? state.inspection : null;
   const visible = !!visualReaderPreview({ ...props, inspection: info, loading: state.loading, error: null });
