@@ -60,6 +60,8 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
   const sugerencia = sugerenciaCarpeta(detail, onRecover);
   const enBienvenida = !messages.length && !chat.pending && !generation.local;
   const temasSub = temas === 'Toda la carpeta' ? 'toda la carpeta' : temas;
+  const nombresTemas = new Map((detail.folder?.units ?? []).flatMap(unit => unit.topics.map(topic => [topic.id, topic.title] as const)));
+  const practicarTema = onRecover ? (topicId: string) => onRecover('PRACTICE', topicId) : undefined;
   return <>
     {current?.sourceUnavailable && <Notice>Una fuente de esta conversación ya no está disponible. El historial se conserva.</Notice>}
     {enBienvenida ? <BienvenidaChat
@@ -73,10 +75,11 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
       <StudyMessageList identity={identity} detail={detail} messages={messages} generation={generation} busy={busy} active={active}
         onCreation={onCreation} onPractice={onPractice} onExam={onExam} onSources={onSources} onReload={onReload}
         sourceCount={materiales} onAddMaterial={onLibrary} practiceCard={practiceCard}
-        nombres={nombres} onGuardarApunte={active ? onGuardarApunte : undefined} />
+        nombres={nombres} onGuardarApunte={active ? onGuardarApunte : undefined}
+        temas={nombresTemas} onPracticarTema={active ? practicarTema : undefined} />
     </div>}
     <div className="fmr-estudio-anterior">
-      <StudyChatProgress identity={identity} generation={generation} current={current} busy={busy} active={active} chat={chat} />
+      <StudyChatProgress identity={identity} generation={generation} current={current} busy={busy} active={active} chat={chat} temas={nombresTemas} />
     </div>
     {follow.unread && <div className="fmr-estudio-nuevos"><Boton tamano="ch" onClick={follow.jump}>Ver mensajes nuevos ↓</Boton></div>}
   </>;

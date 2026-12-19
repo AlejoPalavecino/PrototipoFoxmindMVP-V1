@@ -568,6 +568,8 @@
 .fmr .fmr-estudio-s-rail-review p { margin: 0; display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--fmr-r-sm); background: var(--fmr-ok-suave); color: var(--fmr-pino); font-size: 13px; }
 .fmr .fmr-estudio-s-rail-review b { font-weight: 850; }
 .fmr .fmr-estudio-s-rail-sheet { margin: 0 0 16px; padding: 14px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-info-suave); }
+.fmr .fmr-panel .fmr-estudio-s-rail-sheet { margin: 0; padding: 0; border: 0; background: none; }
+.fmr .fmr-estudio-temas-cuenta { flex: 1; align-self: center; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-estudio-lado .fmr-estudio-practice-shell.fmr-estudio-practice-inline { min-height: 100%; padding: 18px; gap: 12px; background: var(--fmr-sup); }
 .fmr .fmr-estudio-lado .fmr-estudio-practice-inline>.fmr-estudio-focus-header>span { display: none; }
 .fmr .fmr-estudio-lado .fmr-estudio-practice-heading>h1 { font-size: 22px; }
@@ -871,3 +873,23 @@
 .fmr .fmr-dialogo .fmr-estudio-session > footer { margin: 0; padding: 10px 0 0; border: 0; background: none; justify-content: space-between; }
 .fmr .fmr-estudio-session > header { padding: 0; }
 .fmr .fmr-estudio-session > p { padding: 0; }
+
+/* Corte 4 de fidelidad: opciones de la práctica como tarjetas de la maqueta y verdadero o falso en dos botones grandes. */
+.fmr .fmr-estudio-question-options { display: grid; gap: 10px; margin-top: 4px; }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option { position: relative; margin: 0; border: 0; box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); background: var(--fmr-sup); cursor: pointer; transition: box-shadow .15s, background-color .15s; }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option:hover { box-shadow: inset 0 0 0 1.5px #B39F87; }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option:has(input:checked) { background: #FFF6EE; box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option:has(input:checked) .fmr-estudio-s-option-letter { background: var(--fmr-brasa); color: var(--fmr-sup); }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option:has(input:focus-visible) { outline: 2px solid var(--fmr-lago); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option.fmr-es-key { background: var(--fmr-ok-suave); box-shadow: inset 0 0 0 2px var(--fmr-ok); }
+.fmr .fmr-estudio-question-options .fmr-estudio-question-option.fmr-es-key .fmr-estudio-s-option-letter { background: var(--fmr-ok); color: var(--fmr-sup); }
+.fmr .fmr-estudio-vf { grid-template-columns: 1fr 1fr; gap: 14px; }
+.fmr .fmr-estudio-vf .fmr-estudio-question-option { min-height: 0; padding: 20px; border-radius: var(--fmr-r-lg); font-size: var(--fmr-t-lg); font-weight: 900; }
+.fmr .fmr-estudio-vf .fmr-estudio-s-option-letter { width: 44px; height: 44px; flex-basis: 44px; border-radius: 50%; }
+@media (max-width: 600px) { .fmr .fmr-estudio-vf { grid-template-columns: 1fr; } }
+/* «Organizar mi repaso»: duración en tarjetas y cantidad de sesiones con −/+, como la maqueta. */
+.fmr .fmr-estudio-s-plan-stage .fmr-tarjetas>div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fmr .fmr-estudio-contador { display: flex; align-items: center; gap: 8px; }
+.fmr .fmr-estudio-contador input { width: 64px; text-align: center; font-weight: 900; -moz-appearance: textfield; appearance: textfield; }
+.fmr .fmr-estudio-contador input::-webkit-inner-spin-button, .fmr .fmr-estudio-contador input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 600px) { .fmr .fmr-estudio-s-plan-stage .fmr-tarjetas>div { grid-template-columns: 1fr; } }

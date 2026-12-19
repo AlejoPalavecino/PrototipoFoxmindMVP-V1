@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { StudyDetail, StudyCollection } from '../model/study-contracts.ts';
@@ -14,7 +13,6 @@ export function StudyContextDialog({
   onReload,
   onClose,
   onLibrary,
-  overview,
 }: {
   detail: StudyDetail;
   catalog: StudyCollection;
@@ -26,8 +24,6 @@ export function StudyContextDialog({
   onReload: () => Promise<void>;
   onClose: () => void;
   onLibrary: () => void;
-  /** Temas, materiales y repaso: desde 11g la carpeta no tiene columna lateral, así que viven sólo acá, en todo ancho. */
-  overview?: ReactNode;
 }) {
   return (
     <Dialogo cerrarAfuera={false}
@@ -52,7 +48,6 @@ export function StudyContextDialog({
       }
     >
       <div className="fmr-estudio-context-dialog">
-      {overview && <section className="fmr-estudio-s-rail-sheet" aria-label="Temas y materiales">{overview}</section>}
       <StudyContext
         onSaveAvailability={onReady}
         onWorkingChange={onWorking}

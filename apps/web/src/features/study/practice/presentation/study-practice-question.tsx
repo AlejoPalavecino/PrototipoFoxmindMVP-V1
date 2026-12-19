@@ -44,7 +44,9 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
           maxLength={20000}
           value={String(answers[question.id] ?? '')}
           onChange={(event) => change(question.id, event.target.value)} />
-      </label>) : (question.options?.map((option, optionIndex) => (<label className="fmr-estudio-question-option" key={option.id}>
+      </label>) : (<div className={question.type === 'TRUE_FALSE' ? 'fmr-estudio-question-options fmr-estudio-vf' : 'fmr-estudio-question-options'}>
+        {question.options?.map((option, optionIndex) => (<label key={option.id}
+          className={`fmr-estudio-question-option${checked && question.correctOptionIds?.includes(option.id) ? ' fmr-es-key' : ''}`}>
         <input
           type={question.type === 'MULTIPLE' ? 'checkbox' : 'radio'}
           name={question.id}
@@ -52,10 +54,13 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
             ? (answers[question.id] as string[]).includes(option.id)
             : answers[question.id] === option.id}
           onChange={(event) => change(question.id, studyAnswerValue(question.type, answers[question.id], option.id, event.target.checked))} />
-        <span className="fmr-estudio-s-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
+        <span className="fmr-estudio-s-option-letter" aria-hidden="true">
+          {question.type === 'TRUE_FALSE' ? <FoxmindIcon name={/^verdader/iu.test(option.text) ? 'check' : 'close'} /> : String.fromCharCode(65 + optionIndex)}
+        </span>
         <span className="fmr-estudio-s-option-text">{option.text}</span>
         {checked && question.correctOptionIds?.includes(option.id) && <strong className="fmr-estudio-s-practice-option-key">Correcta</strong>}
-      </label>)))}
+      </label>))}
+      </div>)}
     </fieldset>
     {question.type === 'TRUE_FALSE' && onJustification && <label className="fmr-estudio-s-practice-justification">
       Justificá tu elección
