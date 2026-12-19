@@ -11,7 +11,7 @@ export { FoxyTrabajando, MS_DEMORA, type PropsFoxyTrabajando } from './foxy-trab
 export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, EstadoVista, type Pestana, type EstadoVistaClave } from './controles';
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, gruposMenu, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { useConfirmar, type PedidoConfirmacion } from './confirmar';
-export { Boton, claseBoton, Campo, TarjetasOpcion, type TarjetaOpcion } from './formulario';
+export { Boton, claseBoton, Campo, TarjetasOpcion, TildeOpcion, type TarjetaOpcion } from './formulario';
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';
 export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';
 export { Armazon, MenuPrincipal, leerPlegado, guardarPlegado, type ItemMenu, type AulaMenu, type PropsMenu } from './menu';

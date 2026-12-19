@@ -15,11 +15,13 @@ import { useGradingPersistence } from './use-grading-persistence.ts';
 const aviso = (texto: string, tipo?: 'error' | 'aviso') => <Nota tono={tipo ?? 'neutro'}>{texto}</Nota>;
 const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
-export function GradingEditor({ operations, publication, aiReview, aiAvailable = false, corrections, roomId, attemptId, onClose, onChanged, onPrevious, onNext, onHistory, onReopen }: {
+export function GradingEditor({ operations, publication, aiReview, aiAvailable = false, corrections, roomId, attemptId, onClose, onChanged, onPrevious, onNext, onHistory, onReopen, posicion }: {
   operations: GradingEditingOperations; publication: GradingPublicationOperations; aiReview: GradingAiReviewOperations;
   /** «Corregir con Foxy» sólo se ofrece con el servicio disponible (REQ-005). */
   aiAvailable?: boolean; corrections: GradeCorrectionsOperations; roomId: string; attemptId: string; onClose: () => void; onChanged: () => Promise<void>;
   onPrevious?: () => void; onNext?: () => void; onHistory?: () => void; onReopen?: () => void;
+  /** Lugar de esta entrega entre las que se recorren con Anterior y Siguiente: «Entrega 2 de 7». */
+  posicion?: { actual: number; total: number };
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -57,16 +59,17 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
 
   return <section className="fmr-h-grading fmr-corregir" aria-label="Corrección privada del intento">
     <header className="fmr-res-barra"><button type="button" className="fmr-res-volver" disabled={!canNavigate} aria-label="Volver al historial" onClick={() => leaveEditor(onClose)}><FoxmindIcon name="arrow-left"/></button>
-      <div><strong>Corregir entrega</strong><small>{data?.activity.title}</small></div></header>
-    <nav className="fmr-cor-nav" aria-label="Navegar entre entregas">
-      <div className="fmr-cor-acciones">
-        <button type="button" className={plano} disabled={busy || aiBusy} onClick={() => leaveEditor(() => void run(() => load()))}>Recargar corrección</button>
-        {onReopen ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onReopen)}>Habilitar otro intento</button> : null}
-        {onHistory ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onHistory)}>Ver intentos de este estudiante</button> : null}
-        {onPrevious ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onPrevious)}>Anterior</button> : null}
-        {onNext ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onNext)}>Siguiente</button> : null}
-      </div>
-    </nav>
+      <div><strong>Corregir entrega</strong><small>{data?.activity.title}</small></div>
+      {posicion || onPrevious || onNext ? <nav className="fmr-cor-pasar" aria-label="Navegar entre entregas">
+        {posicion ? <span className="fmr-cor-contador">Entrega {posicion.actual} de {posicion.total}</span> : null}
+        {onPrevious ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onPrevious)}><FoxmindIcon name="arrow-left"/>Anterior</button> : null}
+        {onNext ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onNext)}>Siguiente<FoxmindIcon name="arrow-right"/></button> : null}
+      </nav> : null}</header>
+    <div className="fmr-cor-nav fmr-cor-acciones" role="group" aria-label="Acciones de la corrección">
+      <button type="button" className={plano} disabled={busy || aiBusy} onClick={() => leaveEditor(() => void run(() => load()))}>Recargar corrección</button>
+      {onReopen ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onReopen)}>Habilitar otro intento</button> : null}
+      {onHistory ? <button type="button" className={plano} disabled={!canNavigate} onClick={() => leaveEditor(onHistory)}>Ver intentos de este estudiante</button> : null}
+    </div>
     {error && !confirming ? aviso(`${error} Tus cambios no se han confirmado. Revisá los datos o recargá la corrección.`, 'error') : null}
     {!data ? error ? <button type="button" className={plano} disabled={busy} onClick={() => void run(() => load())}>Recargar corrección</button> : aviso('Cargando corrección…') : <>
       <header className="fmr-cor-cab">
@@ -143,13 +146,10 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
             onBusyChange={setAiBusy} onApplied={async () => { await load(); setSaved(true); await onChanged(); }} /> : null}
 
           <div className="fmr-cor-panel">
-          {data.grade.isPublished ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>
-            : hasRubric ? <BrujulaRubricScoring criteria={criteria} marks={marks} disabled={!writable}
-              onChange={(index, score) => { setMarks(previous => ({ ...previous, [index]: score })); change(); }}/> : null}
-
           {data.grade.isPublished ? <FeedbackGrade grade={data.grade.finalGrade} title="Calificación publicada" /> : sinNota ? null
             : <section className="fmr-cor-nota" aria-label="Valoración final">
               <h5>Nota final</h5>
+              <p className="fmr-cor-nota-grande" aria-hidden="true">{(supportsFinal ? displayedFinal : data.activity.type === 'ASSIGNMENT' ? overall : calculated ?? '').replace('.', ',') || '—'}<small> / 10</small></p>
               {hasRubric ? <div className="fmr-cor-sugerencia">
                 <span>Podés usar la nota ponderada o ingresar otra.</span>
                 <button type="button" className={plano} disabled={!writable || suggested === null}
@@ -174,6 +174,11 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
               {!!override && !validRubricScore(override) ? <p role="alert">Ingresá una nota de 0 a 10, con hasta dos decimales.</p> : null}
               <small>{data.grade.finalGrade === null ? 'Calificación pendiente de corrección manual' : `Nota guardada: ${data.grade.finalGrade.replace('.', ',')}`}</small>
             </section>}
+
+          {data.grade.isPublished ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>
+            : hasRubric ? <BrujulaRubricScoring criteria={criteria} marks={marks} disabled={!writable}
+              onChange={(index, score) => { setMarks(previous => ({ ...previous, [index]: score })); change(); }}/> : null}
+
           </div>
           {data.grade.isPublished ? <PublishedGradeCorrection operations={corrections} roomId={roomId} attemptId={attemptId}
             onChanged={async () => { await load(); await onChanged(); }} /> : null}

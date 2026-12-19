@@ -152,7 +152,6 @@ export function AttemptHistory({
       ? deliveryRows.filter(attempt => deliveryFilter === 'all' || reviewState(attempt) === deliveryFilter)
       : deliveryRows;
   const gradable = data?.attempts.filter(attempt => attempt.status === 'SUBMITTED') ?? [];
-  const gradeIndex = gradable.findIndex(attempt => attempt.id === grading);
   const gradingAttempt = data?.attempts.find(attempt => attempt.id === grading);
   const canReopenAttempt = (attempt: AttemptHistoryRow) =>
     teacher &&
@@ -168,17 +167,11 @@ export function AttemptHistory({
     setOffset(null);
     setResolution(null);
   }
-  const previousGrade =
-    gradeIndex > 0
-      ? gradable
-          .slice(0, gradeIndex)
-          .reverse()
-          .find(attempt => filter !== 'unpublished' || !attempt.gradePublished)
-      : undefined;
-  const nextGrade =
-    gradeIndex >= 0
-      ? gradable.slice(gradeIndex + 1).find(attempt => filter !== 'unpublished' || !attempt.gradePublished)
-      : undefined;
+  // Anterior, Siguiente y «Entrega i de N» recorren las entregas enviadas; con el filtro de no publicadas, sólo esas.
+  const recorrido = gradable.filter(attempt => attempt.id === grading || filter !== 'unpublished' || !attempt.gradePublished);
+  const posicionGrade = recorrido.findIndex(attempt => attempt.id === grading);
+  const previousGrade = posicionGrade > 0 ? recorrido[posicionGrade - 1] : undefined;
+  const nextGrade = posicionGrade >= 0 ? recorrido[posicionGrade + 1] : undefined;
   const load = useCallback(
     async (signal?: AbortSignal) => {
       setData(
@@ -415,6 +408,7 @@ export function AttemptHistory({
           corrections={gradingOperations.corrections}
           roomId={room.id}
           attemptId={grading}
+          posicion={posicionGrade >= 0 ? { actual: posicionGrade + 1, total: recorrido.length } : undefined}
           onClose={() => { setGrading(null); setView('history'); }}
           onReopen={
             gradingAttempt && canReopenAttempt(gradingAttempt)

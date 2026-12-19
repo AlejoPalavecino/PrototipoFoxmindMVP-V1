@@ -53,19 +53,48 @@ test('Manual editor preloads the topics, supports interunit edits and keeps both
   assert.equal(descendants(stages,n=>n.type==='li').length,2);
   assert.match(text(stages),/La actividad.*Corrección y entrega/);assert.equal(calls.length,0);}finally{view.close();}
 });
-test('Assignment lets the teacher edit topics and add a whole unit without losing specific topics',async()=>{
- const {ActivityAssignment}=loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');const changes=[];
+test('Assignment shows the chosen topics as chips and applies the panel only on «Confirmar temas»',async()=>{
+ const {ActivityAssignment,scopeSummary}=loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');const changes=[];
  const view=hookView(ActivityAssignment,{room,value:{unitIds:[],topicIds:context.topicIds},update:value=>changes.push(value)});
- const checks=()=>descendants(view.tree,n=>n.type==='input'&&n.props.type==='checkbox');
  try {
   await view.flush();
-  assert.deepEqual(checks().map(input=>input.props.checked),[true,true,false]);
-  checks()[0].props.onChange();
-  assert.deepEqual(changes[0],{unitIds:[],topicIds:['t2']});
-  descendants(view.tree,n=>n.type==='button'&&text(n)==='Unidades completas')[0].props.onClick();
+  assert.deepEqual(descendants(view.tree,n=>n.type==='li').map(text),['Fracciones','Decimales']);
+  assert.equal(text(descendants(view.tree,n=>n.props?.role==='status')[0]),'2 temas de Números');
+  assert.equal(descendants(view.tree,n=>n.type?.name==='ElegirTemas').length,0);
+  descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).includes('Cambiar temas'))[0].props.onClick();
   await view.flush();
+  const panel=descendants(view.tree,n=>n.type?.name==='ElegirTemas')[0];
+  assert.equal(changes.length,0,'abrir el panel no cambia nada');
+  panel.props.onConfirmar({unitIds:['unit2'],topicIds:['t1']});
+  await view.flush();
+  assert.deepEqual(changes,[{unitIds:['unit2'],topicIds:['t1']}]);
+  assert.equal(descendants(view.tree,n=>n.type?.name==='ElegirTemas').length,0,'confirmar cierra el panel');
+ } finally { view.close(); }
+ assert.equal(scopeSummary(room.units,{unitIds:['unit2'],topicIds:['t1']}),'2 temas de 2 unidades');
+ assert.equal(scopeSummary(room.units,{unitIds:[],topicIds:[]}),'Ningún tema elegido');
+});
+test('«Elegí los temas» edits a copy: a whole unit keeps specific topics, search filters, «Quitar todos» clears',async()=>{
+ const {ElegirTemas}=loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');const confirmed=[];
+ const view=hookView(ElegirTemas,{room,value:{unitIds:[],topicIds:context.topicIds},onConfirmar:value=>confirmed.push(value),onClose(){}});
+ const checks=()=>descendants(view.tree,n=>n.type==='input'&&n.props.type==='checkbox');
+ const boton=label=>descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).includes(label))[0];
+ try {
+  await view.flush();
+  assert.deepEqual(checks().map(input=>input.props.checked),[false,true,true,false,false]);
   checks()[1].props.onChange();
-  assert.deepEqual(changes[1],{unitIds:['unit2'],topicIds:['t1','t2']});
+  await view.flush();
+  checks()[3].props.onChange();
+  await view.flush();
+  assert.deepEqual(checks().map(input=>[input.props.checked,!!input.props.disabled]),[[false,false],[false,false],[true,false],[true,false],[true,true]]);
+  boton('Confirmar temas').props.onClick();
+  assert.deepEqual(confirmed[0],{unitIds:['unit2'],topicIds:['t2']});
+  descendants(view.tree,n=>n.type==='input'&&n.props.type==='search')[0].props.onChange({target:{value:'triangulo'}});
+  await view.flush();
+  assert.deepEqual(descendants(view.tree,n=>n.type==='fieldset').map(n=>text(n.props.children[0])).map(t=>t.includes('Geometría')),[true]);
+  boton('Quitar todos').props.onClick();
+  await view.flush();
+  boton('Confirmar temas').props.onClick();
+  assert.deepEqual(confirmed[1],{unitIds:[],topicIds:[]});
  } finally { view.close(); }
 });
 test('Saving manual contextual activity sends all selected topics without publication and stage navigation never writes',async()=>{

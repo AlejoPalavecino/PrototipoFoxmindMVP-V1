@@ -21,7 +21,7 @@
       "lineLength": 268
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 557,
+      "fileLines": 551,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {
@@ -47,9 +47,6 @@
     },
     "apps/web/src/features/activity-authoring/drafting/EvaluationRubric.tsx": {
       "lineLength": 320
-    },
-    "apps/web/src/features/activity-authoring/drafting/QuestionEditor.tsx": {
-      "lineLength": 242
     },
     "apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx": {
       "useState": 12
