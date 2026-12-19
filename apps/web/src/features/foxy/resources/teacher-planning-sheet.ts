@@ -77,6 +77,7 @@ export function teacherRubricSheet(title: string, markdown: string): FoxMindShee
 /** La hoja del recurso docente según su propósito, o nada si se conserva la plantilla anterior. */
 export function teacherPlanningSheet(purpose: string | undefined, title: string, markdown: string): FoxMindSheetDocument | undefined {
   if (purpose === 'RUBRIC') return teacherRubricSheet(title, markdown);
-  if (purpose === 'PLAN') return teacherLessonSheet(title, markdown);
+  // La tarjeta del chat trae el propósito del turno (LESSON_PLAN); el editor, el suyo (PLAN).
+  if (purpose === 'PLAN' || purpose === 'LESSON_PLAN') return teacherLessonSheet(title, markdown);
   return;
 }

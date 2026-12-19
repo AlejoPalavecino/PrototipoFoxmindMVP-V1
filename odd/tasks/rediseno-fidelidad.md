@@ -98,14 +98,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-006 — Cuerpo de las tarjetas y lector del apunte
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-005
 - **Owner:** orchestrator
 - **Requirements:** REQ-006
-- **Verification:** tests/rediseno-chat-cascara.test.mjs
-- **Scope:** ["apps/shared-ui/rediseno"]
+- **Verification:** tests/rediseno-foxy-resultado-cuerpo.test.mjs
+- **Scope:** ["apps/web/src/features/foxy/conversations", "apps/web/src/features/foxy/resources"]
 - **Acceptance:** Plan, rúbrica, quiz y apunte como la maqueta, con la misma salida de la IA.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-cuerpo-tarjetas.md
 - **Blocker:** none
 
 ### TASK-007 — Actividades por dentro

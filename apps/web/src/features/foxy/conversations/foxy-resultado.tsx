@@ -9,6 +9,7 @@ import { teacherPlanningSheet } from '../resources/teacher-planning-sheet.ts';
 import { foxyQuizComposition, readFoxyQuiz, type FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
+import { ApunteCuerpo, PlanCuerpo, QuizCuerpo, RubricaCuerpo } from './foxy-resultado-cuerpo.tsx';
 import { foxyPlanOptions } from '../../../../../../src/core/domain/foxy/foxy-tool-lines.ts';
 import { SumarAgenda, type CitaAgenda, type ResultadoAgenda } from './foxy-agenda.tsx';
 
@@ -30,24 +31,6 @@ export function foxyResultadoTexto(titulo: string, markdown: string): string {
     return [`${index + 1}. ${question.prompt}`, ...cuerpo].join('\n');
   });
   return [titulo, `Objetivo: ${quiz.objective}`, `Consigna: ${quiz.instructions}`, ...preguntas].join('\n\n');
-}
-
-/** El quiz dentro de la tarjeta: cada pregunta con sus opciones y la correcta marcada, o los criterios de desarrollo. */
-export function FoxyQuizCuerpo({ quiz }: { quiz: FoxyQuiz }) {
-  return <>
-    <p><strong>Objetivo.</strong> {quiz.objective}</p>
-    <p><strong>Consigna.</strong> {quiz.instructions}</p>
-    <ol className="fmr-foxy-quiz">
-      {quiz.questions.map((question, index) => <li key={index}>
-        <p>{question.prompt}</p>
-        {esDesarrollo(question)
-          ? <ul aria-label="Criterios de corrección">{question.criteria.map(item => <li key={item}>{item}</li>)}</ul>
-          : <ul aria-label="Opciones">{question.options.map(option => <li key={option.text} data-correcta={option.correct || undefined}>
-            {option.correct && <FoxmindIcon name="check" />}{option.text}{option.correct && <span className="fmr-solo-lector"> (correcta)</span>}
-          </li>)}</ul>}
-      </li>)}
-    </ol>
-  </>;
 }
 
 /** «Copiar» avisa si el portapapeles aceptó el texto: con un aviso emergente dentro del armazón, o en la tarjeta. */
@@ -75,6 +58,14 @@ export const fuentesDeCitas = (citas: readonly FoxyCitation[]): FuenteChat[] => 
   donde: [cita.sourceTitle ? cita.documentTitle : null, cita.page ? `página ${cita.page}` : null].filter(Boolean).join(' · ') || undefined,
   extracto: cita.excerpt ?? 'Foxy no citó un fragmento exacto de esta fuente.',
 }));
+
+/** El cuerpo según lo que creó Foxy (corte 6 de fidelidad): plan, rúbrica o apunte en bloques; el resto, como texto. */
+function CuerpoTexto({ purpose, markdown }: { purpose?: string; markdown: string }) {
+  if (purpose === 'LESSON_PLAN') return <PlanCuerpo markdown={markdown} />;
+  if (purpose === 'RUBRIC') return <RubricaCuerpo markdown={markdown} />;
+  if (purpose && ['NOTE', 'STUDY_MATERIAL', 'SUMMARY', 'REVIEW'].includes(purpose)) return <ApunteCuerpo markdown={markdown} />;
+  return <div><FoxyMarkdown markdown={markdown} /></div>;
+}
 
 export type SumarPlanAgenda = (plan: { titulo: string; minutos: number }, cita: CitaAgenda) => Promise<ResultadoAgenda>;
 
@@ -104,8 +95,7 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
     if (fuentes || !onCargarFuentes || pedidas.current) return;
     pedidas.current = true; onCargarFuentes();
   }, [fuentes, onCargarFuentes]);
-  const cuerpo = quiz ? <FoxyQuizCuerpo quiz={quiz} />
-    : <div><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>;
+  const cuerpo = quiz ? <QuizCuerpo quiz={quiz} /> : <CuerpoTexto purpose={turn.purpose} markdown={resourceBodyWithoutRepeatedTitle(titulo, formatFoxyModelMarkdown(answer.markdown))} />;
   return <>
     <TarjetaResultado icono={presentacion.icon} tipo={presentacion.label} titulo={titulo} meta={meta} pie={<>
       <Boton tamano="ch" variante="primario" onClick={onAbrir}><FoxmindIcon name="pencil" />Editar y guardar</Boton>
