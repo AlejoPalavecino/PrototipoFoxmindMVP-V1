@@ -87,14 +87,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-005 — Imágenes y esquemas de Foxy
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-004
 - **Owner:** orchestrator
 - **Requirements:** REQ-005
 - **Verification:** tests/rediseno-foxy-cascara.test.mjs
 - **Scope:** ["apps/web/src/features/foxy/visuals"]
 - **Acceptance:** La vista de visuales usa la cáscara del chat; los esquemas siguen el dibujo y «Explorar».
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-imagenes-esquemas.md
 - **Blocker:** none
 
 ### TASK-006 — Cuerpo de las tarjetas y lector del apunte

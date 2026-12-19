@@ -6,11 +6,10 @@ import { diagramBriefOf, diagramRequestHints, diagramRequestLabels, diagramReque
   type FoxyDiagramRequest } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import styles from '../workspace/foxy-workspace.module.css';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { FoxyWait } from '../conversations/foxy-wait';
-import { ChatByline, type ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EsperaChat, MensajeFoxy, MensajePropio, TarjetaResultado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 type Props = {
   capabilities: Record<FoxyVisualKind, boolean>;
   topics?: { id: string; name: string }[];
@@ -161,37 +160,39 @@ export function FoxyVisualWorkspace(props: Props) {
             </div>
           </fieldset>
         )}
-        <fieldset className="fmr-foxy-opciones">
+        <fieldset className="fmr-tarjetas fmr-foxy-vis-tarjetas">
           <legend>¿Cómo querés mostrarlo?</legend>
           <div>
             {(['DIAGRAM', 'IMAGE'] as const).map(kind => (
-              <label key={kind}>
+              <label key={kind} className="fmr-opcion">
                 <input
                   type="radio"
                   name="foxy-visual-kind"
                   value={kind}
+                  aria-label={kind === 'DIAGRAM' ? 'Esquema' : 'Imagen de ejemplo'}
                   checked={props.kind === kind}
                   disabled={props.busy || !props.capabilities[kind]}
                   onChange={() => { props.actions.setKind(kind); if (kind === 'IMAGE' && diagramType !== 'AUTO') props.actions.setPrompt(brief); }}
                 />
-                {kind === 'DIAGRAM' ? 'Esquema' : 'Imagen de ejemplo'}
+                <span className="fmr-opcion-ic" aria-hidden="true"><FoxmindIcon name={kind === 'DIAGRAM' ? 'layers' : 'spark'} /></span>
+                <span><strong>{kind === 'DIAGRAM' ? 'Esquema' : 'Imagen de ejemplo'}</strong>
+                  <small>{kind === 'DIAGRAM' ? 'Para explorar, practicar y presentar.' : 'Una ilustración que acompaña la explicación.'}</small></span>
               </label>
             ))}
           </div>
         </fieldset>
         {props.kind === 'DIAGRAM' && (
-          <fieldset className="fmr-foxy-opciones" disabled={props.busy}>
+          <fieldset className="fmr-tarjetas fmr-foxy-vis-tipos" disabled={props.busy}>
             <legend>Tipo de esquema</legend>
             <div>
               {(Object.keys(diagramRequestLabels) as FoxyDiagramRequest[]).map(type => (
-                <label key={type}>
-                  <input type="radio" name="foxy-diagram-type" value={type} checked={diagramType === type}
+                <label key={type} className="fmr-opcion">
+                  <input type="radio" name="foxy-diagram-type" value={type} aria-label={diagramRequestLabels[type]} checked={diagramType === type}
                     onChange={() => props.actions.setPrompt(diagramRequestLine(type, brief))} />
-                  {diagramRequestLabels[type]}
+                  <span><strong>{diagramRequestLabels[type]}</strong><small>{diagramRequestHints[type]}</small></span>
                 </label>
               ))}
             </div>
-            <p>{diagramRequestHints[diagramType]}</p>
           </fieldset>
         )}
         {!props.capabilities[props.kind] && <p role="status">Este formato no está disponible en este momento.</p>}
@@ -227,6 +228,16 @@ function terminalVisualMessage(job: FoxyVisualJob) {
   return aiBudgetMessage(job.errorCode)
     ?? 'No pudimos completar esta propuesta. Podés volver a prepararla desde Herramientas.';
 }
+/** Las etapas que el servidor confirma para una propuesta visual (FX-5): recibido, en cola y preparando. */
+const etapasVisual = ['Pedido recibido', 'En cola', 'Preparando la propuesta'] as const;
+
+/** El pedido en una línea, como la maqueta: la herramienta (y el tipo de esquema elegido) y la descripción. */
+function PedidoVisual({ prompt, kind }: { prompt: string; kind?: FoxyVisualJob['kind'] }) {
+  const tipo = diagramRequestOf(prompt), herramienta = creationPresentation(kind ?? 'DIAGRAM');
+  const nombre = tipo === 'AUTO' ? herramienta.label : `${herramienta.label} · ${diagramRequestLabels[tipo]}`;
+  return <MensajePropio herramienta={{ nombre, icono: herramienta.icon }} texto={diagramBriefOf(prompt)} />;
+}
+
 export function FoxyVisualTimeline({
   titles,
   jobs,
@@ -237,56 +248,33 @@ export function FoxyVisualTimeline({
   onRetry,
   onRefresh,
   onOpen,
-  identity,
 }: FoxyVisualTranscript & { identity?: ChatIdentity }) {
-  const request = (prompt: string) => (
-    <div className={`${styles.request} fmr-foxy-vis-pedido`}>
-      <ChatByline user identity={identity} />
-      <p>{prompt}</p>
-    </div>
-  );
   return (
     <div className="fmr-foxy-vis-hilo">
-      {pending && (
-        <article className={`${styles.turn} fmr-foxy-vis-turno`}>
-          {request(pending.prompt)}
-          {!error && <FoxyWait generating sending title="Preparando tu solicitud visual" />}
-        </article>
-      )}
-      {jobs.map(job => (
-        <article key={job.id} className={`${styles.turn} fmr-foxy-vis-turno`}>
-          {job.prompt && request(job.prompt)}
+      {pending && <>
+        <PedidoVisual prompt={pending.prompt} />
+        {!error && <EsperaChat titulo="Preparando tu solicitud visual" etapas={etapasVisual} actual={0} />}
+      </>}
+      {jobs.map(job => {
+        const tarjeta = creationPresentation(job.kind);
+        return <div key={job.id} className="fmr-foxy-vis-turno">
+          {job.prompt && <PedidoVisual prompt={job.prompt} kind={job.kind} />}
           {job.state === 'QUEUED' || job.state === 'RUNNING' ? (
-            <FoxyWait
-              generating
-              queued={job.state === 'QUEUED'}
-              title={
-                job.state === 'QUEUED'
-                  ? 'Tu solicitud está en cola'
-                  : job.kind === 'IMAGE'
-                    ? 'Diseñando una imagen para explicarla'
-                    : 'Diseñando tu esquema'
-              }
-              onStop={() => onStop(job.id)}
-              disabled={busy}
-            />
-          ) : job.state === 'READY' ? (
-            <div className="fmr-foxy-vis-listo">
-              <img src="/brujula/foxy-logotipo-redondo.webp" width={36} height={36} alt="" />
-              <div>
-                <b>Foxy</b>
-                <h3>{titles?.[job.id] ?? creationPresentation(job.kind).label}</h3>
-                <button className={claseBoton({ variante: 'plano' })} type="button" onClick={() => onOpen(job.id)}>
-                  <FoxmindIcon name={creationPresentation(job.kind).icon} />
-                  {creationPresentation(job.kind).action}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p role="status">{terminalVisualMessage(job)}</p>
-          )}
-        </article>
-      ))}
+            <EsperaChat
+              titulo={job.state === 'QUEUED' ? 'Tu solicitud está en cola' : job.kind === 'IMAGE' ? 'Diseñando una imagen para explicarla' : 'Diseñando tu esquema'}
+              etapas={etapasVisual} actual={job.state === 'QUEUED' ? 1 : 2}
+              onDetener={busy ? undefined : () => onStop(job.id)} />
+          ) : <MensajeFoxy>
+            {job.state === 'READY' ? (
+              <TarjetaResultado icono={tarjeta.icon} tipo={tarjeta.label} titulo={titles?.[job.id] ?? tarjeta.label}
+                pie={<button className={`${claseBoton({ variante: 'primario', tamano: 'ch' })} fmr-foxy-vis-abrir`} type="button" onClick={() => onOpen(job.id)}>
+                  <FoxmindIcon name={tarjeta.icon} />{tarjeta.action}</button>}>
+                <p>{job.kind === 'IMAGE' ? 'Abrila para verla en grande, descargarla o publicarla.' : 'Abrilo para explorarlo, ponerte a prueba, presentarlo o bajarlo como imagen o PDF.'}</p>
+              </TarjetaResultado>
+            ) : <p className="fmr-chat-aviso" role="status">{terminalVisualMessage(job)}</p>}
+          </MensajeFoxy>}
+        </div>;
+      })}
       {error && (
         <div role="alert">
           <p>{error}</p>
