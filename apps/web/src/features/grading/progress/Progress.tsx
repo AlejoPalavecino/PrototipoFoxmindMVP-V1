@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react';
 import type { GradingProgressOperations } from '../model/grading-operations.ts';
 import type { ProgressActivity, ProgressData } from '../../../../../../src/core/contracts/grading.ts';
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
-import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { Avatar, Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxyTrabajando, Avatar, Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 
@@ -549,7 +548,7 @@ export function Progress({
       </header>
       {loading ? (
         <div className="classroom-loading classroom-loading--compact fmr-prog-carga">
-          <AsyncFeedback title="Cargando progreso…" compact showDelay />
+          <FoxyTrabajando titulo="Cargando progreso…" compacta demora />
         </div>
       ) : null}
       {error ? (

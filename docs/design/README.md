@@ -94,7 +94,7 @@ Pestañas, calendarios y diálogos ajustan los controles compartidos a cada fluj
 |---|---|
 | Selector Activas, Archivadas y Borradores | [Pestañas de Mis aulas](../../apps/web/src/features/classrooms/collection/ColeccionAulas.tsx) y [colección de carpetas](../../apps/web/src/features/study/folders/study-folder-collection.tsx) |
 | Navegación y chat | [Armazón del rediseño](../../apps/web/src/application/navigation/armazon-rediseno.tsx) y [FoxyChatLayout](../../apps/shared-ui/FoxyChatLayout.tsx) |
-| Herramientas y espera | [Ventana de herramienta](../../apps/shared-ui/rediseno/chat-herramienta.tsx) y [AsyncFeedback](../../apps/shared-ui/AsyncFeedback.tsx) |
+| Herramientas y espera | [Ventana de herramienta](../../apps/shared-ui/rediseno/chat-herramienta.tsx) y [«Foxy trabajando»](../../apps/shared-ui/rediseno/foxy-trabajando.tsx), el único cargador: Foxy que se balancea, el título y la etapa. Sin etapas espera con puntos; con etapas reales del servidor (FX-5) dibuja el sendero. Pasados 12 s avisa que tarda. La versión compacta va dentro de listas y del chat. |
 | Posición de lectura y mensajes nuevos | [useChatFollow](../../apps/shared-ui/use-chat-follow.ts) |
 | Pasos, portadas y revisión | [Asistente de aula](../../apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx) y sus estilos en `apps/web/src/features/classrooms/styles/rediseno/` |
 | Carga de programa y análisis al crear aula | [ClassroomProcessing](../../apps/web/src/features/classrooms/creation/ClassroomProcessing.tsx), estados reales e indeterminados; [comparación con UI Lab](../verification/product-parity/classrooms-collection/README.md#carga-del-programa-y-análisis-de-foxy) |

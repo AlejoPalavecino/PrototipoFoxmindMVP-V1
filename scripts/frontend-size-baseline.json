@@ -5,9 +5,6 @@
     "useState": 10
   },
   "exceptions": {
-    "apps/shared-ui/AiProgress.tsx": {
-      "lineLength": 305
-    },
     "apps/shared-ui/ChatAttachmentControls.tsx": {
       "lineLength": 271
     },
@@ -145,7 +142,7 @@
       "lineLength": 235
     },
     "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 678
+      "fileLines": 677
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221

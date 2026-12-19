@@ -1,0 +1,153 @@
+# Feature: Fidelidad del rediseño con la maqueta
+
+- **Spec:** #especificacion
+- **Design:** #diseno-tecnico
+- **Approval:** approved
+- **Evidence mode:** candidate-v1
+- **Trace mode:** requirements-v1
+
+Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/2026-12-18-rediseno-fidelidad.md). El usuario pidió el primero el 2026-12-18 y el resto el 2026-12-19, con un pull request por corte que se mergea en main antes del siguiente. Las decisiones están en `AGENTS.md`. Se conservan las reglas vigentes y se ajusta el diseño. Ningún corte cambia contratos ni datos.
+
+## Especificacion
+
+- **REQ-001:** La capa común se ve como la maqueta:
+  - sin clases duplicadas;
+  - diálogo de 1080 px;
+  - avisos con salida y reloj;
+  - velo con fundido;
+  - flecha del desplegable;
+  - pestañas subrayadas y selector en píldora.
+- **REQ-002:** Un solo cargador «Foxy trabajando» reemplaza las esperas de `AsyncFeedback` y `AiProgress`, con sólo las etapas reales (FX-5).
+- **REQ-003:** Las confirmaciones de Aulas, Actividades, Corregir, Foxy, Notificaciones y Perfil usan el aviso emergente común.
+- **REQ-004:** El hilo de la carpeta de Mi estudio usa el pedido en una línea, la espera y la tarjeta de resultado comunes. Temas va como panel, y la práctica y el repaso siguen la maqueta.
+- **REQ-005:** «Imágenes y esquemas» de Foxy usa el chat común, y los esquemas siguen el dibujo y «Explorar» de la maqueta.
+- **REQ-006:** El cuerpo de las tarjetas (plan, rúbrica, quiz, apunte) y el lector del apunte siguen la maqueta sin cambiar la salida de la IA.
+- **REQ-007:** Actividades por dentro sigue la maqueta:
+  - tarjetas de opción;
+  - selector de temas;
+  - editor de preguntas;
+  - subida del estudiante;
+  - encabezado y nota de Corregir.
+- **REQ-008:** La ficha del estudiante, Mi progreso y Progreso docente siguen la maqueta.
+- **REQ-009:** El asistente (editor del recorrido y análisis del programa) sigue la maqueta.
+- **REQ-010:** Detalles de Acceso, Inicio, Agenda y Perfil, y se retira el CSS que quede sin uso.
+
+## Diseno tecnico
+
+- Una rama (`claude/gifted-ritchie-kcszsn`) y un pull request por tarea. Después del merge, la rama se reinicia desde main.
+- Cada tarea:
+  - lectura de la maqueta y de la revisión;
+  - cambio y pruebas;
+  - suite rápida y revisión en navegador;
+  - registro propio;
+  - pull request con el CI en verde y merge.
+
+### TASK-001 — Capa común
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** orchestrator
+- **Requirements:** REQ-001
+- **Verification:** tests/helpers/rediseno/verificar.mjs
+- **Scope:** ["apps/shared-ui/rediseno/componentes.css"]
+- **Acceptance:** Clases separadas, diálogo de 1080 px, aviso con salida y reloj, velo, flecha y pestañas como la maqueta.
+- **Evidence:** {"command": "run-complete-suite --group fast; verificar.mjs", "result": "3865 pasan; 204 de 204; registro docs/work-log/2026-12-18-root-rediseno-capa-comun.md"}
+- **Blocker:** none
+
+### TASK-002 — Cargador «Foxy trabajando»
+- **State:** DONE
+- **Depends on:** TASK-001
+- **Owner:** orchestrator
+- **Requirements:** REQ-002
+- **Verification:** tests/rediseno-components.test.mjs
+- **Scope:** ["apps/shared-ui/rediseno/foxy-trabajando.tsx"]
+- **Acceptance:** `AsyncFeedback` retirado; `AiProgress` y sus usos dibujan el cargador único, sólo con etapas reales.
+- **Evidence:** {"command": "run-complete-suite --group fast; verificar.mjs", "result": "3867 pasan; 206 de 206; registro docs/work-log/2026-12-19-root-rediseno-foxy-trabajando.md"}
+- **Blocker:** none
+
+### TASK-003 — Avisos emergentes
+- **State:** TODO
+- **Depends on:** TASK-002
+- **Owner:** orchestrator
+- **Requirements:** REQ-003
+- **Verification:** tests/rediseno-components.test.mjs
+- **Scope:** ["apps/web/src/features"]
+- **Acceptance:** Las confirmaciones de esas pantallas usan `useAvisos`; los errores que piden acción siguen junto a lo que fallan.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-004 — Hilo de la carpeta de Mi estudio
+- **State:** TODO
+- **Depends on:** TASK-003
+- **Owner:** orchestrator
+- **Requirements:** REQ-004
+- **Verification:** tests/rediseno-estudio-carpeta.test.mjs
+- **Scope:** ["apps/web/src/features/study"]
+- **Acceptance:** Pedido, espera y resultado comunes; Temas como panel; práctica y repaso como la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-005 — Imágenes y esquemas de Foxy
+- **State:** TODO
+- **Depends on:** TASK-004
+- **Owner:** orchestrator
+- **Requirements:** REQ-005
+- **Verification:** tests/rediseno-foxy-cascara.test.mjs
+- **Scope:** ["apps/web/src/features/foxy/visuals"]
+- **Acceptance:** La vista de visuales usa la cáscara del chat; los esquemas siguen el dibujo y «Explorar».
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-006 — Cuerpo de las tarjetas y lector del apunte
+- **State:** TODO
+- **Depends on:** TASK-005
+- **Owner:** orchestrator
+- **Requirements:** REQ-006
+- **Verification:** tests/rediseno-chat-cascara.test.mjs
+- **Scope:** ["apps/shared-ui/rediseno"]
+- **Acceptance:** Plan, rúbrica, quiz y apunte como la maqueta, con la misma salida de la IA.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-007 — Actividades por dentro
+- **State:** TODO
+- **Depends on:** TASK-006
+- **Owner:** orchestrator
+- **Requirements:** REQ-007
+- **Verification:** tests/rediseno-actividades-ver.test.mjs
+- **Scope:** ["apps/web/src/features/activity-authoring"]
+- **Acceptance:** Tarjetas, temas, preguntas, subida y Corregir como la maqueta, con las reglas de AT-*.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-008 — Ficha, Mi progreso y Progreso docente
+- **State:** TODO
+- **Depends on:** TASK-007
+- **Owner:** orchestrator
+- **Requirements:** REQ-008
+- **Verification:** tests/education-experience.test.mjs
+- **Scope:** ["apps/web/src/features/grading/progress"]
+- **Acceptance:** Las tres vistas como la maqueta, sin cambiar qué datos se muestran.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-009 — Asistente
+- **State:** TODO
+- **Depends on:** TASK-008
+- **Owner:** orchestrator
+- **Requirements:** REQ-009
+- **Verification:** tests/wizard-reference-suggestions.test.mjs
+- **Scope:** ["apps/web/src/application/workflows/classroom-creation"]
+- **Acceptance:** Editor del recorrido y análisis del programa como la maqueta, con las reglas de AU-3.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-010 — Detalles y retiro del CSS sin uso
+- **State:** TODO
+- **Depends on:** TASK-009
+- **Owner:** orchestrator
+- **Requirements:** REQ-010
+- **Verification:** tests/rediseno-cierre.test.mjs
+- **Scope:** ["apps/web/src/features/identity"]
+- **Acceptance:** Detalles de Acceso, Inicio, Agenda y Perfil; ninguna hoja retirada tiene consumidores.
+- **Evidence:** none
+- **Blocker:** none

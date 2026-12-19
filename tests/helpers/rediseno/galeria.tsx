@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Boton, BotonBuscar, Campo, claseBoton, Dialogo, TarjetasOpcion,
-  Desplegable, EstadoCarga, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, ZonaSubida, type EstadoSaldo,
+  Desplegable, EstadoCarga, FoxyTrabajando, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, ZonaSubida, type EstadoSaldo,
 } from '../../../apps/shared-ui/rediseno';
 
 const vistas = [{ value: 'mes', label: 'Mes' }, { value: 'semana', label: 'Semana', sub: 'De lunes a domingo' }, { value: 'dia', label: 'Día' }];
@@ -129,6 +129,11 @@ function Contenido() {
         <ZonaSubida id="programa" titulo="Arrastrá el programa acá" ayuda="PDF o Word, hasta 1 kB (límite de esta galería)" accept=".pdf,.docx" maxBytes={1024}
           onArchivos={archivos => setRegistro(`subir:${archivos.map(archivo => archivo.name).join(',')}`)}
           onRechazo={rechazados => avisar({ tipo: 'error', titulo: 'No pudimos tomar el archivo', texto: rechazados.map(item => `${item.archivo.name}: ${item.motivo}`).join(' · ') })} />
+      </section>
+      <section>
+        <h2>Foxy trabajando</h2>
+        <FoxyTrabajando titulo="Foxy arma tu repaso" etapas={['Pedido recibido', 'Leyendo tus materiales', 'Ordenando los temas']} etapa={1} nota="Podés seguir en otra pantalla." />
+        <FoxyTrabajando compacta titulo="Foxy está pensando" detalle="La respuesta aparece acá." />
       </section>
     </main>
   );

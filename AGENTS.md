@@ -312,3 +312,17 @@ El 2026-12-11, para DO-3, el usuario decidió:
 - aprobó que la hoja dibuje los signos ≤, ≥ y ≠.
 
 El 2026-12-11, con el corte 16 publicado en pull requests, el usuario pidió: «Corregí la carrera de las pestañas del aula en un corte aparte». El corte corrige una falla de la parte 5a: después de Atrás, la pestaña del aula no seguía a la dirección si Next cancelaba la navegación. Esa falla dejó en rojo la integración de #144, #145 y #150. El tablero es odd/tasks/aulas-pestanas-historial.md y el registro, docs/work-log/2026-12-11-root-aulas-pestanas-historial.md. Se interpreta, como en los demás cortes, que autoriza commit, push de rama y pull request; no concede push a main, merge ni despliegue. El código llegó a main con la integración del rediseño; el 2026-12-12 el usuario autorizó llevar a main el tablero y el registro, y cerrar los pull requests del rediseño ya contenidos en main.
+
+El 2026-12-19 el usuario pidió completar los 10 cortes del orden propuesto en la revisión de fidelidad (docs/verification/2026-12-18-rediseno-fidelidad.md), hasta el décimo («Detalles» y retiro del CSS sin uso). Pidió además un pull request por corte y mergearlos en main uno por uno («hace su PR y anda a mergearlos uno por uno»). Los cortes 1 (capa común) y 2 (cargador «Foxy trabajando») ya estaban hechos en la rama.
+
+- Autoriza commit, push de la rama `claude/gifted-ritchie-kcszsn`, un pull request por corte y su merge en main con merge commit, con el CI en verde. Después de cada merge, la rama se reinicia desde main.
+- Rige la regla del 2026-12-07: se conservan las reglas vigentes y se ajusta el diseño. Ningún corte cambia contratos ni migra datos.
+- Las decisiones abiertas de la sección 8 de la revisión no las tomó el usuario, así que quedan como están:
+  - el orden de Entregas y Consultas;
+  - las diferencias elegidas por un agente;
+  - los íconos Lucide;
+  - el texto que se escribe de a poco;
+  - «Copiar» y «Otra versión» en Mi estudio;
+  - «Convertir en actividad» desde una respuesta libre.
+
+El tablero es odd/tasks/rediseno-fidelidad.md y cada corte tiene su registro en docs/work-log. No concede despliegue, correr local:up ni tocar datos retenidos.
