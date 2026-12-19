@@ -111,7 +111,7 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         const corrected = await correctResponse; assert.equal(corrected.status(), 200);
         const audit = await freshAuditResponse; assert.equal(audit.status(), 200); expectedAudit = await audit.json();
         const refreshed = await freshGradeResponse; assert.equal(refreshed.status(), 200); assert.equal((await refreshed.json()).grade.finalGrade, '0.00');
-        await correction.getByText('Calificación rectificada y estado actualizado.', { exact: false }).waitFor();
+        await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Calificación rectificada', { exact: true }).waitFor();
         assert.equal(expectedAudit.grade.id, gradeId); assert.equal(expectedAudit.grade.finalGrade, '0.00'); assert.equal(expectedAudit.grade.publishedAt, publishedAt);
         assert.equal(expectedAudit.corrections.length, 1); assert.equal(expectedAudit.corrections[0].previousGrade, '6.00');
         assert.equal(expectedAudit.corrections[0].newGrade, '0.00'); assert.equal(expectedAudit.corrections[0].actor.id, teacherUser.id);

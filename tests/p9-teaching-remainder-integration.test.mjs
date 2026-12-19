@@ -69,7 +69,8 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await selectedTopic.waitFor();
     const state = await unique(selectedTopic.getByRole('button', { name: 'Marcar como dado en clase', exact: true }));
     await confirmed(teacher, `${root}/plan`, 'POST', () => state.click());
-    await plan.getByText('Tema marcado como dado.', { exact: true }).waitFor();
+    // Corte 3 de fidelidad: las confirmaciones salen como aviso emergente, fuera de la sección.
+    await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Tema marcado como dado.', { exact: true }).waitFor();
     await selectedTopic.getByRole('button', { name: 'Volver a pendiente', exact: true }).waitFor();
     const taught = await detail(teacher, room);
     assert.equal(taught.units[0].topics[0].id, topic.id); assert.equal(taught.units[0].topics[0].status, 'TAUGHT');
@@ -93,7 +94,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await (await unique(materialForm.getByLabel('Unidad del material', { exact: true }))).selectOption(unit.id);
     await (await unique(materialForm.getByLabel('Tema del material', { exact: true }))).selectOption(topic.id);
     await confirmed(teacher, `${root}/library`, 'POST', () => materialForm.getByRole('button', { name: 'Publicar material', exact: true }).click());
-    await library.getByText('Material publicado.', { exact: true }).waitFor();
+    await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Material publicado.', { exact: true }).waitFor();
     const [material] = await ok(student, 'GET', `${root}/library`);
     assert.equal(material.unitId, unit.id); assert.equal(material.topicId, topic.id); assert.equal(material.ready, true);
     const linked = await createActivity(world, 'ASSIGNMENT', { publish: false, title: 'Remaining material association' });

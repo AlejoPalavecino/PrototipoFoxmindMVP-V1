@@ -52,8 +52,9 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
     try {
       const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const student = await (await browser.newContext()).newPage();
-      const assignedNotice = page.getByRole('region', { name: 'Actividades del aula', exact: true })
-        .locator(':scope > [role="status"]').filter({ hasText: /^Actividad asignada a P7 authoring classroom\.$/ });
+      // Corte 3 de fidelidad: la confirmación sale como aviso emergente, en la región «Avisos» del armazón.
+      const assignedNotice = page.getByRole('region', { name: 'Avisos', exact: true })
+        .getByText('Actividad asignada a P7 authoring classroom.', { exact: true });
       const errors = []; trackPageErrors(page, errors);
       const suffix = Date.now();
       await account(page, runtime.origin, runtime.inbox, `p7-author-${suffix}@example.test`, undefined, "teacher");
