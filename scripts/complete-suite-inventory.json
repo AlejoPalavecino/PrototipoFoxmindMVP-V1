@@ -436,6 +436,7 @@
     "tests/rediseno-foxy-quiz-mixto.test.mjs",
     "tests/rediseno-foxy-extracto.test.mjs",
     "tests/rediseno-foxy-resultado.test.mjs",
+    "tests/rediseno-foxy-resultado-cuerpo.test.mjs",
     "tests/rediseno-foxy-agenda.test.mjs",
     "tests/rediseno-foxy-retiro.test.mjs",
     "tests/rediseno-documentos-hoja.test.mjs",
