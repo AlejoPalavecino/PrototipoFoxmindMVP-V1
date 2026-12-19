@@ -52,6 +52,8 @@ Una corrida intermedia falló en `p8-corrections-client`. Esa prueba exige, en u
 
 ## Fallos, límites y omisiones
 
+- En el PR, `integration-owned` falló en `p7-authoring-integration`: buscaba «Actividad asignada…» como estado dentro de Actividades, y ahora es un aviso. Se revisaron las pruebas de integración que esperaban una confirmación de este corte dentro de su sección: asignar una actividad, marcar un tema como dado, publicar un material y rectificar una calificación. Ahora la buscan en la región «Avisos». Las que la buscan en toda la página no cambian.
+
 - Mis aulas (aula creada, unirse) no estaba en la lista de la revisión y conserva su nota.
 - Siguen fuera:
   - el aviso con Foxy ocupada;
