@@ -41,6 +41,11 @@ test('rediseño: la cola muestra tres avisos como máximo, con el más nuevo arr
   assert.deepEqual(cola.map(aviso => aviso.id), ['d', 'c', 'b']);
   assert.deepEqual(sinAviso(cola, 'c').map(aviso => aviso.id), ['d', 'b']);
   assert.equal(sinAviso(cola, 'x'), cola, 'quitar uno que no está no cambia la cola');
+  const igual = conAviso(cola, { id: 'e', titulo: 'c' });
+  assert.deepEqual(igual.map(aviso => aviso.id), ['e', 'd', 'b'], 'un aviso igual reemplaza al anterior en vez de apilarse');
+  const conDeshacer = conAviso([{ id: 'f', titulo: 'Archivada', accion: { label: 'Deshacer', fn() {} } }], { id: 'g', titulo: 'Archivada' });
+  assert.deepEqual(conDeshacer.map(aviso => aviso.id), ['g', 'f'], 'uno con acción no se descarta sin cerrarse');
+  assert.deepEqual(conAviso([{ id: 'h', titulo: 'Listo', tipo: 'error' }], { id: 'i', titulo: 'Listo' }).map(aviso => aviso.id), ['i', 'h']);
 });
 
 test('rediseño: un aviso es un estado; un error, una alerta; y «Deshacer» es un botón', () => {

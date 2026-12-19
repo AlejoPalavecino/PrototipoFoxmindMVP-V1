@@ -63,6 +63,8 @@ No cambia contratos, reglas ni datos. Se conservan:
 - La tarjeta del hilo abre el esquema. Presentar, la imagen y el PDF están en el lector, porque el hilo no tiene el esquema cargado.
 - No entran el árbol que abre y cierra ramas ni la cadena completa de causa y consecuencia.
 
+- En el pull request #210, `integration-owned` falló en `p7-authoring-integration`: al publicar la segunda actividad, «Actividad asignada a …» estaba dos veces en la región de avisos (el aviso de la primera publicación seguía visible o saliendo). No es de este corte, sino de los avisos del corte 3, y depende de los tiempos. Se corrigió en la causa: `conAviso` reemplaza un aviso igual (mismo tipo y texto, sin acción ni `alCerrar`) en vez de apilarlo. `tests/rediseno-components.test.mjs` cubre el reemplazo y que uno con «Deshacer» no se descarte.
+
 ## Primer paso pendiente
 
 Abrir el pull request de este corte cuando el del corte 4 esté en main. Después sigue el corte 6, el cuerpo de las tarjetas y el lector del apunte.
