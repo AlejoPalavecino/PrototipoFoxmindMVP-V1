@@ -24,9 +24,11 @@ export function Campo({ id, label, ayuda, error, password = false, type = 'text'
   ref?: Ref<HTMLInputElement>;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>) {
   const [visible, setVisible] = useState(false);
-  const descripcion = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
-  const control = <input {...input} id={id} className="fmr-entrada" type={password ? (visible ? 'text' : 'password') : type}
-    data-password-field={password || undefined} aria-invalid={error ? true : undefined} aria-describedby={descripcion} />;
+  // Un error que se muestra fuera del campo (el aviso de acceso) lo marca con `aria-invalid` y lo nombra con `aria-describedby`.
+  const { 'aria-describedby': externa, 'aria-invalid': invalido, ...resto } = input;
+  const descripcion = [ayuda && `${id}-ayuda`, error && `${id}-error`, externa].filter(Boolean).join(' ') || undefined;
+  const control = <input {...resto} id={id} className="fmr-entrada" type={password ? (visible ? 'text' : 'password') : type}
+    data-password-field={password || undefined} aria-invalid={error || invalido === true || invalido === 'true' ? true : undefined} aria-describedby={descripcion} />;
   return (
     <div className="fmr-campo">
       <label htmlFor={id}>{label}</label>

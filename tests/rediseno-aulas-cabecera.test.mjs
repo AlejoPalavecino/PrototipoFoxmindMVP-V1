@@ -181,7 +181,8 @@ test('los estilos de la cabecera, las pestañas y las migas anteriores salieron 
     for (const selector of css.split('}').map(parte => parte.split('{').at(-2) ?? '').filter(Boolean))
       assert.doesNotMatch(selector, retiradas, `${hoja.replaceAll('\\', '/').split('apps/').at(-1)}:${selector.trim().slice(0, 120)}`);
   }
-  // Lo que sigue en uso dentro del aula no se retira con ellas.
+  // Lo que sigue en uso dentro del aula no se retira con ellas. La regla de `.classroom-inline-empty` vivía sólo bajo
+  // #classroom-main, que desde 7e no envuelve al aula: se retiró con heredado-aula-actividades.css (corte 10 de la fidelidad).
   const todo = hojas.map(hoja => fs.readFileSync(hoja, 'utf8')).join('\n');
-  for (const clase of ['fmr-h-section-head', 'classroom-inline-empty']) assert.match(todo, new RegExp(`\\.${clase}(?![\\w-])`), clase);
+  for (const clase of ['fmr-h-section-head']) assert.match(todo, new RegExp(`\\.${clase}(?![\\w-])`), clase);
 });

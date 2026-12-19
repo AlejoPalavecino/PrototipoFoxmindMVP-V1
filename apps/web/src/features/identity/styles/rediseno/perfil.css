@@ -85,3 +85,9 @@
   .fmr .fmr-pf-acciones, .fmr .fmr-pf-acciones .fmr-btn { width: 100%; }
   .fmr .fmr-pf-renglon .fmr-btn { width: 100%; }
 }
+
+/* Corte 10 de la fidelidad: el saldo es un resumen y su detalle es el panel del menú. */
+.fmr .fmr-pf-saldo-cab { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.fmr .fmr-pf-saldo-cab h2 { margin: 0; }
+.fmr .fmr-pf-saldo .fmr-saldo-gr { margin-top: 10px; }
+.fmr .fmr-pf-saldo .fmr-saldo-barra-gruesa + .fmr-pf-tenue { margin-top: 8px; }

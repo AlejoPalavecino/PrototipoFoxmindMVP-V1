@@ -2,22 +2,30 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { AccountError, createAccountClient, validateAccountFields, type AccountSession, type AccountUser } from '../features/identity/index';
+import { AccountError, createAccountClient, invalidAccountField, type AccountSession, type AccountUser } from '../features/identity/index';
 import { authHref, safeDestination } from '../application/navigation/destinations';
+import { dejarPedido } from '../application/navigation/pedido-coleccion.ts';
+import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
+import { createClassroomCollectionOperations } from '../features/classrooms/index.ts';
 import { FoxmindIcon } from '../../../shared-ui/index.ts';
 import { ArmazonRediseno, useSaldoArmazon } from '../application/navigation/armazon-rediseno.tsx';
 import { aiCapabilityLabel } from '../application/navigation/ai-quota-labels.ts';
+import { useSaldoCompartido } from '../application/navigation/saldo-compartido.ts';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
 import { accountContent as content, proofViews, type AccountView } from '../features/identity/index';
 import { Boton, ConfirmacionComoAviso, claseBoton, rediseñoFoxy } from '../../../shared-ui/rediseno/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
 
-import { AccessFrame, AccountFlowForms } from '../features/identity/index';
+import { ACCESS_NOTICE, AccessFrame, AccountFlowForms, type AccountMessage } from '../features/identity/index';
 import { AccountProfile, AccountSettings, SaldoPerfil } from '../features/identity/index';
 
 /** El saldo que ya sigue el menú (D-P7): se lee dentro del armazón, sin otra suscripción. */
-function SaldoDelArmazon() { return <SaldoPerfil estado={useSaldoArmazon()} nombreHerramienta={aiCapabilityLabel} />; }
+/** El resumen del saldo; «Ver en qué lo usé» abre el mismo panel que el menú. */
+function SaldoDelArmazon() {
+  const compartido = useSaldoCompartido();
+  return <SaldoPerfil estado={useSaldoArmazon()} nombreHerramienta={aiCapabilityLabel} onVerDetalle={compartido?.ver} />;
+}
 
 export function AccountScreen({ view, accountDeletion = false }: { view: AccountView; accountDeletion?: boolean }) {
   const router = useRouter();
@@ -25,7 +33,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   const [profile, setProfile] = useState<AccountUser>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ error: boolean; text: string }>();
+  const [message, setMessage] = useState<AccountMessage>();
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(0);
   const [hasToken, setHasToken] = useState(false);
@@ -113,8 +121,8 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   }, [deadline]);
   async function action(path: string, fields: Record<string, string>, success: string, method = 'POST') {
     if (busy || loading || (waitSeconds > 0 && path !== '/auth/logout')) return;
-    const invalid = validateAccountFields(fields);
-    if (invalid) { setMessage({ error: true, text: invalid }); return; }
+    const invalid = invalidAccountField(fields);
+    if (invalid) { setMessage({ error: true, text: invalid.text, field: invalid.field }); return; }
     setBusy(true); setMessage(undefined);
     try {
       const response = await client.mutate<AccountUser & { deleteAfter?: string }>(path, fields, method);
@@ -156,7 +164,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
       const data = Object.fromEntries([...new FormData(form)].filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
       if (path === '/account/password' || path === '/auth/password-recovery/confirm') {
         if (!data.confirmPassword || data.newPassword !== data.confirmPassword) {
-          setMessage({ error: true, text: 'Las contraseñas nuevas deben coincidir.' }); return;
+          setMessage({ error: true, text: 'Las contraseñas nuevas deben coincidir.', field: 'confirmPassword' }); return;
         }
         delete data.confirmPassword;
       }
@@ -185,6 +193,18 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
     else if (!session.user.emailVerified) void router.replace('/verify-email');
   }, [view, loading, deleted, session, router]);
   const entry = view !== 'profile';
+  // Bienvenida: crear la primera aula o entrar con un código llevan a Mis aulas con el mismo pedido de una vez que deja Inicio.
+  async function firstStep(step: 'classroom' | 'code') {
+    if (!user || busy) return;
+    if (step === 'code') { dejarPedido({ kind: 'join', userId: user.id, destino: '/mis-aulas' }); await router.push('/mis-aulas'); return; }
+    setBusy(true); setMessage(undefined);
+    try {
+      const draft = await createClassroomCollectionOperations(createWebClassroomClient(fetch)).createDraft();
+      dejarPedido({ kind: 'draft', draft, userId: user.id, destino: '/mis-aulas' });
+      await router.push('/mis-aulas');
+    } catch (error) { setMessage({ error: true, text: (error as Error).message || 'No pudimos crear el aula. Probá de nuevo.' }); }
+    finally { setBusy(false); }
+  }
   const leave = () => { leaving.current = view === 'profile'; void action('/auth/logout', {}, 'Cerraste tu sesión.'); };
   const signOut = entry ? <Boton variante="plano" disabled={busy || loading} onClick={leave}>Cerrar sesión</Boton>
     : <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy || loading} onClick={leave}><FoxmindIcon name="logout" />Cerrar sesión</button>;
@@ -192,7 +212,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   // and its resend cooldown has nothing to retry on that screen.
   const registered = view === 'register' && Boolean(message && !message.error);
   const notice = message && !registered
-    ? <div ref={status} tabIndex={-1} role={message.error ? 'alert' : 'status'}
+    ? <div ref={status} id={entry ? ACCESS_NOTICE : undefined} tabIndex={-1} role={message.error ? 'alert' : 'status'}
       className={entry ? `fmr-acceso-nota ${message.error ? 'fmr-acceso-nota-error' : 'fmr-acceso-nota-ok'}` : `fmr-pf-nota${message.error ? ' fmr-pf-nota-error' : ''}`}>{message.text}</div> : null;
   const answer = <>
     {notice}
@@ -210,7 +230,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
     <AccountFlowForms view={view} session={session} user={user} verified={verified} classroomNext={classroomNext} nextAccountHref={nextAccountHref}
       locked={locked} busy={busy} hasToken={hasToken} submit={submit} message={message} signOut={signOut} load={load} action={action}
       recovering={signIn && router.query.recuperar === '1'} recoveryStatus={signIn ? answer : undefined}
-      onRecovering={() => { setMessage(undefined); setDeadline(0); }} />
+      onRecovering={() => { setMessage(undefined); setDeadline(0); }} onFirstStep={step => void firstStep(step)} />
   </>;
   return <>
     {head}

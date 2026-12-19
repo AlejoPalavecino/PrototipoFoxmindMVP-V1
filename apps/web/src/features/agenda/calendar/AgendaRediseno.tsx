@@ -3,7 +3,8 @@ import { expandAgendaEvent, seriesSchedules, type AgendaTarget, type PrivateEven
 import { Boton, EstadoError, PanelPestana, Pestanas, useAvisosSiHay, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import type { AgendaClient } from '../api/api.ts';
-import { calendarRange, dateAt, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
+import { calendarRange, dateAt, dayLabel, shiftDay, type AgendaItem, type CalendarMode } from '../model/calendar.ts';
+import { eventFocusDay } from './event-result.ts';
 import { useAgenda } from './useAgenda.ts';
 import { useAgendaView, type AgendaViewTarget } from './useAgendaView.ts';
 import { useAgendaResult } from './useAgendaResult.ts';
@@ -62,9 +63,13 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
   const avisar = useAvisosSiHay();
   const verGuardado = (event: PrivateEvent) => { setMode(actual => actual === 'WEEK' ? 'DAY' : actual); result.showEvent(event); };
   const etiquetaVer = (event: PrivateEvent) => event.repeat.kind !== 'NONE' ? 'Ver inicio de la serie' : 'Ver evento';
+  // Corte 10 de la fidelidad: el aviso dice qué se guardó y para cuándo; un evento suelto recién creado ofrece «Ver el día», como la maqueta.
   const guardado = (outcome: Parameters<typeof result.saved>[0]) => {
     const { notice, event } = result.saved(outcome);
-    avisar?.({ tipo: 'ok', titulo: notice, ...(event ? { accion: { label: etiquetaVer(event), fn: () => verGuardado(event) } } : {}) });
+    const dia = event ? eventFocusDay(event, view.zone) : '';
+    const accion = !event ? undefined : outcome.kind === 'saved' && outcome.mode === 'created' && event.repeat.kind === 'NONE'
+      ? { label: 'Ver el día', fn: () => abrirDia(dia) } : { label: etiquetaVer(event), fn: () => verGuardado(event) };
+    avisar?.({ tipo: 'ok', titulo: notice, ...(event ? { texto: `${event.title} · ${dayLabel(dia)}`, accion } : {}) });
   };
   const requested = useAgendaEventTarget(api, requestedEvent, view.select);
 

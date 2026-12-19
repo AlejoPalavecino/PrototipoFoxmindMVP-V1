@@ -78,6 +78,9 @@ function DiasSemana({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
  * día completo, eventos de varios días, aviso de la lista fija, repetición con final obligatorio y máximo 53, y la elección
  * de la hora repetida cuando cambia el horario. Con `unaFecha`, se edita una sola fecha de la serie y no hay repetición.
  */
+/** El tilde del color elegido, como los círculos de la maqueta (corte 10 de la fidelidad); sólo se ve en el marcado. */
+export const TildeColor = () => <i aria-hidden="true"><FoxmindIcon name="check" /></i>;
+
 /** `coloresTipo` son los de «Cambiar colores» (12c): «Automático» muestra el color elegido para el tipo. */
 export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }: Props & { unaFecha?: boolean; coloresTipo?: ColoresTipo }) {
   const elegido = draft.color === 'AUTO' ? null : draft.color;
@@ -103,13 +106,13 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
         <div>
           <label className={`fmr-ag-color fmr-ag-${tonoCategoria(draft.category, coloresTipo)}`} title={`Automático: el de «${categoryLabels[draft.category]}»`}>
             <input type="radio" name="color" value="AUTO" aria-label="Automático" checked={draft.color === 'AUTO'}
-              onChange={() => onChange({ ...draft, color: 'AUTO' })} {...aria(issues, 'color')} /><i aria-hidden="true">A</i>
+              onChange={() => onChange({ ...draft, color: 'AUTO' })} {...aria(issues, 'color')} /><TildeColor />
           </label>
           {colores.map(color => {
             const nombre = eventColorOptions.find(opcion => opcion.value === color)?.label ?? color;
             return <label key={color} className={`fmr-ag-color fmr-ag-${tonoColor(color)}`} title={nombre}>
               <input type="radio" name="color" value={color} aria-label={nombre} checked={draft.color === color}
-                onChange={() => onChange({ ...draft, color })} {...aria(issues, 'color')} /><i aria-hidden="true" />
+                onChange={() => onChange({ ...draft, color })} {...aria(issues, 'color')} /><TildeColor />
             </label>;
           })}
         </div>

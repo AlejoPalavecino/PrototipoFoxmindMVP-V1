@@ -51,9 +51,10 @@ export function InicioEstudiante({ displayName, subjectId, homeClient, agendaCli
     <InicioBanda banda={bandaEstudiante(data, displayName)} generadoEn={data.generatedAt} onAccion={elegir} />
     {sinAulas ? conCarpetas ? estudio : null : <div className="fmr-inicio-dos">
       <div className="fmr-inicio-pila">
+        {/* Como la maqueta: primero lo que el docente ya corrigió, después lo abierto y al final Mi estudio. */}
+        <DevolucionesNuevas data={data} onAction={onAction} onRetry={() => void home.retry('feedback')} />
         <LoQueTenesAbierto data={data} ocupado={ocupado} onAction={onAction} onRetry={() => void home.retry('pending')}
           onList={() => { const aula = aulaPropia(data); if (aula) onOpenActivities(aula); else onClassrooms(); }} />
-        <DevolucionesNuevas data={data} onAction={onAction} onRetry={() => void home.retry('feedback')} />
         {estudio}
       </div>
       <div className="fmr-inicio-pila">

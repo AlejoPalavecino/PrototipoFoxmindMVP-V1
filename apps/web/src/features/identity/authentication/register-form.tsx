@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import type { AccountSubmit } from '../model/form-types';
+import { accessFieldError, type AccountMessage, type AccountSubmit } from '../model/form-types';
 import { FoxmindIcon } from '../../../../../shared-ui/index';
 import { Boton, Campo, TarjetasOpcion, type TarjetaOpcion } from '../../../../../shared-ui/rediseno/index';
 
@@ -13,7 +13,7 @@ export const REGISTER_ACCEPTED = 'Si los datos son válidos para crear una cuent
 
 /** Registro en una sola pantalla. El pedido sigue siendo el único POST /auth/register que arma la pantalla de cuenta. */
 export function RegisterForm({ locked, busy, submit, message, nextAccountHref }: {
-  locked: boolean; busy: boolean; submit: AccountSubmit; message?: { error: boolean; text: string };
+  locked: boolean; busy: boolean; submit: AccountSubmit; message?: AccountMessage;
   nextAccountHref: (target: 'sign-in' | 'register' | 'verify-email') => string;
 }) {
   const [role, setRole] = useState('');
@@ -52,11 +52,13 @@ export function RegisterForm({ locked, busy, submit, message, nextAccountHref }:
         onChange={value => { setRole(value); setRoleError(false); }} ayuda="No vas a poder cambiar el rol después." />
       {roleError ? <p className="fmr-falla" role="alert">Elegí si tu cuenta es docente o estudiante.</p> : null}
       <div className="fmr-acceso-dos">
-        <Campo id="firstName" name="firstName" label="Nombre" autoComplete="given-name" required />
-        <Campo id="lastName" name="lastName" label="Apellido" autoComplete="family-name" required />
+        <Campo id="firstName" name="firstName" label="Nombre" autoComplete="given-name" required {...accessFieldError(message, 'firstName')} />
+        <Campo id="lastName" name="lastName" label="Apellido" autoComplete="family-name" required {...accessFieldError(message, 'lastName')} />
       </div>
-      <Campo id="email" name="email" label="Correo electrónico" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required />
-      <Campo id="password" name="password" label="Contraseña" password autoComplete="new-password" required ayuda="Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma." />
+      <Campo id="email" name="email" label="Correo electrónico" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required
+        {...accessFieldError(message, 'email')} />
+      <Campo id="password" name="password" label="Contraseña" password autoComplete="new-password" required ayuda="Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma."
+        {...accessFieldError(message, 'password')} />
       <p className="fmr-ayuda">Después te enviamos un correo para verificar tu cuenta.</p>
       <Boton type="submit" variante="primario" tamano="gr" ancho ocupado={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta'}</Boton>
     </fieldset></form>

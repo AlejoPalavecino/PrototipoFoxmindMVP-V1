@@ -1,8 +1,9 @@
-export { AccountError, createAccountClient, validateAccountFields } from './api/account-client';
+export { AccountError, createAccountClient, invalidAccountField, validateAccountFields } from './api/account-client';
 export type { AccountSession, AccountUser } from './api/account-client';
 export { accountContent, accountSide, proofViews } from './model/account-view';
 export type { AccountView, AccountEntryView } from './model/account-view';
-export type { AccountSubmit } from './model/form-types';
+export type { AccountMessage, AccountSubmit } from './model/form-types';
+export { ACCESS_NOTICE } from './model/form-types';
 export { AccountFlowForms } from './authentication/account-flow-forms';
 export { AccessFrame } from './authentication/access-frame';
 export { AccountProfile } from './profile/account-profile';

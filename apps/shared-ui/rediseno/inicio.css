@@ -115,12 +115,20 @@
 .fmr .fmr-inicio-tarjeta > .fmr-btn-ancho { margin-top: 4px; }
 
 /* Primera vez: los tres pasos */
-.fmr .fmr-inicio-pasos { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
-.fmr .fmr-inicio-pasos li { display: flex; gap: 14px; align-items: flex-start; }
-.fmr .fmr-inicio-pasos b { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-weight: 900; }
-.fmr .fmr-inicio-pasos li[aria-current="step"] b { background: var(--fmr-brasa); color: var(--fmr-sup); }
+/* «Cómo sigue» (corte 10 de la fidelidad): tres paradas unidas por el sendero punteado, como `.camino` de la maqueta. */
+.fmr .fmr-inicio-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0 0; padding: 0; list-style: none; }
+.fmr .fmr-inicio-pasos li { position: relative; display: flex; flex-direction: column; gap: 8px; padding-right: 18px; }
+.fmr .fmr-inicio-pasos li::after { content: ''; position: absolute; left: 42px; right: 8px; top: 16px; border-top: 3px dotted var(--fmr-sendero); }
+.fmr .fmr-inicio-pasos li:last-child::after { display: none; }
+.fmr .fmr-inicio-pasos b { position: relative; z-index: 1; display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--fmr-sup); box-shadow: inset 0 0 0 3px var(--fmr-sendero); color: var(--fmr-txt); font-weight: 900; }
+.fmr .fmr-inicio-pasos li[aria-current="step"] b { background: var(--fmr-brasa); color: var(--fmr-sup); box-shadow: 0 0 0 4px var(--fmr-naranja-suave); }
 .fmr .fmr-inicio-pasos span { display: flex; flex-direction: column; }
 .fmr .fmr-inicio-pasos small { color: var(--fmr-txt-3); font-weight: 700; }
+@media (max-width: 700px) {
+  .fmr .fmr-inicio-pasos { grid-template-columns: 1fr; gap: 14px; }
+  .fmr .fmr-inicio-pasos li { flex-direction: row; gap: 14px; align-items: flex-start; padding-right: 0; }
+  .fmr .fmr-inicio-pasos li::after { display: none; }
+}
 
 /* Inicio del estudiante (parte 4d.1): lo abierto con su fecha, devoluciones y Mi estudio */
 .fmr .fmr-inicio-pend { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
