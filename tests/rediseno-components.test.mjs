@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
@@ -153,4 +153,26 @@ test('Dialogo con cerrarAfuera={false} ignora el clic en el fondo', async () => 
     'apps/web/src/features/study/ui/study-material-editor.tsx', 'apps/web/src/features/study/practice/exam-planning/study-exam-session-editor.tsx']) {
     assert.match(readFileSync(archivo, 'utf8'), /<Dialogo[^>]*cerrarAfuera=\{false\}/u, archivo);
   }
+});
+
+test('rediseño: «Foxy trabajando» es el único cargador y sólo avanza con etapas reales', () => {
+  const { FoxyTrabajando } = ui();
+  const sinEtapas = html(h(FoxyTrabajando, { titulo: 'Cargando carpeta…', detalle: 'Un momento.' }));
+  assert.match(sinEtapas, /class="fmr-foxy-trabajando" role="status" aria-live="polite"/);
+  assert.match(sinEtapas, /class="fmr-puntos" aria-hidden="true"/, 'sin etapas espera con puntos, sin porcentaje');
+  assert.doesNotMatch(sinEtapas, /fmr-sendero|\d+ ?%/);
+  const conEtapas = html(h(FoxyTrabajando, { titulo: 'Foxy arma tu repaso', etapas: ['Leyendo', 'Ordenando', 'Revisando'], etapa: 1, nota: 'Cerrar no cancela.' }));
+  assert.match(conEtapas, /<span>Ordenando<\/span>/, 'muestra la etapa que informa el servidor');
+  assert.match(conEtapas, /aria-label="Etapa 2 de 3"/);
+  assert.match(conEtapas, /<li class="fmr-hecha">.*<li class="fmr-ahora" aria-current="step">.*<li>/);
+  assert.match(conEtapas, /fmr-foxy-trabajando-pie">Cerrar no cancela\./);
+  const compacta = html(h(FoxyTrabajando, { titulo: 'Foxy está pensando', compacta: true, nota: 'Pie' }));
+  assert.match(compacta, /fmr-foxy-trabajando fmr-foxy-trabajando-compacta/);
+  assert.doesNotMatch(compacta, /Pie/, 'la versión compacta no lleva pie');
+  assert.match(html(h(FoxyTrabajando, { titulo: 'T', etapas: ['Uno'], etapa: 9 })), /aria-label="Etapa 1 de 1"/, 'una etapa fuera de rango no inventa avance');
+});
+
+test('rediseño: la vieja espera lavanda se retiró y nadie la importa', () => {
+  assert.equal(existsSync('apps/shared-ui/AsyncFeedback.tsx'), false);
+  assert.equal(existsSync('apps/shared-ui/interaction-feedback.module.css'), false);
 });

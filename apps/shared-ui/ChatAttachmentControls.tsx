@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChatAttachment } from '../../src/core/contracts/chat-attachments';
-import { AsyncFeedback } from './AsyncFeedback';
+import { FoxyTrabajando } from './rediseno/foxy-trabajando';
 import { Notice } from './feedback';
 import { FoxmindIcon } from './FoxmindIcon';
 import { FoxyDialog } from './FoxyChatLayout';
@@ -60,7 +60,7 @@ function AttachmentDialog({ folderName, onUpload, onClose }: {
         <span><strong>Guardar también en esta carpeta</strong><small>El archivo quedará disponible en {folderName}.</small></span>
       </label>}
       {error && <Notice error>{error}</Notice>}
-      {busy && <AsyncFeedback compact title="Cargando y comprobando el archivo"/>}
+      {busy && <FoxyTrabajando compacta titulo="Cargando y comprobando el archivo"/>}
       <p className="parity-foxy-privateNote"><FoxmindIcon name="lock"/>Es privado. No se sube a la biblioteca del aula.</p>
     </div>
   </FoxyDialog>;

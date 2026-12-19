@@ -1,5 +1,4 @@
-import { AsyncFeedback } from '../../../shared-ui/AsyncFeedback';
-import { iniciales } from '../../../shared-ui/rediseno/index.ts';
+import { FoxyTrabajando, iniciales } from '../../../shared-ui/rediseno/index.ts';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react';
@@ -182,7 +181,7 @@ export function StudyScreen() {
           </Notice>
         )}
         {!session?.authenticated || !collection ? (
-          error ? <Notice>No se pudo abrir el espacio de estudio.</Notice> : <AsyncFeedback title="Abriendo tus carpetas…" />
+          error ? <Notice>No se pudo abrir el espacio de estudio.</Notice> : <FoxyTrabajando titulo="Abriendo tus carpetas…" />
         ) : (
           <>
             {asistente}
@@ -209,7 +208,7 @@ export function StudyScreen() {
                 />
               </SubjectColorProvider>
             ) : (
-              <AsyncFeedback title="Cargando carpeta…" />
+              <FoxyTrabajando titulo="Cargando carpeta…" />
             )}
           </>
         )}

@@ -1,7 +1,7 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import { Notice } from '../../ui/estudio-nota.tsx';
-import { AsyncFeedback } from '../../../../../../shared-ui/AsyncFeedback';
+import { FoxyTrabajando } from '../../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import type {
   StudyGenerationPresentation,
@@ -91,11 +91,11 @@ export function StudyChatProgress({
               <div className="fmr-estudio-m-prose"><FoxyMarkdown markdown={partial} /></div>
             </article>
           ) : (
-            <AsyncFeedback
-              compact
-              showDelay
-              title={operation === 'CHAT' ? 'Foxy está pensando' : 'Abriendo tu conversación'}
-              detail={operation === 'CHAT' ? 'La respuesta aparece acá a medida que se escribe.' : undefined}
+            <FoxyTrabajando
+              compacta
+              demora
+              titulo={operation === 'CHAT' ? 'Foxy está pensando' : 'Abriendo tu conversación'}
+              detalle={operation === 'CHAT' ? 'La respuesta aparece acá a medida que se escribe.' : undefined}
             />
           )}
           <button

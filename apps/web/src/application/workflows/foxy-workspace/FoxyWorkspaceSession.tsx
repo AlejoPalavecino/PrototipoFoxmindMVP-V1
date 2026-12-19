@@ -2,8 +2,7 @@ import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
 import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { StartFoxyVisual } from '../../../../../../src/core/domain/foxy/visual.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
-import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
-import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxyTrabajando, Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
@@ -152,7 +151,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     } });
     return () => onRegister(null);
   }, [runtime, actions, onRegister]);
-  if (!state || !runtime || !actions || !ui || !state.chat) return <AsyncFeedback title="Cargando Foxy AI…"/>;
+  if (!state || !runtime || !actions || !ui || !state.chat) return <FoxyTrabajando titulo="Cargando Foxy AI…"/>;
   const visualChat = state.chat.current;
   const resourceConversation = state.resource?.resource?.conversationId;
   const resourceImages = new Map<string, string>();

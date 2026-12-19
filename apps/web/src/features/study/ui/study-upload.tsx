@@ -1,4 +1,4 @@
-import { AsyncFeedback } from '../../../../../shared-ui/AsyncFeedback';
+import { FoxyTrabajando } from '../../../../../shared-ui/rediseno/index.ts';
 import { useEffect, useState } from 'react';
 import type { StudyFolder } from '../model/study-contracts.ts';
 import { Notice } from './estudio-nota.tsx';
@@ -83,10 +83,10 @@ export function StudyUpload({
         {busy ? 'Cargando y validando…' : 'Cargar archivo'}
       </button>
       {busy && (
-        <AsyncFeedback
-          compact
-          title="Cargando y validando tu archivo"
-          detail="El documento estará disponible cuando termine la revisión."
+        <FoxyTrabajando
+          compacta
+          titulo="Cargando y validando tu archivo"
+          detalle="El documento estará disponible cuando termine la revisión."
         />
       )}
       {status && (

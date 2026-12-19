@@ -36,6 +36,10 @@ try {
   await page.evaluate(() => document.fonts.ready);
   const pestana = await page.locator('.fmr-pestanas [aria-selected=true]').first().evaluate(tab => ({ fondo: getComputedStyle(tab).backgroundColor, raya: getComputedStyle(tab, '::after').backgroundColor }));
   check('la pestaña activa va subrayada en naranja, sin caja', pestana.raya === 'rgb(255, 120, 45)' && pestana.fondo === 'rgba(0, 0, 0, 0)', JSON.stringify(pestana));
+  const carga = await page.locator('.fmr-foxy-trabajando').first().evaluate(caja => ({ foxy: getComputedStyle(caja.querySelector('img')).animationName,
+    ahora: getComputedStyle(caja.querySelector('.fmr-sendero .fmr-ahora'), '::after').animationName, alto: caja.getBoundingClientRect().height }));
+  check('«Foxy trabajando»: Foxy se balancea y la parada actual late', carga.foxy === 'fmr-piensa' && carga.ahora === 'fmr-late', JSON.stringify(carga));
+  check('«Foxy trabajando» compacta lleva puntos', await page.locator('.fmr-foxy-trabajando-compacta .fmr-puntos i').count() === 3);
   const css = (selector, property) => page.locator(selector).first().evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
   check('el título usa Bricolage Grotesque', (await css('h1', 'font-family')).includes('Bricolage Grotesque'), await css('h1', 'font-family'));
   check('la fuente de títulos cargó', await page.evaluate(() => document.fonts.check("800 28px 'Bricolage Grotesque'")));

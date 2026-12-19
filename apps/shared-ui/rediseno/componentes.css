@@ -41,18 +41,34 @@
 @keyframes fmr-brilla { to { background-position: -300% 0; } }
 
 /* Foxy trabajando: la espera de un pedido de IA. La barra no promete un porcentaje: sólo dice que sigue en curso. */
-.fmr .fmr-espera-ia { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px; border-radius: var(--fmr-r-lg); background: linear-gradient(180deg, #EAF4FD, #DCECF9); text-align: left; }
-.fmr .fmr-espera-ia img { width: 120px; height: auto; transform-origin: 50% 90%; animation: fmr-piensa 2.6s ease-in-out infinite; }
-.fmr .fmr-espera-ia h3 { font-size: var(--fmr-t-lg); }
-.fmr .fmr-espera-ia p { margin-top: 2px; color: var(--fmr-txt-2); }
-.fmr .fmr-espera-ia small { display: block; margin-top: 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); }
-.fmr .fmr-espera-ia-barra { height: 6px; margin-top: 14px; overflow: hidden; border-radius: var(--fmr-r-pill); background: var(--fmr-cielo-1); }
-.fmr .fmr-espera-ia-barra span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--fmr-lago); animation: fmr-espera-avanza 1.4s ease-in-out infinite; }
+.fmr .fmr-foxy-trabajando { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px; border-radius: var(--fmr-r-lg); background: linear-gradient(180deg, #EAF4FD, #DCECF9); text-align: left; }
+.fmr .fmr-foxy-trabajando img { width: 120px; height: auto; transform-origin: 50% 90%; animation: fmr-piensa 2.6s ease-in-out infinite; }
+.fmr .fmr-foxy-trabajando h3 { font-size: var(--fmr-t-lg); }
+.fmr .fmr-foxy-trabajando-paso { display: flex; gap: 8px; align-items: center; min-height: 1.5em; margin-top: 2px; color: var(--fmr-txt-2); }
+.fmr .fmr-foxy-trabajando-paso > span:not(.fmr-puntos) { animation: fmr-sube-paso .3s ease-out; }
+.fmr .fmr-foxy-trabajando-pie { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); }
+.fmr .fmr-foxy-trabajando-compacta { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 14px 16px; }
+.fmr .fmr-foxy-trabajando-compacta img { width: 64px; }
+.fmr .fmr-foxy-trabajando-compacta h3 { font-size: var(--fmr-t-md); }
+.fmr .fmr-puntos { display: inline-flex; flex: none; gap: 4px; }
+.fmr .fmr-puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--fmr-txt-3); animation: fmr-punto 1.1s infinite; }
+.fmr .fmr-puntos i:nth-child(2) { animation-delay: .15s; }
+.fmr .fmr-puntos i:nth-child(3) { animation-delay: .3s; }
+.fmr .fmr-sendero { display: flex; align-items: center; margin: 14px 0 0; padding: 0; list-style: none; }
+.fmr .fmr-sendero li { display: flex; align-items: center; }
+.fmr .fmr-sendero li + li { flex: 1; }
+.fmr .fmr-sendero li::after { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #B9D2E8; transition: box-shadow .3s, background-color .3s, transform .3s; }
+.fmr .fmr-sendero li + li::before { content: ''; flex: 1; height: 0; margin: 0 4px; border-top: 3px dotted #B9D2E8; transition: border-color .3s; }
+.fmr .fmr-sendero li.fmr-hecha::after { background: var(--fmr-naranja); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px var(--fmr-naranja); }
+.fmr .fmr-sendero li:is(.fmr-hecha, .fmr-ahora)::before { border-color: var(--fmr-naranja); }
+.fmr .fmr-sendero li.fmr-ahora::after { background: var(--fmr-sol); box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px var(--fmr-sol); transform: scale(1.3); animation: fmr-late 1.2s ease-in-out infinite; }
 @keyframes fmr-piensa { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-3px); } }
-@keyframes fmr-espera-avanza { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes fmr-late { 50% { box-shadow: inset 0 0 0 3px #fff, 0 0 0 5px rgba(255, 201, 77, .45); } }
+@keyframes fmr-punto { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+@keyframes fmr-sube-paso { from { opacity: 0; transform: translateY(4px); } }
 @media (max-width: 640px) {
-  .fmr .fmr-espera-ia { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 16px; }
-  .fmr .fmr-espera-ia img { width: 72px; }
+  .fmr .fmr-foxy-trabajando:not(.fmr-foxy-trabajando-compacta) { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .fmr .fmr-foxy-trabajando:not(.fmr-foxy-trabajando-compacta) img { width: 72px; }
 }
 
 /* Avisos: flotan sobre el contenido y no lo desplazan */

@@ -68,10 +68,16 @@ test('Inactive AI steps are hidden and disabled so native validation targets onl
   }
 });
 
-test('AI waiting describes the actual server state without a fabricated percentage or completion', () => {
+test('AI waiting describes the actual server state without a fabricated percentage or completion', async () => {
   const { AiProgress } = loadTsModule('apps/shared-ui/AiProgress.tsx');
+  const { FoxyTrabajando } = loadTsModule('apps/shared-ui/rediseno/foxy-trabajando.tsx');
   for (const state of ['QUEUED', 'RUNNING', 'SENDING']) {
-    const tree = AiProgress({ state, task: 'activity' });
+    const element = AiProgress({ state, task: 'activity' });
+    assert.equal(element.type.name, 'FoxyTrabajando', 'la espera de IA usa el cargador único');
+    const view = hookView(FoxyTrabajando, element.props);
+    await view.flush();
+    const tree = view.tree;
+    view.close();
     assert.equal(tree.props.role, 'status'); assert.equal(tree.props['aria-live'], 'polite');
     assert.doesNotMatch(text(tree), /\d+%|completado|publicado/);
     assert.match(text(tree), /Cerrar no cancela/);
