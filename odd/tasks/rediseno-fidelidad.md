@@ -76,14 +76,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-004 — Hilo de la carpeta de Mi estudio
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-003
 - **Owner:** orchestrator
 - **Requirements:** REQ-004
 - **Verification:** tests/rediseno-estudio-carpeta.test.mjs
 - **Scope:** ["apps/web/src/features/study"]
 - **Acceptance:** Pedido, espera y resultado comunes; Temas como panel; práctica y repaso como la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-hilo-carpeta.md
 - **Blocker:** none
 
 ### TASK-005 — Imágenes y esquemas de Foxy

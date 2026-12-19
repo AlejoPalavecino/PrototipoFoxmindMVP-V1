@@ -120,7 +120,7 @@ test('la ruta entra al menú del rediseño, el saldo llega del menú y los estil
   assert.doesNotMatch(css, /var\(--(?!fmr-)/u, 'sólo variables --fmr-*');
 });
 
-// Desde 11g los temas viven sólo en el diálogo «El contexto de tu carpeta» (TASK-015). Ninguna hoja que carga el
+// Desde el corte 4 de fidelidad los temas viven en el panel «Temas de la carpeta» (antes, el diálogo de contexto, TASK-015). Ninguna hoja que carga el
 // producto puede ocultar esa sección en algún ancho: en escritorio el estudiante se quedaba sin poder elegir temas.
 test('ninguna hoja del producto oculta los temas del diálogo de contexto en ningún ancho', () => {
   const sheets = new Map();
@@ -140,9 +140,9 @@ test('ninguna hoja del producto oculta los temas del diálogo de contexto en nin
   }
   assert.ok(sheets.size > 10, 'se recorrieron las hojas que importa product.css');
   assert.deepEqual(hiding, [], 'la sección de temas queda visible');
-  const dialog = read('apps/web/src/features/study/workspace/study-context-dialog.tsx');
-  assert.match(dialog, /<section className="fmr-estudio-s-rail-sheet" aria-label="Temas y materiales">\{overview\}<\/section>/u);
-  assert.match(read('apps/web/src/features/study/ui/study-workspace.tsx'), /overview=\{rail\(\)\}/u, 'la carpeta pasa los temas al diálogo');
+  const panel = read('apps/web/src/features/study/workspace/study-temas-panel.tsx');
+  assert.match(panel, /<section className="fmr-estudio-s-rail-sheet" aria-label="Temas y materiales">\{rail\}<\/section>/u);
+  assert.match(read('apps/web/src/features/study/ui/study-workspace.tsx'), /rail=\{rail\(\)\}/u, 'la carpeta pasa los temas al panel');
 });
 
 // Terminación (odd/tasks/rediseno-terminacion.md, TASK-002): la carpeta deja de vivir en una isla del tema anterior.

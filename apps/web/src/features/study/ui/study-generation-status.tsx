@@ -1,4 +1,5 @@
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { EsperaChat } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyGenerationRequest } from '../model/study-generation';
 import { StudyError } from '../api/study-error';
 
@@ -22,21 +23,10 @@ export function StudyGenerationStatus({
   onAddMaterial?: (launcher: HTMLButtonElement) => void;
 }) {
   if (request.status === 'COMPLETE') return null;
+  // Espera común del chat: puntos y el título; sin etapas, porque el servidor sólo informa «pendiente» (FX-5).
   if (request.status === 'PENDING')
-    return (
-      <div className="fmr-estudio-generation" role="status">
-        <img src="/brujula/foxy-logotipo-redondo.webp" alt="Foxy" />
-        <div>
-          <small>Foxy está trabajando en tu idea</small>
-          <strong>Preparando tu propuesta</strong>
-          <span className="fmr-estudio-generation-track" aria-hidden="true" />
-          <p>Tu solicitud está guardada en esta conversación.</p>
-        </div>
-        <button type="button" disabled={cancelling} onClick={onStop}>
-          {cancelling ? 'Deteniendo…' : 'Detener'}
-        </button>
-      </div>
-    );
+    return <EsperaChat titulo={cancelling ? 'Deteniendo la preparación' : 'Foxy está preparando tu propuesta'}
+      onDetener={onStop} deteniendo={cancelling} />;
   const message =
     request.status === 'CANCELLED'
       ? 'La preparación se detuvo. Tu idea sigue en esta conversación.'

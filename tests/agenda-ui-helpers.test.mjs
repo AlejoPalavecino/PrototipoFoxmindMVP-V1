@@ -75,7 +75,7 @@ export function descendants(node, predicate) {
     'StudyMaterialAlert', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
     'StudyMessageList', 'Segmentado', 'CampoPlazo', 'OcurrenciaPlazo',
     'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
-    'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions',
+    'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions', 'StudyTemasPanel',
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
     'FoxyLibraryPreparation', 'FoxyResourceFooter',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);

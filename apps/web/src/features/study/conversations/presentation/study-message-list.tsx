@@ -1,15 +1,24 @@
 import { creationExcerpt, creationPresentation } from '../../../../../../shared-ui/creation-presentation';
-import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { Fragment, type ReactNode } from 'react';
-import { ChatByline, type ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
+import { Boton, MensajeFoxy, MensajePropio, TarjetaResultado } from '../../../../../../shared-ui/rediseno/index.ts';
 import { StudyGenerationStatus } from '../../ui/study-generation-status';
-import { studyGenerationResult } from '../../model/study-generation';
+import { studyGenerationResult, type StudyGenerationRequest } from '../../model/study-generation';
 import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice } from '../../model/study-contracts.ts';
 import { AccionesTurno, type NombresFuentes } from './study-turn-actions';
 import type { StudyGenerationPresentation } from '../../workspace/study-chat-presentation';
+
+/** Las creaciones que se leen enteras en el chat; el resto muestra un extracto y se abre aparte. */
+const SE_LEEN = new Set(['EXPLANATION', 'NOTE', 'STUDY_MATERIAL', 'SUMMARY', 'REVIEW']);
+
+/** Lo elegido en un pedido de herramienta, en una línea: los temas, o «Toda la carpeta». */
+export function pedidoEnUnaLinea(generation: Pick<StudyGenerationRequest, 'topicIds'>, temas: ReadonlyMap<string, string>) {
+  const nombres = generation.topicIds.map(id => temas.get(id)).filter((nombre): nombre is string => Boolean(nombre));
+  return nombres.length ? nombres.join(' · ') : 'Toda la carpeta';
+}
+
 export function StudyMessageList({
-  identity,
   detail,
   messages,
   generation,
@@ -25,6 +34,8 @@ export function StudyMessageList({
   practiceCard,
   nombres,
   onGuardarApunte,
+  temas = new Map(),
+  onPracticarTema,
 }: {
   identity?: ChatIdentity;
   detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'>;
@@ -45,9 +56,14 @@ export function StudyMessageList({
   nombres?: NombresFuentes;
   /** 11m: «Guardar como apunte» en las respuestas de texto. */
   onGuardarApunte?: (turnId: string) => void;
+  /** Los nombres de los temas de la carpeta, para el pedido en una línea. */
+  temas?: ReadonlyMap<string, string>;
+  /** «Practicar este tema» al pie de una explicación. */
+  onPracticarTema?: (topicId: string) => void;
 }) {
   const requestIndexes = messages.flatMap((message, index) => (message.generation ? [index] : []));
   const lastRequestIndex = requestIndexes.at(-1) ?? -1;
+  const bloqueado = busy || !active;
   return (
     <>
       {messages.map((message, index) => {
@@ -61,54 +77,43 @@ export function StudyMessageList({
         const exam = result?.kind === 'exam' ? detail.exams?.find(item => item.id === result.id) : undefined;
         const description = practice?.questions ? `${practice.questions.length} preguntas`
           : exam ? `${exam.sessions.length} sesiones de repaso` : creation && !creation.sourceUnavailable ? creationExcerpt(creation.markdown) : '';
+        const seLee = !!creation && !creation.sourceUnavailable && SE_LEEN.has(creation.kind) && !!creation.markdown.trim();
+        const tema = creation?.kind === 'EXPLANATION'
+          ? generation.requests.find(item => item.requestId === message.generationRequestId)?.topicIds[0] : undefined;
+        const abrir = () => {
+          if (result?.kind === 'creation') onCreation(creation);
+          else if (result?.kind === 'exam') onExam(result.id);
+          else if (result) onPractice(result.id);
+        };
+        const acciones = <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} nombres={nombres} onSources={onSources}
+          onGuardar={onGuardarApunte} deshabilitado={bloqueado} />;
         return (
           <Fragment key={message.id ?? index}>
-            <article
-              className={
-                message.role === 'user'
-                  ? `fmr-estudio-m-userMessage`
-                  : `fmr-estudio-m-foxyMessage`
-              }
-            >
-              <ChatByline user={message.role === 'user'} identity={identity} />
+            {message.role === 'user' ? <>
+              {message.generation
+                ? <MensajePropio herramienta={{ nombre: creationPresentation(message.generation.kind).label, icono: creationPresentation(message.generation.kind).icon }}
+                  texto={pedidoEnUnaLinea(message.generation, temas)} />
+                : <MensajePropio texto={message.content ?? message.text ?? ''} />}
+            </> : <MensajeFoxy>
               {practice && practiceCard ? practiceCard(practice) : result ? (
-                <button
-                  type="button"
-                  className="fmr-estudio-generation-result"
-                  onClick={() => {
-                    if (result.kind === 'creation')
-                      onCreation(creation);
-                    else if (result.kind === 'exam') onExam(result.id);
-                    else onPractice(result.id);
-                  }}
-                >
-                  <span className="fmr-estudio-tool-icon fmr-es-sky">
-                    <FoxmindIcon name={card.icon} />
-                  </span>
-                  <span>
-                    <small>{card.label}</small>
-                    <strong>{result.title}</strong>
-                    {description && <span className="fmr-estudio-creation-shelf-description">{description}</span>}
-                    <b>{card.action}</b>
-                  </span>
-                  <FoxmindIcon name="chevron-right" />
-                </button>
+                <TarjetaResultado icono={card.icon} tipo={card.label} titulo={result.title} meta={description && !seLee ? [description] : []}
+                  grande={seLee ? <FoxyMarkdown markdown={creation!.markdown} /> : undefined}
+                  pie={<>
+                    <button type="button" className="fmr-estudio-generation-result" data-resultado={result.id} onClick={abrir}>{card.action}</button>
+                    {tema && onPracticarTema ? <Boton tamano="ch" disabled={bloqueado} onClick={() => onPracticarTema(tema)}>Practicar este tema</Boton> : null}
+                  </>}>
+                  {seLee ? <FoxyMarkdown markdown={creation!.markdown} /> : description ? <p>{description}</p> : null}
+                </TarjetaResultado>
               ) : message.creationId || message.practiceId || message.examId ? (
                 <div className="fmr-estudio-generation-notice">
                   <p>No pudimos abrir la propuesta guardada. Volvé a consultar la carpeta.</p>
                   <button onClick={() => onReload()}>Actualizar</button>
                 </div>
               ) : (
-                <div className="fmr-estudio-m-prose">
-                  {message.role === 'user' ? (
-                    (message.content ?? message.text)
-                  ) : (
-                    <FoxyMarkdown markdown={message.content ?? message.text ?? ''} />
-                  )}
-                </div>
+                <div className="fmr-estudio-m-prose"><FoxyMarkdown markdown={message.content ?? message.text ?? ''} /></div>
               )}
-              <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} nombres={nombres} onSources={onSources} onGuardar={onGuardarApunte} deshabilitado={busy || !active} />
-            </article>
+              {acciones}
+            </MensajeFoxy>}
             {request && (
               <StudyGenerationStatus
                 request={request}

@@ -1,9 +1,14 @@
 
 import type { StudyDetail } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { TarjetasOpcion, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 const steps = ['Fecha', 'Temas', 'Horarios'];
+const duraciones = [
+  { value: '15', titulo: '15 minutos', desc: 'Un repaso corto' },
+  { value: '25', titulo: '25 minutos', desc: 'El ritmo de siempre' },
+  { value: '40', titulo: '40 minutos', desc: 'Para ir a fondo' },
+];
 
 /**
  * The review setup in three short steps: what and when, which topics, and how much time.
@@ -105,31 +110,20 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
         </fieldset>
       </div>
       <div className="fmr-estudio-s-plan-stage" hidden={step !== 3}>
-        <fieldset className="fmr-estudio-opciones">
-          <legend>Tiempo por sesión</legend>
-          <div>
-            {[15, 25, 40].map((value) => (<label key={value} className="fmr-estudio-marca">
-              <input
-                type="radio"
-                name="review-minutes"
-                checked={minutes === value}
-                onChange={() => setMinutes(value)} />
-              {value} minutos
-            </label>))}
-          </div>
-        </fieldset>
+        <TarjetasOpcion name="review-minutes" label="Tiempo por sesión" value={String(minutes)} onChange={(value) => setMinutes(Number(value))}
+          options={duraciones} />
         <div className="fmr-estudio-par">
-          <label className="fmr-estudio-campo">
-            Cantidad de sesiones
-            <input
-              className="fmr-entrada"
-              required
-              type="number"
-              min={2}
-              max={5}
-              value={count}
-              onChange={(event) => setCount(Number(event.target.value))} />
-          </label>
+          <div className="fmr-estudio-campo">
+            <span id="review-count-label">Cantidad de sesiones</span>
+            <div className="fmr-estudio-contador" role="group" aria-labelledby="review-count-label">
+              <button type="button" className={claseBoton({ tamano: 'ch' })} aria-label="Una sesión menos" disabled={count <= 2}
+                onClick={() => { setCount(count - 1); onDirty(); }}><FoxmindIcon name="minus" /></button>
+              <input className="fmr-entrada" aria-labelledby="review-count-label" required type="number" min={2} max={5} value={count}
+                onChange={(event) => setCount(Number(event.target.value))} />
+              <button type="button" className={claseBoton({ tamano: 'ch' })} aria-label="Una sesión más" disabled={count >= 5}
+                onClick={() => { setCount(count + 1); onDirty(); }}><FoxmindIcon name="plus" /></button>
+            </div>
+          </div>
           <label className="fmr-estudio-campo">
             Horario preferido
             <input

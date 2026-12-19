@@ -32,7 +32,7 @@ test('pending generation cancellation forwards the persisted request identity', 
  const { StudyChatProgress } = loadTsModule(path('conversations/presentation/study-chat-progress.tsx'));
  const stops = [];
  const tree = StudyChatProgress({ generation: generation({ local: { requestId: 'saved-request', conversationId: 'chat', phase: 'SENDING', data: { message: 'My instruction' } }, stop: async id => stops.push(id) }), chat, current: { id: 'chat' }, busy: false, active: true });
- button(tree, 'Detener').props.onClick(); await Promise.resolve();
+ descendants(tree, node => node.type?.name === 'EsperaChat')[0].props.onDetener(); await Promise.resolve();
  assert.deepEqual(stops, ['saved-request']);
- assert.ok(text(tree).includes('My instruction'));
+ assert.ok(descendants(tree, node => node.type?.name === 'MensajePropio' && node.props.texto === 'My instruction').length);
 });

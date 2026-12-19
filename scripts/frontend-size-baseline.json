@@ -209,7 +209,7 @@
       "lineLength": 253
     },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 667,
+      "fileLines": 661,
       "useState": 18
     },
     "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {

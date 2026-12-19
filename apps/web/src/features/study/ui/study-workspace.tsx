@@ -10,6 +10,7 @@ import { StudyContextDialog } from '../workspace/study-context-dialog';
 import { StudyLibraryDialog } from '../workspace/study-library-dialog';
 import { StudyFolderOptions } from '../workspace/study-folder-options';
 import { StudyRail } from '../workspace/study-rail';
+import { StudyTemasPanel } from '../workspace/study-temas-panel';
 import { BotonTemas, EstadoCompartida, gruposEstudio, textoTemas } from '../workspace/study-carpeta';
 import { StudyHistorial } from '../workspace/study-historial';
 import { StudySharedStrategyDialog } from '../workspace/StudySharedStrategyDialog.tsx';
@@ -134,7 +135,7 @@ export function StudyWorkspace({
   useResetOnChange([f.status], () => setArchived(f.status === 'ARCHIVED'));
 
   const panelLauncher = useRef<HTMLButtonElement | null>(null);
-  function openPanelFrom(next: 'context' | 'library' | 'options', launcher: HTMLButtonElement) {
+  function openPanelFrom(next: 'topics' | 'context' | 'library' | 'options', launcher: HTMLButtonElement) {
     panelLauncher.current = launcher;
     Panel(next);
   }
@@ -485,7 +486,7 @@ export function StudyWorkspace({
         junto={<EstadoCompartida compartida={compartida} onAbrir={strategyRoom ? () => Panel('sharing') : undefined} />}
         contexto={
           <ContextoChat texto={temas} ayuda="Los temas sobre los que trabaja Foxy. Tocá para cambiarlos." deshabilitado={busy}
-            onClick={() => Panel('context')} />
+            onClick={() => Panel('topics')} />
         }
         barra={
           <BarraChat
@@ -494,7 +495,7 @@ export function StudyWorkspace({
             onHerramienta={(id) => { if (!busy) chooseTool({ kind: id, title: studyTool(id).title }); }}
             onHistorial={() => setHistorial(true)}
             onNueva={() => { if (!busy && !attachments.busy && active) openChat('new'); }}
-            antes={<BotonTemas practicados={practicados} total={topics.length} deshabilitado={busy} onAbrir={(launcher) => openPanelFrom('context', launcher)} />}
+            antes={<BotonTemas practicados={practicados} total={topics.length} deshabilitado={busy} onAbrir={(launcher) => openPanelFrom('topics', launcher)} />}
             despues={
               <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-folder-options-launch`} aria-haspopup="dialog"
                 aria-label="Opciones de la carpeta" title="Opciones de la carpeta" disabled={busy}
@@ -575,20 +576,13 @@ export function StudyWorkspace({
           }}
         />
       )}
+      {panel === 'topics' && (
+        <StudyTemasPanel practicados={practicados} total={topics.length} elegidos={selectedTopics.length === topics.length ? 0 : selectedTopics.length}
+          deshabilitado={busy || !active} rail={rail()} onTodaLaCarpeta={() => Selected(topics.map(topic => topic.id))} onContexto={() => Panel('context')} onClose={closePanel} />
+      )}
       {panel === 'context' && (
-        <StudyContextDialog
-          detail={detail}
-          catalog={catalog}
-          busy={busy}
-          working={contextWorking}
-          ready={contextReady}
-          onReady={setContextReady}
-          onWorking={setContextWorking}
-          onReload={onReload}
-          onClose={closePanel}
-          onLibrary={() => Panel('library')}
-          overview={rail()}
-        />
+        <StudyContextDialog detail={detail} catalog={catalog} busy={busy} working={contextWorking} ready={contextReady}
+          onReady={setContextReady} onWorking={setContextWorking} onReload={onReload} onClose={closePanel} onLibrary={() => Panel('library')} />
       )}
       {(panel === 'library' || panel === 'materials') && (
         <StudyLibraryDialog
