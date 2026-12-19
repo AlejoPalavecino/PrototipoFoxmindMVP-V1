@@ -34,4 +34,5 @@ export {
 export { VistaPreviaPdf } from './vista-previa-pdf';
 export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } from './riel-asistente';
 export { FuentePrograma } from './fuente-programa';
+export { GraficoNotas, TiraEntregas, type PuntoNota } from './grafico-notas';
 export { plural, palabra, diaRenovacion, tiempoEspera } from './texto';

@@ -271,3 +271,27 @@
 /* Una opción deshabilitada se ve apagada y no invita a elegirla. */
 .fmr .fmr-opcion:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 .fmr .fmr-opcion:has(input:disabled) input { cursor: not-allowed; }
+
+/* Gráfico de notas publicadas (GraficoNotas), como `.graf` de la maqueta, sin línea de aprobación. */
+.fmr .fmr-graf-notas { display: block; width: 100%; height: auto; overflow: visible; }
+.fmr .fmr-graf-notas .fmr-graf-eje { stroke: var(--fmr-linea); stroke-width: 1; }
+.fmr .fmr-graf-notas .fmr-graf-guia { stroke: var(--fmr-linea); stroke-dasharray: 3 4; }
+.fmr .fmr-graf-notas .fmr-graf-linea { fill: none; stroke: var(--fmr-lago); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fmr .fmr-graf-notas .fmr-graf-punto { fill: var(--fmr-sup); stroke: var(--fmr-lago); stroke-width: 2.5; }
+.fmr .fmr-graf-notas text { fill: var(--fmr-txt-3); font-family: var(--fmr-f-texto); font-size: 11px; font-weight: 800; }
+.fmr .fmr-graf-notas text.fmr-graf-valor { fill: var(--fmr-txt); font-size: 12px; }
+/* Tira de entregas (TiraEntregas), como `.entregas-tira` de la maqueta. */
+.fmr .fmr-tira { display: flex; gap: 4px; width: 100%; min-width: 48px; }
+.fmr .fmr-tira > i { display: grid; flex: 1 1 0; place-items: center; min-width: 4px; height: 12px; border-radius: 4px; background: var(--fmr-linea-fuerte);
+  font-style: normal; }
+.fmr .fmr-tira > i[data-hecha] { background: var(--fmr-ok); }
+/* Con rótulos, como la ficha de la maqueta: fondo suave y el texto del color del estado. */
+.fmr .fmr-tira[data-rotulos] > i { height: 26px; border-radius: 7px; background: var(--fmr-error-suave); color: var(--fmr-error); font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-tira[data-rotulos] > i[data-hecha] { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
+.fmr .fmr-tira-barra { gap: 0; overflow: hidden; height: 12px; border-radius: 4px; }
+.fmr .fmr-tira-barra > i { flex-basis: 0; border-radius: 0; }
+.fmr .fmr-tira-barra > i[data-hecha] { background: var(--fmr-ok); }
+.fmr .fmr-graf-notas-caja { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fmr .fmr-graf-rotulos { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-graf-rotulos b { color: var(--fmr-txt); }
+.fmr .fmr-graf-rotulos strong { margin-left: 4px; color: var(--fmr-txt); font-variant-numeric: tabular-nums; }

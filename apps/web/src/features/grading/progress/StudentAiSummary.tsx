@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { StudentSummaryOperations, StudentSummary, StudentSummaryFinding } from '../model/grading-operations.ts';
-import { Notice } from '../../../../../shared-ui/feedback.tsx';
+import { Nota, claseBoton, type TonoNota } from '../../../../../shared-ui/rediseno/index.ts';
 import { isAiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 
@@ -18,6 +18,8 @@ const messages: Record<Summary['state'], string> = {
   DISABLED: 'El análisis con IA no está habilitado.',
 };
 
+const tonos: Partial<Record<Summary['state'], TonoNota>> = { STALE: 'aviso', FAILED: 'aviso' };
+
 function Findings({ title, items, references }: { title: string; items: Finding[]; references: Map<string, string> }) {
   return <section><h4>{title}</h4>{items.length ? <ul>{items.map((item, index) =>
     <li key={index}><p>{item.text}</p>{item.evidenceRefs.length ?
@@ -28,9 +30,9 @@ function Findings({ title, items, references }: { title: string; items: Finding[
 function Analysis({ data }: { data: Summary }) {
   const references = new Map((data.state === 'READY' ? data.evidenceReferences ?? [] : []).map(item => [item.ref, item.title]));
   return <>
-    <Notice>{(data.state === 'FAILED' && aiBudgetMessage(data.error, data.quota)) || messages[data.state]}</Notice>
-    {data.generatedAt ? <p>Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</p> : null}
-    {data.report && (data.state === 'READY' || data.state === 'STALE') ? <>
+    <Nota tono={tonos[data.state] ?? 'neutro'}>{(data.state === 'FAILED' && aiBudgetMessage(data.error, data.quota)) || messages[data.state]}</Nota>
+    {data.report && (data.state === 'READY' || data.state === 'STALE') ? <div className="fmr-prog-lectura-texto">
+      {data.generatedAt ? <small>Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</small> : null}
       <p>{data.report.overview}</p>
       <Findings title="Fortalezas" items={data.report.strengths} references={references} />
       <Findings title="Necesidades de apoyo" items={data.report.supportNeeds} references={references} />
@@ -38,8 +40,8 @@ function Analysis({ data }: { data: Summary }) {
       <section><h4>Límites del análisis</h4>{data.report.limitations.length ?
         <ul>{data.report.limitations.map((limit, index) => <li key={index}>{limit}</li>)}</ul> :
         <p>Sin límites adicionales registrados.</p>}</section>
-    </> : null}
-    <p><small>El análisis orienta con datos de entregas, puntualidad y notas publicadas. Revisá el trabajo del estudiante antes de decidir cómo acompañarlo.</small></p>
+    </div> : data.generatedAt ? <p className="fmr-prog-tenue">Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</p> : null}
+    <p className="fmr-prog-aclara">El análisis orienta con datos de entregas, puntualidad y notas publicadas. Revisá el trabajo del estudiante antes de decidir cómo acompañarlo.</p>
   </>;
 }
 
@@ -68,13 +70,22 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [operations, classroomId, studentId, refresh]);
-  return <section aria-label="Análisis individual con IA" aria-busy={loading || asking}>
-    <h3>Análisis individual con IA</h3>
-    {loading ? <Notice>Cargando análisis…</Notice> : null}
-    {error ? <Notice error>No se pudo cargar el análisis. <button type="button" onClick={() => setRefresh(value => value + 1)}>Reintentar</button></Notice> : null}
+  // «Lectura de Foxy» de la maqueta: sección propia, con «Pedir lectura» a la vista cuando hay algo para pedir.
+  return <section className="fmr-prog-lectura" aria-label="Lectura de Foxy" aria-busy={loading || asking}>
+    <header>
+      <div>
+        <h3>Lectura de Foxy</h3>
+        <p>Foxy resume la ficha y sugiere por dónde empezar.{canAsk ? ' Usa parte de tu saldo mensual de IA.' : ''}</p>
+      </div>
+      <span>
+        {canAsk ? <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={loading || asking} onClick={ask}>
+          {asking ? 'Pidiendo la lectura…' : 'Pedir lectura'}</button> : null}
+        <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={loading || asking} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
+      </span>
+    </header>
+    {loading ? <p className="fmr-prog-tenue" role="status">Cargando análisis…</p> : null}
+    {error ? <Nota tono="error">No se pudo cargar el análisis.{' '}
+      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRefresh(value => value + 1)}>Reintentar</button></Nota> : null}
     {data ? <Analysis data={data} /> : null}
-    {canAsk ? <p><small>Foxy resume la ficha y sugiere por dónde empezar. Usa parte de tu saldo mensual de IA.</small></p> : null}
-    {canAsk ? <button type="button" disabled={loading || asking} onClick={ask}>{asking ? 'Pidiendo la lectura…' : 'Pedir lectura'}</button> : null}
-    <button type="button" disabled={loading || asking} onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button>
   </section>;
 }

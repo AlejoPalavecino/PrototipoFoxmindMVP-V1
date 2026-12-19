@@ -206,13 +206,6 @@
   .progressTable :global(.brujula-progress-student) { flex-wrap: wrap; gap: 6px; }
   :global(#classroom-main) .progressTable button { padding: 6px; }
 }
-.progressWorkspace:global(.fmr-h-progress){padding:0!important;border:0!important;background:transparent!important}
-.progressWorkspace p{font-size:14px!important;line-height:1.65!important;color:#60667d!important}
-.progressWorkspace .progressStat{border-color:#dce2ef!important;border-radius:16px!important;color:#252646!important}
-.progressWorkspace .progressStat:nth-child(1){background:#fff4e9!important}
-.progressWorkspace .progressStat:nth-child(2){background:#f4f0fc!important}
-.progressWorkspace .progressStat:nth-child(3){background:#ebf7f1!important}
-.progressWorkspace .metric{border-color:#dce2ef;font-size:14px}
 
 @media (max-width: 440px) {
   .rubricScore { grid-template-columns: minmax(0, 1fr); }
@@ -254,8 +247,6 @@
 .resultAnswers { border: 1px solid #ccd6df; border-radius: 1rem; padding: .6rem .85rem; background: white; }
 .resultAnswers article { margin-top: .55rem; }
 .publishedPill { margin: .5rem 0; background: #dfefe7; color: #24583a; border-radius: 999px; padding: .25rem .65rem; font-size: .8rem; }
-.progressWorkspace button.progressStat { display: grid; gap: .35rem; text-align: left; justify-items: start; min-height: 44px; }
-.progressWorkspace button.progressStat[aria-pressed='true'] { border-color: #b8420a; box-shadow: 0 0 0 1px #b8420a; }
 .progressStat svg { width: 1.25rem; height: 1.25rem; }
 .progressStat[data-tone='continue'] { background: #fff1e4; color: #79340f; }
 .progressStat[data-tone='submitted'] { background: #e1edf9; color: #274b72; }
@@ -273,10 +264,3 @@
 @media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr);gap:18px}.workspace .reviewHeading{align-items:flex-start}.workspace .navigation{width:100%}.workspace .navigation button{min-height:44px}}
 
 /* AU-14: temas para reforzar y los que mejor le salen al estudiante, en Mi progreso. */
-.topicHighlights { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:16px; }
-.topicHighlights > section { display:grid; gap:8px; align-content:start; padding:16px 18px; border:1px solid #dfe6ee; border-radius:16px; background:#fff; }
-.topicHighlights h3 { margin:0; font-size:17px; }
-.topicHighlights ul { margin:0; padding-left:1.2em; }
-.topicHighlights p { margin:0; }
-.topicHighlights .button { justify-self:start; }
-.topicNote { grid-column:1 / -1; color:#5b6b7b; font-size:13px; }

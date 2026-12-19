@@ -7,7 +7,6 @@
 @import "../../../features/activity-authoring/styles/rediseno/heredado-rubrica.css";
 @import "../../../../../shared-ui/rediseno/heredado-aula-actividades.css";
 @import "../../../features/classrooms/styles/rediseno/heredado-aula.css";
-@import "../../../../../shared-ui/rediseno/heredado-progreso.css";
 @import "../../../../../shared-ui/rediseno/heredado-foxy.css";
 /* Rediseño: tokens, componentes y una hoja por pantalla. */
 @import "../../../../../shared-ui/rediseno/tokens.css";
@@ -26,6 +25,7 @@
 @import "../../../features/materials/styles/rediseno/biblioteca.css";
 @import "../../../features/communication/styles/rediseno/muro.css";
 @import "../../../features/grading/styles/rediseno/progreso.css";
+@import "../../../features/teacher-support/styles/rediseno/ficha.css";
 @import "../../../features/activity-authoring/styles/rediseno/crear.css";
 @import "../../../features/activity-authoring/styles/rediseno/actividades.css";
 @import "../../../../../shared-ui/rediseno/resolver.css";

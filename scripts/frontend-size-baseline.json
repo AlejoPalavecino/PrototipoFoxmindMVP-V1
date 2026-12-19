@@ -138,9 +138,6 @@
     "apps/web/src/features/grading/editing/GradingEditor.tsx": {
       "lineLength": 235
     },
-    "apps/web/src/features/grading/progress/Progress.tsx": {
-      "fileLines": 677
-    },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221
     },
@@ -208,9 +205,6 @@
     "apps/web/src/features/study/ui/study-workspace.tsx": {
       "fileLines": 661,
       "useState": 18
-    },
-    "apps/web/src/features/teacher-support/TeacherSupportDialog.tsx": {
-      "lineLength": 232
     },
     "apps/web/src/screens/classrooms-screen.tsx": {
       "lineLength": 202

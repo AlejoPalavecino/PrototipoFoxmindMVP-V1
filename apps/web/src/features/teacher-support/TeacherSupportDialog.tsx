@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TeacherSupportEvidence, TeacherSupportRecord } from '../../../../../src/core/contracts/teacher-support.ts';
 import { Notice } from '../../../../shared-ui/feedback.tsx';
-import { Dialogo, iniciales } from '../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, GraficoNotas, TiraEntregas, claseBoton, iniciales } from '../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
 import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
@@ -12,7 +12,9 @@ import { TeacherWritingPanel } from './TeacherWritingPanel.tsx';
 
 /**
  * La ficha del estudiante. En Inicio es un diálogo; dentro del aula (`presentation="page"`, parte 5f.3) es una página con su
- * propia dirección: volver a Estudiantes queda arriba, en el aula, y la ficha no repite «Cerrar ficha».
+ * propia dirección: volver a Estudiantes queda arriba, en el aula, y la ficha no repite «Cerrar ficha». Por dentro sigue la
+ * maqueta (corte 8 de la revisión de fidelidad): indicadores, notas publicadas, tira de entregas y, al final, «Lectura de Foxy»
+ * como sección propia (`analysis`), que sólo pide una lectura cuando el docente aprieta «Pedir lectura» (AU-10).
  */
 export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove,progress,analysis,presentation='dialog' }: {
   client: TeacherSupportReader; student: SupportStudent; onClose: () => void; onRevoked: () => void;
@@ -23,7 +25,7 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
   const [record,setRecord] = useState<TeacherSupportRecord|null>(null);
   const [source,setSource] = useState<string|null>(null);
   const [reading,setReading] = useState<TeacherSupportEvidence|null>(null);
-  const [panel,setPanel] = useState<'progress'|'analysis'|'writing'|null>(null);
+  const [panel,setPanel] = useState<'progress'|'writing'|null>(null);
   const [failure,setFailure] = useState<'load'|'access'|null>(null);
   const [recordRetry,setRecordRetry] = useState(0);
   const [evidenceRetry,setEvidenceRetry] = useState(0);
@@ -135,13 +137,16 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
 
   const detached = !!source || !!panel;
   const title = failure === 'access' ? 'Ficha no disponible' : source ? reading?.title ?? 'Leer entrega'
-    : panel === 'progress' ? `El recorrido de ${name}` : panel === 'analysis' ? 'Análisis individual' : panel === 'writing' ? 'Análisis de escritura' : name;
-  const body = <div ref={content} className={styles.detail}>
+    : panel === 'progress' ? `El recorrido de ${name}` : panel === 'writing' ? 'Análisis de escritura' : name;
+  const body = <div ref={content} className={`${styles.detail} fmr-fic`}>
       {failure === 'access' ? <Notice error>La ficha o la entrega ya no está disponible para tu cuenta.</Notice>
-        : failure === 'load' ? <Notice error>No pudimos cargar {source ? 'la entrega' : 'la ficha'}. <button type="button" onClick={() => (source ? setEvidenceRetry : setRecordRetry)(value => value + 1)}>Reintentar</button></Notice>
-        : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={iniciales(firstName, lastName)} classroom={record?.classroomName} /> : <p role="status">Cargando la entrega…</p>
-        : panel ? panel === 'progress' ? progress : panel === 'analysis' ? analysis : null
+        : failure === 'load' ? <Notice error>No pudimos cargar {source ? 'la entrega' : 'la ficha'}. <button type="button" className={claseBoton({ tamano: 'ch' })}
+          onClick={() => (source ? setEvidenceRetry : setRecordRetry)(value => value + 1)}>Reintentar</button></Notice>
+        : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={iniciales(firstName, lastName)} classroom={record?.classroomName} />
+          : <p role="status">Cargando la entrega…</p>
+        : panel ? panel === 'progress' ? progress : null
         : record ? <SupportRecordContent record={record} onEvidence={openEvidence} division={student.division} email={student.email}/> : <p role="status">Cargando la ficha…</p>}
+      {record && !detached && analysis && failure !== 'access' ? <div className="fmr-fic-lectura">{analysis}</div> : null}
       {record && panel==='writing' && writingClient && failure!=='access' ? <div hidden={!!source}>
         <TeacherWritingPanel client={writingClient} student={student} onEvidence={openEvidence} focusKey={source?undefined:returnTo.current??undefined} active={!source} onRevoked={() => {
           setRecord(null);
@@ -149,16 +154,18 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
           onRevokedRef.current();
         }}/>
       </div> : null}
-      <footer className={styles.dialogActions}>
-        {detached && failure !== 'access' ? <button type="button" className="button primary" onClick={back}>{source && panel==='writing' ? 'Volver al análisis' : 'Volver a la ficha'}</button> : null}
-        {!detached && record && writingClient ? <button type="button" className="button" data-support-return="writing" onClick={() => setPanel('writing')}>Análisis de escritura</button> : null}
-        {!detached && record && progress ? <button type="button" className="button" data-support-return="progress" onClick={() => { returnTo.current='progress'; setPanel('progress'); }}>Ver progreso individual</button> : null}
-        {!detached && record && analysis ? <button type="button" className="button" data-support-return="analysis" onClick={() => { returnTo.current='analysis'; setPanel('analysis'); }}>Análisis con IA</button> : null}
-        {!detached && record && onRemove ? <button type="button" className={`button ${styles.remove}`} onClick={onRemove}>Dar de baja del aula</button> : null}
-        {presentation === 'dialog' ? <button type="button" className="button" onClick={onClose}>Cerrar ficha</button> : null}
+      <footer className={`${styles.dialogActions} fmr-fic-pie`}>
+        {detached && failure !== 'access' ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={back}>
+          {source && panel==='writing' ? 'Volver al análisis' : 'Volver a la ficha'}</button> : null}
+        {!detached && record && progress ? <button type="button" className={claseBoton({ variante: 'primario' })} data-support-return="progress"
+          onClick={() => { returnTo.current='progress'; setPanel('progress'); }}>Ver progreso individual</button> : null}
+        {!detached && record && writingClient ? <button type="button" className={claseBoton({})} data-support-return="writing"
+          onClick={() => setPanel('writing')}>Análisis de escritura</button> : null}
+        {!detached && record && onRemove ? <button type="button" className={`${claseBoton({ variante: 'plano' })} ${styles.remove}`} onClick={onRemove}>Dar de baja del aula</button> : null}
+        {presentation === 'dialog' ? <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onClose}>Cerrar ficha</button> : null}
       </footer>
     </div>;
-  if (presentation === 'page') return <section data-support-page className={styles.page} aria-labelledby="ficha-estudiante-titulo">
+  if (presentation === 'page') return <section data-support-page className={`${styles.page} fmr-fic-pagina`} aria-labelledby="ficha-estudiante-titulo">
     <h2 id="ficha-estudiante-titulo">{title}</h2>{body}
   </section>;
   return <Dialogo titulo={title} ancho onClose={onClose}><div className={`${styles.dialog} fmr-ficha`}>{body}</div></Dialogo>;
@@ -170,54 +177,56 @@ function SupportRecordContent({ record,onEvidence,division,email }: { record:Tea
   const accentText = performance.average === null ? 'Sin notas' : formatGrade(performance.average);
   const next = observations.find(observation => observation.nextStep)?.nextStep;
   return <>
-    <div className={styles.roomName}>{record.classroomName}{division ? ` · ${division}` : null}{email ? <small>{email}</small> : null}</div>
-    <section className={`${styles.signal} ${priorityTone(priority)}`}>
+    <div className="fmr-fic-aula">{record.classroomName}{division ? ` · ${division}` : null}{email ? <small>{email}</small> : null}</div>
+    <section className={`${styles.signal} ${priorityTone(priority)} fmr-fic-senal`}>
       <SupportPriority value={priority}/>
       <p>{supportReason(record)}</p>
       {pending.length > 1 ? <ul>{pending.slice(1).map(item => <li key={item.activityId}>{item.title}</li>)}</ul> : null}
       <SharedStudySignalNote record={record}/>
     </section>
-    <div className={styles.metrics}>
-      <section><small>Promedio publicado</small><strong>{accentText}</strong>
-        <span>{performance.graded === 1 ? '1 actividad con nota' : `${performance.graded} actividades con nota`}</span>
-        {grades.length === 1 ? <span>{grades[0].title}</span> : null}
+    <div className="fmr-fic-kpis">
+      <section><span>Promedio publicado</span><b>{accentText}</b>
+        <small>{performance.graded === 1 ? '1 actividad con nota' : `${performance.graded} actividades con nota`}</small>
+        {grades.length === 1 ? <small>{grades[0].title}</small> : null}
       </section>
-      <section><small>Entregas al cierre</small><strong>{completion.expected ? `${completion.delivered} de ${completion.expected}` : 'Sin plazos'}</strong>
-        {completion.expected ? <meter min="0" max={completion.expected} value={completion.delivered} aria-label="Entregas obligatorias con plazo cumplido"/> : null}
-        <span>Al {formatSupportDate(record.evaluatedAt,record.timeZone)}</span>
+      <section><span>Entregas al cierre</span><b>{completion.expected ? `${completion.delivered} de ${completion.expected}` : 'Sin plazos'}</b>
+        <small>Al {formatSupportDate(record.evaluatedAt,record.timeZone)}</small>
       </section>
     </div>
-    {grades.length > 1 ? <section className={styles.chart} aria-label="Notas por actividad">
-      <header><h3>Notas por actividad</h3><small>Escala de 0 a 10</small></header>
-      <ul>{grades.map(grade => <li key={grade.activityId}>
-        <span>{grade.title}</span><meter min="0" max="10" value={Number(grade.grade)} aria-label={grade.title}/><b>{formatGrade(grade.grade)}</b>
-      </li>)}</ul>
+    {grades.length > 1 ? <section className="fmr-fic-bloque" aria-label="Notas por actividad">
+      <header><h3>Notas publicadas</h3><small>Escala de 0 a 10</small></header>
+      <GraficoNotas leyenda titulo="Notas por actividad" puntos={grades.map(grade => ({ rotulo: grade.title, nota: Number(grade.grade) }))}/>
     </section> : null}
-    {!observations.length ? <section className={styles.observations}>
-      <div className={styles.observationPoints}><PointList title="Puntos fuertes" items={[]}/><PointList title="Aspectos a reforzar" items={[]}/></div>
+    {completion.expected ? <section className="fmr-fic-bloque">
+      <header><h3>Entregas</h3><small>Obligatorias con plazo cumplido</small></header>
+      <TiraEntregas hechas={completion.delivered} total={completion.expected} rotulos
+        etiqueta={`${completion.delivered} de ${completion.expected} entregas obligatorias con plazo cumplido`}/>
     </section> : null}
-    {observations.map(observation => <section key={observation.attemptId} className={styles.observations}>
-      <header className={styles.source}>
+    {!observations.length ? <div className="fmr-fic-dos"><PointList title="Puntos fuertes" items={[]}/><PointList title="Aspectos a reforzar" items={[]} reforzar/></div> : null}
+    {observations.map(observation => <section key={observation.attemptId} className="fmr-fic-obs">
+      <header>
         <div><small>Observaciones sobre la entrega</small><h3>{observation.title}</h3></div>
-        <button type="button" className={`button ${styles.button}`} data-support-return={observation.attemptId} onClick={() => onEvidence(observation.attemptId)}>Leer entrega <FoxmindIcon name="chevron-right"/></button>
+        <button type="button" className={claseBoton({ tamano: 'ch' })} data-support-return={observation.attemptId} onClick={() => onEvidence(observation.attemptId)}>
+          Leer entrega <FoxmindIcon name="chevron-right"/></button>
       </header>
-      <div className={styles.observationPoints}><PointList title="Puntos fuertes" items={observation.strengths}/><PointList title="Aspectos a reforzar" items={observation.improvements}/></div>
-      {observation.feedback ? <p className={styles.feedback}><strong>Devolución publicada</strong>{observation.feedback}</p> : null}
+      <div className="fmr-fic-dos"><PointList title="Puntos fuertes" items={observation.strengths}/><PointList title="Aspectos a reforzar" items={observation.improvements} reforzar/></div>
+      {observation.feedback ? <p className="fmr-fic-devolucion"><strong>Devolución publicada</strong>{observation.feedback}</p> : null}
     </section>)}
-    {record.sharedStrategies?.length ? <section className={styles.sharedStrategies}>
+    {record.sharedStrategies?.length ? <section className="fmr-fic-pozo">
       <h3>Estrategia compartida por el estudiante</h3>
       {record.sharedStrategies.map(strategy => <blockquote key={strategy.id}>{strategy.text}</blockquote>)}
     </section> : null}
     <SharedStudyBlock record={record}/>
-    {next || pending.length ? <aside className={styles.next}><h3><FoxmindIcon name="chat"/> Qué podés probar</h3>
+    {next || pending.length ? <aside className="fmr-fic-sugerencia"><h3><FoxmindIcon name="chat"/> Qué podés probar</h3>
       <p>{next ?? `Preguntale cómo viene con «${pending[0].title}» y acuerden un primer paso para completarla.`}</p>
     </aside> : null}
   </>;
 }
 
-function PointList({ title,items }: {title:string; items:string[]}) {
+function PointList({ title,items,reforzar=false }: {title:string; items:string[]; reforzar?:boolean}) {
   return <section><h3>{title}</h3>{items.length
-    ? <ul>{items.map((item,index)=><li key={index}>{item}</li>)}</ul> : <p>Todavía falta evidencia.</p>}</section>;
+    ? <ul className="fmr-fic-puntos" data-reforzar={reforzar ? '' : undefined}>{items.map((item,index)=><li key={index}>{item}</li>)}</ul>
+    : <p className="fmr-fic-tenue">Todavía falta evidencia.</p>}</section>;
 }
 
 function SupportEvidence({ evidence,name,initialsLabel,classroom }: {evidence:TeacherSupportEvidence; name:string; initialsLabel:string; classroom?:string}) {
