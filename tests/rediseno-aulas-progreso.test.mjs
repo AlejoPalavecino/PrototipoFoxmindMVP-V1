@@ -19,7 +19,8 @@ test('el aula dibuja Progreso con el rediseño y lo conserva montado mientras ha
 });
 
 test('cada vista de Progreso lleva las clases de la capa nueva junto a las anteriores', () => {
-  const fuente = fs.readFileSync('apps/web/src/features/grading/progress/Progress.tsx', 'utf8');
+  // Corte 8 de la revisión de fidelidad: «Mi progreso» pasó a MiProgreso.tsx y el Progreso docente, a ProgresoDocente.tsx.
+  const fuente = ['Progress.tsx', 'MiProgreso.tsx', 'ProgresoDocente.tsx'].map(archivo => fs.readFileSync(`apps/web/src/features/grading/progress/${archivo}`, 'utf8')).join('\n');
   for (const clase of ['fmr-prog', 'fmr-prog-cab', 'fmr-prog-docente', 'fmr-prog-metricas', 'fmr-prog-barra', 'fmr-prog-histograma', 'fmr-prog-siguiente',
     'fmr-prog-recorridos', 'fmr-prog-propio', 'fmr-prog-anillo', 'fmr-prog-devoluciones', 'fmr-prog-unidades', 'fmr-prog-ficha', 'fmr-prog-registro'])
     assert.match(fuente, new RegExp(`[" ]${clase}["\` ]`), clase);

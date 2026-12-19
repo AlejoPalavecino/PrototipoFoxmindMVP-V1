@@ -120,14 +120,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-008 — Ficha, Mi progreso y Progreso docente
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-007
 - **Owner:** orchestrator
 - **Requirements:** REQ-008
-- **Verification:** tests/education-experience.test.mjs
-- **Scope:** ["apps/web/src/features/grading/progress"]
+- **Verification:** tests/rediseno-progreso-fidelidad.test.mjs
+- **Scope:** ["apps/web/src/features/grading/progress", "apps/web/src/features/grading/styles/rediseno", "apps/web/src/features/teacher-support", "apps/shared-ui/rediseno", "apps/web/src/application/shell/styles"]
 - **Acceptance:** Las tres vistas como la maqueta, sin cambiar qué datos se muestran.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-progreso.md
 - **Blocker:** none
 
 ### TASK-009 — Asistente
