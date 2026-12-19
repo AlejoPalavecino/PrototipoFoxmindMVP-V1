@@ -197,3 +197,9 @@
 .fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px; }
 .fmr .fmr-foxy-acciones > .fmr-estado { flex-basis: 100%; }
 .fmr .fmr-foxy-isla > .fmr-foxy-principal > :is(.fmr-carga, .fmr-estado) { margin: 24px; }
+/* Corte 5 de fidelidad: «Imágenes y esquemas» elige con tarjetas, como la ventana común. */
+.fmr .fmr-foxy-vis-tarjetas > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fmr .fmr-foxy-vis-tipos > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fmr .fmr-foxy-vis-tipos .fmr-opcion { padding: 10px 14px; }
+.fmr .fmr-foxy-vis-tarjetas .fmr-opcion:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) { .fmr .fmr-foxy-vis-tarjetas > div { grid-template-columns: 1fr; } }

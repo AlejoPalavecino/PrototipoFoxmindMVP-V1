@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { layoutFont, wrapText, type DiagramLayout, type Point } from '../../src/core/domain/foxy/diagram-layout.ts';
+import { diagramTypeOf } from '../../src/core/domain/foxy/diagram-catalog.ts';
 import styles from './typed-diagram.module.css';
 
 /** F4 (D1): dibujo de un esquema v3 con la geometría de `diagramLayout`, la misma del PNG. */
@@ -19,8 +20,41 @@ export type DiagramCanvasProps = {
   onSlot?(index: number): void;
   /** En Presentar: qué nodos (o filas de un cuadro) ya se mostraron. */
   shown?(kind: 'node' | 'row', index: number): boolean;
+  /** Cuadro comparativo: «Resaltar diferencias» marca las filas con valores distintos y apaga las iguales. */
+  diferencias?: boolean;
   svgRef?: Ref<SVGSVGElement>;
 };
+
+/** El nodo que la maqueta pinta como centro: el más conectado en un mapa, la raíz en un árbol. */
+export function centralNode(diagram: FoxyDiagram): number | undefined {
+  const type = diagramTypeOf(diagram);
+  if (type === 'TREE') {
+    const root = diagram.nodes.findIndex(node => !diagram.edges.some(edge => edge.to === node.id));
+    return root < 0 ? undefined : root;
+  }
+  if (type !== 'CONCEPT_MAP' || !diagram.nodes.length) return undefined;
+  const degree = diagram.nodes.map(node => diagram.edges.filter(edge => edge.from === node.id || edge.to === node.id).length);
+  return degree.indexOf(Math.max(...degree));
+}
+
+/** «Explorar»: lo que queda cerca de lo elegido (el nodo y sus vecinos, o los extremos de una relación); el resto se atenúa. */
+export function closeTo(diagram: FoxyDiagram, selection?: DiagramSelection): { nodes: Set<string>; edges: Set<number> } | undefined {
+  if (!selection || (selection.kind !== 'node' && selection.kind !== 'edge') || diagramTypeOf(diagram) === 'COMPARISON') return undefined;
+  if (selection.kind === 'edge') {
+    const edge = diagram.edges[selection.index];
+    return edge && { nodes: new Set([edge.from, edge.to]), edges: new Set([selection.index]) };
+  }
+  const id = diagram.nodes[selection.index]?.id;
+  if (!id) return undefined;
+  const edges = new Set(diagram.edges.flatMap((edge, index) => edge.from === id || edge.to === id ? [index] : []));
+  return { nodes: new Set([id, ...[...edges].flatMap(index => [diagram.edges[index]!.from, diagram.edges[index]!.to])]), edges };
+}
+
+/** Filas del cuadro con algún valor distinto entre columnas. */
+export function differentRows(diagram: FoxyDiagram): boolean[] {
+  const norm = (value: string | undefined) => (value ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('es');
+  return (diagram.criteria ?? []).map(criterion => new Set(criterion.values.map(norm)).size > 1);
+}
 
 export const nodeKey = (index: number) => `n${index}`;
 export const cellKey = (row: number, column: number) => `c${row}:${column}`;
@@ -61,8 +95,12 @@ function slotClass(slot: MaskedSlot | undefined): string {
   return slot.correct ? styles.right! : styles.wrong!;
 }
 
-export function DiagramCanvas({ diagram, layout, label, selection, onSelect, masked, onSlot, shown, svgRef }: DiagramCanvasProps) {
+export function DiagramCanvas({ diagram, layout, label, selection, onSelect, masked, onSlot, shown, diferencias, svgRef }: DiagramCanvasProps) {
   const index = new Map(diagram.nodes.map((node, position) => [node.id, position]));
+  const centro = centralNode(diagram), cerca = masked?.size ? undefined : closeTo(diagram, selection);
+  const distintas = diferencias ? differentRows(diagram) : undefined;
+  const lejosNodo = (id: string) => cerca && !cerca.nodes.has(id) ? styles.lejos : '';
+  const fila = (row: number | undefined) => distintas && row !== undefined ? distintas[row] ? styles.distinta : styles.igual : '';
   const visible = (kind: 'node' | 'row', position: number) => !shown || shown(kind, position);
   const pressed = (kind: DiagramSelection['kind'], position: number) => selection?.kind === kind && selection.index === position;
   const select = (kind: DiagramSelection['kind'], position: number) => onSelect ? () => onSelect({ kind, index: position }) : undefined;
@@ -74,7 +112,9 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
     {layout.axis && <line x1={layout.axis[0][0]} y1={layout.axis[0][1]} x2={layout.axis[1][0]} y2={layout.axis[1][1]} className={styles.axis} />}
     {layout.links.map(link => {
       if (!visible('node', index.get(link.from)!) || !visible('node', index.get(link.to)!)) return null;
-      return <g key={`line-${link.index}`} aria-hidden="true" className={pressed('edge', link.index) ? styles.activeLink : styles.link}>
+      const near = cerca?.edges.has(link.index);
+      return <g key={`line-${link.index}`} aria-hidden="true"
+        className={`${pressed('edge', link.index) || (near && selection?.kind === 'node') ? styles.activeLink : styles.link} ${cerca && !near ? styles.lejos : ''}`}>
         <polyline points={link.points.map(point => point.join(',')).join(' ')} fill="none" />
         <polygon points={arrowHead(link.points)} />
       </g>;
@@ -85,8 +125,9 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
       const text = slot ? slotText(slot) : box.lines;
       const offset = box.caption ? layoutFont.caption * 1.6 : 0;
       return <Hit key={box.id} label={slot ? slotLabel(slot) : node.label} pressed={slot ? Boolean(slot.active) : pressed('node', box.index)}
-        onSelect={slot ? tap(slot) : select('node', box.index)} className={`${styles.box} ${slotClass(slot)}`}>
-        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={10} />
+        onSelect={slot ? tap(slot) : select('node', box.index)}
+        className={`${styles.box} ${box.index === centro ? styles.centro : ''} ${lejosNodo(node.id)} ${slotClass(slot)}`}>
+        <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={14} />
         {layout.axis && <circle cx={layout.axis[0][0]} cy={box.y + box.h / 2} r={7} className={styles.dot} />}
         {box.caption && <Lines values={[box.caption]} x={box.x + 12} y={box.y + 8} size={layoutFont.caption} weight={700} />}
         <Lines values={text} x={box.x + 12} y={box.y + 10 + offset} size={layoutFont.label} weight={600} />
@@ -98,7 +139,7 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
       const h = text.length * layoutFont.link * layoutFont.lineHeight + 6;
       const from = diagram.nodes[index.get(link.from)!]!.label, to = diagram.nodes[index.get(link.to)!]!.label;
       return <Hit key={`label-${link.index}`} label={`${from}: ${link.label} → ${to}`} pressed={pressed('edge', link.index)}
-        onSelect={select('edge', link.index)} className={styles.linkLabel}>
+        onSelect={select('edge', link.index)} className={`${styles.linkLabel} ${cerca && !cerca.edges.has(link.index) ? styles.lejos : ''}`}>
         <rect x={link.labelAt[0] - w / 2} y={link.labelAt[1] - h / 2} width={w} height={h} rx={4} />
         <Lines values={text} x={link.labelAt[0]} y={link.labelAt[1] - h / 2 + 2} size={layoutFont.link} anchor="middle" />
       </Hit>;
@@ -113,7 +154,7 @@ export function DiagramCanvas({ diagram, layout, label, selection, onSelect, mas
         <rect x={cell.x} y={cell.y} width={cell.w} height={cell.h} />
         <Lines values={slot ? slotText(slot) : cell.lines} x={cell.x + 12} y={cell.y + 10} size={layoutFont.cell} weight={cell.header ? 700 : 400} />
       </>;
-      const className = `${cell.header ? styles.headCell : styles.cell} ${slotClass(slot)}`;
+      const className = `${cell.header ? columnHeader ? styles.colCell : styles.headCell : styles.cell} ${cell.header ? '' : fila(cell.row)} ${slotClass(slot)}`;
       if (rowHeader) return <Hit key={position} label={diagram.criteria![cell.row!]!.label} pressed={pressed('row', cell.row!)}
         onSelect={select('row', cell.row!)} className={className}>{body}</Hit>;
       if (columnHeader) return <Hit key={position} label={diagram.nodes[cell.column!]!.label} pressed={pressed('node', cell.column!)}

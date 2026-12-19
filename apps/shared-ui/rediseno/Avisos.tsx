@@ -18,8 +18,12 @@ export const MAX_AVISOS = 3;
 const MS_AVISO = 5200;
 const MS_AL_VOLVER = 1800;
 
-/** El aviso nuevo va arriba y los que no entran se descartan. */
-export const conAviso = (cola: readonly AvisoDatos[], aviso: AvisoDatos): AvisoDatos[] => [aviso, ...cola].slice(0, MAX_AVISOS);
+/** Un aviso igual al nuevo (mismo tipo y texto, sin acción ni `alCerrar`) se reemplaza: dos iguales apilados no dicen nada más. */
+const repetido = (otro: AvisoDatos, aviso: AvisoDatos) => !otro.accion && !otro.alCerrar
+  && (otro.tipo ?? 'ok') === (aviso.tipo ?? 'ok') && otro.titulo === aviso.titulo && (otro.texto ?? '') === (aviso.texto ?? '');
+/** El aviso nuevo va arriba, reemplaza a uno igual y los que no entran se descartan. */
+export const conAviso = (cola: readonly AvisoDatos[], aviso: AvisoDatos): AvisoDatos[] =>
+  [aviso, ...cola.filter(otro => !repetido(otro, aviso))].slice(0, MAX_AVISOS);
 export const sinAviso = (cola: readonly AvisoDatos[], id: string) => (cola.some(aviso => aviso.id === id) ? cola.filter(aviso => aviso.id !== id) : cola);
 
 /** Lo que dura la salida: el aviso sigue en la cola, sin rol ni foco, hasta que termina de deslizarse. */

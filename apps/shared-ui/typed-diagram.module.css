@@ -10,7 +10,7 @@
   min-width: 0;
 }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.toolbar > button, .actions button, .modes button {
+.toolbar > button, .nav button, .actions button, .modes button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -27,40 +27,61 @@
 .modes { display: inline-flex; gap: 4px; padding: 3px; border-radius: 14px; background: #eef3f6; }
 .modes button { border-color: transparent; background: transparent; }
 .modes button[aria-checked='true'] { background: white; border-color: #ba4d1a; color: #894217; font-weight: 800; }
-.type { margin-right: auto; font-size: 13px; font-weight: 800; color: #365e51; }
-.toolbar button:focus-visible, .actions button:focus-visible, .hit:focus-visible, .hole:focus-visible, .bank button:focus-visible {
+.type { margin-right: auto; font-size: 13px; font-weight: 800; color: #4d5868; }
+.toolbar button:focus-visible, .nav button:focus-visible, .actions button:focus-visible, .hit:focus-visible, .hole:focus-visible, .bank button:focus-visible {
   outline: 2px solid #2d627a;
   outline-offset: 2px;
 }
-.scroll { overflow: auto; max-height: min(75vh, 760px); border-radius: 14px; background: #fbfdfc; }
+.scroll { overflow: auto; max-height: min(75vh, 760px); border-radius: 20px; background: #f6ecdf; }
 .canvas { display: block; width: 100%; height: auto; margin: 0 auto; font-family: inherit; }
-.paper { fill: #fbfdfc; }
-.ink { fill: #202c35; }
-.axis { stroke: #718d85; stroke-width: 3; }
-.dot { fill: #718d85; }
-.link polyline, .activeLink polyline { stroke: #718d85; stroke-width: 2; }
-.link polygon { fill: #718d85; }
-.activeLink polyline { stroke: #ba4d1a; stroke-width: 3; }
-.activeLink polygon { fill: #ba4d1a; }
-.box rect { fill: #f0f5f4; stroke: #a6b9b3; stroke-width: 1.5; }
-.linkLabel rect { fill: white; }
-.cell rect { fill: white; stroke: #a6b9b3; }
-.headCell rect { fill: #dfeae7; stroke: #a6b9b3; }
-.pending { fill: #f4f6f7; stroke: #dde4e8; stroke-dasharray: 6 5; }
+/* Corte 5 de fidelidad: el dibujo de la maqueta (docs.css: .en, .em-l, .em-r). La geometría es la del PNG; sólo cambia la pantalla. */
+.paper { fill: #f6ecdf; }
+.ink { fill: #202c3d; }
+.axis { stroke: #d9a66b; stroke-width: 4; stroke-linecap: round; }
+.dot { fill: #1b3a52; }
+.link, .activeLink, .box, .linkLabel, .cell, .headCell, .colCell { transition: opacity .2s; }
+.link polyline, .activeLink polyline { stroke: #d9a66b; stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; transition: stroke .2s; }
+.link polygon { fill: #d9a66b; }
+.activeLink polyline { stroke: #b8420a; stroke-width: 3; stroke-dasharray: none; }
+.activeLink polygon { fill: #b8420a; }
+.box rect { fill: white; stroke: transparent; stroke-width: 2.5; filter: drop-shadow(0 1px 1px rgba(75, 36, 23, .05)) drop-shadow(0 3px 10px rgba(75, 36, 23, .06)); transition: fill .2s, stroke .2s; }
+.centro rect { fill: #1b3a52; }
+.centro .ink { fill: white; }
+.lejos { opacity: .34; }
+.linkLabel rect { fill: #fff7ec; stroke: #d9a66b; stroke-width: 1.5; }
+.linkLabel .ink { fill: #4b2417; font-weight: 800; }
+.cell rect { fill: white; stroke: transparent; }
+.headCell rect { fill: #efe2d2; stroke: transparent; }
+.colCell rect { fill: #1b3a52; stroke: transparent; }
+.colCell .ink { fill: white; }
+.igual { opacity: .5; }
+.distinta rect { fill: #fffaeb; stroke: #ffc94d; stroke-width: 2; }
+.pending { fill: #efe2d2; stroke: #d9a66b; stroke-dasharray: 6 5; }
 .hit { cursor: pointer; outline: none; }
-.hit:hover rect { stroke: #ba4d1a; }
-.hit:focus-visible rect { stroke: #2d627a; stroke-width: 3; }
-.hit[aria-pressed='true'] rect { fill: #fff1e4; stroke: #ba4d1a; stroke-width: 2.5; }
+.hit:hover rect { stroke: #b39f87; }
+.hit:focus-visible rect { stroke: #1b3a52; stroke-width: 3; }
+.hit[aria-pressed='true'] rect { fill: #fff6ee; stroke: #b8420a; stroke-width: 2.5; }
+.hit.centro[aria-pressed='true'] rect, .hit.colCell[aria-pressed='true'] rect { fill: #24485f; stroke: #ffc94d; stroke-width: 3; }
+.hit.centro[aria-pressed='true'] .ink, .hit.colCell[aria-pressed='true'] .ink { fill: white; }
 .masked rect { fill: #fff8ec; stroke: #c27a2c; stroke-dasharray: 6 4; }
-.right rect { fill: #e6f4ea; stroke: #2f7d4a; }
+.right rect { fill: #e2f0ea; stroke: #2f7d4a; }
+.centro:is(.masked, .right, .wrong) .ink { fill: #202c3d; }
 .wrong rect { fill: #fbe9e7; stroke: #b3402f; }
+.nav { display: inline-flex; align-items: center; gap: 6px; }
+.nav span { min-width: 96px; text-align: center; font-size: 13px; font-weight: 800; }
+.nav button { min-width: 44px; padding: 6px 10px; }
+.nav button:disabled { opacity: .45; cursor: not-allowed; }
+.toolbar button[aria-pressed='true'] { background: #1b3a52; border-color: #1b3a52; color: white; }
+@media (prefers-reduced-motion: reduce) {
+  .link, .activeLink, .box, .linkLabel, .cell, .headCell, .colCell, .box rect, .link polyline, .activeLink polyline { transition: none; }
+}
 .caption {
-  background: #edf5f0;
+  background: #ffe9da;
   border-radius: 14px;
   padding: 16px 20px;
   overflow-wrap: anywhere;
 }
-.caption small { font-weight: 800; color: #365e51; }
+.caption small { font-weight: 800; color: #b8420a; }
 .caption h4 { font-size: 22px; margin: 2px 0 6px; line-height: 1.2; font-weight: 850; }
 .caption p { margin: 6px 0 0; line-height: 1.5; }
 .example { padding: 8px 10px; border-left: 3px solid #c27a2c; background: #fff8ec; border-radius: 0 8px 8px 0; }

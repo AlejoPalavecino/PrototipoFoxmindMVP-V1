@@ -253,3 +253,49 @@ test('both roles download the image and open the PDF preview, and a failure is r
   assert.equal(find(panel.tree, n => n.type === 'button').every(n => !n.props.disabled), true);
  } finally { panel.close(); }
 });
+
+// Corte 5 de fidelidad: el dibujo y «Explorar» de la maqueta (centro, atenuado, paso a paso y diferencias).
+const canvas = componentWithPorts('apps/shared-ui/typed-diagram-canvas.tsx', {});
+test('explorar atenúa lo que no es vecino y marca el centro del mapa y la raíz del árbol', () => {
+ const map = diagramSamples.CONCEPT_MAP;
+ const centro = canvas.centralNode(map);
+ assert.ok(centro !== undefined && centro >= 0, 'el mapa tiene un centro');
+ const degree = map.nodes.map(node => map.edges.filter(edge => edge.from === node.id || edge.to === node.id).length);
+ assert.equal(degree[centro], Math.max(...degree), 'el centro es el más conectado');
+ const cerca = canvas.closeTo(map, {kind: 'node', index: centro});
+ assert.ok(cerca.nodes.has(map.nodes[centro].id));
+ for (const index of cerca.edges) assert.ok([map.edges[index].from, map.edges[index].to].includes(map.nodes[centro].id));
+ const edge = canvas.closeTo(map, {kind: 'edge', index: 0});
+ assert.deepEqual([...edge.nodes].sort(), [map.edges[0].from, map.edges[0].to].sort());
+ assert.equal(canvas.closeTo(diagramSamples.COMPARISON, {kind: 'node', index: 0}), undefined, 'el cuadro no se atenúa por vecinos');
+ const tree = diagramSamples.TREE;
+ const root = canvas.centralNode(tree);
+ assert.equal(tree.edges.some(item => item.to === tree.nodes[root].id), false, 'la raíz no tiene padre');
+ assert.equal(canvas.centralNode(diagramSamples.TIMELINE), undefined);
+});
+
+test('explorar recorre el esquema paso a paso y el cuadro resalta sus diferencias', async () => {
+ const view = hookView(reader.TypedDiagram, {diagram: diagramSamples.CONCEPT_MAP});
+ try {
+  await view.flush();
+  const caption = () => text(find(view.tree, n => n.props?.['aria-live'] === 'polite')[0]);
+  assert.match(caption(), /Concepto 1 de 4/);
+  byLabel(view.tree, 'Siguiente').props.onClick();
+  await view.flush();
+  assert.match(caption(), /Concepto 2 de 4/);
+  assert.equal(byLabel(view.tree, 'Anterior').props.disabled, false);
+ } finally { view.close(); }
+ const table = diagramSamples.COMPARISON;
+ const distintas = canvas.differentRows(table);
+ assert.equal(distintas.length, table.criteria.length);
+ assert.deepEqual(canvas.differentRows({...table, criteria: [{label: 'Igual', values: table.nodes.map(() => ' Lo mismo ')}]}), [false]);
+ const comparar = hookView(reader.TypedDiagram, {diagram: table});
+ try {
+  await comparar.flush();
+  const toggle = find(comparar.tree, n => n.type === 'button' && text(n).includes('Resaltar diferencias'))[0];
+  assert.equal(toggle.props['aria-pressed'], false);
+  toggle.props.onClick();
+  await comparar.flush();
+  assert.equal(raw(comparar.tree, n => n.type?.name === 'DiagramCanvas')[0].props.diferencias, true);
+ } finally { comparar.close(); }
+});

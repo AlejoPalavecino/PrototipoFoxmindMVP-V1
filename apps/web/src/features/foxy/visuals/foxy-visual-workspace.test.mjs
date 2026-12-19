@@ -95,10 +95,11 @@ test('queued and running jobs expose progress in the conversation without privat
    assert.match(html,/role="status" aria-live="polite"/u);
    assert.doesNotMatch(html,/Abrir creación|mode=preview|mode=download/u);
    assert.doesNotMatch(html+renderToStaticMarkup(f.view.tree),new RegExp(assetId));
-   const progress=descendants(timeline.tree,node=>node.type?.name==='FoxyWait')[0];
+   const progress=descendants(timeline.tree,node=>node.type?.name==='EsperaChat')[0];
    assert.ok(progress);
-   assert.equal(progress.props.queued,state==='QUEUED');
-   progress.props.onStop();
+   assert.deepEqual(progress.props.etapas,['Pedido recibido','En cola','Preparando la propuesta']);
+   assert.equal(progress.props.actual,state==='QUEUED'?1:2);
+   progress.props.onDetener();
    assert.deepEqual(stopped,[jobId]);
   }finally{timeline.close();f.view.close();}
  }
