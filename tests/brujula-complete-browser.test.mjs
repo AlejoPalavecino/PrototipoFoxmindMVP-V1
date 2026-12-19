@@ -84,7 +84,10 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       const editor = T.page.getByRole('region', { name: 'Editar actividad', exact: true });
       await editor.getByRole('heading', { name: 'Paso 1 de 2 · La actividad', exact: true }).waitFor();
       await editor.getByRole('radio', { name: /^Trabajo práctico/ }).check();
-      await editor.getByRole('checkbox', { name: 'Tema inicial', exact: true }).check();
+      await editor.getByRole('button', { name: 'Elegir temas', exact: true }).click();
+      const temas = T.page.getByRole('dialog', { name: 'Elegí los temas', exact: true });
+      await temas.getByRole('checkbox', { name: 'Tema inicial', exact: true }).check();
+      await temas.getByRole('button', { name: 'Confirmar temas', exact: true }).click();
       const title = 'Actividad manual con campos y criterios';
       const objective = 'Relacionar dos conceptos con evidencia propia.';
       const comment = 'Usá ejemplos de la clase para justificar la respuesta.';

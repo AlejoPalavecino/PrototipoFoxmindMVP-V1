@@ -19,8 +19,13 @@ async function prepareManualActivity(page, type, title, instructions) {
   const editor = page.getByRole('region', { name: 'Editar actividad', exact: true });
   const typeLabel = { ASSIGNMENT: /^Trabajo práctico/, QUESTIONNAIRE: /^Cuestionario/, EVALUATION: /^Evaluación/ }[type];
   await editor.getByRole('radio', { name: typeLabel }).check();
-  await editor.getByRole('group', { name: 'First unit', exact: true })
+  // 7a: los temas se eligen en el panel «Elegí los temas» y recién cuentan al confirmarlos.
+  await editor.getByRole('button', { name: 'Elegir temas', exact: true }).click();
+  const temas = page.getByRole('dialog', { name: 'Elegí los temas', exact: true });
+  await temas.getByRole('group', { name: 'First unit', exact: true })
     .getByRole('checkbox', { name: 'First topic', exact: true }).check();
+  await temas.getByRole('button', { name: 'Confirmar temas', exact: true }).click();
+  await editor.getByRole('list', { name: 'Temas elegidos', exact: true }).getByText('First topic', { exact: true }).waitFor();
   await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
   await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill('Justificar las respuestas con evidencia.');
   await editor.getByLabel('Consignas', { exact: true }).fill(instructions);
@@ -345,7 +350,7 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       await page.goForward(); await page.waitForURL(`${runtime.origin}/aulas/${room}/actividades`); await preview.waitFor({ state: 'hidden' });
       await page.goForward(); await page.waitForURL(`${runtime.origin}/mis-aulas`); await preview.waitFor({ state: 'hidden' });
       assert.deepEqual(errors, []);
-      await t.test('short viewport leaves the topic clickable at the lower edge of the editor', async () => {
+      await t.test('short viewport leaves the topic picker clickable at the lower edge of the editor', async () => {
         const viewport = { width: 1538, height: 646 };
         await page.setViewportSize(viewport);
         await openClassroom(page, runtime.origin, 'Aula enlace');
@@ -354,16 +359,21 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
         await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
         await page.getByRole('dialog', { name: 'Nueva actividad', exact: true }).getByRole('button', { name: /^Crear a mano/ }).click();
         const editor = page.getByRole('region', { name: 'Editar actividad', exact: true });
-        const topic = editor.getByRole('checkbox', { name: 'Tema', exact: true });
-        await topic.evaluate((control, height) => {
+        // 7a: el botón que abre «Elegí los temas» sigue recibiendo el clic aunque quede pegado al borde inferior.
+        const picker = editor.getByRole('button', { name: 'Elegir temas', exact: true });
+        await picker.evaluate((control, height) => {
           const box = control.getBoundingClientRect();
           window.scrollBy({ top: box.y + box.height / 2 - (height - 33), behavior: 'instant' });
         }, viewport.height);
-        const box = await topic.boundingBox();
+        const box = await picker.boundingBox();
         assert.ok(box);
         assert.ok(box.y > viewport.height - 76 && box.y + box.height < viewport.height);
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-        assert.equal(await topic.isChecked(), true);
+        const temas = page.getByRole('dialog', { name: 'Elegí los temas', exact: true });
+        const topic = temas.getByRole('checkbox', { name: 'Tema', exact: true });
+        await topic.check();
+        await temas.getByRole('button', { name: 'Confirmar temas', exact: true }).click();
+        await editor.getByRole('list', { name: 'Temas elegidos', exact: true }).getByText('Tema', { exact: true }).waitFor();
       });
     } finally { await browser.close(); }
   }, { classrooms: true });
