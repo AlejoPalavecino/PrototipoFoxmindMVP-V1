@@ -113,11 +113,7 @@
 .fmr .fmr-foxy-idea .fmr-crear-sec { display: flex; gap: 8px; align-items: center; }
 .fmr .fmr-foxy-idea textarea { min-height: 7rem; resize: vertical; }
 .fmr .fmr-crear-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.fmr .fmr-foxy-carga { flex-direction: row; align-items: center; gap: 18px; }
-.fmr .fmr-foxy-carga img { flex: none; width: 80px; height: auto; }
-.fmr .fmr-foxy-carga > :last-child { flex: 1; min-width: 0; }
 .fmr .fmr-foxy-propuesta { flex-direction: row; align-items: center; gap: 12px; background: var(--fmr-info-suave); border-color: transparent; }
 .fmr .fmr-foxy-propuesta img { flex: none; }
 .fmr .fmr-foxy-lista { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .fmr .fmr-foxy-lista li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
-@media (max-width: 640px) { .fmr .fmr-foxy-carga { flex-direction: column; text-align: center; } }

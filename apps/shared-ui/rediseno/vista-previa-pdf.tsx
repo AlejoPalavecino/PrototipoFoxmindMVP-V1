@@ -44,7 +44,7 @@ export function VistaPreviaPdf({ titulo, nombre, crear, onClose }: {
   };
   const listo = estado.tipo === 'listo';
   return <div className={rediseñoScope} style={{ display: 'contents' }}>
-    <Dialogo ancho titulo="Así queda el PDF" sub={titulo} onClose={onClose} pie={<>
+    <Dialogo muy titulo="Así queda el PDF" sub={titulo} onClose={onClose} pie={<>
       <p className="fmr-pdf-aviso" role="status" aria-live="polite">{aviso}</p>
       <Boton variante="plano" disabled={!listo} onClick={imprimir}>Imprimir</Boton>
       <Boton variante="primario" disabled={!listo} onClick={descargar}><FoxmindIcon name="download" />Descargar PDF</Boton>

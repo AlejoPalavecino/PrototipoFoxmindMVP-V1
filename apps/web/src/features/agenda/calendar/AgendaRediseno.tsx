@@ -134,7 +134,7 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
         <div className="fmr-ag-barra">
           <h2 id="ag-periodo" aria-live="polite">{tituloPeriodo(mode, view.day, view.month, view.zone)}</h2>
           <div className="fmr-ag-controles">
-            <Pestanas id="ag-vista" label="Vista del calendario" tabs={VISTAS} value={mode} onChange={id => setMode(id as CalendarMode)} />
+            <Pestanas selector id="ag-vista" label="Vista del calendario" tabs={VISTAS} value={mode} onChange={id => setMode(id as CalendarMode)} />
             <div className="fmr-ag-pasos">
               <Boton tamano="ch" onClick={view.today}>Hoy</Boton>
               <button type="button" className="fmr-icono" aria-label={`${unidad} anterior`} onClick={() => mover(-1)}><FoxmindIcon name="arrow-left" /></button>

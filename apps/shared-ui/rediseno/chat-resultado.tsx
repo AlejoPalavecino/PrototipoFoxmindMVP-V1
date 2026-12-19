@@ -31,7 +31,7 @@ export function TarjetaResultado({ icono, tipo, titulo, meta = [], pie, grande, 
     </header>
     <div className="fmr-res-c">{children}</div>
     {pie && <footer>{pie}</footer>}
-    {ampliado && <Dialogo ancho titulo={titulo} sub={tipo} onClose={() => setAmpliado(false)}><div className="fmr-res-grande">{grande ?? children}</div></Dialogo>}
+    {ampliado && <Dialogo muy titulo={titulo} sub={tipo} onClose={() => setAmpliado(false)}><div className="fmr-res-grande">{grande ?? children}</div></Dialogo>}
   </article>;
 }
 

@@ -17,8 +17,13 @@ export function Marca({ radio = false, children, ...input }: { radio?: boolean; 
 
 export type Pestana = { id: string; label: ReactNode };
 
-/** Pestañas con activación automática: las flechas, Inicio y Fin mueven el foco y eligen. Sólo la activa recibe el Tab. */
-export function Pestanas({ id, label, tabs, value, onChange }: { id: string; label: string; tabs: readonly Pestana[]; value: string; onChange: (id: string) => void }) {
+/**
+ * Pestañas con activación automática: las flechas, Inicio y Fin mueven el foco y eligen. Sólo la activa recibe el Tab.
+ * Por defecto van subrayadas, como las secciones de la maqueta; `selector` las dibuja como píldora (Mes/Semana/Día).
+ */
+export function Pestanas({ id, label, tabs, value, onChange, selector }: {
+  id: string; label: string; tabs: readonly Pestana[]; value: string; onChange: (id: string) => void; selector?: boolean;
+}) {
   function alTeclear(event: KeyboardEvent<HTMLDivElement>) {
     const destino = moverIndice(tabs.findIndex(tab => tab.id === value), tabs.length, event.key);
     if (destino === null) return;
@@ -27,7 +32,7 @@ export function Pestanas({ id, label, tabs, value, onChange }: { id: string; lab
     event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[destino]?.focus();
   }
   return (
-    <div className="fmr-pestanas" role="tablist" aria-label={label} onKeyDown={alTeclear}>
+    <div className={selector ? 'fmr-pestanas fmr-selector' : 'fmr-pestanas'} role="tablist" aria-label={label} onKeyDown={alTeclear}>
       {tabs.map(tab => (
         <button key={tab.id} type="button" role="tab" id={`${id}-tab-${tab.id}`} aria-controls={`${id}-panel-${tab.id}`}
           aria-selected={tab.id === value} tabIndex={tab.id === value ? 0 : -1} onClick={() => onChange(tab.id)}>{tab.label}</button>
@@ -77,5 +82,5 @@ const iconoEstado: Record<EstadoVistaClave, IconKey> = { cerrado: 'clock', reent
 /** Un estado con icono y texto, para leer de un vistazo qué se puede (o no) hacer. «span» sirve dentro de una línea, sin anunciarse. */
 export function EstadoVista({ estado, como = 'p', children }: { estado: EstadoVistaClave; como?: 'p' | 'span'; children: ReactNode }) {
   const Elemento = como;
-  return <Elemento className="fmr-estado" data-estado={estado} role={como === 'p' ? 'status' : undefined}><FoxmindIcon name={iconoEstado[estado]} />{children}</Elemento>;
+  return <Elemento className="fmr-situacion" data-estado={estado} role={como === 'p' ? 'status' : undefined}><FoxmindIcon name={iconoEstado[estado]} />{children}</Elemento>;
 }

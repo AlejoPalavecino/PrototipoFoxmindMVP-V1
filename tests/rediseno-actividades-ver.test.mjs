@@ -116,10 +116,10 @@ test('AT-23 · EstadoVista dibuja cada estado con icono, texto y rol de estado',
   const { EstadoVista } = loadTsModule('apps/shared-ui/rediseno/controles.tsx');
   for (const estado of ['cerrado', 'reentrega', 'consulta', 'archivada', 'sin-entrega']) {
     const salida = renderToStaticMarkup(React.createElement(EstadoVista, { estado }, `Texto ${estado}`));
-    assert.match(salida, new RegExp(`^<p class="fmr-estado" data-estado="${estado}" role="status"><svg[^>]*aria-hidden="true"`), estado);
+    assert.match(salida, new RegExp(`^<p class="fmr-situacion" data-estado="${estado}" role="status"><svg[^>]*aria-hidden="true"`), estado);
     assert.match(salida, new RegExp(`Texto ${estado}</p>$`), estado);
   }
-  assert.match(renderToStaticMarkup(React.createElement(EstadoVista, { estado: 'cerrado', como: 'span' }, 'Plazo cerrado')), /^<span class="fmr-estado"/);
+  assert.match(renderToStaticMarkup(React.createElement(EstadoVista, { estado: 'cerrado', como: 'span' }, 'Plazo cerrado')), /^<span class="fmr-situacion"/);
 });
 
 test('AT-23 · la reentrega pendiente se dice con EstadoVista en el historial', async () => {

@@ -30,7 +30,7 @@ export function PorAcompanar({ data, tab, ocupado = false, onTab, onAction, onRe
   return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || undefined}>
     <header className="fmr-inicio-cabeza">
       <h2 id="inicio-acompanar-titulo">Por acompañar</h2>
-      <Pestanas id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
+      <Pestanas selector id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
         tabs={[{ id: 'review', label: `Entregas ${cuenta('review')}` }, { id: 'queries', label: `Consultas ${cuenta('queries')}` }]} />
     </header>
     <PanelPestana id="inicio-acompanar" tab={tab} value={tab}>

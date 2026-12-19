@@ -58,10 +58,10 @@ export function TarjetasOpcion({ id, name, label, options, value, onChange, disa
       <legend>{label}</legend>
       <div>
         {options.map(option => (
-          <label key={option.value} className="fmr-tarjeta">
+          <label key={option.value} className="fmr-opcion">
             <input type="radio" id={`${base}-${option.value}`} aria-label={option.titulo} aria-describedby={option.desc ? `${base}-${option.value}-desc` : undefined}
               name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
-            {option.icono && <span className="fmr-tarjeta-ic" aria-hidden="true">{option.icono}</span>}
+            {option.icono && <span className="fmr-opcion-ic" aria-hidden="true">{option.icono}</span>}
             <span><strong>{option.titulo}</strong>{option.desc && <small id={`${base}-${option.value}-desc`}>{option.desc}</small>}</span>
           </label>
         ))}
