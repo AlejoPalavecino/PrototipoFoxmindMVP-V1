@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Boton, BotonBuscar, Campo, claseBoton, Dialogo, TarjetasOpcion,
-  Desplegable, EstadoCarga, FoxyTrabajando, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, ZonaSubida, type EstadoSaldo,
+  Desplegable, EstadoCarga, FoxyTrabajando, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, useConfirmacion, ZonaSubida, type EstadoSaldo,
 } from '../../../apps/shared-ui/rediseno';
 
 const vistas = [{ value: 'mes', label: 'Mes' }, { value: 'semana', label: 'Semana', sub: 'De lunes a domingo' }, { value: 'dia', label: 'Día' }];
@@ -39,6 +39,7 @@ function Contenido() {
   const [dialogo, setDialogo] = useState(false);
   const [rol, setRol] = useState('teacher');
   const [falla, setFalla] = useState('');
+  const [confirmacion, confirmar] = useConfirmacion();
   const [saldo, setSaldo] = useState<EstadoSaldo>({ snapshot: saldoGaleria(31), connected: true });
   return (
     <main style={{ display: 'grid', gap: 28, maxWidth: 880, margin: '0 auto', padding: 20 }}>
@@ -64,6 +65,8 @@ function Contenido() {
         <h2>Avisos</h2>
         <p data-qa="estado">{archivada ? 'archivada' : 'activa'}</p>
         <button type="button" data-qa="archivar" onClick={() => { setArchivada(true); avisar({ titulo: 'Actividad archivada', accion: { label: 'Deshacer', fn: () => setArchivada(false) }, ms: 4000 }); }}>Archivar</button>{' '}
+        <button type="button" data-qa="guardar-confirma" onClick={() => confirmar('Cambios guardados.')}>Guardar</button>
+        <p data-qa="confirmacion-en-pagina">{confirmacion}</p>
         <button type="button" data-qa="fallar" onClick={() => avisar({ tipo: 'error', titulo: 'No se pudo guardar', texto: 'Probá de nuevo en un momento.' })}>Fallar</button>
       </section>
       <section>

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { InboxNotification, InboxNotificationTarget, NotificationKind, NotificationTarget, NotificationPage } from '../../../../../../src/core/contracts/notifications.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
@@ -20,7 +21,7 @@ type Props = { api: ClassroomClient; refresh: number; presentation?: 'preview' |
 
 export function Notifications({ api, refresh, onNavigate, onReviewProjected, presentation = 'preview', role = 'student' }: Props) {
   const [items, setItems] = useState<InboxNotification[] | null>(null);
-  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [status, setStatus] = useState('');
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [status, setStatus] = useConfirmacion();
   const [writing, setWriting] = useState(false), [unavailable, setUnavailable] = useState(false), [hasCounts, setHasCounts] = useState(false);
   const [focusBack, setFocusBack] = useState<{ trigger?: HTMLElement }>();
   const unavailableOrigin = useRef<HTMLElement | undefined>(undefined);
@@ -94,7 +95,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     if (!status || typeof window === 'undefined') return;
     const timer = window.setTimeout(() => setStatus(''), 4300);
     return () => window.clearTimeout(timer);
-  }, [status]);
+  }, [status, setStatus]);
 
   async function run(work: (op: Operation) => Promise<void>, options?: { notice?: InboxNotification; write?: boolean; open?: boolean; trigger?: HTMLElement }) {
     if (lock.current) return;

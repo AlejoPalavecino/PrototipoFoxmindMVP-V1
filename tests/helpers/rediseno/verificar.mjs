@@ -314,6 +314,11 @@ try {
   check('sin saldo disponible lo dice con texto', (await botonSaldo.textContent()).includes('No disponible') && (await panelSaldo.getByRole('status').textContent()).includes('No pudimos consultar tu saldo'));
   await page.keyboard.press('Escape'); await panelSaldo.waitFor({ state: 'detached' });
 
+  await page.locator('[data-qa=guardar-confirma]').click();
+  await page.locator('.fmr-aviso', { hasText: 'Cambios guardados.' }).waitFor({ timeout: 3000 }).catch(() => {});
+  check('una confirmación con useConfirmacion sale como aviso y no queda en la página', await page.locator('.fmr-aviso', { hasText: 'Cambios guardados.' }).count() === 1
+    && await texto('[data-qa=confirmacion-en-pagina]') === '');
+  await page.locator('.fmr-aviso', { hasText: 'Cambios guardados.' }).waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await page.setViewportSize({ width: 375, height: 800 });
   await page.locator('[data-qa=fallar]').click();
   const dentro = await page.locator('.fmr-aviso').evaluate(element => new Promise(resolve => { // se mide durante toda la entrada

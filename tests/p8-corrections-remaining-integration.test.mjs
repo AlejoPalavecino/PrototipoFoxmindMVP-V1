@@ -175,7 +175,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           const seconds = Number(limited.headers()['retry-after']);
           assert.ok(Number.isInteger(seconds) && seconds > 0 && seconds <= 60);
           await correction.getByRole('alert').waitFor();
-          assert.equal(await correction.getByText('Calificación rectificada y estado actualizado.', { exact: false }).count(), 0);
+          assert.equal(await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Calificación rectificada', { exact: true }).count(), 0);
           console.log(`P8 remaining visible ${limited.request().method()} ${new URL(limited.url()).pathname} status429 Retry-After=${seconds}s; one visible reload after the observed wait`);
           await delay(seconds * 1000);
           const refreshGrade = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'GET');
@@ -184,7 +184,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           const refreshAudit = teacher.waitForResponse(r => r.url().endsWith('/grade-corrections') && r.request().method() === 'GET');
           await correction.getByRole('button', { name: 'Recargar rectificaciones', exact: true }).click();
           const audit200 = await refreshAudit; assert.equal(audit200.status(), 200); assert.equal((await audit200.json()).grade.finalGrade, activity.expected);
-        } else await correction.getByText('Calificación rectificada y estado actualizado.', { exact: false }).waitFor();
+        } else await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Calificación rectificada', { exact: true }).waitFor();
         await correction.getByText(`6,00 → ${activity.expected.replace('.', ',')}`, { exact: true }).waitFor();
         assert.equal(corrected.corrections[0].previousGrade, '6.00'); assert.equal(corrected.corrections[0].newGrade, activity.expected);
         assert.equal(corrected.corrections[0].reason, 'Teacher-only actual rationale 😀'); assert.equal(corrected.grade.publishedAt, activity.publishedAt);

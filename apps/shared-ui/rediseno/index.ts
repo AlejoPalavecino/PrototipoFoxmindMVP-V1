@@ -2,7 +2,7 @@
 // sólo las pantallas migradas, dentro de un elemento con la clase .fmr, importan de acá.
 export { rediseñoFoxy, rediseñoEscenas, rediseñoScope, type RediseñoAsset, type RediseñoFoxyKey } from './assets';
 export { moverIndice, buscarPorLetra } from './teclado';
-export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
+export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, useConfirmacion, ConfirmacionComoAviso, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
 export { Nota, type TonoNota } from './Nota';
 export { Avatar, iniciales } from './avatar';
 export { Segmentado, type OpcionSegmentada } from './segmentado';

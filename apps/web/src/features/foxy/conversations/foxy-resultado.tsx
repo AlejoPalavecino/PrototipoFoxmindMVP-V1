@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { creationPresentation } from '../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { AccionesMensaje, Boton, claseBoton, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesMensaje, Boton, claseBoton, FuentesChat, TarjetaResultado, useAvisosSiHay, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
@@ -50,10 +50,15 @@ export function FoxyQuizCuerpo({ quiz }: { quiz: FoxyQuiz }) {
   </>;
 }
 
-/** «Copiar» avisa en voz alta si el portapapeles aceptó el texto. */
+/** «Copiar» avisa si el portapapeles aceptó el texto: con un aviso emergente dentro del armazón, o en la tarjeta. */
 function useCopiar(texto: string) {
-  const [aviso, setAviso] = useState(''), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const avisar = useAvisosSiHay();
+  const [aviso, setAvisoEnTarjeta] = useState(''), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const setAviso = (texto: string) => {
+    if (avisar && texto) avisar({ tipo: texto.startsWith('No pudimos') ? 'error' : 'ok', titulo: texto });
+    else setAvisoEnTarjeta(texto);
+  };
   const copiar = () => {
     const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
     if (!clipboard?.writeText) { setAviso('No pudimos copiar. Abrí «Ver en grande» y seleccioná el texto.'); return; }

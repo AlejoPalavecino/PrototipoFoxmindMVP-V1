@@ -65,14 +65,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-003 — Avisos emergentes
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-002
 - **Owner:** orchestrator
 - **Requirements:** REQ-003
 - **Verification:** tests/rediseno-components.test.mjs
 - **Scope:** ["apps/web/src/features"]
 - **Acceptance:** Las confirmaciones de esas pantallas usan `useAvisos`; los errores que piden acción siguen junto a lo que fallan.
-- **Evidence:** none
+- **Evidence:** {"command": "run-complete-suite --group fast; verificar.mjs", "result": "3868 pasan; 207 de 207; registro docs/work-log/2026-12-19-root-rediseno-avisos-emergentes.md"}
 - **Blocker:** none
 
 ### TASK-004 — Hilo de la carpeta de Mi estudio

@@ -176,3 +176,13 @@ test('rediseño: la vieja espera lavanda se retiró y nadie la importa', () => {
   assert.equal(existsSync('apps/shared-ui/AsyncFeedback.tsx'), false);
   assert.equal(existsSync('apps/shared-ui/interaction-feedback.module.css'), false);
 });
+
+test('rediseño: una confirmación sin armazón queda en la página y con armazón sale como aviso', () => {
+  const { ConfirmacionComoAviso, ProveedorAvisos } = ui();
+  const suelta = html(h(ConfirmacionComoAviso, { texto: 'Cambios guardados.', onMostrado() {} }, h('p', null, 'Cambios guardados.')));
+  assert.match(suelta, /<p>Cambios guardados\.<\/p>/, 'sin proveedor dibuja la confirmación en la página');
+  const enArmazon = html(h(ProveedorAvisos, null, h(ConfirmacionComoAviso, { texto: 'Cambios guardados.', onMostrado() {} }, h('p', null, 'en la página'))));
+  assert.doesNotMatch(enArmazon, /en la página/, 'dentro del armazón no empuja el contenido');
+  const fuente = readFileSync('apps/shared-ui/rediseno/Avisos.tsx', 'utf8');
+  assert.match(fuente, /return \[avisar \? '' : texto, confirmar\] as const;/, 'useConfirmacion vacía el texto de la página cuando hay avisos');
+});
