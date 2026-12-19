@@ -1,12 +1,20 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptAttachmentOperations, PracticalAttemptOperations } from '../model/participation-operations.ts';
-import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { claseBoton, Dialogo, filtrarArchivos, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
 import { AttemptReceipt } from '../receipts/AttemptReceipt.tsx';
+
+const ACEPTA = '.pdf,.doc,.docx,.ppt,.pptx,.xlsx,.jpg,.jpeg,.png,.zip';
+
+/** Marca la zona mientras se arrastra un archivo encima, sin estado de React: es sólo aspecto. */
+function arrastre(event: DragEvent<HTMLElement>, encima: boolean) {
+  event.preventDefault();
+  if (encima) event.currentTarget.dataset.sobre = ''; else delete event.currentTarget.dataset.sobre;
+}
 
 export function PracticalAttempt({
   operations,
@@ -161,12 +169,19 @@ export function PracticalAttempt({
       )}
       {editable ? (
         <>
-          <label className="fmr-res-subir">
+          <label className="fmr-res-subir" onDragOver={event => arrastre(event, true)} onDragEnter={event => arrastre(event, true)}
+            onDragLeave={event => arrastre(event, false)} onDrop={event => {
+              arrastre(event, false);
+              if (busy || files.length >= 5) return;
+              const elegido = filtrarArchivos([...event.dataTransfer.files], { accept: ACEPTA, maxBytes: Number.MAX_SAFE_INTEGER }).aceptados[0];
+              if (!elegido) { setError('Ese tipo de archivo no se puede entregar. Usá PDF, Word, PowerPoint, XLSX, JPG, PNG o ZIP.'); return; }
+              setFile(elegido); setPhase('selected'); setError('');
+            }}>
             <span className="fmr-res-glifo">
               <FoxmindIcon name="upload" />
             </span>
             <span>
-              <strong>{files.length ? 'Sumá otro archivo' : 'Agregá tu trabajo'}</strong>
+              <strong>{files.length ? 'Sumá otro archivo' : 'Arrastrá tu trabajo acá'}</strong>
               <small>
                 Hasta 5 archivos. PDF, Word y PowerPoint de hasta 20 MB. XLSX, JPG, PNG y ZIP de hasta 50 MB.
               </small>
@@ -175,7 +190,7 @@ export function PracticalAttempt({
               aria-label="Seleccionar archivo del trabajo"
               type="file"
               disabled={busy || files.length >= 5}
-              accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.jpg,.jpeg,.png,.zip"
+              accept={ACEPTA}
               onChange={e => {
                 setFile(e.target.files?.[0] ?? null);
                 setPhase('selected');
@@ -185,14 +200,16 @@ export function PracticalAttempt({
             />
           </label>
           {file ? (
-            <div className="fmr-res-elegido" aria-live="polite">
+            <div className="fmr-res-elegido" aria-live="polite" data-fase={phase}>
+              <span className="fmr-res-glifo"><FoxmindIcon name="file" /></span>
               <p>
-                {file.name} ·{' '}
+                <strong>{file.name}</strong>{' '}
                 {phase === 'selected'
                   ? 'Archivo seleccionado · todavía no cargado'
                   : phase === 'uploading'
                     ? 'Cargando archivo y esperando validación de seguridad…'
                     : 'Error · carga no confirmada'}
+                {phase === 'uploading' ? <span className="fmr-res-subiendo" role="progressbar" aria-label={`Subiendo ${file.name}`} /> : null}
               </p>
               <button
                 type="button"

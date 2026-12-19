@@ -396,6 +396,7 @@
     "tests/rediseno-actividades-crear-con-foxy.test.mjs",
     "tests/rediseno-actividades-ver.test.mjs",
     "tests/rediseno-actividades-resolver.test.mjs",
+    "tests/rediseno-actividades-por-dentro.test.mjs",
     "tests/rediseno-actividades-corregir.test.mjs",
     "tests/rediseno-actividades-isla.test.mjs",
     "tests/rediseno-agenda-presentacion.test.mjs",

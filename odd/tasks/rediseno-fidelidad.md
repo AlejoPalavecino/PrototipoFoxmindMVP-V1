@@ -109,14 +109,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-007 — Actividades por dentro
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-006
 - **Owner:** orchestrator
 - **Requirements:** REQ-007
-- **Verification:** tests/rediseno-actividades-ver.test.mjs
-- **Scope:** ["apps/web/src/features/activity-authoring"]
+- **Verification:** tests/rediseno-actividades-por-dentro.test.mjs
+- **Scope:** ["apps/web/src/features/activity-authoring", "apps/web/src/features/grading/editing", "apps/web/src/features/participation/practical", "apps/shared-ui/rediseno"]
 - **Acceptance:** Tarjetas, temas, preguntas, subida y Corregir como la maqueta, con las reglas de AT-*.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-actividades-por-dentro.md
 - **Blocker:** none
 
 ### TASK-008 — Ficha, Mi progreso y Progreso docente

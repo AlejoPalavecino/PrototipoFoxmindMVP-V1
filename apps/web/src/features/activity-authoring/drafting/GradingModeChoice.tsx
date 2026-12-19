@@ -1,6 +1,7 @@
 'use client';
 import type { ActivityType, GradingMode } from '../../../../../../src/core/contracts/activities.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { TildeOpcion } from '../../../../../shared-ui/rediseno/index.ts';
 import styles from './ActivityAuthoring.module.css';
 
 /** «Cómo se corrige» (AT-12): con rúbrica, con nota o sin nota. */
@@ -34,25 +35,28 @@ export function GradingModeChoice({ value, type, update, disabled, locked, rubri
           ? 'Ya llegó una entrega: la forma de corregir quedó fija.'
           : 'Se puede cambiar hasta que llegue la primera entrega.'}
       </p>
-      {(['RUBRIC', 'GRADE', 'UNGRADED'] as const).map(mode => (
-        <label className={styles.typeChoice} key={mode}>
-          <input
-            type="radio"
-            name="grading-mode"
-            value={mode}
-            checked={value === mode}
-            disabled={mode === 'RUBRIC' && rubricLocked && value !== 'RUBRIC'}
-            onChange={() => update(mode)}
-          />
-          <span className={styles.typeIcon}>
-            <FoxmindIcon name={mode === 'RUBRIC' ? 'list-checks' : mode === 'GRADE' ? 'edit' : 'check'} />
-          </span>
-          <span>
-            <strong>{gradingModeLabels[mode]}</strong>
-            <small>{description(mode, type)}</small>
-          </span>
-        </label>
-      ))}
+      <div className="fmr-tarjetas"><div>
+        {(['RUBRIC', 'GRADE', 'UNGRADED'] as const).map(mode => (
+          <label className="fmr-opcion" key={mode}>
+            <input
+              type="radio"
+              name="grading-mode"
+              value={mode}
+              checked={value === mode}
+              disabled={mode === 'RUBRIC' && rubricLocked && value !== 'RUBRIC'}
+              onChange={() => update(mode)}
+            />
+            <span className="fmr-opcion-ic" aria-hidden="true">
+              <FoxmindIcon name={mode === 'RUBRIC' ? 'list-checks' : mode === 'GRADE' ? 'edit' : 'check'} />
+            </span>
+            <span>
+              <strong>{gradingModeLabels[mode]}</strong>
+              <small>{description(mode, type)}</small>
+            </span>
+            <TildeOpcion />
+          </label>
+        ))}
+      </div></div>
     </fieldset>
   );
 }

@@ -6,6 +6,8 @@ import {
   Desplegable, EstadoCarga, FoxyTrabajando, EstadoError, EstadoVacio, Marca, Menu, Panel, PanelPestana, Pestanas, ProveedorAvisos, SaldoIA, useAvisos, useConfirmacion, ZonaSubida, type EstadoSaldo,
 } from '../../../apps/shared-ui/rediseno';
 
+/** Cada falla de la galería es distinta: dos avisos iguales se reemplazan, y el tope de tres se mide con avisos diferentes. */
+let intentos = 0;
 const vistas = [{ value: 'mes', label: 'Mes' }, { value: 'semana', label: 'Semana', sub: 'De lunes a domingo' }, { value: 'dia', label: 'Día' }];
 // Búsqueda de la galería: sin red. «error» falla; sin texto hay una segunda página.
 const aula = (kind: 'classroom' | 'topic' | 'activity' | 'material', id: string, title: string) => ({ id, kind, title, classroomId: 'mat', classroomName: 'Matemática', division: '3.° A',
@@ -67,7 +69,7 @@ function Contenido() {
         <button type="button" data-qa="archivar" onClick={() => { setArchivada(true); avisar({ titulo: 'Actividad archivada', accion: { label: 'Deshacer', fn: () => setArchivada(false) }, ms: 4000 }); }}>Archivar</button>{' '}
         <button type="button" data-qa="guardar-confirma" onClick={() => confirmar('Cambios guardados.')}>Guardar</button>
         <p data-qa="confirmacion-en-pagina">{confirmacion}</p>
-        <button type="button" data-qa="fallar" onClick={() => avisar({ tipo: 'error', titulo: 'No se pudo guardar', texto: 'Probá de nuevo en un momento.' })}>Fallar</button>
+        <button type="button" data-qa="fallar" onClick={() => avisar({ tipo: 'error', titulo: 'No se pudo guardar', texto: `Probá de nuevo en un momento (intento ${++intentos}).` })}>Fallar</button>
       </section>
       <section>
         <h2>Capas</h2>

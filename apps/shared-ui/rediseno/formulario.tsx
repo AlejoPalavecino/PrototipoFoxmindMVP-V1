@@ -43,6 +43,11 @@ export function Campo({ id, label, ayuda, error, password = false, type = 'text'
   );
 }
 
+/** El tilde que aparece en la tarjeta elegida, como la maqueta (`.opcion-ok`). */
+export function TildeOpcion() {
+  return <span className="fmr-opcion-ok" aria-hidden="true"><FoxmindIcon name="check" /></span>;
+}
+
 export type TarjetaOpcion = { value: string; titulo: string; desc?: string; icono?: ReactNode };
 
 /**
@@ -63,6 +68,7 @@ export function TarjetasOpcion({ id, name, label, options, value, onChange, disa
               name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
             {option.icono && <span className="fmr-opcion-ic" aria-hidden="true">{option.icono}</span>}
             <span><strong>{option.titulo}</strong>{option.desc && <small id={`${base}-${option.value}-desc`}>{option.desc}</small>}</span>
+            <TildeOpcion />
           </label>
         ))}
       </div>

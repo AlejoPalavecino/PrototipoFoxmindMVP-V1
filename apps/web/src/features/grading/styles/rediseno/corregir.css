@@ -62,6 +62,21 @@
 .fmr .fmr-cor-nota { display: flex; flex-direction: column; gap: 10px; }
 .fmr .fmr-cor-sugerencia { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-cor-final input { font-size: var(--fmr-t-xl); font-weight: 900; text-align: center; }
+/* Corte 7 de fidelidad: la nota en grande, en un bloque oscuro arriba de la rúbrica, con el ajuste al lado. */
+.fmr .fmr-cor-nota { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; align-items: center; margin-bottom: 14px; padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-noche); color: #fff; }
+.fmr .fmr-cor-nota > * { grid-column: 2; }
+.fmr .fmr-cor-nota > h5 { grid-column: 1 / -1; margin: 0; color: #ffe9da; }
+.fmr .fmr-cor-nota > .fmr-cor-nota-grande { grid-column: 1; grid-row: 2 / span 6; align-self: start; margin: 0; font-family: var(--fmr-f-titulo); font-size: 3rem; font-weight: 800; line-height: 1; }
+.fmr .fmr-cor-nota-grande small { font-size: var(--fmr-t-sm); font-weight: 700; opacity: .75; }
+.fmr .fmr-cor-nota :is(p, small, span, label) { color: #f3f1ee; }
+.fmr .fmr-cor-nota .fmr-cor-sugerencia { color: #f3f1ee; }
+.fmr .fmr-cor-nota .fmr-btn-plano { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.fmr .fmr-cor-nota .fmr-cor-final input { max-width: 140px; color: var(--fmr-txt); }
+.fmr .fmr-cor-nota [role=alert] { color: #ffd2c4; }
+.fmr .fmr-res-barra .fmr-cor-pasar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fmr .fmr-cor-contador { padding: 4px 12px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 900; white-space: nowrap; }
+.fmr .fmr-cor-pasar .fmr-btn svg { width: 16px; height: 16px; }
+@media (max-width: 560px) { .fmr .fmr-cor-nota { grid-template-columns: 1fr; } .fmr .fmr-cor-nota > * { grid-column: 1; } .fmr .fmr-cor-nota > .fmr-cor-nota-grande { grid-row: auto; } }
 
 /* Pie fijo con guardar y publicar; publicar siempre pide confirmación (AT-15). */
 /* Al final de la página, sin flotar (maqueta): el pie fijo de resolver no se hereda acá. */

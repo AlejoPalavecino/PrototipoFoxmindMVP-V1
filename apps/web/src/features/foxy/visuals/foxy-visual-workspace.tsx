@@ -9,7 +9,7 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
-import { EsperaChat, MensajeFoxy, MensajePropio, TarjetaResultado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { EsperaChat, MensajeFoxy, MensajePropio, TarjetaResultado, TildeOpcion, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 type Props = {
   capabilities: Record<FoxyVisualKind, boolean>;
   topics?: { id: string; name: string }[];
@@ -177,6 +177,7 @@ export function FoxyVisualWorkspace(props: Props) {
                 <span className="fmr-opcion-ic" aria-hidden="true"><FoxmindIcon name={kind === 'DIAGRAM' ? 'layers' : 'spark'} /></span>
                 <span><strong>{kind === 'DIAGRAM' ? 'Esquema' : 'Imagen de ejemplo'}</strong>
                   <small>{kind === 'DIAGRAM' ? 'Para explorar, practicar y presentar.' : 'Una ilustración que acompaña la explicación.'}</small></span>
+                <TildeOpcion />
               </label>
             ))}
           </div>
@@ -190,6 +191,7 @@ export function FoxyVisualWorkspace(props: Props) {
                   <input type="radio" name="foxy-diagram-type" value={type} aria-label={diagramRequestLabels[type]} checked={diagramType === type}
                     onChange={() => props.actions.setPrompt(diagramRequestLine(type, brief))} />
                   <span><strong>{diagramRequestLabels[type]}</strong><small>{diagramRequestHints[type]}</small></span>
+                  <TildeOpcion />
                 </label>
               ))}
             </div>

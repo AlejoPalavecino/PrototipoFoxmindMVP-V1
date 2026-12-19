@@ -201,7 +201,6 @@
 .fmr .fmr-foxy-vis-tarjetas > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fmr .fmr-foxy-vis-tipos > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .fmr .fmr-foxy-vis-tipos .fmr-opcion { padding: 10px 14px; }
-.fmr .fmr-foxy-vis-tarjetas .fmr-opcion:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 @media (max-width: 560px) { .fmr .fmr-foxy-vis-tarjetas > div { grid-template-columns: 1fr; } }
 
 /* Corte 6 de fidelidad: el cuerpo de las tarjetas como la maqueta (flujos.css: .pl-*, .rb-*, .ap-*, .qz-*). */

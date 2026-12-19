@@ -109,17 +109,25 @@ test('el asistente conserva el tema del Plan en su unidad para la autoría manua
       await editor.flush();
       const assignment = descendants(editor.tree, node => node.type?.name === 'ActivityAssignment')[0];
       assert.ok(assignment);
-      const scope = hookView(assignment.type, assignment.props);
+      const bloque = hookView(assignment.type, assignment.props);
+      let scope;
       try {
+        await bloque.flush();
+        // Corte 7 de fidelidad: los temas se eligen en el panel «Elegí los temas», que se abre desde el bloque.
+        const elegir = descendants(bloque.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && /^(Elegir|Cambiar) temas$/.test(text(node).trim()))[0];
+        assert.ok(elegir); elegir.props.onClick(); await bloque.flush();
+        const panel = descendants(bloque.tree, node => node.type?.name === 'ElegirTemas')[0];
+        assert.ok(panel);
+        scope = hookView(panel.type, panel.props);
         await scope.flush();
         const unit = descendants(scope.tree, node => node.type === 'fieldset' && node.key === context.unitId)[0];
         assert.ok(unit);
-        assert.equal(text(descendants(unit, node => node.type === 'legend')[0]), 'Unidad del Plan');
-        assert.deepEqual(descendants(unit, node => node.type === 'label').map(label => [
+        assert.equal(text(descendants(unit, node => node.type === 'strong')[0]), 'Unidad del Plan');
+        assert.deepEqual(descendants(unit, node => node.type === 'label' && String(node.props.className).includes('parity-compose-option')).map(label => [
           text(label).trim(), descendants(label, node => node.type === 'input')[0].props.checked,
         ]), [['Tema del Plan', true], ['Tema vecino', false]]);
         assert.equal(descendants(scope.tree, node => node.type === 'input' && node.props.checked).length, 1);
-      } finally { scope.close(); }
+      } finally { scope?.close(); bloque.close(); }
 
       const type = descendants(editor.tree, node => node.type?.name === 'ActivityTypeChoice')[0];
       assert.ok(type);

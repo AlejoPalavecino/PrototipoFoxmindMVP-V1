@@ -87,7 +87,14 @@ test('D1 manual editor exposes every selected topic and saves the ordered list i
     const assignment = descendants(tree, n => n.type?.name === 'ActivityAssignment')[0];
     const assignmentView = assignment ? hookView(assignment.type, assignment.props) : null;
     await assignmentView?.flush();
-    const topicChecks = descendants(assignmentView?.tree ?? tree, n => n.type === 'input' && n.props.type === 'checkbox' && n.props.checked === true);
+    // Corte 7 de fidelidad: el bloque muestra los temas como fichas y el control múltiple vive en «Elegí los temas».
+    const elegir = assignmentView && descendants(assignmentView.tree, n => (n.type === 'button' || n.type?.name === 'Boton') && /^(Elegir|Cambiar) temas$/.test(textOf(n).trim()))[0];
+    elegir?.props.onClick(); await assignmentView?.flush();
+    const panel = assignmentView && descendants(assignmentView.tree, n => n.type?.name === 'ElegirTemas')[0];
+    const panelView = panel ? hookView(panel.type, panel.props) : null;
+    await panelView?.flush();
+    const topicChecks = descendants(panelView?.tree ?? assignmentView?.tree ?? tree, n => n.type === 'input' && n.props.type === 'checkbox' && n.props.checked === true);
+    panelView?.close();
     assignmentView?.close();
     assert.ok(multi.length > 0 || topicChecks.length >= 2, 'Both topics are represented by a real multi-select control');
     const form = descendants(tree, n => n.type === 'form')[0]; assert.ok(form);
