@@ -131,14 +131,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-009 — Asistente
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-008
 - **Owner:** orchestrator
 - **Requirements:** REQ-009
-- **Verification:** tests/wizard-reference-suggestions.test.mjs
-- **Scope:** ["apps/web/src/application/workflows/classroom-creation"]
+- **Verification:** tests/rediseno-asistente-fidelidad.test.mjs
+- **Scope:** ["apps/web/src/application/workflows/classroom-creation", "apps/web/src/features/curriculum/plan", "apps/shared-ui/rediseno"]
 - **Acceptance:** Editor del recorrido y análisis del programa como la maqueta, con las reglas de AU-3.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-asistente.md
 - **Blocker:** none
 
 ### TASK-010 — Detalles y retiro del CSS sin uso
