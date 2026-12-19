@@ -1,6 +1,5 @@
 import type { HomeActivityType, HomeResponse, HomeTarget, PendingItem } from '../../../../../../src/core/domain/home/home.ts';
-import { EstadoError, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
+import { EstadoError, EstadoVacio, EstadoVista, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { destinoPendiente } from './banda-estudiante.ts';
 import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
 
@@ -42,9 +41,8 @@ export function LoQueTenesAbierto({ data, ocupado = false, onAction, onList, onR
         <p className="fmr-inicio-sub">{items.length ? 'Ordenado por fecha de cierre' : 'Acá aparecen tus actividades sin entregar'}</p></div>
     </header>
     {page.status === 'error' ? <EstadoError titulo="No pudimos cargar tus actividades." onReintentar={onRetry} />
-      : !items.length ? <p className="fmr-inicio-pozo"><FoxmindIcon name="check" />
-        <span><strong>{data.participation === 'none' ? 'Todavía no hay actividades' : 'No te queda nada por entregar'}</strong>
-        {' '}Cuando tu docente publique una, aparece acá con su fecha de cierre.</span></p>
+      : !items.length ? <EstadoVacio foxy="exito" titulo={data.participation === 'none' ? 'Todavía no hay actividades' : 'No te queda nada por entregar'}>
+        Cuando tu docente publique una, aparece acá con su fecha de cierre.</EstadoVacio>
         : <ol className="fmr-inicio-lista">{items.map((item, indice) => {
           const { dia, mes } = fecha(item, data.timeZone);
           const accion = item.reception === 'closed' ? 'Consultar' : item.attemptId || item.questionProgress?.answered ? 'Continuar' : 'Empezar';

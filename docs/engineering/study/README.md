@@ -160,7 +160,7 @@ Por defecto no se comparte. Cuando ya se comparte, el diálogo muestra desde cu�
   - El tipo de la sugerencia de D2 pasó a `study-carpeta.tsx`, junto a `SugerenciaEstudio`.
   - Se conservan `StudyRail`, que arma el panel de temas, y `StudyFolderOptions`, que lleva archivar, reactivar y eliminar (ES-7).
   - Las pruebas de lo retirado se quitaron. Lo que seguía vigente quedó en las pruebas de las piezas nuevas: la ventana (11i), la tarjeta de práctica (11j) y la sugerencia de D2.
-  - `study.module.css` conserva reglas del chat anterior (`.chat`, `.composer`, `.messages`). Esa hoja mezcla reglas compactas y la exporta `studySurface`, por eso no se podó con este retiro.
+  - `study.module.css` conservaba reglas del chat anterior. Ya no la importaba nadie y se retiró en el corte 10 de la [revisión de fidelidad](../../verification/2026-12-18-rediseno-fidelidad.md).
 - **Base.** `study_progress_shares` guarda una fila por carpeta, atada al período de inscripción vigente. Los disparadores la borran al salir del aula, al archivarla, o cuando la carpeta deja de estar activa o cambia de vínculo.
 - **Lo que recibe el docente.** Se calcula en el momento con `sharedStudyProgress`, desde la carpeta y sólo con prácticas finalizadas. Ver [Progreso y semáforo](../grading/progress.md#semáforo-de-acompañamiento-docente) y la [política de privacidad](../../product/politica-de-privacidad.md).
 

@@ -63,17 +63,22 @@ export function createAccountClient(fetcher: typeof fetch = fetch) {
   }
   return { read, session, mutate };
 }
-export function validateAccountFields(fields: Record<string, string>): string | null {
+/** El primer campo que no se puede enviar y por qué; la pantalla marca ese campo y muestra el texto en el aviso. */
+export function invalidAccountField(fields: Record<string, string>): { field: string; text: string } | null {
   for (const [name, value] of Object.entries(fields)) {
     const count = [...value].length;
-    if (['password', 'newPassword'].includes(name) && (count < 16 || count > 128)) return 'La contraseña debe tener entre 16 y 128 caracteres.';
-    if (['firstName', 'lastName'].includes(name) && (!value.trim() || count > 80)) return 'Completá nombre y apellido, con hasta 80 caracteres cada uno.';
-    if (name === 'currentPassword' && !value) return 'Escribí tu contraseña actual.';
+    const invalid = (text: string) => ({ field: name, text });
+    if (['password', 'newPassword'].includes(name) && (count < 16 || count > 128)) return invalid('La contraseña debe tener entre 16 y 128 caracteres.');
+    if (['firstName', 'lastName'].includes(name) && (!value.trim() || count > 80)) return invalid('Completá nombre y apellido, con hasta 80 caracteres cada uno.');
+    if (name === 'currentPassword' && !value) return invalid('Escribí tu contraseña actual.');
     if (name === 'email') {
-      if (!value.trim()) return 'Escribí tu correo electrónico.';
+      if (!value.trim()) return invalid('Escribí tu correo electrónico.');
       const domain = value.trim().slice(value.trim().lastIndexOf('@') + 1);
-      if (domain !== domain.toLowerCase()) return 'El dominio del correo debe estar escrito en minúsculas.';
+      if (domain !== domain.toLowerCase()) return invalid('El dominio del correo debe estar escrito en minúsculas.');
     }
   }
   return null;
+}
+export function validateAccountFields(fields: Record<string, string>): string | null {
+  return invalidAccountField(fields)?.text ?? null;
 }

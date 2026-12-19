@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AccountSubmit } from '../model/form-types';
+import { accessFieldError, type AccountMessage, type AccountSubmit } from '../model/form-types';
 import { Boton, Campo, Dialogo } from '../../../../../shared-ui/rediseno/index';
 
 export const RECOVERY_ACCEPTED = 'Si existe una cuenta con ese correo, vas a recibir un enlace para recuperar el acceso. '
@@ -15,14 +15,15 @@ export function forgetRecoveryParam() {
 }
 
 /** Recuperar la contraseña sin salir de iniciar sesión. La respuesta y la espera llegan en `status` y se ven adentro: lo de atrás queda inerte. */
-export function RecoveryDialog({ locked, busy, status, submit, onClose }: {
-  locked: boolean; busy: boolean; status: ReactNode; submit: AccountSubmit; onClose: () => void;
+export function RecoveryDialog({ locked, busy, status, message, submit, onClose }: {
+  locked: boolean; busy: boolean; status: ReactNode; message?: AccountMessage; submit: AccountSubmit; onClose: () => void;
 }) {
   return <Dialogo titulo="Recuperá tu acceso" sub="Te mandamos un enlace para elegir una contraseña nueva." onClose={onClose}>
     {status}
     <form noValidate onSubmit={submit('/auth/password-recovery/request', RECOVERY_ACCEPTED)}>
       <fieldset disabled={locked}>
-        <Campo id="recoveryEmail" name="email" label="Correo de tu cuenta" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required />
+        <Campo id="recoveryEmail" name="email" label="Correo de tu cuenta" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required
+          {...accessFieldError(message, 'email')} />
       </fieldset>
       <div className="fmr-acceso-pie">
         <Boton variante="plano" onClick={onClose}>Cancelar</Boton>

@@ -61,3 +61,7 @@
   .fmr .fmr-acceso-pie { flex-direction: column-reverse; }
   .fmr .fmr-acceso-pie > * { width: 100%; }
 }
+
+/* Bienvenida tras verificar (corte 10 de la fidelidad): los primeros pasos por rol, uno debajo del otro. */
+.fmr .fmr-acceso-primeros { display: flex; flex-direction: column; gap: 10px; align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-acceso-primeros .fmr-btn svg { width: 18px; height: 18px; }

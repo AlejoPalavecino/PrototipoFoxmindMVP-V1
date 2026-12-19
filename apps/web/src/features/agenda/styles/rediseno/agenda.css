@@ -146,8 +146,15 @@
 .fmr .fmr-ag-colores > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .fmr .fmr-ag-color { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; background: var(--fmr-ag-pt); color: #fff; cursor: pointer; }
 .fmr .fmr-ag-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.fmr .fmr-ag-color i { font-size: var(--fmr-t-xs); font-style: normal; font-weight: 900; }
-.fmr .fmr-ag-color:has(input:checked) { border-color: var(--fmr-txt); box-shadow: inset 0 0 0 3px var(--fmr-sup); }
+/* Corte 10 de la fidelidad: el elegido lleva tilde y un anillo, como `.ev-colores` de la maqueta. */
+.fmr .fmr-ag-color i { display: grid; place-items: center; font-style: normal; transform: scale(0); transition: transform .15s; pointer-events: none; }
+.fmr .fmr-ag-color i svg { width: 16px; height: 16px; stroke-width: 3; filter: drop-shadow(0 0 1px rgb(0 0 0 / .5)); }
+.fmr .fmr-ag-color:has(input:checked) i { transform: scale(1); }
+.fmr .fmr-ag-color:has(input:checked) { box-shadow: 0 0 0 2px var(--fmr-sup), 0 0 0 4px var(--fmr-txt); }
+@media (prefers-reduced-motion: reduce) { .fmr .fmr-ag-color i { transition: none; } }
+/* «Automático» va primero y separado de los colores propios del evento: puede repetir uno de ellos. */
+.fmr .fmr-ag-color:has(input[value="AUTO"]) { margin-right: 9px; }
+.fmr .fmr-ag-color:has(input[value="AUTO"])::after { content: ''; position: absolute; top: 5px; bottom: 5px; right: -10px; border-right: 1.5px solid var(--fmr-linea-fuerte); }
 .fmr .fmr-ag-color:has(input:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
 .fmr .fmr-ag-nota-color { margin: -6px 0 0; }
 .fmr .fmr-ag-enlace { padding: 0; border: 0; background: none; color: var(--fmr-lago); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }

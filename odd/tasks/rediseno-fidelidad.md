@@ -142,12 +142,12 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-010 — Detalles y retiro del CSS sin uso
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-009
 - **Owner:** orchestrator
 - **Requirements:** REQ-010
-- **Verification:** tests/rediseno-cierre.test.mjs
-- **Scope:** ["apps/web/src/features/identity"]
+- **Verification:** tests/rediseno-detalles.test.mjs
+- **Scope:** ["apps/web/src/features/identity", "apps/web/src/screens/identity-screen.tsx", "apps/web/src/features/home/inicio", "apps/web/src/features/agenda", "apps/shared-ui/rediseno", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "apps/web/src/features/study/ui", "apps/web/src/application/shell/styles/product.css"]
 - **Acceptance:** Detalles de Acceso, Inicio, Agenda y Perfil; ninguna hoja retirada tiene consumidores.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-19-root-rediseno-detalles.md
 - **Blocker:** none
