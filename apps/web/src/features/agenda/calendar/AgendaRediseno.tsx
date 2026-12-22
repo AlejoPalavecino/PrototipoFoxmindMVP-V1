@@ -142,8 +142,8 @@ export function AgendaRediseno({ api, onOpen, requestedEvent, onEventSelected, r
             <Pestanas selector id="ag-vista" label="Vista del calendario" tabs={VISTAS} value={mode} onChange={id => setMode(id as CalendarMode)} />
             <div className="fmr-ag-pasos">
               <Boton tamano="ch" onClick={view.today}>Hoy</Boton>
-              <button type="button" className="fmr-icono" aria-label={`${unidad} anterior`} onClick={() => mover(-1)}><FoxmindIcon name="arrow-left" /></button>
-              <button type="button" className="fmr-icono" aria-label={`${unidad} siguiente`} onClick={() => mover(1)}><FoxmindIcon name="arrow-right" /></button>
+              <button type="button" className="fmr-icono" aria-label={`${unidad} anterior`} onClick={() => mover(-1)}><FoxmindIcon name="chevron-left" /></button>
+              <button type="button" className="fmr-icono" aria-label={`${unidad} siguiente`} onClick={() => mover(1)}><FoxmindIcon name="chevron-right" /></button>
             </div>
           </div>
         </div>

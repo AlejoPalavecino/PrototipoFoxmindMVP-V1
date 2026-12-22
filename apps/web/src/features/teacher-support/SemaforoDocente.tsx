@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TeacherSupportEntry, TeacherSupportList } from '../../../../../src/core/contracts/teacher-support.ts';
 import { Avatar, Desplegable, EstadoCarga, EstadoError, claseBoton } from '../../../../shared-ui/rediseno/index.ts';
+import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { priorities, priorityLabels, supportReason } from './SupportPriority.tsx';
 import { supportAccessEnded, type TeacherSupportReader } from './model.ts';
 import { plural } from '../../../../shared-ui/rediseno/texto.ts';
@@ -62,7 +63,7 @@ export function SemaforoDocente({ client, renderFicha }: {
     <header className="fmr-inicio-cabeza">
       <div><h2 id="inicio-semaforo-titulo">Semáforo de acompañamiento</h2>
         {foto ? <p className="fmr-inicio-sub">{plural(total, 'inscripción con prioridad', 'inscripciones con prioridad')}, según entregas recientes</p> : null}</div>
-      {estado !== 'retirado' ? <Desplegable compacto id="inicio-semaforo-aula" label="Filtrar por aula" value={aula ?? ''} onChange={elegirAula}
+      {estado !== 'retirado' ? <Desplegable compacto icono={<FoxmindIcon name="filter" />} id="inicio-semaforo-aula" label="Filtrar por aula" value={aula ?? ''} onChange={elegirAula}
         options={[{ value: '', label: 'Todas mis aulas', sub: plural(aulas.length, 'aula activa', 'aulas activas') },
           ...aulas.map(item => ({ value: item.id, label: item.name, sub: item.division }))]} /> : null}
     </header>
@@ -86,8 +87,8 @@ export function SemaforoDocente({ client, renderFicha }: {
                   <Avatar nombres={[alumno.firstName, alumno.lastName]} />
                   <span className="fmr-inicio-crece"><strong>{nombre}</strong><small>{supportReason(alumno)} · {alumno.classroomName}</small></span>
                   <span className={`fmr-inicio-etiqueta fmr-inicio-sem-${alumno.priority}`}>Prioridad {priorityLabels[alumno.priority as keyof typeof priorityLabels].toLowerCase()}</span>
-                  <button type="button" className={claseBoton({ tamano: 'ch' })} aria-label={`Ver ficha de ${nombre} en ${alumno.classroomName}`}
-                    onClick={() => setElegido({ ...alumno, division: aulas.find(item => item.id === alumno.classroomId)?.division })}>Ver ficha</button>
+                  <button type="button" className="fmr-inicio-abrir" aria-label={`Ver ficha de ${nombre} en ${alumno.classroomName}`}
+                    onClick={() => setElegido({ ...alumno, division: aulas.find(item => item.id === alumno.classroomId)?.division })}><FoxmindIcon name="chevron-right" /></button>
                 </li>;
               })}</ul>
               {total > MUESTRA ? <footer className="fmr-inicio-pie">

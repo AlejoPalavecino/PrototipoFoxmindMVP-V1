@@ -251,7 +251,11 @@
 
 /* Tarjetas de opción */
 .fmr .fmr-tarjetas { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.fmr .fmr-tarjetas legend { padding: 0; }
+.fmr .fmr-tarjetas legend { margin-bottom: 6px; padding: 0; }
+/* Regla de un campo que se tilda al cumplirse (contraseña nueva). */
+.fmr .fmr-regla::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fmr-linea-fuerte); }
+.fmr .fmr-regla[data-ok] { color: var(--fmr-ok); font-weight: 800; }
+.fmr .fmr-regla[data-ok]::before { background: var(--fmr-ok); box-shadow: none; }
 .fmr .fmr-tarjetas > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .fmr .fmr-opcion { position: relative; display: grid; gap: 10px; align-content: start; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); cursor: pointer; transition: box-shadow .15s, background-color .15s; }
 .fmr .fmr-opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

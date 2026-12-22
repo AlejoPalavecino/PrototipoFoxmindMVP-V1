@@ -495,11 +495,17 @@ try {
     const foxy = await page.locator('.fmr-inicio-foxy').boundingBox();
     const textos = await page.locator('.fmr-inicio-banda-txt > *').evaluateAll(nodos => nodos.map(nodo => { const caja = nodo.getBoundingClientRect(); return { x: caja.x, y: caja.y, width: caja.width, height: caja.height }; }));
     check(`estudiante: a ${width} px Foxy no tapa el texto ni las acciones de la banda`, textos.every(caja => !cruza(caja, foxy)));
-    check(`estudiante: a ${width} px cada pendiente queda dentro de su tarjeta y su botón mide 44 px`, await page.locator('.fmr-inicio-pend').evaluateAll(filas => filas.every(fila =>
-      fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5 && fila.querySelector('.fmr-btn').getBoundingClientRect().height >= 44)));
+    check(`estudiante: a ${width} px cada pendiente queda dentro de su tarjeta`, await page.locator('.fmr-inicio-pend').evaluateAll(filas => filas.every(fila =>
+      fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5)));
     check(`estudiante: a ${width} px el texto de cada fila tiene lugar para leerse`, await page.locator('.fmr-inicio-tarjeta .fmr-inicio-crece').evaluateAll(t => t.every(n => n.getBoundingClientRect().width >= 150)));
     if (capturas) await page.screenshot({ path: `${capturas}/inicio-estudiante-${width}.png`, fullPage: true });
   }
+  const tactil = await browser.newContext({ viewport: { width: 375, height: 900 }, hasTouch: true, isMobile: true });
+  const conDedo = await tactil.newPage();
+  await conDedo.goto(`${url}inicio-estudiante`, { waitUntil: 'networkidle' });
+  check('estudiante: en una pantalla táctil cada botón de Inicio mide 44 px', await conDedo.locator(':is(.fmr-inicio-pend, .fmr-inicio-estudio) .fmr-btn').evaluateAll(botones =>
+    botones.length > 0 && botones.every(boton => boton.getBoundingClientRect().height >= 44)));
+  await tactil.close();
   check('estudiante: la banda cuenta lo abierto y nombra lo que cierra primero', /^4 actividades abiertas\. La que cierra primero es «TP 3: Ecuaciones con paréntesis»: vence el viernes 4 de diciembre a las 23:59\.$/.test(await texto('.fmr-inicio-rec')));
   check('estudiante: la banda usa la escena del estudiante', (await css('.fmr-inicio-banda', 'background-image')).includes('inicio-estudiante-1200.webp'));
   await page.locator('.fmr-inicio-banda').getByRole('button', { name: 'Seguir con el trabajo práctico' }).focus();

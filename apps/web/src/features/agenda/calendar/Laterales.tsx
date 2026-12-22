@@ -11,6 +11,10 @@ const inicioEn = (item: AgendaItem, zone: string) => {
   if (item.kind === 'ACADEMIC_DEADLINE') return dateAt(item.deadlineAt, zone);
   return item.startAt ? dateAt(item.startAt, zone) : item.startDate;
 };
+/** «08:00 a 09:20» en dos partes: la hora va en su columna y el final, con el detalle. */
+const HORAS = /^(\d{2}:\d{2}) a (\d{2}:\d{2})$/;
+const desde = (item: AgendaItem) => HORAS.exec(rango(item))?.[1] ?? rango(item);
+const hasta = (item: AgendaItem) => { const fin = HORAS.exec(rango(item))?.[2]; return fin ? ` · hasta las ${fin}` : ''; };
 
 /**
  * «Hoy» y «Lo que viene» (parte 12a.1). Leen 31 días desde hoy con la misma consulta que el calendario, así que muestran
@@ -32,8 +36,11 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
       <h2 id="ag-hoy-titulo">{fechaLarga(hoy)}</h2>
       {estado(() => deHoy.length ? <ul className="fmr-ag-renglones">{deHoy.map(item => <li key={claveItem(item)}>
         <button type="button" className="fmr-ag-renglon" disabled={ocupado} onClick={() => onItem(item)}>
-          <span className="fmr-ag-renglon-hora">{rango(item)}</span>
-          <span className="fmr-ag-crece"><strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true" />{titulo(item)}</strong><small>{tipoItem(item)}</small></span>
+          <span className="fmr-ag-renglon-hora">{desde(item)}</span>
+          <span className="fmr-ag-crece">
+            <strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true" />{titulo(item)}</strong>
+            <small>{tipoItem(item)}{hasta(item)}</small>
+          </span>
         </button>
       </li>)}</ul> : <p className="fmr-ag-nota">No tenés nada agendado para hoy.</p>)}
       <Boton tamano="ch" className="fmr-ag-ver-dia" onClick={() => onDia(hoy)}><FoxmindIcon name="eye" />Ver el día completo</Boton>

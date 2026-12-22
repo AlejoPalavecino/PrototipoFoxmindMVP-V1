@@ -284,7 +284,7 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-021
-- **Verification:** tests/rediseno-chat.test.mjs
+- **Verification:** tests/rediseno-chat-resultado.test.mjs
 - **Scope:** ["apps/web/src/features/study", "apps/web/src/features/foxy", "apps/shared-ui"]
 - **Acceptance:** Mi estudio, Foxy y el chat siguen la maqueta en respuestas, creaciones, temas, práctica, repaso, historial y contexto.
 - **Evidence:** none
@@ -292,10 +292,10 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 
 ### TASK-022 — Esquemas y documentos
 - **State:** NOT_STARTED
-- **Depends on:** TASK-021
+- **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-022
-- **Verification:** tests/rediseno-documentos.test.mjs
+- **Verification:** tests/rediseno-documentos-esquema.test.mjs
 - **Scope:** ["apps/shared-ui", "src/core/render"]
 - **Acceptance:** Los esquemas en pantalla usan el dibujo de cada tipo, y el lector del apunte y los bloques del PDF siguen la maqueta.
 - **Evidence:** none
@@ -303,10 +303,10 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 
 ### TASK-023 — Biblioteca y crear una actividad
 - **State:** NOT_STARTED
-- **Depends on:** TASK-022
+- **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-023
-- **Verification:** tests/rediseno-crear-opciones.test.mjs
+- **Verification:** tests/rediseno-actividades-crear-con-foxy.test.mjs
 - **Scope:** ["apps/web/src/features/materials", "apps/web/src/features/activity-authoring"]
 - **Acceptance:** Biblioteca y la creación de actividades siguen la maqueta.
 - **Evidence:** none
@@ -314,10 +314,10 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 
 ### TASK-024 — Entregar, corregir y ver la nota
 - **State:** NOT_STARTED
-- **Depends on:** TASK-023
+- **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-024
-- **Verification:** tests/rediseno-corregir.test.mjs
+- **Verification:** tests/rediseno-actividades-corregir.test.mjs
 - **Scope:** ["apps/web/src/features/grading", "apps/web/src/application/workflows/activity-session"]
 - **Acceptance:** La página de la actividad, la entrega, el quiz, la corrección y la nota publicada siguen la maqueta.
 - **Evidence:** none
@@ -325,7 +325,7 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 
 ### TASK-025 — Aulas
 - **State:** NOT_STARTED
-- **Depends on:** TASK-024
+- **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-025
 - **Verification:** tests/rediseno-aulas-cabecera.test.mjs
@@ -335,19 +335,19 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-026 — Inicio, Agenda, Notificaciones, Perfil y Acceso
-- **State:** NOT_STARTED
-- **Depends on:** TASK-025
+- **State:** DONE
+- **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-026
 - **Verification:** tests/helpers/rediseno/verificar.mjs
 - **Scope:** ["apps/web/src/features"]
 - **Acceptance:** Inicio, Agenda, Notificaciones, Perfil y Acceso siguen la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-inicio-agenda-avisos-perfil.md
 - **Blocker:** none
 
 ### TASK-027 — Revisión final y retiro
 - **State:** NOT_STARTED
-- **Depends on:** TASK-026
+- **Depends on:** TASK-021, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026
 - **Owner:** orchestrator
 - **Requirements:** REQ-027
 - **Verification:** tests/helpers/rediseno/verificar.mjs

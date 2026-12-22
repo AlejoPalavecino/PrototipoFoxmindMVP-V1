@@ -54,7 +54,7 @@ export function LoQueTenesAbierto({ data, ocupado = false, onAction, onList, onR
               {estado(item)}
               {item.late && item.reception === 'open' ? <small className="fmr-inicio-tarde">Vencida · se recibe fuera de plazo</small> : null}
             </span>
-            <button type="button" className={claseBoton({ tamano: 'ch', variante: indice === 0 ? 'primario' : undefined })} disabled={ocupado}
+            <button type="button" className={claseBoton({ tamano: 'ch', variante: indice === 0 ? 'oscuro' : undefined })} disabled={ocupado}
               aria-label={`${accion}: ${item.title}`} onClick={() => onAction(destinoPendiente(item))}>{accion}</button>
           </li>;
         })}</ol>}

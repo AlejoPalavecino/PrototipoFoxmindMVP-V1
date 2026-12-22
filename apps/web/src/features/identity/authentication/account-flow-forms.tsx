@@ -8,6 +8,7 @@ import { Boton, Campo, claseBoton } from '../../../../../shared-ui/rediseno/inde
 import { FoxmindIcon } from '../../../../../shared-ui/index';
 import { RegisterForm } from './register-form';
 import { forgetRecoveryParam, RecoveryDialog } from './recovery-dialog';
+import { CampoClaveNueva } from './campo-clave-nueva';
 
 interface FlowProps {
   view: AccountView; session?: AccountSession; user?: AccountUser; verified: boolean; classroomNext: string | null;
@@ -21,7 +22,6 @@ interface FlowProps {
   onFirstStep?: (step: FirstStep) => void;
 }
 type FirstStep = 'classroom' | 'code';
-const PASSWORD_HELP = 'Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma.';
 const principal = claseBoton({ variante: 'primario', tamano: 'gr', ancho: true });
 const Enlace = ({ href, children }: { href: string; children: ReactNode }) => <Link className="fmr-enlace" href={href}>{children}</Link>;
 const Enviar = ({ busy, locked, children }: { busy: boolean; locked?: boolean; children: ReactNode }) =>
@@ -100,7 +100,7 @@ function Verification({ user, verified, classroomNext, nextAccountHref, locked, 
 function Recover({ locked, busy, hasToken, submit, message }: FlowProps) {
   return <>
     {hasToken ? <form noValidate onSubmit={submit('/auth/password-recovery/confirm', 'Contraseña actualizada. Las sesiones anteriores se cerraron. Iniciá sesión con tu nueva contraseña.')}><fieldset disabled={locked}>
-      <Campo id="newPassword" name="newPassword" label="Nueva contraseña" password autoComplete="new-password" required ayuda={PASSWORD_HELP}
+      <CampoClaveNueva id="newPassword" name="newPassword" label="Nueva contraseña" required
         {...accessFieldError(message, 'newPassword')} />
       <Campo id="confirmPassword" name="confirmPassword" label="Repetir contraseña" password autoComplete="new-password" required
         {...accessFieldError(message, 'confirmPassword')} />

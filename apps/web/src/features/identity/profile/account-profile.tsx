@@ -65,9 +65,9 @@ export function AccountProfile({ profile, firstName, lastName, locked, busy, onF
           <input type="hidden" name="avatarKey" value={avatarKey}/>
           <div className="fmr-pf-campos">
             <Campo ref={firstField} id="firstName" name="firstName" label="Nombre" autoComplete="given-name" required value={firstName}
-              ayuda="Hasta 80 caracteres." error={validate && errors[0] ? errors[0] : undefined} onChange={event => onFirstName(event.target.value)}/>
+              error={validate && errors[0] ? errors[0] : undefined} onChange={event => onFirstName(event.target.value)}/>
             <Campo ref={lastField} id="lastName" name="lastName" label="Apellido" autoComplete="family-name" required value={lastName}
-              ayuda="Hasta 80 caracteres." error={validate && errors[1] ? errors[1] : undefined} onChange={event => onLastName(event.target.value)}/>
+              error={validate && errors[1] ? errors[1] : undefined} onChange={event => onLastName(event.target.value)}/>
             <Campo id="profile-email" label="Correo electrónico" value={profile.email} readOnly autoComplete="email"
               ayuda="Es el correo con el que entrás. No se cambia desde acá."/>
           </div>

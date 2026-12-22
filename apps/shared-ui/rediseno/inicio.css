@@ -34,9 +34,9 @@
 .fmr .fmr-inicio-pozo svg { flex: none; width: 20px; height: 20px; }
 
 /* Filas: el renglón ocupa todo el ancho y se resalta al pasar; ninguna raya entre filas. */
-.fmr .fmr-inicio-lista { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-inicio-lista { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .fmr .fmr-inicio-renglon,
-.fmr .fmr-inicio-aula { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: var(--fmr-r-md);
+.fmr .fmr-inicio-aula { position: relative; display: flex; gap: 14px; align-items: center; width: calc(100% + 24px); min-height: 56px; margin-inline: -12px; padding: 12px; border: 0; border-radius: 14px;
   background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .fmr .fmr-inicio-renglon:hover,
 .fmr .fmr-inicio-aula:hover { background: var(--fmr-hundido); }
@@ -50,12 +50,12 @@
 .fmr .fmr-inicio-ir { display: inline-flex; flex: none; gap: 4px; align-items: center; color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-inicio-ir svg { width: 16px; height: 16px; }
 
-/* Entregas agrupadas por actividad */
-.fmr .fmr-inicio-grupo { padding: 12px; border-radius: var(--fmr-r-md); background: var(--fmr-fondo); }
-.fmr .fmr-inicio-grupo + .fmr-inicio-grupo { margin-top: 10px; }
-.fmr .fmr-inicio-grupo header { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 0 12px 6px; }
+/* Entregas agrupadas por actividad: el nombre y su cuenta encabezan las filas, sin otra caja. */
+.fmr .fmr-inicio-grupo + .fmr-inicio-grupo { margin-top: 14px; }
+.fmr .fmr-inicio-grupo header { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 0 0 4px; }
 .fmr .fmr-inicio-grupo header span:first-child { display: flex; flex-direction: column; min-width: 0; }
 .fmr .fmr-inicio-grupo header strong { font-weight: 900; overflow-wrap: anywhere; }
+.fmr .fmr-inicio-cuenta[data-neutra] { background: var(--fmr-hundido-2); color: var(--fmr-txt-2); }
 .fmr .fmr-inicio-cuenta { display: inline-grid; flex: none; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: var(--fmr-r-pill);
   background: var(--fmr-sol); color: var(--fmr-noche); font-size: var(--fmr-t-xs); font-weight: 900; font-variant-numeric: tabular-nums; }
 
@@ -81,18 +81,26 @@
 .fmr .fmr-inicio-sem-leyenda li { display: flex; gap: 7px; align-items: center; }
 .fmr .fmr-inicio-sem-leyenda i { width: 10px; height: 10px; border-radius: 3px; }
 .fmr .fmr-inicio-sem-leyenda b { color: var(--fmr-txt); font-size: var(--fmr-t-md); font-weight: 900; }
-.fmr .fmr-inicio-sem-tit { margin: 20px 0 8px; font-size: var(--fmr-t-md); }
-.fmr li.fmr-inicio-renglon { flex-wrap: wrap; cursor: default; }
+.fmr .fmr-inicio-sem-tit { margin: 20px 0 6px; color: var(--fmr-txt-2); font-family: inherit; font-size: var(--fmr-t-sm); font-weight: 900; }
+.fmr li.fmr-inicio-renglon { flex-wrap: wrap; }
+/* El botón de la ficha es la flecha y su superficie cubre el renglón: se lee y se enfoca como un solo control. */
+.fmr .fmr-inicio-abrir { display: grid; flex: none; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--fmr-txt-2); cursor: pointer; }
+.fmr .fmr-inicio-abrir::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.fmr .fmr-inicio-abrir:focus-visible { box-shadow: none; }
+.fmr .fmr-inicio-abrir:focus-visible::after { box-shadow: var(--fmr-foco); }
+.fmr .fmr-inicio-abrir svg { width: 16px; height: 16px; }
 /* El texto pide su lugar: si no entra junto a la etiqueta y el botón, éstos bajan de renglón. */
 .fmr li.fmr-inicio-renglon .fmr-inicio-crece { flex: 1 1 220px; }
-.fmr li.fmr-inicio-renglon:hover { background: none; }
-.fmr .fmr-inicio-etiqueta { display: inline-flex; flex: none; align-items: center; padding: 3px 10px; border-radius: var(--fmr-r-pill); font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-inicio-etiqueta { display: inline-flex; flex: none; gap: 6px; align-items: center; padding: 3px 10px; border-radius: var(--fmr-r-pill); font-size: var(--fmr-t-xs); font-weight: 900; }
+.fmr .fmr-inicio-etiqueta::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .fmr .fmr-inicio-etiqueta.fmr-inicio-sem-high { background: var(--fmr-error-suave); color: var(--fmr-error); }
 .fmr .fmr-inicio-etiqueta.fmr-inicio-sem-medium { background: var(--fmr-aviso-suave); color: var(--fmr-aviso); }
 .fmr .fmr-inicio-etiqueta.fmr-inicio-sem-low { background: var(--fmr-ok-suave); color: var(--fmr-ok); }
 .fmr .fmr-inicio-pie { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
 /* Los enlaces de cabecera y pie («Ver todos», «Ver agenda», «Ver todas») son botones: 44 px de superficie táctil. */
-.fmr .fmr-inicio :is(.fmr-inicio-pie, .fmr-inicio-cabeza) .fmr-enlace { min-height: 44px; }
+.fmr .fmr-inicio :is(.fmr-inicio-pie, .fmr-inicio-cabeza) .fmr-enlace { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fmr-t-sm); }
+/* Sin agrandar el título: la superficie táctil del enlace se mete en el margen de la cabecera. */
+.fmr .fmr-inicio .fmr-inicio-cabeza .fmr-enlace { margin-block: -10px; }
 
 /* Hoy: tira de cinco días y horario */
 .fmr .fmr-inicio-semana { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; }
@@ -104,7 +112,7 @@
 .fmr .fmr-inicio-semana a[aria-current="date"] b { color: var(--fmr-sup); }
 .fmr .fmr-inicio-dia-punto { position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--fmr-naranja); }
 .fmr .fmr-inicio-horario { display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
-.fmr .fmr-inicio-evento { display: grid; grid-template-columns: minmax(48px, auto) 1fr; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--fmr-r-md);
+.fmr .fmr-inicio-evento { display: grid; grid-template-columns: minmax(48px, auto) 1fr; gap: 12px; width: calc(100% + 20px); margin-inline: -10px; padding: 8px 10px; border: 0; border-radius: var(--fmr-r-md);
   background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fmr .fmr-inicio-evento:hover { background: var(--fmr-hundido); }
 .fmr .fmr-inicio-evento time { padding-top: 1px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 900; white-space: nowrap; }
@@ -136,9 +144,10 @@
 }
 
 /* Inicio del estudiante (parte 4d.1): lo abierto con su fecha, devoluciones y Mi estudio */
-.fmr .fmr-inicio-pend { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
+.fmr .fmr-inicio-pend { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding-block: 12px; }
 .fmr .fmr-inicio-pend .fmr-inicio-crece { flex: 1 1 200px; }
-.fmr .fmr-inicio-pend .fmr-btn { min-height: 44px; }
+.fmr .fmr-inicio-pend strong { font-size: 1.06rem; }
+@media (pointer: coarse) { .fmr :is(.fmr-inicio-pend, .fmr-inicio-estudio) .fmr-btn { min-height: 44px; } }
 .fmr .fmr-inicio-fecha { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 58px; height: 62px; border-radius: 14px;
   background: var(--fmr-hundido); line-height: 1.1; }
 .fmr .fmr-inicio-fecha b { font-size: var(--fmr-t-xl); font-weight: 900; }
@@ -151,9 +160,9 @@
   font-size: var(--fmr-t-lg); font-weight: 900; }
 .fmr .fmr-inicio-nota[data-sin-nota] { width: auto; min-width: 46px; padding: 0 10px; font-size: var(--fmr-t-sm); }
 .fmr .fmr-inicio-estudio { display: flex; gap: 16px; align-items: flex-start; }
-.fmr .fmr-inicio-estudio .fmr-inicio-portada { width: 64px; height: 64px; }
-.fmr .fmr-inicio-estudio p { margin: 4px 0 10px; color: var(--fmr-txt-2); }
-.fmr .fmr-inicio-estudio .fmr-btn { align-self: flex-start; min-height: 44px; }
+.fmr .fmr-inicio-estudio .fmr-inicio-portada { width: 104px; height: 78px; border-radius: 14px; }
+.fmr .fmr-inicio-estudio p { margin: 4px 0 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-inicio-estudio .fmr-btn { align-self: flex-start; }
 
 @media (max-width: 1080px) {
   .fmr .fmr-inicio-dos { grid-template-columns: minmax(0, 1fr); }
@@ -167,7 +176,7 @@
   .fmr .fmr-inicio-banda-txt { max-width: none; }
   .fmr .fmr-inicio-banda h1 { font-size: var(--fmr-t-2xl); }
   .fmr .fmr-inicio-foxy { right: auto; left: 14px; height: 124px; }
-  .fmr .fmr-inicio-ir { display: none; }
+  .fmr .fmr-inicio-estudio .fmr-inicio-portada { width: 64px; height: 64px; }
   /* El botón de cada pendiente baja a su renglón alineado con el texto, no con la fecha. */
   .fmr .fmr-inicio-pend .fmr-btn { margin-left: 74px; }
 }

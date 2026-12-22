@@ -30,6 +30,7 @@ export const iconNames = [
   'check',
   'chevron-down',
   'chevron-right',
+  'chevron-left',
   'clipboard',
   'clock',
   'close',

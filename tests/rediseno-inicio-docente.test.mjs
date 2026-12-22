@@ -110,7 +110,7 @@ test('por acompañar: pestañas con contador o «—», entregas agrupadas por a
   const abiertos = [];
   const vista = PorAcompanar({ data: datos, tab: 'review', onTab() {}, onAction: target => abiertos.push(target), onRetry() {} });
   const pestanas = descendants(vista, node => node.type?.name === 'Pestanas')[0];
-  assert.deepEqual(pestanas.props.tabs.map(tab => tab.label), ['Entregas 3', 'Consultas —']);
+  assert.deepEqual(pestanas.props.tabs.map(tab => renderToStaticMarkup(tab.label).replace(/<[^>]+>/g, '')), ['Entregas 3', 'Consultas —']);
   const salida = html(vista);
   assert.match(salida, /<h2 id="[^"]+">Por acompañar<\/h2>/);
   assert.equal((salida.match(/class="fmr-inicio-grupo"/g) ?? []).length, 2, 'una tarjeta por actividad');
@@ -295,7 +295,7 @@ test('hoy: tira de cinco días, eventos del día con horario, duración y color,
     assert.match(salida, /Clase · 1 h 20 min · hasta las 09:20/);
     assert.match(salida, /fmr-inicio-ev-green/);
     assert.doesNotMatch(salida, /Evento lunes/, 'sólo los eventos de hoy');
-    assert.match(salida, /<a class="fmr-btn fmr-btn-ancho" href="\/agenda\?create=1">/);
+    assert.match(salida, /<a class="fmr-btn fmr-btn-ch fmr-btn-ancho" href="\/agenda\?create=1">/);
     descendants(v.tree, node => node.type === 'button' && node.props['aria-label'] === 'Ver evento Evento clase')[0].props.onClick();
     descendants(v.tree, node => node.type === 'button' && node.props.children === 'Ver agenda')[0].props.onClick();
     assert.deepEqual([abiertos[0].kind, abiertos[0].eventId, agenda], ['private-event', 'clase', 1]);

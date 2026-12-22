@@ -35,11 +35,12 @@ export function PorAcompanar({ data, tab, ocupado = false, ordenes = { review: '
 }) {
   const cuenta = (modulo: Modulo) => { const page = data.modules[modulo]; return page.status === 'ready' && page.totalItems !== null ? String(page.totalItems) : '—'; };
   const page = data.modules[tab];
+  const pestana = (modulo: Modulo, nombre: string) => <>{nombre} <span className="fmr-inicio-cuenta" data-neutra={(tab !== modulo || cuenta(modulo) === '0') || undefined}>{cuenta(modulo)}</span></>;
   return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || ordenando?.[tab] || undefined}>
     <header className="fmr-inicio-cabeza">
       <h2 id="inicio-acompanar-titulo">Por acompañar</h2>
       <Pestanas selector id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
-        tabs={[{ id: 'review', label: `Entregas ${cuenta('review')}` }, { id: 'queries', label: `Consultas ${cuenta('queries')}` }]} />
+        tabs={[{ id: 'review', label: pestana('review', 'Entregas') }, { id: 'queries', label: pestana('queries', 'Consultas') }]} />
     </header>
     <PanelPestana id="inicio-acompanar" tab={tab} value={tab}>
       {onOrden && page.status === 'ready' && page.items.length > 1 ? <div className="fmr-inicio-orden">
@@ -62,7 +63,7 @@ function entregas(data: HomeResponse, items: ReviewItem[], ocupado: boolean, onA
     return <section key={primera.id} className="fmr-inicio-grupo" aria-label={primera.title}>
       <header>
         <span><strong>{primera.title}</strong><small>{TIPO[primera.activityType]} · {primera.classroom.division || primera.classroom.name}</small></span>
-        <span className="fmr-inicio-cuenta" aria-label={`${pendientes} ${pendientes === 1 ? 'entrega' : 'entregas'}`}>{pendientes}</span>
+        <span className="fmr-inicio-cuenta" data-neutra="" aria-label={`${pendientes} ${pendientes === 1 ? 'entrega' : 'entregas'}`}>{pendientes}</span>
       </header>
       {filas.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}
         aria-label={`Revisar ${fila.studentName ?? fila.title}`}>
