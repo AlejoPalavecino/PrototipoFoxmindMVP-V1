@@ -13,8 +13,9 @@ export function eventOccurrence(event: PrivateEvent, occurrenceDate: string) {
   return seriesSchedule && replacement !== null ? replacement ?? { ...event, schedule: seriesSchedule } : null;
 }
 
-const BUENOS_AIRES = 'America/Argentina/Buenos_Aires';
-export const nombreZona = (zone: string) => zone === BUENOS_AIRES ? 'Horario de Buenos Aires (UTC−3)' : zone;
+/** Los navegadores informan cualquiera de los dos nombres de la misma zona. */
+const BUENOS_AIRES = ['America/Argentina/Buenos_Aires', 'America/Buenos_Aires'];
+export const nombreZona = (zone: string) => BUENOS_AIRES.includes(zone) ? 'Horario de Buenos Aires (UTC−3)' : zone;
 
 /** Fecha, horas, duración y zona de un horario, tal como se guardó: no se convierte a la zona de quien mira. */
 export function horario(schedule: EventSchedule): { date: string; hours: string; duration: string; zone: string } {

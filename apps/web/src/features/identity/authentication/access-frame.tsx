@@ -22,7 +22,9 @@ export function AccessFrame({ view, welcome = false, title, description, busy, c
     </aside>
     <main id="main" className="fmr-acceso-main">
       <Logo wordmark="wordmark" movil />
-      <section className="fmr-acceso-caja" aria-label={title} aria-busy={busy}><h1>{title}</h1><p className="fmr-acceso-sub">{description}</p>{children}</section>
+      <section className="fmr-acceso-caja" aria-label={title} aria-busy={busy}>
+        {welcome ? <img className="fmr-acceso-fin" src={rediseñoFoxy.exito.src} alt="" width={rediseñoFoxy.exito.width} height={rediseñoFoxy.exito.height} /> : null}
+        <h1>{title}</h1><p className="fmr-acceso-sub">{description}</p>{children}</section>
     </main>
   </div>;
 }

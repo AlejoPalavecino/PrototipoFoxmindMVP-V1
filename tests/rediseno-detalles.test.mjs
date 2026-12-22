@@ -26,7 +26,7 @@ const base = { session: { authenticated: false }, verified: false, classroomNext
   locked: false, busy: false, hasToken: false, submit: () => () => {}, signOut: null, load: async () => {}, action: async () => {} };
 const verificado = (user, extra = {}) => ({ ...base, view: 'verify-email', verified: true, session: { authenticated: true, user }, user, ...extra });
 
-test('bienvenida: los primeros pasos por rol, sin quitar «Ir a Inicio» ni los destinos pedidos', () => {
+test('bienvenida: los primeros pasos por rol, el primero principal, sin quitar «Ir a Inicio» ni los destinos pedidos', () => {
   const Forms = forms(), pasos = [];
   const docente = { ...usuario, accountRole: 'teacher' };
   const props = verificado(docente, { onFirstStep: paso => pasos.push(paso) }), verificacion = Forms(props);
@@ -37,10 +37,11 @@ test('bienvenida: los primeros pasos por rol, sin quitar «Ir a Inicio» ni los 
   assert.deepEqual(pasos, ['classroom']);
   const html = render(Forms, verificado(docente, { onFirstStep() {} }));
   assert.match(html, /<ul class="fmr-acceso-primeros" aria-label="Para empezar">/);
-  assert.match(html, /<a class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/, 'Inicio sigue siendo el destino principal');
+  assert.match(html, /<button type="button" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">.*?Crear mi primera aula<\/button>/, 'el primer paso es el botón principal');
+  assert.match(html, /<a class="fmr-btn fmr-btn-plano fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/, 'Inicio sigue a mano');
 
   const deEstudiante = render(Forms, verificado(usuario, { onFirstStep() {} }));
-  assert.match(deEstudiante, /<button type="button" class="fmr-btn fmr-btn-gr fmr-btn-ancho">.*?Entrar a un aula con un código<\/button>/);
+  assert.match(deEstudiante, /<button type="button" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">.*?Entrar a un aula con un código<\/button>/);
   assert.match(deEstudiante, /<a class="fmr-btn fmr-btn-gr fmr-btn-ancho" href="\/carpetas-de-estudio\?crear=1">.*?Crear una carpeta de estudio<\/a>/);
   assert.match(render(Forms, verificado(usuario)), /Crear una carpeta de estudio/, 'sin la pantalla, la carpeta sigue siendo un enlace');
   assert.doesNotMatch(render(Forms, verificado(docente)), /fmr-acceso-primeros/, 'sin la pantalla no hay pasos que ofrecer al docente');

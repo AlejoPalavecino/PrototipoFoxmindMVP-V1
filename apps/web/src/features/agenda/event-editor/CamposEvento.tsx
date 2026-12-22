@@ -93,7 +93,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
         placeholder="Por ejemplo: preparar la clase del martes" onChange={e => onChange({ ...draft, title: e.target.value })} {...aria(issues, 'title')} />
       <Falla issues={issues} field="title" />
     </div>
-    <div className="fmr-ag-fila">
+    <div className="fmr-ag-fila fmr-ag-tipo-color">
       <div className="fmr-campo">
         <label htmlFor="ag-ev-tipo">Tipo de evento</label>
         <Desplegable id="ag-ev-tipo-lista" botonId="ag-ev-tipo" label="Tipo de evento" name="category" value={draft.category}

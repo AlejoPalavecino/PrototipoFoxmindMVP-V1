@@ -4,7 +4,7 @@ import type { AccountSession, AccountUser } from '../api/account-client';
 import type { AccountView } from '../model/account-view';
 import { accessFieldError, type AccountMessage, type AccountSubmit } from '../model/form-types';
 import { VerificationGuidance } from '../../../../../shared-ui/VerificationGuidance';
-import { Boton, Campo, claseBoton, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index';
+import { Boton, Campo, claseBoton } from '../../../../../shared-ui/rediseno/index';
 import { FoxmindIcon } from '../../../../../shared-ui/index';
 import { RegisterForm } from './register-form';
 import { forgetRecoveryParam, RecoveryDialog } from './recovery-dialog';
@@ -21,11 +21,6 @@ interface FlowProps {
   onFirstStep?: (step: FirstStep) => void;
 }
 type FirstStep = 'classroom' | 'code';
-/** Qué hacer primero, según el rol, después de verificar el correo. */
-const WELCOME = {
-  teacher: 'Lo primero es armar un aula: le ponés nombre y cargás tu programa.',
-  student: 'Si tu docente te pasó un código, usalo para entrar a su aula. También podés empezar por una carpeta de estudio propia.',
-} as const;
 const PASSWORD_HELP = 'Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma.';
 const principal = claseBoton({ variante: 'primario', tamano: 'gr', ancho: true });
 const Enlace = ({ href, children }: { href: string; children: ReactNode }) => <Link className="fmr-enlace" href={href}>{children}</Link>;
@@ -65,30 +60,40 @@ function Login({ user, verified, classroomNext, nextAccountHref, locked, busy, s
   </>;
 }
 
-/** Los primeros pasos de la bienvenida, por rol, como la maqueta. Sólo cuando no hay otro destino pedido (una invitación, Agenda o el perfil). */
-function FirstSteps({ role, busy, onFirstStep }: { role: AccountUser['accountRole']; busy: boolean; onFirstStep?: (step: FirstStep) => void }) {
-  const paso = claseBoton({ tamano: 'gr', ancho: true });
-  const accion = (step: FirstStep, icon: 'plus' | 'key', label: string) => onFirstStep
-    ? <li key={step}><button type="button" className={paso} disabled={busy} onClick={() => onFirstStep(step)}><FoxmindIcon name={icon} />{label}</button></li> : null;
-  const pasos = role === 'teacher' ? [accion('classroom', 'plus', 'Crear mi primera aula')] : [accion('code', 'key', 'Entrar a un aula con un código'),
-    <li key="folder"><Link className={paso} href="/carpetas-de-estudio?crear=1"><FoxmindIcon name="folder" />Crear una carpeta de estudio</Link></li>];
-  return pasos.some(Boolean) ? <ul className="fmr-acceso-primeros" aria-label="Para empezar">{pasos}</ul> : null;
+/**
+ * Los primeros pasos de la bienvenida, por rol, como la maqueta: el primero es el botón principal. Sólo cuando no hay otro
+ * destino pedido (una invitación, Agenda o el perfil).
+ */
+function firstSteps(role: AccountUser['accountRole'], onFirstStep?: (step: FirstStep) => void): Paso[] {
+  if (role === 'teacher') return onFirstStep ? [{ id: 'classroom', icon: 'plus', label: 'Crear mi primera aula', onClick: () => onFirstStep('classroom') }] : [];
+  const carpeta: Paso = { id: 'folder', icon: 'folder', label: 'Crear una carpeta de estudio', href: '/carpetas-de-estudio?crear=1' };
+  return onFirstStep ? [{ id: 'code', icon: 'key', label: 'Entrar a un aula con un código', onClick: () => onFirstStep('code') }, carpeta] : [carpeta];
+}
+type Paso = { id: string; icon: 'plus' | 'key' | 'folder'; label: string; href?: string; onClick?: () => void };
+function FirstSteps({ pasos, busy }: { pasos: Paso[]; busy: boolean }) {
+  return <ul className="fmr-acceso-primeros" aria-label="Para empezar">{pasos.map(({ id, icon, label, href, onClick }, orden) => {
+    const clase = claseBoton({ variante: orden === 0 ? 'primario' : undefined, tamano: 'gr', ancho: true }), dentro = <><FoxmindIcon name={icon} />{label}</>;
+    return <li key={id}>{href ? <Link className={clase} href={href}>{dentro}</Link> : <button type="button" className={clase} disabled={busy} onClick={onClick}>{dentro}</button>}</li>;
+  })}</ul>;
 }
 
 function Verification({ user, verified, classroomNext, nextAccountHref, locked, busy, hasToken, submit, message, signOut, load, action, onFirstStep }: FlowProps) {
   const destino = classroomNext === '/profile' ? 'Ir a Mi perfil' : classroomNext === '/agenda' ? 'Ir a Agenda' : classroomNext && classroomNext !== '/inicio' ? 'Ir a Mis Aulas' : 'Ir a Inicio';
+  const pasos = verified && destino === 'Ir a Inicio' ? firstSteps(user!.accountRole, onFirstStep) : [];
+  const confirmada = Boolean(message && !message.error && !hasToken);
   return <div className="fmr-acceso-pila">
     {hasToken ? <><h2>Confirmá tu dirección</h2><p>Al continuar se usa el enlace que abriste desde tu correo. El enlace vence después de una hora.</p>
-      <form noValidate onSubmit={submit('/auth/email-verification/confirm', 'Tu correo está verificado. Ya podés continuar con tu cuenta.')}><Enviar busy={busy} locked={locked}>{busy ? 'Verificando…' : 'Confirmar verificación'}</Enviar></form></> : null}
+      <form noValidate onSubmit={submit('/auth/email-verification/confirm', 'Tu correo está verificado.')}><Enviar busy={busy} locked={locked}>{busy ? 'Verificando…' : 'Confirmar verificación'}</Enviar></form></> : null}
     {user && !verified ? <><h2>Revisá tu correo</h2><p>Enviamos el enlace a <strong>{user.email}</strong>. Abrí el mensaje y confirmá la verificación.</p><p>Si recargás esta página después de abrir un enlace, volvé a abrir el mensaje original para usarlo.</p>
       <div className="fmr-acceso-acciones"><Boton variante="primario" disabled={locked} onClick={() => void action('/auth/email-verification/resend', {}, 'Solicitud aceptada. Revisá tu correo y usá el enlace más reciente.')}>{busy ? 'Enviando…' : 'Reenviar correo'}</Boton>
         <Boton disabled={locked} onClick={() => void load()}>Actualizar estado</Boton>{signOut}</div></> : null}
-    {verified ? <><img className="fmr-acceso-fin" src={rediseñoFoxy.exito.src} alt="" width={rediseñoFoxy.exito.width} height={rediseñoFoxy.exito.height} />
-      <h2>{`Tu cuenta está lista, ${user!.firstName}`}</h2><p role="status">Tu correo está verificado.</p><p>{WELCOME[user!.accountRole]}</p>
-      {destino === 'Ir a Inicio' ? <FirstSteps role={user!.accountRole} busy={busy} onFirstStep={onFirstStep} /> : null}
-      <Link className={principal} href={classroomNext ?? '/inicio'}>{destino}</Link><div className="fmr-acceso-acciones">{signOut}</div></> : null}
-    {!user ? <><VerificationGuidance confirmed={Boolean(message && !message.error && !hasToken)} />
-      <div className="fmr-acceso-acciones"><Link className={claseBoton({ variante: 'primario' })} href={nextAccountHref('sign-in')}>Iniciar sesión</Link><Enlace href={nextAccountHref('register')}>Crear cuenta</Enlace></div></> : null}
+    {verified ? <>
+      {pasos.length ? <FirstSteps pasos={pasos} busy={busy} /> : null}
+      <Link className={pasos.length ? claseBoton({ variante: 'plano', ancho: true }) : principal} href={classroomNext ?? '/inicio'}>{destino}</Link>
+      <div className="fmr-acceso-acciones">{signOut}</div></> : null}
+    {!user ? <>{confirmada ? null : <VerificationGuidance confirmed={false} />}
+      <div className="fmr-acceso-acciones"><Link className={confirmada ? principal : claseBoton({ variante: 'primario' })} href={nextAccountHref('sign-in')}>Iniciar sesión</Link>{confirmada ? null
+        : <Enlace href={nextAccountHref('register')}>Crear cuenta</Enlace>}</div></> : null}
   </div>;
 }
 

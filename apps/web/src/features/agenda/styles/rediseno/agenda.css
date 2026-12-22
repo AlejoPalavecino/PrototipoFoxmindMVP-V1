@@ -17,6 +17,7 @@
 
 /* Barra: período a la izquierda; vista, «Hoy» y pasos a la derecha. */
 .fmr .fmr-ag-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fmr .fmr-ag-tarjeta #ag-viene-titulo { font-size: var(--fmr-t-md); }
 .fmr .fmr-ag-barra h2 { margin: 0; min-width: 0; }
 .fmr .fmr-ag-controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 /* `contain: inline-size` deja a las pestañas sin ancho propio dentro de una fila flexible: acá toman el de sus tres botones. */
@@ -143,8 +144,17 @@
 .fmr .fmr-ag-banderas p { margin: 0; }
 .fmr .fmr-ag-colores { min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-ag-colores legend { margin-bottom: 6px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-ag-colores > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.fmr .fmr-ag-color { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; background: var(--fmr-ag-pt); color: #fff; cursor: pointer; }
+.fmr .fmr-ag-colores > div { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Tipo y color, como la maqueta: los colores entran en un renglón; en angosto, uno debajo del otro. */
+.fmr .fmr-ag-tipo-color { grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 12px 16px; }
+.fmr .fmr-ag-tipo-color .fmr-ag-colores > div { min-height: 44px; align-items: center; }
+.fmr .fmr-ag-form .fmr-sel, .fmr .fmr-ag-form .fmr-sel [role="combobox"] { width: 100%; }
+@media (max-width: 560px) {
+  .fmr .fmr-ag-tipo-color { grid-template-columns: minmax(0, 1fr); }
+  .fmr .fmr-ag-cuando { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fmr .fmr-ag-cuando > :first-child { grid-column: 1 / -1; }
+}
+.fmr .fmr-ag-color { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid transparent; border-radius: 50%; background: var(--fmr-ag-pt); color: #fff; cursor: pointer; }
 .fmr .fmr-ag-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 /* Corte 10 de la fidelidad: el elegido lleva tilde y un anillo, como `.ev-colores` de la maqueta. */
 .fmr .fmr-ag-color i { display: grid; place-items: center; font-style: normal; transform: scale(0); transition: transform .15s; pointer-events: none; }
@@ -188,6 +198,11 @@
 .fmr .fmr-ag-tipo legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .fmr .fmr-ag-tipo legend small { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-ag-tipo > div { gap: 6px; }
+/* El nombre a la izquierda y sus colores a la derecha. Flotar la leyenda la vuelve un elemento más de la grilla. */
+@media (min-width: 561px) {
+  .fmr .fmr-ag-tipo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  .fmr .fmr-ag-tipo legend { float: left; margin: 0; }
+}
 .fmr .fmr-ag-tipo .fmr-ag-color { width: 30px; height: 30px; }
 /* 12d: «Qué días» de la repetición personalizada, como `.dias-sem` de la maqueta. */
 .fmr .fmr-ag-dias > div { gap: 6px; }

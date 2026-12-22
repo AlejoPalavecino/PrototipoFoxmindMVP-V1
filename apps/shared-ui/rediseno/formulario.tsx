@@ -56,12 +56,16 @@ export type TarjetaOpcion = { value: string; titulo: string; desc?: string; icon
  * Elección entre pocas opciones grandes (por ejemplo el rol). Son opciones nativas: flechas, Espacio y lector de pantalla funcionan solos.
  * Cada opción se llama por su título y lleva la descripción aparte, para que el nombre sea corto. Sin `value` elegido no marca ninguna.
  */
-export function TarjetasOpcion({ id, name, label, options, value, onChange, disabled, ayuda }: {
+export function TarjetasOpcion({ id, name, label, options, value, onChange, disabled, ayuda, error }: {
   id?: string; name: string; label: string; options: readonly TarjetaOpcion[]; value: string; onChange: (value: string) => void; disabled?: boolean; ayuda?: ReactNode;
+  /** Falta elegir o no vale: marca el grupo y lo une al texto. */
+  error?: string;
 }) {
   const propio = useId(), base = id ?? propio;
+  const descripcion = [ayuda && `${base}-ayuda`, error && `${base}-error`].filter(Boolean).join(' ') || undefined;
+  // `aria-invalid` vale en un grupo de opciones, no en un grupo a secas: el rol sólo cambia mientras hay un error.
   return (
-    <fieldset className="fmr-tarjetas" disabled={disabled} aria-describedby={ayuda ? `${base}-ayuda` : undefined}>
+    <fieldset className="fmr-tarjetas" disabled={disabled} role={error ? 'radiogroup' : undefined} aria-invalid={error ? true : undefined} aria-describedby={descripcion}>
       <legend>{label}</legend>
       <div>
         {options.map(option => (
@@ -75,6 +79,7 @@ export function TarjetasOpcion({ id, name, label, options, value, onChange, disa
         ))}
       </div>
       {ayuda && <p className="fmr-ayuda" id={`${base}-ayuda`}>{ayuda}</p>}
+      {error && <p className="fmr-falla" id={`${base}-error`} role="alert">{error}</p>}
     </fieldset>
   );
 }
