@@ -21,7 +21,7 @@ test('opening an exact submitted attempt prioritizes feedback and avoids duplica
     await view.flush();
     const list = descendants(view.tree, n => n.props.className === 'fmr-act')[0];
     assert.equal(list.props.hidden, true, 'history must not push the requested feedback below the viewport');
-    const detail = descendants(view.tree, n => n.props.className === 'fmr-h-history-detail')[0];
+    const detail = descendants(view.tree, n => n.props.className === 'fmr-res-cuerpo')[0];
     assert.equal(text(detail).includes('Respuesta guardada'), false, 'answers belong to the safe result or pending fallback, not both');
     assert.ok(button(view, 'Volver a mis intentos'));
     button(view, 'Volver a mis intentos').props.onClick(); await view.flush();
@@ -51,8 +51,8 @@ for (const [file, component] of [['QuestionnaireAttempt', 'QuestionnaireAttempt'
       const html = renderToStaticMarkup(view.tree);
       assert.doesNotMatch(html, /pendiente de corrección|No hay una calificación publicada/);
       assert.match(html, /aria-label="Comprobante de entrega"/);
-      assert.match(html, /A tiempo · Solo consulta/);
-      assert.equal(button(view, 'Revisar entrega'), undefined);
+      assert.match(html, /Intento 1<\/dt><dd>A tiempo/);
+      for (const hidden of ['Revisar respuestas', 'Entregar trabajo']) assert.equal(button(view, hidden), undefined);
     }
     finally { view.close(); }
   });
@@ -75,9 +75,9 @@ for (const [component, endpoint, type] of [
       refresh: async () => { if (calls.length) { failedRefresh++; throw Error('Sin conexión'); } },
       onClose: () => { exits++; } }));
     try {
-      await view.flush(); button(view, 'Revisar entrega').props.onClick(); await view.flush();
+      await view.flush(); button(view, type === 'EVALUATION' ? 'Revisar respuestas' : 'Entregar trabajo').props.onClick(); await view.flush();
       assert.equal(calls.length, 0);
-      const confirm = button(view, 'Confirmar entrega').props.onClick;
+      const confirm = button(view, type === 'EVALUATION' ? 'Entregar evaluación' : 'Confirmar entrega').props.onClick;
       confirm(); confirm(); await view.flush();
       assert.equal(failedRefresh, 1, 'The auxiliary refresh failed after the server confirmed delivery');
       assert.deepEqual(calls, [{ path: `/room/attempts/attempt/${endpoint}`,
@@ -88,10 +88,10 @@ for (const [component, endpoint, type] of [
       assert.match(html, /Entrega confirmada/);
       assert.match(html, /Podés cerrar esta pantalla\. Tu entrega quedó confirmada\./);
       assert.match(html, /<time dateTime="2026-10-28T12:05:00Z"/);
-      assert.match(html, /Fuera de plazo · Solo consulta/);
+      assert.match(html, /Intento 1<\/dt><dd>Fuera de plazo/);
       assert.match(html, /Plazo aplicado/);
       assert.doesNotMatch(html, /no se confirmó|Sin conexión|memory-only|<textarea|Respuesta guardada/i);
-      for (const hidden of ['Revisar entrega', 'Confirmar entrega']) assert.equal(button(view, hidden), undefined);
+      for (const hidden of ['Revisar respuestas', 'Entregar trabajo', 'Entregar evaluación']) assert.equal(button(view, hidden), undefined);
       const answers = descendants(view.tree, n => n.type?.name === 'AttemptAnswers')[0];
       assert.ok(answers);
       const delivered = hookView(answers.type, answers.props);
@@ -101,7 +101,7 @@ for (const [component, endpoint, type] of [
         assert.equal(dialog?.props.titulo, 'Tu entrega');
         assert.match(text(dialog), /Respuesta guardada/);
       } finally { delivered.close(); }
-      button(view, 'Volver a actividades').props.onClick(); await view.flush();
+      button(view, 'Volver a Actividades').props.onClick(); await view.flush();
       assert.equal(exits, 1);
       assert.equal(calls.length, 1);
     } finally { view.close(); }

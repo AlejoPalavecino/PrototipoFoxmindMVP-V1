@@ -91,20 +91,18 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         await student.getByRole('button',{name:'Preparar entrega',exact:true}).click();
         const start=await response;assert.equal(start.status(),200);const data=await start.json();oldEditor=data.editor;attempt=data.attempt;
         assert.ok(oldEditor.token);assert.equal(oldEditor.epoch,attempt.epoch);await student.getByLabel('Seleccionar archivo del trabajo',{exact:true}).waitFor();assert.equal(await student.getByLabel('Seleccionar archivo del trabajo',{exact:true}).isEnabled(),true);
-        await student.getByRole('button',{name:'Materiales',exact:true}).click();
-        const materials=student.getByRole('dialog',{name:'Materiales de la actividad',exact:true});
+        const materials=student.getByRole('region',{name:'Materiales de la actividad',exact:true});
         await materials.getByRole('link',{name:'Descargar instructions.pdf',exact:true}).waitFor();
-        await materials.getByRole('button',{name:'Cerrar',exact:true}).click();
         assert.equal((await request(student,'GET',`/files/${fileId}/content`)).status,200);
         assert.equal((await session(device,assignment)).editor,undefined);
       });
       await check('independent device initially consults, explicit transfer warns and rotates only the same attempt',async()=>{
         await openClassroom(device,runtime.origin,'P7 participation classroom');await device.getByRole('button',{name:'Actividades',exact:true}).click();
         await device.getByRole('article',{name:'Open assignment',exact:true}).getByRole('button',{name:'Abrir Open assignment',exact:true}).click();
-        await device.locator('.fmr-h-b-activity-options').getByRole('button',{name:'Continuar borrador',exact:true}).click();
+        await device.locator('.fmr-h-b-activity-options').getByRole('button',{name:'Seguir con tu entrega',exact:true}).click();
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).waitFor();assert.equal(await device.getByLabel('Seleccionar archivo del trabajo',{exact:true}).count(),0);
         await device.getByRole('button',{name:'Continuar en esta pestaña',exact:true}).click();
-        await device.getByText('los cambios sin guardar de la otra sesión no se transfieren',{exact:false}).waitFor();
+        await device.getByText('lo que no se guardó en la otra sesión no se transfiere',{exact:false}).waitFor();
         const response=device.waitForResponse(res=>res.url().endsWith(`/attempts/${attempt.id}/transfer`));
         await device.getByRole('button',{name:'Confirmar transferencia',exact:true}).click();
         const transfer=await response;assert.equal(transfer.status(),200);const data=await transfer.json();newEditor=data.editor;
@@ -119,17 +117,17 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         assert.equal(await device.evaluate(()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)].some(key=>/attempt|editor/i.test(key))),false);
       });
       await check('questionnaire starts only with Empezar actividad; teacher first expired authorization uses roster and future classroom deadline',async()=>{
-        await student.getByRole('button',{name:'Volver a actividades',exact:true}).click();
+        await student.getByRole('button',{name:'Volver a Actividades',exact:true}).click();
         await student.getByRole('article',{name:'Explicit quiz start',exact:true}).getByRole('button',{name:'Abrir Explicit quiz start',exact:true}).click();
         assert.equal((await session(student,quiz)).attempt,null);
-        const response=await startBrowserAttempt(student,room.id,quiz,30000,'Empezar actividad');assert.equal(response.status(),200);
+        const response=await startBrowserAttempt(student,room.id,quiz,30000,'Empezar');assert.equal(response.status(),200);
         await student.getByText('Borrador · todavía sin entregar',{exact:false}).waitFor();
         const draftState=await session(student,quiz);assert.equal(draftState.attempt.status,'DRAFT');assert.notEqual(draftState.attempt.status,'SUBMITTED');
         await openClassroom(teacher,runtime.origin,'P7 participation classroom');await teacher.getByRole('button',{name:'Actividades',exact:true}).click();
         const expiredCard=teacher.getByRole('article',{name:'Expired before enrollment',exact:true});
         await expiredCard.getByRole('button',{name:'Abrir Expired before enrollment',exact:true}).click();
-        await teacher.getByRole('button',{name:'Habilitar primera entrega',exact:true}).click();
-        await teacher.getByLabel('Estudiante para primera entrega',{exact:true}).selectOption(studentUser.id);
+        await teacher.getByRole('button',{name:'Más opciones de la actividad',exact:true}).click();await teacher.getByRole('menuitem',{name:'Habilitar primera entrega',exact:true}).click();
+        await teacher.getByRole('combobox',{name:'Estudiante para primera entrega',exact:true}).click();await teacher.getByRole('option').nth(1).click();
         await teacher.getByLabel('Plazo individual futuro',{exact:true}).fill('2031-01-01T18:00');
         const authorization=teacher.waitForResponse(res=>res.url().endsWith(`/activities/${expired}/authorize-first`));
         await teacher.getByRole('button',{name:'Confirmar primera entrega',exact:true}).click();assert.equal((await authorization).status(),200);
@@ -148,7 +146,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         assert.equal((await session(student,absenceExpired)).expected,false);assert.equal((await session(student,absenceOpen)).expected,true);
         for(const row of prior)assert.deepEqual((await runtime.db.query('SELECT id,is_expected,eligible_at,eligibility_reason FROM student_activities WHERE id=$1',[row.id])).rows[0],row);
         await change({action:'deadline',id:absenceOpen,deadline:{local:'2020-01-01T12:00'},allowLate:false});
-        await device.getByRole('button',{name:'Volver a actividades',exact:true}).click();
+        await device.getByRole('button',{name:'Volver a Actividades',exact:true}).click();
         await openClassroom(device,runtime.origin,'P7 participation classroom');
         const showActivities=()=>observedUiAction(device,()=>device.getByRole('button',{name:'Actividades',exact:true}).click(),
           response=>response.request().method()==='GET'&&new URL(response.url()).pathname===`/api/v1/classrooms/${room.id}/activities`,30000);
@@ -176,11 +174,10 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
           assert.equal(closed.reception.deadlineAt,'2020-01-01T12:00:00.000Z');
           const consultation=device.getByRole('region',{name:'Consulta de actividad',exact:true});
           await consultation.getByText('Confirmed instruction text',{exact:true}).waitFor();
-          await consultation.getByRole('heading',{name:'Fecha límite',exact:true}).waitFor();
-          await consultation.getByText('1 ene, 12:00',{exact:true}).waitFor();
-          await consultation.getByText('Plazo estricto',{exact:true}).waitFor();
+          await consultation.getByText(/^Cierra .*1 ene · 12:00$/).waitFor();
+          await consultation.getByText('Después del cierre no se aceptan entregas.',{exact:true}).waitFor();
           assert.equal(await consultation.locator('input, textarea').count(),0);
-          for(const name of ['Subir archivo privado','Guardar borrador','Revisar entrega','Confirmar envío del trabajo','Confirmar entrega','Continuar en esta pestaña','Confirmar transferencia'])assert.equal(await device.getByRole('button',{name,exact:true}).count(),0,`Closed consultation exposes no ${name}`);
+          for(const name of ['Subir archivo privado','Guardar borrador','Entregar trabajo','Confirmar envío del trabajo','Confirmar entrega','Continuar en esta pestaña','Confirmar transferencia'])assert.equal(await device.getByRole('button',{name,exact:true}).count(),0,`Closed consultation exposes no ${name}`);
           assert.deepEqual(consultationMutations,[{path:`/api/v1/classrooms/${room.id}/activities/${absenceOpen}/start`,method:'POST'}],'The explicit start is the only mutation through the read-only consultation');
         } finally { device.off('response',recordOpening);device.off('request',recordMutation);console.log('Closed participation opening response headers',JSON.stringify(openingResponses)); }
         const archivedUnread=await create('Archived never-opened assignment');
@@ -190,7 +187,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
         await rejectSame(runtime.db,()=>request(device,'POST',`/classrooms/${room.id}/attempts/${attempt.id}/transfer`,{revision:after.attempt.revision}),409);
         assert.equal((await session(device,assignment)).canTransfer,false);assert.equal((await request(device,'GET',`/files/${fileId}/content`)).status,200);
         const archived=await session(student,archivedUnread);assert.equal(archived.activity.instructions,'Confirmed instruction text');assert.equal(archived.attempt,null);
-        await device.setViewportSize({width:320,height:900});await device.getByRole('button',{name:'Volver a actividades',exact:true}).click();
+        await device.setViewportSize({width:320,height:900});await device.getByRole('button',{name:'Volver a Actividades',exact:true}).click();
         assert.equal(await device.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
         await device.screenshot({path:join(scratch,'participation-320.png'),fullPage:true});assert.deepEqual(errors,[]);
       });

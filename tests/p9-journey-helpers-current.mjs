@@ -44,7 +44,7 @@ export async function inviteExplicitly(world, actor = world.S) {
 
 export async function openFirstDeliveryForGrading(page) {
   await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
-  await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Corregir · Intento 1', exact: true }).click();
 }
 
 export async function openActivity(page, origin, room, activity, beforePrepare=async()=>{}) {
@@ -52,7 +52,7 @@ export async function openActivity(page, origin, room, activity, beforePrepare=a
   await selectClassroomSection(page, 'activities', 'Actividades');
   await page.getByRole('article', { name: activity.title, exact: true }).getByRole('button',
     { name: `Abrir ${activity.title}`, exact: true }).click();
-  const start = page.getByRole('button', { name: /^(Preparar entrega|Empezar actividad|Continuar borrador)$/ });
+  const start = page.getByRole('button', { name: /^(Preparar entrega|Seguir con tu entrega|Empezar|Seguir donde quedé)$/ });
   await start.first().waitFor();await beforePrepare(); await start.first().click();
   await page.getByRole('region', { name: activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad', exact: true }).waitFor();
 }
@@ -171,7 +171,7 @@ export async function questionnaireJourney(world, type) {
   await openClassroom(page,runtime.origin,`P9 ${world.label} classroom`);await selectClassroomSection(page,'activities','Actividades');
   await page.getByRole('button',{name:`Abrir ${activity.title}`,exact:true}).click();
   const starting=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===`/api/v1${root}/activities/${activity.id}/start`);
-  await page.getByRole('button',{name:'Empezar actividad',exact:true}).click();
+  await page.getByRole('button',{name:'Empezar',exact:true}).click();
   const response=await starting;assert.equal(response.status(),200);
   const started = await response.json(), attemptId = started.attempt.id, editor = started.editor;
   assert.equal(started.attempt.status, 'DRAFT'); assert.ok(editor);
@@ -200,16 +200,17 @@ export async function questionnaireJourney(world, type) {
   await rejectUnchanged(runtime.db, () => request(T.page, 'POST', `${root}/activities`, {
     revision: locked.revision, operation: { action: 'save', id: activity.id, payload: { ...activity.payload, instructions: 'Forbidden content change' } } }), 409);
   const cancelHash = await academicHash(runtime.db);
-  await page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+  await page.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
   const confirmation = page.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
-  await confirmation.getByRole('heading', { name: `${type === 'EVALUATION' ? 2 : 3} de 3 preguntas respondidas`, exact: true }).waitFor();
+  await confirmation.getByRole('heading', { name: 'Revisá antes de entregar', exact: true }).waitFor();
+  if (type !== 'EVALUATION') await confirmation.getByText('Respondiste todas las preguntas.', { exact: false }).waitFor();
   if (type === 'EVALUATION') await confirmation.getByText('Quedan 1 pregunta sin responder. Las respuestas vacías recibirán cero puntos.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Cancelar entrega', exact: true }).click();
   assert.equal(await academicHash(runtime.db), cancelHash);
   assert.equal(await page.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).isEnabled(), true);
   if (type === 'EVALUATION') await rejectUnchanged(runtime.db, () => request(page, 'POST', `${root}/attempts/${attemptId}/submit-answers`,
     { revision: state.attempt.revision, confirm: true, confirmIncomplete: false }, editorHeaders(editor)), 409);
-  await page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+  await page.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
   pending = page.waitForResponse(r => r.url().endsWith('/submit-answers'));
   await page.getByRole('button', { name: type === 'EVALUATION' ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas', exact: true }).click();
   const submitted = await pending; assert.equal(submitted.status(), 200); await submitted.json();

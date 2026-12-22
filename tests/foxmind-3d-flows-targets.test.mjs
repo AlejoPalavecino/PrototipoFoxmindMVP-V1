@@ -40,7 +40,7 @@ test('D9 unpublished history uses explicit publication state and excludes drafts
   const calls = [], view = hookView(AttemptHistory, { room, activityId: id, filter: 'unpublished', onClose() {}, onChanged: async () => {}, onResume() {},
     api: { call: async (...args) => { calls.push(args); return { revision: '2', activity: { title: 'Real activity', deadlineAt: null, zone: 'UTC' }, attempts }; } } });
   try {
-    await view.flush(); const items = descendants(view.tree, node => node.type === 'li');
+    await view.flush(); const items = descendants(view.tree, node => node.type === 'tr' && node.key);
     assert.deepEqual(items.map(x => x.key), ['private']);
     assert.equal(calls.filter(([, method]) => method && method !== 'GET').length, 0);
   } finally { view.close(); }

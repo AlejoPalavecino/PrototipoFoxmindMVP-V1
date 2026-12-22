@@ -83,7 +83,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
       await T.page.getByRole('dialog', { name: 'Nueva actividad', exact: true }).getByRole('button', { name: /^Crear a mano/ }).click();
       const editor = T.page.getByRole('region', { name: 'Editar actividad', exact: true });
-      await editor.getByRole('heading', { name: 'Paso 1 de 2 · La actividad', exact: true }).waitFor();
+      await editor.getByRole('heading', { name: 'Crear a mano', exact: true }).waitFor();
       await editor.getByRole('radio', { name: /^Trabajo práctico/ }).check();
       await editor.getByRole('button', { name: 'Elegir temas', exact: true }).click();
       const temas = T.page.getByRole('dialog', { name: 'Elegí los temas', exact: true });
@@ -94,21 +94,21 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       const comment = 'Usá ejemplos de la clase para justificar la respuesta.';
       await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
       await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill(objective);
-      await editor.getByLabel('Consignas', { exact: true }).fill('Explicá una relación entre los temas trabajados.');
+      await editor.getByLabel('La actividad', { exact: true }).fill('Explicá una relación entre los temas trabajados.');
       const materials = editor.getByRole('region', { name: 'Materiales y comentario docente', exact: true });
       await materials.getByLabel(/Comentario para el aula/).fill(comment);
       assert.equal(await editor.getByText('Corrección asistida por IA',{exact:true}).count(),0);
       await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
-      await editor.getByRole('heading', { name: 'Paso 2 de 2 · Corrección y entrega', exact: true }).waitFor();
-      await editor.getByRole('checkbox', { name: 'Archivos de entrega obligatorios', exact: true }).uncheck();
+      await editor.getByRole('heading', { name: 'Corrección y entrega', exact: true }).waitFor();
+      await editor.getByRole('checkbox', { name: 'Pedir un archivo en la entrega', exact: true }).uncheck();
       await editor.getByRole('radio', { name: /^Con rúbrica/ }).check();
       await editor.getByLabel('Criterio 1', { exact: true }).fill('Evidencia');
-      await editor.getByLabel('Descripción del criterio 1', { exact: true }).fill('Fundamenta la relación con ejemplos.');
-      await editor.getByLabel('Ponderación del criterio 1 (%)', { exact: true }).fill('60');
+      await editor.getByLabel('Qué se espera ver en el criterio 1', { exact: true }).fill('Fundamenta la relación con ejemplos.');
+      await editor.getByLabel('Peso del criterio 1 (%)', { exact: true }).fill('60');
       await editor.getByRole('button', { name: 'Agregar criterio', exact: true }).click();
       await editor.getByLabel('Criterio 2', { exact: true }).fill('Claridad');
-      await editor.getByLabel('Descripción del criterio 2', { exact: true }).fill('Presenta una explicación comprensible.');
-      await editor.getByLabel('Ponderación del criterio 2 (%)', { exact: true }).fill('40');
+      await editor.getByLabel('Qué se espera ver en el criterio 2', { exact: true }).fill('Presenta una explicación comprensible.');
+      await editor.getByLabel('Peso del criterio 2 (%)', { exact: true }).fill('40');
       await editor.getByRole('button', { name: 'Ver cómo la va a ver tu grupo', exact: true }).click();
       await editor.getByRole('region', { name: 'Revisión del borrador', exact: true }).getByText(objective, { exact: false }).waitFor();
       await editor.getByRole('dialog', { name: 'Así la va a ver tu grupo', exact: true }).getByRole('button', { name: 'Listo', exact: true }).click();
@@ -131,7 +131,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await editor.getByRole('button', { name: 'Publicar actividad', exact: true }).click();
       assert.deepEqual(activityWrites, ['create', 'save'], 'Opening the confirmation does not assign');
       const assigned = operationResponse(T.page, room.id, 'publish');
-      await editor.getByRole('dialog', { name: 'Confirmá la publicación', exact: true }).getByRole('button', { name: 'Asignar al aula', exact: true }).click();
+      await editor.getByRole('dialog', { name: 'Publicar actividad', exact: true }).getByRole('button', { name: 'Publicar actividad', exact: true }).click();
       assert.equal((await assigned).status(), 200); await editor.waitFor({ state: 'hidden' });
       const publicActivity = (await ok(S.page, 'GET', `${root}/activities/${activity.id}/session`)).activity;
       assert.equal(publicActivity.objective, objective); assert.equal(publicActivity.teacherComment, comment);
@@ -155,7 +155,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       const written=S.page.waitForResponse(response=>new URL(response.url()).pathname===`/api/v1${root}/attempts/${attemptId}/practical-response`&&response.request().method()==='POST');
       await S.page.getByRole('button',{name:'Guardar borrador',exact:true}).click();assert.equal((await written).status(),200);
       assert.equal((await ok(S.page,'GET',`${root}/activities/${activity.id}/session`)).attempt.practicalResponse,practicalText);
-      await S.page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+      await S.page.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
       const submission = S.page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1${root}/attempts/${attemptId}/submit-practical` && response.request().method() === 'POST');
       await S.page.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click();
       assert.equal((await submission).status(), 200);
@@ -199,9 +199,9 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await region.getByRole('region', { name: 'Evaluación por criterios publicada', exact: true }).getByText('Evidencia', { exact: true }).waitFor();
       assert.doesNotMatch(await region.innerText(), /Instrucción exclusivamente docente/);
 
-      await grading.getByRole('button', { name: 'Volver al historial', exact: true }).click();
+      await grading.getByRole('button', { name: 'Volver a las entregas', exact: true }).click();
       const teacherHistory = T.page.getByRole('region', { name: 'Entregas e historial de intentos', exact: true });
-      await teacherHistory.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+      await teacherHistory.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
       await teacherHistory.waitFor({ state: 'hidden' });
       const wallPath = `/api/v1${root}/wall`;
       const getWall = () => {

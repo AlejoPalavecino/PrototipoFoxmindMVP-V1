@@ -48,7 +48,7 @@ test('E03 conserva alcance multitema y exige confirmación separada antes de pub
     click(view, 'Publicar actividad');
     await view.flush();
     assert.deepEqual(calls, []);
-    const confirm = button(view, 'Asignar al aula');
+    const confirm = descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === 'Publicar actividad').at(-1); // el del diálogo
     confirm.props.onClick();
     confirm.props.onClick();
     await view.flush();
@@ -139,10 +139,11 @@ test('E04 mantiene la respuesta recuperada al navegar y confirma un solo envío 
     select(view, node => node.type === 'input' && node.props.type === 'radio').props.onChange({ target: { checked: true } });
     click(view, 'Anterior'); await view.flush();
     assert.equal(select(view, node => node.type === 'textarea').props.value, 'Respuesta recuperada');
-    click(view, 'Revisar entrega'); await view.flush();
-    assert.match(text(view.tree), /2 de 2 preguntas respondidas/);
+    click(view, 'Revisar respuestas'); await view.flush();
+    assert.match(text(view.tree), /Respondiste todas las preguntas/);
+    assert.match(text(view.tree), /Respuesta recuperada.*Ejemplo A/, 'el repaso muestra lo que se respondió');
     assert.equal(calls.length, 1);
-    const confirm = button(view, 'Confirmar entrega');
+    const confirm = select(view, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío de respuestas');
     confirm.props.onClick();
     confirm.props.onClick();
     await view.flush();
@@ -207,12 +208,12 @@ test('E03 cambiar la idea de una propuesta recuperada impide aplicar una versió
     await view.flush();
     click(view, 'Recuperar generación');
     await view.flush();
-    assert.equal(button(view, 'Usar propuesta revisada como borrador').props.disabled, false);
+    assert.equal(button(view, 'Usar como borrador').props.disabled, false);
     const setup = component(view, 'GenerationSetup');
     setup.props.update({ ...setup.props.value, teacherBrief: 'Otra idea.' });
     await view.flush();
-    assert.equal(button(view, 'Usar propuesta revisada como borrador').props.disabled, true);
-    assert.match(text(view.tree), /Generá otra propuesta/);
+    assert.equal(button(view, 'Usar como borrador').props.disabled, true);
+    assert.match(text(view.tree), /Generá otra versión para usarlo/);
     assert.equal(writes, 0);
   } finally { view.close(); }
 });
@@ -238,11 +239,11 @@ test('E04 conservar el archivo rechazado deja volver a la edición antes de entr
     await view.flush();
     click(view, 'Subir archivo privado'); await view.flush();
     assert.equal(uploads, 1);
-    assert.equal(button(view, 'Revisar entrega').props.disabled, true);
+    assert.equal(button(view, 'Entregar trabajo').props.disabled, true);
     assert.match(text(view.tree), /práctico.pdf.*carga no confirmada/);
     click(view, 'Descartar selección local'); await view.flush();
     assert.equal(select(view, node => node.type === 'textarea').props.value, 'Texto confirmado');
-    assert.equal(button(view, 'Revisar entrega').props.disabled, false);
+    assert.equal(button(view, 'Entregar trabajo').props.disabled, false);
     assert.equal(submissions, 0);
   } finally { view.close(); }
 });
@@ -254,10 +255,10 @@ test('la rúbrica muestra criterios de forma directa, sin desplegable nativo', (
   assert.match(text(tree), /Evidencia.*Compara con ejemplos/);
 });
 
-test('consultar las fuentes de una propuesta conserva lo editado y vuelve a la misma sección', async () => {
+test('las fuentes de una propuesta se ven junto a cada consigna y editar no las cambia', async () => {
   const { ActivityGenerationProposal } = loadTsModule(source + '/activity-authoring/generation/ActivityGenerationProposal.tsx');
   const original = {
-    title: 'Propuesta inicial', objective: 'Analizar.', instructions: 'Comparar.', assignmentPrompts: [], questions: [],
+    title: 'Propuesta inicial', objective: 'Analizar.', instructions: 'Comparar.', assignmentPrompts: ['Compará dos ejemplos.'], questions: [],
     warnings: [], evidence: [{ item: 'assignment', index: 0, references: [{ sourceId: 'teacher-context', page: null }] }],
   };
   const view = hookView(() => {
@@ -266,15 +267,10 @@ test('consultar las fuentes de una propuesta conserva lo editado y vuelve a la m
   }, {});
   try {
     await view.flush();
+    assert.match(text(view.tree), /Se apoyó en\s*Contexto docente/, 'se ven sin abrir otra ventana');
     select(view, node => node.type === 'input').props.onChange({ target: { value: 'Propuesta editada' } });
     await view.flush();
-    click(view, 'Fuentes de cada consigna o pregunta'); await view.flush();
-    const modal = component(view, 'Dialogo');
-    assert.equal(modal.props.titulo, 'Fuentes de cada consigna o pregunta');
-    assert.match(text(modal), /Contexto docente/);
-    modal.props.onClose(); await view.flush();
-    assert.equal(component(view, 'Dialogo'), undefined);
     assert.equal(select(view, node => node.type === 'input').props.value, 'Propuesta editada');
+    assert.match(text(view.tree), /Se apoyó en\s*Contexto docente/);
   } finally { view.close(); }
 });
-

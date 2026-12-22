@@ -2,7 +2,7 @@
 import type { EvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import type { GradingAiProposal, GradingAiRubricLevel } from '../../../../../../src/core/domain/grading/grading-ai.ts';
 import { isAiBudgetRejectionCode, type AiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
-import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, FoxyTrabajando, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { GradingAiJob, GradingAiReviewOperations } from '../model/grading-operations.ts';
 import { useCorregirConFoxy } from './use-corregir-con-foxy.ts';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
@@ -14,7 +14,6 @@ const motivos: Record<'AI_TIMEOUT' | 'AI_INPUT_LIMIT' | 'AI_CANCELLED', string> 
 };
 const niveles: Record<GradingAiRubricLevel, string> = { ACHIEVED: 'Logrado', IN_PROGRESS: 'En proceso', INITIAL: 'Inicial' };
 const coma = (value: string) => value.replace('.', ',');
-const plano = claseBoton({ variante: 'plano', tamano: 'ch' });
 
 function motivo(job: GradingAiJob) {
   const code = job.error ?? '';
@@ -57,34 +56,31 @@ export function CorregirConFoxy({ operations, revision, criteria, studentName, d
   const nota = estado(job);
   return <section className="fmr-cor-foxy" data-estado={lista ? 'lista' : running ? 'corriendo' : undefined}
     aria-label="Corregir con Foxy" aria-busy={loading || busy || running}>
-    <header><img src="/brand/foxy-mark-128.webp" alt="" width={40} height={40} />
+    {running ? null : <header><img src="/brand/foxy-mark-128.webp" alt="" width={40} height={40} />
       <div><strong>{lista ? 'Propuesta de Foxy' : 'Corregir con Foxy'}</strong>
         <p>{lista ? 'Revisá la nota, los niveles y la devolución. Si la usás, se guarda como tu corrección privada: no se publica nada.'
           : 'Lee la entrega, la compara con la consigna y la rúbrica y te propone la nota y la devolución. Vos aprobás: no se publica nada.'}</p></div>
-    </header>
+    </header>}
     {error ? <Nota tono="error">{error} La corrección manual sigue disponible.</Nota> : null}
     {loading ? <p role="status">Consultando a Foxy…</p>
-      : running ? <><p role="status">Foxy está corrigiendo la entrega de {studentName}. No se publica nada: después lo revisás vos.</p>
-        <button type="button" className={plano} disabled={busy} onClick={refresh}>Actualizar</button></>
+      : running ? <><FoxyTrabajando compacta demora titulo={`Foxy lee la entrega de ${studentName}`} detalle="No se publica nada: después lo revisás vos." />
+        <Boton variante="plano" tamano="ch" disabled={busy} onClick={refresh}>Actualizar</Boton></>
       : lista ? <>{propuesta(lista, criteria)}
         <div className="fmr-res-acciones">
-          <button type="button" className={plano} disabled={bloqueado} onClick={() => setConfirm('discard')}>Descartar</button>
-          <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={bloqueado}
-            onClick={() => dirty ? setConfirm('apply') : void decide('apply')}>Usar la propuesta</button>
+          <Boton variante="primario" tamano="ch" disabled={bloqueado}
+            onClick={() => dirty ? setConfirm('apply') : void decide('apply')}>Usar la propuesta</Boton>
+          <Boton tamano="ch" disabled={bloqueado} onClick={() => setConfirm('discard')}>Descartar</Boton>
         </div></>
       : <>{nota ? <p role="status" data-tipo={job?.state === 'FAILED' ? 'error' : undefined}>{nota}</p> : null}
-        <button type="button" className={claseBoton({ variante: 'primario' })} disabled={bloqueado} onClick={() => void request()}>
-          <img src="/brand/foxy-mark-128.webp" alt="" width={20} height={20} />{busy ? 'Pidiendo a Foxy…' : 'Corregir con Foxy'}</button>
+        <Boton variante="primario" ancho disabled={bloqueado} onClick={() => void request()}>
+          <img src="/brand/foxy-mark-128.webp" alt="" width={20} height={20} />{busy ? 'Pidiendo a Foxy…' : 'Corregir con Foxy'}</Boton>
         <p className="fmr-cor-foxy-o">o corregí a mano acá abajo</p></>}
-    {confirm ? <Dialogo titulo={confirm === 'apply' ? '¿Usar la propuesta de Foxy?' : '¿Descartar la propuesta de Foxy?'} onClose={() => { if (!busy) setConfirm(null); }}>
+    {confirm ? <Dialogo titulo={confirm === 'apply' ? '¿Usar la propuesta de Foxy?' : '¿Descartar la propuesta de Foxy?'} onClose={() => { if (!busy) setConfirm(null); }} pie={<>
+      <Boton disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Boton>
+      <Boton variante="primario" disabled={bloqueado} onClick={() => void decide(confirm)}>{confirm === 'apply' ? 'Usar la propuesta' : 'Descartar la propuesta'}</Boton></>}>
       <p>{confirm === 'apply' ? 'Tus cambios sin guardar se reemplazan por la propuesta. La corrección sigue privada hasta que la publiques.'
         : 'La propuesta se descarta sin cambiar tu corrección. No se puede deshacer, pero podés pedir otra.'}</p>
       {error ? <Nota tono="error">{error}</Nota> : null}
-      <div className="fmr-res-acciones">
-        <button type="button" className={plano} disabled={busy} onClick={() => setConfirm(null)}>Cancelar</button>
-        <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={bloqueado}
-          onClick={() => void decide(confirm)}>{confirm === 'apply' ? 'Usar la propuesta' : 'Descartar la propuesta'}</button>
-      </div>
     </Dialogo> : null}
   </section>;
 }

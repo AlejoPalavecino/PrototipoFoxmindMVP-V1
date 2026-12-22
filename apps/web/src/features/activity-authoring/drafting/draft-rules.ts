@@ -49,7 +49,9 @@ export function trueFalseQuestion(): ActivityQuestion {
 
 export function activityReviewProblem(draft: ActivityDraftValues): DraftProblem | null {
   if (!draft.objective.trim()) return { message: 'Escribí el objetivo de aprendizaje.', tab: 'instructions' };
-  if (!draft.title.trim() || !draft.instructions.trim())
+  // Un trabajo práctico puede ir escrito, adjunto o las dos cosas, como acepta la API.
+  const adjunta = draft.type === 'ASSIGNMENT' && draft.files.length > 0;
+  if (!draft.title.trim() || (!draft.instructions.trim() && !adjunta))
     return { message: 'Completá el título y las consignas de la actividad.', tab: 'instructions' };
   if (draft.type !== 'ASSIGNMENT' && !draft.questions.length)
     return { message: 'Agregá al menos una pregunta.', tab: 'questions' };
@@ -87,7 +89,7 @@ export function buildActivityDraftPayload(draft: ActivityDraftValues, deadline: 
     ...draft.scope, instructions: draft.instructions,
     attachmentRequired: draft.type === 'ASSIGNMENT' && draft.attachmentRequired,
     aiGradingRubric: draft.aiGradingRubric, evaluationRubric: draftRubric(draft), gradingMode: draft.gradingMode,
-    instructionFileIds: draft.files.map(file => file.id), materialIds: draft.materialIds,
+    instructionFileIds: draft.type === 'ASSIGNMENT' ? draft.files.map(file => file.id) : [], materialIds: draft.materialIds,
     deadline, allowLate: draft.allowLate,
     questions: draft.type === 'ASSIGNMENT' ? [] : draft.questions.map(question => ({
       type: question.type, prompt: question.prompt, points: question.points, scoringRule: question.scoringRule ?? null,

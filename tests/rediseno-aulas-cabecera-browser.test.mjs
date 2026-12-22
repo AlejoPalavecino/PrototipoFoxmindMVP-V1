@@ -68,7 +68,7 @@ test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el
         assert.equal(await page.locator('[data-activity-focus]').count(), 1);
         for (const zona of ['.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);
         assert.equal(await page.locator('.fmr-nav').isVisible(), true, 'el menú queda');
-        await page.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
+        await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
         await pestanas(page).waitFor();
         for (const zona of ['.fmr-nav', '.fmr-aula-cab']) assert.equal(await page.locator(zona).isVisible(), true, zona);
       });

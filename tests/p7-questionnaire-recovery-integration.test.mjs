@@ -28,7 +28,7 @@ test('questionnaire recovery from ambiguous acknowledgement and stale focus epoc
       await change({ action: 'publish', id });
       await openClassroom(student, runtime.origin, 'Answer recovery classroom'); await student.getByRole('button', { name: 'Actividades', exact: true }).click();
       await student.getByRole('article', { name: 'Recovery questionnaire', exact: true }).getByRole('button', { name: 'Abrir Recovery questionnaire', exact: true }).click();
-      const start = await startBrowserAttempt(student, room.id, id, 30000, 'Empezar actividad'); assert.equal(start.status(), 200);
+      const start = await startBrowserAttempt(student, room.id, id, 30000, 'Empezar'); assert.equal(start.status(), 200);
       const input = student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true });
       const workStatus = student.getByRole('region', { name: 'Respuestas y entrega', exact: true })
         .locator('footer').getByRole('status');
@@ -71,7 +71,7 @@ test('questionnaire recovery from ambiguous acknowledgement and stale focus epoc
         await openClassroom(student, runtime.origin, 'Answer recovery classroom');
         await student.getByRole('button', { name: 'Actividades', exact: true }).click();
         await student.getByRole('article', { name: 'Recovery questionnaire', exact: true }).getByRole('button', { name: 'Abrir Recovery questionnaire', exact: true }).click();
-        await student.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+        await student.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Seguir donde quedé', exact: true }).click();
         assert.equal(await input.isDisabled(), true);
         let entered, release; const waiting = new Promise(r => entered = r), gate = new Promise(r => release = r); let intercepted = false;
         await student.route(`**/activities/${id}/session`, async route => {

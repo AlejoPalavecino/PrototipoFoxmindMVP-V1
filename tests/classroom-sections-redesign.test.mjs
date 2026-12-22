@@ -1,4 +1,4 @@
-import { libraryFixtureView, gradingFixtureProps } from './helpers/frontend-feature-fixtures.mjs';
+import { libraryFixtureView, elegirArchivo, gradingFixtureProps } from './helpers/frontend-feature-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -11,17 +11,18 @@ const ports = { '../api/material-preview.ts': { canPreviewMaterial: () => true }
 const units = [{ id: 'u1', name: 'Seres vivos', topics: [{ id: 't1', name: 'Células' }, { id: 't2', name: 'Diversidad' }] }, { id: 'u2', name: 'Ambiente', topics: [{ id: 't3', name: 'Ecosistemas' }] }];
 
 test('biblioteca combina búsqueda, unidad y tema localmente y recupera un destino profundo', async () => {
-  const { Library } = componentWithPorts('apps/web/src/features/materials/catalog/Library.tsx', ports);
+  const { BibliotecaRediseno } = componentWithPorts('apps/web/src/features/materials/catalog/BibliotecaRediseno.tsx', {});
+  const ids = () => nodes(view, n => n.type?.name === 'FilaMaterial').map(n => n.props.material.id);
   let calls = 0;
   const props = { room: { id: 'r', role: 'student', units }, api: { call: async () => { calls++; return [{ id: 'm1', title: 'Guía', unitId: 'u1', topicId: 't1', fileName: 'guia.pdf', ready: true }, { id: 'm2', title: 'Guía de diversidad', unitId: 'u1', topicId: 't2', fileName: 'diversidad.pdf', ready: true }]; }, fileUrl: id => id }, reload: async () => {} };
-  const view = libraryFixtureView(Library, props); await view.flush();
+  const view = libraryFixtureView(BibliotecaRediseno, props); await view.flush();
   try {
     const search=()=>nodes(view,n=>n.type==='input'&&n.props.type==='search')[0];
     search().props.onChange({target:{value:'Diversidad'}});await view.flush();
-    assert.deepEqual(nodes(view, n => n.type === 'article').map(n => n.props['data-material-id']), ['m2']);
+    assert.deepEqual(ids(), ['m2']);
     props.targetMaterialId = 'm1';
     search().props.onChange({target:{value:'Diversidad '}});await view.flush();
-    assert.deepEqual(nodes(view, n => n.type === 'article').map(n => n.props['data-material-id']), ['m1', 'm2']);
+    assert.deepEqual(ids(), ['m1', 'm2']);
     assert.equal(calls, 1);
   } finally { view.close(); }
 });
@@ -30,27 +31,22 @@ test('contexto de material sobrevive al escaneo y precarga el formulario sin pub
   const { Library } = componentWithPorts('apps/web/src/features/materials/catalog/Library.tsx', ports);
   let consumed = 0; const writes = [];
   const context = { unitId: 'u1', topicIds: ['t2'] };
-  const props = { room: { id: 'r', role: 'teacher', archived: false, units }, api: { call: async (...args) => { writes.push(args); return []; }, uploadClassroom: async () => ({ id: 'f', name: 'guia.pdf', ready: false, scan: 'PENDING' }), fileStatus: async id => { assert.equal(id, 'f'); return { id, name: 'guia.pdf', ready: true }; } }, reload: async () => {}, uploadContext: context, onUploadContextConsumed: () => { consumed++; props.uploadContext = null; } };
+  const props = { room: { id: 'r', role: 'teacher', archived: false, units }, api: { call: async (...args) => { writes.push(args); return []; }, uploadClassroom: async () => ({ id: 'f', name: 'guia.pdf', ready: false, scan: 'PENDING' }), fileStatus: async id => { assert.equal(id, 'f'); return { id, name: 'guia.pdf', ready: true }; } }, reload: async () => {}, presentation: 'upload', uploadContext: context, onUploadContextConsumed: () => { consumed++; props.uploadContext = null; } };
   const view = libraryFixtureView(Library, props); await view.flush();
   try {
-    const upload = nodes(view, n => n.type === 'input' && n.props.type === 'file')[0];
-    assert.ok(nodes(view, n => n.type?.name === 'Dialogo' && n.props.titulo === 'Subir archivo')[0], 'Context opens the approved upload dialog');
-    upload.props.onChange({ target: { files: [{ name: 'guia.pdf' }], value: 'guia.pdf' } }); await view.flush();
-    assert.equal(nodes(view, n => n.type?.name === 'MaterialForm')[0].props.busy,true,'Pending security scan disables publication and retains editable metadata');
+    assert.ok(nodes(view, n => n.type?.name === 'Dialogo' && n.props.titulo === 'Subir material')[0], 'el destino abre el diálogo de subida');
+    const form = () => nodes(view, n => n.type?.name === 'MaterialForm')[0].props;
+    await elegirArchivo(view, new File(['x'], 'guia.pdf'));
+    assert.equal(form().blocked, true, 'con la revisión pendiente no se puede publicar');
     assert.equal(writes.filter(([, method]) => method === 'POST').length, 0);
-    nodes(view, n => n.type === 'button' && text(n) === 'Consultar revisión del material')[0].props.onClick(); await view.flush();
-    const form = nodes(view, n => typeof n.type === 'function' && n.type.name === 'MaterialForm')[0];
-    assert.deepEqual(form.props.initial, { title: '', unitId: 'u1', topicId: 't2' });
+    const elegido = nodes(view, n => n.type?.name === 'ArchivoElegido')[0];
+    elegido.props.onConsultar(); await view.flush();
+    assert.equal(form().blocked, false);
+    assert.deepEqual([form().draft.title, form().draft.unitId, form().draft.topicId], ['guia', 'u1', 't2'], 'conserva el destino y propone el nombre del archivo');
     assert.equal(consumed, 1);
-    assert.equal(writes.filter(([, method]) => method === 'POST').length, 0);
-    assert.equal(form.props.step, 'details');
+    assert.equal(writes.filter(([, method]) => method === 'POST').length, 0, 'preparar no publica');
     const metadata = { title: 'Guía', unitId: 'u1', topicId: 't2' };
-    await form.props.onContinue(metadata); await view.flush();
-    const organization = nodes(view, n => n.type?.name === 'MaterialForm')[0];
-    assert.equal(organization.props.step, 'organization');
-    assert.deepEqual(organization.props.initial, { title: '', unitId: 'u1', topicId: 't2' });
-    assert.equal(writes.filter(([, method]) => method === 'POST').length, 0, 'Preparing never publishes');
-    await organization.props.onSave(metadata); await view.flush();
+    await form().onSave(metadata); await view.flush();
     const published = writes.filter(([, method]) => method === 'POST');
     assert.equal(published.length, 1);
     assert.deepEqual(published[0][2].operation, { action: 'publish', fileId: 'f', ...metadata, contentKind: 'FILE' });

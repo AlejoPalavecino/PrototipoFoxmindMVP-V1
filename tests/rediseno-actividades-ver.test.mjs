@@ -40,11 +40,11 @@ test('la lista docente filtra por estado y marca lo que falta corregir', async (
     const filas = () => descendants(view.tree, node => node.type === 'article');
     assert.deepEqual(filas().map(fila => fila.props['aria-label']), ['Ambientes', 'Ecosistemas']);
     const etiquetas = filas().map(fila => descendants(fila, node => node.type === 'span' && node.props.className === 'fmr-act-etq')[0]);
-    assert.deepEqual(etiquetas.map(etq => [etq.props['data-tono'], text(etq)]), [['aviso', '2 sin corregir'], ['ok', 'Compartida']]);
-    descendants(filtros, node => node.type === 'button' && text(node).startsWith('Borradores privados'))[0].props.onClick();
+    assert.deepEqual(etiquetas.map(etq => [etq.props['data-tono'], text(etq)]), [['aviso', '2 sin corregir'], ['ok', 'Al día']]);
+    descendants(filtros, node => node.type === 'button' && text(node).startsWith('Borradores'))[0].props.onClick();
     await view.flush();
     assert.deepEqual(filas().map(fila => fila.props['aria-label']), ['Borrador sin título']);
-    assert.match(text(filas()[0]), /Sólo vos · Borrador/);
+    assert.match(text(filas()[0]), /sin publicar.*Borrador/);
     assert.ok(calls.every(call => call.method === 'GET'));
   } finally { view.close(); }
 });
@@ -93,9 +93,9 @@ test('la consigna dice cómo se corrige según el modo elegido', () => {
     activity: { ...activity, gradingMode: modo } }));
   assert.match(html('UNGRADED'), /Sin nota: la entrega recibe una devolución escrita/);
   assert.match(html('GRADE'), /Con una nota y una devolución escrita/);
-  assert.match(html('GRADE'), /Para qué lo hacemos/);
-  assert.match(html('GRADE'), /Fecha límite/);
-  assert.match(html('GRADE'), /Plazo estricto/);
+  assert.match(html('GRADE'), /<strong>Objetivo\.<\/strong> Comparar\./);
+  assert.match(html('GRADE'), /<dt>Cierra<\/dt>/);
+  assert.match(html('GRADE'), /<dt>Después del cierre<\/dt><dd>No se aceptan entregas/);
 });
 
 test('la lista y la vista se dibujan en su lugar, sin portal, con su hoja del rediseño', () => {
@@ -104,8 +104,9 @@ test('la lista y la vista se dibujan en su lugar, sin portal, con su hoja del re
   assert.doesNotMatch(activities, /inHost|enLugar|createPortal/);
   assert.match(readFileSync('apps/web/src/application/shell/styles/product.css', 'utf8'), /activity-authoring\/styles\/rediseno\/actividades\.css/);
   const css = readFileSync('apps/web/src/features/activity-authoring/styles/rediseno/actividades.css', 'utf8');
-  for (const clase of ['.fmr-acts-fila', '.fmr-acts-filtros', '.fmr-act-pest', '.fmr-act-consigna', '.fmr-act-semaforo', '.fmr-act-lista'])
+  for (const clase of ['.fmr-acts-lista', '.fmr-act-pest', '.fmr-act-hoja', '.fmr-act-semaforo', '.fmr-act-tabla'])
     assert.ok(css.includes(clase), clase);
+  assert.match(readFileSync('apps/shared-ui/rediseno/resolver.css', 'utf8'), /\.fmr-acts-filtros/);
   const pantalla = readFileSync('apps/web/src/screens/classrooms-screen.tsx', 'utf8');
   assert.match(pantalla, /aulaHref\(ruta\.id, 'activities', origen, actividad \?\? undefined\)/);
 });
@@ -145,5 +146,5 @@ test('AT-23 · sin entrega y sólo consulta del progreso, y el comprobante, sin 
   const comprobante = renderToStaticMarkup(React.createElement(AttemptReceipt, { delivery: { submittedAt: '2026-03-02T12:00:00Z', submittedLate: false, appliedDeadlineAt: null },
     title: 'TP', zone: 'UTC', number: 1, content: 'Un archivo' }));
   assert.doesNotMatch(comprobante, /parity-/);
-  assert.match(comprobante, /A tiempo · Solo consulta/);
+  assert.match(comprobante, /<dd>A tiempo<\/dd>/);
 });

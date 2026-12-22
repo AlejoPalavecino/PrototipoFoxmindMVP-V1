@@ -302,25 +302,25 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-023 — Biblioteca y crear una actividad
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-023
 - **Verification:** tests/rediseno-actividades-crear-con-foxy.test.mjs
 - **Scope:** ["apps/web/src/features/materials", "apps/web/src/features/activity-authoring"]
 - **Acceptance:** Biblioteca y la creación de actividades siguen la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-actividades-rediseno-terminacion.md
 - **Blocker:** none
 
 ### TASK-024 — Entregar, corregir y ver la nota
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-024
 - **Verification:** tests/rediseno-actividades-corregir.test.mjs
 - **Scope:** ["apps/web/src/features/grading", "apps/web/src/application/workflows/activity-session"]
 - **Acceptance:** La página de la actividad, la entrega, el quiz, la corrección y la nota publicada siguen la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-actividades-rediseno-terminacion.md
 - **Blocker:** none
 
 ### TASK-025 — Aulas

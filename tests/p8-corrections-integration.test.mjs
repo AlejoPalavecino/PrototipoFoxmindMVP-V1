@@ -81,7 +81,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
           await student.getByLabel('Seleccionar archivo del trabajo', { exact: true }).setInputFiles({ name: 'p8-correction-original.pdf', mimeType: 'application/pdf', buffer: bytes });
           const uploaded = student.waitForResponse(r => r.url().endsWith('/content') && r.request().method() === 'PUT');
           await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await uploaded).status(), 200);
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
           await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -89,7 +89,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
         } else {
           await open(); await startBrowserAttempt(student, room.id, activity.id, 12000);
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Original answer remains unchanged 😀');
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
           await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -103,7 +103,7 @@ test('P8 actual all-type published final correction, teacher-only audit, student
         await grading.getByLabel('Devolución general opcional', { exact: true }).fill('Preserved overall feedback');
         let observed = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
         await grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await observed).status(), 200);
-        await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
+        await grading.getByText('Corrección guardada. Todavía no se publicó.', { exact: true }).waitFor();
         await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const published = teacher.waitForResponse(r => r.url().endsWith('/publish-grade') && r.request().method() === 'POST');
         const firstAudit = teacher.waitForResponse(r => r.url().endsWith('/grade-corrections') && r.request().method() === 'GET');

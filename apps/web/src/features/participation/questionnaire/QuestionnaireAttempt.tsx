@@ -1,9 +1,9 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptReadingOperations, QuestionnaireAttemptOperations } from '../model/participation-operations.ts';
 import { QuestionnaireDraft } from './questionnaire-draft.ts';
-import { claseBoton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
@@ -30,25 +30,8 @@ export function QuestionnaireAttempt({
 }) {
   const [, render] = useState(0),
     [busy, setBusy] = useState(false);
-  const [index, setIndex] = useState(0),
-    [reviewIndex, setReviewIndex] = useState(0);
+  const [index, setIndex] = useState(0);
   const questionHeading = useRef<HTMLHeadingElement>(null);
-  const measureFooter = useCallback((footer: HTMLElement | null) => {
-    const screen = footer?.closest<HTMLElement>('.fmr-h-b-activity-screen[data-focused]');
-    if (!footer || !screen) return;
-    const measure = () =>
-      screen.style.setProperty(
-        '--questionnaire-footer-height',
-        `${Math.ceil(footer.getBoundingClientRect().height)}px`,
-      );
-    measure();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(footer);
-    return () => {
-      observer?.disconnect();
-      screen.style.removeProperty('--questionnaire-footer-height');
-    };
-  }, []);
   const focusQuestion = useRef(false);
   const operation = useRef(false);
   const [confirm, setConfirm] = useState<number | null>(null),
@@ -130,33 +113,17 @@ export function QuestionnaireAttempt({
     return question.type === 'DEVELOPMENT' ? !!answer.text.trim() : answer.optionIds.length > 0;
   };
   const count = questions.filter(answered).length;
-  const question = questions[index],
-    reviewed = questions[reviewIndex];
+  const question = questions[index];
   const entry = question ? draft.get(question.id!) : null;
   const retryingSave = Boolean(draft.error);
   const submitted = attempt.status === 'SUBMITTED' || receipt !== null;
-  const reviewAnswer = reviewed ? draft.get(reviewed.id!).value : null;
-  const nav = (selected: number, select: (value: number) => void, label: string) => (
-    <nav className="fmr-res-navegar" aria-label={label}>
-      {questions.map((item, position) => (
-        <button
-          key={item.id}
-          type="button"
-          disabled={busy}
-          aria-current={position === selected ? 'step' : undefined}
-          aria-label={`Pregunta ${position + 1}, ${answered(item) ? 'respondida' : 'sin responder'}`}
-          data-answered={answered(item) || undefined}
-          onClick={() => select(position)}
-        >
-          {position + 1}
-          {answered(item) ? <FoxmindIcon name="check" /> : null}
-        </button>
-      ))}
-    </nav>
-  );
+  const respuesta = (item: (typeof questions)[number]) => {
+    const { text, optionIds } = draft.get(item.id!).value;
+    return item.type === 'DEVELOPMENT' ? text.trim() : item.options.filter(option => optionIds.includes(option.id!)).map(option => option.text).join(' · ');
+  };
   if (submitted)
     return (
-      <div className="parity-receipt-screen fmr-res-recibo">
+      <div className="fmr-res-recibo">
         <AttemptReceipt
           delivery={receipt ?? attempt}
           title={data.activity.title}
@@ -164,7 +131,7 @@ export function QuestionnaireAttempt({
           number={attempt.number}
           content={`${count} ${count === 1 ? 'respuesta' : 'respuestas'}`}
         />
-        <div className="fmr-h-receipt-actions fmr-res-acciones">
+        <div className="fmr-res-acciones">
           <AttemptAnswers
             operations={reading}
             data={{
@@ -183,42 +150,104 @@ export function QuestionnaireAttempt({
             }}
           />
           {onClose ? (
-            <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onClose}>
-              Volver a actividades
-            </button>
+            <Boton variante="primario" onClick={onClose}>Volver a Actividades</Boton>
           ) : null}
         </div>
       </div>
     );
   return (
-    <section className="fmr-h-questionnaire fmr-res-cuestionario" aria-label="Respuestas y entrega">
+    <section className="fmr-res-cuestionario" aria-label="Respuestas y entrega">
       {error || draft.error ? (
         <Nota tono="error">
           {error || draft.error}{' '}
-          {submitted
-            ? 'Tu entrega ya está confirmada. Podés consultarla en el historial.'
-            : 'Tus respuestas siguen en pantalla. Podés reintentar el guardado.'}
+          Tus respuestas siguen en pantalla. Podés reintentar el guardado.
         </Nota>
       ) : null}
-      {submitted ? (
-        <AttemptReceipt
-          delivery={receipt ?? attempt}
-          title={data.activity.title}
-          zone={data.activity.zone}
-          number={attempt.number}
-          content={`${count} ${count === 1 ? 'respuesta' : 'respuestas'}`}
-        />
-      ) : null}
-      {questions.length ? (
-        <div className="fmr-res-progreso">
-          <p role="status">
-            {count} de {questions.length} respondidas
+      {editable ? (
+        <div className="fmr-res-salir">
+          <Boton tamano="ch" disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await draft.flush();
+                if (!retryingSave) onClose?.();
+              })
+            }
+          >
+            {retryingSave ? 'Reintentar guardado' : onClose ? 'Guardar y salir' : 'Guardar borrador'}
+          </Boton>
+          <p className="fmr-res-estado" role="status" data-error={!!draft.error || undefined}>
+            <FoxmindIcon name={draft.error ? 'warning' : draft.dirty || draft.saving ? 'clock' : 'check'} />
+            {draft.error
+              ? states.error
+              : draft.saving
+                ? states.saving
+                : draft.dirty
+                  ? states.pending
+                  : 'Tus respuestas se guardan solas'}
           </p>
-          {nav(index, goTo, 'Preguntas')}
         </div>
       ) : null}
-      {question && entry ? (
-        <article className="fmr-h-b-answer-question fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
+      {questions.length ? (
+        <nav className="fmr-res-navegar" aria-label="Preguntas">
+          <ol>{questions.map((item, position) => (
+            <li key={item.id}>
+              <button type="button" disabled={busy} aria-current={confirm === null && position === index ? 'step' : undefined}
+                aria-label={`Pregunta ${position + 1}, ${answered(item) ? 'respondida' : 'sin responder'}`}
+                data-answered={answered(item) || undefined} onClick={() => goTo(position)}>{position + 1}</button>
+            </li>
+          ))}</ol>
+          <p className="fmr-solo-lector" role="status">{count} de {questions.length} respondidas</p>
+        </nav>
+      ) : null}
+      {confirm !== null && editable ? revision(confirm) : pregunta()}
+    </section>
+  );
+  /** Repaso de todas las respuestas antes del envío: la entrega se confirma acá, una sola vez. */
+  function revision(faltan: number) {
+    return (
+      <section className="fmr-res-pregunta" aria-label="Confirmar entrega de respuestas">
+        <h3 ref={questionHeading} tabIndex={-1}>Revisá antes de entregar</h3>
+        {faltan > 0 ? (
+          <Nota tono="aviso">
+            {`Quedan ${faltan} ${faltan === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}
+          </Nota>
+        ) : <p>Respondiste todas las preguntas. Después de entregar no vas a poder cambiarlas.</p>}
+        <ol className="fmr-res-repaso">{questions.map((item, position) => (
+          <li key={item.id}>
+            <button type="button" disabled={busy} data-answered={answered(item) || undefined} aria-label={`Editar la respuesta de la pregunta ${position + 1}`} onClick={() => goTo(position)}>
+              <span aria-hidden="true">{position + 1}</span>
+              <span><strong>{item.prompt}</strong><small className="fmr-h-multiline">{respuesta(item) || 'Sin responder'}</small></span>
+              <FoxmindIcon name="edit" />
+            </button>
+          </li>
+        ))}</ol>
+        <p className="fmr-ayuda">Al confirmar, tu docente recibe las respuestas y el intento queda para consultar.</p>
+        <footer className="fmr-res-pie">
+          <Boton aria-label="Cancelar entrega" disabled={busy} onClick={() => goTo(index)}>Volver a editar</Boton>
+          <Boton variante="primario" tamano="gr" disabled={busy || draft.dirty || draft.saving}
+            onClick={() =>
+              void run(async () => {
+                await draft.flush();
+                const result = await operations.submitAnswers(draft.revision, faltan > 0);
+                draft.invalidate();
+                setReceipt(result);
+                setConfirm(null);
+                await refresh();
+              })
+            }
+            aria-label={faltan > 0 ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas'}
+          >
+            Entregar {data.activity.type === 'EVALUATION' ? 'evaluación' : 'cuestionario'}
+          </Boton>
+        </footer>
+      </section>
+    );
+  }
+  function pregunta() {
+    if (!question || !entry) return <Nota tono="neutro">Esta actividad todavía no tiene preguntas.</Nota>;
+    const ultima = index === questions.length - 1;
+    return (
+      <article className="fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
           <div className="fmr-res-posicion">
             <span>
               Pregunta {index + 1} de {questions.length}
@@ -260,8 +289,8 @@ export function QuestionnaireAttempt({
               </label>
             ) : (
               <>
-                {question.options.map(option => (
-                  <label key={option.id} className="fmr-h-choice fmr-res-opcion">
+                <div className="fmr-res-opciones">{question.options.map((option, position) => (
+                  <label key={option.id} className="fmr-res-opcion">
                     <input
                       type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'}
                       name={`question-${question.id}`}
@@ -278,148 +307,35 @@ export function QuestionnaireAttempt({
                         setConfirm(null);
                       }}
                     />
-                    {option.text}
+                    <b aria-hidden="true">{String.fromCharCode(65 + position)}</b>
+                    <span>{option.text}</span>
                   </label>
-                ))}
+                ))}</div>
                 {editable && entry.value.optionIds.length ? (
-                  <button
-                    type="button"
-                    className={claseBoton({ variante: 'plano', tamano: 'ch' })}
-                    onClick={() => {
-                      draft.edit({ ...entry.value, optionIds: [] });
-                      setConfirm(null);
-                    }}
-                  >
-                    Limpiar selección
-                  </button>
+                  <Boton variante="plano" tamano="ch" onClick={() => { draft.edit({ ...entry.value, optionIds: [] }); setConfirm(null); }}>Limpiar selección</Boton>
                 ) : null}
               </>
             )}
           </fieldset>
-        </article>
-      ) : (
-        <Nota tono="neutro">Esta actividad todavía no tiene preguntas.</Nota>
-      )}
-      {editable ? (
-        <footer ref={measureFooter} className="parity-work-footer fmr-res-pie">
-          <p className="fmr-res-estado" role="status" data-error={!!draft.error || undefined}>
-            <FoxmindIcon name={draft.error ? 'warning' : 'check'} />
-            {draft.error
-              ? states.error
-              : draft.saving
-                ? states.saving
-                : draft.dirty
-                  ? states.pending
-                  : 'Borrador guardado'}
-          </p>
-          <div className="fmr-res-acciones">
-            <button
-              type="button"
-              className={claseBoton({})}
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await draft.flush();
-                  if (!retryingSave) onClose?.();
-                })
-              }
-            >
-              {retryingSave ? 'Reintentar guardado' : onClose ? 'Guardar y salir' : 'Guardar borrador'}
-            </button>
-            {index > 0 ? (
-              <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => goTo(index - 1)}>
-                Anterior
-              </button>
-            ) : null}
-            {index < questions.length - 1 ? (
-              <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => goTo(index + 1)}>
-                Siguiente
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className={claseBoton({ variante: 'primario' })}
-              disabled={busy || !questions.length}
-              onClick={() =>
-                void run(async () => {
-                  await draft.flush();
-                  setReviewIndex(index);
-                  setConfirm(questions.filter(item => !answered(item)).length);
-                })
-              }
-            >
-              Revisar entrega
-            </button>
-          </div>
-        </footer>
-      ) : null}
-      {confirm !== null && editable ? (
-        <Dialogo
-          titulo="Revisá antes de entregar"
-          sub={`Intento ${attempt.number} · ${data.activity.title ?? 'Actividad'}`}
-          onClose={() => {
-            if (!busy) setConfirm(null);
-          }}
-          pie={
-            <>
-              <button type="button" className={claseBoton({ variante: 'plano' })} aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(null)}>
-                Volver a editar
-              </button>
-              <button
-                type="button"
-                className={claseBoton({ variante: 'primario' })}
-                disabled={busy || draft.dirty || draft.saving}
+          {editable ? (
+            <footer className="fmr-res-pie">
+              {index > 0 ? <Boton disabled={busy} onClick={() => goTo(index - 1)}><FoxmindIcon name="arrow-left" />Anterior</Boton> : null}
+              <Boton variante={ultima ? 'primario' : 'plano'} disabled={busy}
                 onClick={() =>
                   void run(async () => {
                     await draft.flush();
-                    const result = await operations.submitAnswers(draft.revision, confirm > 0);
-                    draft.invalidate();
-                    setReceipt(result);
-                    setConfirm(null);
-                    await refresh();
+                    focusQuestion.current = true;
+                    setConfirm(questions.filter(item => !answered(item)).length);
                   })
                 }
-                aria-label={confirm > 0 ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas'}
               >
-                Confirmar entrega
-              </button>
-            </>
-          }
-        >
-          <section className="fmr-h-submit-confirm fmr-res-confirmar" aria-label="Confirmar entrega de respuestas">
-            <h4>
-              {count} de {questions.length} preguntas respondidas
-            </h4>
-            {confirm > 0 ? (
-              <Nota tono="aviso">
-                {`Quedan ${confirm} ${confirm === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}
-              </Nota>
-            ) : null}
-            {nav(reviewIndex, setReviewIndex, 'Revisar respuestas')}
-            {reviewed && reviewAnswer ? (
-              <article className="fmr-res-repaso">
-                <small>
-                  Pregunta {reviewIndex + 1} de {questions.length}
-                </small>
-                <h4>{reviewed.prompt}</h4>
-                <p className="fmr-h-multiline">
-                  {(reviewed.type === 'DEVELOPMENT'
-                    ? reviewAnswer.text
-                    : reviewed.options
-                        .filter(option => reviewAnswer.optionIds.includes(option.id!))
-                        .map(option => option.text)
-                        .join(' · ')) || 'Sin responder'}
-                </p>
-                <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => goTo(reviewIndex)}>
-                  Editar esta respuesta
-                </button>
-              </article>
-            ) : null}
-            <p>Al confirmar, tu docente recibe las respuestas y el intento queda disponible para consultar.</p>
-            {error ? <Nota tono="error">{error}</Nota> : null}
-          </section>
-        </Dialogo>
-      ) : null}
-    </section>
-  );
+                Revisar respuestas
+              </Boton>
+              {ultima ? null : <Boton disabled={busy} onClick={() => goTo(index + 1)}>
+                {answered(question) ? 'Siguiente' : 'Saltar por ahora'}<FoxmindIcon name="arrow-right" /></Boton>}
+            </footer>
+          ) : null}
+        </article>
+    );
+  }
 }

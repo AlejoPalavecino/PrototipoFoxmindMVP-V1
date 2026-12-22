@@ -28,7 +28,7 @@ test('Private drafts stay in their classroom and reopen the exact draft without 
   try {
     await view.flush();
     assert.ok(!descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Abrir Borrador privado').length);
-    button(view.tree, /^Borradores privados/).props.onClick();
+    button(view.tree, /^Borradores/).props.onClick();
     await view.flush();
     button(view.tree, /^Abrir Borrador privado$/).props.onClick();
     await view.flush();

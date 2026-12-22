@@ -1,6 +1,6 @@
 export { activityTypeLabels, QuestionEditor, ActivityAuthoring } from './drafting/ActivityAuthoring.tsx';
 export { ActivityAssignment } from './drafting/activity-Assignment.tsx';
-export { EvaluationRubric, EvaluationRubricEditor } from './drafting/EvaluationRubric.tsx';
+export { EvaluationRubric, EvaluationRubricEditor, RubricaCorta } from './drafting/EvaluationRubric.tsx';
 export { defaultGenerationForm, ActivityGenerationForm, type GenerationFormValue } from './generation/ActivityGenerationForm.tsx';
 export { GenerationSetup } from './generation/GenerationSetup.tsx';
 export { ActivityGenerationProposal } from './generation/ActivityGenerationProposal.tsx';

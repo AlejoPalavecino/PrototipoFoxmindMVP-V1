@@ -76,7 +76,7 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         await openActivityOverview(student, title);
         await startBrowserAttempt(student, room.id, activityId, 12000);
         await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Original E answer remains unchanged 😀');
-        await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+        await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         const submitResponse = student.waitForResponse(response => response.url().endsWith('/submit-answers') && response.request().method() === 'POST');
         await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();
         assert.equal((await submitResponse).status(), 200);
@@ -90,7 +90,7 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         const saveResponse = teacher.waitForResponse(response => response.url().endsWith('/grading') && response.request().method() === 'POST');
         await grading.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
         assert.equal((await saveResponse).status(), 200);
-        await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
+        await grading.getByText('Corrección guardada. Todavía no se publicó.', { exact: true }).waitFor();
         await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const publishResponse = teacher.waitForResponse(response => response.url().endsWith('/publish-grade') && response.request().method() === 'POST');
         const initialAuditResponse = teacher.waitForResponse(response => response.url().endsWith('/grade-corrections') && response.request().method() === 'GET');

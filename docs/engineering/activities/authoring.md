@@ -9,28 +9,25 @@
 1. **La actividad** ([`PasoActividad`](../../../apps/web/src/features/activity-authoring/drafting/PasoActividad.tsx)): tipo, temas individuales o unidades completas, título, objetivo, consignas, preguntas según el tipo, materiales y comentario docente.
 2. **Corrección y entrega** ([`PasoEntrega`](../../../apps/web/src/features/activity-authoring/drafting/PasoEntrega.tsx)): «Cómo se corrige», la rúbrica con criterios ponderados que sumen 100 %, el plazo y la recepción, y un resumen «Antes de publicar» con la vista previa.
 
-- **Avanzar.** «Continuar» pide tipo, temas, título, objetivo y consignas. En preguntas comprueba la consigna, los puntos y, en las de selección, las opciones, claves y regla de puntuación. Si hay un error, vuelve al paso que lo tiene y abre la primera pregunta afectada. La rúbrica se pide al publicar, porque vive en el segundo paso.
+- **Avanzar.** «Continuar» pide tipo, temas, título, objetivo y consignas. En preguntas comprueba la consigna, los puntos y, en las de selección, las opciones, claves y regla de puntuación. Si hay un error, vuelve al paso que lo tiene y abre la primera pregunta afectada. La rúbrica se pide al publicar, porque vive en el segundo paso. Las preguntas se editan en una lista, una debajo de la otra.
 - **Guardar.** «Guardar borrador» está en los dos pasos y no publica (AT-22). Salir con cambios sin guardar pregunta si guardarlos o descartarlos.
-- **Publicar.** «Publicar actividad» está en el segundo paso, comprueba todo, rúbrica incluida, y pide confirmar. «Asignar al aula» es la decisión explícita.
+- **Publicar.** «Publicar actividad» está en el segundo paso, comprueba todo, rúbrica incluida, y pide confirmar en un diálogo.
+- **Archivo de consigna.** En un trabajo práctico, la consigna puede ir escrita, en un archivo aprobado o de las dos formas, como ya aceptaba la API. El archivo se sube con el borrador guardado.
 - **Vista previa.** Es un diálogo que separa lo que va a ver el grupo de las preguntas con su clave, que sólo ve el docente.
 
 ## Con Foxy
 
-«Crear con Foxy» abre la propuesta de Foxy, que pide alcance e idea docente. «Ajustes y fuentes» permite ajustar la generación sin iniciar una solicitud. «Generar propuesta» es la acción explícita; al terminar, la propuesta se aplica una sola vez como borrador privado y abre el editor. El docente revisa consigna, preguntas y rúbrica en el mismo editor y confirma la publicación. Si cambia el alcance o la idea, hace falta generar una propuesta actualizada. Las claves y los puntos se conservan privados.
+«Crear con Foxy» tiene tres etapas a la vista: «Pedido a Foxy», «Revisá la propuesta» y «Corrección y entrega». Abrirlo no genera nada; «Generar con Foxy» es la acción explícita y avisa que usa saldo de IA.
 
-Desde la parte 7a.4 tiene el diseño nuevo, con dos pasos a la vista: «Pedido a Foxy» y «Revisá la propuesta».
-
-- **Pedido a Foxy:** alcance, tipo, «Tu idea para Foxy», material y nivel, fuentes (hasta 6) y extensión, en tarjetas.
-- **Espera:** Foxy pensando junto al progreso real del trabajo, sin porcentajes inventados.
-- **Revisá la propuesta:**
-  - un aviso «Propuesta de Foxy» dice cuántos materiales leyó, contados desde la evidencia de la propuesta;
-  - la consigna, las preguntas y la rúbrica se editan en la misma tarjeta;
-  - las fuentes de cada consigna o pregunta y la vista del estudiante están a un botón (AT-9).
-- **Siempre a mano:** «Generaciones recientes» y «Actualizar fuentes y generaciones» quedan en el pie, junto a «Usar propuesta revisada como borrador». Al usarla se abre el editor, donde siguen la corrección y la entrega.
+- **Pedido a Foxy** ([`ActivityGenerationForm`](../../../apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx)): tipo, temas, materiales (hasta 6), instrucciones para Foxy, dificultad, duración y cantidades, todo a la vista. «Sobre tu grupo» suma datos opcionales.
+- **Espera:** Foxy trabajando junto al progreso real del trabajo, sin porcentajes inventados.
+- **Revisá la propuesta** ([`ActivityGenerationProposal`](../../../apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx)): una sola hoja con la consigna, las preguntas y la rúbrica, que se editan ahí mismo. Debajo de cada consigna o pregunta dice en qué se apoyó, con la página (AT-9). «Ver cómo la va a ver tu grupo» muestra la vista del estudiante sin claves.
+- **Siguiente paso:** «Usar como borrador» la guarda como borrador privado y abre el editor en «Corrección y entrega». «Pedir otra versión» genera de nuevo. Si cambia el alcance o las instrucciones, hay que generar otra versión antes de usarla.
+- **Siempre a mano:** «Generaciones recientes» y «Actualizar materiales».
 
 Las ventanas usan el diálogo del rediseño. No cambia el contrato ni la regla de cuándo se puede usar una propuesta.
 
-La ficha de actividad separa «Qué tenés que hacer», contexto, materiales y plazo, y muestra las entregas por intento. El modo IA agrega selección de fuentes y progreso del trabajo. [Regresión del editor](../../work-log/2026-11-17-root-classroom-audit-fixes.md).
+La ficha de actividad separa «Qué tenés que hacer», contexto, materiales y plazo, y muestra las entregas por intento. [Regresión del editor](../../work-log/2026-11-17-root-classroom-audit-fixes.md).
 
 ## Contrato y compatibilidad
 

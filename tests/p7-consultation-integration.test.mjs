@@ -40,7 +40,7 @@ test('B1 actual TP consultation locks content for late enrollment and preserves 
       await student.getByRole('button', { name: 'Actividades', exact: true }).click();
       await student.getByRole('article', { name: activity.payload.title, exact: true }).getByRole('button', { name: `Abrir ${activity.payload.title}`, exact: true }).click();
       const start = student.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith(`/activities/${activity.id}/start`));
-      await student.getByRole('button', { name: 'Ver consigna', exact: true }).click();
+      await student.getByRole('button', { name: 'Ver consigna completa', exact: true }).click();
       const started = await start; assert.equal(started.status(), 200); assert.equal((await started.json()).editor, undefined);
       await student.getByText(activity.payload.instructions, { exact: true }).waitFor();
       const state = await session(), first = state.attempt;

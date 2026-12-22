@@ -66,6 +66,7 @@ test('file operations delegate to the existing material transport and preserve e
   await assert.rejects(unavailable.upload('room', file), /La carga de archivos no está disponible/);
 });
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { elegirArchivo } from './helpers/frontend-feature-fixtures.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
 const room = { id: 'room', revision: '1', role: 'teacher', units: [] };
@@ -108,9 +109,7 @@ test('independent upload preserves its draft across pending-file polling without
     const draft = { title: 'Mi borrador', description: 'Conservar', activityIds: ['activity'], unitId: null, topicId: null };
     form().onDraft(draft);
     await view.flush();
-    const picker = descendants(view.tree, node => node.type === 'input' && node.props.type === 'file')[0];
-    picker.props.onChange({ target: { files: [new File(['x'], 'guide.pdf')], value: '' } });
-    await view.flush();
+    await elegirArchivo(view, new File(['x'], 'guide.pdf'));
     assert.equal(form().blocked, true);
     const timer = [...timers.values()][0];
     assert.equal(timer.delay, 1500);
@@ -142,18 +141,14 @@ test('confirmed standalone publication retries refresh without uploading or publ
   const form = () => find(node => node.type?.name === 'MaterialForm')[0]?.props;
   try {
     await view.flush();
-    const picker = find(node => node.type === 'input' && node.props.type === 'file')[0];
-    picker.props.onChange({ target: { files: [new File(['x'], 'guide.pdf')], value: '' } });
-    await view.flush();
+    await elegirArchivo(view, new File(['x'], 'guide.pdf'));
     const draft = { title: 'Material', description: 'Contexto', unitId: null, topicId: null };
     form().onDraft(draft); await view.flush();
-    await form().onContinue(draft); await view.flush();
-    assert.equal(form().step, 'organization');
     await form().onSave(draft); await view.flush();
     assert.equal(form(), undefined);
     assert.equal(writes, 1); assert.equal(uploads, 1); assert.equal(closed, 0);
     refreshFails = false;
-    find(node => node.type === 'button' && node.props.children === 'Actualizar Plan y cerrar')[0].props.onClick();
+    find(node => node.type?.name === 'Boton' && node.props.children === 'Actualizar y cerrar')[0].props.onClick();
     await view.flush();
     assert.equal(writes, 1); assert.equal(uploads, 1); assert.equal(closed, 1);
   } finally { view.close(); }

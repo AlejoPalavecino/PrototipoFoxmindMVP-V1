@@ -74,7 +74,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
           setPhase(`/api/v1/classrooms/${room.id}/activities/${activityId}/session`, activityError,
             page.getByRole('region', { name: 'Consulta de actividad', exact: true }));
           await article.getByRole('button', { name: `Abrir ${title}`, exact: true }).click();
-          if (resume) await page.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+          if (resume) await page.locator('.fmr-h-b-activity-options').getByRole('button', { name: 'Seguir donde quedé', exact: true }).click();
         };
         page.on('request', observeRequest); page.on('response', observeResponse);
         try {
@@ -98,7 +98,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         const observe = request => { if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/submit-answers')) submissions++; };
         page.on('request', observe);
         try {
-          await page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await page.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           await page.getByRole('button', { name: 'Cancelar entrega', exact: true }).click();
           assert.equal(submissions, 0, 'Reviewing and cancelling flushes drafts without submitting');
         } finally { page.off('request', observe); }
@@ -121,7 +121,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
       const check = (name, action) => t.test(name, { skip: failed ? 'Prior actual questionnaire prerequisite failed' : false }, async () => { try { await action(); } catch (e) { failed = true; throw e; } });
       await check('actual start, two-second idle and explicit review flush persist multiline and choices; navigation retains pending text without submission', async () => {
         assert.equal((await session()).attempt, null); await open(student);
-        const result = await startBrowserAttempt(student, room.id, quiz, 30000, 'Empezar actividad'); assert.equal(result.status(), 200); const state = await result.json(); attempt = state.attempt; editor = state.editor;
+        const result = await startBrowserAttempt(student, room.id, quiz, 30000, 'Empezar'); assert.equal(result.status(), 200); const state = await result.json(); attempt = state.attempt; editor = state.editor;
         const pending = answerResponse(student), began = Date.now(); await input(student).fill('  Confirmed first line\nSecond line 😀  ');
         const response = await pending; assert.equal(response.status(), 200); assert.ok(Date.now() - began >= 1900); await saved(student);
         assert.equal((await session()).attempt.answers[0].text, '  Confirmed first line\nSecond line 😀  ');
@@ -157,7 +157,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
       });
       await check('network-controlled failure retains editable on-screen text, blocks send, retries actual persistence and survives API restart', async () => {
         await student.route('**/attempts/*/answer', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":{"code":"SERVICE_UNAVAILABLE"}}' }));
-        await input(student).fill('Failure must stay on screen'); await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+        await input(student).fill('Failure must stay on screen'); await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         await student.getByText('Tus respuestas siguen en pantalla. Podés reintentar el guardado.', { exact: false }).waitFor();
         assert.equal(await input(student).inputValue(), 'Failure must stay on screen'); await expect(input(student)).toBeEnabled({ timeout: 30000 });
         assert.equal(await student.getByRole('region', { name: 'Confirmar entrega de respuestas' }).count(), 0);
@@ -195,7 +195,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         await input(student).fill('Unconfirmed previous session must not transfer');
         await device.getByRole('button', { name: 'Continuar en esta pestaña', exact: true }).click();
         await device.getByRole('region', { name: 'Confirmar transferencia de edición', exact: true })
-          .getByText('La otra pestaña o dispositivo dejará de poder guardar y entregar. Recuperarás el último borrador guardado; los cambios sin guardar de la otra sesión no se transfieren.', { exact: true }).waitFor();
+          .getByText('La otra pestaña o el otro dispositivo dejan de poder guardar y entregar. Recuperás el último borrador guardado; lo que no se guardó en la otra sesión no se transfiere.', { exact: true }).waitFor();
         const transfer = device.waitForResponse(r => r.url().endsWith(`/attempts/${attempt.id}/transfer`)); await device.getByRole('button', { name: 'Confirmar transferencia', exact: true }).click();
         const response = await transfer; assert.equal(response.status(), 200); const state = await response.json(); movedEditor = state.editor;
         assert.equal(await input(device).inputValue(), 'Failure must stay on screen'); assert.equal(await input(device).isEnabled(), true);
@@ -210,13 +210,13 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         const taken = await again; assert.equal(taken.status(), 200); movedEditor = (await taken.json()).editor;
       });
       await check('incomplete count/zero warning/cancel preserve draft; explicit confirmation creates a frozen receipt and no grade', async () => {
-        const before = await fullSnapshot(); await device.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+        const before = await fullSnapshot(); await device.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         await device.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true }).getByText('Quedan 1 pregunta sin responder. Las respuestas vacías recibirán cero puntos.', { exact: false }).waitFor();
         await device.getByRole('button', { name: 'Cancelar entrega', exact: true }).click(); assert.equal(await fullSnapshot(), before); assert.equal(await input(device).isEnabled(), true);
         const current = await session(), deniedBefore = await fullSnapshot();
         const denied = await request(device, 'POST', `/classrooms/${room.id}/attempts/${attempt.id}/submit-answers`, { revision: current.attempt.revision, confirm: true, confirmIncomplete: false }, headers(movedEditor));
         assert.equal(denied.status, 409); assert.equal(await fullSnapshot(), deniedBefore);
-        await device.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+        await device.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         const submitted = device.waitForResponse(r => r.url().endsWith('/submit-answers')); await device.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).click();
         assert.equal((await submitted).status(), 200);
         await device.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
@@ -225,15 +225,15 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         await device.screenshot({ path: join(scratch, 'questionnaire-submitted.png'), fullPage: true });
       });
       await check('actual evaluation uses all three controls, complete confirmation and confirmed-only reload without result publication', async () => {
-        await open(student, 'Real evaluation'); const started = await startBrowserAttempt(student, room.id, evaluation, 30000, 'Empezar actividad');
+        await open(student, 'Real evaluation'); const started = await startBrowserAttempt(student, room.id, evaluation, 30000, 'Empezar');
         assert.equal(started.status(), 200);
         await input(student).fill('Evaluation multiline\nanswer'); const first = answerResponse(student); await focusAndSaveQuestion(student, 2); assert.equal((await first).status(), 200);
         await student.getByRole('radio', { name: 'Single first', exact: true }).check(); const second = answerResponse(student); await focusAndSaveQuestion(student, 3); assert.equal((await second).status(), 200);
         await student.getByRole('checkbox', { name: 'Multiple first', exact: true }).check(); await student.getByRole('checkbox', { name: 'Multiple second', exact: true }).check();
         const third = answerResponse(student); await focusAndSaveQuestion(student, 1); assert.equal((await third).status(), 200);
-        await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+        await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         const completeConfirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
-        await completeConfirmation.getByRole('heading', { name: '3 de 3 preguntas respondidas', exact: true }).waitFor();
+        await completeConfirmation.getByText('Respondiste todas las preguntas.', { exact: false }).waitFor();
         assert.equal(await student.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).count(), 0);
         await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).waitFor();
         const response = student.waitForResponse(r => r.url().endsWith('/submit-answers')); await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();

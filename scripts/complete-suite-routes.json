@@ -277,6 +277,7 @@
       "tests/rediseno-actividades-crear-con-foxy.test.mjs",
       "tests/rediseno-actividades-ver.test.mjs",
       "tests/rediseno-actividades-resolver.test.mjs",
+      "tests/rediseno-actividades-entregar.test.mjs",
       "tests/rediseno-actividades-por-dentro.test.mjs",
       "tests/rediseno-progreso-fidelidad.test.mjs",
       "tests/rediseno-actividades-corregir.test.mjs",

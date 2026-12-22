@@ -1,4 +1,4 @@
-import { libraryFixtureView } from './helpers/frontend-feature-fixtures.mjs';
+import { libraryFixtureView, elegirArchivo } from './helpers/frontend-feature-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
@@ -59,7 +59,7 @@ test('new contextual creation asks before replacing a retained editor',async()=>
     const find=predicate=>descendants(view.tree,predicate)[0];
     const editor=()=>find(n=>n.type?.name==='ActivityAuthoring');
     const editorId=()=>editor()?.props.data.activity.id;
-    const drafts=find(n=>n.type==='button'&&text(n)==='Borradores privados');
+    const drafts=find(n=>n.type==='button'&&text(n).startsWith('Borradores'));
     assert.ok(drafts);
     drafts.props.onClick(); await view.flush();
     find(n=>n.type==='button'&&n.props['aria-label']==='Abrir Una actividad').props.onClick();
@@ -99,6 +99,6 @@ test('late student follow-up does not open over a different classroom section',a
 });
 test('new upload context cannot silently reset a file metadata draft',async()=>{
   const {Library}=loadTsModule('apps/web/src/features/materials/catalog/Library.tsx');
-  const view=libraryFixtureView(Library,{room,api:{call:async()=>[],uploadClassroom:async()=>({id:'f',name:'guia.pdf',ready:true})},reload:async()=>{},uploadContext:{unitId:'unit',topicIds:['cell']}});
-  try{await view.flush();descendants(view.tree,n=>n.type==='input'&&n.props.type==='file')[0].props.onChange({target:{files:[{name:'guia.pdf'}],value:''}});await view.flush();const form=()=>descendants(view.tree,n=>n.type?.name==='MaterialForm')[0];const key=form().key;view.update({uploadContext:{unitId:'unit',topicIds:['food']}});await view.flush();assert.equal(form().key,key,'metadata form remains mounted with its local title');assert.ok(descendants(view.tree,n=>n.type?.name==='Dialogo'&&n.props.titulo==='Cambiar el destino del material').length);}finally{view.close();}
+  const view=libraryFixtureView(Library,{room,api:{call:async()=>[],uploadClassroom:async()=>({id:'f',name:'guia.pdf',ready:true})},reload:async()=>{},presentation:'upload',uploadContext:{unitId:'unit',topicIds:['cell']}});
+  try{await view.flush();await elegirArchivo(view,new File(['x'],'guia.pdf'));const form=()=>descendants(view.tree,n=>n.type?.name==='MaterialForm')[0];assert.equal(form().props.draft.title,'guia');view.update({uploadContext:{unitId:'unit',topicIds:['food']}});await view.flush();assert.deepEqual([form().props.draft.title,form().props.draft.topicId],['guia','cell'],'conserva lo escrito y su destino');assert.ok(descendants(view.tree,n=>n.type?.name==='Dialogo'&&n.props.titulo==='Cambiar el destino del material').length);}finally{view.close();}
 });

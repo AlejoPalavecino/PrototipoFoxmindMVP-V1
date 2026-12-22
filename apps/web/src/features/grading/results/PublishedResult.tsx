@@ -3,10 +3,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { GradingResultsOperations } from '../model/grading-operations.ts';
 import type { PublishedResultData } from '../../../../../../src/core/contracts/grading.ts';
 import { BrujulaPublishedRubric } from '../ui/brujula-grading-rubric.tsx';
-import { FeedbackGrade, FeedbackSections, QuestionFeedback } from '../ui/FeedbackDisplay.tsx';
-import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { FeedbackSections, QuestionFeedback } from '../ui/FeedbackDisplay.tsx';
+import { Boton, Dialogo, FilaArchivo, Nota, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
 
+const coma = (valor: string) => valor.replace('.', ',');
 const aviso = (texto: ReactNode, error = false) => <Nota tono={error ? 'error' : 'neutro'}>{texto}</Nota>;
 
 const pendiente = {
@@ -25,33 +25,38 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
       .then(next => { if (!controller.signal.aborted) setData(next); }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
   }, [operations, roomId, attemptId, refresh]);
-  return <section className={`fmr-h-result fmr-cor-resultado${audience === 'student' ? ' parity-student-result' : ''}`} aria-label="Resultado publicado del intento">
-    {data?.status !== 'published' && !receipt ? <h4>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : 'Tu calificación y devolución'}</h4> : null}
+  return <section className="fmr-cor-resultado" aria-label="Resultado publicado del intento">
+    {data?.status !== 'published' && !receipt ? <h2>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : 'Tu calificación y devolución'}</h2> : null}
     {error ? aviso(`${error} No se pudo consultar el resultado.`, true) : !data ? aviso('Cargando resultado…')
       : data.status === 'pending' ? <>{receipt}{aviso(`Resultado pendiente de publicación. ${pendiente[audience]}`)}{pendingContent}</> : <>
-        <FeedbackGrade grade={data.grade.finalGrade} title="Calificación publicada">
-          <span className="fmr-act-etq" data-tono="ok"><FoxmindIcon name="check"/>Devolución publicada</span>
-          <p>{data.grade.isEffective ? 'Calificación vigente de esta actividad.' : 'Resultado histórico: no es la calificación vigente.'}</p>
-          <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium', timeStyle: 'short' })}</time></small></FeedbackGrade>
-        <div className="fmr-cor-resumen">
-          <section className="fmr-act-tarjeta" aria-label="Devolución del docente"><h5>Devolución del docente</h5>
-            <FeedbackSections value={data.grade.overallFeedback}/></section>
-          {data.grade.rubricSnapshot?.length ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/> : null}
-        </div>
+        <header className="fmr-act-tarjeta fmr-cor-publicada">
+          <img src={rediseñoFoxy.exito.src} width={170} height={170} alt="" />
+          <div>
+            <h2>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : data.grade.finalGrade === null ? 'Ya tenés tu devolución' : 'Ya tenés tu nota'}</h2>
+            <p className="fmr-h-final-grade">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
+            <p>{data.grade.isEffective ? 'Calificación vigente de esta actividad.' : 'Resultado histórico: no es la calificación vigente.'}</p>
+            <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium', timeStyle: 'short' })}</time></small>
+          </div>
+        </header>
+        <section className="fmr-act-tarjeta" aria-label="Devolución del docente"><h2>{audience === 'teacher' ? 'Devolución del docente' : 'Lo que te escribió tu docente'}</h2>
+          <FeedbackSections value={data.grade.overallFeedback}/></section>
+        {data.grade.rubricSnapshot?.length ? <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/> : null}
+        {data.attachments.length ? <section className="fmr-act-tarjeta" aria-label="Archivos entregados"><h2>Archivos entregados</h2>
+          <ul className="fmr-archivos">{data.attachments.map(file => <FilaArchivo key={file.id} nombre={file.name}
+            detalle={file.ready ? undefined : 'No disponible'} href={file.ready ? operations.fileUrl(file.id) : undefined} />)}</ul></section> : null}
         {data.questions.length || receipt ? <div className="fmr-res-acciones">
-          {data.questions.length ? <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('answers')}>Ver respuestas y orientación por pregunta</button> : null}
-          {receipt ? <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('receipt')}>Consultar comprobante de entrega</button> : null}
+          {data.questions.length ? <Boton aria-haspopup="dialog" onClick={() => setPanel('answers')}>Ver respuestas y orientación por pregunta</Boton> : null}
+          {receipt ? <Boton variante="plano" aria-haspopup="dialog" onClick={() => setPanel('receipt')}>Consultar comprobante de entrega</Boton> : null}
         </div> : null}
-        {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" onClose={() => setPanel(null)}>{data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><h5>Pregunta {index + 1}</h5>
-          <span>{q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`} / {q.points.replace('.', ',')} puntos</span></header><p className="fmr-h-multiline">{q.prompt}</p>
-          <h6>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</h6>
+        {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" ancho onClose={() => setPanel(null)} pie={<Boton variante="primario" onClick={() => setPanel(null)}>Listo</Boton>}>
+          {data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><strong>Pregunta {index + 1}</strong>
+          <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header><p className="fmr-h-multiline">{q.prompt}</p>
+          <div className="fmr-cor-respuesta"><small>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</small>
           {q.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{q.answer.text || 'Sin respuesta'}</p>
-            : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{option.text}</li>)}</ul>}
+            : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{option.text}</li>)}</ul>}</div>
           {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</Dialogo> : null}
-        {data.attachments.length ? <><h5>Archivos entregados</h5><ul>{data.attachments.map(file => <li key={file.id}>{file.ready
-          ? <a href={operations.fileUrl(file.id)} target="_blank" rel="noreferrer">Descargar {file.name}</a> : `${file.name} · No disponible`}</li>)}</ul></> : null}
         {panel === 'receipt' && receipt ? <Dialogo titulo="Comprobante de entrega" onClose={() => setPanel(null)}>{receipt}</Dialogo> : null}
       </>}
-    <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setRefresh(value => value + 1)}>Actualizar resultado</button>
+    <Boton variante="plano" tamano="ch" onClick={() => setRefresh(value => value + 1)}>Actualizar resultado</Boton>
   </section>;
 }

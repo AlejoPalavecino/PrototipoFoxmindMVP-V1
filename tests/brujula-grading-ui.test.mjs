@@ -7,7 +7,7 @@ import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 import { gradingView } from './helpers/audit-grade-dto.mjs';
 const criteria=[{name:'Contenido',description:'Evidencias pertinentes',weight:60},{name:'Claridad',description:'Explicación',weight:40}];
 const find=(v,label)=>descendants(v.tree,e=>e.props['aria-label']===label)[0];
-const button=(v,label)=>descendants(v.tree,e=>e.type==='button'&&e.props.children===label)[0];
+const button=(v,label)=>descendants(v.tree,e=>e.type==='button'&&[e.props.children].flat().includes(label))[0];
 test('criteria scoring calculates exact suggestion and saves final override separately from base',async()=>{
  const {GradingEditor}=loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
  const calls=[],data=structuredClone(gradingView);data.activity.evaluationRubric=criteria;
@@ -27,7 +27,7 @@ test('criteria scoring calculates exact suggestion and saves final override sepa
 test('weighted criteria widget labels all scores and preserves valid zero/pending states',()=>{
  const {BrujulaRubricScoring}=loadTsModule('apps/web/src/features/grading/ui/brujula-grading-rubric.tsx');
  const html=renderToStaticMarkup(BrujulaRubricScoring({criteria,marks:{0:'0',1:'10'},disabled:false,onChange(){}}));
- assert.match(html,/Contenido/);assert.match(html,/60%/);assert.match(html,/4,00/);assert.match(html,/Nivel de Contenido/);
+ assert.match(html,/Contenido/);assert.match(html,/hasta 6 pts/);assert.match(html,/4,00/);assert.match(html,/Nivel de Contenido/);
  assert.match(html,/Puntaje anterior: 0 \/ 10/); // un puntaje anterior que no coincide con un nivel se muestra como número
  assert.match(html,/aria-label="Nivel de Claridad"><button type="button" role="radio" aria-checked="true">Logrado/);
  const pending=renderToStaticMarkup(BrujulaRubricScoring({criteria,marks:{0:'0',1:''},disabled:true,onChange(){}}));assert.match(pending,/Completá los criterios/);assert.doesNotMatch(pending,/4,00/);
@@ -36,7 +36,7 @@ test('published results show stored rubric snapshot and never current/private ac
  const {PublishedResult}=loadTsModule('apps/web/src/features/grading/results/PublishedResult.tsx');
  const data={status:'published',activity:{title:'Título',evaluationRubric:[{name:'Privado actual'}]},grade:{finalGrade:'8',publishedAt:'2026-11-05T12:00:00Z',isEffective:true,rubricSnapshot:criteria,rubricMarks:[{criterionIndex:0,score:'8'},{criterionIndex:1,score:'7'}],overallFeedback:null},questions:[],attachments:[]};
  const v=hookView(PublishedResult,gradingFixtureProps('PublishedResult', {api:{call:async()=>data},roomId:'room',attemptId:'attempt'}));await v.flush();
- const html=renderToStaticMarkup(v.tree);assert.match(html,/Contenido/);assert.match(html,/60%/);assert.doesNotMatch(html,/Privado actual/);v.close();
+ const html=renderToStaticMarkup(v.tree);assert.match(html,/Contenido/);assert.match(html,/hasta 6 pts/);assert.doesNotMatch(html,/Privado actual/);v.close();
 });
 
 test('using suggestion persists its exact override; zero remains valid',async()=>{

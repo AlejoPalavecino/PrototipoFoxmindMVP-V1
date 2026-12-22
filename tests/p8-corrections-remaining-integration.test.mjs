@@ -81,7 +81,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           await student.getByLabel('Seleccionar archivo del trabajo', { exact: true }).setInputFiles({ name: 'p8-correction-original.pdf', mimeType: 'application/pdf', buffer: bytes });
           const uploaded = student.waitForResponse(r => r.url().endsWith('/content') && r.request().method() === 'PUT');
           await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await uploaded).status(), 200);
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
           await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -89,7 +89,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
         } else {
           await open(); await startBrowserAttempt(student, room.id, activity.id, 12000);
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Original answer remains unchanged 😀');
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
           await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -106,7 +106,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
         assert.equal(observed.status(), 200);
         if (recovered) {
           await grading.getByText('Nota guardada: 6,00', { exact: true }).waitFor();
-        } else await grading.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
+        } else await grading.getByText('Corrección guardada. Todavía no se publicó.', { exact: true }).waitFor();
         await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
         const beforePublish = responses.length;
         const { published, audit: auditResponse } = await observeGradePublication(teacher, `/api/v1${base}`,
@@ -123,7 +123,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           console.log(`P8 post-publication reads honor Retry-After=${seconds}s before refreshing the grade`);
           await delay(seconds * 1000);
           if (auditResponse.status() === 429) {
-            await grading.getByRole('button', { name: 'Volver al historial', exact: true }).click();
+            await grading.getByRole('button', { name: 'Volver a las entregas', exact: true }).click();
             admittedAudit = await observedUiAction(teacher,
               () => teacher.getByRole('button', { name: 'Ver devolución · Intento 1', exact: true }).click(),
               r => new URL(r.url()).pathname === `/api/v1${path}` && r.request().method() === 'GET');

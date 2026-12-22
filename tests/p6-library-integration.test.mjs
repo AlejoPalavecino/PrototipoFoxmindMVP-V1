@@ -36,11 +36,10 @@ test('P6 Library actual publication, immutable private material and durable expl
         await page.getByRole('button', { name: 'Biblioteca', exact: true }).click();
         const library = page.getByRole('region', { name: 'Biblioteca del aula', exact: true });
         await library.getByRole('button', { name: 'Subir material', exact: true }).click();
-        const uploadDialog = page.getByRole('dialog', { name: 'Subir archivo', exact: true });
+        const uploadDialog = page.getByRole('dialog', { name: 'Subir material', exact: true });
         await uploadDialog.getByLabel('Archivo del material', { exact: true }).setInputFiles({ name: 'extra.pdf', mimeType: 'application/pdf', buffer: bytes });
         await uploadDialog.getByRole('status').filter({ hasText: 'extra.pdf' }).getByText('Archivo aprobado. Ya podés publicarlo.', { exact: true }).waitFor();
-        await uploadDialog.getByLabel('Nombre del material', { exact: true }).fill('Extra through browser');
-        await uploadDialog.getByRole('button', { name: 'Preparar y continuar', exact: true }).click();
+        await uploadDialog.getByLabel('Título del material', { exact: true }).fill('Extra through browser');
         assert.deepEqual(await list(student), [], 'Scan approval and preparation do not publish the file');
         await uploadDialog.getByRole('button', { name: 'Publicar material', exact: true }).click();
         await uploadDialog.waitFor({ state: 'hidden' });
@@ -58,7 +57,7 @@ test('P6 Library actual publication, immutable private material and durable expl
         assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Eliminar material', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Relacionar con otros temas', exact: true }).count(), 0, 'el estudiante no relaciona');
-        const href = await reader.getByRole('link', { name: 'Abrir archivo', exact: true }).getAttribute('href');
+        const href = await reader.getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
         assert.ok(href);
         const url = new URL(href, runtime.origin);
         assert.equal(url.pathname, `/api/v1/files/${extra.fileId}/content`);

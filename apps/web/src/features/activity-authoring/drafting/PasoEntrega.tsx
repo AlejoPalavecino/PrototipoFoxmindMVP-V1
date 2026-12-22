@@ -2,16 +2,17 @@
 import type { ActivityData, DeadlineResolution } from '../../../../../../src/core/contracts/activities.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { selectedActivityTopics } from '../model/activity-scope.ts';
+import { scopeSummary } from './activity-Assignment.tsx';
 import { EvaluationRubricEditor } from './EvaluationRubric.tsx';
 import { GradingModeChoice, gradingModeLabels } from './GradingModeChoice.tsx';
+import { selectedActivityTopics } from '../model/activity-scope.ts';
 import type { useActivityDraft } from './use-activity-draft.ts';
-import { CampoPlazo, claseBoton, OcurrenciaPlazo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, CampoPlazo, Desplegable, Marca, OcurrenciaPlazo } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Campos = ReturnType<typeof useActivityDraft>;
 const tipos = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
 
-/** Paso 2 de «Crear a mano» (7a.3b): cómo se corrige, cuándo se entrega y la vista previa antes de publicar. */
+/** Último paso de los dos caminos: cómo se corrige, cuándo se entrega y la vista previa antes de publicar. */
 export function PasoEntrega({ campos, activity, room, hidden, busy, locked, resolution, clearResolution, mark, onPreview, onSaveDeadline }: {
   campos: Campos;
   activity: ActivityData['activity'];
@@ -27,60 +28,49 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
 }) {
   const { draftType, gradingMode, setGradingMode, evaluationRubric, setEvaluationRubric, local, setLocal, offset, setOffset,
     allowLate, setLate, attachmentRequired, setRequired, scope } = campos;
-  const temas = selectedActivityTopics(room.units, scope);
   return (
     <div className="fmr-crear-dos" hidden={hidden}>
       <div className="fmr-crear-pila">
-        <section className="fmr-crear-pieza">
-          <GradingModeChoice value={gradingMode} type={draftType} disabled={busy || room.archived} locked={activity.gradingModeLocked}
-            rubricLocked={locked && !evaluationRubric.length} update={mode => { setGradingMode(mode); mark(); }} />
-        </section>
+        <GradingModeChoice value={gradingMode} type={draftType} disabled={busy || room.archived} locked={activity.gradingModeLocked}
+          rubricLocked={locked && !evaluationRubric.length} update={mode => { setGradingMode(mode); mark(); }} />
         {gradingMode === 'RUBRIC' ? (
-          <section className="fmr-crear-tarjeta" aria-labelledby="crear-rubrica">
-            <h2 className="fmr-crear-sec" id="crear-rubrica">Rúbrica</h2>
-            <EvaluationRubricEditor compact criteria={evaluationRubric} disabled={busy || locked}
+          <div className="fmr-crear-tarjeta">
+            <EvaluationRubricEditor criteria={evaluationRubric} disabled={busy || locked}
               onChange={value => { setEvaluationRubric(value); mark(); }} />
-          </section>
+          </div>
         ) : null}
       </div>
       <aside className="fmr-crear-pila">
-        <fieldset className="fmr-crear-tarjeta fmr-crear-campos" disabled={busy || room.archived} aria-label="Plazo de entrega">
+        <fieldset className="fmr-crear-tarjeta" disabled={busy || room.archived} aria-label="Plazo de entrega">
           <h2 className="fmr-crear-sec">Entrega</h2>
           <CampoPlazo claseCampo="fmr-campo" claseEntrada="fmr-entrada" titulo={`Horario del aula: ${room.timezone}`} etiqueta="Cierra el · opcional"
             aria="Fecha y hora del aula" valor={local} onCambio={valor => { setLocal(valor); clearResolution(); setOffset(null); }} />
-          <OcurrenciaPlazo claseCampo="fmr-campo" claseEntrada="fmr-entrada" resolucion={resolution} etiqueta="Ocurrencia de la hora repetida"
+          <OcurrenciaPlazo claseCampo="fmr-campo" resolucion={resolution} etiqueta="Ocurrencia de la hora repetida"
             aria="Ocurrencia de la hora repetida" elegida={offset} onElegir={setOffset} numerar />
-          <label className="fmr-marca">
-            <input type="checkbox" aria-label="Permitir entregas tardías" checked={allowLate} onChange={e => setLate(e.target.checked)} />
-            <span className="fmr-marca-caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
-            <span>Aceptar entregas fuera de término</span>
-          </label>
+          <div className="fmr-campo">
+            <label htmlFor="crear-tardias">Después del cierre</label>
+            <Desplegable ancho id="crear-tardias-lista" botonId="crear-tardias" label="Después del cierre" disabled={busy || room.archived} value={allowLate ? 'si' : 'no'}
+              options={[{ value: 'no', label: 'No se aceptan entregas' }, { value: 'si', label: 'Se aceptan, marcadas como tardías' }]}
+              onChange={valor => { setLate(valor === 'si'); mark(); }} />
+          </div>
           {draftType === 'ASSIGNMENT' ? (
-            <label className="fmr-marca">
-              <input type="checkbox" aria-label="Archivos de entrega obligatorios" checked={attachmentRequired} disabled={locked}
-                onChange={e => setRequired(e.target.checked)} />
-              <span className="fmr-marca-caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
-              <span>Pedir un archivo en la entrega</span>
-            </label>
+            <Marca aria-label="Archivos de entrega obligatorios" checked={attachmentRequired} disabled={locked} onChange={e => setRequired(e.target.checked)}>
+              Pedir un archivo en la entrega</Marca>
           ) : null}
           {activity.locked ? (
-            <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={onSaveDeadline}>Guardar plazo y recepción</button>
+            <Boton tamano="ch" onClick={onSaveDeadline}>Guardar plazo y recepción</Boton>
           ) : null}
         </fieldset>
-        <section className="fmr-crear-tarjeta fmr-crear-campos" aria-labelledby="crear-antes">
+        <section className="fmr-crear-tarjeta" aria-labelledby="crear-antes">
           <h2 className="fmr-crear-sec" id="crear-antes">Antes de publicar</h2>
-          <dl className="fmr-crear-datos">
+          <dl className="fmr-datos">
             <div><dt>Aula</dt><dd>{room.name} · {room.division}</dd></div>
             <div><dt>Tipo</dt><dd>{tipos[draftType]}</dd></div>
-            <div><dt>Temas</dt><dd>{temas.length ? temas.map(unit => (
-              <span key={unit.id}><strong>{unit.name}</strong> · {unit.topics.map(topic => topic.name).join(' · ')}</span>
-            )) : 'Ningún tema elegido'}</dd></div>
+            <div><dt>Temas</dt><dd>{scopeSummary(room.units, scope)}<ul>{selectedActivityTopics(room.units, scope).map(unit =>
+              <li key={unit.id ?? unit.name}><small>{unit.name}: {unit.topics.map(topic => topic.name).join(' · ')}</small></li>)}</ul></dd></div>
             <div><dt>Cómo se corrige</dt><dd>{gradingModeLabels[gradingMode]}</dd></div>
           </dl>
-          <button type="button" className={claseBoton({ ancho: true })} aria-haspopup="dialog" onClick={onPreview}>
-            <FoxmindIcon name="eye" />
-            Ver cómo la va a ver tu grupo
-          </button>
+          <Boton ancho aria-haspopup="dialog" onClick={onPreview}><FoxmindIcon name="eye" />Ver cómo la va a ver tu grupo</Boton>
         </section>
       </aside>
     </div>

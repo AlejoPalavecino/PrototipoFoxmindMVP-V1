@@ -17,7 +17,7 @@ test('lost response and failed refresh retain local practical text and require r
   button('Guardar borrador').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type==='textarea')[0].props.value,'Texto local\n😀');assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,0);
   button('Guardar borrador').props.onClick();await view.flush();assert.equal(mutations,1);assert.equal(data.attempt.revision,'1');
   button('Guardar borrador').props.onClick();await view.flush();assert.equal(serverText,'Texto local\n😀');assert.equal(data.attempt.revision,'2');
-  button('Revisar entrega').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,1);assert.equal(mutations,2);
+  button('Entregar trabajo').props.onClick();await view.flush();assert.equal(descendants(view.tree,n=>n.type?.name==='Dialogo').length,1);assert.equal(mutations,2);
  }finally{view.close();}
 });
 test('attachment client uses actual reservation and binary transport with fresh CSRF and dedicated editor headers', async()=>{

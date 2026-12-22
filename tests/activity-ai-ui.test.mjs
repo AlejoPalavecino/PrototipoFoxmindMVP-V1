@@ -63,7 +63,7 @@ test('A5 generation form opens with explicit pedagogical controls and performs n
     calls.push(args); return args[0].endsWith('/sources') ? { revision: room.revision, sources: [] } : { jobs: [] };
   } }, onApplied: async () => {}, onClose() {} };
   const html = render(ActivityGeneration, props);
-  for (const label of [/Tu idea para Foxy/i, /Objetivo/i, /Nivel/i, /Dificultad/i, /Duración/i, /Contexto/i, /Generar propuesta/i]) assert.match(html, label);
+  for (const label of [/Instrucciones para Foxy/i, /Objetivo/i, /Nivel/i, /Dificultad/i, /Duración/i, /Qué trabajaron en clase/i, /Generar con Foxy/i]) assert.match(html, label);
   assert.equal(calls.length, 0);
   const view = hookView(ActivityGeneration, authoringFixtureProps('ActivityGeneration', props));
   try {
@@ -93,7 +93,7 @@ test('D1 manual editor exposes every selected topic and saves the ordered list i
     const panel = assignmentView && descendants(assignmentView.tree, n => n.type?.name === 'ElegirTemas')[0];
     const panelView = panel ? hookView(panel.type, panel.props) : null;
     await panelView?.flush();
-    const topicChecks = descendants(panelView?.tree ?? assignmentView?.tree ?? tree, n => n.type === 'input' && n.props.type === 'checkbox' && n.props.checked === true);
+    const topicChecks = descendants(panelView?.tree ?? assignmentView?.tree ?? tree, n => n.type?.name === 'Marca' && n.props.checked === true);
     panelView?.close();
     assignmentView?.close();
     assert.ok(multi.length > 0 || topicChecks.length >= 2, 'Both topics are represented by a real multi-select control');
@@ -114,7 +114,7 @@ const readyJob = (id, title) => ({ id, classroomId: room.id, baseRevision: room.
 const textOf = node => typeof node === 'string' || typeof node === 'number' ? String(node)
   : Array.isArray(node) ? node.map(textOf).join(' ') : node?.props ? textOf(node.props.children) : '';
 const button = (view, label) => {
-  const found = descendants(view.tree, n => n.type === 'button' && textOf(n).includes(label))[0]; assert.ok(found, label); return found;
+  const found = descendants(view.tree, n => (n.type === 'button' || n.type?.name === 'Boton') && textOf(n).includes(label))[0]; assert.ok(found, label); return found;
 };
 async function recoveredGeneration() {
   const { ActivityGeneration } = loadTsModule('apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx');
@@ -131,7 +131,7 @@ async function recoveredGeneration() {
 
 async function recover(view, index = 0) {
   button(view, 'Generaciones recientes').props.onClick(); await view.flush();
-  const options = descendants(view.tree, n => n.type === 'button' && textOf(n).includes('Recuperar generación'));
+  const options = descendants(view.tree, n => n.type?.name === 'Boton' && textOf(n).includes('Recuperar generación'));
   assert.ok(options[index]);
   options[index].props.onClick(); await view.flush();
 }
@@ -143,7 +143,7 @@ test('A5 recovery and reviewed local edits apply explicitly, preserve private ke
     const editor = descendants(f.view.tree, n => n.type?.name === 'ActivityGenerationProposal')[0]; assert.ok(editor);
     editor.props.update({ ...editor.props.proposal, title: 'Título docente editado', questions: [{ ...editor.props.proposal.questions[0], points: '4.25' }] }); await f.view.flush();
     assert.equal(f.calls.filter(([, method]) => method === 'POST').length, 0);
-    button(f.view, 'Usar propuesta revisada como borrador').props.onClick(); await f.view.flush();
+    button(f.view, 'Usar como borrador').props.onClick(); await f.view.flush();
     const apply = f.calls.find(([path]) => path.endsWith('/apply')); assert.ok(apply);
     assert.equal(apply[2].proposal.title, 'Título docente editado'); assert.equal(apply[2].proposal.questions[0].points, '4.25');
     assert.equal(apply[2].proposal.questions[0].options[0].correct, true); assert.deepEqual(f.applied, ['created-draft']);
@@ -161,7 +161,7 @@ test('A5 loading another result preserves dirty local edits until explicit repla
     editor = descendants(f.view.tree, n => n.type?.name === 'ActivityGenerationProposal')[0]; assert.equal(editor.props.proposal.title, 'Mi edición');
     button(f.view, 'Revisar esta propuesta').props.onClick(); await f.view.flush();
     editor = descendants(f.view.tree, n => n.type?.name === 'ActivityGenerationProposal')[0]; assert.equal(editor.props.proposal.title, 'Mi edición');
-    button(f.view, 'Reemplazar ediciones').props.onClick(); await f.view.flush();
+    button(f.view, 'Reemplazar mis cambios').props.onClick(); await f.view.flush();
     editor = descendants(f.view.tree, n => n.type?.name === 'ActivityGenerationProposal')[0]; assert.equal(editor.props.proposal.title, 'Nueva propuesta');
     assert.equal(f.calls.some(([, method]) => method === 'POST'), false);
   } finally { f.view.close(); }
@@ -171,10 +171,10 @@ test('A5 student preview renders prompts/options/points without any answer-key c
   const { ActivityGenerationProposal } = loadTsModule('apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx');
   const view = hookView(ActivityGenerationProposal, { proposal: readyProposal('Vista privada'), update() {}, disabled: false });
   try {
-    await view.flush(); button(view, 'Previsualizar como estudiante').props.onClick(); await view.flush();
-    const preview = descendants(view.tree, n => n.props['aria-label'] === 'Vista estudiante de propuesta')[0]; assert.ok(preview);
+    await view.flush(); button(view, 'Ver cómo la va a ver tu grupo').props.onClick(); await view.flush();
+    const preview = descendants(view.tree, n => n.props['aria-label'] === 'Revisión del borrador')[0]; assert.ok(preview);
     const html = renderToStaticMarkup(preview);
-    assert.match(html, /Exposición/); assert.match(html, /Contraste/); assert.match(html, /2.50 puntos/);
+    assert.match(html, /Exposición/); assert.match(html, /Contraste/); assert.match(html, /2,50 puntos/);
     assert.doesNotMatch(html, /Correcta|EXACT|PARTIAL|checked|checkbox|scoringRule|correct/i);
   } finally { view.close(); }
 });

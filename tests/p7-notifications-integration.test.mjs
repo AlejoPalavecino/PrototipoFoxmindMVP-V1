@@ -57,11 +57,11 @@ test('P7 actual academic notification events navigate mobile activities/history 
         await change({ action: 'publish', id });
         await student.goto(`${runtime.origin}/mis-aulas`); await openNotice(student, 'Nueva actividad publicada', 'Ver actividad');
         await student.getByRole('region', { name: 'Consulta de actividad', exact: true }).waitFor();
-        await student.getByRole('button', { name: 'Empezar actividad', exact: true }).waitFor();
+        await student.getByRole('button', { name: 'Empezar', exact: true }).waitFor();
         assert.equal((await ok(student, 'GET', path + '/session')).attempt, null);
         assert.ok(!/"(?:correct|scoringRule|editor_token_hash)"/.test(JSON.stringify(await ok(student, 'GET', path + '/session'))));
         await student.screenshot({ path: join(scratch, 'publication-mobile-320.png'), fullPage: true });
-        await student.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+        await student.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
         const nav = await student.getByRole('navigation', { name: 'Secciones del aula', exact: true })
           .getByRole('button', { name: 'Actividades', exact: true }).evaluate(button => {
             const rect = button.getBoundingClientRect(), parent = button.closest('nav').getBoundingClientRect();
@@ -90,11 +90,11 @@ test('P7 actual academic notification events navigate mobile activities/history 
           await teacher.goto(`${runtime.origin}/mis-aulas`); await openNotice(teacher, 'Files Fixture entregó su actividad', 'Revisar entrega');
           const correction = teacher.getByRole('region', { name: 'Corrección privada del intento', exact: true });
           await correction.getByText('Answer', { exact: true }).waitFor();
-          await correction.getByRole('button', { name: 'Volver al historial', exact: true }).click();
+          await correction.getByRole('button', { name: 'Volver a las entregas', exact: true }).click();
           await correction.waitFor({ state: 'hidden' });
           assert.deepEqual(gradePosts, [], 'Consulting a received submission never saves or publishes a grade');
         } finally { teacher.off('request', recordGradePost); }
-        await teacher.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
+        await teacher.getByRole('button', { name: 'Corregir · Intento 1', exact: true }).click();
         await teacher.getByRole('button', { name: 'Habilitar otro intento', exact: true }).click(); await teacher.getByRole('button', { name: 'Confirmar nuevo intento', exact: true }).click();
         await student.goto(`${runtime.origin}/mis-aulas`); await openNotice(student, 'Nuevo intento habilitado', 'Ver actividad');
         await student.getByRole('region', { name: 'Intento histórico confirmado' }).getByRole('button', { name: 'Volver a mis intentos', exact: true }).click();

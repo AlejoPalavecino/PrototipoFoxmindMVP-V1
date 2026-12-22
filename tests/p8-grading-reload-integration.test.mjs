@@ -43,7 +43,7 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       await student.getByLabel('Seleccionar archivo del trabajo', { exact: true }).setInputFiles({ name: 'targeted-original.pdf', mimeType: 'application/pdf', buffer: bytes });
       const uploaded = student.waitForResponse(r => r.url().endsWith('/content') && r.request().method() === 'PUT');
       await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await uploaded).status(), 200);
-      await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+      await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
       const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
       await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
       await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -55,7 +55,7 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       await region.getByLabel('Devolución general opcional', { exact: true }).fill('Persisted targeted feedback');
       const saved = teacher.waitForResponse(r => r.url().endsWith('/grading') && r.request().method() === 'POST');
       await region.getByRole('button', { name: 'Guardar borrador', exact: true }).click(); assert.equal((await saved).status(), 200);
-      await region.getByText('Corrección privada guardada. No se ha publicado.', { exact: true }).waitFor();
+      await region.getByText('Corrección guardada. Todavía no se publicó.', { exact: true }).waitFor();
       const persistedHash = async () => digest(JSON.stringify((await runtime.db.query('SELECT to_jsonb(g) value FROM attempt_grades g WHERE attempt_id=$1', [attemptId])).rows));
       const before = await persistedHash();
       await region.getByLabel('Nota final', { exact: true }).fill('2,00');
@@ -75,7 +75,7 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       assert.equal((await response.json()).grade.finalGrade, '8.50');
       await teacher.waitForFunction(() => document.querySelector('input[aria-label="Nota final"]')?.value === '8,50');
       assert.equal(await region.getByLabel('Devolución general opcional', { exact: true }).inputValue(), 'Persisted targeted feedback');
-      assert.equal(await region.getByText('Tus cambios no se han confirmado.', { exact: false }).count(), 0);
+      assert.equal(await region.getByText('Tus cambios no se guardaron.', { exact: false }).count(), 0);
       assert.equal(await persistedHash(), before);
       await region.getByText('Nota guardada: 8,50', { exact: true }).waitFor();
       await teacher.screenshot({ path: join(scratch, 'teacher-tp-reload-confirmed-200.png'), fullPage: true });

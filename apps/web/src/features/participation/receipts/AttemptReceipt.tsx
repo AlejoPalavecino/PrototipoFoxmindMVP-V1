@@ -1,4 +1,4 @@
-import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
 import { activityDate } from '../../../../../shared-ui/academic-date.ts';
 
 export type ReceiptData = { submittedAt: string | null; submittedLate: boolean | null; appliedDeadlineAt: string | null };
@@ -6,20 +6,21 @@ export type ReceiptData = { submittedAt: string | null; submittedLate: boolean |
 export function AttemptReceipt({ delivery, title, zone, number, content, children }: {
   delivery: ReceiptData; title: string | null; zone: string; number: number; content: string; children?: React.ReactNode;
 }) {
+  const { src, width, height } = rediseñoFoxy.exito;
   return <section className="fmr-res-comprobante" aria-label="Comprobante de entrega">
-    <header><span className="fmr-res-comprobante-ic"><FoxmindIcon name="check"/></span><div>
-      <p>Entrega confirmada</p><h3 tabIndex={-1} aria-label="Comprobante de entrega">Listo, tu trabajo llegó.</h3>
-      <p>Podés cerrar esta pantalla. Tu entrega quedó confirmada.</p>
-    </div></header>
-<section><h2>{title ?? 'Actividad'}</h2><dl>
+    <img src={src} width={150} height={Math.round(150 * height / width)} alt="" />
+    <p className="fmr-act-etq" data-tono="ok"><i />Entrega confirmada</p>
+    <h2 tabIndex={-1}>Listo, tu trabajo llegó.</h2>
+    <p>Podés cerrar esta pantalla. Tu entrega quedó confirmada.</p>
+    <dl className="fmr-datos" aria-label={title ?? 'Actividad'}>
       <div><dt>Recibida</dt><dd>{delivery.submittedAt ? <time dateTime={delivery.submittedAt}>
         {new Date(delivery.submittedAt).toLocaleString('es-AR', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' })}
       </time> : 'No disponible'}</dd></div>
       <div><dt>Contenido</dt><dd>{content}</dd></div>
-      <div><dt>Intento {number}</dt><dd>{delivery.submittedLate === null ? 'Solo consulta' : delivery.submittedLate ? 'Fuera de plazo · Solo consulta' : 'A tiempo · Solo consulta'}</dd></div>
+      <div><dt>Intento {number}</dt><dd>{delivery.submittedLate === null ? 'Sólo consulta' : delivery.submittedLate ? 'Fuera de plazo' : 'A tiempo'}</dd></div>
+      {delivery.appliedDeadlineAt ? <div><dt>Plazo aplicado</dt><dd>{activityDate(delivery.appliedDeadlineAt, zone)}</dd></div> : null}
     </dl>
-    {delivery.appliedDeadlineAt ? <small>Plazo aplicado · {activityDate(delivery.appliedDeadlineAt, zone)}</small> : null}
-    <div><FoxmindIcon name="clock"/><div><b>Ahora sigue la mirada de tu docente</b><p>La recepción ya está confirmada; la calificación se publica después.</p></div></div></section>
+    <p>Ahora sigue la mirada de tu docente: te avisamos cuando publique la devolución.</p>
     {children}
   </section>;
 }

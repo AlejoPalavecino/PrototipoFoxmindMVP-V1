@@ -25,12 +25,13 @@ test('listado estudiantil muestra las actividades sin filtros extra y abre la co
   const view = hookView(Activities, { api: apiFor(activities, calls), room: { ...room, role: 'student' }, reload: async () => {} });
   try {
     await view.flush();
-    assert.match(text(view.tree), /Tu próxima oportunidad de aprender/);
+    assert.equal(text(select(view, node => node.type === 'h2')), 'Actividades');
+    assert.match(text(view.tree), /4 actividades de tu docente/);
     assert.equal(descendants(view.tree, node => node.props?.['aria-label'] === 'Filtrar actividades por estado').length, 0);
     assert.equal(descendants(view.tree, node => node.type === 'article').length, 4);
     for (const label of ['Para empezar', 'Borrador guardado', 'Entrega recibida', 'Devolución publicada']) assert.ok(text(view.tree).includes(label));
     const open = select(view, node => node.type === 'button' && node.props['aria-label'] === 'Abrir Actividad 3');
-    assert.equal(text(open), 'Abrir actividad');
+    assert.match(text(open), /Actividad 3.*Devolución publicada/, 'la fila entera abre la actividad y dice su estado');
     open.props.onClick(); await view.flush();
     const detail = select(view, node => node.type?.name === 'AttemptHistory');
     assert.equal(detail.props.initialView, 'overview');
@@ -44,10 +45,10 @@ test('borrador docente continúa creando directamente sin publicar ni abrir hist
   const view = hookView(Activities, { api: apiFor([{ ...activity, status: 'DRAFT' }], calls), room, reload: async () => {} });
   try {
     await view.flush();
-    select(view, node => node.type === 'button' && text(node).startsWith('Borradores privados')).props.onClick();
+    select(view, node => node.type === 'button' && text(node).startsWith('Borradores')).props.onClick();
     await view.flush();
     const open = select(view, node => node.type === 'button' && node.props['aria-label'] === 'Abrir Ambientes');
-    assert.equal(text(open), 'Seguir creando');
+    assert.match(text(open), /sin publicar.*Borrador/);
     open.props.onClick(); await view.flush();
     assert.equal(select(view, node => node.type?.name === 'ActivityAuthoring').props.data.activity.status, 'DRAFT');
     assert.equal(select(view, node => node.type?.name === 'AttemptHistory'), undefined);
@@ -61,7 +62,7 @@ test('actividad docente con pendientes abre consigna y conserva acceso posterior
   try {
     await view.flush();
     const open = select(view, node => node.type === 'button' && node.props['aria-label'] === 'Abrir Ambientes');
-    assert.equal(text(open), 'Ver actividad');
+    assert.match(text(open), /2 sin corregir/);
     open.props.onClick(); await view.flush();
     assert.equal(select(view, node => node.type?.name === 'AttemptHistory').props.initialView, 'overview');
     assert.ok(calls.every(call => call.method === 'GET'));
@@ -80,19 +81,19 @@ test('entregas separa revisiones privadas guardadas de pendientes y conserva his
     onClose() {}, onChanged: async () => {}, onResume() {},
     api: { call: async () => ({ activity, attempts, expectedStudentCount: 4, waitingStudents: [{ studentId: 'four', firstName: 'En camino', lastName: 'Sintético' }] }) } });
   const click = async name => { select(view, node => node.type === 'button' && text(node) === name).props.onClick(); await view.flush(); };
-  const rows = () => descendants(view.tree, node => node.type === 'li').map(node => node.key);
+  const rows = () => descendants(view.tree, node => node.type === 'tr' && node.key).map(node => node.key);
   try {
     await view.flush();
-    assert.match(text(view.tree), /Una mirada a cada entrega/);
-    assert.deepEqual(rows(), ['pending', 'saved', 'published']);
-    await click('Revisadas'); assert.deepEqual(rows(), ['saved']);
-    assert.match(text(view.tree), /Revisión privada guardada/);
-    await click('Por revisar'); assert.deepEqual(rows(), ['pending']);
+    assert.match(text(view.tree), /Estudiante.*Entrega.*Estado/);
+    assert.deepEqual(rows(), ['pending', 'saved', 'published', 'four'], 'quien todavía no entregó cierra la tabla');
+    await click('Guardadas'); assert.deepEqual(rows(), ['saved']);
+    assert.match(text(view.tree), /Guardada, sin publicar/);
+    await click('Sin corregir'); assert.deepEqual(rows(), ['pending']);
     await click('Publicadas'); assert.deepEqual(rows(), ['published']);
     await click('Todas');
-    assert.match(text(view.tree), /Todavía no confirmaron una entrega/);
+    assert.match(text(view.tree), /En camino Sintético.*Sin entregar.*Pendiente/);
     assert.equal(select(view, node => node.type === 'button' && text(node) === 'Historial de intentos'), undefined);
-    select(view, node => node.type === 'button' && node.props['aria-label'] === 'Revisar entrega · Intento 2').props.onClick(); await view.flush();
+    select(view, node => node.type === 'button' && node.props['aria-label'] === 'Corregir · Intento 2').props.onClick(); await view.flush();
     select(view, node => node.type?.name === 'GradingEditor').props.onHistory(); await view.flush();
     assert.deepEqual(rows(), ['old', 'pending']);
   } finally { view.close(); }

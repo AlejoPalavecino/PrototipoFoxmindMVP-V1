@@ -4,7 +4,7 @@ import type { Opcion } from '../../../../../shared-ui/rediseno/index.ts';
 
 /**
  * La biblioteca con el rediseño (odd/tasks/rediseno-aulas.md, parte 5d.2): reglas puras, sin pantalla.
- * La búsqueda y el filtro son los de la biblioteca anterior (MaterialCatalog), más los temas relacionados (AU-5).
+ * La búsqueda y el filtro miran también los temas relacionados (AU-5).
  */
 
 export const usoMaterial = { STUDY: 'Material de estudio', RECOMMENDED: 'Recomendado', COMPLEMENTARY: 'Material complementario' } as const;
@@ -19,7 +19,7 @@ export function lugarDe(material: Pick<Material, 'unitId' | 'topicId'>, room: Pi
   return { unidad, tema: unidad?.topics.find(item => item.id === material.topicId) };
 }
 
-/** «Unidad · Tema», «Unidad» o «Sin unidad ni tema», como en la biblioteca anterior. */
+/** «Unidad · Tema», «Unidad» o «Sin unidad ni tema». */
 export function textoLugar(material: Pick<Material, 'unitId' | 'topicId'>, room: Pick<Detail, 'units'>) {
   const { unidad, tema } = lugarDe(material, room);
   return unidad ? `${unidad.name}${tema ? ` · ${tema.name}` : ''}` : 'Sin unidad ni tema';
@@ -34,9 +34,9 @@ export function temasRelacionados(material: Pick<Material, 'relatedTopicIds'>, r
 
 /** Las opciones del filtro: todos, sin ubicación, cada unidad y cada tema (debajo de su unidad). */
 export function opcionesUbicacion(room: Pick<Detail, 'units'>): Opcion[] {
-  return [{ value: 'all', label: 'Todos los materiales' }, { value: 'none', label: 'Sin unidad ni tema' },
+  return [{ value: 'all', label: 'Todas las unidades' }, { value: 'none', label: 'Sin unidad ni tema' },
     ...room.units.flatMap((unidad, u) => [
-      ...(unidad.id ? [{ value: unidad.id, label: unidad.name, sub: `Unidad ${u + 1}` }] : []),
+      ...(unidad.id ? [{ value: unidad.id, label: `Unidad ${u + 1}`, sub: unidad.name }] : []),
       ...unidad.topics.filter(tema => tema.id).map(tema => ({ value: tema.id!, label: tema.name, sub: `Tema de la unidad ${u + 1}` })),
     ])];
 }
@@ -61,7 +61,7 @@ export function filtrarBiblioteca(materials: readonly Material[], room: Pick<Det
   });
 }
 
-/** La etiqueta corta del tipo, como en la fila anterior. */
+/** La etiqueta corta del tipo. */
 export const tipoMaterial = (material: Pick<Material, 'contentKind' | 'extension'>) =>
   material.contentKind === 'TEXT' ? 'TXT' : (material.extension?.toUpperCase() || 'DOC');
 

@@ -85,7 +85,7 @@ test('typed editor keeps reload discard and cancellation through extracted state
   });
   t.after(() => view.close()); await view.flush();
   const field = label => descendants(view.tree, node => node.props['aria-label'] === label)[0];
-  const button = label => descendants(view.tree, node => node.type === 'button' && node.props.children === label)[0];
+  const button = label => descendants(view.tree, node => node.type === 'button' && [node.props.children].flat().includes(label))[0];
   const dialog = () => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Tenés cambios sin guardar')[0];
   field('Calificación general').props.onChange({ target: { value: '9,25' } });
   field('Devolución general opcional').props.onChange({ target: { value: 'Pendiente' } });

@@ -28,7 +28,7 @@ function render(data) {
 }
 test('response sheet shows the effective individual deadline instead of the general classroom deadline',()=>{
  const data=initial('QUESTIONNAIRE');data.activity.deadlineAt='2026-06-01T18:00:00Z';data.reception.deadlineAt='2026-11-12T19:00:00Z';
- const html=render(data);assert.match(html,/12 nov, 19:00/);assert.doesNotMatch(html,/1 jun, 18:00/);
+ const html=render(data);assert.match(html,/Cierra jue 12 nov · 19:00/i);assert.doesNotMatch(html,/1 jun · 18:00/);
 });
 
 test('consultation preserves individual deadlines, explicit no deadline and general fallback in the classroom zone',()=>{
@@ -37,9 +37,9 @@ test('consultation preserves individual deadlines, explicit no deadline and gene
  const preview=effectiveDeadlineAt=>renderToStaticMarkup(React.createElement(AttemptHistory,{api:{fileUrl:()=>''},
    room:{...room,role:'student'},activityId:activity.id,activityPreview:activity,effectiveDeadlineAt,onClose(){}}));
  for (const [effective, label] of [
-   ['2026-11-12T19:00:00Z', /12 nov 2026, 16:00/],
+   ['2026-11-12T19:00:00Z', /12 nov · 16:00/],
    [null, /Sin fecha límite/],
-   [undefined, /1 jun 2026, 15:00/],
+   [undefined, /1 jun · 15:00/],
  ]) {
    const html=preview(effective);
    const heading=html.match(/<header class="fmr-act-cab[^"]*"[^>]*>(.*?)<\/header>/s)?.[1];
@@ -73,7 +73,7 @@ test('after explicit start, only the current question appears with navigation an
     const html = render(data);
     assert.equal((html.match(/aria-label="Pregunta 1"/g) ?? []).length, 1);
     assert.equal((html.match(/<textarea/g) ?? []).length, 1);
-    assert.match(html, /Revisar entrega/);
+    assert.match(html, /Revisar respuestas/);
     assert.match(html, />Guardar y salir<\/button>/);
     assert.match(html, /Borrador guardado/);
     assert.match(html, /aria-label="Preguntas"/);

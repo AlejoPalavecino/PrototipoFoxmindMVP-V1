@@ -24,10 +24,10 @@ for (const role of ['teacher', 'student']) test(`delivery tones reflect ${role} 
     onClose() {}, onResume() {}, onChanged: async () => {}, api: { call: async () => ({ activity: { deadlineAt: null, zone: 'UTC' }, attempts }) } });
   try {
     await view.flush();
-    const rows = descendants(view.tree, node => node.type === 'li');
+    const rows = descendants(view.tree, node => node.type === 'tr' && node.key);
     assert.equal(rows.length, 3);
     assert.deepEqual(rows.map(row => descendants(row, node => node.type === 'span' && 'data-tono' in node.props)[0].props['data-tono']),
       role === 'teacher' ? ['aviso', 'info', 'ok'] : ['ok', 'ok', 'ok']);
-    if (role === 'student') assert.doesNotMatch(text(view.tree), /Revisión privada guardada|Por revisar/);
+    if (role === 'student') assert.doesNotMatch(text(view.tree), /Guardada, sin publicar|Sin corregir/);
   } finally { view.close(); }
 });

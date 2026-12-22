@@ -23,16 +23,19 @@ test('el cuestionario usa la navegación, las opciones y el pie del rediseño', 
     const nav = descendants(view.tree, node => node.type === 'nav' && node.props['aria-label'] === 'Preguntas')[0];
     assert.deepEqual(clases(nav), ['fmr-res-navegar']);
     const opciones = descendants(view.tree, node => node.type === 'label' && clases(node).includes('fmr-res-opcion'));
-    assert.deepEqual(opciones.map(text), ['Verdadero', 'Falso']);
+    assert.deepEqual(opciones.map(text), ['AVerdadero', 'BFalso']);
     const pie = descendants(view.tree, node => node.type === 'footer')[0];
     assert.ok(clases(pie).includes('fmr-res-pie'));
-    const revisar = descendants(pie, node => node.type === 'button' && text(node) === 'Revisar entrega')[0];
-    assert.ok(clases(revisar).includes('fmr-btn-primario'));
+    const revisar = descendants(pie, node => node.type === 'button' && text(node) === 'Revisar respuestas')[0];
     revisar.props.onClick(); await view.flush();
-    const dialogo = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
-    assert.equal(dialogo.props.titulo, 'Revisá antes de entregar');
-    assert.equal(dialogo.props.sub, 'Intento 1 · Repaso');
-    assert.match(text(dialogo), /Quedan 2 preguntas sin responder/);
+    const repaso = descendants(view.tree, node => node.type === 'section' && node.props['aria-label'] === 'Confirmar entrega de respuestas')[0];
+    assert.match(text(repaso), /Revisá antes de entregar/);
+    assert.ok(descendants(repaso, node => node.type?.name === 'Nota' || /Quedan 2 preguntas sin responder/.test(text(node))).length);
+    const entregar = descendants(repaso, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar entrega incompleta')[0];
+    assert.ok(clases(entregar).includes('fmr-btn-primario'));
+    // Cada renglón del repaso vuelve a su pregunta.
+    descendants(repaso, node => node.type === 'button' && node.props['aria-label'] === 'Editar la respuesta de la pregunta 2')[0].props.onClick(); await view.flush();
+    assert.equal(descendants(view.tree, node => node.type === 'article')[0].props['aria-label'], 'Pregunta 2');
   } finally { view.close(); }
 });
 
@@ -46,7 +49,7 @@ test('el trabajo práctico ofrece subir archivos y revisar la entrega con el di�
     await view.flush();
     const subir = descendants(view.tree, node => node.type === 'label' && clases(node).includes('fmr-res-subir'))[0];
     assert.ok(descendants(subir, node => node.type === 'input' && node.props['aria-label'] === 'Seleccionar archivo del trabajo').length);
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Revisar entrega')[0].props.onClick();
+    descendants(view.tree, node => node.type === 'button' && text(node) === 'Entregar trabajo')[0].props.onClick();
     await view.flush();
     const dialogo = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
     assert.equal(dialogo.props.titulo, 'Revisá antes de entregar');
@@ -78,8 +81,8 @@ test('AT-23 · resolver dice plazo cerrado, aula archivada y sólo consulta con 
     reception: { deadlineAt: null, open: true, late: false }, canStart: true, canTransfer: false, attempt: null, ...cambios });
   const salida = cambios => renderToStaticMarkup(React.createElement(AttemptSession, { api: { call: async () => ({}), fileUrl: () => '' },
     room: { id: 'r', units: [] }, initial: inicial(cambios), onClose() {}, onChanged: async () => {} }));
-  assert.match(salida({ reception: { deadlineAt: null, open: false, late: false } }), /data-estado="cerrado"[^>]*>(?:<svg.*?<\/svg>)?Recepción cerrada/);
+  assert.match(salida({ reception: { deadlineAt: null, open: false, late: false } }), /data-estado="cerrado"[^>]*>(?:<svg.*?<\/svg>)?La recepción ya cerró/);
   assert.match(salida({ archived: true }), /data-estado="archivada"[^>]*>(?:<svg.*?<\/svg>)?Aula archivada: solo consulta/);
-  assert.match(salida({ expected: false }), /data-estado="consulta"[^>]*>(?:<svg.*?<\/svg>)?Solo consulta: esta actividad/);
+  assert.match(salida({ expected: false }), /data-estado="consulta"[^>]*>(?:<svg.*?<\/svg>)?Sólo consulta: esta actividad/);
   assert.doesNotMatch(salida({}), /data-estado/);
 });

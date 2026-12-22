@@ -13,7 +13,7 @@ test('the manual editor no longer chooses a method: Foxy is chosen before it, an
  const click=label=>find(node=>node.type?.name==='Boton'&&text(node).includes(label)).props.onClick();
  try {await view.flush();
  assert.equal(descendants(view.tree,node=>node.type==='input'&&node.props.name==='activity-method').length,0,'«Crear con Foxy» se elige en «Nueva actividad»');
- assert.doesNotMatch(text(view.tree),/Generar propuesta/);
+ assert.doesNotMatch(text(view.tree),/Generar con Foxy/);
  click('Continuar');await view.flush();assert.match(text(view.tree),/Elegí un tipo de actividad/);
  find(node=>node.type?.name==='ActivityAssignment').props.update({unitIds:[],topicIds:['t']});
  find(node=>node.type?.name==='ActivityTypeChoice').props.update('QUESTIONNAIRE');await view.flush();
@@ -39,5 +39,5 @@ test('explicit generation opens its ready proposal once as a private draft in th
  }}}});
  const input={unitIds:['u1'],topicIds:['t3'],teacherBrief:'Comparar',type:'ASSIGNMENT'};
  const view=hookView(ActivityGeneration,authoringFixtureProps('ActivityGeneration', {api:{},room:{id:'aula',role:'teacher',units:[]},initialRequest:input,onApplied:async()=>{},onClose(){}}));
- try{await view.flush();await view.flush();assert.deepEqual(requests,[input]);assert.deepEqual(applied,[{id:'job',value:proposal}]);assert.equal(descendants(view.tree,node=>node.type==='section'&&node.props.className?.split(' ').includes('education-generation-settings'))[0].props.hidden,true);}finally{view.close();}
+ try{await view.flush();await view.flush();assert.deepEqual(requests,[input]);assert.deepEqual(applied,[{id:'job',value:proposal}]);assert.equal(descendants(view.tree,node=>node.type==='section'&&node.props['aria-label']==='Pedido a Foxy')[0].props.hidden,true);}finally{view.close();}
 });

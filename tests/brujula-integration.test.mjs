@@ -17,7 +17,7 @@ test('Assigning from review saves then publishes only after an explicit assignme
   try {
     await view.flush();
     const text = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(text).join(' ') : text(node?.props?.children ?? '');
-    const action = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
+    const action = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label).at(-1); // con la confirmación abierta, el botón del diálogo
     for (const label of ['Continuar', 'Publicar actividad']) {
       const action = descendants(view.tree, node => node.type?.name === 'Boton' && text(node).trim() === label)[0];
       assert.ok(action, label);
@@ -26,7 +26,7 @@ test('Assigning from review saves then publishes only after an explicit assignme
       assert.deepEqual(calls, []);
       assert.deepEqual(confirmations, []);
     }
-    const assign = action('Asignar al aula');
+    const assign = action('Publicar actividad');
     assert.equal(assign.props.disabled,false);
     assign.props.onClick();
     await view.flush();

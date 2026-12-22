@@ -2,9 +2,8 @@
 import { useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, Panel, TildeOpcion } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Marca, Panel, TarjetasOpcion } from '../../../../../shared-ui/rediseno/index.ts';
 import { selectedActivityTopics, type ActivityScope } from '../model/activity-scope.ts';
-import styles from './ActivityAuthoring.module.css';
 
 const sinTildes = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -21,16 +20,22 @@ export function ActivityAssignment({ room, value, update, disabled = false }: {
   room: Detail; value: ActivityScope; update: (value: ActivityScope) => void; disabled?: boolean;
 }) {
   const [abierto, setAbierto] = useState(false);
-  const groups = selectedActivityTopics(room.units, value);
-  const selected = groups.flatMap(unit => unit.topics);
-  return <fieldset className={`${styles.scope} parity-compose-scope`} disabled={disabled} aria-label="Alcance de la actividad">
+  const selected = selectedActivityTopics(room.units, value).flatMap(unit => unit.topics);
+  const quitar = (topicId: string) => {
+    // Una unidad marcada entera pasa a sus otros temas sueltos: sacar uno no saca los demás.
+    const entera = room.units.find(unit => unit.id && value.unitIds.includes(unit.id) && unit.topics.some(topic => topic.id === topicId));
+    const otros = entera?.topics.flatMap(topic => topic.id && topic.id !== topicId && !value.topicIds.includes(topic.id) ? [topic.id] : []) ?? [];
+    update({ unitIds: value.unitIds.filter(id => id !== entera?.id), topicIds: [...value.topicIds.filter(id => id !== topicId), ...otros] });
+  };
+  return <fieldset className="fmr-crear-tarjeta" disabled={disabled} aria-label="Unidades y temas">
     <div className="fmr-temas-cab">
-      <div><h3>¿Qué va a trabajar tu grupo?</h3>
-        <p className="parity-compose-summary" role="status">{scopeSummary(room.units, value)}</p></div>
+      <div><h2 className="fmr-crear-sec">Unidades y temas</h2>
+        <p className="fmr-ayuda" role="status">{scopeSummary(room.units, value)}</p></div>
       <Boton tamano="ch" onClick={() => setAbierto(true)}><FoxmindIcon name="list-checks" />{selected.length ? 'Cambiar temas' : 'Elegir temas'}</Boton>
     </div>
     {selected.length > 0 && <ul className="fmr-temas-fichas" aria-label="Temas elegidos">
-      {selected.map(topic => <li key={topic.id} className="fmr-etq">{topic.name}</li>)}
+      {selected.map(topic => <li key={topic.id}>{topic.name}
+        <button type="button" aria-label={`Quitar ${topic.name}`} onClick={() => quitar(topic.id!)}><FoxmindIcon name="close" /></button></li>)}
     </ul>}
     {abierto && <ElegirTemas room={room} value={value} onClose={() => setAbierto(false)}
       onConfirmar={next => { update(next); setAbierto(false); }} />}
@@ -55,20 +60,17 @@ export function ElegirTemas({ room, value, onConfirmar, onClose }: {
     <Boton variante="primario" onClick={() => onConfirmar(borrador)}><FoxmindIcon name="check" />Confirmar temas</Boton>
   </>}>
     <label className="fmr-temas-buscar"><FoxmindIcon name="search" />
-      <input type="search" value={buscar} onChange={event => setBuscar(event.target.value)} placeholder="Buscar un tema" aria-label="Buscar un tema" /></label>
+      <input className="fmr-entrada" type="search" value={buscar} onChange={event => setBuscar(event.target.value)} placeholder="Buscar un tema" aria-label="Buscar un tema" /></label>
     <div className="fmr-temas-lista">
       {unidades.map(({ unit, unitId, topics, visibles }) => {
         const whole = borrador.unitIds.includes(unitId);
         const marcados = whole ? topics.length : topics.filter(topic => borrador.topicIds.includes(topic.id!)).length;
         return <fieldset key={unitId} className="fmr-temas-unidad">
-          <legend><label className="fmr-check"><input type="checkbox" checked={whole} disabled={!topics.length}
-            onChange={() => setBorrador({ ...borrador, unitIds: toggle(borrador.unitIds, unitId) })} />
-            <strong>{unit.name}</strong></label>
+          <legend><Marca checked={whole} disabled={!topics.length}
+            onChange={() => setBorrador({ ...borrador, unitIds: toggle(borrador.unitIds, unitId) })}><strong>{unit.name}</strong></Marca>
             <span>{!topics.length ? 'Sin temas en el plan' : marcados ? `${marcados} de ${topics.length}` : ''}</span></legend>
-          {visibles.map(topic => <label key={topic.id} className="fmr-check parity-compose-option">
-            <input type="checkbox" checked={whole || borrador.topicIds.includes(topic.id!)} disabled={whole}
-              onChange={() => setBorrador({ ...borrador, topicIds: toggle(borrador.topicIds, topic.id!) })} />{topic.name}
-          </label>)}
+          {visibles.map(topic => <Marca key={topic.id} checked={whole || borrador.topicIds.includes(topic.id!)} disabled={whole}
+            onChange={() => setBorrador({ ...borrador, topicIds: toggle(borrador.topicIds, topic.id!) })}>{topic.name}</Marca>)}
         </fieldset>;
       })}
       {!unidades.length && <p className="fmr-temas-nada">{q ? 'Ningún tema coincide con la búsqueda.' : 'El aula todavía no tiene temas en el plan.'}</p>}
@@ -77,25 +79,18 @@ export function ElegirTemas({ room, value, onConfirmar, onClose }: {
 }
 
 const activityTypes = [
-  { id: 'ASSIGNMENT', label: 'Trabajo práctico', summary: 'Una consigna con respuesta o archivos.', icon: 'file' },
-  { id: 'QUESTIONNAIRE', label: 'Cuestionario', summary: 'Preguntas para practicar y repasar.', icon: 'list-checks' },
-  { id: 'EVALUATION', label: 'Evaluación', summary: 'Preguntas con puntaje y devolución.', icon: 'clipboard' },
+  { value: 'ASSIGNMENT', titulo: 'Trabajo práctico', desc: 'Una consigna con entrega de archivos o texto.', icono: <FoxmindIcon name="attach" /> },
+  { value: 'QUESTIONNAIRE', titulo: 'Cuestionario', desc: 'Preguntas para practicar, con corrección automática.', icono: <FoxmindIcon name="list-checks" /> },
+  { value: 'EVALUATION', titulo: 'Evaluación', desc: 'Preguntas con puntaje y devolución tuya.', icono: <FoxmindIcon name="clipboard" /> },
 ] as const;
 
-export type AuthoringType = (typeof activityTypes)[number]['id'];
+export type AuthoringType = (typeof activityTypes)[number]['value'];
 
 export function ActivityTypeChoice({ value, update, disabled }: {
   value: AuthoringType | ''; update: (value: AuthoringType) => void; disabled?: boolean;
 }) {
-  return <fieldset className={`${styles.typeCard} parity-compose-type`} disabled={disabled}>
-    <legend>Tipo de actividad</legend>
-    <div className="fmr-tarjetas"><div>
-      {activityTypes.map(type => <label key={type.id} className="fmr-opcion parity-compose-choice">
-        <input type="radio" name="activity-authoring-type" value={type.id} checked={value === type.id} onChange={() => update(type.id)}/>
-        <span className="fmr-opcion-ic" aria-hidden="true"><FoxmindIcon name={type.icon}/></span>
-        <span><strong>{type.label}</strong><small>{type.summary}</small></span>
-        <TildeOpcion />
-      </label>)}
-    </div></div>
-  </fieldset>;
+  return <div className="fmr-crear-tarjeta fmr-crear-opciones">
+    <TarjetasOpcion id="crear-tipo" name="activity-authoring-type" label="Qué tipo de actividad" options={activityTypes} value={value} disabled={disabled}
+      onChange={type => update(type as AuthoringType)} />
+  </div>;
 }

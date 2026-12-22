@@ -16,7 +16,7 @@ test('las tarjetas de tipo y de «Cómo se corrige» son tarjetas de opción con
   const { ActivityTypeChoice } = loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');
   const { GradingModeChoice } = loadTsModule('apps/web/src/features/activity-authoring/drafting/GradingModeChoice.tsx');
   const tipo = renderToStaticMarkup(createElement(ActivityTypeChoice, { value: 'QUESTIONNAIRE', update() {} }));
-  assert.equal((tipo.match(/class="fmr-opcion parity-compose-choice"/g) ?? []).length, 3);
+  assert.equal((tipo.match(/class="fmr-opcion"/g) ?? []).length, 3);
   assert.equal((tipo.match(/class="fmr-opcion-ok"/g) ?? []).length, 3);
   assert.match(tipo, /checked="" value="QUESTIONNAIRE"/);
   const modo = renderToStaticMarkup(createElement(GradingModeChoice, { value: 'GRADE', type: 'ASSIGNMENT', update() {}, rubricLocked: true }));
@@ -40,9 +40,9 @@ test('el editor de preguntas conserva sus rótulos y marca la opción correcta e
   const html = renderToStaticMarkup(createElement(QuestionEditor, { question, index: 0, update() {}, remove() {} }));
   for (const rotulo of ['aria-label="Tipo de pregunta"', 'aria-label="Regla de puntuación"', 'aria-label="Opción 1"', 'aria-label="Opción 2"',
     'aria-label="Opción 1 correcta"', 'aria-label="Quitar opción 2"', 'aria-label="Quitar pregunta 1"']) assert.ok(html.includes(rotulo), rotulo);
-  assert.match(html, /<legend>Pregunta 1<\/legend>/);
-  assert.match(html, /<li class="fmr-h-option" data-correcta="true">/);
-  assert.match(html, />Puntos disponibles<input inputMode="decimal" value="2"/);
+  assert.match(html, /<legend class="fmr-solo-lector">Pregunta 1<\/legend>/);
+  assert.match(html, /<li data-correcta="true">/);
+  assert.match(html, />Puntos disponibles<\/span><input class="fmr-entrada" inputMode="decimal" value="2"/);
   assert.match(html, /Agregar opción/);
 });
 

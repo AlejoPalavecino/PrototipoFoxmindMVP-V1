@@ -42,11 +42,12 @@ test('el editor tiene dos pasos y sólo publica desde «Corrección y entrega»,
     boton(view, 'Continuar').props.onClick();
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 1);
-    assert.ok(boton(view, 'Atrás'));
+    const volver = descendants(view.tree, node => node.type === 'ol' && node.props['aria-label'] === 'Etapas de edición')[0];
+    assert.equal(descendants(volver, node => node.type === 'button').length, 2, 'las etapas permiten volver al paso anterior');
     boton(view, 'Publicar actividad').props.onClick();
     await view.flush();
     assert.deepEqual(calls, [], 'publicar abre la confirmación sin escribir');
-    assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Confirmá la publicación').length);
+    assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Publicar actividad').length);
     boton(view, 'Volver a revisar').props.onClick();
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type?.name === 'Dialogo').length, 0);

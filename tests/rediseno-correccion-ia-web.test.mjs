@@ -45,6 +45,8 @@ test('sin propuesta explica qué hace Foxy, que no publica nada y deja corregir 
   } finally { f.view.close(); }
 });
 
+const trabajando = view => descendants(view.tree, node => node.type?.name === 'FoxyTrabajando')[0];
+
 test('pedir envía requestId y revisión y avisa que Foxy está corrigiendo', async () => {
   const f = await fixture(); try {
     button(f.view, /^Corregir con Foxy$/).props.onClick(); await f.view.flush();
@@ -52,7 +54,7 @@ test('pedir envía requestId y revisión y avisa que Foxy está corrigiendo', as
     assert.equal(call[0], path); assert.equal(call[1], 'POST');
     assert.deepEqual(Object.keys(call[2]).sort(), ['requestId', 'revision']);
     assert.equal(call[2].revision, '2'); assert.match(call[2].requestId, /^[0-9a-f-]{36}$/);
-    assert.match(text(f.view.tree), /Foxy está corrigiendo la entrega de Ana/);
+    assert.equal(trabajando(f.view)?.props.titulo, 'Foxy lee la entrega de Ana');
     assert.equal(button(f.view, /^Corregir con Foxy$/), undefined);
     assert.ok(!f.calls.some(c => /apply|discard|publish/.test(c[0])));
   } finally { f.view.close(); }
@@ -72,7 +74,7 @@ test('un reintento después de un error de red reutiliza el mismo requestId', as
 
 test('mientras corre, «Actualizar» trae la propuesta lista', async () => {
   const f = await fixture({ job: { id: 'job', state: 'RUNNING', snapshotHash: null, proposal: null, error: null } }); try {
-    assert.match(text(f.view.tree), /Foxy está corrigiendo/);
+    assert.ok(trabajando(f.view), 'mientras corre se ve la tarjeta de Foxy');
     f.set(ready(v2)); button(f.view, /^Actualizar$/).props.onClick(); await f.view.flush();
     assert.match(text(f.view.tree), /Propuesta de Foxy/);
   } finally { f.view.close(); }

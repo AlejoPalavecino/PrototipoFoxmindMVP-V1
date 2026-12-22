@@ -12,7 +12,6 @@ export function useActivityEditorState(creationContext?: ClassroomCreationContex
   const [editorReview, setEditorReview] = useState(false);
   const [pendingCreationContext, setPendingCreationContext] = useState<ClassroomCreationContext | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [editorContent, setEditorContent] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [creating, setCreating] = useState(false); // diálogo «Nueva actividad» (7a.3b)
   const [editing, setEditing] = useState<ActivityData | null>(null);
@@ -28,8 +27,6 @@ export function useActivityEditorState(creationContext?: ClassroomCreationContex
     setPendingCreationContext,
     generating,
     setGenerating,
-    editorContent,
-    setEditorContent,
     choosing,
     setChoosing,
     creating,

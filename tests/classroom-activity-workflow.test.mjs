@@ -18,11 +18,11 @@ test('leaving a changed activity allows returning to the same local draft withou
     data: { activity, revision: '1' }, materials: [], onSaved: async () => {}, onClose: () => { closed++; } }));
   try {
     await view.flush();
-    const title = () => descendants(view.tree, n => n.props['aria-label'] === 'Título de la actividad')[0];
+    const title = () => descendants(view.tree, n => n.props?.className?.includes('fmr-crear-titulo'))[0];
     title().props.onChange({ target: { value: 'Ecosistemas urbanos' } });
     descendants(view.tree, n => n.type === 'form')[0].props.onChange();
     await view.flush();
-    descendants(view.tree, n => n.props['aria-label'] === 'Cerrar editor')[0].props.onClick();
+    button(view, 'Volver a Actividades').props.onClick();
     await view.flush();
     assert.equal(closed, 0);
     button(view, 'Seguir editando').props.onClick();
@@ -32,14 +32,15 @@ test('leaving a changed activity allows returning to the same local draft withou
   } finally { view.close(); }
 });
 
-test('redistributing three rubric weights assigns the remainder to the first criterion', () => {
+test('redistributing three rubric weights assigns the remainder to the first criterion', async () => {
   const { EvaluationRubricEditor } = loadTsModule('apps/web/src/features/activity-authoring/drafting/EvaluationRubric.tsx');
   const criteria = [{ name: 'Evidencia', description: 'Describe', weight: 20 },
-    { name: 'Claridad', description: 'Explica', weight: 20 }, { name: 'Relaciones', description: 'Compara', weight: 60 }];
+    { name: 'Claridad', description: 'Explica', weight: 20 }, { name: 'Relaciones', description: 'Compara', weight: 50 }];
   let changed;
-  const tree = EvaluationRubricEditor({ criteria, onChange: value => { changed = value; } });
-  assert.ok(button({ tree }, 'Repartir pesos'));
-  button({ tree }, 'Repartir pesos').props.onClick();
+  const view = hookView(EvaluationRubricEditor, { criteria, onChange: value => { changed = value; } });
+  await view.flush();
+  button(view, 'Repartir en partes iguales').props.onClick();
+  view.close();
   assert.deepEqual(changed, criteria.map((criterion, i) => ({ ...criterion, weight: i === 0 ? 34 : 33 })));
 });
 
@@ -61,13 +62,13 @@ test('a selected file stays local and a practical response uses the acknowledged
     const file = descendants(view.tree, n => n.type === 'input' && n.props.type === 'file')[0];
     file.props.onChange({ target: { files: [new File(['borrador'], 'borrador.pdf')], value: 'borrador.pdf' } });
     await view.flush();
-    assert.ok(button(view, 'Revisar entrega').props.disabled);
+    assert.ok(button(view, 'Entregar trabajo').props.disabled);
     assert.equal(calls.length, 0);
     button(view, 'Descartar selección local').props.onClick();
     const answer = descendants(view.tree, n => n.type === 'textarea')[0];
     answer.props.onChange({ target: { value: 'Respuesta para revisar' } });
     await view.flush();
-    button(view, 'Revisar entrega').props.onClick();
+    button(view, 'Entregar trabajo').props.onClick();
     await view.flush();
     assert.equal(calls.length, 1);
     assert.match(calls[0][0], /practical-response$/);
@@ -95,15 +96,17 @@ test('student consultation does not render answer keys even if the input include
   const teacher = hookView(ActivityPreview, { ...props, teacher: true });
   try {
     await student.flush(); await teacher.flush();
-    assert.match(text(student.tree), /Para qué lo hacemos/);
-    assert.doesNotMatch(text(student.tree), /Clave privada|9\.00|Correcta|Puntaje parcial/);
+    const { renderToStaticMarkup } = await import('react-dom/server'), { createElement } = await import('react');
+    const vista = renderToStaticMarkup(createElement(ActivityPreview, { ...props, teacher: false }));
+    assert.match(vista, /Qué vas a lograr/);
+    assert.doesNotMatch(vista, /Clave privada|9[.,]00|Correcta|Puntaje parcial/);
     assert.equal(button(student, 'Preguntas y clave docente'), undefined);
     assert.equal(button(teacher, 'Preguntas y clave docente'), undefined);
-    const key = descendants(teacher.tree, node => node.props['aria-label'] === 'Preguntas de la actividad')[0];
+    const key = renderToStaticMarkup(createElement(ActivityPreview, { ...props, teacher: true })).match(/aria-label="Preguntas de la actividad".*?<\/section>/s)?.[0];
     assert.ok(key);
-    assert.match(text(key), /Clave privada.*Correcta/);
-    assert.match(text(key), /9\.00\s+puntos/);
-    assert.match(text(key), /Puntaje parcial/);
+    assert.match(key, /Clave privada.*Correcta/);
+    assert.match(key, /9,00\s*puntos/);
+    assert.match(key, /Puntaje parcial/);
   } finally { student.close(); teacher.close(); }
 });
 

@@ -4,6 +4,7 @@ export { rediseñoFoxy, rediseñoEscenas, rediseñoScope, type RediseñoAsset, t
 export { moverIndice, buscarPorLetra } from './teclado';
 export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, useConfirmacion, ConfirmacionComoAviso, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
 export { Nota, type TonoNota } from './Nota';
+export { HojaTipo, FilaArchivo, VistaArchivo, extensionDe, seVeEnPantalla } from './archivo';
 export { Avatar, colorPersona, iniciales } from './avatar';
 export { Segmentado, type OpcionSegmentada } from './segmentado';
 export { CampoPlazo, OcurrenciaPlazo } from './campo-plazo';
