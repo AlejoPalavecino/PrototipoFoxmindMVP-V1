@@ -53,6 +53,7 @@ export default function InicioGaleria() {
   const estado = String(useRouter().query.estado ?? '');
   const [tab, setTab] = useState<'review' | 'queries'>('review');
   const [registro, setRegistro] = useState('nada');
+  const [ordenes, setOrdenes] = useState({ review: 'asc' as 'asc' | 'desc', queries: 'desc' as 'asc' | 'desc' });
   const data = datos(estado);
   const support = useMemo(() => seguimiento(estado === 'error'), [estado]), agenda = useMemo(() => agendaDe(estado === 'error'), [estado]);
   return <div className="fmr"><main className="fmr-inicio">
@@ -60,7 +61,7 @@ export default function InicioGaleria() {
     <InicioBanda banda={bandaDocente(data, 'Lucía Demo')} generadoEn={AHORA} onAccion={accion => setRegistro(`accion:${accion.id}`)} />
     {estado === 'primera' ? null : <div className="fmr-inicio-dos">
       <div className="fmr-inicio-pila"><SemaforoDocente client={support} renderFicha={(alumno, cerrar) => <Dialogo titulo={`${alumno.firstName} ${alumno.lastName}`} sub={alumno.division} onClose={cerrar}><p>Ficha de prueba.</p></Dialogo>} />
-        <PorAcompanar data={data} tab={tab} onTab={setTab} onAction={target => setRegistro(`abrir:${target.kind}`)} onRetry={nombre => setRegistro(`reintentar:${nombre}`)} /></div>
+        <PorAcompanar data={data} tab={tab} ordenes={ordenes} onOrden={(modulo, orden) => { setOrdenes(antes => ({ ...antes, [modulo]: orden })); setRegistro(`orden:${modulo}:${orden}`); }} onTab={setTab} onAction={target => setRegistro(`abrir:${target.kind}`)} onRetry={nombre => setRegistro(`reintentar:${nombre}`)} /></div>
       <div className="fmr-inicio-pila"><InicioHoy data={data} agendaClient={agenda} onAction={target => setRegistro(`abrir:${target.kind}`)} onAgenda={() => setRegistro('agenda')} onUnauthorized={() => setRegistro('sesion')} />
         <TusAulas data={data} estudiantes={{ a0: 28 }} onAction={target => setRegistro(`abrir:${target.kind}`)} onClassrooms={() => setRegistro('catalogo')} onRetry={() => setRegistro('reintentar:classrooms')} /></div>
     </div>}
