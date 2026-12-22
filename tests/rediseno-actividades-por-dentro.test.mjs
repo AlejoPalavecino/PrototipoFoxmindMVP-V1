@@ -42,7 +42,7 @@ test('el editor de preguntas conserva sus rótulos y marca la opción correcta e
     'aria-label="Opción 1 correcta"', 'aria-label="Quitar opción 2"', 'aria-label="Quitar pregunta 1"']) assert.ok(html.includes(rotulo), rotulo);
   assert.match(html, /<legend class="fmr-solo-lector">Pregunta 1<\/legend>/);
   assert.match(html, /<li data-correcta="true">/);
-  assert.match(html, />Puntos disponibles<\/span><input class="fmr-entrada" inputMode="decimal" value="2"/);
+  assert.match(html, />Puntos disponibles<\/span><input class="fmr-entrada" aria-label="Puntos disponibles" inputMode="decimal" value="2"/);
   assert.match(html, /Agregar opción/);
 });
 
