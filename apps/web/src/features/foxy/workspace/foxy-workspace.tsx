@@ -90,7 +90,7 @@ export function FoxyWorkspace({
   state: State;
   classrooms: Classroom[];
   contextClassrooms?: Classroom[];
-  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
+  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY') => void;
   onOpenResource?: (conversationId: string, turnId: string) => void;
   /** «Sumar a la agenda» del plan (FX-8): lo provee la capa de aplicación con el alta de Agenda. */
   onPlanAgenda?: SumarPlanAgenda;

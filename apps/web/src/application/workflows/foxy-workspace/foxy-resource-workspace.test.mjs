@@ -196,15 +196,24 @@ test('teacher and student readers use the same saved Word and PDF inputs', async
  assert.deepEqual(await blobs[0].arrayBuffer(),await blobs[1].arrayBuffer());
 });
 
-test('una respuesta libre guardada ofrece Actividades y no Biblioteca; las demás creaciones conservan las dos',async()=>{
+test('«Guardar en la biblioteca» abre la preparación para Biblioteca; al volver, Actividades sigue disponible',async()=>{
  const limpio={...resource,dirty:false,draft:{title:'Resumen',markdown:'Texto'}};
- const base={panel:true,resource:limpio,handoffRuntime:{activityHandoff:{reset(){}}},handoffState:{}};
- for(const [soloActividad,creationLabel,biblioteca] of [[true,'Respuesta de Foxy',false],[false,'Planificar una clase',true]]){
-  const f=fixture({...base,soloActividad,creationLabel});
+ for(const [initialHandoffMode,titulo] of [['LIBRARY','Llevar a Biblioteca'],['ACTIVITY','Continuar en Actividades']]){
+  const f=fixture({panel:true,resource:limpio,initialHandoffMode,creationLabel:'Respuesta de Foxy',handoffRuntime:{activityHandoff:{reset(){}}},handoffState:{}});
+  const deMarco=()=>descendants(f.view.tree,n=>n.type?.name==='FoxyCreationPanelFrame')[0].props;
+  const pie=()=>deMarco().footer.props;
   try{await f.view.flush();
-   const pie=renderToStaticMarkup(descendants(f.view.tree,n=>n.type?.name==='FoxyResourceFooter')[0]??f.view.tree);
-   assert.match(pie,/Preparar en Actividades/u);
-   assert.equal(/Llevar a Biblioteca/u.test(pie),biblioteca);
+   const panel=()=>descendants(deMarco().children,n=>n.props?.id==='foxy-resource-title')[0].props.children;
+   assert.equal(panel(),titulo);
+   const biblioteca=descendants(deMarco().children,n=>n.props?.['aria-labelledby']==='foxy-publish-title')[0];
+   assert.equal(biblioteca.props.hidden,initialHandoffMode!=='LIBRARY');
+   pie().onBack();await f.view.flush();
+   assert.equal(pie().mode,'reading');
+   pie().onHandoff();await f.view.flush();
+   assert.equal(panel(),'Continuar en Actividades');
+   const traspaso=descendants(deMarco().children,n=>n.type?.name==='FoxyActivityHandoffPanel')[0];
+   assert.equal(traspaso.props.initialMode,'ACTIVITY');
+   assert.deepEqual(f.calls,[],'abrir el panel no prepara ni publica nada');
   }finally{f.view.close();}
  }
 });

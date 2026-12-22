@@ -96,7 +96,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const [visualMaterialCount,setVisualMaterialCount]=useState<number|undefined>(undefined);
   const [draftPreview,setDraftPreview]=useState<{classroomId:string;topics:{id:string;name:string}[];materialCount:number;error?:string}>();
   const [previewRetry,setPreviewRetry]=useState(0);
-  const [handoffStart, setHandoffStart] = useState<{ turnId: string; mode: 'ACTIVITY' | 'RUBRIC' } | null>(null);
+  const [handoffStart, setHandoffStart] = useState<{ turnId: string; mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY' } | null>(null);
   const [quizSource, setQuizSource] = useState<{ conversationId: string; turnId: string; status: 'loading' | 'ready' | 'unavailable' }>();
   const { state, runtime, initializing } = useFoxyWorkspace({ subjectId, onIdentityRequired });
   const saldo = useSaldoCompartido();
@@ -231,7 +231,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       {...(materialFormat ? { documentKind: teacherMaterialKindLabel(materialFormat) } : {})}
       history={state.history} confirmation={state.confirmation} management={state.management} panel onOpenQuizSources={openQuizSources}
       availableIllustrations={[...resourceImages].map(([id, caption]) => ({url:runtime.assetFileUrl(id,'preview'),caption}))}
-      soloActividad={resourceKind==='CHAT'} classrooms={state.classrooms} ui={ui} actions={actions} handoffRuntime={runtime} handoffState={state.activityHandoff}
+      classrooms={state.classrooms} ui={ui} actions={actions} handoffRuntime={runtime} handoffState={state.activityHandoff}
       initialHandoffMode={handoffStart?.turnId === sourceTurnId ? handoffStart?.mode : undefined} publicationFileUrl={runtime.publicationFileUrl} />;
   const inlineDiagram = !visualDraft && !!activeVisual && !visualCreating && selectedVisual?.state === 'READY' && selectedVisual.kind === 'DIAGRAM';
   const visualSourceIds = visualCreation?.selection?.sourceIds.filter(id => id.startsWith('material:')) ?? [];

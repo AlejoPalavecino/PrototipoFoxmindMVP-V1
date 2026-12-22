@@ -49,7 +49,7 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
   turn: FoxyTurn; answer: NonNullable<FoxyTurn['answer']>; conversationId: string;
   catalogItems?: ReadonlyArray<{ turnId: string | null; title: string; destinations?: readonly { classroomName: string }[] }>;
   onOpenResource?: (conversationId: string, turnId: string) => void;
-  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
+  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY') => void;
   onOtraVersion?: (turn: FoxyTurn) => void; otraDeshabilitada?: boolean;
   fuentes?: readonly FoxyCitation[]; onCargarFuentes?: () => void;
   onPlanAgenda?: SumarPlanAgenda; onNavigate?: (href: string) => void; puedeActividad?: boolean;
@@ -72,8 +72,10 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
     {answer.missingInformation?.map((missing, index) => <p key={index}>{missing}</p>)}
     {turn.state === 'READY' && turn.purpose === 'CHAT' && !!answer.markdown.trim() && <AccionesRespuesta texto={answer.markdown.trim()}
       onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada}>
-      {onActivityHandoff && puedeActividad && !answer.missingInformation?.length && <Boton tamano="ch"
-        onClick={() => onActivityHandoff(conversationId, turn.id, 'ACTIVITY')}><FoxmindIcon name="edit" />Convertir en actividad</Boton>}
+      {onActivityHandoff && puedeActividad && !answer.missingInformation?.length && <>
+        <Boton tamano="ch" onClick={() => onActivityHandoff(conversationId, turn.id, 'ACTIVITY')}><FoxmindIcon name="edit" />Convertir en actividad</Boton>
+        <Boton tamano="ch" onClick={() => onActivityHandoff(conversationId, turn.id, 'LIBRARY')}><FoxmindIcon name="book" />Guardar en la biblioteca</Boton>
+      </>}
     </AccionesRespuesta>}
   </MensajeFoxy>;
 }
@@ -90,7 +92,7 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
   welcome?: ReactNode;
   catalogItems?: ReadonlyArray<{ turnId: string | null; title: string; destinations?: readonly { classroomName: string }[] }>;
   onOpenResource?: (conversationId: string, turnId: string) => void;
-  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC') => void;
+  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY') => void;
   /** Quien enseña tiene un aula activa: se ofrece «Convertir en actividad» en el plan de clase. */
   puedeActividad?: boolean;
   /** «Otra versión» (FX-9): repite el pedido del turno, con sus temas y fuentes; consume saldo. */
