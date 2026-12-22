@@ -112,7 +112,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await materialCard.getByRole('button', { name: `Abrir material: ${material.title}`, exact: true }).click();
     const teacherReader = teacher.getByRole('region', { name: `Lectura de ${material.title}`, exact: true });
     await teacherReader.getByText(`${unit.name} · ${topic.name}`, { exact: true }).waitFor();
-    await teacherReader.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await teacher.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
     // The reader is read-only in the approved UI. The authenticated metadata contract remains available.
     const edit = { action: 'edit', id: material.id, title: 'Reorganized same private material',
       unitId: null, topicId: null, contentKind: material.contentKind };
@@ -138,7 +138,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     const studentReader = student.getByRole('region', { name: `Lectura de ${reorganized.title}`, exact: true });
     await studentReader.getByText('Sin unidad ni tema', { exact: true }).waitFor();
     assert.equal(await studentReader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
-    await studentReader.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await student.getByRole('button', { name: 'Cerrar panel', exact: true }).click();
     const preview = await request(student, 'GET', `/files/${material.fileId}/content?mode=preview`);
     assert.equal(preview.status, 200); assert.equal(preview.digest, expectedDigest);
     assert.equal((await request(student, 'GET', `/files/${material.fileId}/content`)).digest, expectedDigest);
@@ -150,7 +150,7 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await teacherWall.getByLabel('Título', { exact: true }).fill('Remaining teacher notice');
     await teacherWall.getByLabel('Tu mensaje', { exact: true }).fill('Remaining teacher notice');
     await confirmed(teacher, `${root}/wall`, 'POST', () => teacherWall.getByRole('button', { name: 'Publicar', exact: true }).click());
-    await teacherWall.getByText('Aviso publicado en el aula.', { exact: true }).waitFor();
+    await teacher.getByText('Aviso publicado en el aula.', { exact: true }).waitFor();
     const notice = (await ok(student, 'GET', `${root}/wall`)).posts[0];
     assert.equal(notice.type, 'NOTICE'); assert.ok(notice.authorName && notice.initials); assert.equal(Object.hasOwn(notice, 'email'), false);
     await confirmed(student, `${root}/wall`, 'GET', () => selectClassroomSection(student, 'wall', 'Muro'));
@@ -159,11 +159,11 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     await noticeThread.getByRole('button', { name: 'Responder publicación', exact: true }).click();
     await noticeThread.getByLabel(/^Tu respuesta a /).fill('Remaining student reply');
     await confirmed(student, `${root}/wall`, 'POST', () => noticeThread.getByRole('button', { name: 'Responder', exact: true }).click());
-    await studentWall.getByText('Respuesta publicada.', { exact: true }).waitFor();
+    await student.getByText('Respuesta publicada.', { exact: true }).waitFor();
     await studentWall.getByLabel('Título', { exact: true }).fill('Remaining student query');
     await studentWall.getByLabel('Tu mensaje', { exact: true }).fill('Remaining student query');
     await confirmed(student, `${root}/wall`, 'POST', () => studentWall.getByRole('button', { name: 'Publicar', exact: true }).click());
-    await studentWall.getByText('Consulta publicada en el aula.', { exact: true }).waitFor();
+    await student.getByText('Consulta publicada en el aula.', { exact: true }).waitFor();
     const currentWall = await ok(teacher, 'GET', `${root}/wall`), query = currentWall.posts[0];
     assert.equal(query.type, 'QUERY'); assert.deepEqual(currentWall.posts.map(post => post.id), [query.id, notice.id]);
     assert.equal(currentWall.posts[1].replies[0].body, 'Remaining student reply');

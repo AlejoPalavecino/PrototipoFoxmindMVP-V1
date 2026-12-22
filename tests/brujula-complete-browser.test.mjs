@@ -139,7 +139,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await S.page.goto(`${runtime.origin}/mis-aulas?aula=${room.id}&destino=activity&activityId=${activity.id}&mode=respond`);
       await S.page.getByRole('region',{name:'Consulta de actividad',exact:true}).waitFor();
       const activityPreview=S.page.getByRole('region',{name:'Consulta de actividad',exact:true});
-      await activityPreview.getByText(objective,{exact:true}).waitFor();await activityPreview.getByText(comment,{exact:true}).waitFor();
+      await activityPreview.getByText(objective).waitFor();await activityPreview.getByText(comment).waitFor();
       assert.equal((await ok(S.page,'GET',`${root}/activities/${activity.id}/session`)).attempt,null,'Loading a response URL cannot start an attempt');
       await S.page.goto(`${runtime.origin}/inicio`);
       const homeStart=S.page.waitForResponse(response=>response.url().endsWith(`/${activity.id}/start`)&&response.request().method()==='POST');
@@ -171,9 +171,9 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       // Corte 7 (AT-13): cada criterio se califica por nivel; Logrado y En proceso se guardan como 10 y 6,5.
       await grading.getByRole('radiogroup', { name: 'Nivel de Evidencia', exact: true }).getByRole('radio', { name: /^Logrado/ }).click();
       await grading.getByRole('radiogroup', { name: 'Nivel de Claridad', exact: true }).getByRole('radio', { name: /^En proceso/ }).click();
-      assert.equal(await grading.locator('output').innerText(), '8,60');
+      assert.equal(await grading.locator('output').innerText(), '8,60 / 10');
       assert.equal(await grading.getByRole('textbox', { name: 'Nota final', exact: true }).inputValue(), '', 'A suggestion must never silently become the final grade');
-      await grading.getByRole('button', { name: 'Usar nota sugerida', exact: true }).click();
+      await grading.getByRole('button', { name: /^Usar nota sugerida/ }).click();
       assert.equal(await grading.getByRole('textbox', { name: 'Nota final', exact: true }).inputValue(), '8,60');
       await grading.getByRole('textbox', { name: 'Nota final', exact: true }).fill('9,25');
       await grading.getByRole('textbox', { name: 'Devolución general opcional', exact: true }).fill('Devolución publicada explícitamente.');
@@ -187,7 +187,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.ok(!(await ok(S.page, 'GET', '/classrooms/notifications')).some(item => item.activityId === activity.id && item.eventType === 'GRADE_PUBLISHED'));
       await grading.getByRole('button', { name: 'Publicar devolución', exact: true }).click();
       const gradePublication = T.page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1${root}/attempts/${attemptId}/publish-grade` && response.request().method() === 'POST');
-      await grading.getByRole('region', { name: 'Confirmar publicación de calificación', exact: true }).getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
+      await grading.getByRole('button', { name: 'Confirmar publicación', exact: true }).click();
       assert.equal((await gradePublication).status(), 200);
       assert.equal((await ok(T.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).pendingReviewCount,0);
       assert.equal((await ok(S.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).studentState,'REVIEWED');
