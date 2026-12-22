@@ -96,7 +96,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
         <input className="fmr-entrada" type="search" aria-label="Buscar material o tema" placeholder="Buscar un material" value={busqueda}
           onChange={event => setBusqueda(event.target.value)} />
       </label>
-      <Desplegable id="biblioteca-ubicacion" label="Unidad o tema" options={opcionesUbicacion(room)} value={ubicacion} onChange={setUbicacion} />
+      <Desplegable compacto icono={<FoxmindIcon name="filter" />} id="biblioteca-ubicacion" label="Unidad o tema" options={opcionesUbicacion(room)} value={ubicacion} onChange={setUbicacion} />
       {escribe && onUpload ? <Boton variante="primario" onClick={() => { setAbierto(null); onUpload(); }}><FoxmindIcon name="upload" />Subir material</Boton> : null}
     </div>
     {error ? <Nota tono="error">{error} <Boton tamano="ch" onClick={() => setReintento(value => value + 1)}>Actualizar Biblioteca</Boton></Nota> : null}

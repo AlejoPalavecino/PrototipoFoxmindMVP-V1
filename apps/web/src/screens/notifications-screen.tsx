@@ -1,7 +1,8 @@
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ConfirmacionComoAviso, claseBoton } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, ConfirmacionComoAviso, claseBoton, Nota, PaginaSesion } from '../../../shared-ui/rediseno/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
@@ -85,8 +86,7 @@ export function NotificationsScreen() {
 
   // Corte 13: el contenido también es del rediseño; el detalle y el editor de Agenda se abren encima, sin capa propia.
   const contenido = <main id="notifications-main" className="fmr-nt-pantalla" ref={main} tabIndex={-1}>
-    {error ? <div className="fmr-nt-error" role="alert"><p>{error}</p>
-      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRetry(value => value + 1)}>Reintentar</button></div> : null}
+    {error ? <Nota tono="error">{error} <Boton tamano="ch" onClick={() => setRetry(value => value + 1)}>Reintentar</Boton></Nota> : null}
     {session?.authenticated ? <>
       {status ? <ConfirmacionComoAviso texto={status} onMostrado={() => setStatus('')}><p className="fmr-nt-hecho" role="status">{status}</p></ConfirmacionComoAviso> : null}
       <Notifications key={session.user.id} api={api} refresh={refresh} presentation="center"
@@ -100,11 +100,13 @@ export function NotificationsScreen() {
         onSelect={id => void router.push(`/mis-aulas?notificacion=${encodeURIComponent(id)}`)} />
       {review?.ownerId === session.user.id ? <NotificationReview key={`notification-review:${session.user.id}`} target={review.target} api={api} agenda={agenda}
         onClose={reload => closeReview(review, reload)} onChanged={message => closeReview(review, true, message)} /> : null}
-    </> : !error ? <p className="fmr-nt-nota" role="status">Comprobando tu sesión…</p> : null}
+    </> : null}
   </main>;
   return <>
     <Head><title>Notificaciones · FoxMind</title></Head>
     {session?.authenticated ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/notificaciones" principalId="notifications-main"
-      onCerrarSesion={() => void logout()} cerrando={busy}>{contenido}</ArmazonRediseno> : contenido}
+      onCerrarSesion={() => void logout()} cerrando={busy}>{contenido}</ArmazonRediseno>
+      : <PaginaSesion principalId="notifications-main" error={error} onReintentar={<Boton variante="primario" onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton>}
+        ingresar={<Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/notificaciones')}>Iniciar sesión</Link>} />}
   </>;
 }

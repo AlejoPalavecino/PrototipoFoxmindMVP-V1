@@ -73,7 +73,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
     {error && !confirming ? aviso(`${error} Tus cambios no se han confirmado. Revisá los datos o recargá la corrección.`, 'error') : null}
     {!data ? error ? <button type="button" className={plano} disabled={busy} onClick={() => void run(() => load())}>Recargar corrección</button> : aviso('Cargando corrección…') : <>
       <header className="fmr-cor-cab">
-        <div className="fmr-cor-persona"><Avatar clase="fmr-cor-iniciales" nombres={[data.attempt.firstName, data.attempt.lastName]} />
+        <div className="fmr-cor-persona"><Avatar tamano="gr" nombres={[data.attempt.firstName, data.attempt.lastName]} />
           <div><h4 ref={heading} tabIndex={-1}>Entrega de {data.attempt.firstName} {data.attempt.lastName}</h4>
           <p>{data.activity.title} · Intento {data.attempt.number}</p>
           {submittedAt ? <p>Recibida el <time dateTime={submittedAt}>{new Date(submittedAt).toLocaleString('es-AR', {

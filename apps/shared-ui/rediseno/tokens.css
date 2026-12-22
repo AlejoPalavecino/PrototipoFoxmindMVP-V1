@@ -5,7 +5,8 @@
    - la base usa :where(.fmr) para pesar lo mismo que una regla de elemento y dejar que cada componente la pise.
    tests/rediseno-foundation.test.mjs comprueba las tres cosas. */
 
-@font-face { font-family: 'Nunito'; src: url('/foxmind/nunito.ttf') format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/nunito-latin-wght-italic.woff2') format('woff2-variations'); font-weight: 200 1000; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Literata'; src: url('/foxmind/literata-variable.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Literata'; src: url('/foxmind/literata-italic-variable.woff2') format('woff2'); font-weight: 400 600; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
@@ -34,7 +35,8 @@
   --fmr-hundido: #F6ECDF;
   --fmr-hundido-2: #EFE2D2;
   --fmr-linea: #E6D9C8;
-  --fmr-linea-fuerte: #8F7A62; /* La maqueta usa #CDBBA5 (1,87:1 sobre blanco); los bordes de controles necesitan 3:1. */
+  --fmr-linea-fuerte: #8F7A62; /* Campos y casillas: el borde es lo único que los marca y necesita 3:1. */
+  --fmr-linea-boton: #CDBBA5; /* Botones, tarjetas de opción y zonas de subida, como la maqueta: los identifica su texto. */
   --fmr-txt: var(--fmr-noche);
   --fmr-txt-2: #4D5868;
   --fmr-txt-3: #68707C;

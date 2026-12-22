@@ -70,3 +70,16 @@ test('rediseño: las tarjetas de opción son un grupo de opciones nativas', () =
   assert.match(radios[0], /checked=""/);
   assert.doesNotMatch(radios[1], /checked/);
 });
+
+test('rediseño: el interruptor es una casilla con rol de llave y nombre propio', () => {
+  const { Interruptor } = ui();
+  const llave = html(h(Interruptor, { titulo: 'Compartir mi avance', desc: 'Lo ve tu docente', defaultChecked: true }));
+  assert.match(llave, /<input[^>]*type="checkbox"[^>]*role="switch"/);
+  assert.match(llave, /^<label[^>]*>.*Compartir mi avance.*<\/label>$/);
+});
+
+test('rediseño: una persona conserva su color en todas las pantallas', () => {
+  const { Avatar, colorPersona } = ui();
+  assert.equal(colorPersona('Ana', 'Demo'), colorPersona('Ana Demo'), 'da igual si el nombre llega junto o separado');
+  assert.match(html(h(Avatar, { nombres: ['Ana', 'Demo'], tamano: 'ch' })), /class="fmr-av fmr-av-ch" data-color="[123]" aria-hidden="true">AD</);
+});

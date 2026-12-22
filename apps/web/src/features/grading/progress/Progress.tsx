@@ -148,7 +148,7 @@ export function Progress({
             </StudentOverview>
           ) : (
             <div className="fmr-h-person-summary fmr-prog-panel fmr-prog-ficha">
-              <Avatar clase="fmr-h-person-avatar fmr-prog-av" nombres={[data.firstName, data.lastName]} />
+              <Avatar nombres={[data.firstName, data.lastName]} />
               <div>
                 <strong aria-label="Cumplimiento de entregas">
                   {data.completion.delivered ?? 0} de {data.completion.expected ?? 0} entregas

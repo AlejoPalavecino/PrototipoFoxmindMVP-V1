@@ -147,7 +147,7 @@
 .fmr .fmr-res-grande { font-size: 1.08rem; line-height: 1.6; }
 .fmr .fmr-fuentes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fmr-t-xs); }
 .fmr .fmr-fuentes > span { color: var(--fmr-txt-3); font-weight: 700; }
-.fmr .fmr-cita { display: inline-flex; align-items: center; gap: 7px; max-width: 250px; padding: 4px 12px 4px 4px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
+.fmr .fmr-cita { display: inline-flex; align-items: center; gap: 7px; max-width: 250px; padding: 4px 12px 4px 4px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
 .fmr .fmr-cita:hover { box-shadow: inset 0 0 0 1.5px var(--fmr-lago); color: var(--fmr-txt); }
 .fmr .fmr-cita b { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fmr-lago); color: #fff; font-size: .7rem; }
 .fmr .fmr-cita span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }

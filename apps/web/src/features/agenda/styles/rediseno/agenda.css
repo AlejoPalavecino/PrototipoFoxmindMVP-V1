@@ -4,10 +4,10 @@
  * fmr- y sólo usa variables --fmr-*. Colores de evento de design/foxmind-rediseno/css/pantallas.css: fondo suave, texto
  * con contraste AA sobre ese fondo y un punto pleno.
  */
-.fmr .fmr-ag { display: flex; flex-direction: column; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-ag { display: flex; flex-direction: column; gap: 24px; max-width: 1216px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 72px; }
 .fmr .fmr-ag-sesion { align-items: flex-start; }
 .fmr .fmr-ag-cab { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
-.fmr .fmr-ag-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-ag-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
 .fmr .fmr-ag-cab p { margin: 6px 0 0; color: var(--fmr-txt-2); }
 .fmr .fmr-ag-nota { margin: 0; color: var(--fmr-txt-2); font-weight: 700; }
 .fmr .fmr-ag-crece { flex: 1; min-width: 0; }
@@ -207,7 +207,7 @@
 /* 12d: «Qué días» de la repetición personalizada, como `.dias-sem` de la maqueta. */
 .fmr .fmr-ag-dias > div { gap: 6px; }
 .fmr .fmr-ag-dias-sem button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: var(--fmr-txt-2);
-  font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); cursor: pointer; }
+  font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); cursor: pointer; }
 .fmr .fmr-ag-dias-sem button:hover { background: var(--fmr-hundido); }
 .fmr .fmr-ag-dias-sem button[aria-pressed="true"] { background: var(--fmr-brasa); color: #fff; box-shadow: none; }
 .fmr .fmr-ag-dias-sem button:disabled { cursor: default; }

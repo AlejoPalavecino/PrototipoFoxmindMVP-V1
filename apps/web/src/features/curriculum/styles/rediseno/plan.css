@@ -23,7 +23,7 @@
 
 /* Unidades plegables. */
 .fmr .fmr-plan-rec { display: flex; flex-direction: column; gap: 14px; }
-.fmr .fmr-unidad { padding: 6px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-unidad { padding: 6px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-unidad-titulo { font: inherit; }
 .fmr .fmr-unidad-cab { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--fmr-r-md); background: none; color: var(--fmr-txt);
   font: inherit; text-align: left; cursor: pointer; }

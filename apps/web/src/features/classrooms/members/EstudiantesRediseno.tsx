@@ -40,7 +40,7 @@ export function EstudiantesRediseno({ aula, filas, cargando, error, onReintentar
         <thead><tr><th scope="col">Estudiante</th><th scope="col">Acompañamiento</th><th scope="col" className="fmr-est-der">Promedio</th>
           <th scope="col">Entregas a término</th><th scope="col"><span className="fmr-solo-lector">Abrir</span></th></tr></thead>
         <tbody>{filas.map(fila => <tr key={fila.studentId}>
-          <th scope="row"><span className="fmr-est-persona"><Avatar clase="fmr-est-av" nombres={[fila.nombre, fila.apellido]} />
+          <th scope="row"><span className="fmr-est-persona"><Avatar tamano="ch" nombres={[fila.nombre, fila.apellido]} />
             <strong>{fila.nombre} {fila.apellido}</strong></span></th>
           <td>{fila.acompanamiento ?? <span className="fmr-est-tenue">—</span>}</td>
           <td className="fmr-est-der"><strong>{fila.promedio === null ? '—' : nota(fila.promedio)}</strong></td>

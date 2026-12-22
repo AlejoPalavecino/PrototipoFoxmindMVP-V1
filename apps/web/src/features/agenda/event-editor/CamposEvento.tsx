@@ -96,7 +96,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
     <div className="fmr-ag-fila fmr-ag-tipo-color">
       <div className="fmr-campo">
         <label htmlFor="ag-ev-tipo">Tipo de evento</label>
-        <Desplegable id="ag-ev-tipo-lista" botonId="ag-ev-tipo" label="Tipo de evento" name="category" value={draft.category}
+        <Desplegable ancho id="ag-ev-tipo-lista" botonId="ag-ev-tipo" label="Tipo de evento" name="category" value={draft.category}
           options={EVENT_KINDS.map(categoria => ({ value: categoria, label: categoryLabels[categoria] }))}
           onChange={value => onChange({ ...draft, category: value as EventDraft['category'] })} {...errorDe(issues, 'category')} />
         <Falla issues={issues} field="category" />
@@ -165,7 +165,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
 
     {!unaFecha ? <div className="fmr-campo">
       <label htmlFor="ag-ev-repite">Repetición</label>
-      <Desplegable id="ag-ev-repite-lista" botonId="ag-ev-repite" label="Repetición" name="repeat" value={draft.weekly ? (draft.frequency ?? 'WEEKLY') : 'NONE'}
+      <Desplegable ancho id="ag-ev-repite-lista" botonId="ag-ev-repite" label="Repetición" name="repeat" value={draft.weekly ? (draft.frequency ?? 'WEEKLY') : 'NONE'}
         options={opcionesRepeticion(draft.startDate)}
         onChange={value => {
           const frecuencia = value as 'NONE' | NonNullable<EventDraft['frequency']>;
@@ -191,7 +191,7 @@ export function CamposEvento({ draft, onChange, issues, unaFecha, coloresTipo }:
 
     <div className="fmr-campo">
       <label htmlFor="ag-ev-aviso">Avisarme</label>
-      <Desplegable id="ag-ev-aviso-lista" botonId="ag-ev-aviso" label="Avisarme" name="reminder" value={String(draft.reminderMinutes ?? '')}
+      <Desplegable ancho id="ag-ev-aviso-lista" botonId="ag-ev-aviso" label="Avisarme" name="reminder" value={String(draft.reminderMinutes ?? '')}
         options={reminderLabels.map(opcion => ({ value: String(opcion.value ?? ''), label: opcion.label }))}
         onChange={value => onChange({ ...draft, reminderMinutes: reminderLabels.find(opcion => String(opcion.value ?? '') === value)?.value })} />
       {draft.allDay && draft.reminderMinutes !== undefined ? <p className="fmr-ayuda">El día empieza a medianoche · {nombreZona(draft.zone)}</p> : null}

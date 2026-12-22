@@ -25,7 +25,7 @@ function cabecera({ contenido, tipo, fijada }: { contenido: WallContent; tipo?: 
 }
 
 function avatar({ contenido, chico }: { contenido: WallContent; chico?: boolean }) {
-  return <span className={`fmr-muro-av${chico ? ' fmr-muro-av-ch' : ''}`} data-color={colorAvatar(contenido)} aria-hidden="true">{contenido.initials}</span>;
+  return <span className={`fmr-av${chico ? ' fmr-av-ch' : ''}`} data-color={colorAvatar(contenido)} aria-hidden="true">{contenido.initials}</span>;
 }
 
 /** Editar, borrar y, para el docente, fijar: sólo lo que el contrato permite. */

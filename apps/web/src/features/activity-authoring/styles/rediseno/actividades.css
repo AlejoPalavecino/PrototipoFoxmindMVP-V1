@@ -11,7 +11,7 @@
 .fmr .fmr-acts-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
 .fmr .fmr-acts-filtros button { display: inline-flex; gap: 8px; align-items: center; padding: 7px 14px; border: 1.5px solid var(--fmr-linea);
   border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
-.fmr .fmr-acts-filtros button:hover { color: var(--fmr-txt); border-color: var(--fmr-linea-fuerte); }
+.fmr .fmr-acts-filtros button:hover { color: var(--fmr-txt); border-color: var(--fmr-linea-boton); }
 .fmr .fmr-acts-filtros button[aria-pressed='true'] { border-color: var(--fmr-noche); background: var(--fmr-noche); color: var(--fmr-crema); }
 .fmr .fmr-acts-filtros button span { min-width: 22px; padding: 0 6px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido);
   color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); text-align: center; }
@@ -21,8 +21,8 @@
 .fmr .fmr-acts-vacio img { width: 120px; height: auto; }
 .fmr .fmr-acts-lista { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .fmr .fmr-acts-fila { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; padding: 14px 16px;
-  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
-.fmr .fmr-acts-fila:hover { border-color: var(--fmr-linea-fuerte); }
+  border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
+.fmr .fmr-acts-fila:hover { border-color: var(--fmr-linea-boton); }
 .fmr .fmr-acts-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--fmr-r-md); background: var(--fmr-naranja-suave); color: var(--fmr-brasa); }
 .fmr .fmr-acts-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .fmr .fmr-acts-txt h3 { overflow: hidden; font-size: var(--fmr-t-md); text-overflow: ellipsis; }
@@ -57,7 +57,7 @@
 
 /* Consigna. */
 .fmr .fmr-act-consigna { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
-.fmr .fmr-act-hoja { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-act-hoja { display: flex; flex-direction: column; gap: 14px; padding: 22px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-act-hoja > h2 { display: flex; gap: 8px; align-items: center; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); }
 .fmr .fmr-act-hoja h3 { display: flex; gap: 8px; align-items: center; font-size: var(--fmr-t-md); }
 .fmr .fmr-act-objetivo { padding: 12px 14px; border-left: 4px solid var(--fmr-brasa); border-radius: var(--fmr-r-sm); background: var(--fmr-naranja-suave); }
@@ -86,7 +86,7 @@
 .fmr .fmr-act-entregas { display: flex; flex-direction: column; gap: 14px; }
 .fmr .fmr-act-entregas-cab { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .fmr .fmr-act-entregas-cab h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); }
-.fmr .fmr-act-semaforo { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-act-semaforo { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-act-barra { display: flex; overflow: hidden; height: 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
 .fmr .fmr-act-barra i { background: var(--fmr-hundido-2); }
 .fmr .fmr-act-semaforo i[data-tono='ok'] { background: var(--fmr-ok); }

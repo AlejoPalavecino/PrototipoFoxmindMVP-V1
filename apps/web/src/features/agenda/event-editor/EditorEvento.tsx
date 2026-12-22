@@ -81,7 +81,7 @@ export function EditorEvento({ api, event, day, zone, onClose, onSaved, occurren
       onSubmit={envio => { envio.preventDefault(); if (!descarte) void editor.save(); }}>
       {!initialScope && serie && occurrenceDate ? <div className="fmr-campo">
         <label htmlFor={`${formId}-alcance`}>Aplicar a</label>
-        <Desplegable id={`${formId}-alcance-lista`} botonId={`${formId}-alcance`} label="Aplicar cambios del evento" value={alcance} disabled={editor.busy}
+        <Desplegable ancho id={`${formId}-alcance-lista`} botonId={`${formId}-alcance`} label="Aplicar cambios del evento" value={alcance} disabled={editor.busy}
           options={[{ value: 'single', label: 'Solo este evento' }, { value: 'series', label: 'Toda la serie' }]}
           onChange={value => pedir(value as Alcance)} />
       </div> : !initialScope && serie ? <Nota>Estás editando toda la serie, incluidas sus fechas pasadas.</Nota> : null}

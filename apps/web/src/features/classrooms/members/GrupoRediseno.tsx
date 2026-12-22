@@ -34,7 +34,7 @@ export function GrupoRediseno({ modo, aula, personas, estado, error, onReintenta
       : <EstadoVacio foxy="celu" titulo="Todavía no hay estudiantes en el aula" />)
       : <ul className="fmr-grupo-lista" aria-label={historial ? 'Inscripciones anteriores' : 'Compañeros del aula'}>
         {personas.map((persona, indice) => <li key={persona.enrollmentId ?? indice} className="fmr-grupo-fila">
-          <Avatar clase="fmr-grupo-av" nombres={[persona.firstName, persona.lastName]} />
+          <Avatar nombres={[persona.firstName, persona.lastName]} />
           <span className="fmr-grupo-persona">
             <strong>{persona.firstName} {persona.lastName}</strong>
             {!historial && persona.isSelf === true ? <small className="fmr-grupo-vos">Vos</small> : null}

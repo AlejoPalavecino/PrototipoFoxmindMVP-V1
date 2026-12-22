@@ -43,7 +43,7 @@ export function PorAcompanar({ data, tab, ocupado = false, ordenes = { review: '
     </header>
     <PanelPestana id="inicio-acompanar" tab={tab} value={tab}>
       {onOrden && page.status === 'ready' && page.items.length > 1 ? <div className="fmr-inicio-orden">
-        <Desplegable key={tab} id={`inicio-orden-${tab}`} label={ORDEN[tab].label} options={ORDEN[tab].options} value={ordenes[tab]} disabled={ordenando?.[tab]}
+        <Desplegable compacto key={tab} id={`inicio-orden-${tab}`} label={ORDEN[tab].label} options={ORDEN[tab].options} value={ordenes[tab]} disabled={ordenando?.[tab]}
           onChange={valor => { if (valor !== ordenes[tab]) onOrden(tab, valor as Orden); }} /></div> : null}
       {page.status === 'error' ? <EstadoError titulo="No pudimos cargar esta sección." onReintentar={() => onRetry(tab)} />
         : page.status !== 'ready' ? null
@@ -66,7 +66,7 @@ function entregas(data: HomeResponse, items: ReviewItem[], ocupado: boolean, onA
       </header>
       {filas.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}
         aria-label={`Revisar ${fila.studentName ?? fila.title}`}>
-        {fila.studentName ? <Avatar clase="fmr-inicio-avatar" nombres={[fila.studentName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="file" /></span>}
+        {fila.studentName ? <Avatar nombres={[fila.studentName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="file" /></span>}
         <span className="fmr-inicio-crece"><strong>{fila.studentName ?? 'Entregas de esta actividad'}</strong>
           <small>Llegó el {homeTime(fila.oldestSubmittedAt, data.timeZone)}{fila.readyToPublish > 0 ? ' · Devolución guardada · privada' : ''}</small></span>
         <span className="fmr-inicio-ir" aria-hidden="true">Revisar<FoxmindIcon name="chevron-right" /></span>
@@ -79,7 +79,7 @@ function consultas(data: HomeResponse, ocupado: boolean, onAction: (target: Home
   const page = data.modules.queries;
   if (page.status !== 'ready') return null;
   return <div className="fmr-inicio-lista">{page.items.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}>
-    {fila.authorName ? <Avatar clase="fmr-inicio-avatar" nombres={[fila.authorName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="users" /></span>}
+    {fila.authorName ? <Avatar nombres={[fila.authorName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="users" /></span>}
     <span className="fmr-inicio-crece"><strong>{fila.authorName ? `${fila.authorName} te consulta` : fila.title}</strong>
       <small>{fila.authorName ? `«${fila.title}» · ` : ''}{fila.classroom.name} · {homeTime(fila.updatedAt, data.timeZone)}</small></span>
     <span className="fmr-inicio-ir" aria-hidden="true">Responder<FoxmindIcon name="chevron-right" /></span>

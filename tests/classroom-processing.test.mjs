@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wizard, advance, nodes, button, text, ready, initialDraft, readStructuredPlan } from './helpers/wizard-reference/component-harness.mjs';
+import { wizard, advance, nodes, button, text, ready, initialDraft, readStructuredPlan, zona } from './helpers/wizard-reference/component-harness.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
-const pick=async(f)=>{nodes(f.view,n=>n.type==='input'&&n.props.type==='file')[0].props.onChange({target:{files:[new File(['plan'],'programa.pdf')],value:''}});await f.view.flush();};
+const pick=async(f)=>{(await zona(f.view)).elegir({files:[new File(['plan'],'programa.pdf')],value:''});await f.view.flush();};
 const chooseAi=async(f)=>{await advance(f.view);nodes(f.view,n=>n.type==='input'&&n.props.name==='plan-method'&&n.props.value==='ai')[0].props.onChange();await f.view.flush();await advance(f.view);};
 const focused=f=>{assert.equal(nodes(f.view,n=>n.type==='form').length,0);assert.ok(button(f.view,'Volver al programa'));};
 

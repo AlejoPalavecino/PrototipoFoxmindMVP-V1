@@ -61,7 +61,7 @@ export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, person
         <img className="fmr-nav-wm" src={wordmark.src} width={wordmark.width} height={wordmark.height} alt="" />
       </a>
       {onPlegar && <button type="button" className="fmr-nav-plegar" aria-label={plegado ? 'Expandir menú' : 'Plegar menú'} aria-expanded={!plegado} onClick={onPlegar}>
-        <Icono name={plegado ? 'arrow-right' : 'arrow-left'} />
+        <Icono name={plegado ? 'chevron-right' : 'chevron-left'} />
       </button>}
     </div>
     {buscar}
