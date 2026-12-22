@@ -69,7 +69,9 @@
 
 /* Semáforo: tres niveles en una barra (alta, media y baja); sin evidencia se consulta en Estudiantes. */
 .fmr .fmr-inicio-sub { margin-top: 2px; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; }
-.fmr .fmr-inicio-cabeza .fmr-sel { flex: 0 1 240px; min-width: 0; }
+/* Mide lo que su botón: con un ancho fijo, el botón quedaba a la izquierda y no llegaba al borde de la tarjeta. */
+.fmr .fmr-inicio-cabeza .fmr-sel { flex: 0 1 auto; min-width: 0; max-width: min(240px, 100%); margin-left: auto; }
+.fmr .fmr-inicio-cabeza .fmr-sel-lista { right: 0; left: auto; min-width: 240px; }
 .fmr .fmr-inicio-sem-barra { display: flex; gap: 3px; height: 16px; overflow: hidden; border-radius: 8px; }
 .fmr .fmr-inicio-sem-seg { flex-basis: 0; min-width: 6px; border-radius: 3px; }
 .fmr .fmr-inicio-sem-high { background: var(--fmr-error); }

@@ -37,6 +37,7 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-014:** Al responder Foxy, la vista deja arriba el inicio del intercambio, sin seguir el final.
 - **REQ-015:** «Copiar» y «Otra versión» en las respuestas de Mi estudio y en la respuesta libre de Foxy docente, sin cambiar contratos.
 - **REQ-016:** El diálogo «Agregar material» de Mi estudio usa la zona de subida y los botones comunes.
+- **REQ-017:** El selector de aula del Semáforo queda alineado al borde derecho de su tarjeta.
 
 ## Diseno tecnico
 
@@ -222,4 +223,15 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/web/src/features/study"]
 - **Acceptance:** El diálogo se ve con el diseño común, muestra el archivo elegido y sus avisos, y carga con las mismas reglas.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-agregar-material.md
+- **Blocker:** none
+
+### TASK-017 — Alineación del selector del Semáforo
+- **State:** DONE
+- **Depends on:** TASK-016
+- **Owner:** orchestrator
+- **Requirements:** REQ-017
+- **Verification:** tests/helpers/rediseno/verificar.mjs
+- **Scope:** ["apps/shared-ui/rediseno/inicio.css"]
+- **Acceptance:** El selector llega al borde derecho y su lista queda dentro de la tarjeta, en celular y escritorio.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-selector-semaforo.md
 - **Blocker:** none

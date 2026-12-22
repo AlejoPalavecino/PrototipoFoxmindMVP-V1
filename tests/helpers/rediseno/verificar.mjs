@@ -409,6 +409,14 @@ try {
     check(`inicio: a ${width} px las filas del semáforo y los eventos no se salen de su tarjeta`, await page.locator('#inicio-semaforo-lista li, .fmr-inicio-evento').evaluateAll(filas =>
       filas.every(fila => fila.scrollWidth <= fila.clientWidth + 1 && fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5)));
     check(`inicio: a ${width} px el texto de cada fila tiene lugar para leerse`, await page.locator('.fmr-inicio-tarjeta .fmr-inicio-crece').evaluateAll(textos => textos.every(t => t.getBoundingClientRect().width >= 150)));
+    const aulaSem = page.locator('.fmr-inicio-cabeza .fmr-sel').first();
+    check(`inicio: a ${width} px el selector del semáforo llega al borde derecho de su encabezado`, await aulaSem.locator('[role=combobox]').evaluate(boton =>
+      Math.abs(boton.getBoundingClientRect().right - boton.closest('.fmr-inicio-cabeza').getBoundingClientRect().right) <= 1));
+    await aulaSem.locator('[role=combobox]').click();
+    check(`inicio: a ${width} px la lista de aulas del semáforo queda dentro de su tarjeta`, await aulaSem.locator('[role=listbox]').evaluate(lista => {
+      const caja = lista.getBoundingClientRect(), tarjeta = lista.closest('.fmr-inicio-tarjeta').getBoundingClientRect(); return caja.left >= tarjeta.left && caja.right <= tarjeta.right; }));
+    if (capturas) await page.screenshot({ path: `${capturas}/inicio-docente-aulas-${width}.png` });
+    await page.keyboard.press('Escape');
     if (width === 375) check('inicio: a 375 px la escena empieza debajo de las acciones', await page.locator('.fmr-inicio-banda').evaluate(banda => {
       const caja = banda.getBoundingClientRect(), escena = caja.width * 500 / 1179, acciones = banda.querySelector('.fmr-inicio-acciones').getBoundingClientRect();
       return acciones.bottom <= caja.bottom - escena; }));
