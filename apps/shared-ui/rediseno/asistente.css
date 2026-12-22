@@ -30,6 +30,7 @@
 .fmr .fmr-asist-pasos button:focus-visible { outline: 3px solid var(--fmr-foco-color-oscuro); outline-offset: 3px; }
 .fmr .fmr-asist-pasos b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; font-weight: 900; font-size: var(--fmr-t-sm); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
 .fmr .fmr-asist-pasos li[data-estado="hecho"] b { background: var(--fmr-sol); color: var(--fmr-noche); box-shadow: none; }
+.fmr .fmr-asist-pasos li[data-estado="hecho"] b svg { stroke-width: 3; }
 .fmr .fmr-asist-pasos li[data-estado="ahora"] b { background: #fff; color: var(--fmr-noche); box-shadow: 0 0 0 4px rgba(255, 255, 255, .22); }
 .fmr .fmr-asist-pasos strong { display: block; margin-top: 2px; font-weight: 800; line-height: 1.2; }
 .fmr .fmr-asist-pasos small { color: #BFD0DE; font-size: var(--fmr-t-xs); font-weight: 700; }

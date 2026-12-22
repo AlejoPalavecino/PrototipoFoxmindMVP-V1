@@ -178,3 +178,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Acceptance:** Cada pestaña ordena toda su lista en ambas direcciones, sin cambiar la API.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-orden-inicio.md
 - **Blocker:** none
+
+### TASK-013 — Trazo de los íconos
+- **State:** DONE
+- **Depends on:** TASK-012
+- **Owner:** orchestrator
+- **Requirements:** REQ-013
+- **Verification:** tests/rediseno-iconos.test.mjs
+- **Scope:** ["apps/shared-ui/FoxmindIcon.tsx", "apps/shared-ui/HomeReferenceIcon.tsx", "apps/shared-ui/rediseno/asistente.css", "apps/web/public/brujula/icons.svg"]
+- **Acceptance:** Todos los íconos usan trazo 1,8 y los tildes, trazo 3, como la maqueta.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-iconos.md
+- **Blocker:** none

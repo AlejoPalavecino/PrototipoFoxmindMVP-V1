@@ -30,6 +30,9 @@ const workspacePaths: Partial<Record<IconKey, string>> = {
   'foxy-folder': 'M3 6h7l2 3h9v11H3ZM3 6V4h6l2 2',
 };
 
+/** Trazo de la maqueta (`.ico`). El sprite no fija el suyo: el CSS puede engrosar un tilde con `stroke-width`. */
+export const trazoIcono = 1.8;
+
 export interface FoxmindIconProps {
   name: IconKey;
   className?: string;
@@ -43,6 +46,7 @@ export function FoxmindIcon({ name, className = '' }: FoxmindIconProps) {
       width="24"
       height="24"
       viewBox="0 0 24 24"
+      strokeWidth={trazoIcono}
       aria-hidden="true"
       focusable="false"
     >
@@ -51,7 +55,6 @@ export function FoxmindIcon({ name, className = '' }: FoxmindIconProps) {
           d={workspacePaths[name]}
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

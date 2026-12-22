@@ -1,5 +1,5 @@
 import type { FoxmindIconProps } from './FoxmindIcon';
-import { FoxmindIcon } from './FoxmindIcon';
+import { FoxmindIcon, trazoIcono } from './FoxmindIcon';
 
 // Approved UI Lab paths, opt-in only for Home and its navigation.
 const paths:Record<string,string>={
@@ -30,5 +30,5 @@ export function HomeReferenceIcon({name,className=''}:Omit<FoxmindIconProps,'nam
  const path=paths[name];
  if(!path)return <FoxmindIcon name={name==='play'?'arrow-right':name} className={className}/>;
  return <svg className={`fmr-h-icon ${className}`} width="24" height="24" viewBox="0 0 24 24" fill="none"
-  stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;
+  stroke="currentColor" strokeWidth={trazoIcono} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;
 }
