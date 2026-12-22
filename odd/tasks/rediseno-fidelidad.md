@@ -38,7 +38,8 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-015:** «Copiar» y «Otra versión» en las respuestas de Mi estudio y en la respuesta libre de Foxy docente, sin cambiar contratos.
 - **REQ-016:** El diálogo «Agregar material» de Mi estudio usa la zona de subida y los botones comunes.
 - **REQ-017:** El selector de aula del Semáforo queda alineado al borde derecho de su tarjeta.
-- **REQ-018:** Una respuesta libre de Foxy docente se convierte en un borrador de actividad por el traspaso existente, sin cambiar contratos ni ofrecer Biblioteca.
+- **REQ-018:** Una respuesta libre de Foxy docente se convierte en un borrador de actividad por el traspaso existente, sin cambiar contratos.
+- **REQ-019:** Una respuesta libre de Foxy docente se guarda en Biblioteca con destino, preparación, revisión y confirmación, sin cambiar contratos.
 
 ## Diseno tecnico
 
@@ -246,4 +247,15 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/web/src/features/foxy", "apps/web/src/application/workflows/foxy-workspace"]
 - **Acceptance:** La respuesta libre ofrece «Convertir en actividad», pide aula, unidad, temas y criterios, y crea un borrador privado tras la revisión.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-respuesta-actividad.md
+- **Blocker:** none
+
+### TASK-019 — Guardar en la biblioteca desde una respuesta libre
+- **State:** DONE
+- **Depends on:** TASK-018
+- **Owner:** orchestrator
+- **Requirements:** REQ-019
+- **Verification:** tests/rediseno-foxy-resultado.test.mjs
+- **Scope:** ["apps/web/src/features/foxy", "apps/web/src/application/workflows/foxy-workspace"]
+- **Acceptance:** La respuesta libre ofrece «Guardar en la biblioteca» y publica un PDF en el aula elegida sólo tras revisar y confirmar.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-respuesta-biblioteca.md
 - **Blocker:** none

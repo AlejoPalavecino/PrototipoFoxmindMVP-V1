@@ -39,9 +39,7 @@ type Props = {
   panel?: boolean;
   onOpenQuizSources?: () => void;
   availableIllustrations?: readonly DocumentIllustration[];
-  initialHandoffMode?: 'ACTIVITY' | 'RUBRIC';
-  /** Una respuesta libre se convierte en actividad, pero no se lleva a Biblioteca. */
-  soloActividad?: boolean;
+  initialHandoffMode?: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY';
   handoffRuntime?: ReturnType<typeof createFoxyWorkspaceRuntime>;
   handoffState?: RuntimeState['activityHandoff'];
   classrooms: Classroom[];
@@ -57,7 +55,7 @@ export function FoxyResourceWorkspace(props: Props) {
   const controlsId = useId();
   const [editingOpen, setEditingOpen] = useState(false);
   const [sharingOpen, setSharingOpen] = useState(!!props.initialHandoffMode);
-  const [handoffOpen, setHandoffOpen] = useState(!!props.initialHandoffMode);
+  const [handoffOpen, setHandoffOpen] = useState(!!props.initialHandoffMode && props.initialHandoffMode !== 'LIBRARY');
   const [discardEdit, setDiscardEdit] = useState(false);
   // F3 (D3): al actualizar, el panel de varias aulas se abre con las aulas donde ya está la creación.
   const [updateRooms, setUpdateRooms] = useState<string[] | null>(null);
@@ -99,7 +97,7 @@ export function FoxyResourceWorkspace(props: Props) {
     () => {
       if (props.initialHandoffMode) {
         setSharingOpen(true);
-        setHandoffOpen(true);
+        setHandoffOpen(props.initialHandoffMode !== 'LIBRARY');
       }
     },
     true,
@@ -335,7 +333,8 @@ export function FoxyResourceWorkspace(props: Props) {
               <FoxyActivityHandoffPanel
                 key={resource.resource.id}
                 initialMode={
-                  props.initialHandoffMode ?? (props.creationLabel === 'Pensar una rúbrica' ? 'RUBRIC' : 'ACTIVITY')
+                  props.initialHandoffMode && props.initialHandoffMode !== 'LIBRARY' ? props.initialHandoffMode
+                    : props.creationLabel === 'Pensar una rúbrica' ? 'RUBRIC' : 'ACTIVITY'
                 }
                 runtime={props.handoffRuntime}
                 state={props.handoffState}
@@ -370,7 +369,7 @@ export function FoxyResourceWorkspace(props: Props) {
         setHandoffOpen(true);
         setSharingOpen(true);
       } : undefined}
-      onLibrary={props.soloActividad ? undefined : () => { setHandoffOpen(false); setSharingOpen(true); }} />
+      onLibrary={() => { setHandoffOpen(false); setSharingOpen(true); }} />
   );
   if (inline) {
     const tag = foxyCreationTag(props.creationLabel, !!quiz);

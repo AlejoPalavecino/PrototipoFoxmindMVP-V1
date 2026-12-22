@@ -29,7 +29,7 @@ type Props = {
   onBack: () => void;
   onEdit: () => void;
   onHandoff?: () => void;
-  onLibrary?: () => void;
+  onLibrary: () => void;
 };
 
 /** Pie del recurso: descartar, guardar, volver o las acciones de lectura (editar, descargar y llevar). */
@@ -112,7 +112,7 @@ export function FoxyResourceFooter(props: Props) {
         {props.onHandoff && (
           <button
             type="button"
-            className={inline && (quiz || !props.onLibrary) ? 'fmr-btn fmr-btn-primario' : undefined}
+            className={inline && quiz ? 'fmr-btn fmr-btn-primario' : undefined}
             disabled={quiz ? resource.dirty || resource.busy || !!resource.pending : undefined}
             onClick={props.onHandoff}
           >
@@ -121,7 +121,7 @@ export function FoxyResourceFooter(props: Props) {
               : 'Preparar en Actividades'}
           </button>
         )}
-        {!quiz && props.onLibrary && (
+        {!quiz && (
           <button
             type="button"
             className="fmr-btn fmr-btn-primario"
