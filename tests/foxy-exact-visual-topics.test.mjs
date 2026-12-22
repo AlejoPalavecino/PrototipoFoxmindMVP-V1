@@ -10,13 +10,13 @@ test('visual setup chooses topics locally and sends only checked IDs on explicit
   const topics = [{ id: randomUUID(), name: 'Luz' }, { id: randomUUID(), name: 'Sonido' }], calls = [];
   const { FoxyVisualWorkspace } = componentWithPorts('apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', {});
   const view = hookView(FoxyVisualWorkspace, { topics, contextName: 'Ciencias', materialCount: 2, kind: 'DIAGRAM', prompt: 'Comparar ideas', aspectRatio: '1:1', jobs: [], selectedId: null,
-    busy: false, error: null, capabilities: { IMAGE: true, DIAGRAM: true }, assetFileUrl() {}, actions: { setKind() {}, setPrompt() {}, setAspectRatio() {}, start: ids => calls.push(ids) } });
+    busy: false, error: null, capabilities: { IMAGE: true, DIAGRAM: true }, assetFileUrl() {}, actions: { setKind() {}, setPrompt() {}, setAspectRatio() {}, start: (...args) => calls.push(args) } });
   try {
-    await view.flush(); const checkboxes = () => descendants(view.tree, n => n.type === 'input' && n.props.type === 'checkbox');
-    assert.equal(checkboxes().length, 2); assert.ok(checkboxes().every(node => node.props.checked));
-    checkboxes()[1].props.onChange(); await view.flush(); assert.deepEqual(calls, []);
-    descendants(view.tree, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} });
-    assert.deepEqual(calls, [[topics[0].id]]);
+    await view.flush(); const [ventana] = descendants(view.tree, n => n.type?.name === 'VentanaHerramienta');
+    assert.deepEqual(ventana.props.temas.map(tema => tema.label), ['Luz', 'Sonido']);
+    assert.deepEqual(ventana.props.inicial.temas, topics.map(tema => tema.id), 'sin elegir, entran todos'); assert.deepEqual(calls, []);
+    ventana.props.onEnviar({ ...ventana.props.inicial, temas: [topics[0].id] });
+    assert.deepEqual(calls, [[[topics[0].id], { kind: 'DIAGRAM', prompt: 'Temas: Luz.\nComparar ideas' }]]);
   } finally { view.close(); }
 });
 
@@ -53,9 +53,9 @@ test('session wires local visual topics to a resolved request and preserves the 
   const chat={current:{id:randomUUID(),context:{kind:'CLASSROOM',classroomId:randomUUID()},revision:'0'},selection:{mode:'ALL_CLASSROOM',topicIds:[],sourceIds:[]},
     curriculum:{canGenerate:true,classroomTitle:'Ciencias',units:[{topics}]},capabilities:{diagramGeneration:{enabled:true},imageGeneration:{enabled:true}}};
   const state={chat,classrooms:[],visual:{jobs:[],kind:'DIAGRAM',prompt:'Comparar ideas',aspectRatio:'1:1',selectedId:null,busy:false}},selection={topicIds:[topics[0].id],sourceIds:[`material:${randomUUID()}`]};
-  let fail=true;
+  let fail=true;const pedido={kind:'DIAGRAM',prompt:'Comparar ideas'};
   const runtime={getState:()=>state,assetFileUrl:()=>'',chat:{resolveToolSelection:async ids=>{calls.push(['resolve',ids]);return fail?undefined:selection;}},
-    visual:{getState:()=>state.visual,start:async value=>{calls.push(['start',value]);state.visual.jobs=[{id:'new-job'}];}}};
+    visual:{getState:()=>state.visual,setKind(){},setPrompt(){},start:async value=>{calls.push(['start',value]);state.visual.jobs=[{id:'new-job'}];}}};
   function Panel(){return null;}
   const {FoxyWorkspaceSession}=componentWithPorts('apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx',{
     './foxy-workspace':{useFoxyWorkspace:()=>({state,runtime,initializing:false})},
@@ -66,8 +66,8 @@ test('session wires local visual topics to a resolved request and preserves the 
   try{
     await view.flush();descendants(view.tree,node=>typeof node.props.onOpenVisual==='function')[0].props.onOpenVisual(undefined,{materialCount:2});await view.flush();
     assert.deepEqual(panel().topics,topics);assert.equal(panel().contextName,'Ciencias');assert.equal(panel().materialCount,2);assert.deepEqual(calls,[]);
-    panel().actions.start([topics[0].id]);await view.flush();assert.match(panel().error,/Tu idea sigue acá/);assert.equal(panel().prompt,'Comparar ideas');assert.equal(calls.length,1);
-    fail=false;panel().actions.start([topics[0].id]);await view.flush();assert.deepEqual(calls.at(-1),['start',selection]);
+    panel().actions.start([topics[0].id],pedido);await view.flush();assert.match(panel().error,/Tu idea sigue acá/);assert.equal(panel().prompt,'Comparar ideas');assert.equal(calls.length,1);
+    fail=false;panel().actions.start([topics[0].id],pedido);await view.flush();assert.deepEqual(calls.at(-1),['start',selection]);
   }finally{view.close();}
 });
 
@@ -88,7 +88,7 @@ test('fresh classroom draft loads topics before generation and resolves full sou
   try{
     await view.flush();descendants(view.tree,node=>typeof node.props.onOpenVisual==='function')[0].props.onOpenVisual({context:{kind:'CLASSROOM',classroomId:room},onCreated(){}});await view.flush();
     assert.equal(panel().topics.length,2);assert.deepEqual(calls,[]);
-    panel().actions.setPrompt('Comparar ideas');await view.flush();panel().actions.start([topic]);await view.flush();
+    panel().actions.start([topic],{kind:'DIAGRAM',prompt:'Comparar ideas'});await view.flush();
     assert.deepEqual(calls,[['create',{kind:'CLASSROOM',classroomId:room}],['resolve',[topic],{mode:'ALL_CLASSROOM',topicIds:[],sourceIds:[]}],['start',selection]]);
   }finally{view.close();}
 });

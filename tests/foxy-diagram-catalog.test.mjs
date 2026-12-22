@@ -138,21 +138,22 @@ test('F4: el docente elige el tipo de esquema y el estudiante lo elige en Conect
   const { componentWithPorts } = await import('./foxmind-3d-flows-loader.test.mjs');
   const { descendants, hookView } = await import('./agenda-ui-helpers.test.mjs');
   const { FoxyVisualWorkspace } = componentWithPorts('apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', {});
-  const prompts = [];
+  const pedidos = [];
   const props = (prompt, kind = 'DIAGRAM') => ({ capabilities: { DIAGRAM: true, IMAGE: true }, kind, prompt, aspectRatio: '4:3', jobs: [], selectedId: null,
-    busy: false, error: null, assetFileUrl: () => '', actions: { setKind() {}, setPrompt: value => prompts.push(value), setAspectRatio() {}, start() {} } });
+    busy: false, error: null, assetFileUrl: () => '', onClose() {}, actions: { start: (_temas, pedido) => pedidos.push(pedido) } });
   const view = hookView(FoxyVisualWorkspace, props('Tipo de esquema: línea de tiempo.\nHechos de Mayo'));
   try {
     await view.flush();
     const html = renderToStaticMarkup(view.tree);
     assert.match(html, /Tipo de esquema/);
     assert.match(html, /Hechos y períodos\./);
-    assert.equal(descendants(view.tree, n => n.type === 'textarea')[0].props.value, 'Hechos de Mayo');
-    descendants(view.tree, n => n.type === 'input' && n.props.value === 'COMPARISON')[0].props.onChange();
-    descendants(view.tree, n => n.type === 'textarea')[0].props.onChange({ target: { value: 'Otra idea' } });
-    assert.deepEqual(prompts, ['Tipo de esquema: cuadro comparativo.\nHechos de Mayo', 'Tipo de esquema: línea de tiempo.\nOtra idea']);
-    descendants(view.tree, n => n.type === 'input' && n.props.value === 'IMAGE')[0].props.onChange();
-    assert.equal(prompts.at(-1), 'Hechos de Mayo', 'una imagen no lleva la línea del tipo');
+    const [ventana] = descendants(view.tree, n => n.type?.name === 'VentanaHerramienta'), { inicial, onEnviar } = ventana.props;
+    assert.deepEqual([inicial.tipo, inicial.nota], ['TIMELINE', 'Hechos de Mayo'], 'la línea del tipo no se muestra como texto');
+    onEnviar({ ...inicial, tipo: 'COMPARISON' });
+    onEnviar({ ...inicial, nota: 'Otra idea' });
+    assert.deepEqual(pedidos.map(pedido => pedido.prompt), ['Tipo de esquema: cuadro comparativo.\nHechos de Mayo', 'Tipo de esquema: línea de tiempo.\nOtra idea']);
+    onEnviar({ ...inicial, como: 'IMAGE' });
+    assert.deepEqual(pedidos.at(-1), { kind: 'IMAGE', prompt: 'Hechos de Mayo' }, 'una imagen no lleva la línea del tipo');
   } finally { view.close(); }
   assert.doesNotMatch(renderToStaticMarkup(createElement(FoxyVisualWorkspace, props('Un dibujo', 'IMAGE'))), /Tipo de esquema/);
   // En Mi estudio el tipo de esquema se elige en la ventana de la herramienta (rediseno-estudio-herramientas, 11i).

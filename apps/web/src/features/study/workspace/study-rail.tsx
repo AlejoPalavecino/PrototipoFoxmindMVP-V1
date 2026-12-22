@@ -1,12 +1,12 @@
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { learningCover } from '../../../../../shared-ui/covers';
 import type { StudyDetail } from '../model/study-contracts.ts';
 import { studyMasteryLabel, studyNextReview, studyReviewWhen, studyTopicMastery } from '../model/study-mastery.ts';
-import { studyTopicMap, studyTopicStateLabels } from '../../../../../../src/core/domain/study/topic-map.ts';
+import { studyTopicMap, studyTopicStateLabels, studyTopicStates } from '../../../../../../src/core/domain/study/topic-map.ts';
 import { StudyStruggles, type StudyRecoveryStep } from './study-struggles.tsx';
 import type { StudySharingReminderProps } from './study-sharing-reminder.tsx';
 
-/** Folder identity, topics with mastery, materials and next review: the left rail of the study workbench. */
+/** Los temas de la carpeta por unidad, con cómo venís en cada uno, lo que te está costando, el próximo repaso y los materiales. */
 export function StudyRail({
   detail,
   classroomName,
@@ -40,18 +40,18 @@ export function StudyRail({
   const states = new Map(map.topics.map((entry) => [entry.topicId, entry.state]));
   return (
     <div className="fmr-estudio-s-rail">
-      <header className="fmr-estudio-s-rail-identity">
-        <img src={learningCover(folder.bannerKey)} alt="" />
-        <div>
-          <strong>{folder.name}</strong>
-          <small>{folder.linkedClassroomId ? `Vinculada a ${classroomName ?? 'tu aula'}` : 'Materiales propios'}</small>
-        </div>
-      </header>
+      {folder.linkedClassroomId && <p className="fmr-ayuda">{`Unida a ${classroomName ?? 'tu aula'}: los temas siguen su plan.`}</p>}
       <StudyStruggles map={map} titles={Object.fromEntries(topics.map((topic) => [topic.id, topic.title]))} disabled={disabled} onRecover={onRecover}
         sharingReminder={sharingReminder} />
-      {folder.units.map((unit) => (
-        <section key={unit.id} className="study-rail-unit" aria-label={unit.title}>
-          <h3>{unit.title}</h3>
+      {folder.units.map((unit, index) => (
+        <section key={unit.id} aria-label={unit.title}>
+          <div className="fmr-estudio-u-cab">
+            <b aria-hidden="true">{index + 1}</b>
+            <div>
+              <h3>{unit.title}</h3>
+              <small>{`${unit.topics.filter((topic) => states.get(topic.id) === 'MASTERED').length} de ${unit.topics.length} firmes`}</small>
+            </div>
+          </div>
           <ul>
             {unit.topics.map((topic) => {
               const mastery = studyTopicMastery(detail.practices, topic.id);
@@ -67,15 +67,14 @@ export function StudyRail({
                     title={chosen ? 'Incluido en tu próximo pedido' : 'Tocá para incluirlo en tu próximo pedido'}
                     onClick={() => onTopic(topic.id)}
                   >
+                    {mastery.level
+                      ? <span className="fmr-estudio-punto" data-estado={state} role="img" aria-label={studyMasteryLabel(mastery)} />
+                      : <span className="fmr-estudio-punto" data-estado="UNPRACTICED" aria-hidden="true" />}
                     <span className="fmr-estudio-s-rail-topic-title">{topic.title}</span>
-                    {mastery.level ? (<>
-                      <span className="fmr-estudio-s-rail-meter" role="img" aria-label={studyMasteryLabel(mastery)}>
-                        {[1, 2, 3].map((step) => <i key={step} className={step <= mastery.level ? 'fmr-es-on' : ''} />)}
-                      </span>
-                      {state !== 'UNPRACTICED' && <small className={`fmr-estudio-s-rail-state fmr-es-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>}
-                    </>) : (
-                      <small className="fmr-estudio-s-rail-unpracticed">Sin practicar</small>
-                    )}
+                    {mastery.level
+                      ? state !== 'UNPRACTICED' && <small className={`fmr-estudio-s-rail-state fmr-es-${state.toLowerCase().replace('_', '-')}`}>{studyTopicStateLabels[state]}</small>
+                      : <small className="fmr-estudio-s-rail-unpracticed">Sin practicar</small>}
+                    <span className="fmr-hz-tilde" aria-hidden="true"><FoxmindIcon name="check" /></span>
                   </button>
                 </li>
               );
@@ -83,24 +82,25 @@ export function StudyRail({
           </ul>
         </section>
       ))}
-      <section className="study-rail-materials" aria-label="Materiales">
-        <h3>
-          Materiales <b>{sourceCount}</b>
-        </h3>
-        <button type="button" className="fmr-estudio-s-rail-add" disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
-          <FoxmindIcon name="plus" />
-          Agregar material
-        </button>
-      </section>
+      <ul className="fmr-estudio-leyenda" aria-label="Qué dice cada marca">
+        {studyTopicStates.map((state) => <li key={state}><span className="fmr-estudio-punto" data-estado={state} aria-hidden="true" />{studyTopicStateLabels[state]}</li>)}
+      </ul>
       {next && (
-        <section className="fmr-estudio-s-rail-review" aria-label="Próximo repaso">
-          <h3>Próximo repaso</h3>
+        <section className="fmr-estudio-proximo" aria-label="Próximo repaso">
+          <FoxmindIcon name="calendar" />
           <p>
-            <b>{studyReviewWhen(next.startAt, next.timeZone)}</b>
+            <b>{`Próximo repaso: ${studyReviewWhen(next.startAt, next.timeZone)}`}</b>
             <span>{[nextTopic ?? next.title, `${next.minutes} min`].join(' · ')}</span>
           </p>
         </section>
       )}
+      <section className="fmr-estudio-materiales" aria-label="Materiales">
+        <h3>{`Materiales · ${sourceCount}`}</h3>
+        <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-rail-add`} disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
+          <FoxmindIcon name="plus" />
+          Agregar material
+        </button>
+      </section>
     </div>
   );
 }

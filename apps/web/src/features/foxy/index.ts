@@ -5,7 +5,9 @@ export { FoxyVisualPublicationPanel } from './visuals/foxy-visual-publication-pa
 export { FoxyMultiSharePanel } from './publication/foxy-multi-share-panel.tsx';
 export { textSharePorts, visualSharePorts } from './publication/foxy-multi-share.ts';
 export { FoxyActivityMultiRoom } from './resources/foxy-activity-multi-room.tsx';
-export { FoxyVisualWorkspace, FoxyVisualTimeline } from './visuals/foxy-visual-workspace.tsx';
+export { FoxyVisualWorkspace, type PedidoVisual } from './visuals/foxy-visual-workspace.tsx';
+export { FoxyVisualTimeline } from './visuals/foxy-visual-timeline.tsx';
+export { foxyToolTitle } from './tools/foxy-ventanas.ts';
 export { formatFoxyModelMarkdown } from './conversations/foxy-markdown-format.ts';
 export { FoxyVisualReaderDialog } from './visuals/foxy-visual-reader-dialog.tsx';
 export { FoxyWorkspace } from './workspace/foxy-workspace.tsx';
@@ -31,7 +33,7 @@ export { createFoxyWorkspaceActions } from './workspace/foxy-workspace-actions.t
 export { createFoxyWorkspaceRuntime } from './workspace/foxy-workspace-runtime.ts';
 export { useFoxyCatalog } from './collections/use-foxy-catalog.ts';
 export { useFoxyWorkspaceActions } from './workspace/use-foxy-workspace-actions.ts';
-export { default as foxySurface } from './workspace/foxy-workspace.module.css';
+export { FoxySelector, aulasDestino } from './publication/foxy-selector.tsx';
 export type { Classroom, Detail, FoxyClassroomReadPort } from './model/classroom-port.ts';
 export type { FoxyDestinationHref } from './collections/foxy-collection-panel.tsx';
 export type { CitaAgenda, ResultadoAgenda } from './conversations/foxy-agenda.tsx';

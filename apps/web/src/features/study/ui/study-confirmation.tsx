@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from './estudio-nota.tsx';
+import { Boton, Dialogo, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type Props = {
   title: string;
@@ -38,17 +37,13 @@ export function StudyConfirmation({ title, description, confirmLabel, destructiv
     if (!submitting.current) onClose();
   }
 
-  return <Dialogo titulo={title} onClose={cancel}>
-    <div className="fmr-estudio-m-dialogBody" aria-busy={pending}>
+  return <Dialogo titulo={title} onClose={cancel} pie={<>
+    <button ref={cancelButton} type="button" className={claseBoton()} disabled={pending} onClick={cancel}>Cancelar</button>
+    <Boton variante={destructive ? 'peligro' : 'primario'} ocupado={pending} disabled={busy} onClick={() => void confirm()}>{pending ? 'Procesando…' : confirmLabel}</Boton>
+  </>}>
+    <div className="fmr-estudio-form" aria-busy={pending}>
       <p>{description}</p>
-      {error && <Notice error>{error}</Notice>}
-      <footer className="fmr-estudio-pie">
-        <button ref={cancelButton} type="button" className={claseBoton()} disabled={pending} onClick={cancel}>Cancelar</button>
-        <button type="button" className={`${claseBoton({ variante: 'primario' })}${destructive ? ' fmr-estudio-peligro' : ''}`}
-          disabled={busy || pending} onClick={() => void confirm()}>
-          {pending ? 'Procesando…' : confirmLabel}
-        </button>
-      </footer>
+      {error && <Nota tono="error">{error}</Nota>}
     </div>
   </Dialogo>;
 }

@@ -2,8 +2,7 @@ import { studyFolderSettings } from '../folders/study-folder-persistence.ts';
 import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../shared-ui/covers';
-import { Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from './estudio-nota.tsx';
+import { Nota, Segmentado, TarjetasOpcion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyCollection, StudyDetail } from '../model/study-contracts.ts';
 
 export function StudyContext({
@@ -38,13 +37,11 @@ export function StudyContext({
   const groups = [
     {
       key: 'plan',
-      icon: 'book',
-      title: 'Plan de estudio',
+      title: 'Temas',
       count: folder.units.flatMap(unit => unit.topics).length,
-      label: 'temas',
     },
-    { key: 'materials', icon: 'folder', title: 'Materiales', count: sources.length, label: 'disponibles' },
-    { key: 'creations', icon: 'spark', title: 'Creaciones', count: creations.length, label: 'propias' },
+    { key: 'materials', title: 'Materiales', count: sources.length },
+    { key: 'creations', title: 'Creaciones', count: creations.length },
   ] as const;
   const roomId = room?.id;
   useEffect(
@@ -76,138 +73,51 @@ export function StudyContext({
   return (
     <form
       id="study-context-form"
-      className="fmr-estudio-context"
+      className="fmr-estudio-form"
       onSubmit={event => {
         event.preventDefault();
         void save();
       }}
     >
-      <Segmentado etiqueta="Tipo de contexto" clase="fmr-estudio-context-modes" disabled={busy || saving} valor={mode} onElegir={valor => { setMode(valor); if (valor === 'general') setLink(''); }}
-        opciones={(
-          [
-            {
-              value: 'general',
-              title: 'Sin aula vinculada',
-              note: 'Tu biblioteca privada como referencia.',
-              icon: 'folder',
-            },
-            { value: 'classroom', title: 'Vincular a un aula', note: 'Plan y materiales actualizados.', icon: 'book' },
-          ] as const
-        ).map(item => ({ valor: item.value, contenido: <>
-            <span>
-              <FoxmindIcon name={item.icon} />
-            </span>
-            <div>
-              <b>{item.title}</b>
-              <small>{item.note}</small>
-            </div>
-            <FoxmindIcon name={mode === item.value ? 'check' : 'chevron-right'} />
-          </> }))} />
-      {mode === 'classroom' && (
-        <div className="fmr-estudio-class-picks" aria-label="Elegir aula">
+      <TarjetasOpcion name="estudio-contexto" label="Tipo de contexto" value={mode} onChange={valor => { if (busy || saving) return; setMode(valor); if (valor === 'general') setLink(''); }}
+        options={[
+          { value: 'general', titulo: 'Sin aula vinculada', desc: 'Tu biblioteca privada como referencia.', icono: 'folder' },
+          { value: 'classroom', titulo: 'Vincular a un aula', desc: 'Plan y materiales actualizados.', icono: 'book' },
+        ]} />
+      {mode === 'classroom' && (catalog.classrooms.length
+        ? <div className="fmr-estudio-ctx-aulas" role="group" aria-label="Elegir aula">
           {catalog.classrooms.map(item => (
-            <button
-              type="button"
-              key={item.id}
-              disabled={busy || saving}
-              aria-pressed={link === item.id}
-              onClick={() => setLink(item.id)}
-            >
-              <img src={learningCover()} alt="" />
-              <span>
-                <b>{item.name}</b>
-                <small>
-                  {item.academicYear}
-                  {item.archived ? ' · Archivada' : ''}
-                </small>
-              </span>
-              <FoxmindIcon name={link === item.id ? 'check' : 'chevron-right'} />
+            <button type="button" key={item.id} disabled={busy || saving} aria-pressed={link === item.id} onClick={() => setLink(item.id)}>
+              <img src={learningCover(item.bannerKey)} alt="" width="52" height="52" />
+              <span><strong>{item.name}</strong><small>{[item.academicYear, item.archived && 'Archivada'].filter(Boolean).join(' · ')}</small></span>
+              {link === item.id && <FoxmindIcon name="check" />}
             </button>
           ))}
-          {!catalog.classrooms.length && <p>No tenés aulas disponibles. Podés seguir con tus materiales propios.</p>}
         </div>
-      )}
+        : <p className="fmr-ayuda">No tenés aulas disponibles. Podés seguir con tus materiales propios.</p>)}
       {mode === 'classroom' && !room ? (
-        <p className="fmr-estudio-context-prompt">Elegí un aula para consultar lo que se incluye.</p>
+        catalog.classrooms.length > 0 && <p className="fmr-ayuda">Elegí un aula para consultar lo que se incluye.</p>
       ) : (
-        <section className={`fmr-estudio-context-preview${mode === "general" ? " fmr-es-general" : ""}`}>
-          <div className="fmr-estudio-context-summary">
-            <img src={learningCover(folder.bannerKey)} alt="" />
-            <div>
-              <h3>{folder.name}</h3>
-              <p>
-                {room
-                  ? `Incluye el contexto vigente de ${room.name}.`
-                  : 'Tus temas, materiales y creaciones personales.'}
-              </p>
-            </div>
-          </div>
-          {!unchanged && room && (
-            <p className="fmr-estudio-context-switch-note">
-              Al guardar se consultarán los materiales disponibles del aula elegida.
-            </p>
-          )}
-          <div className="fmr-estudio-context-counts" aria-label="Información incluida">
-            {groups.map(group => (
-              <button
-                type="button"
-                key={group.key}
-                aria-pressed={section === group.key}
-                onClick={() => setSection(group.key)}
-              >
-                <FoxmindIcon name={group.icon} />
-                <b>{group.title}</b>
-                <span>
-                  {group.count} {group.label}
-                </span>
-              </button>
-            ))}
-          </div>
-          <ul className="fmr-estudio-context-items">
+        <section className="fmr-estudio-ctx-incluye" aria-label="Lo que se incluye">
+          <p><strong>{room ? `Incluye el contexto vigente de ${room.name}.` : 'Tus temas, materiales y creaciones personales.'}</strong></p>
+          {!unchanged && room && <p className="fmr-ayuda">Al guardar se consultarán los materiales disponibles del aula elegida.</p>}
+          <Segmentado etiqueta="Información incluida" clase="fmr-estudio-seg" valor={section} onElegir={setSection}
+            opciones={groups.map(group => ({ valor: group.key as string, contenido: `${group.title} · ${group.count}` }))} />
+          <ul>
             {section === 'plan'
-              ? folder.units.map(unit => (
-                  <li key={unit.id}>
-                    <b>{unit.title}</b>
-                    <span>{unit.topics.map(topic => topic.title).join(' · ')}</span>
-                  </li>
-                ))
+              ? folder.units.map(unit => <li key={unit.id}><b>{unit.title}</b><span>{unit.topics.map(topic => topic.title).join(' · ')}</span></li>)
               : section === 'materials'
-                ? sources.map(source => (
-                    <li key={source.id}>
-                      <FoxmindIcon name="file" />
-                      <div>
-                        <b>{source.title}</b>
-                        <span>
-                          {source.origin === 'OWN'
-                            ? 'Propio'
-                            : (catalog.classrooms.find(item => item.id === folder.linkedClassroomId)?.name ??
-                              'Aula vinculada')}
-                        </span>
-                      </div>
-                    </li>
-                  ))
-                : creations.map(item => (
-                    <li key={item.id}>
-                      <FoxmindIcon name="book" />
-                      <div>
-                        <b>{item.title}</b>
-                        <span>Creación propia</span>
-                      </div>
-                    </li>
-                  ))}
+                ? sources.map(source => <li key={source.id}><b>{source.title}</b><span>
+                  {source.origin === 'OWN' ? 'Propio' : (catalog.classrooms.find(item => item.id === folder.linkedClassroomId)?.name ?? 'Aula vinculada')}</span></li>)
+                : creations.map(item => <li key={item.id}><b>{item.title}</b><span>Creación propia</span></li>)}
           </ul>
-          <p className="fmr-estudio-context-footnote">
-            <FoxmindIcon name="check" />
-            {room
-              ? 'El contenido del aula se consulta actualizado, sin volver a subirlo.'
-              : 'Los materiales propios se incluyen en tus próximas consultas.'}
+          <p className="fmr-ayuda">
+            {room ? 'El contenido del aula se consulta actualizado, sin volver a subirlo.' : 'Los materiales propios se incluyen en tus próximas consultas.'}
           </p>
         </section>
       )}
-      <p className="fmr-estudio-context-switch-note">
-        El vínculo se aplica a esta carpeta. Cambiarlo o quitarlo conserva tus archivos y conversaciones.
-      </p>
-      {error && <Notice error>{error}</Notice>}
+      <p className="fmr-ayuda">El vínculo se aplica a esta carpeta. Cambiarlo o quitarlo conserva tus archivos y conversaciones.</p>
+      {error && <Nota tono="error">{error}</Nota>}
     </form>
   );
 }

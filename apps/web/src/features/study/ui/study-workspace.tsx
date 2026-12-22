@@ -5,6 +5,7 @@ import { TarjetaPractica, nombrePractica, ultimoIntento } from '../practice/pres
 import { StudySourcesDialog } from '../conversations/presentation/study-sources-dialog';
 import { guardarApunte, repetirConSaldo } from '../conversations/presentation/study-turn-actions';
 import { StudyRenameDialog } from '../conversations/presentation/study-rename-dialog';
+import { AvisoCarpeta } from '../workspace/study-aviso.tsx';
 import { StudyHilo } from '../conversations/presentation/study-hilo';
 import { StudyContextDialog } from '../workspace/study-context-dialog';
 import { StudyLibraryDialog } from '../workspace/study-library-dialog';
@@ -21,7 +22,7 @@ import { useStudyConversations } from '../conversations/use-study-conversations.
 import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
-import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
 import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, useConfirmar, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
@@ -135,7 +136,7 @@ export function StudyWorkspace({
   useResetOnChange([f.status], () => setArchived(f.status === 'ARCHIVED'));
 
   const panelLauncher = useRef<HTMLButtonElement | null>(null);
-  function openPanelFrom(next: 'topics' | 'context' | 'library' | 'options', launcher: HTMLButtonElement) {
+  function openPanelFrom(next: 'topics' | 'context' | 'library', launcher: HTMLButtonElement) {
     panelLauncher.current = launcher;
     Panel(next);
   }
@@ -398,9 +399,7 @@ export function StudyWorkspace({
       sub={`${nombrePractica(openedPractice.kind).tipo} · Sólo para vos · Sin nota académica`} onClose={() => void closePractice()}>
     <StudyPracticeView
       key={openedPractice.id}
-      inline enVentana
       sources={practiceSources.length ? { folderId: f.id, items: practiceSources } : undefined}
-      folderName={f.name}
       closeLabel="Cerrar práctica"
       onClose={() => void closePractice()}
       onNewAttempt={newAttempt}
@@ -497,11 +496,16 @@ export function StudyWorkspace({
             onNueva={() => { if (!busy && !attachments.busy && active) openChat('new'); }}
             antes={<BotonTemas practicados={practicados} total={topics.length} deshabilitado={busy} onAbrir={(launcher) => openPanelFrom('topics', launcher)} />}
             despues={
-              <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-folder-options-launch`} aria-haspopup="dialog"
-                aria-label="Opciones de la carpeta" title="Opciones de la carpeta" disabled={busy}
-                onClick={(event) => openPanelFrom('options', event.currentTarget)}>
-                <FoxmindIcon name="more" />
-              </button>
+              <StudyFolderOptions
+                folderName={f.name} busy={busy} archived={archived} deleteConfirmation={deleteConfirmation}
+                onSharedStrategy={strategyRoom ? () => Panel('strategy') : undefined} onProgressSharing={strategyRoom ? () => Panel('sharing') : undefined}
+                onArchive={() => void command(archived ? 'REACTIVATE' : 'ARCHIVE')}
+                onDelete={() => setDeleteConfirmation(true)} onCancelDelete={() => setDeleteConfirmation(false)}
+                onConfirmDelete={async () => {
+                  await run('DELETE', { confirmed: true });
+                  window.location.assign('/carpetas-de-estudio');
+                }}
+              />
             }
           />
         }
@@ -509,7 +513,7 @@ export function StudyWorkspace({
         desplazamiento={{ ref: follow.ref, onScroll: follow.onScroll }}
       >
         {archived && <Notice>Esta carpeta está archivada. Podés consultar tu trabajo y reactivarla desde Opciones.</Notice>}
-        {notice && (notice === 'Respuesta recibida.' ? <p role="status" className="fmr-solo-lector">{notice}</p> : <Nota tono="aviso">{notice}</Nota>)}
+        <AvisoCarpeta texto={notice} onMostrado={() => NoticeText('')} />
         <StudyHilo
           identity={identity} current={current} detail={detail} messages={messages} generation={generation}
           chat={{ pending, partial, operation, cancelling, canStop, send, stop }}
@@ -525,7 +529,7 @@ export function StudyWorkspace({
       </ChatCascara>
       {lado && <section className="fmr-estudio-lado" aria-label="Esquema abierto">{lado}</section>}
       {toolOpen && active && (
-        <StudyToolWindow kind={kind} temasCarpeta={topics} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
+        <StudyToolWindow saldo={saldo} kind={kind} temasCarpeta={topics} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
           ventana={ventanaEstudio(kind, { hayTemas: topics.length > 0, cantidad: count, eleccion: practiceChoice, nota: toolBrief,
             // Con toda la carpeta, una explicación, un apunte o un esquema empiezan sin tema: se elige uno. Volver a preparar conserva los del pedido.
             temasElegidos: !repeatPlan && !studyQuestionTools.includes(kind) && selected.length === topics.length ? [] : selected })}
@@ -600,24 +604,6 @@ export function StudyWorkspace({
             Text('Ayudame a estudiar ' + topic.title + '.');
             dismissPanel(false);
                     requestAnimationFrame(() => enfocarRedactor());
-          }}
-        />
-      )}
-      {panel === 'options' && (
-        <StudyFolderOptions
-          folderName={f.name} busy={busy}
-          archived={archived} deleteConfirmation={deleteConfirmation}
-          onSharedStrategy={strategyRoom ? () => Panel('strategy') : undefined} onProgressSharing={strategyRoom ? () => Panel('sharing') : undefined}
-          onClose={closePanel}
-          onArchive={() =>
-            void command(archived ? 'REACTIVATE' : 'ARCHIVE').then((ok) => {
-              if (ok) dismissPanel();
-            })
-          }
-          onDelete={() => setDeleteConfirmation(true)} onCancelDelete={() => setDeleteConfirmation(false)}
-          onConfirmDelete={async () => {
-            await run('DELETE', { confirmed: true });
-            window.location.assign('/carpetas-de-estudio');
           }}
         />
       )}

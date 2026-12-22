@@ -1,6 +1,6 @@
 import { Boton, BienvenidaChat } from '../../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../../ui/estudio-nota.tsx';
-import type { ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../../shared-ui/chat-identity.ts';
 import type { useChatFollow } from '../../../../../../shared-ui/use-chat-follow';
 import type { ReactNode } from 'react';
 import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice, StudyConversation as Conversation } from '../../model/study-contracts.ts';
@@ -33,7 +33,7 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
   onSources, onReload, onLibrary, onRecover, practiceCard, nombres, onGuardarApunte, onOtraVersion }: {
   identity?: ChatIdentity;
   current?: Pick<Conversation, 'id' | 'sourceUnavailable'>;
-  detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean; folder?: Pick<StudyDetail['folder'], 'units'> };
+  detail: Pick<StudyDetail, 'creations' | 'practices' | 'exams'> & { imageGenerationAvailable?: boolean; folder?: Pick<StudyDetail['folder'], 'id' | 'name' | 'subject' | 'units'> };
   messages: StudyTurn[];
   generation: StudyGenerationPresentation;
   chat: StudyChatPresentation;
@@ -71,6 +71,7 @@ export function StudyHilo({ identity, current, detail, messages, generation, cha
       imagen="libros"
       grupos={grupos}
       onHerramienta={kind => { if (!bloqueado) onTool({ kind, title: grupos.flatMap(grupo => grupo.items).find(item => item.id === kind)?.nombre ?? '' }); }}
+      sugerencias={bloqueado ? [] : ['¿Me explicás un tema con un ejemplo?', '¿Qué me conviene repasar primero?']} onSugerencia={texto => void chat.send(texto)}
       destacado={sugerencia && <SugerenciaEstudio sugerencia={sugerencia} deshabilitado={bloqueado} />}
     /> : <div className="fmr-estudio-anterior" aria-label="Mensajes con Foxy">
       <StudyMessageList identity={identity} detail={detail} messages={messages} generation={generation} busy={busy} active={active}

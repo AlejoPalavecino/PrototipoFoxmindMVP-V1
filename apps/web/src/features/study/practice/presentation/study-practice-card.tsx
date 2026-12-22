@@ -1,12 +1,14 @@
 'use client';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Boton } from '../../../../../../shared-ui/rediseno/formulario';
+import { Boton, claseBoton } from '../../../../../../shared-ui/rediseno/formulario';
+import { DocumentDownloads } from '../../../../../../shared-ui/document-downloads';
+import { NotaInforme } from './study-practice-nota.tsx';
 import { TarjetaResultado } from '../../../../../../shared-ui/rediseno/chat-resultado';
 import { rediseñoFoxy } from '../../../../../../shared-ui/rediseno/assets';
 import { practiceAttemptFamily } from '../../../../../../../src/core/domain/study/practice-attempts.ts';
 import type { StudyPractice } from '../../model/study-contracts.ts';
 import { practiceCorrectsImmediately, studyDifficultyOptions, studyQuestionTypeOptions } from '../../model/study-practice-options.ts';
-import { buildPracticeReport, practiceReportOutcomeLabels } from './study-practice-report.ts';
+import { buildPracticeReport, practiceReportMarkdown, practiceReportOutcomeLabels } from './study-practice-report.ts';
 
 // Parte 11j: la práctica en el chat, como en FM.practicar y FM.informe de design/foxmind-rediseno/js/chat.js.
 // Antes de terminar, una tarjeta que la abre en una ventana; al terminar, el informe con los próximos pasos.
@@ -21,6 +23,14 @@ export const nombrePractica = (kind?: string) => nombres[kind ?? ''] ?? nombres.
 /** El intento más reciente de la familia: la tarjeta del chat sigue al estudiante entre intentos. */
 export function ultimoIntento(practice: StudyPractice, practices: readonly StudyPractice[]) {
   return practiceAttemptFamily(practice, [...practices]).at(-1) ?? practice;
+}
+
+/** Lo que respondió, con el texto de las opciones y no sus identificadores. */
+export function respuestaTexto(practice: StudyPractice, id: string, respuestas: StudyPractice['answers'] = practice.answers) {
+  const valor = respuestas?.[id];
+  if (Array.isArray(valor) && valor.length)
+    return practice.questions.find(question => question.id === id)?.options?.filter(option => valor.includes(option.id)).map(option => option.text).join(' · ') ?? '';
+  return typeof valor === 'string' && valor.trim() ? valor : 'Todavía sin responder';
 }
 
 type Acciones = {
@@ -74,11 +84,6 @@ function InformePractica({ practice, topics, deshabilitado, onAbrir, onPracticeM
   const conocidos = (ids: readonly string[]) => ids.filter(id => topics.some(topic => topic.id === id));
   const fallados = conocidos(informe.missedTopicIds);
   const temaRepaso = fallados[0] ?? conocidos(informe.topics.map(topic => topic.topicId))[0];
-  const mensaje = pendientes && !repasar ? 'La devolución de tus desarrollos todavía no llegó. Abrí tus respuestas para verla o reintentarla.'
-    : !repasar ? 'Todo bien: lo que practicaste queda firme.'
-      : bien >= total / 2 ? 'Vas en camino. Con otra práctica queda firme.'
-        : 'Todavía cuesta. Conviene repasar el tema antes de volver a practicar.';
-  const foxy = !repasar && !pendientes ? rediseñoFoxy.exito : rediseñoFoxy.libros;
   const meta = [`${informe.topics.length} ${informe.topics.length === 1 ? 'tema' : 'temas'}`,
     repasar ? `${repasar} para repasar` : 'Nada para repasar', ...(pendientes ? [`${pendientes} sin devolución`] : [])];
   const dudas = informe.unsureRight.length + informe.unsureWrong.length;
@@ -91,12 +96,11 @@ function InformePractica({ practice, topics, deshabilitado, onAbrir, onPracticeM
       {onPlanReview && <Boton disabled={deshabilitado} onClick={() => onPlanReview(fallados.length ? fallados : conocidos(informe.topics.map(topic => topic.topicId)))}>
         <FoxmindIcon name="calendar" />Agendar un repaso</Boton>}
       <Boton variante="plano" disabled={deshabilitado} onClick={() => onAbrir(practice.id)}><FoxmindIcon name="eye" />Ver tus respuestas</Boton>
+      <DocumentDownloads title={`Informe: ${practice.title ?? nombre.tipo}`} kind="Informe de práctica" botonClase={claseBoton({ variante: 'plano' })}
+        markdown={practiceReportMarkdown(practice, informe, id => respuestaTexto(practice, id))} />
     </>}>
     <div className="fmr-informe">
-      <div className="fmr-informe-nota">
-        <img src={foxy.src} width={foxy.width} height={foxy.height} alt="" aria-hidden="true" />
-        <div><p className="fmr-informe-num"><b>{bien}</b> de {total}</p><p>{mensaje}</p></div>
-      </div>
+      <NotaInforme bien={bien} total={total} pendientes={pendientes} repasar={repasar} />
       <div>
         <h4>Por tema</h4>
         {informe.topics.map(topic => <div key={topic.topicId} className="fmr-informe-tema">

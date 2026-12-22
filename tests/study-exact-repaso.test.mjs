@@ -83,7 +83,7 @@ test('el primer paso del repaso no avanza sin propósito ni con una evaluación 
  const view=hookView(StudyExamPlanner,{detail:{folder:{name:'Mi repaso',units:[{topics:[{id:'t',title:'Luz'}]}]},exams:[]},busy:false,onDirtyChange(){},onGenerate:()=>assert.fail('no genera')});
  const current=()=>JSON.stringify(descendants(view.tree,node=>node.props?.['aria-current']==='step')[0].props.children);
  const next=async()=>{descendants(view.tree,node=>node.type==='button'&&[node.props.children].flat().includes('Siguiente '))[0].props.onClick();await view.flush();};
- const notice=()=>descendants(view.tree,node=>node.type?.name==='Notice').map(node=>node.props.children).join(' ');
+ const notice=()=>descendants(view.tree,node=>node.type?.name==='Nota').map(node=>node.props.children).join(' ');
  try{
   await view.flush();
   await next();

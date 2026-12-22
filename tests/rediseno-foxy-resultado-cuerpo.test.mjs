@@ -36,14 +36,14 @@ test('la rúbrica pareja va en una grilla de criterios por niveles; si los nivel
   assert.match(tarjeta('RUBRIC', rubricaMd, 'Rúbrica'), /class="fmr-foxy-rubrica"/);
 });
 
-test('el apunte va en bloques con el subtítulo al costado; un texto sin subtítulos queda igual', () => {
-  const { ApunteCuerpo } = cuerpo();
-  const html = renderToStaticMarkup(createElement(ApunteCuerpo, { markdown: 'Intro.\n\n## Idea clave\n\nLa luz viaja.' }));
-  assert.match(html, /<div class="fmr-foxy-apunte-intro">/);
-  assert.match(html, /<section class="fmr-foxy-apunte-bloque"><h4>Idea clave<\/h4><div>/);
-  assert.doesNotMatch(renderToStaticMarkup(createElement(ApunteCuerpo, { markdown: 'Sólo un párrafo.' })), /fmr-foxy-apunte/);
-  assert.match(tarjeta('SUMMARY', '## Idea\n\nTexto.', 'Resumen'), /fmr-foxy-apunte-bloque/);
-  assert.doesNotMatch(tarjeta('EXPLANATION', '## Idea\n\nTexto.', 'Explicación'), /fmr-foxy-apunte/, 'la explicación sigue como texto');
+test('el apunte va en bloques, compartidos con Mi estudio; un texto sin subtítulos queda igual', () => {
+  const { CuerpoApunte } = loadTsModule('apps/shared-ui/rediseno/cuerpo-apunte.tsx');
+  const pinta = markdown => renderToStaticMarkup(createElement(CuerpoApunte, { markdown }));
+  assert.match(pinta('Intro.\n\n## Idea clave\n\nLa luz viaja.'), /Intro\..*<section class="fmr-apunte-bloque"><h4>Idea clave<\/h4><div>/s);
+  assert.doesNotMatch(pinta('Sólo un párrafo.'), /fmr-apunte/);
+  assert.match(pinta('## La luz\n\n> **Idea clave**\n>\n> Viaja en línea recta.'), /data-bloque="key"/, 'los bloques de la hoja FoxMind llevan su ícono y su color');
+  assert.match(tarjeta('SUMMARY', '## Idea\n\nTexto.', 'Resumen'), /fmr-apunte-bloque/);
+  assert.doesNotMatch(tarjeta('EXPLANATION', '## Idea\n\nTexto.', 'Explicación'), /fmr-apunte/, 'la explicación sigue como texto');
 });
 
 test('el quiz alterna «Revisión docente» y «Vista estudiante», que oculta las correctas y los criterios', async () => {

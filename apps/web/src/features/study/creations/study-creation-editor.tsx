@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
@@ -67,31 +67,40 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
       setSaving(false);
     }
   }
+  const editar = () => { setTitle(creation.title); setBody(savedBody); setError(''); setEditing(true); };
   return (
     <Dialogo
-      titulo={editing ? 'Editar creación' : 'Tu creación'}
+      titulo={editing ? 'Editar creación' : creation.title}
+      sub={editing ? 'Los cambios quedan en tu creación privada.' : `${label} · Creación privada`}
       ancho
+      cerrarAfuera={!editing}
       onClose={() => (editing ? cancel() : onClose())}
+      pie={editing ? <>
+        <Boton disabled={saving} onClick={cancel}>Cancelar</Boton>
+        <Boton type="submit" form={`${editorId}-form`} variante="primario" ocupado={saving} disabled={disabled || !dirty}>Guardar cambios</Boton>
+      </> : <>
+        <Boton onClick={onClose}>Cerrar</Boton>
+        <Boton disabled={disabled} onClick={editar}><FoxmindIcon name="edit" />Editar</Boton>
+        <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}
+          availableIllustrations={availableIllustrations} botonClase={claseBoton()} />
+      </>}
     >
-      <div className="fmr-estudio-reading-dialog fmr-estudio-s-document-reader">
-      <p className="fmr-estudio-subtitle">
-        {editing
-          ? 'Los cambios quedan en tu creación privada.'
-          : label}
-      </p>
       {creation.sourceUnavailable && (
         <Notice>Una fuente ya no está disponible. Esta creación se conserva como historial.</Notice>
       )}
       {editing ? (
         <form
+          id={`${editorId}-form`}
+          className="fmr-estudio-form"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
-          <label>
+          <label className="fmr-estudio-campo">
             Título
             <input
+              className="fmr-entrada"
               autoFocus
               required
               maxLength={120}
@@ -100,67 +109,23 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
-          <strong>Contenido</strong>
-          <DocumentEditor id={editorId} value={body} onChange={setBody} disabled={saving || disabled}/>
+          <div className="fmr-estudio-campo">
+            <strong>Contenido</strong>
+            <DocumentEditor id={editorId} value={body} onChange={setBody} disabled={saving || disabled}/>
+          </div>
           {error && <Notice error>{error}</Notice>}
-          <footer className="fmr-estudio-dialog-footer">
-            <button type="button" disabled={saving} onClick={cancel}>
-              Cancelar
-            </button>
-            <button className={claseBoton({ variante: 'primario' })} disabled={disabled || saving || !dirty}>
-              {saving ? 'Guardando…' : 'Guardar cambios'}
-            </button>
-          </footer>
         </form>
       ) : (
-        <>
-          <article className="fmr-estudio-reader-content">
-            <div className="fmr-estudio-reader-title">
-              <span className="fmr-estudio-tool-icon fmr-es-sky">
-                <FoxmindIcon name={outline ? 'layers' : explanation ? 'book' : 'file'} />
-              </span>
-              <div>
-                <small>Creación privada</small>
-                <h3>{creation.title}</h3>
-              </div>
-            </div>
-            <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>
-          </article>
-          <footer className="fmr-estudio-dialog-footer">
-            <button onClick={onClose}>Cerrar</button>
-            <button disabled={disabled} onClick={() => {
-              setTitle(creation.title);
-              setBody(savedBody);
-              setError('');
-              setEditing(true);
-            }}>
-              <FoxmindIcon name="edit" />
-              Editar
-            </button>
-            <DocumentDownloads title={creation.title} markdown={savedBody} kind={label} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}
-              availableIllustrations={availableIllustrations}/>
-          </footer>
-        </>
+        <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>
       )}
       {discard && (
-        <Dialogo titulo="¿Descartás tus cambios?" onClose={() => setDiscard(false)}>
+        <Dialogo titulo="¿Descartás tus cambios?" onClose={() => setDiscard(false)} pie={<>
+          <Boton onClick={() => setDiscard(false)}>Seguir editando</Boton>
+          <Boton variante="peligro" onClick={() => { setTitle(creation.title); setBody(savedBody); setDiscard(false); setEditing(false); }}>Descartar</Boton>
+        </>}>
           <p>Podés volver al editor y seguir con tu idea. La versión guardada se conserva.</p>
-          <footer className="fmr-estudio-dialog-footer">
-            <button onClick={() => setDiscard(false)}>Seguir editando</button>
-            <button
-              onClick={() => {
-                setTitle(creation.title);
-                setBody(savedBody);
-                setDiscard(false);
-                setEditing(false);
-              }}
-            >
-              Descartar
-            </button>
-          </footer>
         </Dialogo>
       )}
-      </div>
     </Dialogo>
   );
 }

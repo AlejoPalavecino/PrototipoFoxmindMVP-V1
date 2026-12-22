@@ -6,7 +6,6 @@
 @import "../../../../../shared-ui/rediseno/heredado-iconos.css";
 @import "../../../features/activity-authoring/styles/rediseno/heredado-rubrica.css";
 @import "../../../features/classrooms/styles/rediseno/heredado-aula.css";
-@import "../../../../../shared-ui/rediseno/heredado-foxy.css";
 /* Rediseño: tokens, componentes y una hoja por pantalla. */
 @import "../../../../../shared-ui/rediseno/tokens.css";
 @import "../../../../../shared-ui/rediseno/componentes.css";
@@ -23,6 +22,8 @@
 @import "../../../../../shared-ui/rediseno/asistente.css";
 @import "../../../features/study/styles/rediseno/asistente-estudio.css";
 @import "../../../features/study/styles/rediseno/carpeta.css";
+@import "../../../features/study/styles/rediseno/temas.css";
+@import "../../../features/study/styles/rediseno/practica.css";
 @import "../../../features/curriculum/styles/rediseno/plan.css";
 @import "../../../features/materials/styles/rediseno/biblioteca.css";
 @import "../../../features/communication/styles/rediseno/muro.css";
@@ -36,3 +37,4 @@
 @import "../../../features/notifications/styles/rediseno/notificaciones.css";
 @import "../../../features/identity/styles/rediseno/perfil.css";
 @import "../../../features/foxy/styles/rediseno/foxy.css";
+@import "../../../features/foxy/styles/rediseno/creacion.css";

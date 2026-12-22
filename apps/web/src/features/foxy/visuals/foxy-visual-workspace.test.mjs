@@ -6,111 +6,99 @@ import {componentWithPorts} from "../../../../../../tests/foxmind-3d-flows-loade
 import {hookView,descendants} from "../../../../../../tests/agenda-ui-helpers.test.mjs";
 
 const conversationId=randomUUID(),assetId=randomUUID(),jobId=randomUUID(),topicId=randomUUID(),otherTopicId=randomUUID();
-const job={id:jobId,conversationId,assetId,kind:'IMAGE',aspectRatio:'1:1',state:'READY',errorCode:null};
-const {FoxyVisualWorkspace,FoxyVisualTimeline}=componentWithPorts("apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx",{});
+const job={id:jobId,conversationId,assetId,kind:'IMAGE',aspectRatio:'1:1',state:'READY',errorCode:null,prompt:'Ciclo del agua'};
+const {FoxyVisualWorkspace}=componentWithPorts("apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx",{});
+const {FoxyVisualTimeline}=componentWithPorts("apps/web/src/features/foxy/visuals/foxy-visual-timeline.tsx",{});
+const fileUrl=(id,mode)=>`/api/v1/foxy-ai/assets/${id}/file?mode=${mode}`;
 
 function fixture(overrides={}) {
  const calls=[],record=name=>(...args)=>calls.push([name,...args]);
- const props={capabilities:{IMAGE:true,DIAGRAM:true},kind:'DIAGRAM',prompt:'Ciclo del agua',aspectRatio:'1:1',jobs:[job],selectedId:jobId,busy:false,error:null,
-  actions:{setKind:record('kind'),setPrompt:record('prompt'),setAspectRatio:record('ratio'),start:record('start')},
-  assetFileUrl:(id,mode)=>`/api/v1/foxy-ai/assets/${id}/file?mode=${mode}`,...overrides};
- return {calls,view:hookView(FoxyVisualWorkspace,props)};
+ const view=hookView(FoxyVisualWorkspace,{capabilities:{IMAGE:true,DIAGRAM:true},kind:'DIAGRAM',prompt:'Ciclo del agua',busy:false,error:null,onClose:record('close'),
+  actions:{start:record('start'),retry:record('retry')},...overrides});
+ return {calls,view,ventana:()=>descendants(view.tree,node=>node.type?.name==='VentanaHerramienta')[0].props};
 }
-// F4: los botones del tipo de esquema son otro grupo; estas pruebas miran sólo «¿Cómo querés mostrarlo?».
-const controls=(tree,type)=>descendants(tree,node=>node.type==='input'&&node.props.type===type&&(type!=='radio'||node.props.name==='foxy-visual-kind'));
-function submit(tree) {
- const form=descendants(tree,node=>node.type==='form'&&node.props.id==='foxy-visual-form')[0];
- assert.ok(form,'el formulario recibe el envío desde el pie del diálogo');
- assert.equal(form.props.hidden,false);
- let prevented=false;
- form.props.onSubmit({preventDefault(){prevented=true;}});
- assert.equal(prevented,true);
-}
-test('independent capabilities offer image and diagram creation and retain classroom selection',async()=>{
+const formatos=ventana=>ventana.etapas[0].campos.find(campo=>campo.k==='como').opciones.map(opcion=>opcion.valor);
+test('la ventana ofrece esquema e imagen, y los temas elegidos viajan con el pedido',async()=>{
  const initialTopicIds=[topicId];
- const f=fixture({jobs:[],selectedId:null,topics:[{id:topicId,name:'Agua'},{id:otherTopicId,name:'Atmósfera'}],
-  initialTopicIds,contextName:'Biología',materialCount:2});
+ const f=fixture({topics:[{id:topicId,name:'Agua'},{id:otherTopicId,name:'Atmósfera'}],initialTopicIds,contextName:'Biología',materialCount:2});
  try {
   await f.view.flush();
-  const html=renderToStaticMarkup(f.view.tree);
-  assert.match(html,/Biología/iu);
-  assert.match(html,/2 materiales incluidos/iu);
-  assert.match(html,/Imagen de ejemplo/u);
-  assert.match(html,/Esquema/u);
-  assert.ok(descendants(f.view.tree,node=>node.type==='textarea'&&node.props.value==='Ciclo del agua').length);
-  const kinds=controls(f.view.tree,'radio');
-  assert.equal(kinds.length,2);
-  assert.deepEqual(kinds.map(node=>[node.props.checked,node.props.disabled]),[[true,false],[false,false]]);
-  kinds[1].props.onChange();
-  assert.deepEqual(f.calls,[['kind','IMAGE']]);
-  const topics=controls(f.view.tree,'checkbox');
-  assert.equal(topics.length,2);
-  assert.deepEqual(topics.map(node=>node.props.checked),[true,false]);
-  submit(f.view.tree);
-  topics[0].props.onChange();
-  await f.view.flush();
-  controls(f.view.tree,'checkbox')[1].props.onChange();
-  await f.view.flush();
-  assert.deepEqual(controls(f.view.tree,'checkbox').map(node=>node.props.checked),[false,true]);
-  submit(f.view.tree);
-  assert.deepEqual(f.calls,[['kind','IMAGE'],['start',[topicId]],['start',[otherTopicId]]]);
+  const ventana=f.ventana();
+  assert.equal(ventana.contexto,'Foxy trabaja con Biología · 2 fuentes');
+  assert.deepEqual(formatos(ventana),['DIAGRAM','IMAGE']);
+  assert.deepEqual([ventana.inicial.temas,ventana.inicial.nota,ventana.inicial.como],[[topicId],'Ciclo del agua','DIAGRAM']);
+  ventana.onEnviar({...ventana.inicial,temas:[otherTopicId],como:'IMAGE',nota:''});
+  assert.deepEqual(f.calls,[['start',[otherTopicId],{kind:'IMAGE',prompt:'Temas: Atmósfera.'}]]);
   assert.deepEqual(initialTopicIds,[topicId],'la selección previa del chat permanece intacta');
  }finally{f.view.close();}
 });
-test('disabled kind cannot start a request and available kind remains usable',async()=>{
- for(const unavailable of ['IMAGE','DIAGRAM']){
-  const available=unavailable==='IMAGE'?'DIAGRAM':'IMAGE';
-  const capabilities={IMAGE:available==='IMAGE',DIAGRAM:available==='DIAGRAM'};
-  const disabled=fixture({capabilities,kind:unavailable,jobs:[],selectedId:null});
-  const enabled=fixture({capabilities,kind:available,jobs:[],selectedId:null});
+test('un formato no disponible no se ofrece ni se envía',async()=>{
+ for(const available of ['IMAGE','DIAGRAM']){
+  const f=fixture({capabilities:{IMAGE:available==='IMAGE',DIAGRAM:available==='DIAGRAM'},kind:available==='IMAGE'?'DIAGRAM':'IMAGE'});
   try {
-   await disabled.view.flush();
-   const radios=controls(disabled.view.tree,'radio');
-   assert.equal(radios.length,2);
-   assert.equal(radios.find(node=>node.props.checked)?.props.disabled,true);
-   assert.equal(radios.find(node=>!node.props.checked)?.props.disabled,false);
-   assert.match(renderToStaticMarkup(disabled.view.tree),/no está disponible/iu);
-   submit(disabled.view.tree);
-   assert.deepEqual(disabled.calls,[]);
-   radios.find(node=>!node.props.disabled).props.onChange();
-   assert.deepEqual(disabled.calls,[['kind',available]]);
-   await enabled.view.flush();
-   assert.equal(controls(enabled.view.tree,'radio').find(node=>node.props.checked)?.props.disabled,false);
-   submit(enabled.view.tree);
-   assert.deepEqual(enabled.calls,[['start',undefined]]);
-  }finally{disabled.view.close();enabled.view.close();}
+   await f.view.flush();
+   const ventana=f.ventana();
+   assert.deepEqual(formatos(ventana),[available]);
+   assert.equal(ventana.inicial.como,available);
+   ventana.onEnviar({...ventana.inicial,como:available==='IMAGE'?'DIAGRAM':'IMAGE'});
+   assert.deepEqual(f.calls,[]);
+   ventana.onEnviar(ventana.inicial);
+   assert.deepEqual(f.calls,[['start',undefined,{kind:available,prompt:'Ciclo del agua'}]]);
+  }finally{f.view.close();}
  }
+ const nada=fixture({capabilities:{IMAGE:false,DIAGRAM:false}});
+ try{await nada.view.flush();assert.match(nada.ventana().error,/no están disponibles/u);nada.ventana().onEnviar(nada.ventana().inicial);assert.deepEqual(nada.calls,[]);}finally{nada.view.close();}
+});
+test('una solicitud sin confirmar se repite tal cual y mientras envía no se manda otra',async()=>{
+ const f=fixture({pending:{requestId:'r'},error:'No pudimos confirmar la solicitud.'}),ocupada=fixture({busy:true});
+ try{await f.view.flush();await ocupada.view.flush();assert.equal(f.ventana().ok,'Reintentar solicitud');f.ventana().onEnviar(f.ventana().inicial);assert.deepEqual(f.calls,[['retry']]);
+  ocupada.ventana().onEnviar(ocupada.ventana().inicial);assert.deepEqual(ocupada.calls,[]);}finally{f.view.close();ocupada.view.close();}
 });
 test('queued and running jobs expose progress in the conversation without private preview',async()=>{
  for(const [state,title] of [['QUEUED','Tu solicitud está en cola'],['RUNNING','Diseñando una imagen para explicarla']]){
   const jobs=[{...job,state}];
-  const f=fixture({jobs});
   const stopped=[];
   const timeline=hookView(FoxyVisualTimeline,{jobs,onStop:id=>stopped.push(id),onRetry(){},onOpen(){assert.fail('Un trabajo incompleto no se puede abrir');}});
   try {
-   await f.view.flush();
    await timeline.flush();
    const html=renderToStaticMarkup(timeline.tree);
    assert.ok(html.includes(title));
    assert.match(html,/role="status" aria-live="polite"/u);
    assert.doesNotMatch(html,/Abrir creación|mode=preview|mode=download/u);
-   assert.doesNotMatch(html+renderToStaticMarkup(f.view.tree),new RegExp(assetId));
+   assert.doesNotMatch(html,new RegExp(assetId));
    const progress=descendants(timeline.tree,node=>node.type?.name==='EsperaChat')[0];
    assert.ok(progress);
    assert.deepEqual(progress.props.etapas,['Pedido recibido','En cola','Preparando la propuesta']);
    assert.equal(progress.props.actual,state==='QUEUED'?1:2);
    progress.props.onDetener();
    assert.deepEqual(stopped,[jobId]);
-  }finally{timeline.close();f.view.close();}
+  }finally{timeline.close();}
  }
 });
-test('ready exposes same-origin private preview and download; failed exposes neither',async()=>{
- const ready=fixture();try {await ready.view.flush();
-  const paths=descendants(ready.view.tree,n=>['img','a'].includes(n.type)).map(n=>n.props.src??n.props.href);
-  const path=`/api/v1/foxy-ai/assets/${assetId}/file?mode=`;
-  assert.ok(paths.includes(path+'preview'));
-  assert.ok(paths.includes(path+'download'));
-  assert.ok(paths.every(href=>href===path+'preview'||href===path+'download'));
- }finally{ready.view.close();}
- const failed=fixture({jobs:[{...job,state:'FAILED',errorCode:'AI_UNAVAILABLE'}],error:'No se pudo generar'});try {await failed.view.flush();const html=renderToStaticMarkup(failed.view.tree);assert.match(html,/error|no se pudo|intent/iu);assert.doesNotMatch(html,new RegExp(assetId));}finally{failed.view.close();}
+test('la imagen lista se ve en su tarjeta con el archivo privado propio; una fallida no muestra ninguno',async()=>{
+ const linea=async(jobs,props={})=>{const view=hookView(FoxyVisualTimeline,{jobs,assetFileUrl:fileUrl,onStop(){},onRetry(){},onOpen(){},...props});await view.flush();
+  const [resultado]=descendants(view.tree,node=>node.type?.name==='ResultadoVisual');if(!resultado)return view;
+  view.close();const tarjeta=hookView(resultado.type,resultado.props);await tarjeta.flush();return tarjeta;};
+ const ready=await linea([job]),ajena=await linea([job],{assetFileUrl:()=>'https://ajena.test/x'}),failed=await linea([{...job,state:'FAILED',errorCode:'AI_UNAVAILABLE'}]);
+ try{
+  const paths=descendants(ready.tree,n=>['img','a'].includes(n.type)).map(n=>n.props.src??n.props.href).filter(path=>String(path).includes('/assets/'));
+  assert.deepEqual(paths.sort(),[fileUrl(assetId,'download'),fileUrl(assetId,'preview')]);
+  assert.doesNotMatch(renderToStaticMarkup(ajena.tree),/ajena\.test/u);
+  const html=renderToStaticMarkup(failed.tree);assert.match(html,/No pudimos completar esta propuesta/u);assert.doesNotMatch(html,new RegExp(assetId));
+ }finally{ready.close();ajena.close();failed.close();}
+});
+test('el esquema se lee una vez al aparecer su tarjeta y se dibuja en ella; si falla, se puede volver a cargar',async()=>{
+ const esquema={schemaVersion:'foxy-diagram-v2',nodes:[{id:'a',label:'Agua',x:0,y:0},{id:'b',label:'Vapor',x:1,y:1}],edges:[{from:'a',to:'b',label:'se evapora'}]};
+ let lecturas=0,falla=true;
+ const leerCreacion=async id=>{lecturas++;assert.equal(id,assetId);if(falla)throw new Error('sin red');return {asset:{id,kind:'DIAGRAM',state:'READY'},payload:{title:'Ciclo',diagram:esquema}};};
+ const view=hookView(FoxyVisualTimeline,{jobs:[{...job,kind:'DIAGRAM'}],leerCreacion,onStop(){},onRetry(){},onOpen(){}});
+ try{
+  await view.flush();
+  const [resultado]=descendants(view.tree,node=>node.type?.name==='ResultadoVisual'),abierta=hookView(resultado.type,resultado.props);await abierta.flush();abierta.close();
+  const [dibujo]=descendants(abierta.tree,node=>node.type?.name==='DibujoEsquema');assert.ok(dibujo);
+  const tarjeta=hookView(dibujo.type,dibujo.props);
+  try{await tarjeta.flush();await tarjeta.flush();assert.equal(lecturas,1);assert.match(renderToStaticMarkup(tarjeta.tree),/No pudimos mostrar el esquema/u);
+   falla=false;descendants(tarjeta.tree,node=>node.type?.name==='Boton')[0].props.onClick();await tarjeta.flush();await tarjeta.flush();assert.equal(lecturas,2);
+  }finally{tarjeta.close();}
+ }finally{view.close();}
 });

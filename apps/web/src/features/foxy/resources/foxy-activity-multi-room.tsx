@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Classroom } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Detail } from '../model/classroom-port.ts';
 import { activityRoomInputs, activityRoomLabels, createActivityDrafts, type ActivityContent, type ActivityDraftPort, type ActivityRoom } from './foxy-activity-multi-room.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Marca, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxySelector, aulasDestino } from '../publication/foxy-selector.tsx';
 
 type Choice = { detail: Detail | null; unitId: string; topicIds: string[]; error: boolean };
 type Props = {
@@ -18,7 +19,8 @@ type Props = {
 };
 
 export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassroom, prepare, locked = false, onOpen, uuid = () => crypto.randomUUID() }: Props) {
-  const rooms = classrooms.filter(room => room.role === 'teacher' && !room.archived);
+  const rooms = aulasDestino(classrooms);
+  const base = useId();
   const [picks, setPicks] = useState<Record<string, Choice>>({});
   const [review, setReview] = useState<ActivityRoom[] | null>(null);
   const [created, setCreated] = useState<Record<string, ActivityRoom>>({});
@@ -81,9 +83,9 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
           {row.error && <small role="alert">{row.error}</small>}
         </li>)}
       </ul>
-      {pending.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
-        onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
-      {error && <p role="alert">{error}</p>}
+      {pending.length > 0 && <Marca checked={reviewed} disabled={inactive}
+        onChange={event => setReviewed(event.currentTarget.checked)}>Revisé las aulas, las unidades y los temas.</Marca>}
+      {error && <Nota tono="error">{error}</Nota>}
       <div className="fmr-foxy-multi-acciones">
         <button className={claseBoton()} type="button" disabled={busy} onClick={back}>Cambiar aulas</button>
         {pending.length > 0 && <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !reviewed} onClick={() => void create()}>
@@ -97,27 +99,24 @@ export function FoxyActivityMultiRoom({ content, source, classrooms, loadClassro
       {rooms.map(room => {
         const pick = picks[room.id], done = created[room.id], unit = pick?.detail?.units.find(item => item.id === pick.unitId);
         return <li key={room.id}>
-          <label><input type="checkbox" checked={!!pick} disabled={inactive || !!done}
+          <Marca checked={!!pick} disabled={inactive || !!done}
             onChange={event => { const on = event.currentTarget.checked; setPicks(({ [room.id]: _removed, ...rest }) =>
-              on ? { ...rest, [room.id]: { detail: null, unitId: '', topicIds: [], error: false } } : rest); }} />{room.name}</label>
+              on ? { ...rest, [room.id]: { detail: null, unitId: '', topicIds: [], error: false } } : rest); }}>{room.name}</Marca>
           {done && <span role="status">{activityRoomLabels.CREATED}</span>}
           {pick && !done && !pick.detail && <small role={pick.error ? 'alert' : 'status'}>{pick.error ? 'No pudimos cargar el aula.' : 'Cargando aula…'}</small>}
           {pick?.detail && !done && <span className="fmr-foxy-multi-lugar">
-            <select aria-label={`Unidad en ${room.name}`} value={pick.unitId} disabled={inactive}
-              onChange={event => patch(room.id, { unitId: event.currentTarget.value, topicIds: [] })}>
-              <option value="">Elegí una unidad</option>
-              {pick.detail.units.filter(item => item.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            {unit?.topics.filter(topic => topic.id).map(topic => <label key={topic.id}><input type="checkbox" disabled={inactive}
+            <FoxySelector sinRotulo id={`${base}-unidad-${room.id}`} label={`Unidad en ${room.name}`} vacio="Elegí una unidad" items={pick.detail.units}
+              value={pick.unitId} disabled={inactive} onChange={value => patch(room.id, { unitId: value, topicIds: [] })} />
+            {unit?.topics.filter(topic => topic.id).map(topic => <Marca key={topic.id} disabled={inactive}
               checked={pick.topicIds.includes(topic.id!)} aria-label={`${topic.name} en ${room.name}`}
-              onChange={() => patch(room.id, { topicIds: pick.topicIds.includes(topic.id!) ? pick.topicIds.filter(id => id !== topic.id) : [...pick.topicIds, topic.id!] })} />
-              {topic.name}</label>)}
+              onChange={() => patch(room.id, { topicIds: pick.topicIds.includes(topic.id!) ? pick.topicIds.filter(id => id !== topic.id) : [...pick.topicIds, topic.id!] })}>
+              {topic.name}</Marca>)}
           </span>}
         </li>;
       })}
     </ul>
-    {!source && <p>Guardá los cambios del recurso antes de continuar.</p>}
-    {error && <p role="alert">{error}</p>}
+    {!source && <Nota tono="aviso">Guardá los cambios del recurso antes de continuar.</Nota>}
+    {error && <Nota tono="error">{error}</Nota>}
     <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !complete} onClick={toReview}>Revisar borradores</button>
   </section>;
 }

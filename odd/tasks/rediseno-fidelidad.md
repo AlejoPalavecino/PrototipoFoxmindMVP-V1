@@ -280,14 +280,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-021 — Mi estudio y Foxy
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-021
 - **Verification:** tests/rediseno-chat-resultado.test.mjs
 - **Scope:** ["apps/web/src/features/study", "apps/web/src/features/foxy", "apps/shared-ui"]
 - **Acceptance:** Mi estudio, Foxy y el chat siguen la maqueta en respuestas, creaciones, temas, práctica, repaso, historial y contexto.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-estudio-rediseno-terminacion.md
 - **Blocker:** none
 
 ### TASK-022 — Esquemas y documentos

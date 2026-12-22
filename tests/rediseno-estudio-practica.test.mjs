@@ -100,7 +100,6 @@ test('11j: en la carpeta, la práctica del chat es su tarjeta y se resuelve en u
     assert.ok(dialogo, 'la práctica se abre en una ventana');
     assert.equal(dialogo.props.sub, 'Práctica · Sólo para vos · Sin nota académica');
     assert.equal(vista().props.practice.id, 'p2');
-    assert.equal(vista().props.enVentana, true);
     dialogo.props.onClose();
     await view.flush();
     assert.equal(vista(), undefined, 'cerrar la ventana vuelve al chat');

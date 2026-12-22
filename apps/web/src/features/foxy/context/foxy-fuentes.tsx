@@ -3,7 +3,7 @@ import type { ChatAttachment } from '../../../../../../src/core/contracts/chat-a
 import type { FoxySelection } from '../../../../../../src/core/domain/foxy/foxy-ai';
 import type { FoxySourceKind } from '../../../../../../src/core/domain/foxy/source-query';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Boton, Dialogo, EstadoCarga, Panel, Segmentado, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, Marca, Panel, Segmentado, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { FoxyCurriculum, FoxySource } from '../api/foxy-client';
 import type { FoxyChatState } from '../conversations/foxy-chat-view-types';
 
@@ -26,6 +26,8 @@ export function documentosElegidos(sources: FoxyChatState['sources'], selection:
     .filter(source => selection.sourceIds.includes(source.sourceId))
     .reduce((total, source) => total + source.documentCount, 0);
 }
+
+export const conFuentes = (cantidad: number) => cantidad ? ` y ${cantidad} ${cantidad === 1 ? 'fuente' : 'fuentes'}` : '';
 
 export function FoxyFuentes({
   classroomName,
@@ -136,27 +138,18 @@ export function FoxyFuentes({
             </div>
             <fieldset className="fmr-foxy-f-modo" disabled={!scopeEnabled}>
               <legend className="fmr-solo-lector">Qué lee Foxy del aula</legend>
-              <label>
-                <input
-                  type="radio"
-                  name={`${id}-modo`}
-                  checked={completa}
-                  onChange={() => onFull(true)}
-                />
-                Aula completa
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name={`${id}-modo`}
-                  checked={!completa}
-                  onChange={() => {
-                    onFull(false);
-                    if (!sources[kind].items.length) void cargar(kind);
-                  }}
-                />
+              <Marca radio name={`${id}-modo`} checked={completa} onChange={() => onFull(true)}>Aula completa</Marca>
+              <Marca
+                radio
+                name={`${id}-modo`}
+                checked={!completa}
+                onChange={() => {
+                  onFull(false);
+                  if (!sources[kind].items.length) void cargar(kind);
+                }}
+              >
                 Elegir temas y fuentes
-              </label>
+              </Marca>
             </fieldset>
             {completa ? (
               <p className="fmr-hist-vacio">Foxy lee el plan, los materiales y las actividades del aula, actualizados.</p>
@@ -169,15 +162,9 @@ export function FoxyFuentes({
                       unit.topics.map(topic => {
                         const elegido = selection.topicIds.includes(topic.id);
                         return (
-                          <label key={topic.id} className="fmr-foxy-f-tema">
-                            <input
-                              type="checkbox"
-                              checked={elegido}
-                              disabled={!elegido && selection.topicIds.length >= 100}
-                              onChange={() => onTopic(topic.id)}
-                            />
+                          <Marca key={topic.id} checked={elegido} disabled={!elegido && selection.topicIds.length >= 100} onChange={() => onTopic(topic.id)}>
                             {topic.name}
-                          </label>
+                          </Marca>
                         );
                       }),
                     )}
@@ -204,18 +191,12 @@ export function FoxyFuentes({
                         </span>
                       </span>
                     ) : (
-                      <label className="fmr-foxy-f-fuente">
-                        <input
-                          type="checkbox"
-                          checked={elegido}
-                          disabled={!scopeEnabled || !source.available || (!elegido && tope)}
-                          onChange={() => onSource(source.sourceId)}
-                        />
+                      <Marca checked={elegido} disabled={!scopeEnabled || !source.available || (!elegido && tope)} onChange={() => onSource(source.sourceId)}>
                         <span className="fmr-renglon-t">
                           <strong>{source.title}</strong>
                           <small>{source.available ? `${source.documentCount} ${source.documentCount === 1 ? 'documento' : 'documentos'}` : 'No disponible'}</small>
                         </span>
-                      </label>
+                      </Marca>
                     )}
                     {abrir && (
                       <button

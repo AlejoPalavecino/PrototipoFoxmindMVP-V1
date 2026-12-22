@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Boton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ProgressSharingClient } from '../api/study-http.ts';
 
 export type StudySharingReminderProps = { client: ProgressSharingClient; folderId: string; onOpen: () => void };
@@ -31,12 +32,12 @@ export function StudySharingReminder({ client, folderId, onOpen }: StudySharingR
   if (!visible) return null;
   const close = () => { remember(folderId); setVisible(false); };
   return (
-    <div className="fmr-estudio-s-sharing-reminder" role="note">
+    <Nota tono="info" como="div" rol="note">
       <p>Si querés, tu docente puede ver qué temas te cuestan para reforzarlos en clase. Es opcional y lo decidís vos.</p>
-      <div>
-        <button type="button" onClick={() => { close(); onOpen(); }}>Ver qué se comparte</button>
-        <button type="button" onClick={close}>No, gracias</button>
+      <div className="fmr-acc">
+        <Boton tamano="ch" onClick={() => { close(); onOpen(); }}>Ver qué se comparte</Boton>
+        <Boton tamano="ch" variante="plano" onClick={close}>No, gracias</Boton>
       </div>
-    </div>
+    </Nota>
   );
 }

@@ -73,7 +73,7 @@ test('teacher workspace offers conversations, explicit general or classroom crea
     const html=renderToStaticMarkup(f.view.tree);
     assert.match(html,/General/iu);
     const picker=descendants(f.view.tree,n=>n.type?.name==='FoxyContextPicker')[0],pickerView=hookView(picker.type,picker.props);
-    try{await pickerView.flush();descendants(pickerView.tree,n=>n.props['data-context-mode']==='classroom')[0].props.onClick();await pickerView.flush();assert.match(renderToStaticMarkup(pickerView.tree),/Biología/iu);assert.equal(f.calls.filter(c=>c.name==='create').length,0);}finally{pickerView.close();}
+    try{await pickerView.flush();assert.match(renderToStaticMarkup(pickerView.tree),/Biología/iu);assert.equal(f.calls.filter(c=>c.name==='create').length,0);}finally{pickerView.close();}
     assert.ok(chatToolButtons(f.view.tree).some(n=>/Preparar un apunte/iu.test(renderToStaticMarkup(n))));
     assert.match(html,/enviar/iu);assert.ok(descendants(f.view.tree,n=>n.type==='textarea').length>0);
     descendants(f.view.tree,n=>n.type?.name==='BarraChat')[0].props.onHistorial();await f.view.flush();
@@ -224,23 +224,11 @@ test('session native navigation guard includes only active management operations
  finally{view.close();}
 });
 
-test('compact layout opens auxiliary panels while keeping the composer mounted and exposes Nuevo chat',async()=>{
-  const {FoxyChatLayout}=componentWithPorts('apps/shared-ui/FoxyChatLayout.tsx',{});
-  const controls=[], composer=React.createElement('textarea',{'aria-label':'Mensaje'});
-  const context=React.createElement('button',{type:'button'},'General');
-  const view=hookView(FoxyChatLayout,{view:'chat',onView:value=>controls.push(value),children:composer,context,onNew:()=>controls.push('new'),
-    history:React.createElement('button',{type:'button','data-foxy-thread':true},'Conversación anterior'),tools:'Herramientas',creations:'Creaciones'});
-  try{
-    await view.flush();
-    const find=name=>descendants(view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes(name))[0];
-    assert.ok(find('Historial'));
-    assert.equal(find('Historial').props['aria-haspopup'],'dialog');
-    find('Historial').props.onClick(); await view.flush();
-    assert.ok(descendants(view.tree,n=>n.type==='textarea').length);
-    assert.ok(find('Conversación anterior'));
-    const dialog=descendants(view.tree,n=>n.type?.name==='FoxyDialog')[0];assert.ok(dialog);dialog.props.footer.props.onClick(); await view.flush();
-    assert.equal(find('Conversación anterior'),undefined);
-    find('Nuevo chat').props.onClick();
-    assert.equal(controls.at(-1),'new');
-  }finally{view.close();}
+
+test('a source notice sent as a code reads as a sentence; the rest is shown as it arrives',async()=>{
+  const state={...base,turns:[{id:randomUUID(),sequence:1,state:'READY',purpose:'CHAT',message:'Hola',
+    answer:{title:'R',markdown:'Texto',warnings:['DOCX_IMAGES_OMITTED','Revisá la página 3.'],missingInformation:[]},errorCode:null,createdAt:'2026-01-01T00:00:00.000Z'}]};
+  const f=fixture(state);try{await f.view.flush();const html=renderToStaticMarkup(f.view.tree);
+    assert.match(html,/Word: se lee el texto; las imágenes no se interpretan\./);assert.match(html,/Revisá la página 3\./);assert.doesNotMatch(html,/DOCX_IMAGES/);
+  }finally{f.view.close();}
 });

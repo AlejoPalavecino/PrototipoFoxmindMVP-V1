@@ -1,5 +1,5 @@
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { EsperaChat } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EsperaChat, MensajeFoxy, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyGenerationRequest } from '../model/study-generation';
 import { StudyError } from '../api/study-error';
 
@@ -36,7 +36,7 @@ export function StudyGenerationStatus({
           ? 'La preparación se interrumpió. Tu indicación está guardada y podés volver a intentarlo.'
           : 'No pudimos completar la propuesta. Tu indicación está guardada y podés reintentar.';
   return (
-    <section className="fmr-estudio-generation-notice" role={request.status === 'CANCELLED' ? 'status' : 'alert'}>
+    <MensajeFoxy><Nota tono="aviso" como="div" rol={request.status === 'CANCELLED' ? 'status' : 'alert'}>
       <p>{request.errorCode ? new StudyError(request.errorCode, 429, request.quota).message : message}</p>
       {request.missingInformation?.length ? (
         <ul>
@@ -46,16 +46,16 @@ export function StudyGenerationStatus({
         </ul>
       ) : null}
       {superseded ? null : request.status === 'INSUFFICIENT' && needsMaterial && onAddMaterial ? (
-        <button type="button" onClick={event => onAddMaterial(event.currentTarget)}>
+        <Boton tamano="ch" onClick={event => onAddMaterial(event.currentTarget)}>
           <FoxmindIcon name="book" />
           Agregar material
-        </button>
+        </Boton>
       ) : (
-        <button type="button" disabled={disabled} onClick={onRetry}>
+        <Boton tamano="ch" disabled={disabled} onClick={onRetry}>
           <FoxmindIcon name="refresh" />
           Reintentar
-        </button>
+        </Boton>
       )}
-    </section>
+    </Nota></MensajeFoxy>
   );
 }

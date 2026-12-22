@@ -1,4 +1,4 @@
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { StudyDetail, StudyCollection } from '../model/study-contracts.ts';
 import { StudyContext } from '../ui/study-context';
@@ -33,21 +33,15 @@ export function StudyContextDialog({
       onClose={onClose}
       pie={
         <>
-          <button className={claseBoton()} disabled={working} onClick={onClose}>
-            Cancelar
-          </button>
-          <button className={claseBoton()} disabled={working} onClick={onLibrary}>
-            <FoxmindIcon name="book" />
-            Abrir biblioteca
-          </button>
-          <button type="submit" form="study-context-form" className={claseBoton({ variante: 'primario' })} disabled={!ready}>
+          <Boton disabled={working} onClick={onClose}>Cancelar</Boton>
+          <Boton disabled={working} onClick={onLibrary}><FoxmindIcon name="book" />Abrir biblioteca</Boton>
+          <Boton type="submit" form="study-context-form" variante="primario" ocupado={working} disabled={!ready}>
             <FoxmindIcon name="check" />
             {working ? 'Guardando…' : 'Guardar contexto'}
-          </button>
+          </Boton>
         </>
       }
     >
-      <div className="fmr-estudio-context-dialog">
       <StudyContext
         onSaveAvailability={onReady}
         onWorkingChange={onWorking}
@@ -58,7 +52,6 @@ export function StudyContextDialog({
         onClose={onClose}
         onLibrary={onLibrary}
       />
-      </div>
     </Dialogo>
   );
 }

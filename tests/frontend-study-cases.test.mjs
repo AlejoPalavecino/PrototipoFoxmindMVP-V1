@@ -65,7 +65,7 @@ test('new attempt selects the command practice ID without a second detail fetch'
     // 11j: the practice opens straight in its window; the chat stays mounted behind it.
     const practiceView = () => descendants(view.tree, (node) => node.type?.name === 'StudyPracticeView')[0];
     const reader = practiceView();
-    assert.equal(reader.props.enVentana, true);
+    assert.ok(descendants(view.tree, (node) => node.type?.name === 'Dialogo').length, 'la práctica está en su ventana');
     assert.deepEqual(reader.props.sources.items.map(source => source.title), ['Apunte citado']);
     await reader.props.onNewAttempt();
     await view.flush();

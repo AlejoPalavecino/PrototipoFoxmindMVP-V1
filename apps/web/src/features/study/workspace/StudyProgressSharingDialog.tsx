@@ -1,11 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from '../ui/estudio-nota.tsx';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { Boton, Dialogo, EstadoCarga, Interruptor, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { studyProgressSharingConsent as consent } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { StudyProgressSharing } from '../../../../../../src/core/contracts/study-progress-sharing.ts';
 import type { ProgressSharingClient } from '../api/study-http.ts';
-import styles from './study-shared-strategy.module.css';
 
 type Room = { id: string; name: string };
 
@@ -17,7 +16,8 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [age, setAge] = useState(false);
-  const [withdrawing, setWithdrawing] = useState(false);
+  /** Lo que la persona marcó y todavía no guardó. */
+  const [eleccion, setEleccion] = useState<boolean | null>(null);
   const [failure, setFailure] = useState('');
   const [status, setStatus] = useState('');
   const [revision, setRevision] = useState(0);
@@ -47,7 +47,7 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
         : await client.withdrawProgress(folderId, controller.signal);
       if (controller.signal.aborted) return;
       setSharing(response.sharing);
-      setWithdrawing(false);
+      setEleccion(null);
       setAge(false);
       setStatus(operation === 'share'
         ? `Listo. El docente de ${room.name} ya puede ver el estado de tus temas.`
@@ -60,44 +60,30 @@ export function StudyProgressSharingDialog({ client, folderId, room, onClose }: 
   }
 
   const since = sharing ? new Date(sharing.consentedAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  return <Dialogo titulo={consent.title} onClose={() => { if (!saving) onClose(); }}>
-    <div className={styles.content} aria-busy={loading || saving}>
-      {loading ? <p role="status">Consultando…</p> : null}
-      {status ? <Notice>{status}</Notice> : null}
-      {failure ? <Notice error>{failure} <button type="button" onClick={() => {
+  const quiere = eleccion ?? !!sharing, cambia = !loading && quiere !== !!sharing;
+  return <Dialogo titulo={consent.title} sub={`Con el docente de ${room.name}`} onClose={() => { if (!saving) onClose(); }} pie={<>
+    <Boton disabled={saving} onClick={onClose}>{cambia ? 'Cancelar' : 'Cerrar'}</Boton>
+    <Boton variante="primario" ocupado={saving} disabled={!cambia || (quiere && !age)} onClick={() => void change(quiere ? 'share' : 'withdraw')}>Guardar</Boton>
+  </>}>
+    <div className="fmr-estudio-comp" aria-busy={loading || saving}>
+      {loading ? <EstadoCarga texto="Consultando si compartís tu estudio" /> : null}
+      {status ? <Nota tono="ok" rol="status">{status}</Nota> : null}
+      {failure ? <Nota tono="error" como="div" rol="alert"><p>{failure}</p><Boton tamano="ch" onClick={() => {
         setLoading(true);
         setFailure('');
         setRevision(value => value + 1);
-      }}>Actualizar</button></Notice> : null}
-      {!loading && !sharing ? <>
-        <p>{consent.benefit}</p>
-        <h3>Qué se comparte</h3>
-        <ul>{consent.shared.map(item => <li key={item}>{item}</li>)}</ul>
-        <p><strong>Qué queda privado.</strong> {consent.private}</p>
-        <p><strong>Con quién.</strong> {consent.audience} Aula: {room.name}.</p>
-        <p><strong>El semáforo.</strong> {consent.priority}</p>
-        <p>{consent.optional}</p>
-        <p>{consent.withdraw}</p>
-        <label className={styles.room}><input type="checkbox" checked={age} onChange={event => setAge(event.target.checked)} /><span>{consent.age}</span></label>
-        <footer>
-          <button type="button" disabled={saving} onClick={onClose}>Ahora no</button>
-          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={saving || !age} onClick={() => void change('share')}>Compartir con el docente de {room.name}</button>
-        </footer>
-      </> : null}
-      {!loading && sharing ? <>
-        <h3>Compartís tu estudio con el docente de {room.name}</h3>
-        <p>Desde el {since}. Ve el estado de cada tema, los tipos de error frecuentes, cuántas prácticas hiciste y cuándo fue la última.</p>
-        <p>{consent.private}</p>
-        {withdrawing ? <>
-          <p>{consent.withdraw}</p>
-          <footer>
-            <button type="button" disabled={saving} onClick={() => setWithdrawing(false)}>Cancelar</button>
-            <button type="button" className={claseBoton({ variante: 'primario' })} disabled={saving} onClick={() => void change('withdraw')}>Dejar de compartir</button>
-          </footer>
-        </> : <footer>
-          <button type="button" onClick={onClose}>Cerrar</button>
-          <button type="button" onClick={() => setWithdrawing(true)}>Dejar de compartir</button>
-        </footer>}
+      }}>Actualizar</Boton></Nota> : null}
+      {!loading ? <>
+        <div className="fmr-estudio-comp-on"><Interruptor titulo="Compartir mi avance" desc={sharing ? `Lo compartís desde el ${since}. ${consent.withdraw}` : `${consent.benefit} ${consent.optional}`}
+          checked={quiere} disabled={saving} onChange={event => { setEleccion(event.target.checked); setStatus(''); if (!event.target.checked) setAge(false); }} /></div>
+        <section className="fmr-estudio-comp-que" data-apagado={!quiere || undefined}>
+          <h3>Qué ve tu docente</h3>
+          <ul>{consent.shared.map(item => <li key={item}><FoxmindIcon name="check" /><span>{item}</span></li>)}</ul>
+          <p><strong>El semáforo.</strong> {consent.priority}</p>
+          {!sharing && <p>{consent.withdraw}</p>}
+        </section>
+        {quiere && !sharing && <Marca checked={age} disabled={saving} onChange={event => setAge(event.target.checked)}>{consent.age}</Marca>}
+        <p className="fmr-estudio-comp-privado"><FoxmindIcon name="lock" /><span>{consent.private} {consent.audience}</span></p>
       </> : null}
     </div>
   </Dialogo>;

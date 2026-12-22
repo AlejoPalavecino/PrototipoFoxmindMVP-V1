@@ -57,7 +57,7 @@ test('a study confirmation prevents duplicate submits and stays open for retry o
     assert.equal(closed, 0);
     first.reject(new Error('No pudimos quitar el material.'));
     await view.flush();
-    assert.ok(descendants(view.tree, node => node.props.error && node.props.children === 'No pudimos quitar el material.').length);
+    assert.ok(descendants(view.tree, node => node.type?.name === 'Nota' && node.props.tono === 'error' && node.props.children === 'No pudimos quitar el material.').length);
     assert.equal(closed, 0);
     button('Quitar material').props.onClick();
     await view.flush();

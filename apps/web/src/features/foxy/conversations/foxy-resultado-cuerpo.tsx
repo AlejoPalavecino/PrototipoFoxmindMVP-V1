@@ -79,14 +79,3 @@ export function QuizCuerpo({ quiz }: { quiz: FoxyQuiz }) {
     </ol>
   </>;
 }
-
-/** Apunte, material, resumen o repaso en bloques: cada subtítulo es una ficha con su título al costado. */
-export function ApunteCuerpo({ markdown }: { markdown: string }) {
-  const partes = teacherTextSections(markdown);
-  if (!partes.some(parte => parte.heading)) return <FoxyMarkdown markdown={markdown} />;
-  return <div className="fmr-foxy-apunte">
-    {partes.map((parte, indice) => parte.heading
-      ? <section key={indice} className="fmr-foxy-apunte-bloque"><h4>{parte.heading}</h4><div>{parte.body && <FoxyMarkdown markdown={parte.body} />}</div></section>
-      : parte.body ? <div key={indice} className="fmr-foxy-apunte-intro"><FoxyMarkdown markdown={parte.body} /></div> : null)}
-  </div>;
-}

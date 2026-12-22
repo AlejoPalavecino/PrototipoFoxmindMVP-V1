@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudySource } from '../model/study-contracts.ts';
 import { StudyDocxPreview } from './study-docx-preview';
 
@@ -10,14 +11,16 @@ export function StudyReferencedMaterialsDialog({ folderId, items, onClose }: {
 }) {
   const [preview, setPreview] = useState<{ source: StudySource; href: string }>();
   return <Dialogo titulo="Fuentes consultadas" onClose={onClose}>
-    <ul className="fmr-esq-fuentes">{items.map(source => {
+    <ul className="fmr-estudio-biblio-lista">{items.map(source => {
       const id = encodeURIComponent(source.fileId);
       const href = source.origin === 'OWN'
         ? `/api/v1/study-folders/${encodeURIComponent(folderId)}/uploads/${id}/file`
         : `/api/v1/files/${id}/content`;
+      const contenido = <><span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="file-text" /></span>
+        <span className="fmr-renglon-t"><strong>{source.title}</strong><small>{source.origin === 'OWN' ? 'Tu material' : 'Del aula'}</small></span></>;
       return <li key={source.id}>{source.extension === 'docx'
-        ? <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setPreview({ source, href })}>{source.title}</button>
-        : <a className={claseBoton({ variante: 'plano', tamano: 'ch' })} href={href + '?mode=preview'} target="_blank" rel="noopener noreferrer">{source.title}</a>}
+        ? <button type="button" className="fmr-renglon" onClick={() => setPreview({ source, href })}>{contenido}</button>
+        : <a className="fmr-renglon" href={href + '?mode=preview'} target="_blank" rel="noopener noreferrer">{contenido}</a>}
       </li>;
     })}</ul>
     {preview && <StudyDocxPreview folderId={folderId} sourceId={preview.source.id} title={preview.source.title}

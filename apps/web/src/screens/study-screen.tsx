@@ -1,5 +1,6 @@
-import { FoxyTrabajando, iniciales } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, FoxyTrabajando, iniciales, Nota, PaginaSesion } from '../../../shared-ui/rediseno/index.ts';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
@@ -7,7 +8,6 @@ import { useSaldoCompartido } from '../application/navigation/saldo-compartido.t
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { StudyError } from '../features/study/api.ts';
-import { Notice } from '../features/study/index.ts';
 import { coverSubjectColor } from '../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../shared-ui/subject-color-context';
 import { useStudyFolders, StudyCollectionView, StudyWizard, alTerminarAnalisis } from '../features/study/index.ts';
@@ -171,20 +171,20 @@ export function StudyScreen() {
         </ArmazonRediseno>
       </>
     );
-  // 11g: la carpeta también vive en el menú del rediseño. Sin sesión, la carga y los errores usan el mismo marco, con las
-  // variables del rediseño que el menú no alcanza a dar.
+  // 11g: la carpeta también vive en el menú del rediseño. Sin sesión, la espera y los errores usan la página
+  // común de sesión.
   const carpeta = !error && session?.authenticated && collection && id && !wizard && detail?.folder.id === id;
   const contenido = (
     <div className="fmr-estudio-isla">
       <main id="study-main" className={carpeta ? 'fmr-estudio-principal' : 'fmr-estudio-coleccion-pantalla'} tabIndex={-1}>
         {error && (
-          <Notice error>
-            {error}
-            <button onClick={() => setRetry((v) => v + 1)}>Actualizar carpeta</button>
-          </Notice>
+          <Nota tono="error" como="div">
+            <p>{error}</p>
+            <Boton tamano="ch" onClick={() => setRetry((v) => v + 1)}>{id ? 'Actualizar carpeta' : 'Volver a intentar'}</Boton>
+          </Nota>
         )}
-        {!session?.authenticated || !collection ? (
-          error ? <Notice>No se pudo abrir el espacio de estudio.</Notice> : <FoxyTrabajando titulo="Abriendo tus carpetas…" />
+        {!collection ? (
+          error ? null : <FoxyTrabajando titulo="Abriendo tus carpetas…" />
         ) : (
           <>
             {asistente}
@@ -226,7 +226,9 @@ export function StudyScreen() {
       {session?.authenticated ? (
         <ArmazonRediseno user={session.user} actual="/carpetas-de-estudio" principalId="study-main"
           onCerrarSesion={() => void cerrarSesion()} cerrando={saliendo}>{contenido}</ArmazonRediseno>
-      ) : <div className="fmr">{contenido}</div>}
+      ) : <PaginaSesion principalId="study-main" error={error}
+          onReintentar={<Boton variante="primario" onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton>}
+          ingresar={<Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/carpetas-de-estudio')}>Iniciar sesión</Link>} />}
     </>
   );
 }

@@ -3,18 +3,17 @@ import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { readTeacherLessonPhase, readTeacherLessonTime, readTeacherRubric, teacherTextSections, writeTeacherRubric, type TeacherRubric } from './teacher-planning-model';
-import styles from './teacher-planning.module.css';
 
 export function TeacherPlanningReader({ purpose, markdown }: { purpose: string; markdown: string }) {
   if (purpose === 'RUBRIC') {
     const rubric = readTeacherRubric(markdown);
     if (!rubric) return <FoxyMarkdown editorial markdown={markdown} />;
-    return <div className={styles.reader}>
+    return <div className="fmr-foxy-tp-lectura">
       {rubric.introduction && <FoxyMarkdown markdown={rubric.introduction} />}
-      {rubric.criteria.map((criterion, index) => <section key={index} className={styles.criterion}>
+      {rubric.criteria.map((criterion, index) => <section key={index} className="fmr-foxy-tp-criterio">
         <FoxyMarkdown markdown={`## ${criterion.title}`} />
-        <dl className={styles.levels}>
-          {criterion.levels.map((level, levelIndex) => <div className={styles.level} key={levelIndex}>
+        <dl className="fmr-foxy-tp-niveles">
+          {criterion.levels.map((level, levelIndex) => <div className="fmr-foxy-tp-nivel" key={levelIndex}>
             <dt>{level.label}</dt>
             <dd><FoxyMarkdown markdown={level.description} /></dd>
           </div>)}
@@ -24,13 +23,13 @@ export function TeacherPlanningReader({ purpose, markdown }: { purpose: string; 
   }
   const sections = teacherTextSections(markdown);
   if (!sections.some(section => section.heading)) return <FoxyMarkdown editorial markdown={markdown} />;
-  return <div className={styles.reader}>
+  return <div className="fmr-foxy-tp-lectura">
     {sections.map(({ heading, body }, index) => {
       if (!heading) return body ? <FoxyMarkdown key={index} markdown={body} /> : null;
       const phase = readTeacherLessonPhase(heading);
-      return <section className={phase ? styles.phase : styles.section} key={index}>
-        {phase ? <header><FoxyMarkdown markdown={`## ${phase.title}`} />
-          <span className={styles.minutes}><FoxmindIcon name="calendar" />{phase.minutes}</span></header>
+      return <section className={phase ? 'fmr-foxy-tp-momento' : 'fmr-foxy-tp-seccion'} key={index}>
+        {phase ? <div className="fmr-foxy-tp-cab"><FoxyMarkdown markdown={`## ${phase.title}`} />
+          <span className="fmr-foxy-tp-minutos"><FoxmindIcon name="calendar" />{phase.minutes}</span></div>
           : <FoxyMarkdown markdown={`## ${heading}`} />}
         {body && <FoxyMarkdown markdown={body} />}
       </section>;
@@ -52,10 +51,10 @@ export function TeacherRubricEditor({ value, onChange, disabled }: {
     onChange(markdown);
   }
   if (!rubric) return <DocumentEditor id={id} value={value} onChange={onChange} disabled={disabled} />;
-  return <div className={styles.editor}>
+  return <div className="fmr-foxy-tp-editor">
     {rubric.introduction && <DocumentEditor id={id} value={rubric.introduction} disabled={disabled}
       onChange={introduction => update({ ...rubric, introduction })} />}
-    {rubric.criteria.map((criterion, index) => <fieldset key={index} disabled={disabled} className={styles.criterion}>
+    {rubric.criteria.map((criterion, index) => <fieldset key={index} disabled={disabled} className="fmr-foxy-tp-criterio">
       <legend>Criterio {index + 1}</legend>
       <label>Nombre del criterio
         <input value={criterion.title} onChange={event => {
@@ -63,8 +62,8 @@ export function TeacherRubricEditor({ value, onChange, disabled }: {
           update({ ...rubric, criteria: rubric.criteria.map((item, i) => i === index ? { ...item, title } : item) });
         }} />
       </label>
-      <div className={styles.levels}>
-        {criterion.levels.map((level, levelIndex) => <fieldset key={levelIndex} className={styles.level}>
+      <div className="fmr-foxy-tp-niveles">
+        {criterion.levels.map((level, levelIndex) => <fieldset key={levelIndex} className="fmr-foxy-tp-nivel">
           <legend>Nivel {levelIndex + 1}</legend>
           <label>Nombre del nivel
             <input value={level.label} onChange={event => {
@@ -90,9 +89,9 @@ export function TeacherRubricEditor({ value, onChange, disabled }: {
 export function TeacherLessonTimeBar({ markdown }: { markdown: string }) {
   const time = readTeacherLessonTime(markdown);
   if (!time) return null;
-  return <div className={styles.timeBar}>
-    <div className={styles.timeTitle}>Tiempo de la clase · {time.total} min</div>
-    <ol className={styles.timeTrack} aria-label="Minutos por momento de la clase">
+  return <div className="fmr-foxy-tp-tiempo">
+    <div className="fmr-foxy-tp-tiempo-tit">Tiempo de la clase · {time.total} min</div>
+    <ol className="fmr-foxy-tp-tiempo-barra" aria-label="Minutos por momento de la clase">
       {time.segments.map((segment, index) => <li key={index} style={{ flexGrow: segment.minutes }} data-phase={index % 4}>{segment.label} {segment.minutes}'</li>)}
     </ol>
   </div>;

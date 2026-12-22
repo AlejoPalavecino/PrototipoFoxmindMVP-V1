@@ -21,35 +21,11 @@ test('la ventana anterior, su modo en línea y el selector de herramientas ya no
   }
 });
 
-test('Foxy ya no usa la tarjeta compacta ni la bandeja «Creaciones»: sólo toma el diálogo y la firma del archivo compartido', () => {
-  for (const path of foxyCode) {
-    const source = read(path);
-    assert.doesNotMatch(source, /parity-foxy-creation(Card|Open|Reply)/, path);
-    for (const match of source.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*'[^']*shared-ui\/FoxyChatLayout'/g)) {
-      const names = match[1].split(',').map(name => name.replace(/^\s*type\s+/, '').trim()).filter(Boolean);
-      assert.deepEqual(names.filter(name => !['FoxyDialog', 'ChatByline', 'ChatIdentity'].includes(name)), [], path);
-    }
-  }
-  // Desde 11g, Mi estudio tampoco: sus creaciones viven en el Historial del chat común.
-  assert.doesNotMatch(read('apps/web/src/features/study/ui/study-workspace.tsx'), /<FoxyChatLayout|creations=/);
-});
-
-test('los estilos de lo retirado ya no están en las hojas', () => {
-  const retired = [
-    'parity-ai-welcome', 'parity-ai-suggestion', 'parity-ai-foxyMark', 'parity-ai-orbitOne', 'parity-ai-cards', 'parity-ai-cardBody',
-    'parity-ai-cover', 'parity-ai-creationGrid', 'parity-ai-studyCreations', 'parity-ai-historyList', 'parity-ai-listRow',
-    'parity-ai-collection', 'parity-ai-composerActions', 'parity-ai-toolbar', 'parity-ai-disclosure', 'parity-ai-empty', 'parity-ai-transcript',
-    'parity-foxy-workspace', 'parity-foxy-welcome', 'parity-foxy-intents', 'parity-foxy-intentGroup', 'parity-foxy-recent', 'parity-foxy-toolGroups',
-    'parity-foxy-chips', 'parity-foxy-chip', 'parity-foxy-stages', 'parity-foxy-creationReply', 'parity-foxy-libraryDialog', 'parity-foxy-conceptMap',
-    'parity-foxy-tools', 'tray-tools',
-  ];
-  // Las hojas parity-ai-fidelity, expedition-foxy y expedition-desk se borraron en la terminación; queda la heredada de Foxy.
-  const sheets = ['apps/shared-ui/rediseno/heredado-foxy.css'];
-  for (const sheet of sheets) {
-    const css = read(sheet);
-    for (const name of retired) assert.doesNotMatch(css, new RegExp(`\\.${name}(?![\\w-])`), `${sheet}: .${name}`);
-  }
-  // Lo que Mi estudio y el visual de Foxy todavía usan sigue.
-  const fidelity = read(sheets[0]);
-  assert.match(fidelity, /\.fmr-h-ai-tray/);
+test('el armazón anterior del chat, su bandeja y su hoja se retiraron; nadie los importa', () => {
+  for (const path of ['apps/shared-ui/FoxyChatLayout.tsx', 'apps/shared-ui/foxy-chat-layout.module.css', 'apps/shared-ui/rediseno/heredado-foxy.css',
+    'apps/web/src/features/foxy/conversations/foxy-wait.tsx']) assert.equal(existsSync(path), false, path);
+  const codigo = [...files('apps/shared-ui'), ...files('apps/web/src')].filter(path => /\.(tsx?|css)$/.test(path));
+  for (const path of codigo) assert.doesNotMatch(read(path), /FoxyChatLayout|foxy-chat-layout|heredado-foxy|fmr-h-ai-|parity-(foxy|ai)-|<FoxyDialog/, path);
+  // Desde 11g, Mi estudio tampoco tiene bandeja: sus creaciones viven en el Historial del chat común.
+  assert.doesNotMatch(read('apps/web/src/features/study/ui/study-workspace.tsx'), /creations=/);
 });

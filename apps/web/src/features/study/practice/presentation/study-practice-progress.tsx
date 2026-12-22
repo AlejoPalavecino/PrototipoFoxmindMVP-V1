@@ -12,12 +12,12 @@ export function renderStudyPracticeProgress({ practice, empty, index, step, guid
   guided: boolean;
   setIndex: (index: number) => void;
 }) {
-  return (<div className="fmr-estudio-practice-progress">
-    <div className="fmr-estudio-s-practice-meter">
+  return (<div className="fmr-practica-avance">
+    <div className="fmr-practica-medidor">
       <span aria-live="polite">{practice.questions.length - empty} de {practice.questions.length} {guided ? 'confirmadas' : 'respondidas'}</span>
       <progress aria-label={guided ? 'Preguntas confirmadas' : 'Preguntas respondidas'} value={practice.questions.length - empty} max={practice.questions.length} />
     </div>
-    <nav aria-label="Ir a una pregunta" className="fmr-estudio-s-practice-trail">
+    <nav aria-label="Ir a una pregunta" className="fmr-practica-sendero">
       {practice.questions.map((q, i) => {
         const state = step(q);
         return (<button

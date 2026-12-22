@@ -203,7 +203,7 @@ export function FoxyVisualReaderDialog(props: Props) {
                 >
                   Restaurar generación
                 </button>
-                {state.error && <p role="alert">{state.error}</p>}
+                {state.error && <Nota tono="error">{state.error}</Nota>}
                 {state.conflict && (
                   <section aria-label="Conflicto de edición">
                     <p>Versión guardada: {info?.editorial?.title ?? info?.payload?.title}</p>

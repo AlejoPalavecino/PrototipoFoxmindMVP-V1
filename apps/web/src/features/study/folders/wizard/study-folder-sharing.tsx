@@ -1,4 +1,5 @@
 import { useState, type MutableRefObject } from 'react';
+import { Marca } from '../../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { studyProgressSharingConsent as consent } from '../../../../../../../src/core/contracts/study-progress-sharing.ts';
 
@@ -25,16 +26,10 @@ export function StudyFolderSharing({ room, choice }: { room: string; choice: Mut
           <p>{consent.priority}</p>
           <p>{consent.withdraw}</p>
         </details>
-        <label>
-          <input type="checkbox" checked={value.share} onChange={event => update({ share: event.target.checked, age: event.target.checked && value.age })} />
-          <span>Sí, compartir mi estudio con el docente de {room}</span>
-        </label>
-        {value.share ? (
-          <label>
-            <input type="checkbox" checked={value.age} onChange={event => update({ ...value, age: event.target.checked })} />
-            <span>{consent.age}</span>
-          </label>
-        ) : null}
+        <Marca checked={value.share} onChange={event => update({ share: event.target.checked, age: event.target.checked && value.age })}>
+          {`Sí, compartir mi estudio con el docente de ${room}`}
+        </Marca>
+        {value.share ? <Marca checked={value.age} onChange={event => update({ ...value, age: event.target.checked })}>{consent.age}</Marca> : null}
         <p><small>Podés cambiarlo cuando quieras desde las opciones de la carpeta.</small></p>
       </div>
     </div>

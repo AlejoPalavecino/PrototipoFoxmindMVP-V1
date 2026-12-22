@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export function FoxyRenameDialog({ initialTitle, busy = false, error, onSave, onClose }: {
   initialTitle: string;
@@ -27,7 +27,7 @@ export function FoxyRenameDialog({ initialTitle, busy = false, error, onSave, on
     </>}>
     <form id="foxy-rename-form" className="fmr-foxy-form" onSubmit={event => { event.preventDefault(); return save(); }}>
       <label>Nombre de la conversación<input className="fmr-entrada" autoFocus value={title} maxLength={120} aria-invalid={!valid} onChange={event => setTitle(event.target.value)} /></label>
-      {error && <p role="alert">{error}</p>}
+      {error && <Nota tono="error">{error}</Nota>}
     </form>
   </Dialogo>;
 }

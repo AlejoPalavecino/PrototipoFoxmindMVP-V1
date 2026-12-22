@@ -41,10 +41,11 @@ test('both private readers show the saved title once and retain the first distin
  try {
   await Promise.all([teacher.flush(),student.flush()]);
   const [teacherReader]=descendants(teacher.tree,node=>node.props['aria-label']==='Lectura del recurso');
-  const [studentReader]=descendants(student.tree,node=>node.type==='article');
-  for(const reader of [teacherReader,studentReader]){
+  const [studentReader]=descendants(student.tree,node=>node.type?.name==='Dialogo');
+  assert.equal(studentReader.props.titulo,title,'el título guardado encabeza su ventana');
+  for(const [reader,veces] of [[teacherReader,1],[React.createElement(React.Fragment,null,studentReader.props.children),0]]){
    const html=renderToStaticMarkup(reader);
-   assert.equal(html.split(title).length-1,1);
+   assert.equal(html.split(title).length-1,veces);
    assert.match(html,new RegExp(section,'u'));
   }
  }finally{student.close();teacher.close();}

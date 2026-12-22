@@ -139,9 +139,9 @@ test('F2: el repaso prioriza lo que cuesta y Foxy sugiere por dónde seguir (D2)
   const { sugerenciaCarpeta } = loadTsModule('apps/web/src/features/study/conversations/presentation/study-hilo.tsx');
   const sugerencia = (topicTitle, state) => renderToStaticMarkup(createElement(SugerenciaEstudio, { sugerencia: { topicTitle, state, onAccept() {} }, deshabilitado: false }));
   const html = sugerencia('Color', 'STRUGGLING');
-  assert.match(html, /La última vez te costó Color\. ¿Arrancamos por ahí\?/);
+  assert.match(html, /La última vez te costó.*Color.*¿Arrancamos por ahí\?/s);
   assert.match(html, /Ahora no/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ''), /nota|%|\d+ de \d+/u, 'nunca aparece como nota');
-  assert.match(sugerencia('Lente', 'TO_REVIEW'), /Hace un tiempo que no repasás Lente/);
+  assert.match(sugerencia('Lente', 'TO_REVIEW'), /Lente.*Hace un tiempo que no lo repasás/s);
   assert.equal(sugerenciaCarpeta({ practices: [], folder: { units: [{ topics: [{ id: 'color', title: 'Color' }] }] } }, () => {}), undefined, 'sin evidencia no hay sugerencia');
 });

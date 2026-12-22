@@ -77,7 +77,7 @@ test('sin respuestas conocidas no hay hoja de respuestas', () => {
 
 test('Mi estudio ofrece «Ver el PDF» en el plan de repaso y en la práctica, sin Word', () => {
   const planner = readFileSync(new URL('../apps/web/src/features/study/practice/exam-planning/StudyExamPlanner.tsx', import.meta.url), 'utf8');
-  assert.match(planner, /<SheetPdfButton kind="Plan de repaso" sheet=\{\(\) => studyReviewSheet\(exam, sessions, allTopics, activities\)\}/u);
+  assert.match(planner, /<SheetPdfButton [^\n]*kind="Plan de repaso"[^>]* sheet=\{\(\) => studyReviewSheet\(exam, sessions, allTopics, activities\)\}/u);
   const view = readFileSync(new URL('../apps/web/src/features/study/practice/presentation/StudyPracticeView.tsx', import.meta.url), 'utf8');
   assert.match(view, /sheet=\{\(\) => studyPracticeSheet\(practice, topics\)\}/u);
   const downloads = readFileSync(new URL('../apps/shared-ui/document-downloads.tsx', import.meta.url), 'utf8');

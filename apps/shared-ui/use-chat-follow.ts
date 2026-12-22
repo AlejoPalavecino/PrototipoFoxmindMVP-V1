@@ -8,8 +8,9 @@ const AIRE = 16;
 /** Lo que la animación de entrada corre al mensaje: se descuenta, porque termina en su lugar. */
 const corrimiento = (el: Element) => typeof DOMMatrixReadOnly === 'undefined' ? 0 : new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
 
-/** Hasta dónde tiene que bajar la vista; en el inicio del intercambio nunca pasa del último mensaje propio. */
+/** Hasta dónde tiene que bajar la vista. Un chat sin mensajes se ve desde la bienvenida; en el inicio del intercambio nunca pasa del último mensaje propio. */
 function destino(node: HTMLDivElement, desdeInicio: boolean) {
+  if (node.querySelector('.fmr-chat-bienvenida')) return 0;
   const propio = desdeInicio ? Array.from(node.querySelectorAll('.fmr-chat-yo')).at(-1) : undefined;
   if (!propio) return node.scrollHeight;
   const arriba = node.scrollTop + propio.getBoundingClientRect().top - corrimiento(propio) - node.getBoundingClientRect().top - AIRE;

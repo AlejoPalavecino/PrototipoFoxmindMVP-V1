@@ -1,7 +1,7 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import type { ChatIdentity } from '../../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../../shared-ui/chat-identity.ts';
 import { Notice } from '../../ui/estudio-nota.tsx';
-import { EsperaChat, MensajeFoxy, MensajePropio } from '../../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EsperaChat, MensajeFoxy, MensajePropio, Nota } from '../../../../../../shared-ui/rediseno/index.ts';
 import { creationPresentation } from '../../../../../../shared-ui/creation-presentation';
 import { FoxyMarkdown } from '../../../../../../shared-ui/markdown';
 import { pedidoEnUnaLinea } from './study-message-list';
@@ -42,7 +42,7 @@ export function StudyChatProgress({
             onDetener={local.phase === 'SENDING' && local.conversationId ? () => void generation.stop(local.requestId) : undefined}
             deteniendo={!!generation.cancelling} />
         ) : (
-          <section className="fmr-estudio-generation-notice" role="status">
+          <MensajeFoxy><Nota tono="aviso" como="div" rol="status">
             <p>
               {local.phase === 'UNCERTAIN'
                 ? 'No pudimos confirmar el estado de la solicitud. Tu indicación se conserva en esta pantalla.'
@@ -50,20 +50,20 @@ export function StudyChatProgress({
                   ? 'La preparación se detuvo. Tu indicación se conserva.'
                   : local.error}
             </p>
-            <button disabled={busy || generation.submitting || !active} onClick={() => void generation.retryLocal()}>
+            <Boton tamano="ch" disabled={busy || generation.submitting || !active} onClick={() => void generation.retryLocal()}>
               <FoxmindIcon name="refresh" />
               Reintentar
-            </button>
-          </section>
+            </Boton>
+          </Nota></MensajeFoxy>
         )}
       </> : null}
       {generation.error && <Notice error>{generation.error}</Notice>}
       {pending && <>
         <MensajePropio texto={pending} />
         {partial ? <MensajeFoxy>
-          <div className="fmr-estudio-m-prose study-partial-answer" aria-live="polite" aria-busy="true"><FoxyMarkdown markdown={partial} /></div>
+          <div aria-live="polite" aria-busy="true"><FoxyMarkdown markdown={partial} /></div>
           <div className="fmr-chat-espera-pie">
-            <button className="fmr-estudio-m-stop" type="button" disabled={cancelling || !canStop} onClick={() => void stop()}>Detener</button>
+            <Boton tamano="ch" variante="plano" disabled={cancelling || !canStop} onClick={() => void stop()}>Detener</Boton>
           </div>
         </MensajeFoxy> : <EsperaChat titulo={operation === 'CHAT' ? 'Foxy está pensando' : 'Abriendo tu conversación'}
           onDetener={canStop ? () => void stop() : undefined} deteniendo={cancelling} />}

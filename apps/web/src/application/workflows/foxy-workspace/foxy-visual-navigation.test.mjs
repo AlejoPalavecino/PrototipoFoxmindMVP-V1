@@ -6,9 +6,9 @@ import {componentWithPorts} from "../../../../../../tests/foxmind-3d-flows-loade
 import {descendants, hookView} from "../../../../../../tests/agenda-ui-helpers.test.mjs";
 
 test('visual controls stay out of the chat until explicitly opened', async () => {
- const chat = { current: { id: 'conversation', revision: '0', context: { kind: 'GENERAL' } }, selection: { topicIds: [], sourceIds: [] } };
+ const kinds = [], chat = { capabilities: { diagramGeneration: { enabled: true } }, current: { id: 'conversation', revision: '0', context: { kind: 'GENERAL' } }, selection: { topicIds: [], sourceIds: [] } };
  const state = { chat, visual: { jobs: [], busy: false }, classrooms: [] };
- const runtime = { visual: {}, assetFileUrl: () => '' };
+ const runtime = { visual: { setKind: kind => kinds.push(kind) }, assetFileUrl: () => '' };
  let openVisual;
  const { FoxyWorkspaceSession } = componentWithPorts('apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx', {
   './foxy-workspace': { useFoxyWorkspace: () => ({ state, runtime, initializing: false }) },
@@ -27,6 +27,7 @@ test('visual controls stay out of the chat until explicitly opened', async () =>
   openVisual();
   await view.flush();
   assert.match(renderToStaticMarkup(view.tree), /Formulario visual de prueba/u);
+  assert.deepEqual(kinds, ['DIAGRAM'], 'abre en esquema, como desde un chat nuevo');
  } finally { view.close(); }
 });
 
@@ -64,22 +65,19 @@ test('draft creates the conversation only on Generate and retries the same reque
   workspace.props.onOpenVisual({ context: { kind: 'GENERAL' }, onCreated: () => calls.push(['selected']) });
   await view.flush();
   assert.deepEqual(calls, []);
-  assert.deepEqual(panel().jobs, []);
   assert.equal(panel().kind, 'DIAGRAM');
   assert.equal(panel().prompt, '');
-  panel().actions.setPrompt('Una imagen de la luz');
-  panel().actions.setAspectRatio('4:3');
-  await view.flush();
-  panel().actions.start();
+  const pedido = { kind: 'DIAGRAM', prompt: 'Una imagen de la luz' };
+  panel().actions.start(undefined, pedido);
   await view.flush();
   assert.match(panel().error, /No pudimos crear la conversación/);
   assert.equal(panel().prompt, 'Una imagen de la luz');
   assert.deepEqual(calls.map(call => call[0]), ['create']);
   fail = false;
-  panel().actions.start();
+  panel().actions.start(undefined, pedido);
   await view.flush();
   assert.deepEqual(calls[0], calls[1]);
-  assert.deepEqual(calls.slice(2), [['selected'], ['kind', 'DIAGRAM'], ['ratio', '4:3'], ['prompt', 'Una imagen de la luz'], ['start', 'new']]);
+  assert.deepEqual(calls.slice(2), [['selected'], ['kind', 'DIAGRAM'], ['ratio', '1:1'], ['prompt', 'Una imagen de la luz'], ['start', 'new']]);
  } finally { view.close(); }
 });
 

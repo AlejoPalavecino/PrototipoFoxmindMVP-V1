@@ -1,9 +1,12 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import { Dialogo } from './capas';
 import { Marca } from './controles';
+import { Nota } from './Nota';
 import { Boton, Campo, TarjetasOpcion } from './formulario';
+import { porcentajeUsado, type EstadoSaldo } from './saldo';
+import { diaRenovacion } from './texto';
 
 // Ventana de una herramienta del chat común (corte 8, parte 8b), tomada de FM.herramienta en design/foxmind-rediseno/js/chat.js.
 // La pantalla define las etapas y los campos; la ventana valida y devuelve los valores. No llama a la IA.
@@ -20,6 +23,7 @@ export type CampoHerramienta = Base & (
   | { tipo: 'fecha' }
   | { tipo: 'texto'; ejemplo?: string }
 );
+export type SaldoVentana = { estado: EstadoSaldo; ver: () => void };
 export type EtapaHerramienta = { titulo: string; campos: readonly CampoHerramienta[] };
 
 export const camposVisibles = (etapa: EtapaHerramienta, valores: ValoresHerramienta) => etapa.campos.filter(campo => !campo.si || campo.si(valores));
@@ -56,16 +60,19 @@ export const ajustarNumero = (actual: number, paso: number, min: number, max: nu
  * Ventana de una herramienta: etapas numeradas, campos tipados, validación al avanzar y un pie con el contexto.
  * El error se muestra en el campo y queda anunciado; el último paso entrega los valores con `onEnviar`.
  */
-export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok, temas, valida, ocupado = false, error, onEnviar, onClose }: {
+export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok, temas, saldo, valida, ocupado = false, error, onEnviar, onClose }: {
   nombre: string; sub?: string; etapas: readonly EtapaHerramienta[]; inicial: ValoresHerramienta; contexto: string; ok: string;
   /** Temas del plan del aula o la carpeta. Sin plan, el tema se escribe. */
   temas?: readonly OpcionCampo[];
+  /** El saldo de IA que ya escucha el menú: agotado, se avisa acá antes de enviar. Sin dato, decide el servidor. */
+  saldo?: SaldoVentana | null;
   valida?: (valores: ValoresHerramienta, etapa: number) => string | null; onEnviar: (valores: ValoresHerramienta) => void; onClose: () => void;
   /** Mientras la pantalla envía: el pie no se repite ni se cierra. `error` es la falla del envío, con los valores intactos. */
   ocupado?: boolean; error?: string | null;
 }) {
   const [valores, setValores] = useState<ValoresHerramienta>(inicial), [etapa, setEtapa] = useState(0);
   const [falla, setFalla] = useState<{ k: string | null; mensaje: string } | null>(null), [aviso, setAviso] = useState('');
+  const s = saldo?.estado.snapshot, sinSaldo = !!s && porcentajeUsado(s) >= 100, [avisoSaldo, setAvisoSaldo] = useState(false);
   const id = useId(), cuerpo = useRef<HTMLDivElement>(null);
   const ultima = etapa === etapas.length - 1, conPlan = Boolean(temas?.length);
   const poner = (k: string, valor: ValorCampo) => { setValores(actual => ({ ...actual, [k]: valor })); setFalla(null); setAviso(''); };
@@ -78,6 +85,7 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
       return;
     }
     if (!ultima) { setEtapa(etapa + 1); enfocarCampos(); return; }
+    if (sinSaldo) return setAvisoSaldo(true);
     if (!ocupado) onEnviar(valores);
   }
   function retroceder() {
@@ -101,6 +109,10 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
     </div>
     {falla && falla.k === null && <p className="fmr-falla" role="alert">{falla.mensaje}</p>}
     {error && !falla && <p className="fmr-falla" role="alert">{error}</p>}
+    {avisoSaldo && sinSaldo && <Nota tono="aviso" rol="alert" como="div" titulo="Usaste todo tu saldo de IA de este mes">
+      <p>{`Foxy vuelve a responder el ${diaRenovacion(s.renewsAt)}. Lo que elegiste queda en su lugar.`}</p>
+      <Boton tamano="ch" onClick={() => saldo!.ver()}>Ver en qué lo usé</Boton>
+    </Nota>}
     <p className="fmr-solo-lector" role="status">{falla?.k ? falla.mensaje : aviso}</p>
   </Dialogo>;
 }
@@ -116,17 +128,20 @@ function CampoVentana({ id, campo, valor, temas, error, onCambio, onAviso }: {
       <Campo id={id} label={rotulo} value={texto(valor)} placeholder="Ej.: ecuaciones con paréntesis" error={error} onChange={event => onCambio(event.target.value)} />
     </div>;
   }
-  if (campo.tipo === 'temas' || campo.tipo === 'multi') {
-    const opciones = campo.tipo === 'temas' ? temas! : campo.opciones, elegidas = lista(valor);
-    return <fieldset className={clase} data-campo={campo.k} aria-describedby={error ? `${id}-error` : undefined}>
+  if (campo.tipo === 'temas') return <CampoTemas id={id} rotulo={rotulo} campo={campo} temas={temas!} elegidas={lista(valor)} falla={falla}
+    describe={error ? `${id}-error` : undefined} onCambio={onCambio} />;
+  if (campo.tipo === 'multi') {
+    const elegidas = lista(valor);
+    return <fieldset className={`${clase} fmr-tarjetas`} data-campo={campo.k} aria-describedby={error ? `${id}-error` : undefined}>
       <legend>{rotulo}</legend>
-      <div className="fmr-hz-marcas">{opciones.map(opcion => <Marca key={opcion.valor} name={id} value={opcion.valor} checked={elegidas.includes(opcion.valor)}
-        onChange={() => {
-          if (campo.tipo === 'temas') return onCambio(elegidas.includes(opcion.valor) ? elegidas.filter(item => item !== opcion.valor) : [...elegidas, opcion.valor]);
+      <div>{campo.opciones.map(opcion => <label key={opcion.valor} className="fmr-opcion fmr-hz-multi">
+        <input type="checkbox" name={id} value={opcion.valor} aria-label={opcion.label} checked={elegidas.includes(opcion.valor)} onChange={() => {
           const nuevas = alternarOpcion(elegidas, opcion.valor);
           if (nuevas) onCambio(nuevas); else onAviso('Dejá al menos una opción marcada');
-        }}>{opcion.label}{opcion.desc && <small>{opcion.desc}</small>}</Marca>)}</div>
-      {campo.tipo === 'temas' && !elegidas.length && <p className="fmr-ayuda">{campo.vacio ?? 'Todavía no elegiste ninguno.'}</p>}
+        }} />
+        <span className="fmr-hz-tilde" aria-hidden="true"><FoxmindIcon name="check" /></span>
+        <span><strong>{opcion.label}</strong>{opcion.desc && <small>{opcion.desc}</small>}</span>
+      </label>)}</div>
       {falla}
     </fieldset>;
   }
@@ -152,4 +167,31 @@ function CampoVentana({ id, campo, valor, temas, error, onCambio, onAviso }: {
     <Campo id={id} label={rotulo} type={campo.tipo === 'fecha' ? 'date' : 'text'} value={texto(valor)} placeholder={campo.tipo === 'texto' ? campo.ejemplo : undefined}
       error={error} onChange={event => onCambio(event.target.value)} />
   </div>;
+}
+
+const FICHAS = 4;
+
+/** Los temas elegidos como fichas; «Cambiar» abre la lista del plan sin salir de la ventana. */
+function CampoTemas({ id, rotulo, campo, temas, elegidas, falla, describe, onCambio }: {
+  id: string; rotulo: string; campo: CampoHerramienta & { tipo: 'temas' }; temas: readonly OpcionCampo[]; elegidas: readonly string[]; falla: ReactNode; describe?: string;
+  onCambio: (valor: ValorCampo) => void;
+}) {
+  const [abierta, setAbierta] = useState(false), marcadas = temas.filter(tema => elegidas.includes(tema.valor));
+  return <fieldset className="fmr-hz-campo fmr-hz-ancho" data-campo={campo.k} aria-describedby={describe}>
+    <legend>{rotulo}</legend>
+    <div className="fmr-hz-temas">
+      {marcadas.length === 0 && <span className="fmr-ayuda">{campo.vacio ?? 'Todavía no elegiste ninguno.'}</span>}
+      {marcadas.slice(0, FICHAS).map(tema => <span key={tema.valor} className="fmr-hz-ficha">{tema.label}</span>)}
+      {marcadas.length > FICHAS && <span className="fmr-hz-ficha">{`y ${marcadas.length - FICHAS} más`}</span>}
+      <Boton tamano="ch" aria-expanded={abierta} aria-controls={`${id}-lista`} onClick={() => setAbierta(!abierta)}>
+        <FoxmindIcon name="list-checks" />{abierta ? 'Listo' : marcadas.length ? 'Cambiar' : 'Elegir temas'}
+      </Boton>
+    </div>
+    <div id={`${id}-lista`} className="fmr-hz-marcas fmr-hz-lista" hidden={!abierta}>
+      {abierta && temas.map(tema => <Marca key={tema.valor} name={id} value={tema.valor} checked={elegidas.includes(tema.valor)}
+        onChange={() => onCambio(elegidas.includes(tema.valor) ? elegidas.filter(item => item !== tema.valor) : [...elegidas, tema.valor])}>
+        {tema.label}{tema.desc && <small>{tema.desc}</small>}</Marca>)}
+    </div>
+    {falla}
+  </fieldset>;
 }

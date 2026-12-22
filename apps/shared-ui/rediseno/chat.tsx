@@ -122,7 +122,7 @@ export function MensajeFoxy({ children }: { children: ReactNode }) {
 
 /**
  * Espera de Foxy (FX-5): lista sólo las etapas que el servidor confirma, sin porcentajes ni pasos inventados.
- * `actual` es la etapa en curso; las anteriores quedan hechas. Sin etapas, muestra sólo el título.
+ * `actual` es la etapa en curso; las anteriores quedan hechas y las que faltan aparecen recién cuando llegan. Sin etapas, muestra sólo el título.
  */
 export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, deteniendo = false }: {
   titulo: string; etapas?: readonly string[]; actual?: number; desde?: number; onDetener?: () => void; deteniendo?: boolean;
@@ -136,7 +136,7 @@ export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, 
       <div role="status" aria-live="polite">
         <p className="fmr-chat-piensa"><span className="fmr-chat-puntos" aria-hidden="true"><i /><i /><i /></span><span>{titulo}</span></p>
         {etapas.length > 0 && <ol className="fmr-chat-etapas" aria-label="Etapas">
-          {etapas.map((etapa, indice) => <li key={etapa} data-estado={indice < actual ? 'hecha' : indice === actual ? 'ahora' : 'falta'} aria-current={indice === actual ? 'step' : undefined}>
+          {etapas.slice(0, actual + 1).map((etapa, indice) => <li key={etapa} data-estado={indice < actual ? 'hecha' : 'ahora'} aria-current={indice === actual ? 'step' : undefined}>
             {indice < actual && <FoxmindIcon name="check" />}{etapa}
           </li>)}
         </ol>}
@@ -210,7 +210,7 @@ export function RedactorChat({
       <div className="fmr-chat-fila">
         {fuentes && <Boton tamano="ch" variante="plano" aria-haspopup="dialog" aria-label={fuentes.cantidad > 0 ? `Fuentes: ${fuentes.cantidad} elegidas` : 'Fuentes'}
           onClick={event => fuentes.onAbrir(event.currentTarget)}>
-          <FoxmindIcon name="attach" /><span>Fuentes</span>{fuentes.cantidad > 0 && <b className="fmr-chat-cuenta" aria-hidden="true">{fuentes.cantidad}</b>}
+          <FoxmindIcon name="book" /><span>{fuentes.cantidad > 0 ? `Fuentes · ${fuentes.cantidad}` : 'Fuentes'}</span>
         </Boton>}
         {izquierda}
         <span className="fmr-chat-crece" />

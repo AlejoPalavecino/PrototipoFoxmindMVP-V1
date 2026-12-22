@@ -68,7 +68,7 @@ test('la bienvenida pregunta qué preparamos y el Historial reúne conversacione
     const bienvenida = descendants(view.tree, n => n.type?.name === 'BienvenidaChat')[0];
     assert.equal(bienvenida.props.titulo, '¿Qué preparamos hoy?');
     assert.equal(bienvenida.props.imagen, 'pizarron');
-    assert.match(bienvenida.props.sub, /contexto general y 0 fuentes/);
+    assert.match(bienvenida.props.sub, /^Trabajo con el contexto general\. Elegí/);
     // La bienvenida se lee desde arriba: el hilo no la desplaza hasta el final.
     assert.equal(descendants(view.tree, n => n.type?.name === 'ChatCascara')[0].props.desplazamiento, undefined);
     assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyHistorial').length, 0);
@@ -91,7 +91,8 @@ test('el hilo usa los mensajes del chat común: el pedido propio, la espera con 
   assert.deepEqual(escritos, ['Pedido a']);
   const espera = renderToStaticMarkup(renderFoxyTranscript({ state: { ...base, turns: [turno('b', 'QUEUED', 'LESSON_PLAN')], activeTurn: { id: 'b', state: 'QUEUED' } },
     controller: {}, enabled: true }));
-  for (const etapa of ['Pedido recibido', 'En cola', 'Preparando la propuesta']) assert.match(espera, new RegExp(etapa));
+  for (const etapa of ['Pedido recibido', 'En cola']) assert.match(espera, new RegExp(etapa));
+  assert.doesNotMatch(espera, /Preparando la propuesta/, 'la etapa siguiente aparece cuando el servidor la informa');
   assert.doesNotMatch(espera, /%|role="progressbar"/);
 });
 
@@ -124,7 +125,7 @@ test('las imágenes y esquemas, el contexto, los diálogos y la espera usan el d
     `${flujo}/FoxyWorkspaceSession.tsx`, 'apps/web/src/features/foxy/visuals/foxy-visual-reader-dialog.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-reader.tsx',
     'apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', 'apps/web/src/features/foxy/visuals/foxy-visual-publication-panel.tsx',
     'apps/web/src/features/foxy/context/foxy-context-picker.tsx', 'apps/web/src/features/foxy/context/foxy-source-report.tsx',
-    'apps/web/src/features/foxy/conversations/foxy-rename-dialog.tsx', 'apps/web/src/features/foxy/conversations/foxy-wait.tsx',
+    'apps/web/src/features/foxy/conversations/foxy-rename-dialog.tsx',
     'apps/web/src/features/foxy/conversations/foxy-resultado.tsx', 'apps/web/src/features/foxy/conversations/foxy-transcript.tsx',
     'apps/web/src/features/foxy/workspace/foxy-workspace.tsx',
   ];

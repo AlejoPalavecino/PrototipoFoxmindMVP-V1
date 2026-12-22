@@ -1,8 +1,7 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Boton, Dialogo, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from './estudio-nota.tsx';
+import { Boton, Dialogo, EstadoVacio, Nota, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
 import { StudyUpload } from './study-upload';
@@ -71,153 +70,83 @@ export function StudyLibrary({
     }
   }
   return (
-    <div className="fmr-estudio-library">
-      <div className="fmr-estudio-library-scope">
-        <span className={`fmr-estudio-tool-icon ${room ? 'fmr-es-mint' : 'fmr-es-sky'}`}>
-          <FoxmindIcon name={room ? 'layers' : 'lock'} />
-        </span>
-        <div>
-          <b>{room?.name ?? 'Tu biblioteca privada'}</b>
-          <small>{room ? 'Materiales del aula + tus archivos' : 'Archivos de esta carpeta'}</small>
-        </div>
-        <button onClick={onContext}>{room ? 'Cambiar' : 'Vincular aula'}</button>
+    <div className="fmr-estudio-biblio">
+      <div className="fmr-estudio-biblio-aula">
+        <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name={room ? 'layers' : 'lock'} /></span>
+        <p><b>{room?.name ?? 'Tu biblioteca privada'}</b><small>{room ? 'Materiales del aula + tus archivos' : 'Archivos de esta carpeta'}</small></p>
+        <Boton tamano="ch" onClick={onContext}>{room ? 'Cambiar' : 'Vincular aula'}</Boton>
       </div>
-      <Segmentado como="nav" etiqueta="Contenido de la biblioteca" clase="fmr-estudio-dialog-tabs" valor={tab} onElegir={setTab}
-        opciones={[{ valor: 'materials', contenido: <>Materiales<span>{materials.length}</span></> }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
-      {error && !upload && <Notice error>{error}</Notice>}
+      <Segmentado como="nav" etiqueta="Contenido de la biblioteca" clase="fmr-estudio-seg" valor={tab} onElegir={setTab}
+        opciones={[{ valor: 'materials', contenido: `Materiales · ${materials.length}` }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
+      {error && !upload && <Nota tono="error">{error}</Nota>}
       {tab === 'materials' ? (
         <>
-          <div className="fmr-estudio-library-actions">
-            <button className={claseBoton({ variante: 'primario' })} disabled={!writable} onClick={() => setUpload(true)}>
-              <FoxmindIcon name="plus" />
-              Agregar material
-            </button>
-            <span>
-              <FoxmindIcon name="lock" />
-              Sólo en tu carpeta
-            </span>
+          <div className="fmr-estudio-biblio-barra">
+            <label className="fmr-coleccion-buscar">
+              <span className="fmr-solo-lector">Buscar material</span>
+              <FoxmindIcon name="search" />
+              <input type="search" className="fmr-entrada" placeholder="Buscar en tus materiales" value={query} onChange={event => setQuery(event.target.value)} />
+            </label>
+            <Boton variante="primario" disabled={!writable} onClick={() => setUpload(true)}><FoxmindIcon name="plus" />Agregar material</Boton>
           </div>
-          <label className="fmr-estudio-search">
-            <FoxmindIcon name="search" />
-            <span className="fmr-solo-lector">Buscar material</span>
-            <input
-              type="search"
-              placeholder="Buscar en tus materiales"
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-            />
-          </label>
-          <Segmentado etiqueta="Filtrar materiales" clase="fmr-estudio-filter-row" valor={origin} onElegir={setOrigin}
+          <Segmentado etiqueta="Filtrar materiales" clase="fmr-estudio-seg" valor={origin} onElegir={setOrigin}
             opciones={[{ valor: '', contenido: 'Todos' }, { valor: 'CLASSROOM', contenido: 'Del aula' }, { valor: 'OWN', contenido: 'Mis materiales' }]} />
-          <div className="fmr-estudio-library-list">
+          <ul className="fmr-estudio-biblio-lista">
             {matches.map(source => (
-              <article key={source.id} className="fmr-estudio-library-file" data-origin={source.origin.toLowerCase()}>
-                <button
-                  type="button"
-                  className="fmr-estudio-library-file-main"
-                  disabled={!source.available}
-                  onClick={() => setReading(source)}
-                >
-                  <span
-                    className={`fmr-estudio-document-icon ${source.extension?.startsWith('ppt') ? 'fmr-es-peach' : source.extension?.startsWith('doc') ? 'fmr-es-mint' : 'fmr-es-sky'}`}
-                  >
-                    <FoxmindIcon name="file" />
-                    <small>{source.extension?.toUpperCase() ?? 'Archivo'}</small>
+              <li key={source.id} className="fmr-hist-fila" data-origin={source.origin.toLowerCase()}>
+                <button type="button" className="fmr-renglon" disabled={!source.available} onClick={() => setReading(source)}>
+                  <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="file-text" /></span>
+                  <span className="fmr-renglon-t">
+                    <strong>{source.title}</strong>
+                    <small>{[source.extension?.toUpperCase() ?? 'Archivo', source.origin === 'OWN' ? 'Propio · Esta carpeta' : `Del aula · ${room?.name ?? 'Aula vinculada'}`].join(' · ')}</small>
                   </span>
-                  <span>
-                    <b>{source.title}</b>
-                    <small>
-                      {source.origin === 'OWN'
-                        ? 'Propio · Esta carpeta'
-                        : `Del aula · ${room?.name ?? 'Aula vinculada'}`}
-                    </small>
-                    <span className={`fmr-estudio-source-status${!source.available ? " fmr-es-error" : source.readable === false ? " fmr-es-processing" : ""}`}>
-                      <FoxmindIcon name={source.available ? 'check' : 'warning'} />
-                      {!source.available
-                        ? 'Sin acceso'
-                        : source.readable === false
-                          ? 'Guardado · sin lectura IA'
-                          : 'En contexto'}
-                    </span>
+                  <span className="fmr-etq" data-tipo={!source.available ? 'ahora' : source.readable === false ? undefined : 'dado'}>
+                    {!source.available ? 'Sin acceso' : source.readable === false ? 'Guardado · sin lectura IA' : 'En contexto'}
                   </span>
                 </button>
                 {canManageStudyMaterial(folder, source) && (
                   <>
-                    <button
-                      type="button"
-                      className="fmr-estudio-icon"
-                      disabled={!writable}
-                      aria-label={`Editar ${source.title}`}
-                      title="Editar material"
-                      onClick={() => setEditId(source.id)}
-                    >
-                      <FoxmindIcon name="edit" />
-                    </button>
-                    <button
-                      type="button"
-                      className="fmr-estudio-icon"
-                      disabled={!writable}
-                      aria-label={`Quitar ${source.title}`}
-                      title="Quitar material"
-                      onClick={() => setRemoving(source)}
-                    >
-                      <FoxmindIcon name="trash" />
-                    </button>
+                    <button type="button" className="fmr-icono" disabled={!writable} aria-label={`Editar ${source.title}`} title="Editar material"
+                      onClick={() => setEditId(source.id)}><FoxmindIcon name="edit" /></button>
+                    <button type="button" className="fmr-icono" disabled={!writable} aria-label={`Quitar ${source.title}`} title="Quitar material"
+                      onClick={() => setRemoving(source)}><FoxmindIcon name="trash" /></button>
                   </>
                 )}
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
           {!matches.length && (
-            <div className="fmr-estudio-library-empty">
-              <FoxmindIcon name="book" />
-              <h3>{materials.length ? 'No encontramos ese material' : 'Tus ideas también tienen fuentes'}</h3>
-              <p>
-                {materials.length
-                  ? 'Probá otro nombre o cambiá el filtro.'
-                  : 'Agregá un PDF, Word o PowerPoint. Foxy lo tendrá como referencia en tus próximas consultas.'}
-              </p>
-            </div>
+            <EstadoVacio foxy={materials.length ? 'pensando' : 'libros'} titulo={materials.length ? 'No encontramos ese material' : 'Tus ideas también tienen fuentes'}>
+              {materials.length ? 'Probá otro nombre o cambiá el filtro.' : 'Agregá un PDF, Word o PowerPoint. Foxy lo tendrá como referencia en tus próximas consultas.'}
+            </EstadoVacio>
           )}
-          <p className="fmr-estudio-library-footnote">
-            <FoxmindIcon name={room ? 'check' : 'lock'} />
-            {room
-              ? 'Los materiales del aula se consultan actualizados. Tus archivos propios no se comparten.'
+          <p className="fmr-ayuda">
+            {room ? 'Los materiales del aula se consultan actualizados. Tus archivos propios no se comparten.'
               : 'Los archivos propios se incluyen sin necesidad de volver a adjuntarlos.'}
           </p>
           {attachments}
         </>
       ) : (
-        <div className="fmr-estudio-folder-plan">
+        <div className="fmr-estudio-biblio">
           {plan && (
-            <div className="fmr-estudio-plan-file">
-              <span>
-                <FoxmindIcon name="file" /> Documento original del plan
-              </span>
-              <div>
-                {['pdf', 'docx'].includes(plan.extension ?? '') && (
-                  <button type="button" onClick={() => setReading(plan)}>
-                    Abrir plan
-                  </button>
-                )}
-                <a href={href(plan) + '?mode=download'}>Descargar plan</a>
-              </div>
+            <div className="fmr-estudio-biblio-aula">
+              <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="file" /></span>
+              <p><b>Documento original del plan</b></p>
+              {['pdf', 'docx'].includes(plan.extension ?? '') && <Boton tamano="ch" onClick={() => setReading(plan)}>Abrir plan</Boton>}
+              <a className={claseBoton({ tamano: 'ch' })} href={href(plan) + '?mode=download'}>Descargar plan</a>
             </div>
           )}
           {folder.units.map((unit, index) => (
-            <section key={unit.id}>
-              <h3>
-                <span>{index + 1}</span>
-                {unit.title}
-              </h3>
-              {unit.topics.map(topic => (
-                <button key={topic.id} disabled={!writable} onClick={() => onStudyTopic(topic)}>
-                  <FoxmindIcon name="book" />
-                  <span>{topic.title}</span>
-                  <b>Estudiar</b>
-                  <FoxmindIcon name="chevron-right" />
-                </button>
-              ))}
+            <section key={unit.id} aria-label={unit.title}>
+              <div className="fmr-estudio-u-cab"><b aria-hidden="true">{index + 1}</b><div><h3>{unit.title}</h3></div></div>
+              <ul className="fmr-estudio-biblio-lista">
+                {unit.topics.map(topic => (
+                  <li key={topic.id}><button type="button" className="fmr-renglon" disabled={!writable} onClick={() => onStudyTopic(topic)}>
+                    <span className="fmr-renglon-t"><strong>{topic.title}</strong></span>
+                    <span className="fmr-estudio-biblio-ir">Estudiar<FoxmindIcon name="chevron-right" /></span>
+                  </button></li>
+                ))}
+              </ul>
             </section>
           ))}
         </div>
@@ -232,7 +161,7 @@ export function StudyLibrary({
           <p>El archivo queda en tu carpeta privada.</p>
           {pending ? (
             <>
-              {error && <Notice error>{error}</Notice>}
+              {error && <Nota tono="error">{error}</Nota>}
               <Boton variante="primario" ocupado={working} onClick={() => void add(pending)}>
                 {working ? 'Agregando el material…' : 'Reintentar agregar material'}
               </Boton>
@@ -257,26 +186,15 @@ export function StudyLibrary({
             onClose={() => setReading(undefined)}
           />
         ) : (
-          <Dialogo titulo={reading.title} ancho onClose={() => setReading(undefined)}>
-            <div className="fmr-estudio-reader">
-            <p>
-              {reading.origin === 'OWN'
-                ? 'Material privado · Esta carpeta'
-                : `Del aula · ${room?.name ?? 'Aula vinculada'}`}
-            </p>
-            {reading.extension === 'pdf' || ['png', 'jpg', 'jpeg'].includes(reading.extension ?? '') ? (
-              <iframe title={`Vista previa: ${reading.title}`} src={href(reading) + '?mode=preview'} />
-            ) : (
-              <p>Podés descargar el original para consultar este formato.</p>
-            )}
-            <footer className="fmr-estudio-dialog-footer">
-              <button onClick={() => setReading(undefined)}>
-                <FoxmindIcon name="arrow-left" />
-                Volver a la biblioteca
-              </button>
-              <a href={href(reading) + '?mode=download'}>Descargar</a>
-            </footer>
-            </div>
+          <Dialogo titulo={reading.title} ancho onClose={() => setReading(undefined)}
+            sub={reading.origin === 'OWN' ? 'Material privado · Esta carpeta' : `Del aula · ${room?.name ?? 'Aula vinculada'}`}
+            pie={<>
+              <Boton onClick={() => setReading(undefined)}><FoxmindIcon name="arrow-left" />Volver a la biblioteca</Boton>
+              <a className={claseBoton()} href={href(reading) + '?mode=download'}><FoxmindIcon name="download" />Descargar</a>
+            </>}>
+            {reading.extension === 'pdf' || ['png', 'jpg', 'jpeg'].includes(reading.extension ?? '')
+              ? <iframe className="fmr-estudio-visor" title={`Vista previa: ${reading.title}`} src={href(reading) + '?mode=preview'} />
+              : <p>Podés descargar el original para consultar este formato.</p>}
           </Dialogo>
         ))}
       {removing && (
@@ -295,7 +213,6 @@ export function StudyLibrary({
       {editing && (
         <StudyMaterialEditor
           key={editing.id}
-          modal
           material={editing}
           units={folder.units}
           busy={!writable}

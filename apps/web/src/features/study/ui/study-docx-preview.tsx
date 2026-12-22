@@ -1,7 +1,7 @@
 import { readStudyDocxPreview } from '../folders/study-folder-persistence.ts';
 import { useEffect, useState } from 'react';
-import { FoxyTrabajando, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from './estudio-nota.tsx';
+import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
+import { Dialogo, FoxyTrabajando, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 
 type Props = { folderId: string; sourceId: string; title: string; downloadHref: string; onClose: () => void };
@@ -16,16 +16,11 @@ export function StudyDocxPreview({ folderId, sourceId, title, downloadHref, onCl
     return () => { active = false; };
   }, [folderId, sourceId]);
 
-  return <Dialogo titulo={title} sub="Vista previa DOCX" ancho onClose={onClose}>
-    <div className="fmr-estudio-m-dialogBody">
-      <div className="fmr-estudio-m-fileLinks">
-        <span>Vista previa de texto</span>
-        <a href={downloadHref}>Descargar original</a>
-      </div>
-      {preview === undefined ? <FoxyTrabajando compacta titulo="Abriendo el documento…"/>
-        : preview === null ? <Notice error>No pudimos mostrar la vista previa.</Notice>
-        : preview.text.trim() ? <article aria-label="Texto del documento" className="fmr-estudio-m-docxPreview">{preview.text}</article>
-        : <Notice>Este documento no contiene texto para mostrar.</Notice>}
-    </div>
+  return <Dialogo titulo={title} sub="Vista previa de texto" ancho onClose={onClose}
+    pie={<a className={claseBoton()} href={downloadHref}><FoxmindIcon name="download" />Descargar original</a>}>
+    {preview === undefined ? <FoxyTrabajando compacta titulo="Abriendo el documento…" />
+      : preview === null ? <Nota tono="error">No pudimos mostrar la vista previa.</Nota>
+      : preview.text.trim() ? <article aria-label="Texto del documento" className="fmr-estudio-docx">{preview.text}</article>
+      : <Nota tono="aviso">Este documento no contiene texto para mostrar.</Nota>}
   </Dialogo>;
 }

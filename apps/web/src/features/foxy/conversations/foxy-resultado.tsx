@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { creationPresentation } from '../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { AccionesRespuesta, Boton, claseBoton, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesRespuesta, Boton, claseBoton, CuerpoApunte, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
@@ -9,7 +9,7 @@ import { teacherPlanningSheet } from '../resources/teacher-planning-sheet.ts';
 import { foxyQuizComposition, readFoxyQuiz, type FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
-import { ApunteCuerpo, PlanCuerpo, QuizCuerpo, RubricaCuerpo } from './foxy-resultado-cuerpo.tsx';
+import { PlanCuerpo, QuizCuerpo, RubricaCuerpo } from './foxy-resultado-cuerpo.tsx';
 import { foxyPlanOptions } from '../../../../../../src/core/domain/foxy/foxy-tool-lines.ts';
 import { SumarAgenda, type CitaAgenda, type ResultadoAgenda } from './foxy-agenda.tsx';
 
@@ -46,7 +46,7 @@ export const fuentesDeCitas = (citas: readonly FoxyCitation[]): FuenteChat[] => 
 function CuerpoTexto({ purpose, markdown }: { purpose?: string; markdown: string }) {
   if (purpose === 'LESSON_PLAN') return <PlanCuerpo markdown={markdown} />;
   if (purpose === 'RUBRIC') return <RubricaCuerpo markdown={markdown} />;
-  if (purpose && ['NOTE', 'STUDY_MATERIAL', 'SUMMARY', 'REVIEW'].includes(purpose)) return <ApunteCuerpo markdown={markdown} />;
+  if (purpose && ['NOTE', 'STUDY_MATERIAL', 'SUMMARY', 'REVIEW'].includes(purpose)) return <CuerpoApunte markdown={markdown} />;
   return <div><FoxyMarkdown markdown={markdown} /></div>;
 }
 
