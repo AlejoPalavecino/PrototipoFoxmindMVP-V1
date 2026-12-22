@@ -5,7 +5,6 @@ import type { ProgressActivity, ProgressData } from '../../../../../../src/core/
 import { TemasDelEstudiante } from './TemasDelEstudiante.tsx';
 import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
 import { FoxyTrabajando, Avatar, Dialogo, EstadoVista, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
-import styles from '../ui/grading.module.css';
 import { SharedStudyGroupPanel } from './SharedStudyGroupPanel.tsx';
 import { StudentOverview, UnitProgress } from './MiProgreso.tsx';
 import { TeacherOverview } from './ProgresoDocente.tsx';
@@ -29,7 +28,7 @@ function Metric({
   tone: string;
 }) {
   return (
-    <section className={`${styles.metric} fmr-prog-metrica`} data-tone={tone} aria-label={title}>
+    <section className={"fmr-prog-metrica"} data-tone={tone} aria-label={title}>
       <h3>
         <FoxmindIcon name={icon} />
         {title}
@@ -99,12 +98,12 @@ export function Progress({
         : 'Tu recorrido, paso a paso';
   return (
     <section
-      className="fmr-h-progress fmr-h-b-progress parity-progress-exact fmr-prog"
+      className="fmr-h-progress fmr-h-b-progress fmr-prog"
       data-progress-scope={scope}
       aria-label="Seguimiento del aprendizaje"
       aria-busy={loading}
     >
-      <header className="fmr-h-section-head fmr-prog-cab">
+      <header className="fmr-prog-cab">
         <div>
           <h2>{title}</h2>
           <p>
@@ -123,7 +122,7 @@ export function Progress({
         ) : null}
       </header>
       {loading ? (
-        <div className="classroom-loading classroom-loading--compact fmr-prog-carga">
+        <div className="fmr-prog-carga">
           <FoxyTrabajando titulo="Cargando progreso…" compacta demora />
         </div>
       ) : null}
@@ -134,7 +133,7 @@ export function Progress({
         </Nota>
       ) : null}
       {data && data.scope === 'classroom' ? (
-        <section aria-label="Estudiantes actuales" className="parity-progress-content fmr-prog-contenido">
+        <section aria-label="Estudiantes actuales" className="fmr-prog-contenido">
           <TeacherOverview data={data} onOpenActivity={onOpenActivity} onOpenStudent={onOpenStudent} onReview={onReview} onShowActivities={onShowActivities} />
           <SharedStudyGroupPanel group={data.studyGroup} />
         </section>
@@ -178,7 +177,7 @@ export function Progress({
             <section className="fmr-h-b-progress-register fmr-prog-panel fmr-prog-registro" aria-label="Actividades del seguimiento">
               <h3>Registro de actividades</h3>
               {!data.activities.length ? (
-                <p className="classroom-inline-empty fmr-prog-tenue">
+                <p className="fmr-prog-tenue">
                   Sin registros académicos. Los resultados publicados se reunirán acá.
                 </p>
               ) : (
@@ -191,12 +190,12 @@ export function Progress({
                       </div>
                       <span>{activity.grade === null ? '' : `${decimal(activity.grade)} / 10`}</span>
                       {activity.review && onReview ? (
-                        <button className="fmr-h-link fmr-prog-enlace" onClick={() => onReview(activity.id, activity.review!.attemptId)}>
+                        <button className="fmr-prog-enlace" onClick={() => onReview(activity.id, activity.review!.attemptId)}>
                           {activity.review.state === 'published' ? 'Consultar' : 'Revisar'}
                           <FoxmindIcon name="chevron-right" />
                         </button>
                       ) : onOpenActivity && activity.id ? (
-                        <button className="fmr-h-link fmr-prog-enlace" onClick={() => onOpenActivity(activity.id)}>
+                        <button className="fmr-prog-enlace" onClick={() => onOpenActivity(activity.id)}>
                           Ver actividad <span aria-hidden="true">›</span>
                         </button>
                       ) : null}
@@ -209,7 +208,7 @@ export function Progress({
             <>
               <button
                 type="button"
-                className={`${styles.secondaryAction} ${claseBoton({ tamano: 'ch' })}`}
+                className={claseBoton({ tamano: 'ch' })}
                 aria-haspopup="dialog"
                 onClick={() => setPlanOpen(true)}
               >

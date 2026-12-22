@@ -297,7 +297,7 @@ export function PracticalAttempt({
             {response.trim() ? (
               <section aria-label="Texto que vas a entregar">
                 <h5>Texto que vas a entregar</h5>
-                <p className="fmr-h-multiline">{response}</p>
+                <p className="fmr-multilinea">{response}</p>
               </section>
             ) : null}
             {error ? <Nota tono="error">{error}</Nota> : null}

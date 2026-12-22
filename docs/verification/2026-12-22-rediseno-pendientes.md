@@ -4,7 +4,7 @@ El 2026-12-22 el usuario pidió terminar toda la implementación visual para que
 
 Rige la regla del 2026-12-07: se conservan las reglas vigentes y se ajusta el diseño. Las diferencias por decisión de la sección 6 de la revisión no se tocan. Ningún corte cambia contratos ni datos.
 
-El estado de cada corte está en el [tablero](../../odd/tasks/rediseno-fidelidad.md).
+Todos los cortes están hechos; el último es el [cierre](../work-log/2026-12-22-root-rediseno-cierre-visual.md). El estado de cada uno está en el [tablero](../../odd/tasks/rediseno-fidelidad.md).
 
 ## A. Base común
 

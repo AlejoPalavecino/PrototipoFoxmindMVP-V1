@@ -29,6 +29,6 @@ const paths:Record<string,string>={
 export function HomeReferenceIcon({name,className=''}:Omit<FoxmindIconProps,'name'>&{name:FoxmindIconProps['name']|'play'|'chevron-left'}){
  const path=paths[name];
  if(!path)return <FoxmindIcon name={name==='play'||name==='chevron-left'?'arrow-right':name} className={className}/>;
- return <svg className={`fmr-h-icon ${className}`} width="24" height="24" viewBox="0 0 24 24" fill="none"
+ return <svg className={`fmr-svg ${className}`} width="24" height="24" viewBox="0 0 24 24" fill="none"
   stroke="currentColor" strokeWidth={trazoIcono} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;
 }

@@ -91,9 +91,9 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
           </ol></nav> : null}
           {activeQuestion ? <article className="fmr-cor-pregunta" key={activeQuestion.id}>
             <small>Pregunta {questionIndex + 1} de {data.activity.questions.length} · {activeQuestion.points.replace('.', ',')} puntos disponibles</small>
-            <h2 className="fmr-h-multiline">{activeQuestion.prompt}</h2>
+            <h2 className="fmr-multilinea">{activeQuestion.prompt}</h2>
             <div className="fmr-cor-respuesta"><small>Respuesta del estudiante</small>
-              {activeQuestion.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{activeQuestion.answer.text || 'Sin respuesta'}</p>
+              {activeQuestion.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{activeQuestion.answer.text || 'Sin respuesta'}</p>
                 : <ul>{activeQuestion.options.map(option => <li key={option.id} data-correct={option.correct || undefined} data-elegida={activeQuestion.answer.optionIds.includes(option.id) || undefined}>
                   <FoxmindIcon name={option.correct ? 'check' : activeQuestion.answer.optionIds.includes(option.id) ? 'close' : 'minus'}/>
                   <span>{option.text}{activeQuestion.answer.optionIds.includes(option.id) ? ' · Seleccionada' : ''}{option.correct ? ' · Clave correcta' : ''}</span></li>)}</ul>}
@@ -167,8 +167,8 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
       </div>
       {guideOpen ? <Dialogo titulo="Consigna y objetivo de la actividad" onClose={() => setGuideOpen(false)}
         pie={<Boton variante="primario" onClick={() => setGuideOpen(false)}>Listo</Boton>}>
-        {data.activity.objective ? <p className="fmr-h-multiline">{data.activity.objective}</p> : null}
-        {data.activity.instructions ? <p className="fmr-h-multiline">{data.activity.instructions}</p> : null}
+        {data.activity.objective ? <p className="fmr-multilinea">{data.activity.objective}</p> : null}
+        {data.activity.instructions ? <p className="fmr-multilinea">{data.activity.instructions}</p> : null}
       </Dialogo> : null}
       {confirming && (sinNota || data.grade.finalGrade !== null) ? <Dialogo titulo="Así verá la devolución el estudiante" onClose={() => { if (!busy) setConfirming(false); }} pie={<>
         <Boton disabled={busy} onClick={() => setConfirming(false)}>Cancelar publicación</Boton>
@@ -182,7 +182,7 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
           <FeedbackSections value={data.grade.overallFeedback} />
           <BrujulaPublishedRubric snapshot={data.grade.rubricSnapshot} marks={data.grade.rubricMarks}/>
           {savedNotes.length ? <section aria-label="Orientaciones por pregunta"><h5>Orientaciones por pregunta</h5><ol className="fmr-cor-notas">
-            {savedNotes.map(note => <li key={note.id} value={note.number}><p className="fmr-h-multiline">{note.prompt}</p>
+            {savedNotes.map(note => <li key={note.id} value={note.number}><p className="fmr-multilinea">{note.prompt}</p>
               <QuestionFeedback feedback={note.feedback}/></li>)}
           </ol></section> : null}
           {error ? aviso(error, 'error') : null}

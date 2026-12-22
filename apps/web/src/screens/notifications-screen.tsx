@@ -89,7 +89,7 @@ export function NotificationsScreen() {
     {error ? <Nota tono="error">{error} <Boton tamano="ch" onClick={() => setRetry(value => value + 1)}>Reintentar</Boton></Nota> : null}
     {session?.authenticated ? <>
       {status ? <ConfirmacionComoAviso texto={status} onMostrado={() => setStatus('')}><p className="fmr-nt-hecho" role="status">{status}</p></ConfirmacionComoAviso> : null}
-      <Notifications key={session.user.id} api={api} refresh={refresh} presentation="center"
+      <Notifications key={session.user.id} api={api} refresh={refresh}
         role={session.user.accountRole} onNavigate={href => void router.push(href)}
         onReviewProjected={(target, trigger) => {
           const next = { target, trigger, ownerId: session.user.id };

@@ -2,7 +2,8 @@
    Corte 8 de la revisión de fidelidad (TASK-008): el aspecto sigue la maqueta (`.kpi`, `.graf`, `.tabla`, `.etq`,
    `.entregas-tira`, `.lista-pto`, `.dos`) y ya no depende de heredado-progreso.css, que se retiró. Las piezas conservan sus
    clases anteriores (fmr-h-*) sólo como ganchos de las pruebas. */
-.fmr .fmr-prog { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.fmr .fmr-prog { display: flex; flex-direction: column; gap: 20px; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-prog :where(small) { display: block; color: var(--fmr-txt-3); }
 .fmr .fmr-prog h2, .fmr .fmr-prog h3, .fmr .fmr-prog h4, .fmr .fmr-prog p { margin: 0; }
 .fmr .fmr-prog :is(h3, h4) { font-family: var(--fmr-f-titulo); }
 .fmr .fmr-prog-cab { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; justify-content: space-between; margin: 0; }
@@ -205,3 +206,11 @@
 .fmr .fmr-prog-lectura-texto ul { margin: 4px 0 0; padding-left: 1.2em; }
 .fmr .fmr-prog-lectura-texto small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
 .fmr .fmr-prog-lectura > .fmr-prog-aclara { max-width: 68ch; }
+
+/* Avance del plan, en su diálogo. */
+.fmr .fmr-prog-metrica { padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-prog-metrica h3 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fmr-t-md); }
+.fmr .fmr-prog-metrica h3 svg { width: 18px; height: 18px; }
+.fmr .fmr-prog-metrica > strong { display: flex; gap: 5px; align-items: baseline; font-size: var(--fmr-t-xl); }
+.fmr .fmr-prog-metrica p { margin: 4px 0 0; }
+.fmr .fmr-prog-metrica progress { max-width: 100%; }

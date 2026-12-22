@@ -1,5 +1,5 @@
 import { Boton } from '../../../../../../shared-ui/rediseno/index.ts';
-import { WizardCurriculum, type EditorUnit } from '../../../../../../shared-ui/academic-plan';
+import { EditorRecorrido, type EditorUnit } from '../../../../../../shared-ui/rediseno/editor-recorrido';
 export function renderStudyFolderCurriculum({ method, analysisFailed, editUnits, onRetry, onManual, onUnits }: {
   method: 'manual' | 'ai' | 'classroom' | null;
   analysisFailed: boolean;
@@ -11,11 +11,10 @@ export function renderStudyFolderCurriculum({ method, analysisFailed, editUnits,
   return (method === 'ai' && analysisFailed ? (<div className="fmr-acc">
     <Boton variante="primario" onClick={onRetry}>Reintentar análisis</Boton>
     <Boton onClick={onManual}>Continuar manualmente</Boton>
-  </div>) : (<WizardCurriculum
+  </div>) : (<EditorRecorrido
     units={editUnits}
-    orderHint="El orden de las unidades será tu recorrido de estudio."
-    maxTopicsPerUnit={200}
-    maxTopics={Infinity}
+    maxTemasPorUnidad={200}
+    maxTemas={Infinity}
     onUnits={onUnits} />));
 
 }

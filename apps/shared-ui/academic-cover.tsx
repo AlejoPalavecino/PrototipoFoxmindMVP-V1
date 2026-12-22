@@ -1,6 +1,4 @@
 'use client';
-import { learningCover } from './covers.ts';
-// Compatibility for classroom consumers; generic feedback belongs to shared UI.
 
 export const coverCatalog = [
   { key: 'literature', label: 'Literatura' },
@@ -14,10 +12,4 @@ export const coverCatalog = [
 export function coverOptions(current?: string) {
   return current && ['explore', 'create', 'discover'].includes(current)
     ? [{ key: current, label: 'Portada actual' }, ...coverCatalog] : coverCatalog;
-}
-export function Cover({ kind = 'explore', priority = false }: { kind?: string; priority?: boolean }) {
-  const selected = coverCatalog.find((cover) => cover.key === kind) ?? coverCatalog[6];
-  return <div className={`folder-cover fm3-cover folder-cover-${selected.key}`}>
-    <img src={learningCover(kind)} className="folder-cover-art" alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />
-  </div>;
 }

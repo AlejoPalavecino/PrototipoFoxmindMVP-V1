@@ -11,11 +11,11 @@ export function AttemptAnswers({ operations, data, teacher = false }: { operatio
   return <div className="fmr-res-leer">
     <Boton aria-haspopup="dialog" onClick={() => setOpen(true)}>{teacher ? 'Ver respuestas y archivos' : 'Ver lo que entregué'}</Boton>
     {open ? <Dialogo titulo={title} onClose={() => setOpen(false)} pie={<Boton variante="primario" onClick={() => setOpen(false)}>Listo</Boton>}><div className="fmr-res-entregado">
-    {data.activity.type==='ASSIGNMENT'&&data.attempt?.practicalResponse?<section><h4>Respuesta escrita</h4><p className="fmr-h-multiline">{data.attempt.practicalResponse}</p></section>:null}
+    {data.activity.type==='ASSIGNMENT'&&data.attempt?.practicalResponse?<section><h4>Respuesta escrita</h4><p className="fmr-multilinea">{data.attempt.practicalResponse}</p></section>:null}
     {data.activity.questions.map((question, index) => {
       const answer = data.attempt?.answers.find(item => item.questionId === question.id);
-      return <article key={question.id}><h4>Pregunta {index + 1}</h4><p className="fmr-h-multiline">{question.prompt}</p>
-        {question.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{answer?.text || 'Sin respuesta'}</p>
+      return <article key={question.id}><h4>Pregunta {index + 1}</h4><p className="fmr-multilinea">{question.prompt}</p>
+        {question.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{answer?.text || 'Sin respuesta'}</p>
           : <ul>{question.options.filter(option => answer?.optionIds.includes(option.id!)).map(option => <li key={option.id}>{option.text}</li>)}</ul>}
       </article>;
     })}

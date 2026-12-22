@@ -126,7 +126,7 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       {!attempt ? guide : null}
       {sesion}
       {!attempt ? activity.questions.map((question, index) => <article key={question.id ?? index} className="fmr-res-pregunta-previa">
-        <h4>Pregunta {index + 1} · {String(question.points).replace('.', ',')} {Number(question.points) === 1 ? 'punto' : 'puntos'}</h4><p className="fmr-h-multiline">{question.prompt}</p>
+        <h4>Pregunta {index + 1} · {String(question.points).replace('.', ',')} {Number(question.points) === 1 ? 'punto' : 'puntos'}</h4><p className="fmr-multilinea">{question.prompt}</p>
         <ul>{question.options.map(option => <li key={option.id ?? option.text}>{option.text}</li>)}</ul>
       </article>)
         : <QuestionnaireAttempt key={`${attempt.id}:${attempt.epoch}:${ownsEditor ? 'edit' : 'view'}`} operations={attemptOperations.questionnaire} reading={readingOperations}

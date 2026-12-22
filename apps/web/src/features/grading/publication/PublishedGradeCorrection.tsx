@@ -50,14 +50,14 @@ export function PublishedGradeCorrection({ operations, roomId, attemptId, onChan
         })}>Confirmar rectificación</Boton></>}>
         <section className="fmr-cor-confirmar" aria-label="Confirmar rectificación de calificación">
           <dl className="fmr-datos"><div><dt>Calificación anterior</dt><dd>{coma(data.grade.finalGrade)}</dd></div><div><dt>Nueva calificación</dt><dd>{coma(grade)}</dd></div></dl>
-          <p className="fmr-h-multiline"><strong>Motivo:</strong> {reason.trim()}</p>
+          <p className="fmr-multilinea"><strong>Motivo:</strong> {reason.trim()}</p>
           {error ? <Nota tono="error">{error}</Nota> : null}
         </section>
       </Dialogo> : null}
       {saved ? <Nota tono="ok">Calificación rectificada. El estudiante recibió una notificación.</Nota> : null}
       {data.corrections.length ? <><h3>Historial de rectificaciones · sólo docente</h3><ol className="fmr-cor-historial">{data.corrections.map(row => <li key={row.id}>
         <strong>{coma(row.previousGrade)} → {coma(row.newGrade)}</strong>
-        <p className="fmr-h-multiline">{row.reason}</p>
+        <p className="fmr-multilinea">{row.reason}</p>
         <small>{row.actor.firstName} {row.actor.lastName} · {new Date(row.correctedAt).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </li>)}</ol></> : <p className="fmr-ayuda">No hay rectificaciones registradas.</p>}
     </>}

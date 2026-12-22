@@ -155,3 +155,9 @@
   .fmr .fmr-ajustes-portadas > div { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .fmr .fmr-ajustes-portadas img { transition: none; } }
+
+/* Carga del aula y de sus pestañas. */
+.fmr .fmr-aula-carga { padding-block: 12px; }
+.fmr .fmr-aula-carga > [role="status"] { max-width: 560px; margin-inline: auto; }
+.fmr .fmr-aula-carga-ch { padding-block: 0 12px; }
+.fmr .fmr-aula-carga-ch > [role="status"] { margin-inline: 0; }
