@@ -8,7 +8,13 @@ export function iniciales(...partes: readonly (string | null | undefined)[]) {
   return palabras.map(palabra => Array.from(palabra)[0] ?? '').join('').toLocaleUpperCase('es');
 }
 
-/** Círculo con las iniciales de una persona. La clase la pone quien lo usa: cada pantalla dibuja el suyo. */
-export function Avatar({ nombres, clase }: { nombres: readonly (string | null | undefined)[]; clase?: string }) {
-  return <span className={clase} aria-hidden="true">{iniciales(...nombres)}</span>;
+/** Uno de tres colores, siempre el mismo para el mismo nombre. El cuarto es del docente en el muro. */
+export function colorPersona(...nombres: readonly (string | null | undefined)[]): 1 | 2 | 3 {
+  const nombre = nombres.map(parte => (parte ?? '').trim()).filter(Boolean).join(' ');
+  return ((Array.from(nombre).reduce((suma, letra) => suma + (letra.codePointAt(0) ?? 0), 0) % 3) + 1) as 1 | 2 | 3;
+}
+
+/** Círculo con las iniciales de una persona, igual en toda la aplicación. `clase` suma lo que cada pantalla necesite acomodar. */
+export function Avatar({ nombres, clase, tamano }: { nombres: readonly (string | null | undefined)[]; clase?: string; tamano?: 'ch' | 'gr' }) {
+  return <span className={['fmr-av', tamano && `fmr-av-${tamano}`, clase].filter(Boolean).join(' ')} data-color={colorPersona(...nombres)} aria-hidden="true">{iniciales(...nombres)}</span>;
 }

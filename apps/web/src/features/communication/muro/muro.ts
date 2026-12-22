@@ -1,4 +1,5 @@
 import type { WallContent, WallData, WallPost, WallRepliesPage } from '../../../../../../src/core/contracts/communication.ts';
+import { colorPersona } from '../../../../../shared-ui/rediseno/avatar.tsx';
 
 /**
  * Funciones puras del muro con el rediseño (odd/tasks/rediseno-aulas.md, parte 5e.3).
@@ -49,7 +50,7 @@ export function cuandoMuro(iso: string, ahora = new Date()): string {
 /** Color del avatar: el docente siempre el mismo; cada estudiante uno de tres, fijo por su nombre. */
 export function colorAvatar(contenido: Pick<WallContent, 'authorName' | 'authorRole'>): 1 | 2 | 3 | 4 {
   if (contenido.authorRole === 'teacher') return 4;
-  return ((([...contenido.authorName].reduce((suma, letra) => suma + (letra.codePointAt(0) ?? 0), 0)) % 3) + 1) as 1 | 2 | 3;
+  return colorPersona(contenido.authorName);
 }
 
 /** Lo que dice el campo de publicar, según el rol. */

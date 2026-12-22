@@ -10,7 +10,7 @@ const paths:Record<string,string>={
  'bell':'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
  'arrow-right':'M4 12h16m-6-6 6 6-6 6',
  'arrow-left':'M20 12H4m6-6-6 6 6 6',
- 'chevron-right':'m9 5 7 7-7 7',
+ 'chevron-right':'m9 5 7 7-7 7','chevron-left':'m15 5-7 7 7 7',
  'plus':'M12 5v14M5 12h14',
  'close':'m6 6 12 12M18 6 6 18',
  'check':'m5 12 4 4L19 6',
@@ -26,9 +26,9 @@ const paths:Record<string,string>={
  'edit':'m16 3 5 5-12 12-6 1 1-6L16 3Zm-2 2 5 5',
  'play':'m8 4 12 8-12 8V4Z',
 };
-export function HomeReferenceIcon({name,className=''}:Omit<FoxmindIconProps,'name'>&{name:FoxmindIconProps['name']|'play'}){
+export function HomeReferenceIcon({name,className=''}:Omit<FoxmindIconProps,'name'>&{name:FoxmindIconProps['name']|'play'|'chevron-left'}){
  const path=paths[name];
- if(!path)return <FoxmindIcon name={name==='play'?'arrow-right':name} className={className}/>;
+ if(!path)return <FoxmindIcon name={name==='play'||name==='chevron-left'?'arrow-right':name} className={className}/>;
  return <svg className={`fmr-h-icon ${className}`} width="24" height="24" viewBox="0 0 24 24" fill="none"
   stroke="currentColor" strokeWidth={trazoIcono} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;
 }

@@ -4,14 +4,14 @@ export { rediseñoFoxy, rediseñoEscenas, rediseñoScope, type RediseñoAsset, t
 export { moverIndice, buscarPorLetra } from './teclado';
 export { Aviso, ProveedorAvisos, useAvisos, useAvisosSiHay, useConfirmacion, ConfirmacionComoAviso, conAviso, sinAviso, MAX_AVISOS, type AvisoDatos } from './Avisos';
 export { Nota, type TonoNota } from './Nota';
-export { Avatar, iniciales } from './avatar';
+export { Avatar, colorPersona, iniciales } from './avatar';
 export { Segmentado, type OpcionSegmentada } from './segmentado';
 export { CampoPlazo, OcurrenciaPlazo } from './campo-plazo';
 export { FoxyTrabajando, MS_DEMORA, type PropsFoxyTrabajando } from './foxy-trabajando';
 export { Marca, Pestanas, PanelPestana, EstadoVacio, EstadoCarga, EstadoError, EstadoVista, type Pestana, type EstadoVistaClave } from './controles';
 export { Panel, Dialogo, Menu, Desplegable, teclaDesplegable, gruposMenu, type MenuItem, type Opcion, type EstadoDesplegable } from './capas';
 export { useConfirmar, type PedidoConfirmacion } from './confirmar';
-export { Boton, claseBoton, Campo, TarjetasOpcion, TildeOpcion, type TarjetaOpcion } from './formulario';
+export { Boton, claseBoton, Campo, Interruptor, TarjetasOpcion, TildeOpcion, type TarjetaOpcion } from './formulario';
 export { ZonaSubida, filtrarArchivos, type ReglasSubida, type ArchivoRechazado } from './Subida';
 export { BotonBuscar, PaletaBusqueda, agruparResultados, resaltar, type DestinoBusqueda, type OpcionBusqueda, type GrupoBusqueda } from './busqueda';
 export { Armazon, MenuPrincipal, leerPlegado, guardarPlegado, type ItemMenu, type AulaMenu, type PropsMenu } from './menu';
@@ -34,6 +34,7 @@ export {
 export { AccionesRespuesta, siHaySaldo } from './chat-respuesta';
 export { VistaPreviaPdf } from './vista-previa-pdf';
 export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } from './riel-asistente';
+export { PaginaSuelta, PaginaSesion } from './pagina-suelta';
 export { FuentePrograma } from './fuente-programa';
 export { GraficoNotas, TiraEntregas, type PuntoNota } from './grafico-notas';
 export { plural, palabra, diaRenovacion, tiempoEspera } from './texto';

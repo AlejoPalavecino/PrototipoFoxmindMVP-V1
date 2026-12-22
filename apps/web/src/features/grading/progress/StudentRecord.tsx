@@ -25,7 +25,7 @@ export function StudentRecord({ progressOperations, summaryOperations, classroom
         const latest=summary.attempts.filter(item=>item.activityId===activityId).sort((a,b)=>b.number-a.number)[0];
         onOpenActivity?.(activityId,latest?.id);
       }}/></Dialogo> : <>
-      <section className="fmr-act-tarjeta fmr-prog-reg-tarjeta"><Avatar clase="fmr-cor-iniciales" nombres={[summary.firstName, summary.lastName]} />
+      <section className="fmr-act-tarjeta fmr-prog-reg-tarjeta"><Avatar tamano="gr" nombres={[summary.firstName, summary.lastName]} />
         <small>Estudiante{summary.division ? ` · ${summary.division}` : ''}</small><h2>{name}</h2>{summary.email ? <p>{summary.email}</p> : null}
         <dl className="fmr-prog-reg-datos"><div><dt>Actividades entregadas</dt><dd>{submitted}</dd></div><div><dt>Resultados publicados</dt><dd>{published}</dd></div></dl>
         <div className="fmr-res-acciones"><button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} onClick={()=>setProgress(true)}><FoxmindIcon name="progress"/>Ver progreso individual</button>

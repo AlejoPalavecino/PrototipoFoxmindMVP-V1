@@ -58,7 +58,7 @@ test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el
         await page.keyboard.press('Escape');
       });
 
-      await t.test('crear una actividad ocupa la pantalla: sin menú, cabecera ni pestañas hasta volver', async () => {
+      await t.test('crear una actividad toma el lugar del aula: sin cabecera ni pestañas hasta volver, con el menú a la vista', async () => {
         await page.goto(`${origin}/aulas/${room.id}/actividades`);
         const activities = page.getByRole('region', { name: 'Actividades del aula', exact: true });
         await activities.locator(':scope > header').getByRole('button', { name: 'Crear actividad', exact: true }).click();
@@ -66,7 +66,8 @@ test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el
         // El editor ocupa el lugar de Actividades, en modo de foco.
         await page.getByRole('region', { name: 'Editar actividad', exact: true }).waitFor();
         assert.equal(await page.locator('[data-activity-focus]').count(), 1);
-        for (const zona of ['.fmr-nav', '.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);
+        for (const zona of ['.fmr-aula-volver', '.fmr-aula-cab', '.fmr-aula-pestanas']) assert.equal(await page.locator(zona).isVisible(), false, zona);
+        assert.equal(await page.locator('.fmr-nav').isVisible(), true, 'el menú queda');
         await page.getByRole('button', { name: 'Cerrar editor', exact: true }).click();
         await pestanas(page).waitFor();
         for (const zona of ['.fmr-nav', '.fmr-aula-cab']) assert.equal(await page.locator(zona).isVisible(), true, zona);

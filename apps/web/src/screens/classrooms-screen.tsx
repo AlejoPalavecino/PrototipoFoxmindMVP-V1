@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClassroomsApp, type CollectionDeparture } from '../application/workflows/classroom-collection/ClassroomsApp.tsx';
-import { Notice } from '../../../shared-ui/feedback';
+import { Boton, claseBoton, Nota, PaginaSesion, PaginaSuelta } from '../../../shared-ui/rediseno/index.ts';
 import { createAccountClient, type AccountUser } from '../features/identity/index.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { authHref, safeDestination, classroomHomeDestination, origenFoxy } from '../application/navigation/destinations';
@@ -130,12 +130,15 @@ export function ClassroomsScreen() {
     finally { signingOut.current = false; setBusy(false); }
   }
   const invitation = destination.startsWith('/mis-aulas?invitacion=') ? destination.slice(destination.indexOf('=') + 1) : undefined;
+  const volverAgenda = <Link className={claseBoton()} href="/agenda">Volver a Agenda</Link>;
   return <>
     <Head><title>Mis aulas · FoxMind</title><meta name="description" content="Tus aulas, borradores e invitaciones de FoxMind." /></Head>
     {user ? <>
-      {error ? <div className="fmr-h-app fmr-h-gate"><Notice error>{error}</Notice></div> : null}
-      {target.requested && !target.target ? <div className="fmr-h-main"><Notice error={Boolean(target.error)}>{target.error ?? 'Comprobando acceso a la actividad…'}
-        {target.error ? <button onClick={target.reload}>Volver a intentar</button> : null}</Notice><Link href="/agenda">Volver a Agenda</Link></div> :
+      {error ? <Nota tono="error">{error}</Nota> : null}
+      {target.requested && !target.target ? (target.error
+        ? <PaginaSuelta foxy="puf" titulo="No pudimos abrir la actividad" acciones={<>
+            <Boton variante="primario" onClick={target.reload}>Volver a intentar</Boton>{volverAgenda}</>}><span role="alert">{target.error}</span></PaginaSuelta>
+        : <PaginaSuelta foxy="pensando" titulo="Abriendo la actividad" acciones={volverAgenda}><span role="status">Comprobando tu acceso…</span></PaginaSuelta>) :
       <VolverFoxyContext.Provider value={volverFoxy}><ClassroomsApp key={`${user.id}:${ruta ? ruta.id : destination}`} accountRole={user.accountRole} api={api}
         requestedInvitation={invitation} requestedTarget={target.target}
         onEnterClassroom={(id, tab) => router.push(aulaHref(id, tab))}
@@ -160,9 +163,7 @@ export function ClassroomsScreen() {
             .then(navigated => { if (!navigated && departureNotice === pending) departureNotice = undefined; })
             .catch(() => { if (departureNotice === pending) departureNotice = undefined; });
         }} /></VolverFoxyContext.Provider>}
-    </> : <div className="fmr-h-app"><main className="fmr-h-main">
-      {error ? <Notice error>{error} <button onClick={() => void load()}>Volver a intentar</button></Notice> : <Notice>Comprobando tu sesión…</Notice>}
-      <Link href={authHref('sign-in', destination)}>Iniciar sesión</Link>
-    </main></div>}
+    </> : <PaginaSesion error={error} onReintentar={<Boton variante="primario" onClick={() => void load()}>Volver a intentar</Boton>}
+      ingresar={<Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', destination)}>Iniciar sesión</Link>} />}
   </>;
 }

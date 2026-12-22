@@ -40,6 +40,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-017:** El selector de aula del Semáforo queda alineado al borde derecho de su tarjeta.
 - **REQ-018:** Una respuesta libre de Foxy docente se convierte en un borrador de actividad por el traspaso existente, sin cambiar contratos.
 - **REQ-019:** Una respuesta libre de Foxy docente se guarda en Biblioteca con destino, preparación, revisión y confirmación, sin cambiar contratos.
+- **REQ-020:** La base común se ve como la maqueta: bordes, sombras, tipografía, medidas de página, menú, componentes compartidos y páginas sueltas.
+- **REQ-021:** Mi estudio, Foxy y el chat siguen la maqueta en respuestas, creaciones, temas, práctica, repaso, historial y contexto.
+- **REQ-022:** Los esquemas en pantalla usan el dibujo de cada tipo, y el lector del apunte y los bloques del PDF siguen la maqueta.
+- **REQ-023:** Biblioteca y la creación de actividades siguen la maqueta.
+- **REQ-024:** La página de la actividad, la entrega, el quiz, la corrección y la nota publicada siguen la maqueta.
+- **REQ-025:** El aula, su asistente y la ficha del estudiante siguen la maqueta.
+- **REQ-026:** Inicio, Agenda, Notificaciones, Perfil y Acceso siguen la maqueta.
+- **REQ-027:** Todas las pantallas se revisan a 1366 y 390 px y no queda CSS sin uso.
 
 ## Diseno tecnico
 
@@ -258,4 +266,92 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/web/src/features/foxy", "apps/web/src/application/workflows/foxy-workspace"]
 - **Acceptance:** La respuesta libre ofrece «Guardar en la biblioteca» y publica un PDF en el aula elegida sólo tras revisar y confirmar.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-respuesta-biblioteca.md
+- **Blocker:** none
+
+### TASK-020 — Base común
+- **State:** DONE
+- **Depends on:** TASK-019
+- **Owner:** orchestrator
+- **Requirements:** REQ-020
+- **Verification:** tests/helpers/rediseno/verificar.mjs
+- **Scope:** ["apps/shared-ui/rediseno", "apps/web/src/screens"]
+- **Acceptance:** La base común se ve como la maqueta: bordes, sombras, tipografía, medidas de página, menú, componentes compartidos y páginas sueltas.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-base-comun.md
+- **Blocker:** none
+
+### TASK-021 — Mi estudio y Foxy
+- **State:** NOT_STARTED
+- **Depends on:** TASK-020
+- **Owner:** orchestrator
+- **Requirements:** REQ-021
+- **Verification:** tests/rediseno-chat.test.mjs
+- **Scope:** ["apps/web/src/features/study", "apps/web/src/features/foxy", "apps/shared-ui"]
+- **Acceptance:** Mi estudio, Foxy y el chat siguen la maqueta en respuestas, creaciones, temas, práctica, repaso, historial y contexto.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-022 — Esquemas y documentos
+- **State:** NOT_STARTED
+- **Depends on:** TASK-021
+- **Owner:** orchestrator
+- **Requirements:** REQ-022
+- **Verification:** tests/rediseno-documentos.test.mjs
+- **Scope:** ["apps/shared-ui", "src/core/render"]
+- **Acceptance:** Los esquemas en pantalla usan el dibujo de cada tipo, y el lector del apunte y los bloques del PDF siguen la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-023 — Biblioteca y crear una actividad
+- **State:** NOT_STARTED
+- **Depends on:** TASK-022
+- **Owner:** orchestrator
+- **Requirements:** REQ-023
+- **Verification:** tests/rediseno-crear-opciones.test.mjs
+- **Scope:** ["apps/web/src/features/materials", "apps/web/src/features/activity-authoring"]
+- **Acceptance:** Biblioteca y la creación de actividades siguen la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-024 — Entregar, corregir y ver la nota
+- **State:** NOT_STARTED
+- **Depends on:** TASK-023
+- **Owner:** orchestrator
+- **Requirements:** REQ-024
+- **Verification:** tests/rediseno-corregir.test.mjs
+- **Scope:** ["apps/web/src/features/grading", "apps/web/src/application/workflows/activity-session"]
+- **Acceptance:** La página de la actividad, la entrega, el quiz, la corrección y la nota publicada siguen la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-025 — Aulas
+- **State:** NOT_STARTED
+- **Depends on:** TASK-024
+- **Owner:** orchestrator
+- **Requirements:** REQ-025
+- **Verification:** tests/rediseno-aulas-cabecera.test.mjs
+- **Scope:** ["apps/web/src/features/classrooms", "apps/web/src/features/curriculum", "apps/web/src/features/communication"]
+- **Acceptance:** El aula, su asistente y la ficha del estudiante siguen la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-026 — Inicio, Agenda, Notificaciones, Perfil y Acceso
+- **State:** NOT_STARTED
+- **Depends on:** TASK-025
+- **Owner:** orchestrator
+- **Requirements:** REQ-026
+- **Verification:** tests/helpers/rediseno/verificar.mjs
+- **Scope:** ["apps/web/src/features"]
+- **Acceptance:** Inicio, Agenda, Notificaciones, Perfil y Acceso siguen la maqueta.
+- **Evidence:** none
+- **Blocker:** none
+
+### TASK-027 — Revisión final y retiro
+- **State:** NOT_STARTED
+- **Depends on:** TASK-026
+- **Owner:** orchestrator
+- **Requirements:** REQ-027
+- **Verification:** tests/helpers/rediseno/verificar.mjs
+- **Scope:** ["apps"]
+- **Acceptance:** Todas las pantallas se revisan a 1366 y 390 px y no queda CSS sin uso.
+- **Evidence:** none
 - **Blocker:** none

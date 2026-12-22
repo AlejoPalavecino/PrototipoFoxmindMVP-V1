@@ -8,18 +8,19 @@ export async function choose(f, method = 'manual') {
   nodes(f.view, n => n.type === 'input' && n.props.name === 'plan-method' && n.props.value === method)[0].props.onChange();
   await f.view.flush(); await advance(f.view);
 }
+const zonaSubida = n => n.type?.name === 'ZonaSubida';
 const published = f => f.calls.filter(([path]) => path.endsWith('/publish'));
 
 test('cuatro pasos con portada en Datos y documento en Cargar plan; abrir y cargar no inicia extracción', async () => {
   const f = await wizard();
   try {
     assert.equal(nodes(f.view, n => n.type === 'ol')[0].props.children.length, 4);
-    assert.equal(nodes(f.view, n => n.type === 'input' && n.props.type === 'file').length, 0);
+    assert.equal(nodes(f.view, zonaSubida).length, 0);
     assert.ok(nodes(f.view, n => n.type === 'input' && n.props.name === 'coverKey').length);
     assert.equal(f.extractionInputs.at(-1).readyFileId, undefined);
     await advance(f.view);
     assert.match(text(f.view.tree), /Cómo querés preparar el recorrido/);
-    assert.equal(nodes(f.view, n => n.type === 'input' && n.props.type === 'file').length, 1);
+    assert.equal(nodes(f.view, zonaSubida).length, 1);
     await advance(f.view);
     assert.match(text(f.view.tree), /Elegí.*IA.*manual/i);
     assert.equal(published(f).length, 0);
@@ -53,8 +54,7 @@ test('el documento es requerido y el archivo pendiente no permite avanzar', asyn
   try {
     await advance(f.view);
     await advance(f.view); assert.match(text(f.view.tree), /Subí.*plan/i);
-    const input = nodes(f.view, n => n.type === 'input' && n.props.type === 'file')[0];
-    input.props.onChange({ target: { files: [new File(['test'], 'plan.pdf')], value: 'plan.pdf' } }); await f.view.flush();
+    nodes(f.view, zonaSubida)[0].props.onArchivos([new File(['test'], 'plan.pdf')]); await f.view.flush();
     assert.equal(nodes(f.view,n=>n.type==='form').length,0);
     button(f.view,'Volver al programa').props.onClick(); await f.view.flush();
     await advance(f.view); assert.match(text(f.view.tree), /aprobado|revisión/i);

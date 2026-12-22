@@ -4,7 +4,7 @@
 .fmr .fmr-fic { display: grid; gap: 18px; min-width: 0; color: var(--fmr-txt); }
 .fmr .fmr-fic :is(h3, h4) { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); color: var(--fmr-txt); }
 .fmr .fmr-fic p { margin: 0; }
-.fmr .fmr-fic-pagina { display: grid; gap: 16px; max-width: 900px; padding: 22px 24px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-fic-pagina { display: grid; gap: 16px; max-width: 900px; padding: 22px 24px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-fic-pagina > h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); color: var(--fmr-txt); }
 .fmr .fmr-fic-aula { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-fic-aula small { display: block; color: var(--fmr-txt-3); font-weight: 600; }
@@ -34,7 +34,7 @@
 .fmr .fmr-fic-tenue { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
 
 /* Observaciones sobre cada entrega. */
-.fmr .fmr-fic-obs { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); }
+.fmr .fmr-fic-obs { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); }
 .fmr .fmr-fic-obs > header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
 .fmr .fmr-fic-obs > header > div { flex: 1 1 200px; min-width: 0; }
 .fmr .fmr-fic-obs > header small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }

@@ -3,7 +3,7 @@
  * Sigue las reglas de la capa: todo empieza por .fmr, las clases llevan prefijo fmr- y sólo usa variables --fmr-*.
  * Sin líneas de corte entre filas: se separan con espacio.
  */
-.fmr .fmr-inicio { display: flex; flex-direction: column; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-inicio { display: flex; flex-direction: column; gap: 24px; max-width: 1216px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 72px; }
 .fmr .fmr-inicio-dos { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
 .fmr .fmr-inicio-pila { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 

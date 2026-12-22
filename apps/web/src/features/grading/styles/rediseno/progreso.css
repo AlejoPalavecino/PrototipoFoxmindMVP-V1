@@ -14,7 +14,7 @@
 .fmr .fmr-prog .fmr-graf-notas { width: 100%; max-width: 560px; height: auto; }
 .fmr .fmr-prog-contenido, .fmr .fmr-prog-docente { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 /* Tarjeta: `.tarjeta` de la maqueta. */
-.fmr .fmr-prog-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; border: 1.5px solid var(--fmr-linea);
+.fmr .fmr-prog-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; box-shadow: var(--fmr-e1);
   border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-prog-panel > header { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
 .fmr .fmr-prog-panel > header svg { color: var(--fmr-txt-3); }
@@ -114,8 +114,6 @@
 
 /* Cada estudiante, su recorrido: la tabla de Estudiantes de la maqueta. */
 .fmr .fmr-prog-persona { display: inline-flex; gap: 10px; align-items: center; min-width: 0; }
-.fmr .fmr-prog-persona > span, .fmr .fmr-prog-av { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--fmr-info-suave); color: var(--fmr-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-prog-entregas { display: inline-flex; gap: 10px; align-items: center; font-weight: 800; }
 .fmr .fmr-prog-entregas > span { white-space: nowrap; }
 .fmr .fmr-prog-entregas .fmr-tira { width: 96px; }
@@ -144,7 +142,7 @@
 .fmr .fmr-prog-devoluciones > header { flex-direction: column; gap: 2px; }
 .fmr .fmr-prog-temas { display: flex; flex-direction: column; gap: 16px; }
 .fmr .fmr-prog-temas > section { display: flex; flex-direction: column; gap: 8px; align-items: stretch; padding: 18px 20px;
-  border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+  box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-prog-temas > section > a { margin-top: 6px; justify-content: center; }
 /* Lista con punto: `.lista-pto` de la maqueta (pino para lo que sale bien, sol para reforzar). */
 .fmr .fmr-prog-puntos { margin: 0; padding: 0; list-style: none; }

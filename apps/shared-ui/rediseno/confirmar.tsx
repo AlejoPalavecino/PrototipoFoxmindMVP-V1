@@ -1,5 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import type { RediseñoFoxyKey } from './assets';
 import { Dialogo } from './capas';
 import { Boton } from './formulario';
 
@@ -9,6 +10,8 @@ export type PedidoConfirmacion = {
   confirmar?: string;
   /** Texto de la salida que no cambia nada. Por defecto, «Seguir editando». */
   seguir?: string;
+  /** Escena de Foxy del diálogo. Por defecto, Foxy pensando. */
+  foxy?: RediseñoFoxyKey;
 };
 
 /**
@@ -22,7 +25,7 @@ export function useConfirmar() {
   const esperar = (pedido: PedidoConfirmacion) => new Promise<boolean>(resolver => setAbierto({ pedido, resolver }));
   const preguntar = (pedido: PedidoConfirmacion, accion: () => void) => { void esperar(pedido).then(acepta => { if (acepta) accion(); }); };
   const dialogo = abierto ? (
-    <Dialogo titulo={abierto.pedido.titulo} cerrarAfuera={false} onClose={() => responder(false)} pie={<>
+    <Dialogo alerta={abierto.pedido.foxy ?? 'pensando'} titulo={abierto.pedido.titulo} cerrarAfuera={false} onClose={() => responder(false)} pie={<>
       <Boton onClick={() => responder(false)}>{abierto.pedido.seguir ?? 'Seguir editando'}</Boton>
       <Boton variante="primario" onClick={() => responder(true)}>{abierto.pedido.confirmar ?? 'Continuar'}</Boton>
     </>}>

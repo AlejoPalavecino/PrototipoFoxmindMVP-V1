@@ -1,7 +1,8 @@
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EstadoCarga, EstadoError, useAvisosSiHay } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, PaginaSesion, useAvisosSiHay } from '../../../shared-ui/rediseno/index.ts';
 import type { Classroom } from '../../../../src/core/contracts/classrooms.ts';
 import type { HomeTarget } from '../../../../src/core/domain/home/home.ts';
 import { createAccountClient, type AccountUser } from '../features/identity/index.ts';
@@ -125,10 +126,8 @@ export function InicioScreen() {
       homeClient={home} agendaClient={agenda} ocupado={busy} onAction={abrir} onJoin={() => pedirA('/mis-aulas', { kind: 'join' })}
       onClassrooms={() => ir('/mis-aulas')} onAgenda={() => ir('/agenda')}
       onOpenActivities={id => ir(aulaHref(id, 'activities'))} />)
-      : <main id="home-main" className="fmr-inicio-principal" tabIndex={-1}>
-        {error ? <EstadoError titulo="No pudimos abrir tu inicio." onReintentar={() => { setError(''); setRetry(value => value + 1); }}>{error}</EstadoError>
-          : <EstadoCarga texto="Comprobando tu sesión…" filas={1} />}
-      </main>;
+      : <PaginaSesion principalId="home-main" error={error} onReintentar={<Boton variante="primario" onClick={() => { setError(''); setRetry(value => value + 1); }}>Volver a intentar</Boton>}
+        ingresar={<Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/inicio')}>Iniciar sesión</Link>} />;
   return <>
     <Head><title>Inicio · FoxMind</title><meta name="description" content="Tus próximos pasos en FoxMind." /></Head>
     {user ? <ArmazonRediseno key={user.id} user={user} actual="/inicio" principalId="home-main"

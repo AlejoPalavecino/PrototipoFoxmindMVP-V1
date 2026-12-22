@@ -2,7 +2,7 @@
 import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 
-type AspectoBoton = { variante?: 'primario' | 'plano'; tamano?: 'ch' | 'gr'; ancho?: boolean };
+type AspectoBoton = { variante?: 'primario' | 'oscuro' | 'peligro' | 'plano'; tamano?: 'ch' | 'gr'; ancho?: boolean };
 
 /** Clases del botón, para que un enlace de navegación se vea igual que un botón sin dejar de ser un enlace. */
 export function claseBoton({ variante, tamano, ancho }: AspectoBoton = {}) {
@@ -43,6 +43,12 @@ export function Campo({ id, label, ayuda, error, password = false, type = 'text'
       {error && <p className="fmr-falla" id={`${id}-error`}>{error}</p>}
     </div>
   );
+}
+
+/** Interruptor: una casilla nativa dibujada como llave, para algo que se prende o se apaga. Toda la fila responde. */
+export function Interruptor({ titulo, desc, ...input }: { titulo: ReactNode; desc?: ReactNode } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'className'>) {
+  return <label className="fmr-inter"><span><strong>{titulo}</strong>{desc && <small>{desc}</small>}</span>
+    <input {...input} type="checkbox" role="switch" /><span className="fmr-inter-llave" aria-hidden="true" /></label>;
 }
 
 /** El tilde que aparece en la tarjeta elegida, como la maqueta (`.opcion-ok`). */

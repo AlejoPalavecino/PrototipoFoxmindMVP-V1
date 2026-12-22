@@ -6,7 +6,7 @@
 .fmr .fmr-muro :is(h3, p) { margin: 0; }
 
 /* Publicar, en línea arriba del muro. */
-.fmr .fmr-muro-composer { padding: 18px 20px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-muro-composer { padding: 18px 20px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-muro-form { display: flex; flex-direction: column; gap: 12px; }
 .fmr .fmr-muro-area { width: 100%; min-height: 72px; resize: vertical; font: inherit; line-height: 1.5; }
 .fmr .fmr-muro-fila-fin { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: flex-end; }
@@ -19,7 +19,7 @@
 
 /* Cada publicación: avatar a la izquierda y el contenido al lado. */
 .fmr .fmr-muro-lista { display: flex; flex-direction: column; gap: 14px; }
-.fmr .fmr-muro-lista > .fmr-muro-post { padding: 18px 20px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
+.fmr .fmr-muro-lista > .fmr-muro-post { padding: 18px 20px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-muro-lista > .fmr-muro-post[data-fijada] { border-color: var(--fmr-brasa-borde); }
 .fmr .fmr-muro-post { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
 .fmr .fmr-muro-post[data-seleccion] { box-shadow: 0 0 0 3px var(--fmr-foco-color); }
@@ -39,12 +39,6 @@
 .fmr .fmr-muro-acc { display: flex; flex: none; gap: 2px; }
 
 /* Avatar: el docente siempre el mismo color; cada estudiante, uno de tres. */
-.fmr .fmr-muro-av { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--fmr-info-suave);
-  color: var(--fmr-noche); font-size: var(--fmr-t-xs); font-weight: 900; }
-.fmr .fmr-muro-av[data-color="2"] { background: var(--fmr-naranja-suave); }
-.fmr .fmr-muro-av[data-color="3"] { background: var(--fmr-ok-suave); }
-.fmr .fmr-muro-av[data-color="4"] { background: var(--fmr-aviso-suave); }
-.fmr .fmr-muro-av-ch { width: 30px; height: 30px; }
 
 /* Respuestas: cuelgan de la publicación con una línea que las une. */
 .fmr .fmr-muro-resp { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; padding-left: 16px; border-left: 3px solid var(--fmr-linea); }
@@ -56,6 +50,5 @@
 
 @media (max-width: 640px) {
   .fmr .fmr-muro-composer, .fmr .fmr-muro-lista > .fmr-muro-post { padding: 14px; }
-  .fmr .fmr-muro-av { width: 30px; height: 30px; }
   .fmr .fmr-muro-resp { padding-left: 10px; }
 }

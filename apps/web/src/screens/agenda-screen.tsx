@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AgendaRediseno } from '../features/agenda/index.ts';
-import { Boton, claseBoton, Nota } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, Nota, PaginaSesion } from '../../../shared-ui/rediseno/index.ts';
 import { ArmazonRediseno } from '../application/navigation/armazon-rediseno.tsx';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client.ts';
@@ -97,11 +97,7 @@ export function AgendaScreen() {
           void router.push(aulaHref(target.classroomId, 'activities', '', target.activityId ?? undefined));
         }}
       />
-    </ArmazonRediseno> : <main id="agenda" className="fmr-ag fmr-ag-sesion">
-      {identity.error ? <Nota tono="error">
-        {identity.error} <Boton tamano="ch" onClick={() => void identity.load()}>Volver a intentar</Boton>
-      </Nota> : <p className="fmr-ag-nota" role="status">Comprobando tu sesión…</p>}
-      <Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/agenda')}>Iniciar sesión</Link>
-    </main>}
+    </ArmazonRediseno> : <PaginaSesion principalId="agenda" error={identity.error} onReintentar={<Boton variante="primario" onClick={() => void identity.load()}>Volver a intentar</Boton>}
+      ingresar={<Link className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/agenda')}>Iniciar sesión</Link>} />}
   </>;
 }

@@ -3,10 +3,10 @@
  * invitaciones y el ingreso con código. Sigue las reglas de la capa: todo empieza por .fmr, las clases llevan prefijo
  * fmr- y sólo usa variables --fmr-*. Sin líneas de corte: las filas se separan con espacio.
  */
-.fmr .fmr-coleccion-principal { display: flex; flex-direction: column; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 36px) 48px; }
+.fmr .fmr-coleccion-principal { display: flex; flex-direction: column; gap: 24px; max-width: 1216px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 72px; }
 .fmr .fmr-coleccion { display: flex; flex-direction: column; gap: 22px; }
 .fmr .fmr-coleccion-cabecera { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
-.fmr .fmr-coleccion-cabecera h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
+.fmr .fmr-coleccion-cabecera h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
 .fmr .fmr-coleccion-cabecera p { margin: 4px 0 0; color: var(--fmr-txt-2); font-weight: 700; }
 .fmr .fmr-coleccion-cabecera .fmr-btn svg { width: 18px; height: 18px; }
 .fmr .fmr-coleccion-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
