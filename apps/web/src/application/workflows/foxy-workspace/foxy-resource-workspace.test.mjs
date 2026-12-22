@@ -195,3 +195,16 @@ test('teacher and student readers use the same saved Word and PDF inputs', async
  }
  assert.deepEqual(await blobs[0].arrayBuffer(),await blobs[1].arrayBuffer());
 });
+
+test('una respuesta libre guardada ofrece Actividades y no Biblioteca; las demás creaciones conservan las dos',async()=>{
+ const limpio={...resource,dirty:false,draft:{title:'Resumen',markdown:'Texto'}};
+ const base={panel:true,resource:limpio,handoffRuntime:{activityHandoff:{reset(){}}},handoffState:{}};
+ for(const [soloActividad,creationLabel,biblioteca] of [[true,'Respuesta de Foxy',false],[false,'Planificar una clase',true]]){
+  const f=fixture({...base,soloActividad,creationLabel});
+  try{await f.view.flush();
+   const pie=renderToStaticMarkup(descendants(f.view.tree,n=>n.type?.name==='FoxyResourceFooter')[0]??f.view.tree);
+   assert.match(pie,/Preparar en Actividades/u);
+   assert.equal(/Llevar a Biblioteca/u.test(pie),biblioteca);
+  }finally{f.view.close();}
+ }
+});

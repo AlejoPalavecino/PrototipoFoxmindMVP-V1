@@ -191,3 +191,28 @@ test('«Convertir en actividad» pide el traspaso a actividad; la pantalla le pa
   const espacio = readFileSync('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', 'utf8');
   assert.match(espacio, /puedeActividad/);
 });
+
+test('una respuesta libre se convierte en actividad por el traspaso de siempre, sólo si hay aula donde crearla', async () => {
+  const { renderFoxyTranscript } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-transcript.tsx');
+  const conversation = { id: 'chat', title: 'Luz', context: { kind: 'GENERAL' }, revision: '0' }, traspasos = [];
+  const hilo = (turn, cambios = {}) => renderFoxyTranscript({ state: { current: conversation, turns: [turn], activeTurn: null, pending: null, busy: false, error: null },
+    visualTimeline: undefined, welcome: null, onOpenResource: () => {}, onOtraVersion: () => {}, puedeActividad: true,
+    onActivityHandoff: (...args) => traspasos.push(args), controller: {}, ...cambios });
+  const respuesta = turno('CHAT', { ...plan, markdown: 'Pedí que comparen dos sombras.' });
+  const html = nodo => renderToStaticMarkup(createElement('div', null, nodo));
+  assert.match(html(hilo(respuesta)), /Copiar.*Otra versión.*Convertir en actividad/s);
+  assert.doesNotMatch(html(hilo(respuesta)), /biblioteca/i, 'llevar una respuesta libre a Biblioteca no está habilitado');
+  for (const cambios of [{ puedeActividad: false }, { onActivityHandoff: undefined }])
+    assert.doesNotMatch(html(hilo(respuesta, cambios)), /Convertir en actividad/);
+  const sinContenido = turno('CHAT', { ...plan, markdown: '', missingInformation: ['Falta el tema.'] });
+  assert.doesNotMatch(html(hilo(sinContenido)), /Convertir en actividad/);
+  assert.doesNotMatch(html(hilo({ ...respuesta, state: 'FAILED' })), /Convertir en actividad/);
+
+  const mensaje = descendants(createElement('div', null, hilo(respuesta)), n => n.type?.name === 'RespuestaFoxy')[0];
+  const view = hookView(mensaje.type, mensaje.props);
+  try {
+    await view.flush();
+    descendants(view.tree, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes('Convertir en actividad'))[0].props.onClick();
+    assert.deepEqual(traspasos, [['chat', respuesta.id, 'ACTIVITY']]);
+  } finally { view.close(); }
+});

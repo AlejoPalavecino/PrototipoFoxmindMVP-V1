@@ -40,6 +40,8 @@ type Props = {
   onOpenQuizSources?: () => void;
   availableIllustrations?: readonly DocumentIllustration[];
   initialHandoffMode?: 'ACTIVITY' | 'RUBRIC';
+  /** Una respuesta libre se convierte en actividad, pero no se lleva a Biblioteca. */
+  soloActividad?: boolean;
   handoffRuntime?: ReturnType<typeof createFoxyWorkspaceRuntime>;
   handoffState?: RuntimeState['activityHandoff'];
   classrooms: Classroom[];
@@ -368,7 +370,7 @@ export function FoxyResourceWorkspace(props: Props) {
         setHandoffOpen(true);
         setSharingOpen(true);
       } : undefined}
-      onLibrary={() => { setHandoffOpen(false); setSharingOpen(true); }} />
+      onLibrary={props.soloActividad ? undefined : () => { setHandoffOpen(false); setSharingOpen(true); }} />
   );
   if (inline) {
     const tag = foxyCreationTag(props.creationLabel, !!quiz);

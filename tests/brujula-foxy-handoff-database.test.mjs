@@ -48,5 +48,16 @@ test('Foxy handoff is atomic, idempotent, teacher-only and keeps source and draf
     await tx.query('DROP TRIGGER fail_handoff_fixture ON foxy_resource_requests');
     await tx.query('UPDATE classrooms SET archived_at=now() WHERE id=$1::uuid', f.room);
     await assert.rejects(service.prepareActivity(f.T, resource.id, { ...input, requestId: randomUUID(), classroomRevision: revision }), { code: 'CONFLICT' });
+    // Una respuesta libre (CHAT) usa el mismo recurso y el mismo traspaso, sin contrato propio.
+    await tx.query('UPDATE classrooms SET archived_at=NULL WHERE id=$1::uuid', f.room);
+    const libre = (await createFoxyTurnRepository().enqueue(tx, f.teacher, conversation.id,
+      { requestId: randomUUID(), revision: (await tx.query('SELECT revision FROM foxy_conversations WHERE id=$1::uuid', conversation.id))[0].revision.toString(),
+        purpose: 'CHAT', text: 'Dame una idea', selection: { topicIds: [], sourceIds: [] } },
+      { context, curriculum: null, sources: [] }, hash, { model: 'synthetic', promptVersion: 'foxy-chat-v2', schemaVersion: 'foxy-answer-v1' })).turn;
+    await tx.query("UPDATE foxy_turns SET state='READY',answer=$2::jsonb,reference_map='[]'::jsonb,source_report='[]'::jsonb WHERE id=$1::uuid", libre.id, JSON.stringify(answer));
+    const recursoLibre = (await service.fromTurn(f.T, conversation.id, libre.id)).resource;
+    const deLibre = await service.prepareActivity(f.T, recursoLibre.id, { requestId: randomUUID(), resourceRevision: recursoLibre.revision,
+      classroomId: f.room, classroomRevision: await f.revision(), payload });
+    assert.equal((await f.classrooms.activityDetail(f.T, f.room, deLibre.activityId, true)).activity.status, 'DRAFT');
   }));
 });
