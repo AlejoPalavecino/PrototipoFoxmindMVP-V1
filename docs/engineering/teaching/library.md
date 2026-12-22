@@ -1,6 +1,6 @@
 # Biblioteca: archivos, texto y revisiones
 
-El docente agrega un archivo aprobado en dos pasos: elegir el archivo y revisar sus datos y vínculos. El formulario permite definir título, descripción, unidad, tema y actividades relacionadas. Los vínculos son opcionales.
+«Subir material» es un solo diálogo ([`MaterialPublishing`](../../../apps/web/src/features/materials/publishing/MaterialPublishing.tsx)): el docente elige «Un archivo» o «Un apunte escrito» y completa los datos debajo ([`MaterialForm`](../../../apps/web/src/features/materials/publishing/MaterialForm.tsx)). El archivo se sube y se revisa al elegirlo, y «Publicar material» se habilita recién cuando está aprobado. Los datos son título, unidad, tema, descripción y actividades vinculadas; sólo el título es obligatorio.
 
 Publicar contenido escrito genera DOCX y lo procesa por el pipeline privado de validación/escaneo antes de crear el material. FILE y TEXT comparten organización académica y lectura, pero no la misma operación de revisión.
 
@@ -43,6 +43,6 @@ El plan relaciona con un tema lo que ya existe en el aula, materiales y activida
 
 ## Leer
 
-Ambos roles autorizados pueden buscar y abrir un recurso. El diálogo muestra su ficha, asociaciones autorizadas y las acciones de lectura o descarga disponibles. Puede abrirse desde Biblioteca o desde Plan.
+Ambos roles autorizados pueden buscar y abrir un recurso. El panel del lector muestra el PDF o la imagen, su ficha y las asociaciones autorizadas; las acciones («Descargar», «Ver completo» y, para el docente, «Retirar») están en el pie. Un formato sin vista previa se lee después de descargarlo. Puede abrirse desde Biblioteca o desde Plan.
 
-Fuentes: [UI](../../../apps/web/src/features/materials/catalog/Library.tsx), [lector](../../../apps/web/src/features/materials/reader/MaterialReader.tsx), [servicio](../../../apps/api/src/bootstrap/academic-materials-composition.ts). En el [ensayo actual](../../verification/flows.md) se verificaron TEXT, revisión con otra identidad de archivo, eliminación y lectura estudiantil; los formatos no ensayados no se dan por verificados.
+Fuentes: [UI](../../../apps/web/src/features/materials/catalog/BibliotecaRediseno.tsx), [lector](../../../apps/web/src/features/materials/reader/LectorMaterial.tsx), [servicio](../../../apps/api/src/bootstrap/academic-materials-composition.ts). En el [ensayo actual](../../verification/flows.md) se verificaron TEXT, revisión con otra identidad de archivo, eliminación y lectura estudiantil; los formatos no ensayados no se dan por verificados.

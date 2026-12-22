@@ -13,10 +13,11 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import { listaActividades, type TeacherView } from './ListaActividades.tsx';
 import { useDestinoPorRuta } from './destino-por-ruta.ts';
 import { AttemptHistory } from './AttemptHistory.tsx';
-import { AttemptSession, FirstSubmissionAuthorization } from './AttemptSession.tsx';
+import { AttemptSession } from './AttemptSession.tsx';
+import { FirstSubmissionAuthorization } from './FirstSubmissionAuthorization.tsx';
 import { openActivitySession } from '../../../features/participation/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Dialogo, claseBoton, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Menu, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import { localActivityDraft } from '../../../features/activity-authoring/index.ts';
 import { consumeActivityResponse } from '../../../features/participation/index.ts';
 import { useActivityList, useDeliveryCounts } from './use-activity-list.ts';
@@ -65,8 +66,6 @@ export function Activities({
     setPendingCreationContext,
     generating,
     setGenerating,
-    editorContent,
-    setEditorContent,
     choosing,
     setChoosing,
     creating,
@@ -149,7 +148,6 @@ export function Activities({
         setMaterials(library);
         setEditorContext({ ...chosen, topicIds: [...chosen.topicIds] });
         setEditorReview(false);
-        setEditorContent(false);
         setEditing(localActivityDraft(current, 'ASSIGNMENT'));
         setChoosing(false);
         consumed?.();
@@ -169,7 +167,6 @@ export function Activities({
     room.id,
     setChoosing,
     setEditing,
-    setEditorContent,
     setEditorContext,
     setEditorReview,
     setMaterials,
@@ -280,7 +277,6 @@ export function Activities({
     ]);
     if (signal?.aborted || visibility.current !== origin || !origin.active) return;
     setEditorReview(review);
-    setEditorContent(false);
     setMaterials(library);
     setEditing(data);
   }
@@ -397,12 +393,13 @@ export function Activities({
           onClose={() => {
             setGenerating(false);
           }}
+          onAMano={() => (setGenerating(false), setChoosing(true))}
           onApplied={async (id, signal) => {
             await refresh(signal);
             if (signal.aborted) return;
             setEditorContext(null);
-            await edit(id, signal);
-            if (!signal.aborted) (setEditorContent(true), setGenerating(false));
+            await edit(id, signal, true); // La propuesta ya se revisó: sigue «Corrección y entrega».
+            if (!signal.aborted) setGenerating(false);
           }}
         />
       ) : null}
@@ -417,7 +414,7 @@ export function Activities({
           materials={materials}
           creationContext={editorContext}
           initialReview={editorReview}
-          initialContent={editorContent}
+          onConFoxy={writable ? () => (setEditing(null), setEditorContext(null), setGenerating(true)) : undefined}
           onSaved={async (assigned, id) => {
             if (editorEpoch !== responseEpoch.current || editorOrigin !== visibility.current || !editorOrigin.active)
               return;
@@ -454,6 +451,7 @@ export function Activities({
             !teacher && consultation?.activity.type === 'ASSIGNMENT' && consultation.canStart && !consultation.attempt
           }
           effectiveDeadlineAt={teacher ? undefined : consultation?.reception?.deadlineAt}
+          unansweredCount={consultation?.unansweredCount}
           onReview={
             writable && preview?.activity.status === 'DRAFT'
               ? () => void run(() => openEditor(preview.activity.id, true))
@@ -461,15 +459,8 @@ export function Activities({
           }
           actions={
             !teacher && consultation && (consultation.canStart || consultation.canTransfer) ? (
-              <div className="fmr-h-b-activity-options fmr-act-opciones">
-                {consultation.activity.type === 'ASSIGNMENT' && !consultation.attempt ? (
-                  <button className={claseBoton()} disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>
-                    Ver consigna
-                  </button>
-                ) : null}
-                <button
-                  className={claseBoton({ variante: 'primario' })}
-                  disabled={busy}
+              <div className="fmr-h-b-activity-options fmr-act-opciones" data-columna="">
+                <Boton variante="primario" tamano="gr" disabled={busy}
                   onClick={() =>
                     void run(async () => {
                       if (consultation.editor && consultation.attempt) {
@@ -479,38 +470,24 @@ export function Activities({
                     })
                   }
                 >
-                  {consultation.attempt
-                    ? 'Continuar borrador'
-                    : consultation.activity.type === 'ASSIGNMENT'
-                      ? 'Preparar entrega'
-                      : 'Empezar actividad'}
-                </button>
+                  {consultation.activity.type === 'ASSIGNMENT' ? consultation.attempt ? 'Seguir con tu entrega' : 'Preparar entrega'
+                    : <>{consultation.attempt ? 'Seguir donde quedé' : 'Empezar'}<FoxmindIcon name="arrow-right" /></>}
+                </Boton>
+                {consultation.activity.type === 'ASSIGNMENT' && !consultation.attempt ? (
+                  <Boton disabled={busy} onClick={() => void run(() => prepare(consultation.activity.id, true))}>Ver consigna completa</Boton>
+                ) : null}
               </div>
             ) : writable && preview ? (
               <div className="fmr-h-b-activity-options fmr-act-opciones">
-                <button className={claseBoton()} disabled={busy} onClick={() => void run(() => openEditor(preview.activity.id))}>
-                  {preview.activity.status === 'DRAFT' ? 'Editar borrador' : 'Editar actividad'}
-                </button>
+                <Boton disabled={busy} aria-label={preview.activity.status === 'DRAFT' ? 'Editar borrador' : 'Editar actividad'}
+                  onClick={() => void run(() => openEditor(preview.activity.id))}><FoxmindIcon name="edit" />Editar</Boton>
                 {preview.activity.status !== 'DRAFT' ? (
-                  <>
-                    <button className={claseBoton()} disabled={busy} onClick={() => setAuthorization(preview.activity.id)}>
-                      Habilitar primera entrega
-                    </button>
-                    {!preview.activity.locked ? (
-                      <button
-                        className={claseBoton()}
-                        disabled={busy}
-                        onClick={() =>
-                          setConfirm({
-                            activity: preview.activity,
-                            action: preview.activity.status === 'PUBLISHED' ? 'withdraw' : 'publish',
-                          })
-                        }
-                      >
-                        {preview.activity.status === 'PUBLISHED' ? 'Retirar actividad' : 'Publicar'}
-                      </button>
-                    ) : null}
-                  </>
+                  <Menu label="Más opciones de la actividad" items={[
+                    { id: 'habilitar', label: 'Habilitar primera entrega', onSelect: () => setAuthorization(preview.activity.id) },
+                    ...(preview.activity.locked ? [] : preview.activity.status === 'PUBLISHED'
+                      ? [{ id: 'retirar', label: 'Retirar actividad', peligro: true, onSelect: () => setConfirm({ activity: preview.activity, action: 'withdraw' }) }]
+                      : [{ id: 'publicar', label: 'Publicar', onSelect: () => setConfirm({ activity: preview.activity, action: 'publish' }) }]),
+                  ]}><FoxmindIcon name="more" /></Menu>
                 ) : null}
               </div>
             ) : null
@@ -547,27 +524,9 @@ export function Activities({
         />
       ) : null}
       {active && pendingCreationContext ? (
-        <Dialogo
-          titulo="Preparar otra actividad"
-          onClose={() => {
-            setPendingCreationContext(null);
-            onCreationContextConsumed?.();
-          }}
-        >
-          <p>
-            Ya tenés una actividad abierta. Para conservar sus cambios locales, volvé y guardalos antes de preparar
-            otra. Los borradores ya guardados y las generaciones iniciadas se conservan.
-          </p>
-          <footer className="fmr-res-acciones">
-          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
-            onClick={() => {
-              setPendingCreationContext(null);
-              onCreationContextConsumed?.();
-            }}
-          >
-            Volver a la actividad abierta
-          </button>
-          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy}
+        <Dialogo titulo="Preparar otra actividad" onClose={() => { setPendingCreationContext(null); onCreationContextConsumed?.(); }} pie={<>
+          <Boton disabled={busy} onClick={() => { setPendingCreationContext(null); onCreationContextConsumed?.(); }}>Volver a la actividad abierta</Boton>
+          <Boton variante="primario" disabled={busy}
             onClick={() => {
               setEditing(null);
               setGenerating(false);
@@ -581,26 +540,21 @@ export function Activities({
             }}
           >
             Descartar cambios locales y continuar
-          </button>
-          </footer>
+          </Boton>
+        </>}>
+          <p>
+            Ya tenés una actividad abierta. Para conservar sus cambios locales, volvé y guardalos antes de preparar
+            otra. Los borradores ya guardados y las generaciones iniciadas se conservan.
+          </p>
         </Dialogo>
       ) : null}
       {active && confirm ? (
         <Dialogo
           titulo={confirm.action === 'publish' ? 'Publicar actividad' : 'Retirar actividad'}
           onClose={() => !busy && setConfirm(null)}
-        >
-          <p>
-            {confirm.action === 'publish'
-              ? 'La actividad guardada será visible para los estudiantes. Los cambios que no hayas guardado en el editor no se publicarán.'
-              : 'La actividad dejará de estar visible para estudiantes. Solo se permite antes de la primera participación.'}
-          </p>
-          {error ? <Nota tono="error">{error}</Nota> : null}
-          <footer className="fmr-res-acciones">
-            <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={busy} onClick={() => setConfirm(null)}>
-              Cancelar
-            </button>
-            <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={busy}
+          pie={<>
+            <Boton disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Boton>
+            <Boton variante={confirm.action === 'publish' ? 'primario' : 'peligro'} disabled={busy}
               onClick={() =>
                 void run(async () => {
                   await api.call(`/${room.id}/activities`, 'POST', {
@@ -615,8 +569,15 @@ export function Activities({
               }
             >
               {confirm.action === 'publish' ? 'Confirmar publicación' : 'Confirmar retiro'}
-            </button>
-          </footer>
+            </Boton>
+          </>}
+        >
+          <p>
+            {confirm.action === 'publish'
+              ? 'La actividad guardada será visible para los estudiantes. Los cambios que no hayas guardado en el editor no se publicarán.'
+              : 'La actividad dejará de estar visible para estudiantes. Solo se permite antes de la primera participación.'}
+          </p>
+          {error ? <Nota tono="error">{error}</Nota> : null}
         </Dialogo>
       ) : null}
     </div>

@@ -4,17 +4,17 @@ import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts'
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { Boton, Desplegable, Dialogo, EstadoCarga, EstadoVacio, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
-import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
 import { LectorMaterial } from '../reader/LectorMaterial.tsx';
-import { filtrarBiblioteca, opcionesUbicacion, temasRelacionados, textoLugar, tipoMaterial, usoMaterial } from './biblioteca.ts';
+import { filtrarBiblioteca, opcionesUbicacion } from './biblioteca.ts';
+import { FilaMaterial } from './FilaMaterial.tsx';
 import { RelacionarTemas } from './RelacionarTemas.tsx';
 import { useRetiroDeMaterial } from './retiro-de-material.ts';
 
 /**
- * La biblioteca del aula con el rediseño (odd/tasks/rediseno-aulas.md, parte 5d.2). Conserva las reglas de la biblioteca
- * anterior (MaterialCatalog): búsqueda y filtro, el material pedido desde afuera se enfoca y se abre si está listo, un borrado
- * o uno que no aprobó la revisión no se abre, y sólo el docente de un aula activa sube. Subir sigue con el diálogo de siempre,
+ * La biblioteca del aula con el rediseño (odd/tasks/rediseno-aulas.md, parte 5d.2): una tarjeta con una fila por material. Sus
+ * reglas: búsqueda y filtro, el material pedido desde afuera se enfoca y se abre si está listo, un borrado
+ * o uno que no aprobó la revisión no se abre, y sólo el docente de un aula activa sube. Subir es un diálogo propio,
  * que abre la pantalla (onUpload). Suma los temas relacionados (AU-5) y «Retirar» con «Deshacer»: el material sale de la lista
  * enseguida y el pedido de borrado se envía recién cuando el aviso se cierra sin deshacer (como el descarte de Mi estudio).
  */
@@ -29,6 +29,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
   const [abierto, setAbierto] = useState<string | null>(null);
   const [relacionando, setRelacionando] = useState(false);
   const [aviso, setAviso] = useConfirmacion();
+  const [nuevos, setNuevos] = useState<readonly string[]>([]); // Recién publicados: entran con un destello, como en la maqueta.
   const [reintento, setReintento] = useState(0);
   const devolverFoco = useRef<string | null>(null);
   const escribe = room.role === 'teacher' && !room.archived;
@@ -46,7 +47,10 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
       if (controller.signal.aborted) return;
       const antes = conocidos.current;
       conocidos.current = { aula: room.id, ids: new Set(leida.map(item => item.id)) };
-      if (room.role === 'teacher' && antes?.aula === room.id && leida.some(item => !antes.ids.has(item.id))) setAviso('Material publicado.');
+      if (room.role === 'teacher' && antes?.aula === room.id && leida.some(item => !antes.ids.has(item.id))) {
+        setAviso('Material publicado.');
+        setNuevos(leida.filter(item => !antes.ids.has(item.id)).map(item => item.id));
+      }
       setLista(leida);
       setError('');
     }).catch((problema: Error) => { if (!controller.signal.aborted) setError(problema.message); });
@@ -104,42 +108,16 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
     {cargado && targetMaterialId && !materiales.some(item => item.id === targetMaterialId)
       ? <Nota>El material ya no está disponible para tu cuenta.</Nota> : null}
     {!cargado && !error ? <EstadoCarga texto="Cargando materiales" filas={3} /> : null}
-    {cargado ? <p className="fmr-bib-cuenta" role="status">{visibles.length} {visibles.length === 1 ? 'material' : 'materiales'}</p> : null}
-    {cargado && !visibles.length ? <EstadoVacio foxy="libros" titulo={filtrando ? 'Ningún material coincide' : 'La biblioteca está vacía'}
-      accion={filtrando ? <Boton tamano="ch" onClick={() => { setBusqueda(''); setUbicacion('all'); }}>Ver todos los materiales</Boton> : undefined}>
-      {filtrando ? 'Probá con otra palabra o mirá todas las unidades.'
-        : escribe ? 'Subí apuntes, guías o presentaciones. Tu grupo los encuentra acá y en cada tema del plan.'
-          : 'Cuando tu docente suba materiales, los vas a encontrar acá.'}
-    </EstadoVacio> : null}
-    {visibles.length ? <ul className="fmr-bib-lista">{visibles.map(material => {
-      const relacionados = temasRelacionados(material, room).length;
-      const vinculadas = material.activityIds?.length ?? 0;
-      return <li key={material.id}>
-        <article className="fmr-bib-fila" aria-label={material.title} data-material-id={material.id} data-actual={material.id === targetMaterialId || undefined}
-          tabIndex={material.id === targetMaterialId ? -1 : undefined}>
-          <span className="fmr-tipo" data-ext={material.extension?.toLowerCase()}>{tipoMaterial(material)}</span>
-          <div className="fmr-bib-txt">
-            <h3>{material.title}</h3>
-            <p>{[textoLugar(material, room), material.contentKind === 'TEXT' ? 'Lectura' : materialSize(material.sizeBytes)].filter(Boolean).join(' · ')}</p>
-            {material.description ? <p className="fmr-bib-desc">{material.description}</p> : null}
-            <p className="fmr-bib-etqs">
-              {material.resourceUse ? <span className="fmr-etq">{usoMaterial[material.resourceUse]}</span> : null}
-              {relacionados ? <span className="fmr-etq">También en {relacionados} {relacionados === 1 ? 'tema' : 'temas'}</span> : null}
-              {vinculadas ? <span className="fmr-etq">{vinculadas} {vinculadas === 1 ? 'actividad vinculada' : 'actividades vinculadas'}</span> : null}
-            </p>
-          </div>
-          <div className="fmr-bib-fila-acc">
-            {material.deleted
-              ? <p className="fmr-bib-estado">{material.deletionPending
-                ? 'Material eliminado. El borrado del archivo está pendiente; su espacio sigue reservado hasta confirmarlo.'
-                : 'Material y archivo eliminados. El espacio fue liberado.'}</p>
-              : material.ready
-                ? <Boton tamano="ch" aria-label={`Abrir material: ${material.title}`} onClick={() => setAbierto(material.id)}><FoxmindIcon name="book" />Abrir</Boton>
-                : <p className="fmr-bib-estado">Archivo no disponible: la revisión de seguridad no permite descargarlo.</p>}
-          </div>
-        </article>
-      </li>;
-    })}</ul> : null}
+    {cargado ? <p className="fmr-solo-lector" role="status">{visibles.length} {visibles.length === 1 ? 'material' : 'materiales'}</p> : null}
+    {cargado ? <section className="fmr-tarjeta fmr-bib-tarjeta" aria-label="Materiales">
+      {!visibles.length ? <EstadoVacio foxy="libros" titulo={filtrando ? 'Ningún material coincide' : 'La biblioteca está vacía'}
+        accion={filtrando ? <Boton tamano="ch" onClick={() => { setBusqueda(''); setUbicacion('all'); }}>Ver todos los materiales</Boton> : undefined}>
+        {filtrando ? 'Probá con otra palabra o mirá todas las unidades.'
+          : escribe ? 'Subí apuntes, guías o presentaciones. Tu grupo los encuentra acá y en cada tema del plan.'
+            : 'Cuando tu docente suba materiales, los vas a encontrar acá.'}
+      </EstadoVacio> : <ul className="fmr-bib-lista">{visibles.map(material => <FilaMaterial key={material.id} material={material} room={room}
+        nuevo={nuevos.includes(material.id)} actual={material.id === targetMaterialId} onAbrir={() => setAbierto(material.id)} />)}</ul>}
+    </section> : null}
     {active && lectura && !relacionando ? <LectorMaterial api={api} room={room} material={lectura} onClose={cerrar}
       onRelate={escribe ? () => setRelacionando(true) : undefined} onRetirar={escribe ? () => retiro.retirar(lectura) : undefined} /> : null}
     {active && lectura && relacionando ? <RelacionarTemas api={api} room={room} material={lectura} onClose={() => setRelacionando(false)}

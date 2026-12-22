@@ -93,7 +93,6 @@
   .fmr-h-app .fmr-h-notifications-toggle { font-size: .75rem; padding: 8px; }
 }
 .fmr-h-option { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem; }
-.fmr-h-preview > article { padding: 1.25rem; border: 1px solid var(--line, #e4e8ee); border-radius: 1rem; background: #fff; min-width: 0; overflow-wrap: anywhere; }
 .fmr-h-check input[type=checkbox] { width: auto; flex: 0 0 auto; }
 .fmr-h-question { padding: 1rem; border: 1px solid #e4e8ee; border-radius: .75rem; }
 .fmr-h-option > label:first-child { flex: 1 1 12rem; }
@@ -101,34 +100,6 @@
 @media (max-width: 600px) {
   .fmr-h-option { align-items: stretch; }
 }
-.fmr-h-attempt header { border-bottom: 1px solid var(--border, #dfe6ed); padding-bottom: .75rem; }
-.fmr-h-attempt article { padding: .75rem 0; border-top: 1px solid var(--border, #dfe6ed); }
-.fmr-h-attempt a { overflow-wrap: anywhere; }
-.fmr-h-attachment-list { list-style: none; padding: 0; display: grid; gap: 12px; }
-.fmr-h-attachment-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #dce5e8; border-radius: 10px; }
-.fmr-h-attachment-list li>div { min-width: 0; overflow-wrap: anywhere; }
-.fmr-h-attachment-list small { display: block; }
-.fmr-h-practical, .fmr-h-submit-confirm { display: grid; gap: 12px; }
-.fmr-h-practical input[type=file] { max-width: 100%; }
-.fmr-h-submit-confirm { padding: 16px; border: 2px solid #a8cdcf; border-radius: 12px; }
-.fmr-h-questionnaire fieldset { min-width: 0; border: 1px solid #d8dbe8; border-radius: .75rem; padding: 1rem; }
-.fmr-h-questionnaire textarea { width: 100%; min-height: 9rem; resize: vertical; box-sizing: border-box; }
-.fmr-h-questionnaire .fmr-h-choice { display: flex; align-items: flex-start; gap: .65rem; margin-block: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.fmr-h-questionnaire .fmr-h-choice input { width: auto; flex: 0 0 auto; margin-top: .2rem; }
-.fmr-h-history-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.fmr-h-history-list > li, .fmr-h-history-detail { padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; }
-.fmr-h-history-detail { margin-top: 1rem; overflow-wrap: anywhere; }
-.fmr-h-grading { border-top: 2px solid #cbd5e1; margin-top: 1.5rem; padding-top: 1rem; min-width: 0; }
-.fmr-h-grading header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
-.fmr-h-grading article { border: 1px solid #dbe3ee; border-radius: .75rem; margin: 1rem 0; padding: 1rem; overflow-wrap: anywhere; }
-.fmr-h-grading label { display: grid; gap: .4rem; margin: .8rem 0; }
-.fmr-h-grading input, .fmr-h-grading textarea { box-sizing: border-box; width: 100%; min-width: 0; }
-.fmr-h-final-grade { font-weight: 700; }
-.fmr-h-result { border-top: 1px solid #d9ddd7; margin-top: 1rem; padding-top: 1rem; overflow-wrap: anywhere; }
-.fmr-h-result article { padding-block: .5rem; }
-.fmr-h-published-correction { border-top: 1px solid #dce2e9; margin-top: 1.5rem; padding-top: 1rem; }
-.fmr-h-correction-audit { padding-left: 1.5rem; }
-.fmr-h-correction-audit li { margin-block: 1rem; overflow-wrap: anywhere; }
 .fmr-h-progress, .fmr-h-progress section { min-width: 0; overflow-wrap: anywhere; }
 .fmr-h-progress small { display: block; color: var(--muted, #56616d); }
 @media (max-width: 600px) {

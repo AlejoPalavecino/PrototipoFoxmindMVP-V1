@@ -5,7 +5,7 @@ import type { ActivityProposal } from '../../../../../../src/core/domain/activit
 import type { ActivityGenerationOperations } from '../model/authoring-operations.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
-import { claseBoton, Dialogo, rediseñoFoxy, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { defaultGenerationCounts, defaultGenerationForm, type GenerationFormValue } from './ActivityGenerationForm.tsx';
 import { GenerationSetup } from './GenerationSetup.tsx';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
@@ -17,7 +17,7 @@ import {
   generationSourceTitle,
   type GenerationView,
 } from './generation-feedback.ts';
-import styles from '../drafting/ActivityAuthoring.module.css';
+import { CabeceraCrear } from '../drafting/CabeceraCrear.tsx';
 import { parseEvaluationRubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import { useActivityGeneration } from './use-activity-generation.ts';
 
@@ -28,6 +28,7 @@ export function ActivityGeneration({
   onClose,
   creationContext,
   initialRequest,
+  onAMano,
 }: {
   api: ActivityGenerationOperations;
   room: Detail;
@@ -35,6 +36,8 @@ export function ActivityGeneration({
   onClose: () => void;
   creationContext?: ClassroomCreationContext | null;
   initialRequest?: GenerationFormValue;
+  /** Pasar a «Crear a mano» antes de pedir nada. */
+  onAMano?: () => void;
 }) {
   const generation = useActivityGeneration(api, room, onApplied);
   const [form, setForm] = useState(
@@ -50,7 +53,7 @@ export function ActivityGeneration({
   const [settingsEdited, setSettingsEdited] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(!initialRequest);
   const [panel, setPanel] = useState<'history' | 'sources' | 'missing' | null>(null);
-  const settingsHeading = useRef<HTMLHeadingElement>(null);
+  const settingsHeading = useRef<HTMLElement>(null);
   const focusSettings = useRef(false);
   const [configError, setConfigError] = useState('');
   const changed = dirty || settingsEdited;
@@ -150,65 +153,65 @@ export function ActivityGeneration({
   } catch {
     invalidRubric = true;
   }
-  const step = review ? 1 : 0;
   const leidas = review ? new Set((review.proposal.evidence ?? []).flatMap(item => item.references.map(ref => ref.sourceId))).size : 0;
+  const revisable = view && ['READY', 'FAILED', 'STALE'].includes(view.state) && editable;
+  const pedirOtra = () => { openSettings(); setRegenerating(true); };
+  // Con la propuesta abierta y al día, su estado ya se ve en la franja: la tarjeta sólo aparece si hay algo más que resolver.
+  const conEstado = view && !active && (view.state !== 'READY' || review?.id !== view.id || Boolean(view.error) || regenerating);
   return (
-    <section className={`fmr-crear fmr-foxy ${styles.editor} ${styles.generation}`} aria-label="Generar actividad con IA">
-      <button
-        className="fmr-crear-volver"
-        aria-label="Cerrar editor"
-        type="button"
-        disabled={generation.busy}
-        onClick={() => (changed ? setLeaving(true) : onClose())}
-      >
-        <FoxmindIcon name="arrow-left" />
-        <span aria-hidden="true">Actividades</span>
-      </button>
-      <header className="fmr-crear-cab">
-        <div>
-          <h1>{sending || active ? 'Foxy está preparando tu propuesta' : review ? 'Revisá la propuesta' : 'Crear con Foxy'}</h1>
-          <p>
-            {review
-              ? 'Cambiá lo que quieras. Al usarla se abre el editor, con la corrección y la entrega.'
-              : `Para ${room.name}. Contale qué necesitás: vas a revisar todo antes de publicar.`}
-          </p>
-        </div>
-        <ol className="fmr-tramo" aria-label="Etapas de edición">
-          {['Pedido a Foxy', 'Revisá la propuesta'].map((label, index) => (
-            <li
-              key={label}
-              data-estado={index < step ? 'hecho' : index === step ? 'ahora' : undefined}
-              aria-current={index === step ? 'step' : undefined}
-            >
-              <div className="fmr-tramo-paso">
-                <b>{index < step ? <FoxmindIcon name="check" /> : index + 1}</b>
-                <span>{label}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </header>
-      <h2 className="fmr-solo-lector">{review ? 'Armá el contenido' : 'Foxy está preparando tu propuesta'}</h2>
+    <section className="fmr-crear" aria-label="Generar actividad con IA">
+      <CabeceraCrear titulo={sending || active ? 'Foxy está armando la actividad' : review ? 'Revisá la propuesta' : 'Crear con Foxy'}
+        sub={sending || active ? 'Vas a poder revisar y editar todo antes de compartirla.' : review ? 'Cambiá lo que quieras. Al usarla se guarda como borrador privado.'
+          : 'Contale qué necesitás. Vas a revisar todo antes de publicar.'}
+        volver="Volver a Actividades" disabled={generation.busy} pasos={['Pedido a Foxy', 'Contenido', 'Corrección y entrega']} paso={review || sending || active ? 1 : 0}
+        onVolver={() => (changed ? setLeaving(true) : onClose())}
+        otro={!review && !view && !sending && !changed && onAMano ? { pregunta: '¿Ya la tenés armada?', accion: 'Crear a mano', onElegir: onAMano } : undefined} />
       {configError ? <Nota tono="error">{configError}</Nota> : null}
       {generation.error ? <Nota tono="error">{generation.error}</Nota> : null}
       {sending || active ? (
         <AiProgress state={active ? (view.state as 'QUEUED' | 'RUNNING') : 'SENDING'} task="activity" />
       ) : null}
-      {!settingsOpen && !active && !sending ? (
-        <div className="fmr-crear-acciones">
-          <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={openSettings}>
-            {review ? 'Editar alcance e idea' : 'Abrir alcance e idea'}
-          </button>
-        </div>
+      {!settingsOpen && !active && !sending && !review ? (
+        <div className="fmr-crear-acciones"><Boton tamano="ch" onClick={openSettings}>Abrir el pedido</Boton></div>
       ) : null}
-      <section
-        className="education-generation-settings fmr-crear-pila"
-        hidden={!settingsOpen || !!active || sending}
-        aria-labelledby="activity-generation-settings-heading"
-      >
-        <h3 className="fmr-crear-sec" id="activity-generation-settings-heading" ref={settingsHeading} tabIndex={-1}>
-          Alcance e idea
-        </h3>
+      {conEstado ? (
+        <section className="fmr-crear-tarjeta" aria-label="Estado de generación">
+          <h2 className="fmr-crear-sec">{generationStates[view.state] ?? view.state}</h2>
+          {view.error ? <Nota tono="error">{generationError(view.error) ?? 'No se pudo completar esta generación.'}</Nota> : null}
+          {view.state === 'STALE' ? <Nota>El programa o alguna fuente cambió. Revisá las fuentes y pedí una propuesta nueva.</Nota> : null}
+          <div className="fmr-crear-acciones">
+            {view.missingInformation?.length ? <Boton tamano="ch" aria-haspopup="dialog" onClick={() => setPanel('missing')}>Qué información falta</Boton> : null}
+            {view.sourceReport?.length ? <Boton tamano="ch" aria-haspopup="dialog" onClick={() => setPanel('sources')}>Lectura de las fuentes</Boton> : null}
+            {view.state === 'APPLIED' && view.appliedActivityId
+              ? <Boton tamano="ch" disabled={generation.busy} onClick={() => void generation.openApplied(view.appliedActivityId!)}>Abrir borrador creado</Boton> : null}
+            {view.state === 'READY' && view.proposal && review?.id !== view.id
+              ? <Boton tamano="ch" disabled={generation.busy} onClick={() => accept(view)}>Revisar esta propuesta</Boton> : null}
+            {revisable && !regenerating ? <Boton tamano="ch" disabled={generation.busy} onClick={pedirOtra}><FoxmindIcon name="refresh" />Pedir otra versión</Boton> : null}
+          </div>
+          {regenerating ? (
+            <Nota como="div">
+              <p>Foxy arma otra propuesta con el pedido de abajo y usa saldo de IA. La anterior y tus cambios siguen disponibles hasta que elijas reemplazarlos.</p>
+              {uncertain ? <Marca checked={charge} onChange={event => setCharge(event.target.checked)}>
+                Entiendo que el intento anterior puede haber consumido cuota y esta generación puede generar otro cargo.</Marca> : null}
+              <Boton variante="primario" tamano="ch" disabled={generation.busy || (uncertain && !charge)} onClick={() => { if (prepare(form, view)) setRegenerating(false); }}>
+                Generar otra versión</Boton>
+              <Boton tamano="ch" onClick={() => { setRegenerating(false); if (review) setSettingsOpen(false); }}>Cancelar</Boton>
+            </Nota>
+          ) : null}
+        </section>
+      ) : null}
+      {replacement ? (
+        <Nota como="div" rol="alert">
+          <p>Hay cambios tuyos sin usar. ¿Los reemplazás por esta propuesta? La anterior queda en «Generaciones recientes».</p>
+          <Boton tamano="ch" onClick={() => {
+            if (replacement.proposal) setReview({ id: replacement.id, proposal: structuredClone(replacement.proposal) });
+            setDirty(false);
+            setReplacement(null);
+          }}>Reemplazar mis cambios</Boton>
+          <Boton tamano="ch" onClick={() => setReplacement(null)}>Conservar mis cambios</Boton>
+        </Nota>
+      ) : null}
+      <section hidden={!settingsOpen || !!active || sending} aria-label="Pedido a Foxy" ref={settingsHeading} tabIndex={-1}>
         <GenerationSetup
           room={room}
           value={form}
@@ -223,116 +226,20 @@ export function ActivityGeneration({
           }}
         />
       </section>
-      {view && !active ? (
-        <section className="fmr-crear-tarjeta fmr-foxy-estado" aria-label="Estado de generación">
-          <h4 className="fmr-crear-sub">{generationStates[view.state] ?? view.state}</h4>
-          {view.error ? (
-            <Nota tono="error">{generationError(view.error) ?? 'No se pudo completar esta generación.'}</Nota>
-          ) : null}
-          {view.state === 'STALE' ? (
-            <Nota>El programa o alguna fuente cambió. Revisa las fuentes y solicita una propuesta nueva.</Nota>
-          ) : null}
-          <div className="fmr-crear-acciones">
-            {view.missingInformation?.length ? (
-              <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('missing')}>
-                Detalle de la información faltante
-              </button>
-            ) : null}
-            {view.sourceReport?.length ? (
-              <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('sources')}>
-                Lectura de las fuentes
-              </button>
-            ) : null}
-            {view.state === 'APPLIED' && view.appliedActivityId ? (
-              <button className={claseBoton({ tamano: 'ch' })} disabled={generation.busy} onClick={() => void generation.openApplied(view.appliedActivityId!)}>
-                Abrir borrador creado
-              </button>
-            ) : null}
-            {view.state === 'READY' && view.proposal && review?.id !== view.id ? (
-              <button className={claseBoton({ tamano: 'ch' })} disabled={generation.busy} onClick={() => accept(view)}>
-                Revisar esta propuesta
-              </button>
-            ) : null}
-            {['READY', 'FAILED', 'STALE'].includes(view.state) && editable ? (
-              <button
-                className={claseBoton({ tamano: 'ch' })}
-                disabled={generation.busy}
-                onClick={() => {
-                  openSettings();
-                  setRegenerating(true);
-                }}
-              >
-                <FoxmindIcon name="refresh" />
-                Preparar regeneración completa
-              </button>
-            ) : null}
-          </div>
-          {regenerating ? (
-            <Nota como="div">
-              <p>
-                Se creará otra propuesta con los parámetros y fuentes del formulario. La anterior y tus ediciones siguen
-                disponibles hasta que elijas reemplazarlas.
-              </p>
-              {view.error === 'PROVIDER_OUTCOME_UNKNOWN' ? (
-                <label className="fmr-h-check">
-                  <input type="checkbox" checked={charge} onChange={e => setCharge(e.target.checked)} />
-                  Entiendo que el intento anterior puede haber consumido cuota y esta generación puede generar otro
-                  cargo.
-                </label>
-              ) : null}
-              <div className="fmr-crear-acciones">
-                <button
-                  className={claseBoton({ variante: 'primario', tamano: 'ch' })}
-                  disabled={generation.busy || (view.error === 'PROVIDER_OUTCOME_UNKNOWN' && !charge)}
-                  onClick={() => {
-                    const next = prepare(form, view);
-                    if (next) setRegenerating(false);
-                  }}
-                >
-                  Confirmar nueva generación
-                </button>
-                <button className={claseBoton({ tamano: 'ch' })} onClick={() => setRegenerating(false)}>Cancelar regeneración</button>
-              </div>
-            </Nota>
-          ) : null}
-        </section>
-      ) : null}
-      {replacement ? (
-        <Nota como="div" rol="alert">
-          <p>
-            Hay ediciones locales. ¿Reemplazarlas por esta propuesta guardada? La versión del servidor anterior
-            permanece en Generaciones recientes.
-          </p>
-          <div className="fmr-crear-acciones">
-            <button
-              className={claseBoton({ tamano: 'ch' })}
-              onClick={() => {
-                if (replacement.proposal)
-                  setReview({ id: replacement.id, proposal: structuredClone(replacement.proposal) });
-                setDirty(false);
-                setReplacement(null);
-              }}
-            >
-              Reemplazar ediciones
-            </button>
-            <button className={claseBoton({ tamano: 'ch' })} onClick={() => setReplacement(null)}>Conservar ediciones</button>
-          </div>
-        </Nota>
-      ) : null}
       {review ? (
         <>
-          <div className="fmr-crear-tarjeta fmr-foxy-propuesta">
+          <div className="fmr-foxy-propuesta">
             <img src="/brand/foxy-mark-128.webp" alt="" width={34} height={34} />
             <p>
               <strong>Propuesta de Foxy</strong>
               {leidas ? ` · leyó ${leidas} ${leidas === 1 ? 'material' : 'materiales'}` : ''}. Es un punto de partida:
               cambiá lo que quieras.
             </p>
+            {revisable && !conEstado ? <span className="fmr-crear-acciones">
+              {view.sourceReport?.length ? <Boton tamano="ch" variante="plano" aria-haspopup="dialog" onClick={() => setPanel('sources')}>Lectura de las fuentes</Boton> : null}
+              <Boton tamano="ch" disabled={generation.busy} onClick={pedirOtra}><FoxmindIcon name="refresh" />Pedir otra versión</Boton></span> : null}
           </div>
-          {settingsEdited ? (
-            <Nota>El alcance, la idea o la configuración cambiaron. Generá otra propuesta para usarlos.</Nota>
-          ) : null}
-          <p className="fmr-crear-estado" role="status">{dirty ? 'Propuesta editada sin aplicar.' : `Propuesta lista · ${review.proposal.title}`}</p>
+          {settingsEdited ? <Nota>El pedido cambió. Generá otra versión para usarlo.</Nota> : null}
           <ActivityGenerationProposal
             key={review.id}
             proposal={review.proposal}
@@ -348,32 +255,15 @@ export function ActivityGeneration({
       ) : null}
       <footer className="fmr-crear-pie">
         <span className="fmr-crear-acciones">
-          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('history')}>
-            Generaciones recientes
-          </button>
-          <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} disabled={generation.busy} onClick={() => void generation.refresh()}>
-            Actualizar fuentes y generaciones
-          </button>
+          <Boton variante="plano" tamano="ch" aria-haspopup="dialog" onClick={() => setPanel('history')}>Generaciones recientes</Boton>
+          <Boton variante="plano" tamano="ch" disabled={generation.busy} onClick={() => void generation.refresh()}>Actualizar materiales</Boton>
         </span>
-        {review ? (
-          <button
-            type="button"
-            className={claseBoton({ variante: 'primario', tamano: 'gr' })}
-            title="El borrador se abre en el mismo editor que usás para crear una actividad a mano."
-            disabled={
-              generation.busy ||
-              !editable ||
-              settingsEdited ||
-              invalidRubric ||
-              view?.id !== review.id ||
-              view.state !== 'READY'
-            }
-            onClick={() => void generation.apply(review.id, review.proposal)}
-          >
-            Usar propuesta revisada como borrador
-            <FoxmindIcon name="arrow-right" />
-          </button>
-        ) : null}
+        {review ? <>
+          <p className="fmr-crear-estado" role="status">{dirty ? 'Cambios sin guardar.' : 'Propuesta lista para revisar.'}</p>
+          <Boton variante="primario" tamano="gr" title="El borrador se abre en el mismo editor que usás para crear una actividad a mano."
+            disabled={generation.busy || !editable || settingsEdited || invalidRubric || view?.id !== review.id || view.state !== 'READY'}
+            onClick={() => void generation.apply(review.id, review.proposal)}>Usar como borrador<FoxmindIcon name="arrow-right" /></Boton>
+        </> : null}
       </footer>
       {panel === 'history' ? (
         <Dialogo titulo="Generaciones recientes" onClose={() => setPanel(null)}>
@@ -385,10 +275,7 @@ export function ActivityGeneration({
                 <li key={job.id}>
                   {generationStates[job.state] ?? job.state}
                   {job.createdAt ? ` · ${new Date(job.createdAt).toLocaleString('es')}` : ''}
-                  <button
-                    type="button"
-                    className={claseBoton({ tamano: 'ch' })}
-                    disabled={generation.busy}
+                  <Boton tamano="ch" disabled={generation.busy}
                     onClick={() => {
                       setForm({
                         ...defaultGenerationForm(),
@@ -404,7 +291,7 @@ export function ActivityGeneration({
                     }}
                   >
                     Recuperar generación
-                  </button>
+                  </Boton>
                 </li>
               ))}
             </ul>
@@ -430,7 +317,7 @@ export function ActivityGeneration({
         </Dialogo>
       ) : null}
       {panel === 'missing' && view?.missingInformation?.length ? (
-        <Dialogo titulo="Detalle de la información faltante" onClose={() => setPanel(null)}>
+        <Dialogo titulo="Qué información falta" onClose={() => setPanel(null)}>
           <ul className="fmr-foxy-lista">
             {view.missingInformation.map((item, index) => (
               <li key={index}>{item}</li>
@@ -444,12 +331,8 @@ export function ActivityGeneration({
           onClose={() => setLeaving(false)}
           pie={
             <>
-              <button type="button" className={claseBoton({})} onClick={onClose}>
-                Descartar cambios
-              </button>
-              <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => setLeaving(false)}>
-                Seguir editando
-              </button>
+              <Boton variante="plano" onClick={onClose}>Descartar cambios</Boton>
+              <Boton variante="primario" onClick={() => setLeaving(false)}>Seguir editando</Boton>
             </>
           }
         >

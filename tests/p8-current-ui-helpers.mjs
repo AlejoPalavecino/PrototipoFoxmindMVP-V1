@@ -155,16 +155,16 @@ export async function saveGradingWithReadRecovery(page, { roomId, roomName, acti
         } finally { activities.dispose(); await activityOutcome; }
       } else {
         // Activities has no refresh control. Reopen it using the same classroom's breadcrumb.
-        await grading.getByRole('button', { name: 'Volver al historial', exact: true }).click();
+        await grading.getByRole('button', { name: 'Volver a las entregas', exact: true }).click();
         await page.getByRole('region', { name: 'Entregas e historial de intentos', exact: true })
-          .getByLabel('Volver a actividades', { exact: true }).click();
+          .getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
         await page.getByRole('button', { name: 'Volver a Mis aulas', exact: true }).click();
         await page.getByRole('link', { name: new RegExp(`^Entrar al aula ${RegExp.escape(roomName)}(?: · Docente: .+)?$`) }).click();
         const activities = await observedUiAction(page, () => selectClassroomSection(page, 'activities', 'Actividades'), activitiesRead);
         assert.equal(activities.status(), 200);
         await openTeacherActivity(page, activityTitle);
         await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
-        reopenGrading = () => page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
+        reopenGrading = () => page.getByRole('button', { name: 'Corregir · Intento 1', exact: true }).click();
       }
       const restored = await observedUiAction(page, reopenGrading,
         response => pathOf(response) === gradePath && response.request().method() === 'GET');
@@ -213,7 +213,7 @@ export async function openActivityOverview(page, title) {
 }
 
 /** The current explicit response action starts directly; admission remains real and bounded. */
-export async function startBrowserAttempt(page, roomId, activityId, timeoutMs, buttonName = 'Empezar actividad') {
+export async function startBrowserAttempt(page, roomId, activityId, timeoutMs, buttonName = 'Empezar') {
   const intent = startIntent(page);
   let confirmed = 0;
   const startPath = `/api/v1/classrooms/${roomId}/activities/${activityId}/start`;
@@ -262,13 +262,13 @@ export async function openTeacherActivity(page, title) {
 export async function openTeacherGrading(page, title) {
   await openTeacherActivity(page, title);
   await page.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
-  await page.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Corregir · Intento 1', exact: true }).click();
   return page.getByRole('region', { name: 'Corrección privada del intento', exact: true });
 }
 
 export async function openGradeNotification(page, attemptId, title) {
   const receipt = page.getByRole('region', { name: 'Comprobante de entrega', exact: true });
-  if (await receipt.isVisible()) await page.getByLabel('Volver a actividades', { exact: true }).click();
+  if (await receipt.isVisible()) await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
   await visibleNavigation(page);
   await page.locator('a[href="/notificaciones"]:visible').click();
   const notification = page.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true })

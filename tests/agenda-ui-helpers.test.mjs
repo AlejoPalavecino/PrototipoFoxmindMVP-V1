@@ -76,7 +76,7 @@ export function descendants(node, predicate) {
     'StudyMessageList', 'Segmentado', 'CampoPlazo', 'OcurrenciaPlazo',
     'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions', 'StudyTemasPanel',
-    'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
+    'CabeceraCrear', 'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
     'FoxyLibraryPreparation', 'FoxyResourceFooter', 'StudySharingReminder',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
   // The chat shell is expanded too, but stays findable by name so tests can read the props it was given.

@@ -45,6 +45,14 @@ export function createClassroomClient(options: {
         throw error;
       }
     },
+    uploadInstruction: async (classroomId, activityId, file) => {
+      if (file.size > 20_000_000) throw new ApiError('FILE_TOO_LARGE');
+      if (!/\.(pdf|docx)$/i.test(file.name)) throw new ApiError('FILE_TYPE_NOT_ALLOWED');
+      const started = await response<{ id: string }>('/files', 'POST', {
+        scope: { kind: 'classroom', id: classroomId }, purpose: 'instructions', targetId: activityId, name: file.name, bytes: file.size,
+      });
+      return response<FileState>(`/files/${started.id}/content`, 'PUT', file);
+    },
     uploadAttachment: async (classroomId, attemptId, file, editor) => {
       if (file.size > (/\.(pdf|doc|docx|ppt|pptx)$/i.test(file.name) ? 20_000_000 : 50_000_000)) throw new ApiError('MATERIAL_FILE_TOO_LARGE');
       if (!/\.(pdf|doc|docx|ppt|pptx|xlsx|jpg|jpeg|png|zip)$/i.test(file.name)) throw new ApiError('MATERIAL_FILE_TYPE_NOT_ALLOWED');

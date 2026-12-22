@@ -14,15 +14,14 @@ test('Publishing an approved PDF and editing one private weekly event run throug
     await openLibrary(T.page);
     const library = T.page.getByRole('region', { name: 'Biblioteca del aula', exact: true });
     await library.getByRole('button', { name: 'Subir material', exact: true }).click();
-    const upload = T.page.getByRole('dialog', { name: 'Subir archivo', exact: true });
+    const upload = T.page.getByRole('dialog', { name: 'Subir material', exact: true });
     await upload.getByLabel('Archivo del material', { exact: true }).setInputFiles({
       name: 'apunte.pdf', mimeType: 'application/pdf', buffer: bytes,
     });
     await upload.getByRole('status').filter({ hasText: 'apunte.pdf' })
       .getByText('Archivo aprobado. Ya podés publicarlo.', { exact: true }).waitFor();
-    await upload.getByLabel('Nombre del material', { exact: true }).fill(` ${title} `);
-    await upload.getByLabel('Descripción (opcional)', { exact: true }).fill('Guía de lectura para el aula');
-    await upload.getByRole('button', { name: 'Preparar y continuar', exact: true }).click();
+    await upload.getByLabel('Título del material', { exact: true }).fill(` ${title} `);
+    await upload.getByLabel(/^Descripción/).fill('Guía de lectura para el aula');
     assert.equal((await ok(S.page, 'GET', `${root}/library`)).some(material => material.title === title), false);
     await upload.getByRole('button', { name: 'Publicar material', exact: true }).click();
     await upload.waitFor({ state: 'hidden' });
@@ -37,7 +36,7 @@ test('Publishing an approved PDF and editing one private weekly event run throug
     const reader = S.page.getByRole('region', { name: `Lectura de ${title}`, exact: true });
     await reader.getByText('Guía de lectura para el aula', { exact: true }).waitFor();
     assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
-    const preview = await reader.getByRole('link', { name: 'Abrir archivo', exact: true }).getAttribute('href');
+    const preview = await reader.getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
     const download = await reader.getByRole('link', { name: 'Descargar material', exact: true }).getAttribute('href');
     for (const [href, isPreview] of [[preview, true], [download, false]]) {
       assert.ok(href);

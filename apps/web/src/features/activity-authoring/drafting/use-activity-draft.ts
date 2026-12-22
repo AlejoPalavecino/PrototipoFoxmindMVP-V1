@@ -25,7 +25,7 @@ function initialFields(activity: Activity, room: Detail, creationContext?: Class
     evaluationRubric: activity.evaluationRubric ?? [],
     gradingMode: activity.gradingMode ?? 'GRADE',
     questions: activity.questions,
-    files: activity.instructionFiles,
+    files: activity.instructionFiles as { id: string; name: string }[],
     materialIds: activity.materials.map(m => m.id),
     local,
     allowLate: activity.allowLate,
@@ -48,7 +48,7 @@ export function useActivityDraft(activity: Activity, room: Detail, creationConte
       setTitle: field('title'), setScope: field('scope'), setInstructions: field('instructions'),
       setRequired: field('attachmentRequired'), setObjective: field('objective'), setTeacherComment: field('teacherComment'),
       setDraftType: field('draftType'), setTypeChosen: field('typeChosen'), setEvaluationRubric: field('evaluationRubric'), setGradingMode: field('gradingMode'),
-      setQuestions: field('questions'), setMaterialIds: field('materialIds'), setLocal: field('local'),
+      setQuestions: field('questions'), setMaterialIds: field('materialIds'), setFiles: field('files'), setLocal: field('local'),
       setLate: field('allowLate'), setOffset: field('offset'),
     };
   }, []);

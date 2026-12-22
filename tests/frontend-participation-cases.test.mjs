@@ -108,9 +108,10 @@ test('typed questionnaire saves the draft before review and submits only on expl
   button('Guardar borrador').props.onClick(); await view.flush();
   assert.deepEqual(calls.map(call => call.route), ['/room/attempts/attempt/answer']);
   assert.equal(calls[0].input.revision, '0'); assert.equal(calls[0].input.text, 'Borrador local');
-  button('Revisar entrega').props.onClick(); await view.flush(); assert.equal(calls.length, 1);
-  assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo').length);
-  button('Confirmar entrega').props.onClick(); await view.flush();
+  button('Revisar respuestas').props.onClick(); await view.flush(); assert.equal(calls.length, 1);
+  const entregar = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío de respuestas')[0];
+  assert.ok(entregar, 'el repaso pide confirmar antes de entregar');
+  entregar.props.onClick(); await view.flush();
   assert.equal(calls[1].route, '/room/attempts/attempt/submit-answers');
   assert.deepEqual(calls[1].input, { revision: '1', confirm: true, confirmIncomplete: false });
   assert.ok(calls.every(call => call.authority === editor));
@@ -146,7 +147,7 @@ test('typed practical retains text after lost acknowledgement and recovers CAS b
   assert.equal(mutations, 1); assert.equal(data.attempt.revision, '1');
   button('Guardar borrador').props.onClick(); await view.flush();
   assert.equal(mutations, 2); assert.equal(data.attempt.revision, '2');
-  button('Revisar entrega').props.onClick(); await view.flush();
+  button('Entregar trabajo').props.onClick(); await view.flush();
   assert.equal(mutations, 2); assert.ok(descendants(view.tree, node => node.type?.name === 'Dialogo').length);
 });
 
@@ -201,7 +202,7 @@ test('missing or stale editor keeps both attempt interfaces read-only without re
     assert.equal(descendants(questionnaire.tree, node => node.type === 'fieldset')[0].props.disabled, true);
     assert.equal(descendants(practical.tree, node => node.type === 'textarea')[0].props.disabled, true);
     for (const view of [questionnaire, practical]) assert.equal(descendants(view.tree,
-      node => node.type === 'button' && ['Guardar borrador', 'Revisar entrega'].includes(node.props.children)).length, 0);
+      node => node.type === 'button' && ['Guardar borrador', 'Entregar trabajo'].includes(node.props.children)).length, 0);
   }
   assert.equal(writes, 0);
 });

@@ -29,10 +29,10 @@ test('P9 joined practical: real private validated attachment, explicit receipt, 
     await rejectUnchanged(runtime.db, () => request(T.page, 'GET', `/files/${file.id}/content`), 403);
     await rejectUnchanged(runtime.db, () => request(T.page, 'GET', `${root}/attempts/${attemptId}/receipt`), 403);
     const beforeCancel = await academicHash(runtime.db);
-    await S.page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+    await S.page.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
     await S.page.getByRole('button', { name: 'Cancelar entrega', exact: true }).click();
     assert.equal(await academicHash(runtime.db), beforeCancel);
-    await S.page.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+    await S.page.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
     response = S.page.waitForResponse(r => r.url().endsWith('/submit-practical'));
     await S.page.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click();
     const submitted = await response; assert.equal(submitted.status(), 200); await submitted.json();

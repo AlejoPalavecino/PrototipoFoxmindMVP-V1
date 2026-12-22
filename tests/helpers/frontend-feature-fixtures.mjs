@@ -1,5 +1,5 @@
 import { loadTsModule } from './load-ts-module.mjs';
-import { hookView } from '../agenda-ui-helpers.test.mjs';
+import { descendants, hookView } from '../agenda-ui-helpers.test.mjs';
 import { useState } from 'react';
 import assert from 'node:assert/strict';
 
@@ -59,40 +59,29 @@ export function authoringFixtureProps(kind, props) {
 }
 export function materialsFixtureProps(props) { return { ...props, api: createMaterialsApi(props.api) }; }
 
-// Explicitly mount the Library dispatcher and its real MaterialPublishing
-// render prop with independent hook lifecycles. No other child is auto-expanded.
-export function libraryFixtureView(Library, props) {
+// Monta la biblioteca del aula (BibliotecaRediseno) o lo que se abre sobre ella con Library («Subir material» y el lector),
+// con el puerto real de materiales sobre el `call` de cada caso.
+export function libraryFixtureView(Component, props) {
   const adapted = materialsFixtureProps(props), operationApi = adapted.api;
-  const entry = Library(adapted);
-  let refreshHost;
-  function LibraryCaseHost() {
+  const type = Component.name === 'Library' ? Component(adapted).type : Component;
+  let refresh;
+  function Host() {
     const [, update] = useState(0);
-    refreshHost = () => update(value => value + 1);
-    return entry.type(adapted);
+    refresh = () => update(value => value + 1);
+    return type(adapted);
   }
-  const host = hookView(LibraryCaseHost, {});
-  let publisher, publisherProps, rerender;
-  function PublishingHost() {
-    const [, update] = useState(0);
-    rerender = () => update(value => value + 1);
-    return host.tree.type(publisherProps);
-  }
+  const host = hookView(Host, {});
   return {
-    get tree() { return publisher ? publisher.tree : host.tree; },
-    update(next) { Object.assign(props, next); refreshHost(); },
-    async flush() {
-      Object.assign(adapted, props, { api: operationApi });
-      await host.flush();
-      if (entry.type.name !== 'MaterialCatalog') return;
-      assert.equal(host.tree.type.name, 'MaterialPublishing', 'catalog must compose the real publisher');
-      for (let i = 0; i < 3; i++) {
-        publisherProps = host.tree.props;
-        if (!publisher) publisher = hookView(PublishingHost, {});
-        else rerender();
-        await publisher.flush();
-        await host.flush();
-      }
-    },
-    close() { publisher?.close(); host.close(); },
+    get tree() { return host.tree; },
+    update(next) { Object.assign(props, next); refresh(); },
+    async flush() { Object.assign(adapted, props, { api: operationApi }); await host.flush(); },
+    close() { host.close(); },
   };
+}
+/** Elige un archivo en la zona de subida de «Subir material» y espera a que se suba. */
+export async function elegirArchivo(view, file) {
+  const zona = descendants(view.tree, node => node.type?.name === 'ZonaSubida')[0];
+  assert.ok(zona, 'la zona de subida está a la vista');
+  zona.props.onArchivos([file]);
+  await view.flush();
 }

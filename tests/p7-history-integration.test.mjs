@@ -180,7 +180,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           }
           assert.equal(refresh.status(), 200, 'The browser must recover the confirmed attachment with a session read');
           await student.getByRole('button', { name: 'Quitar revised-work.pdf', exact: true }).waitFor();
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const confirmation = student.getByRole('region', { name: 'Confirmar entrega del trabajo práctico', exact: true });
           const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
           const mutationPath = `${attemptPath}/submit-practical`;
@@ -235,7 +235,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             }, 30000); watches.push(watch); return watch; };
             let observed = outcome();
             assert.equal(await input.inputValue(), 'Original answer\n😀'); await input.fill('Revised answer with preserved original');
-            await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+            await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
             let result = await observed.value();
             if (result.status() === 429) {
               assert.equal((await result.json()).error.code, 'RATE_LIMITED');
@@ -248,7 +248,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
               assert.equal(await student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true }).count(), 0);
               await delay(seconds * 1000);
               observed = outcome();
-              await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+              await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
               result = await observed.value();
             }
             assert.equal(result.status(), 200); assert.equal(result.request().method(), 'POST');

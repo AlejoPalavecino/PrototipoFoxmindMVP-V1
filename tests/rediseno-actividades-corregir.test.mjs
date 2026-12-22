@@ -21,14 +21,14 @@ test('cada criterio se califica por nivel y se guarda como 10, 6,5 o 3 en rubric
   const grupos = descendants(arbol, node => node.props?.role === 'radiogroup');
   assert.deepEqual(grupos.map(grupo => grupo.props['aria-label']), ['Nivel de Contenido', 'Nivel de Claridad']);
   const niveles = descendants(grupos[0], node => node.type === 'button');
-  assert.deepEqual(niveles.map(nivel => text(nivel.props.children[0])), ['Logrado', 'En proceso', 'Inicial']);
+  assert.deepEqual(niveles.map(nivel => [nivel.props.children].flat(Infinity)[0]), ['Logrado', 'En proceso', 'Inicial']);
   for (const nivel of niveles) nivel.props.onClick();
   descendants(grupos[1], node => node.type === 'button')[1].props.onClick();
   assert.deepEqual(cambios, [[0, '10'], [0, '6.5'], [0, '3'], [1, '6.5']]);
   assert.equal(rubricLevelName('6.50'), 'En proceso');
   assert.equal(rubricLevelName('7'), null);
   const html = renderToStaticMarkup(BrujulaRubricScoring({ criteria: criterios, marks: { 0: '10', 1: '6.5' }, disabled: false, onChange() {} }));
-  assert.match(html, /<output aria-live="polite">8,60<\/output>/); // 10 × 60 % + 6,5 × 40 %
+  assert.match(html, /<output aria-live="polite">8,60 \/ 10<\/output>/); // 10 × 60 % + 6,5 × 40 %
 });
 
 test('la rúbrica publicada muestra el nombre del nivel y un puntaje anterior como número', () => {
@@ -36,7 +36,7 @@ test('la rúbrica publicada muestra el nombre del nivel y un puntaje anterior co
   const html = renderToStaticMarkup(BrujulaPublishedRubric({ snapshot: criterios,
     marks: [{ criterionIndex: 0, score: '6.50' }, { criterionIndex: 1, score: '7.25' }] }));
   assert.match(html, /En proceso · 6,50 \/ 10/);
-  assert.match(html, /<dd>7,25 \/ 10<\/dd>/);
+  assert.match(html, /<dd><span class="fmr-act-etq">7,25 \/ 10<\/span><\/dd>/);
 });
 
 test('una actividad sin nota se corrige sólo con la devolución y se publica con confirmación', async () => {

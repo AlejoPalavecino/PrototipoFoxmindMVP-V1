@@ -46,7 +46,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    let failed=false;const check=(name,run)=>t.test(name,{skip:failed?'Earlier shared actual TP prerequisite failed':false},async()=>{try{await run();}catch(e){failed=true;throw e;}});
    const open=async (page,resume=false)=>{await openClassroom(page,runtime.origin,'P7 practical classroom');await page.getByRole('button',{name:'Actividades',exact:true}).click();
     await page.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
-    await page.locator('.fmr-h-b-activity-options').getByRole('button',{name:resume?'Continuar borrador':'Preparar entrega',exact:true}).click();};
+    await page.locator('.fmr-h-b-activity-options').getByRole('button',{name:resume?'Seguir con tu entrega':'Preparar entrega',exact:true}).click();};
    const uiUpload=async(name)=>{
     await student.getByLabel('Seleccionar archivo del trabajo',{exact:true}).setInputFiles({name,mimeType:'application/pdf',buffer:bytes});
     await student.getByText('Archivo seleccionado · todavía no cargado',{exact:false}).waitFor();
@@ -60,7 +60,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     await openClassroom(teacher,runtime.origin,'P7 practical classroom');await teacher.getByRole('button',{name:'Actividades',exact:true}).click();
     await teacher.getByRole('article',{name:'Real private practical work',exact:true}).getByRole('button',{name:'Abrir Real private practical work',exact:true}).click();
     await teacher.getByRole('region',{name:'Vista previa docente',exact:true}).waitFor();
-    await teacher.getByRole('button',{name:'Volver a actividades',exact:true}).click();
+    await teacher.getByRole('button',{name:'Volver a Actividades',exact:true}).click();
     assert.equal((await runtime.db.query('SELECT first_started_at FROM activities WHERE id=$1',[activity])).rows[0].first_started_at,null);
     const start=student.waitForResponse(r=>r.url().endsWith(`/activities/${activity}/start`));await open(student);
     const response=await start;assert.equal(response.status(),200);const data=await response.json();attempt=data.attempt;editor=data.editor;assert.ok(editor);
@@ -78,11 +78,11 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     await student.getByRole('button',{name:'Quitar first-work.pdf',exact:true}).waitFor();
    });
    await check('canceling explicit confirmation preserves draft; remove/add replacement conserves bytes/quota and refreshes revision',async()=>{
-    const before=await domainSnapshot(runtime.db);await student.getByRole('button',{name:'Revisar entrega',exact:true}).click();
+    const before=await domainSnapshot(runtime.db);await student.getByRole('button',{name:'Entregar trabajo',exact:true}).click();
     await student.getByRole('button',{name:'Cancelar entrega',exact:true}).click();assert.equal(await domainSnapshot(runtime.db),before);
     const usage=await ok(teacher,'GET',`/files/usage?kind=classroom&id=${room.id}`);
     const removal=student.waitForResponse(r=>r.url().endsWith(`/attempts/${attempt.id}/attachments-remove`));await student.getByRole('button',{name:'Quitar first-work.pdf',exact:true}).click();assert.equal((await removal).status(),200);
-    await student.getByText('No hay archivos confirmados.',{exact:true}).waitFor();assert.equal((await runtime.privateFileBytes(first.id)).length,bytes.length);
+    await student.getByRole('button',{name:'Quitar first-work.pdf',exact:true}).waitFor({state:'detached'});assert.equal((await runtime.privateFileBytes(first.id)).length,bytes.length);
     assert.equal((await ok(teacher,'GET',`/files/usage?kind=classroom&id=${room.id}`)).usedBytes,usage.usedBytes);
     replacement=await uiUpload('replacement.pdf');assert.equal((await session(student)).attempt.attachments[0].id,replacement.id);
     assert.ok((await runtime.db.query('SELECT first_started_at FROM activities WHERE id=$1',[activity])).rows[0].first_started_at);
@@ -150,12 +150,12 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
      await device.getByRole('button',{name:'Quitar stale-editor.pdf',exact:true}).waitFor({state:'detached'});
      assert.deepEqual(posts,[{path:removePath,fileId:allocated.body.id}],'Recovery reads never repeat removal or issue another mutation');
     } finally { device.off('request',captureRequest);device.off('response',markRemoved);refreshed?.dispose();retried?.dispose(); }
-    await device.getByRole('button',{name:'Revisar entrega',exact:true}).waitFor({state:'visible'});
+    await device.getByRole('button',{name:'Entregar trabajo',exact:true}).waitFor({state:'visible'});
    });
    await check('actual confirmed submission locks editor and teacher UI receives only submitted files/download, not grades',async()=>{
     const beforeReview=confirmedAfterRemove;
     console.log('TP confirmed review readiness',JSON.stringify({status:beforeReview.attempt.status,attachments:beforeReview.attempt.attachments.map(file=>({id:file.id,ready:file.ready,selected:file.selected,upload:file.upload})),canTransfer:beforeReview.canTransfer,epoch:beforeReview.attempt.epoch,ui:await device.getByRole('region',{name:'Archivos y entrega del trabajo práctico',exact:true}).innerText()}));
-    await device.getByRole('button',{name:'Revisar entrega',exact:true}).click();
+    await device.getByRole('button',{name:'Entregar trabajo',exact:true}).click();
     const sent=device.waitForResponse(r=>r.url().endsWith(`/attempts/${attempt.id}/submit-practical`));
     await device.getByRole('button',{name:'Confirmar envío del trabajo',exact:true}).click();const response=await sent;assert.equal(response.status(),200);
     const receipt=device.getByRole('region',{name:'Comprobante de entrega',exact:true});
@@ -169,7 +169,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     const gradingPath=`/api/v1/classrooms/${room.id}/attempts/${attempt.id}/grading`;
     const grading=watchResponse(teacher,r=>new URL(r.url()).pathname===gradingPath&&r.request().method()==='GET',30000);
     try {
-     await teacher.getByRole('button',{name:'Revisar entrega · Intento 1',exact:true}).click();
+     await teacher.getByRole('button',{name:'Corregir · Intento 1',exact:true}).click();
      const context=await grading.value();assert.equal(context.status(),200);const data=await context.json();
      assert.equal(data.attempt.id,attempt.id);assert.deepEqual(data.attempt.attachments.map(file=>file.id),[replacement.id]);
      assert.equal(data.grade.id,null);assert.equal(data.grade.finalGrade,null);assert.equal(data.grade.isPublished,false);

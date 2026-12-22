@@ -82,12 +82,13 @@ test('D3 API draft validation preserves three legacy cover keys and accepts seve
     assert.throws(() => draftPayload({ coverKey }, false), { code: 'INVALID_INPUT' });
 });
 
-test('D5 each question subtype permits thirty without the old ten-item UI restriction', () => {
+test('D5 each question subtype permits thirty without the old ten-item UI restriction', async () => {
   const { ActivityGenerationForm, defaultGenerationForm } = loadTsModule("apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx");
   for (const key of ['development', 'singleChoice', 'multipleChoice']) {
     const value = { ...defaultGenerationForm(), type: 'QUESTIONNAIRE', counts: { assignment: 0, development: 0, singleChoice: 0, multipleChoice: 0, [key]: 30 } };
-    const tree = ActivityGenerationForm({ room: room('teacher'), value, update() {}, sources: [], disabled: false });
-    const selected = descendants(tree, node => node.type === 'input' && node.props.type === 'number' && node.props.value === 30);
+    const view = hookView(ActivityGenerationForm, { room: room('teacher'), value, update() {}, sources: [], disabled: false });
+    await view.flush(); view.close();
+    const selected = descendants(view.tree, node => node.type === 'input' && node.props.type === 'number' && node.props.value === 30);
     assert.equal(selected.length, 1); assert.equal(selected[0].props.max, 30, key);
   }
 });

@@ -17,13 +17,14 @@ test('reopening client uses fresh CSRF without teacher-issued editor capability;
 });
 
 test('actual UI wires all-type history/reopening and target navigation without filtering teacher submissions to practical work', async () => {
-  const [activities, history, view] = await Promise.all([
+  const [activities, history, reopening, view] = await Promise.all([
     'workflows/activity-session/Activities.tsx',
     'workflows/activity-session/AttemptHistory.tsx',
+    'workflows/activity-session/reabrir-intento.tsx',
     'workflows/classroom-workspace/Aula.tsx',
   ].map(name => readFile(new URL(`../apps/web/src/application/${name}`, import.meta.url), 'utf8')));
   assert.match(activities, /<AttemptHistory/); assert.ok(!activities.includes("teacher && activity.type === 'ASSIGNMENT'"));
-  assert.match(history, /Confirmar nuevo intento/); assert.match(history, /offsetMinutes/); assert.match(history, /currentMember/);
+  assert.match(history, /dialogoReapertura/); assert.match(reopening, /Confirmar nuevo intento/); assert.match(history, /offsetMinutes/); assert.match(history, /currentMember/);
   assert.match(view, /wallTarget\?\.classroomId === id \? wallTarget : null/);
   assert.match(view, /'postId' in activeWallTarget \? 'wall' : 'activities'/);
 });

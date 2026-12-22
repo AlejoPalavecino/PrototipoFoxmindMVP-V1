@@ -84,7 +84,7 @@ Sólo uploads incompletos abandonados pueden limpiarse tras 24 horas de inactivi
 
 Tipos: TP, cuestionario y evaluación. Los dos últimos admiten desarrollo, selección simple y múltiple. Opciones: al menos dos; simple una correcta; múltiple al menos dos correctas y regla EXACT/PARTIAL admitida.
 
-Manual tiene dos etapas: Preparar actividad → Revisar y asignar. El editor actual exige tipo, temas de una o más unidades de la misma aula, título, objetivo y consignas. «Cómo se corrige» es con rúbrica, con nota o sin nota (AT-12). Se elige al crear y se puede cambiar hasta la primera entrega. La rúbrica válida, con pesos enteros que suman 100 %, se exige sólo con rúbrica. Pide preguntas cuando corresponda. Permite comentario, materiales y plazo/configuración de entrega. Guardar borrador no asigna; Asignar al aula es explícito.
+Manual tiene dos etapas: Preparar actividad → Revisar y asignar. El editor actual exige tipo, temas de una o más unidades de la misma aula, título, objetivo y consignas. «Cómo se corrige» es con rúbrica, con nota o sin nota (AT-12). Se elige al crear y se puede cambiar hasta la primera entrega. La rúbrica válida, con pesos enteros que suman 100 %, se exige sólo con rúbrica. Pide preguntas cuando corresponda. Permite comentario, materiales y plazo/configuración de entrega. Guardar borrador no asigna; «Publicar actividad» pide confirmar.
 
 La generación con IA parte de una idea docente privada y del contexto temático elegido. La propuesta es editable y sólo crea un borrador privado al aplicarla. El docente revisa claves, puntajes y evidencia antes de asignar. La idea se conserva en la autoría docente y queda fuera de las vistas del estudiante.
 
@@ -94,9 +94,9 @@ Antes de la primera participación, el contenido admite edición/retirada confor
 
 ## 7. Participación, recepción y plazos
 
-El estudiante trabaja sobre su obligación e intento. TP permite comentario/adjuntos según consigna; cuestionario/evaluación respuestas por pregunta con autoguardado y confirmación visible. Ver consigna en TP abre instrucciones explícitamente y puede establecer contexto/intento; no asumir consulta sin efectos académicos sólo por el nombre de un botón.
+El estudiante trabaja sobre su obligación e intento. TP permite comentario/adjuntos según consigna; cuestionario/evaluación respuestas por pregunta con autoguardado y confirmación visible. Ver consigna completa en TP abre instrucciones explícitamente y puede establecer contexto/intento; no asumir consulta sin efectos académicos sólo por el nombre de un botón.
 
-Guardar o subir no entrega. Revisar entrega muestra respuestas/archivos; confirmar crea recepción y bloquea el intento. Preguntas vacías requieren advertencia de cantidad/cero puntos y confirmación de incompleta; cancelar conserva edición. Una actividad nunca entregada no se convierte en cero para promedios.
+Guardar o subir no entrega. Entregar trabajo (TP) o Revisar respuestas (cuestionario y evaluación) muestra lo que se envía; confirmar crea recepción y bloquea el intento. Preguntas vacías requieren advertencia de cantidad/cero puntos y confirmación de incompleta; cancelar conserva edición. Una actividad nunca entregada no se convierte en cero para promedios.
 
 Recepción completa del servidor define plazo, no inicio de upload ni reloj de navegador. La primera confirmada fija a tiempo/tarde; los intentos posteriores conservan historia. Reentrega requiere habilitación docente, con plazo individual cuando corresponda.
 

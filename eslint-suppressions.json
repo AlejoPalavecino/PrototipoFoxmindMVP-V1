@@ -119,26 +119,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/materials/catalog/MaterialCatalog.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 4
-    }
-  },
-  "apps/web/src/features/materials/publishing/MaterialForm.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/materials/publishing/MaterialPublishing.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/materials/reader/MaterialReader.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/materials/reader/MaterialReaderWorkspace.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

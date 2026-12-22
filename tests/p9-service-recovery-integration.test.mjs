@@ -38,7 +38,7 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
       await openClassroom(page, runtime.origin, `P9 ${world.label} classroom`);
       await selectClassroomSection(page, 'activities', 'Actividades');
       await page.getByRole('article', { name: questionnaire.title, exact: true }).getByRole('button', { name: `Abrir ${questionnaire.title}`, exact: true }).click();
-      const start = await startBrowserAttempt(page, room.id, questionnaire.id, 12000, 'Empezar actividad');
+      const start = await startBrowserAttempt(page, room.id, questionnaire.id, 12000, 'Empezar');
       let pending, failedPosts = 0; assert.equal(start.status(), 200);
       const started = await start.json(); assert.ok(started.editor);
       const answerPath = `/api/v1${rootOf(room)}/attempts/${started.attempt.id}/answer`;
@@ -87,7 +87,7 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
       assert.equal(answerRequests.length, failedPosts + 1); assert.ok(answerRequests.at(-1).at >= retryAt);
       evidence.database = { unchangedHash: before, manualPostCount: answerRequests.length, revision: confirmation.revision, persisted: true };
       page.off('request', answerObserver);
-      await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+      await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
 
       const protectedAcademic = academicTables.filter(table => !['files', 'uploads', 'file_custodies'].includes(table));
       for (const service of [isolatedService]) {
@@ -111,7 +111,7 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
           await region.getByText('Error · carga no confirmada', { exact: false }).waitFor({ timeout: 20000 });
           await region.getByRole('button', { name: `Quitar ${name}`, exact: true }).waitFor();
           assert.equal(await region.getByRole('link', { name: `Descargar ${name}`, exact: true }).count(), 0);
-          assert.equal(await region.getByRole('button', { name: 'Revisar entrega', exact: true }).isDisabled(), true);
+          assert.equal(await region.getByRole('button', { name: 'Entregar trabajo', exact: true }).isDisabled(), true);
           const row = await custody(failedId); evidence.snapshots[`${service}Failure`] = row; await flush();
           assert.equal(row.upload_status, 'UPLOADING'); assert.equal(row.scan_status, 'ERROR');
           assert.equal(row.validation_status, service === 'storage' ? 'PENDING' : 'APPROVED');
@@ -142,11 +142,11 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
         assert.equal(download.status, 200); assert.equal(download.length, bytes.length); assert.equal(download.digest, digest(bytes));
         const current = await session(world, activity);
         assert.deepEqual(current.attempt.attachments.map(a => ({ id: a.id, ready: a.ready, selected: a.selected })), [{ id: ready.id, ready: true, selected: true }]);
-        assert.equal(await region.getByRole('button', { name: 'Revisar entrega', exact: true }).isEnabled(), true);
+        assert.equal(await region.getByRole('button', { name: 'Entregar trabajo', exact: true }).isEnabled(), true);
         assert.equal(await region.getByRole('alert').count(), 0);
         evidence.snapshots[`${service}Recovered`] = await custody(ready.id);
         assert.deepEqual(await baseline(), originalBaseline); await flush();
-        await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+        await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
       }
       evidence.ownedAfter = runtime.inspectServices(); evidence.bindingsAfter = runtime.inspectServiceBindings();
       assert.deepEqual(evidence.ownedAfter, evidence.ownedBefore);

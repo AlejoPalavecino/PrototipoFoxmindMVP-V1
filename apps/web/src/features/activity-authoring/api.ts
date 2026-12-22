@@ -2,7 +2,7 @@ import type { ClassroomClient } from '../../../../../src/core/contracts/academic
 import type { ActivityAuthoringOperations, ActivityGenerationOperations, ActivityRevision, PersistedActivity } from './model/authoring-operations.ts';
 
 export type { ActivityAuthoringOperations, ActivityGenerationOperations, ActivityDraftPayload, ActivityDeadline, ActivityMetadata, ActivityRevision, PersistedActivity, GenerationStartRequest } from './model/authoring-operations.ts';
-export type AuthoringTransport = Pick<ClassroomClient, 'call'>;
+export type AuthoringTransport = Pick<ClassroomClient, 'call'> & Partial<Pick<ClassroomClient, 'fileStatus' | 'uploadInstruction'>>;
 
 export function createActivityGenerationApi(transport: AuthoringTransport, roomId: string): ActivityGenerationOperations {
   const base = `/${roomId}/activity-generations`;
@@ -29,6 +29,8 @@ export function createActivityAuthoringApi(transport: AuthoringTransport, roomId
     publish: (revision, id, signal) => write(revision, { action: 'publish', id }, signal),
     updateDeadline: (revision, id, deadline, allowLate, signal) => write(revision, { action: 'deadline', id, deadline, allowLate }, signal),
     updateGradingMode: (revision, id, gradingMode, signal) => write(revision, { action: 'gradingMode', id, gradingMode }, signal),
+    uploadInstruction: (activityId, file) => transport.uploadInstruction!(roomId, activityId, file),
+    fileStatus: (fileId, signal) => transport.fileStatus!(fileId, signal),
     resolveDeadline: (local, signal) => transport.call(`${base}/deadline`, 'POST', { local }, signal),
     generation: createActivityGenerationApi(transport, roomId),
   };

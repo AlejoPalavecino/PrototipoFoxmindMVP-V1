@@ -5,6 +5,6 @@ export function selectAuthoringDeadline(resolution: DeadlineResolution, offset: 
   if (resolution.reason === 'NONEXISTENT')
     throw new Error('Esta hora no existe por el cambio de horario. Selecciona otra hora.');
   if (resolution.reason === 'AMBIGUOUS' && (offset === null || !resolution.choices.some(choice => choice.offsetMinutes === offset)))
-    throw new Error('Esta hora ocurre dos veces. Selecciona explícitamente una de las dos ocurrencias.');
+    throw new Error('Esta hora ocurre dos veces. Elegí una de las dos ocurrencias.');
   return resolution.reason === 'AMBIGUOUS' ? { local, offsetMinutes: offset } : { local };
 }

@@ -2,246 +2,99 @@ import { useEffect, useId, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
-import { claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
-import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import styles from './publishing.module.css';
-import { emptyMaterial, type MaterialKind } from './material-draft.ts';
-export function MaterialForm({
-  api,
-  room,
-  initial,
-  draft,
-  kind,
-  busy,
-  editing = false,
-  blocked = false,
-  label,
-  onSave,
-  onCancel,
-  onDraft,
-  step = 'all',
-  onContinue,
-  onBack,
-}: {
+import { Boton, Campo, Desplegable, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import type { MaterialKind } from './material-draft.ts';
+
+const situacion = (activity: ActivitySummary) => activity.locked ? 'Ya tiene respuestas · vínculo protegido'
+  : activity.status === 'DRAFT' ? 'Borrador privado'
+    : activity.status === 'WITHDRAWN' ? 'Retirada del aula' : 'Compartida con el aula';
+
+/**
+ * Los datos del material dentro de «Subir material» (aula.js: subir-material de la maqueta): título, unidad, tema, descripción
+ * y, como ya permitía la aplicación, las actividades vinculadas. El botón que publica está en el pie del diálogo y envía
+ * este formulario por su `id`; por eso las reglas para publicar se revisan acá.
+ */
+export function MaterialForm({ id, api, room, draft, kind, busy, blocked = false, oculto = false, onSave, onDraft }: {
+  id: string;
   api: MaterialsOperations;
   room: Detail;
-  initial?: Metadata;
-  draft?: Metadata;
+  draft: Metadata;
   kind: MaterialKind;
   busy: boolean;
-  editing?: boolean;
+  /** Todavía no hay un archivo aprobado: se pueden escribir los datos, pero no publicar. */
   blocked?: boolean;
-  label: string;
-  step?: 'all' | 'details' | 'organization';
-  onContinue?: (metadata: Metadata) => Promise<void>;
-  onBack?: () => void;
+  /** Sin archivo elegido no hay nada que describir. */
+  oculto?: boolean;
   onSave: (metadata: Metadata) => Promise<void>;
-  onCancel: () => void;
-  onDraft?: (metadata: Metadata) => void;
+  onDraft: (metadata: Metadata) => void;
 }) {
-  const [local, setLocal] = useState<Metadata>(() => ({ ...emptyMaterial, ...initial }));
-  const value = draft ?? local;
-  const { title, unitId, topicId, resourceUse } = value,
-    body = value.body ?? '';
-  const update = (next: Partial<Metadata>) => (onDraft ?? setLocal)({ ...value, ...next });
-  const [activities, setActivities] = useState<ActivitySummary[]>([]);
-  const [activityError, setActivityError] = useState('');
-  const [retry, setRetry] = useState(0);
+  const base = useId();
+  const [lectura, setLectura] = useState<{ intento: number; actividades: ActivitySummary[]; error: boolean } | null>(null);
+  const [intento, setIntento] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setActivityError('');
-    void api
-      .listActivities(room.id, controller.signal)
-      .then(result => {
-        if (!controller.signal.aborted) setActivities(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setActivityError('No pudimos cargar las actividades. Los vínculos actuales se conservan.');
-      });
+    void api.listActivities(room.id, controller.signal)
+      .then(actividades => { if (!controller.signal.aborted) setLectura({ intento, actividades, error: false }); })
+      .catch(() => { if (!controller.signal.aborted) setLectura({ intento, actividades: [], error: true }); });
     return () => controller.abort();
-  }, [api, room.id, retry]);
+  }, [api, room.id, intento]);
+  const { title, unitId, topicId, body = '', description = '', activityIds = [] } = draft;
+  const update = (next: Partial<Metadata>) => onDraft({ ...draft, ...next });
   const topics = room.units.find(unit => unit.id === unitId)?.topics ?? [];
-  const originalDescription = initial?.description ?? (kind === 'FILE' ? initial?.body : null) ?? '';
-  const description = value.description ?? (kind === 'FILE' ? value.body : null) ?? '';
-  const descriptionHelpId = useId();
-  const descriptionTooLong = [...description.trim()].length > 2000;
-  const unchangedDescription = editing && description === originalDescription;
-  const retainLongDescription = kind === 'FILE' && descriptionTooLong && unchangedDescription;
-  const invalidDescription = descriptionTooLong && !retainLongDescription;
-  return (
-    <form
-      className={styles.form}
-      aria-busy={busy}
-      onSubmit={event => {
-        event.preventDefault();
-        if (busy || blocked || invalidDescription || !title.trim() || (kind === 'TEXT' && !body.trim())) return;
-        void (step === 'details' && onContinue ? onContinue : onSave)({
-          title: title.trim(),
-          unitId: unitId || null,
-          topicId: topicId || null,
-          ...(kind === 'TEXT' ? { body } : {}),
-          ...(unchangedDescription ? {} : { description: description.trim() || null }),
-          activityIds: value.activityIds,
-          resourceUse,
-        });
-      }}
-    >
-      <fieldset disabled={busy}>
-        <legend className="fmr-solo-lector">{label}</legend>
-        <div hidden={step === 'organization'} className={styles.detailsFields}>
-          <label>
-            Título
-            <input
-              aria-label="Nombre del material"
-              required
-              maxLength={200}
-              value={title}
-              onChange={event => update({ title: event.target.value })}
-            />
-          </label>
-          {kind === 'TEXT' ? (
-            <label>
-              Contenido
-              <textarea
-                aria-label="Contenido"
-                required
-                rows={6}
-                maxLength={20000}
-                value={body}
-                onChange={event => update({ body: event.target.value })}
-              />
-            </label>
-          ) : null}
-          <label>
-            Descripción (opcional)
-            <textarea
-              aria-label="Descripción (opcional)"
-              rows={3}
-              value={description}
-              aria-invalid={invalidDescription}
-              aria-describedby={descriptionTooLong ? descriptionHelpId : undefined}
-              onChange={event => update({ description: event.target.value })}
-            />
-          </label>
-          {descriptionTooLong ? (
-            <small id={descriptionHelpId} role={invalidDescription ? 'alert' : undefined}>
-              {retainLongDescription
-                ? 'Esta descripción supera los 2000 caracteres. Podés conservarla tal como está, acortarla o borrarla.'
-                : 'Usá hasta 2000 caracteres para guardar la descripción.'}
-            </small>
-          ) : null}
+  const larga = [...(description ?? '').trim()].length > 2000;
+  const incompleto = materialIncompleto(draft, kind);
+  return <form id={id} className="fmr-mat-form" aria-label="Datos del material" aria-busy={busy} hidden={oculto} noValidate onSubmit={event => {
+    event.preventDefault();
+    if (busy || blocked || incompleto) return;
+    void onSave({
+      title: title.trim(), unitId: unitId || null, topicId: topicId || null,
+      ...(kind === 'TEXT' ? { body: body ?? '' } : {}),
+      description: description?.trim() || null, activityIds: draft.activityIds, resourceUse: draft.resourceUse,
+    });
+  }}>
+    <fieldset className="fmr-mat-campos" disabled={busy}>
+      <legend className="fmr-solo-lector">Datos del material</legend>
+      <Campo id={`${base}-titulo`} label="Título" aria-label="Título del material" required maxLength={200} placeholder="Cómo lo va a ver tu grupo"
+        value={title} onChange={event => update({ title: event.target.value })} />
+      {kind === 'TEXT' ? <div className="fmr-campo">
+        <label htmlFor={`${base}-apunte`}>Apunte</label>
+        <textarea id={`${base}-apunte`} className="fmr-entrada fmr-mat-apunte" required maxLength={20000} rows={6}
+          placeholder="Escribí un texto breve que tu grupo lee en la app." value={body ?? ''} onChange={event => update({ body: event.target.value })} />
+      </div> : null}
+      <div className="fmr-mat-dos">
+        <div className="fmr-campo">
+          <label htmlFor={`${base}-unidad-boton`}>Unidad</label>
+          <Desplegable ancho id={`${base}-unidad`} botonId={`${base}-unidad-boton`} label="Unidad del material" disabled={busy} value={unitId ?? ''}
+            options={[{ value: '', label: 'Sin unidad' }, ...room.units.flatMap((unit, index) => unit.id ? [{ value: unit.id, label: `Unidad ${index + 1}: ${unit.name}` }] : [])]}
+            onChange={value => update({ unitId: value || null, topicId: null })} />
         </div>
-        <section hidden={step === 'details'} className={styles.organize} aria-label="Organizar material">
-          <header>
-            <FoxmindIcon name="book" />
-            <strong>¿Dónde lo van a encontrar?</strong>
-            <small>Opcional</small>
-          </header>
-          <div className={styles.assignment}>
-            <label>
-              Unidad
-              <select
-                aria-label="Unidad del material"
-                value={unitId ?? ''}
-                onChange={event => update({ unitId: event.target.value || null, topicId: null })}
-              >
-                <option value="">Sin unidad</option>
-                {room.units.map(unit => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Tema
-              <select
-                aria-label="Tema del material"
-                value={topicId ?? ''}
-                disabled={!unitId}
-                onChange={event => update({ topicId: event.target.value || null })}
-              >
-                <option value="">Sin tema</option>
-                {topics.map(topic => (
-                  <option key={topic.id} value={topic.id}>
-                    {topic.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className={styles.activityChoices}>
-            <strong>
-              Actividades vinculadas <small>(opcional)</small>
-            </strong>
-            {activityError ? (
-              <Nota tono="error">
-                {activityError}{' '}
-                <button type="button" className={claseBoton({ variante: 'plano', tamano: 'ch' })} onClick={() => setRetry(current => current + 1)}>
-                  Reintentar
-                </button>
-              </Nota>
-            ) : null}
-            {!activityError && activities.length === 0 ? (
-              <p>Cuando haya actividades compartidas en esta aula, vas a poder vincularlas.</p>
-            ) : null}
-            {activities.map(activity => (
-              <label key={activity.id}>
-                <input
-                  type="checkbox"
-                  checked={value.activityIds?.includes(activity.id) ?? false}
-                  disabled={
-                    activity.locked || (activity.status === 'WITHDRAWN' && !value.activityIds?.includes(activity.id))
-                  }
-                  onChange={event =>
-                    update({
-                      activityIds: event.target.checked
-                        ? [...(value.activityIds ?? []), activity.id]
-                        : (value.activityIds ?? []).filter(id => id !== activity.id),
-                    })
-                  }
-                />
-                <span>
-                  {activity.title || 'Borrador sin título'}
-                  <small>
-                    {activity.locked
-                      ? 'Ya tiene respuestas · vínculo protegido'
-                      : activity.status === 'DRAFT'
-                        ? 'Borrador privado'
-                        : activity.status === 'WITHDRAWN'
-                          ? 'Retirada del aula'
-                          : 'Compartida con el aula'}
-                  </small>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
-        <footer className="fmr-res-acciones">
-          <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onCancel}>
-            Cancelar
-          </button>
-          {step === 'organization' && onBack ? (
-            <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onBack}>
-              Volver
-            </button>
-          ) : null}
-          <button
-            className={claseBoton({ variante: 'primario' })}
-            aria-label={step === 'details' ? 'Preparar y continuar' : label}
-            disabled={blocked || invalidDescription || !title.trim() || (kind === 'TEXT' && !body.trim())}
-          >
-            {busy
-              ? 'Guardando…'
-              : step === 'details'
-                ? 'Preparar y continuar'
-                : label === 'Guardar datos del material'
-                  ? 'Guardar cambios'
-                  : label}
-          </button>
-        </footer>
-      </fieldset>
-    </form>
-  );
+        <div className="fmr-campo">
+          <label htmlFor={`${base}-tema-boton`}>Tema</label>
+          <Desplegable ancho id={`${base}-tema`} botonId={`${base}-tema-boton`} label="Tema del material" disabled={busy || !unitId} value={topicId ?? ''}
+            options={[{ value: '', label: unitId ? 'Toda la unidad' : 'Sin tema' }, ...topics.flatMap(topic => topic.id ? [{ value: topic.id, label: topic.name }] : [])]}
+            onChange={value => update({ topicId: value || null })} />
+        </div>
+      </div>
+      <div className="fmr-campo">
+        <label htmlFor={`${base}-descripcion`}>Descripción <span className="fmr-opc">· opcional</span></label>
+        <textarea id={`${base}-descripcion`} className="fmr-entrada" rows={2} placeholder="Para qué sirve o cuándo usarlo" value={description ?? ''}
+          aria-invalid={larga || undefined} aria-describedby={larga ? `${base}-larga` : undefined} onChange={event => update({ description: event.target.value })} />
+        {larga ? <small className="fmr-falla" id={`${base}-larga`} role="alert">Usá hasta 2000 caracteres para guardar la descripción.</small> : null}
+      </div>
+      {lectura?.error ? <Nota tono="error">No pudimos cargar las actividades. Podés publicar el material sin vincularlo.
+        <Boton tamano="ch" onClick={() => setIntento(actual => actual + 1)}>Reintentar</Boton></Nota> : null}
+      {lectura?.actividades.length ? <fieldset className="fmr-mat-acts">
+        <legend>Actividades vinculadas <span className="fmr-opc">· opcional</span></legend>
+        {lectura.actividades.map(activity => <Marca key={activity.id} checked={activityIds.includes(activity.id)}
+          disabled={activity.locked || (activity.status === 'WITHDRAWN' && !activityIds.includes(activity.id))}
+          onChange={event => update({ activityIds: event.target.checked ? [...activityIds, activity.id] : activityIds.filter(actual => actual !== activity.id) })}>
+          {activity.title || 'Borrador sin título'} <small>{situacion(activity)}</small></Marca>)}
+      </fieldset> : null}
+    </fieldset>
+  </form>;
+}
+
+/** Lo que falta para poder publicar: un título, el texto del apunte y una descripción que entre. */
+export function materialIncompleto(draft: Metadata, kind: MaterialKind) {
+  return !draft.title.trim() || (kind === 'TEXT' && !draft.body?.trim()) || [...(draft.description ?? '').trim()].length > 2000;
 }

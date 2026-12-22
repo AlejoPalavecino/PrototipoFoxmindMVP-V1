@@ -83,16 +83,16 @@ test('P9 remaining teaching only: TAUGHT, immutable Library, Muro moderation/sco
     const library = teacher.getByRole('region', { name: 'Biblioteca del aula', exact: true });
     const bytes = await planPdf('P9 remaining immutable material'), expectedDigest = digest(bytes);
     await library.getByRole('button', { name: 'Subir material', exact: true }).click();
-    const materialForm = teacher.getByRole('dialog', { name: 'Subir archivo', exact: true });
+    const materialForm = teacher.getByRole('dialog', { name: 'Subir material', exact: true });
     await (await unique(materialForm.getByLabel('Archivo del material', { exact: true }))).setInputFiles({
       name: 'remaining-material.pdf', mimeType: 'application/pdf', buffer: bytes });
     await materialForm.getByRole('status').filter({ hasText: 'remaining-material.pdf' }).getByText('Archivo aprobado. Ya podés publicarlo.', { exact: true }).waitFor();
-    await (await unique(materialForm.getByLabel('Nombre del material', { exact: true }))).fill('Remaining linked material');
-    await materialForm.getByRole('button', { name: 'Preparar y continuar', exact: true }).click();
-    await materialForm.getByRole('region', { name: 'Organizar material', exact: true }).waitFor();
+    await (await unique(materialForm.getByLabel('Título del material', { exact: true }))).fill('Remaining linked material');
     assert.equal((await ok(student, 'GET', `${root}/library`)).some(item => item.title === 'Remaining linked material'), false);
-    await (await unique(materialForm.getByLabel('Unidad del material', { exact: true }))).selectOption(unit.id);
-    await (await unique(materialForm.getByLabel('Tema del material', { exact: true }))).selectOption(topic.id);
+    await (await unique(materialForm.getByRole('combobox', { name: 'Unidad del material', exact: true }))).click();
+    await teacher.getByRole('option', { name: new RegExp(`: ${unit.name}$`) }).click();
+    await (await unique(materialForm.getByRole('combobox', { name: 'Tema del material', exact: true }))).click();
+    await teacher.getByRole('option', { name: topic.name, exact: true }).click();
     await confirmed(teacher, `${root}/library`, 'POST', () => materialForm.getByRole('button', { name: 'Publicar material', exact: true }).click());
     await teacher.getByRole('region', { name: 'Avisos', exact: true }).getByText('Material publicado.', { exact: true }).waitFor();
     const [material] = await ok(student, 'GET', `${root}/library`);

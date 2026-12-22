@@ -20,7 +20,7 @@ export function NuevaActividad({ aula, onFoxy, onMano, onClose }: {
         <button type="button" className="fmr-na-camino" onClick={onMano}>
           <span className="fmr-na-camino-ic" aria-hidden="true"><FoxmindIcon name="edit" /></span>
           <strong>Crear a mano</strong>
-          <small>Escribís la actividad en FoxMind, con sus consignas o preguntas.</small>
+          <small>Escribís la actividad en FoxMind o adjuntás el archivo donde ya la tenés.</small>
         </button>
       </div>
     </Dialogo>

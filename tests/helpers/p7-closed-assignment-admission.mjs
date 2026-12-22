@@ -7,7 +7,7 @@ export async function openClosedAssignment(page, classroomId, activityId, timeou
   const origin = new URL(page.url()).origin;
   const sessionPath = `/api/v1/classrooms/${classroomId}/activities/${activityId}/session`;
   const startPath = `/api/v1/classrooms/${classroomId}/activities/${activityId}/start`;
-  const button = page.getByRole('button', { name: 'Ver consigna', exact: true });
+  const button = page.getByRole('button', { name: 'Ver consigna completa', exact: true });
   const starts = [], unexpectedMutations = [];
   let phaseActive = false, phaseReads = 0;
   const capture = request => {

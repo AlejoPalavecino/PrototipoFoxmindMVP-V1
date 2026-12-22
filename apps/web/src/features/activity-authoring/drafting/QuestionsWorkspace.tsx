@@ -1,61 +1,54 @@
 'use client';
+import { useEffect, useRef } from 'react';
 import type { ActivityQuestion } from '../../../../../../src/core/contracts/activities.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { Boton } from '../../../../../shared-ui/rediseno/index.ts';
 import { QuestionEditor } from './QuestionEditor.tsx';
 import { trueFalseQuestion } from './draft-rules.ts';
-import styles from './ActivityAuthoring.module.css';
 
 const maxQuestions = 30;
 const developmentQuestion = (): ActivityQuestion => ({ type: 'DEVELOPMENT', prompt: '', points: '1', scoringRule: null, options: [] });
 
-/** Índice y edición de las preguntas; verdadero o falso es un atajo de selección simple (AT-2). */
-export function QuestionsWorkspace({ hidden, disabled, questions, index, select, update }: {
-  hidden: boolean;
+/**
+ * Todas las preguntas a la vista, numeradas, y el botón para sumar otra debajo (actividades.js: pregsHtml de la maqueta).
+ * Verdadero o falso es un atajo de selección simple (AT-2). `revisar` lleva el foco a la pregunta que falta completar.
+ */
+export function QuestionsWorkspace({ disabled, questions, revisar = null, update }: {
   disabled: boolean;
   questions: ActivityQuestion[];
-  index: number;
-  select: (index: number) => void;
+  revisar?: { index: number } | null;
   update: (questions: ActivityQuestion[]) => void;
 }) {
-  const selected = questions[index];
+  const lista = useRef<HTMLOListElement>(null), nueva = useRef(false);
+  const enfocar = (index: number) => lista.current?.querySelectorAll<HTMLElement>('[data-pregunta] textarea')[index]?.focus();
+  useEffect(() => { if (revisar) enfocar(revisar.index); }, [revisar]);
+  useEffect(() => {
+    if (nueva.current) enfocar(questions.length - 1);
+    nueva.current = false;
+  }, [questions.length]);
   const add = (question: ActivityQuestion) => {
-    select(questions.length);
+    nueva.current = true;
     update([...questions, question]);
   };
   return (
-    <fieldset className={styles.itemWorkspace} hidden={hidden} disabled={disabled} aria-label="Preguntas">
-      <nav className={styles.itemIndex} aria-label="Preguntas de la actividad">
-        {questions.map((question, position) => (
-          <button
-            key={question.id ?? position}
-            type="button"
-            aria-current={index === position ? 'true' : undefined}
-            onClick={() => select(position)}
-          >
-            <span>{position + 1}</span>
-            {question.prompt.trim() || 'Pregunta sin consigna'}
-          </button>
-        ))}
-        <button type="button" disabled={questions.length >= maxQuestions} onClick={() => add(developmentQuestion())}>
-          Agregar pregunta
-        </button>
-        <button type="button" disabled={questions.length >= maxQuestions} onClick={() => add(trueFalseQuestion())}>
-          Agregar verdadero o falso
-        </button>
-      </nav>
-      {selected ? (
-        <QuestionEditor
-          key={index}
-          question={selected}
-          index={index}
-          update={value => update(questions.map((old, position) => (position === index ? value : old)))}
-          remove={() => {
-            update(questions.filter((_, position) => position !== index));
-            select(Math.max(0, index - 1));
-          }}
-        />
-      ) : (
-        <p>Agregá la primera pregunta para empezar.</p>
-      )}
+    <fieldset className="fmr-crear-preguntas" disabled={disabled} aria-label="Preguntas de la actividad">
+      {questions.length ? (
+        <ol className="fmr-pasos" ref={lista}>
+          {questions.map((question, position) => (
+            <li key={question.id ?? position} data-pregunta>
+              <QuestionEditor question={question} index={position}
+                update={value => update(questions.map((old, n) => (n === position ? value : old)))}
+                remove={() => update(questions.filter((_, n) => n !== position))} />
+            </li>
+          ))}
+        </ol>
+      ) : <p className="fmr-ayuda">Agregá la primera pregunta para empezar.</p>}
+      <div className="fmr-crear-sumar">
+        <Boton ancho className="fmr-crear-mas" disabled={questions.length >= maxQuestions} onClick={() => add(developmentQuestion())}>
+          <FoxmindIcon name="plus" />Agregar pregunta</Boton>
+        <Boton ancho className="fmr-crear-mas" disabled={questions.length >= maxQuestions} onClick={() => add(trueFalseQuestion())}>
+          <FoxmindIcon name="plus" />Agregar verdadero o falso</Boton>
+      </div>
     </fieldset>
   );
 }

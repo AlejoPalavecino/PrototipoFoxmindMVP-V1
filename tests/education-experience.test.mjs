@@ -14,12 +14,14 @@ test('AI setup displays scope and settings and sends the unchanged request only 
     await view.flush();
     const form = descendants(view.tree, n => n.type === 'form')[0];
     const fields = descendants(form, n => n.type?.name === 'ActivityGenerationForm')[0];
-    const fieldView = fields.type(fields.props);
-    const groups = descendants(fieldView, n => n.props['data-generation-step'] !== undefined);
-    assert.equal(groups.length, 3);
-    assert.ok(groups.every(group => !group.props.hidden && !group.props.disabled));
-    assert.match(text(fieldView), /Tu idea para Foxy.*Material y nivel.*Extensión/);
-    const generate = descendants(form, n => n.type === 'button' && text(n) === 'Generar propuesta')[0];
+    const pedido = hookView(fields.type, fields.props);
+    await pedido.flush();
+    assert.equal(descendants(pedido.tree, n => n.props?.hidden).length, 0, 'todo el pedido está a la vista');
+    assert.deepEqual(descendants(pedido.tree, n => ['ActivityTypeChoice', 'ActivityAssignment', 'FuentesElegibles'].includes(n.type?.name)).map(n => n.type.name),
+      ['ActivityTypeChoice', 'ActivityAssignment', 'FuentesElegibles']);
+    assert.match(text(pedido.tree), /Materiales de la biblioteca.*Instrucciones para Foxy.*Cuántas consignas.*Sobre tu grupo/);
+    pedido.close();
+    const generate = descendants(form, n => n.type?.name === 'Boton' && /Generar con Foxy/.test(text(n)))[0];
     assert.ok(generate && !generate.props.disabled);
     assert.equal(calls.length, 0);
     form.props.onSubmit({ preventDefault() {} }); await view.flush();
@@ -37,7 +39,7 @@ test('AI setup requires a topic and teacher idea, and never generates while disa
     const calls = [], view = hookView(GenerationSetup, { room, update() {}, sources: [], generate: body => calls.push(body), ...props });
     try { await view.flush(); descendants(view.tree, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} }); await view.flush();
       assert.equal(calls.length, 0);
-      const generate = descendants(view.tree, n => n.type === 'button' && text(n) === 'Generar propuesta')[0];
+      const generate = descendants(view.tree, n => n.type?.name === 'Boton' && /Generar con Foxy/.test(text(n)))[0];
       assert.equal(generate.props.disabled, props.disabled);
       if (error) {
         const alert = descendants(view.tree, n => n.type?.name === 'Nota' && n.props.tono === 'error')[0];
@@ -47,25 +49,26 @@ test('AI setup requires a topic and teacher idea, and never generates while disa
   }
 });
 
-test('Inactive AI steps are hidden and disabled so native validation targets only the current step', () => {
-  const { ActivityGenerationForm } = loadTsModule("apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx");
-  for (const step of [0, 1, 2]) {
-    const tree = ActivityGenerationForm({ room, value, update() {}, sources: [], disabled: false, step });
-    const groups = descendants(tree, node => node.props?.['data-generation-step'] !== undefined);
-    assert.deepEqual(groups.map(group => group.props['data-generation-step']), [0, 1, 2]);
-    for (const group of groups) {
-      const inactive = group.props['data-generation-step'] !== step;
-      assert.equal(group.props.hidden, inactive);
-      if (group.type === 'fieldset') {
-        assert.equal(group.props.disabled, inactive);
-      } else {
-        const controls = descendants(group, node => ['ActivityAssignment', 'ActivityTypeChoice'].includes(node.type?.name) ||
-          ['input', 'textarea', 'select', 'button'].includes(node.type));
-        assert.ok(controls.length > 0);
-        assert.ok(controls.every(control => control.props.disabled === inactive));
-      }
-    }
-  }
+test('El pedido a Foxy ofrece ideas, dificultad y duración sin perder una duración propia', async () => {
+  const { ActivityGenerationForm } = loadTsModule('apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx');
+  const changes = [], view = hookView(ActivityGenerationForm, { room, value: { ...value, durationMinutes: 55, sourceIds: ['s'] }, disabled: false, update: next => changes.push(next),
+    sources: [{ sourceId: 's', title: 'Guía', extension: 'docx', available: true, unitId: 'unit' }, { sourceId: 'x', title: 'Foto', extension: 'png', available: false, reason: 'UNSUPPORTED_FORMAT' }] });
+  try {
+    await view.flush();
+    assert.equal(view.tree.props.disabled, false);
+    const [dificultad, duracion] = descendants(view.tree, n => n.type?.name === 'Pildoras');
+    assert.equal(dificultad.props.valor, 'INTERMEDIATE');
+    assert.equal(duracion.props.valor, 'otra', 'una duración que no está en la lista se conserva como «Otra duración»');
+    duracion.props.onElegir('20');
+    assert.equal(changes.at(-1).durationMinutes, 20);
+    descendants(view.tree, n => n.type?.name === 'Boton' && text(n) === 'Explicar con sus palabras')[0].props.onClick();
+    assert.equal(changes.at(-1).teacherBrief, `${value.teacherBrief} Explicar con sus palabras.`, 'la idea se suma, no reemplaza');
+    const fuentes = descendants(view.tree, n => n.type?.name === 'FuentesElegibles')[0].props;
+    assert.equal(fuentes.maximo, 6);
+    assert.equal(fuentes.fuentes[1].motivo, 'Foxy no lo puede leer');
+    descendants(view.tree, n => n.type?.name === 'Marca')[0].props.onChange({ target: { checked: true } });
+    assert.deepEqual(changes.at(-1).acknowledgedWarnings, ['DOCX_IMAGES_OMITTED'], 'un Word pide aceptar que no se leen sus imágenes');
+  } finally { view.close(); }
 });
 
 test('AI waiting describes the actual server state without a fabricated percentage or completion', async () => {
@@ -96,7 +99,7 @@ test('Opening grading focuses the work area by hiding the history list and resto
   const view = hookView(AttemptHistory, { api, room: { ...room, id: 'room' }, activityId: 'activity', onClose() {}, onChanged() {}, onResume() {} });
   try {
     await view.flush();
-    const reviewButton = () => descendants(view.tree, n => n.type === 'button' && n.props['aria-label'] === 'Revisar entrega · Intento 1')[0];
+    const reviewButton = () => descendants(view.tree, n => n.type === 'button' && n.props['aria-label'] === 'Corregir · Intento 1')[0];
     const history = () => descendants(view.tree, n => n.props?.className === 'fmr-act')[0];
     const editor = () => descendants(view.tree, n => n.type?.name === 'GradingEditor')[0];
     assert.equal(history().props.hidden, false);
@@ -116,5 +119,5 @@ test('Activity detail keeps permitted teacher options behind the single activity
  const {Activities}=loadTsModule("apps/web/src/application/workflows/activity-session/Activities.tsx");
  const activity={id:'activity',type:'ASSIGNMENT',status:'PUBLISHED',title:'Práctica',zone:'UTC',locked:false};
  const view=hookView(Activities,{api:{call:async path=>path.endsWith('/preview')?{activity}:{activities:[activity]}},room:{...room,id:'room'},reload:async()=>{}});
- try{await view.flush();descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Práctica')[0].props.onClick();await view.flush();const detail=descendants(view.tree,n=>n.type?.name==='AttemptHistory')[0];assert.match(text(detail.props.actions),/Editar actividad/);assert.match(text(detail.props.actions),/Retirar actividad/);assert.equal(detail.props.activityPreview,activity);}finally{view.close();}
+ try{await view.flush();descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Práctica')[0].props.onClick();await view.flush();const detail=descendants(view.tree,n=>n.type?.name==='AttemptHistory')[0];assert.equal(descendants(detail.props.actions,n=>n.type==='button'&&n.props['aria-label']==='Editar actividad').length,1);const menu=descendants(detail.props.actions,n=>n.type?.name==='Menu')[0];assert.equal(menu.props.label,'Más opciones de la actividad');assert.ok(JSON.stringify(menu.props.items??menu.props.children,(k,v)=>k==='_owner'?undefined:v).includes('Retirar actividad'));assert.equal(detail.props.activityPreview,activity);}finally{view.close();}
 });

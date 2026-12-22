@@ -10,7 +10,7 @@ export function createGradingEditingApi(transport: GradingFileTransport, roomId:
   return {
     load: signal => transport.call(path, 'GET', undefined, signal),
     save: (input, signal) => transport.call(path, 'POST', input, signal),
-    fileUrl: id => transport.fileUrl(id),
+    fileUrl: (id, preview) => transport.fileUrl(id, preview),
   };
 }
 export function createGradingPublicationApi(transport: GradingTransport, roomId: string, attemptId: string): GradingPublicationOperations {
@@ -35,7 +35,7 @@ export function createGradeCorrectionsApi(transport: GradingTransport, roomId: s
 export function createGradingResultsApi(transport: GradingFileTransport, roomId: string, attemptId: string): GradingResultsOperations {
   return {
     load: signal => transport.call(`/${roomId}/attempts/${attemptId}/result`, 'GET', undefined, signal),
-    fileUrl: id => transport.fileUrl(id),
+    fileUrl: (id, preview) => transport.fileUrl(id, preview),
   };
 }
 export function createGradingProgressApi(transport: GradingTransport, roomId: string): GradingProgressOperations {

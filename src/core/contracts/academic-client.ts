@@ -50,6 +50,8 @@ export interface ClassroomClient {
     signal?: AbortSignal,
   ): Promise<T>;
   upload(draftId: string, file: File): Promise<FileState>;
+  /** Sube un archivo de la consigna, asociado a una actividad que ya existe. */
+  uploadInstruction?(classroomId: string, activityId: string, file: File): Promise<FileState>;
   uploadClassroom?(classroomId: string, file: File, purpose: 'plan' | 'material'): Promise<FileState>;
   uploadAttachment?(classroomId: string, attemptId: string, file: File, editor: AttemptEditor): Promise<FileState>;
   fileStatus(id: string, signal?: AbortSignal): Promise<FileState>;

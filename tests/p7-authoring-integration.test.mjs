@@ -28,25 +28,25 @@ async function prepareManualActivity(page, type, title, instructions) {
   await editor.getByRole('list', { name: 'Temas elegidos', exact: true }).getByText('First topic', { exact: true }).waitFor();
   await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
   await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill('Justificar las respuestas con evidencia.');
-  await editor.getByLabel('Consignas', { exact: true }).fill(instructions);
+  await editor.getByLabel(type === 'ASSIGNMENT' ? 'La actividad' : 'Indicaciones generales', { exact: true }).fill(instructions);
   return editor;
 }
 
 async function continueToCorrection(editor) {
   await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await editor.getByRole('heading', { name: 'Paso 2 de 2 · Corrección y entrega', exact: true }).waitFor();
+  await editor.getByRole('heading', { name: 'Corrección y entrega', exact: true }).waitFor();
   await editor.getByRole('radio', { name: /^Con rúbrica/ }).check();
   await editor.getByLabel('Criterio 1', { exact: true }).fill('Evidencia y claridad');
-  await editor.getByLabel('Descripción del criterio 1', { exact: true }).fill('Explicaciones fundamentadas y comprensibles.');
-  await editor.getByLabel('Ponderación del criterio 1 (%)', { exact: true }).fill('100');
+  await editor.getByLabel('Qué se espera ver en el criterio 1', { exact: true }).fill('Explicaciones fundamentadas y comprensibles.');
+  await editor.getByLabel('Peso del criterio 1 (%)', { exact: true }).fill('100');
 }
 
 async function openPublication(page) {
   const editor = page.getByRole('region', { name: 'Editar actividad', exact: true });
   await editor.getByRole('button', { name: 'Publicar actividad', exact: true }).click();
-  const dialog = editor.getByRole('dialog', { name: 'Confirmá la publicación', exact: true });
+  const dialog = editor.getByRole('dialog', { name: 'Publicar actividad', exact: true });
   await dialog.waitFor();
-  return dialog.getByRole('button', { name: 'Asignar al aula', exact: true });
+  return dialog.getByRole('button', { name: 'Publicar actividad', exact: true });
 }
 
 test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe published activities', { timeout: 330000 }, async t => {
@@ -122,9 +122,9 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
         await page.getByText('Esta hora no existe por el cambio de horario.', { exact: false }).waitFor();
         await page.getByLabel('Fecha y hora del aula', { exact: true }).fill('2026-11-01T01:30');
         await page.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
-        await page.getByLabel('Ocurrencia de la hora repetida', { exact: true }).waitFor();
-        assert.equal(await page.getByLabel('Ocurrencia de la hora repetida').locator('option').count(), 3);
-        await page.getByLabel('Ocurrencia de la hora repetida').selectOption('-300');
+        await page.getByRole('group', { name: 'Ocurrencia de la hora repetida', exact: true }).waitFor();
+        assert.equal(await page.getByRole('group', { name: 'Ocurrencia de la hora repetida' }).getByRole('radio').count(), 2);
+        await page.getByRole('group', { name: 'Ocurrencia de la hora repetida' }).getByRole('radio', { name: /-05:00/ }).check();
         await page.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
         await page.getByText('Borrador privado guardado.', { exact: true }).waitFor();
         const list = (await api(page, 'GET', `/classrooms/${roomId}/activities`)).body.activities;
@@ -158,7 +158,7 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
         await selectClassroomSection(page, 'activities', 'Actividades');
       });
       await check('preview starts no attempt, publication is explicit and the actual student consultation remains key-free', async () => {
-        await page.getByRole('group', { name: 'Filtrar actividades por estado', exact: true }).getByRole('button', { name: /^Borradores privados/ }).click();
+        await page.getByRole('group', { name: 'Filtrar actividades por estado', exact: true }).getByRole('button', { name: /^Borradores/ }).click();
         const article = page.getByRole('article', { name: 'Browser assignment', exact: true });
         await article.getByRole('button', { name: 'Abrir Browser assignment', exact: true }).click();
         await page.getByRole('region', { name: 'Editar actividad', exact: true })
@@ -177,13 +177,13 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
         await openClassroom(student, runtime.origin, 'P7 authoring classroom');
         await selectClassroomSection(student, 'activities', 'Actividades');
         await student.getByRole('article', { name: 'Browser assignment', exact: true }).getByRole('button', { name: 'Abrir Browser assignment', exact: true }).click();
-        await student.getByRole('button', { name: 'Ver consigna', exact: true }).click();
+        await student.getByRole('button', { name: 'Ver consigna completa', exact: true }).click();
         await downloadInstructions(student, 'student');
         assert.equal(await student.getByRole('button', { name: 'Guardar actividad', exact: true }).count(), 0);
       });
       await check('questionnaire/evaluation browser editors cover all question types and invalid questions remain visibly unsaved', async () => {
         // The other actor's first start legitimately changed the classroom revision.
-        await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+        await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
         const refreshActivities = async () => {
           await openClassroom(page, runtime.origin, 'P7 authoring classroom');
           const loading = page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/${roomId}/activities`
@@ -208,13 +208,17 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
           for (const [index, qtype] of ['DEVELOPMENT', 'SINGLE_CHOICE', 'MULTIPLE_CHOICE'].entries()) {
             await page.getByRole('button', { name: 'Agregar pregunta', exact: true }).click();
             const group = page.getByRole('group', { name: `Pregunta ${index + 1}`, exact: true });
-            await group.getByLabel('Tipo de pregunta', { exact: true }).selectOption(qtype);
-            await group.getByLabel('Consigna de la pregunta', { exact: true }).fill(`Question ${index + 1}`);
+            await group.getByRole('combobox', { name: 'Tipo de pregunta', exact: true }).click();
+            await page.getByRole('option', { name: { DEVELOPMENT: 'Desarrollo', SINGLE_CHOICE: 'Una respuesta correcta', MULTIPLE_CHOICE: 'Varias respuestas correctas' }[qtype], exact: true }).click();
+            await group.getByLabel(`Consigna de la pregunta ${index + 1}`, { exact: true }).fill(`Question ${index + 1}`);
             await group.getByLabel('Puntos disponibles', { exact: true }).fill(index === 0 ? '0' : '2.50');
             if (qtype !== 'DEVELOPMENT') {
               await group.getByLabel('Opción 1', { exact: true }).fill('Option A');
               await group.getByLabel('Opción 2', { exact: true }).fill('Option B');
-              if (qtype === 'MULTIPLE_CHOICE') await group.getByLabel('Regla de puntuación', { exact: true }).selectOption('PARTIAL');
+              if (qtype === 'MULTIPLE_CHOICE') {
+                await group.getByRole('combobox', { name: 'Regla de puntuación', exact: true }).click();
+                await page.getByRole('option', { name: /parcial/i }).click();
+              }
             }
           }
           // A local draft is persisted only on the first explicit save, even when its questions fail validation.
@@ -223,11 +227,9 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
           await page.getByRole('button', { name: 'Guardar borrador', exact: true }).click();
           assert.equal((await created).status(), 200, 'Current teacher revision must create the requested draft');
           await editor.getByRole('alert').waitFor();
-          await editor.getByRole('status').filter({ hasText: /^Cambios sin guardar\. Las preguntas incompletas o inválidas no se guardan\.$/ }).waitFor();
+          await editor.getByRole('status').filter({ hasText: /^Cambios sin guardar\. Las preguntas incompletas no se guardan\.$/ }).waitFor();
           const before = (await api(page, 'GET', `/classrooms/${roomId}/activities`)).body.activities.find(a => a.type === type);
           assert.equal((await api(page, 'GET', `/classrooms/${roomId}/activities/${before.id}/preview`)).body.activity.questions.length, 0);
-          await editor.getByRole('navigation', { name: 'Preguntas de la actividad', exact: true })
-            .getByRole('button', { name: /Question 1$/ }).click();
           const firstPoints = editor.getByRole('group', { name: 'Pregunta 1', exact: true })
             .getByLabel('Puntos disponibles', { exact: true });
           assert.equal(await firstPoints.inputValue(), '0');
@@ -263,7 +265,7 @@ test('P7 T1 real P3 sessions, authoring UI, private ready instructions and safe 
             assert.equal(Object.hasOwn(q, 'scoringRule'), false);
             for (const option of q.options) assert.equal(Object.hasOwn(option, 'correct'), false);
           }
-          await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+          await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
         }
       });
       await check('real-session guards and persistence retain P3/P4/P6 boundaries; responsive selected Activities remains visible', async () => {
@@ -333,11 +335,11 @@ test('ARQ-07 restores an authorized activity link across reload and browser hist
       await preview.waitFor();
       await preview.getByText('Compará los ejemplos.', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-      await page.getByRole('button', { name: 'Volver a actividades', exact: true }).click();
+      await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
       await preview.waitFor({ state: 'hidden' });
       // 7b: la sección del tema anterior cede su lugar; la lista del rediseño es la que queda a la vista.
       assert.equal(await page.getByRole('region', { name: 'Actividades del aula', exact: true }).isVisible(), true);
-      await page.getByRole('region', { name: 'Actividades del aula', exact: true }).getByRole('heading', { name: 'Ideas que se ponen en práctica', exact: true }).waitFor();
+      await page.getByRole('region', { name: 'Actividades del aula', exact: true }).getByRole('heading', { name: 'Actividades', exact: true }).waitFor();
       await page.getByRole('article', { name: 'Actividad enlazada', exact: true }).waitFor();
       const exit = page.getByRole('button', { name: 'Volver a Mis aulas', exact: true });
       await exit.focus(); await exit.press('Enter');

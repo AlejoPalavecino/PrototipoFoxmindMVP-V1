@@ -8,9 +8,7 @@ import type {
 } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
-import { VueltasActividad } from '../../navigation/volver-foxy.tsx';
-import { CampoPlazo, Dialogo, EstadoVista, OcurrenciaPlazo, Segmentado, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
-import { activityDate } from '../../../../../shared-ui/academic-date.ts';
+import { Boton, EstadoVacio, EstadoVista, Nota, Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
 import { GradingEditor } from '../../../features/grading/index.ts';
 import { PublishedResult } from '../../../features/grading/index.ts';
 import {
@@ -24,23 +22,11 @@ import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers, AttemptReceipt } from '../../../features/participation/index.ts';
 import { createAttemptReadingApi } from '../../../features/participation/api.ts';
 import { ActivityPreview } from './ActivityPreview.tsx';
-
-const TIPO = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
-
-/** Semáforo de las entregas: con devolución publicada, por corregir y sin entregar. */
-function Semaforo({ publicadas, entregadas, esperadas }: { publicadas: number; entregadas: number; esperadas: number }) {
-  const porCorregir = entregadas - publicadas, faltan = Math.max(esperadas - entregadas, 0);
-  return <div className="fmr-act-semaforo">
-    <div className="fmr-act-barra" role="img" aria-label={`${publicadas} con devolución publicada, ${porCorregir} por corregir, ${faltan} sin entregar`}>
-      <i data-tono="ok" style={{ flexGrow: publicadas }} /><i data-tono="aviso" style={{ flexGrow: porCorregir }} /><i style={{ flexGrow: faltan }} />
-    </div>
-    <ul>
-      <li><i data-tono="ok" /><b>{publicadas}</b> con devolución publicada</li>
-      <li><i data-tono="aviso" /><b>{porCorregir}</b> por corregir</li>
-      <li><i /><b>{faltan}</b> todavía no entregaron</li>
-    </ul>
-  </div>;
-}
+import { unidadesActividad } from './ActivityCurriculum.tsx';
+import { cabeceraActividad } from './cabecera-actividad.tsx';
+import { Semaforo, tablaEntregas } from './EntregasActividad.tsx';
+import { dialogoReapertura } from './reabrir-intento.tsx';
+import { inicioCuestionario, tuEntrega, type SituacionEntrega } from './tu-entrega.tsx';
 
 function attemptContent(data: AttemptSessionData) {
   if (data.activity.type === 'ASSIGNMENT') {
@@ -67,6 +53,7 @@ export function AttemptHistory({
   effectiveDeadlineAt,
   instructionsLocked,
   initialView,
+  unansweredCount,
 }: {
   api: ClassroomClient;
   room: Detail;
@@ -77,12 +64,14 @@ export function AttemptHistory({
   onChanged: () => Promise<void>;
   onResume: (data: AttemptSessionData) => void;
   activityPreview?: ActivityDetail;
-  actions?: import('react').ReactNode;
+  /** Las acciones de quien abrió la actividad: las del docente van en la cabecera; las del estudiante, en «Tu entrega». */
+  actions?: ReactNode;
   onReview?: () => void;
   effectiveDeadlineAt?: string | null;
   instructionsLocked?: boolean;
   initialView?: 'overview' | 'history';
-  /** Dibuja la vista con el rediseño fuera de la isla del tema anterior (7b). */
+  /** Preguntas del borrador sin responder, cuando la consulta las trae. */
+  unansweredCount?: number;
 }) {
   const teacher = room.role === 'teacher',
     path = `/${room.id}/activities/${activityId}`;
@@ -221,184 +210,128 @@ export function AttemptHistory({
     if (!local) return null;
     const next = await api.call<DeadlineResolution>(`/${room.id}/activities/deadline`, 'POST', { local });
     setResolution(next);
-    if (next.reason === 'NONEXISTENT') throw new Error('Esa hora no existe en la zona del aula. Selecciona otra.');
+    if (next.reason === 'NONEXISTENT') throw new Error('Esa hora no existe en la zona del aula. Elegí otra.');
     if (next.reason === 'AMBIGUOUS' && offset === null)
-      throw new Error('Selecciona explícitamente una ocurrencia de la hora repetida.');
+      throw new Error('Elegí una ocurrencia de la hora repetida.');
     return offset === null ? { local } : { local, offsetMinutes: offset };
   }
   const label = teacher ? 'Entregas e historial de intentos' : 'Mi historial de intentos';
   const latestSubmitted = data?.attempts.find(attempt => attempt.status === 'SUBMITTED');
+  const hayBorrador = Boolean(data?.attempts.some(attempt => attempt.status === 'DRAFT'));
+  const situacion: SituacionEntrega = hayBorrador && actions ? 'borrador'
+    : latestSubmitted ? latestSubmitted.gradePublished ? 'publicada' : 'entregada' : actions ? 'nueva' : 'consulta';
   const estado = teacher
-    ? privateDraft ? 'Borrador privado' : activityPreview?.status === 'WITHDRAWN' ? 'Retirada' : 'Compartida'
-    : data?.delivered ? (latestSubmitted?.gradePublished ? 'Devolución publicada' : 'Entrega recibida')
-      : data?.attempts.some(attempt => attempt.status === 'DRAFT') ? 'Borrador guardado' : 'Para empezar';
+    ? privateDraft ? 'Borrador privado' : activityPreview?.status === 'WITHDRAWN' ? 'Retirada' : 'Publicada'
+    : { publicada: 'Devolución publicada', entregada: 'Entrega recibida', borrador: 'Borrador guardado', nueva: 'Para empezar', consulta: 'Sólo consulta' }[situacion];
+  const tono = ['Retirada', 'Sólo consulta'].includes(estado) ? undefined
+    : ['Borrador privado', 'Borrador guardado', 'Para empezar'].includes(estado) ? 'aviso' : 'ok';
   const titulo = data?.activity.title ?? activityPreview?.title ?? (teacher ? 'Entregas e historial de intentos' : 'Mis intentos');
-  // Vista de la actividad con el rediseño (7b), fuera de la isla: consigna, entregas o intentos. Corregir y consultar un
-  // intento siguen en la isla hasta su parte (7d).
+  const cuestionario = !teacher && activityPreview !== undefined && activityPreview.type !== 'ASSIGNMENT';
+  const cierra = effectiveDeadlineAt === undefined ? activityPreview?.deadlineAt : effectiveDeadlineAt;
+  const porCorregir = teacher && !filter ? [...latestDeliveries.values()].filter(attempt => ['pending', 'saved'].includes(reviewState(attempt) ?? '')) : [];
+  const corregir = (id: string) => { setGrading(id); setSelected(null); setReopening(null); };
+  const verEntrega = () => { if (latestSubmitted) void run(() => inspect(latestSubmitted.id)); };
+  const datosEntrega = activityPreview && { activity: activityPreview, situacion, cierra,
+    entregadaEl: latestSubmitted?.submittedAt, archivada: room.archived, acciones: actions, ocupado: busy, onVer: verEntrega };
+  const entrega = teacher || !datosEntrega || (!data && !actions) ? null
+    : cuestionario ? inicioCuestionario({ ...datosEntrega, sinResponder: unansweredCount }) : tuEntrega(datosEntrega);
+  const consigna = Boolean(activityPreview) && (view === 'overview' || privateDraft);
+  // La actividad: consigna, entregas o intentos. Corregir y consultar un intento ocupan su lugar.
   const vista = (
-    <section className="fmr-act" aria-label={label} hidden={Boolean(grading || selected)}>
-      <VueltasActividad><button type="button" className="fmr-crear-volver" aria-label="Volver a actividades" onClick={onClose}>
-          <FoxmindIcon name="arrow-left" /><span aria-hidden="true">Actividades</span></button>
-      </VueltasActividad>
-      <header className="fmr-act-cab">
-        <div>
-          <div className="fmr-act-etqs">
-            {activityPreview ? <span className="fmr-act-etq">{TIPO[activityPreview.type]}</span> : null}
-            <span className="fmr-act-etq" data-tono={privateDraft || estado === 'Para empezar' || estado === 'Borrador guardado' ? 'aviso'
-              : estado === 'Retirada' ? undefined : 'ok'}><i />{estado}</span>
-          </div>
-          <h1>{titulo}</h1>
-          <p className="fmr-act-datos">
-            <FoxmindIcon name="calendar" />
-            {activityPreview
-              ? activityDate(effectiveDeadlineAt === undefined ? activityPreview.deadlineAt : effectiveDeadlineAt, activityPreview.zone)
-              : data ? activityDate(data.activity.deadlineAt, data.activity.zone) : null}
-            {activityPreview ? <span>{activityPreview.type === 'ASSIGNMENT' ? 'Entrega con archivos' : `${activityPreview.questions.length} preguntas`}</span> : null}
-          </p>
-        </div>
-        <div className="fmr-act-acciones">
-          {teacher ? (view === 'overview' || privateDraft ? actions : null) : actions}
-          {!teacher && data?.delivered && !actions ? (
-            <button type="button" className={claseBoton({ variante: 'primario' })}
-              onClick={() => { if (latestSubmitted) void run(() => inspect(latestSubmitted.id)); }}>
-              {latestSubmitted?.gradePublished ? 'Ver devolución' : 'Ver mi entrega'}
-            </button>
-          ) : null}
-        </div>
-      </header>
-      {error ? <Nota tono="error">{error} Actualiza el historial antes de volver a intentar.</Nota> : null}
-      {activityPreview && !privateDraft ? (
-        <Segmentado etiqueta="Vista de la actividad" clase={`fmr-act-pest${!teacher ? ' parity-secondary-history' : ''}`} valor={view} onElegir={setView} opciones={[
+    <section className="fmr-act" data-angosta={cuestionario && consigna ? '' : undefined} aria-label={label} hidden={Boolean(grading || selected)}>
+      {cabeceraActividad({ tipo: activityPreview?.type, titulo, estado, tono, onVolver: onClose,
+        cierra: activityPreview ? cierra : data?.activity.deadlineAt, zone: activityPreview?.zone ?? data?.activity.zone,
+        unidad: activityPreview ? unidadesActividad(room, activityPreview) : null,
+        acciones: teacher ? <>
+          {porCorregir.length && !room.archived ? <Boton variante="primario" disabled={busy} onClick={() => corregir(porCorregir[0]!.id)}>
+            Corregir {porCorregir.length} {porCorregir.length === 1 ? 'entrega' : 'entregas'}</Boton> : null}
+          {actions}
+        </> : null })}
+      {error ? <Nota tono="error">{error} Actualizá el historial antes de volver a intentar.</Nota> : null}
+      {activityPreview && !privateDraft && (teacher || latestSubmitted || view === 'history') ? (
+        <Segmentado etiqueta="Vista de la actividad" clase="fmr-act-pest" valor={view} onElegir={setView} opciones={[
           { valor: 'overview', contenido: <><FoxmindIcon name="book" />Consigna</> },
           { valor: 'history', contenido: <><FoxmindIcon name={teacher ? 'users' : 'history'} />{teacher ? 'Entregas' : 'Mis intentos'}
-            {visibleAttempts.length ? <span>{visibleAttempts.length}</span> : null}</> }]} />
+            {(teacher ? latestDeliveries.size : visibleAttempts.length) ? <span>{teacher ? latestDeliveries.size : visibleAttempts.length}</span> : null}</> }]} />
       ) : null}
-      {activityPreview && (view === 'overview' || privateDraft) ? (
+      {activityPreview && consigna ? (
         <ActivityPreview api={api} activity={activityPreview} teacher={teacher} room={room}
-          effectiveDeadlineAt={effectiveDeadlineAt} instructionsLocked={instructionsLocked} />
+          effectiveDeadlineAt={effectiveDeadlineAt} instructionsLocked={instructionsLocked} entrega={entrega} />
       ) : null}
       {privateDraft ? (
-        <div className="fmr-act-vacio">
-          <strong>Solo vos podés ver este borrador.</strong>
-          <p>Revisá la consigna antes de compartirla con el aula.</p>
-          {onReview ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={onReview}>Revisar para asignar</button> : null}
-        </div>
-      ) : view !== 'history' && activityPreview ? null : !data ? (
+        <EstadoVacio foxy="libros" titulo="Solo vos podés ver este borrador."
+          accion={onReview ? <Boton variante="primario" onClick={onReview}>Revisar para asignar</Boton> : undefined}>Revisá la consigna antes de compartirla con el aula.</EstadoVacio>
+      ) : consigna ? null : !data ? (
         error ? null : <Nota tono="neutro">Cargando historial…</Nota>
       ) : (
         entregas()
       )}
-      <footer className="fmr-act-pie">
-        <FoxmindIcon name={teacher ? 'users' : data?.delivered ? 'check' : 'lock'} />
-        {teacher
-          ? `${latestDeliveries.size}${data?.expectedStudentCount !== undefined ? ` de ${data.expectedStudentCount}` : ''} entregas`
-          : data?.delivered ? 'Tu entrega está confirmada.'
-            : room.archived ? 'Aula archivada · Sólo consulta' : 'Tu borrador es privado hasta que confirmes la entrega.'}
-      </footer>
     </section>
   );
   function entregas() {
     if (!data) return null;
+    const persona = historyStudent ? data.attempts.find(attempt => attempt.studentId === historyStudent) : undefined;
+    const pendientes = teacher && !allAttempts && deliveryFilter === 'all' && !filter ? data.waitingStudents ?? [] : [];
     return <div className="fmr-act-entregas">
-      <div className="fmr-act-entregas-cab">
-        <div>
-          <h2>{teacher ? (allAttempts ? 'Historial de intentos' : 'Una mirada a cada entrega') : 'Mis intentos'}</h2>
-          {teacher && !allAttempts ? (
-            <p>{latestDeliveries.size}{data.expectedStudentCount !== undefined ? ` de ${data.expectedStudentCount}` : ''} estudiantes compartieron su trabajo.</p>
-          ) : null}
-        </div>
-        {teacher ? (allAttempts ? <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setHistoryStudent(null)}>Volver a entregas</button> : null)
-          : visibleAttempts.length ? <span>{visibleAttempts.length} {visibleAttempts.length === 1 ? 'intento' : 'intentos'}</span> : null}
-      </div>
+      {allAttempts ? <div className="fmr-act-entregas-cab">
+        <h2>Historial de intentos{persona ? ` de ${persona.firstName} ${persona.lastName}` : ''}</h2>
+        <Boton tamano="ch" onClick={() => setHistoryStudent(null)}><FoxmindIcon name="arrow-left" />Volver a entregas</Boton>
+      </div> : <h2 className="fmr-solo-lector">{teacher ? 'Entregas' : 'Mis intentos'}</h2>}
       {teacher && !allAttempts && data.expectedStudentCount ? (
         <Semaforo publicadas={[...latestDeliveries.values()].filter(attempt => reviewState(attempt) === 'published').length}
           entregadas={latestDeliveries.size} esperadas={data.expectedStudentCount} />
       ) : null}
       {teacher && !allAttempts ? (
         <Segmentado etiqueta="Filtrar entregas" clase="fmr-acts-filtros" valor={deliveryFilter} onElegir={setDeliveryFilter}
-          opciones={([['all', 'Todas'], ['pending', 'Por revisar'], ['saved', 'Revisadas'], ['published', 'Publicadas']] as const).map(([valor, contenido]) => ({ valor, contenido }))} />
+          opciones={([['all', 'Todas'], ['pending', 'Sin corregir'], ['saved', 'Guardadas'], ['published', 'Publicadas']] as const).map(([valor, contenido]) => ({ valor, contenido }))} />
       ) : null}
       {!teacher && data.delivered ? <Nota tono="neutro">Actividad entregada. Abrí un intento para ver tus respuestas y la devolución del docente.</Nota> : null}
       {data.pendingResubmission ? <EstadoVista estado="reentrega">Reentrega pendiente: todavía no es una nueva entrega recibida.</EstadoVista> : null}
       {filter === 'unpublished' ? <Nota tono="neutro">Entregas con corrección todavía no publicada.</Nota> : null}
-      {!visibleAttempts.length ? (
-        <div className="fmr-act-vacio">
-          <strong>{teacher
-            ? filter === 'unpublished' ? 'No hay entregas pendientes de publicación.'
-              : allAttempts ? 'No hay intentos registrados.'
-                : deliveryFilter === 'all' ? 'Todavía no hay entregas' : 'No hay entregas en este estado'
-            : 'Todavía no hiciste una entrega'}</strong>
-          {!teacher ? <p>Cuando confirmes una entrega, vas a encontrar su comprobante y devolución acá.</p> : null}
-        </div>
+      {!visibleAttempts.length && !pendientes.length ? (
+        <EstadoVacio foxy="libros" titulo={teacher
+          ? filter === 'unpublished' ? 'No hay entregas pendientes de publicación.'
+            : allAttempts ? 'No hay intentos registrados.'
+              : deliveryFilter === 'all' ? 'Todavía no hay entregas' : 'No hay entregas en este estado'
+          : 'Todavía no hiciste una entrega'}>
+          {teacher ? null : 'Cuando confirmes una entrega, vas a encontrar su comprobante y devolución acá.'}
+        </EstadoVacio>
       ) : (
-        <ul className="fmr-h-history-list fmr-act-lista">
-          {visibleAttempts.map(fila)}
-        </ul>
+        <div className="fmr-act-tarjeta">{tablaEntregas({ teacher, conIntento: allAttempts, zone: room.timezone, filas: visibleAttempts.map(fila), pendientes })}</div>
       )}
-      {teacher && !allAttempts && deliveryFilter === 'all' && !filter && data.waitingStudents?.length ? (
-        <section className="fmr-act-camino">
-          <h3>En camino</h3>
-          <p>Todavía no confirmaron una entrega.</p>
-          <div>{data.waitingStudents.map(student => <span key={student.studentId}><FoxmindIcon name="profile" />{student.firstName} {student.lastName}</span>)}</div>
-        </section>
-      ) : null}
     </div>;
   }
   function fila(attempt: AttemptHistoryRow) {
-    const estadoFila = attempt.status === 'SUBMITTED'
-      ? teacher
-        ? reviewState(attempt) === 'published' ? 'Devolución publicada' : reviewState(attempt) === 'saved' ? 'Revisión privada guardada' : 'Por revisar'
-        : attempt.gradePublished ? 'Con devolución' : 'Entregado'
-      : attempt.number > 1 ? 'Reentrega pendiente' : 'Borrador';
-    const tono = attempt.status !== 'SUBMITTED' ? undefined
-      : !teacher || reviewState(attempt) === 'published' ? 'ok' : reviewState(attempt) === 'saved' ? 'info' : 'aviso';
-    return <li key={attempt.id}>
-      <div className="fmr-act-quien">
-        <span aria-hidden="true"><FoxmindIcon name={teacher ? 'profile' : 'file'} /></span>
-        <div>
-          <strong>{teacher ? `${attempt.lastName}, ${attempt.firstName}` : `Intento ${attempt.number}`}</strong>
-          <small>
-            {teacher ? `Intento ${attempt.number} · ` : ''}
-            {attempt.status === 'DRAFT' ? 'Todavía sin entregar' : 'Recepción confirmada'}
-            {attempt.submittedAt ? ` · ${new Date(attempt.submittedAt).toLocaleString('es', { timeZone: room.timezone })} · ${room.timezone}` : ''}
-            {attempt.submittedLate ? ' · Entrega tardía' : ''}
-            {teacher && !attempt.currentMember ? ' · Estudiante anterior' : ''}
-          </small>
-          {teacher && !allAttempts && pendingResubmissions.has(attempt.studentId) ? <small className="fmr-act-reentrega">Reentrega pendiente</small> : null}
-        </div>
-      </div>
-      <span className="fmr-act-etq" data-tono={tono}><i />{estadoFila}</span>
-      <div className="fmr-act-fila-acciones">
-        {!teacher || (allAttempts && attempt.status === 'SUBMITTED') ? (
-          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => void run(() => inspect(attempt.id))}>Consultar intento {attempt.number}</button>
-        ) : null}
-        {!teacher && attempt.status === 'DRAFT' ? (
-          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => void run(async () => {
-            const session = await api.call<AttemptSessionData>(`${path}/session`);
-            onClose();
-            onResume(session);
-          })}>Continuar borrador</button>
-        ) : null}
-        {allAttempts && canReopenAttempt(attempt) ? (
-          <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={() => openReopening(attempt)}>Habilitar otro intento</button>
-        ) : null}
-        {teacher && attempt.status === 'SUBMITTED' ? (
-          <button type="button" className={claseBoton({ tamano: 'ch', variante: attempt.gradePublished ? 'plano' : undefined })} disabled={busy}
-            onClick={() => { setGrading(attempt.id); setSelected(null); setReopening(null); }}
-            aria-label={allAttempts ? `Corregir intento ${attempt.number}` : `${attempt.gradePublished ? 'Ver devolución' : 'Revisar entrega'} · Intento ${attempt.number}`}>
-            {allAttempts ? `Corregir intento ${attempt.number}` : attempt.gradePublished ? 'Ver devolución' : 'Revisar entrega'}
-            <FoxmindIcon name="arrow-right" />
-          </button>
-        ) : null}
-      </div>
-    </li>;
+    const situacionFila = teacher ? reviewState(attempt) : attempt.gradePublished ? 'published' : undefined;
+    const [estadoFila, tonoFila]: [string, 'ok' | 'info' | 'aviso' | undefined] = attempt.status !== 'SUBMITTED'
+      ? [attempt.number > 1 ? 'Reentrega pendiente' : 'Borrador', undefined]
+      : situacionFila === 'published' ? ['Devolución publicada', 'ok']
+        : !teacher ? ['Entregado', 'ok'] : situacionFila === 'saved' ? ['Guardada, sin publicar', 'info'] : ['Sin corregir', 'aviso'];
+    const publicada = attempt.gradePublished;
+    return { attempt, estado: estadoFila, tono: tonoFila, reentrega: teacher && !allAttempts && pendingResubmissions.has(attempt.studentId), acciones: <>
+      {!teacher || (allAttempts && attempt.status === 'SUBMITTED') ? (
+        <Boton tamano="ch" disabled={busy} onClick={() => void run(() => inspect(attempt.id))}>Consultar intento {attempt.number}</Boton>
+      ) : null}
+      {!teacher && attempt.status === 'DRAFT' ? (
+        <Boton tamano="ch" disabled={busy} onClick={() => void run(async () => {
+          const session = await api.call<AttemptSessionData>(`${path}/session`);
+          onClose();
+          onResume(session);
+        })}>Continuar borrador</Boton>
+      ) : null}
+      {allAttempts && canReopenAttempt(attempt) ? (
+        <Boton tamano="ch" disabled={busy} onClick={() => openReopening(attempt)}>Habilitar otro intento</Boton>
+      ) : null}
+      {teacher && attempt.status === 'SUBMITTED' ? (
+        <Boton tamano="ch" variante={publicada ? 'plano' : undefined} disabled={busy} onClick={() => corregir(attempt.id)}
+          aria-label={allAttempts ? `Corregir intento ${attempt.number}` : `${publicada ? 'Ver devolución' : 'Corregir'} · Intento ${attempt.number}`}>
+          {allAttempts ? `Corregir intento ${attempt.number}` : publicada ? 'Ver devolución' : 'Corregir'}
+        </Boton>
+      ) : null}
+    </> };
   }
   // La corrección y el intento consultado se abren en el lugar de la actividad (7d), con el marco del rediseño.
-  const foco = grading || selected ? <section className="fmr-h-b-activity-screen fmr-resolver fmr-foco-intento" aria-label={label} data-focused>
-      {grading ? null : <header className="fmr-res-barra">
-        <button type="button" className="fmr-res-volver" aria-label="Volver a actividades" onClick={onClose}><FoxmindIcon name="arrow-left" /></button>
-        <div><strong>{titulo}</strong><small>{room.name}</small></div>
-      </header>}
+  const foco = grading || selected ? <section className="fmr-h-b-activity-screen fmr-resolver" aria-label={label} data-focused>
       {grading ? (
         <GradingEditor
           key={grading}
@@ -437,17 +370,12 @@ export function AttemptHistory({
         />
       ) : null}
       {selected?.attempt ? (
-        <section className="fmr-h-history-detail fmr-res-cuerpo" aria-label="Intento histórico confirmado">
-          <button
-            type="button"
-            className={claseBoton({ variante: 'plano', tamano: 'ch' })}
-            onClick={() => {
-              setSelected(null);
-              setView('history');
-            }}
-          >
-            {teacher ? 'Volver al historial' : 'Volver a mis intentos'}
-          </button>
+        <section className="fmr-res-cuerpo" aria-label="Intento histórico confirmado">
+          <div className="fmr-act-vueltas">
+            <Boton tamano="ch" onClick={() => setSelected(null)}>
+              <FoxmindIcon name="arrow-left" />{teacher ? 'Volver al historial' : view === 'history' ? 'Volver a mis intentos' : 'Volver a la actividad'}
+            </Boton>
+          </div>
           <h3 ref={detailHeading} tabIndex={-1} className="fmr-solo-lector">
             Intento {selected.attempt.number}
           </h3>
@@ -485,67 +413,17 @@ export function AttemptHistory({
     <>
     {vista}
     {foco}
-      {reopening ? (
-        <Dialogo
-          titulo="Confirmar nuevo intento"
-          onClose={() => {
-            if (!busy) setReopening(null);
-          }}
-        >
-          <h4>
-            Habilitar otro intento para {reopening.firstName} {reopening.lastName}
-          </h4>
-          <p>
-            Se creará un nuevo borrador con las respuestas o archivos de la última entrega para revisar. El original y
-            su calificación se conservan. El estudiante debe transferir explícitamente la edición y confirmar una nueva
-            entrega.
-          </p>
-          <CampoPlazo claseCampo="fmr-cor-campo" etiqueta={<>Plazo individual opcional · {room.timezone}</>} aria="Plazo individual de reentrega" valor={local}
-            onCambio={valor => { setLocal(valor); setResolution(null); setOffset(null); }} />
-          <p>
-            Sin plazo individual se aplica el plazo general vigente. Si la recepción ya cerró, debes indicar un plazo
-            individual futuro.
-          </p>
-          <button
-            type="button"
-            className={claseBoton({ variante: 'plano', tamano: 'ch' })}
-            disabled={busy || !local}
-            onClick={() =>
-              void run(async () => {
-                await deadline();
-              })
-            }
-          >
-            Verificar plazo de reentrega
-          </button>
-          <OcurrenciaPlazo claseCampo="fmr-cor-campo" resolucion={resolution} etiqueta="Ocurrencia del plazo de reentrega" aria="Ocurrencia del plazo de reentrega"
-            elegida={offset} onElegir={setOffset} />
-          <footer className="fmr-res-acciones">
-            <button type="button" className={claseBoton({ variante: 'plano' })} disabled={busy} onClick={() => setReopening(null)}>
-              Cancelar nuevo intento
-            </button>
-            <button
-              type="button"
-              className={claseBoton({ variante: 'primario' })}
-              disabled={busy || !data}
-              onClick={() =>
-                void run(async () => {
-                  await api.call(`${path}/reopen`, 'POST', {
-                    revision: data!.revision,
-                    studentId: reopening.studentId,
-                    deadline: await deadline(),
-                    confirm: true,
-                  });
-                  setReopening(null);
-                  await Promise.all([load(), onChanged()]);
-                })
-              }
-            >
-              Confirmar nuevo intento
-            </button>
-          </footer>
-        </Dialogo>
-      ) : null}
+    {reopening ? dialogoReapertura({
+      intento: reopening, zone: room.timezone, local, resolucion: resolution, ocurrencia: offset, ocupado: busy, listo: Boolean(data), error,
+      onLocal: valor => { setLocal(valor); setResolution(null); setOffset(null); },
+      onOcurrencia: setOffset, onCerrar: () => setReopening(null),
+      onVerificar: () => void run(async () => { await deadline(); }),
+      onConfirmar: () => void run(async () => {
+        await api.call(`${path}/reopen`, 'POST', { revision: data!.revision, studentId: reopening.studentId, deadline: await deadline(), confirm: true });
+        setReopening(null);
+        await Promise.all([load(), onChanged()]);
+      }),
+    }) : null}
     </>
   );
 }

@@ -194,14 +194,14 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
               await student.getByRole('button', { name: 'Actualizar estado confirmado', exact: true }).click();
               refreshed = await inspectRefresh(refresh); assert.equal(refreshed.retryAfter, null, 'second refresh must succeed');
             }
-            await expect(student.getByRole('button', { name: 'Revisar entrega', exact: true })).toBeEnabled({ timeout: 12000 });
+            await expect(student.getByRole('button', { name: 'Entregar trabajo', exact: true })).toBeEnabled({ timeout: 12000 });
           } catch (error) {
             console.error('P8 publication upload diagnostic', JSON.stringify({ alerts: await student.getByRole('alert').count(),
               uploadButtonVisible: await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).isVisible(), events: await Promise.all(uploadEvents) }));
             throw error;
           } finally { allocate.dispose(); upload.dispose(); refresh.dispose(); student.off('response', captureUpload); }
           journey.setStage('student', activity.type, 'submit');
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const submitEvents = [];
           const captureSubmit = response => {
             const path = new URL(response.url()).pathname, method = response.request().method();
@@ -257,7 +257,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           } finally { student.off('response', captureSubmit); student.off('request', captureSubmitRequest); }
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
           } catch (error) {
-            const button = student.getByRole('button', { name: 'Revisar entrega', exact: true });
+            const button = student.getByRole('button', { name: 'Revisar respuestas', exact: true });
             const disabled = await button.count() === 1 ? await button.isDisabled().catch(() => null) : null;
             const diagnostic = await journey.snapshot({ waitForPending: false }).catch(() => ({ unavailable: true, partial: true }));
             console.error('P8 prior stages diagnostic', JSON.stringify({ submitDisabled: disabled, ...diagnostic }));
@@ -267,7 +267,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           const response = await startBrowserAttempt(student, room.id, activity.id, 12000); assert.equal(response.status(), 200);
           const state = await response.json(); assert.equal(state.attempt.status, 'DRAFT'); actualAttemptId = state.attempt.id;
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Actual preserved answer 😀');
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
           await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
@@ -291,9 +291,9 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           await openTeacherActivity(teacher, activity.title);
         });
         await teacher.getByRole('group', { name: 'Vista de la actividad' }).getByRole('button', { name: /^Entregas/ }).click();
-        await teacher.getByRole('button', { name: 'Revisar entrega · Intento 1', exact: true }).click();
+        await teacher.getByRole('button', { name: 'Corregir · Intento 1', exact: true }).click();
         const region = teacher.getByRole('region', { name: 'Corrección privada del intento', exact: true });
-        await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();
+        await region.getByText('Lo que cargues es privado hasta que publiques.', { exact: false }).waitFor();
         const entered = activity.type === 'ASSIGNMENT' ? '8,50' : activity.type === 'QUESTIONNAIRE' ? '8,35' : '0';
         await region.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill(entered);
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Private general feedback');

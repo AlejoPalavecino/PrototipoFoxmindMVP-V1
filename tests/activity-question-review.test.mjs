@@ -49,7 +49,7 @@ test('review opens the first invalid question without saving or publishing', asy
   const writes = [];
   const view = hookView(ActivityAuthoring, authoringFixtureProps('ActivityAuthoring', {
     room: { id: 'room', name: 'Aula', role: 'teacher', timezone: 'UTC', units: [{ id: 'unit', name: 'Unidad', topics: [{ id: 'topic', name: 'Tema' }] }] },
-    materials: [], initialContent: true, onSaved: async () => {}, onClose() {},
+    materials: [], onSaved: async () => {}, onClose() {},
     api: { call: async (...args) => writes.push(args) },
     data: { revision: '1', activity: { ...draft, id: 'draft', topicIds: ['topic'], status: 'DRAFT', questions: [valid, { ...valid, prompt: '' }], instructionFiles: [], materials: [], attachmentRequired: false, allowLate: false } },
   }));
@@ -59,8 +59,7 @@ test('review opens the first invalid question without saving or publishing', asy
     await view.flush();
     assert.equal(descendants(view.tree, node => node.type === 'form')[0].props['data-authoring-step'], 0, 'las preguntas están en «La actividad»');
     const workspace = descendants(view.tree, node => node.type?.name === 'QuestionsWorkspace')[0];
-    assert.equal(workspace.props.index, 1);
-    assert.equal(workspace.props.hidden, false);
+    assert.equal(workspace.props.revisar.index, 1, 'la lista lleva a la pregunta que falta');
     assert.match(text(view.tree), /Pregunta 2/);
     assert.deepEqual(writes, []);
     workspace.props.update([valid, valid]);

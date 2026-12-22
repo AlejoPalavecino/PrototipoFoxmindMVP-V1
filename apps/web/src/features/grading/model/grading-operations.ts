@@ -5,7 +5,7 @@ import type { GradingAiProposal } from '../../../../../../src/core/domain/gradin
 export interface GradingEditingOperations {
   load(signal?: AbortSignal): Promise<GradingData>;
   save(input: PrivateGradingInput, signal?: AbortSignal): Promise<GradingData>;
-  fileUrl(id: string): string;
+  fileUrl(id: string, preview?: boolean): string;
 }
 export interface GradingPublicationOperations {
   publish(revision: string, signal?: AbortSignal): Promise<GradingData>;
@@ -30,7 +30,7 @@ export interface GradeCorrectionsOperations {
 }
 export interface GradingResultsOperations {
   load(signal?: AbortSignal): Promise<PublishedResultData>;
-  fileUrl(id: string): string;
+  fileUrl(id: string, preview?: boolean): string;
 }
 export interface GradingProgressOperations {
   load(studentId?: string, signal?: AbortSignal): Promise<ProgressData>;

@@ -29,7 +29,7 @@ test('autoría manual requiere revisión y confirmación explícita antes de asi
     assert.equal(descendants(steps, node => node.type === 'li').length, 2);
     assert.match(text(steps), /La actividad.*Corrección y entrega/);
     const choose = async label => {
-      const button = descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
+      const button = descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label).at(-1); // con la confirmación abierta, el botón del diálogo
       assert.ok(button, label);
       assert.equal(Boolean(button.props.disabled), false, label);
       button.props.onClick();
@@ -44,7 +44,7 @@ test('autoría manual requiere revisión y confirmación explícita antes de asi
     await choose('Listo');
     await choose('Publicar actividad');
     assert.equal(calls.length, 0);
-    await choose('Asignar al aula');
+    await choose('Publicar actividad');
     assert.deepEqual(calls.map(call=>call[2].operation.action),['save','publish']);
     assert.equal(calls.at(-1)[2].operation.id,'a');
   } finally { view.close(); }
@@ -123,10 +123,10 @@ test('el asistente conserva el tema del Plan en su unidad para la autoría manua
         const unit = descendants(scope.tree, node => node.type === 'fieldset' && node.key === context.unitId)[0];
         assert.ok(unit);
         assert.equal(text(descendants(unit, node => node.type === 'strong')[0]), 'Unidad del Plan');
-        assert.deepEqual(descendants(unit, node => node.type === 'label' && String(node.props.className).includes('parity-compose-option')).map(label => [
-          text(label).trim(), descendants(label, node => node.type === 'input')[0].props.checked,
+        assert.deepEqual(descendants(unit, node => node.type?.name === 'Marca').slice(1).map(marca => [
+          text(marca).trim(), marca.props.checked,
         ]), [['Tema del Plan', true], ['Tema vecino', false]]);
-        assert.equal(descendants(scope.tree, node => node.type === 'input' && node.props.checked).length, 1);
+        assert.equal(descendants(scope.tree, node => node.type?.name === 'Marca' && node.props.checked).length, 1);
       } finally { scope?.close(); bloque.close(); }
 
       const type = descendants(editor.tree, node => node.type?.name === 'ActivityTypeChoice')[0];

@@ -16,7 +16,7 @@ test('explicit practical instruction opening preserves the confirmed editor for 
  const activity={id:'a',title:'Campo',type:'ASSIGNMENT',status:'PUBLISHED',instructions:null,topicIds:[],zone:'UTC'},session={activity,canStart:true,attempt:null};
  const opened={...session,activity:{...activity,instructions:'Consigna confirmada'},canStart:false,canTransfer:true,attempt:{id:'attempt',status:'DRAFT'},editor:{epoch:'1',token:'memory-only'}};
  const view=hookView(Activities,{room:{...room,role:'student'},reload:async()=>{},api:{call:async path=>path.endsWith('/session')?session:{activities:[activity]},attempt:async()=>{starts++;return opened;}}});
- try{await view.flush();descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Campo')[0].props.onClick();await view.flush();const detail=()=>descendants(view.tree,n=>n.type?.name==='AttemptHistory')[0];descendants(detail().props.actions,n=>n.type==='button'&&text(n)==='Ver consigna')[0].props.onClick();await view.flush();assert.equal(starts,1);assert.equal(detail().props.activityPreview.instructions,'Consigna confirmada');assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession').length,0);prepareAction(detail());await view.flush();assert.equal(starts,1);assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession')[0].props.initial.editor,opened.editor);}finally{view.close();}
+ try{await view.flush();descendants(view.tree,n=>n.type==='button'&&n.props['aria-label']==='Abrir Campo')[0].props.onClick();await view.flush();const detail=()=>descendants(view.tree,n=>n.type?.name==='AttemptHistory')[0];descendants(detail().props.actions,n=>n.type==='button'&&text(n)==='Ver consigna completa')[0].props.onClick();await view.flush();assert.equal(starts,1);assert.equal(detail().props.activityPreview.instructions,'Consigna confirmada');assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession').length,0);prepareAction(detail());await view.flush();assert.equal(starts,1);assert.equal(descendants(view.tree,n=>n.type?.name==='AttemptSession')[0].props.initial.editor,opened.editor);}finally{view.close();}
 });
 test('Plan context opens focused scope and remains editable without writes', async () => {
  const { Activities } = loadTsModule('apps/web/src/application/workflows/activity-session/Activities.tsx');
@@ -58,7 +58,7 @@ test('Assignment shows the chosen topics as chips and applies the panel only on 
  const view=hookView(ActivityAssignment,{room,value:{unitIds:[],topicIds:context.topicIds},update:value=>changes.push(value)});
  try {
   await view.flush();
-  assert.deepEqual(descendants(view.tree,n=>n.type==='li').map(text),['Fracciones','Decimales']);
+  assert.deepEqual(descendants(view.tree,n=>n.type==='li').map(n=>text(n).trim()),['Fracciones','Decimales']);
   assert.equal(text(descendants(view.tree,n=>n.props?.role==='status')[0]),'2 temas de Números');
   assert.equal(descendants(view.tree,n=>n.type?.name==='ElegirTemas').length,0);
   descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).includes('Cambiar temas'))[0].props.onClick();
@@ -76,7 +76,7 @@ test('Assignment shows the chosen topics as chips and applies the panel only on 
 test('«Elegí los temas» edits a copy: a whole unit keeps specific topics, search filters, «Quitar todos» clears',async()=>{
  const {ElegirTemas}=loadTsModule('apps/web/src/features/activity-authoring/drafting/activity-Assignment.tsx');const confirmed=[];
  const view=hookView(ElegirTemas,{room,value:{unitIds:[],topicIds:context.topicIds},onConfirmar:value=>confirmed.push(value),onClose(){}});
- const checks=()=>descendants(view.tree,n=>n.type==='input'&&n.props.type==='checkbox');
+ const checks=()=>descendants(view.tree,n=>n.type?.name==='Marca');
  const boton=label=>descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).includes(label))[0];
  try {
   await view.flush();
@@ -106,7 +106,7 @@ test('Saving manual contextual activity sends all selected topics without public
   await view.flush();
   descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).trim()==='Continuar')[0].props.onClick();
   await view.flush();
-  descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).trim()==='Atrás')[0].props.onClick();
+  descendants(view.tree,n=>n.type?.name==='Boton'&&text(n).trim()==='Volver al paso anterior')[0].props.onClick();
   await view.flush();
   assert.equal(calls.length,0);
  descendants(view.tree,n=>n.type==='form')[0].props.onSubmit({preventDefault(){}});await view.flush();assert.equal(calls.length,1);assert.equal(calls[0][2].operation.action,'save');assert.deepEqual(calls[0][2].operation.payload.topicIds,['t1','t2']);assert.deepEqual(calls[0][2].operation.payload.unitIds,['unit2']);

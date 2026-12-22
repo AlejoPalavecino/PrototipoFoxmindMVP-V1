@@ -106,13 +106,17 @@ test('draft payload keeps files and rubric while stripping question identity and
   const payload = buildActivityDraftPayload(draft, null);
   assert.equal(payload.teacherComment, null);
   assert.equal(payload.attachmentRequired, false);
-  assert.deepEqual(payload.instructionFileIds, ['file']);
+  assert.deepEqual(payload.instructionFileIds, [], 'sólo un trabajo práctico lleva archivo de consigna');
+  assert.deepEqual(buildActivityDraftPayload({ ...draft, type: 'ASSIGNMENT' }, null).instructionFileIds, ['file']);
   assert.deepEqual(payload.evaluationRubric, draft.evaluationRubric);
   assert.deepEqual(payload.questions, [{ type: 'SINGLE_CHOICE', prompt: 'Question', points: '2', scoringRule: null, options: [{ text: 'Option', correct: false }] }]);
   assert.deepEqual(buildActivityDraftPayload({ ...draft, type: 'ASSIGNMENT' }, null).questions, []);
   assert.equal(activityReviewProblem(draft).tab, 'questions');
   assert.equal(activityReviewProblem({ ...draft, evaluationRubric: [] }).tab, 'rubric');
   assert.equal(activityReviewProblem({ ...draft, objective: '' }).tab, 'instructions');
+  const practico = { ...draft, type: 'ASSIGNMENT', questions: [], instructions: '' };
+  assert.equal(activityReviewProblem(practico), null, 'con archivo, la consigna escrita es opcional');
+  assert.equal(activityReviewProblem({ ...practico, files: [] }).tab, 'instructions');
 });
 
 test('generation request identities survive retry but change with revision, intent or proposal', () => {
@@ -149,7 +153,7 @@ test('typed authoring UI saves without publishing and publishes only after expli
   const api = createActivityAuthoringApi({ call: async (...args) => { calls.push(args); return { revision: `r${calls.length + 1}` }; } }, 'room');
   const saved = [];
   const view = hookView(ActivityAuthoring, { api, room, data: { activity, revision: 'r1' }, materials: [], initialReview: true, onSaved: async (...args) => saved.push(args), onClose() {} });
-  const button = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label)[0];
+  const button = label => descendants(view.tree, node => (node.type === 'button' || node.type?.name === 'Boton') && text(node).trim() === label).at(-1);
   try {
     await view.flush();
     descendants(view.tree, node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
@@ -159,7 +163,7 @@ test('typed authoring UI saves without publishing and publishes only after expli
     button('Publicar actividad').props.onClick();
     await view.flush();
     assert.equal(calls.length, 1);
-    button('Asignar al aula').props.onClick();
+    button('Publicar actividad').props.onClick();
     await view.flush();
     assert.deepEqual(calls.map(args => args[2].operation.action), ['save', 'save', 'publish']);
     assert.deepEqual(calls.map(args => args[2].revision), ['r1', 'r2', 'r3']);
@@ -201,7 +205,7 @@ test('locked authoring sends metadata and deadline separately without rebuilding
     await view.flush();
     descendants(view.tree, node => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
     await view.flush();
-    descendants(view.tree, node => node.type === 'button' && text(node) === 'Guardar plazo y recepción')[0].props.onClick();
+    descendants(view.tree, node => node.type?.name === 'Boton' && text(node) === 'Guardar plazo y recepción')[0].props.onClick();
     await view.flush();
     assert.deepEqual(calls.map(args => args[2]), [
       { revision: 'r1', operation: { action: 'metadata', id: 'draft', title: activity.title, unitIds: [], topicIds: ['topic'] } },

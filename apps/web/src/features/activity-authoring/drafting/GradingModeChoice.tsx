@@ -2,7 +2,6 @@
 import type { ActivityType, GradingMode } from '../../../../../../src/core/contracts/activities.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { TildeOpcion } from '../../../../../shared-ui/rediseno/index.ts';
-import styles from './ActivityAuthoring.module.css';
 
 /** «Cómo se corrige» (AT-12): con rúbrica, con nota o sin nota. */
 export const gradingModeLabels: Record<GradingMode, string> = {
@@ -28,12 +27,12 @@ export function GradingModeChoice({ value, type, update, disabled, locked, rubri
   rubricLocked?: boolean;
 }) {
   return (
-    <fieldset className={`${styles.typeCard} grading-mode-choice`} disabled={disabled || locked}>
+    <fieldset className="fmr-crear-tarjeta fmr-crear-filas" disabled={disabled || locked}>
       <legend>Cómo se corrige</legend>
-      <p>
+      <p className="fmr-ayuda">
         {locked
           ? 'Ya llegó una entrega: la forma de corregir quedó fija.'
-          : 'Se puede cambiar hasta que llegue la primera entrega.'}
+          : 'Tu grupo lo ve antes de entregar. Se puede cambiar hasta que llegue la primera entrega.'}
       </p>
       <div className="fmr-tarjetas"><div>
         {(['RUBRIC', 'GRADE', 'UNGRADED'] as const).map(mode => (

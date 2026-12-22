@@ -38,7 +38,7 @@ function startFixture(automaticBeforeGesture = false) {
   };
   page.getByRole = (role, options) => {
     assert.equal(role, 'button');
-    assert.equal(options.name, 'Empezar actividad');
+    assert.equal(options.name, 'Empezar');
     if (automaticBeforeGesture && !automatic) {
       automatic = true;
       emitStart(429);

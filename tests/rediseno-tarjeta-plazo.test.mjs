@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 
+import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 const { CampoPlazo, OcurrenciaPlazo } = loadTsModule('apps/shared-ui/rediseno/campo-plazo.tsx');
 const grep = (...args) => {
   const r = spawnSync('git', ['grep', ...args], { encoding: 'utf8' });
@@ -42,19 +43,17 @@ test('CampoPlazo entrega el valor escrito y conserva el texto, la etiqueta acces
   assert.deepEqual(recibidos, ['2031-01-02T09:30']);
 });
 
-test('OcurrenciaPlazo aparece sólo con la hora repetida, numera si se pide y devuelve la elegida o null', () => {
+test('OcurrenciaPlazo aparece sólo con la hora repetida, numera si se pide y devuelve la elegida', async () => {
   const choices = [{ instant: 'i1', offsetMinutes: -180, offset: '-03:00' }, { instant: 'i2', offsetMinutes: -240, offset: '-04:00' }];
-  const base = { etiqueta: 'Ocurrencia', aria: 'Ocurrencia', elegida: null, claseCampo: 'c', onElegir() {} };
-  assert.equal(OcurrenciaPlazo({ ...base, resolucion: null }), null);
-  assert.equal(OcurrenciaPlazo({ ...base, resolucion: { zone: 'z', local: 'l', reason: 'NONEXISTENT', choices: [] } }), null);
-  const elegidas = [];
-  const campo = OcurrenciaPlazo({ ...base, numerar: true, onElegir: minutos => elegidas.push(minutos), resolucion: { zone: 'z', local: 'l', reason: 'AMBIGUOUS', choices } });
-  const [, selector] = [].concat(campo.props.children);
-  const opciones = [selector.props.children].flat(Infinity).filter(Boolean);
-  assert.equal(opciones.length, 3);
-  assert.equal(opciones[1].props.children.join(''), '1 · -03:00 · i1');
-  selector.props.onChange({ target: { value: '-240' } });
-  selector.props.onChange({ target: { value: '' } });
-  assert.deepEqual(elegidas, [-240, null]);
-  assert.equal(hijos(opciones[2]).length, 0);
+  const elegidas = [], base = { etiqueta: 'Ocurrencia', aria: 'Ocurrencia', elegida: -180, claseCampo: 'c', onElegir: minutos => elegidas.push(minutos) };
+  const ver = async props => { const view = hookView(OcurrenciaPlazo, { ...base, ...props }); await view.flush(); view.close(); return view.tree; };
+  assert.equal(await ver({ resolucion: null }), null);
+  assert.equal(await ver({ resolucion: { zone: 'z', local: 'l', reason: 'NONEXISTENT', choices: [] } }), null);
+  const campo = await ver({ numerar: true, resolucion: { zone: 'z', local: 'l', reason: 'AMBIGUOUS', choices } });
+  assert.equal(campo.props['aria-label'], 'Ocurrencia');
+  const opciones = descendants(campo, node => node.type?.name === 'Marca');
+  assert.deepEqual(opciones.map(node => node.props.checked), [true, false]);
+  assert.equal(opciones[0].props.children.join(''), '1 · -03:00 · i1');
+  opciones[1].props.onChange();
+  assert.deepEqual(elegidas, [-240]);
 });

@@ -9,18 +9,16 @@
       "lineLength": 327
     },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
-      "fileLines": 624
+      "fileLines": 585
     },
     "apps/web/src/application/workflows/activity-session/ActivityPreview.tsx": {
-      "lineLength": 268
+      "lineLength": 230
     },
     "apps/web/src/application/workflows/activity-session/AttemptHistory.tsx": {
-      "fileLines": 551,
       "useState": 12
     },
     "apps/web/src/application/workflows/activity-session/AttemptSession.tsx": {
-      "lineLength": 274,
-      "useState": 15
+      "lineLength": 242
     },
     "apps/web/src/application/workflows/classroom-collection/ClassroomsApp.tsx": {
       "useState": 16
@@ -39,17 +37,11 @@
     "apps/web/src/features/activity-authoring/api.ts": {
       "lineLength": 232
     },
-    "apps/web/src/features/activity-authoring/drafting/EvaluationRubric.tsx": {
-      "lineLength": 320
-    },
     "apps/web/src/features/activity-authoring/generation/ActivityGeneration.tsx": {
       "useState": 12
     },
     "apps/web/src/features/activity-authoring/generation/ActivityGenerationForm.tsx": {
-      "lineLength": 231
-    },
-    "apps/web/src/features/activity-authoring/generation/ActivityGenerationProposal.tsx": {
-      "lineLength": 211
+      "lineLength": 215
     },
     "apps/web/src/features/activity-authoring/model/authoring-operations.ts": {
       "lineLength": 215
@@ -127,20 +119,13 @@
       "lineLength": 221
     },
     "apps/web/src/features/grading/results/PublishedResult.tsx": {
-      "lineLength": 238
+      "lineLength": 234
     },
     "apps/web/src/features/home/queue/home-queue.ts": {
       "lineLength": 255
     },
     "apps/web/src/features/identity/authentication/account-flow-forms.tsx": {
       "lineLength": 273
-    },
-    "apps/web/src/features/materials/publishing/MaterialPublishing.tsx": {
-      "lineLength": 296,
-      "useState": 17
-    },
-    "apps/web/src/features/materials/reader/MaterialReader.tsx": {
-      "lineLength": 218
     },
     "apps/web/src/features/notifications/inbox/Notifications.tsx": {
       "useState": 11

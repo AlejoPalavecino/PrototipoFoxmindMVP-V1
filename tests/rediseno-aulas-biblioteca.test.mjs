@@ -11,7 +11,10 @@ const modelo = () => loadTsModule('apps/web/src/features/materials/catalog/bibli
 const text = node => typeof node === 'string' ? node : typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('')
   : node?.props ? [node.props.texto, node.props.titulo, text(node.props.children)].filter(Boolean).join('') : '';
 const esBoton = n => n.type === 'button' || n.type?.name === 'Boton';
-const boton = (tree, re) => descendants(tree, n => esBoton(n) && (re.test(text(n)) || re.test(n.props['aria-label'] ?? '')))[0];
+// La fila de un material (FilaMaterial) no tiene estado: se dibuja para leer su botón y su texto.
+const dibujar = node => Array.isArray(node) ? node.map(dibujar) : node?.type?.name === 'FilaMaterial' ? node.type(node.props) : node;
+const conFilas = tree => [tree, ...descendants(tree, n => n.type?.name === 'FilaMaterial').map(dibujar)];
+const boton = (tree, re) => descendants(conFilas(tree), n => esBoton(n) && (re.test(text(n)) || re.test(n.props['aria-label'] ?? '')))[0];
 const enlace = (tree, re) => descendants(tree, n => n.type === 'a' && (re.test(text(n)) || re.test(n.props['aria-label'] ?? '')))[0];
 const deTipo = (tree, nombre) => descendants(tree, n => n.type?.name === nombre)[0];
 
@@ -99,8 +102,8 @@ test('un material borrado o que no aprobó la revisión no se abre; la lista dic
   try {
     await view.flush();
     assert.equal(boton(view.tree, /^Abrir material:/), undefined);
-    assert.match(text(view.tree), /El borrado del archivo está pendiente/);
-    assert.match(text(view.tree), /la revisión de seguridad no permite descargarlo/);
+    assert.match(text(conFilas(view.tree)), /El borrado del archivo está pendiente/);
+    assert.match(text(conFilas(view.tree)), /la revisión de seguridad no permite descargarlo/);
     assert.match(text(view.tree), /2 materiales/);
   } finally { view.close(); }
 });
@@ -161,7 +164,7 @@ test('el lector: abre si se puede previsualizar, descarga si está listo y muest
     material: material({ relatedTopicIds: ['cad'], activityIds: ['act'] }), onRelate() {} });
   try {
     await view.flush();
-    assert.equal(enlace(view.tree, /^Abrir archivo$/).props.href, '/archivos/f');
+    assert.equal(enlace(view.tree, /^Ver completo$/).props.href, '/archivos/f');
     assert.equal(enlace(view.tree, /^Descargar material$/).props.href, '/archivos/f');
     assert.match(text(view.tree), /También en.*Cadenas tróficas/);
     assert.match(text(view.tree), /Se usa en.*Informe/);
@@ -171,7 +174,7 @@ test('el lector: abre si se puede previsualizar, descarga si está listo y muest
   const texto = lector({ api: api([]), material: material({ contentKind: 'TEXT', body: 'Cuerpo de la lectura', ready: false }) });
   try {
     await texto.flush();
-    assert.equal(enlace(texto.tree, /Abrir archivo/), undefined);
+    assert.equal(enlace(texto.tree, /Ver completo/), undefined);
     assert.equal(enlace(texto.tree, /Descargar/), undefined, 'sin revisión aprobada no se descarga');
     assert.equal(boton(texto.tree, /Relacionar/), undefined, 'sin onRelate (estudiante) no se relaciona');
     assert.match(text(texto.tree), /Vista previa.*Cuerpo de la lectura/);
@@ -219,7 +222,8 @@ test('la biblioteca nueva usa la capa del rediseño, subir abre el diálogo nuev
   assert.match(aulaFuente, /upload\?\.tab === tab && teacher && !room\.archived \? \(\s*<Library[\s\S]*?presentation="upload"/);
   assert.match(aulaFuente, /onUpload=\{teacher && !room\.archived \? \(\) => setUpload\(\{ tab: 'library', context: null \}\)/);
   assert.doesNotMatch(aulaFuente, /openUpload=/, 'Inicio pide subir con el estado de la pantalla, no con el catálogo anterior');
-  const hoja = fs.readFileSync('apps/web/src/features/materials/styles/rediseno/biblioteca.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const hoja = fs.readFileSync('apps/web/src/features/materials/styles/rediseno/biblioteca.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@keyframes [\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
   const selectores = [...hoja.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map(m => m[2].trim()).filter(Boolean);
   assert.ok(selectores.length > 20);
   for (const selector of selectores) for (const parte of selector.split(/,(?![^(]*\))/)) assert.match(parte.trim(), /^\.fmr /, parte);
@@ -235,7 +239,7 @@ function bibliotecaConAvisos(avisos) {
     '../../../../../shared-ui/rediseno/index.ts': { ...ui, useAvisosSiHay: () => avisos ? aviso => avisos.push(aviso) : null },
   }).BibliotecaRediseno;
 }
-const filas = tree => descendants(tree, n => n.type === 'article').map(n => n.props['data-material-id']);
+const filas = tree => descendants(conFilas(tree), n => n.type === 'article').map(n => n.props['data-material-id']);
 const retirar = async (view, id) => {
   boton(view.tree, new RegExp(`^Abrir material: ${id}$`)).props.onClick(); await view.flush();
   deTipo(view.tree, 'LectorMaterial').props.onRetirar(); await view.flush();

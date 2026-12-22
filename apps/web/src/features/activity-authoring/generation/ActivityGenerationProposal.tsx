@@ -1,64 +1,56 @@
 'use client';
 import { useState } from 'react';
-import { EvaluationRubric, EvaluationRubricEditor } from '../drafting/EvaluationRubric.tsx';
 import type { ActivityProposal } from '../../../../../../src/core/domain/activities/activity-generation.ts';
+import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
+import { Boton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { VistaPrevia } from '../drafting/AuthoringDialogs.tsx';
+import { EvaluationRubricEditor } from '../drafting/EvaluationRubric.tsx';
 import { QuestionEditor } from '../drafting/QuestionEditor.tsx';
-import { claseBoton, Dialogo, Nota, Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
-import styles from '../drafting/ActivityAuthoring.module.css';
 import { generationWarnings, generationSourceTitle, type GenerationSource } from './generation-feedback.ts';
 
+/**
+ * La propuesta de Foxy en una hoja continua, como la maqueta: título y objetivo, la consigna o las preguntas numeradas y la
+ * rúbrica. Debajo de cada consigna o pregunta se ve en qué se apoyó, para revisarla antes de usarla (AT-9).
+ */
 export function ActivityGenerationProposal({ proposal, update, disabled, sources = [] }: {
   proposal: ActivityProposal; update: (value: ActivityProposal) => void; disabled: boolean;
   sources?: Pick<GenerationSource, 'sourceId' | 'title'>[];
 }) {
-  const [panel, setPanel] = useState<'preview' | 'sources' | null>(null);
-  const [tab, setTab] = useState<'instructions' | 'questions' | 'rubric'>('instructions');
-  const [index, setIndex] = useState(0);
-  const question = proposal.questions[index];
+  const [previa, setPrevia] = useState(false);
   const patch = (value: Partial<ActivityProposal>) => update({ ...proposal, ...value });
-  return <section className="fmr-crear-tarjeta fmr-foxy-revision" aria-label="Revisar propuesta privada">
-    <h3 className="fmr-solo-lector">Propuesta de Foxy</h3><p className="fmr-crear-sub">Editá el contenido y los criterios antes de guardar el borrador.</p>
+  const apoyo = (item: ActivityProposal['evidence'][number]['item'], index: number) => {
+    const referencias = proposal.evidence.filter(entry => entry.item === item && entry.index === index).flatMap(entry => entry.references);
+    return referencias.length ? <p className="fmr-crear-apoyo"><FoxmindIcon name="book" /><span>Se apoyó en {referencias.map(ref =>
+      `${generationSourceTitle(ref.sourceId, sources)}${ref.page === null ? '' : `, página ${ref.page}`}`).join(' · ')}</span></p> : null;
+  };
+  return <section className="fmr-crear-pila" aria-label="Revisar propuesta privada">
     {proposal.warnings.map(warning => <Nota key={warning}>{generationWarnings[warning]}</Nota>)}
-    <Segmentado etiqueta="Contenido de la propuesta" clase={styles.sectionSwitch} valor={tab} onElegir={setTab} opciones={[
-      { valor: 'instructions', contenido: 'Consigna' },
-      ...(proposal.questions.length ? [{ valor: 'questions' as const, contenido: <>Preguntas <span>{proposal.questions.length}</span></> }] : []),
-      { valor: 'rubric', contenido: 'Rúbrica' }]} />
-    <fieldset className="fmr-crear-campos" hidden={tab !== 'instructions'} disabled={disabled} aria-label="Consigna propuesta">
-      <label className="fmr-campo">Título propuesto<input className="fmr-entrada fmr-crear-titulo" maxLength={200} value={proposal.title} onChange={e => patch({ title: e.target.value })} /></label>
-      <label className="fmr-campo">Objetivo propuesto<textarea className="fmr-entrada" maxLength={1000} value={proposal.objective} onChange={e => patch({ objective: e.target.value })} /></label>
-      <label className="fmr-campo">Consignas propuestas<textarea className="fmr-entrada" rows={6} maxLength={5000} value={proposal.instructions} onChange={e => patch({ instructions: e.target.value })} /></label>
-      {proposal.assignmentPrompts.map((prompt, index) => <label className="fmr-campo" key={index}>Consigna {index + 1}<textarea className="fmr-entrada" maxLength={2000} value={prompt}
-        onChange={e => patch({ assignmentPrompts: proposal.assignmentPrompts.map((old, n) => n === index ? e.target.value : old) })} /></label>)}
+    <fieldset className="fmr-crear-tarjeta" disabled={disabled} aria-label="Título y objetivo">
+      <div className="fmr-campo"><label htmlFor="propuesta-titulo">Título</label>
+        <input id="propuesta-titulo" className="fmr-entrada fmr-crear-titulo" maxLength={200} value={proposal.title} onChange={event => patch({ title: event.target.value })} /></div>
+      <div className="fmr-campo"><label htmlFor="propuesta-objetivo">Objetivo de aprendizaje</label>
+        <textarea id="propuesta-objetivo" className="fmr-entrada" rows={2} maxLength={1000} value={proposal.objective} onChange={event => patch({ objective: event.target.value })} /></div>
     </fieldset>
-    {tab === 'questions' && question ? <div className={styles.itemWorkspace}>
-      <nav className={styles.itemIndex} aria-label="Preguntas de la propuesta">
-        {proposal.questions.map((item, position) => <button key={position} type="button" aria-current={index === position ? 'true' : undefined}
-          onClick={() => setIndex(position)}><span>{position + 1}</span>{item.prompt || 'Pregunta sin consigna'}</button>)}
-      </nav>
-      <fieldset disabled={disabled} aria-label="Editar pregunta propuesta">
-        <QuestionEditor key={index} question={question} index={index} fixedType
-          update={value => patch({ questions: proposal.questions.map((old, n) => n === index ? { ...value, scoringRule: value.scoringRule ?? null,
-            options: value.options.map(option => ({ text: option.text, correct: option.correct ?? false })) } : old) })} />
-      </fieldset>
-    </div> : null}
-    {tab === 'rubric' ? <EvaluationRubricEditor criteria={proposal.evaluationRubric ?? []} disabled={disabled} onChange={evaluationRubric => patch({ evaluationRubric })}/> : null}
-    <div className="fmr-crear-acciones">
-      {proposal.evidence.length ? <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('sources')}>Fuentes de cada consigna o pregunta</button> : null}
-      <button type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="dialog" onClick={() => setPanel('preview')}>Previsualizar como estudiante</button>
-    </div>
-    {panel === 'sources' ? <Dialogo titulo="Fuentes de cada consigna o pregunta" onClose={() => setPanel(null)}>
-      <ul className="fmr-foxy-lista">{proposal.evidence.map(item => <li key={item.item + item.index}>
-        {item.item === 'assignment' ? 'Consigna' : 'Pregunta'} {item.index + 1}: {item.references.map(ref =>
-          `${generationSourceTitle(ref.sourceId, sources)}${ref.page === null ? '' : `, página ${ref.page}`}`).join(', ')}
-      </li>)}</ul>
-    </Dialogo> : null}
-    {panel === 'preview' ? <Dialogo titulo="Vista estudiante de propuesta" onClose={() => setPanel(null)}>
-      <section className="fmr-h-preview" aria-label="Vista estudiante de propuesta"><h4>{proposal.title}</h4>
-      <section><h5>Objetivo de aprendizaje</h5><p className="fmr-h-multiline">{proposal.objective}</p></section><p className="fmr-h-multiline">{proposal.instructions}</p>
-      <EvaluationRubric criteria={proposal.evaluationRubric}/>
-      <ol>{proposal.assignmentPrompts.map((prompt, index) => <li className="fmr-h-multiline" key={index}>{prompt}</li>)}</ol>
-      {proposal.questions.map((question, index) => <article key={index}><h5>Pregunta {index + 1} · {question.points} puntos</h5>
-        <p className="fmr-h-multiline">{question.prompt}</p><ul>{question.options.map((option, n) => <li key={n}>{option.text}</li>)}</ul></article>)}
-    </section></Dialogo> : null}
+    <fieldset className="fmr-crear-tarjeta" disabled={disabled} aria-label="Consigna">
+      <h2 className="fmr-crear-sec">Consigna</h2>
+      <div className="fmr-campo"><label htmlFor="propuesta-indicaciones">Indicaciones generales</label>
+        <textarea id="propuesta-indicaciones" className="fmr-entrada" rows={3} maxLength={5000} value={proposal.instructions} onChange={event => patch({ instructions: event.target.value })} /></div>
+      {proposal.assignmentPrompts.length ? <ol className="fmr-pasos">{proposal.assignmentPrompts.map((prompt, index) => <li key={index}><div className="fmr-pregunta">
+        <textarea className="fmr-entrada" rows={3} maxLength={2000} aria-label={`Consigna ${index + 1}`} value={prompt}
+          onChange={event => patch({ assignmentPrompts: proposal.assignmentPrompts.map((old, n) => n === index ? event.target.value : old) })} />
+        {apoyo('assignment', index)}</div></li>)}</ol> : null}
+    </fieldset>
+    {proposal.questions.length ? <fieldset className="fmr-crear-tarjeta" disabled={disabled} aria-label="Preguntas de la propuesta">
+      <h2 className="fmr-crear-sec">Preguntas</h2>
+      <ol className="fmr-pasos">{proposal.questions.map((question, index) => <li key={index}><div className="fmr-pregunta">
+        <QuestionEditor question={question} index={index} fixedType update={value => patch({ questions: proposal.questions.map((old, n) => n === index
+          ? { ...value, scoringRule: value.scoringRule ?? null, options: value.options.map(option => ({ text: option.text, correct: option.correct ?? false })) } : old) })} />
+        {apoyo('question', index)}</div></li>)}</ol>
+    </fieldset> : null}
+    <div className="fmr-crear-tarjeta"><EvaluationRubricEditor criteria={proposal.evaluationRubric ?? []} disabled={disabled} onChange={evaluationRubric => patch({ evaluationRubric })} /></div>
+    <div className="fmr-crear-acciones"><Boton aria-haspopup="dialog" onClick={() => setPrevia(true)}><FoxmindIcon name="eye" />Ver cómo la va a ver tu grupo</Boton></div>
+    {previa ? <VistaPrevia title={proposal.title} objective={proposal.objective} teacherComment="" type={proposal.questions.length ? 'QUESTIONNAIRE' : 'ASSIGNMENT'}
+      instructions={[proposal.instructions, ...proposal.assignmentPrompts.map((prompt, index) => `${index + 1}. ${prompt}`)].filter(Boolean).join('\n\n')}
+      questions={proposal.questions} rubric={proposal.evaluationRubric ?? []} gradingMode={proposal.evaluationRubric?.length ? 'RUBRIC' : 'GRADE'} onClose={() => setPrevia(false)} /> : null}
   </section>;
 }

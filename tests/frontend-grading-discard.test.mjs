@@ -6,7 +6,7 @@ import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 import { gradingView } from './helpers/audit-grade-dto.mjs';
 
 const { GradingEditor } = loadTsModule('apps/web/src/features/grading/editing/GradingEditor.tsx');
-const button = (view, text) => descendants(view.tree, node => node.type === 'button' && node.props.children === text)[0];
+const button = (view, text) => descendants(view.tree, node => node.type === 'button' && [node.props.children].flat().includes(text))[0];
 const field = (view, label) => descendants(view.tree, node => node.props['aria-label'] === label)[0];
 const discardDialog = view => descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Tenés cambios sin guardar')[0];
 
@@ -38,7 +38,7 @@ function assertLocalDraft(view) {
 
 test('grading navigation asks for discard and cancellation preserves grade and feedback (control)', async t => {
   const { view, calls, closed } = await editor(t);
-  field(view, 'Volver al historial').props.onClick();
+  button(view, 'Volver a las entregas').props.onClick();
   await view.flush();
   assert.ok(discardDialog(view));
   button(view, 'Volver a la corrección').props.onClick();

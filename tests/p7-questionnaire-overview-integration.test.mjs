@@ -69,7 +69,7 @@ test('both actual pre-start overviews remain safe read-only views until explicit
               for (const option of question.options) assert.equal(await dialog.getByText(option.text, { exact: true }).count(), 0);
             }
             assert.equal(await dialog.getByRole('textbox').count(), 0); assert.equal(await dialog.getByRole('radio').count(), 0); assert.equal(await dialog.getByRole('checkbox').count(), 0);
-            assert.equal(await dialog.getByRole('button', { name: 'Revisar entrega', exact: true }).count(), 0);
+            assert.equal(await dialog.getByRole('button', { name: 'Revisar respuestas', exact: true }).count(), 0);
             assert.equal(await dialog.locator('script').count(), 0); assert.equal(await student.evaluate(() => window.overviewExecuted === true), false);
             assert.deepEqual(starts, []); assert.equal(await snapshot(), before, 'Read-only browser consultation must preserve the full domain hash');
             const afterSession = await ok(student, 'GET', sessionPath); assert.equal(afterSession.attempt, null); assert.equal(afterSession.activity.locked, false);
@@ -78,7 +78,7 @@ test('both actual pre-start overviews remain safe read-only views until explicit
             await student.screenshot({ path: join(scratch, `${activity.type.toLowerCase()}-read-only-overview.png`), fullPage: true });
           } finally { student.off('request', observe); }
           const dialog = student.getByRole('region', { name: activity.type === 'EVALUATION' ? 'Evaluación · sesión reducida' : 'Sesión de actividad', exact: true });
-          const response = await startBrowserAttempt(student, room.id, activity.id, 30000, 'Empezar actividad'); assert.equal(response.status(), 200);
+          const response = await startBrowserAttempt(student, room.id, activity.id, 30000, 'Empezar'); assert.equal(response.status(), 200);
           const state = await response.json(); assert.equal(state.attempt.status, 'DRAFT'); assert.equal(state.activity.locked, true); assert.deepEqual(state.attempt.answers, []);
           await dialog.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).waitFor();
           assert.equal(await student.getByRole('region', { name: 'Consulta de actividad', exact: true }).count(), 0);

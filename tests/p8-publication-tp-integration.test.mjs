@@ -71,7 +71,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
           await student.getByLabel('Seleccionar archivo del trabajo', { exact: true }).setInputFiles({ name: 'p8-original.pdf', mimeType: 'application/pdf', buffer: bytes });
           const upload = student.waitForResponse(r => r.url().endsWith('/content') && r.request().method() === 'PUT');
           await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await upload).status(), 200);
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
           await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -79,7 +79,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         } else {
           await startBrowserAttempt(student, room.id, activity.id, 12000);
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Actual preserved answer 😀');
-          await student.getByRole('button', { name: 'Revisar entrega', exact: true }).click();
+          await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
           await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
@@ -90,7 +90,7 @@ test('P8 distinct TP delivery -> explicit publication -> clean own result -> pri
         const previewHash = await gradeHash(); await ok(teacher, 'GET', path); assert.equal(await gradeHash(), previewHash);
         await openClassroom(teacher, runtime.origin, name); await selectClassroomSection(teacher, 'activities', 'Actividades');
         const region = await openTeacherGrading(teacher, activity.title);
-        await region.getByText('Corrección privada: el estudiante no ve esta calificación.', { exact: false }).waitFor();
+        await region.getByText('Lo que cargues es privado hasta que publiques.', { exact: false }).waitFor();
         const entered = activity.type === 'ASSIGNMENT' ? '8,50' : activity.type === 'QUESTIONNAIRE' ? '8,35' : '0';
         await region.getByLabel(activity.type === 'ASSIGNMENT' ? 'Nota final' : 'Puntos de la pregunta 1', { exact: true }).fill(entered);
         await region.getByLabel('Devolución general opcional', { exact: true }).fill('Private general feedback');
