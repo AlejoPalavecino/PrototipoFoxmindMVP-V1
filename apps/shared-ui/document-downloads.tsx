@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FoxmindIcon } from './FoxmindIcon';
 import { downloadTextDocument } from './text-document';
 import { VistaPreviaPdf } from './rediseno/vista-previa-pdf';
@@ -6,9 +6,10 @@ import { useSubjectColor } from './subject-color-context';
 import type { DocumentIllustration } from './document-pdf';
 import type { FoxMindSheetDocument } from './foxmind-pdf';
 import { isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindDocumentMeta } from '../../src/core/domain/documents/foxmind-document.ts';
-import styles from './document-editor.module.css';
+import { Desplegable } from './rediseno/capas';
+import { claseBoton } from './rediseno/formulario';
 
-export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta, botonClase }: {
+export function DocumentDownloads({ title, markdown, kind, sheet, illustrations, availableIllustrations, meta, botonClase = claseBoton() }: {
   title: string;
   markdown: string;
   kind: string;
@@ -21,6 +22,7 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
   /** Clase de los botones, cuando van dentro de un pie con botones del rediseño. */
   botonClase?: string;
 }) {
+  const pickerId = useId();
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
   const subjectColor = useSubjectColor();
@@ -59,18 +61,16 @@ export function DocumentDownloads({ title, markdown, kind, sheet, illustrations,
     }
   }
   return <>
-    {availableIllustrations?.length && !foxMind && !sheet ? <label className={styles.illustrationPicker}>
-      Ilustración para el PDF
-      <select value={illustrationUrl} onChange={event => setIllustrationUrl(event.currentTarget.value)}>
-        <option value="">Sin ilustración adicional</option>
-        {availableIllustrations.map(image => <option key={image.url} value={image.url}>{image.caption}</option>)}
-      </select>
-    </label> : null}
+    {availableIllustrations?.length && !foxMind && !sheet ? <div className="fmr-doc-elegir">
+      <span>Ilustración para el PDF</span>
+      <Desplegable id={pickerId} label="Ilustración para el PDF" compacto value={illustrationUrl} onChange={setIllustrationUrl}
+        options={[{ value: '', label: 'Sin ilustración adicional' }, ...availableIllustrations.map(image => ({ value: image.url, label: image.caption }))]} />
+    </div> : null}
     <button type="button" className={botonClase} aria-haspopup="dialog" onClick={() => { setError(''); setPreview(true); }}>
-      <FoxmindIcon name="download"/>Ver el PDF
+      <FoxmindIcon name="file"/>Ver el PDF
     </button>
     <button type="button" className={botonClase} onClick={() => void downloadWord()}><FoxmindIcon name="download"/>Descargar Word</button>
-    {error && <small role="alert" className={styles.downloadError}>{error}</small>}
+    {error && <small role="alert" className="fmr-doc-error">{error}</small>}
     {preview && <VistaPreviaPdf titulo={title} nombre={title} crear={pdfBytes} onClose={() => setPreview(false)} />}
   </>;
 }
@@ -84,7 +84,7 @@ export function SheetPdfButton({ sheet, kind, meta }: { sheet: () => FoxMindShee
     return files.createFoxMindPdfBytes(preview!, { kindLabel: kind, trail: [], date: files.foxMindToday(), ...(subjectColor ? { subjectColor } : {}), ...meta });
   }
   return <>
-    <button type="button" aria-haspopup="dialog" onClick={() => setPreview(sheet())}><FoxmindIcon name="download" />Ver el PDF</button>
+    <button type="button" className={claseBoton()} aria-haspopup="dialog" onClick={() => setPreview(sheet())}><FoxmindIcon name="file" />Ver el PDF</button>
     {preview && <VistaPreviaPdf titulo={preview.title} nombre={preview.title} crear={pdfBytes} onClose={() => setPreview(undefined)} />}
   </>;
 }

@@ -4,7 +4,6 @@ import { type FoxyPrivateAssetInspection } from '../../../../../../src/core/doma
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ReactNode } from 'react';
 import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
-import styles from '../../../../../shared-ui/interactive-diagram.module.css';
 import { FoxyCreationPanelFrame } from '../workspace/foxy-creation-panel';
 import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
@@ -64,12 +63,12 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
         <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
       </article>;
   const actions = <>
-      {!props.inline && <button type="button" onClick={props.onClose}>Volver al chat</button>}
+      {!props.inline && <button type="button" className={claseBoton()} onClick={props.onClose}>Volver al chat</button>}
       {info && <>
-        {props.onRepeat && <button type="button" disabled={props.locked || props.editLocked} onClick={props.onRepeat}>
+        {props.onRepeat && <button type="button" className={claseBoton()} disabled={props.locked || props.editLocked} onClick={props.onRepeat}>
           <FoxmindIcon name="refresh" />Volver a preparar
         </button>}
-        {info.canEdit && props.onEdit && <button type="button" disabled={props.locked || props.editLocked} onClick={props.onEdit}>
+        {info.canEdit && props.onEdit && <button type="button" className={claseBoton()} disabled={props.locked || props.editLocked} onClick={props.onEdit}>
           <FoxmindIcon name="edit" />Editar
         </button>}
         {download && <a className={claseBoton()} href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
@@ -82,7 +81,7 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
     onClose={props.onClose} closeDisabled={props.locked} footer={info ? <footer className="fmr-foxy-rec-pie">{actions}</footer> : undefined}>{body}</FoxyCreationPanelFrame>;
   if (props.inline) return <VisualFocusPage onClose={props.onClose} disabled={props.locked}>
     {body}
-    {info && <footer className={styles.focusFooter}>{actions}</footer>}
+    {info && <footer className="fmr-esq-pie-pagina">{actions}</footer>}
   </VisualFocusPage>;
   return <>
     <header>

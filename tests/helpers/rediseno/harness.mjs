@@ -26,6 +26,9 @@ export function prepare(root = process.cwd()) {
   fs.writeFileSync(path.join(pages, 'inicio-estudiante.tsx'), estudiante.replace("'../../../apps/web/src/features/home/inicio/index.ts'", "'../src/features/home/inicio/index.ts'"));
   const chat = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/chat-galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'chat.tsx'), chat.replaceAll("'../../../apps/shared-ui/", "'../../shared-ui/"));
+  const esquemas = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/esquemas-galeria.tsx'), 'utf8');
+  fs.writeFileSync(path.join(pages, 'esquemas.tsx'), esquemas.replaceAll("'../../../apps/shared-ui/", "'../../shared-ui/"));
+  fs.copyFileSync(path.join(root, 'tests/helpers/diagram-samples.mjs'), path.join(dest, 'apps/web/diagram-samples.mjs'));
   fs.writeFileSync(path.join(pages, '_app.tsx'), `import '../src/application/shell/styles/product.css';
 export default function App({ Component, pageProps }: { Component: React.ComponentType; pageProps: object }) { return <Component {...pageProps} />; }\n`);
   fs.writeFileSync(path.join(dest, 'apps/web/package.json'), JSON.stringify({ private: true, type: 'module' }));

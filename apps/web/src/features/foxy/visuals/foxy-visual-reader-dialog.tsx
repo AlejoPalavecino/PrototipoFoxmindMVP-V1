@@ -3,7 +3,6 @@ import { useResetOnChange } from '../../../../../shared-ui/use-reset-on-change.t
 import type { ReactNode } from 'react';
 import { openDialog } from '../../../../../shared-ui/dialog-focus';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import styles from '../../../../../shared-ui/interactive-diagram.module.css';
 import { FoxyVisualReader, visualReaderPreview } from './foxy-visual-reader';
 import {
   validVisualEditorial,
@@ -241,7 +240,7 @@ export function FoxyVisualReaderDialog(props: Props) {
           <footer className="fmr-foxy-rec-pie">
             {mode === 'edit' ? (
               <>
-                <button type="button" disabled={locked} onClick={() => leave(false)}>
+                <button type="button" className={claseBoton()} disabled={locked} onClick={() => leave(false)}>
                   Cancelar
                 </button>
                 <button
@@ -254,17 +253,17 @@ export function FoxyVisualReaderDialog(props: Props) {
                 </button>
               </>
             ) : mode === 'share' ? (
-              <button type="button" disabled={locked} onClick={() => leave(false)}>
+              <button type="button" className={claseBoton()} disabled={locked} onClick={() => leave(false)}>
                 Volver a la creación
               </button>
             ) : mode === 'discard' ? (
               <>
-                <button type="button" onClick={() => setMode('edit')}>
+                <button type="button" className={claseBoton()} onClick={() => setMode('edit')}>
                   Seguir editando
                 </button>
                 <button
                   type="button"
-                  className={`${claseBoton()} fmr-foxy-peligro`}
+                  className={claseBoton({ variante: 'peligro' })}
                   onClick={() => {
                     actions.discard();
                     if (exit) props.onClose();
@@ -276,10 +275,10 @@ export function FoxyVisualReaderDialog(props: Props) {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => setMode(state.pending ? 'edit' : 'share')}>
+                <button type="button" className={claseBoton({ variante: 'primario' })} onClick={() => setMode(state.pending ? 'edit' : 'share')}>
                   Seguir acá
                 </button>
-                <button type="button" onClick={() => props.onClose()}>
+                <button type="button" className={claseBoton()} onClick={() => props.onClose()}>
                   Cerrar vista y continuar
                 </button>
               </>
@@ -296,7 +295,7 @@ export function FoxyVisualReaderDialog(props: Props) {
     </dialog>
   );
   return props.inline ? (
-    <div className={styles.focusContainer}>
+    <div className="fmr-esq-marco">
       {reader}
       {dialog}
       {notice && (

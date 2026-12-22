@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   documentInk, resourceBlocks, resourceInlineRuns, type DocumentInk, type InlineRun,
 } from '../../src/core/domain/documents/resource-markdown.ts';
-import styles from './document-editor.module.css';
+import { claseBoton } from './rediseno/formulario';
 
 const ink = { standard: '#243548', ...documentInk };
 const colorNames = { standard: 'Tinta', orange: 'Naranja', green: 'Verde', blue: 'Azul' };
+const botonBarra = claseBoton({ tamano: 'ch', variante: 'plano' });
 const inlineTags = { plain: 'span', bold: 'strong', italic: 'em', code: 'code' };
 
 function loadDocument(root: HTMLElement, value: string) {
@@ -131,19 +132,19 @@ export function DocumentEditor({ id, value, onChange, disabled, invalid, descrip
     doc.execCommand(command, false, value);
     update();
   }
-  return <div className={styles.editor}>
-    <div role="group" aria-label="Formato del texto seleccionado" className={styles.toolbar}
+  return <div className="fmr-doc-editor">
+    <div role="group" aria-label="Formato del texto seleccionado" className="fmr-doc-barra"
       onMouseDown={event => event.preventDefault()}>
-      <button type="button" disabled={disabled} aria-pressed={!formatting.heading} onClick={() => format('formatBlock', 'p')}>Párrafo</button>
-      <button type="button" disabled={disabled} aria-pressed={formatting.heading} onClick={() => format('formatBlock', 'h3')}>Subtítulo</button>
-      <button type="button" disabled={disabled} aria-pressed={formatting.bold} onClick={() => format('bold')}>Negrita</button>
+      <button type="button" className={botonBarra} disabled={disabled} aria-pressed={!formatting.heading} onClick={() => format('formatBlock', 'p')}>Párrafo</button>
+      <button type="button" className={botonBarra} disabled={disabled} aria-pressed={formatting.heading} onClick={() => format('formatBlock', 'h3')}>Subtítulo</button>
+      <button type="button" className={botonBarra} disabled={disabled} aria-pressed={formatting.bold} onClick={() => format('bold')}>Negrita</button>
       {Object.entries(ink).map(([label, hex]) => <button key={label} type="button" disabled={disabled}
-        className={styles.swatch} aria-label={`Color ${colorNames[label as keyof typeof colorNames]}`}
+        className="fmr-doc-tinta" aria-label={`Color ${colorNames[label as keyof typeof colorNames]}`}
         aria-pressed={formatting.color === label} title={colorNames[label as keyof typeof colorNames]} onClick={() => format('foreColor', hex)}>
         <span style={{ backgroundColor: hex }}/>
       </button>)}
     </div>
-    <div id={id} ref={ref} className={styles.paper} contentEditable={!disabled} role="textbox"
+    <div id={id} ref={ref} className="fmr-doc-papel" contentEditable={!disabled} role="textbox"
       aria-label="Contenido" aria-multiline="true" aria-readonly={disabled} aria-invalid={invalid}
       aria-describedby={descriptionId} onInput={update} onMouseUp={rememberSelection}
       onKeyUp={rememberSelection} onBlur={rememberSelection} onDrop={event => event.preventDefault()}

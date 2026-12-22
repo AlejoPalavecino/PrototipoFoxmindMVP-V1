@@ -11,6 +11,7 @@ import {
 import { foxMindBlockStyles, foxMindPalette } from '../domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../domain/documents/spanish-hyphenation.ts';
 import { createTagger, type TagElement, type TagTarget } from './foxmind-pdf-tags.ts';
+import { drawSideBlock, drawSideRoute } from './foxmind-pdf-side.ts';
 import { sheetSubjectInk } from '../domain/documents/sheet-ink.ts';
 
 /**
@@ -30,7 +31,8 @@ export type FoxMindPdfAssets = {
  * `metadataDate` fija las fechas del archivo: el servidor lo usa para que la misma revisión dé siempre los mismos bytes.
  * `strictGlyphs` rechaza un carácter sin glifo ni sustituto en lugar de dibujar «?».
  */
-export type FoxMindPdfOptions = { metadataDate?: Date; strictGlyphs?: boolean; /** PDF etiquetado: estructura, orden de lectura y artefactos (foxy-pdf-v3). */ tagged?: boolean };
+export type FoxMindPdfOptions = { metadataDate?: Date; strictGlyphs?: boolean; /** PDF etiquetado: estructura, orden de lectura y artefactos (foxy-pdf-v3). */ tagged?: boolean;
+  /** Etiqueta de cada bloque al costado, como la maqueta. Sólo la descarga del navegador: cambia el dibujo publicado (foxy-pdf-v3). */ sideLabels?: boolean };
 
 export type { FoxMindSheetBlock, FoxMindSheetDocument, FoxMindSheetSection, FoxMindSheetTable } from './foxmind-pdf-sheet.ts';
 /** Lo que se escribió en cada hoja, para las pruebas: no cambia el PDF. */
@@ -57,6 +59,10 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   const watermark: PDFImage | undefined = assets.watermarkPng ? await pdf.embedPng(assets.watermarkPng) : undefined;
   const figures = new Map<Uint8Array, PDFImage>();
   for (const block of document.sections.flatMap(section => section.blocks)) if (block.type === 'figure') figures.set(block.png, await pdf.embedPng(block.png));
+  const blockText = (block: FoxMindSheetBlock) => block.type === 'table' ? block.rows.flat().join(' ') : block.type === 'lines' ? ''
+    : block.type === 'figure' ? block.caption : block.type === 'legend' ? block.items.map(item => `${item.title} ${item.text ?? ''}`).join(' ')
+    : block.type === 'list' || block.type === 'choices' ? block.items.join(' ') : block.type === 'check' ? `${block.question} ${block.answer}`
+    : block.type === 'definition' ? `${block.term} ${block.text}` : block.text;
   const reading = () => foxMindReadingMinutes({ ...document, sections: document.sections.map(section => ({ ...section,
     blocks: section.blocks.map(block => isSheetExtra(block) ? { type: 'paragraph' as const, text: blockText(block) } : block) })) });
   // ---- Etiquetas (sólo con `tagged`): cada párrafo o rótulo es un elemento de estructura; la franja, el pie y las marcas son artefactos.
@@ -240,6 +246,12 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   const term: Style = { font: 'sansHeavy', size: 10.5, color: subject };
   const italic: Style = { font: 'readItalic', size: 10.5, color: foxMindPalette.ink };
 
+  /** Ancho del texto: se angosta en las secciones con notas, que van al margen. */
+  let columnWidth = contentWidth;
+  // Lo que la hoja suma para otros recursos (tablas, casillas, renglones) se dibuja en foxmind-pdf-sheet.ts.
+  const kit = { page: () => page!, get y() { return y; }, set y(value: number) { y = value; }, get columnWidth() { return columnWidth; },
+    subject, layout, tokens, drawLines, ensure, newPage: () => newPage(false), color, image: (png: Uint8Array) => figures.get(png)! };
+
   // ---- Cabecera del documento.
   newPage(true);
   if (meta.trail.length) {
@@ -285,7 +297,8 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   page!.drawLine({ start: { x: left, y: pageHeight - y }, end: { x: pageWidth - right, y: pageHeight - y }, thickness: 0.6, color: color(foxMindPalette.line) });
   y += 16;
   // Ruta.
-  if (document.objectives.length) {
+  if (document.objectives.length && options.sideLabels) drawSideRoute(kit, document.objectives);
+  else if (document.objectives.length) {
     text('TU RUTA', left, y + 9, { font: 'sansHeavy', size: 8.5, color: foxMindPalette.lake }, 0.8);
     const minutes = `${reading()} min de lectura${document.checks.length ? ` · ${document.checks.length} preguntas para comprobar` : ''}`;
     const minutesStyle: Style = { font: 'sans', size: 8.5, color: foxMindPalette.muted };
@@ -308,12 +321,6 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
   }
 
   // ---- Secciones.
-  /** Ancho del texto: se angosta en las secciones con notas, que van al margen. */
-  let columnWidth = contentWidth;
-  const blockText = (block: FoxMindSheetBlock) => block.type === 'table' ? block.rows.flat().join(' ') : block.type === 'lines' ? ''
-    : block.type === 'figure' ? block.caption
-    : block.type === 'list' || block.type === 'choices' ? block.items.join(' ') : block.type === 'check' ? `${block.question} ${block.answer}`
-    : block.type === 'definition' ? `${block.term} ${block.text}` : block.text;
   /** Dibuja las notas en la columna del margen, a la altura del bloque que usa el término. */
   function placeNotes(notes: readonly FoxMindNote[]) {
     const x = pageWidth - right - noteWidth;
@@ -332,9 +339,6 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     y = resume;
   }
   let numbered = 0; // Una sección sin título (la introducción de un plan) no toma número.
-  // Lo que la hoja suma para otros recursos (tablas, casillas, renglones) se dibuja en foxmind-pdf-sheet.ts.
-  const kit = { page: () => page!, get y() { return y; }, set y(value: number) { y = value; }, get columnWidth() { return columnWidth; },
-    subject, layout, tokens, drawLines, ensure, newPage: () => newPage(false), color, image: (png: Uint8Array) => figures.get(png)! };
   document.sections.forEach(section => {
     if (section.breakBefore && y > top + 1) newPage(false);
     if (section.heading) {
@@ -387,7 +391,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
       } else if (isSheetExtra(block)) {
         drawSheetBlock(kit, block, () => placeNotes(notes));
       } else {
-        drawBlock(block, () => placeNotes(notes));
+        if (options.sideLabels) drawSideBlock(kit, block, () => placeNotes(notes)); else drawBlock(block, () => placeNotes(notes));
       }
       previous = block.type;
     });

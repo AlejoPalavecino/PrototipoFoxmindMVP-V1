@@ -39,7 +39,8 @@ export async function createFoxMindPdfBytes(document_: FoxMindSheetDocument, met
     asset('/foxmind/literata-regular.woff'), asset('/foxmind/literata-semibold.woff'), asset('/foxmind/literata-italic.woff'),
     asset('/foxmind/foxmind-trazo-marca.png'), pngFrom('/foxmind/logo.webp'),
   ]);
-  return createFoxMindPdf(document_, meta, { nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logoPng: logo.bytes });
+  return createFoxMindPdf(document_, meta, { nunitoRegular, nunitoHeavy, literataRegular, literataSemibold, literataItalic, watermarkPng, logoPng: logo.bytes },
+    undefined, { sideLabels: true });
 }
 
 export async function downloadFoxMindPdf(document_: FoxMindDocument, meta: FoxMindDocumentMeta): Promise<void> {

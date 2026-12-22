@@ -1,8 +1,8 @@
 import { Dialogo } from './rediseno/capas';
+import { Boton, claseBoton } from './rediseno/formulario';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { FoxmindIcon } from './FoxmindIcon';
-import styles from './interactive-diagram.module.css';
 import { DiagramChallenge, TypedDiagram } from './typed-diagram';
 
 type Selection = { kind: 'node' | 'edge'; index: number };
@@ -14,18 +14,16 @@ export function VisualFocusPage({ children, onClose, disabled }: {
 }) {
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => back.current?.focus({ preventScroll: true }), []);
-  return <section className={styles.focusPage} aria-label="Esquema interactivo"
+  return <section className="fmr-esq-pagina" aria-label="Esquema interactivo"
     onKeyDown={event => {
       if (event.key !== 'Escape' || event.defaultPrevented || disabled
         || event.target instanceof Element && event.target.closest('dialog')) return;
       event.preventDefault();
       if (!event.repeat) onClose();
     }}>
-    <div className={styles.focusInner}>
-      <nav className={styles.focusNav} aria-label="Navegación del esquema">
-        <button ref={back} type="button" className={styles.secondary} onClick={onClose} disabled={disabled}>
-          <FoxmindIcon name="arrow-left" />Volver al chat
-        </button>
+    <div>
+      <nav aria-label="Navegación del esquema">
+        <button ref={back} type="button" className={claseBoton({ variante: 'plano' })} onClick={onClose} disabled={disabled}><FoxmindIcon name="arrow-left" />Volver al chat</button>
       </nav>
       {children}
     </div>
@@ -39,15 +37,15 @@ export function VisualCreationCover({ title, label, description, image, action }
   image?: boolean;
   action?: ReactNode;
 }) {
-  return <div className={styles.cover}>
-    <div className={styles.coverIcon}><FoxmindIcon name={image ? 'spark' : 'layers'} /></div>
-    <div className={styles.coverText}>
+  return <header className="fmr-esq-tapa">
+    <span><FoxmindIcon name={image ? 'spark' : 'layers'} /></span>
+    <div>
       <p>{label}</p>
       <h3>{title}</h3>
       {description && <p>{description}</p>}
     </div>
     {action}
-  </div>;
+  </header>;
 }
 
 /** v1 y v2 conservan su lector; v3 se dibuja según su tipo (F4). */
@@ -55,24 +53,16 @@ export function InteractiveDiagram({ diagram, teacher = false }: {
   diagram: FoxyDiagram;
   teacher?: boolean;
 }) {
-  return diagram.schemaVersion === 'foxy-diagram-v3' ? <TypedReader diagram={diagram} teacher={teacher} />
+  return diagram.schemaVersion === 'foxy-diagram-v3' ? <TypedDiagram diagram={diagram} teacher={teacher} />
     : <ClassicDiagram diagram={diagram} teacher={teacher} />;
 }
 
-function TypedReader({ diagram, teacher }: { diagram: FoxyDiagram; teacher: boolean }) {
-  const [revealed, setRevealed] = useState(false);
-  return <TypedDiagram diagram={diagram} teacher={teacher} challenge={diagram.challenge &&
-    <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)}
-      className={styles.challenge} revealClass={styles.reveal} secondaryClass={styles.secondary} />} />;
-}
-
-/** Lector de v1 y v2. */
+/** Lector de v1 y v2: las mismas partes del dibujo nuevo, en una secuencia o en una lista de relaciones. */
 export function ClassicDiagram({ diagram, teacher = false }: {
   diagram: FoxyDiagram;
   teacher?: boolean;
 }) {
   const detailId = useId();
-  const answerId = useId();
   const [selection, setSelection] = useState<Selection>({ kind: 'node', index: 0 });
   const [revealed, setRevealed] = useState(false);
   const [projected, setProjected] = useState(false);
@@ -91,77 +81,55 @@ export function ClassicDiagram({ diagram, teacher = false }: {
   }
 
   function concept(index: number, target: string) {
-    const node = diagram.nodes[index];
-    return <button key={node.id} type="button" className={styles.node}
-      aria-pressed={selection.kind === 'node' && selection.index === index} aria-controls={target}
-      onClick={() => select('node', index)}>
-      <FoxmindIcon name="book" /><strong>{node.label}</strong>
-    </button>;
+    const node = diagram.nodes[index], on = selection.kind === 'node' && selection.index === index;
+    return <button key={node.id} type="button" className={`fmr-esq-n ${on ? 'fmr-esq-on' : ''}`} aria-pressed={on} aria-controls={target}
+      onClick={() => select('node', index)}><span className="fmr-esq-t"><strong>{node.label}</strong></span></button>;
   }
   function relationship(index: number, target: string) {
-    const edge = diagram.edges[index];
-    return <button key={index} type="button" className={styles.edge}
-      aria-pressed={selection.kind === 'edge' && selection.index === index} aria-controls={target}
+    const edge = diagram.edges[index], on = selection.kind === 'edge' && selection.index === index;
+    return <button key={index} type="button" className={`fmr-esq-rel ${on ? 'fmr-esq-on' : ''}`} aria-pressed={on} aria-controls={target}
       aria-label={`${nodes.get(edge.from)?.label}: ${edge.label || 'relación'} → ${nodes.get(edge.to)?.label}`}
-      onClick={() => select('edge', index)}>
-      <span aria-hidden="true" className={styles.arrow}>→</span>
-      <strong>{edge.label || 'Relación'}</strong>
-    </button>;
+      onClick={() => select('edge', index)}>{edge.label || 'Relación'}<i><FoxmindIcon name="arrow-right" /></i></button>;
   }
 
   function atlas(projection = false) {
     const target = projection ? `${detailId}-projection` : detailId;
-    return <section className={styles.atlas} aria-label="Esquema de conceptos">
-      <div className={styles.atlasHeader}>
+    return <section className="fmr-esq-tablero" aria-label="Esquema de conceptos">
+      <div className="fmr-esq-arriba">
         <h4>{linear ? 'Recorrido de conceptos' : 'Mapa de conceptos'}</h4>
-        {teacher && !projection && <button type="button" className={styles.secondary}
-          onClick={() => setProjected(true)}>
-          Proyectar
-        </button>}
+        {teacher && !projection && <Boton tamano="ch" onClick={() => setProjected(true)}><FoxmindIcon name="presentation" />Proyectar</Boton>}
       </div>
-      {linear ? <div className={styles.sequence} aria-label="Conceptos y relaciones">
-        {diagram.nodes.flatMap((_, index) => index < orderedEdges.length
-          ? [concept(index, target), relationship(orderedEdges[index], target)] : [concept(index, target)])}
-      </div> : <>
-        <div className={styles.concepts} aria-label="Conceptos">{diagram.nodes.map((_, index) => concept(index, target))}</div>
-        {diagram.edges.length > 0 && <ul className={styles.relations} aria-label="Relaciones">
-          {diagram.edges.map((edge, index) => <li key={index}>
-            <span>{nodes.get(edge.from)?.label}</span>
-            {relationship(index, target)}
-            <span>{nodes.get(edge.to)?.label}</span>
-          </li>)}
-        </ul>}
-      </>}
-      <div className={styles.detail} id={target} aria-live="polite" aria-atomic="true">
-        <div className={styles.detailVisual} aria-hidden="true">
-          <span>{selectedEdge ? nodes.get(selectedEdge.from)?.label : selectedNode?.label}</span>
-          {selectedEdge && <>→ <span>{nodes.get(selectedEdge.to)?.label}</span></>}
-        </div>
-        <div className={styles.caption}>
+      <div className="fmr-esq-lienzo"><div className="fmr-esq-dibujo">
+        {linear ? <div className="fmr-esq-secuencia" role="group" aria-label="Conceptos y relaciones">
+          {diagram.nodes.flatMap((_, index) => index < orderedEdges.length
+            ? [concept(index, target), relationship(orderedEdges[index], target)] : [concept(index, target)])}
+        </div> : <>
+          <div className="fmr-esq-secuencia" role="group" aria-label="Conceptos">{diagram.nodes.map((_, index) => concept(index, target))}</div>
+          {diagram.edges.length > 0 && <ul className="fmr-esq-lista" aria-label="Relaciones">
+            {diagram.edges.map((edge, index) => <li key={index}>
+              <span>{nodes.get(edge.from)?.label}</span>
+              {relationship(index, target)}
+              <span>{nodes.get(edge.to)?.label}</span>
+            </li>)}
+          </ul>}
+        </>}
+      </div></div>
+      <div className="fmr-esq-detalle" id={target} aria-live="polite" aria-atomic="true">
+        <b className="fmr-esq-sello">{selectedEdge ? <FoxmindIcon name="link" /> : selection.index + 1}</b>
+        <div>
           <small>{selectedEdge ? 'Relación' : `Concepto ${selection.index + 1} de ${diagram.nodes.length}`}</small>
-          <h4>{selectedTitle || 'Relación'}</h4>
+          <strong>{selectedEdge ? <>{nodes.get(selectedEdge.from)?.label} <em>{selectedTitle || '→'}</em> {nodes.get(selectedEdge.to)?.label}</> : selectedTitle}</strong>
           <p>{selectedExplanation}</p>
         </div>
       </div>
     </section>;
   }
-  return <div className={styles.reader}>
+  return <div className="fmr-esq">
     {atlas()}
-    {diagram.challenge && <section className={styles.challenge}>
-      <img src="/foxmind/foxy.webp" alt="" width={44} height={44} />
-      <div>
-        <strong>{teacher ? 'Pregunta para el aula' : 'Ponete a prueba'}</strong>
-        <h4>{diagram.challenge.question}</h4>
-        <p id={answerId} hidden={!revealed}>{diagram.challenge.answer}</p>
-      </div>
-      <button type="button" className={revealed ? styles.secondary : styles.reveal}
-        aria-expanded={revealed} aria-controls={answerId} onClick={() => setRevealed(value => !value)}>
-        {revealed ? 'Ocultar respuesta' : 'Ver respuesta'}
-      </button>
-    </section>}
-    {projected && <Dialogo clase={styles.projected} titulo={diagram.title} onClose={() => setProjected(false)}>
-      {atlas(true)}
-      <button type="button" className={styles.exitProjection} onClick={() => setProjected(false)}>Salir de proyección</button>
+    {diagram.challenge && <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)} />}
+    {projected && <Dialogo muy clase="fmr-esq-presenta" titulo={diagram.title} onClose={() => setProjected(false)}
+      pie={<Boton variante="primario" onClick={() => setProjected(false)}>Terminar la proyección</Boton>}>
+      <div className="fmr-esq">{atlas(true)}</div>
     </Dialogo>}
   </div>;
 }

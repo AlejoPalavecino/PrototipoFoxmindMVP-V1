@@ -291,14 +291,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-022 — Esquemas y documentos
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-022
 - **Verification:** tests/rediseno-documentos-esquema.test.mjs
 - **Scope:** ["apps/shared-ui", "src/core/render"]
 - **Acceptance:** Los esquemas en pantalla usan el dibujo de cada tipo, y el lector del apunte y los bloques del PDF siguen la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-esquemas-rediseno-terminacion.md
 - **Blocker:** none
 
 ### TASK-023 — Biblioteca y crear una actividad
