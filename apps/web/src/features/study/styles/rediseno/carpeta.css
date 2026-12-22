@@ -692,8 +692,8 @@
 .fmr :where(.fmr-estudio-m-inline) button { flex-shrink: 0; }
 .fmr .fmr-estudio-m-plan { display: flex; flex-direction: column; gap: 20px; }
 .fmr .fmr-estudio-m-unit { border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.fmr .fmr-estudio-m-upload { background: var(--fmr-info-suave); padding: 18px; border-radius: var(--fmr-r-md); margin: 16px 0; }
-.fmr .fmr-estudio-m-upload p { font-size: 12px; }
+.fmr .fmr-estudio-m-upload { display: grid; gap: 14px; }
+.fmr .fmr-estudio-m-upload > p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-estudio-m-userMessage { align-self: flex-end; background: var(--fmr-info-suave); border-radius: var(--fmr-r-md); padding: 16px 20px; max-width: 90%; }
 .fmr .fmr-estudio-m-foxyMessage { max-width: 100%; padding: 8px 0; }
 .fmr .fmr-estudio-m-userMessage strong, .fmr .fmr-estudio-m-foxyMessage strong { font-size: 12px; }

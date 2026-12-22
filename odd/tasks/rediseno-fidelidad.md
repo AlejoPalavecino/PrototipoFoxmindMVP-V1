@@ -36,6 +36,7 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-013:** Los íconos Lucide usan trazo 1,8, como la maqueta.
 - **REQ-014:** Al responder Foxy, la vista deja arriba el inicio del intercambio, sin seguir el final.
 - **REQ-015:** «Copiar» y «Otra versión» en las respuestas de Mi estudio y en la respuesta libre de Foxy docente, sin cambiar contratos.
+- **REQ-016:** El diálogo «Agregar material» de Mi estudio usa la zona de subida y los botones comunes.
 
 ## Diseno tecnico
 
@@ -210,4 +211,15 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/shared-ui/rediseno", "apps/web/src/features/foxy", "apps/web/src/features/study"]
 - **Acceptance:** Las respuestas de Mi estudio y las libres de Foxy docente se copian y se piden de nuevo, con aviso de saldo y sin cambiar contratos.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-acciones-respuesta.md
+- **Blocker:** none
+
+### TASK-016 — Diálogo «Agregar material»
+- **State:** DONE
+- **Depends on:** TASK-015
+- **Owner:** orchestrator
+- **Requirements:** REQ-016
+- **Verification:** tests/rediseno-estudio-acciones.test.mjs
+- **Scope:** ["apps/web/src/features/study"]
+- **Acceptance:** El diálogo se ve con el diseño común, muestra el archivo elegido y sus avisos, y carga con las mismas reglas.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-agregar-material.md
 - **Blocker:** none

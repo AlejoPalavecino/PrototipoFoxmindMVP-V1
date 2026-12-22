@@ -148,3 +148,35 @@ test('a notice closed without its action runs alCerrar once; using the action ne
   assert.match(avisos, /if \(accion\) accion\(\); else aviso\.alCerrar\?\.\(\);/);
   assert.match(avisos, /onClick=\{\(\) => onCerrar\(aviso, aviso\.accion!\.fn\)\}/);
 });
+
+test('«Agregar material» usa la zona común, avisa al elegir y carga sólo cuando se pide', async () => {
+  const pedidos = [], listos = [];
+  let respuesta = { id: 'm', name: 'Guía.pdf', ready: true };
+  const { StudyUpload } = componentWithPorts('apps/web/src/features/study/ui/study-upload.tsx', {
+    '../api/study-upload-client': { studyUploadRequest: async (path, method) => { pedidos.push([method, path]); return method === 'POST' ? { id: 'm' } : respuesta; } },
+  });
+  const view = hookView(StudyUpload, { purpose: 'material', ensureFolder: async () => ({ id: 'f' }), onReady: (...args) => listos.push(args) });
+  const zona = () => descendants(view.tree, n => n.type?.name === 'ZonaSubida')[0];
+  const cargar = () => descendants(view.tree, n => n.type?.name === 'Boton' && n.props.variante === 'primario')[0];
+  try {
+    await view.flush();
+    assert.equal(cargar().props.disabled, true, 'sin archivo no hay nada que cargar');
+    zona().props.onArchivos([{ name: 'Guía.pdf', size: 1_500_000 }]); await view.flush();
+    assert.match(renderToStaticMarkup(view.tree), /Guía\.pdf<\/strong>1,5 MB · todavía no cargado/);
+    assert.equal(pedidos.length, 0, 'elegir no carga');
+    zona().props.onRechazo([{ motivo: 'tipo', archivo: { name: 'video.mp4', size: 10 } }]); await view.flush();
+    assert.match(renderToStaticMarkup(view.tree), /Ese formato de material no está permitido/);
+    assert.equal(cargar().props.disabled, true, 'el rechazado no queda para cargar');
+    zona().props.onArchivos([{ name: 'Largo.pdf', size: 20_000_001 }]); await view.flush();
+    assert.match(renderToStaticMarkup(view.tree), /supera 20 MB/, 'un documento conserva su tope, menor que el de la zona');
+    respuesta = { id: 'm', name: 'Guía.pdf', ready: false, rejectionCode: null };
+    zona().props.onArchivos([{ name: 'Guía.pdf', size: 900 }]); await view.flush();
+    cargar().props.onClick(); await new Promise(resolve => setTimeout(resolve, 20)); await view.flush();
+    assert.deepEqual(pedidos, [['POST', '/f/uploads'], ['PUT', '/f/uploads/m']]);
+    assert.match(renderToStaticMarkup(view.tree), /Archivo en validación.*Consultar validación/s);
+    assert.equal(cargar(), undefined, 'mientras se valida no se carga dos veces');
+    respuesta = { id: 'm', name: 'Guía.pdf', ready: true };
+    descendants(view.tree, n => n.type?.name === 'Boton')[0].props.onClick(); await new Promise(resolve => setTimeout(resolve, 20)); await view.flush();
+    assert.deepEqual(listos, [['m', 'Guía.pdf']]);
+  } finally { view.close(); }
+});

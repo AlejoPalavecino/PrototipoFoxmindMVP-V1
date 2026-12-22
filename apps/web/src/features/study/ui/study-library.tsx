@@ -1,7 +1,7 @@
 import type { StudyRun } from '../model/study-commands.ts';
 import { useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Dialogo, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, Segmentado, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from './estudio-nota.tsx';
 import type { StudyCollection, StudyDetail, StudySource, StudyTopic } from '../model/study-contracts.ts';
 import { canManageStudyMaterial } from '../model/study-discovery';
@@ -84,7 +84,7 @@ export function StudyLibrary({
       </div>
       <Segmentado como="nav" etiqueta="Contenido de la biblioteca" clase="fmr-estudio-dialog-tabs" valor={tab} onElegir={setTab}
         opciones={[{ valor: 'materials', contenido: <>Materiales<span>{materials.length}</span></> }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
-      {error && <Notice error>{error}</Notice>}
+      {error && !upload && <Notice error>{error}</Notice>}
       {tab === 'materials' ? (
         <>
           <div className="fmr-estudio-library-actions">
@@ -231,9 +231,12 @@ export function StudyLibrary({
         >
           <p>El archivo queda en tu carpeta privada.</p>
           {pending ? (
-            <button disabled={working} onClick={() => void add(pending)}>
-              Reintentar agregar material
-            </button>
+            <>
+              {error && <Notice error>{error}</Notice>}
+              <Boton variante="primario" ocupado={working} onClick={() => void add(pending)}>
+                {working ? 'Agregando el material…' : 'Reintentar agregar material'}
+              </Boton>
+            </>
           ) : (
             <StudyUpload
               purpose="material"
