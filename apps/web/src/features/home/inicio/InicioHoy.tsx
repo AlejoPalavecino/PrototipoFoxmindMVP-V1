@@ -84,6 +84,6 @@ export function InicioHoy({ data, agendaClient, ocupado = false, onAction, onAge
               <span className="fmr-inicio-crece"><strong>{item.title}</strong><small>{detalle(item, data.timeZone)}</small></span>
             </button>
           </li>)}</ol>}
-    <a className={claseBoton({ ancho: true })} href="/agenda?create=1"><FoxmindIcon name="plus" />Crear evento</a>
+    <a className={claseBoton({ tamano: 'ch', ancho: true })} href="/agenda?create=1"><FoxmindIcon name="plus" />Crear evento</a>
   </section>;
 }

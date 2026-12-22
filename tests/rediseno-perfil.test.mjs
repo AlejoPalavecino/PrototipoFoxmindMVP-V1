@@ -60,8 +60,9 @@ test('contraseña y cuenta: las reglas vigentes, la sesión y la eliminación en
   const base = { user: perfil, locked: false, busy: false, submit: () => () => {}, signOut: salir };
   const sin = AccountSettings(base);
   assert.deepEqual(campos(sin).map(n => [n.props.name, n.props.autoComplete]),
-    [['currentPassword', 'current-password'], ['newPassword', 'new-password'], ['confirmPassword', 'new-password']]);
-  assert.match(campos(sin)[1].props.ayuda, /Entre 16 y 128 caracteres/);
+    [['currentPassword', 'current-password'], ['confirmPassword', 'new-password']]);
+  const nueva = descendants(sin, n => n.type?.name === 'CampoClaveNueva');
+  assert.deepEqual(nueva.map(n => n.props.name), ['newPassword'], 'la regla va en la contraseña nueva');
   assert.ok(descendants(sin, n => n === salir).length, 'cerrar sesión vive en «Tu cuenta»');
   assert.equal(descendants(sin, n => n.type?.name === 'AccountDeletion').length, 0, 'sin la bandera no se ofrece');
   const aviso = React.createElement('div', { role: 'alert' }, 'Contraseña incorrecta.');

@@ -27,6 +27,7 @@ const referenceNames: Partial<Record<IconKey, string>> = {
 const workspacePaths: Partial<Record<IconKey, string>> = {
   'chat-square': 'M4 4h16v13H9l-5 4V4Zm4 5h8m-8 4h5',
   pencil: 'm16 3 5 5-12 12-6 1 1-6L16 3Zm-2 2 5 5',
+  'chevron-left': 'm15 5-7 7 7 7',
   'foxy-folder': 'M3 6h7l2 3h9v11H3ZM3 6V4h6l2 2',
 };
 

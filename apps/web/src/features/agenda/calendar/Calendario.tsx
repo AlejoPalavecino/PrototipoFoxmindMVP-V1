@@ -9,11 +9,11 @@ const cuantos = (n: number) => `${n} ${n === 1 ? 'evento' : 'eventos'}`;
 
 type PropsVista = { day: string; zone: string; items: AgendaItem[]; onDia: (day: string) => void };
 
-/** Mes: una grilla de seis semanas; cada día muestra hasta dos eventos y abre su día completo. Las flechas mueven el foco. */
+/** Mes: una grilla de cinco semanas, o seis si el mes las ocupa; cada día muestra hasta dos eventos y abre su día completo. Las flechas mueven el foco. */
 export function MesAgenda({ month, ...props }: PropsVista & { month: string }) {
   const { day, zone, items, onDia } = props;
   const colores = useColoresTipo();
-  const dias = useMemo(() => monthDays(month), [month]);
+  const dias = useMemo(() => { const seis = monthDays(month); return seis[35]?.startsWith(month) ? seis : seis.slice(0, 35); }, [month]);
   const porDia = useMemo(() => groupAgendaItemsByDay(items, dias, zone), [items, dias, zone]);
   const hoy = dateAt(Date.now(), zone);
   const grilla = useRef<HTMLDivElement>(null);

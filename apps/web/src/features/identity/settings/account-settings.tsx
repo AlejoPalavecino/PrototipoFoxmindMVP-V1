@@ -3,8 +3,8 @@ import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { Campo, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index';
 import type { AccountUser } from '../api/account-client';
 import type { AccountSubmit } from '../model/form-types';
+import { CampoClaveNueva } from '../authentication/campo-clave-nueva';
 
-const PASSWORD_HELP = 'Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma.';
 
 /**
  * La parte de seguridad de Mi perfil (PE-3, corte 13b): contraseña, sesión y, con la bandera, el pedido de eliminación.
@@ -22,7 +22,7 @@ export function AccountSettings({ user, locked, busy, submit, signOut, accountDe
         <fieldset disabled={locked}>
           <Campo id="currentPassword" name="currentPassword" label="Contraseña actual" password autoComplete="current-password" required/>
           <div className="fmr-pf-campos">
-            <Campo id="newPassword" name="newPassword" label="Nueva contraseña" password autoComplete="new-password" required ayuda={PASSWORD_HELP}/>
+            <CampoClaveNueva id="newPassword" name="newPassword" label="Nueva contraseña" required/>
             <Campo id="confirmPassword" name="confirmPassword" label="Repetir contraseña" password autoComplete="new-password" required/>
           </div>
           <div className="fmr-pf-acciones">

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { accessFieldError, type AccountMessage, type AccountSubmit } from '../model/form-types';
 import { FoxmindIcon } from '../../../../../shared-ui/index';
 import { Boton, Campo, TarjetasOpcion, type TarjetaOpcion } from '../../../../../shared-ui/rediseno/index';
+import { CampoClaveNueva } from './campo-clave-nueva';
 
 const ROLES: readonly TarjetaOpcion[] = [
   { value: 'teacher', titulo: 'Docente', desc: 'Creás aulas y actividades. Corregís y das devoluciones.', icono: <FoxmindIcon name="clipboard" /> },
@@ -57,7 +58,7 @@ export function RegisterForm({ locked, busy, submit, message, nextAccountHref }:
       </div>
       <Campo id="email" name="email" label="Correo electrónico" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required
         {...accessFieldError(message, 'email')} />
-      <Campo id="password" name="password" label="Contraseña" password autoComplete="new-password" required ayuda="Entre 16 y 128 caracteres. Podés usar espacios y cualquier idioma."
+      <CampoClaveNueva id="password" name="password" label="Contraseña" required
         {...accessFieldError(message, 'password')} />
       <p className="fmr-ayuda">Después te enviamos un correo para verificar tu cuenta.</p>
       <Boton type="submit" variante="primario" tamano="gr" ancho ocupado={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta'}</Boton>

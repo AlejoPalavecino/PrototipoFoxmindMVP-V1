@@ -21,7 +21,7 @@ export function SeguiDondeDejaste({ data, onAction, onRetry }: { data: HomeRespo
       : !carpeta ? <p className="fmr-inicio-pozo"><span>Todavía no tenés carpetas de estudio. Armá una para practicar los temas a tu ritmo.{' '}
         <a className="fmr-enlace" href="/carpetas-de-estudio?crear=1">Crear una carpeta</a></span></p>
         : <div className="fmr-inicio-estudio">
-          <img className="fmr-inicio-portada" src={learningCover(carpeta.bannerKey)} alt="" width="64" height="64" />
+          <img className="fmr-inicio-portada" src={learningCover(carpeta.bannerKey)} alt="" width="104" height="78" />
           <div className="fmr-inicio-crece">
             <strong>{carpeta.subject}</strong>
             <p>{carpeta.lastPractice ? `Practicaste ${carpeta.lastPractice.questions} ${carpeta.lastPractice.questions === 1 ? 'pregunta' : 'preguntas'} el ${dia(carpeta.lastPractice.finalizedAt)}.`

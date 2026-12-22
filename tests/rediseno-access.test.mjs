@@ -83,7 +83,7 @@ test('registro: una sola pantalla con el rol, los dos nombres, el correo y la co
     assert.match(html, new RegExp(`<input type="radio" id="account-role-${value}" aria-label="${label}" aria-describedby="account-role-${value}-desc" name="accountRole" value="${value}"/>`));
   assert.match(html, /<legend>¿Cómo vas a usar FoxMind\?<\/legend>/);
   assert.match(html, /No vas a poder cambiar el rol después\./);
-  assert.match(html, /id="password-ayuda">Entre 16 y 128 caracteres\. Podés usar espacios y cualquier idioma\./);
+  assert.match(html, /id="password-ayuda"><span class="fmr-regla">Entre (?:<!-- -->)?16(?:<!-- -->)? y (?:<!-- -->)?128(?:<!-- -->)? caracteres\.(?:<!-- -->)? (?:<!-- -->)?Podés usar espacios y cualquier idioma\./);
   assert.match(html, /autoComplete="given-name"[\s\S]*autoComplete="family-name"[\s\S]*autoComplete="email"[\s\S]*autoComplete="new-password"/);
   assert.match(html, /<button type="submit" class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho">Crear cuenta<\/button>/);
   assert.match(html, /¿Ya tenés cuenta\? <a class="fmr-enlace" href="\/sign-in\?next=%2Fagenda">Iniciar sesión<\/a>/);
@@ -207,4 +207,20 @@ test('estilos: la hoja de acceso sigue las reglas de la capa y el diseño anteri
   for (const gone of ['apps/web/src/features/identity/authentication/register-steps.tsx', 'apps/web/src/features/identity/styles/expedition-auth.css'])
     assert.equal(existsSync(gone), false, gone);
   assert.equal(loadTsModule('apps/web/src/features/identity/model/account-view.ts').accountScene, undefined);
+});
+
+test('la contraseña nueva dice cuánto falta y se tilda al cumplir la regla de 16 a 128', async () => {
+  const { CampoClaveNueva } = loadTsModule('apps/web/src/features/identity/authentication/campo-clave-nueva.tsx');
+  const view = hookView(CampoClaveNueva, { id: 'password', name: 'password', label: 'Contraseña' });
+  const escribir = async value => { view.tree.props.onChange({ target: { value } }); await view.flush(); return view.tree.props.ayuda; };
+  try {
+    await view.flush();
+    assert.equal(view.tree.props.password, true);
+    assert.equal(view.tree.props.autoComplete, 'new-password');
+    const corta = await escribir('a'.repeat(15));
+    assert.equal(corta.props['data-ok'], undefined);
+    assert.match(textOf(corta), /Te faltan 1\./);
+    assert.equal((await escribir('ñ'.repeat(16))).props['data-ok'], true);
+    assert.match(textOf(await escribir('a'.repeat(130))), /Te sobran 2\./);
+  } finally { view.close(); }
 });

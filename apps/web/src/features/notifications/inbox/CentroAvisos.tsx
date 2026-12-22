@@ -51,7 +51,7 @@ export function CentroAvisos(props: PropsCentro) {
         <FoxmindIcon name="check" />Marcar todas como leídas
       </button>
     </header>
-    <section className="fmr-nt-bandeja" aria-label="Tu bandeja de notificaciones">
+    <section className="fmr-nt-contenido" aria-label="Tu bandeja de notificaciones">
       <div className="fmr-nt-filtros">
         <Segmentado etiqueta="Estado de lectura" clase="fmr-nt-lectura" disabled={writing} valor={onlyUnread ? 'unread' : 'all'}
           onElegir={estado => onFilter(estado === 'unread', kind)} opciones={[
@@ -64,10 +64,9 @@ export function CentroAvisos(props: PropsCentro) {
       <p className={status ? 'fmr-nt-hecho' : 'fmr-solo-lector'} role="status" aria-atomic="true">
         {status ? <><FoxmindIcon name="check" />{status}</> : null}
       </p>
-      {error ? <div className="fmr-nt-error" role="alert">
-        <p>{error}</p>
-        <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={onReload}>Actualizar notificaciones</button>
-      </div> : null}
+      <div className="fmr-nt-bandeja">
+      {error ? <div className="fmr-nota fmr-nt-error" data-tono="error" role="alert"><span>{error}</span>
+        <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy} onClick={onReload}>Actualizar notificaciones</button></div> : null}
       {cargando ? <div className="fmr-carga" role="status">
         <span className="fmr-solo-lector">Cargando notificaciones…</span><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
       </div> : null}
@@ -93,13 +92,16 @@ export function CentroAvisos(props: PropsCentro) {
               <div className="fmr-nt-texto">
                 <h3>{aviso.title}</h3>
                 {aviso.body ? <p>{aviso.body}</p> : null}
-                <small>{aviso.source ? <span>{aviso.source}</span> : null}<time dateTime={item.createdAt}>{noticeTime(item.createdAt, grupo.recent)}</time></small>
+                {aviso.source ? <small>{aviso.source}</small> : null}
               </div>
-              {!item.readAt ? <i className="fmr-nt-pto" role="img" aria-label="Sin leer" /> : null}
+              <div className="fmr-nt-lado">
+                <time dateTime={item.createdAt}>{noticeTime(item.createdAt, grupo.recent)}</time>
+                {!item.readAt ? <i className="fmr-nt-pto" role="img" aria-label="Sin leer" /> : null}
+              </div>
               <div className="fmr-nt-acciones">
-                <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={busy}
+                <button type="button" className="fmr-nt-abrir" disabled={busy}
                   aria-haspopup={item.eventType === 'AGENDA_REMINDER' || item.eventType === 'CLASSROOM_INVITATION' ? 'dialog' : undefined}
-                  onClick={event => onOpen(item, event?.currentTarget)}>{aviso.action}</button>
+                  onClick={event => onOpen(item, event?.currentTarget)}>{aviso.action}<FoxmindIcon name="chevron-right" /></button>
                 <button type="button" className="fmr-icono" disabled={busy} title={alternar} aria-label={`${alternar}: ${aviso.title}`}
                   onClick={event => onToggle(item, event?.currentTarget)}><FoxmindIcon name={item.readAt ? 'mail' : 'check'} /></button>
               </div>
@@ -108,6 +110,7 @@ export function CentroAvisos(props: PropsCentro) {
         </section>)}
       </div>
       {more ? <button type="button" className={claseBoton({ ancho: true })} disabled={busy} onClick={onMore}>Cargar más notificaciones</button> : null}
+      </div>
       <p className="fmr-nt-nota">Leer un aviso no confirma una entrega ni acepta una invitación.</p>
     </section>
     {unavailable && onDismissUnavailable ? <Dialogo titulo="Este contenido ya no está disponible" onClose={onDismissUnavailable}
