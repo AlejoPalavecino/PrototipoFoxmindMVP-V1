@@ -57,7 +57,7 @@ test('P6 Library actual publication, immutable private material and durable expl
         assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Eliminar material', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Relacionar con otros temas', exact: true }).count(), 0, 'el estudiante no relaciona');
-        const href = await reader.getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
+        const href = await student.getByRole('dialog').getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
         assert.ok(href);
         const url = new URL(href, runtime.origin);
         assert.equal(url.pathname, `/api/v1/files/${extra.fileId}/content`);

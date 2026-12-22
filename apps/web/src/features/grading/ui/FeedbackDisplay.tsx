@@ -2,7 +2,7 @@ import { feedbackSections, parseFeedback } from './overall-feedback.ts';
 
 /** La nota publicada en su renglón. Nula en una devolución sin nota (AT-12): «Sin nota», nunca un cero. */
 export function FeedbackGrade({ grade, title, detalle }: { grade: string | null; title: string; detalle?: string }) {
-  return <div className="fmr-h-final-grade fmr-cor-nota-final fmr-cor-nota-fila"><div><span>{title}</span>{detalle ? <small>{detalle}</small> : null}</div>
+  return <div className="fmr-cor-nota-final fmr-cor-nota-fila"><div><span>{title}</span>{detalle ? <small>{detalle}</small> : null}</div>
     {grade === null ? <strong>Sin nota</strong> : <strong>{grade.replace('.', ',')} <small>/ 10</small></strong>}</div>;
 }
 

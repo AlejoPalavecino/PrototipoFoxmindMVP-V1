@@ -209,9 +209,9 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
         const ownResponse = await openGradeNotification(student, activity.attempt, 'Calificación corregida');
         assert.equal((await ownResponse.json()).attempt.id, activity.attempt);
         const own = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = own.locator('.fmr-h-final-grade');
-        await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
-        assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${activity.expected.replace('.', ',')} / 10`);
+        const gradeDisplay = own.locator('.fmr-cor-nota-final');
+        await own.getByRole('heading', { name: 'Ya tenés tu nota', exact: true }).waitFor();
+        assert.equal((await gradeDisplay.innerText()).replace(/\s+/g, ' ').trim(), `${activity.expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();
         assert.ok(!(await own.innerText()).includes('Teacher-only actual rationale')); assert.equal(await own.getByRole('alert').count(), 0);
         assert.equal(await student.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

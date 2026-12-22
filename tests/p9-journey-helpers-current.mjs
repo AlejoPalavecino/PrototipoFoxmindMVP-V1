@@ -146,9 +146,9 @@ export async function openOwnResult(world, activity, attemptId) {
   }
   assert.equal(opened.status(), 200);
   const data = await opened.json();
-  const grade = region.locator('.fmr-h-final-grade');
-  await grade.getByText('Calificación publicada', { exact: true }).waitFor();
-  await grade.getByText(`${data.grade.finalGrade.replace('.', ',')} / 10`, { exact: true }).waitFor();
+  const grade = region.locator('.fmr-cor-nota-final');
+  await region.getByRole('heading', { name: 'Ya tenés tu nota', exact: true }).waitFor();
+  assert.equal((await grade.innerText()).replace(/\s+/g, ' ').trim(), `${data.grade.finalGrade.replace('.', ',')} / 10`);
   assert.equal(await region.getByRole('alert').count(), 0);
   return { data, region };
 }
@@ -184,7 +184,7 @@ export async function questionnaireJourney(world, type) {
   await page.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill(originalAnswer);
   let saved = await pending; assert.equal(saved.status(), 200); await saved.json();
   assert.ok(Date.now() - began >= 1900, 'Two-second idle autosave boundary');
-  await page.getByRole('status').filter({ hasText: 'Borrador guardado' }).waitFor();
+  await page.getByRole('status').filter({ hasText: 'Tus respuestas se guardan solas' }).waitFor();
   await navigation(2);
   if (type === 'QUESTIONNAIRE') {
     await page.getByRole('radio', { name: 'Selected single answer', exact: true }).check();
@@ -214,7 +214,7 @@ export async function questionnaireJourney(world, type) {
   pending = page.waitForResponse(r => r.url().endsWith('/submit-answers'));
   await page.getByRole('button', { name: type === 'EVALUATION' ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas', exact: true }).click();
   const submitted = await pending; assert.equal(submitted.status(), 200); await submitted.json();
-  await page.getByRole('heading', { name: 'Comprobante de entrega', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Listo, tu trabajo llegó.', exact: true }).waitFor();
   assert.equal((await session(world, activity)).attempt.status, 'SUBMITTED');
   assert.equal((await runtime.db.query('SELECT count(*)::int n FROM attempt_grades')).rows[0].n, 0);
   await openClassroom(T.page, runtime.origin, `P9 ${world.label} classroom`);

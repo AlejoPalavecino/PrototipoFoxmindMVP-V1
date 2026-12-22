@@ -69,7 +69,7 @@ test('Brújula real: public rubric, exact review, private publication, responsiv
     await T.page.getByRole('region', { name: 'Corrección privada del intento', exact: true }).waitFor();
     const scoring = T.page.getByRole('group', { name: 'Rúbrica', exact: true });
     await scoring.getByText('Evidencias y claridad', { exact: true }).waitFor();
-    await scoring.getByText('100%', { exact: true }).waitFor();
+    await scoring.getByText('hasta 10 pts', { exact: true }).waitFor();
     assert.equal(await scoring.getByRole('radiogroup', { name: 'Nivel de Evidencias y claridad', exact: true }).getByRole('radio', { name: /^Logrado/ }).isEnabled(), true);
     for (const width of [390,768,1280,1440]) {
       await T.page.setViewportSize({width,height:900});

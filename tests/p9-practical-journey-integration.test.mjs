@@ -36,7 +36,7 @@ test('P9 joined practical: real private validated attachment, explicit receipt, 
     response = S.page.waitForResponse(r => r.url().endsWith('/submit-practical'));
     await S.page.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click();
     const submitted = await response; assert.equal(submitted.status(), 200); await submitted.json();
-    await S.page.getByRole('heading', { name: 'Comprobante de entrega', exact: true }).waitFor();
+    await S.page.getByRole('heading', { name: 'Listo, tu trabajo llegó.', exact: true }).waitFor();
     assert.equal((await session(world, activity)).attempt.status, 'SUBMITTED');
     assert.equal((await runtime.db.query('SELECT count(*)::int n FROM attempt_grades')).rows[0].n, 0);
     assert.equal((await ok(T.page, 'GET', `/files/${file.id}/content`)).digest, expected);

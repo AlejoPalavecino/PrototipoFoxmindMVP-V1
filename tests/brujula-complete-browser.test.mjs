@@ -95,8 +95,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
       await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill(objective);
       await editor.getByLabel('La actividad', { exact: true }).fill('Explicá una relación entre los temas trabajados.');
-      const materials = editor.getByRole('region', { name: 'Materiales y comentario docente', exact: true });
-      await materials.getByLabel(/Comentario para el aula/).fill(comment);
+      await editor.getByLabel(/Comentario para el aula/).fill(comment);
       assert.equal(await editor.getByText('Corrección asistida por IA',{exact:true}).count(),0);
       await editor.getByRole('button', { name: 'Continuar', exact: true }).click();
       await editor.getByRole('heading', { name: 'Corrección y entrega', exact: true }).waitFor();

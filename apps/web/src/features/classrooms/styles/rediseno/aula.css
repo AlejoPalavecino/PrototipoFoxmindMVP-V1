@@ -45,6 +45,8 @@
   .fmr .fmr-aula-lado { flex-direction: row; align-items: center; }
   .fmr .fmr-aula-foto { flex: none; width: 96px; border-width: 3px; }
   .fmr .fmr-aula-lado .fmr-btn { flex: 1; width: auto; min-width: 0; }
+  .fmr .fmr-aula-acciones { flex: 1; min-width: 0; }
+  .fmr .fmr-aula-acciones > .fmr-btn { padding-inline: 10px; white-space: normal; text-align: center; }
   .fmr .fmr-aula-pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; border-bottom: 0; }
   /* Ícono arriba y nombre abajo: «Compañeros» con su ícono no entra en un tercio de 320 px. */
   .fmr .fmr-aula-pestanas button { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 9px 4px; border: 1.5px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); font-size: var(--fmr-t-xs); }

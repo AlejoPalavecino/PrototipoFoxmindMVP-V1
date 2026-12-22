@@ -268,7 +268,7 @@ export async function openTeacherGrading(page, title) {
 
 export async function openGradeNotification(page, attemptId, title) {
   const receipt = page.getByRole('region', { name: 'Comprobante de entrega', exact: true });
-  if (await receipt.isVisible()) await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).click();
+  if (await receipt.isVisible()) await page.getByRole('button', { name: 'Volver a Actividades', exact: true }).first().click();
   await visibleNavigation(page);
   await page.locator('a[href="/notificaciones"]:visible').click();
   const notification = page.getByRole('region', { name: 'Tu bandeja de notificaciones', exact: true })
@@ -296,7 +296,7 @@ export async function openGradeNotification(page, attemptId, title) {
     const seconds = await rateLimitSeconds(own);
     const region = page.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
     await region.getByRole('alert').waitFor();
-    assert.equal(await region.locator('.fmr-h-final-grade').count(), 0);
+    assert.equal(await region.locator('.fmr-cor-nota-final').count(), 0);
     console.log(`P8 notification result honors actual Retry-After=${seconds}s once by refreshing only the result`);
     await page.waitForTimeout(seconds * 1000);
     const restored = await observedUiAction(page, () => region.getByRole('button', { name: 'Actualizar resultado', exact: true }).click(), resultPath);

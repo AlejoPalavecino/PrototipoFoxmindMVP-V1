@@ -54,7 +54,7 @@ export function PasoEntrega({ campos, activity, room, hidden, busy, locked, reso
               onChange={valor => { setLate(valor === 'si'); mark(); }} />
           </div>
           {draftType === 'ASSIGNMENT' ? (
-            <Marca aria-label="Archivos de entrega obligatorios" checked={attachmentRequired} disabled={locked} onChange={e => setRequired(e.target.checked)}>
+            <Marca checked={attachmentRequired} disabled={locked} onChange={e => setRequired(e.target.checked)}>
               Pedir un archivo en la entrega</Marca>
           ) : null}
           {activity.locked ? (

@@ -33,7 +33,7 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
           <img src={rediseñoFoxy.exito.src} width={170} height={170} alt="" />
           <div>
             <h2>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : data.grade.finalGrade === null ? 'Ya tenés tu devolución' : 'Ya tenés tu nota'}</h2>
-            <p className="fmr-h-final-grade fmr-cor-nota-final">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
+            <p className="fmr-cor-nota-final">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
             <p>{data.grade.isEffective ? 'Calificación vigente de esta actividad.' : 'Resultado histórico: no es la calificación vigente.'}</p>
             <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium', timeStyle: 'short' })}</time></small>
           </div>
