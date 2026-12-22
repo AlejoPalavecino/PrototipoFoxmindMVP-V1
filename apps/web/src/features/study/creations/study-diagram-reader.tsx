@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.ts';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
+import { InteractiveDiagram, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
 import type { StudySource } from '../model/study-contracts.ts';
 import { StudyReferencedMaterialsDialog } from '../ui/study-referenced-materials-dialog';
 
@@ -18,19 +18,19 @@ export function StudyDiagramReader({ diagram, title, sourceUnavailable, sources,
 }) {
   const [showSources, setShowSources] = useState(false);
   const materials = sources?.items ?? [];
+  const acciones = <>
+    {materials.length > 0 && <Boton onClick={() => setShowSources(true)}><FoxmindIcon name="book" />{materials.length === 1 ? 'Ver material' : 'Ver fuentes'}</Boton>}
+    {onRepeat && <Boton onClick={onRepeat}><FoxmindIcon name="refresh" />Volver a preparar</Boton>}
+  </>;
   const body = <>
-    <VisualCreationCover title={title} label="Mi Estudio · Esquema interactivo" description={diagram.description}
-      action={materials.length ? <button className={claseBoton({ tamano: 'ch' })} type="button" onClick={() => setShowSources(true)}>
-        <FoxmindIcon name="book" />{materials.length === 1 ? 'Ver material' : 'Ver fuentes'}
-      </button> : undefined} />
     {sourceUnavailable && <Notice>Una fuente ya no está disponible. Esta creación se conserva como historial.</Notice>}
     <InteractiveDiagram diagram={diagram} />
-    <footer className={inline ? 'fmr-esq-pie-pagina' : 'fmr-estudio-dialog-footer'}>
-      {!inline && <button type="button" className={claseBoton()} onClick={onClose}>Volver al chat</button>}
-      {onRepeat && <button type="button" className={claseBoton()} onClick={onRepeat}><FoxmindIcon name="refresh" />Volver a preparar</button>}
-    </footer>
     {showSources && sources && <StudyReferencedMaterialsDialog {...sources} onClose={() => setShowSources(false)} />}
   </>;
-  return inline ? <VisualFocusPage onClose={onClose}>{body}</VisualFocusPage> :
-    <Dialogo titulo="Tu creación" ancho onClose={onClose}><div className="fmr-estudio-reading-dialog">{body}</div></Dialogo>;
+  if (!inline) return <Dialogo titulo={title} sub="Esquema interactivo" ancho onClose={onClose} pie={<><Boton onClick={onClose}>Volver al chat</Boton>{acciones}</>}>{body}</Dialogo>;
+  return <VisualFocusPage onClose={onClose}>
+    <header className="fmr-estudio-lado-cab"><h2>{title}</h2><p>{diagram.description}</p></header>
+    {body}
+    <footer className="fmr-esq-pie-pagina">{acciones}</footer>
+  </VisualFocusPage>;
 }

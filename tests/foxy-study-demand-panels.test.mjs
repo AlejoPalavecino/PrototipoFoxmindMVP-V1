@@ -7,30 +7,6 @@ const button = (tree, label) => descendants(tree, node => node.type === 'button'
   (node.props['aria-label'] ?? node.props.children) === label)[0];
 const noDisclosure = tree => assert.equal(descendants(tree, node => ['details', 'summary'].includes(node.type)).length, 0);
 
-test('a ready Foxy visual opens the generator on demand and keeps the request draft', async () => {
-  const { FoxyVisualWorkspace } = componentWithPorts('apps/web/src/features/foxy/visuals/foxy-visual-workspace.tsx', {});
-  const view = hookView(FoxyVisualWorkspace, { capabilities: { IMAGE: true, DIAGRAM: true }, kind: 'IMAGE',
-    prompt: 'Borrador', aspectRatio: '1:1', jobs: [{ id: 'j', assetId: 'a', state: 'READY', kind: 'IMAGE' }],
-    selectedId: 'j', assetFileUrl: (id, mode) => '/api/v1/foxy-ai/assets/' + id + '/file?mode=' + mode,
-    actions: {}, busy: false });
-  try {
-    await view.flush();
-    noDisclosure(view.tree);
-    const trigger = () => button(view.tree, 'Nuevo recurso visual');
-    const form = () => descendants(view.tree, node => node.type === 'form')[0];
-    assert.equal(form().props.hidden, true);
-    trigger().props.onClick();
-    await view.flush();
-    assert.equal(form().props.hidden, false);
-    assert.equal(descendants(form(), node => node.type === 'textarea')[0].props.value, 'Borrador');
-    trigger().props.onClick();
-    await view.flush();
-    assert.equal(form().props.hidden, true);
-    assert.equal(descendants(view.tree, node => node.type === 'img').length, 1);
-  } finally { view.close(); }
-});
-
-
 test('Study chat sources open in a dismissible dialog while the draft stays in the composer', async () => {
   const { StudyWorkspace } = componentWithPorts('apps/web/src/features/study/ui/study-workspace.tsx', {
     '../../../shared/use-chat-attachments': { useChatAttachments: () => ({ items: [] }) },
@@ -53,7 +29,7 @@ test('Study chat sources open in a dismissible dialog while the draft stays in t
     button(view.tree, 'Fuentes consultadas · 2').props.onClick();
     await view.flush();
     const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Fuentes consultadas')[0];
-    assert.deepEqual(descendants(dialog, node => node.type === 'li').map(node => node.props.children), ['Apunte', 'Fuente no disponible']);
+    assert.deepEqual(descendants(dialog, node => node.type === 'li').map(node => descendants(node, item => item.type === 'strong')[0].props.children), ['Apunte', 'Fuente no disponible']);
     dialog.props.onClose();
     await view.flush();
     assert.ok(button(view.tree, 'Fuentes consultadas · 2'));

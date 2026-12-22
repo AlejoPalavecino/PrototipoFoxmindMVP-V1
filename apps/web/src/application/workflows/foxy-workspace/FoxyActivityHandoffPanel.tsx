@@ -3,10 +3,10 @@ import type { Classroom, Detail } from '../../../../../../src/core/contracts/cla
 import { EvaluationRubricEditor } from '../../../features/activity-authoring/index.ts';
 import type { FoxyActivityPayload } from '../../../../../../src/core/domain/foxy/foxy-activity-draft.ts';
 import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import { formatFoxyModelMarkdown, FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
+import { formatFoxyModelMarkdown, FoxyActivityMultiRoom, FoxySelector, aulasDestino, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import { actividadDesdeFoxyHref } from '../../navigation/destinations';
 import { rutaFoxy } from '../../navigation/foxy-rutas';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Campo, Marca, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 // La conversación de Foxy desde la que se abre la actividad (la dirección actual), para «Volver a Foxy».
 const conversacionActual = () => (typeof window === 'undefined' ? null : rutaFoxy(window.location.pathname)?.chat ?? null);
 const criteriaNote = ' Los criterios de desarrollo se guardan con la actividad para la corrección asistida; los estudiantes no los ven.';
@@ -88,7 +88,7 @@ export function FoxyActivityHandoffPanel({
   const unit = room?.units.find(item => item.id === form.unitId),
     review = state.review?.input.payload;
   return (
-    <section aria-label="Preparar actividad desde Foxy">
+    <section className="fmr-foxy-campos" aria-label="Preparar actividad desde Foxy">
       {!initialMode && !state.receipt && (
         <>
           <h3>Continuar en Actividades</h3>
@@ -104,7 +104,7 @@ export function FoxyActivityHandoffPanel({
           </button>
         </>
       )}
-      {!clean && <p>Guardá los cambios del recurso antes de continuar.</p>}
+      {!clean && <Nota tono="aviso">Guardá los cambios del recurso antes de continuar.</Nota>}
       {mode && !state.receipt && (
         <form
           onSubmit={event => {
@@ -122,42 +122,15 @@ export function FoxyActivityHandoffPanel({
           </p>
           <fieldset disabled={blocked || editing}>
             <legend>Destino y contenido revisado</legend>
-            <label>
-              Aula de la actividad
-              <select value={room?.id ?? ''} required onChange={e => void selectRoom(e.currentTarget.value)}>
-                <option value="">Elegí un aula activa</option>
-                {classrooms
-                  .filter(item => item.role === 'teacher' && !item.archived)
-                  .map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {loading && <p role="status">Cargando destino…</p>}
-            <label>
-              Unidad de la actividad
-              <select
-                value={form.unitId}
-                required
-                disabled={!room}
-                onChange={e => setForm({ ...form, unitId: e.currentTarget.value, topicIds: [] })}
-              >
-                <option value="">Elegí una unidad</option>
-                {room?.units.map(item => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <fieldset>
+            <FoxySelector id="foxy-actividad-aula" label="Aula de la actividad" vacio="Elegí un aula activa" items={aulasDestino(classrooms)}
+              value={room?.id} disabled={blocked || editing} onChange={id => void selectRoom(id)} />
+            {loading && <Nota tono="neutro">Cargando destino…</Nota>}
+            <FoxySelector id="foxy-actividad-unidad" label="Unidad de la actividad" vacio="Elegí una unidad" items={room?.units ?? []}
+              value={form.unitId} disabled={!room || blocked || editing} onChange={unitId => setForm({ ...form, unitId, topicIds: [] })} />
+            {!!unit?.topics.length && <fieldset>
               <legend>Temas de la actividad</legend>
-              {unit?.topics.map(topic => (
-                <label key={topic.id}>
-                  <input
-                    type="checkbox"
+              {unit.topics.map(topic => (
+                <Marca key={topic.id}
                     checked={form.topicIds.includes(topic.id!)}
                     onChange={() =>
                       setForm({
@@ -167,58 +140,61 @@ export function FoxyActivityHandoffPanel({
                           : [...form.topicIds, topic.id!],
                       })
                     }
-                  />
-                  {topic.name}
-                </label>
+                  >{topic.name}</Marca>
               ))}
-            </fieldset>
-            <label>
-              Título de la actividad
-              <input
+            </fieldset>}
+            <Campo
+              id="foxy-actividad-titulo"
+              label="Título de la actividad"
                 required
                 maxLength={200}
                 value={form.title}
                 onChange={e => setForm({ ...form, title: e.currentTarget.value })}
               />
-            </label>
-            <label>
-              Objetivo de aprendizaje
+            <div className="fmr-campo">
+              <label htmlFor="foxy-actividad-objetivo">Objetivo de aprendizaje</label>
               <textarea
+                id="foxy-actividad-objetivo"
+                className="fmr-entrada"
                 required
                 maxLength={1400}
                 value={form.objective}
                 onChange={e => setForm({ ...form, objective: e.currentTarget.value })}
               />
-            </label>
-            <label>
-              Consignas de la actividad
+            </div>
+            <div className="fmr-campo">
+              <label htmlFor="foxy-actividad-consignas">Consignas de la actividad</label>
               <textarea
+                id="foxy-actividad-consignas"
+                className="fmr-entrada"
                 required
                 rows={6}
                 maxLength={5000}
                 value={form.instructions}
                 onChange={e => setForm({ ...form, instructions: e.currentTarget.value })}
               />
-            </label>
+            </div>
             <small>
               {[...form.instructions].length} / 5000 caracteres. Si el recurso es más largo, revisá y ajustá las
               consignas.
             </small>
-            <label>
-              Comentario para el aula
+            <div className="fmr-campo">
+              <label htmlFor="foxy-actividad-comentario">Comentario para el aula</label>
               <textarea
+                id="foxy-actividad-comentario"
+                className="fmr-entrada"
                 maxLength={5000}
                 value={form.teacherComment}
                 onChange={e => setForm({ ...form, teacherComment: e.currentTarget.value })}
               />
-            </label>
+            </div>
             {!quiz && (
               <EvaluationRubricEditor
                 criteria={form.evaluationRubric}
                 onChange={evaluationRubric => setForm({ ...form, evaluationRubric })}
               />
             )}
-            <button className={claseBoton({ variante: 'primario' })} type="submit" disabled={!room || !clean || loading}>
+            <button className={claseBoton({ variante: 'primario' })} type="submit" disabled={!room || !form.unitId || !clean || loading}>
               Revisar borrador
             </button>
           </fieldset>
@@ -265,15 +241,11 @@ export function FoxyActivityHandoffPanel({
                 Se creará un borrador de {quiz ? 'cuestionario' : 'trabajo práctico'}. Será visible para estudiantes
                 cuando lo asignes desde Actividades.
               </p>
-              <label>
-                <input
-                  type="checkbox"
+              <Marca
                   checked={reviewed}
                   disabled={blocked}
                   onChange={e => setReviewed(e.currentTarget.checked)}
-                />
-                Revisé el contenido y los criterios
-              </label>
+                >Revisé el contenido y los criterios</Marca>
               {state.pending ? (
                 <button
                   className={claseBoton({ variante: 'primario' })}
@@ -307,10 +279,10 @@ export function FoxyActivityHandoffPanel({
           )}
         </form>
       )}
-      {(error || state.error) && <p role="alert">{error || state.error}</p>}
+      {(error || state.error) && <Nota tono="error">{error || state.error}</Nota>}
       {state.receipt && (
         <div>
-          <p role="status">Borrador privado guardado. Tu recurso original sigue disponible.</p>
+          <Nota tono="ok">Borrador privado guardado. Tu recurso original sigue disponible.</Nota>
           <button
             className={claseBoton({ variante: 'primario' })}
             type="button"

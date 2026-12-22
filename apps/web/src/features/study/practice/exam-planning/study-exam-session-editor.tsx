@@ -1,10 +1,18 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { StudyExam } from '../../model/study-contracts.ts';
 
-import { Dialogo, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Desplegable, Dialogo } from '../../../../../../shared-ui/rediseno/index.ts';
 type Session = StudyExam['sessions'][number];
 import { studyInstant } from '../../model/study-time';
 import { studyReviewActivityLimit } from '../../../../../../../src/core/domain/study/review.ts';
+
+const avisos = [
+  { value: '', label: 'Sin aviso' },
+  { value: '0', label: 'Al comenzar' },
+  { value: '15', label: '15 minutos antes' },
+  { value: '60', label: '1 hora antes' },
+  { value: '1440', label: '1 día antes' },
+];
 
 export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZone, local, setEditing, setSessions, setDirty, setError }: {
   editing: Session;
@@ -16,8 +24,11 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
   setDirty: (value: boolean) => void;
   setError: (value: string) => void;
 }) {
-  return (<Dialogo cerrarAfuera={false} titulo="Acomodá esta sesión" sub="Busquemos un momento que te sirva." onClose={() => setEditing(undefined)}>
-    <form className="fmr-estudio-form" onSubmit={(event) => {
+  return (<Dialogo cerrarAfuera={false} titulo="Acomodá esta sesión" sub="Busquemos un momento que te sirva." onClose={() => setEditing(undefined)} pie={<>
+    <Boton onClick={() => setEditing(undefined)}>Volver al plan</Boton>
+    <Boton type="submit" form="estudio-sesion" variante="primario">Aplicar al plan</Boton>
+  </>}>
+    <form id="estudio-sesion" className="fmr-estudio-form" onSubmit={(event) => {
       event.preventDefault();
       if (!editing.title.trim())
         return;
@@ -96,28 +107,14 @@ export function renderStudyExamSessionEditor({ editing, suggestedActivity, timeZ
             }} />
         </label>
       </div>
-      <label className="fmr-estudio-campo">
-        Aviso dentro de FoxMind
-        <select className="fmr-entrada" value={editing.reminderMinutes ?? ''} onChange={(event) => setEditing({
-          ...editing,
-          reminderMinutes: event.target.value === '' ? null : Number(event.target.value),
-        })}>
-          <option value="">Sin aviso</option>
-          <option value="0">Al comenzar</option>
-          <option value="15">15 minutos antes</option>
-          <option value="60">1 hora antes</option>
-          <option value="1440">1 día antes</option>
-        </select>
-      </label>
+      <div className="fmr-estudio-campo">
+        <span aria-hidden="true">Aviso dentro de FoxMind</span>
+        <Desplegable id="estudio-sesion-aviso" label="Aviso dentro de FoxMind" value={String(editing.reminderMinutes ?? '')} options={avisos}
+          onChange={(value) => setEditing({ ...editing, reminderMinutes: value === '' ? null : Number(value) })} />
+      </div>
       <p className="fmr-estudio-nota-pie">
         Duración: {editing.minutes} minutos. Los cambios todavía no se guardan en el plan.
       </p>
-      <footer className="fmr-estudio-pie">
-        <button type="button" className={claseBoton()} onClick={() => setEditing(undefined)}>
-          Volver al plan
-        </button>
-        <button className={claseBoton({ variante: 'primario' })}>Aplicar al plan</button>
-      </footer>
     </form>
   </Dialogo>);
 

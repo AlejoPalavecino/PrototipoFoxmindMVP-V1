@@ -1,7 +1,8 @@
 import type { Classroom } from '../../../../../../src/core/contracts/classrooms.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
-import { FoxyPublicationManagementPanel, foxySurface as styles, textSharePorts } from '../../../features/foxy/index.ts';
+import { FoxyPublicationManagementPanel, FoxySelector, aulasDestino, textSharePorts } from '../../../features/foxy/index.ts';
 import type { createFoxyWorkspaceActions, createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
+import { Campo, Marca, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { ResourceMultiShare } from './foxy-resource-multi-share';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
@@ -29,7 +30,7 @@ type Props = {
   mutationLocked: boolean;
   publicationFileUrl: (id: string, mode: 'preview' | 'download') => string;
 };
-const button = 'fmr-btn';
+const button = claseBoton();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu;
 
 /** «Preparar para Biblioteca»: destino, PDF, versiones preparadas y confirmación de la publicación. */
@@ -59,7 +60,7 @@ export function FoxyLibraryPreparation(props: Props) {
   return (
     <section
       id={props.id}
-      className={`${styles.resourceFields} fmr-foxy-campos`}
+      className="fmr-foxy-campos"
       aria-labelledby="foxy-publish-title"
       hidden={props.hidden}
     >
@@ -70,47 +71,21 @@ export function FoxyLibraryPreparation(props: Props) {
         ports={textSharePorts(props.multiShare, resource.resource)}
         source={resource.dirty || resource.busy || resource.pending || resource.conflict ? null
           : { key: `${resource.resource.id}:${resource.resource.revision}`, title: resource.resource.title }} />}
-      <label htmlFor="foxy-destination">Aula de destino</label>
-      <select
-        id="foxy-destination"
-        value={destination?.id ?? ''}
-        disabled={mutationLocked || !!preparation.pending || preparation.busy}
-        onChange={e => {
-          if (e.currentTarget.value) void actions.preparation.selectDestination(e.currentTarget.value);
-        }}
-      >
-        <option value="">Elegí un aula</option>
-        {classrooms.filter(room => room.role === 'teacher' && !room.archived).map(room => <option key={room.id} value={room.id}>{room.name}</option>)}
-      </select>
-      {ui.loadingDestinationId && <p role="status">Cargando aula…</p>}
-      <label htmlFor="foxy-publication-title">Título en Biblioteca</label>
-      <input
+      <FoxySelector id="foxy-destination" label="Aula de destino" vacio="Elegí un aula" items={aulasDestino(classrooms)} value={destination?.id}
+        disabled={mutationLocked || !!preparation.pending || preparation.busy} onChange={id => { if (id) void actions.preparation.selectDestination(id); }} />
+      {ui.loadingDestinationId && <Nota tono="neutro">Cargando aula…</Nota>}
+      <Campo
+        label="Título en Biblioteca"
         id="foxy-publication-title"
         value={preparation.metadata.title}
         disabled={mutationLocked || !!preparation.pending || preparation.busy}
         onChange={e => actions.preparation.setTitle(e.currentTarget.value)}
       />
-      <label htmlFor="foxy-unit">Unidad</label>
-      <select
-        id="foxy-unit"
-        value={preparation.metadata.unitId ?? ''}
-        disabled={!destination || mutationLocked || !!preparation.pending || preparation.busy}
-        onChange={e => actions.preparation.selectUnit(e.currentTarget.value || null)}
-      >
-        <option value="">Material adicional</option>
-        {destination?.units.filter(unit => unit.id).map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
-      </select>
-      <label htmlFor="foxy-topic">Tema</label>
-      <select
-        id="foxy-topic"
-        value={preparation.metadata.topicId ?? ''}
-        disabled={!currentUnit || mutationLocked || !!preparation.pending || preparation.busy}
-        onChange={e => actions.preparation.selectTopic(e.currentTarget.value || null)}
-      >
-        <option value="">Sin tema</option>
-        {currentUnit?.topics.filter(topic => topic.id).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
-      </select>
-      {preparation.error && <p role="alert">{preparation.error}</p>}
+      <FoxySelector id="foxy-unit" label="Unidad" vacio="Material adicional" items={destination?.units ?? []} value={preparation.metadata.unitId}
+        disabled={!destination || mutationLocked || !!preparation.pending || preparation.busy} onChange={id => actions.preparation.selectUnit(id || null)} />
+      <FoxySelector id="foxy-topic" label="Tema" vacio="Sin tema" items={currentUnit?.topics ?? []} value={preparation.metadata.topicId}
+        disabled={!currentUnit || mutationLocked || !!preparation.pending || preparation.busy} onChange={id => actions.preparation.selectTopic(id || null)} />
+      {preparation.error && <Nota tono="error">{preparation.error}</Nota>}
       {preparation.pending ? (
         <button
           type="button"
@@ -123,7 +98,7 @@ export function FoxyLibraryPreparation(props: Props) {
       ) : (
         <button
           type="button"
-          className="fmr-btn fmr-btn-primario"
+          className={claseBoton({ variante: 'primario' })}
           disabled={!preparation.canPrepare || mutationLocked}
           onClick={() => void actions.preparation.prepare()}
         >
@@ -132,12 +107,12 @@ export function FoxyLibraryPreparation(props: Props) {
       )}
 
       {history.error && (
-        <p role="alert">
-          {history.error}{' '}
+        <Nota tono="error" como="div">
+          <p>{history.error}</p>
           <button type="button" className={button} onClick={() => void actions.history.refreshList()}>
             Reintentar historial
           </button>
-        </p>
+        </Nota>
       )}
       {history.items.length > 1 && (
         <details>
@@ -164,23 +139,23 @@ export function FoxyLibraryPreparation(props: Props) {
         </button>
       )}
       {history.inspectionError && (
-        <p role="alert">
-          {history.inspectionError}{' '}
+        <Nota tono="error" como="div">
+          <p>{history.inspectionError}</p>
           <button type="button" className={button} onClick={() => void actions.history.refreshSelected()}>
             Actualizar
           </button>
-        </p>
+        </Nota>
       )}
-      {history.staleResource && <p>Esta preparación corresponde a una versión anterior del recurso.</p>}
+      {history.staleResource && <Nota tono="aviso">Esta preparación corresponde a una versión anterior del recurso.</Nota>}
       {pub?.state === 'PREPARING' && !discardedKnown && (
-        <p role="status">Preparando archivo. Todavía no es visible para estudiantes.</p>
+        <Nota tono="neutro">Preparando archivo. Todavía no es visible para estudiantes.</Nota>
       )}
       {pub?.state === 'FAILED' && !discardedKnown && (
-        <p>La preparación falló. El recurso guardado se conserva.</p>
+        <Nota tono="error" rol="status">La preparación falló. El recurso guardado se conserva.</Nota>
       )}
-      {pub?.state === 'READY' && !discardedKnown && !history.staleResource && <p>PDF listo para revisar.</p>}
+      {pub?.state === 'READY' && !discardedKnown && !history.staleResource && <Nota tono="ok">PDF listo para revisar.</Nota>}
       {discardedKnown && pub?.state !== 'DISCARDED' && (
-        <p role="status">Actualizando el estado de la preparación descartada.</p>
+        <Nota tono="neutro">Actualizando el estado de la preparación descartada.</Nota>
       )}
       {pub && (!discardedKnown || pub.state === 'DISCARDED') && props.management && (
         <FoxyPublicationManagementPanel
@@ -193,16 +168,16 @@ export function FoxyLibraryPreparation(props: Props) {
         />
       )}
       {preview && (
-        <a href={preview} target="_blank" rel="noopener noreferrer">
+        <a className={button} href={preview} target="_blank" rel="noopener noreferrer">
           Abrir vista previa PDF
         </a>
       )}
       {!discardedKnown && (
         <>
-          {confirmation.error && <p role="alert">{confirmation.error}</p>}
+          {confirmation.error && <Nota tono="error">{confirmation.error}</Nota>}
           {published ? (
             <div>
-              <p role="status">
+              <Nota tono="ok">
                 Publicado en la Biblioteca
                 {receiptRoom
                   ? ` de ${receiptRoom.name}`
@@ -210,9 +185,10 @@ export function FoxyLibraryPreparation(props: Props) {
                     ? ` de ${confirmation.review.classroomName}`
                     : ''}
                 .
-              </p>
+              </Nota>
               {libraryHref && (
                 <a
+                  className={button}
                   href={libraryHref}
                   onClick={event => {
                     if (
@@ -244,7 +220,7 @@ export function FoxyLibraryPreparation(props: Props) {
                 </button>
               )}
               {confirmation.review && (
-                <div className={styles.confirmation}>
+                <div className="fmr-foxy-confirma">
                   <h4>Confirmá la publicación</h4>
                   <p>Título en Biblioteca: {confirmation.review.publication.title}</p>
                   <p>
@@ -252,15 +228,13 @@ export function FoxyLibraryPreparation(props: Props) {
                     {confirmation.review.unitName ? ` · ${confirmation.review.unitName}` : ''}
                     {confirmation.review.topicName ? ` · ${confirmation.review.topicName}` : ''}
                   </p>
-                  <label>
-                    <input
-                      type="checkbox"
+                  <Marca
                       checked={confirmation.reviewed}
                       disabled={confirmLocked}
                       onChange={e => actions.confirmation.setReviewed(e.currentTarget.checked)}
-                    />{' '}
+                    >
                     Revisé el recurso y quiero compartirlo con los estudiantes
-                  </label>
+                  </Marca>
                   {confirmation.pending ? (
                     <button
                       type="button"
@@ -273,7 +247,7 @@ export function FoxyLibraryPreparation(props: Props) {
                   ) : (
                     <button
                       type="button"
-                      className="fmr-btn fmr-btn-primario"
+                      className={claseBoton({ variante: 'primario' })}
                       disabled={!confirmation.canConfirm || managementLocked}
                       onClick={() => void actions.confirmation.confirm()}
                     >

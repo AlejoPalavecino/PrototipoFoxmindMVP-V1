@@ -183,12 +183,12 @@ test('the quiz window drives the quiz request with its format and question count
 
 
 test('a generated creation waits through real stages only and never shows a percentage', () => {
-  const { FoxyWait } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-wait.tsx', {});
-  const stages = html => [...html.matchAll(/<li data-state="(\w+)"[^>]*>([^<]+)</gu)].map(match => [match[2], match[1]]);
-  const queued = renderToStaticMarkup(React.createElement(FoxyWait, { title: 'Tu solicitud está en cola', generating: true, queued: true, onStop() {} }));
-  assert.deepEqual(stages(queued), [['Pedido recibido', 'done'], ['En cola', 'current'], ['Preparando la propuesta', 'pending']]);
-  const running = renderToStaticMarkup(React.createElement(FoxyWait, { title: 'Dándole forma a la propuesta', generating: true, onStop() {} }));
-  assert.deepEqual(stages(running), [['Pedido recibido', 'done'], ['En cola', 'done'], ['Preparando la propuesta', 'current']]);
+  const { FoxyEspera } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-transcript.tsx', {});
+  const stages = html => [...html.matchAll(/<li data-estado="(\w+)"[^>]*>.*?([^<>]+)<\/(?:span|li)>/gu)].map(match => [match[2], match[1]]);
+  const queued = renderToStaticMarkup(React.createElement(FoxyEspera, { titulo: 'Tu solicitud está en cola', generando: true, enCola: true, onDetener() {} }));
+  assert.deepEqual(stages(queued), [['Pedido recibido', 'hecha'], ['En cola', 'ahora']], 'la etapa que falta no se anticipa');
+  const running = renderToStaticMarkup(React.createElement(FoxyEspera, { titulo: 'Dándole forma a la propuesta', generando: true, onDetener() {} }));
+  assert.deepEqual(stages(running), [['Pedido recibido', 'hecha'], ['En cola', 'hecha'], ['Preparando la propuesta', 'ahora']]);
   assert.match(running, />Detener</u);
   assert.doesNotMatch(queued + running, /%|role="progressbar"/u);
 });

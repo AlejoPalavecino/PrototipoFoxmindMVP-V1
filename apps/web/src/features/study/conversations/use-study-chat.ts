@@ -79,7 +79,7 @@ export function useStudyChat({
       }
       NoticeText(
         action === 'GENERATE'
-          ? 'Tu creación está lista. Abrila desde Creaciones.'
+          ? 'Tu creación está lista.'
           : action === 'CHAT'
             ? 'Respuesta recibida.'
             : 'Cambios guardados.',

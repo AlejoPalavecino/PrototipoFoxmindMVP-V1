@@ -71,9 +71,8 @@ test('la carpeta abre sus opciones y conserva la operación de archivar o reacti
     try {
       await view.flush();
       // 11g: «⋯» queda al final de la barra del chat común.
-      button(view.tree, 'Opciones de la carpeta').props.onClick({ currentTarget: {} });
-      await view.flush();
-      button(view.tree, status === 'ARCHIVED' ? 'Reactivar carpeta' : 'Archivar carpeta').props.onClick();
+      const [menu] = descendants(view.tree, node => node.type?.name === 'Menu' && node.props.label === 'Opciones de la carpeta');
+      menu.props.items.find(item => item.label === (status === 'ARCHIVED' ? 'Reactivar carpeta' : 'Archivar carpeta')).onSelect();
       await view.flush();
       assert.deepEqual(sent, [action]);
     } finally {
@@ -87,8 +86,8 @@ test('editar una sesión permite guardar un aviso de 15 minutos sin cambiar su h
   const editing = { id: 'session', minutes: 25, title: 'Repasar', startAt: '2026-12-01T18:00:00Z', reminderMinutes: null };
   let updated;
   const dialog = renderStudyExamSessionEditor({ editing, local: value => value.slice(0, 16), setEditing: value => { updated = value; } });
-  const reminder = descendants(dialog, node => node.type === 'select')[0];
-  reminder.props.onChange({ target: { value: '15' } });
+  const reminder = descendants(dialog, node => node.type?.name === 'Desplegable')[0];
+  reminder.props.onChange('15');
   assert.deepEqual(updated, { ...editing, reminderMinutes: 15 });
 });
 
@@ -162,7 +161,7 @@ test('una explicación conserva su versión guardada y ofrece una ilustración d
   try {
     await view.flush();
     const [downloads] = descendants(view.tree, node => node.type?.name === 'DocumentDownloads');
-    assert.deepEqual(downloads.props, { title: 'Mitosis', markdown, kind: 'Explicación', illustrations: undefined, availableIllustrations });
+    assert.deepEqual(downloads.props, { title: 'Mitosis', markdown, kind: 'Explicación', botonClase: 'fmr-btn', illustrations: undefined, availableIllustrations });
     const [reader] = descendants(view.tree, node => node.type?.name === 'DocumentReader');
     assert.equal(reader.props.explanation, true);
     assert.equal(reader.props.markdown, markdown);

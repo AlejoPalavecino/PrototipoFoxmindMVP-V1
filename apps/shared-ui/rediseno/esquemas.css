@@ -267,5 +267,3 @@
 @media (prefers-reduced-motion: reduce) {
   .fmr button.fmr-esq-n:hover { transform: none; }
 }
-.fmr .fmr-esq-fuentes { display: grid; gap: 6px; overflow-wrap: anywhere; }
-.fmr .fmr-esq-fuentes .fmr-btn { max-width: 100%; white-space: normal; text-align: left; }

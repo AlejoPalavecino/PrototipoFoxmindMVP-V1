@@ -135,12 +135,12 @@ test('Fuentes de Foxy counts chosen documents against the limit of six and block
  try{
   await view.flush();
   assert.match(renderToStaticMarkup(view.tree),/5 de 6 documentos/);
-  const box=title=>descendants(view.tree,n=>n.type==='label'&&renderToStaticMarkup(n).includes(`<strong>${title}</strong>`)).flatMap(l=>descendants(l,n=>n.type==='input'))[0];
+  const box=title=>descendants(view.tree,n=>n.type==='label'&&renderToStaticMarkup(n).includes(`<strong>${title}</strong>`)||n.type?.name==='Marca'&&renderToStaticMarkup(n).includes(`<strong>${title}</strong>`)).flatMap(l=>descendants(l,n=>n.type==='input'))[0];
   assert.equal(box('a').props.checked,true);assert.equal(box('a').props.disabled,false,'a chosen source can always be removed');
   assert.equal(box('b').props.disabled,true,'two more documents would pass six');
   assert.equal(box('c').props.disabled,false);assert.equal(box('d').props.disabled,true,'unavailable');
   box('c').props.onChange();
-  const tema=descendants(view.tree,n=>n.type==='label'&&n.props.className==='fmr-foxy-f-tema')[0];
+  const tema=descendants(view.tree,n=>n.type?.name==='Marca'&&renderToStaticMarkup(n).includes('Luz'))[0];
   descendants(tema,n=>n.type==='input')[0].props.onChange();
   descendants(view.tree,n=>n.type==='input'&&n.props.type==='radio'&&n.props.checked===false)[0].props.onChange();
   assert.deepEqual(calls,[['source','c'],['topic','t'],['full',true]]);

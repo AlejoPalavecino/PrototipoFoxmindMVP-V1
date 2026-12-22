@@ -13,7 +13,7 @@ test('visual reader presents saved metadata and private visual downloads without
  const view=hookView(FoxyVisualReader,{assetId:id,inspection,loading:false,error:null,onClose(){},onRetry(){},assetFileUrl:(asset,mode)=>`/api/v1/foxy-ai/assets/${asset}/file?mode=${mode}`,onShare:()=>calls.push('share')});
  try{
   await view.flush();const html=renderToStaticMarkup(view.tree);
-  assert.match(html,/Tu creación/);assert.match(html,/Imágenes y esquemas/);assert.match(html,/Borrador docente · Ilustración/);assert.match(html,/La luz/);assert.match(html,/&lt;script&gt;/);
+  assert.match(html,/Tu creación/);assert.match(html,/Imágenes y esquemas/);assert.match(html,/La luz/);assert.match(html,/&lt;script&gt;/);
   assert.doesNotMatch(html,/TXT|Abrir en grande|Nuevo recurso visual|Contale a Foxy/);
   assert.equal(descendants(view.tree,n=>n.type==='img')[0].props.src,`/api/v1/foxy-ai/assets/${id}/file?mode=preview`);
   const button=label=>descendants(view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes(label))[0];

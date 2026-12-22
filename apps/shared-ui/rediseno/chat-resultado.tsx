@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
 import { Desplegable, Dialogo, Menu, Panel, type MenuItem, type Opcion } from './capas';
@@ -71,11 +71,13 @@ export function AccionesMensaje({ onCopiar, onOtra, otraDeshabilitada = false, c
 
 /* ---------- Historial: Conversaciones y Creaciones (FX-7) ---------- */
 
-export type ConversacionHistorial = { id: string; titulo: string; contexto: string; contextoId: string; fecha: string; actual?: boolean };
+export type ConversacionHistorial = { id: string; titulo: string; contexto: string; contextoId: string; fecha: string; actual?: boolean;
+  /** Título del día, para agrupar; con él, la fila no repite la fecha. */ dia?: string };
 export type CreacionHistorial = {
   id: string; titulo: string; tipo: string; tipoId: string; contexto: string; contextoId: string; estado: string; estadoId: string;
   /** Aulas donde está la creación: el filtro por aula también la encuentra si se compartió ahí desde otra conversación. */
-  aulas: readonly { id: string; nombre: string }[]; fecha: string; icono?: IconKey;
+  aulas: readonly { id: string; nombre: string }[]; fecha: string; icono?: IconKey; dia?: string;
+  /** Cómo quedó lo practicado: «Firme» o «Para repasar». */ etiqueta?: { texto: string; tipo: 'dado' | 'ahora' };
 };
 export type FiltrosHistorial = { texto: string; contexto: string; tipo: string; estado: string };
 export const sinFiltros: FiltrosHistorial = { texto: '', contexto: '', tipo: '', estado: '' };
@@ -100,6 +102,14 @@ function Filtro({ id, label, opciones, value, onChange }: { id: string; label: s
     <span className="fmr-hist-rotulo" aria-hidden="true">{label}</span>
     <Desplegable id={id} label={label} options={[{ value: '', label: 'Todos' }, ...opciones]} value={value} onChange={onChange} />
   </div>;
+}
+
+/** Los renglones con su título de día cuando cambia; sin días, la lista corrida de siempre. */
+function PorDia<T extends { id: string; dia?: string }>({ items, children }: { items: readonly T[]; children: (item: T) => ReactNode }) {
+  return <ul>{items.map((item, i) => <Fragment key={item.id}>
+    {item.dia && item.dia !== items[i - 1]?.dia && <li className="fmr-hist-dia">{item.dia}</li>}
+    <li className="fmr-hist-fila">{children(item)}</li>
+  </Fragment>)}</ul>;
 }
 
 /** Más resultados de una lista que se pide al servidor por páginas. */
@@ -147,29 +157,30 @@ export function PanelHistorial({ sub, conversaciones, creaciones, contextos = []
           : <>
             <section className="fmr-hist-sec" aria-labelledby={`${id}-conv`}>
               <h3 id={`${id}-conv`}>Conversaciones <span className="fmr-hist-n">{vista.conversaciones.length}</span></h3>
-              {vista.conversaciones.length ? <ul>{vista.conversaciones.map(item => <li key={item.id} className="fmr-hist-fila">
+              {vista.conversaciones.length ? <PorDia items={vista.conversaciones}>{item => <>
                 <button type="button" className="fmr-renglon" disabled={deshabilitado} aria-current={item.actual ? 'true' : undefined} onClick={() => onAbrirConversacion(item.id)}>
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="chat" /></span>
-                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{[item.contexto, item.fecha].filter(Boolean).join(' · ')}</small></span>
+                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{[item.contexto, !item.dia && item.fecha].filter(Boolean).join(' · ')}</small></span>
                 </button>
                 {accionesConversacion && !deshabilitado && <Menu label={`Más acciones de «${item.titulo}»`} items={accionesConversacion(item)}><FoxmindIcon name="more" /></Menu>}
-              </li>)}</ul> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna conversación coincide con la búsqueda.' : 'Todavía no hay conversaciones.'}</p>}
+              </>}</PorDia> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna conversación coincide con la búsqueda.' : 'Todavía no hay conversaciones.'}</p>}
               {masBoton(mas?.conversaciones, 'Más conversaciones')}
             </section>
             <section className="fmr-hist-sec" aria-labelledby={`${id}-cre`}>
               <h3 id={`${id}-cre`}>Creaciones <span className="fmr-hist-n">{vista.creaciones.length}</span></h3>
-              {vista.creaciones.length ? <ul>{vista.creaciones.map(item => <li key={item.id} className="fmr-hist-fila">
+              {vista.creaciones.length ? <PorDia items={vista.creaciones}>{item => <>
                 <button type="button" className="fmr-renglon" disabled={deshabilitado} onClick={() => onAbrirCreacion(item.id)}>
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name={item.icono ?? 'file-text'} /></span>
                   <span className="fmr-renglon-t">
                     <strong>{item.titulo}</strong>
-                    <small>{[item.tipo, item.estado, item.contexto, item.fecha].filter(Boolean).join(' · ')}</small>
+                    <small>{[item.tipo, item.estado, item.contexto, !item.dia && item.fecha].filter(Boolean).join(' · ')}</small>
                     {item.aulas.length > 0 && <small>{`En ${item.aulas.map(aula => aula.nombre).join(', ')}`}</small>}
                   </span>
+                  {item.etiqueta && <span className="fmr-etq" data-tipo={item.etiqueta.tipo}>{item.etiqueta.texto}</span>}
                 </button>
                 {onRepetir && <button type="button" className="fmr-icono" disabled={deshabilitado} aria-label={`Volver a preparar «${item.titulo}»`} title="Volver a preparar"
                   onClick={() => onRepetir(item.id)}><FoxmindIcon name="refresh" /></button>}
-              </li>)}</ul> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna creación coincide con la búsqueda.' : 'Lo que prepares con las herramientas aparece acá.'}</p>}
+              </>}</PorDia> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna creación coincide con la búsqueda.' : 'Lo que prepares con las herramientas aparece acá.'}</p>}
               {masBoton(mas?.creaciones, 'Más creaciones')}
             </section>
           </>}

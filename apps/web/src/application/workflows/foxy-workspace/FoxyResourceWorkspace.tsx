@@ -24,7 +24,7 @@ import { FoxyLibraryPreparation } from './FoxyLibraryPreparation';
 import { FoxyResourceFooter } from './FoxyResourceFooter';
 import { encodeFoxyQuiz, parseFoxyQuiz, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { SharedRoomsNote, sharedClassroomIds } from './foxy-resource-multi-share';
-import { foxySurface as styles } from '../../../features/foxy/index.ts';
+import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
 type Actions = ReturnType<typeof createFoxyWorkspaceActions>;
@@ -47,7 +47,7 @@ type Props = {
   actions: Actions;
   publicationFileUrl: (id: string, mode: 'preview' | 'download') => string;
 };
-const button = 'fmr-btn';
+const button = claseBoton();
 export function FoxyResourceWorkspace(props: Props) {
   const { resource, preparation, history, confirmation, classrooms, ui, actions } = props;
   const ref = useRef<HTMLDialogElement>(null);
@@ -178,13 +178,13 @@ export function FoxyResourceWorkspace(props: Props) {
           </button>
         </section>
       ) : null}
-      {ui.error && <p role="alert">{ui.error}</p>}
-      {resource.status === 'loading' || ui.openingResource ? <p role="status">Cargando recurso…</p> : null}
+      {ui.error && <Nota tono="error">{ui.error}</Nota>}
+      {resource.status === 'loading' || ui.openingResource ? <Nota tono="neutro">Cargando recurso…</Nota> : null}
       {resource.status === 'unavailable' ? (
-        <p role="alert">{resource.error ?? 'El recurso no está disponible.'}</p>
+        <Nota tono="error">{resource.error ?? 'El recurso no está disponible.'}</Nota>
       ) : null}
       {resource.resource && draft && (
-        <div className={`fmr-foxy-rec ${styles.resourceViewer}`}>
+        <div className="fmr-foxy-rec">
           <section
             aria-label="Lectura del recurso"
             className={inline ? undefined : 'fmr-foxy-rec-lectura'}
@@ -230,14 +230,14 @@ export function FoxyResourceWorkspace(props: Props) {
                       return (await actions.resource.save()) === 'saved';
                     }}
                   />
-                  {resource.error && <p role="alert">{resource.error}</p>}
+                  {resource.error && <Nota tono="error">{resource.error}</Nota>}
                   {resource.conflict && (
-                    <button className="fmr-btn" type="button" onClick={() => actions.resource.resolveConflict('use-server')}>
+                    <button className={claseBoton()} type="button" onClick={() => actions.resource.resolveConflict('use-server')}>
                       Cargar versión guardada
                     </button>
                   )}
                   {resource.errorCode === 'CONFLICT' && !resource.conflict && (
-                    <button className="fmr-btn" type="button" onClick={() => void actions.resource.refreshConflict()}>
+                    <button className={claseBoton()} type="button" onClick={() => void actions.resource.refreshConflict()}>
                       Consultar versión guardada
                     </button>
                   )}
@@ -267,7 +267,7 @@ export function FoxyResourceWorkspace(props: Props) {
           <section className="fmr-foxy-rec-editor" hidden={!showEditor || discardEdit}>
             <section
               id={`${controlsId}-edit`}
-              className={`${styles.resourceFields} fmr-foxy-campos`}
+              className="fmr-foxy-campos"
               aria-label="Editar material"
               hidden={!showEditor}
             >
@@ -300,10 +300,10 @@ export function FoxyResourceWorkspace(props: Props) {
                   />
                 ))}
               {invalidText && <small id="foxy-text-help">Escribí contenido válido de hasta 50000 caracteres.</small>}
-              {resource.error && <p role="alert">{resource.error}</p>}
+              {resource.error && <Nota tono="error">{resource.error}</Nota>}
               {resource.conflict && (
                 <section aria-label="Conflicto de edición">
-                  <p>El recurso cambió en otra sesión. Versión guardada: {resource.conflict.title}</p>
+                  <Nota tono="aviso">El recurso cambió en otra sesión. Versión guardada: {resource.conflict.title}</Nota>
                   <DocumentReader title={resource.conflict.title} markdown={resource.conflict.markdown} />
                   <button
                     type="button"
@@ -401,7 +401,7 @@ export function FoxyResourceWorkspace(props: Props) {
           props.onOpenQuizSources && (
             <button
               type="button"
-              className="fmr-btn fmr-btn-ch"
+              className={claseBoton({ tamano: 'ch' })}
               aria-haspopup="dialog"
               onClick={props.onOpenQuizSources}
             >
@@ -450,7 +450,7 @@ export function FoxyResourceWorkspace(props: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="foxy-resource-title"
-      className={`fmr-dialogo fmr-dialogo-ancho fmr-foxy-rec-dialogo fmr-foxy-rec-raiz ${styles.editor ?? ''}`}
+      className="fmr-dialogo fmr-dialogo-ancho fmr-foxy-rec-dialogo fmr-foxy-rec-raiz"
       onCancel={event => {
         event.preventDefault();
         actions.resource.close();

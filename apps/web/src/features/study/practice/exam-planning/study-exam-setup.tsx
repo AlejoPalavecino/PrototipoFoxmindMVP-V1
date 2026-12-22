@@ -1,7 +1,7 @@
 
 import type { StudyDetail } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { TarjetasOpcion, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { Marca, TarjetasOpcion, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 const steps = ['Fecha', 'Temas', 'Horarios'];
 const duraciones = [
@@ -100,12 +100,9 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
             {allChosen ? 'Quitar todos' : 'Elegir todos'}
           </button>
           <div>
-            {allTopics.map((topic) => (<label key={topic.id} className="fmr-estudio-marca">
-              <input type="checkbox" aria-label={topic.title} checked={topics.includes(topic.id)} onChange={(event) => setTopics(event.target.checked
-                ? [...topics, topic.id]
-                : topics.filter((id) => id !== topic.id))} />
-              {topic.title}
-            </label>))}
+            {allTopics.map((topic) => <Marca key={topic.id} aria-label={topic.title} checked={topics.includes(topic.id)} onChange={(event) => setTopics(event.target.checked
+              ? [...topics, topic.id]
+              : topics.filter((id) => id !== topic.id))}>{topic.title}</Marca>)}
           </div>
         </fieldset>
       </div>

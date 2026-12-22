@@ -1,3 +1,4 @@
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { studyStrugglePattern, type StudyTopicMap } from '../../../../../../src/core/domain/study/topic-map.ts';
 import { StudySharingReminder, type StudySharingReminderProps } from './study-sharing-reminder.tsx';
@@ -46,7 +47,7 @@ export function StudyStruggles({ map, titles, disabled, onRecover, sharingRemind
               <ol className="fmr-estudio-s-struggles-steps">
                 {steps.map(({ step, label, icon }) => (
                   <li key={step}>
-                    <button type="button" disabled={disabled} aria-label={`${label}: ${title}`} onClick={() => onRecover(step, struggle.topicId)}>
+                    <button type="button" className={claseBoton({ tamano: 'ch' })} disabled={disabled} aria-label={`${label}: ${title}`} onClick={() => onRecover(step, struggle.topicId)}>
                       <FoxmindIcon name={icon} />{label}
                     </button>
                   </li>

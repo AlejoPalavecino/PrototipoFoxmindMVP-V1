@@ -1,4 +1,5 @@
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
+import { claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 import { learningCover } from '../../../../../../shared-ui/covers';
 import type { ReactNode } from 'react';
 import type { StudyCollection, StudyUnit } from '../../model/study-contracts.ts';
@@ -22,7 +23,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
         <h4>{name}</h4>
         <p>Año {year}</p>
       </div>
-      <button type="button" onClick={() => goTo(0)}>
+      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => goTo(0)}>
         <FoxmindIcon name="edit" />
         Editar
       </button>
@@ -39,7 +40,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
           quedan en tu carpeta privada.
         </p>
       </div>
-      <button type="button" onClick={() => goTo(1)}>
+      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => goTo(1)}>
         Editar vínculo
       </button>
     </div>)}
@@ -52,7 +53,7 @@ export function renderStudyFolderReview({ banner, subject, name, year, linked, c
           {units.reduce((sum, unit) => sum + unit.topics.length, 0)} temas
         </p>
       </div>
-      <button type="button" onClick={() => goTo(2)}>
+      <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => goTo(2)}>
         <FoxmindIcon name="edit" />
         Editar plan
       </button>

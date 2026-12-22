@@ -24,7 +24,7 @@ export function gruposEstudio(imageGenerationAvailable?: boolean): GrupoHerramie
 /** El contexto de Foxy: los temas elegidos o, sin elegir, toda la carpeta. */
 export function textoTemas(elegidos: readonly { title: string }[]) {
   if (!elegidos.length) return 'Toda la carpeta';
-  return elegidos.length === 1 ? elegidos[0]!.title : `${elegidos.length} temas`;
+  return elegidos.length === 1 ? elegidos[0]!.title : `${elegidos[0]!.title} y ${elegidos.length - 1} más`;
 }
 
 /** «Compartida» o «Sólo vos» al lado del título (ES-1): abre qué ve el docente cuando la carpeta está unida a un aula. */
@@ -47,17 +47,22 @@ export function BotonTemas({ practicados, total, deshabilitado, onAbrir }: { pra
 /** D2: la sugerencia de Foxy al abrir la carpeta: el tema, si cuesta o conviene repasarlo, y qué hacer al aceptarla. */
 export type StudyWelcomeSuggestion = { topicTitle: string; state: 'STRUGGLING' | 'TO_REVIEW'; onAccept: () => void };
 
-/** D2: la sugerencia de Foxy al abrir la carpeta. Se puede ignorar y nunca muestra una nota. */
+/** D2: la sugerencia de Foxy al abrir la carpeta (`.cp-sigue`). Se puede ignorar y nunca muestra una nota. */
 export function SugerenciaEstudio({ sugerencia, deshabilitado }: { sugerencia: StudyWelcomeSuggestion; deshabilitado: boolean }) {
   const [descartada, setDescartada] = useState(false);
   if (descartada) return null;
   const cuesta = sugerencia.state === 'STRUGGLING';
-  return <div className="fmr-estudio-sug" role="note" aria-label="Sugerencia de Foxy">
-    <p>{cuesta ? `La última vez te costó ${sugerencia.topicTitle}. ¿Arrancamos por ahí?`
-      : `Hace un tiempo que no repasás ${sugerencia.topicTitle}. ¿Lo comprobamos con unas preguntas?`}</p>
+  return <section className="fmr-estudio-sigue" aria-label="Sugerencia de Foxy">
     <div>
-      <Boton tamano="ch" variante="primario" disabled={deshabilitado} onClick={sugerencia.onAccept}>{cuesta ? 'Sí, arranquemos' : 'Sí, comprobemos'}</Boton>
-      <Boton tamano="ch" variante="plano" onClick={() => setDescartada(true)}>Ahora no</Boton>
+      <p className="fmr-estudio-sigue-r">{cuesta ? 'La última vez te costó' : 'Te conviene seguir por'}</p>
+      <h2>{sugerencia.topicTitle}</h2>
+      <p>{cuesta ? 'Lo vemos con otra explicación y después lo practicás. ¿Arrancamos por ahí?' : 'Hace un tiempo que no lo repasás. ¿Lo comprobamos con unas preguntas?'}</p>
     </div>
-  </div>;
+    <div className="fmr-estudio-sigue-a">
+      <Boton variante="primario" disabled={deshabilitado} onClick={sugerencia.onAccept}>
+        {cuesta ? 'Ver este tema' : 'Comprobar este tema'}<FoxmindIcon name="arrow-right" />
+      </Boton>
+      <Boton variante="plano" onClick={() => setDescartada(true)}>Ahora no</Boton>
+    </div>
+  </section>;
 }

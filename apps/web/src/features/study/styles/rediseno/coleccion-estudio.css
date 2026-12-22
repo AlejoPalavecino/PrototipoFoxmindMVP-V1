@@ -24,8 +24,8 @@
   border: 2px dashed var(--fmr-linea-boton); border-radius: var(--fmr-r-lg); background: none; color: var(--fmr-txt); font: inherit; cursor: pointer; }
 .fmr .fmr-estudio-nueva:hover { border-color: var(--fmr-brasa); background: var(--fmr-sup); }
 .fmr .fmr-estudio-nueva:focus-visible { outline: 3px solid var(--fmr-sol); outline-offset: 3px; }
-.fmr .fmr-estudio-nueva > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fmr-hundido-2); }
-.fmr .fmr-estudio-nueva svg { width: 20px; height: 20px; }
+.fmr .fmr-estudio-nueva > span { display: grid; place-items: center; color: var(--fmr-brasa); }
+.fmr .fmr-estudio-nueva svg { width: 28px; height: 28px; }
 .fmr .fmr-estudio-nueva small { color: var(--fmr-txt-2); font-weight: 600; }
 
 /* Archivadas: plegadas al final; se despliegan solas cuando hay una búsqueda. */

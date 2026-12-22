@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type { StudyPractice } from '../../model/study-contracts.ts';
+import { Boton } from '../../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 export function renderStudyPracticeReview({ practice, heading, empty, unchecked, locked, answerText, busy, setIndex, setReview }: {
   practice: StudyPractice;
@@ -12,7 +13,7 @@ export function renderStudyPracticeReview({ practice, heading, empty, unchecked,
   setIndex: (index: number) => void;
   setReview: (review: boolean) => void;
 }) {
-  return (<section className="fmr-estudio-practice-review">
+  return (<section className="fmr-practica-revision">
     <h2 ref={heading as RefObject<HTMLHeadingElement>} tabIndex={-1}>
       Revisá tus respuestas
     </h2>
@@ -29,14 +30,14 @@ export function renderStudyPracticeReview({ practice, heading, empty, unchecked,
           <h3>{q.prompt}</h3>
           <p>{answerText(q.id)}</p>
         </div>
-        <button disabled={busy} aria-label={`${locked.has(q.id) ? 'Ver' : 'Editar'} respuesta ${i + 1}`} onClick={() => {
+        <Boton tamano="ch" disabled={busy} aria-label={`${locked.has(q.id) ? 'Ver' : 'Editar'} respuesta ${i + 1}`} onClick={() => {
           setIndex(i);
           setReview(false);
 
         }}>
           <FoxmindIcon name={locked.has(q.id) ? 'book' : 'edit'} />
           {locked.has(q.id) ? 'Ver respuesta' : 'Editar'}
-        </button>
+        </Boton>
       </li>))}
     </ol>
   </section>);

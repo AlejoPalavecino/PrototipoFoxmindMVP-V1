@@ -1,16 +1,9 @@
-type TextSection = { heading: string; body: string; depth: number };
+import { seccionesMarkdown } from '../../../../../shared-ui/secciones-markdown.ts';
+
 type RubricCriterion = { title: string; levels: { label: string; description: string }[]; depth: number };
 export type TeacherRubric = { introduction: string; criteria: RubricCriterion[] };
 
-export function teacherTextSections(markdown: string): TextSection[] {
-  const sections: TextSection[] = [{ heading: '', body: '', depth: 0 }];
-  for (const line of markdown.replace(/\r\n?/gu, '\n').split('\n')) {
-    const heading = /^(#{1,4})\s+(.+)$/u.exec(line);
-    if (heading) sections.push({ heading: heading[2], body: '', depth: heading[1].length });
-    else sections[sections.length - 1].body += line + '\n';
-  }
-  return sections.map(section => ({ ...section, body: section.body.trim() }));
-}
+export const teacherTextSections = seccionesMarkdown;
 
 export function readTeacherRubric(markdown: string): TeacherRubric | undefined {
   const sections = teacherTextSections(markdown);

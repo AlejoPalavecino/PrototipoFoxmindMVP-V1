@@ -8,25 +8,12 @@ export function renderStudyExamOverview({ exam, sessions, longDate }: {
   sessions: Session[];
   longDate: (instant: string) => string;
 }) {
-  return (<div className="fmr-estudio-plan-overview">
+  const minutos = sessions.reduce((total, session) => total + session.minutes, 0);
+  return (<div className="fmr-estudio-plan-cab">
+    <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="calendar" /></span>
     <div>
-      <FoxmindIcon name="calendar" />
-      <div>
-        <h3>{exam.title ?? 'Mi repaso'}</h3>
-        {exam.examAt && <p>Evaluación: {longDate(exam.examAt)}</p>}
-      </div>
-    </div>
-    <div className="fmr-estudio-plan-facts">
-      <span>
-        <FoxmindIcon name="calendar" />
-        <b>{sessions.length}</b> sesiones
-      </span>
-      <span>
-        <FoxmindIcon name="clock" />
-        <b>{sessions.reduce((total, session) => total + session.minutes, 0)}</b> min en
-        total
-      </span>
+      <h3>{exam.title ?? 'Mi repaso'}</h3>
+      <p>{[exam.examAt && `Evaluación: ${longDate(exam.examAt)}`, `${sessions.length} ${sessions.length === 1 ? 'sesión' : 'sesiones'}`, `${minutos} min en total`].filter(Boolean).join(' · ')}</p>
     </div>
   </div>);
-
 }

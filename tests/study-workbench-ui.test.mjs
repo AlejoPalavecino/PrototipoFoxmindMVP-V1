@@ -51,7 +51,7 @@ test('los temas muestran su dominio real y Agregar material abre la biblioteca',
   assert.equal(after[1].props['aria-pressed'],false);
   assert.equal(after[0].props['aria-pressed'],true);
   assert.equal(by(node=>node.type?.name==='BotonTemas').props.practicados,2,'Temas 2/3: dos con práctica corregida');
-  const add=descendants(rail,node=>node.type==='button'&&node.props.className==='fmr-estudio-s-rail-add')[0];
+  const add=descendants(rail,node=>node.type==='button'&&[node.props.children].flat().includes('Agregar material'))[0];
   add.props.onClick({currentTarget:{}});await view.flush();
   assert.ok(descendants(view.tree,node=>node.type?.name==='Dialogo'&&node.props.titulo==='Biblioteca de contexto').length);
  }finally{view.close();}
@@ -78,7 +78,6 @@ test('abrir una práctica la muestra en su ventana mientras el chat sigue montad
   const panel=ventanaPractica();
   assert.equal(panel.type.name,'StudyPracticeView');
   assert.equal(panel.props.practice.id,'p1');
-  assert.equal(panel.props.enVentana,true);
   assert.equal(by(node=>node.type?.name==='Dialogo'&&node.props.titulo==='Exposición y contraste').props.ancho,true);
   assert.ok(hilo(),'chat sigue montado');
   assert.equal(by(node=>node.type==='section'&&node.props.className==='fmr-estudio').props['data-lado'],undefined,'ya no se abre al costado');

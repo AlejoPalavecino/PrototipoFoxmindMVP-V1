@@ -1,5 +1,5 @@
 'use client';
-import { VentanaHerramienta, type CampoHerramienta, type EtapaHerramienta, type OpcionCampo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
+import { VentanaHerramienta, type CampoHerramienta, type EtapaHerramienta, type OpcionCampo, type SaldoVentana, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { diagramRequestHints, diagramRequestLabels } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
 import type { StudyTopic } from '../model/study-contracts.ts';
 import { studyCorrectionModeOptions, studyDifficultyOptions, studyEffectiveCorrectionMode, studyQuestionCounts, studyQuestionTypeOptions,
@@ -110,11 +110,12 @@ export function validaEstudio(kind: string, sinMateriales: boolean) {
   };
 }
 
-export function StudyToolWindow({ kind, ventana, temasCarpeta, contexto, sinMateriales, ocupado, error, onEnviar, onClose }: {
+export function StudyToolWindow({ kind, ventana, temasCarpeta, contexto, sinMateriales, ocupado, error, saldo, onEnviar, onClose }: {
+  saldo?: SaldoVentana | null;
   kind: string; ventana: VentanaEstudio; temasCarpeta: readonly StudyTopic[]; contexto: string; sinMateriales: boolean;
   ocupado: boolean; error?: string | null; onEnviar: (valores: ValoresHerramienta) => void; onClose: () => void;
 }) {
   return <VentanaHerramienta key={kind} nombre={ventana.nombre} sub={ventana.sub} ok={ventana.ok} etapas={ventana.etapas} inicial={ventana.inicial}
     contexto={contexto} temas={temasCarpeta.map(topic => ({ valor: topic.id, label: topic.title }))} valida={validaEstudio(kind, sinMateriales)}
-    ocupado={ocupado} error={error} onEnviar={onEnviar} onClose={onClose} />;
+    ocupado={ocupado} error={error} saldo={saldo} onEnviar={onEnviar} onClose={onClose} />;
 }

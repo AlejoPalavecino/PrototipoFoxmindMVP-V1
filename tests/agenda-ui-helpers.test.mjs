@@ -77,11 +77,14 @@ export function descendants(node, predicate) {
     'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions', 'StudyTemasPanel',
     'PasoActividad', 'PasoEntrega', 'NuevaActividad', 'VistaPrevia', 'ConfirmarPublicacion', 'SalirDelEditor',
-    'FoxyLibraryPreparation', 'FoxyResourceFooter',
+    'FoxyLibraryPreparation', 'FoxyResourceFooter', 'StudySharingReminder',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
   // The chat shell is expanded too, but stays findable by name so tests can read the props it was given.
-  if (['ChatCascara', 'BarraChat', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo'].includes(node.type?.name))
+  if (['ChatCascara', 'BarraChat', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo', 'ResultadoEstudio',
+    'SesionesRepaso', 'NotaInforme'].includes(node.type?.name))
     return [...(predicate(node) ? [node] : []), ...descendants(node.type(node.props), predicate)];
+  // A shared control is found either by its own name or by the native element it draws, never twice.
+  if (['Boton', 'Marca', 'Interruptor'].includes(node.type?.name)) return predicate(node) ? [node] : descendants(node.type(node.props), predicate);
   // The chat composer keeps its own state: stand in its form, textarea and send button, wired to the same props.
   if (node.type?.name === 'RedactorChat') return [...(predicate(node) ? [node] : []), ...descendants(redactor(node.props), predicate)];
   // The redesign's dialogs and panels draw their actions from `pie`, outside children.

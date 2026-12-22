@@ -156,5 +156,16 @@ test('«Fuentes» del redactor abre el panel nuevo y se retiran la biblioteca y 
   assert.throws(() => readFileSync('apps/web/src/features/foxy/context/foxy-scope-dialog.tsx'));
   const css = readFileSync('apps/web/src/features/foxy/styles/rediseno/foxy.css', 'utf8');
   assert.match(css, /\.fmr \.fmr-foxy-f-fuente \{[^}]*min-height: 44px/);
-  assert.doesNotMatch(readFileSync('apps/shared-ui/rediseno/heredado-foxy.css', 'utf8'), /libraryScope|folderPlan/);
+  assert.throws(() => readFileSync('apps/shared-ui/rediseno/heredado-foxy.css'), 'la hoja heredada se retiró');
+});
+
+test('el Historial pone un encabezado por día y no repite la fecha en cada fila', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { loadTsModule } = await import('./helpers/load-ts-module.mjs');
+  const { PanelHistorial } = loadTsModule('apps/shared-ui/rediseno/index.ts');
+  const charla = (id, dia) => ({ id, titulo: `Charla ${id}`, contexto: 'Física', contextoId: 'f', fecha: '12 dic', ...(dia ? { dia } : {}) });
+  const vista = renderToStaticMarkup(createElement(PanelHistorial, { conversaciones: [charla('a', 'Hoy'), charla('b', 'Hoy'), charla('c', 'Ayer'), charla('d')], creaciones: [], onClose() {}, onAbrirConversacion() {}, onAbrirCreacion() {} }));
+  assert.deepEqual([...vista.matchAll(/fmr-hist-dia">([^<]+)/g)].map(match => match[1]), ['Hoy', 'Ayer']);
+  assert.equal(vista.match(/12 dic/g).length, 1, 'sólo la que no tiene día muestra su fecha');
 });

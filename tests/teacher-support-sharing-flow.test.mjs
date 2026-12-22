@@ -119,7 +119,7 @@ test('Análisis de escritura a pedido y estrategia compartida por el estudiante 
         await rejectWithoutValue(student, 'PUT', folder.sharePath, { classroomId: otherClassroom.id, text: strategyText });
         await student.page.goto(`${origin}/carpetas-de-estudio/${folder.id}`);
         await student.page.getByRole('button', { name: 'Opciones de la carpeta' }).click();
-        await student.page.getByRole('button', { name: 'Compartir estrategia' }).click();
+        await student.page.getByRole('menuitem', { name: /^Compartir estrategia/ }).click();
         const dialog = student.page.getByRole('dialog', { name: 'Compartir una estrategia' });
         await dialog.getByLabel('Texto de la estrategia').fill(strategyText);
         await dialog.getByRole('radio', { name: 'Docente de Taller de arte' }).check();
@@ -155,7 +155,7 @@ test('Análisis de escritura a pedido y estrategia compartida por el estudiante 
         assert.deepEqual((await accepted(teacher, 'GET', recordPath)).sharedStrategies, [{ id: changed.id, text: correctedStrategy }]);
         await student.page.reload();
         await student.page.getByRole('button', { name: 'Opciones de la carpeta' }).click();
-        await student.page.getByRole('button', { name: 'Compartir estrategia' }).click();
+        await student.page.getByRole('menuitem', { name: /^Compartir estrategia/ }).click();
         const dialog = student.page.getByRole('dialog', { name: 'Compartir una estrategia' });
         await dialog.getByRole('button', { name: 'Retirar estrategia' }).click();
         await dialog.getByRole('button', { name: 'Confirmar retiro' }).click();

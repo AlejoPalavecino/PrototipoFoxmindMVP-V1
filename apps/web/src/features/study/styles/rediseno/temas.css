@@ -1,0 +1,109 @@
+/* Los temas de la carpeta por dentro (.cp-rec, .cp-u-cab, .cp-t y .cp-ley de la maqueta), «Qué me está costando» y lo que se comparte con el docente. */
+.fmr .fmr-estudio-s-rail { display: grid; gap: 18px; align-content: start; }
+.fmr .fmr-estudio-s-rail ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-estudio-u-cab { display: flex; align-items: center; gap: 12px; padding: 0 10px 8px; }
+.fmr .fmr-estudio-u-cab > b { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fmr-hundido-2); font-size: var(--fmr-t-sm); font-weight: 900; }
+.fmr .fmr-estudio-u-cab > div { min-width: 0; }
+.fmr .fmr-estudio-u-cab h3 { margin: 0; font-family: var(--fmr-f-texto); font-size: var(--fmr-t-sm); font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-u-cab small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-s-rail-topic { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px 8px 16px; border: 0; border-radius: 10px; background: none; color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-sm); font-weight: 700; text-align: left; cursor: pointer; }
+.fmr .fmr-estudio-s-rail-topic:hover:not(:disabled) { background: var(--fmr-hundido); }
+.fmr .fmr-estudio-s-rail-topic[aria-pressed="true"] { background: var(--fmr-naranja-suave); color: var(--fmr-txt); font-weight: 800; }
+.fmr .fmr-estudio-s-rail-topic:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
+.fmr .fmr-estudio-s-rail-topic:disabled { cursor: default; }
+.fmr .fmr-estudio-s-rail-topic-title { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-s-rail-topic small { flex: none; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-s-rail-state.fmr-es-mastered { color: var(--fmr-ok); }
+.fmr .fmr-estudio-s-rail-state.fmr-es-struggling { color: var(--fmr-brasa); }
+.fmr .fmr-estudio-s-rail-topic .fmr-hz-tilde { display: none; flex: none; color: var(--fmr-brasa); }
+.fmr .fmr-estudio-s-rail-topic[aria-pressed="true"] .fmr-hz-tilde { display: grid; }
+.fmr .fmr-estudio-s-rail-topic .fmr-hz-tilde svg { width: 16px; height: 16px; }
+/* Un punto por estado: vacío, medio, lleno, en sol si hay que repasarlo y en brasa si te está costando. */
+.fmr .fmr-estudio-punto { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--fmr-linea-fuerte); }
+.fmr .fmr-estudio-punto[data-estado="ON_TRACK"] { background: linear-gradient(90deg, var(--fmr-pino) 50%, transparent 50%); box-shadow: inset 0 0 0 2.5px var(--fmr-pino); }
+.fmr .fmr-estudio-punto[data-estado="MASTERED"] { background: var(--fmr-pino); box-shadow: none; }
+.fmr .fmr-estudio-punto[data-estado="TO_REVIEW"] { background: var(--fmr-sol); box-shadow: inset 0 0 0 2.5px var(--fmr-linea-fuerte); }
+.fmr .fmr-estudio-punto[data-estado="STRUGGLING"] { background: var(--fmr-brasa); box-shadow: none; }
+.fmr .fmr-estudio-s-rail .fmr-estudio-leyenda { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.fmr .fmr-estudio-proximo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-proximo > svg { flex: none; width: 20px; height: 20px; color: var(--fmr-brasa); }
+.fmr .fmr-estudio-proximo p { display: grid; gap: 2px; margin: 0; font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-proximo b { font-weight: 800; }
+.fmr .fmr-estudio-proximo span { color: var(--fmr-txt-2); font-weight: 700; }
+.fmr .fmr-estudio-materiales { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-estudio-materiales h3 { margin: 0; font-family: var(--fmr-f-texto); font-size: var(--fmr-t-sm); font-weight: 800; }
+
+/* Qué me está costando, con su circuito de recuperación. */
+.fmr .fmr-estudio-s-struggles { display: grid; gap: 18px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-naranja-suave); }
+.fmr .fmr-estudio-s-struggles h3 { margin: 0; font-size: var(--fmr-t-md); }
+.fmr .fmr-estudio-s-struggles article { display: grid; gap: 6px; }
+.fmr .fmr-estudio-s-struggles strong { font-weight: 800; }
+.fmr .fmr-estudio-s-struggles p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
+.fmr .fmr-estudio-s-struggles .fmr-estudio-s-struggles-recovered { display: flex; align-items: center; gap: 8px; color: var(--fmr-ok); font-weight: 800; }
+.fmr .fmr-estudio-s-struggles-recovered svg { flex: none; width: 16px; height: 16px; }
+.fmr .fmr-estudio-s-struggles details { font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-s-struggles summary { color: var(--fmr-lago); font-weight: 800; cursor: pointer; }
+.fmr .fmr-estudio-s-struggles details ul { gap: 6px; margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.fmr .fmr-estudio-s-struggles details small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-s-struggles-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+
+/* Compartir con el docente: el avance (D5) y la estrategia. */
+.fmr .fmr-estudio-comp { display: grid; gap: 16px; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-comp p, .fmr .fmr-estudio-comp h3 { margin: 0; }
+.fmr .fmr-estudio-comp h3 { font-size: var(--fmr-t-md); }
+.fmr .fmr-estudio-comp-on { padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-comp-que { display: grid; gap: 10px; font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-comp-que ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-estudio-comp-que li { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; }
+.fmr .fmr-estudio-comp-que li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--fmr-ok); }
+.fmr .fmr-estudio-comp-que[data-apagado] li svg { color: var(--fmr-txt-3); }
+.fmr .fmr-estudio-comp-que p { color: var(--fmr-txt-2); }
+.fmr .fmr-estudio-comp-privado { display: flex; align-items: flex-start; gap: 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-comp-privado svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.fmr .fmr-estudio-comp-quien { margin: 0; padding: 0; border: 0; }
+.fmr .fmr-estudio-comp-quien legend { margin-bottom: 8px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-estudio-comp blockquote { margin: 0; white-space: pre-wrap; }
+
+/* La biblioteca de la carpeta, lo que incluye su contexto y las fuentes citadas. */
+.fmr .fmr-estudio-biblio, .fmr .fmr-estudio-ctx-incluye { display: grid; gap: 14px; min-width: 0; }
+.fmr .fmr-estudio-biblio p, .fmr .fmr-estudio-ctx-incluye p { margin: 0; }
+.fmr .fmr-estudio-biblio-aula { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-biblio-aula p { display: grid; flex: 1; min-width: 140px; }
+.fmr .fmr-estudio-biblio-aula b { font-weight: 800; }
+.fmr .fmr-estudio-biblio-aula small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-biblio-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fmr .fmr-estudio-biblio-lista, .fmr .fmr-estudio-citadas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fmr .fmr-estudio-citadas { gap: 14px; }
+.fmr .fmr-estudio-citadas p { margin: 0 0 6px; }
+.fmr .fmr-estudio-citadas small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-biblio-ir { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-estudio-biblio-ir svg { width: 16px; height: 16px; }
+.fmr a.fmr-renglon { text-decoration: none; }
+.fmr .fmr-estudio-seg { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 4px; padding: 4px; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-seg button { min-height: 36px; padding: 6px 14px; border: 0; border-radius: var(--fmr-r-pill); background: none; color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; cursor: pointer; }
+.fmr .fmr-estudio-seg button[aria-pressed="true"] { background: var(--fmr-sup); box-shadow: var(--fmr-e1); color: var(--fmr-txt); }
+.fmr .fmr-estudio-seg button:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
+.fmr .fmr-estudio-visor { display: block; width: 100%; height: 60dvh; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
+.fmr .fmr-estudio-docx { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-ctx-aulas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.fmr .fmr-estudio-ctx-aulas button { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 14px; border: 0; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
+.fmr .fmr-estudio-ctx-aulas button[aria-pressed="true"] { background: #FFF6EE; box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-estudio-ctx-aulas button:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
+.fmr .fmr-estudio-ctx-aulas img { flex: none; border-radius: var(--fmr-r-sm); object-fit: cover; }
+.fmr .fmr-estudio-ctx-aulas span { display: grid; flex: 1; min-width: 0; }
+.fmr .fmr-estudio-ctx-aulas strong { font-weight: 800; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-ctx-aulas small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-ctx-aulas svg { flex: none; width: 18px; height: 18px; color: var(--fmr-brasa); }
+.fmr .fmr-estudio-ctx-incluye { padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-estudio-ctx-incluye .fmr-estudio-seg { background: var(--fmr-hundido-2); }
+.fmr .fmr-estudio-ctx-incluye ul { display: grid; gap: 8px; max-height: 220px; margin: 0; padding: 0; overflow: auto; list-style: none; font-size: var(--fmr-t-sm); }
+.fmr .fmr-estudio-ctx-incluye li { display: grid; }
+.fmr .fmr-estudio-ctx-incluye li b { font-weight: 800; }
+.fmr .fmr-estudio-ctx-incluye li span { color: var(--fmr-txt-2); overflow-wrap: anywhere; }
+
+/* El plan de repaso: su cabecera, la guía y las acciones de cada momento. */
+.fmr .fmr-estudio-plan-cab { display: flex; align-items: center; gap: 12px; }
+.fmr .fmr-estudio-plan-cab h3 { margin: 0; font-size: var(--fmr-t-lg); }
+.fmr .fmr-estudio-plan-cab p { margin: 2px 0 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-estudio-rp-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }

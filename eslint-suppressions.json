@@ -1,9 +1,4 @@
 {
-  "apps/shared-ui/FoxyChatLayout.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/src/application/navigation/use-agenda-target.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -75,11 +70,6 @@
     }
   },
   "apps/web/src/features/curriculum/plan/use-plan-workspace.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/foxy/context/foxy-context-picker.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

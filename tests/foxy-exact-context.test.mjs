@@ -3,20 +3,18 @@ import assert from 'node:assert/strict';
 import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
-test('context choices stay local until explicitly applied and never offer archived classrooms', async () => {
+test('elegir un contexto lo aplica de un toque y nunca ofrece aulas archivadas', async () => {
   const { FoxyContextPicker } = componentWithPorts('apps/web/src/features/foxy/context/foxy-context-picker.tsx', {});
   const applied = [];
-  const view = hookView(FoxyContextPicker, { current:'GENERAL', classrooms:[{id:'active',name:'Ciencias'},{id:'archived',name:'Archivada',archived:true}], attachmentCount:0,
-    onApply:value=>applied.push(value), onClose(){}, onLibrary(){} });
+  const view = hookView(FoxyContextPicker, { current:'GENERAL', classrooms:[{id:'active',name:'Ciencias'},{id:'archived',name:'Archivada',archived:true}], conMensajes:true,
+    onApply:value=>applied.push(value), onClose(){} });
   try {
     await view.flush();
     const buttons=()=>descendants(view.tree,n=>n.type==='button');
-    buttons().find(n=>n.props['data-context-mode']==='classroom').props.onClick(); await view.flush();
-    assert.equal(buttons().some(n=>n.props['data-classroom-id']==='archived'),false);
-    buttons().find(n=>n.props['data-classroom-id']==='active').props.onClick(); await view.flush();
+    assert.deepEqual(buttons().map(n=>[n.props['data-contexto'],n.props['aria-pressed']]),[['GENERAL',true],['active',false]]);
+    assert.ok(descendants(view.tree,n=>n.type?.name==='Nota'&&/abre otro chat/.test(n.props.children)).length,'avisa antes de tocar');
     assert.deepEqual(applied,[]);
-    const footer=view.tree.props.pie;
-    descendants(footer,n=>n.type==='button'&&n.props['data-apply-context'])[0].props.onClick();
+    buttons().find(n=>n.props['data-contexto']==='active').props.onClick(); await view.flush();
     assert.deepEqual(applied,['active']);
   } finally {view.close();}
 });

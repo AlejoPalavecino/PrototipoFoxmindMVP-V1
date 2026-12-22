@@ -63,8 +63,9 @@ test('herramienta: la ventana es un diálogo ancho con etapas, campos nativos y 
   assert.match(vista, /<li data-estado="ahora" aria-current="step"><b aria-hidden="true">1<\/b><span>Qué<\/span><\/li>/);
   assert.match(vista, /<li data-estado="falta"><b aria-hidden="true">2<\/b><span>Cómo<\/span><\/li>/);
   assert.match(vista, /<legend>Temas<\/legend>/);
-  assert.equal((vista.match(/type="checkbox"/g) ?? []).length, 2, 'los temas del plan son casillas');
-  assert.match(vista, /type="checkbox"[^>]*value="u1-t1"[^>]*checked=""|checked=""[^>]*value="u1-t1"/);
+  assert.match(vista, /<span class="fmr-hz-ficha">Ecuaciones<\/span>/, 'el tema elegido se ve como ficha');
+  assert.doesNotMatch(vista, /Inecuaciones/, 'los demás temas aparecen al tocar Cambiar');
+  assert.match(vista, /aria-expanded="false"[^>]*>.*?Cambiar<\/button>/);
   assert.equal((vista.match(/type="radio"/g) ?? []).length, 2, 'el nivel es una opción nativa');
   assert.match(vista, /class="fmr-hz-ctx"><svg[^>]*>.*?<\/svg><span>Matemática · 3.° A<\/span>/);
   assert.match(vista, />Cancelar<\/button>/, 'en la primera etapa, Cancelar');
@@ -90,4 +91,28 @@ test('herramienta: la hoja define la ventana dentro de .fmr', () => {
   const css = readFileSync('apps/shared-ui/rediseno/chat.css', 'utf8');
   for (const regla of ['.fmr .fmr-hz-etapas {', '.fmr .fmr-hz-campos {', '.fmr .fmr-hz-ancho {', '.fmr .fmr-hz-ctx {']) assert.ok(css.includes(regla), regla);
   assert.ok(readFileSync('apps/shared-ui/rediseno/componentes.css', 'utf8').includes('.fmr .fmr-dialogo-ancho {'));
+});
+
+test('herramienta: con el saldo agotado avisa cuándo se renueva, conserva lo elegido y no envía', async () => {
+  const { componentWithPorts } = await import('./foxmind-3d-flows-loader.test.mjs');
+  const { hookView, descendants } = await import('./agenda-ui-helpers.test.mjs');
+  const { VentanaHerramienta } = componentWithPorts('apps/shared-ui/rediseno/chat-herramienta.tsx', {});
+  const enviados = [], vistas = [];
+  const saldo = consumido => ({ ver: () => vistas.push('saldo'), estado: { connected: true, snapshot: { consumedMicrousd: consumido, reservedMicrousd: 0, limitMicrousd: 100, remainingMicrousd: 100 - consumido, tools: [], renewsAt: '2027-01-01T03:00:00.000Z' } } });
+  const abrir = props => hookView(VentanaHerramienta, { nombre: 'Preguntas', etapas: [etapas[0]], inicial: { temas: ['u1-t1'], nivel: 'base' }, contexto: 'Matemática', ok: 'Crear', temas,
+    onEnviar: valores => enviados.push(valores), onClose: nada, ...props });
+  const botones = vista => descendants(vista.tree.props.pie, nodo => nodo.type?.name === 'Boton');
+  const agotada = abrir({ saldo: saldo(100) }), conSaldo = abrir({ saldo: saldo(40) });
+  try {
+    await agotada.flush(); await conSaldo.flush();
+    botones(agotada).at(-1).props.onClick(); await agotada.flush();
+    assert.deepEqual(enviados, []);
+    const [nota] = descendants(agotada.tree, nodo => nodo.type?.name === 'Nota');
+    assert.equal(nota.props.titulo, 'Usaste todo tu saldo de IA de este mes');
+    assert.match(html(nota), /Foxy vuelve a responder el .*Lo que elegiste queda en su lugar/);
+    descendants(nota, nodo => nodo.type?.name === 'Boton')[0].props.onClick();
+    assert.deepEqual(vistas, ['saldo']);
+    botones(conSaldo).at(-1).props.onClick(); await conSaldo.flush();
+    assert.deepEqual(enviados, [{ temas: ['u1-t1'], nivel: 'base' }]);
+  } finally { agotada.close(); conSaldo.close(); }
 });

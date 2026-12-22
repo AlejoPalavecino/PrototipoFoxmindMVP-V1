@@ -1,9 +1,10 @@
 
 import type { StudyDetail, StudyExam } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../ui/estudio-nota.tsx';
+import { Boton, Marca, Nota, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { SesionesRepaso } from './study-sesiones.tsx';
 type Session = StudyExam['sessions'][number];
-export function renderStudyExamSessions({ exam, sessions, activities, selection, scheduled, busy, saving, setSelection, setEditing, longDate, local, allTopics }: {
+export function renderStudyExamSessions({ exam, sessions, activities, selection, scheduled, busy, saving, setSelection, setEditing, local, allTopics }: {
   exam: StudyExam;
   sessions: Session[];
   activities: ReadonlyMap<string, string>;
@@ -13,60 +14,24 @@ export function renderStudyExamSessions({ exam, sessions, activities, selection,
   saving: boolean;
   setSelection: (value: string[]) => void;
   setEditing: (session: Session) => void;
-  longDate: (instant: string) => string;
   local: (instant: string) => string;
   allTopics: StudyDetail['folder']['units'][number]['topics'];
 }) {
-  return (<div>
-    <div className="fmr-estudio-session-list">
-      {sessions.map((session, index) => {
-        const agendaEvent = scheduled.get(session.id);
-        return <section className="fmr-estudio-session" key={session.id}>
-        <header>
-          <span>{index + 1}</span>
-          <div>
-            <h4>{session.title}</h4>
-            <p>
-              {longDate(session.startAt)} · {local(session.startAt).slice(11)}–
-              {local(session.endAt).slice(11)}
-            </p>
-          </div>
-          {agendaEvent ? <strong className="fmr-estudio-plan-scheduled"><FoxmindIcon name="check" />En agenda</strong> : <label>
-            <input
-              type="checkbox"
-              checked={selection.includes(session.id)}
-              disabled={busy || saving}
-              onChange={(event) => setSelection(event.target.checked
-                ? [...selection, session.id]
-                : selection.filter((id) => id !== session.id))} />
-            Agendar
-          </label>}
-        </header>
-        <p>
-          {allTopics
-            .filter((topic) => session.topicIds.includes(topic.id))
-            .map((topic) => topic.title)
-            .join(' · ')}
-        </p>
-        <p className="fmr-estudio-review-activity">{activities.get(session.id)}</p>
-        {exam.conflicts
-          ?.filter((conflict) => conflict.sessionId === session.id)
-          .map((conflict) => (<Notice key={conflict.occurrenceId}>
-            Coincide con «{conflict.title}» en tu Agenda.
-          </Notice>))}
-        <footer>
-          <span>{session.minutes} minutos</span>
-          {agendaEvent ? <a href={`/agenda?event=${encodeURIComponent(agendaEvent)}&date=${local(session.startAt).slice(0, 10)}`}>Ver en Agenda</a> : <button disabled={busy || saving} onClick={() => setEditing({
-            ...session
-
-          })}>
-            <FoxmindIcon name="edit" />
-            Editar
-          </button>}
-        </footer>
-      </section>;
-      })}
-    </div>
-  </div>);
-
+  return <SesionesRepaso exam={exam} sesiones={sessions} actividades={activities} temas={new Map(allTopics.map((topic) => [topic.id, topic.title]))} extra={(session) => {
+    const agendaEvent = scheduled.get(session.id);
+    return <>
+      {exam.conflicts?.filter((conflict) => conflict.sessionId === session.id)
+        .map((conflict) => <Nota key={conflict.occurrenceId} tono="aviso">Coincide con «{conflict.title}» en tu Agenda.</Nota>)}
+      <div className="fmr-estudio-rp-acciones">
+        {agendaEvent ? <>
+          <span className="fmr-etq" data-tipo="dado"><FoxmindIcon name="check" />En agenda</span>
+          <a className={claseBoton({ tamano: 'ch', variante: 'plano' })} href={`/agenda?event=${encodeURIComponent(agendaEvent)}&date=${local(session.startAt).slice(0, 10)}`}>Ver en Agenda</a>
+        </> : <>
+          <Marca aria-label={`Agendar ${session.title}`} checked={selection.includes(session.id)} disabled={busy || saving}
+            onChange={(event) => setSelection(event.target.checked ? [...selection, session.id] : selection.filter((id) => id !== session.id))}>Agendar</Marca>
+          <Boton tamano="ch" variante="plano" disabled={busy || saving} aria-label={`Editar ${session.title}`} onClick={() => setEditing({ ...session })}><FoxmindIcon name="edit" />Editar</Boton>
+        </>}
+      </div>
+    </>;
+  }} />;
 }

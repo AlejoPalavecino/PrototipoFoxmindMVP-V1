@@ -14,7 +14,7 @@ test('saved generation card opens its exact resource and forwards the cited sour
  const chosen = [], sources = [], first = { id: 'exact', title: 'Exact', markdown: 'saved' }, last = { id: 'last', title: 'Unrelated' };
  const refs = [{ id: 'source', version: '1' }];
  const tree = StudyMessageList({ detail: { creations: [first, last], practices: [] }, messages: [{ id: 'message', role: 'assistant', creationId: 'exact', sourceRefs: refs }], generation: generation(), busy: false, active: true, onCreation: value => chosen.push(value), onPractice() {}, onSources: value => sources.push(value), onReload() {} });
- descendants(tree, node => node.type === 'button' && node.props.className === 'fmr-estudio-generation-result')[0].props.onClick();
+ descendants(tree, node => node.props['data-resultado'] === 'exact')[0].props.onClick();
  assert.deepEqual(chosen, [first]);
  button(tree, 'Fuentes consultadas · 1').props.onClick(); assert.deepEqual(sources, [refs]);
  assert.equal(text(tree).includes('Unrelated'), false);
@@ -24,7 +24,7 @@ test('source dialog keeps exact source version and attachment fallback without e
  const { StudySourcesDialog } = loadTsModule(path('conversations/presentation/study-sources-dialog.tsx'));
  let closed = 0;
  const tree = StudySourcesDialog({ citedSources: [{ id: 's', version: 'old' }, { id: 'attachment', version: '1' }, { id: 'missing', version: '2' }], sources: [{ id: 's', version: 'new', title: 'Wrong version' }, { id: 's', version: 'old', title: 'Approved title' }], attachments: [{ id: 'attachment', name: 'Attached document' }], onClose() { closed++; } });
- assert.deepEqual(descendants(tree, node => node.type === 'li').map(node => node.props.children), ['Approved title', 'Attached document', 'Fuente no disponible']);
+ assert.deepEqual(descendants(tree, node => node.type === 'li').map(text), ['Approved title', 'Attached document', 'Fuente no disponible']);
  tree.props.onClose(); assert.equal(closed, 1);
 });
 

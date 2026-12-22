@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Boton, claseBoton, EstadoCarga, EstadoError, iniciales } from '../../../shared-ui/rediseno/index.ts';
+import { Boton, claseBoton, iniciales, PaginaSesion } from '../../../shared-ui/rediseno/index.ts';
 import { createAccountClient, type AccountSession } from '../features/identity/index.ts';
 import { authHref } from '../application/navigation/destinations';
 import { getDocumentEntryPath, isFoxyDocument } from '../application/navigation/foxy-document-boundary';
@@ -58,22 +58,19 @@ export function FoxyScreen() {
       bridge.current?.replace(authHref('sign-in', aqui()));
     } catch { setError('No pudimos cerrar tu sesión. Intentá nuevamente.'); } finally { setSaliendo(false); }
   }
-  const contenido = <div className="fmr-foxy-isla">
+  const reintentar = boundary === 'unavailable' ? () => window.location.reload() : () => setRetry(value => value + 1);
+  // Antes de abrir la conversación, la misma página de espera y error que el resto. Los enlaces son del documento: Foxy vive en el suyo.
+  const contenido = session?.authenticated && boundary === 'ready' && !error ? <div className="fmr-foxy-isla">
     <main id="foxy-main" className="fmr-foxy-principal" tabIndex={-1}>
-      {boundary === 'unavailable'
-      ? <EstadoError titulo={error || 'No pudimos abrir Foxy AI'}>
-        {error ? undefined : 'Recargá la página para intentar nuevamente.'}</EstadoError>
-        : boundary !== 'ready' ? <EstadoCarga texto="Abriendo Foxy AI…" />
-          : error ? <div className="fmr-foxy-acciones"><EstadoError titulo={error} />
-              <Boton onClick={() => setRetry(value => value + 1)}>Volver a intentar</Boton>
-              {' '}<a className={claseBoton({ variante: 'plano' })} href="/inicio">Ir a Inicio</a></div>
-            : session?.authenticated ? <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} onRegister={register}
-              identity={{ avatarKey: session.user.avatarKey, initials: iniciales(session.user.firstName, session.user.lastName) }}
-              onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);
-                bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', aqui())); }} />
-              : <EstadoCarga texto="Comprobando tu sesión…" />}
+      <FoxyWorkspaceSession key={session.user.id} subjectId={session.user.id} onRegister={register}
+        identity={{ avatarKey: session.user.avatarKey, initials: iniciales(session.user.firstName, session.user.lastName) }}
+        onNavigate={href => bridge.current?.navigate(href)} onIdentityRequired={code => { binding.current = null; setSession(undefined);
+          bridge.current?.replace(authHref(code === 'EMAIL_VERIFICATION_REQUIRED' ? 'verify-email' : 'sign-in', aqui())); }} />
     </main>
-  </div>;
+  </div> : <PaginaSesion principalId="foxy-main" error={boundary === 'unavailable' ? error || 'No pudimos abrir Foxy AI.' : error}
+    onReintentar={<Boton variante="primario" onClick={reintentar}>Volver a intentar</Boton>}
+    ingresar={error || boundary === 'unavailable' ? <a className={claseBoton({ variante: 'plano' })} href="/inicio">Ir a Inicio</a>
+      : <a className={claseBoton({ variante: 'plano' })} href={authHref('sign-in', '/foxy-ai')}>Iniciar sesión</a>} />;
   return <div ref={root}>
     <Head><title>Foxy AI · FoxMind</title><meta name="description" content="Tu espacio docente Foxy AI." /></Head>
     {session?.authenticated && boundary === 'ready' ? <ArmazonRediseno key={session.user.id} user={session.user} actual="/foxy-ai" principalId="foxy-main"

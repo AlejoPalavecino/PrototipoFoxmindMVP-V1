@@ -1,17 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import postcss from 'postcss';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
 
-// Reglas de controles nativos, diálogos y contenido largo que sobrevivieron al tema anterior.
-// Desde la terminación del rediseño viven en las hojas heredado-* (clases fmr-h-*, valores literales).
+// Controles, diálogos y preferencias que protegía el tema anterior, comprobados en los componentes que los reemplazaron.
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
-const platform = postcss.parse(read('apps/shared-ui/rediseno/heredado-carpetas.css'));
-const academic = read('apps/shared-ui/rediseno/heredado-academico.css');
+const componentes = postcss.parse(read('apps/shared-ui/rediseno/componentes.css'));
+const heredado = postcss.parse(read('apps/shared-ui/rediseno/heredado-carpetas.css'));
 function rule(selectorPart, property, value) {
   let found = false;
-  platform.walkRules(node => {
+  componentes.walkRules(node => {
     if (!node.selector.includes(selectorPart)) return;
     node.walkDecls(property, declaration => { if (declaration.value === value) found = true; });
   });
@@ -34,61 +33,35 @@ test('el renderizador independiente usa la misma cascada que Next', () => {
   assert.ok(sheets.every(path => !/glass\.css$/i.test(path)));
 });
 
-test('checkboxes and radios never inherit full-width text input sizing', () => {
-  assert.match(academic + platform.toString(), /input:not\(\[type='radio'\]\):not\(\[type='checkbox'\]\)/);
-  rule("input[type='checkbox']", 'width', '20px');
-  rule("input[type='radio']", 'min-height', '20px');
-  rule('.fmr-h-choice', 'min-height', '44px');
-  rule('.fmr-h-check', 'flex-direction', 'row');
-  rule('textarea', 'resize', 'vertical');
-  rule('select', 'font', 'inherit');
-  rule('::file-selector-button', 'color', '#202522');
+test('las casillas y los radios no heredan el ancho de los campos de texto', () => {
+  rule('.fmr-marca input', 'width', '20px');
+  rule('.fmr-marca-caja', 'width', '20px');
+  rule('.fmr-entrada', 'width', '100%');
+  rule('.fmr-entrada', 'min-height', '44px');
+  assert.doesNotMatch(read('apps/shared-ui/rediseno/controles.tsx').match(/export function Marca[\s\S]*?\n\}/)[0], /fmr-entrada/);
 });
 
-test('disabled native text controls retain their state after the shared base rule', () => {
-  let baseIndex = -1, disabledIndex = -1;
-  const selector = ":is(input:not([type='radio']):not([type='checkbox']), select, textarea)";
-  platform.nodes.forEach((node, index) => {
-    if (node.type !== 'rule') return;
-    if (node.selector.includes(selector) && !node.selector.includes(':disabled')) baseIndex = index;
-    if (node.selector.includes(`${selector}:disabled`)) {
-      disabledIndex = index;
-      assert.ok(node.nodes.some(declaration => declaration.prop === 'background'));
-      assert.ok(node.nodes.some(declaration => declaration.prop === 'color'));
-    }
-  });
-  assert.ok(baseIndex >= 0 && disabledIndex > baseIndex, 'Disabled rule must match base specificity and follow it');
+test('un campo o una casilla deshabilitados se distinguen y conservan su estado', () => {
+  rule('.fmr-entrada:disabled', 'opacity', '.6');
+  rule('fieldset:disabled .fmr-entrada', 'opacity', '.6');
+  rule('.fmr-marca input:disabled', 'cursor', 'not-allowed');
+  rule('.fmr-entrada[aria-invalid="true"]', 'border-color', 'var(--fmr-error)');
 });
 
-test('dialogs remain native, centered, scrollable and keyboard-visible', () => {
-  rule('.fmr-h-dialog', 'margin', 'auto');
-  rule('.fmr-h-dialog', 'overflow-y', 'auto');
-  rule('.fmr-h-dialog', 'max-height', 'calc(100dvh - 32px)');
-  rule(':focus-visible', 'outline', '3px solid #214fbd');
-  assert.doesNotMatch(platform.toString(), /display:\s*(?:block|flex|grid)[^}]*\}[\s\S]*?\.fmr-h-dialog\[open\]/);
+test('los diálogos siguen siendo nativos, centrados, con desplazamiento y título que corta palabras', () => {
+  rule('.fmr-dialogo', 'margin', 'auto');
+  rule('.fmr-dialogo', 'max-height', 'calc(100dvh - 24px)');
+  rule('.fmr-dialogo .fmr-capa-caja', 'max-height', 'calc(100dvh - 24px)');
+  assert.match(componentes.toString(), /\.fmr-capa-cuerpo\s*\{[^}]*overflow(?:-y)?:\s*auto/);
+  rule('.fmr-icono', 'flex', 'none');
   assert.match(read('apps/shared-ui/rediseno/capas.tsx'), /<dialog/);
 });
 
-test('academic and dialog subheadings keep a compact hierarchy after the host heading reset', () => {
-  for (const [heading, size, weight] of [['h3', '1.15rem', '750'], ['h4', '1rem', '700'], ['h5', '.9375rem', '700']]) {
-    for (const scope of ['.fmr-h-main', '.fmr-h-dialog']) {
-      rule(`${scope} ${heading}`, 'font-size', size);
-      rule(`${scope} ${heading}`, 'font-weight', weight);
-    }
-  }
-  rule('.fmr-h-dialog > header h2', 'min-width', '0');
-  rule('.fmr-h-dialog > header h2', 'overflow-wrap', 'anywhere');
-});
-
-test('long content, mobile layouts and user accessibility preferences are retained', () => {
-  rule('.fmr-h-actions', 'white-space', 'normal');
-  rule('.fmr-h-dialog > header', 'min-width', '0');
-  assert.match(platform.toString(), /@media\s*\(max-width:\s*600px\)/);
-  assert.match(platform.toString(), /prefers-reduced-transparency:\s*reduce/);
-  assert.match(platform.toString(), /forced-colors:\s*active/);
-  assert.match(platform.toString(), /prefers-reduced-motion:\s*reduce/);
-  rule('[aria-invalid', 'border-color', '#8c281c');
-  rule(':disabled', 'cursor', 'not-allowed');
+test('las reglas heredadas que quedan tienen una marca viva', () => {
+  const codigo = readdirSync('apps', { recursive: true }).map(String).filter(path => /\.tsx?$/.test(path) && !/node_modules|\.next/.test(path)).map(path => read(`apps/${path}`)).join('\n');
+  const clases = new Set([...heredado.toString().matchAll(/\.([a-z][\w-]+)/g)].map(match => match[1]).filter(clase => !/^\d|^01ms/.test(clase)));
+  for (const clase of clases) assert.ok(codigo.includes(clase), `ninguna pantalla usa .${clase}`);
+  assert.match(heredado.toString(), /prefers-reduced-motion:\s*reduce/);
 });
 
 test('la página de archivos se retiró (AU-15)', () => {

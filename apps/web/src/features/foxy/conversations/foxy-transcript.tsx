@@ -6,8 +6,7 @@ import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import type { ToolMode } from '../tools/foxy-tool-options.ts';
 import type { FoxyChatState, FoxyChatActions } from './foxy-chat-view-types.ts';
 import { formatFoxyModelMarkdown } from './foxy-markdown-format';
-import { FoxyVisualTimeline, type FoxyVisualTranscript } from '../visuals/foxy-visual-workspace';
-import styles from '../workspace/foxy-workspace.module.css';
+import { FoxyVisualTimeline, type FoxyVisualTranscript } from '../visuals/foxy-visual-timeline';
 import { foxyRequestDisplay } from './foxy-request-display.ts';
 import { ResultadoFoxy, type SumarPlanAgenda } from './foxy-resultado.tsx';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
@@ -23,6 +22,8 @@ function failureMessage(turn: FoxyTurn) {
 
 /** Etapas que el estado del servidor prueba (FX-5): recibido, en cola, preparando. Sin porcentajes. */
 export const etapasPropuesta = ['Pedido recibido', 'En cola', 'Preparando la propuesta'] as const;
+/** Avisos que el servidor manda como código; el resto ya viene en palabras. */
+const avisosFuentes: Record<string, string> = { DOCX_IMAGES_OMITTED: 'Word: se lee el texto; las imágenes no se interpretan.' };
 const desde = (iso?: string) => { const at = iso ? Date.parse(iso) : NaN; return Number.isFinite(at) && at <= Date.now() && Date.now() - at < 3600000 ? at : undefined; };
 
 /** Lo que escribió la persona. El de una herramienta muestra su nombre y lo pedido en una línea. */
@@ -37,7 +38,7 @@ export function FoxyEspera({ titulo, generando = false, enCola = false, enviando
 }) {
   if (parcial) return <MensajeFoxy>
     <p className="fmr-solo-lector" role="status" aria-live="polite">Foxy está escribiendo…</p>
-    <p className={styles.partialText}>{parcial}</p>
+    <p className="fmr-chat-parcial">{parcial}</p>
     {onDetener && <div className="fmr-acc"><Boton tamano="ch" variante="plano" onClick={onDetener}>Detener</Boton></div>}
   </MensajeFoxy>;
   return <EsperaChat titulo={titulo} etapas={generando ? etapasPropuesta : []} actual={enviando ? 0 : enCola ? 1 : 2} desde={desde(since)} onDetener={onDetener} />;
@@ -66,10 +67,10 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
         onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada} onAgenda={onPlanAgenda} onIr={onNavigate} puedeActividad={puedeActividad} />
       : <>
         {turn.purpose !== 'CHAT' && <h4>{answer.title}</h4>}
-        <div className={styles.chatMarkdown}><FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} /></div>
+        <FoxyMarkdown markdown={formatFoxyModelMarkdown(answer.markdown)} />
       </>}
-    {answer.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
-    {answer.missingInformation?.map((missing, index) => <p key={index}>{missing}</p>)}
+    {answer.warnings?.map((warning, index) => <Nota key={index} tono="aviso">{avisosFuentes[warning] ?? warning}</Nota>)}
+    {!!answer.missingInformation?.length && <Nota tono="info" como="div" titulo="Para seguir me falta">{answer.missingInformation.map((missing, index) => <p key={index}>{missing}</p>)}</Nota>}
     {turn.state === 'READY' && turn.purpose === 'CHAT' && !!answer.markdown.trim() && <AccionesRespuesta texto={answer.markdown.trim()}
       onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada}>
       {onActivityHandoff && puedeActividad && !answer.missingInformation?.length && <>
@@ -118,7 +119,7 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
           ? () => void controller.loadCitations?.(turn.id, state.current?.id) : undefined}
         onPlanAgenda={onPlanAgenda} onNavigate={onNavigate} />
         : turn.state === 'CANCELLED' ? <MensajeFoxy><p role="status">Detuviste la respuesta.</p>{retomar(turn.message)}</MensajeFoxy>
-          : turn.state === 'FAILED' || turn.state === 'STALE' ? <MensajeFoxy><p role="status">{failureMessage(turn)}</p>{retomar(turn.message)}</MensajeFoxy>
+          : turn.state === 'FAILED' || turn.state === 'STALE' ? <MensajeFoxy><Nota tono="aviso" rol="status">{failureMessage(turn)}</Nota>{retomar(turn.message)}</MensajeFoxy>
             : !state.pollError && <FoxyEspera enCola={turn.state === 'QUEUED'} generando={turn.purpose !== 'CHAT'} since={turn.createdAt}
               parcial={turn.state === 'RUNNING' && turn.purpose === 'CHAT' ? turn.partialMarkdown : undefined}
               titulo={turn.state === 'QUEUED' ? 'Tu solicitud está en cola' : turn.purpose === 'CHAT' ? 'Conectando las ideas' : 'Dándole forma a la propuesta'}
@@ -132,7 +133,7 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
   if (visualTimeline) {
     for (const job of visualTimeline.jobs) {
       entries.push({ key: 'visual:' + job.id, at: job.createdAt,
-        body: <div className="fmr-foxy-anterior"><FoxyVisualTimeline {...visualTimeline} jobs={[job]} pending={null} error={null} /></div> });
+        body: <FoxyVisualTimeline {...visualTimeline} jobs={[job]} pending={null} error={null} /> });
     }
   }
   entries.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
@@ -152,19 +153,19 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
     {entries.map(({ key, body }) => <Fragment key={key}>{body}</Fragment>)}
     {pendingVisible && (!unreadActive || state.error) && <>
       {pendingText && <Pedido texto={pendingText} />}
-      {state.error ? <MensajeFoxy><p role="status">Envío sin confirmar. Tu mensaje se conserva. Usá «Reintentar envío».</p></MensajeFoxy>
+      {state.error ? <MensajeFoxy><Nota tono="aviso" rol="status">Envío sin confirmar. Tu mensaje se conserva. Usá «Reintentar envío».</Nota></MensajeFoxy>
         : !state.pollError && <FoxyEspera titulo={state.pending ? 'Enviando tu mensaje' : state.activeTurn?.state === 'QUEUED' ? 'Tu solicitud está en cola' : 'Leyendo tu pregunta'}
           onDetener={state.activeTurn && canStop ? detener : undefined} />}
     </>}
     {state.pollError && state.activeTurn && <MensajeFoxy>
-      <p role="status">{state.pollError}</p>
+      <Nota tono="aviso" rol="status">{state.pollError}</Nota>
       <div className="fmr-acc">
         <Boton tamano="ch" onClick={() => controller.refreshActiveTurn?.()}>Volver a consultar</Boton>
         <Boton tamano="ch" variante="plano" disabled={!canStop} onClick={detener}>Detener</Boton>
       </div>
     </MensajeFoxy>}
     {state.busy && !pendingVisible && !state.activeTurn && <EstadoCarga texto="Cargando conversación" />}
-    {visualTimeline && (visualTimeline.pending || visualTimeline.error) && <div className="fmr-foxy-anterior"><FoxyVisualTimeline {...visualTimeline} jobs={[]} /></div>}
+    {visualTimeline && (visualTimeline.pending || visualTimeline.error) && <FoxyVisualTimeline {...visualTimeline} jobs={[]} />}
     {unread && onJump && <div className="fmr-foxy-nuevos"><Boton tamano="ch" variante="primario" onClick={onJump}>Ver mensajes nuevos</Boton></div>}
     {!enabled && <Nota tono="error" rol="status">
       {mode === 'DIAGRAM' ? 'La generación de esquemas no está disponible en este momento.' : 'La generación de texto no está disponible en este momento.'}

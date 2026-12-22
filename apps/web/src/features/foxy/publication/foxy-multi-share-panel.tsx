@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Classroom } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Detail } from '../model/classroom-port.ts';
 import { confirmShareRows, multiShareLimit, prepareShareRows, shareRowLabels, shareRows, type MultiSharePortsWithClassroom, type ShareRow, type ShareTarget } from './foxy-multi-share.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Campo, Marca, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxySelector, aulasDestino } from './foxy-selector.tsx';
 
 type Choice = { detail: Detail | null; unitId: string | null; topicId: string | null; error: boolean };
 type Props = {
@@ -28,9 +29,10 @@ function target(room: Classroom, pick: Choice, title: string): ShareTarget {
 }
 
 export function FoxyMultiSharePanel({ source, classrooms, ports, destination = 'Biblioteca', locked = false, initialClassroomIds = [], onShared }: Props) {
-  const rooms = classrooms.filter(room => room.role === 'teacher' && !room.archived);
+  const rooms = aulasDestino(classrooms);
   const [picks, setPicks] = useState<Record<string, Choice>>(() => Object.fromEntries(initialClassroomIds
     .filter(id => rooms.some(room => room.id === id)).map(id => [id, { detail: null, unitId: null, topicId: null, error: false }])));
+  const base = useId();
   const [title, setTitle] = useState(source?.title ?? '');
   // Lo preparado vale para una revisión: si la creación cambia, la revisión final se descarta.
   const [prepared, setPrepared] = useState<{ key: string; rows: ShareRow[] } | null>(null);
@@ -85,8 +87,8 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
         {row.error && <small role="alert">{row.error}</small>}
       </li>)}
     </ul>
-    {!working && ready.length > 0 && <label className="fmr-foxy-multi-marca"><input type="checkbox" checked={reviewed} disabled={inactive}
-      onChange={event => setReviewed(event.currentTarget.checked)} />Revisé las aulas, las unidades y los temas.</label>}
+    {!working && ready.length > 0 && <Marca checked={reviewed} disabled={inactive}
+      onChange={event => setReviewed(event.currentTarget.checked)}>Revisé las aulas, las unidades y los temas.</Marca>}
     <div className="fmr-foxy-multi-acciones">
       <button className={claseBoton()} type="button" disabled={busy}
         onClick={() => { abort.current.abort(); abort.current = new AbortController(); setPrepared(null); setBusy(false); }}>Cambiar aulas</button>
@@ -98,31 +100,25 @@ export function FoxyMultiSharePanel({ source, classrooms, ports, destination = '
   </section>;
   return <section className="fmr-foxy-multi" aria-label="Compartir en varias aulas">
     <p>Elegí las aulas y, para cada una, la unidad y el tema. Primero se prepara una copia para cada aula y después la revisás antes de compartir.</p>
-    <label>Título<input value={title} maxLength={200} disabled={inactive} onChange={event => setTitle(event.currentTarget.value)} /></label>
+    <Campo id={`${base}-titulo`} label="Título" value={title} maxLength={200} disabled={inactive} onChange={event => setTitle(event.currentTarget.value)} />
     {rooms.length === 0 && <p>No tenés aulas activas para compartir.</p>}
     <ul className="fmr-foxy-multi-aulas">
       {rooms.map(room => {
         const pick = picks[room.id], unit = pick?.detail?.units.find(item => item.id === pick.unitId);
         return <li key={room.id}>
-          <label><input type="checkbox" checked={!!pick} disabled={inactive || (!pick && chosen.length >= multiShareLimit)}
-            onChange={event => toggle(room, event.currentTarget.checked)} />{room.name}</label>
+          <Marca checked={!!pick} disabled={inactive || (!pick && chosen.length >= multiShareLimit)}
+            onChange={event => toggle(room, event.currentTarget.checked)}>{room.name}</Marca>
           {pick && !pick.detail && <small role={pick.error ? 'alert' : 'status'}>{pick.error ? 'No pudimos cargar el aula.' : 'Cargando aula…'}</small>}
           {pick?.detail && <span className="fmr-foxy-multi-lugar">
-            <select aria-label={`Unidad en ${room.name}`} value={pick.unitId ?? ''} disabled={inactive}
-              onChange={event => patch(room.id, { unitId: event.currentTarget.value || null, topicId: null })}>
-              <option value="">Material adicional</option>
-              {pick.detail.units.filter(item => item.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            <select aria-label={`Tema en ${room.name}`} value={pick.topicId ?? ''} disabled={inactive || !unit}
-              onChange={event => patch(room.id, { topicId: event.currentTarget.value || null })}>
-              <option value="">Sin tema</option>
-              {unit?.topics.filter(item => item.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <FoxySelector sinRotulo id={`${base}-unidad-${room.id}`} label={`Unidad en ${room.name}`} vacio="Material adicional" items={pick.detail.units}
+              value={pick.unitId} disabled={inactive} onChange={value => patch(room.id, { unitId: value || null, topicId: null })} />
+            <FoxySelector sinRotulo id={`${base}-tema-${room.id}`} label={`Tema en ${room.name}`} vacio="Sin tema" items={unit?.topics ?? []}
+              value={pick.topicId} disabled={inactive || !unit} onChange={value => patch(room.id, { topicId: value || null })} />
           </span>}
         </li>;
       })}
     </ul>
-    {!source && <p>Guardá los cambios antes de compartir.</p>}
+    {!source && <Nota tono="aviso">Guardá los cambios antes de compartir.</Nota>}
     <button type="button" className={claseBoton({ variante: 'primario' })} disabled={inactive || !title.trim() || !chosen.length || chosen.some(room => !picks[room.id]!.detail)}
       onClick={() => void prepare()}>{chosen.length > 1 ? `Preparar para ${chosen.length} aulas` : 'Preparar'}</button>
   </section>;

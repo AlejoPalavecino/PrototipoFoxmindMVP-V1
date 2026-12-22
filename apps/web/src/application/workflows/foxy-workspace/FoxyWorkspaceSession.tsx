@@ -1,8 +1,8 @@
-import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
+import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
 import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import type { StartFoxyVisual } from '../../../../../../src/core/domain/foxy/visual.ts';
 import { classroomHomeHref } from '../../navigation/destinations';
-import { FoxyTrabajando, Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxyTrabajando, Boton, Dialogo, EstadoCarga, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { coverSubjectColor } from '../../../../../shared-ui/subject-color.ts';
 import { SubjectColorProvider } from '../../../../../shared-ui/subject-color-context';
@@ -24,7 +24,7 @@ import { FoxyWorkspace, renderFoxySourceReport } from '../../../features/foxy/in
 import { FoxyResourceWorkspace } from './FoxyResourceWorkspace';
 import { readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { foxyMaterialFormat, teacherMaterialKindLabel } from '../../../../../../src/core/domain/foxy/foxy-material.ts';
-import { FoxyVisualWorkspace } from '../../../features/foxy/index.ts';
+import { FoxyVisualWorkspace, foxyToolTitle, type PedidoVisual } from '../../../features/foxy/index.ts';
 import { FoxyVisualPublicationPanel, FoxyVisualReaderDialog } from '../../../features/foxy/index.ts';
 
 /** La dirección sigue a la conversación abierta (FX-11): `/foxy-ai/<id>`, o `/foxy-ai` en un borrador nuevo. */
@@ -178,7 +178,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const visualDraftLoading=!!draftClassroomId&&draftPreview?.classroomId!==draftClassroomId;
   function generateFirstVisual(draft: VisualDraft, topicIds?:string[]) {
     if (!actions || !runtime || submittingVisualDraft.current || runtime.getState().chat?.busy) return;
-    const title = [...draft.prompt.trim().replace(/\s+/gu, ' ')].slice(0, 120).join('');
+    const title = foxyToolTitle(draft.prompt);
     const request = visualDraftRequest.current ??= { requestId: crypto.randomUUID(), title, context: draft.context };
     submittingVisualDraft.current = true;
     updateVisualDraft({ error: null });
@@ -198,9 +198,16 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       void runtime.visual.start(selection);
     })).then(result => { if (result === undefined) showError(); }, showError).finally(() => { submittingVisualDraft.current = false; });
   }
-  async function generateVisual(topicIds?:string[]){
+  function cerrarVisual() {
+    if (resolvingVisual.current||visualDraft && (submittingVisualDraft.current || runtime?.getState().chat?.busy)) return;
+    visualDraftRequest.current = null;
+    setVisualDraft(null);
+    setVisualConversation(null);
+  }
+  async function generateVisual(topicIds:string[]|undefined,pedido:PedidoVisual){
     if(!runtime||resolvingVisual.current)return;
     const id=runtime.getState().chat?.current?.id;if(!id)return;
+    runtime.visual.setKind(pedido.kind);runtime.visual.setPrompt(pedido.prompt);
     resolvingVisual.current=true;setResolvingVisualSources(true);setVisualSetupError('');
     try{
       const selection=topicIds===undefined?undefined:await runtime.chat.resolveToolSelection(topicIds,visualRepeat?.selection);
@@ -260,7 +267,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const chatContext = visualChat?.context;
   const roomId = chatContext?.kind === 'CLASSROOM' ? chatContext.classroomId : undefined;
   return <SubjectColorProvider color={roomId ? coverSubjectColor(state.classrooms.find(room => room.id === roomId)?.coverKey) : undefined}>
-    {state.classroomsError && <p role="alert">{state.classroomsError}</p>}
+    {state.classroomsError && <Nota tono="error">{state.classroomsError}</Nota>}
     {initializing && <p className="fmr-solo-lector" role="status">Actualizando Foxy AI…</p>}
     {ui.leave && (!state.resource || (state.resource.status === 'closed' && !ui.openingResource)) &&
       <PendingLeaveDialog reason={ui.leave.reason} cancel={() => actions.cancelLeave()} proceed={() => { void actions.discardAndContinue(); }} />}
@@ -278,6 +285,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       visualTimeline={state.visual ? {
       ...state.visual,
       titles: Object.fromEntries((catalog?.state.creations.items ?? []).filter(item => item.visualJobId).map(item => [item.visualJobId!, item.title])),
+      leerCreacion: runtime.inspectAsset, assetFileUrl: runtime.assetFileUrl,
       onStop: id => void runtime.visual.cancel(id),
       onRetry: () => void runtime.visual.retry(),
       onRefresh: () => void runtime.visual.refresh(),
@@ -301,7 +309,10 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
           visualDraftRequest.current = null;
           setVisualConversation(null);
           setVisualDraft({ ...draft, kind: capabilities.DIAGRAM ? 'DIAGRAM' : 'IMAGE', aspectRatio: '1:1', prompt: '', error: null });
-        } else if (visualChat) setVisualConversation(visualChat.id);
+        } else if (visualChat) {
+          if (!state.visual?.pending && !state.visual?.prompt && capabilities.DIAGRAM) runtime.visual.setKind('DIAGRAM');
+          setVisualConversation(visualChat.id);
+        }
       } : undefined}
       onOpenCreation={(item: FoxyCreation) => {
         if (item.turnId) {
@@ -332,31 +343,21 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     }); }} controller={actions.chat} state={state.chat} classrooms={state.classrooms}
       onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
-    {(visualDraft || activeVisual&&(visualCreating||selectedVisual?.state!=='READY')) && <Dialogo ancho titulo="Imágenes y esquemas" sub="Contale a Foxy qué necesitás. Después podés revisar y editar." pie={<>
-      <button type="button" className={claseBoton()} disabled={resolvingVisualSources||submittingVisualDraft.current} onClick={()=>{setVisualDraft(null);setVisualConversation(null);}}>Cerrar</button>
-      {(visualDraft||visualCreating||!selectedVisual)&&<Boton type="submit" form="foxy-visual-form" variante="primario" disabled={chatBusy||!!state.visual?.busy||!!state.visual?.pending||resolvingVisualSources||visualDraftLoading||!!draftPreview?.error}><FoxmindIcon name="spark"/>Preparar propuesta</Boton>}
-    </>} onClose={() => {
-      if (resolvingVisual.current||visualDraft && (submittingVisualDraft.current || runtime.getState().chat?.busy)) return;
-      visualDraftRequest.current = null;
-      setVisualDraft(null);
-      setVisualConversation(null);
-    }}>
-      <div className="fmr-foxy-rec-raiz">
-      {visualDraftLoading&&<p role="status">Consultando los temas del aula…</p>}
-      {draftClassroomId&&draftPreview?.error&&<p role="alert">{draftPreview.error}<button type="button" onClick={()=>setPreviewRetry(value=>value+1)}>Reintentar</button></p>}
-      {visualDraft ? <FoxyVisualWorkspace kind={visualDraft.kind} prompt={visualDraft.prompt} aspectRatio={visualDraft.aspectRatio} jobs={[]} selectedId={null}
-        topics={draftClassroomId?draftPreview?.topics:[]} contextName={draftClassroomId?state.contextClassrooms?.find(room=>room.id===draftClassroomId)?.name??'Aula':'Contexto general'} materialCount={draftClassroomId?draftPreview?.materialCount:0}
-        error={visualDraft.error} busy={chatBusy || !!ui.leave || visualDraftLoading||!!draftPreview?.error} capabilities={capabilities} assetFileUrl={runtime.assetFileUrl}
-        actions={{ setKind: kind => updateVisualDraft({ kind }), setPrompt: prompt => updateVisualDraft({ prompt }),
-          setAspectRatio: aspectRatio => updateVisualDraft({ aspectRatio }), start: topicIds => generateFirstVisual(visualDraft,topicIds) }} />
-      : activeVisual && <FoxyVisualWorkspace {...activeVisual} selectedId={visualCreating?null:activeVisual.selectedId} capabilities={capabilities}
-        topics={state.chat.curriculum?.units.flatMap(unit=>unit.topics)??[]} initialTopicIds={(visualRepeat?.selection ?? state.chat.selection)?.mode==='ALL_CLASSROOM'?undefined:(visualRepeat?.selection ?? state.chat.selection)?.topicIds.filter(id=>state.chat?.curriculum?.units.some(unit=>unit.topics.some(topic=>topic.id===id)))}
-        contextName={state.chat.curriculum?.classroomTitle??'Contexto general'} materialCount={visualMaterialCount} error={visualSetupError||activeVisual.error}
-        busy={activeVisual.busy || chatBusy || resolvingVisualSources || !!state.visualPublication?.busy || !!state.visualPublication?.pending || (visualChat?.context.kind === 'CLASSROOM' && !state.chat.curriculum?.canGenerate)}
-        actions={{...runtime.visual,start:topicIds=>void generateVisual(topicIds)}} assetFileUrl={runtime.assetFileUrl}
-        />}
-      </div>
+    {visualDraft && (visualDraftLoading || draftPreview?.error) && <Dialogo titulo="Imágenes y esquemas" onClose={cerrarVisual} pie={<>
+      <Boton onClick={cerrarVisual}>Cerrar</Boton>
+      {draftPreview?.error && !visualDraftLoading && <Boton variante="primario" onClick={()=>setPreviewRetry(value=>value+1)}>Reintentar</Boton>}
+    </>}>
+      {visualDraftLoading ? <EstadoCarga texto="Consultando los temas del aula" /> : <Nota tono="error" rol="alert">{draftPreview!.error}</Nota>}
     </Dialogo>}
+    {visualDraft && !visualDraftLoading && !draftPreview?.error && <FoxyVisualWorkspace kind={visualDraft.kind} prompt={visualDraft.prompt} capabilities={capabilities}
+      topics={draftClassroomId?draftPreview?.topics:[]} contextName={draftClassroomId?state.contextClassrooms?.find(room=>room.id===draftClassroomId)?.name??'el aula':undefined} materialCount={draftClassroomId?draftPreview?.materialCount:0}
+      error={visualDraft.error} busy={chatBusy || !!ui.leave} onClose={cerrarVisual} saldo={saldo}
+      actions={{ start: (topicIds,pedido) => { updateVisualDraft(pedido); generateFirstVisual({ ...visualDraft, ...pedido },topicIds); } }} />}
+    {!visualDraft && activeVisual && (visualCreating||selectedVisual?.state!=='READY') && <FoxyVisualWorkspace kind={activeVisual.kind} prompt={activeVisual.prompt} capabilities={capabilities}
+      topics={state.chat.curriculum?.units.flatMap(unit=>unit.topics)??[]} initialTopicIds={(visualRepeat?.selection ?? state.chat.selection)?.mode==='ALL_CLASSROOM'?undefined:(visualRepeat?.selection ?? state.chat.selection)?.topicIds.filter(id=>state.chat?.curriculum?.units.some(unit=>unit.topics.some(topic=>topic.id===id)))}
+      contextName={state.chat.curriculum?.classroomTitle ?? undefined} materialCount={visualMaterialCount} error={visualSetupError||activeVisual.error} pending={activeVisual.pending}
+      busy={activeVisual.busy || chatBusy || resolvingVisualSources || !!state.visualPublication?.busy || !!state.visualPublication?.pending || (visualChat?.context.kind === 'CLASSROOM' && !state.chat.curriculum?.canGenerate)}
+      onClose={cerrarVisual} saldo={saldo} actions={{retry:()=>void runtime.visual.retry(),start:(topicIds,pedido)=>void generateVisual(topicIds,pedido)}} />}
     {inlineQuiz && quizSource && quizSource.turnId === sourceTurnId && renderFoxySourceReport({
       conversationId: quizSource.conversationId, turnId: quizSource.turnId, status: quizSource.status,
       scopeReport: state.chat.turns.find(turn => turn.id === sourceTurnId)?.classroomSources,

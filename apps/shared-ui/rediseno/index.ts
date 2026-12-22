@@ -25,13 +25,14 @@ export {
 } from './chat';
 export {
   VentanaHerramienta, faltaEnEtapa, alternarOpcion, ajustarNumero, camposVisibles,
-  type CampoHerramienta, type EtapaHerramienta, type ValoresHerramienta, type ValorCampo, type OpcionCampo,
+  type CampoHerramienta, type EtapaHerramienta, type ValoresHerramienta, type ValorCampo, type OpcionCampo, type SaldoVentana,
 } from './chat-herramienta';
 export {
   TarjetaResultado, FuentesChat, AccionesMensaje, PanelHistorial, filtrarHistorial, nombreFuente, sinFiltros,
   type FuenteChat, type ConversacionHistorial, type CreacionHistorial, type FiltrosHistorial,
 } from './chat-resultado';
 export { AccionesRespuesta, siHaySaldo } from './chat-respuesta';
+export { CuerpoApunte } from './cuerpo-apunte';
 export { VistaPreviaPdf } from './vista-previa-pdf';
 export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } from './riel-asistente';
 export { PaginaSuelta, PaginaSesion } from './pagina-suelta';

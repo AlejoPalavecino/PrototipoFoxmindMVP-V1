@@ -1,5 +1,6 @@
 import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import type { DocumentIllustration } from '../../../../../shared-ui/document-pdf';
+import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { teacherPlanningSheet } from '../../../features/foxy/index.ts';
@@ -36,15 +37,15 @@ type Props = {
 export function FoxyResourceFooter(props: Props) {
   const { resource, saved, markdown, actions, inline, quiz, mutationLocked } = props;
   return (
-  <footer className={inline ? 'fmr-foxy-rec-pie' : 'fmr-foxy-rec-pie'}>
+  <footer className="fmr-foxy-rec-pie">
     {props.mode === 'discard' ? (
       <>
-        <button className="fmr-btn" type="button" onClick={props.onKeepEditing}>
+        <button className={claseBoton()} type="button" onClick={props.onKeepEditing}>
           Seguir editando
         </button>
         <button
           type="button"
-          className="fmr-btn fmr-foxy-peligro"
+          className={claseBoton({ variante: 'peligro' })}
           onClick={() => {
             actions.resource.updateDraft({ title: saved.title, markdown: saved.markdown });
             props.onDiscarded();
@@ -55,17 +56,17 @@ export function FoxyResourceFooter(props: Props) {
       </>
     ) : props.mode === 'edit' ? (
       <>
-        <button className="fmr-btn" type="button" disabled={mutationLocked || resource.busy} onClick={props.onCancel}>
+        <button className={claseBoton()} type="button" disabled={mutationLocked || resource.busy} onClick={props.onCancel}>
           Cancelar
         </button>
         {resource.pending ? (
-          <button className="fmr-btn" type="button" disabled={mutationLocked} onClick={() => void actions.resource.retry()}>
+          <button className={claseBoton()} type="button" disabled={mutationLocked} onClick={() => void actions.resource.retry()}>
             Reintentar guardado
           </button>
         ) : (
           <button
             type="button"
-            className="fmr-btn fmr-btn-primario"
+            className={claseBoton({ variante: 'primario' })}
             disabled={!resource.dirty || resource.busy || mutationLocked || props.invalid}
             onClick={() => {
               void Promise.resolve(actions.resource.save()).then(result => {
@@ -78,21 +79,21 @@ export function FoxyResourceFooter(props: Props) {
         )}
       </>
     ) : props.mode === 'sharing' ? (
-      <button className="fmr-btn" type="button" onClick={props.onBack}>
+      <button className={claseBoton()} type="button" onClick={props.onBack}>
         <FoxmindIcon name="arrow-left" />
         Volver a la creación
       </button>
     ) : (
       <>
         {!inline && (
-          <button className="fmr-btn" type="button" onClick={() => actions.resource.close()}>
+          <button className={claseBoton()} type="button" onClick={() => actions.resource.close()}>
             Cerrar
           </button>
         )}
         {!quiz && (
           <>
             {!inline && (
-              <button className="fmr-btn"
+              <button className={claseBoton()}
                 type="button"
                 onClick={props.onEdit}
               >
@@ -112,7 +113,7 @@ export function FoxyResourceFooter(props: Props) {
         {props.onHandoff && (
           <button
             type="button"
-            className={inline && quiz ? 'fmr-btn fmr-btn-primario' : undefined}
+            className={claseBoton(inline && quiz ? { variante: 'primario' } : {})}
             disabled={quiz ? resource.dirty || resource.busy || !!resource.pending : undefined}
             onClick={props.onHandoff}
           >
@@ -124,7 +125,7 @@ export function FoxyResourceFooter(props: Props) {
         {!quiz && (
           <button
             type="button"
-            className="fmr-btn fmr-btn-primario"
+            className={claseBoton({ variante: 'primario' })}
             onClick={props.onLibrary}
           >
             <FoxmindIcon name="book" />

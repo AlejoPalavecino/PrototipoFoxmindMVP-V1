@@ -2,7 +2,7 @@ import type { StudyRun as Run } from '../../model/study-commands.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { StudyPractice, StudySource } from '../../model/study-contracts.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Notice } from '../../ui/estudio-nota.tsx';
+import { Boton, Nota, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 import { SheetPdfButton } from '../../../../../../shared-ui/document-downloads';
 import { studyPracticeSheet } from '../../model/study-sheets.ts';
 import { StudyConfirmation } from '../../ui/study-confirmation';
@@ -12,14 +12,15 @@ import { renderStudyPracticeProgress } from './study-practice-progress.tsx';
 import { renderStudyPracticeReview } from './study-practice-review.tsx';
 import { renderStudyPracticeFeedback } from './study-practice-feedback.tsx';
 import { renderStudyPracticeFooter } from './study-practice-footer.tsx';
+import { respuestaTexto } from './study-practice-card.tsx';
 import { completedPracticeAttempts, practiceStep } from './study-practice-results.ts';
 import { buildPracticeReport } from './study-practice-report.ts';
 import { practiceCorrectsImmediately } from '../../model/study-practice-options.ts';
 /** F1: justificación de verdadero o falso y preguntas marcadas «no estoy seguro»; se guardan con las respuestas. */
 type PracticeMarks = { justifications: Record<string, string>; unsure: string[] };
 import { clearChatTiming, commitChatTiming, startChatTiming, trackChatTiming } from '../../../../shared/chat-timing.ts';
-export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, folderName, inline = false, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview,
-  topics, onReviewTopic, enVentana = false }: {
+export function StudyPracticeView({ practice, practices = [], busy, run, onDirtyChange, onNewAttempt, onSelectAttempt, onClose, sources, closeLabel = 'Volver al chat', onPracticeMissed, onPlanReview,
+  topics, onReviewTopic }: {
   practice: StudyPractice;
   practices?: StudyPractice[];
   busy: boolean;
@@ -28,8 +29,6 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   onNewAttempt: () => Promise<void>;
   onSelectAttempt?: (id: string) => void;
   onClose?: () => void;
-  folderName?: string;
-  inline?: boolean;
   closeLabel?: string;
   sources?: { folderId: string; items: StudySource[] };
   /** Next steps after the result: practise the missed topics again, or plan the review. */
@@ -38,8 +37,6 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
   /** Temas de la carpeta, para nombrarlos en el informe, y el repaso de uno de ellos. */
   topics?: readonly { id: string; title: string }[];
   onReviewTopic?: (topicId: string) => void;
-  /** 11j: adentro de la ventana de la práctica, que ya trae el título y el botón de cerrar. */
-  enVentana?: boolean;
 }) {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>(practice.answers ?? {});
   const [index, setIndex] = useState(0), [review, setReview] = useState(false), [confirmation, setConfirmation] = useState(false);
@@ -203,55 +200,21 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
     }
 
   }
-  function answerText(id: string) {
-    const value = answers[id];
-    if (!value || !answered(id))
-      return 'Todavía sin responder';
-    if (Array.isArray(value))
-      return (practice.questions
-        .find((q) => q.id === id)
-        ?.options?.filter((option) => value.includes(option.id))
-        .map((option) => option.text)
-        .join(' · ') ?? '');
-    return value;
-
-  }
-  const Work = inline ? 'div' : 'main';
-  return (<section className={`fmr-estudio-practice-shell${inline ? ' fmr-estudio-practice-inline' : ''}${enVentana ? ' fmr-practica-ventana' : ''}`} aria-label="Práctica personal">
-    {!enVentana && <header className="fmr-estudio-focus-header">
-      <button type="button" aria-label="Volver al chat de la carpeta" onClick={onClose}>
-        <FoxmindIcon name="arrow-left" />
-        {inline && closeLabel}
-      </button>
-      {!inline && <div>
-        <b>Práctica personal</b>
-        <small>{folderName}</small>
-      </div>}
-      <span>
-        <FoxmindIcon name="lock" />
-        Sólo para vos
-      </span>
-    </header>}
-    <Work className="fmr-estudio-focus-content">
-      <article className="fmr-estudio-practice-work">
-        <div className="fmr-estudio-practice-heading">
-          <span className="fmr-estudio-s-practice-cover-icon"><FoxmindIcon name={practice.kind === 'MOCK_EXAM' ? 'clipboard' : 'edit'} /></span>
-          <div>
-            <p>{practice.kind === 'MOCK_EXAM' ? 'Simulacro de evaluación' : 'Práctica personal'} · Sin nota académica</p>
-            <h1>{practice.title ?? 'Práctica personal'}</h1>
-          </div>
-          {!!sources?.items.length && <button type="button" className="fmr-estudio-s-practice-source-button" aria-haspopup="dialog"
-            onClick={() => setSourcesOpen(true)}><FoxmindIcon name="book" />{sources.items.length === 1 ? 'Ver apunte' : 'Ver fuentes'}</button>}
-          <span className="fmr-estudio-s-practice-print"><SheetPdfButton kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} /></span>
+  const answerText = (id: string) => respuestaTexto(practice, id, answers);
+  // La ventana que la contiene ya trae el título, el tipo y el botón de cerrar.
+  return (<section className="fmr-practica" aria-label="Práctica personal">
+      <article className="fmr-practica-cuerpo">
+        <div className="fmr-practica-arriba">
+          {!!sources?.items.length && <Boton tamano="ch" aria-haspopup="dialog" onClick={() => setSourcesOpen(true)}>
+            <FoxmindIcon name="book" />{sources.items.length === 1 ? 'Ver apunte' : 'Ver fuentes'}</Boton>}
+          <SheetPdfButton botonClase={claseBoton({ tamano: 'ch' })} kind={practice.kind === 'MOCK_EXAM' ? 'Simulacro' : 'Práctica'} sheet={() => studyPracticeSheet(practice, topics)} />
         </div>
-        {error && (<Notice error>
-          {error}
-          <button disabled={busy} onClick={() => void save()}>
-            Reintentar guardado
-          </button>
-        </Notice>)}
-        {feedbackError && <Notice error>{feedbackError}</Notice>}
-        {checkError && <Notice error>{checkError}</Notice>}
+        {error && <Nota tono="error" como="div">
+          <p>{error}</p>
+          <Boton tamano="ch" disabled={busy} onClick={() => void save()}>Reintentar guardado</Boton>
+        </Nota>}
+        {feedbackError && <Nota tono="error">{feedbackError}</Nota>}
+        {checkError && <Nota tono="error">{checkError}</Nota>}
         {finished ? (renderStudyPracticeFeedback({
           practice,
           attempts: completedPracticeAttempts(practice, practices),
@@ -307,7 +270,6 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
           }))}
         </>)}
       </article>
-    </Work>
     {renderStudyPracticeFooter({
       finished,
       state,
@@ -320,7 +282,6 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
       confirmAnswer,
       index,
       practice,
-      inline,
       closeLabel,
       onClose,
       onNewAttempt,

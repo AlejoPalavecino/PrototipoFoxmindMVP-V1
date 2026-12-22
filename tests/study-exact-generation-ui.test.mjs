@@ -13,7 +13,7 @@ test('recarga completa muestra tarjeta del ID guardado y abre esa creación, no 
  const first={id:'first',title:'Mi propuesta guardada',markdown:'Contenido real',kind:'NOTE'},other={id:'last',title:'Otra creación',markdown:'Otro contenido',kind:'NOTE'};
  const detail={...base,creations:[first,other],conversations:[{id:'chat',title:'Mi idea',turns:[{id:'u',role:'user',text:'Mi indicación',generation:input},{id:'a',role:'assistant',generationRequestId:'request',creationId:'first'}]},{id:'newer-chat',title:'Chat posterior',turns:[]}]};
  const view=hookView(StudyWorkspace,{detail,selectedConversationId:'chat',catalog:{classrooms:[]},onReload:async()=>{},run:async()=>assert.fail('leer no genera otra propuesta')});
- try{await view.flush();const cards=descendants(view.tree,node=>node.type==='button'&&node.props.className==='fmr-estudio-generation-result');assert.equal(cards.length,1);assert.equal(cards[0].props['data-resultado'],first.id);assert.ok(descendants(view.tree,node=>node.type?.name==='TarjetaResultado'&&node.props.titulo===first.title).length);cards[0].props.onClick();await view.flush();assert.equal(descendants(view.tree,node=>node.type?.name==='StudyCreationEditor')[0].props.creation.id,'first');}finally{view.close();}
+ try{await view.flush();const cards=descendants(view.tree,node=>node.type==='button'&&node.props['data-resultado']);assert.equal(cards.length,1);assert.equal(cards[0].props['data-resultado'],first.id);assert.ok(descendants(view.tree,node=>node.type?.name==='TarjetaResultado'&&node.props.titulo===first.title).length);cards[0].props.onClick();await view.flush();assert.equal(descendants(view.tree,node=>node.type?.name==='StudyCreationEditor')[0].props.creation.id,'first');}finally{view.close();}
 });
 
 test('tarjeta de práctica no filtra consignas, respuestas ni soluciones en el chat',async()=>{
@@ -67,7 +67,7 @@ test('Herramientas envía la descripción de la imagen y Creaciones abre el viso
   const image = hookView(preview.type, preview.props);
   try {
    await image.flush();
-   assert.equal(find(image.tree, node => node.type === 'img' && node.props.alt === creation.title).props.src, '/api/v1/study-folders/folder/images/image');
+   assert.match(renderToStaticMarkup(find(image.tree, node => node.type?.name === 'ImagenEstudio')), /<img src="\/api\/v1\/study-folders\/folder\/images\/image" alt="Célula vegetal"/);
    assert.equal(find(image.tree, node => node.type === 'a' && node.props.download).props.href, '/api/v1/study-folders/folder/images/image?mode=download');
   } finally { image.close(); }
   assert.equal(calls.length, 1, 'abrir y descargar una imagen no invoca generación');

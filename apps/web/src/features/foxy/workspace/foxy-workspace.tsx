@@ -22,19 +22,22 @@ import {
   type FoxyDestinationHref,
 } from '../collections/foxy-collection-panel';
 
-import type { ChatIdentity } from '../../../../../shared-ui/FoxyChatLayout';
-import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, MensajePropio, RedactorChat, type EstadoSaldo, type GrupoHerramientas, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
+import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, Dialogo, EstadoCarga, MensajePropio, Nota, RedactorChat,
+  type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
+import { useTemasBorrador } from '../tools/use-temas-borrador.ts';
+import { foxyVentanas } from '../tools/foxy-ventanas.ts';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
 import { teacherAttachmentPath, teacherAttachmentFilePath } from '../../../shared/chat-attachments';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
-import { FoxyFuentes } from '../context/foxy-fuentes';
+import { FoxyFuentes, conFuentes } from '../context/foxy-fuentes';
 import { FoxyVentana } from '../tools/foxy-ventana';
 import { foxyToolTitle } from '../tools/foxy-ventanas';
 import { FoxyElegirAula } from '../tools/foxy-elegir-aula';
 import { foxyToolGroups, type FoxyToolId } from '../tools/foxy-tool-groups';
-import type { FoxyVisualTranscript } from '../visuals/foxy-visual-workspace';
+import type { FoxyVisualTranscript } from '../visuals/foxy-visual-timeline';
 
 /** Preguntas para empezar sin herramienta: conversar también es parte de Foxy. */
 const sugerencias = ['Ayudame a pensar una clase', 'Busquemos otra forma de explicar un tema'];
@@ -447,7 +450,7 @@ export function FoxyWorkspace({
   const welcome = (
     <BienvenidaChat
       titulo="¿Qué preparamos hoy?"
-      sub={`Trabajo con ${generalContext ? 'el contexto general' : contextName} y ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}. Elegí una herramienta o escribime.`}
+      sub={`Trabajo con ${generalContext ? 'el contexto general' : contextName}${conFuentes(materialCount)}. Elegí una herramienta o escribime.`}
       imagen="pizarron"
       grupos={grupos}
       onHerramienta={elegirHerramienta}
@@ -479,14 +482,18 @@ export function FoxyWorkspace({
       }
     });
   };
+  const temasBorrador = useTemasBorrador(draftMode && context !== 'GENERAL' ? context : null, previewContext);
   const ventanaId = toolState.toolQuiz ? 'QUIZ' : toolState.toolDialog === 'NOTE' || toolState.toolDialog === 'PLAN' || toolState.toolDialog === 'RUBRIC' ? toolState.toolDialog : null;
-  const toolDialogElement = ventanaId && (
+  const toolDialogElement = ventanaId && (draftMode && !temasBorrador ? (
+    <Dialogo titulo={foxyVentanas[ventanaId].nombre} onClose={closeTool}><EstadoCarga texto="Consultando los temas del aula" /></Dialogo>
+  ) : (
     <FoxyVentana
       key={ventanaId}
+      saldo={saldo}
       id={ventanaId}
       pedidoInicial={toolState.initialToolBrief}
-      contexto={`Foxy trabaja con ${generalContext ? 'el contexto general' : contextLabel} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
-      temas={draftMode ? [] : (state.curriculum?.units.flatMap(unit => unit.topics) ?? [])}
+      contexto={`Foxy trabaja con ${contextLabel} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
+      temas={draftMode ? temasBorrador! : (state.curriculum?.units.flatMap(unit => unit.topics) ?? [])}
       temaIdsIniciales={
         draftMode || (toolState.repeatSelection ?? state.selection)?.mode === 'ALL_CLASSROOM'
           ? undefined
@@ -512,7 +519,9 @@ export function FoxyWorkspace({
           targetContext?.kind !== 'CLASSROOM'
             ? emptySelection
             : draftMode
-              ? { ...emptySelection, mode: 'ALL_CLASSROOM' as const }
+              ? temasBorrador?.length
+                ? await controller.resolveToolSelection(topicIds, { ...emptySelection, mode: 'ALL_CLASSROOM' })
+                : { ...emptySelection, mode: 'ALL_CLASSROOM' as const }
               : await controller.resolveToolSelection(topicIds, toolState.repeatSelection);
         if (!selection) return false;
         setSubmittedMessage({
@@ -525,7 +534,7 @@ export function FoxyWorkspace({
         return result === 'accepted' || result === 'uncertain';
       }}
     />
-  );
+  ));
   const contextLocked =
     attachments.busy || preparingContext || !!starting || state.busy || !!state.pending || !!state.activeTurn;
   const newLocked = attachments.busy || preparingContext || !!starting || state.busy;
@@ -609,11 +618,7 @@ export function FoxyWorkspace({
               <div className="fmr-chat-redactor fmr-foxy-error" role="alert">
                 <Nota tono="error">
                   {state.error}
-                  {state.pending ? (
-                    <Boton tamano="ch" ocupado={state.busy} onClick={() => void controller.retry()}>
-                      Reintentar envío
-                    </Boton>
-                  ) : null}
+                  {state.pending && <Boton tamano="ch" ocupado={state.busy} onClick={() => void controller.retry()}>Reintentar envío</Boton>}
                 </Nota>
               </div>
             ) : null}
@@ -652,12 +657,7 @@ export function FoxyWorkspace({
           onClose={() => {
             if (!preparingContext) panels.setContextOpen(false);
           }}
-          attachmentCount={attachments.items.length}
-          previewContext={previewContext}
-          onLibrary={() => {
-            panels.setContextOpen(false);
-            openLibrary();
-          }}
+          conMensajes={!draftMode && state.turns.length > 0}
           onApply={async chosen => {
             if (attachments.busy || preparingContext || state.busy || state.pending || state.activeTurn) return;
             const actual = draftMode

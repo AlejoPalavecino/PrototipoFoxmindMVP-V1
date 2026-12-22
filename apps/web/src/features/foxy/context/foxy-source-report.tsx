@@ -1,5 +1,5 @@
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
-import { Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { citationPreviewHref } from './citation-preview.ts';
 
 function sourceExclusion(reason: string) {
@@ -16,7 +16,7 @@ export function renderFoxySourceReport({ conversationId, turnId, scopeReport, ci
 }) {
   return <Dialogo titulo="Fuentes de esta respuesta" onClose={onClose}>
     {status === 'loading' && <p role="status">Cargando fuentes…</p>}
-    {status === 'unavailable' && <p role="alert">No pudimos consultar las fuentes. Volvé a abrir la vista para reintentar.</p>}
+    {status === 'unavailable' && <Nota tono="error">No pudimos consultar las fuentes. Volvé a abrir la vista para reintentar.</Nota>}
     {status === 'ready' && citations.length === 0 && !scopeReport?.used.length && <p>Esta creación no tiene un apunte disponible.</p>}
     {scopeReport && <>
       <h3>Usadas</h3>

@@ -1,9 +1,9 @@
 import type { Classroom } from '../model/classroom-port.ts';
 import type { FoxyVisualPublicationState, FoxyVisualPublicationActions } from './foxy-visual-publication-controller';
-import styles from '../workspace/foxy-workspace.module.css';
 import { FoxyMultiSharePanel } from '../publication/foxy-multi-share-panel.tsx';
 import { visualSharePorts } from '../publication/foxy-multi-share.ts';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Campo, Marca, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxySelector, aulasDestino } from '../publication/foxy-selector.tsx';
 
 type Props = {
   state: FoxyVisualPublicationState;
@@ -23,7 +23,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
   const preview = pub ? publicationFileUrl(pub.id, 'preview') : '';
   const locked = state.busy || !!state.pending;
   return (
-    <section className={styles.tool} aria-label="Publicar recurso visual">
+    <section className="fmr-foxy-campos" aria-label="Publicar recurso visual">
       <h3>Preparar para Biblioteca</h3>
       <p>La preparación es privada hasta que confirmes su publicación.</p>
       {multiShare && state.assetId && <details className="fmr-foxy-multi-abrir">
@@ -32,7 +32,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           source={{ key: `${state.assetId}:${state.assetRevision}:${state.editorialRevision}`, title: state.title }}
           ports={visualSharePorts(multiShare, { id: state.assetId, revision: state.assetRevision, editorialRevision: state.editorialRevision })} />
       </details>}
-      {state.notice && <p role="status">{state.notice}</p>}
+      {state.notice && <Nota tono="ok">{state.notice}</Nota>}
       {!!state.preparations?.length && (
         <details>
           <summary>Versiones preparadas</summary>
@@ -56,62 +56,13 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           Ver más preparaciones
         </button>
       )}
-      <label>
-        Aula de destino{' '}
-        <select
-          value={state.classroomId}
-          disabled={locked}
-          onChange={event => actions.setClassroomId(event.currentTarget.value)}
-        >
-          <option value="">Elegí un aula</option>
-          {classrooms
-            .filter(room => room.role === 'teacher' && !room.archived)
-            .map(room => (
-              <option key={room.id} value={room.id}>
-                {room.name}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label>
-        Unidad{' '}
-        <select
-          value={state.unitId ?? ''}
-          disabled={locked || !state.destination}
-          onChange={event => actions.selectUnit(event.currentTarget.value || null)}
-        >
-          <option value="">Material adicional</option>
-          {state.destination?.units
-            .filter(unit => unit.id)
-            .map(unit => (
-              <option key={unit.id} value={unit.id}>
-                {unit.name}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label>
-        Tema{' '}
-        <select
-          value={state.topicId ?? ''}
-          disabled={locked || !state.destination || !state.unitId}
-          onChange={event => actions.selectTopic(event.currentTarget.value || null)}
-        >
-          <option value="">Sin tema</option>
-          {state.destination?.units
-            .find(unit => unit.id === state.unitId)
-            ?.topics.filter(topic => topic.id)
-            .map(topic => (
-              <option key={topic.id} value={topic.id}>
-                {topic.name}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label>
-        Título en Biblioteca{' '}
-        <input value={state.title} disabled={locked} onChange={event => actions.setTitle(event.currentTarget.value)} />
-      </label>
+      <FoxySelector id="foxy-visual-destino" label="Aula de destino" vacio="Elegí un aula" items={aulasDestino(classrooms)} value={state.classroomId}
+        disabled={locked} onChange={id => actions.setClassroomId(id)} />
+      <FoxySelector id="foxy-visual-unidad" label="Unidad" vacio="Material adicional" items={state.destination?.units ?? []} value={state.unitId}
+        disabled={locked || !state.destination} onChange={id => actions.selectUnit(id || null)} />
+      <FoxySelector id="foxy-visual-tema" label="Tema" vacio="Sin tema" items={state.destination?.units.find(unit => unit.id === state.unitId)?.topics ?? []} value={state.topicId}
+        disabled={locked || !state.destination || !state.unitId} onChange={id => actions.selectTopic(id || null)} />
+      <Campo id="foxy-visual-titulo" label="Título en Biblioteca" value={state.title} disabled={locked} onChange={event => actions.setTitle(event.currentTarget.value)} />
       {state.pending ? (
         <button className={claseBoton()} type="button" disabled={state.busy} onClick={() => actions.retry()}>
           Reintentar solicitud
@@ -129,21 +80,21 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
             : 'Preparar recurso'}
         </button>
       )}
-      {state.error && <p role="alert">{state.error}</p>}
-      {pub?.state === 'PREPARING' && <p role="status">Preparando recurso…</p>}
-      {pub?.state === 'FAILED' && <p>No pudimos preparar el recurso.</p>}
+      {state.error && <Nota tono="error">{state.error}</Nota>}
+      {pub?.state === 'PREPARING' && <Nota tono="neutro">Preparando recurso…</Nota>}
+      {pub?.state === 'FAILED' && <Nota tono="error" rol="status">No pudimos preparar el recurso.</Nota>}
       {pub && !state.receipt && (
         <button className={claseBoton()} type="button" disabled={locked} onClick={() => actions.refresh()}>
           Actualizar preparación
         </button>
       )}
       {ready && preview === expected && (
-        <a href={preview} target="_blank" rel="noopener noreferrer">
+        <a className={claseBoton()} href={preview} target="_blank" rel="noopener noreferrer">
           Abrir vista previa
         </a>
       )}
       {ready && !state.receipt && (
-        <div className={styles.confirmation}>
+        <div className="fmr-foxy-confirma">
           <h4>Revisión y publicación</h4>
           {snapshot ? (
             <section aria-label="Copia que se publicará">
@@ -159,9 +110,9 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
               )}
             </section>
           ) : (
-            <p role="alert">
+            <Nota tono="error">
               No pudimos consultar el contenido de esta copia. Actualizá la preparación antes de confirmar.
-            </p>
+            </Nota>
           )}
           {state.reviewReady && (
             <p>
@@ -175,15 +126,13 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           <button className={claseBoton()} type="button" disabled={locked} onClick={() => actions.review()}>
             Revisar publicación
           </button>
-          <label>
-            <input
-              type="checkbox"
+          <Marca
               checked={state.reviewed}
               disabled={locked || !state.reviewReady || !snapshot}
               onChange={event => actions.setReviewed(event.currentTarget.checked)}
-            />{' '}
+            >
             Revisé el recurso y quiero compartirlo con los estudiantes
-          </label>
+          </Marca>
           <button
             type="button"
             className={claseBoton({ variante: 'primario' })}
@@ -194,7 +143,7 @@ export function FoxyVisualPublicationPanel({ state, actions, classrooms, publica
           </button>
         </div>
       )}
-      {(state.receipt || pub?.state === 'PUBLISHED') && <p role="status">Publicado en la Biblioteca.</p>}
+      {(state.receipt || pub?.state === 'PUBLISHED') && <Nota tono="ok">Publicado en la Biblioteca.</Nota>}
     </section>
   );
 }

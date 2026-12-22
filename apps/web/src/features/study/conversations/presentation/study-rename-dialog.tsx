@@ -1,5 +1,4 @@
-import { Dialogo, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from '../../ui/estudio-nota.tsx';
+import { Boton, Dialogo, Nota } from '../../../../../../shared-ui/rediseno/index.ts';
 export function StudyRenameDialog({
   busy,
   title,
@@ -21,8 +20,13 @@ export function StudyRenameDialog({
       onClose={() => {
         if (!busy) onClose();
       }}
+      pie={<>
+        <Boton disabled={busy} onClick={onClose}>Cancelar</Boton>
+        <Boton type="submit" form="estudio-renombrar" variante="primario" ocupado={busy}>Guardar</Boton>
+      </>}
     >
       <form
+        id="estudio-renombrar"
         className="fmr-estudio-form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -40,15 +44,7 @@ export function StudyRenameDialog({
             onChange={(event) => onTitle(event.target.value)}
           />
         </label>
-        {error && <Notice error>{error}</Notice>}
-        <footer className="fmr-estudio-pie">
-          <button type="button" className={claseBoton()} disabled={busy} onClick={onClose}>
-            Cancelar
-          </button>
-          <button className={claseBoton({ variante: 'primario' })} disabled={busy}>
-            Guardar
-          </button>
-        </footer>
+        {error && <Nota tono="error">{error}</Nota>}
       </form>
     </Dialogo>
   );

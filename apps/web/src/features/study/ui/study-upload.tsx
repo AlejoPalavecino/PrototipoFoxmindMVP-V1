@@ -1,8 +1,7 @@
-import { Boton, FoxyTrabajando, ZonaSubida } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, FoxyTrabajando, Nota, ZonaSubida } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useEffect, useId, useState } from 'react';
 import type { StudyFolder } from '../model/study-contracts.ts';
-import { Notice } from './estudio-nota.tsx';
 import { studyUploadPolicy, validateStudyUpload } from '../model/study-file-policy';
 import { studyUploadRequest as call, type StudyUploadStatus as Status } from '../api/study-upload-client';
 import { studyCsrf } from '../model/study-csrf.ts';
@@ -68,7 +67,7 @@ export function StudyUpload({
     }
   }
   return (
-    <section className="fmr-estudio-m-upload">
+    <section className="fmr-estudio-form">
       <ZonaSubida
         id={zona}
         titulo={file ? 'Arrastrá otro archivo acá' : purpose === 'plan' ? 'Arrastrá el documento del plan acá' : 'Arrastrá tu material acá'}
@@ -98,7 +97,7 @@ export function StudyUpload({
         </div>
       )}
       {purpose === 'material' && (
-        <p>
+        <p className="fmr-ayuda">
           Podés guardar estos formatos. Foxy sólo usa los documentos que puede leer; si no hay un lector disponible para
           un archivo, te lo avisa.
         </p>
@@ -127,7 +126,7 @@ export function StudyUpload({
           Consultar validación
         </Boton>
       )}
-      {error && <Notice error>{error}</Notice>}
+      {error && <Nota tono="error">{error}</Nota>}
       {!status && (
         <Boton variante="primario" ancho disabled={!file} ocupado={busy} onClick={() => void upload()}>
           {busy ? 'Cargando y validando…' : 'Cargar archivo'}

@@ -86,7 +86,7 @@ test('chat: la espera lista sólo las etapas dadas, sin porcentajes, y ofrece De
   const vista = html(h(EsperaChat, { titulo: 'Preparando la propuesta', etapas: ['Pedido recibido', 'En cola', 'Preparando la propuesta'], actual: 1, onDetener: nada }));
   assert.match(vista, /role="status"/);
   const items = [...vista.matchAll(/<li[ >][^>]*>/g)].map(match => match[0]);
-  assert.deepEqual(items.map(item => item.match(/data-estado="(\w+)"/)[1]), ['hecha', 'ahora', 'falta']);
+  assert.deepEqual(items.map(item => item.match(/data-estado="(\w+)"/)[1]), ['hecha', 'ahora'], 'la que falta aparece recién cuando llega');
   assert.match(items[1], /aria-current="step"/);
   assert.doesNotMatch(vista, /%/, 'el proveedor no informa avance: no hay porcentaje');
   assert.match(vista, />Detener<\/button>/);

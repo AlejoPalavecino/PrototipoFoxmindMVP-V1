@@ -3,9 +3,9 @@ import { type FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.
 import { type FoxyPrivateAssetInspection } from '../../../../../../src/core/domain/foxy/asset.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ReactNode } from 'react';
-import { InteractiveDiagram, VisualCreationCover, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
+import { InteractiveDiagram, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
 import { FoxyCreationPanelFrame } from '../workspace/foxy-creation-panel';
-import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export type FoxyVisualReaderProps = {
   assetId: string;
@@ -35,7 +35,7 @@ export function visualReaderPreview(props: Pick<FoxyVisualReaderProps, 'assetId'
   return url === `/api/v1/foxy-ai/assets/${id}/file?mode=preview` ? url : '';
 }
 
-function readableDiagram(info: FoxyPrivateAssetInspection | null): FoxyDiagram | null {
+export function readableDiagram(info: FoxyPrivateAssetInspection | null): FoxyDiagram | null {
   if (info?.asset.kind !== 'DIAGRAM' || !info.payload?.diagram) return null;
   try {
     const diagram = parseFoxyDiagram(info.payload.diagram);
@@ -50,16 +50,15 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
   const description = info?.editorial?.description ?? info?.payload?.description ?? '';
   const fileUrl = preview ? props.assetFileUrl(props.assetId, 'download') : '';
   const download = fileUrl === `/api/v1/foxy-ai/assets/${props.assetId}/file?mode=download` ? fileUrl : '';
-  const body = props.loading ? <p role="status">Cargando creación…</p> : !info ? <div role="alert">
+  const body = props.loading ? <Nota tono="neutro">Cargando creación…</Nota> : !info ? <Nota tono="error" como="div">
         <p>{props.error ?? 'Esta creación no está disponible.'}</p>
         <button type="button" className={claseBoton()} onClick={props.onRetry}>Reintentar</button>
-      </div> : <article className="fmr-foxy-rec-lectura">
-        <VisualCreationCover title={title} label={info.asset.kind === 'DIAGRAM' ? 'Borrador docente · Esquema de conceptos' : 'Borrador docente · Ilustración'}
-          description={props.inline ? description : undefined} image={info.asset.kind === 'IMAGE'} action={props.sourceAction} />
+      </Nota> : <article className="fmr-foxy-rec-lectura">
+        <div className="fmr-foxy-vis-titulo"><h3>{title}</h3>{props.sourceAction}</div>
         {diagram ? <InteractiveDiagram diagram={diagram} teacher /> :
           <figure className="fmr-foxy-vis-imagen"><img src={preview} alt={title} /></figure>}
-        {!props.inline && description && <p className="fmr-foxy-rec-cuerpo fmr-foxy-vis-texto">{description}</p>}
-        {props.published && <p>Editar esta creación no modifica lo que ya compartiste.</p>}
+        {description && <p className="fmr-foxy-rec-cuerpo fmr-foxy-vis-texto">{description}</p>}
+        {props.published && <Nota tono="info" rol="note">Editar esta creación no modifica lo que ya compartiste.</Nota>}
         <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
       </article>;
   const actions = <>
@@ -71,7 +70,7 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
         {info.canEdit && props.onEdit && <button type="button" className={claseBoton()} disabled={props.locked || props.editLocked} onClick={props.onEdit}>
           <FoxmindIcon name="edit" />Editar
         </button>}
-        {download && <a className={claseBoton()} href={download}><FoxmindIcon name="download" />Descargar archivo visual</a>}
+        {download && <a className={claseBoton()} href={download}><FoxmindIcon name="download" />{info.asset.kind === 'IMAGE' ? 'Descargar imagen' : 'Descargar archivo visual'}</a>}
         <button type="button" className={claseBoton({ variante: 'primario' })} disabled={props.locked} onClick={props.onShare}>
           <FoxmindIcon name="book" />Llevar a Biblioteca
         </button>

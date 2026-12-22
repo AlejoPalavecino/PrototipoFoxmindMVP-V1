@@ -109,9 +109,9 @@ test('D3: el panel elige aulas con unidad y tema, y la revisión final lista cad
     assert.equal(boxes().length, 2, 'las aulas archivadas no se ofrecen');
     boxes()[0].props.onChange({ currentTarget: { checked: true } }); await view.flush();
     boxes()[1].props.onChange({ currentTarget: { checked: true } }); await view.flush(); await view.flush();
-    const unit = descendants(view.tree, node => node.type === 'select' && node.props['aria-label'] === 'Unidad en Física 4°A')[0];
-    unit.props.onChange({ currentTarget: { value: `u-${ids.a}` } }); await view.flush();
-    descendants(view.tree, node => node.type === 'select' && node.props['aria-label'] === 'Tema en Física 4°A')[0].props.onChange({ currentTarget: { value: `t-${ids.a}` } });
+    const unit = descendants(view.tree, node => node.type?.name === 'FoxySelector' && node.props.label === 'Unidad en Física 4°A')[0];
+    unit.props.onChange(`u-${ids.a}`); await view.flush();
+    descendants(view.tree, node => node.type?.name === 'FoxySelector' && node.props.label === 'Tema en Física 4°A')[0].props.onChange(`t-${ids.a}`);
     await view.flush();
     const prepare = descendants(view.tree, node => node.type === 'button' && /Preparar para 2 aulas/.test(String(node.props.children)))[0];
     prepare.props.onClick(); await view.flush(); await view.flush();
@@ -188,7 +188,7 @@ test('D3: el panel de actividades pide unidad y temas por aula y una revisión f
     boxes()[0].props.onChange({ currentTarget: { checked: true } }); await view.flush(); await view.flush();
     const review = () => descendants(view.tree, node => node.type === 'button' && node.props.children === 'Revisar borradores')[0];
     assert.equal(review().props.disabled, true, 'falta la unidad y el tema');
-    descendants(view.tree, node => node.type === 'select')[0].props.onChange({ currentTarget: { value: uuidOf(5) } }); await view.flush();
+    descendants(view.tree, node => node.type?.name === 'FoxySelector')[0].props.onChange(uuidOf(5)); await view.flush();
     descendants(view.tree, node => node.props?.['aria-label'] === 'Refracción en Física 4°A')[0].props.onChange(); await view.flush();
     review().props.onClick(); await view.flush();
     const html = renderToStaticMarkup(view.tree);

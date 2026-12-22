@@ -1,10 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
-import { Notice } from '../ui/estudio-nota.tsx';
+import { Boton, Dialogo, EstadoCarga, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { SHARED_STUDY_STRATEGY_MAX_CHARS as maxLength } from '../../../../../../src/core/contracts/study-shared-strategy.ts';
 import type { SharedStrategyClient } from '../api/study-http.ts';
-import styles from './study-shared-strategy.module.css';
 
 type Room = { id: string; name: string };
 type Screen = 'editor' | 'review' | 'shared' | 'withdraw';
@@ -95,39 +93,44 @@ export function StudySharedStrategyDialog({client, folderId, room, onClose}: {
     }
   }
 
-  return <Dialogo titulo="Compartir una estrategia" onClose={() => { if (!mutating.current) onClose(); }}>
-    <div className={styles.content} ref={content} aria-busy={loading || saving}>
-      <p>Contale al docente qué te ayuda a aprender. Va a ver solamente el texto que confirmes.</p>
-      {loading ? <p role="status">Consultando estrategia…</p> : null}
-      {status ? <Notice>{status}</Notice> : null}
-      {failure ? <Notice error>{failure} <button type="button" onClick={() => setRevision(value => value + 1)}>Actualizar estrategia</button></Notice> : null}
+  const confirmado = ready && snapshot;
+  const pie = ready && screen === 'editor' ? <>
+    <Boton onClick={onClose}>Cerrar</Boton>
+    <Boton variante="primario" disabled={!canReview} onClick={() => { setStatus(''); setScreen('review'); }}>Revisar texto</Boton>
+  </> : ready && screen === 'review' ? <>
+    <Boton disabled={saving} onClick={() => setScreen('editor')}>Volver a editar</Boton>
+    <Boton variante="primario" disabled={saving || !canReview} onClick={() => void change('share')}>Confirmar y compartir</Boton>
+  </> : confirmado && screen === 'withdraw' ? <>
+    <Boton disabled={saving} onClick={() => setScreen('shared')}>Cancelar</Boton>
+    <Boton variante="primario" disabled={saving} onClick={() => void change('withdraw')}>Confirmar retiro</Boton>
+  </> : confirmado && screen === 'shared' ? <>
+    <Boton onClick={() => { setText(snapshot!.text); setSelected(true); setStatus(''); setScreen('editor'); }}>Cambiar estrategia</Boton>
+    <Boton onClick={() => { setStatus(''); setScreen('withdraw'); }}>Retirar estrategia</Boton>
+  </> : undefined;
+  return <Dialogo titulo="Compartir una estrategia" sub="Contale al docente qué te ayuda a aprender. Va a ver solamente el texto que confirmes."
+    cerrarAfuera={false} onClose={() => { if (!mutating.current) onClose(); }} pie={pie}>
+    <div className="fmr-estudio-comp" ref={content} aria-busy={loading || saving}>
+      {loading ? <EstadoCarga texto="Consultando estrategia" /> : null}
+      {status ? <Nota tono="ok" rol="status">{status}</Nota> : null}
+      {failure ? <Nota tono="error" como="div" rol="alert"><p>{failure}</p><Boton tamano="ch" onClick={() => setRevision(value => value + 1)}>Actualizar estrategia</Boton></Nota> : null}
       {ready && screen === 'editor' ? <>
-        <label className={styles.field}>Texto de la estrategia
-          <textarea rows={5} value={text} onChange={event => setText(event.target.value)} placeholder="Me sirve ver un ejemplo y después resolver otro por mi cuenta." />
+        <label className="fmr-estudio-campo">Texto de la estrategia
+          <textarea className="fmr-entrada" rows={5} value={text} onChange={event => setText(event.target.value)} placeholder="Me sirve ver un ejemplo y después resolver otro por mi cuenta." />
+          <small className="fmr-ayuda">{length} de {maxLength} caracteres</small>
         </label>
-        <small>{length} de {maxLength} caracteres</small>
-        <fieldset>
+        <fieldset className="fmr-estudio-comp-quien">
           <legend>Compartir con</legend>
-          <label className={styles.room}><input type="radio" name="strategy-room" checked={selected} onChange={() => setSelected(true)}/><span>Docente de {room.name}</span></label>
+          <Marca radio name="strategy-room" checked={selected} onChange={() => setSelected(true)}>{`Docente de ${room.name}`}</Marca>
         </fieldset>
-        <footer><button type="button" onClick={onClose}>Cerrar</button>
-          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={!canReview} onClick={() => { setStatus(''); setScreen('review'); }}>Revisar texto</button></footer>
       </> : null}
       {ready && screen === 'review' ? <>
         <h3 tabIndex={-1}>Así lo va a ver el docente de {room.name}</h3>
-        <blockquote>{text}</blockquote>
-        <footer><button type="button" disabled={saving} onClick={() => setScreen('editor')}>Volver a editar</button>
-          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={saving || !canReview} onClick={() => void change('share')}>Confirmar y compartir</button></footer>
+        <blockquote className="fmr-extracto">{text}</blockquote>
       </> : null}
-      {ready && snapshot && (screen==='shared' || screen==='withdraw') ? <>
+      {confirmado && (screen==='shared' || screen==='withdraw') ? <>
         <h3 tabIndex={-1}>Compartida con el docente de {room.name}</h3>
-        <blockquote>{snapshot.text}</blockquote>
-        {screen==='withdraw' ? <>
-          <p>El docente dejará de ver este texto en tu ficha.</p>
-          <footer><button type="button" disabled={saving} onClick={() => setScreen('shared')}>Cancelar</button>
-            <button type="button" className={claseBoton({ variante: 'primario' })} disabled={saving} onClick={() => void change('withdraw')}>Confirmar retiro</button></footer>
-        </> : <footer><button type="button" onClick={() => { setText(snapshot.text); setSelected(true); setStatus(''); setScreen('editor'); }}>Cambiar estrategia</button>
-          <button type="button" onClick={() => { setStatus(''); setScreen('withdraw'); }}>Retirar estrategia</button></footer>}
+        <blockquote className="fmr-extracto">{snapshot.text}</blockquote>
+        {screen==='withdraw' ? <p>El docente dejará de ver este texto en tu ficha.</p> : null}
       </> : null}
     </div>
   </Dialogo>;

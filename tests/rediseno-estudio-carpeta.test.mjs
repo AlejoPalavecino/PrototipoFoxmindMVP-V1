@@ -41,7 +41,7 @@ test('la cabecera lleva volver, el nombre, «Sólo vos», los temas como context
     const barra = named('BarraChat');
     assert.deepEqual(barra.props.grupos.map(grupo => grupo.titulo), ['Para estudiar', 'Más herramientas']);
     assert.deepEqual(barra.props.grupos[0].items.map(item => item.nombre), ['Entender un tema', 'Practicar', 'Preparar una evaluación', 'Organizar mi repaso']);
-    assert.ok(by(node => node.type === 'button' && node.props['aria-label'] === 'Opciones de la carpeta'));
+    assert.deepEqual(by(node => node.type?.name === 'Menu' && node.props.label === 'Opciones de la carpeta').props.items.map(item => item.id), ['archivar', 'eliminar']);
     assert.equal(descendants(view.tree, node => node.type?.name === 'FoxyChatLayout').length, 0, 'ya no usa el armazón anterior del chat');
   } finally { view.close(); }
 });
@@ -50,7 +50,7 @@ test('el contexto dice con qué temas trabaja Foxy y abre los temas; la bienveni
   const { textoTemas } = loadTsModule('apps/web/src/features/study/workspace/study-carpeta.tsx');
   assert.equal(textoTemas([]), 'Toda la carpeta');
   assert.equal(textoTemas([{ title: 'Exposición' }]), 'Exposición');
-  assert.equal(textoTemas([{ title: 'A' }, { title: 'B' }]), '2 temas');
+  assert.equal(textoTemas([{ title: 'A' }, { title: 'B' }]), 'A y 1 más');
   const { view, named } = carpeta();
   try {
     await view.flush();
@@ -150,7 +150,8 @@ test('la carpeta no renderiza el tema anterior ni su envoltorio', () => {
   const screen = read('apps/web/src/screens/study-screen.tsx');
   assert.doesNotMatch(screen, /fm3d-theme|foxmind-product/u, 'ni el tema ni el id del producto anterior');
   assert.match(screen, /<div className="fmr-estudio-isla">/u);
-  assert.match(screen, /<div className="fmr">\{contenido\}<\/div>/u, 'sin sesión la pantalla igual lleva las variables del rediseño');
+  assert.match(screen, /: <PaginaSesion principalId="study-main"/u, 'sin sesión usa la página común');
+  assert.match(read('apps/web/src/application/shell/ApplicationShell.tsx'), /<div className="fmr">\{children\}<\/div>/u, 'que igual lleva las variables del rediseño');
   assert.match(screen, /id="study-main"/u);
 });
 

@@ -15,7 +15,7 @@ test('la práctica muestra una pregunta por vez y revisar conserva las respuesta
  const calls=[];const view=hookView(StudyPracticeView,{practice,busy:false,run:async(...args)=>calls.push(args),onDirtyChange(){},onNewAttempt:async()=>{},onClose(){}});
  try{await view.flush();
   assert.equal(descendants(view.tree,node=>node.type==='fieldset').length,1);
-  button(view.tree,'Siguiente').props.onClick();await view.flush();
+  button(view.tree,'Siguiente pregunta').props.onClick();await view.flush();
   assert.equal(descendants(view.tree,node=>node.type==='textarea').length,1);
   button(view.tree,'Revisar').props.onClick();await view.flush();
   assert.equal(descendants(view.tree,node=>node.type==='h2'&&node.props.children==='Revisá tus respuestas').length,1);
@@ -39,7 +39,7 @@ test('un quiz anterior muestra su explicación general cuando ya se confirmó un
 test('finalizar exige confirmación y guarda antes de cerrar el intento',async()=>{
  const {StudyPracticeView}=componentWithPorts('apps/web/src/features/study/practice/study-practice.tsx',{});
  const calls=[];const view=hookView(StudyPracticeView,{practice:{...practice,answers:{q1:['a'],q2:'Respuesta guardada'}},busy:false,run:async(...args)=>calls.push(args),onDirtyChange(){},onNewAttempt:async()=>{},onClose(){}});
- try{await view.flush();button(view.tree,'Siguiente').props.onClick();await view.flush();button(view.tree,'Revisar').props.onClick();await view.flush();button(view.tree,'Finalizar').props.onClick();await view.flush();
+ try{await view.flush();button(view.tree,'Siguiente pregunta').props.onClick();await view.flush();button(view.tree,'Revisar').props.onClick();await view.flush();button(view.tree,'Finalizar').props.onClick();await view.flush();
   assert.deepEqual(calls,[]);
   const confirm=descendants(view.tree,node=>node.type?.name==='StudyConfirmation')[0];assert.ok(confirm);
   await confirm.props.onConfirm();
@@ -85,7 +85,7 @@ test('la devolución informa ocupación, plazo o cuota sin sugerir guardar de nu
       try {
         await view.flush();
         if (automatic) {
-          button(view.tree, 'Siguiente').props.onClick(); await view.flush();
+          button(view.tree, 'Siguiente pregunta').props.onClick(); await view.flush();
           button(view.tree, 'Revisar').props.onClick(); await view.flush();
           button(view.tree, 'Finalizar').props.onClick(); await view.flush();
           await descendants(view.tree, node => node.type?.name === 'StudyConfirmation')[0].props.onConfirm();
@@ -93,7 +93,7 @@ test('la devolución informa ocupación, plazo o cuota sin sugerir guardar de nu
           await button(view.tree, 'Reintentar devolución').props.onClick();
         }
         await view.flush();
-        const alerts = descendants(view.tree, node => node.type?.name === 'Notice');
+        const alerts = descendants(view.tree, node => node.type?.name === 'Nota');
         assert.ok(alerts.some(node => typeof node.props.children === 'string' &&
           explanation.test(node.props.children) && /respuestas.*guardadas/i.test(node.props.children)));
         assert.equal(button(view.tree, 'Reintentar guardado'), undefined);
@@ -119,7 +119,7 @@ test('F1: verdadero o falso pide justificación, «no estoy seguro» se guarda y
   const justification=descendants(view.tree,node=>node.type==='textarea'&&node.props.maxLength===5000)[0];
   justification.props.onChange({target:{value:'No la rodea.'}});await view.flush();
   descendants(view.tree,node=>node.type==='input'&&node.props.type==='checkbox')[0].props.onChange({target:{checked:true}});await view.flush();
-  button(view.tree,'Siguiente').props.onClick();await view.flush();
+  button(view.tree,'Siguiente pregunta').props.onClick();await view.flush();
   assert.equal(descendants(view.tree,node=>node.type==='textarea'&&node.props.maxLength===20000)[0].props.rows,12,'el desarrollo extenso ofrece más espacio');
   button(view.tree,'Revisar').props.onClick();await view.flush();
   button(view.tree,'Finalizar').props.onClick();await view.flush();

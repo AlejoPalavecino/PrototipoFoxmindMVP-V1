@@ -155,6 +155,7 @@ export function createFoxyWorkspaceRuntime(options: Options) {
     prepareText: client.preparePublication, prepareVisual: client.prepareVisualPublication, prepareActivity: client.prepareActivity };
   const publicationFileUrl = (id: string, mode: 'preview' | 'download') => closed ? '' : client.publicationFileUrl(id, mode);
   return { multiShare,
-    getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication, assetFileUrl: client.assetFileUrl, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,
+    getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication,
+    assetFileUrl: client.assetFileUrl, inspectAsset: client.inspectAsset, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,
     init() { if (closed) return Promise.resolve(); if (!initialized) initialized = Promise.resolve().then(async () => { if (!closed) await Promise.all([chat.init(), reloadClassrooms()]); }); return initialized; }, dispose };
 }

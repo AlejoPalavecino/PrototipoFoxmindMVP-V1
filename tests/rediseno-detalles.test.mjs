@@ -217,7 +217,7 @@ test('se retiraron las hojas y reglas que ninguna pantalla usaba', () => {
   for (const hoja of ['apps/web/src/features/study/ui/study.module.css', 'apps/shared-ui/rediseno/heredado-aula-actividades.css'])
     assert.equal(fs.existsSync(hoja), false, hoja);
   assert.doesNotMatch(leer('apps/web/src/application/shell/styles/product.css'), /heredado-aula-actividades/);
-  const foxy = sinComentarios(leer('apps/web/src/features/foxy/workspace/foxy-workspace.module.css'));
-  assert.doesNotMatch(foxy, /\.workspace(?![\w-])/, 'ningún componente usa la clase .workspace');
-  for (const clase of ['tool', 'editor', 'partialText', 'visualPreview']) assert.match(foxy, new RegExp(`\\.${clase}(?![\\w-])`), clase);
+  for (const hoja of ['features/foxy/workspace/foxy-workspace.module.css', 'features/foxy/resources/teacher-planning.module.css',
+    'application/workflows/foxy-workspace/foxy-quiz-review.module.css'])
+    assert.equal(fs.existsSync(`apps/web/src/${hoja}`), false, hoja);
 });

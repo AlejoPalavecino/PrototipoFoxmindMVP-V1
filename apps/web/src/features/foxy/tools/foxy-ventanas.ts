@@ -69,8 +69,8 @@ const lista = (valor: ValoresHerramienta[string] | undefined) => (Array.isArray(
 export function valoresIniciales(id: FoxyVentanaId, pedido: string, temaIds: readonly string[], conPlan: boolean): ValoresHerramienta {
   const plan = foxyPlanOptions(pedido), rubrica = foxyRubricOptions(pedido), cantidad = foxyQuizQuestionCount(pedido);
   const sinLinea = id === 'NOTE' ? foxyMaterialBrief(pedido) : id === 'QUIZ' ? foxyQuizBrief(pedido) : foxyToolBrief(pedido);
-  const escritos = temasLinea.exec(sinLinea)?.[1] ?? '';
-  const base = { temas: conPlan ? [...temaIds] : escritos, nota: sinLinea.replace(temasLinea, '').trim() };
+  const { temas, nota: escrita } = separarPedido(sinLinea);
+  const base = { temas: conPlan ? [...temaIds] : temas, nota: escrita };
   if (id === 'NOTE') return { ...base, formato: foxyMaterialFormat(pedido) ?? 'apunte' };
   if (id === 'PLAN') return { ...base, dur: plan?.minutes ?? '80', modo: plan?.mode ?? 'parejas', incluye: plan?.include ?? [...planIncludes] };
   if (id === 'RUBRIC') return { ...base, para: rubrica?.target ?? 'tp', niveles: rubrica?.levels ?? '4', criterios: rubrica?.criteria ?? 4 };
@@ -83,10 +83,19 @@ export function valoresIniciales(id: FoxyVentanaId, pedido: string, temaIds: rea
 export const validaVentana = (valores: ValoresHerramienta) =>
   [...texto(valores.nota)].length > notaMaxima ? `Lo que le contás a Foxy puede tener hasta ${notaMaxima} caracteres.` : null;
 
+/** Separa un pedido guardado, sin la línea de su herramienta, en los temas escritos y la nota. */
+export function separarPedido(sinLinea: string) {
+  return { temas: temasLinea.exec(sinLinea)?.[1] ?? '', nota: sinLinea.replace(temasLinea, '').trim() };
+}
+/** Los temas y la nota, como van en el pedido. */
+export function unirPedido(valores: ValoresHerramienta, nombresTemas: (ids: readonly string[]) => string[]) {
+  const temas = Array.isArray(valores.temas) ? nombresTemas(valores.temas) : [texto(valores.temas)].filter(Boolean);
+  return [temas.length ? `Temas: ${temas.join(', ')}.` : '', texto(valores.nota)].filter(Boolean).join('\n');
+}
+
 /** El pedido que se envía: la línea de la herramienta, los temas y la nota. `nombresTemas` traduce los ids del plan. */
 export function pedidoVentana(id: FoxyVentanaId, valores: ValoresHerramienta, nombresTemas: (ids: readonly string[]) => string[]) {
-  const temas = Array.isArray(valores.temas) ? nombresTemas(valores.temas) : [texto(valores.temas)].filter(Boolean);
-  const cuerpo = [temas.length ? `Temas: ${temas.join(', ')}.` : '', texto(valores.nota)].filter(Boolean).join('\n');
+  const cuerpo = unirPedido(valores, nombresTemas);
   if (id === 'NOTE') return foxyMaterialRequest(texto(valores.formato) as TeacherMaterialFormat, cuerpo);
   if (id === 'PLAN') {
     return foxyPlanRequest({ minutes: texto(valores.dur) as PlanMinutes, mode: texto(valores.modo) as PlanMode, include: lista(valores.incluye) as PlanInclude[] }, cuerpo);
