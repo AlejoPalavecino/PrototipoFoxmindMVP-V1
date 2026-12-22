@@ -24,3 +24,21 @@ test('resizing the transcript follows its new bottom unless the reader moved int
   }finally{view.close();globalThis.ResizeObserver=prior;}
   assert.equal(disconnected,true);
 });
+
+test('sending anchors the start of the exchange and never pulls a reader back up',async()=>{
+  const prior=globalThis.ResizeObserver;let callback,binding;
+  globalThis.ResizeObserver=class{constructor(fn){callback=fn;}observe(){}disconnect(){}};
+  // The outgoing message sits 1000px into the transcript.
+  const node={scrollTop:0,scrollHeight:1100,clientHeight:500,children:[],getBoundingClientRect:()=>({top:0}),
+    querySelectorAll:()=>[{getBoundingClientRect:()=>({top:0})},{getBoundingClientRect:()=>({top:1000-node.scrollTop})}]};
+  const {useChatFollow}=componentWithPorts('apps/shared-ui/use-chat-follow.ts',{});
+  function Probe(){binding=useChatFollow('chat','sent',true);binding.ref.current=node;return null;}
+  const view=hookView(Probe,{});
+  try{await view.flush();assert.equal(node.scrollTop,600,'a short exchange stays fully visible at the end');
+    node.scrollHeight=3000;callback();assert.equal(node.scrollTop,984,'the question rests at the top');
+    node.scrollHeight=4000;callback();assert.equal(node.scrollTop,984,'a growing answer does not move the view');
+    node.scrollTop=1500;binding.onScroll();callback();assert.equal(node.scrollTop,1500,'reading further down is kept');
+    node.scrollTop=100;binding.onScroll();callback();assert.equal(node.scrollTop,100,'reading history is kept');
+    binding.jump();assert.equal(node.scrollTop,984);
+  }finally{view.close();globalThis.ResizeObserver=prior;}
+});

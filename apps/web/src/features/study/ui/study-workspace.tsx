@@ -235,7 +235,7 @@ export function StudyWorkspace({
       generation.local?.requestId,
       generation.local?.phase,
       messages.map((message) => message.generation?.status),
-    ]),
+    ]), !!pending || !!generation.local,
   );
   async function attach(id: string, file: File, copy: boolean) {
     await attachments.upload(
