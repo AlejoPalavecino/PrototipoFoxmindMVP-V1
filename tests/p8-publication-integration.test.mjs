@@ -435,7 +435,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
               : student.getByRole('region', { name: 'Actividades del aula', exact: true })
                 .getByRole('alert').filter({ hasText: /Se alcanzó el límite de intentos.*Los cambios no confirmados/s });
             await readError.waitFor(); assert.equal(await readError.isVisible(), true, 'The limited destination read must display its corresponding UI error');
-            assert.equal(await student.getByRole('region', { name: 'Resultado publicado del intento', exact: true }).locator('.fmr-h-final-grade').isVisible(), false);
+            assert.equal(await student.getByRole('region', { name: 'Resultado publicado del intento', exact: true }).locator('.fmr-cor-nota-final').isVisible(), false);
             const retry = opened.headers()['retry-after']; assert.match(retry ?? '', /^\d+$/);
             const seconds = Number(retry); assert.ok(Number.isInteger(seconds) && seconds > 0 && seconds <= 60);
             const beforeReadRecovery = notificationOpens;
@@ -458,9 +458,9 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           assert.ok((await runtime.db.query('SELECT read_at FROM notifications WHERE id=$1', [event.id])).rows[0].read_at instanceof Date);
         } finally { openedNotification.dispose(); resultResponse.dispose(); student.off('request', captureOpen); }
         const resultRegion = student.getByRole('region', { name: 'Resultado publicado del intento', exact: true });
-        const gradeDisplay = resultRegion.locator('.fmr-h-final-grade');
-        await gradeDisplay.getByText('Calificación publicada', { exact: true }).waitFor();
-        assert.equal((await gradeDisplay.locator('strong').innerText()).replace(/\s+/g, ' ').trim(), `${expected.replace('.', ',')} / 10`);
+        const gradeDisplay = resultRegion.locator('.fmr-cor-nota-final');
+        await resultRegion.getByRole('heading', { name: 'Ya tenés tu nota', exact: true }).waitFor();
+        assert.equal((await gradeDisplay.innerText()).replace(/\s+/g, ' ').trim(), `${expected.replace('.', ',')} / 10`);
         await gradeDisplay.scrollIntoViewIfNeeded();
         assert.equal(await resultRegion.getByRole('alert').count(), 0);
         assert.equal(await student.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

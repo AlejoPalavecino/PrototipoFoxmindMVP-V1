@@ -36,8 +36,8 @@ test('Publishing an approved PDF and editing one private weekly event run throug
     const reader = S.page.getByRole('region', { name: `Lectura de ${title}`, exact: true });
     await reader.getByText('Guía de lectura para el aula', { exact: true }).waitFor();
     assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
-    const preview = await reader.getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
-    const download = await reader.getByRole('link', { name: 'Descargar material', exact: true }).getAttribute('href');
+    const preview = await S.page.getByRole('dialog').getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
+    const download = await S.page.getByRole('dialog').getByRole('link', { name: 'Descargar material', exact: true }).getAttribute('href');
     for (const [href, isPreview] of [[preview, true], [download, false]]) {
       assert.ok(href);
       const url = new URL(href, runtime.origin);

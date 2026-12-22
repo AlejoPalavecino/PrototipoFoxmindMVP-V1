@@ -46,7 +46,8 @@ test('mobile notification opening and responsive reflow reveal the active classr
           return active.textContent === 'Muro' && a.left >= n.left && a.right <= n.right
             && a.left >= 0 && a.right <= innerWidth;
         });
-        assert.equal(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        assert.deepEqual(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth ? [] : [innerWidth, document.documentElement.scrollWidth,
+          ...[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).map(e => `${e.tagName}.${e.className?.baseVal ?? e.className} ${e.getBoundingClientRect().right}`)]), [], `sin desborde a ${width} px`);
       }
       await student.screenshot({ path: '.test-artifacts/p6-integration/mobile-notification-wall-320.png', fullPage: true });
     } finally { await browser.close(); }

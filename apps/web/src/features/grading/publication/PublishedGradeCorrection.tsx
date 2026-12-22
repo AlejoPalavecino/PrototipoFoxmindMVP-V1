@@ -33,7 +33,7 @@ export function PublishedGradeCorrection({ operations, roomId, attemptId, onChan
       {data.archived ? <EstadoVista estado="archivada">Aula archivada · rectificaciones de solo consulta.</EstadoVista> : null}
       <label className="fmr-cor-campo">Nueva calificación · de 0 a 10<input aria-label="Nueva calificación publicada" inputMode="decimal" disabled={!writable}
         value={coma(grade)} onChange={e => { setGrade(e.target.value.replace(',', '.')); change(); }} /></label>
-      <label className="fmr-cor-campo">Motivo de la rectificación<textarea rows={3} maxLength={5000} disabled={!writable}
+      <label className="fmr-cor-campo">Motivo de la rectificación<textarea aria-label="Motivo de la rectificación" rows={3} maxLength={5000} disabled={!writable}
         value={reason} onChange={e => { setReason(e.target.value); change(); }} /></label>
       <p className="fmr-ayuda">El motivo y el historial los ves sólo vos. El estudiante recibe la calificación corregida y una notificación.</p>
       <div className="fmr-res-acciones">

@@ -110,7 +110,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
       };
       const input = page => page.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true });
       const answerResponse = page => page.waitForResponse(r => r.url().endsWith('/answer') && r.request().method() === 'POST');
-      const saved = page => page.getByRole('status').filter({ hasText: /^Borrador guardado$/ }).waitFor();
+      const saved = page => page.getByRole('status').filter({ hasText: /^Tus respuestas se guardan solas$/ }).waitFor();
       const fullSnapshot = async () => {
         const rows = [await domainSnapshot(runtime.db)];
         for (const [table, key] of [['answers','id'], ['answer_selections','answer_id,option_id'], ['attempt_grades','id'], ['question_grades','id'], ['grade_corrections','id']])
@@ -149,7 +149,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
           await input(student).fill('Newer generation must remain unsaved until acknowledged');
           await student.evaluate(() => window.dispatchEvent(new Event('focus')));
           assert.equal(await input(student).inputValue(), 'Newer generation must remain unsaved until acknowledged');
-          assert.equal(await student.getByRole('status').filter({ hasText: /^Borrador guardado$/ }).count(), 0);
+          assert.equal(await student.getByRole('status').filter({ hasText: /^Tus respuestas se guardan solas$/ }).count(), 0);
           const next = student.waitForResponse(r => r.url().endsWith('/answer') && r.request().postDataJSON().text === 'Newer generation must remain unsaved until acknowledged');
           release(); assert.equal((await next).status(), 200); await saved(student);
           assert.equal((await session()).attempt.answers.find(a => a.text !== null).text, 'Newer generation must remain unsaved until acknowledged');

@@ -63,11 +63,11 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
         evidence.saveFailure = { path: failedAnswer ? 'answer' : 'csrf', status: failed.status(), code: (await failed.json()).error?.code };
         assert.equal(failed.status(), 503);
         failedPosts = failedAnswer ? 1 : 0;
-        const status = page.getByRole('region', { name: 'Respuestas y entrega', exact: true }).locator('footer').getByRole('status');
+        const status = page.getByRole('region', { name: 'Respuestas y entrega', exact: true }).locator('.fmr-res-estado');
         await status.filter({ hasText: 'Error de guardado · cambios sin confirmar' }).waitFor({ timeout: 20000 });
         assert.equal(await field.inputValue(), text);
         await page.getByText('Tus respuestas siguen en pantalla. Podés reintentar el guardado.', { exact: false }).waitFor();
-        assert.equal(await status.filter({ hasText: 'Borrador guardado' }).count(), 0);
+        assert.equal(await status.filter({ hasText: 'Tus respuestas se guardan solas' }).count(), 0);
         assert.equal(answerRequests.length, failedPosts, 'Only the rejected save reaches the network; nothing is queued');
         evidence.unsaved = { retained: true, answerPostCount: answerRequests.length, status: await status.textContent() };
         await page.screenshot({ path: join(scratch, 'database-unsaved-error.png'), fullPage: true }); await flush();
@@ -79,7 +79,7 @@ test(`P9 first actual DB unsaved-answer and ${isolatedService} manual recovery`,
       pending = page.waitForResponse(r => new URL(r.url()).pathname === answerPath && r.request().method() === 'POST', { timeout: 20000 });
       const retryAt = Date.now(); await page.getByRole('button', { name: 'Reintentar guardado', exact: true }).click();
       const saved = await pending; assert.equal(saved.status(), 200); const confirmation = await saved.json();
-      await page.getByRole('status').filter({ hasText: 'Borrador guardado' }).waitFor();
+      await page.getByRole('status').filter({ hasText: 'Tus respuestas se guardan solas' }).waitFor();
       const persisted = await session(world, questionnaire);
       assert.equal(persisted.attempt.answers.find(a => a.questionId === started.activity.questions[0].id)?.text, text);
       assert.equal(persisted.attempt.revision, confirmation.revision);

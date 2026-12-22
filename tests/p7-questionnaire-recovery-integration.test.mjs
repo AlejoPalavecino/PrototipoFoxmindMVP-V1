@@ -31,7 +31,7 @@ test('questionnaire recovery from ambiguous acknowledgement and stale focus epoc
       const start = await startBrowserAttempt(student, room.id, id, 30000, 'Empezar'); assert.equal(start.status(), 200);
       const input = student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true });
       const workStatus = student.getByRole('region', { name: 'Respuestas y entrega', exact: true })
-        .locator('footer').getByRole('status');
+        .locator('.fmr-res-estado');
       const session = () => ok(student, 'GET', `/classrooms/${room.id}/activities/${id}/session`);
       let failed = false;
       const check = (name, action) => t.test(name, { skip: failed ? 'Prior targeted recovery prerequisite failed' : false }, async () => { try { await action(); } catch (e) { failed = true; throw e; } });
@@ -52,7 +52,7 @@ test('questionnaire recovery from ambiguous acknowledgement and stale focus epoc
           await student.getByRole('button', { name: 'Reintentar guardado', exact: true }).click();
           const result = await retried; assert.equal(result.request().postDataJSON().revision, committedRevision); assert.equal(result.status(), 200);
           const acknowledged = await result.json();
-          await expect(workStatus).toHaveText('Borrador guardado');
+          await expect(workStatus).toHaveText('Tus respuestas se guardan solas');
           await expect(input).toBeEnabled();
           assert.equal((await session()).attempt.answers[0].text, 'Actual commit with lost acknowledgement');
           const newer = 'Newer retained local intent';

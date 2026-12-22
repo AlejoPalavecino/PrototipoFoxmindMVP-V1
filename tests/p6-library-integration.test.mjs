@@ -57,7 +57,7 @@ test('P6 Library actual publication, immutable private material and durable expl
         assert.equal(await reader.getByRole('button', { name: 'Editar datos', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Eliminar material', exact: true }).count(), 0);
         assert.equal(await reader.getByRole('button', { name: 'Relacionar con otros temas', exact: true }).count(), 0, 'el estudiante no relaciona');
-        const href = await reader.getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
+        const href = await student.getByRole('dialog').getByRole('link', { name: 'Ver completo', exact: true }).getAttribute('href');
         assert.ok(href);
         const url = new URL(href, runtime.origin);
         assert.equal(url.pathname, `/api/v1/files/${extra.fileId}/content`);
@@ -98,9 +98,9 @@ test('P6 Library actual publication, immutable private material and durable expl
         await relate.getByRole('button', { name: 'Guardar temas', exact: true }).click();
         await relate.waitFor({ state: 'hidden' });
         await page.getByText('Guardamos 1 tema relacionado para «Reorganized linked material».', { exact: true }).waitFor();
-        await card.getByText('También en 1 tema', { exact: true }).waitFor();
+        await card.getByText('También en 1 tema').waitFor();
         assert.deepEqual((await list(student)).find(row => row.id === linked.id).relatedTopicIds, [topic.id]);
-        await reader.getByRole('button', { name: 'Cerrar', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Reorganized linked material', exact: true }).getByRole('button', { name: 'Cerrar panel', exact: true }).click();
         await reader.waitFor({ state: 'hidden' });
         const edited = (await list(student)).find(row => row.id === linked.id);
         assert.equal(edited.fileId, linked.fileId); assert.equal(edited.unitId, null); assert.equal(edited.topicId, null);

@@ -159,7 +159,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     const sent=device.waitForResponse(r=>r.url().endsWith(`/attempts/${attempt.id}/submit-practical`));
     await device.getByRole('button',{name:'Confirmar envío del trabajo',exact:true}).click();const response=await sent;assert.equal(response.status(),200);
     const receipt=device.getByRole('region',{name:'Comprobante de entrega',exact:true});
-    await receipt.getByRole('heading',{name:'Comprobante de entrega',exact:true}).waitFor();await receipt.getByText('Entrega confirmada',{exact:true}).waitFor();
+    await receipt.getByRole('heading',{name:'Listo, tu trabajo llegó.',exact:true}).waitFor();await receipt.getByText('Entrega confirmada',{exact:true}).waitFor();
     const persisted=await session(device);assert.equal(persisted.attempt.status,'SUBMITTED');assert.equal(persisted.attempt.attachments.length,1);assert.equal(persisted.canTransfer,false);
     assert.equal((await runtime.db.query('SELECT count(*)::int n FROM attempt_grades')).rows[0].n,0);
     await rejectSame(runtime.db,()=>request(device,'POST',`/classrooms/${room.id}/attempts/${attempt.id}/attachments-remove`,{revision:persisted.attempt.revision,fileId:replacement.id},editorHeaders(newEditor)),409);
@@ -175,7 +175,10 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
      assert.equal(data.grade.id,null);assert.equal(data.grade.finalGrade,null);assert.equal(data.grade.isPublished,false);
      await teacher.getByRole('region',{name:'Trabajo entregado',exact:true}).getByRole('link',{name:'Descargar replacement.pdf',exact:true}).waitFor();
     } finally { grading.dispose(); }
-    const downloaded=await request(teacher,'GET',`/files/${replacement.id}/content`);assert.equal(downloaded.status,200);assert.equal(downloaded.digest,digest(bytes));
+    // La vista previa del trabajo se pide al abrir la corrección. Si la descarga coincide con ella, la API contesta 503 con Retry-After.
+    let downloaded=await request(teacher,'GET',`/files/${replacement.id}/content`);
+    if(downloaded.status===503){await new Promise(resolve=>setTimeout(resolve,3000));downloaded=await request(teacher,'GET',`/files/${replacement.id}/content`);}
+    assert.equal(downloaded.status,200);assert.equal(downloaded.digest,digest(bytes));
     await rejectSame(runtime.db,()=>request(teacher,'GET',`/files/${first.id}/content`),403);
     assert.equal((await runtime.db.query('SELECT count(*)::int n FROM attempt_grades')).rows[0].n,0,'Reviewing the submitted file never creates a correction');
     assert.equal(await device.evaluate(()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)].some(k=>/attempt|editor/i.test(k))),false);
