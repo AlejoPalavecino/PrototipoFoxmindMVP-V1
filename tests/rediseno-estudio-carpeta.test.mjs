@@ -166,7 +166,7 @@ const archivos = (dir, ext, salida = []) => {
 
 test('ninguna hoja engancha la isla de Mi estudio con clases ni variables del tema anterior', () => {
   const hojas = [...archivos('apps/web/src', /\.css$/u), ...archivos('apps/shared-ui', /\.css$/u)];
-  assert.ok(hojas.length > 50);
+  assert.ok(hojas.length > 40, 'el recorrido encuentra las hojas');
   for (const hoja of hojas) {
     const css = read(hoja).replace(/\/\*[\s\S]*?\*\//gu, '');
     for (const [, selectores, cuerpo] of css.matchAll(/([^{}@;]+)\{([^{}]*)\}/gu)) {

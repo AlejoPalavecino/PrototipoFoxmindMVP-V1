@@ -188,8 +188,9 @@ test('the shared reader switches to the FoxMind sheet only for canonical documen
   const { DocumentReader } = componentWithPorts('apps/shared-ui/document-reader.tsx', {});
   const document = parseFoxMindDocument(sample()).document;
   const html = renderToStaticMarkup(createElement(DocumentReader, { title: document.title, markdown: foxMindDocumentToMarkdown(document), meta: { kindLabel: 'Guía teórica', trail: ['Biología', 'Unidad 2'] } }));
+  const text = html.replace(/<[^>]*>/gu, '');
   for (const label of ['Idea clave', 'Definición · Meiosis', 'Ejemplo', 'Ojo con esto', 'Conexión', 'Para comprobar', 'Fuente', 'Tu ruta', 'Guía teórica', 'Biología'])
-    assert.ok(html.includes(label), label);
+    assert.ok(text.includes(label), label);
   assert.match(html, /<dfn>mitosis<\/dfn>/u);
   assert.match(html, /<details><summary>Ver respuesta<\/summary>/u);
   assert.doesNotMatch(html, /\*\*|&gt; /u);

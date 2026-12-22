@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { PORT, prepare } from './harness.mjs';
+import { verificarEsquemas } from './verificar-esquemas.mjs';
 
 const { app, url } = prepare();
 // Si el puerto ya responde, quedó un servidor de otra corrida: probar contra él daría un resultado que no es de este código.
@@ -567,6 +568,7 @@ try {
   await page.getByRole('button', { name: 'Responder' }).click(); await page.waitForTimeout(500);
   const reposo = await page.locator('.fmr-chat-scroll').evaluate(nodo => [...nodo.querySelectorAll('.fmr-chat-yo')].at(-1).getBoundingClientRect().top - nodo.getBoundingClientRect().top);
   check('chat: una respuesta que llega entera deja la pregunta a 16 px, sin contar la animación', Math.abs(reposo - 16) <= 1, `a ${reposo} px`);
+  await verificarEsquemas(page, url, check);
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {

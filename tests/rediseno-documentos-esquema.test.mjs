@@ -29,11 +29,11 @@ test('la hoja del esquema abre con la figura numerada y sigue con el texto del e
   assert.equal(first.heading, '');
   assert.deepEqual({ ...first.blocks[0], png: undefined }, { type: 'figure', png: undefined, caption: `**Figura 1.** ${diagram.title}` });
   assert.equal(first.blocks[1].type, 'paragraph', 'debajo de la figura, el tipo y la descripción');
-  assert.ok(sheet.sections.some(section => section.heading === 'Pasos'));
+  assert.ok(sheet.sections.some(section => section.heading === 'Qué dice cada parte'));
   assert.deepEqual(sheet.facts, [['Tipo', 'Ciclo'], ['Elementos', String(diagram.nodes.length)]]);
   const { trace } = await compose(sheet);
   const figura = trace.find(entry => entry.text === 'Figura');
-  const pasos = trace.find(entry => entry.text === 'Pasos');
+  const pasos = trace.find(entry => /^Qué/u.test(entry.text) && entry.page + entry.y / 1000 > figura.page + figura.y / 1000);
   assert.equal(figura.page, 1);
   assert.ok(pasos.page > figura.page || pasos.y > figura.y, 'el texto va después de la figura');
   assert.ok(figura.y > 300, 'la leyenda va debajo de la imagen');
@@ -52,6 +52,6 @@ test('el lector de esquemas ofrece «Ver el PDF» con la hoja, sin la plantilla 
   const exporter = readFileSync(new URL('../apps/shared-ui/diagram-export.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(exporter, /createPrivateDocumentPdf|downloadDiagramPdf/u);
   assert.match(exporter, /createFoxMindPdfBytes\(diagramSheet\(diagram, png\)/u);
-  const reader = readFileSync(new URL('../apps/shared-ui/typed-diagram.tsx', import.meta.url), 'utf8');
+  const reader = readFileSync(new URL('../apps/shared-ui/typed-diagram-export.tsx', import.meta.url), 'utf8');
   assert.match(reader, /<VistaPreviaPdf titulo=\{diagram\.title\}/u);
 });

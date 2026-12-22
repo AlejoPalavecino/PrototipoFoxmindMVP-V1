@@ -52,7 +52,7 @@ test('mientras se prepara no deja imprimir ni descargar, y un error se avisa', a
   let falla;
   const view = hookView(VistaPreviaPdf, { titulo: 'Rúbrica', nombre: 'Rúbrica', crear: () => new Promise((_, rechazar) => { falla = rechazar; }), onClose() {} });
   view.tree; await view.flush();
-  assert.match(texto(view.tree), /Preparando el PDF…/u);
+  assert.match(texto(view.tree), /Armando las hojas…/u);
   assert.equal(boton(view.tree, 'Imprimir').props.disabled, true);
   assert.equal(boton(view.tree, 'Descargar PDF').props.disabled, true);
   falla(new Error('sin fuentes')); await view.flush();

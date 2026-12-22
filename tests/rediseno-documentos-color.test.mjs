@@ -65,7 +65,7 @@ test('the screens provide the color and the PDF downloads read it', () => {
   const downloads = source('apps/shared-ui/document-downloads.tsx');
   assert.equal(downloads.match(/useSubjectColor\(\)/gu)?.length, 2, 'DocumentDownloads y SheetPdfButton');
   assert.match(downloads, /\.\.\.\(subjectColor \? \{ subjectColor \} : \{\}\), \.\.\.meta/u, 'un color explícito del documento gana');
-  assert.match(source('apps/shared-ui/typed-diagram.tsx'), /createDiagramPdfBytes\(diagram, subjectColor\)/u);
+  assert.match(source('apps/shared-ui/typed-diagram-export.tsx'), /createDiagramPdfBytes\(diagram, subjectColor\)/u);
   assert.match(source('apps/web/src/screens/study-screen.tsx'), /<SubjectColorProvider color=\{coverSubjectColor\(detail\.folder\.bannerKey\)\}>/u);
   const foxy = source('apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx');
   assert.match(foxy, /chatContext\?\.kind === 'CLASSROOM' \? chatContext\.classroomId : undefined/u);

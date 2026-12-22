@@ -14,7 +14,9 @@ export type FoxMindSheetChoices = { type: 'choices'; items: string[] };
 export type FoxMindSheetLines = { type: 'lines'; count: number };
 /** Figura (10e): una imagen PNG con su leyenda numerada, que no se parte entre hojas. */
 export type FoxMindSheetFigure = { type: 'figure'; png: Uint8Array; caption: string };
-export type FoxMindSheetExtra = FoxMindSheetTable | FoxMindSheetChoices | FoxMindSheetLines | FoxMindSheetFigure;
+/** Leyenda de un esquema: cada parte con el número o la letra que lleva en la figura. Una entrada no se parte entre hojas. */
+export type FoxMindSheetLegend = { type: 'legend'; relations?: boolean; items: { mark: string; title: string; text?: string; example?: string; source?: string }[] };
+export type FoxMindSheetExtra = FoxMindSheetTable | FoxMindSheetChoices | FoxMindSheetLines | FoxMindSheetFigure | FoxMindSheetLegend;
 export type FoxMindSheetBlock = FoxMindBlock | FoxMindSheetExtra;
 export type FoxMindSheetSection = Omit<FoxMindSection, 'blocks'> & { blocks: FoxMindSheetBlock[];
   /** Junto al título, p. ej. los minutos de un momento. */ aside?: string; /** Empieza en una hoja nueva (las respuestas, aparte). */ breakBefore?: boolean };
@@ -45,17 +47,25 @@ export function color(value: string) {
   return rgb(channels[0]!, channels[1]!, channels[2]!);
 }
 
+/** Rectángulo de esquinas redondeadas; `at` se mide desde el borde superior de la hoja. */
+export function roundedBox(page: PDFPage, x: number, at: number, width: number, height: number, r: number, look: { fill?: string; opacity?: number; border?: string; borderWidth?: number }) {
+  const q = Math.min(r, width / 2, height / 2);
+  const path = `M${q} 0H${width - q}A${q} ${q} 0 0 1 ${width} ${q}V${height - q}A${q} ${q} 0 0 1 ${width - q} ${height}H${q}A${q} ${q} 0 0 1 0 ${height - q}V${q}A${q} ${q} 0 0 1 ${q} 0Z`;
+  page.drawSvgPath(path, { x, y: pageHeight - at, ...(look.fill ? { color: color(look.fill), opacity: look.opacity ?? 1 } : {}),
+    ...(look.border ? { borderColor: color(look.border), borderWidth: look.borderWidth ?? 1 } : {}) });
+}
+
 export type FontKey = 'sans' | 'sansHeavy' | 'read' | 'readStrong' | 'readItalic';
 export type Style = { font: FontKey; size: number; color: string };
 export type Line = { segments: { text: string; style: Style; x: number }[]; height: number };
 export type SheetToken = { text: string; style: Style; space: boolean };
-type Laid = { lines: Line[]; justified: boolean[] };
+export type Laid = { lines: Line[]; justified: boolean[] };
 /** Lo que el dibujo de la hoja le presta a estos bloques: la hoja actual, la posición y la composición de texto. */
 export type SheetKit = {
   page(): PDFPage; y: number; readonly columnWidth: number; subject: string;
   layout(input: SheetToken[], maxWidth: number, options?: { indent?: number; leading?: number; hyphenate?: boolean }): Laid;
   tokens(text: string, base: Style, term: Style, italic: Style): SheetToken[];
-  drawLines(laid: Laid, x: number, maxWidth: number): void;
+  drawLines(laid: Laid, x: number, maxWidth: number, options?: { onPageBreak?: () => void }): void;
   ensure(height: number): void; newPage(): void; color: typeof color;
   /** Las imágenes de las figuras, ya incrustadas en el PDF. */ image(png: Uint8Array): PDFImage;
 };
@@ -63,11 +73,12 @@ export type SheetKit = {
 const box = (kit: SheetKit, x: number, top: number, size = 9) => kit.page().drawRectangle({ x, y: pageHeight - top - size, width: size, height: size,
   borderColor: color(foxMindPalette.muted), borderWidth: 0.8 });
 
-export const isSheetExtra = (block: FoxMindSheetBlock): block is FoxMindSheetExtra => ['table', 'choices', 'lines', 'figure'].includes(block.type);
+export const isSheetExtra = (block: FoxMindSheetBlock): block is FoxMindSheetExtra => ['table', 'choices', 'lines', 'figure', 'legend'].includes(block.type);
 
 export function drawSheetBlock(kit: SheetKit, block: FoxMindSheetExtra, anchor: () => void) {
   if (block.type === 'table') return drawTable(kit, block, anchor);
   if (block.type === 'figure') return drawFigure(kit, block, anchor);
+  if (block.type === 'legend') return drawLegend(kit, block, anchor);
   const body: Style = { font: 'read', size: 10.5, color: foxMindPalette.ink };
   if (block.type === 'choices') {
     kit.y += 4;
@@ -96,29 +107,30 @@ export function drawSheetBlock(kit: SheetKit, block: FoxMindSheetExtra, anchor: 
 
 /** Tabla: las filas no se parten entre hojas y la cabecera se repite en cada hoja. */
 function drawTable(kit: SheetKit, table: FoxMindSheetTable, anchor: () => void) {
-  const pad = 6;
+  const pad = 7, gap = 4;
   const columns = table.check ? ['', ...table.columns] : table.columns;
   const shares = columns.map((_, at) => table.check && !at ? 0.3 : table.widths?.[table.check ? at - 1 : at] ?? 1);
   const sum = shares.reduce((acc, share) => acc + share, 0);
-  const widths = shares.map(share => kit.columnWidth * share / sum);
-  const xs = widths.map((_, at) => left + widths.slice(0, at).reduce((acc, w) => acc + w, 0));
+  const room = kit.columnWidth - gap * (columns.length - 1), widths = shares.map(share => room * share / sum);
+  const xs = widths.map((_, at) => left + widths.slice(0, at).reduce((acc, w) => acc + w + gap, 0));
   const lay = (row: string[], head: boolean) => (table.check ? ['', ...row] : row).map((cell, at) => {
     const first = at === (table.check ? 1 : 0);
-    const base: Style = head ? { font: 'sansHeavy', size: 8.5, color: kit.subject } : { font: first ? 'sansHeavy' : 'read', size: first ? 9.5 : 9, color: foxMindPalette.ink };
-    return kit.layout(kit.tokens(cell, base, { ...base, font: 'sansHeavy', color: kit.subject }, { ...base, font: 'readItalic' }), widths[at]! - pad * 2, { leading: 1.4 });
+    const base: Style = head ? { font: 'sansHeavy', size: 8.5, color: '#ffffff' } : { font: first ? 'sansHeavy' : 'read', size: first ? 9.5 : 9, color: foxMindPalette.ink };
+    return kit.layout(kit.tokens(cell, base, { ...base, font: 'sansHeavy', color: head ? '#ffffff' : kit.subject }, { ...base, font: 'readItalic' }), widths[at]! - pad * 2, { leading: 1.4 });
   });
   const heightOf = (cells: Laid[]) => Math.max(0, ...cells.map(cell => cell.lines.reduce((acc, line) => acc + line.height, 0))) + pad * 2;
   const header = lay(table.columns, true), headerHeight = heightOf(header), rows = table.rows.map(row => lay(row, false));
-  const rule = { thickness: 0.5, color: color(foxMindPalette.line) };
   const drawRow = (cells: Laid[], height: number, head: boolean) => {
     const rowTop = kit.y, page = kit.page();
-    if (head) page.drawRectangle({ x: left, y: pageHeight - rowTop - height, width: kit.columnWidth, height, color: color(kit.subject), opacity: 0.1 });
-    else if (table.check) box(kit, xs[0]! + (widths[0]! - 10) / 2, rowTop + pad + 1, 10);
+    // Cada celda es una caja redondeada: la cabecera en el color de la materia y la primera columna en su tono suave.
+    xs.forEach((x, at) => {
+      if (table.check && !at) return;
+      const first = at === (table.check ? 1 : 0);
+      roundedBox(page, x, rowTop, widths[at]!, height, 6.8, head ? { fill: kit.subject } : first ? { fill: kit.subject, opacity: 0.12 } : { fill: '#fbf5ec' });
+    });
+    if (table.check && !head) box(kit, xs[0]! + (widths[0]! - 10) / 2, rowTop + pad + 1, 10);
     cells.forEach((cell, at) => { kit.y = rowTop + pad; kit.drawLines(cell, xs[at]! + pad, widths[at]! - pad * 2); });
-    for (const [at, x] of xs.entries()) if (at) page.drawLine({ start: { x, y: pageHeight - rowTop }, end: { x, y: pageHeight - rowTop - height }, ...rule });
-    page.drawLine({ start: { x: left, y: pageHeight - rowTop - height }, end: { x: left + kit.columnWidth, y: pageHeight - rowTop - height },
-      thickness: head ? 1 : 0.5, color: color(head ? kit.subject : foxMindPalette.line) });
-    kit.y = rowTop + height;
+    kit.y = rowTop + height + gap;
   };
   kit.y += 8;
   kit.ensure(headerHeight + (rows[0] ? heightOf(rows[0]) : 0));
@@ -132,7 +144,7 @@ function drawTable(kit: SheetKit, table: FoxMindSheetTable, anchor: () => void) 
   kit.y += 10;
 }
 
-/** La figura entra entera en una hoja, centrada en la columna, con marco y la leyenda debajo. */
+/** La figura entra entera en una hoja, centrada en la columna, sobre su fondo y con la leyenda debajo. */
 function drawFigure(kit: SheetKit, figure: FoxMindSheetFigure, anchor: () => void) {
   const image = kit.image(figure.png);
   const caption: Style = { font: 'sans', size: 9, color: foxMindPalette.muted };
@@ -143,11 +155,29 @@ function drawFigure(kit: SheetKit, figure: FoxMindSheetFigure, anchor: () => voi
   kit.ensure(size.height + 16 + captionHeight);
   anchor();
   const page = kit.page();
-  page.drawRectangle({ x: left, y: pageHeight - kit.y - size.height - 16, width: kit.columnWidth, height: size.height + 16,
-    borderColor: color(foxMindPalette.line), borderWidth: 0.6, color: rgb(1, 1, 1) });
+  roundedBox(page, left, kit.y, kit.columnWidth, size.height + 16, 11, { fill: '#f6ecdf' });
   page.drawImage(image, { x: left + (kit.columnWidth - size.width) / 2, y: pageHeight - kit.y - 8 - size.height, ...size });
   kit.y += size.height + 16 + 8;
   kit.drawLines(laid, left, kit.columnWidth);
   kit.y += 12;
 }
 
+function drawLegend(kit: SheetKit, legend: FoxMindSheetLegend, anchor: () => void) {
+  const text: Style = { font: 'read', size: 9.6, color: foxMindPalette.ink }, strong: Style = { ...text, font: 'sansHeavy' };
+  const accent: Style = { font: 'sansHeavy', size: 9.6, color: kit.subject }, small: Style = { font: 'sans', size: 8.5, color: foxMindPalette.muted };
+  const room = kit.columnWidth - 25, mark: Style = { font: 'sansHeavy', size: 7.6, color: legend.relations ? '#202c3d' : '#ffffff' };
+  const lay = (value: string, base: Style, lead = '') => kit.layout([...(lead ? kit.tokens(`${lead} `, { ...accent, size: 8.5 }, accent, accent) : []),
+    ...kit.tokens(value, base, { ...base, font: 'sansHeavy' }, base === strong ? accent : { ...base, font: 'readItalic' })], room, { leading: 1.42, hyphenate: false });
+  kit.y += 2;
+  legend.items.forEach((item, at) => {
+    const parts = [lay(item.title, strong), ...(item.text ? [lay(item.text, text)] : []), ...(item.example ? [lay(item.example, text, 'Ejemplo')] : []), ...(item.source ? [lay(item.source, small, 'Fuente')] : [])];
+    kit.ensure(Math.min(parts.reduce((sum, part) => sum + part.lines.reduce((acc, line) => acc + line.height, 0), 4), pageHeight - top - bottom));
+    if (!at) anchor();
+    kit.page().drawCircle({ x: left + 8, y: pageHeight - kit.y - 8, size: 8, color: color(legend.relations ? '#ffc94d' : '#1b3a52') });
+    const label = kit.layout(kit.tokens(item.mark, mark, mark, mark), 16, { hyphenate: false }), start = kit.y, last = label.lines[0]?.segments.at(-1);
+    if (last) { kit.y = start + 2.2; kit.drawLines({ ...label, lines: [{ ...label.lines[0]!, height: 12 }] }, left + 8 - last.text.length * 2.25, 16); }
+    kit.y = start + 1.5;
+    for (const part of parts) kit.drawLines(part, left + 25, room);
+    kit.y += 6;
+  });
+}

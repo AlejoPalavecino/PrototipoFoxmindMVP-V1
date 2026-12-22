@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {componentWithPorts} from './foxmind-3d-flows-loader.test.mjs';
 import {hookView,descendants} from './agenda-ui-helpers.test.mjs';
+import {button as inDiagram,find} from './helpers/diagram-tree.mjs';
 
 test('visual reader presents saved metadata and private visual downloads without TXT or legacy generator controls',async()=>{
  const id=randomUUID(),calls=[];
@@ -38,17 +39,19 @@ test('generated concepts and arrows reveal their own explanation and reset the c
  const view=hookView(ClassicDiagram,{diagram});
  try {
   await view.flush();
-  const button=label=>descendants(view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes(label))[0];
+  const button=label=>inDiagram(view.tree,label),challenge=()=>find(view.tree,n=>n.type?.name==='DiagramChallenge')[0].props;
   const detail=()=>descendants(view.tree,n=>n.props?.['aria-live']==='polite')[0];
   assert.match(renderToStaticMarkup(detail()),/Ocupa el recipiente/);
-  button('Ver respuesta').props.onClick();
+  challenge().onToggle();
   await view.flush();
-  assert.equal(button('Ocultar respuesta').props['aria-expanded'],true);
+  assert.equal(challenge().revealed,true);
+  assert.match(renderToStaticMarkup(view.tree),/aria-expanded="true"[^>]*>.*Ocultar respuesta/su);
   button('se evapora').props.onClick();
   await view.flush();
   assert.equal(button('se evapora').props['aria-pressed'],true);
   assert.match(renderToStaticMarkup(detail()),/estado líquido al gaseoso/);
-  assert.equal(button('Ver respuesta').props['aria-expanded'],false);
+  assert.equal(challenge().revealed,false);
+  assert.match(renderToStaticMarkup(view.tree),/Ver respuesta/);
  } finally { view.close(); }
 });
 

@@ -88,3 +88,52 @@ test('la franja toma el color de la materia y el texto corrido sigue justificado
   assert.match(source, /spanishHyphenationPoints/u);
   assert.doesNotMatch(source, /foxMindPalette\.sun\) \}\);/u, 'sin la banda tricolor anterior');
 });
+
+// Terminación del rediseño (D6): la descarga del navegador pone la etiqueta al costado, como la maqueta.
+const lado = async (document, extra) => {
+  const trace = [];
+  const bytes = await createFoxMindPdf(document, { kindLabel: 'Guía teórica', trail: [] }, assets(), trace, { metadataDate: new Date(0), ...extra });
+  return { bytes, trace };
+};
+const bloques = [
+  { type: 'key', text: 'La mitosis conserva.' }, { type: 'definition', term: 'Meiosis', text: 'Divide a la mitad.' }, { type: 'example', text: 'Dos hermanos.' },
+  { type: 'warning', text: 'No es doble.' }, { type: 'connection', text: 'Sirve después.' }, { type: 'check', question: '¿Cuántas?', answer: 'Cuatro.' }, { type: 'source', text: 'Apunte.' },
+];
+
+test('las etiquetas al costado son sólo del navegador y dicen lo mismo que la hoja publicada', async () => {
+  const guia = documento([{ heading: 'Todos', notes: [], blocks: bloques }]);
+  const publicada = await lado(guia), navegador = await lado(guia, { sideLabels: true });
+  assert.ok(on(publicada.trace, 'IDEA CLAVE')[0], 'sin la opción, el rótulo sigue arriba');
+  assert.equal(on(navegador.trace, 'IDEA CLAVE').length, 0);
+  const junto = navegador.trace.map(entry => entry.text).join(' ').replace(/\s+/gu, ' ');
+  for (const rotulo of ['Tu ruta', 'Idea clave', 'Definición · Meiosis', 'Ejemplo', 'Ojo con esto', 'Conexión', 'Para comprobar', 'Fuente', 'La mitosis conserva.', 'Respuesta: Cuatro.'])
+    assert.ok(junto.includes(rotulo), rotulo);
+  const palabra = texto => navegador.trace.find(entry => entry.text.includes(texto));
+  assert.ok(palabra('mitosis').x > palabra('Idea').x + 70, 'el texto queda a la derecha de la etiqueta');
+  assert.ok(Math.abs(palabra('mitosis').y - palabra('Idea').y) < 6, 'y a la misma altura');
+  const navegadorFuente = readFileSync(new URL('../apps/shared-ui/foxmind-document-files.ts', import.meta.url), 'utf8');
+  assert.match(navegadorFuente, /sideLabels: true/u);
+  const servidor = readFileSync(new URL('../apps/api/src/modules/foxy/publications/infrastructure/resource-pdf-foxmind.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(servidor, /sideLabels/u, 'lo publicado (foxy-pdf-v3) no cambia de dibujo');
+});
+
+test('con la etiqueta al costado rige DO-4: el bloque no se parte y uno más largo que la hoja «sigue»', async () => {
+  const { trace } = await lado(documento([{ heading: 'Al pie', notes: [], blocks: [
+    { type: 'paragraph', text: repeat(frase, 16) }, { type: 'warning', text: repeat('Un error frecuente es confundir difusión con transporte activo.', 18) }] }]), { sideLabels: true });
+  const paginas = new Set(trace.filter(entry => /difusión|transporte|frecuente|Ojo/u.test(entry.text)).map(entry => entry.page));
+  assert.deepEqual([...paginas], [2]);
+  const largo = await lado(documento([{ heading: 'Muy largo', notes: [], blocks: [{ type: 'key', text: repeat(frase, 90) }] }]), { sideLabels: true });
+  const sigue = largo.trace.filter(entry => /sigue/u.test(entry.text));
+  assert.ok(sigue.length >= 1);
+  assert.ok(largo.trace.every(entry => entry.y < 842), 'nada queda fuera de la hoja');
+});
+
+test('la leyenda de un esquema no parte sus entradas y repite la marca de la figura', async () => {
+  const items = Array.from({ length: 30 }, (_, index) => ({ mark: String(index + 1), title: `Parte${index + 1}`, text: repeat(frase, 2), source: `Origen${index + 1}` }));
+  const { trace } = await lado(documento([{ heading: 'Qué dice cada parte', notes: [], blocks: [{ type: 'legend', items }] }]));
+  for (const { title, source } of items) {
+    const pagina = texto => trace.find(entry => entry.text.split(/\s/u).includes(texto))?.page;
+    assert.ok(pagina(title), title);
+    assert.equal(pagina(title), pagina(source), `${title} queda entera`);
+  }
+});
