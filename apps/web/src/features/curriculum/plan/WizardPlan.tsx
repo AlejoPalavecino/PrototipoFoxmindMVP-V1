@@ -1,4 +1,3 @@
-export { WizardCurriculum } from '../../../../../shared-ui/academic-plan';
 export { FuentePrograma as WizardPlanSource } from '../../../../../shared-ui/rediseno/fuente-programa.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
@@ -14,7 +13,7 @@ interface Props {
 /** Classroom wizard plan editor: units and topics in the classroom layout. */
 export function WizardPlan(props: Props) {
   return (
-    <div className="brujula-wizard-plan">
+    <>
       {props.onUnits ? (
         <ClassroomCurriculum
           units={props.units ?? []}
@@ -23,7 +22,7 @@ export function WizardPlan(props: Props) {
           onUndo={props.onUndoRemove}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -60,7 +59,7 @@ function ClassroomCurriculum({
   const total = units.reduce((n, unit) => n + unit.topics.length, 0);
   const lleno = total >= 500;
   return (
-    <div data-curriculum-editor className="class-curriculum fmr-asist-plan">
+    <div data-curriculum-editor className="fmr-asist-plan">
       <div className="fmr-asist-plan-barra">
         <p><strong>{cuantos(units.length, 'unidad', 'unidades')} · {cuantos(total, 'tema', 'temas')}</strong></p>
         <div>
@@ -76,9 +75,9 @@ function ClassroomCurriculum({
           }}>Contraer o desplegar todo</button>
         </div>
       </div>
-      <ol className="class-unit-list fmr-asist-unidades">
+      <ol className="fmr-asist-unidades">
         {units.map((unit, index) => (
-          <li className="class-unit-editor fmr-asist-unidad" key={index} data-edit-unit>
+          <li className="fmr-asist-unidad" key={index} data-edit-unit>
             <header>
               <label className="fmr-asist-unidad-n" title="Contraer o desplegar">
                 <input type="checkbox" className="fmr-asist-plegar" aria-label={`Contraer unidad ${index + 1}`} />
@@ -115,7 +114,7 @@ function ClassroomCurriculum({
                 ) : null}
               </span>
             </header>
-            <ol className="class-topic-list fmr-asist-temas">
+            <ol className="fmr-asist-temas">
               {unit.topics.map((topic, topicIndex) => (
                 <li key={topicIndex}>
                   <span className="fmr-asist-tema-p" aria-hidden="true" />

@@ -1,0 +1,34 @@
+/*
+ * Cómo entra el grupo al aula: el código en su caja punteada, el diálogo «Invitar a tu grupo», el ingreso con código y el
+ * aula recién creada. Medidas de `.codigo-gr` y `.entrada.codigo` de la maqueta. Todo empieza por .fmr y usa --fmr-*.
+ */
+.fmr .fmr-codigo { display: inline-flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; max-width: 100%; padding: 12px 14px 12px 22px; border: 2px dashed var(--fmr-sendero);
+  border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font: inherit; cursor: pointer; }
+.fmr .fmr-codigo b { font-size: var(--fmr-t-xl); font-weight: 900; line-height: 1.2; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.fmr .fmr-codigo span { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-codigo svg { width: 16px; height: 16px; }
+.fmr .fmr-codigo:hover { background: var(--fmr-naranja-suave); }
+.fmr .fmr-codigo:focus-visible { box-shadow: var(--fmr-foco); outline: 2px solid transparent; }
+.fmr .fmr-codigo-ch { padding: 6px 8px 6px 16px; }
+.fmr .fmr-codigo-ch b { font-size: 1rem; }
+
+/* Invitar a tu grupo: el código, los correos y el resultado de cada envío. */
+.fmr .fmr-invitar { display: flex; flex-direction: column; gap: 16px; }
+.fmr .fmr-invitar .fmr-codigo { align-self: center; }
+.fmr .fmr-invitar .fmr-invitar-area { min-height: 110px; }
+.fmr .fmr-invitar p { margin: 0; }
+.fmr .fmr-invitar-cuenta { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
+.fmr .fmr-invitar-avance { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-size: var(--fmr-t-sm); }
+.fmr .fmr-invitar-avance > i { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: var(--fmr-r-pill); background: var(--fmr-hundido-2); }
+.fmr .fmr-invitar-avance > i > i { display: block; height: 100%; border-radius: inherit; background: var(--fmr-pino); }
+.fmr .fmr-invitar-lista { display: flex; flex-direction: column; max-height: 280px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.fmr .fmr-invitar-lista li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--fmr-r-md); font-weight: 700; }
+.fmr .fmr-invitar-lista li:nth-child(odd) { background: var(--fmr-hundido); }
+.fmr .fmr-invitar-lista span { min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-invitar-lista strong { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-invitar-lista [data-status="created"] strong { color: var(--fmr-ok); }
+.fmr .fmr-invitar-lista [data-status="failed"] strong { color: var(--fmr-error); }
+
+/* Ingresar con un código: el campo grande y centrado. */
+.fmr .fmr-ingreso .fmr-entrada { min-height: 56px; font-size: var(--fmr-t-xl); font-weight: 900; letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+

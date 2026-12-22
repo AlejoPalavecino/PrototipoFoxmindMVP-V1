@@ -2,9 +2,12 @@ import type { CSSProperties, RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { learningCover } from '../../../../../shared-ui/covers.ts';
-import { Boton, Menu } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Menu, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { classroomSections } from './ClassroomNavigation.tsx';
-import { cifrasAula, colorAula, colorOscurecido, texturaAula, type Forma } from './cabecera-aula.ts';
+import { cifrasAula, colorAula, colorOscurecido, colorTextura, texturaAula, type Forma } from './cabecera-aula.ts';
+
+/** La carpeta de Mi estudio vinculada al aula; si no existe, `href` lleva a crearla con el plan del aula. */
+export type CarpetaDelAula = { href: string; existe: boolean };
 
 function FormaTextura({ forma, color }: { forma: Forma; color: string }) {
   const { tam: t, trazo: w } = forma;
@@ -22,8 +25,10 @@ function FormaTextura({ forma, color }: { forma: Forma; color: string }) {
  * Cabecera del aula con el rediseño (parte 5c.1): color de la portada (AU-2), textura propia del aula, cifras y la acción
  * principal. Las cifras se leen, no navegan: las pestañas están debajo.
  */
-export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate, onLeave }: {
-  room: Detail; pendingCount?: number; onExit: () => void; onInvite: () => void; onNavigate: (section: string) => void;
+export function CabeceraAula({ room, pendingCount, carpeta, onExit, onInvite, onLeave }: {
+  room: Detail; pendingCount?: number; onExit: () => void; onInvite: () => void;
+  /** Estudiante: su carpeta de estudio de esta aula, o cómo crearla. */
+  carpeta?: CarpetaDelAula;
   /** «Salir del aula», en el menú del estudiante (AU-6). */
   onLeave?: () => void;
 }) {
@@ -34,7 +39,7 @@ export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate,
     <Boton tamano="ch" className="fmr-aula-volver" onClick={onExit}><FoxmindIcon name="arrow-left" />Volver a Mis aulas</Boton>
     <header className="fmr-aula-cab" style={estilo} data-classroom-role={room.role}>
       <svg className="fmr-aula-fx" viewBox="0 0 1000 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
-        {texturaAula(room.id, oscuro).map((forma, indice) => <FormaTextura key={indice} forma={forma} color={oscuro ? '#fff' : '#000'} />)}
+        {texturaAula(room.id, !oscuro).map((forma, indice) => <FormaTextura key={indice} forma={forma} color={colorTextura(!oscuro)} />)}
       </svg>
       <div className="fmr-aula-cab-txt">
         <p className="fmr-aula-mat">{[room.subject, room.division, room.academicYear].filter(Boolean).join(' · ')}
@@ -49,7 +54,7 @@ export function CabeceraAula({ room, pendingCount, onExit, onInvite, onNavigate,
         {teacher
           ? <Boton tamano="ch" aria-label="Invitar estudiantes" disabled={room.archived} onClick={onInvite}><FoxmindIcon name="users" />Invitar</Boton>
           : <div className="fmr-aula-acciones">
-            <Boton tamano="ch" onClick={() => onNavigate('progress')}><FoxmindIcon name="progress" />Mi progreso</Boton>
+            {carpeta ? <a className={claseBoton({ tamano: 'ch' })} href={carpeta.href}><FoxmindIcon name="folder" />{carpeta.existe ? 'Mi carpeta de estudio' : 'Estudiar esta aula'}</a> : null}
             {onLeave ? <Menu label="Más acciones del aula" items={[{ id: 'salir', label: 'Salir del aula', peligro: true, onSelect: onLeave }]}>
               <FoxmindIcon name="more" /></Menu> : null}
           </div>}

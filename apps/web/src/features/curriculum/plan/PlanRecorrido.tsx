@@ -5,7 +5,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoVacio, claseBoton, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoVacio, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { RelacionarConTema } from './RelacionarConTema.tsx';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
@@ -15,6 +15,8 @@ import { usePlanWorkspace } from './use-plan-workspace.ts';
 
 type Props = ResourcePresentation & {
   api: ClassroomClient; room: Detail; reload: () => Promise<void>; onOpenActivity?: (id: string) => void; onOpenMaterial?: (id: string) => void;
+  /** Estudiante: su carpeta de Mi estudio para esta aula, o cómo crearla. */
+  carpetaHref?: string;
   selectedTopicId?: string; onSelectTopic?: (id: string) => void;
   onCreateActivity?: (context: ClassroomCreationContext) => void; onAddMaterial?: (context: ClassroomCreationContext) => void;
 };
@@ -33,7 +35,7 @@ const claveTema = (topic: Topic, unit: number, index: number) => topic.id ?? `t$
  * El plan como recorrido (parte 5c.2): dónde está el grupo, qué se dio y qué viene. Las unidades se pliegan y cada tema se
  * abre en su lugar con sus materiales y actividades. Las reglas de marcado son las del plan anterior (usePlanProgress).
  */
-export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMaterial, selectedTopicId, onSelectTopic, onCreateActivity, onAddMaterial,
+export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMaterial, carpetaHref, selectedTopicId, onSelectTopic, onCreateActivity, onAddMaterial,
   canPreviewMaterial, activityTypeLabels }: Props) {
   const progreso = usePlanProgress(api, room, reload);
   const recursos = usePlanWorkspace(api, room);
@@ -98,11 +100,9 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
       </div>
       {lugarActual ? <Boton tamano="ch" onClick={() => irA(lugarActual)}><FoxmindIcon name="arrow-right" />Ir a ese tema</Boton> : null}
     </div>
-    {!teacher && room.units.some(unit => unit.topics.length > 0)
-      ? <a className={claseBoton({ tamano: 'ch' })} href={`/carpetas-de-estudio?crear=1&aula=${encodeURIComponent(room.id)}`}><FoxmindIcon name="book" />Crear carpeta de estudio</a> : null}
     {progreso.error ? <Nota como="div" tono="error">{progreso.error}
       {progreso.reloadNeeded ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.retryReload()}>Actualizar Plan</Boton> : null}</Nota> : null}
-    {progreso.busy ? <Nota>Guardando avance…</Nota> : null}
+    {progreso.busy ? <p className="fmr-solo-lector" role="status">Guardando avance…</p> : null}
     {progreso.notice || (progreso.undo && progreso.writable) ? <Nota como="div" tono="ok">
       {progreso.notice ? <p role="status"><span>{progreso.notice}</span>{progreso.undo ? <> <strong>{progreso.undo.name}</strong></> : null}</p> : null}
       {progreso.undo && progreso.writable ? <Boton tamano="ch" disabled={progreso.busy} onClick={() => void progreso.undoChange()}>Deshacer avance</Boton> : null}
@@ -145,7 +145,7 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
                   {/* Sin hooks: se llama como función, igual que el plan anterior lo hacía con sus filas. */}
                   {TemaRecorrido({ api, topic, recursos: propios, error: recursos.error, onRetry: recursos.retry, teacher, writable: progreso.writable,
                     busy: progreso.busy || progreso.reloadNeeded, creationContext: unit.id && topic.id ? { unitId: unit.id, topicIds: [topic.id] } : null,
-                    canPreviewMaterial, activityTypeLabels, onOpenMaterial, onOpenActivity: onOpenActivity ?? (() => {}),
+                    canPreviewMaterial, activityTypeLabels, estudiarHref: teacher ? undefined : carpetaHref, onOpenMaterial, onOpenActivity: onOpenActivity ?? (() => {}),
                     onAddMaterial, onCreateActivity, onTopicState: marcar(lugar) || undefined,
                     onRelate: topic.id && recursos.data ? tipo => { setAvisoRelacion(''); setRelacion({ topicId: topic.id!, tipo }); } : undefined })}
                 </div> : null}

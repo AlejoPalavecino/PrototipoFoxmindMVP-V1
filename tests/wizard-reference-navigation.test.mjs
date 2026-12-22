@@ -79,6 +79,6 @@ test('reviewing an unchanged structured plan preserves units and publishes only 
     const confirmedRevision=String(revision);
     await advance(f.view);
     assert.deepEqual(f.calls.find(call=>call[0].endsWith('/publish'))[2],{revision:confirmedRevision});
-    assert.deepEqual(f.published,[['created',null]]);
+    assert.deepEqual(f.published,[['created',null,{nombre:'Ciencias',unidades:2}]]);
   } finally { f.close(); }
 });

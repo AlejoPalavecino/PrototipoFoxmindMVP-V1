@@ -24,8 +24,10 @@ async function redesignNavigation(page) {
       await open.press('Enter');
       try { await dialog.waitFor({ timeout: intento < 3 ? 4000 : 12000 }); break; } catch (error) { if (intento >= 3) throw error; }
     }
-    // El diálogo entra deslizándose; se mide recién cuando termina la animación.
-    await dialog.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    // El diálogo entra deslizándose; se mide recién cuando termina la animación. Un aviso emergente se dibuja dentro del
+    // diálogo abierto y su reloj puede quedar en pausa: no es parte de la entrada del menú.
+    await dialog.evaluate(element => Promise.all(element.getAnimations({ subtree: true })
+      .filter(animation => !animation.effect?.target?.closest?.('.fmr-avisos')).map(animation => animation.finished)));
   }
   return dialog.getByRole('navigation', { name: 'Navegación principal', exact: true });
 }

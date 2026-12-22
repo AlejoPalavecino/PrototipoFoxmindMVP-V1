@@ -17,7 +17,7 @@ function cabecera({ contenido, tipo, fijada }: { contenido: WallContent; tipo?: 
   return <div className="fmr-muro-cab">
     <strong>{contenido.authorName}</strong>
     {contenido.authorRole === 'teacher' ? <span className="fmr-etq">Docente</span> : null}
-    {tipo ? <span className="fmr-muro-tipo">{tipo}</span> : null}
+    {tipo ? <span className="fmr-muro-tenue">{tipo}</span> : null}
     <time dateTime={contenido.createdAt} title={new Date(contenido.createdAt).toLocaleString('es-AR')}>{cuandoMuro(contenido.createdAt)}</time>
     {contenido.editedAt && !contenido.removedAt ? <span className="fmr-muro-tenue">Editado</span> : null}
     {fijada ? <span className="fmr-etq fmr-muro-fijado">{chincheta()}Fijado</span> : null}
@@ -53,13 +53,13 @@ export function FormularioRespuesta({ nombre, ocupado, onCancelar, onEnviar }: {
   const largo = [...texto].length, invalido = !texto.trim() || largo > 5000;
   return <form className="fmr-muro-resp-form" aria-busy={ocupado} onSubmit={event => { event.preventDefault(); if (!ocupado && !invalido) void onEnviar(texto); }}>
     <label className="fmr-solo-lector" htmlFor="muro-respuesta">Tu respuesta a {nombre}</label>
-    <textarea id="muro-respuesta" className="fmr-entrada fmr-muro-area" autoFocus rows={3} value={texto} disabled={ocupado}
+    <textarea id="muro-respuesta" className="fmr-entrada fmr-muro-area" autoFocus required rows={2} value={texto} disabled={ocupado}
       placeholder={`Responderle a ${primerNombre(nombre)}…`} aria-invalid={largo > 5000 || undefined} onChange={event => setTexto(event.target.value)}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); onCancelar(); } }} />
     {largo > 5000 ? <p className="fmr-falla" role="alert">La respuesta admite hasta 5.000 caracteres.</p> : null}
     <div className="fmr-muro-fila-fin">
       <Boton tamano="ch" variante="plano" disabled={ocupado} onClick={onCancelar}>Cancelar</Boton>
-      <Boton tamano="ch" type="submit" variante="primario" ocupado={ocupado} disabled={invalido}>Responder</Boton>
+      <Boton tamano="ch" type="submit" variante="oscuro" ocupado={ocupado} disabled={largo > 5000}>Responder</Boton>
     </div>
   </form>;
 }
@@ -86,7 +86,7 @@ export function PublicacionMuro({ post, fijada, archivada, ocupado, seleccion, r
   const aca = respondiendo?.postId === post.id ? respondiendo : null;
   const boton = (a: Respondiendo['a'], etiqueta: string): ReactNode => responde
     ? <button type="button" className="fmr-enlace fmr-muro-responder" data-reply-trigger={a?.id ?? post.id} aria-label={etiqueta} disabled={ocupado}
-      onClick={() => onResponder({ postId: post.id, a })}><FoxmindIcon name="chat" />Responder</button>
+      onClick={() => onResponder({ postId: post.id, a })}>{a ? null : <FoxmindIcon name="chat-square" />}Responder</button>
     : null;
   return <article className="fmr-muro-post" data-wall-id={post.id} data-post-type={post.type} data-editable={post.canEdit} tabIndex={-1}
     aria-label={`${tipo} de ${post.authorName}`} data-seleccion={seleccion === post.id || undefined} data-fijada={fijada || undefined}>

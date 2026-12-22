@@ -4,7 +4,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Topic } from '../../../../../../src/core/contracts/curriculum.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoCarga, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { dado, pesoArchivo } from './recorrido.ts';
 
@@ -12,13 +12,15 @@ export type RecursosTema = { materials: Material[]; activities: ActivitySummary[
 
 /** Lo que se abre debajo de un tema del recorrido: sus materiales, sus actividades y, para el docente, marcarlo. */
 export function TemaRecorrido({ api, topic, recursos, error, onRetry, teacher, writable, busy, creationContext, canPreviewMaterial, activityTypeLabels,
-  onOpenMaterial, onOpenActivity, onAddMaterial, onCreateActivity, onTopicState, onRelate }: ResourcePresentation & {
+  estudiarHref, onOpenMaterial, onOpenActivity, onAddMaterial, onCreateActivity, onTopicState, onRelate }: ResourcePresentation & {
   api: ClassroomClient; topic: Topic; recursos: RecursosTema; error: string; onRetry: () => void; teacher: boolean; writable: boolean; busy: boolean;
   creationContext: ClassroomCreationContext | null; onOpenMaterial?: (id: string) => void; onOpenActivity: (id: string) => void;
   onAddMaterial?: (context: ClassroomCreationContext) => void; onCreateActivity?: (context: ClassroomCreationContext) => void;
   onTopicState?: (id: string, status: 'PENDING' | 'TAUGHT') => void | Promise<void>;
   /** AU-5 (5d.4): relacionar con el tema materiales o actividades que ya existen. */
   onRelate?: (tipo: TipoRelacion) => void;
+  /** Estudiante: la carpeta de Mi estudio de esta aula, o cómo crearla. */
+  estudiarHref?: string;
 }) {
   const relacionar = writable && topic.id && onRelate ? onRelate : null;
   const subir = writable && creationContext && onAddMaterial ? creationContext : null;
@@ -51,10 +53,13 @@ export function TemaRecorrido({ api, topic, recursos, error, onRetry, teacher, w
   return <>
     {recursosTema}
     {writable && onTopicState && topic.id ? <div className="fmr-paso-acc">
-      <Boton tamano="ch" variante={dado(topic) ? undefined : 'primario'} disabled={busy}
+      <Boton tamano="ch" variante={dado(topic) ? undefined : 'oscuro'} disabled={busy}
         onClick={() => void onTopicState(topic.id!, dado(topic) ? 'PENDING' : 'TAUGHT')}>
         <FoxmindIcon name={dado(topic) ? 'refresh' : 'check'} />{dado(topic) ? 'Volver a pendiente' : 'Marcar como dado en clase'}
       </Boton>
+    </div> : null}
+    {estudiarHref ? <div className="fmr-paso-acc">
+      <a className={claseBoton({ tamano: 'ch' })} href={estudiarHref}><FoxmindIcon name="lightbulb" />Estudiar este tema con Foxy</a>
     </div> : null}
   </>;
 }
@@ -63,8 +68,7 @@ function filaMaterial(api: ClassroomClient, material: Material, canPreview: Reso
   const tipo = material.extension?.toUpperCase() || 'Archivo';
   const contenido = <>
     <span className="fmr-tipo" data-ext={material.extension?.toLowerCase()}>{tipo}</span>
-    <span className="fmr-mini-txt"><strong>{material.title}</strong>
-      <small>{[material.topicId ? 'Del tema' : 'De la unidad', pesoArchivo(material.sizeBytes)].filter(Boolean).join(' · ')}</small></span>
+    <strong>{material.title}</strong><small>{material.topicId ? pesoArchivo(material.sizeBytes) : 'De la unidad'}</small>
   </>;
   const etiqueta = `Abrir material: ${material.title}`;
   return onOpen
@@ -78,6 +82,6 @@ function filaActividad(activity: ActivitySummary, labels: ResourcePresentation['
   const estado = activity.status === 'DRAFT' ? 'Borrador' : activity.status === 'WITHDRAWN' ? 'Retirada' : '';
   return <button type="button" className="fmr-mini" aria-label={`Abrir actividad: ${titulo}`} onClick={() => onOpen(activity.id)}>
     <FoxmindIcon name="clipboard" />
-    <span className="fmr-mini-txt"><strong>{titulo}</strong><small>{[labels[activity.type], fecha, estado].filter(Boolean).join(' · ')}</small></span>
+    <strong>{titulo}</strong><small>{[estado || labels[activity.type], fecha].filter(Boolean).join(' · ')}</small>
   </button>;
 }

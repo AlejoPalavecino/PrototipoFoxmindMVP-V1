@@ -5,10 +5,18 @@ import { descendants, hookView } from '../../agenda-ui-helpers.test.mjs';
 
 export const text = node => typeof node === 'string' || typeof node === 'number' ? String(node)
   : Array.isArray(node) ? node.map(text).join('') : node?.props ? text(node.props.children) : '';
+// Piezas compartidas con estado propio (Campo, FoxyTrabajando): se dibujan con su estado inicial, sin efectos.
+const SHARED = ['Boton', 'Campo', 'Marca', 'FoxyTrabajando', 'Nota'];
+function renderShared(node) {
+  const internal = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, previous = internal.H;
+  internal.H = { useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}], useEffect() {}, useId: () => 'id' };
+  try { return node.type(node.props); } finally { internal.H = previous; }
+}
 const expand = node => {
   if (Array.isArray(node)) return node.map(expand);
   if (!React.isValidElement(node)) return node;
-  if (['WizardGeneral', 'WizardPlan', 'WizardPlanSource', 'FuentePrograma', 'WizardCover', 'ClassroomWizardCover', 'WizardReview', 'WizardCurriculum', 'ClassroomCurriculum', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction', 'RielAsistente'].includes(node.type?.name)) return expand(node.type(node.props));
+  if (SHARED.includes(node.type?.name)) return expand(renderShared(node));
+  if (['WizardGeneral', 'MetodoRecorrido', 'WizardPlan', 'FuentePrograma', 'ClassroomWizardCover', 'WizardReview', 'ClassroomCurriculum', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction', 'RielAsistente'].includes(node.type?.name)) return expand(node.type(node.props));
   return React.cloneElement(node, undefined, expand(node.props.children));
 };
 function mount(Component, props) {

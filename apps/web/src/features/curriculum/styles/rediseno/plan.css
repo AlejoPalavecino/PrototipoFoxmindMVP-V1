@@ -3,17 +3,17 @@
  * llevan prefijo fmr- y sólo usa variables --fmr-*. Va dentro de la isla del aula, así que fija lo que las hojas
  * anteriores podrían heredarle (márgenes, listas y botones).
  */
-.fmr .fmr-plan { display: flex; flex-direction: column; gap: 14px; }
-.fmr .fmr-plan :is(h3, h4, p, ol, ul) { margin: 0; }
-.fmr .fmr-plan :is(ol, ul) { padding: 0; list-style: none; }
-.fmr .fmr-plan > .fmr-btn { align-self: flex-start; }
+.fmr .fmr-plan { display: flex; flex-direction: column; gap: 24px; }
+/* Con :where no suma peso: los márgenes y el relleno propios de cada bloque mandan (si no, los puntos se corren del sendero). */
+.fmr :where(.fmr-plan :is(h3, h4, p, ol, ul)) { margin: 0; }
+.fmr :where(.fmr-plan :is(ol, ul)) { padding: 0; list-style: none; }
 
 /* Dónde está el grupo hoy, con el avance por unidad. */
-.fmr .fmr-plan-hoy { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-lago); color: #fff; }
+.fmr .fmr-plan-hoy { box-shadow: var(--fmr-e1); display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-lago); color: #fff; }
 .fmr .fmr-plan-hoy-txt { flex: 1 1 220px; min-width: 0; }
 .fmr .fmr-plan-hoy-txt p { color: #B3C6D6; font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-plan-hoy-txt h3 { margin: 2px 0; color: #fff; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; overflow-wrap: anywhere; }
-.fmr .fmr-plan-av { flex: 1 1 240px; max-width: 380px; }
+.fmr .fmr-plan-av { flex: 1 1 260px; max-width: 380px; }
 .fmr .fmr-plan-av p { margin-top: 8px; color: #DCE7F0; font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-plan-av b { color: #fff; font-variant-numeric: tabular-nums; }
 .fmr .fmr-plan-seg { display: flex; gap: 4px; }
@@ -28,7 +28,7 @@
 .fmr .fmr-unidad-cab { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--fmr-r-md); background: none; color: var(--fmr-txt);
   font: inherit; text-align: left; cursor: pointer; }
 .fmr .fmr-unidad-cab:hover { background: var(--fmr-hundido); }
-.fmr .fmr-unidad-cab > svg { flex: none; color: var(--fmr-txt-3); transition: transform .15s; }
+.fmr .fmr-unidad-cab > svg { flex: none; color: var(--fmr-txt-3); width: 16px; height: 16px; transition: transform .15s; }
 .fmr .fmr-unidad-cab[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .fmr .fmr-unidad-n { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-weight: 900; }
 .fmr .fmr-unidad[data-estado="terminada"] .fmr-unidad-n { background: var(--fmr-pino); color: #fff; }
@@ -48,7 +48,7 @@
 .fmr .fmr-paso-cab { position: relative; display: flex; gap: 14px; align-items: center; width: 100%; min-height: 56px; padding: 8px 12px 8px 26px; border: 0; border-radius: var(--fmr-r-md);
   background: none; color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
 .fmr .fmr-paso-cab:hover { background: var(--fmr-hundido); }
-.fmr .fmr-paso-cab > svg { flex: none; color: var(--fmr-txt-3); transition: transform .15s; }
+.fmr .fmr-paso-cab > svg { flex: none; color: var(--fmr-txt-3); width: 16px; height: 16px; transition: transform .15s; }
 .fmr .fmr-paso-cab[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .fmr .fmr-paso-p { position: absolute; left: -11px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fmr-sup);
   box-shadow: inset 0 0 0 3px var(--fmr-sendero); color: #fff; }
@@ -61,23 +61,25 @@
 .fmr .fmr-paso-txt small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 
 /* Lo que se abre debajo de un tema. */
-.fmr .fmr-paso-cuerpo { display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 2px 0 12px 26px; padding: 14px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-paso-cuerpo { display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 2px 0 12px 26px; padding: 14px 16px;
+  border-radius: var(--fmr-r-md); background: var(--fmr-hundido); animation: fmr-sube .2s var(--fmr-suave); }
 .fmr .fmr-paso-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
-.fmr .fmr-paso-cols > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
-.fmr .fmr-paso-cols h4 { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 900; }
-.fmr .fmr-paso-cols ul { align-self: stretch; }
-.fmr .fmr-paso-cols .fmr-paso-botones { margin-top: 8px; }
+.fmr .fmr-paso-cols > div { display: flex; flex-direction: column; min-width: 0; }
+.fmr .fmr-paso-cols h4 { margin-bottom: 4px; color: var(--fmr-txt-3); font-family: var(--fmr-f-texto); font-size: var(--fmr-t-xs); font-weight: 800; }
 .fmr .fmr-paso-vacio { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
-.fmr .fmr-mini { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--fmr-txt);
-  font: inherit; font-size: var(--fmr-t-sm); text-align: left; text-decoration: none; cursor: pointer; }
+.fmr .fmr-mini { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 32px; padding: 4px 0; border: 0; background: none; color: var(--fmr-txt);
+  font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; text-align: left; text-decoration: none; cursor: pointer; }
 .fmr .fmr-mini:hover strong { text-decoration: underline; }
-.fmr .fmr-mini > svg { flex: none; color: var(--fmr-txt-3); }
+.fmr .fmr-mini > svg { flex: none; width: 16px; height: 16px; color: var(--fmr-txt-3); }
+.fmr .fmr-mini > strong { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.fmr .fmr-mini > small { flex: none; margin-left: auto; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-tipo { flex: none; min-width: 38px; padding: 3px 6px; border-radius: 6px; background: var(--fmr-lago); color: #fff; font-size: .62rem; font-weight: 900; text-align: center; }
 .fmr .fmr-tipo[data-ext="pdf"] { background: #A8261B; }
 .fmr .fmr-tipo[data-ext="docx"] { background: #2B5FA8; }
 .fmr .fmr-tipo[data-ext="png"] { background: var(--fmr-pino); }
 .fmr .fmr-paso-acc { display: flex; flex-wrap: wrap; gap: 8px; }
-.fmr .fmr-paso-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmr .fmr-paso-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 10px; }
+.fmr .fmr-paso-botones .fmr-btn { justify-content: center; min-width: 0; background: var(--fmr-sup); }
 .fmr .fmr-paso-botones:empty { display: none; }
 
 /* Relacionar con un tema (AU-5, 5d.4), en el panel lateral. */
@@ -87,6 +89,10 @@
 .fmr .fmr-rel-buscar svg { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; color: var(--fmr-txt-3); transform: translateY(-50%); pointer-events: none; }
 .fmr .fmr-rel-buscar .fmr-entrada { width: 100%; padding-left: 42px; }
 .fmr .fmr-rel-lista { display: flex; flex-direction: column; gap: 6px; }
+.fmr .fmr-rel-lista .fmr-marca { width: 100%; padding: 10px 12px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
+.fmr .fmr-rel-lista .fmr-marca input { inset: 10px auto auto 12px; }
+.fmr .fmr-rel-lista .fmr-mini-txt { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.fmr .fmr-rel-lista small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-rel-vacio { color: var(--fmr-txt-2); font-weight: 700; }
 .fmr .fmr-rel-vacio p + p { margin-top: 4px; color: var(--fmr-txt-3); font-weight: 600; }
 .fmr .fmr-rel-cuenta { flex: 1; align-self: center; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 800; }
@@ -96,8 +102,8 @@
   .fmr .fmr-barra { width: 64px; }
   .fmr .fmr-paso-cab .fmr-etq { display: none; }
   .fmr .fmr-plan-hoy { align-items: flex-start; }
-  .fmr .fmr-paso-cuerpo { margin-left: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fmr :is(.fmr-unidad-cab, .fmr-paso-cab) > svg { transition: none; }
+  .fmr .fmr-paso-cuerpo { animation: none; }
 }

@@ -69,7 +69,7 @@ test('Mis aulas con el rediseño: colección, borradores, ingreso con código e 
       await t.test('eliminar un borrador pide confirmación y devuelve el foco a Borradores', async () => {
         const fila = page.locator('.fmr-coleccion-borrador').filter({ hasText: 'Borrador de la colección' });
         await fila.getByRole('button', { name: 'Eliminar borrador Borrador de la colección', exact: true }).click();
-        const confirmar = page.getByRole('dialog', { name: 'Eliminar borrador', exact: true });
+        const confirmar = page.getByRole('dialog', { name: '¿Eliminar este borrador?', exact: true });
         await confirmar.getByText(/Esta acción no se puede deshacer/).waitFor();
         await confirmar.getByRole('button', { name: 'Cancelar', exact: true }).click();
         await confirmar.waitFor({ state: 'hidden' });

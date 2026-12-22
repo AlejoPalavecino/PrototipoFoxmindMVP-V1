@@ -42,7 +42,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
     const planFileId = (await uploaded.json()).id;
     await wizard.getByRole('heading', { name: 'Tu programa está listo', exact: true }).waitFor({ timeout: 30000 });
     await wizard.getByRole('radio', { name: /^Armarlo a mano/ }).check();
-    await wizard.getByRole('button', { name: 'Armar mi recorrido', exact: true }).click();
+    await wizard.getByRole('button', { name: 'Continuar', exact: true }).click();
     let publishAttempts = 0;
     const observePublish = value => { if (value.method() === 'POST' && new URL(value.url()).pathname === `/api/v1/classrooms/drafts/${draft.id}/publish`) publishAttempts++; };
     T.page.on('request', observePublish);
@@ -58,9 +58,10 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       await wizard.getByRole('heading', { name: 'Tu aula está a un paso', exact: true }).waitFor();
       const publishing = T.page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/classrooms/drafts/${draft.id}/publish` && response.request().method() === 'POST');
       void publishing.catch(() => {});
-      await wizard.getByRole('button', { name: 'Crear mi aula', exact: true }).click();
+      await wizard.getByRole('button', { name: 'Crear aula', exact: true }).click();
       const published = await publishing; assert.equal(published.status(), 200);
       const room = { ...(await published.json()), name: classroomName };
+      await T.page.getByRole('dialog', { name: 'Tu aula ya existe', exact: true }).getByRole('button', { name: 'Lo hago después', exact: true }).click();
       await T.page.getByRole('heading', { name: classroomName, exact: true }).waitFor();
       assert.equal(publishAttempts, 1);
       assert.deepEqual(uploads, [true], 'Manual creation uploads exactly the provided plan');

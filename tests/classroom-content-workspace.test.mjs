@@ -58,14 +58,14 @@ test('archived classroom settings disable editing while reactivation remains a s
     for (const label of ['Datos del aula', 'Portada']) {
       assert.ok(descendants(fieldset, n => n.type === 'section' && n.props['aria-label'] === label).length, label);
     }
-    const save = descendants(form, n => n.type === 'button' && text(n) === 'Guardar cambios');
+    const save = descendants(form, n => n.type?.name === 'Boton' && text(n) === 'Guardar cambios');
     assert.equal(save.length, 1);
     assert.equal(save[0].props.disabled, true);
     assert.doesNotMatch(text(form), /Reactivar aula/);
-    const reactivate = descendants(view.tree, n => n.type === 'button' && /Reactivar aula/.test(text(n)))[0];
+    const reactivate = descendants(view.tree, n => n.type?.name === 'Boton' && /Reactivar aula/.test(text(n)))[0];
     assert.ok(reactivate);
     reactivate.props.onClick();
-    assert.equal(confirmations[0]?.title, 'Reactivar aula');
+    assert.equal(confirmations[0]?.title, '¿Reactivar esta aula?');
     assert.deepEqual(calls, []);
     await confirmations[0].run();
     assert.deepEqual(calls, [['/synthetic-room/archive', 'POST', { archived: false, revision: '2' }]]);

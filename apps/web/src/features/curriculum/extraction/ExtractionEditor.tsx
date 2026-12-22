@@ -1,5 +1,6 @@
 'use client';
-import { WizardCurriculum } from '../plan/WizardPlan.tsx';
+import { WizardPlan } from '../plan/WizardPlan.tsx';
+import { Boton, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { useState } from 'react';
 import { parseExtractedCurriculum, type CurriculumUnit, type ExtractedCurriculum } from '../../../../../../src/core/domain/curriculum/plan.ts';
 
@@ -13,17 +14,17 @@ export function ExtractionEditor({ proposal, hasUnits, busy, apply }: EditorProp
   const [confirmed, setConfirmed] = useState(false), valid = validUnits(units);
   const [removed, setRemoved] = useState<CurriculumUnit[]>();
   const change = (next: CurriculumUnit[]) => { setConfirmed(false); setRemoved(undefined); setUnits(next); };
-  return <div className="fmr-h-extraction-editor fmr-asist-editor">
-    {proposal.warnings.includes('PARTIAL_STRUCTURE') && <p role="status">Encontramos una estructura parcial. Compará la propuesta con tu plan.</p>}
-    {proposal.warnings.includes('DOCX_IMAGES_OMITTED') && <p role="status">No se leen las imágenes dentro de documentos Word. Revisá si falta contenido.</p>}
+  return <div className="fmr-asist-editor">
+    {proposal.warnings.includes('PARTIAL_STRUCTURE') && <Nota tono="aviso">Encontramos una estructura parcial. Compará la propuesta con tu plan.</Nota>}
+    {proposal.warnings.includes('DOCX_IMAGES_OMITTED') && <Nota>Foxy no lee las imágenes dentro de documentos Word. Revisá que no falte nada.</Nota>}
     <fieldset disabled={busy}>
-      <WizardCurriculum units={units} onUnits={change} onRemove={next => { change(next); setRemoved(units); }}
-        onUndo={removed ? () => change(removed) : undefined} />
-      {hasUnits && <label className="fmr-h-extraction-confirm"><input type="checkbox" checked={confirmed}
-        onChange={event => setConfirmed(event.target.checked)} />Confirmo reemplazar las unidades y temas actuales por esta propuesta revisada.</label>}
-      {!valid && <p>Completá al menos una unidad con sus temas. Se admiten hasta 100 unidades y 500 temas en total.</p>}
-      <button type="button" className="primary" disabled={!valid || (hasUnits && !confirmed)}
-        onClick={() => void apply(units, confirmed)}>{busy ? 'Guardando unidades…' : 'Usar unidades revisadas'}</button>
+      <WizardPlan units={units} onUnits={change} onRemoveUnits={next => { change(next); setRemoved(units); }}
+        onUndoRemove={removed ? () => change(removed) : undefined} />
+      {hasUnits && <Marca checked={confirmed}
+        onChange={event => setConfirmed(event.target.checked)}>Confirmo reemplazar las unidades y temas actuales por esta propuesta revisada.</Marca>}
+      {!valid && <p className="fmr-asist-pista">Completá al menos una unidad con sus temas. Se admiten hasta 100 unidades y 500 temas en total.</p>}
+      <Boton variante="oscuro" disabled={!valid || (hasUnits && !confirmed)}
+        onClick={() => void apply(units, confirmed)}>{busy ? 'Guardando unidades…' : 'Usar unidades revisadas'}</Boton>
     </fieldset>
   </div>;
 }

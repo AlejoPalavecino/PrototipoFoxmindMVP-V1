@@ -14,15 +14,15 @@
 .fmr .fmr-coleccion-crece strong { overflow-wrap: anywhere; }
 .fmr .fmr-coleccion-crece small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
 
-/* Avisos de la colección: van arriba y se leen sin moverse. */
-
 /* Pestañas y búsqueda en un renglón; en pantallas angostas, una debajo de la otra. */
-.fmr .fmr-coleccion-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-.fmr .fmr-coleccion-barra .fmr-pestanas { flex: 1 1 360px; max-width: 460px; }
+.fmr .fmr-coleccion-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; border-bottom: 1.5px solid var(--fmr-linea); }
+/* Sin pestañas (estudiante sin archivadas) no hay nada que subrayar. */
+.fmr .fmr-coleccion-barra:not(:has(.fmr-pestanas)) { border-bottom: 0; }
+/* La línea va de lado a lado, por debajo de las pestañas y del buscador; el indicador de la elegida la pisa. */
+.fmr .fmr-coleccion-barra .fmr-pestanas { flex: 1 1 360px; margin-bottom: -1.5px; border-bottom-color: transparent; }
 .fmr .fmr-coleccion-cuenta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; padding: 0 6px; border-radius: 11px;
   background: var(--fmr-hundido-2); color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 900; font-variant-numeric: tabular-nums; }
-.fmr .fmr-pestanas [aria-selected="true"] .fmr-coleccion-cuenta { background: var(--fmr-sol); color: var(--fmr-noche); }
-.fmr .fmr-coleccion-buscar { position: relative; flex: 1 1 260px; max-width: 360px; }
+.fmr .fmr-coleccion-buscar { position: relative; flex: 1 1 260px; max-width: 360px; margin-bottom: 8px; }
 .fmr .fmr-coleccion-buscar svg { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; color: var(--fmr-txt-3); transform: translateY(-50%); pointer-events: none; }
 .fmr .fmr-coleccion-buscar .fmr-entrada { padding-left: 42px; }
 
@@ -60,12 +60,14 @@
 .fmr .fmr-vista-previa > img { width: 64px; height: 64px; }
 .fmr .fmr-vista-previa h3 { margin: 0; font-size: var(--fmr-t-lg); overflow-wrap: anywhere; }
 .fmr .fmr-coleccion-vacio { padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
-.fmr .fmr-btn-peligro { background: var(--fmr-error); border-color: var(--fmr-error); color: var(--fmr-sup); }
-.fmr .fmr-btn-peligro:hover { background: var(--fmr-error); filter: brightness(.94); }
+.fmr .fmr-btn-primario.fmr-btn-peligro { background: var(--fmr-error); border-color: var(--fmr-error); color: var(--fmr-sup); }
+.fmr .fmr-btn-primario.fmr-btn-peligro:hover { background: var(--fmr-error); filter: brightness(.94); }
 
 @media (max-width: 700px) {
   .fmr .fmr-coleccion-cabecera { align-items: stretch; flex-direction: column; }
   .fmr .fmr-coleccion-cabecera .fmr-btn { justify-content: center; }
-  .fmr .fmr-coleccion-barra .fmr-pestanas, .fmr .fmr-coleccion-buscar { flex-basis: 100%; max-width: none; }
+  .fmr .fmr-coleccion-barra { border-bottom: 0; }
+  .fmr .fmr-coleccion-barra .fmr-pestanas, .fmr .fmr-coleccion-buscar { flex-basis: 100%; max-width: none; margin-bottom: 0; }
+  .fmr .fmr-coleccion-barra .fmr-pestanas { border-bottom-color: var(--fmr-linea); }
   .fmr .fmr-invitacion .fmr-btn { flex: 1 1 0; }
 }

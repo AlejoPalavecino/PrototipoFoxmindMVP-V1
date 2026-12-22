@@ -5,7 +5,7 @@ import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
 
 const studyPath = 'apps/web/src/features/study/workspace/StudySharedStrategyDialog.tsx';
 const writingPath = 'apps/web/src/features/teacher-support/TeacherWritingPanel.tsx';
-const button = (view, label) => descendants(view.tree,node=>node.type==='button' && (node.props['aria-label'] ?? node.props.children)===label)[0];
+const button = (view, label) => descendants(view.tree,node=>(node.type==='button'||node.type?.name==='Boton') && (node.props['aria-label'] ?? node.props.children)===label)[0];
 const field = (view, type) => descendants(view.tree,node=>node.type===type)[0];
 const valueText = node => typeof node === 'string' ? node : Array.isArray(node) ? node.map(valueText).join(' ') : valueText(node?.props?.children ?? '');
 

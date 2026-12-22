@@ -71,12 +71,12 @@ test('P9 first actual invitation SMTP failure and natural retry recovery', { tim
       await openClassroom(page, runtime.origin, `P9 ${world.label} classroom`);
       const batchPath = `/api/v1${rootOf(room)}/invitations/batch`;
       await page.getByRole('button', { name: 'Invitar estudiantes', exact: true }).click();
-      const batch = page.getByRole('dialog', { name: 'Invitar alumnos', exact: true });
-      await batch.getByLabel('Correos electrónicos', { exact: true }).fill(recipient);
+      const batch = page.getByRole('dialog', { name: 'Invitar a tu grupo', exact: true });
+      await batch.getByLabel(/^(O invitá|Invitá) por correo$/).fill(recipient);
       try {
         evidence.pausedAt = new Date().toISOString(); evidence.mailPaused = await runtime.pauseMail(); await flush();
         assertMailpitContinuity(evidence.mailBefore, evidence.mailPaused); assert.equal(evidence.mailPaused.paused, true);
-        const response = await observedUiAction(page, () => batch.getByRole('button', { name: 'Invitar a 1 persona', exact: true }).click(), r => {
+        const response = await observedUiAction(page, () => batch.getByRole('button', { name: 'Enviar invitaciones', exact: true }).click(), r => {
           const path = new URL(r.url()).pathname;
           return r.request().method() === 'POST' && path.startsWith(`${batchPath}/`) && path.endsWith('/0');
         });

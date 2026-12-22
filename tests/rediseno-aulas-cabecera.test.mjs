@@ -66,7 +66,7 @@ test('las cifras del docente y del estudiante', () => {
 
 test('la cabecera del docente: identidad, cifras, archivada e invitar', () => {
   const { CabeceraAula } = vista();
-  const marcado = html(CabeceraAula, { room: room(), pendingCount: 3, onExit: nada, onInvite: nada, onNavigate: nada });
+  const marcado = html(CabeceraAula, { room: room(), pendingCount: 3, onExit: nada, onInvite: nada });
   assert.match(marcado, /<h1>Matemática 3\.° A<\/h1>/);
   assert.match(marcado, /Matemática · 3\.° A · 2026/);
   assert.match(marcado, /Volver a Mis aulas/);
@@ -74,23 +74,33 @@ test('la cabecera del docente: identidad, cifras, archivada e invitar', () => {
   assert.match(marcado, /<b>1 de 3<\/b>temas dados/);
   assert.match(marcado, /aria-label="Invitar estudiantes"/);
   assert.doesNotMatch(marcado, /Archivada/);
-  const archivada = html(CabeceraAula, { room: room({ archived: true }), onExit: nada, onInvite: nada, onNavigate: nada });
+  const archivada = html(CabeceraAula, { room: room({ archived: true }), onExit: nada, onInvite: nada });
   assert.match(archivada, /Archivada/);
   assert.match(archivada, /<button[^>]*aria-label="Invitar estudiantes"[^>]*disabled=""/, 'en un aula archivada no se invita');
 });
 
-test('la cabecera del estudiante lleva a Mi progreso y «Volver» sale del aula', async () => {
+test('la cabecera del estudiante lleva a su carpeta de estudio y «Volver» sale del aula', async () => {
   const { CabeceraAula } = vista();
-  const pedidos = [], salidas = [];
-  const view = hookView(CabeceraAula, { room: room({ role: 'student' }), pendingCount: 1, onExit: () => salidas.push(1), onInvite: nada, onNavigate: s => pedidos.push(s) });
+  const salidas = [];
+  const view = hookView(CabeceraAula, { room: room({ role: 'student' }), pendingCount: 1, onExit: () => salidas.push(1), onInvite: nada, carpeta: { href: '/carpetas-de-estudio/c1', existe: true } });
   await view.flush();
   const botones = descendants(view.tree, n => typeof n.props?.onClick === 'function');
   const texto = n => [n.props?.children].flat(Infinity).filter(x => typeof x === 'string').join('');
-  botones.find(b => texto(b).includes('Mi progreso')).props.onClick();
   botones.find(b => texto(b).includes('Volver a Mis aulas')).props.onClick();
-  assert.deepEqual(pedidos, ['progress']);
+  const enlace = descendants(view.tree, n => n.type === 'a' && texto(n).includes('Mi carpeta de estudio'))[0];
+  assert.equal(enlace.props.href, '/carpetas-de-estudio/c1');
+  assert.match(html(vista().CabeceraAula, { room: room({ role: 'student' }), carpeta: { href: '/carpetas-de-estudio?crear=1&aula=x', existe: false }, onExit: nada, onInvite: nada }), /Estudiar esta aula/);
   assert.deepEqual(salidas, [1]);
-  assert.doesNotMatch(html(vista().CabeceraAula, { room: room({ role: 'student' }), onExit: nada, onInvite: nada, onNavigate: nada }), /Invitar/);
+  assert.doesNotMatch(html(vista().CabeceraAula, { room: room({ role: 'student' }), onExit: nada, onInvite: nada }), /Invitar/);
+});
+
+test('la carpeta del aula: la vinculada activa, el borrador si no hay otra, o crearla cuando el plan tiene temas', () => {
+  const { carpetaDelAula } = loadTsModule('apps/web/src/application/workflows/classroom-workspace/use-carpeta-aula.ts');
+  const aula = { id: 'a1', units: [{ topics: [{ id: 't' }] }] }, item = (id, status, linkedClassroomId = 'a1') => ({ id, status, linkedClassroomId });
+  assert.deepEqual(carpetaDelAula(aula, [item('b', 'DRAFT'), item('c', 'ACTIVE')]), { href: '/carpetas-de-estudio/c', existe: true });
+  assert.deepEqual(carpetaDelAula(aula, [item('b', 'DRAFT')]), { href: '/carpetas-de-estudio/b', existe: true });
+  assert.deepEqual(carpetaDelAula(aula, [item('x', 'ACTIVE', 'otra'), item('z', 'ARCHIVED')]), { href: '/carpetas-de-estudio?crear=1&aula=a1', existe: false });
+  assert.equal(carpetaDelAula({ id: 'a1', units: [{ topics: [] }] }, []), undefined, 'sin temas no hay plan para estudiar');
 });
 
 test('las pestañas son las de hoy (AU-6), como botones con aria-current', () => {
@@ -118,14 +128,14 @@ for (const teacher of [true, false]) test(`cada pestaña lleva a su sección, en
 test('«Invitar» invita y la portada es su ilustración, decorativa', async () => {
   const { CabeceraAula } = vista();
   let invitaciones = 0;
-  const view = hookView(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: () => { invitaciones++; }, onNavigate: nada });
+  const view = hookView(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: () => { invitaciones++; } });
   try {
     await view.flush();
     descendants(view.tree, n => n.props?.['aria-label'] === 'Invitar estudiantes')[0].props.onClick();
     assert.equal(invitaciones, 1);
   } finally { view.close(); }
   const { learningCover } = loadTsModule('apps/shared-ui/covers.ts');
-  const marcado = html(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: nada, onNavigate: nada });
+  const marcado = html(CabeceraAula, { room: room({ coverKey: 'biology' }), onExit: nada, onInvite: nada });
   assert.ok(marcado.includes(`src="${learningCover('biology')}"`));
   assert.match(marcado, /<img class="fmr-aula-foto"[^>]*alt=""/);
 });
@@ -174,7 +184,7 @@ test('el aula usa el menú nuevo y, desde 7e, ya no conserva la isla del tema an
 test('los estilos de la cabecera, las pestañas y las migas anteriores salieron de la cascada (5c.3c)', async () => {
   const { appStylesheets } = await import('./helpers/global-style-fixture.mjs');
   // activity-session.module.css se retiró en 7e junto con la isla.
-  const hojas = [...appStylesheets(), 'apps/web/src/features/classrooms/styles/classroom-experience.module.css'];
+  const hojas = appStylesheets();
   const retiradas = /\.(class-mast(?:-art|-text)?|bb-class|parity-room-(?:header|identification|identity|miniature|pending|primary-action|quick-links|breadcrumb|navigation)|brujula-breadcrumb|classroom-back|(?:brujula-)?class-tabs|classroom-section-navigation)(?![\w-])/;
   for (const hoja of hojas) {
     const css = fs.readFileSync(hoja, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

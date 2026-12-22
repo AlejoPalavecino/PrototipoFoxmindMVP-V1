@@ -6,6 +6,6 @@ export { extractionMessage } from './extraction/extraction-messages.ts';
 export { PlanExtraction } from './extraction/PlanExtraction.tsx';
 export { createExtractionClient, type ExtractionOptions, type PlanExtractionClient, type AppliedExtraction } from './extraction/extraction-client.ts';
 export { PlanRecorrido } from './plan/PlanRecorrido.tsx';
-export { WizardPlan, WizardPlanSource, WizardCurriculum } from './plan/WizardPlan.tsx';
+export { WizardPlan, WizardPlanSource } from './plan/WizardPlan.tsx';
 export { WizardSuggestions } from './extraction/WizardSuggestions.tsx';
 export { classroomZones } from './model/classroom-zones.ts';

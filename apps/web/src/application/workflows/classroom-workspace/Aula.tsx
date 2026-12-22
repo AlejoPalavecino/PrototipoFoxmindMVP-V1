@@ -20,7 +20,7 @@ import {
 import { EstudiantesAula } from './EstudiantesAula.tsx';
 import { createGradingProgressApi, createStudentSummaryApi } from '../../../features/grading/api.ts';
 import { useClassroomResource } from './use-classroom-resource.ts';
-import { ClassroomSettings } from '../../../features/classrooms/index.ts';
+import { ClassroomSettings, type ConfirmacionAula } from '../../../features/classrooms/index.ts';
 import { ClassroomDialogs } from './ClassroomDialogs.tsx';
 import { GrupoRediseno } from '../../../features/classrooms/index.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
@@ -28,6 +28,7 @@ import { type Summary } from '../../../../../../src/core/contracts/grading.ts';
 import { ClassroomMembers } from '../../../features/classrooms/index.ts';
 import { ClassroomLoading } from '../../../features/classrooms/index.ts';
 import { useClassroomNavigation, usePestanaEnDireccion } from './use-classroom-navigation.ts';
+import { useCarpetaDelAula } from './use-carpeta-aula.ts';
 import { useClassroomSettings } from '../../../features/classrooms/index.ts';
 import { useSettingsReload } from '../../../features/classrooms/index.ts';
 import type { ClassroomCreationContext } from '../../../../../../src/core/contracts/academic-context.ts';
@@ -97,6 +98,7 @@ export function Aula({
     if (room?.accessCode !== undefined) setCode(room.accessCode);
   }, [room?.accessCode]);
   const teacher = room?.role === 'teacher';
+  const carpeta = useCarpetaDelAula(teacher ? null : room);
   usePestanaEnDireccion(tab, setTab, !!room && !teacher, initialSection, onSectionChange, historySection);
   const memberResource = useClassroomResource<Member[]>(api, `/${id}/members`, tab === 'members' && !!room);
   const historyResource = useClassroomResource<Member[]>(api, `/${id}/history`, tab === 'history' && !!teacher);
@@ -174,13 +176,7 @@ export function Aula({
   const [code, setCode] = useState(initialCode),
     [inviting, setInviting] = useState(false),
     [summary, setSummary] = useState<(Summary & { studentId: string }) | null>(null);
-  const [confirm, setConfirm] = useState<{
-    title: string;
-    text: string;
-    run: () => Promise<void>;
-    scope?: string;
-    confirmLabel?: string;
-  } | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmacionAula>(null);
   const { settings, setSettings, settingsRevision, setSettingsRevision, settingsConflict, setSettingsConflict } =
     useClassroomSettings(id, room);
   useEffect(() => {
@@ -269,7 +265,7 @@ export function Aula({
   const planDelAula = retained('plan') ? (
     <div hidden={tab !== 'plan'} key={`${id}-plan`}>
       <PlanRecorrido
-        api={api} room={room} reload={load}
+        api={api} room={room} reload={load} carpetaHref={carpeta?.href}
         selectedTopicId={selectedTopic?.roomId === id ? selectedTopic.id : undefined}
         onSelectTopic={topicId => setSelectedTopic({ roomId: id, id: topicId })}
         onCreateActivity={room.role === 'teacher' && !room.archived
@@ -300,7 +296,7 @@ export function Aula({
     text: room.archived
       ? 'Perderás acceso a esta aula y a sus archivos. Tus entregas confirmadas se conservarán. Para volver, el docente tendrá que reactivar el aula y enviarte una invitación nueva.'
       : 'Perderás acceso al aula. Tu historial se conserva y para volver necesitarás una invitación nueva del docente.',
-    confirmLabel: room.archived ? 'Confirmar salida' : undefined,
+    confirmLabel: room.archived ? 'Confirmar salida' : undefined, foxy: 'puf',
     run: async () => {
       try {
         await api.call(`/${id}/leave`, 'POST', {});
@@ -322,7 +318,8 @@ export function Aula({
   // Código e invitaciones, en Ajustes desde la 5g.
   const miembros = (part: 'code' | 'invitations') => <ClassroomMembers part={part} api={api} id={id} room={room} busy={busy}
     code={code} setCode={setCode} setNotice={setNotice} setConfirm={setConfirm} isCurrentRoom={isCurrentRoom}
-    invitations={invitations} invitationAction={invitationAction} invitationResource={invitationResource} action={action} />;
+    invitations={invitations} invitationAction={invitationAction} invitationResource={invitationResource} action={action}
+    onInvite={() => setInviting(true)} />;
   const accesoDelAula = <>{miembros('code')}{miembros('invitations')}</>;
   const darDeBaja = (studentId: string) => setConfirm({
     title: 'Dar de baja del aula',
@@ -333,12 +330,12 @@ export function Aula({
       await Promise.all([refreshRoster(), historyResource.reload(), load()]);
     },
   });
-  // Ajustes con el rediseño (5g): datos, corrección asistida, portada, código e invitaciones y estado.
+  // Ajustes con el rediseño (5g): datos, portada, código e invitaciones y estado.
   const ajustesDelAula = teacher && tab === 'settings' ? <ClassroomSettings key={`${id}-settings`} api={api} id={id} room={room}
     settings={settings} setSettings={setSettings} settingsRevision={settingsRevision} setSettingsRevision={setSettingsRevision}
     settingsConflict={settingsConflict} setSettingsConflict={setSettingsConflict} reloadSettings={reloadSettings}
     isCurrentRoom={isCurrentRoom} busy={busy} load={load} action={action} setNotice={setNotice} setConfirm={setConfirm}
-    acceso={accesoDelAula} onInvite={() => setInviting(true)} /> : null;
+    acceso={accesoDelAula} /> : null;
   // Compañeros del estudiante e Historial del docente con el rediseño (5j). Los registros se abren como página.
   const enGrupo = (tab === 'members' && !teacher) || tab === 'history';
   const grupoDelAula = enGrupo && !summary ? <GrupoRediseno key={`${id}-${tab}`} modo={tab === 'history' ? 'historial' : 'companeros'}
@@ -373,7 +370,7 @@ export function Aula({
   // Estudiantes del docente con el rediseño (5f.3): la tabla o la ficha como página.
   const estudiantesDelAula = teacher && tab === 'members' ? <EstudiantesAula key={`${id}-members`}
     room={room} members={members} memberResource={memberResource} contenedor={tabla} support={supportByMember} supportClient={activeSupport}
-    progress={progressOperations} vuelta={supportRevision} fichaId={fichaId} abrirFicha={abrirFicha}
+    progress={progressOperations} vuelta={supportRevision} fichaId={fichaId} abrirFicha={abrirFicha} codigo={code}
     onInvitar={() => setInviting(true)} onRevoked={() => void refreshRoster()} onRemove={darDeBaja}
     onRegistros={member => void action(async () => {
       const result = await api.call<Summary>(`/${id}/members/${member.studentId}`);
@@ -386,7 +383,7 @@ export function Aula({
     <>
       <EncabezadoAula room={room} error={detail.error} notice={notice} pendingCount={pendingActivityCount} tab={tab} tabsRef={tabs}
         onExit={onExit} onInvite={() => setInviting(true)} onSelect={setTab} onReload={() => void load()}
-        onLeave={teacher ? undefined : pedirSalida} />
+        onLeave={teacher ? undefined : pedirSalida} carpeta={carpeta} />
       {planDelAula}{bibliotecaDelAula}{muroDelAula}{estudiantesDelAula}{grupoDelAula}{progresoDelAula}{ajustesDelAula}
       {/* Corte 7, 7e: el aula ya no tiene la isla del tema anterior; todo lo de cada pestaña usa la capa .fmr. */}
       <div hidden={!!summary}>
@@ -437,6 +434,8 @@ export function Aula({
       <ClassroomDialogs
         api={api}
         id={id}
+        aula={room.name}
+        codigo={code}
         tab={tab}
         inviting={inviting}
         setInviting={setInviting}

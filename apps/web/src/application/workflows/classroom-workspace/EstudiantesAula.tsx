@@ -50,10 +50,10 @@ function useProgresoDelAula(operations: GradingProgressOperations, activo: boole
  * En un aula archivada no hay semáforo ni ficha de acompañamiento: «Ver ficha» abre los registros de siempre.
  */
 export function EstudiantesAula({ room, members, memberResource, contenedor, support, supportClient, progress, vuelta, fichaId,
-  abrirFicha, onInvitar, onRegistros, onRevoked, onRemove, fichaProgreso, fichaLectura }: {
+  abrirFicha, codigo, onInvitar, onRegistros, onRevoked, onRemove, fichaProgreso, fichaLectura }: {
   room: Detail; members: Member[]; memberResource: Resource; contenedor?: RefObject<HTMLDivElement | null>; support: Map<string, TeacherSupportEntry> | undefined;
   supportClient: TeacherSupportReader | undefined; progress: GradingProgressOperations; vuelta: number; fichaId: string | null;
-  abrirFicha: (studentId: string | null) => void; onInvitar?: () => void; onRegistros: (member: Member) => void;
+  abrirFicha: (studentId: string | null) => void; codigo?: string | null; onInvitar?: () => void; onRegistros: (member: Member) => void;
   onRevoked: () => void; onRemove: (studentId: string) => void; fichaProgreso: (studentId: string) => ReactNode;
   fichaLectura: (studentId: string) => ReactNode;
 }) {
@@ -81,6 +81,7 @@ export function EstudiantesAula({ room, members, memberResource, contenedor, sup
   return <EstudiantesRediseno aula={room.name} contenedor={contenedor} filas={cargando ? [] : filas} cargando={cargando}
     error={memberResource.error || progreso.error || undefined}
     onReintentar={() => { void memberResource.reload(); progreso.reintentar(); }}
+    codigo={room.archived ? null : codigo}
     onInvitar={room.archived ? undefined : onInvitar}
     onFicha={studentId => {
       const member = members.find(item => item.studentId === studentId);

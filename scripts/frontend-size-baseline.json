@@ -32,7 +32,7 @@
       "useState": 16
     },
     "apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx": {
-      "fileLines": 614,
+      "fileLines": 570,
       "useState": 11
     },
     "apps/web/src/application/workflows/classroom-workspace/Aula.tsx": {
@@ -66,17 +66,11 @@
     "apps/web/src/features/agenda/event-editor/useEventEditor.ts": {
       "lineLength": 211
     },
-    "apps/web/src/features/classrooms/creation/ClassroomProcessing.tsx": {
-      "lineLength": 238
-    },
     "apps/web/src/features/classrooms/creation/use-classroom-plan-file.ts": {
       "lineLength": 292
     },
     "apps/web/src/features/classrooms/creation/wizard-validation.ts": {
       "lineLength": 247
-    },
-    "apps/web/src/features/classrooms/enrollment/InvitationBatchDialog.tsx": {
-      "lineLength": 304
     },
     "apps/web/src/features/files/api/client.ts": {
       "lineLength": 222
@@ -205,9 +199,6 @@
     "apps/web/src/features/study/ui/study-workspace.tsx": {
       "fileLines": 661,
       "useState": 18
-    },
-    "apps/web/src/screens/classrooms-screen.tsx": {
-      "lineLength": 202
     },
     "apps/web/src/screens/identity-screen.tsx": {
       "useState": 11

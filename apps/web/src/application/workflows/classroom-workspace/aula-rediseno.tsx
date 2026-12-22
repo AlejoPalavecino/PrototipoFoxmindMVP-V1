@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
-import { CabeceraAula, PestanasAula } from '../../../features/classrooms/index.ts';
+import { CabeceraAula, PestanasAula, type CarpetaDelAula } from '../../../features/classrooms/index.ts';
 
 /** Aviso de que el aula no se pudo leer, con «Actualizar aula» como hasta ahora. */
 function ErrorAula({ error, onReload }: { error: string; onReload: () => void }) {
@@ -15,12 +15,12 @@ export function AulaSinDatos({ error, fallo, onReload }: { error?: string; fallo
 }
 
 /** Lo de arriba del aula con el rediseño (parte 5c.1): cabecera, avisos del aula y pestañas. */
-export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef, onExit, onInvite, onSelect, onReload, onLeave }: {
-  room: Detail; error?: string; notice: string; pendingCount?: number; tab: string; tabsRef: RefObject<HTMLElement | null>;
+export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef, carpeta, onExit, onInvite, onSelect, onReload, onLeave }: {
+  room: Detail; error?: string; notice: string; pendingCount?: number; tab: string; tabsRef: RefObject<HTMLElement | null>; carpeta?: CarpetaDelAula;
   onExit: () => void; onInvite: () => void; onSelect: (tab: string) => void; onReload: () => void; onLeave?: () => void;
 }) {
   return <>
-    <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} onNavigate={onSelect} onLeave={onLeave} />
+    <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} carpeta={carpeta} onLeave={onLeave} />
     {error ? <ErrorAula error={error} onReload={onReload} /> : null}
     {room.archived ? <Nota>Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</Nota> : null}
     {notice ? <Nota tono="ok">{notice}</Nota> : null}

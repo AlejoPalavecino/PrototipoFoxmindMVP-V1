@@ -145,9 +145,12 @@ test('Guardar y salir abre Borradores con éxito sin publicar; publicar abre el 
     coleccion(view).coleccion.onContinue(draft.id); await view.flush();
     wizard = element(view, node => typeof node.props.onPublished === 'function');
     const cargas = calls.filter(([path]) => path === '').length;
-    wizard.props.onPublished(classroomId, 'CODIGO12'); await view.flush();
-    assert.deepEqual(entered, [`${classroomId}#settings`], 'el aula nueva se abre en Ajustes, donde está su código');
+    wizard.props.onPublished(classroomId, 'CODIGO12', { nombre: 'Mi borrador', unidades: 3 }); await view.flush();
     assert.equal(element(view, node => typeof node.props.onPublished === 'function'), undefined, 'el asistente se cierra');
+    assert.deepEqual(coleccion(view).creada.aula, { id: classroomId, nombre: 'Mi borrador', unidades: 3, codigo: 'CODIGO12' }, 'el diálogo muestra el código');
+    assert.deepEqual(entered, [], 'el código se ve antes de salir de la colección');
+    coleccion(view).creada.onDespues(); await view.flush();
+    assert.deepEqual(entered, [`${classroomId}#settings`], 'el aula nueva se abre en Ajustes, donde está su código');
   } finally { view.close(); }
 });
 
@@ -161,9 +164,11 @@ test('sin una página que abra el aula, publicar vuelve a Activas y lo avisa', a
   try {
     coleccion(view).coleccion.onCreate(); await view.flush();
     const cargas = calls.filter(([path]) => path === '').length;
-    element(view, node => typeof node.props.onPublished === 'function').props.onPublished(classroomId, 'CODIGO12'); await view.flush();
+    element(view, node => typeof node.props.onPublished === 'function').props.onPublished(classroomId, 'CODIGO12', { nombre: 'Mi borrador', unidades: 3 }); await view.flush();
     assert.equal(coleccion(view).coleccion.initialState, 'active');
-    assert.deepEqual(coleccion(view).aviso, { texto: 'Aula creada. Ya podés invitar a tus estudiantes.', tipo: 'success' });
+    assert.equal(coleccion(view).creada.aula.codigo, 'CODIGO12');
+    coleccion(view).creada.onDespues(); await view.flush();
+    assert.equal(coleccion(view).creada, undefined, 'sin página del aula, cerrar deja la colección');
     assert.ok(calls.filter(([path]) => path === '').length > cargas, 'vuelve a cargar las aulas');
   } finally { view.close(); }
 });

@@ -146,14 +146,14 @@ export function useConfirmacion(tipo: AvisoDatos['tipo'] = 'ok') {
  * Para pantallas cuyo estado vive por encima del armazón: puesto dentro de él, convierte una confirmación en aviso
  * emergente y avisa que ya la mostró. Sin proveedor dibuja `children`, la confirmación en la página.
  */
-export function ConfirmacionComoAviso({ texto, onMostrado, children }: { texto?: string; onMostrado: () => void; children?: ReactNode }) {
+export function ConfirmacionComoAviso({ texto, tipo = 'ok', onMostrado, children }: { texto?: string; tipo?: AvisoDatos['tipo']; onMostrado: () => void; children?: ReactNode }) {
   const avisar = useContext(Contexto);
   const mostrado = useRef(onMostrado);
   useEffect(() => { mostrado.current = onMostrado; });
   useEffect(() => {
     if (!avisar || !texto) return;
-    avisar({ tipo: 'ok', titulo: texto });
+    avisar({ tipo, titulo: texto });
     mostrado.current();
-  }, [avisar, texto]);
+  }, [avisar, texto, tipo]);
   return avisar ? null : <>{children}</>;
 }

@@ -8,11 +8,12 @@ export function WizardSuggestions({ extraction, hasUnits, review }: {
   if (extraction.view?.state !== 'READY' || !extraction.view.proposal) {
     return <PlanExtraction extraction={extraction} hasUnits={hasUnits} review={review} />;
   }
-  return <section className="wizard-suggestions fmr-asist-propuesta" aria-label="Propuesta de Foxy">
-    <div className="fmr-h-section-head">
-      <span className="wizard-section-icon"><FoxmindIcon name="spark" /></span>
-      <span><strong>Del plan a tus unidades</strong><small>Revisá la propuesta y decidí qué unidades usar.</small></span>
-      <span className="wizard-approved">{extraction.view.proposal.units.length} {extraction.view.proposal.units.length === 1 ? 'unidad sugerida' : 'unidades sugeridas'}</span>
+  const cantidad = extraction.view.proposal.units.length;
+  return <section className="fmr-asist-propuesta" aria-label="Propuesta de Foxy">
+    <div className="fmr-asist-nota">
+      <FoxmindIcon name="spark" />
+      <p><b>Foxy encontró {cantidad} {cantidad === 1 ? 'unidad sugerida' : 'unidades sugeridas'} en tu programa.</b>{' '}
+        Revisá la propuesta y decidí qué unidades usar.</p>
     </div>
     <PlanExtraction extraction={extraction} hasUnits={hasUnits} review={review} hideIntro />
   </section>;

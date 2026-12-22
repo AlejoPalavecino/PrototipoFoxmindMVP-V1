@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { StudentSummaryOperations, StudentSummary, StudentSummaryFinding } from '../model/grading-operations.ts';
-import { Nota, claseBoton, type TonoNota } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxyTrabajando, Nota, claseBoton, type TonoNota } from '../../../../../shared-ui/rediseno/index.ts';
 import { isAiBudgetRejectionCode } from '../../../../../../src/core/contracts/ai-quota.ts';
 import { aiBudgetMessage } from '../../../../../../src/core/contracts/ai-budget-copy.ts';
 
@@ -30,7 +30,8 @@ function Findings({ title, items, references }: { title: string; items: Finding[
 function Analysis({ data }: { data: Summary }) {
   const references = new Map((data.state === 'READY' ? data.evidenceReferences ?? [] : []).map(item => [item.ref, item.title]));
   return <>
-    <Nota tono={tonos[data.state] ?? 'neutro'}>{(data.state === 'FAILED' && aiBudgetMessage(data.error, data.quota)) || messages[data.state]}</Nota>
+    {data.state === 'PENDING' || data.state === 'RUNNING' ? <FoxyTrabajando compacta titulo="Foxy está leyendo la ficha" detalle={messages[data.state]} />
+      : <Nota tono={tonos[data.state] ?? 'neutro'}>{(data.state === 'FAILED' && aiBudgetMessage(data.error, data.quota)) || messages[data.state]}</Nota>}
     {data.report && (data.state === 'READY' || data.state === 'STALE') ? <div className="fmr-prog-lectura-texto">
       {data.generatedAt ? <small>Actualizado: {new Date(data.generatedAt).toLocaleString('es-AR')}</small> : null}
       <p>{data.report.overview}</p>
@@ -75,7 +76,7 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
     <header>
       <div>
         <h3>Lectura de Foxy</h3>
-        <p>Foxy resume la ficha y sugiere por dónde empezar.{canAsk ? ' Usa parte de tu saldo mensual de IA.' : ''}</p>
+        <p>Resume esta ficha y sugiere por dónde empezar.{canAsk ? ' Usa parte de tu saldo mensual de IA.' : ''}</p>
       </div>
       <span>
         {canAsk ? <button type="button" className={claseBoton({ variante: 'primario', tamano: 'ch' })} disabled={loading || asking} onClick={ask}>
@@ -86,6 +87,6 @@ export function StudentAiSummary({ operations, classroomId, studentId }: {
     {loading ? <p className="fmr-prog-tenue" role="status">Cargando análisis…</p> : null}
     {error ? <Nota tono="error">No se pudo cargar el análisis.{' '}
       <button type="button" className={claseBoton({ tamano: 'ch' })} onClick={() => setRefresh(value => value + 1)}>Reintentar</button></Nota> : null}
-    {data ? <Analysis data={data} /> : null}
+    {asking ? <FoxyTrabajando compacta titulo="Foxy está leyendo la ficha" detalle="Enviando tu pedido." /> : data ? <Analysis data={data} /> : null}
   </section>;
 }

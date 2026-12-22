@@ -1,14 +1,13 @@
 import type { TeacherSupportEntry } from '../../../../../src/core/contracts/teacher-support.ts';
-import styles from './teacher-support.module.css';
 
 export const priorities = ['high', 'medium', 'low'] as const;
 export const priorityLabels = {high:'Alta', medium:'Media', low:'Baja'};
 type Priority = TeacherSupportEntry['priority'];
 
-export function priorityTone(priority: Priority) { return styles[priority]; }
+/** El color de la prioridad (`data-prioridad` en ficha.css). */
 
 export function SupportPriority({ value }: { value: Priority }) {
-  return <span className={`${styles.badge} ${priorityTone(value)}`}><i aria-hidden="true"/>
+  return <span className="fmr-fic-prioridad" data-prioridad={value}><i aria-hidden="true"/>
     {value === 'insufficient' ? 'Sin evidencia suficiente' : `Prioridad ${priorityLabels[value].toLowerCase()}`}
   </span>;
 }

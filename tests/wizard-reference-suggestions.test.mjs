@@ -36,8 +36,8 @@ test('a failed plan request is an error even when the saved job is still running
   });
   const tree = PlanExtraction({ extraction: { view: { state: 'RUNNING' }, busy: false,
     message: 'No pudimos consultar el plan. Tu borrador sigue guardado.', messageError: true }, hasUnits: false, review: true });
-  const alert = descendants(tree, n => n.props.role === 'alert')[0];
-  assert.ok(alert); assert.match(alert.props.className, /error/); assert.match(text(alert), /borrador sigue guardado/);
+  const alert = descendants(tree, n => n.type?.name === 'Nota')[0];
+  assert.equal(alert.props.tono, 'error'); assert.match(text(alert), /borrador sigue guardado/);
 });
 
 test('a saved plan uses success feedback and cancellation remains informative', () => {
@@ -46,7 +46,7 @@ test('a saved plan uses success feedback and cancellation remains informative', 
     '../../../../../shared-ui/index.ts': { AiProgress: () => null },
   });
   const tree = PlanExtraction({ extraction: { view: { state: 'APPLIED' }, busy: false, message: '', messageError: false }, hasUnits: true, review: true });
-  assert.match(descendants(tree, n => n.props.role === 'status')[0].props.className, /success/);
+  assert.equal(descendants(tree, n => n.type?.name === 'Nota')[0].props.tono, 'ok');
   const cancelled = PlanExtraction({ extraction: { view: null, busy: false, message: 'Podés continuar manualmente.', messageError: false }, hasUnits: false, review: true });
-  assert.equal(descendants(cancelled, n => n.props.role === 'alert').length, 0);
+  assert.equal(descendants(cancelled, n => n.type?.name === 'Nota')[0].props.tono, 'info');
 });

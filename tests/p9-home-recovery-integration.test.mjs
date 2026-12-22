@@ -248,7 +248,7 @@ test('P9 actual Home remaining recovery, responsive and account proof', { timeou
         await page.locator('.fmr-coleccion-borrador').filter({ hasText: draftName }).getByRole('button', { name: 'Retomar', exact: true }).click();
         assert.equal((await successfulJson(await loaded, 'draft read')).id, draft.body.id);
         const wizard = page.getByRole('dialog', { name: 'Crear un aula', exact: true });
-        await wizard.getByRole('heading', { name: 'Dale identidad a tu aula', exact: true }).waitFor();
+        await wizard.getByRole('heading', { name: 'Empecemos por el nombre', exact: true }).waitFor();
         for (const width of [1280, 375]) {
           await page.setViewportSize({ width, height: 812 });
           // Al cruzar los 1000 px el armazón cambia la barra lateral por la cabecera del celular: se espera ese cambio

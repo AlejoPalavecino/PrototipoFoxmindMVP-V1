@@ -10,6 +10,7 @@ import { authHref, safeDestination, classroomHomeDestination, origenFoxy } from 
 import { rutaFoxy, volverFoxyConsulta } from '../application/navigation/foxy-rutas.ts';
 import { VolverFoxyContext } from '../application/navigation/volver-foxy.tsx';
 import { aulaHref, rutaAula } from '../application/navigation/aula-rutas.ts';
+import { useVueltaDelNavegador } from '../application/navigation/use-vuelta-navegador.ts';
 import { createWebAgendaClient } from '../application/clients/agenda-client';
 import { useAgendaTarget } from '../application/navigation/use-agenda-target.ts';
 import { verPedido } from '../application/navigation/pedido-coleccion.ts';
@@ -55,17 +56,7 @@ export function ClassroomsScreen() {
   const sinComprobar = ruta?.actividad && adentro.current.has(ruta.actividad) ? `/mis-aulas?${new URLSearchParams({ aula: ruta.id })}` : vieja;
   const target = useAgendaTarget(agendaApi, homeTarget ? '/mis-aulas' : sinComprobar, user?.id);
   // Cambiar de pestaña no vuelve a montar el aula: la dirección cambia en modo superficial y deja atrás el destino de entrada.
-  // Atrás y Adelante: Next dibuja cada navegación como una transición de React, y si el historial se mueve
-  // mientras otra está pendiente, cancela las dos. El aula puede no llegar a ver la pestaña intermedia y recibir otra vez
-  // la de antes, sin enterarse de la vuelta. El `popstate` del navegador sí llega siempre: con él, el aula toma la
-  // pestaña de la dirección real.
-  const [vuelta, setVuelta] = useState<{ tab?: string; visit: number }>({ visit: 0 });
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const volver = () => setVuelta(anterior => ({ tab: rutaAula(window.location.pathname + window.location.search)?.tab, visit: anterior.visit + 1 }));
-    window.addEventListener('popstate', volver);
-    return () => window.removeEventListener('popstate', volver);
-  }, []);
+  const vuelta = useVueltaDelNavegador();
   const cambiarPestana = (tab: string, reemplazar: boolean) => {
     if (!ruta) return;
     // La actividad abierta (AT-1) se conserva mientras se siga en Actividades.
@@ -101,7 +92,10 @@ export function ClassroomsScreen() {
       if (signal.aborted) return;
       if (!current.authenticated) { requireAccount('AUTH_REQUIRED'); return; }
       if (!current.user.emailVerified) { requireAccount('EMAIL_VERIFICATION_REQUIRED'); return; }
-      if (current.user.accountRole !== 'teacher' && current.user.accountRole !== 'student') { setError('No pudimos comprobar el rol de tu cuenta. Vuelve a iniciar sesion o intenta de nuevo.'); return; }
+      if (current.user.accountRole !== 'teacher' && current.user.accountRole !== 'student') {
+        setError('No pudimos comprobar el rol de tu cuenta. Volvé a iniciar sesión o intentá de nuevo.');
+        return;
+      }
       setUser(current.user);
     } catch (failure) { if (!signal.aborted) setError((failure as Error).message); }
     finally { if (sessionRequest.current === controller) sessionRequest.current = null; }

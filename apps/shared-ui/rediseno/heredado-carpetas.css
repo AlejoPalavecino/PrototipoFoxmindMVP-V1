@@ -79,8 +79,6 @@
   cursor: pointer;
 }
 .fmr-h-main [aria-invalid='true'], .fmr-h-dialog [aria-invalid='true'] { border-color: #8c281c; }
-.fmr-h-main .fmr-h-covers label.selected { border-color: #9a3e00; background: #fff5ec; }
-.fmr-h-main .fmr-h-covers label:focus-within { outline: 3px solid #214fbd; outline-offset: 3px; }
 .fmr-h-main section[aria-label='Plan de estudio'] > fieldset { display: grid; gap: 12px; margin-block: 16px; }
 .fmr-h-main legend, .fmr-h-dialog legend { font-weight: 700; margin-bottom: 10px; }
 .fmr-h-main :is(.fmr-h-preview > article, .fmr-h-question),
