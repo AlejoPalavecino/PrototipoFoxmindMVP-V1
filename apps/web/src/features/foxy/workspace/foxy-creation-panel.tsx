@@ -10,6 +10,7 @@ export function foxyCreationTag(label: string | undefined, quiz: boolean): { tex
   if (label === 'Planificar una clase') return { text: 'Plan de clase', kind: 'plan' };
   if (label === 'Pensar una rúbrica') return { text: 'Rúbrica', kind: 'rubric' };
   if (label === 'Crear una actividad') return { text: 'Actividad', kind: 'activity' };
+  if (label === 'Respuesta de Foxy') return { text: 'Respuesta', kind: 'other' };
   return { text: 'Creación', kind: 'other' };
 }
 

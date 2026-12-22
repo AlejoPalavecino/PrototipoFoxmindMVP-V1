@@ -71,7 +71,10 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
     {answer.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
     {answer.missingInformation?.map((missing, index) => <p key={index}>{missing}</p>)}
     {turn.state === 'READY' && turn.purpose === 'CHAT' && !!answer.markdown.trim() && <AccionesRespuesta texto={answer.markdown.trim()}
-      onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada} />}
+      onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada}>
+      {onActivityHandoff && puedeActividad && !answer.missingInformation?.length && <Boton tamano="ch"
+        onClick={() => onActivityHandoff(conversationId, turn.id, 'ACTIVITY')}><FoxmindIcon name="edit" />Convertir en actividad</Boton>}
+    </AccionesRespuesta>}
   </MensajeFoxy>;
 }
 

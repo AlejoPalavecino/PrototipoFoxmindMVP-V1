@@ -3,7 +3,7 @@ import type { Classroom, Detail } from '../../../../../../src/core/contracts/cla
 import { EvaluationRubricEditor } from '../../../features/activity-authoring/index.ts';
 import type { FoxyActivityPayload } from '../../../../../../src/core/domain/foxy/foxy-activity-draft.ts';
 import { foxyQuizComposition, foxyQuizGradingCriteria, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
-import { FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
+import { formatFoxyModelMarkdown, FoxyActivityMultiRoom, type createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import { actividadDesdeFoxyHref } from '../../navigation/destinations';
 import { rutaFoxy } from '../../navigation/foxy-rutas';
 import { claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
@@ -36,11 +36,12 @@ export function FoxyActivityHandoffPanel({
     [reviewed, setReviewed] = useState(false);
   const source = resource.resource;
   const quiz = readFoxyQuiz(source?.markdown ?? '');
+  const consignas = source?.revision === '0' ? formatFoxyModelMarkdown(source.markdown) : (source?.markdown ?? '');
   function initialForm(next?: 'ACTIVITY' | 'RUBRIC'): FoxyActivityPayload {
     return {
       title: source?.title ?? '',
       objective: quiz?.objective ?? '',
-      instructions: quiz?.instructions ?? (next === 'ACTIVITY' ? (source?.markdown ?? '') : ''),
+      instructions: quiz?.instructions ?? (next === 'ACTIVITY' ? consignas : ''),
       teacherComment: '',
       unitId: '',
       topicIds: [],

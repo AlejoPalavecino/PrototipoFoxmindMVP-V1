@@ -227,11 +227,11 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   } : undefined;
   const resourceWorkspace = state.resource && (state.resource.status !== 'closed' || ui.openingResource) &&
     state.preparation && state.history && state.confirmation && <FoxyResourceWorkspace
-      resource={state.resource} creationLabel={resourceKind?resourceLabels[resourceKind]:undefined} preparation={state.preparation}
+      resource={state.resource} creationLabel={resourceKind==='CHAT'?'Respuesta de Foxy':resourceKind?resourceLabels[resourceKind]:undefined} preparation={state.preparation}
       {...(materialFormat ? { documentKind: teacherMaterialKindLabel(materialFormat) } : {})}
       history={state.history} confirmation={state.confirmation} management={state.management} panel onOpenQuizSources={openQuizSources}
       availableIllustrations={[...resourceImages].map(([id, caption]) => ({url:runtime.assetFileUrl(id,'preview'),caption}))}
-      classrooms={state.classrooms} ui={ui} actions={actions} handoffRuntime={runtime} handoffState={state.activityHandoff}
+      soloActividad={resourceKind==='CHAT'} classrooms={state.classrooms} ui={ui} actions={actions} handoffRuntime={runtime} handoffState={state.activityHandoff}
       initialHandoffMode={handoffStart?.turnId === sourceTurnId ? handoffStart?.mode : undefined} publicationFileUrl={runtime.publicationFileUrl} />;
   const inlineDiagram = !visualDraft && !!activeVisual && !visualCreating && selectedVisual?.state === 'READY' && selectedVisual.kind === 'DIAGRAM';
   const visualSourceIds = visualCreation?.selection?.sourceIds.filter(id => id.startsWith('material:')) ?? [];
