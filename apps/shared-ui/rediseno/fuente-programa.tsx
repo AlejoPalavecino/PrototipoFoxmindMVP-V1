@@ -11,6 +11,8 @@ const MOTIVOS: Record<ArchivoRechazado<File>['motivo'], string> = {
 
 /** Carga del programa en los asistentes del rediseño: el de aulas y el de carpetas de estudio. */
 export function FuentePrograma({ file, disabled, uploading, inputRef, onFile, onError, onRefresh }: PlanSourceProps) {
+  // Con varios archivos a la vez no se elige uno por la persona: se avisa y no se sube ninguno.
+  let varios = false;
   return <section aria-label="Archivo del plan de estudio" aria-busy={uploading} className="fmr-asist-programa">
     {file && <div className="fmr-asist-archivo" data-listo={file.ready || undefined}>
       <FoxmindIcon name={file.ready ? 'check' : 'file'} />
@@ -22,6 +24,7 @@ export function FuentePrograma({ file, disabled, uploading, inputRef, onFile, on
     <ZonaSubida id="programa-archivo" etiqueta="Archivo del plan de estudio" inputRef={inputRef} alta={!file} disabled={disabled}
       titulo={file ? 'Arrastrá otro para cambiarlo' : 'Arrastrá tu programa acá'} ayuda="PDF, Word o PowerPoint, hasta 20 MB"
       accept=".pdf,.doc,.docx,.ppt,.pptx" maxBytes={20_000_000}
-      onArchivos={([elegido]) => void onFile(elegido)} onRechazo={([{ motivo }]) => onError(MOTIVOS[motivo])} />
+      onArchivos={([elegido]) => { if (!varios) void onFile(elegido); varios = false; }}
+      onRechazo={([{ motivo }]) => { varios = motivo === 'cantidad'; onError(MOTIVOS[motivo]); }} />
   </section>;
 }

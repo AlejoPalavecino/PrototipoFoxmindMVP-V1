@@ -1,7 +1,7 @@
 import React from 'react';
 import { loadTsModule } from '../load-ts-module.mjs';
 import { componentWithPorts } from '../../foxmind-3d-flows-loader.test.mjs';
-import { descendants } from '../../agenda-ui-helpers.test.mjs';
+import { descendants, hookView } from '../../agenda-ui-helpers.test.mjs';
 
 export const text = node => typeof node === 'string' || typeof node === 'number' ? String(node)
   : Array.isArray(node) ? node.map(text).join('') : node?.props ? text(node.props.children) : '';
@@ -58,7 +58,7 @@ export async function wizard({ draft = initialDraft(), upload, call, fileStatus,
   return { view, calls, uploads, exits, published, extractionInputs, close() { view.close(); globalThis.window = oldWindow; } };
 }
 export const nodes = (view, predicate) => descendants(view.tree, predicate);
-export const button = (view, label) => nodes(view, n => n.type === 'button').find(n => text(n).trim() === label || n.props['aria-label'] === label);
+export const button = (view, label) => nodes(view, n => n.type === 'button' || n.type?.name === 'Boton').find(n => text(n).trim() === label || n.props['aria-label'] === label);
 export async function advance(view) { nodes(view, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} }); await view.flush(); }
 export const toggles = view => nodes(view, n => n.type === 'button' && typeof n.props['aria-expanded'] === 'boolean' && /unidad/i.test(`${n.props['aria-label'] ?? ''} ${text(n)}`));
 
@@ -80,4 +80,17 @@ export async function editStructuredPlan(view, units) {
     while(readStructuredPlan(view)[i].topics.length<units[i].topics.length){button(view,`Agregar tema a unidad ${i+1}`).props.onClick({});await view.flush();}
     for(let j=0;j<units[i].topics.length;j++){nodes(view,n=>n.props['data-edit-field']===`topic-${i}-${j}`)[0].props.onChange({target:{value:units[i].topics[j].name}});await view.flush();}
   }
+}
+
+/** La zona de subida del programa: se dibuja aparte, con sus propiedades reales, para probar arrastrar y elegir. */
+export const zonas = view => nodes(view, node => node.type?.name === 'ZonaSubida');
+export async function zona(view) {
+  const [elemento] = zonas(view);
+  if (!elemento) return undefined;
+  const dibujo = hookView(elemento.type, elemento.props);
+  await dibujo.flush();
+  return {
+    soltar: files => nodes(dibujo, node => typeof node.props.onDrop === 'function')[0].props.onDrop({ dataTransfer: { files, types: ['Files'] }, preventDefault() {} }),
+    elegir: target => nodes(dibujo, node => node.type === 'input' && node.props.type === 'file')[0].props.onChange({ currentTarget: target }),
+  };
 }

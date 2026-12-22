@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wizard, advance, nodes, button, text, ready, initialDraft } from './helpers/wizard-reference/component-harness.mjs';
+import { wizard, advance, nodes, button, text, ready, initialDraft, zona, zonas } from './helpers/wizard-reference/component-harness.mjs';
 
 test('Guardar y reabrir conserva el programa pendiente sin permitir avanzar ni iniciar IA', async () => {
   const pending = { ...ready('pending-new'), ready: false, validation: 'PENDING', scan: 'PENDING' };
@@ -9,7 +9,7 @@ test('Guardar y reabrir conserva el programa pendiente sin permitir avanzar ni i
   let saved;
   try {
     await advance(f.view);
-    nodes(f.view, n => n.type === 'input' && n.props.type === 'file')[0].props.onChange({ target: { files: [new File(['plan'], 'nuevo.pdf')], value: '' } });
+    (await zona(f.view)).elegir({ files: [new File(['plan'], 'nuevo.pdf')], value: '' });
     await f.view.flush();
     button(f.view, 'Volver al programa').props.onClick(); await f.view.flush();
     button(f.view, 'Guardar y salir').props.onClick(); await f.view.flush();
@@ -33,10 +33,10 @@ test('Creación reserva el archivo obligatorio para Cargar plan y evita avanzar 
     name: 'Aula', subject: 'Materia', division: 'A', academicYear: 2026, timezone: 'UTC',
   } } });
   try {
-    assert.equal(nodes(f.view, n => n.type === 'input' && n.props.type === 'file').length, 0);
+    assert.equal(zonas(f.view).length, 0);
     await advance(f.view);
     assert.equal(nodes(f.view, n => n.type === 'form')[0].props['data-wizard-step'], 1);
-    assert.equal(nodes(f.view, n => n.type === 'input' && n.props.type === 'file').length, 1);
+    assert.equal(zonas(f.view).length, 1);
     await advance(f.view);
     assert.match(text(f.view.tree), /Subí.*archivo.*plan/i);
     assert.equal(nodes(f.view, n => n.type === 'form')[0].props['data-wizard-step'], 1);
@@ -53,8 +53,7 @@ test('Una lectura atrasada del archivo anterior no aprueba un reemplazo rechazad
   });
   try {
     await advance(f.view);
-    const file = nodes(f.view, n => n.type === 'input' && n.props.type === 'file')[0];
-    file.props.onChange({ target: { files: [new File(['test'], 'replacement.pdf')], value: '' } });
+    (await zona(f.view)).elegir({ files: [new File(['test'], 'replacement.pdf')], value: '' });
     await f.view.flush();
     resolvePrevious(ready('approved'));
     await f.view.flush();

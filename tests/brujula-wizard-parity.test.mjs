@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wizard, advance, nodes, button, text, initialDraft, manualPlan, readStructuredPlan, editStructuredPlan } from './helpers/wizard-reference/component-harness.mjs';
+import { wizard, advance, nodes, button, text, initialDraft, manualPlan, readStructuredPlan, editStructuredPlan, zona } from './helpers/wizard-reference/component-harness.mjs';
 import { draftPayload } from '../apps/api/src/modules/classrooms/access/infrastructure/policy.ts';
 
 test('Crear aula presenta los cuatro pasos aprobados', async () => {
@@ -63,7 +63,7 @@ test('archivo seleccionado pendiente bloquea creación aunque haya un plan escri
   const f = await wizard({ upload: async () => ({ id: 'pending', ready: false }) });
   try {
     await advance(f.view);
-    nodes(f.view, node => node.type === 'input' && node.props.type === 'file')[0].props.onChange({ target: { files: [new File(['fixture'], 'plan.pdf')], value: 'plan.pdf' } });
+    (await zona(f.view)).elegir({ files: [new File(['fixture'], 'plan.pdf')], value: 'plan.pdf' });
     await f.view.flush();assert.equal(nodes(f.view,n=>n.type==='form').length,0);button(f.view,'Volver al programa').props.onClick();await f.view.flush();await advance(f.view);
     assert.match(text(f.view.tree), /superar la revisión/i);
     assert.ok(f.calls.every(call => !call[0].endsWith('/publish')));
