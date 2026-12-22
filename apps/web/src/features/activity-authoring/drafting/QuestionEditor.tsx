@@ -39,7 +39,7 @@ export function QuestionEditor({ question, index, update, remove, fixedType = fa
       {question.type === 'MULTIPLE_CHOICE' ? <Desplegable compacto id={`${base}-regla`} label="Regla de puntuación" value={question.scoringRule ?? 'EXACT'} options={reglas}
         onChange={value => update({ ...question, scoringRule: value as 'EXACT' | 'PARTIAL' })} /> : null}
       <label className="fmr-con-sufijo fmr-pregunta-puntos"><span className="fmr-solo-lector">Puntos disponibles</span>
-        <input className="fmr-entrada" inputMode="decimal" value={question.points}
+        <input className="fmr-entrada" aria-label="Puntos disponibles" inputMode="decimal" value={question.points}
           onChange={event => update({ ...question, points: event.target.value.replace(',', '.') })} /><span aria-hidden="true">pts</span></label>
     </div>
     {question.options.length ? <ul className="fmr-pregunta-opciones">{question.options.map((option, position) => <li key={position} data-correcta={option.correct || undefined}>

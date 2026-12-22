@@ -28,7 +28,7 @@ async function prepareManualActivity(page, type, title, instructions) {
   await editor.getByRole('list', { name: 'Temas elegidos', exact: true }).getByText('First topic', { exact: true }).waitFor();
   await editor.getByLabel('Título de la actividad', { exact: true }).fill(title);
   await editor.getByLabel('Objetivo de aprendizaje', { exact: true }).fill('Justificar las respuestas con evidencia.');
-  await editor.getByLabel('La actividad', { exact: true }).fill(instructions);
+  await editor.getByLabel(type === 'ASSIGNMENT' ? 'La actividad' : 'Indicaciones generales', { exact: true }).fill(instructions);
   return editor;
 }
 

@@ -25,7 +25,7 @@ export function tarjetaNota({ data, supportsFinal, hasRubric, override, overall,
       {invalida ? <p className="fmr-falla" role="alert">Ingresá una nota de 0 a 10, con hasta dos decimales.</p>
         : <p className="fmr-ayuda" id="nota-ayuda">{!hasRubric && !trabajo
           ? `${calculated ? `Por puntos da ${coma(calculated)}.` : 'La nota por puntos aparece cuando completás los puntajes.'}${dirty ? ' Guardá para actualizar el cálculo.' : ''}`
-          : 'De 0 a 10.'}{data.grade.finalGrade === null ? '' : ` Nota guardada: ${coma(data.grade.finalGrade)}.`}</p>}
+          : 'De 0 a 10.'}{data.grade.finalGrade === null ? null : <> <span>{`Nota guardada: ${coma(data.grade.finalGrade)}`}</span></>}</p>}
       {hasRubric ? <button type="button" className="fmr-enlace" disabled={!writable || suggested === null}
         onClick={() => { if (suggested !== null) onOverride(suggested); }}>Usar nota sugerida{suggested ? ` (${coma(suggested)})` : ''}</button> : null}
       {supportsFinal && override !== null ? <button type="button" className="fmr-enlace" disabled={!writable} onClick={() => onOverride(null)}>Usar nota calculada</button> : null}
