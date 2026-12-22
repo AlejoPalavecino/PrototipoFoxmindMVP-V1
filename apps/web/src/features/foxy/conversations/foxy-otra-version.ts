@@ -1,8 +1,12 @@
 import type { FoxyPurpose, SendFoxyMessage } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
+import { siHaySaldo } from '../../../../../shared-ui/rediseno/index.ts';
 import type { FoxyCreation, FoxyTurn } from '../api/foxy-client.ts';
 
+type Turno = Pick<FoxyTurn, 'id' | 'purpose' | 'message'>;
 type Selection = SendFoxyMessage['selection'];
 type Options = {
+  /** Con el saldo agotado se abre su detalle, que dice cuándo se renueva, y no se envía nada. */
+  saldo?: Parameters<typeof siHaySaldo>[0];
   locked: boolean;
   conversationId: string | undefined;
   selection: Selection | null | undefined;
@@ -21,7 +25,13 @@ type Options = {
  * «Otra versión» (corte 9, parte 9f.1, FX-9): el mismo pedido, con los temas y fuentes con que se creó; consume saldo.
  * Sin catálogo usa la selección vigente del chat.
  */
-export async function pedirOtraVersion(turn: Pick<FoxyTurn, 'id' | 'purpose' | 'message'>, options: Options) {
+export async function pedirOtraVersion(turn: Turno, options: Options) {
+  let pedido: Promise<void> | undefined;
+  siHaySaldo(options.saldo, () => { pedido = repetirPedido(turn, options); });
+  await pedido;
+}
+
+async function repetirPedido(turn: Turno, options: Options) {
   if (options.locked || !options.conversationId) return;
   const item = options.items?.find(entry => entry.turnId === turn.id);
   const base = item?.selection ?? options.selection ?? { topicIds: [], sourceIds: [] };

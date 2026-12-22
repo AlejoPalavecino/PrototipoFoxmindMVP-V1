@@ -57,13 +57,14 @@ export function FuentesChat({ fuentes }: { fuentes: readonly FuenteChat[] }) {
   </div>;
 }
 
-/** Acciones de una respuesta de Foxy: Copiar y Otra versión, más las propias de cada pantalla. */
+/** Acciones de una respuesta de Foxy: Copiar y Otra versión, que avisa que usa saldo de IA, más las propias de cada pantalla. */
 export function AccionesMensaje({ onCopiar, onOtra, otraDeshabilitada = false, children }: {
   onCopiar?: () => void; onOtra?: () => void; otraDeshabilitada?: boolean; children?: ReactNode;
 }) {
   return <div className="fmr-acc">
     {onCopiar && <Boton tamano="ch" variante="plano" onClick={onCopiar}><FoxmindIcon name="copy" />Copiar</Boton>}
     {onOtra && <Boton tamano="ch" variante="plano" disabled={otraDeshabilitada} onClick={onOtra}><FoxmindIcon name="refresh" />Otra versión</Boton>}
+    {onOtra && <small className="fmr-acc-nota">Usa saldo de IA</small>}
     {children}
   </div>;
 }

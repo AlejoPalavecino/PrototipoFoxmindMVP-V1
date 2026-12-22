@@ -60,6 +60,33 @@ test('the thread wires both actions: the conversation and turn go to SAVE_TURN_A
   assert.match(read(presentation + 'study-hilo.tsx'), /onGuardarApunte=\{active \? onGuardarApunte : undefined\}/);
 });
 
+test('«Otra versión» repeats the original question or tool request, and nothing else', () => {
+  const { otraVersion } = loadTsModule(presentation + 'study-turn-actions.tsx');
+  const pedido = { requestId: 'r1', conversationId: 'chat', status: 'READY', kind: 'EXPLANATION', message: 'Con ejemplos', topicIds: ['t'], sourceIds: ['s'], questionCount: 5, difficulty: 'MEDIUM', explanationStyle: 'EXAMPLES' };
+  const messages = [{ id: 'q1', role: 'user', content: '¿Qué es la mitosis?' }, { id: 'a1', role: 'assistant', content: 'Es…' },
+    { id: 'q2', role: 'user', content: 'Con ejemplos', generation: pedido }, { id: 'a2', role: 'assistant', creationId: 'c', generationRequestId: 'r1' },
+    { id: 'a3', role: 'assistant', practiceId: 'p' }, { id: 'a4', role: 'assistant', content: 'suelta' }];
+  const enviados = [], pedir = { preguntar: texto => enviados.push(texto), generar: data => enviados.push(data) };
+  const de = indice => otraVersion(messages[indice], messages, [pedido], pedir);
+  de(1)(); de(3)();
+  assert.deepEqual(enviados, ['¿Qué es la mitosis?', { kind: 'EXPLANATION', message: 'Con ejemplos', topicIds: ['t'], sourceIds: ['s'], questionCount: 5, difficulty: 'MEDIUM', explanationStyle: 'EXAMPLES' }]);
+  for (const indice of [0, 2, 4, 5]) assert.equal(de(indice), undefined, messages[indice].id);
+  assert.equal(otraVersion(messages[3], messages, [], pedir), undefined, 'sin el pedido original no hay qué repetir');
+});
+
+test('a text answer offers copy and a balance warning; without balance «Otra versión» opens the detail instead of sending', () => {
+  const { AccionesTurno, repetirConSaldo } = loadTsModule(presentation + 'study-turn-actions.tsx');
+  const turn = { id: 't1', role: 'assistant', content: 'La mitosis.' }, base = { turn, texto: 'La mitosis.', nombres, onSources() {}, deshabilitado: false };
+  const html = renderToStaticMarkup(AccionesTurno({ ...base, onOtra() {}, onGuardar() {} }));
+  assert.match(html, /Copiar<.*Otra versión<.*Usa saldo de IA<.*Guardar como apunte</s);
+  assert.doesNotMatch(renderToStaticMarkup(AccionesTurno(base)), /Otra versión|Usa saldo/, 'una carpeta archivada sólo copia');
+  const pasos = [], saldo = queda => ({ estado: { snapshot: { limitMicrousd: 3, consumedMicrousd: 3 - queda, reservedMicrousd: 0, remainingMicrousd: queda }, connected: true }, ver: () => pasos.push('ver') });
+  repetirConSaldo(saldo(0), texto => pasos.push(texto), () => {}).preguntar('a');
+  repetirConSaldo(saldo(2), texto => pasos.push(texto), () => {}).preguntar('b');
+  repetirConSaldo(null, () => {}, data => pasos.push(data)).generar('c');
+  assert.deepEqual(pasos, ['ver', 'b', 'c']);
+});
+
 /** Mi estudio con un proveedor de avisos de prueba y un `remove` que registra los DELETE. */
 function coleccion(avisos, removidos, falla = false) {
   const ui = componentWithPorts('apps/shared-ui/rediseno/index.ts', {});

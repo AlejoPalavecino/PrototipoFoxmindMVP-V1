@@ -152,7 +152,10 @@
 .fmr .fmr-cita b { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fmr-lago); color: #fff; font-size: .7rem; }
 .fmr .fmr-cita span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .fmr .fmr-extracto { margin: 0; padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-size: 1.02rem; font-weight: 600; line-height: 1.6; }
-.fmr .fmr-acc { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
+.fmr .fmr-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: -10px; }
+.fmr .fmr-acc-nota { margin-right: 8px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-acc-aviso { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
+.fmr .fmr-acc-aviso:empty { display: none; }
 
 /* Historial con Conversaciones y Creaciones */
 .fmr .fmr-hist { display: grid; gap: 18px; }

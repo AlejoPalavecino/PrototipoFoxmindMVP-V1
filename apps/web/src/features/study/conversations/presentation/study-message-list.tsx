@@ -6,7 +6,7 @@ import { Boton, MensajeFoxy, MensajePropio, TarjetaResultado } from '../../../..
 import { StudyGenerationStatus } from '../../ui/study-generation-status';
 import { studyGenerationResult, type StudyGenerationRequest } from '../../model/study-generation';
 import type { StudyDetail, StudyTurn, StudyCreation, StudyPractice } from '../../model/study-contracts.ts';
-import { AccionesTurno, type NombresFuentes } from './study-turn-actions';
+import { AccionesTurno, otraVersion, type NombresFuentes, type PedirOtraVersion } from './study-turn-actions';
 import type { StudyGenerationPresentation } from '../../workspace/study-chat-presentation';
 
 /** Las creaciones que se leen enteras en el chat; el resto muestra un extracto y se abre aparte. */
@@ -34,6 +34,7 @@ export function StudyMessageList({
   practiceCard,
   nombres,
   onGuardarApunte,
+  onOtraVersion,
   temas = new Map(),
   onPracticarTema,
 }: {
@@ -56,6 +57,8 @@ export function StudyMessageList({
   nombres?: NombresFuentes;
   /** 11m: «Guardar como apunte» en las respuestas de texto. */
   onGuardarApunte?: (turnId: string) => void;
+  /** «Otra versión»: repite la pregunta o el pedido de herramienta. Sin él (carpeta archivada) sólo se copia. */
+  onOtraVersion?: PedirOtraVersion;
   /** Los nombres de los temas de la carpeta, para el pedido en una línea. */
   temas?: ReadonlyMap<string, string>;
   /** «Practicar este tema» al pie de una explicación. */
@@ -85,8 +88,11 @@ export function StudyMessageList({
           else if (result?.kind === 'exam') onExam(result.id);
           else if (result) onPractice(result.id);
         };
-        const acciones = <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} nombres={nombres} onSources={onSources}
-          onGuardar={onGuardarApunte} deshabilitado={bloqueado} />;
+        const texto = message.role === 'user' ? '' : seLee ? `${creation!.title}\n\n${creation!.markdown.trim()}`
+          : message.creationId || message.practiceId || message.examId ? '' : (message.content ?? message.text ?? '').trim();
+        const acciones = <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} texto={texto} nombres={nombres} onSources={onSources}
+          onGuardar={onGuardarApunte} onOtra={texto && onOtraVersion ? otraVersion(message, messages, generation.requests, onOtraVersion) : undefined}
+          deshabilitado={bloqueado || generation.blocked} />;
         return (
           <Fragment key={message.id ?? index}>
             {message.role === 'user' ? <>
