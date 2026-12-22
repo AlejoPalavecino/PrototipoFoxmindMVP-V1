@@ -339,3 +339,5 @@ El 2026-12-22 el usuario aceptó las recomendaciones para las decisiones abierta
 - «Convertir en actividad» y «Guardar en la biblioteca» desde una respuesta libre quedan para un corte aparte, sin autorizar, porque pueden cambiar el contrato.
 
 Autoriza cuatro cortes (orden, íconos, vista del chat y acciones de la respuesta), cada uno con commit, push de la rama `claude/gifted-ritchie-kcszsn`, pull request y merge en main con el CI en verde. Ninguno cambia contratos ni datos. El tablero es odd/tasks/rediseno-fidelidad.md (TASK-012 a TASK-015) y cada corte tiene su registro. No concede despliegue, correr local:up ni tocar datos retenidos.
+
+Ese mismo día, el 2026-12-22, el usuario autorizó corregir también el diálogo «Agregar material» de Mi estudio, que se veía sin estilos («Sí, corregí también el diálogo «Agregar material»»). Va como quinto corte, con las mismas condiciones: su pull request y su merge en main con el CI en verde, sin cambiar contratos ni datos. El tablero es odd/tasks/rediseno-fidelidad.md (TASK-016) y el registro, docs/work-log/2026-12-22-root-rediseno-agregar-material.md.
