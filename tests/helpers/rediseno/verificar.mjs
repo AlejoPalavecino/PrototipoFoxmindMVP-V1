@@ -413,7 +413,14 @@ try {
       const caja = banda.getBoundingClientRect(), escena = caja.width * 500 / 1179, acciones = banda.querySelector('.fmr-inicio-acciones').getBoundingClientRect();
       return acciones.bottom <= caja.bottom - escena; }));
     if (width === 375) check('inicio: a 375 px las columnas se apilan', await page.locator('.fmr-inicio-dos').evaluate(grilla => getComputedStyle(grilla).gridTemplateColumns.split(' ').length === 1));
+    check(`inicio: a ${width} px el orden de Entregas queda dentro de su tarjeta`, await page.locator('.fmr-inicio-orden [role=combobox]').evaluate(boton => {
+      const caja = boton.getBoundingClientRect(), tarjeta = boton.closest('.fmr-inicio-tarjeta').getBoundingClientRect(); return caja.width >= 150 && caja.left >= tarjeta.left && caja.right <= tarjeta.right; }));
     if (capturas) await page.screenshot({ path: `${capturas}/inicio-docente-${width}.png`, fullPage: true });
+    if (width === 375) {
+      await page.getByRole('combobox', { name: 'Ordenar entregas' }).click();
+      await page.getByRole('option', { name: 'Más recientes primero' }).click();
+      check('inicio: elegir «Más recientes primero» pide el otro orden de Entregas', await texto('[data-qa=registro]') === 'orden:review:desc' && /Más recientes primero/.test(await texto('.fmr-inicio-orden')));
+    }
   }
   check('inicio: el título de la banda usa Bricolage Grotesque', (await css('.fmr-inicio-banda h1', 'font-family')).includes('Bricolage Grotesque'));
   check('inicio: la banda nombra las entregas y la clase de hoy', /3 entregas esperan tu devolución; la más antigua llegó el 2 de diciembre\. Hoy tenés «Clase con 3\.° A» a las 15:00\./.test(await texto('.fmr-inicio-rec')));

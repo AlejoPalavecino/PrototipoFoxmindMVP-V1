@@ -115,7 +115,16 @@ test('por acompañar: pestañas con contador o «—», entregas agrupadas por a
   assert.match(salida, /<h2 id="[^"]+">Por acompañar<\/h2>/);
   assert.equal((salida.match(/class="fmr-inicio-grupo"/g) ?? []).length, 2, 'una tarjeta por actividad');
   assert.match(salida, /Devolución guardada · privada/);
-  assert.doesNotMatch(salida, /aria-label="Orden|Más antiguas|Más recientes/, 'Inicio no agrega un control de orden');
+  assert.doesNotMatch(salida, /Ordenar entregas/, 'sin quien cambie el orden no hay control');
+  const pedidos = [], conOrden = extra => PorAcompanar({ data: datos, tab: 'review', ordenes: { review: 'asc', queries: 'desc' }, onTab() {}, onAction() {}, onRetry() {},
+    onOrden: (...pedido) => pedidos.push(pedido), ...extra });
+  const control = nombres(conOrden(), 'Desplegable')[0];
+  assert.deepEqual([control.props.label, control.props.value, control.props.options.map(opcion => opcion.label)], ['Ordenar entregas', 'asc', ['Más antiguas primero', 'Más recientes primero']]);
+  control.props.onChange('asc'); control.props.onChange('desc');
+  assert.deepEqual(pedidos, [['review', 'desc']], 'elegir el orden vigente no vuelve a pedir la lista');
+  const ordenando = conOrden({ ordenando: { review: true } });
+  assert.equal(ordenando.props['aria-busy'], true); assert.equal(nombres(ordenando, 'Desplegable')[0].props.disabled, true);
+  assert.equal(nombres(conOrden({ data: inicio() }), 'Desplegable').length, 0, 'sin filas no hay nada que ordenar');
   const botones = descendants(vista, node => node.type === 'button' && /^Revisar /.test(node.props['aria-label'] ?? ''));
   assert.deepEqual(botones.map(boton => boton.props['aria-label']), ['Revisar Estudiante 1', 'Revisar Estudiante 2', 'Revisar Estudiante 3']);
   botones[1].props.onClick();

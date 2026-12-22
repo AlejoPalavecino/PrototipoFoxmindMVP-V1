@@ -45,7 +45,8 @@ export function InicioDocente({ displayName, subjectId, homeClient, agendaClient
     {data.participation === 'none' ? null : <div className="fmr-inicio-dos">
       <div className="fmr-inicio-pila">
         {semaforo}
-        <PorAcompanar data={data} tab={tab} ocupado={ocupado} onTab={setTab} onAction={onAction} onRetry={nombre => void home.retry(nombre)} />
+        <PorAcompanar data={data} tab={tab} ocupado={ocupado} ordenes={home.orders} ordenando={home.ordering} onOrden={home.changeOrder}
+          onTab={setTab} onAction={onAction} onRetry={nombre => void home.retry(nombre)} />
       </div>
       <div className="fmr-inicio-pila">
         <InicioHoy data={data} agendaClient={agendaClient} ocupado={ocupado} onAction={onAction} onAgenda={onAgenda} onUnauthorized={() => void home.refresh()} />

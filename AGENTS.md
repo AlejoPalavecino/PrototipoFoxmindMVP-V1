@@ -328,3 +328,14 @@ El 2026-12-19 el usuario pidió completar los 10 cortes del orden propuesto en l
 El tablero es odd/tasks/rediseno-fidelidad.md y cada corte tiene su registro en docs/work-log. No concede despliegue, correr local:up ni tocar datos retenidos.
 
 El 2026-12-21, después de la revisión visual de las pantallas del corte 10, el usuario autorizó corregir todo lo encontrado en un corte aparte, con su pull request y su merge en main con el CI en verde («Sí, corregí todo en un corte aparte y mergealo»). Incluye que en la bienvenida el botón principal sea el primer paso, como en la maqueta. Siguen sin decidir las decisiones abiertas de la sección 8. El tablero es odd/tasks/rediseno-fidelidad.md (TASK-011) y el registro, docs/work-log/2026-12-21-root-rediseno-revision-visual.md. No concede despliegue, correr local:up ni tocar datos retenidos.
+
+El 2026-12-22 el usuario aceptó las recomendaciones para las decisiones abiertas de la sección 8 de la revisión de fidelidad («Sí, aplicá las recomendaciones y arrancá con los cuatro cortes»):
+
+- Inicio docente repone el control de orden de Entregas y Consultas, como dice la especificación;
+- las diferencias que eligió un agente se quedan: «Retomá» con tres creaciones, «Algo que quieras que tenga» en todas las herramientas de Mi estudio, la tira de cinco días, sin mosaico «Crear aula» y los textos de Acceso;
+- los íconos siguen siendo Lucide, con trazo 1,8;
+- las respuestas de Foxy muestran el texto real a medida que llega, y la vista deja arriba el inicio del intercambio en vez de seguir el final;
+- «Copiar» y «Otra versión» entran en Mi estudio y en la respuesta libre de Foxy docente. «Otra versión» avisa que usa saldo de IA;
+- «Convertir en actividad» y «Guardar en la biblioteca» desde una respuesta libre quedan para un corte aparte, sin autorizar, porque pueden cambiar el contrato.
+
+Autoriza cuatro cortes (orden, íconos, vista del chat y acciones de la respuesta), cada uno con commit, push de la rama `claude/gifted-ritchie-kcszsn`, pull request y merge en main con el CI en verde. Ninguno cambia contratos ni datos. El tablero es odd/tasks/rediseno-fidelidad.md (TASK-012 a TASK-015) y cada corte tiene su registro. No concede despliegue, correr local:up ni tocar datos retenidos.

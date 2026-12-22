@@ -16,7 +16,7 @@ Los módulos tienen carga, vacío y error/reintento propios. Datos desconocidos 
 
 ## Inicio docente: orden y selección de aulas
 
-Por acompañar permite alternar Entregas y Consultas. En Entregas, la vista previa agrupa por actividad y cada fila abre el intento correspondiente. Conserva el orden predeterminado: entregas ascendentes por recepción y consultas descendentes por última actividad. Inicio no agrega un control de orden ausente en la maqueta. El contrato de consulta ampliada mantiene su capacidad de ordenar.
+Por acompañar permite alternar Entregas y Consultas. En Entregas, la vista previa agrupa por actividad y cada fila abre el intento correspondiente. El orden predeterminado es entregas ascendentes por recepción y consultas descendentes por última actividad. Con más de una fila, cada pestaña ofrece «Más antiguas primero» y «Más recientes primero»; la elección es independiente, ordena toda la lista desde la API y dura mientras Inicio está abierto. La maqueta no lo muestra: se conserva por la especificación.
 
 `GET /home/modules/{review|queries}` admite `order=asc|desc`. El cliente y proxy lo transmiten; otros módulos rechazan ese parámetro. El cursor queda firmado para sujeto, módulo, zona y dirección efectiva. Cambiar de dirección vuelve a la primera página. El listado ampliado conserva orden y filas al reintentar errores transitorios; un cursor inválido ofrece Actualizar lista. Fallos de identidad retiran la vista privada.
 

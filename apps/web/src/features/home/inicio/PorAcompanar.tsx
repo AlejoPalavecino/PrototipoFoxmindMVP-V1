@@ -1,9 +1,15 @@
 import type { HomeResponse, HomeTarget, ReviewItem } from '../../../../../../src/core/domain/home/home.ts';
-import { Avatar, EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
+import { Avatar, Desplegable, EstadoError, PanelPestana, Pestanas } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
 import { homeTime } from '../model/home-labels.ts';
 
 type Modulo = 'review' | 'queries';
+type Orden = 'asc' | 'desc';
+/** Las dos direcciones de cada pestaña; la primera es la predeterminada de la API. */
+const ORDEN = {
+  review: { label: 'Ordenar entregas', options: [{ value: 'asc', label: 'Más antiguas primero' }, { value: 'desc', label: 'Más recientes primero' }] },
+  queries: { label: 'Ordenar consultas', options: [{ value: 'desc', label: 'Más recientes primero' }, { value: 'asc', label: 'Más antiguas primero' }] },
+} as const;
 const TIPO = { ASSIGNMENT: 'Trabajo práctico', QUESTIONNAIRE: 'Cuestionario', EVALUATION: 'Evaluación' } as const;
 
 /** Entregas de una misma actividad en una sola tarjeta, en el orden que trae la API. */
@@ -18,22 +24,27 @@ function porActividad(items: ReviewItem[]) {
 
 /**
  * «Por acompañar» (corte 4, parte 4c.1): Entregas y Consultas con su contador, o «—» si el módulo no está listo.
- * Cada entrega abre su intento. El orden es el de la API (Entregas ascendente, Consultas descendente): Inicio no
- * agrega un control de orden. Cada módulo reintenta por su cuenta.
+ * Cada entrega abre su intento. Entregas se ordena por recepción y Consultas por última actividad, cada una con
+ * su propia elección sobre toda la lista, que ordena la API. El control aparece cuando hay más de una fila para ordenar.
+ * Cada módulo reintenta por su cuenta.
  */
-export function PorAcompanar({ data, tab, ocupado = false, onTab, onAction, onRetry }: {
+export function PorAcompanar({ data, tab, ocupado = false, ordenes = { review: 'asc', queries: 'desc' }, ordenando, onTab, onOrden, onAction, onRetry }: {
   data: HomeResponse; tab: Modulo; ocupado?: boolean;
+  ordenes?: Record<Modulo, Orden>; ordenando?: Partial<Record<Modulo, boolean>>; onOrden?: (modulo: Modulo, orden: Orden) => void;
   onTab: (tab: Modulo) => void; onAction: (target: HomeTarget) => void; onRetry: (modulo: Modulo) => void;
 }) {
   const cuenta = (modulo: Modulo) => { const page = data.modules[modulo]; return page.status === 'ready' && page.totalItems !== null ? String(page.totalItems) : '—'; };
   const page = data.modules[tab];
-  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || undefined}>
+  return <section className="fmr-tarjeta fmr-inicio-tarjeta" aria-labelledby="inicio-acompanar-titulo" aria-busy={ocupado || ordenando?.[tab] || undefined}>
     <header className="fmr-inicio-cabeza">
       <h2 id="inicio-acompanar-titulo">Por acompañar</h2>
       <Pestanas selector id="inicio-acompanar" label="Por acompañar" value={tab} onChange={valor => onTab(valor as Modulo)}
         tabs={[{ id: 'review', label: `Entregas ${cuenta('review')}` }, { id: 'queries', label: `Consultas ${cuenta('queries')}` }]} />
     </header>
     <PanelPestana id="inicio-acompanar" tab={tab} value={tab}>
+      {onOrden && page.status === 'ready' && page.items.length > 1 ? <div className="fmr-inicio-orden">
+        <Desplegable key={tab} id={`inicio-orden-${tab}`} label={ORDEN[tab].label} options={ORDEN[tab].options} value={ordenes[tab]} disabled={ordenando?.[tab]}
+          onChange={valor => { if (valor !== ordenes[tab]) onOrden(tab, valor as Orden); }} /></div> : null}
       {page.status === 'error' ? <EstadoError titulo="No pudimos cargar esta sección." onReintentar={() => onRetry(tab)} />
         : page.status !== 'ready' ? null
           : !page.items.length ? <p className="fmr-inicio-pozo"><FoxmindIcon name={tab === 'review' ? 'check' : 'chat'} />{tab === 'review'

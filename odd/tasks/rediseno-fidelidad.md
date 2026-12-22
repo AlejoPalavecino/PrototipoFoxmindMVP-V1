@@ -32,6 +32,10 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-009:** El asistente (editor del recorrido y análisis del programa) sigue la maqueta.
 - **REQ-010:** Detalles de Acceso, Inicio, Agenda y Perfil, y se retira el CSS que quede sin uso.
 - **REQ-011:** Se corrige lo que encontró la revisión visual de las pantallas del corte 10, sin cambiar contratos ni las decisiones abiertas de la sección 8.
+- **REQ-012:** Entregas y Consultas de Inicio se ordenan en ambas direcciones, con elección independiente.
+- **REQ-013:** Los íconos Lucide usan trazo 1,8, como la maqueta.
+- **REQ-014:** Al responder Foxy, la vista deja arriba el inicio del intercambio, sin seguir el final.
+- **REQ-015:** «Copiar» y «Otra versión» en las respuestas de Mi estudio y en la respuesta libre de Foxy docente, sin cambiar contratos.
 
 ## Diseno tecnico
 
@@ -162,4 +166,15 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/web/src/features/identity", "apps/web/src/screens", "apps/web/src/features/home/inicio", "apps/web/src/features/agenda", "apps/shared-ui/rediseno"]
 - **Acceptance:** «Crear una carpeta de estudio» abre el asistente, y los defectos visuales de Acceso, Inicio, Agenda y Perfil quedan como la maqueta en 1366 y 390 px.
 - **Evidence:** docs/work-log/2026-12-21-root-rediseno-revision-visual.md
+- **Blocker:** none
+
+### TASK-012 — Orden de Entregas y Consultas
+- **State:** DONE
+- **Depends on:** TASK-011
+- **Owner:** orchestrator
+- **Requirements:** REQ-012
+- **Verification:** tests/rediseno-inicio-docente.test.mjs
+- **Scope:** ["apps/web/src/features/home/inicio", "apps/shared-ui/rediseno/inicio.css"]
+- **Acceptance:** Cada pestaña ordena toda su lista en ambas direcciones, sin cambiar la API.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-orden-inicio.md
 - **Blocker:** none
