@@ -26,7 +26,7 @@ test('el riel marca el paso actual, los alcanzados y deja ir hacia adelante a un
     assert.equal(recorrido.props.disabled, false, 'vuelve hacia adelante al paso más lejano alcanzado');
     recorrido.props.onClick(); await f.view.flush();
     assert.equal(paso(f), 2);
-    assert.match(text(f.view.tree), /Un recorrido que invita a aprender/);
+    assert.match(text(f.view.tree), /El recorrido de tu aula/);
   } finally { f.close(); }
 });
 

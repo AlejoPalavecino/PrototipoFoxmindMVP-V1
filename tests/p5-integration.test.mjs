@@ -91,18 +91,13 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         const timezone = wizard.getByRole('combobox', { name: 'Zona horaria', exact: true });
         await wizard.getByRole('button', { name: 'Cambiar', exact: true }).click();
         assert.equal(await timezone.count(), 1);
-        const zones = await timezone.evaluate(select => {
-          const canonical = value => new Intl.DateTimeFormat('es', { timeZone: value }).resolvedOptions().timeZone;
-          const target = canonical('America/Argentina/Buenos_Aires');
-          const options = [...select.options].map(option => ({ value: option.value, canonical: canonical(option.value) }));
-          return { target, matches: options.filter(option => option.canonical === target) };
-        });
-        assert.equal(zones.matches.length, 1, 'Exactly one option represents Buenos Aires in this browser');
-        const selectedZone = zones.matches[0].value;
-        await timezone.selectOption(selectedZone);
-        assert.equal(await timezone.inputValue(), selectedZone);
-        assert.equal(await timezone.evaluate(select => new Intl.DateTimeFormat('es', { timeZone: select.value }).resolvedOptions().timeZone), zones.target);
-        await wizard.getByRole('group', { name: 'Una portada para reconocerla', exact: true }).getByRole('radio').first().check();
+        await timezone.click();
+        const buenosAires = wizard.getByRole('option', { name: /Buenos Aires/ });
+        assert.equal(await buenosAires.count(), 1, 'Exactly one option represents Buenos Aires in this browser');
+        const selectedZone = await buenosAires.innerText();
+        await buenosAires.click();
+        assert.equal(await timezone.innerText(), selectedZone);
+        await wizard.getByRole('group', { name: 'Portada', exact: true }).getByRole('radio').first().check();
         await wizard.getByRole('button', { name: 'Guardar y salir', exact: true }).click();
         await wizard.waitFor({ state: 'hidden' });
         await page.getByRole('heading', { name: 'Mis aulas', exact: true }).waitFor();
@@ -112,8 +107,7 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         assert.equal(await wizard.getByLabel('Nombre del aula', { exact: true }).inputValue(), 'Integrated photography');
         await wizard.getByRole('button', { name: 'Cambiar', exact: true }).click();
         assert.equal(await timezone.count(), 1);
-        assert.equal(await timezone.inputValue(), selectedZone);
-        assert.equal(await timezone.evaluate(select => new Intl.DateTimeFormat('es', { timeZone: select.value }).resolvedOptions().timeZone), zones.target);
+        assert.equal(await timezone.innerText(), selectedZone);
         await wizard.getByRole('button', { name: 'Continuar', exact: true }).click();
         const reserved = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/files');
         await wizard.getByRole('region', { name: 'Archivo del plan de estudio', exact: true }).locator('input[type=file]')
@@ -121,18 +115,24 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
         const reservedResponse = await reserved; assert.equal(reservedResponse.status(), 201); file = (await reservedResponse.json()).id;
         await wizard.getByRole('heading', { name: 'Tu programa está listo', exact: true }).waitFor({ timeout: 30000 });
         await wizard.getByRole('radio', { name: /^Armarlo a mano/ }).check();
-        await wizard.getByRole('button', { name: 'Armar mi recorrido', exact: true }).click();
+        await wizard.getByRole('button', { name: 'Continuar', exact: true }).click();
         await wizard.getByLabel('Nombre de la unidad 1', { exact: true }).fill('Light');
         await wizard.getByLabel('Tema 1 de unidad 1', { exact: true }).fill('Exposure');
         await wizard.getByRole('button', { name: 'Continuar', exact: true }).click();
         await wizard.getByRole('heading', { name: 'Tu aula está a un paso', exact: true }).waitFor();
         const published = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === `/api/v1/classrooms/drafts/${draft.id}/publish`);
-        await wizard.getByRole('button', { name: 'Crear mi aula', exact: true }).click();
+        await wizard.getByRole('button', { name: 'Crear aula', exact: true }).click();
         const publishedResponse = await published; assert.equal(publishedResponse.status(), 200);
         const result = await publishedResponse.json(); room = result.id; code = result.code; assert.ok(room && code);
         const publishedRoom = await api(page, 'GET', `/classrooms/${room}`);
-        assert.equal(publishedRoom.status, 200); assert.equal(publishedRoom.body.timezone, selectedZone);
+        assert.equal(publishedRoom.status, 200); 
+        const canonical = value => page.evaluate(zone => new Intl.DateTimeFormat('es', { timeZone: zone }).resolvedOptions().timeZone, value);
+        assert.equal(await canonical(publishedRoom.body.timezone), await canonical('America/Argentina/Buenos_Aires'));
         await wizard.waitFor({ state: 'hidden' });
+        const newRoom = page.getByRole('dialog', { name: 'Tu aula ya existe', exact: true });
+        await newRoom.getByRole('button', { name: /^Copiar el código de acceso/ }).waitFor();
+        await newRoom.getByRole('button', { name: 'Lo hago después', exact: true }).click();
+        await page.waitForURL(`**/aulas/${room}/ajustes`);
         await page.getByRole('heading', { name: 'Integrated photography', exact: true }).waitFor();
         const stored = (await db.query('SELECT classroom_id,classroom_draft_id FROM files WHERE id=$1', [file])).rows[0];
         assert.equal(stored.classroom_id, room); assert.equal(stored.classroom_draft_id, null);
@@ -203,12 +203,11 @@ test('P5 actual Next, P3 identity and P4 private services integrated journeys', 
       await check('durable pending invitation survives real data/API restart, then a new verified recipient accepts explicitly', async () => {
         await runtime.stopInvitationDelivery();
         await selectClassroomSection(page, 'members', 'Estudiantes');
-        await page.getByRole('region', { name: 'Estudiantes del aula', exact: true })
-          .getByRole('button', { name: 'Invitar estudiantes', exact: true }).click();
-        const dialog = page.getByRole('dialog', { name: 'Invitar alumnos', exact: true });
-        await dialog.getByLabel('Correos electrónicos', { exact: true }).fill(recipientEmail);
+        await page.getByRole('button', { name: 'Invitar estudiantes', exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Invitar a tu grupo', exact: true });
+        await dialog.getByLabel('O invitá por correo', { exact: true }).fill(recipientEmail);
         const invited = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname.startsWith(`/api/v1/classrooms/${room}/invitations/batch/`) && new URL(response.url()).pathname.endsWith('/0'));
-        await dialog.getByRole('button', { name: 'Invitar a 1 persona', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Enviar invitaciones', exact: true }).click();
         const invitedResponse = await invited; assert.equal(invitedResponse.status(), 200); invitation = (await invitedResponse.json()).invitationId;
         assert.ok(invitation);
         await dialog.getByRole('button', { name: 'Cerrar', exact: true }).last().click(); // 7e: el diálogo del rediseño también tiene su botón para cerrar

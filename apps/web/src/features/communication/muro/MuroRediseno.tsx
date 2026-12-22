@@ -4,7 +4,7 @@ import type { ClassroomClient } from '../../../../../../src/core/contracts/acade
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { WallData, WallRepliesPage, WallTarget, WallThreadData } from '../../../../../../src/core/contracts/communication.ts';
 import { parseWallData, parseWallRepliesPage, parseWallThreadData } from '../../../../../../src/core/domain/communication/wall.ts';
-import { Boton, Dialogo, EstadoCarga, EstadoVacio } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, EstadoVacio, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import { operateWall, readWall, readWallPage, readWallReplies, readWallThread } from './muro-api.ts';
 import { FormularioPublicacion } from './ComponerMuro.tsx';
 import { publicacionesDelMuro, sumarPagina, sumarRespuestas, textosComposer } from './muro.ts';
@@ -36,7 +36,7 @@ export function MuroRediseno({ api, room, reload, target, onChanged, openCompose
 }) {
   const [data, setData] = useState<WallData | null>(null);
   const [error, setError] = useState('');
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useConfirmacion();
   const [ocupado, setOcupado] = useState(false);
   const [accion, setAccion] = useState<AccionMuro | null>(null);
   const [respondiendo, setRespondiendo] = useState<Respondiendo | null>(null);
@@ -154,7 +154,7 @@ export function MuroRediseno({ api, room, reload, target, onChanged, openCompose
     {borrar ? <Dialogo titulo={borrar.respuesta ? 'Eliminar respuesta' : 'Eliminar publicación'} onClose={() => { if (!ocupado) setAccion(null); }}
       pie={<>
         <Boton variante="plano" disabled={ocupado} onClick={() => setAccion(null)}>Cancelar</Boton>
-        <Boton variante="primario" ocupado={ocupado} onClick={() => void cambiar({ action: borrar.respuesta ? 'removeReply' : 'removePost', id: borrar.contenido.id, confirm: true },
+        <Boton variante="peligro" ocupado={ocupado} onClick={() => void cambiar({ action: borrar.respuesta ? 'removeReply' : 'removePost', id: borrar.contenido.id, confirm: true },
           'Contenido eliminado.', () => setAccion(null))}>Confirmar eliminación</Boton>
       </>}>
       <p>Se reemplazará el texto por una marca de contenido eliminado. Las respuestas de otras personas se conservarán. Esta acción no se puede deshacer.</p>

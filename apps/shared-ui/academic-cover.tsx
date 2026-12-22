@@ -1,5 +1,4 @@
 'use client';
-import type { Payload } from '../../src/core/contracts/classrooms.ts';
 import { learningCover } from './covers.ts';
 // Compatibility for classroom consumers; generic feedback belongs to shared UI.
 
@@ -21,15 +20,4 @@ export function Cover({ kind = 'explore', priority = false }: { kind?: string; p
   return <div className={`folder-cover fm3-cover folder-cover-${selected.key}`}>
     <img src={learningCover(kind)} className="folder-cover-art" alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" />
   </div>;
-}
-
-
-
-export function WizardCover({ payload, onUpdate, label = 'Portada del aula' }: { payload: Payload; onUpdate: (key: keyof Payload, value: unknown) => void; label?:string }) {
-  return <fieldset className="wizard-cover-picker"><legend>{label}</legend>
-    <div className="fmr-h-covers">{coverOptions(payload.coverKey).map(cover => <label key={cover.key} className={payload.coverKey === cover.key ? 'selected' : ''}>
-      <Cover kind={cover.key} /><span><input type="radio" name="coverKey" value={cover.key} checked={payload.coverKey === cover.key}
-        onChange={() => onUpdate('coverKey', cover.key)} />{cover.label}</span>
-    </label>)}</div>
-  </fieldset>;
 }

@@ -46,7 +46,7 @@ test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el
         assert.equal(await pestanas(page).getByRole('button', { name: 'Muro', exact: true }).getAttribute('aria-current'), 'page');
         await pestanas(page).getByRole('button', { name: 'Ajustes', exact: true }).click();
         await page.waitForURL(`**/aulas/${room.id}/ajustes`);
-        await page.getByRole('textbox', { name: 'Nombre del aula' }).waitFor();
+        await page.getByRole('textbox', { name: 'Nombre', exact: true }).waitFor();
         await page.goBack();
         await page.waitForURL(`**/aulas/${room.id}/muro`);
         assert.equal(await pestanas(page).getByRole('button', { name: 'Muro', exact: true }).getAttribute('aria-current'), 'page', 'atrás vuelve a la pestaña');
@@ -79,13 +79,15 @@ test('El aula con el rediseño: menú, cabecera, pestañas y su contenido sin el
         await page.getByRole('heading', { name: 'Mis aulas', level: 1 }).waitFor();
       });
 
-      await t.test('el estudiante, en celular: sus cifras, «Mi progreso» y sin desbordes', async () => {
+      await t.test('el estudiante, en celular: sus cifras, su carpeta de estudio, «Mi progreso» y sin desbordes', async () => {
         await student.goto(`${origin}/aulas/${room.id}/plan`);
         await student.getByRole('heading', { name: 'Aula con cabecera', level: 1 }).waitFor();
         assert.match(await student.locator('.fmr-aula-datos').innerText(), /docente[\s\S]*temas dados[\s\S]*actividades abiertas/);
         assert.equal(await student.getByRole('button', { name: 'Invitar estudiantes' }).count(), 0);
         assert.equal(await desborda(student), false, 'la página no se desborda a 375 px');
-        await student.locator('.fmr-aula-cab').getByRole('button', { name: 'Mi progreso', exact: true }).click();
+        // La cabecera lleva a Mi estudio; con temas en el plan ofrece crear la carpeta. El progreso está en su pestaña.
+        assert.equal(await student.locator('.fmr-aula-cab').getByRole('button', { name: 'Mi progreso' }).count(), 0);
+        await pestanas(student).getByRole('button', { name: 'Mi progreso', exact: true }).click();
         await student.waitForURL(`**/aulas/${room.id}/progreso`);
         assert.equal(await pestanas(student).getByRole('button', { name: 'Mi progreso', exact: true }).getAttribute('aria-current'), 'page');
         assert.equal(await desborda(student), false);

@@ -1,7 +1,6 @@
 import type { Payload } from '../../../../../../src/core/contracts/classrooms.ts';
 import { coverOptions } from '../../../../../shared-ui/academic-cover.tsx';
 import { learningCover } from '../../../../../shared-ui/covers.ts';
-import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 /** The full cover catalog, with the same names as classroom settings. */
 export function ClassroomWizardCover({
   payload,
@@ -11,11 +10,11 @@ export function ClassroomWizardCover({
   onUpdate: (key: keyof Payload, value: unknown) => void;
 }) {
   return (
-    <fieldset className="class-cover-picker fmr-asist-portadas">
-      <legend>Una portada para reconocerla</legend>
+    <fieldset className="fmr-asist-portadas">
+      <legend>Portada</legend>
       <div>
         {coverOptions(payload.coverKey).map(cover => (
-          <label className="class-cover-option fmr-asist-portada" key={cover.key}>
+          <label className="fmr-asist-portada" key={cover.key}>
             <img src={learningCover(cover.key)} alt="" />
             <span>
               <input
@@ -26,7 +25,6 @@ export function ClassroomWizardCover({
                 onChange={() => onUpdate('coverKey', cover.key)}
               />
               {cover.label}
-              <FoxmindIcon name="check" />
             </span>
           </label>
         ))}

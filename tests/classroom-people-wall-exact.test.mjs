@@ -48,7 +48,7 @@ test('sticky settings submit remains disabled outside the fieldset for archived 
   const { ClassroomSettings }=loadTsModule('apps/web/src/features/classrooms/settings/ClassroomSettings.tsx');
   for(const state of [{busy:true,room},{busy:false,room:{...room,archived:true}}]) {
     const markup=renderToStaticMarkup(React.createElement(ClassroomSettings,{...props,...state,settings:room,settingsRevision:'3'}));
-    assert.match(markup, /type="submit" disabled=""/);
+    assert.match(markup, /<button[^>]*type="submit"[^>]*disabled=""/);
     assert.match(markup, /<fieldset disabled=""/);
   }
 });

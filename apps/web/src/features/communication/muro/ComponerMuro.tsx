@@ -12,9 +12,13 @@ export function FormularioPublicacion({ id, inicial, placeholder, pie, accion, o
 }) {
   const [titulo, setTitulo] = useState(inicial?.titulo ?? ''), [cuerpo, setCuerpo] = useState(inicial?.cuerpo ?? '');
   const largoTitulo = [...titulo].length, largo = [...cuerpo].length;
-  const invalido = !cuerpo.trim() || largo > 5000 || (conTitulo && (!titulo.trim() || largoTitulo > 120));
+  const [falta, setFalta] = useState(false);
+  const vacio = !cuerpo.trim() || (conTitulo && !titulo.trim());
+  const invalido = vacio || largo > 5000 || (conTitulo && largoTitulo > 120);
   return <form className="fmr-muro-form" aria-busy={ocupado} onSubmit={event => {
     event.preventDefault();
+    // «Publicar» queda siempre a la vista, como en la maqueta: si falta algo, lo dice en vez de apagarse.
+    setFalta(vacio);
     if (ocupado || invalido) return;
     void onGuardar(cuerpo, titulo).then(limpiar => { if (limpiar) { setTitulo(''); setCuerpo(''); } });
   }}>
@@ -30,10 +34,11 @@ export function FormularioPublicacion({ id, inicial, placeholder, pie, accion, o
         aria-invalid={largo > 5000 || undefined} onChange={event => setCuerpo(event.target.value)} />
       {largo > 5000 ? <p className="fmr-falla" role="alert">El mensaje admite hasta 5.000 caracteres.</p> : null}
     </div>
+    {falta && vacio ? <p className="fmr-falla" role="alert">{conTitulo ? 'Escribí el título y el mensaje.' : 'Escribí tu respuesta.'}</p> : null}
     <div className="fmr-muro-fila-fin">
       {pie ? <span className="fmr-muro-tenue fmr-muro-alcance">{pie}</span> : null}
       {onCancelar ? <Boton variante="plano" disabled={ocupado} onClick={onCancelar}>Cancelar</Boton> : null}
-      <Boton type="submit" variante="primario" ocupado={ocupado} disabled={invalido}>{accion}</Boton>
+      <Boton type="submit" variante={onCancelar ? 'primario' : 'oscuro'} ocupado={ocupado} disabled={invalido && !vacio}>{accion}</Boton>
     </div>
   </form>;
 }

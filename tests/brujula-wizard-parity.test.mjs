@@ -55,7 +55,7 @@ test('plan escrito permanece editable al volver y publica la revisión confirmad
     assert.deepEqual(patch[2].payload.units, [{ name: 'Unidad 1 · Vida', topics: [{ name: 'Células' }, { name: 'Ecosistemas' }] }]);
     const publication = f.calls.find(call => call[0].endsWith('/publish'));
     assert.deepEqual(publication[2], { revision: '2' });
-    assert.deepEqual(f.published, [['classroom', 'CODE']]); assert.equal(f.uploads.length, 0);
+    assert.deepEqual(f.published, [['classroom', 'CODE', { nombre: 'Ciencias', unidades: 1 }]]); assert.equal(f.uploads.length, 0);
   } finally { f.close(); }
 });
 

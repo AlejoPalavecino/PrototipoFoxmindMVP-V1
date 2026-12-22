@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wizard, advance, nodes, button, text, initialDraft, readStructuredPlan, editStructuredPlan } from './helpers/wizard-reference/component-harness.mjs';
+import { wizard, advance, nodes, button, text, initialDraft, readStructuredPlan, editStructuredPlan, zona, zonas } from './helpers/wizard-reference/component-harness.mjs';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { hookView, descendants } from './agenda-ui-helpers.test.mjs';
 
@@ -8,19 +8,18 @@ export async function choose(f, method = 'manual') {
   nodes(f.view, n => n.type === 'input' && n.props.name === 'plan-method' && n.props.value === method)[0].props.onChange();
   await f.view.flush(); await advance(f.view);
 }
-const zonaSubida = n => n.type?.name === 'ZonaSubida';
 const published = f => f.calls.filter(([path]) => path.endsWith('/publish'));
 
 test('cuatro pasos con portada en Datos y documento en Cargar plan; abrir y cargar no inicia extracción', async () => {
   const f = await wizard();
   try {
     assert.equal(nodes(f.view, n => n.type === 'ol')[0].props.children.length, 4);
-    assert.equal(nodes(f.view, zonaSubida).length, 0);
+    assert.equal(zonas(f.view).length, 0);
     assert.ok(nodes(f.view, n => n.type === 'input' && n.props.name === 'coverKey').length);
     assert.equal(f.extractionInputs.at(-1).readyFileId, undefined);
     await advance(f.view);
     assert.match(text(f.view.tree), /Cómo querés preparar el recorrido/);
-    assert.equal(nodes(f.view, zonaSubida).length, 1);
+    assert.equal(zonas(f.view).length, 1);
     await advance(f.view);
     assert.match(text(f.view.tree), /Elegí.*IA.*manual/i);
     assert.equal(published(f).length, 0);
@@ -36,12 +35,12 @@ test('manual llega a revisión sin IA ni publicación y confirmar usa la última
     await editStructuredPlan(f.view, plan);
     await advance(f.view);
     assert.match(text(f.view.tree), /Revisión final/); assert.match(text(f.view.tree), /Unidad de longitud/);
-    assert.ok(button(f.view, 'Crear mi aula')); assert.equal(published(f).length, 0);
+    assert.ok(button(f.view, 'Crear aula')); assert.equal(published(f).length, 0);
     assert.ok(f.extractionInputs.every(input => input.readyFileId === undefined));
     button(f.view, 'Editar unidades y temas').props.onClick(); await f.view.flush();
     assert.deepEqual(readStructuredPlan(f.view), plan);
     await advance(f.view); await advance(f.view);
-    assert.deepEqual(f.published, [['room', null]]);
+    assert.deepEqual(f.published, [['room', null, { nombre: 'Ciencias', unidades: 1 }]]);
     assert.deepEqual(published(f)[0][2], { revision: '9' });
     assert.deepEqual(f.calls.filter(([,method]) => method === 'PATCH').at(-1)[2].payload.units,
       [{ name: 'Revisión final', topics: [{ name: 'Tema exacto' }, { name: 'Unidad de longitud' }] }]);
@@ -54,7 +53,7 @@ test('el documento es requerido y el archivo pendiente no permite avanzar', asyn
   try {
     await advance(f.view);
     await advance(f.view); assert.match(text(f.view.tree), /Subí.*plan/i);
-    nodes(f.view, zonaSubida)[0].props.onArchivos([new File(['test'], 'plan.pdf')]); await f.view.flush();
+    (await zona(f.view)).soltar([new File(['test'], 'plan.pdf')]); await f.view.flush();
     assert.equal(nodes(f.view,n=>n.type==='form').length,0);
     button(f.view,'Volver al programa').props.onClick(); await f.view.flush();
     await advance(f.view); assert.match(text(f.view.tree), /aprobado|revisión/i);
@@ -68,12 +67,12 @@ test('IA sólo se activa al confirmar esa ruta; no permite revisar una propuesta
   try {
     await advance(f.view); await choose(f, 'ai');
     assert.equal(f.extractionInputs.at(-1).readyFileId, 'approved');
-    assert.equal(nodes(f.view,n=>n.type==='form').length,0); assert.equal(button(f.view,'Crear mi aula'),undefined);
+    assert.equal(nodes(f.view,n=>n.type==='form').length,0); assert.equal(button(f.view,'Crear aula'),undefined);
     assert.equal(published(f).length, 0);
     button(f.view,'Volver al programa').props.onClick(); await f.view.flush();
     await choose(f,'manual');
     assert.equal(f.extractionInputs.at(-1).readyFileId, undefined);
-    await advance(f.view); assert.ok(button(f.view, 'Crear mi aula'));
+    await advance(f.view); assert.ok(button(f.view, 'Crear aula'));
   } finally { f.close(); }
 });
 
@@ -87,7 +86,7 @@ test('error de publicación conserva revisión y reintentar no pierde unidades',
   try {
     await advance(f.view); await choose(f); await advance(f.view); await advance(f.view);
     assert.match(text(f.view.tree), /No se pudo crear/); assert.match(text(f.view.tree), /Primera/);
-    assert.ok(button(f.view, 'Crear mi aula'));
+    assert.ok(button(f.view, 'Crear aula'));
     await advance(f.view); assert.equal(f.published.length, 1);
   } finally { f.close(); }
 });
@@ -128,11 +127,11 @@ test('publicar desde Mis aulas deja el aula creada en la colección y la recarga
     const activeWizard = descendants(view.tree, node => typeof node.props.onPublished === 'function')[0];
     assert.ok(activeWizard);
     const readsBefore = calls.filter(([path]) => path === '').length;
-    activeWizard.props.onPublished('created-room', 'code'); await view.flush();
+    activeWizard.props.onPublished('created-room', 'code', { nombre: 'Ciencias', unidades: 2 }); await view.flush();
     assert.equal(descendants(view.tree, node => typeof node.props.onPublished === 'function').length, 0);
     const coleccion = descendants(view.tree, node => node.type?.name === 'ColeccionRediseno')[0];
     assert.ok(coleccion);
-    assert.match(coleccion.props.aviso.texto, /Aula creada/);
+    assert.deepEqual(coleccion.props.creada.aula, { id: 'created-room', nombre: 'Ciencias', unidades: 2, codigo: 'code' });
     assert.ok(calls.filter(([path]) => path === '').length > readsBefore);
     assert.equal(navigations.length, 0);
   } finally { view.close(); }
@@ -156,14 +155,14 @@ for (const method of ['ai', 'manual']) for (const step of [2, 3]) test(`reanudar
   if(step===2) await advance(f.view);
   assert.match(text(f.view.tree),/Primera/); assert.match(text(f.view.tree),/Célula/);
   assert.equal(published(f).length,0);
-  await advance(f.view); assert.deepEqual(f.published,[['resumed',null]]);
+  await advance(f.view); assert.deepEqual(f.published.map(args=>args.slice(0,2)),[['resumed',null]]);
   assert.ok(f.extractionInputs.every(input=>input.readyFileId===undefined));
  } finally {f.close();}
 });
 test('reanudar revisión verifica el archivo y no permite publicar un programa rechazado',async()=>{
  const draft=initialDraft();draft.payload.wizardStep=3;draft.payload.wizardMethod='ai';
  const f=await wizard({draft,fileStatus:async id=>({id,name:'plan.pdf',ready:false,validation:'REJECTED',scan:'REJECTED'})});
- try{assert.equal(nodes(f.view,n=>n.type==='form').length,0);assert.equal(button(f.view,'Crear mi aula'),undefined);button(f.view,'Volver al programa').props.onClick();await f.view.flush();await advance(f.view);assert.equal(published(f).length,0);assert.match(text(f.view.tree),/debe estar aprobado/);assert.ok(f.extractionInputs.every(input=>input.readyFileId===undefined));}finally{f.close();}
+ try{assert.equal(nodes(f.view,n=>n.type==='form').length,0);assert.equal(button(f.view,'Crear aula'),undefined);button(f.view,'Volver al programa').props.onClick();await f.view.flush();await advance(f.view);assert.equal(published(f).length,0);assert.match(text(f.view.tree),/debe estar aprobado/);assert.ok(f.extractionInputs.every(input=>input.readyFileId===undefined));}finally{f.close();}
 });
 test('guardar y salir conserva paso y método después de retroceder',async()=>{
  const f=await wizard();try{await advance(f.view);await choose(f);button(f.view,'Atrás').props.onClick();await f.view.flush();button(f.view,'Guardar y salir').props.onClick();await f.view.flush();const payload=f.calls.filter(([,method])=>method==='PATCH').at(-1)[2].payload;assert.equal(payload.wizardStep,1);assert.equal(payload.wizardMethod,'manual');assert.deepEqual(f.exits,[true]);}finally{f.close();}

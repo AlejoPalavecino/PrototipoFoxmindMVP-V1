@@ -324,14 +324,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-025 — Aulas
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-020
 - **Owner:** orchestrator
 - **Requirements:** REQ-025
 - **Verification:** tests/rediseno-aulas-cabecera.test.mjs
 - **Scope:** ["apps/web/src/features/classrooms", "apps/web/src/features/curriculum", "apps/web/src/features/communication"]
 - **Acceptance:** El aula, su asistente y la ficha del estudiante siguen la maqueta.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-aulas-rediseno-terminacion.md
 - **Blocker:** none
 
 ### TASK-026 — Inicio, Agenda, Notificaciones, Perfil y Acceso

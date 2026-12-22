@@ -5,9 +5,8 @@ import { Notice } from '../../../../shared-ui/feedback.tsx';
 import { Dialogo, GraficoNotas, TiraEntregas, claseBoton, iniciales } from '../../../../shared-ui/rediseno/index.ts';
 import { FoxmindIcon } from '../../../../shared-ui/FoxmindIcon.tsx';
 import { supportAccessEnded, type SupportStudent, type TeacherSupportReader, type TeacherWritingReader } from './model.ts';
-import { formatSupportDate, priorityTone, supportReason, SupportPriority } from './SupportPriority.tsx';
+import { formatSupportDate, supportReason, SupportPriority } from './SupportPriority.tsx';
 import { SharedStudyBlock, SharedStudySignalNote } from './SharedStudyBlock.tsx';
-import styles from './teacher-support.module.css';
 import { TeacherWritingPanel } from './TeacherWritingPanel.tsx';
 
 /**
@@ -138,14 +137,15 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
   const detached = !!source || !!panel;
   const title = failure === 'access' ? 'Ficha no disponible' : source ? reading?.title ?? 'Leer entrega'
     : panel === 'progress' ? `El recorrido de ${name}` : panel === 'writing' ? 'Análisis de escritura' : name;
-  const body = <div ref={content} className={`${styles.detail} fmr-fic`}>
+  const body = <div ref={content} className="fmr-fic">
       {failure === 'access' ? <Notice error>La ficha o la entrega ya no está disponible para tu cuenta.</Notice>
         : failure === 'load' ? <Notice error>No pudimos cargar {source ? 'la entrega' : 'la ficha'}. <button type="button" className={claseBoton({ tamano: 'ch' })}
           onClick={() => (source ? setEvidenceRetry : setRecordRetry)(value => value + 1)}>Reintentar</button></Notice>
         : source ? reading ? <SupportEvidence evidence={reading} name={name} initialsLabel={iniciales(firstName, lastName)} classroom={record?.classroomName} />
-          : <p role="status">Cargando la entrega…</p>
+          : <p className="fmr-fic-tenue" role="status">Cargando la entrega…</p>
         : panel ? panel === 'progress' ? progress : null
-        : record ? <SupportRecordContent record={record} onEvidence={openEvidence} division={student.division} email={student.email}/> : <p role="status">Cargando la ficha…</p>}
+        : record ? <SupportRecordContent record={record} onEvidence={openEvidence} division={student.division} email={student.email}/>
+          : <p className="fmr-fic-tenue" role="status">Cargando la ficha…</p>}
       {record && !detached && analysis && failure !== 'access' ? <div className="fmr-fic-lectura">{analysis}</div> : null}
       {record && panel==='writing' && writingClient && failure!=='access' ? <div hidden={!!source}>
         <TeacherWritingPanel client={writingClient} student={student} onEvidence={openEvidence} focusKey={source?undefined:returnTo.current??undefined} active={!source} onRevoked={() => {
@@ -154,21 +154,21 @@ export function TeacherSupportDialog({ client,student,onClose,onRevoked,onRemove
           onRevokedRef.current();
         }}/>
       </div> : null}
-      <footer className={`${styles.dialogActions} fmr-fic-pie`}>
+      <footer className="fmr-fic-pie">
         {detached && failure !== 'access' ? <button type="button" className={claseBoton({ variante: 'primario' })} onClick={back}>
           {source && panel==='writing' ? 'Volver al análisis' : 'Volver a la ficha'}</button> : null}
         {!detached && record && progress ? <button type="button" className={claseBoton({ variante: 'primario' })} data-support-return="progress"
           onClick={() => { returnTo.current='progress'; setPanel('progress'); }}>Ver progreso individual</button> : null}
         {!detached && record && writingClient ? <button type="button" className={claseBoton({})} data-support-return="writing"
           onClick={() => setPanel('writing')}>Análisis de escritura</button> : null}
-        {!detached && record && onRemove ? <button type="button" className={`${claseBoton({ variante: 'plano' })} ${styles.remove}`} onClick={onRemove}>Dar de baja del aula</button> : null}
+        {!detached && record && onRemove ? <button type="button" className={`${claseBoton({ variante: 'plano' })} fmr-fic-baja`} onClick={onRemove}>Dar de baja del aula</button> : null}
         {presentation === 'dialog' ? <button type="button" className={claseBoton({ variante: 'plano' })} onClick={onClose}>Cerrar ficha</button> : null}
       </footer>
     </div>;
-  if (presentation === 'page') return <section data-support-page className={`${styles.page} fmr-fic-pagina`} aria-labelledby="ficha-estudiante-titulo">
+  if (presentation === 'page') return <section data-support-page className="fmr-fic-pagina" aria-labelledby="ficha-estudiante-titulo">
     <h2 id="ficha-estudiante-titulo">{title}</h2>{body}
   </section>;
-  return <Dialogo titulo={title} ancho onClose={onClose}><div className={`${styles.dialog} fmr-ficha`}>{body}</div></Dialogo>;
+  return <Dialogo titulo={title} ancho onClose={onClose}>{body}</Dialogo>;
 }
 
 const formatGrade = (grade: string) => Number(grade).toLocaleString('es-AR', {maximumFractionDigits: 2});
@@ -178,7 +178,7 @@ function SupportRecordContent({ record,onEvidence,division,email }: { record:Tea
   const next = observations.find(observation => observation.nextStep)?.nextStep;
   return <>
     <div className="fmr-fic-aula">{record.classroomName}{division ? ` · ${division}` : null}{email ? <small>{email}</small> : null}</div>
-    <section className={`${styles.signal} ${priorityTone(priority)} fmr-fic-senal`}>
+    <section className="fmr-fic-senal" data-prioridad={priority}>
       <SupportPriority value={priority}/>
       <p>{supportReason(record)}</p>
       {pending.length > 1 ? <ul>{pending.slice(1).map(item => <li key={item.activityId}>{item.title}</li>)}</ul> : null}
@@ -230,13 +230,13 @@ function PointList({ title,items,reforzar=false }: {title:string; items:string[]
 }
 
 function SupportEvidence({ evidence,name,initialsLabel,classroom }: {evidence:TeacherSupportEvidence; name:string; initialsLabel:string; classroom?:string}) {
-  return <article className={styles.reader}>
-    <header><span className={styles.avatar} aria-hidden="true">{initialsLabel}</span>
+  return <article className="fmr-fic-lector">
+    <header><span className="fmr-fic-iniciales" aria-hidden="true">{initialsLabel}</span>
       <div><strong>{name}</strong><small>{classroom ? `${classroom} · ` : ''}Entrega del {formatSupportDate(evidence.submittedAt,evidence.timeZone)}</small></div>
-      {evidence.grade !== null ? <p className={styles.result}>Nota publicada <b>{formatGrade(evidence.grade)} / 10</b></p> : null}
+      {evidence.grade !== null ? <p className="fmr-fic-nota">Nota publicada <b>{formatGrade(evidence.grade)} / 10</b></p> : null}
     </header>
     {evidence.instructions ? <section><h3>Consigna</h3><p>{evidence.instructions}</p></section> : null}
-    <section className={styles.answer}><h3>Texto entregado</h3>
+    <section className="fmr-fic-pozo"><h3>Texto entregado</h3>
       {evidence.texts.length ? evidence.texts.map(({prompt,text},index) => <div key={index}>
         {prompt ? <h4>{prompt}</h4> : null}<blockquote>{text}</blockquote>
       </div>) : <p>Esta entrega no tiene respuestas escritas para mostrar acá.</p>}

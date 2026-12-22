@@ -32,15 +32,20 @@ export function colorAula(coverKey?: string) {
   return { fondo, texto, oscuro: texto === TEXTO_CLARO };
 }
 
+export const colorTextura = (claro: boolean) => claro ? '#fff' : '#000';
+
 export type Forma = { x: number; y: number; giro: number; tam: number; tipo: 0 | 1 | 2 | 3 | 4; opacidad: number; trazo: number };
-/** Formas sueltas del fondo: siempre las mismas para un aula (la semilla es su id) y más densas hacia la derecha. */
-export function texturaAula(id: string, oscuro: boolean): Forma[] {
+/**
+ * Formas sueltas del fondo, como `textura` de la maqueta: siempre las mismas para un aula (la semilla es su id) y más densas
+ * hacia la derecha. Sobre un color claro son blancas (`colorTextura`) y se notan más; sobre uno oscuro, negras y suaves.
+ */
+export function texturaAula(id: string, claro: boolean): Forma[] {
   let semilla = [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
   const azar = () => ((semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0) / 4294967296);
   return Array.from({ length: 54 }, () => {
     const x = Math.round(1000 * (1 - azar() ** 1.9)), y = Math.round(240 * azar()), tam = Math.round(7 + 20 * azar()), giro = Math.round(360 * azar());
     const tipo = Math.floor(5 * azar()) as Forma['tipo'];
-    const opacidad = Number(((oscuro ? 0.14 : 0.07) + (oscuro ? 0.26 : 0.14) * azar() * (x > 480 ? 1 : 0.35)).toFixed(2));
+    const opacidad = Number(((claro ? 0.14 : 0.07) + (claro ? 0.26 : 0.14) * azar() * (x > 480 ? 1 : 0.35)).toFixed(2));
     return { x, y, tam, giro, tipo, opacidad, trazo: Number((2 + 2 * azar()).toFixed(1)) };
   });
 }

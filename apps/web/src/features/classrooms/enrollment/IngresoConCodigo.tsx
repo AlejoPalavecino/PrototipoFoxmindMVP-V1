@@ -19,7 +19,7 @@ export function IngresoConCodigo({ code, onCode, preview, error, busy, onSubmit,
       <Boton variante="plano" disabled={busy} onClick={onClose}>{preview ? 'Ahora no' : 'Cancelar'}</Boton>
       <Boton variante="primario" type="submit" form={formulario} ocupado={busy}>{preview ? 'Sumarme a esta aula' : 'Buscar aula'}</Boton>
     </>}>
-    <form id={formulario} onSubmit={event => { event.preventDefault(); if (!busy) onSubmit(); }}>
+    <form id={formulario} className="fmr-ingreso" onSubmit={event => { event.preventDefault(); if (!busy) onSubmit(); }}>
       {preview ? <>
         <VistaPrevia aula={preview.classroom} />
         {error ? <p className="fmr-invitacion-error" role="alert">{error}</p> : null}

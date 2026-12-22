@@ -1,16 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { TeacherWritingAnalysis, TeacherWritingFinding } from '../../../../../src/core/contracts/teacher-writing.ts';
-import { Notice } from '../../../../shared-ui/feedback.tsx';
+import { Boton, FoxyTrabajando, Nota } from '../../../../shared-ui/rediseno/index.ts';
 import { supportAccessEnded, type TeacherWritingReader } from './model.ts';
-import styles from './teacher-support.module.css';
 import { aiBudgetMessage } from '../../../../../src/core/contracts/ai-budget-copy.ts';
 
 const states: Record<TeacherWritingAnalysis['state'],string> = {
   DISABLED:'El análisis de escritura no está disponible por el momento.',
   INSUFFICIENT:'Todavía no hay producción escrita suficiente para analizar.',
   AVAILABLE:'Podés pedir un análisis de las entregas escritas de esta aula.',
-  RUNNING:'Estamos analizando las entregas escritas…',
+  RUNNING:'Foxy está analizando las entregas escritas…',
   READY:'Análisis disponible.',
   STALE:'Cambió la evidencia. Generá un análisis actualizado para ver los hallazgos.',
   FAILED:'No pudimos completar el análisis. Podés volver a intentarlo.',
@@ -29,6 +28,7 @@ export function TeacherWritingPanel({client,student,onEvidence,onRevoked,active=
   const content = useRef<HTMLElement|null>(null);
   const revoked = useRef(onRevoked);
   revoked.current = onRevoked;
+  const analizando = result?.state === 'RUNNING';
   const canGenerate = result && ['AVAILABLE','STALE','FAILED'].includes(result.state);
 
   function readFailure(error:unknown) {
@@ -82,33 +82,34 @@ export function TeacherWritingPanel({client,student,onEvidence,onRevoked,active=
     }
   }
 
-  return <section ref={content} className={styles.writing} aria-busy={loading}>
+  return <section ref={content} className="fmr-fic-escritura" aria-busy={loading || analizando}>
     <p>Analizá la escritura de las entregas de esta aula. Generar un informe usa tu cuota de IA. Cada observación incluye entregas que podés leer.</p>
-    {loading ? <p role="status">Consultando análisis…</p> : null}
-    {failed ? <Notice error>No pudimos consultar el análisis. <button type="button" onClick={() => setReload(value=>value+1)}>Reintentar</button></Notice> : null}
-    {!loading && result ? <Notice error={result.state==='FAILED'}>
+    {analizando ? <FoxyTrabajando compacta titulo="Foxy está leyendo sus entregas" detalle="Busca puntos fuertes y aspectos a reforzar." />
+      : loading ? <p className="fmr-fic-tenue" role="status">Consultando análisis…</p> : null}
+    {failed ? <Nota tono="error">No pudimos consultar el análisis.{' '}<Boton tamano="ch" onClick={() => setReload(value=>value+1)}>Reintentar</Boton></Nota> : null}
+    {!loading && result && !analizando ? <Nota tono={result.state==='FAILED' ? 'error' : result.state==='STALE' ? 'aviso' : 'neutro'}>
       {aiBudgetMessage(result.error) ?? states[result.state]}
-    </Notice> : null}
+    </Nota> : null}
     {!loading && result?.state==='READY' && result.report ? <>
       <WritingFindings title="Puntos fuertes" items={result.report.strengths} onEvidence={onEvidence}/>
       <WritingFindings title="Aspectos a reforzar" items={result.report.improvements} onEvidence={onEvidence}/>
       {result.report.nextStep ? <WritingFindings title="Próximo paso" items={[result.report.nextStep]} onEvidence={onEvidence}/> : null}
     </> : null}
-    {!loading && canGenerate ? <button className="button primary" type="button" onClick={() => void requestWriting()}>Generar análisis</button> : null}
+    {!loading && canGenerate ? <Boton variante="primario" onClick={() => void requestWriting()}>Generar análisis</Boton> : null}
   </section>;
 }
 
 function WritingFindings({title,items,onEvidence}: {title:string;items:TeacherWritingFinding[];onEvidence:(id:string,focusKey:string)=>void}) {
   if (!items.length) return null;
-  return <section className={styles.writingFinding}>
+  return <section className="fmr-fic-pozo fmr-fic-hallazgos">
     <h3>{title}</h3>
     <ul>{items.map((item,index)=><li key={index}>
       <p>{item.text}</p>
       <div>{item.sources.map(source=>{
         const focusKey = `${title}:${index}:${source.attemptId}`;
-        return <button type="button" key={source.attemptId} className={`button ${styles.button}`}
+        return <Boton key={source.attemptId} tamano="ch"
           aria-label={'Leer entrega · '+source.title} data-support-return={focusKey}
-          onClick={()=>onEvidence(source.attemptId,focusKey)}>Leer entrega · {source.title}</button>;
+          onClick={()=>onEvidence(source.attemptId,focusKey)}>Leer entrega · {source.title}</Boton>;
       })}</div>
     </li>)}</ul>
   </section>;

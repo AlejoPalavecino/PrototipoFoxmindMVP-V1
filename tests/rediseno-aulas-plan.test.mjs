@@ -217,13 +217,13 @@ test('subir y crear llevan la unidad y el tema; volver a pendiente desde un tema
 });
 
 for (const extra of [{ role: 'student' }, { archived: true }]) test(`sin escritura en el plan: ${JSON.stringify(extra)}`, async () => {
-  const view = hookView(cargar(conDatos()), { api: {}, room: aula(extra), onAddMaterial() {}, onCreateActivity() {}, onOpenActivity() {} });
+  const view = hookView(cargar(conDatos()), { api: {}, room: aula(extra), carpetaHref: '/carpetas-de-estudio?crear=1&aula=aula', onAddMaterial() {}, onCreateActivity() {}, onOpenActivity() {} });
   try {
     await view.flush();
     assert.ok(boton(view, n => n.props['aria-label'] === 'Abrir actividad: Informe'), 'se consulta igual');
     assert.equal(porTexto(view, /Marcar como dado|Volver a pendiente|Deshacer/), undefined);
     assert.equal(boton(view, n => /^(Subir archivo|Crear una actividad) para/.test(n.props['aria-label'] ?? '')), undefined);
-    const carpeta = descendants(view.tree, n => n.type === 'a' && /Crear carpeta de estudio/.test(text(n)));
+    const carpeta = descendants(view.tree, n => n.type === 'a' && /Estudiar este tema con Foxy/.test(text(n)));
     assert.equal(carpeta.length, extra.role === 'student' ? 1 : 0, 'sólo el estudiante arma su carpeta desde el plan');
     if (extra.role === 'student') {
       assert.equal(carpeta[0].props.href, '/carpetas-de-estudio?crear=1&aula=aula');

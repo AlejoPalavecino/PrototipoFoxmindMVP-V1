@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wizard, button, nodes, text, manualPlan, editStructuredPlan, readStructuredPlan } from './helpers/wizard-reference/component-harness.mjs';
+import { wizard, advance, button, nodes, text, manualPlan, editStructuredPlan, readStructuredPlan } from './helpers/wizard-reference/component-harness.mjs';
 
 const css = fs.readFileSync('apps/shared-ui/rediseno/asistente.css', 'utf8');
 const editor = f => nodes(f.view, n => n.props?.['data-curriculum-editor'] !== undefined)[0];
@@ -62,11 +62,34 @@ test('Enter en un tema agrega el siguiente debajo; Mayús + Enter no', async () 
   } finally { f.close(); }
 });
 
-test('el análisis ocupa el lugar del asistente, con Foxy en el riel y las etapas sobre el sendero', () => {
-  assert.match(css, /dialog\.fmr-asist-proceso > \.fmr-capa-caja \{ display: grid; grid-template-columns: 300px minmax\(0, 1fr\);/);
-  assert.match(css, /\.fmr-asist-proc ol::before \{[^}]*border-left: 3px dotted var\(--fmr-sendero\)/);
+test('la subida y el análisis van dentro del paso, con el riel a la vista y las etapas reales (FX-5)', async () => {
+  const f = await wizard({ extractionState: { view: { id: 'job', planFileId: 'approved', state: 'QUEUED' } } });
+  try {
+    await advance(f.view);
+    nodes(f.view, n => n.type === 'input' && n.props.name === 'plan-method' && n.props.value === 'ai')[0].props.onChange(); await f.view.flush();
+    assert.ok(button(f.view, 'Analizar con Foxy'), 'con Foxy elegida, la acción lo dice');
+    await advance(f.view);
+    assert.match(text(f.view.tree), /Foxy está leyendo tu programa/);
+    const riel = nodes(f.view, n => n.type === 'ol' && n.props['aria-label'] === 'Pasos para crear el aula')[0];
+    assert.ok(nodes({ tree: riel }, n => n.type === 'button').every(n => n.props.disabled), 'el riel queda a la vista, bloqueado');
+    const etapas = nodes(f.view, n => n.type === 'li' && n.props['aria-current'] === 'step');
+    assert.deepEqual(etapas.map(text), ['Esperando el análisis'], 'la etapa es la que informó el servidor');
+  } finally { f.close(); }
+  assert.doesNotMatch(css, /fmr-asist-proc/, 'la ventana aparte se retiró');
   assert.doesNotMatch(css, /outline: (?:0|none)/);
-  const asistente = fs.readFileSync('apps/web/src/application/workflows/classroom-creation/ClassroomWizard.tsx', 'utf8');
-  assert.match(asistente, /className="fmr-asist-foxy"[\s\S]*?claseBoton\(\{ variante: 'primario' \}\)[\s\S]*?Preparar con Foxy/);
-  assert.match(asistente, /claseBoton\(\{ variante: 'plano' \}\)\} fmr-asist-manual/);
+});
+
+test('la revisión muestra cada decisión en su fila, con la acción para volver a cambiarla', async () => {
+  const f = await wizard();
+  try {
+    await manualPlan(f);
+    await editStructuredPlan(f.view, [{ name: 'Números', topics: [{ name: 'Fracciones' }, { name: 'Decimales' }] }]);
+    await advance(f.view);
+    const filas = nodes(f.view, n => n.type === 'dt').map(text);
+    assert.deepEqual(filas, ['Aula', 'Punto de partida', 'Recorrido', 'Al crearla']);
+    assert.match(text(f.view.tree), /1 unidad · 2 temas/);
+    assert.match(text(f.view.tree), /Te damos un código para invitar a tu grupo/);
+    button(f.view, 'Cambiar el programa').props.onClick(); await f.view.flush();
+    assert.match(text(f.view.tree), /Todo empieza con tu programa/);
+  } finally { f.close(); }
 });

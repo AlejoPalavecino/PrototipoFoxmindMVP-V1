@@ -47,20 +47,26 @@ test('cada fila abre la ficha; sin estudiantes se ve el vacío y se puede invita
   const abiertas = [];
   const filas = [{ studentId: 'a', nombre: 'Ana', apellido: 'Uno', promedio: '8.5', entregas: { aTermino: 3, esperadas: 4 } },
     { studentId: 'b', nombre: 'Beto', apellido: 'Dos', promedio: null, entregas: null }];
-  const view = hookView(EstudiantesRediseno, { aula: 'Ciencias', filas, cargando: false, onReintentar() {}, onFicha: id => abiertas.push(id), onInvitar() {} });
+  const view = hookView(EstudiantesRediseno, { aula: 'Ciencias', filas, cargando: false, onReintentar() {}, onFicha: id => abiertas.push(id), onInvitar() {}, codigo: 'ABCD1234' });
   await view.flush();
   const contenido = text(view.tree);
   assert.match(contenido, /2 estudiantes en Ciencias/);
   assert.match(contenido, /8,5/);
-  assert.match(contenido, /3 de 4/);
+  const tira = descendants(view.tree, n => n.type?.name === 'TiraEntregas')[0];
+  assert.deepEqual([tira.props.hechas, tira.props.total], [3, 4], 'la tira sale de lo que hay: a término de total');
+  assert.match(tira.props.etiqueta, /3 de 4/);
   assert.match(contenido, /Sin plazos cerrados/);
   botones(view.tree, /Ver ficha de Beto Dos/)[0].props.onClick();
   assert.deepEqual(abiertas, ['b']);
-  assert.equal(botones(view.tree, /Invitar estudiantes/).length, 1);
+  assert.equal(descendants(view.tree, n => n.type?.name === 'CodigoAula')[0].props.codigo, 'ABCD1234', 'el código se copia desde la cabecera');
+  const nueva = hookView(EstudiantesRediseno, { aula: 'Ciencias', filas: [], cargando: false, onReintentar() {}, onFicha() {}, onInvitar() {} });
+  await nueva.flush();
+  const accionDelVacio = view => descendants(view.tree, n => n.type?.name === 'EstadoVacio')[0].props.accion;
+  assert.equal(text(accionDelVacio(nueva)), 'Invitar a tu grupo', 'el vacío invita');
   const vacia = hookView(EstudiantesRediseno, { aula: 'Ciencias', filas: [], cargando: false, onReintentar() {}, onFicha() {} });
   await vacia.flush();
-  assert.match(text(vacia.tree), /Todavía no hay estudiantes en el aula/);
-  assert.equal(botones(vacia.tree, /Invitar estudiantes/).length, 0, 'un aula archivada no invita');
+  assert.equal(descendants(vacia.tree, n => n.type?.name === 'EstadoVacio')[0].props.titulo, 'Todavía no entró nadie');
+  assert.equal(accionDelVacio(vacia), undefined, 'un aula archivada no invita');
 });
 
 test('«Pedir lectura» sólo aparece cuando hay algo para pedir y usa la operación de pedido', async () => {

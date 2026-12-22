@@ -7,6 +7,7 @@ import {
   WizardGeneral,
   ClassroomWizardCover,
   WizardReview,
+  MetodoRecorrido,
   createClassroomCreationOperations,
   createClassroomDraftPersistence,
   useClassroomPlanFile,
@@ -22,32 +23,32 @@ import { WizardSuggestions } from '../../../features/curriculum/index.ts';
 import { usePlanExtraction } from '../../../features/curriculum/index.ts';
 import { classroomZones } from '../../../features/curriculum/index.ts';
 import { AiProgress, FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton, Dialogo, RielAsistente, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, RielAsistente, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 
 const steps = [
   {
     label: 'Tu aula',
     detail: 'Nombre, grupo y portada',
-    heading: 'Dale identidad a tu aula',
-    description: 'Un nombre, un grupo y una portada que los represente.',
+    heading: 'Empecemos por el nombre',
+    description: 'Así la van a ver vos y tu grupo.',
   },
   {
     label: 'El programa',
     detail: 'Tu material como punto de partida',
-    heading: 'Todo empieza con una buena base',
-    description: 'Sumá tu programa y elegí cómo organizarlo.',
+    heading: 'Todo empieza con tu programa',
+    description: 'Subilo y Foxy te propone unidades y temas. También podés armarlo a mano.',
   },
   {
     label: 'El recorrido',
     detail: 'Unidades y temas a tu manera',
-    heading: 'Un recorrido que invita a aprender',
-    description: 'Ajustá la propuesta para que tenga tu forma de enseñar.',
+    heading: 'El recorrido de tu aula',
+    description: 'Ajustá nombres, sumá o quitá lo que haga falta.',
   },
   {
     label: 'Todo listo',
     detail: 'Una última mirada antes de crear',
     heading: 'Tu aula está a un paso',
-    description: 'Revisá los detalles. Todavía podés cambiar lo que necesites.',
+    description: 'Revisá el resumen. Después de crearla vas a poder cambiar todo.',
   },
 ];
 export function Wizard({
@@ -59,7 +60,7 @@ export function Wizard({
   api: ClassroomClient;
   draft: Draft;
   onExit: () => void;
-  onPublished: (id: string, code: string | null) => void;
+  onPublished: (id: string, code: string | null, resumen: { nombre: string; unidades: number }) => void;
 }) {
   const [payload, setPayload] = useState<Payload>(() => ({
     ...draft.payload,
@@ -234,7 +235,7 @@ export function Wizard({
     try {
       await save();
       const result = await persistence.current.publish();
-      onPublished(result.id, result.code);
+      onPublished(result.id, result.code, { nombre: latest.current.name ?? '', unidades: latest.current.units?.length ?? 0 });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -315,11 +316,31 @@ export function Wizard({
     latest.current = moved;
     setPayload(moved);
   };
+  const goTo = (target: number) => {
+    if (!blocked) {
+      setError('');
+      setStep(target);
+      const moved = { ...latest.current, wizardStep: target as 0 | 1 | 2 | 3, wizardMethod: method };
+      latest.current = moved;
+      setPayload(moved);
+    }
+  };
+  // Saltar hacia adelante por el riel exige que los pasos intermedios sigan siendo válidos (AU-3).
+  const puedeIr = (destino: number) => destino <= step ||
+    (!validateGeneral() &&
+      (destino < 2 || (!validateFile() && Boolean(method))) &&
+      (destino < 3 || !validatePlan()));
+  const procesando = Boolean(processStage && !processDismissed); // la espera pertenece al paso del programa
+  const riel = (
+    <RielAsistente pasos={steps} paso={procesando ? 1 : step} alcanzado={procesando ? 1 : alcanzado} bloqueado={blocked || procesando} puedeIr={puedeIr} onIr={goTo}
+      portada={payload.coverKey} nombre={payload.name} grupo={payload.division} />
+  );
   if (processStage && !processDismissed)
     return (
       <ClassroomProcessing
         key="processing"
         stage={processStage}
+        riel={riel}
         consultationFailed={Boolean(analysisPending && extraction.messageError)}
         message={
           analysisPending && extraction.messageError
@@ -371,30 +392,11 @@ export function Wizard({
         }
       />
     );
-  const goTo = (target: number) => {
-    if (!blocked) {
-      setError('');
-      setStep(target);
-      const moved = { ...latest.current, wizardStep: target as 0 | 1 | 2 | 3, wizardMethod: method };
-      latest.current = moved;
-      setPayload(moved);
-    }
-  };
-  // Saltar hacia adelante por el riel exige que los pasos intermedios sigan siendo válidos (AU-3).
-  const puedeIr = (destino: number) =>
-    destino <= step ||
-    (!validateGeneral() &&
-      (destino < 2 || (!validateFile() && Boolean(method))) &&
-      (destino < 3 || !validatePlan()));
   const action =
     step === 3
-      ? 'Crear mi aula'
-      : step === 1
-        ? method === 'ai'
-          ? 'Preparar con Foxy'
-          : method === 'manual'
-            ? 'Armar mi recorrido'
-            : 'Continuar'
+      ? 'Crear aula'
+      : step === 1 && method === 'ai'
+        ? 'Analizar con Foxy'
         : 'Continuar';
   const continueManually = () => {
     extraction.cancel();
@@ -414,8 +416,7 @@ export function Wizard({
           if (!blocked) void (step === 3 ? publish() : next());
         }}
       >
-        <RielAsistente pasos={steps} paso={step} alcanzado={alcanzado} bloqueado={blocked} puedeIr={puedeIr} onIr={goTo}
-          portada={payload.coverKey} nombre={payload.name} grupo={payload.division} />
+        {riel}
         <section className="fmr-asist-cuerpo">
           <header>
             <span className="fmr-asist-n">Paso {step + 1} de 4</span>
@@ -426,7 +427,7 @@ export function Wizard({
           </header>
           <div className="fmr-asist-area">
             {error ? <Nota tono="error">{error}</Nota> : null}
-            <div key={step} className="class-step-content fmr-asist-contenido">
+            <div key={step} className="fmr-asist-contenido">
               <fieldset disabled={blocked}>
                 {step === 0 ? (
                   <>
@@ -443,7 +444,7 @@ export function Wizard({
                   <>
                     <WizardPlanSource {...planOptions} />
                     {processDismissed && processStage ? (
-                      <div className="class-process-background fmr-asist-fondo" role="status">
+                      <div className="fmr-asist-fondo" role="status">
                         <p>
                           {analysisPending
                             ? 'El análisis puede continuar en el servidor. No hace falta volver a enviarlo.'
@@ -451,58 +452,15 @@ export function Wizard({
                               ? 'Tu programa se está procesando. No hace falta volver a subirlo.'
                               : 'Podés consultar el resultado del procesamiento.'}
                         </p>
-                        <button type="button" onClick={() => setProcessDismissed(false)}>
-                          Ver estado
-                        </button>
+                        <Boton tamano="ch" onClick={() => setProcessDismissed(false)}>Ver estado</Boton>
                       </div>
                     ) : null}
-                    <fieldset className="class-methods fmr-asist-metodos" disabled={!file?.ready || file.id !== payload.planFileId}>
-                      <legend>¿Cómo querés preparar el recorrido?</legend>
-                      <p>Elegí el punto de partida. Vas a poder editar todo después.</p>
-                      <label className="class-method fmr-asist-metodo">
-                        <input
-                          type="radio"
-                          name="plan-method"
-                          value="ai"
-                          checked={method === 'ai'}
-                          onChange={() => {
-                            setMethod('ai');
-                            update('wizardMethod', 'ai');
-                            setAnalyze(false);
-                          }}
-                        />
-                        <span className="method-icon fmr-asist-metodo-icono">
-                          <FoxmindIcon name="spark" />
-                        </span>
-                        <span>
-                          <b>Prepararlo con Foxy</b>
-                          <small>Una propuesta de unidades y temas a partir de tu programa.</small>
-                        </span>
-                      </label>
-                      <label className="class-method fmr-asist-metodo">
-                        <input
-                          type="radio"
-                          name="plan-method"
-                          value="manual"
-                          checked={method === 'manual'}
-                          onChange={() => {
-                            setMethod('manual');
-                            update('wizardMethod', 'manual');
-                            setAnalyze(false);
-                          }}
-                        />
-                        <span className="method-icon fmr-asist-metodo-icono">
-                          <FoxmindIcon name="edit" />
-                        </span>
-                        <span>
-                          <b>Armarlo a mano</b>
-                          <small>Organizá las unidades y los temas con tu propia mirada.</small>
-                        </span>
-                      </label>
-                    </fieldset>
-                    {!file?.ready ? (
-                      <p className="class-file-hint fmr-asist-pista">Primero cargá el programa para elegir cómo seguir.</p>
-                    ) : null}
+                    <MetodoRecorrido metodo={method} listo={Boolean(file?.ready && file.id === payload.planFileId)}
+                      onElegir={elegido => {
+                        setMethod(elegido);
+                        update('wizardMethod', elegido);
+                        setAnalyze(false);
+                      }} />
                   </>
                 ) : step === 2 ? (
                   <>
@@ -512,8 +470,8 @@ export function Wizard({
                     {method === 'ai' && !analyze && !payload.units?.length ? (
                       <div className="fmr-asist-foxy">
                         <FoxmindIcon name="spark" /><p>Foxy lee el programa y propone unidades y temas. Después los revisás uno por uno.</p>
-                        <button type="button" className={claseBoton({ variante: 'primario' })} disabled={blocked || !file?.ready || file.id !== payload.planFileId}
-                          onClick={() => setAnalyze(true)}>Preparar con Foxy</button>
+                        <Boton variante="primario" disabled={blocked || !file?.ready || file.id !== payload.planFileId}
+                          onClick={() => setAnalyze(true)}>Analizar con Foxy</Boton>
                       </div>
                     ) : null}
                     {method === 'ai' && analyze && !extraction.view && !extraction.message ? (
@@ -527,9 +485,7 @@ export function Wizard({
                           review
                         />
                         {!extraction.view ? (
-                          <button type="button" className={`${claseBoton({ variante: 'plano' })} fmr-asist-manual`} disabled={blocked} onClick={continueManually}>
-                            Continuar manualmente
-                          </button>
+                          <Boton variante="plano" className="fmr-asist-manual" disabled={blocked} onClick={continueManually}>Continuar manualmente</Boton>
                         ) : null}
                       </>
                     ) : null}
@@ -537,7 +493,7 @@ export function Wizard({
                     (!analyze && Boolean(payload.units?.length)) ||
                     extraction.view?.state === 'APPLIED' ? (
                       <>
-                        <div className="class-plan-note fmr-asist-nota">
+                        <div className="fmr-asist-nota">
                           <FoxmindIcon name={method === 'ai' ? 'spark' : 'edit'} />
                           <p>
                             <b>{method === 'ai' ? 'Foxy acercó una primera idea.' : 'El recorrido lleva tu mirada.'}</b>{' '}
@@ -582,20 +538,20 @@ export function Wizard({
             </p>
           </div>
           <footer>
-            <button type="button" className={claseBoton({ variante: 'plano' })} disabled={blocked} onClick={saveAndExit}>
-              <FoxmindIcon name="folder" />
+            <Boton variante="plano" disabled={blocked} onClick={saveAndExit}>
+              <FoxmindIcon name="archive" />
               Guardar y salir
-            </button>
+            </Boton>
             <div className="fmr-asist-acciones">
               {step > 0 ? (
-                <button type="button" className={claseBoton({})} disabled={blocked} onClick={() => goTo(step - 1)}>
+                <Boton disabled={blocked} onClick={() => goTo(step - 1)}>
                   <FoxmindIcon name="arrow-left" />
                   Atrás
-                </button>
+                </Boton>
               ) : null}
-              <button
+              <Boton
                 type="submit"
-                className={claseBoton({ variante: 'primario' })}
+                variante="primario"
                 disabled={
                   blocked ||
                   (step > 1 && (!file?.ready || file.id !== payload.planFileId)) ||
@@ -604,7 +560,7 @@ export function Wizard({
               >
                 {publishing ? 'Creando aula…' : navigating ? 'Guardando…' : action}
                 <FoxmindIcon name={step === 3 ? 'check' : step === 1 && method === 'ai' ? 'spark' : 'arrow-right'} />
-              </button>
+              </Boton>
             </div>
           </footer>
         </section>

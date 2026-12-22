@@ -1,4 +1,4 @@
-import type { RefObject, DragEvent } from 'react';
+import type { RefObject } from 'react';
 import { FoxmindIcon } from './FoxmindIcon';
 import styles from './academic-plan.module.css';
 
@@ -17,15 +17,6 @@ export interface PlanSourceProps {
   onError: (message: string) => void;
   onRefresh: () => void;
   onRemoveFile: () => void;
-}
-
-function handleDrop(event: DragEvent, props: PlanSourceProps) {
-  if (!event.dataTransfer.files.length) return;
-  event.preventDefault();
-  event.stopPropagation();
-  if (props.disabled) return;
-  if (event.dataTransfer.files.length !== 1) { props.onError('Elegí un solo archivo por vez.'); return; }
-  void props.onFile(event.dataTransfer.files[0]);
 }
 
 function focusField(root: HTMLElement | null | undefined, selector: string) {
@@ -94,25 +85,4 @@ export function WizardCurriculum({ units, onUnits, onRemove = onUnits, onUndo,
       focusField(root, `[data-edit-field="unit-${units.length}"]`);
     }}><FoxmindIcon name="plus" />Agregar unidad</button>
   </div>;
-}
-
-export function WizardPlanSource(props: PlanSourceProps) {
-  const { file, uploading, disabled, inputRef, fileUrl, onFile, onRefresh } = props;
-  return <section aria-label="Archivo del plan de estudio" className={styles.source} aria-busy={uploading}>
-    <div className={styles.drop} data-ready={file?.ready || undefined} onDrop={event => handleDrop(event, props)}
-      onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}>
-      <span className={styles.uploadIcon}><FoxmindIcon name={file ? 'file' : 'upload'} /></span>
-      <strong>{file?.name ?? 'Arrastrá o seleccioná el plan'}</strong>
-      <small>{file?.ready ? 'Aprobado para usar' : file ? 'El archivo debe aprobar la revisión antes de continuar.' : 'PDF, Word o PowerPoint · Hasta 20 MB'}</small>
-      <label className={styles.picker}>{file ? 'Reemplazar archivo' : 'Seleccionar archivo'}
-        <input ref={inputRef} type="file" aria-label="Archivo del plan de estudio" accept=".pdf,.doc,.docx,.ppt,.pptx" disabled={disabled}
-          onChange={event => { const target = event.target; void onFile(target.files?.[0]).finally(() => { target.value = ''; }); }} />
-      </label>
-      {file ? <div className={styles.actions}>
-        {file.ready ? <a href={fileUrl(file.id)} target="_blank" rel="noreferrer">Descargar plan</a>
-          : <button type="button" disabled={disabled} onClick={onRefresh}>Consultar estado</button>}
-        <button type="button" disabled={disabled} onClick={props.onRemoveFile}>Retirar archivo del borrador</button>
-      </div> : null}
-    </div>
-  </section>;
 }

@@ -108,10 +108,10 @@ test('configuración distingue borrador sin guardar del guardado confirmado y co
     return ClassroomSettings({ ...props, settings, setSettings, settingsRevision, setSettingsRevision, settingsConflict, setSettingsConflict });
   }
   const view = hookView(Harness, {}); await view.flush();
-  const changeName = async value => { nodes(view, n => n.type === 'input' && n.props.value === 'Biología')[0].props.onChange({ target: { value } }); await view.flush(); };
+  const changeName = async value => { nodes(view, n => n.type?.name === 'Campo' && n.props.value === 'Biología')[0].props.onChange({ target: { value } }); await view.flush(); };
   const save = async () => { nodes(view, n => n.type === 'form')[0].props.onSubmit({ preventDefault() {} }); await view.flush(); };
   try {
-    assert.match(text(view.tree), /Los cambios se aplican al guardar/);
+    assert.doesNotMatch(text(view.tree), /sin guardar|Cambios guardados/, 'al abrir no hay nada que avisar');
     await changeName('Biología avanzada');
     assert.match(text(view.tree), /Tenés cambios sin guardar/);
     fail = true; await save();
