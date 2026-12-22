@@ -525,6 +525,34 @@ try {
     && await page.locator('.fmr-inicio-pasos li').count() === 3);
   await page.setViewportSize({ width: 375, height: 800 });
   check('estudiante: la primera vez a 375 px no desborda', await sinDesborde());
+  // Chat común (/chat): se abre en el final; al enviar, la vista queda en el inicio del intercambio.
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`${url}chat`, { waitUntil: 'networkidle' });
+    const hilo = page.locator('.fmr-chat-scroll'), pulsar = async nombre => { await page.getByRole('button', { name: nombre, exact: true }).click(); await page.waitForTimeout(80); };
+    const arribaDe = () => hilo.evaluate(nodo => [...nodo.querySelectorAll('.fmr-chat-yo')].at(-1).getBoundingClientRect().top - nodo.getBoundingClientRect().top);
+    const falta = () => hilo.evaluate(nodo => nodo.scrollHeight - nodo.clientHeight - nodo.scrollTop);
+    check(`chat: a ${width} px una conversación se abre en el final`, await falta() <= 1);
+    await pulsar('Enviar');
+    await page.waitForTimeout(400); // termina la entrada del mensaje
+    for (let i = 0; i < 12; i++) await pulsar('Crecer');
+    const quieta = await arribaDe();
+    check(`chat: a ${width} px la pregunta queda arriba y la respuesta sigue hacia abajo`, quieta >= 0 && quieta <= 24 && await falta() > 100, `a ${quieta} px, faltan ${await falta()}`);
+    await pulsar('Crecer'); await pulsar('Terminar');
+    check(`chat: a ${width} px la vista no se mueve mientras llega el resto`, await arribaDe() === quieta && await page.getByRole('button', { name: 'Ver mensajes nuevos' }).count() === 0);
+    await hilo.evaluate(nodo => { nodo.scrollTop += 60; }); await page.waitForTimeout(60);
+    const leyendo = await hilo.evaluate(nodo => nodo.scrollTop); await pulsar('Crecer');
+    check(`chat: a ${width} px seguir leyendo más abajo no devuelve la vista arriba`, await hilo.evaluate(nodo => nodo.scrollTop) === leyendo);
+    await hilo.evaluate(nodo => { nodo.scrollTop = 0; }); await page.waitForTimeout(60); await pulsar('Crecer');
+    check(`chat: a ${width} px quien lee la historia conserva su lugar`, await hilo.evaluate(nodo => nodo.scrollTop) === 0);
+    await pulsar('Ver mensajes nuevos');
+    check(`chat: a ${width} px «Ver mensajes nuevos» va al inicio del intercambio`, Math.abs(await arribaDe() - 16) <= 1);
+  }
+  await page.goto(`${url}chat`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Responder' }).click(); await page.waitForTimeout(500);
+  const reposo = await page.locator('.fmr-chat-scroll').evaluate(nodo => [...nodo.querySelectorAll('.fmr-chat-yo')].at(-1).getBoundingClientRect().top - nodo.getBoundingClientRect().top);
+  check('chat: una respuesta que llega entera deja la pregunta a 16 px, sin contar la animación', Math.abs(reposo - 16) <= 1, `a ${reposo} px`);
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
   if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {

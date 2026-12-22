@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "apps/shared-ui/use-chat-follow.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/src/application/navigation/use-agenda-target.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1

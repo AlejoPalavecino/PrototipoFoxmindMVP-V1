@@ -189,3 +189,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Acceptance:** Todos los íconos usan trazo 1,8 y los tildes, trazo 3, como la maqueta.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-iconos.md
 - **Blocker:** none
+
+### TASK-014 — La vista del chat queda en el inicio del intercambio
+- **State:** DONE
+- **Depends on:** TASK-013
+- **Owner:** orchestrator
+- **Requirements:** REQ-014
+- **Verification:** apps/shared-ui/chat-follow.test.mjs
+- **Scope:** ["apps/shared-ui/use-chat-follow.ts", "apps/web/src/features/foxy/workspace", "apps/web/src/features/study/ui"]
+- **Acceptance:** Al enviar, la pregunta queda arriba y la vista no se mueve mientras llega la respuesta.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-vista-chat.md
+- **Blocker:** none

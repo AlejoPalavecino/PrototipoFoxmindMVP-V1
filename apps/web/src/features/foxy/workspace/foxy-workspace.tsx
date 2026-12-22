@@ -114,7 +114,7 @@ export function FoxyWorkspace({
       submittedMessage?.text,
       visualTimeline?.jobs.map(job => [job.id, job.state]),
       visualTimeline?.pending?.prompt,
-    ]),
+    ]), !!submittedMessage || !!state.pending || !!state.activeTurn || !!visualTimeline?.pending,
   );
   const inCurrentChat = submittedMessage?.conversationId === state.current?.id;
   const matchedSubmission =

@@ -153,6 +153,6 @@ La Biblioteca separa Materiales y Plan, con búsqueda y filtros Todos/Del aula/M
 
 El pulido UX del 2026-11-09 comparte presentación de herramientas y espera con Carpetas de estudio. El mensaje saliente aparece antes de la confirmación y se reconcilia con el turno recibido. Un envío incierto conserva la solicitud del controlador y reintenta con su identidad original. El chat conserva la posición al leer historia y ofrece volver a mensajes nuevos. Carga inicial, cola y procesamiento tienen estados accesibles; reduced-motion desactiva la animación. [Evidencia y límites](../../verification/foxy-study-ux-polish.json).
 
-Al iniciar el envío se retira la bienvenida. El seguimiento del final contempla la llegada de contenido y los cambios de tamaño de la conversación; si el usuario está leyendo historia, conserva su posición y muestra «Ver mensajes nuevos». En móvil, los tres accesos del workspace se disponen en una fila y el alto del chat deja visible el compositor en 390×844.
+Al iniciar el envío se retira la bienvenida. Una conversación se abre en su final. Al enviar, la vista baja hasta que el mensaje propio queda arriba y ahí se mantiene mientras llega la respuesta, en Foxy y en Mi estudio (`useChatFollow`). Si el usuario está leyendo historia, conserva su posición y muestra «Ver mensajes nuevos». En móvil, los tres accesos del workspace se disponen en una fila y el alto del chat deja visible el compositor en 390×844.
 
 [Galería de Foxy y Mi Estudio](../../design/current/README.md#foxy-mi-estudio-y-agenda).

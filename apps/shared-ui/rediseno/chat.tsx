@@ -28,7 +28,7 @@ export function itemsHerramientas(grupos: readonly GrupoHerramientas[], elegir: 
  */
 export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, desplazamiento, children }: {
   titulo: string; volver?: ReactNode; junto?: ReactNode; contexto?: ReactNode; barra: ReactNode; redactor: ReactNode; children: ReactNode;
-  /** Para seguir el final del hilo mientras llega la respuesta (`useChatFollow`). */
+  /** Dónde queda la vista mientras llega la respuesta (`useChatFollow`). */
   desplazamiento?: { ref: Ref<HTMLDivElement>; onScroll: () => void };
 }) {
   return <div className="fmr-chat">
