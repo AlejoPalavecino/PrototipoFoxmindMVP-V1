@@ -31,6 +31,7 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **REQ-008:** La ficha del estudiante, Mi progreso y Progreso docente siguen la maqueta.
 - **REQ-009:** El asistente (editor del recorrido y análisis del programa) sigue la maqueta.
 - **REQ-010:** Detalles de Acceso, Inicio, Agenda y Perfil, y se retira el CSS que quede sin uso.
+- **REQ-011:** Se corrige lo que encontró la revisión visual de las pantallas del corte 10, sin cambiar contratos ni las decisiones abiertas de la sección 8.
 
 ## Diseno tecnico
 
@@ -150,4 +151,15 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Scope:** ["apps/web/src/features/identity", "apps/web/src/screens/identity-screen.tsx", "apps/web/src/features/home/inicio", "apps/web/src/features/agenda", "apps/shared-ui/rediseno", "apps/web/src/features/foxy/workspace/foxy-workspace.module.css", "apps/web/src/features/study/ui", "apps/web/src/application/shell/styles/product.css"]
 - **Acceptance:** Detalles de Acceso, Inicio, Agenda y Perfil; ninguna hoja retirada tiene consumidores.
 - **Evidence:** docs/work-log/2026-12-19-root-rediseno-detalles.md
+- **Blocker:** none
+
+### TASK-011 — Correcciones de la revisión visual
+- **State:** DONE
+- **Depends on:** TASK-010
+- **Owner:** orchestrator
+- **Requirements:** REQ-011
+- **Verification:** tests/rediseno-revision-visual.test.mjs
+- **Scope:** ["apps/web/src/features/identity", "apps/web/src/screens", "apps/web/src/features/home/inicio", "apps/web/src/features/agenda", "apps/shared-ui/rediseno"]
+- **Acceptance:** «Crear una carpeta de estudio» abre el asistente, y los defectos visuales de Acceso, Inicio, Agenda y Perfil quedan como la maqueta en 1366 y 390 px.
+- **Evidence:** docs/work-log/2026-12-21-root-rediseno-revision-visual.md
 - **Blocker:** none

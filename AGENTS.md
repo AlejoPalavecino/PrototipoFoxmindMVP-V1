@@ -326,3 +326,5 @@ El 2026-12-19 el usuario pidió completar los 10 cortes del orden propuesto en l
   - «Convertir en actividad» desde una respuesta libre.
 
 El tablero es odd/tasks/rediseno-fidelidad.md y cada corte tiene su registro en docs/work-log. No concede despliegue, correr local:up ni tocar datos retenidos.
+
+El 2026-12-21, después de la revisión visual de las pantallas del corte 10, el usuario autorizó corregir todo lo encontrado en un corte aparte, con su pull request y su merge en main con el CI en verde («Sí, corregí todo en un corte aparte y mergealo»). Incluye que en la bienvenida el botón principal sea el primer paso, como en la maqueta. Siguen sin decidir las decisiones abiertas de la sección 8. El tablero es odd/tasks/rediseno-fidelidad.md (TASK-011) y el registro, docs/work-log/2026-12-21-root-rediseno-revision-visual.md. No concede despliegue, correr local:up ni tocar datos retenidos.

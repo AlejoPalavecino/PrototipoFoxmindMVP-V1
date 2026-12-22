@@ -112,7 +112,7 @@
 .fmr .fmr-inicio-ev-pink { --fmr-ev: #D9577A; }
 .fmr .fmr-inicio-ev-purple { --fmr-ev: #7B5EA7; }
 .fmr .fmr-inicio-ev-graphite { --fmr-ev: var(--fmr-txt-3); }
-.fmr .fmr-inicio-tarjeta > .fmr-btn-ancho { margin-top: 4px; }
+.fmr .fmr-inicio-tarjeta > .fmr-btn-ancho { margin-top: 14px; }
 
 /* Primera vez: los tres pasos */
 /* «Cómo sigue» (corte 10 de la fidelidad): tres paradas unidas por el sendero punteado, como `.camino` de la maqueta. */

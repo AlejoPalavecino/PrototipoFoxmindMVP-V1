@@ -39,9 +39,10 @@ export function StudyScreen() {
   const { collection, detail, error, busy, setError, run } = folders;
   useEffect(() => {
     if (!router.isReady || id || !collection || router.query.crear !== '1') return;
+    // Sin aula («Crear una carpeta de estudio») el asistente empieza en blanco; con un aula que ya no está, queda la colección.
     const classroom = collection.classrooms.find(room => room.id === router.query.aula);
-    if (classroom) {
-      setEntryClassroomId(classroom.id);
+    if (classroom || router.query.aula === undefined) {
+      setEntryClassroomId(classroom?.id);
       setEntryPreview(false);
       setWizard(true);
     }
@@ -66,8 +67,10 @@ export function StudyScreen() {
           return;
         }
         setSession(current);
+        // La colección cierra el asistente antes de cargar, no después: así no cierra uno que se abrió mientras cargaba.
+        if (!id) setWizard(false);
         const value = await folders.load(id, isActive);
-        if (isActive()) setWizard(value?.folder.status === 'DRAFT');
+        if (id && isActive()) setWizard(value?.folder.status === 'DRAFT');
       } catch (e) {
         if (isActive()) {
           if (

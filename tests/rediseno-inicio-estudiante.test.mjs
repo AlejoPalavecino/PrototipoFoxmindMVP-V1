@@ -50,10 +50,17 @@ test('banda: cuenta lo abierto, nombra lo que cierra primero y lleva a seguirlo'
 
 test('banda: «Estás al día» sólo con pendientes listos y vacíos; con error, texto neutro', () => {
   const { bandaEstudiante } = piezas();
-  const dia = bandaEstudiante(inicio(), 'Valentina');
+  const entregada = { id: 'e1', title: 'TP 1', classroom: room('a'), activityType: 'ASSIGNMENT', attemptNumber: 1, submittedAt: NOW, target: pendiente('1').target };
+  const dia = bandaEstudiante(inicio({ submitted: ready([entregada]) }), 'Valentina');
   assert.deepEqual(dia.texto, { fuerte: 'Estás al día:', resto: ' entregaste todo lo que tenías abierto. Buen momento para repasar a tu ritmo.' });
   assert.equal(dia.foxy, 'exito');
   assert.deepEqual(dia.acciones.map(accion => [accion.id, accion.primaria]), [['mi-estudio', true]]);
+  assert.equal(bandaEstudiante(inicio({ feedback: ready([devolucion('1')]) }), 'Valentina').texto.fuerte, 'Estás al día:', 'una devolución también prueba que entregó');
+  for (const extra of [{}, { submitted: caida, feedback: caida }]) {
+    const sinEntregas = bandaEstudiante(inicio(extra), 'Valentina');
+    assert.deepEqual(sinEntregas.texto, { resto: 'Por ahora no tenés actividades para entregar. Buen momento para repasar a tu ritmo.' }, 'sin entregas no dice que entregó todo');
+    assert.deepEqual(sinEntregas.acciones.map(accion => accion.id), ['mi-estudio']);
+  }
   for (const pending of [caida, ready([], { totalItems: null })]) {
     const neutra = bandaEstudiante(inicio({ pending }), 'Valentina');
     assert.equal(neutra.texto.fuerte, undefined);

@@ -205,6 +205,7 @@
 .fmr .fmr-opcion small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.35; }
 .fmr .fmr-opcion-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fmr-hundido); color: var(--fmr-txt-2); }
 .fmr .fmr-opcion-ic svg { width: 22px; height: 22px; }
+.fmr .fmr-tarjetas[aria-invalid="true"] .fmr-opcion { box-shadow: inset 0 0 0 2px var(--fmr-error); }
 .fmr .fmr-opcion:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
 .fmr .fmr-opcion:has(input:checked) .fmr-opcion-ic { background: var(--fmr-sup); color: var(--fmr-brasa); }
 /* Corte 7 de fidelidad: el tilde de la opción elegida (flujos.css: .opcion-ok). */
@@ -264,7 +265,7 @@
 
 /* Tarjeta de contenido con título: la usan Inicio (fmr-inicio-tarjeta) y Agenda (fmr-ag-tarjeta), que sólo agregan el margen del título. */
 .fmr .fmr-tarjeta { min-width: 0; padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
-.fmr .fmr-tarjeta h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-tarjeta h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); line-height: 1.2; }
 @media (max-width: 700px) {
   .fmr .fmr-tarjeta { padding: 18px 16px; }
 }

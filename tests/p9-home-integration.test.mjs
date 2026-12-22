@@ -169,10 +169,10 @@ async function assertPublicPlanCards(page, items, role = 'student') {
  * tapar ninguna línea de texto ni acción, y el texto dentro de la banda. El docente sólo tiene aulas archivadas.
  */
 // Banda del rediseño de cada rol con los datos de este escenario: el docente sólo tiene aulas archivadas y el
-// estudiante entregó todo lo abierto.
+// estudiante todavía no tuvo actividades, así que no dice que entregó todo.
 const BANDA = {
   teacher: { texto: 'Tus aulas anteriores siguen disponibles para consultar el recorrido y los materiales.', accion: band => band.getByRole('button', { name: 'Ver mis aulas', exact: true }) },
-  student: { texto: 'Estás al día: entregaste todo lo que tenías abierto. Buen momento para repasar a tu ritmo.', accion: band => band.getByRole('link', { name: 'Repasar en Mi estudio', exact: true }) },
+  student: { texto: 'Por ahora no tenés actividades para entregar. Buen momento para repasar a tu ritmo.', accion: band => band.getByRole('link', { name: 'Repasar en Mi estudio', exact: true }) },
 };
 async function assertBand(page, width, artifacts, role) {
   const band = page.locator('.fmr-inicio-banda');

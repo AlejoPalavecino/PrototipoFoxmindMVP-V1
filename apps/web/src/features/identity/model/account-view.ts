@@ -11,6 +11,21 @@ export const accountContent: Record<AccountView, { title: string; description: s
   profile: { title: 'Mi perfil', description: 'Tus datos, tu saldo de IA y la seguridad de tu cuenta, en un solo lugar.' },
 };
 
+/** Qué hacer primero, según el rol, con el correo ya verificado. */
+const primerPaso = {
+  teacher: 'Lo primero es armar un aula: le ponés nombre y cargás tu programa.',
+  student: 'Si tu docente te pasó un código, usalo para entrar a su aula. También podés empezar por una carpeta de estudio propia.',
+} as const;
+/**
+ * Título y texto de la bienvenida, una sola vez, como la maqueta. Quien confirma sin sesión abierta la inicia después: la
+ * regla vigente lo lleva a Inicio, que le ofrece los mismos primeros pasos, o al destino que había pedido.
+ */
+export function welcomeContent(user: { firstName: string; accountRole: 'teacher' | 'student' } | undefined, next: string | null) {
+  if (user) return { title: `Tu cuenta está lista, ${user.firstName}`, description: primerPaso[user.accountRole] };
+  return { title: 'Tu cuenta está lista', description: next && next !== '/inicio' ? 'Iniciá sesión para seguir con lo que ibas a hacer.'
+    : 'Iniciá sesión: en Inicio te mostramos por dónde empezar.' };
+}
+
 /** Columna de Foxy de cada pantalla de acceso: la escena y su mensaje. `welcome` es la verificación ya confirmada. */
 export const accountSide: Record<AccountEntryView | 'welcome', { foxy: 'celu' | 'pensando' | 'puf' | 'sillon' | 'warm'; lema: string; texto: string }> = {
   'sign-in': { foxy: 'sillon', lema: 'Tus aulas y tu estudio te están esperando.', texto: 'Entrá para seguir donde dejaste.' },

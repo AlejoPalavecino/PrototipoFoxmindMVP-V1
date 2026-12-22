@@ -299,6 +299,7 @@
       "tests/rediseno-aulas-asistente.test.mjs",
       "tests/rediseno-asistente-fidelidad.test.mjs",
       "tests/rediseno-detalles.test.mjs",
+      "tests/rediseno-revision-visual.test.mjs",
       "tests/rediseno-aulas-grupo.test.mjs",
       "tests/rediseno-aulas-mi-progreso.test.mjs",
       "tests/rediseno-aulas-progreso.test.mjs",

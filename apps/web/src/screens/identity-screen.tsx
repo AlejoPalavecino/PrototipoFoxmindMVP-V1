@@ -12,7 +12,7 @@ import { ArmazonRediseno, useSaldoArmazon } from '../application/navigation/arma
 import { aiCapabilityLabel } from '../application/navigation/ai-quota-labels.ts';
 import { useSaldoCompartido } from '../application/navigation/saldo-compartido.ts';
 declare global { interface Window { __foxmindTakeToken?: () => string | null } }
-import { accountContent as content, proofViews, type AccountView } from '../features/identity/index';
+import { accountContent as content, proofViews, welcomeContent, type AccountView } from '../features/identity/index';
 import { Boton, ConfirmacionComoAviso, claseBoton, rediseñoFoxy } from '../../../shared-ui/rediseno/index';
 export type { AccountView } from '../features/identity/index';
 const client = createAccountClient();
@@ -218,7 +218,11 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
     {notice}
     {waitSeconds > 0 && !registered ? <p className={entry ? 'fmr-acceso-espera' : 'fmr-pf-tenue'} role="status">Vas a poder volver a intentar en {waitSeconds} segundos.</p> : null}
   </>;
-  const head = <Head><title>{`${content[view].title} · FoxMind`}</title><meta name="description" content="Accedé a tu cuenta FoxMind." /></Head>;
+  // Con el correo ya verificado, la pantalla es la bienvenida. Sin sesión se sabe por la confirmación recién aceptada.
+  const confirmed = Boolean(session && !user && message && !message.error && !hasToken);
+  const welcome = view === 'verify-email' && (verified || confirmed);
+  const texts = welcome ? welcomeContent(user, classroomNext) : content[view];
+  const head = <Head><title>{`${welcome ? 'Tu cuenta está lista' : texts.title} · FoxMind`}</title><meta name="description" content="Accedé a tu cuenta FoxMind." /></Head>;
   if (view === 'profile') return <>{head}{profileScreen()}</>;
   // En iniciar sesión la respuesta la ubica el formulario: arriba de él o dentro de la recuperación, la que esté a la vista.
   const signIn = view === 'sign-in';
@@ -235,7 +239,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   return <>
     {head}
     <a className="skip-link" href="#main">Saltar al contenido</a>
-    <AccessFrame view={view} welcome={view === 'verify-email' && verified} title={content[view].title} description={content[view].description} busy={loading || busy}>{flow}</AccessFrame>
+    <AccessFrame view={view} welcome={welcome} title={texts.title} description={texts.description} busy={loading || busy}>{flow}</AccessFrame>
   </>;
 
   /** Mi perfil y lo que era Configuración, en una sola pantalla dentro del armazón (PE-3). */

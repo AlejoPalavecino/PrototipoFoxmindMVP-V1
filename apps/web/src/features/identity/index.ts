@@ -1,6 +1,6 @@
 export { AccountError, createAccountClient, invalidAccountField, validateAccountFields } from './api/account-client';
 export type { AccountSession, AccountUser } from './api/account-client';
-export { accountContent, accountSide, proofViews } from './model/account-view';
+export { accountContent, accountSide, proofViews, welcomeContent } from './model/account-view';
 export type { AccountView, AccountEntryView } from './model/account-view';
 export type { AccountMessage, AccountSubmit } from './model/form-types';
 export { ACCESS_NOTICE } from './model/form-types';

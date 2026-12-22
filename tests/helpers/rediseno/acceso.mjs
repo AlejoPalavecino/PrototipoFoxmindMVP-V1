@@ -128,7 +128,7 @@ try {
   check('la verificación pendiente muestra el correo y sus tres acciones', await page.getByText('ada.prueba@example.test').isVisible()
     && (await Promise.all(['Reenviar correo', 'Actualizar estado', 'Cerrar sesión'].map(name => page.getByRole('button', { name, exact: true }).isVisible()))).every(Boolean));
   await captura('verify-pendiente');
-  await abrir('/verify-email', 'h2', 'verificada');
+  await abrir('/verify-email', '.fmr-acceso-primeros', 'verificada');
   check('la verificación confirmada da la bienvenida con el nombre y el paso del estudiante', await page.getByRole('heading', { name: 'Tu cuenta está lista, Ada', exact: true }).isVisible()
     && await page.getByText(/Si tu docente te pasó un código/).isVisible());
   check('la verificación confirmada lleva a Inicio y cambia la escena', await page.getByRole('link', { name: 'Ir a Inicio', exact: true }).getAttribute('href') === '/inicio'
@@ -183,9 +183,6 @@ try {
   check('«Cancelar» cierra y quita recuperar de la dirección sin perder el destino', await dialogo.count() === 0
     && !despues.searchParams.has('recuperar') && despues.searchParams.get('next') === '/agenda' && await foco() === 'Olvidé mi contraseña', despues.search);
 
-  // Perfil sigue con el diseño anterior hasta su corte.
-  await abrir('/profile', 'h1');
-  check('Mi perfil conserva el tema anterior', await page.locator('#foxmind-product.fm3d-theme').count() === 1 && await page.locator('.fmr').count() === 0);
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
 } finally {
   await browser?.close();

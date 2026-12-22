@@ -49,8 +49,8 @@ export function RegisterForm({ locked, busy, submit, message, nextAccountHref }:
   return <>
     <form noValidate onSubmit={onSubmit}><fieldset disabled={locked}>
       <TarjetasOpcion id="account-role" name="accountRole" label="¿Cómo vas a usar FoxMind?" options={ROLES} value={role}
-        onChange={value => { setRole(value); setRoleError(false); }} ayuda="No vas a poder cambiar el rol después." />
-      {roleError ? <p className="fmr-falla" role="alert">Elegí si tu cuenta es docente o estudiante.</p> : null}
+        onChange={value => { setRole(value); setRoleError(false); }} ayuda="No vas a poder cambiar el rol después."
+        error={roleError ? 'Elegí si tu cuenta es docente o estudiante.' : undefined} />
       <div className="fmr-acceso-dos">
         <Campo id="firstName" name="firstName" label="Nombre" autoComplete="given-name" required {...accessFieldError(message, 'firstName')} />
         <Campo id="lastName" name="lastName" label="Apellido" autoComplete="family-name" required {...accessFieldError(message, 'lastName')} />

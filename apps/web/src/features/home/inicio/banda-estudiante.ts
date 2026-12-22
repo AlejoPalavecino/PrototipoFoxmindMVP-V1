@@ -50,6 +50,11 @@ export function bandaEstudiante(data: HomeResponse, nombre: string): BandaDocent
   if (pending.status !== 'ready' || total === null)
     return { ...base, titulo, foxy: 'libros', texto: { resto: 'Un espacio para aprender a tu ritmo.' }, acciones: [miEstudio(true)] };
   const primera = pending.items.find(item => item.reception === 'open') ?? pending.items[0];
+  // «Entregaste todo» sólo con una entrega o una devolución a la vista: un aula sin actividades todavía no tiene nada entregado.
+  const entrego = [data.modules.submitted, data.modules.feedback].some(modulo => modulo.status === 'ready' && modulo.items.length > 0);
+  if ((!total || !primera) && !entrego)
+    return { ...base, titulo, foxy: 'libros', texto: { resto: 'Por ahora no tenés actividades para entregar. Buen momento para repasar a tu ritmo.' },
+      acciones: [miEstudio(true)] };
   if (!total || !primera)
     return { ...base, titulo, foxy: 'exito', texto: { fuerte: 'Estás al día:', resto: ' entregaste todo lo que tenías abierto. Buen momento para repasar a tu ritmo.' },
       acciones: [miEstudio(true)] };

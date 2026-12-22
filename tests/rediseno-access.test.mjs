@@ -100,11 +100,11 @@ test('registro: sin rol no envía y avisa; con rol usa el envío vigente y muest
     const blocked = event({});
     form().props.onSubmit(blocked); await view.flush();
     assert.equal(calls.length, 0); assert.equal(blocked.prevented, true);
-    assert.match(textOf(descendants(view.tree, node => node.props?.role === 'alert')[0]), /Elegí si tu cuenta es docente o estudiante/);
+    assert.equal(roleControl(view.tree).props.error, 'Elegí si tu cuenta es docente o estudiante.', 'el error marca las tarjetas');
 
     roleControl(view.tree).props.onChange('teacher'); await view.flush();
     assert.equal(roleControl(view.tree).props.value, 'teacher');
-    assert.equal(descendants(view.tree, node => node.props?.role === 'alert').length, 0);
+    assert.equal(roleControl(view.tree).props.error, undefined);
     props.message = { error: false, text: 'Si los datos son válidos para crear una cuenta, vas a recibir un correo de verificación.' };
     form().props.onSubmit(event({ accountRole: 'teacher', firstName: 'Ada', lastName: 'Lovelace', email: ' ada@example.test ', password: 'una contraseña larga de prueba' })); await view.flush();
     assert.deepEqual(calls.map(call => call.path), ['/auth/register']);
@@ -124,16 +124,23 @@ test('verificación: los cuatro estados conservan sus textos, botones y destinos
   for (const label of ['Reenviar correo', 'Actualizar estado', 'Cerrar sesión']) assert.match(pending, new RegExp(`<button[^>]*>${label}</button>`));
   const done = { ...base, view, verified: true, session: { authenticated: true, user: { ...user, emailVerified: true } }, user: { ...user, emailVerified: true } };
   const student = render(Forms, done);
-  assert.match(student, /<h2>Tu cuenta está lista, Ada<\/h2><p role="status">Tu correo está verificado\.<\/p><p>Si tu docente te pasó un código/);
-  assert.match(student, /<a class="fmr-btn fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio<\/a>/);
+  const { welcomeContent } = loadTsModule('apps/web/src/features/identity/model/account-view.ts');
+  assert.doesNotMatch(student, /Tu cuenta está lista|verificado/, 'el título y el texto van una sola vez, en el marco');
+  assert.equal(welcomeContent({ ...user, accountRole: 'student' }, null).title, 'Tu cuenta está lista, Ada');
+  assert.match(welcomeContent({ ...user, accountRole: 'student' }, null).description, /^Si tu docente te pasó un código/);
+  assert.match(student, /href="\/inicio">Ir a Inicio<\/a>/);
   const teacher = { ...user, emailVerified: true, accountRole: 'teacher' };
-  assert.match(render(Forms, { ...done, session: { authenticated: true, user: teacher }, user: teacher }), /<h2>Tu cuenta está lista, Ada<\/h2>[\s\S]*<p>Lo primero es armar un aula/);
+  assert.match(welcomeContent(teacher, null).description, /^Lo primero es armar un aula/);
+  assert.match(render(Forms, { ...done, session: { authenticated: true, user: teacher }, user: teacher }), /fmr-btn-primario fmr-btn-gr fmr-btn-ancho" href="\/inicio">Ir a Inicio/, 'sin pasos, Inicio es el principal');
   assert.match(render(Forms, { ...done, classroomNext: '/mis-aulas?invitacion=x' }), /href="\/mis-aulas\?invitacion=x">Ir a Mis Aulas<\/a>/);
   assert.match(render(Forms, { ...done, classroomNext: '/profile' }), /href="\/profile">Ir a Mi perfil<\/a>/);
   const anonymous = render(Forms, { ...base, view });
   assert.match(anonymous, /Abrí el enlace original del correo/);
   assert.match(anonymous, /href="\/sign-in\?next=%2Fagenda">Iniciar sesión<\/a>[\s\S]*href="\/register\?next=%2Fagenda">Crear cuenta<\/a>/);
-  assert.match(render(Forms, { ...base, view, message: { error: false, text: 'ok' } }), /Iniciá sesión para continuar con tu cuenta verificada\./);
+  const confirmada = render(Forms, { ...base, view, message: { error: false, text: 'ok' } });
+  assert.match(confirmada, />Iniciar sesión<\/a>/); assert.doesNotMatch(confirmada, /Crear cuenta|Abrí el enlace/, 'ya tiene cuenta verificada: sólo falta entrar');
+  assert.deepEqual(welcomeContent(undefined, null), { title: 'Tu cuenta está lista', description: 'Iniciá sesión: en Inicio te mostramos por dónde empezar.' });
+  assert.equal(welcomeContent(undefined, '/agenda').description, 'Iniciá sesión para seguir con lo que ibas a hacer.');
   assert.doesNotMatch(token + pending + anonymous, /código de 6 dígitos|Revisa tu correo/, 'AC-2: la verificación sigue siendo por enlace');
 });
 
