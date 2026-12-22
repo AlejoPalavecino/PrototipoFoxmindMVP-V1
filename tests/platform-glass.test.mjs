@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import postcss from 'postcss';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
 
 // Controles, diálogos y preferencias que protegía el tema anterior, comprobados en los componentes que los reemplazaron.
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
 const componentes = postcss.parse(read('apps/shared-ui/rediseno/componentes.css'));
-const heredado = postcss.parse(read('apps/shared-ui/rediseno/heredado-carpetas.css'));
 function rule(selectorPart, property, value) {
   let found = false;
   componentes.walkRules(node => {
@@ -17,19 +16,19 @@ function rule(selectorPart, property, value) {
   assert.ok(found, `${selectorPart}: ${property}: ${value}`);
 }
 
-test('la cascada real carga las hojas heredadas después de la base y ninguna hoja «glass»', () => {
+test('la cascada real empieza por la base y no carga hojas heredadas ni «glass»', () => {
   const sheets = appStylesheets().map(path => path.replaceAll('\\', '/'));
   const index = suffix => sheets.findIndex(path => path.endsWith(suffix));
   assert.ok(index('shared-ui/rediseno/base.css') >= 0);
-  assert.ok(index('shared-ui/rediseno/heredado-academico.css') > index('shared-ui/rediseno/base.css'));
-  assert.ok(index('shared-ui/rediseno/heredado-carpetas.css') > index('shared-ui/rediseno/heredado-academico.css'));
+  assert.ok(index('shared-ui/rediseno/componentes.css') > index('shared-ui/rediseno/base.css'));
+  assert.ok(sheets.every(path => !/heredado-/.test(path)), 'las hojas del tema anterior se retiraron');
   assert.ok(sheets.every(path => !/glass\.css$/i.test(path)));
   assert.doesNotMatch(read('apps/web/pages/_app.tsx'), /import\s+['"][^'"]*glass\.css/);
 });
 
 test('el renderizador independiente usa la misma cascada que Next', () => {
   const sheets = appStylesheets('apps/p5-preview/main.tsx').map(path => path.replaceAll('\\', '/'));
-  assert.ok(sheets.some(path => path.endsWith('shared-ui/rediseno/heredado-carpetas.css')), 'carga las hojas del producto');
+  assert.ok(sheets.some(path => path.endsWith('shared-ui/rediseno/componentes.css')), 'carga las hojas del producto');
   assert.ok(sheets.every(path => !/glass\.css$/i.test(path)));
 });
 
@@ -57,11 +56,9 @@ test('los diálogos siguen siendo nativos, centrados, con desplazamiento y títu
   assert.match(read('apps/shared-ui/rediseno/capas.tsx'), /<dialog/);
 });
 
-test('las reglas heredadas que quedan tienen una marca viva', () => {
-  const codigo = readdirSync('apps', { recursive: true }).map(String).filter(path => /\.tsx?$/.test(path) && !/node_modules|\.next/.test(path)).map(path => read(`apps/${path}`)).join('\n');
-  const clases = new Set([...heredado.toString().matchAll(/\.([a-z][\w-]+)/g)].map(match => match[1]).filter(clase => !/^\d|^01ms/.test(clase)));
-  for (const clase of clases) assert.ok(codigo.includes(clase), `ninguna pantalla usa .${clase}`);
-  assert.match(heredado.toString(), /prefers-reduced-motion:\s*reduce/);
+test('la base respeta el movimiento reducido y ninguna hoja conserva clases del tema anterior', () => {
+  assert.match(read('apps/shared-ui/rediseno/base.css'), /prefers-reduced-motion:\s*reduce[\s\S]*animation-duration/);
+  for (const path of appStylesheets()) assert.doesNotMatch(read(path), /\.(?:fmr-h-|folder-cover|entry-|classroom-|parity-)/, path);
 });
 
 test('la página de archivos se retiró (AU-15)', () => {

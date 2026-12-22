@@ -111,7 +111,7 @@ test('la pantalla y la revisión usan sólo el rediseño, sin el tema anterior n
   assert.match(revision, /VistaPrevia/);
   const bandeja = fs.readFileSync('apps/web/src/features/notifications/inbox/Notifications.tsx', 'utf8');
   assert.match(bandeja, /CentroAvisos/);
-  assert.match(bandeja, /fmr-h-notifications-toggle/, 'el acceso del menú anterior sigue mientras haya pantallas sin migrar');
+  assert.doesNotMatch(bandeja, /fmr-h-|entry-|presentation/, 'el acceso del menú anterior se retiró: no quedan pantallas sin migrar');
 });
 
 test('la hoja nueva vive en la capa .fmr y la bandeja anterior salió de la cascada', async () => {

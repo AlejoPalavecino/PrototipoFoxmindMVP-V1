@@ -216,7 +216,7 @@ export function QuestionnaireAttempt({
           <li key={item.id}>
             <button type="button" disabled={busy} data-answered={answered(item) || undefined} aria-label={`Editar la respuesta de la pregunta ${position + 1}`} onClick={() => goTo(position)}>
               <span aria-hidden="true">{position + 1}</span>
-              <span><strong>{item.prompt}</strong><small className="fmr-h-multiline">{respuesta(item) || 'Sin responder'}</small></span>
+              <span><strong>{item.prompt}</strong><small className="fmr-multilinea">{respuesta(item) || 'Sin responder'}</small></span>
               <FoxmindIcon name="edit" />
             </button>
           </li>

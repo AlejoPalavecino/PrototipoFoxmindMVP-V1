@@ -52,20 +52,6 @@ test('el centro filtra y pagina desde el servidor y marca toda la bandeja autori
   } finally { view.close(); }
 });
 
-test('el acceso navega al centro y conserva el contador sin abrir dialogo', async () => {
-  const { Notifications } = loadTsModule('apps/web/src/features/notifications/inbox/Notifications.tsx');
-  const calls = [];
-  const view = hookView(Notifications, { api: { call: async path => { calls.push(path); return { items: [], nextCursor: null, unreadCount: 3 }; } }, refresh: 0, onSelect() {} });
-  try {
-    await view.flush();
-    const link = descendants(view.tree, node => node.type === 'a' && node.props.href === '/notificaciones')[0];
-    assert.ok(link);
-    assert.equal(link.props['aria-label'], 'Notificaciones: 3 sin leer');
-    assert.equal(descendants(view.tree, node => node.props?.['aria-haspopup'] === 'dialog').length, 0);
-    assert.deepEqual(calls, ['/notifications/page?unread=false']);
-  } finally { view.close(); }
-});
-
 test('el centro muestra identidad y contexto autorizados y permite filtrar tipos fuera de la página', async () => {
   const { Notifications } = loadTsModule('apps/web/src/features/notifications/inbox/Notifications.tsx');
   const row = { ...notification('n', 'WALL_QUERY'), actorName: 'Ana <literal>', classroomDivision: '4.º A', message: '¿Cómo observamos el entorno?' };

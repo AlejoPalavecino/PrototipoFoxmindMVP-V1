@@ -42,11 +42,11 @@ export function ActivityPreview({ api, activity, teacher, room, effectiveDeadlin
 export function HojaConsigna({ activity, teacher = false, instructionsLocked = false }: { activity: ActivityDetail; teacher?: boolean; instructionsLocked?: boolean }) {
   return <section className="fmr-act-hoja" aria-label="Consigna">
     <small className="fmr-solo-lector">{activityTypeLabels[activity.type]}</small>
-    {activity.objective ? <p className="fmr-act-objetivo fmr-h-multiline"><strong>{teacher ? 'Objetivo.' : 'Qué vas a lograr.'}</strong> {activity.objective}</p> : null}
-    <p className="fmr-act-lectura fmr-h-multiline">{activity.instructions || (instructionsLocked
+    {activity.objective ? <p className="fmr-act-objetivo fmr-multilinea"><strong>{teacher ? 'Objetivo.' : 'Qué vas a lograr.'}</strong> {activity.objective}</p> : null}
+    <p className="fmr-act-lectura fmr-multilinea">{activity.instructions || (instructionsLocked
       ? 'Al abrir la consigna completa se inicia tu borrador. Podés volver más tarde y confirmar la entrega cuando esté lista.'
       : 'Sin consigna adicional.')}</p>
-    {activity.teacherComment ? <p className="fmr-act-comentario fmr-h-multiline"><strong>Comentario para el aula.</strong> {activity.teacherComment}</p> : null}
+    {activity.teacherComment ? <p className="fmr-act-comentario fmr-multilinea"><strong>Comentario para el aula.</strong> {activity.teacherComment}</p> : null}
   </section>;
 }
 

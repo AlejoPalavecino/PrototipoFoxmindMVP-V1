@@ -116,6 +116,10 @@
 .fmr .fmr-foxy-rec-pie button:not(.fmr-btn) { display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); font: inherit; font-weight: 800; cursor: pointer; }
 .fmr .fmr-foxy-rec-pie button:not(.fmr-btn):disabled { opacity: .45; cursor: default; }
 .fmr .fmr-foxy-rec-pie button svg { flex: none; width: 18px; height: 18px; }
+@media (max-width: 600px) {
+  .fmr .fmr-foxy-rec-pie { gap: 6px; padding: 10px 12px; }
+  .fmr .fmr-foxy-rec-pie .fmr-btn { flex: 1 1 calc(50% - 3px); min-height: 40px; padding-inline: 10px; font-size: var(--fmr-t-sm); }
+}
 
 /* Compartir en varias aulas, y su revisión final. */
 .fmr .fmr-foxy-multi-abrir { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
@@ -161,8 +165,6 @@
 .fmr .fmr-foxy-ctx button:disabled { cursor: default; opacity: .7; }
 
 /* Antes de abrir la conversación: carga, error y salidas, sobre el fondo del rediseño. */
-.fmr .fmr-foxy-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px; }
-.fmr .fmr-foxy-acciones > .fmr-estado { flex-basis: 100%; }
 .fmr .fmr-foxy-isla > .fmr-foxy-principal > :is(.fmr-carga, .fmr-estado) { margin: 24px; }
 /* Corte 5 de fidelidad: «Imágenes y esquemas» elige con tarjetas, como la ventana común. */
 

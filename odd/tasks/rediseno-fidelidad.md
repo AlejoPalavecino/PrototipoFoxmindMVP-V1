@@ -346,12 +346,12 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Blocker:** none
 
 ### TASK-027 — Revisión final y retiro
-- **State:** NOT_STARTED
+- **State:** DONE
 - **Depends on:** TASK-021, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026
 - **Owner:** orchestrator
 - **Requirements:** REQ-027
 - **Verification:** tests/helpers/rediseno/verificar.mjs
 - **Scope:** ["apps"]
 - **Acceptance:** Todas las pantallas se revisan a 1366 y 390 px y no queda CSS sin uso.
-- **Evidence:** none
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-cierre-visual.md
 - **Blocker:** none

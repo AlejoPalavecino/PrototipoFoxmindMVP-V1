@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { InboxNotification, InboxNotificationTarget, NotificationKind, NotificationTarget, NotificationPage } from '../../../../../../src/core/contracts/notifications.ts';
-import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { markAllNotificationsRead, openNotification, readNotificationPage, setNotificationRead } from './notifications-api.ts';
 import { notificationDestination } from './notification-destinations.ts';
 import { CentroAvisos } from './CentroAvisos.tsx';
@@ -15,11 +14,11 @@ type Operation = { generation: number; controller: AbortController };
 type ProjectedReview = Extract<InboxNotificationTarget, { kind: 'event' | 'invitation' }>;
 type Destination = { onOpen: (target: NotificationTarget) => void; onSelect?: never }
   | { onSelect: (notificationId: string) => void; onOpen?: never };
-type Props = { api: ClassroomClient; refresh: number; presentation?: 'preview' | 'center';
+type Props = { api: ClassroomClient; refresh: number;
   role?: 'student' | 'teacher'; onNavigate?: (href: string) => void;
   onReviewProjected?: (target: ProjectedReview, trigger?: HTMLElement) => void } & Destination;
 
-export function Notifications({ api, refresh, onNavigate, onReviewProjected, presentation = 'preview', role = 'student' }: Props) {
+export function Notifications({ api, refresh, onNavigate, onReviewProjected, role = 'student' }: Props) {
   const [items, setItems] = useState<InboxNotification[] | null>(null);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [status, setStatus] = useConfirmacion();
   const [writing, setWriting] = useState(false), [unavailable, setUnavailable] = useState(false), [hasCounts, setHasCounts] = useState(false);
@@ -111,7 +110,7 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
           setTotal(value => Math.max(0, value - 1));
           if (!notice.readAt) publishCount(Math.max(0, unread - 1));
         }
-        if (options?.open && presentation === 'center') {
+        if (options?.open) {
           unavailableOrigin.current = options.trigger;
           setUnavailable(true);
         } else {
@@ -176,14 +175,9 @@ export function Notifications({ api, refresh, onNavigate, onReviewProjected, pre
     setFocusBack({});
     await restoreList(op);
   }, { write: true });
-  if (presentation === 'center') return <CentroAvisos role={role} items={items} unread={unread} total={total} hasCounts={hasCounts}
+  return <CentroAvisos role={role} items={items} unread={unread} total={total} hasCounts={hasCounts}
     onlyUnread={filter.unread} kind={filter.kind} error={error} status={status} busy={busy} writing={writing} more={!!nextCursor}
     unavailable={unavailable} onDismissUnavailable={() => { setUnavailable(false); setFocusBack({ trigger: unavailableOrigin.current }); unavailableOrigin.current = undefined; }}
     onFilter={changeFilter} onReadAll={markAll} onToggle={toggleItem} onOpen={openItem} onReload={() => void run(load)}
     onMore={() => { if (nextCursor) void run(op => load(op, nextCursor)); }} />;
-  return <a className="fmr-h-notifications-toggle nt-nav-link" href="/notificaciones"
-    aria-label={`Notificaciones${unread ? `: ${unread} sin leer` : ''}`}>
-    <FoxmindIcon name="bell" /><span className="entry-sr-only">Notificaciones</span>
-    {unread ? <span className="entry-unread-count">{unread}</span> : null}
-  </a>;
 }

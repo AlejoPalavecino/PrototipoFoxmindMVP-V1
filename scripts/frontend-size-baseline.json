@@ -5,9 +5,6 @@
     "useState": 10
   },
   "exceptions": {
-    "apps/shared-ui/academic-plan.tsx": {
-      "lineLength": 327
-    },
     "apps/web/src/application/workflows/activity-session/Activities.tsx": {
       "fileLines": 585
     },
@@ -119,7 +116,7 @@
       "lineLength": 221
     },
     "apps/web/src/features/grading/results/PublishedResult.tsx": {
-      "lineLength": 234
+      "lineLength": 233
     },
     "apps/web/src/features/home/queue/home-queue.ts": {
       "lineLength": 255

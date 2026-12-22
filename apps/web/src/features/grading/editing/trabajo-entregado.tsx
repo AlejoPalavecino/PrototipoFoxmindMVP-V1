@@ -28,7 +28,7 @@ export function trabajoEntregado({ data, fileUrl, elegido, onElegir }: {
     </> : null}
     {noDisponibles.length ? <ul className="fmr-archivos">{noDisponibles.map(file => <FilaArchivo key={file.id} nombre={file.name} detalle="No disponible" />)}</ul> : null}
     {practicalResponse ? attachments.length
-      ? <p className="fmr-h-multiline"><strong>Comentario de {firstName}:</strong> {practicalResponse}</p>
-      : <div className="fmr-cor-doc fmr-cor-respuesta"><small>Respuesta escrita</small><p className="fmr-h-multiline">{practicalResponse}</p></div> : null}
+      ? <p className="fmr-multilinea"><strong>Comentario de {firstName}:</strong> {practicalResponse}</p>
+      : <div className="fmr-cor-doc fmr-cor-respuesta"><small>Respuesta escrita</small><p className="fmr-multilinea">{practicalResponse}</p></div> : null}
   </div>;
 }

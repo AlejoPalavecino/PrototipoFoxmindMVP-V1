@@ -19,7 +19,7 @@ const buttons = html => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>
 
 test('Next loads folder presentation with no competing glass stylesheet', () => {
   const imports = appStylesheets();
-  assert.ok(imports.some(path => /heredado-carpetas\.css$/.test(path)), 'Folder stylesheet must be part of the real app cascade');
+  assert.ok(imports.some(path => /coleccion-estudio\.css$/.test(path)), 'Folder stylesheet must be part of the real app cascade');
   assert.ok(imports.every(path => !/glass/i.test(path)), 'Glass must not override the selected folder presentation');
   for (const path of imports) assert.ok(existsSync(resolve('apps/web/pages', path)), `Unresolved stylesheet ${path}`);
 });

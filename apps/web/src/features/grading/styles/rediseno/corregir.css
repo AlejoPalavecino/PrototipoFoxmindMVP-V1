@@ -95,8 +95,8 @@
 .fmr .fmr-cor-resultado .fmr-cor-publicada { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 26px; align-items: center; padding: 26px 28px; background: linear-gradient(180deg, var(--fmr-ok-suave), var(--fmr-sup) 170px); }
 .fmr .fmr-cor-publicada > div { display: flex; flex-direction: column; gap: 6px; }
 .fmr .fmr-cor-resultado .fmr-cor-publicada h2 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); }
-.fmr .fmr-cor-publicada .fmr-h-final-grade { color: var(--fmr-txt-2); font-size: var(--fmr-t-xl); font-weight: 800; }
-.fmr .fmr-cor-publicada .fmr-h-final-grade strong { color: var(--fmr-txt); font-family: var(--fmr-f-titulo); font-size: 3.4rem; font-weight: 900; line-height: 1; }
+.fmr .fmr-cor-publicada .fmr-cor-nota-final { color: var(--fmr-txt-2); font-size: var(--fmr-t-xl); font-weight: 800; }
+.fmr .fmr-cor-publicada .fmr-cor-nota-final strong { color: var(--fmr-txt); font-family: var(--fmr-f-titulo); font-size: 3.4rem; font-weight: 900; line-height: 1; }
 .fmr .fmr-cor-publicada small { color: var(--fmr-txt-2); }
 .fmr .fmr-cor-nota-fila { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-weight: 800; }
 .fmr .fmr-cor-nota-fila > div small { display: block; color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); }

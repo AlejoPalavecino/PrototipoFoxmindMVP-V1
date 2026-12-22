@@ -33,7 +33,7 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
           <img src={rediseñoFoxy.exito.src} width={170} height={170} alt="" />
           <div>
             <h2>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : data.grade.finalGrade === null ? 'Ya tenés tu devolución' : 'Ya tenés tu nota'}</h2>
-            <p className="fmr-h-final-grade">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
+            <p className="fmr-h-final-grade fmr-cor-nota-final">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
             <p>{data.grade.isEffective ? 'Calificación vigente de esta actividad.' : 'Resultado histórico: no es la calificación vigente.'}</p>
             <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium', timeStyle: 'short' })}</time></small>
           </div>
@@ -50,9 +50,9 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
         </div> : null}
         {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" ancho onClose={() => setPanel(null)} pie={<Boton variante="primario" onClick={() => setPanel(null)}>Listo</Boton>}>
           {data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><strong>Pregunta {index + 1}</strong>
-          <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header><p className="fmr-h-multiline">{q.prompt}</p>
+          <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header><p className="fmr-multilinea">{q.prompt}</p>
           <div className="fmr-cor-respuesta"><small>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</small>
-          {q.type === 'DEVELOPMENT' ? <p className="fmr-h-multiline">{q.answer.text || 'Sin respuesta'}</p>
+          {q.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{q.answer.text || 'Sin respuesta'}</p>
             : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{option.text}</li>)}</ul>}</div>
           {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</Dialogo> : null}
         {panel === 'receipt' && receipt ? <Dialogo titulo="Comprobante de entrega" onClose={() => setPanel(null)}>{receipt}</Dialogo> : null}

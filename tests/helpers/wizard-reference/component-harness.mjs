@@ -16,7 +16,7 @@ const expand = node => {
   if (Array.isArray(node)) return node.map(expand);
   if (!React.isValidElement(node)) return node;
   if (SHARED.includes(node.type?.name)) return expand(renderShared(node));
-  if (['WizardGeneral', 'MetodoRecorrido', 'WizardPlan', 'FuentePrograma', 'ClassroomWizardCover', 'WizardReview', 'ClassroomCurriculum', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction', 'RielAsistente'].includes(node.type?.name)) return expand(node.type(node.props));
+  if (['WizardGeneral', 'MetodoRecorrido', 'WizardPlan', 'FuentePrograma', 'ClassroomWizardCover', 'WizardReview', 'EditorRecorrido', 'ClassroomProcessing', 'WizardSuggestions', 'PlanExtraction', 'RielAsistente'].includes(node.type?.name)) return expand(node.type(node.props));
   return React.cloneElement(node, undefined, expand(node.props.children));
 };
 function mount(Component, props) {
