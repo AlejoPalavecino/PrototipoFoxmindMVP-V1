@@ -24,7 +24,7 @@ test('actual all-type history keeps private saving separate from explicit saved-
   assert.match(history, /teacher && attempt.status === 'SUBMITTED'.*Corregir intento/);
   assert.match(history, /<GradingEditor/); assert.match(editor, /Guardar borrador/);
   assert.match(editor, /overallGrade: data.activity.type === 'ASSIGNMENT'/); assert.match(await readFile(new URL('../apps/web/src/features/grading/editing/use-grading-draft.ts', import.meta.url), 'utf8'), /manualPoints/);
-  assert.match(editor, /No se ha publicado/); assert.ok(!editor.includes('Aprobado'));
+  assert.match(editor, /Todavía no se publicó/); assert.ok(!editor.includes('Aprobado'));
   assert.match(editor, /operations.save\(/);
   const saving = editor.slice(editor.indexOf('operations.save('), editor.indexOf('Guardar borrador'));
   assert.ok(!saving.includes('/publish-grade')); assert.ok(!saving.includes('confirm: true'));
