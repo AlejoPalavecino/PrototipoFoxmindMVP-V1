@@ -48,3 +48,9 @@ test('marca: la pestaña del navegador usa los favicons de la guía', () => {
   for (const file of ['favicon-cara-16.png', 'favicon-cara-32.png', 'favicon-48.png', 'apple-touch-icon-180.png', 'foxy-mark-128.webp', 'foxy-mark-256.webp', 'wordmark.svg', 'wordmark-crema.svg'])
     assert.ok(existsSync(`apps/web/public/brand/${file}`), file);
 });
+
+test('marca: los chats de Foxy AI y Mi estudio firman con la marca vigente, no con el logotipo anterior', () => {
+  const source = readFileSync('apps/shared-ui/rediseno/chat.tsx', 'utf8');
+  assert.match(source, /marcaFoxy = \{ src: '\/brand\/foxy-mark-128\.webp'/);
+  assert.doesNotMatch(source, /foxy-logotipo-redondo/);
+});

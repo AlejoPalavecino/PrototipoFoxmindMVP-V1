@@ -12,7 +12,7 @@ import { diaRenovacion, tiempoEspera } from './texto';
 // Foxy AI (corte 9) y la carpeta de Mi estudio (corte 11) lo adoptan; estos componentes no piden datos ni llaman a la IA.
 
 /** Imagen redonda de Foxy que firma sus mensajes y la cabecera. */
-export const marcaFoxy = { src: '/brujula/foxy-logotipo-redondo.webp', width: 36, height: 36 };
+export const marcaFoxy = { src: '/brand/foxy-mark-128.webp', width: 36, height: 36 };
 
 export type HerramientaChat = { id: string; nombre: string; ayuda: string; icono?: IconKey };
 export type GrupoHerramientas = { titulo: string; items: readonly HerramientaChat[] };
