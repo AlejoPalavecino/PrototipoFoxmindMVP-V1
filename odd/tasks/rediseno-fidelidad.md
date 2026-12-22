@@ -200,3 +200,14 @@ Los 10 cortes que propone la [revisión de fidelidad](../../docs/verification/20
 - **Acceptance:** Al enviar, la pregunta queda arriba y la vista no se mueve mientras llega la respuesta.
 - **Evidence:** docs/work-log/2026-12-22-root-rediseno-vista-chat.md
 - **Blocker:** none
+
+### TASK-015 — Copiar y Otra versión en las respuestas
+- **State:** DONE
+- **Depends on:** TASK-014
+- **Owner:** orchestrator
+- **Requirements:** REQ-015
+- **Verification:** tests/rediseno-estudio-acciones.test.mjs
+- **Scope:** ["apps/shared-ui/rediseno", "apps/web/src/features/foxy", "apps/web/src/features/study"]
+- **Acceptance:** Las respuestas de Mi estudio y las libres de Foxy docente se copian y se piden de nuevo, con aviso de saldo y sin cambiar contratos.
+- **Evidence:** docs/work-log/2026-12-22-root-rediseno-acciones-respuesta.md
+- **Blocker:** none

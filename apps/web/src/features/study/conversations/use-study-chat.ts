@@ -112,10 +112,10 @@ export function useStudyChat({
       setCancelling(false);
     }
   }
-  async function send() {
-    if (!text.trim() || busy || !active || sending.current || blocked) return;
+  /** Envía lo escrito o, con «Otra versión», la misma pregunta de una respuesta anterior sin tocar el borrador. */
+  async function send(submitted = text) {
+    if (!submitted.trim() || busy || !active || sending.current || blocked) return;
     const started = startChatTiming();
-    const submitted = text;
     sending.current = true;
     Pending(submitted);
     let id = currentId;

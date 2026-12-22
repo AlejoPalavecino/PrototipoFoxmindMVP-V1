@@ -3,7 +3,7 @@ import { studyQuestionTools, studyTool } from '../tools/study-tool-catalog.ts';
 import { StudyMaterialAlert } from '../workspace/study-material-alert';
 import { TarjetaPractica, nombrePractica, ultimoIntento } from '../practice/presentation/study-practice-card.tsx';
 import { StudySourcesDialog } from '../conversations/presentation/study-sources-dialog';
-import { guardarApunte } from '../conversations/presentation/study-turn-actions';
+import { guardarApunte, repetirConSaldo } from '../conversations/presentation/study-turn-actions';
 import { StudyRenameDialog } from '../conversations/presentation/study-rename-dialog';
 import { StudyHilo } from '../conversations/presentation/study-hilo';
 import { StudyContextDialog } from '../workspace/study-context-dialog';
@@ -519,7 +519,7 @@ export function StudyWorkspace({
           onSources={setCitedSources}
           onReload={() => void onReload().catch(() => NoticeText('No pudimos actualizar la carpeta.'))}
           onLibrary={(launcher) => openPanelFrom('library', launcher)}
-          onRecover={nextSteps?.onRecover}
+          onRecover={nextSteps?.onRecover} onOtraVersion={repetirConSaldo(saldo, send, generation.submit)}
           nombres={{ sources: detail.sources, attachments: attachments.items }} onGuardarApunte={current && guardarApunte(run, current.id, NoticeText)}
         />
       </ChatCascara>

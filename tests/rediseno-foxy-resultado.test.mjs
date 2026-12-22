@@ -53,11 +53,14 @@ test('la tarjeta muestra el resultado y sus acciones; copiar no crea el recurso 
   const view = hookView(ResultadoFoxy, props);
   try {
     await view.flush();
-    const acciones = () => descendants(view.tree, n => typeof n.props?.onCopiar === 'function')[0];
-    acciones().props.onCopiar(); await view.flush();
+    const respuesta = descendants(view.tree, n => n.type?.name === 'AccionesRespuesta')[0];
+    const pie = hookView(respuesta.type, respuesta.props);
+    await pie.flush();
+    descendants(pie.tree, n => typeof n.props?.onCopiar === 'function')[0].props.onCopiar(); await pie.flush();
     assert.match(copiados[0], /^Fases de la mitosis\n\nObjetivo: Reconocer fases\./);
-    assert.match(renderToStaticMarkup(view.tree), /role="status" aria-live="polite">Copiamos el resultado\./);
-    acciones().props.onOtra();
+    assert.match(renderToStaticMarkup(pie.tree), /role="status" aria-live="polite">Copiamos el resultado\./);
+    pie.close();
+    respuesta.props.onOtra();
     const tarjeta = descendants(view.tree, n => n.type?.name === 'TarjetaResultado')[0];
     const botones = descendants(tarjeta.props.pie, n => n.type?.name === 'Boton');
     botones.forEach(boton => boton.props.onClick());
@@ -102,6 +105,28 @@ test('en Foxy, el resultado va en el hilo y «Otra versión» repite el pedido c
     resultado().props.onAbrir();
     assert.deepEqual(opened, [['chat', turn.id]]);
   } finally { view.close(); }
+});
+
+test('una respuesta libre de Foxy se copia y se pide de nuevo; con el saldo agotado abre su detalle y no envía', async () => {
+  const { FoxyWorkspace } = componentWithPorts('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', {});
+  const conversation = { id: 'chat', title: 'Luz', context: { kind: 'GENERAL' }, revision: '0' }, selection = { topicIds: [], sourceIds: [] };
+  const turn = turno('CHAT', { ...plan, markdown: 'La luz viaja en **línea recta**.\n' });
+  const state = { current: conversation, conversations: [conversation], nextConversationCursor: null, turns: [turn], activeTurn: null, nextAfterSequence: null,
+    pending: null, busy: false, error: null, capabilities: { textGeneration: { enabled: true } }, curriculum: null, selection };
+  const sent = [], controller = { send: async (...args) => (sent.push(args), 'accepted'), resolveToolSelection: async () => selection };
+  for (const [queda, enviados] of [[2, 1], [0, 0]]) {
+    sent.length = 0; let detalle = 0;
+    const saldo = { estado: { snapshot: { limitMicrousd: 5, consumedMicrousd: 5 - queda, reservedMicrousd: 0, remainingMicrousd: queda, tools: [] }, connected: true }, ver: () => { detalle += 1; } };
+    const view = hookView(FoxyWorkspace, { state, controller, classrooms: [], saldo });
+    try {
+      await view.flush();
+      const acciones = descendants(view.tree, n => n.type?.name === 'AccionesRespuesta')[0];
+      assert.equal(acciones.props.texto, 'La luz viaja en **línea recta**.');
+      acciones.props.onOtra(); await view.flush();
+      assert.deepEqual([sent.length, detalle], [enviados, 1 - enviados]);
+      if (enviados) assert.deepEqual(sent[0], ['CHAT', 'Pedido de CHAT', selection]);
+    } finally { view.close(); }
+  }
 });
 
 test('la tarjeta pide las citas una vez y muestra las fuentes numeradas con su extracto', async () => {

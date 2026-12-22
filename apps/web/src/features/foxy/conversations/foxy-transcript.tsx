@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesRespuesta, Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
 import type { ToolMode } from '../tools/foxy-tool-options.ts';
@@ -70,6 +70,8 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onA
       </>}
     {answer.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
     {answer.missingInformation?.map((missing, index) => <p key={index}>{missing}</p>)}
+    {turn.state === 'READY' && turn.purpose === 'CHAT' && !!answer.markdown.trim() && <AccionesRespuesta texto={answer.markdown.trim()}
+      onOtra={onOtraVersion && (() => onOtraVersion(turn))} otraDeshabilitada={otraDeshabilitada} />}
   </MensajeFoxy>;
 }
 

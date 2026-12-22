@@ -92,7 +92,8 @@ test('resultado: las fuentes se numeran sin la extensión y las acciones son Cop
   const acciones = html(h(AccionesMensaje, { onCopiar: nada, onOtra: nada, otraDeshabilitada: true }));
   assert.match(acciones, /<\/svg>Copiar<\/button>/);
   assert.match(acciones, /disabled=""[^>]*>.*Otra versión<\/button>/);
-  assert.doesNotMatch(html(h(AccionesMensaje, {})), /Copiar|Otra versión/);
+  assert.match(acciones, /Usa saldo de IA/, '«Otra versión» avisa antes de gastar');
+  assert.doesNotMatch(html(h(AccionesMensaje, { onCopiar: nada })), /Otra versión|Usa saldo/);
 });
 
 test('resultado: la hoja define la tarjeta, las fuentes y el Historial dentro de .fmr', () => {

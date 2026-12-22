@@ -546,8 +546,8 @@ export function FoxyWorkspace({
         enabled,
         mode,
         onActivityHandoff, puedeActividad: classrooms.some(room => room.role === 'teacher' && !room.archived),
-        onOtraVersion: turn => void pedirOtraVersion(turn, { locked: toolsLocked, conversationId: state.current?.id, selection: state.selection, turns: state.turns,
-          items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage }),
+        onOtraVersion: turn => void pedirOtraVersion(turn, { saldo, locked: toolsLocked, conversationId: state.current?.id, selection: state.selection,
+          turns: state.turns, items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage }),
         unread: chatFollow.unread,
         onJump: chatFollow.jump,
         onSources: turn => {

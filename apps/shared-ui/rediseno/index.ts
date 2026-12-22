@@ -31,6 +31,7 @@ export {
   TarjetaResultado, FuentesChat, AccionesMensaje, PanelHistorial, filtrarHistorial, nombreFuente, sinFiltros,
   type FuenteChat, type ConversacionHistorial, type CreacionHistorial, type FiltrosHistorial,
 } from './chat-resultado';
+export { AccionesRespuesta, siHaySaldo } from './chat-respuesta';
 export { VistaPreviaPdf } from './vista-previa-pdf';
 export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } from './riel-asistente';
 export { FuentePrograma } from './fuente-programa';

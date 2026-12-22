@@ -59,8 +59,6 @@
 .fmr .fmr-foxy-quiz ul li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--fmr-sup); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-foxy-quiz ul li[data-correcta] { background: var(--fmr-ok-suave); color: var(--fmr-ok); font-weight: 900; }
 .fmr .fmr-foxy-quiz ul li svg { width: 14px; height: 14px; flex: none; }
-.fmr .fmr-foxy-copiado { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
-.fmr .fmr-foxy-copiado:empty { display: none; }
 
 /* Aviso de «Sumar a la agenda» al pie de la tarjeta del plan (parte 9f.2) */
 .fmr .fmr-foxy-agenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--fmr-ok); font-size: var(--fmr-t-sm); font-weight: 700; }

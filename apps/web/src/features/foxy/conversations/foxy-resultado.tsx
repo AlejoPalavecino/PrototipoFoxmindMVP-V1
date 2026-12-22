@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { creationPresentation } from '../../../../../shared-ui/creation-presentation';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { AccionesMensaje, Boton, claseBoton, FuentesChat, TarjetaResultado, useAvisosSiHay, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesRespuesta, Boton, claseBoton, FuentesChat, TarjetaResultado, type FuenteChat } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { DocumentDownloads } from '../../../../../shared-ui/document-downloads';
 import { resourceBodyWithoutRepeatedTitle } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
@@ -33,24 +33,7 @@ export function foxyResultadoTexto(titulo: string, markdown: string): string {
   return [titulo, `Objetivo: ${quiz.objective}`, `Consigna: ${quiz.instructions}`, ...preguntas].join('\n\n');
 }
 
-/** «Copiar» avisa si el portapapeles aceptó el texto: con un aviso emergente dentro del armazón, o en la tarjeta. */
-function useCopiar(texto: string) {
-  const avisar = useAvisosSiHay();
-  const [aviso, setAvisoEnTarjeta] = useState(''), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const setAviso = (texto: string) => {
-    if (avisar && texto) avisar({ tipo: texto.startsWith('No pudimos') ? 'error' : 'ok', titulo: texto });
-    else setAvisoEnTarjeta(texto);
-  };
-  const copiar = () => {
-    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
-    if (!clipboard?.writeText) { setAviso('No pudimos copiar. Abrí «Ver en grande» y seleccioná el texto.'); return; }
-    void clipboard.writeText(texto).then(() => setAviso('Copiamos el resultado.'), () => setAviso('No pudimos copiar. Abrí «Ver en grande» y seleccioná el texto.'));
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setAviso(''), 4000);
-  };
-  return { aviso, copiar };
-}
+const COPIADO = { listo: 'Copiamos el resultado.', fallo: 'No pudimos copiar. Abrí «Ver en grande» y seleccioná el texto.' };
 
 /** Las citas del turno como fuentes numeradas del chat común, con el extracto de 9e cuando Foxy lo dio. */
 export const fuentesDeCitas = (citas: readonly FoxyCitation[]): FuenteChat[] => citas.map(cita => ({
@@ -89,7 +72,6 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
   const quiz = turn.purpose === 'ACTIVITY_IDEAS' ? readFoxyQuiz(answer.markdown) : null;
   const presentacion = quiz ? { label: 'Quiz', icon: 'list-checks' as const } : creationPresentation(turn.purpose);
   const meta = [...(quiz ? [foxyQuizComposition(quiz)] : []), ...destinos.map(nombre => `En ${nombre}`)];
-  const { aviso, copiar } = useCopiar(foxyResultadoTexto(titulo, answer.markdown));
   const pedidas = useRef(false);
   useEffect(() => {
     if (fuentes || !onCargarFuentes || pedidas.current) return;
@@ -109,7 +91,6 @@ export function ResultadoFoxy({ turn, answer, titulo, destinos = [], fuentes, on
         sheet={teacherPlanningSheet(turn.purpose, titulo, resourceBodyWithoutRepeatedTitle(titulo, answer.markdown))} />}
     </>}>{cuerpo}</TarjetaResultado>
     {fuentes && <FuentesChat fuentes={fuentesDeCitas(fuentes)} />}
-    <AccionesMensaje onCopiar={copiar} onOtra={onOtra} otraDeshabilitada={otraDeshabilitada} />
-    <p className="fmr-foxy-copiado" role="status" aria-live="polite">{aviso}</p>
+    <AccionesRespuesta texto={foxyResultadoTexto(titulo, answer.markdown)} textos={COPIADO} onOtra={onOtra} otraDeshabilitada={otraDeshabilitada} />
   </>;
 }
