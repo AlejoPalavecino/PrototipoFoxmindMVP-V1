@@ -1,6 +1,6 @@
 # 2026-12-22 — Campos, herramientas, temas y estilo de los esquemas
 
-- **Estado:** implementado, verificado localmente y con commit local en `main`; sin push
+- **Estado:** implementado y verificado localmente; commit y push a `main` autorizados el 2026-12-23
 - **Autoría:** root (coordinador), sesión no expuesta
 - **Pedido:** cinco puntos para docente y estudiante: la unidad larga que tapa el campo Tema; campos de texto que crezcan solos; íconos en las herramientas; esquemas para el docente con un estilo propio de FoxMind, «no plano»; y temas ordenados al elegirlos en una herramienta.
 - **Punto de partida:** `main`, commit `e1109f44`, checkout principal
@@ -43,4 +43,4 @@ Suite completa, 22 y 23 de diciembre, sobre el candidato final:
 
 ## Primer paso pendiente
 
-Decidir el push a `main` con la falla previa del recorrido de archivos y si se habilitan los esquemas docentes.
+Probar la causa del 503 del recorrido de archivos y corregirla en un cambio aparte, si el usuario lo autoriza. Decidir si se habilitan los esquemas docentes.
