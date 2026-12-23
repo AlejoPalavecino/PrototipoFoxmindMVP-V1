@@ -3,7 +3,7 @@ import type { FoxyDiagram } from '../../../src/core/domain/foxy/visual.ts';
 import { diagramTypeOf } from '../../../src/core/domain/foxy/diagram-catalog.ts';
 import { FoxmindIcon } from '../FoxmindIcon';
 import {
-  causeFigure, cellKey, centralNode, childrenOf, closeTo, differentRows, mapFigure, nodeKey, processColumns, type CauseLink, type DiagramSelection,
+  causeFigure, cellKey, centralNode, childrenOf, closeTo, differentRows, mapFigure, nodeKey, processColumns, tonosEsquema, type CauseLink, type DiagramSelection, type TonoEsquema,
 } from '../diagram-figure.ts';
 
 /** Un dibujo por tipo de esquema v3, en HTML, como la maqueta (esquemas.js y docs.css). Estilos en esquemas.css. */
@@ -26,7 +26,7 @@ export type DiagramCanvasProps = {
   abiertas?: ReadonlySet<string>;
   onBranch?(id: string): void;
 };
-type Dibujo = Omit<DiagramCanvasProps, 'label'>;
+type Dibujo = Omit<DiagramCanvasProps, 'label'> & { tonos: readonly TonoEsquema[] };
 
 const clases = (...values: (string | false | undefined)[]) => values.filter(Boolean).join(' ');
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
@@ -44,12 +44,16 @@ function Hueco({ slot, onSlot }: { slot: MaskedSlot; onSlot?(index: number): voi
   </>;
 }
 
+/** Foxy: en el centro de un mapa o de un árbol, y en el paso por el que vas. */
+const Foxy = ({ clase }: { clase: string }) => <img className={clase} src="/foxmind/foxy.webp" alt="" width={44} height={44} />;
+
 /** Una parte: botón al explorar, casillero al ponerse a prueba, caja al presentar. */
 function Nodo({ dibujo, index, clase, vivo = true, antes, sub, rama }: {
   dibujo: Dibujo; index: number; clase?: string; vivo?: boolean; antes?: ReactNode; sub?: string;
   rama?: { id: string; abierta: boolean };
 }) {
-  const node = dibujo.diagram.nodes[index]!, slot = dibujo.masked?.get(nodeKey(index));
+  const node = dibujo.diagram.nodes[index]!, slot = dibujo.masked?.get(nodeKey(index)), tono = dibujo.tonos[index];
+  if (tono === 'centro') antes = <>{antes}<Foxy clase="fmr-esq-cara" /></>;
   const on = dibujo.selection?.kind === 'node' && dibujo.selection.index === index;
   if (dibujo.shown && !dibujo.shown('node', index)) {
     return <div className={clases('fmr-esq-n', clase, 'fmr-esq-espera')} aria-hidden="true"><span className="fmr-esq-t"><strong>{node.label}</strong></span></div>;
@@ -58,8 +62,8 @@ function Nodo({ dibujo, index, clase, vivo = true, antes, sub, rama }: {
     {slot ? <Hueco slot={slot} onSlot={dibujo.onSlot} /> : <strong>{node.label}</strong>}
     {sub && !(slot && comun(sub).includes(comun(node.label))) && <small>{sub}</small>}
   </span>;
-  if (slot || !dibujo.onSelect) return <div className={clases('fmr-esq-n', clase, on && 'fmr-esq-on')}>{antes}{texto}</div>;
-  return <button type="button" data-i={index} aria-pressed={on} aria-expanded={rama?.abierta}
+  if (slot || !dibujo.onSelect) return <div data-tono={tono} className={clases('fmr-esq-n', clase, on && 'fmr-esq-on')}>{antes}{texto}</div>;
+  return <button type="button" data-i={index} data-tono={tono} aria-pressed={on} aria-expanded={rama?.abierta}
     className={clases('fmr-esq-n', clase, on && 'fmr-esq-on', !vivo && 'fmr-esq-lejos')}
     onClick={() => { if (rama) dibujo.onBranch?.(rama.id); dibujo.onSelect!({ kind: 'node', index }); }}>{antes}{texto}</button>;
 }
@@ -72,7 +76,8 @@ function Mapa(dibujo: Dibujo) {
   const estado = (index: number) => cerca && (cerca.edges.has(index) ? 'fmr-esq-on' : 'fmr-esq-lejos');
   return <div className={clases('fmr-esq-mapa', figure.columns === 4 && 'fmr-esq-mapa-grande')} style={vars({ '--fmr-c': figure.columns, '--fmr-f': figure.rows })}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {links.map(link => <line key={link.index} className={estado(link.index)} x1={link.x1 * 100} y1={link.y1 * 100} x2={link.x2 * 100} y2={link.y2 * 100} />)}
+      {['fmr-esq-senda', 'fmr-esq-huella'].flatMap(capa => links.map(link => <line key={`${capa}${link.index}`} className={clases(capa, estado(link.index))}
+        x1={link.x1 * 100} y1={link.y1 * 100} x2={link.x2 * 100} y2={link.y2 * 100} />))}
     </svg>
     {figure.places.map((place, index) => <div key={index} className={clases('fmr-esq-lugar', index === centro && 'fmr-esq-medio')}
       style={vars({ '--fmr-x': place.column + 1, '--fmr-y': place.row + 1 })}>
@@ -80,9 +85,11 @@ function Mapa(dibujo: Dibujo) {
     </div>)}
     {links.map(link => {
       const edge = diagram.edges[link.index]!, from = diagram.nodes[at.get(edge.from)!]!.label, to = diagram.nodes[at.get(edge.to)!]!.label;
+      // La relación lleva el color de la idea que une al centro.
+      const tono = dibujo.tonos[at.get(at.get(edge.from) === centro ? edge.to : edge.from)!];
       const style = { left: `${link.x * 100}%`, top: `${link.y * 100}%` }, flecha = <i style={{ rotate: `${link.angle}deg` }}><FoxmindIcon name="arrow-right" /></i>;
-      if (!dibujo.onSelect) return <span key={link.index} className={clases('fmr-esq-rel', link.short && 'fmr-esq-corta')} style={style}>{edge.label}{flecha}</span>;
-      return <button key={link.index} type="button" data-r={link.index} className={clases('fmr-esq-rel', link.short && 'fmr-esq-corta', estado(link.index))} style={style}
+      if (!dibujo.onSelect) return <span key={link.index} data-tono={tono} className={clases('fmr-esq-rel', link.short && 'fmr-esq-corta')} style={style}>{edge.label}{flecha}</span>;
+      return <button key={link.index} type="button" data-r={link.index} data-tono={tono} className={clases('fmr-esq-rel', link.short && 'fmr-esq-corta', estado(link.index))} style={style}
         aria-pressed={selection?.kind === 'edge' && selection.index === link.index} aria-label={`Relación: ${from} ${edge.label} ${to}`}
         onClick={() => dibujo.onSelect!({ kind: 'edge', index: link.index })}>{edge.label}{flecha}</button>;
     })}
@@ -116,6 +123,7 @@ function Proceso(dibujo: Dibujo) {
       {diagram.nodes.map((node, index) => {
         const visto = !onSelect || index <= paso;
         return <li key={node.id} className={clases(!visto && 'fmr-esq-luego', selection && index === paso && 'fmr-esq-ahora')}>
+          {selection && index === paso && <Foxy clase="fmr-esq-aca" />}
           <Nodo dibujo={dibujo} index={index} vivo={visto} antes={<b className="fmr-esq-num">{index + 1}</b>} sub={visto ? node.explanation : 'Todavía no llegaste'} />
         </li>;
       })}
@@ -130,7 +138,8 @@ function Tiempo(dibujo: Dibujo) {
   const { diagram, selection } = dibujo;
   return <div className="fmr-esq-tiempo"><ol style={vars({ '--fmr-c': diagram.nodes.length })}>
     {diagram.nodes.map((node, index) => <li key={node.id} className={index % 2 ? 'fmr-esq-abajo' : 'fmr-esq-arriba-linea'}>
-      <span className="fmr-esq-cuando">{node.when ?? index + 1}</span>
+      <span className="fmr-esq-cuando" data-tono={dibujo.tonos[index]}>{node.when ?? index + 1}</span>
+      {selection?.kind === 'node' && selection.index === index && <Foxy clase="fmr-esq-aca" />}
       <Nodo dibujo={dibujo} index={index} vivo={!selection || Boolean(dibujo.shown) || selection.index === index} />
     </li>)}
   </ol></div>;
@@ -155,7 +164,7 @@ function Cuadro(dibujo: Dibujo) {
           : <div className={cabeza}>{titulo}</div>}</div>
         {criterion.values.map((value, column) => {
           const slot = masked?.get(cellKey(row, column)), elegida = on || columna === column;
-          return <div role="cell" key={column} className={clases('fmr-esq-celda', elegida && 'fmr-esq-on', !nada && !elegida && 'fmr-esq-lejos')}>
+          return <div role="cell" key={column} data-tono={dibujo.tonos[column]} className={clases('fmr-esq-celda', elegida && 'fmr-esq-on', !nada && !elegida && 'fmr-esq-lejos')}>
             {slot ? <span className="fmr-esq-t"><Hueco slot={slot} onSlot={dibujo.onSlot} /></span> : value}
             {column === criterion.values.length - 1 && distintas && <em className="fmr-esq-marca">
               {distintas[row] ? 'Acá se distinguen' : diagram.nodes.length === 2 ? 'Igual en los dos' : 'Igual en todos'}</em>}
@@ -196,7 +205,8 @@ function Causas(dibujo: Dibujo) {
   </div>;
 }
 
-export function DiagramCanvas({ label, ...dibujo }: DiagramCanvasProps) {
+export function DiagramCanvas({ label, ...props }: DiagramCanvasProps) {
+  const dibujo: Dibujo = { ...props, tonos: tonosEsquema(props.diagram) };
   const type = diagramTypeOf(dibujo.diagram);
   const Figura = { CONCEPT_MAP: Mapa, TREE: Arbol, PROCESS: Proceso, CYCLE: Proceso, TIMELINE: Tiempo, COMPARISON: Cuadro, CAUSE_EFFECT: Causas }[type];
   return <div className="fmr-esq-lienzo" role="group" aria-label={label} tabIndex={-1}><div className="fmr-esq-dibujo"><Figura {...dibujo} /></div></div>;

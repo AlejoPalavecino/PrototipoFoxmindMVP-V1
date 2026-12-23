@@ -28,7 +28,7 @@
       "useState": 14
     },
     "apps/web/src/application/workflows/foxy-workspace/FoxyWorkspaceSession.tsx": {
-      "lineLength": 329,
+      "lineLength": 325,
       "useState": 13
     },
     "apps/web/src/features/activity-authoring/api.ts": {
@@ -104,7 +104,7 @@
       "lineLength": 236
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 864
+      "fileLines": 863
     },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336
@@ -155,7 +155,7 @@
       "useState": 16
     },
     "apps/web/src/features/study/practice/exam-planning/study-exam-setup.tsx": {
-      "lineLength": 253
+      "lineLength": 249
     },
     "apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx": {
       "lineLength": 218

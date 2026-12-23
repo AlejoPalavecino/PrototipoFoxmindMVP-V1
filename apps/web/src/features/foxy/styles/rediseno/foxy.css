@@ -37,7 +37,7 @@
 .fmr .fmr-foxy-f-ctx > .fmr-renglon-t { flex: 1; min-width: 0; }
 .fmr .fmr-foxy-f-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .fmr .fmr-foxy-f-modo { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; padding: 0; border: 0; }
-.fmr .fmr-foxy-f-temas { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; padding: 0; border: 0; }
+.fmr .fmr-foxy-f-temas { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
 .fmr .fmr-foxy-f-temas legend { margin-bottom: 4px; font-weight: 700; }
 .fmr .fmr-foxy-f-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .fmr .fmr-foxy-f-tipos button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--fmr-linea); border-radius: 999px; background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; cursor: pointer; }

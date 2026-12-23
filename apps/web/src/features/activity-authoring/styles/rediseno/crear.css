@@ -68,7 +68,6 @@
 .fmr :is(label.fmr-campo, .fmr-ocurrencia > legend) { font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-crear .fmr-opc { color: var(--fmr-txt-3); font-family: var(--fmr-f-texto); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-crear-rotulo { font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-crear textarea.fmr-entrada { resize: vertical; }
 .fmr .fmr-crear-titulo { padding-block: 12px; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-xl); font-weight: 700; }
 .fmr .fmr-crear-multi { white-space: pre-wrap; overflow-wrap: anywhere; }
 .fmr .fmr-crear-largo { justify-self: end; }
@@ -126,7 +125,6 @@
 .fmr .fmr-crear-preguntas { display: flex; flex-direction: column; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-pregunta { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-pregunta-fila { display: flex; gap: 8px; align-items: flex-start; }
-.fmr .fmr-pregunta-fila textarea { field-sizing: content; }
 .fmr .fmr-pregunta-datos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fmr .fmr-pregunta-puntos { width: 104px; }
 .fmr .fmr-pregunta-puntos .fmr-entrada { min-height: 40px; padding-block: 6px; }

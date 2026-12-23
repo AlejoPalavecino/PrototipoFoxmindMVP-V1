@@ -1,6 +1,7 @@
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import type { Opcion } from '../../../../../shared-ui/rediseno/index.ts';
+import { rotuloUnidad } from '../../../../../shared-ui/rediseno/texto.ts';
 
 /**
  * La biblioteca con el rediseño (odd/tasks/rediseno-aulas.md, parte 5d.2): reglas puras, sin pantalla.
@@ -29,7 +30,7 @@ export function textoLugar(material: Pick<Material, 'unitId' | 'topicId'>, room:
 export function temasRelacionados(material: Pick<Material, 'relatedTopicIds'>, room: Pick<Detail, 'units'>) {
   const ids = new Set(material.relatedTopicIds ?? []);
   return room.units.flatMap((unidad, u) => unidad.topics.filter(tema => tema.id && ids.has(tema.id))
-    .map(tema => ({ id: tema.id!, nombre: tema.name, unidad: `Unidad ${u + 1} · ${unidad.name}` })));
+    .map(tema => ({ id: tema.id!, nombre: tema.name, unidad: rotuloUnidad(u + 1, unidad.name, ' · ') })));
 }
 
 /** Las opciones del filtro: todos, sin ubicación, cada unidad y cada tema (debajo de su unidad). */
@@ -68,7 +69,7 @@ export const tipoMaterial = (material: Pick<Material, 'contentKind' | 'extension
 /** Para relacionar: los temas del plan menos el de origen, agrupados por unidad, con la búsqueda aplicada. */
 export function temasParaRelacionar(room: Pick<Detail, 'units'>, origen: string | null, busqueda: string) {
   const buscada = normalizar(busqueda.trim());
-  return room.units.map((unidad, u) => ({ id: unidad.id ?? `u${u}`, nombre: `Unidad ${u + 1} · ${unidad.name}`,
+  return room.units.map((unidad, u) => ({ id: unidad.id ?? `u${u}`, nombre: rotuloUnidad(u + 1, unidad.name, ' · '),
     temas: unidad.topics.filter(tema => tema.id && tema.id !== origen
       && (!buscada || normalizar(`${tema.name} ${unidad.name}`).includes(buscada))).map(tema => ({ id: tema.id!, nombre: tema.name })) }))
     .filter(grupo => grupo.temas.length);

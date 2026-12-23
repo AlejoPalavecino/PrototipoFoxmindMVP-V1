@@ -15,7 +15,8 @@ export const foxmindAssets = {
 } as const;
 
 export const iconNames = [
-  'key','layers', 'route', 'history', 'globe', 'sun', 'school', 'wand-sparkles', 'list-checks', 'lightbulb', 'shapes','notebook-pen',
+  'key','layers', 'list-tree', 'scale', 'graduation-cap', 'image', 'notebook-text', 'flag',
+  'route', 'history', 'globe', 'sun', 'school', 'wand-sparkles', 'list-checks', 'lightbulb', 'shapes','notebook-pen',
   'archive',
   'arrow-left',
   'arrow-right',

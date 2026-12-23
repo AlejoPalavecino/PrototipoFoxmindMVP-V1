@@ -1,7 +1,8 @@
 
 import type { StudyDetail } from '../../model/study-contracts.ts';
+import { opcionesCarpeta } from '../../tools/temas-carpeta.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
-import { Marca, TarjetasOpcion, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
+import { ListaTemas, TarjetasOpcion, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 
 const steps = ['Fecha', 'Temas', 'Horarios'];
 const duraciones = [
@@ -14,7 +15,7 @@ const duraciones = [
  * The review setup in three short steps: what and when, which topics, and how much time.
  * Every stage stays in the form (hidden when not current) so going back keeps what was chosen.
  */
-export function renderStudyExamSetup({ step, setStep, onNext, title, start, date, time, count, minutes, topics, allTopics, folderName, busy, saving, setTitle, setStart, setDate, setTime, setCount, setMinutes, setTopics, onClose, onDirty, onGenerate }: {
+export function renderStudyExamSetup({ step, setStep, onNext, title, start, date, time, count, minutes, topics, units, folderName, busy, saving, setTitle, setStart, setDate, setTime, setCount, setMinutes, setTopics, onClose, onDirty, onGenerate }: {
   step: number;
   setStep: (step: number) => void;
   onNext: () => void;
@@ -25,7 +26,7 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
   count: number;
   minutes: number;
   topics: string[];
-  allTopics: StudyDetail['folder']['units'][number]['topics'];
+  units: StudyDetail['folder']['units'];
   folderName: string;
   busy: boolean;
   saving: boolean;
@@ -40,6 +41,7 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
   onDirty: () => void;
   onGenerate: () => void;
 }) {
+  const allTopics = units.flatMap((unit) => unit.topics);
   const allChosen = allTopics.length > 0 && allTopics.every((topic) => topics.includes(topic.id));
   return (<form className="fmr-estudio-form" onSubmit={(event) => {
     event.preventDefault();
@@ -96,13 +98,11 @@ export function renderStudyExamSetup({ step, setStep, onNext, title, start, date
       <div className="fmr-estudio-s-plan-stage" hidden={step !== 2}>
         <fieldset className="fmr-estudio-opciones fmr-estudio-s-plan-topics">
           <legend>¿Qué temas querés incluir?</legend>
-          <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-plan-all`} onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
-            {allChosen ? 'Quitar todos' : 'Elegir todos'}
-          </button>
-          <div>
-            {allTopics.map((topic) => <Marca key={topic.id} aria-label={topic.title} checked={topics.includes(topic.id)} onChange={(event) => setTopics(event.target.checked
-              ? [...topics, topic.id]
-              : topics.filter((id) => id !== topic.id))}>{topic.title}</Marca>)}
+          {units.length > 1 && <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-plan-all`} onClick={() => setTopics(allChosen ? [] : allTopics.map((topic) => topic.id))}>
+            {allChosen ? 'Quitar toda la carpeta' : 'Elegir toda la carpeta'}
+          </button>}
+          <div className="fmr-hz-lista">
+            <ListaTemas nombre="Temas del repaso" temas={opcionesCarpeta(units)} elegidos={topics} deshabilitado={busy || saving} onCambio={(elegidos) => { setTopics(elegidos); onDirty(); }} />
           </div>
         </fieldset>
       </div>

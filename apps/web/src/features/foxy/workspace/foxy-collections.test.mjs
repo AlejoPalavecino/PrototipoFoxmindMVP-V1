@@ -140,8 +140,8 @@ test('Fuentes de Foxy counts chosen documents against the limit of six and block
   assert.equal(box('b').props.disabled,true,'two more documents would pass six');
   assert.equal(box('c').props.disabled,false);assert.equal(box('d').props.disabled,true,'unavailable');
   box('c').props.onChange();
-  const tema=descendants(view.tree,n=>n.type?.name==='Marca'&&renderToStaticMarkup(n).includes('Luz'))[0];
-  descendants(tema,n=>n.type==='input')[0].props.onChange();
+  const temas=descendants(view.tree,n=>n.type?.name==='ListaTemas')[0];
+  assert.deepEqual(temas.props.temas,[{valor:'t',label:'Luz',grupo:'Unidad 1: U'}]);temas.props.onCambio(['t']);
   descendants(view.tree,n=>n.type==='input'&&n.props.type==='radio'&&n.props.checked===false)[0].props.onChange();
   assert.deepEqual(calls,[['source','c'],['topic','t'],['full',true]]);
  }finally{view.close();}

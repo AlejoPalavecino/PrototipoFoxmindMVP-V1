@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { IconKey } from '../../../../../shared-ui/foxmind-assets';
-import { Boton, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, type GrupoHerramientas, type TonoIcono } from '../../../../../shared-ui/rediseno/index.ts';
 import { availableStudyTools, studyToolGroups } from '../tools/study-tool-catalog.ts';
 
 // La carpeta con el chat común (corte 11, parte 11g, odd/tasks/rediseno-estudio.md), tomada de design/foxmind-rediseno/js/estudio.js.
 
 const iconos: Record<string, IconKey> = {
   EXPLANATION: 'lightbulb', QUIZ: 'pencil', MOCK_EXAM: 'list-checks', PLAN: 'calendar',
-  NOTE: 'file-text', OUTLINE: 'layers', EXERCISE: 'clipboard', IMAGE: 'shapes',
+  NOTE: 'notebook-text', OUTLINE: 'route', EXERCISE: 'clipboard', IMAGE: 'image',
+};
+const tonos: Record<string, TonoIcono> = {
+  EXPLANATION: 'sol', QUIZ: 'pino', MOCK_EXAM: 'corteza', PLAN: 'lago', NOTE: 'cielo', OUTLINE: 'sol', EXERCISE: 'brasa', IMAGE: 'pino',
 };
 export const iconoHerramientaEstudio = (kind: string): IconKey => iconos[kind] ?? 'file-text';
 
@@ -17,7 +20,7 @@ export function gruposEstudio(imageGenerationAvailable?: boolean): GrupoHerramie
   const tools = availableStudyTools(imageGenerationAvailable);
   return studyToolGroups.map(group => ({
     titulo: group.label,
-    items: tools.filter(tool => tool.group === group.id).map(tool => ({ id: tool.kind, nombre: tool.title, ayuda: tool.hint, icono: iconoHerramientaEstudio(tool.kind) })),
+    items: tools.filter(tool => tool.group === group.id).map(tool => ({ id: tool.kind, nombre: tool.title, ayuda: tool.hint, icono: iconoHerramientaEstudio(tool.kind), tono: tonos[tool.kind] })),
   }));
 }
 

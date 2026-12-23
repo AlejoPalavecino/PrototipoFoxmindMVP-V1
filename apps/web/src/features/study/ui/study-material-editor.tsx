@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Campo, Dialogo, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Campo, Dialogo, ListaTemas, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { opcionesCarpeta } from '../tools/temas-carpeta.ts';
 import type { StudyFolder, StudyUnit } from '../model/study-contracts';
 import { StudyConfirmation } from './study-confirmation';
 
@@ -64,10 +65,7 @@ export function StudyMaterialEditor({ material, units, busy, onClose, onSave, on
       <Campo id="estudio-material-titulo" label="Título del material" disabled={disabled} value={title} onChange={event => setTitle(event.target.value)} />
       <fieldset disabled={disabled} className="fmr-estudio-opciones">
         <legend>Temas relacionados</legend>
-        <div>{units.flatMap(unit => unit.topics).map(topic => <Marca key={topic.id} aria-label={topic.title} checked={topicIds.includes(topic.id)} onChange={event => {
-          const selected = event.target.checked;
-          setTopicIds(ids => selected ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
-        }}>{topic.title}</Marca>)}</div>
+        <div className="fmr-hz-lista"><ListaTemas nombre="Temas relacionados" temas={opcionesCarpeta(units)} elegidos={topicIds} deshabilitado={disabled} onCambio={setTopicIds} /></div>
       </fieldset>
       {error && <Nota tono="error">{error}</Nota>}
     </form>

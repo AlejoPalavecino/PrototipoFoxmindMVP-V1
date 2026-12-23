@@ -133,7 +133,7 @@
 .fmr .fmr-asist-unidad-n b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fmr-naranja); color: #fff; font-size: var(--fmr-t-sm); font-weight: 900; }
 .fmr .fmr-asist-unidad-n:has(input:checked) b { background: var(--fmr-hundido-2); color: var(--fmr-txt-2); }
 .fmr .fmr-asist-unidad-n:has(input:focus-visible) b { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
-.fmr .fmr-asist-unidad textarea { display: block; width: 100%; min-height: 0; padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--fmr-txt); font: inherit; font-weight: 700; font-size: var(--fmr-t-sm); line-height: 1.35; resize: none; field-sizing: content; }
+.fmr .fmr-asist-unidad textarea { display: block; width: 100%; min-height: 0; padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--fmr-txt); font: inherit; font-weight: 700; font-size: var(--fmr-t-sm); line-height: 1.35; }
 .fmr .fmr-asist-unidad textarea.fmr-asist-unidad-nombre { flex: 1; min-width: 0; padding: 8px 10px; font-weight: 800; font-size: 1.04rem; }
 .fmr .fmr-asist-unidad textarea:hover { background: var(--fmr-hundido); }
 .fmr .fmr-asist-unidad textarea:focus-visible { background: var(--fmr-sup); box-shadow: 0 0 0 2px var(--fmr-lago); outline: 2px solid transparent; }

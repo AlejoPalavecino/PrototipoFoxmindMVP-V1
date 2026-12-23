@@ -1,7 +1,8 @@
 'use client';
 import { VentanaHerramienta, type CampoHerramienta, type EtapaHerramienta, type OpcionCampo, type SaldoVentana, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { diagramRequestHints, diagramRequestLabels } from '../../../../../../src/core/domain/foxy/diagram-catalog.ts';
-import type { StudyTopic } from '../model/study-contracts.ts';
+import { opcionesCarpeta } from './temas-carpeta.ts';
+import type { StudyTopic, StudyUnit } from '../model/study-contracts.ts';
 import { studyCorrectionModeOptions, studyDifficultyOptions, studyEffectiveCorrectionMode, studyQuestionCounts, studyQuestionTypeOptions,
   type StudyPracticeChoice } from '../model/study-practice-options.ts';
 import { studyQuestionTools, studyTool, studyToolExample } from './study-tool-catalog.ts';
@@ -30,7 +31,7 @@ export const estilosExplicacion: OpcionCampo[] = [
   { valor: 'ANALOGY', label: 'Con una analogía', desc: 'Una imagen para recordarlo' },
 ];
 
-const temas = (rotulo: string, opcional = false): CampoHerramienta => ({ k: 'temas', tipo: 'temas', rotulo, opcional, vacio: opcional ? 'Ninguno.' : undefined });
+const temas = (rotulo: string, opcional = false, uno = false): CampoHerramienta => ({ k: 'temas', tipo: 'temas', rotulo, opcional, vacio: opcional ? 'Ninguno.' : undefined, uno });
 const nota: CampoHerramienta = { k: 'nota', tipo: 'texto', ancho: true, opcional: true, rotulo: 'Algo que quieras que tenga', ejemplo: 'Ej.: un ejemplo con plata' };
 
 function camposDe(kind: string, cantidades: number[]): CampoHerramienta[] {
@@ -46,7 +47,7 @@ function camposDe(kind: string, cantidades: number[]): CampoHerramienta[] {
     case 'OUTLINE': return [temas('Qué tema'), { k: 'esquema', tipo: 'op', ancho: true, rotulo: 'Tipo de esquema',
       opciones: Object.entries(diagramRequestLabels).map(([valor, label]) => ({ valor, label, desc: diagramRequestHints[valor as keyof typeof diagramRequestHints] })) }, nota];
     case 'IMAGE': return [{ k: 'desc', tipo: 'texto', ancho: true, rotulo: 'Describí la imagen', ejemplo: 'Ej.: una balanza con la ecuación en los platillos' },
-      temas('Tema al que pertenece', true)];
+      temas('Tema al que pertenece', true, true)];
     case 'QUIZ': case 'EXERCISE': return [temas('Temas'), cantidad, correccion, dificultad, tipos, nota];
     case 'MOCK_EXAM': return [temas('Temas'), cantidad, dificultad, tipos, nota];
     default: return [temas('Qué tema'), nota];
@@ -110,12 +111,12 @@ export function validaEstudio(kind: string, sinMateriales: boolean) {
   };
 }
 
-export function StudyToolWindow({ kind, ventana, temasCarpeta, contexto, sinMateriales, ocupado, error, saldo, onEnviar, onClose }: {
+export function StudyToolWindow({ kind, ventana, unidades, contexto, sinMateriales, ocupado, error, saldo, onEnviar, onClose }: {
   saldo?: SaldoVentana | null;
-  kind: string; ventana: VentanaEstudio; temasCarpeta: readonly StudyTopic[]; contexto: string; sinMateriales: boolean;
+  kind: string; ventana: VentanaEstudio; unidades: readonly StudyUnit[]; contexto: string; sinMateriales: boolean;
   ocupado: boolean; error?: string | null; onEnviar: (valores: ValoresHerramienta) => void; onClose: () => void;
 }) {
   return <VentanaHerramienta key={kind} nombre={ventana.nombre} sub={ventana.sub} ok={ventana.ok} etapas={ventana.etapas} inicial={ventana.inicial}
-    contexto={contexto} temas={temasCarpeta.map(topic => ({ valor: topic.id, label: topic.title }))} valida={validaEstudio(kind, sinMateriales)}
+    contexto={contexto} temas={opcionesCarpeta(unidades)} valida={validaEstudio(kind, sinMateriales)}
     ocupado={ocupado} error={error} saldo={saldo} onEnviar={onEnviar} onClose={onClose} />;
 }

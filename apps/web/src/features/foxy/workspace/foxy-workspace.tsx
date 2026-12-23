@@ -25,7 +25,7 @@ import {
 import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
 import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, Dialogo, EstadoCarga, MensajePropio, Nota, RedactorChat,
   type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
-import { useTemasBorrador } from '../tools/use-temas-borrador.ts';
+import { temasDelPlan, useTemasBorrador } from '../tools/use-temas-borrador.ts';
 import { foxyVentanas } from '../tools/foxy-ventanas.ts';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -394,9 +394,6 @@ export function FoxyWorkspace({
       }
     })();
   };
-  const visualsEnabled = Boolean(
-    state.capabilities?.diagramGeneration?.enabled || state.capabilities?.imageGeneration?.enabled,
-  );
   const toolsLocked = preparingContext || !!starting || state.busy || !!state.activeTurn || !!state.pending;
   const openTool = (value: ToolMode, options: { quiz?: boolean } = {}) => {
     setHistorial(false);
@@ -417,13 +414,15 @@ export function FoxyWorkspace({
     toolState.setToolQuiz(false);
   };
   // Imágenes y esquemas se arman en su propio espacio: sin él, la herramienta no se ofrece.
-  const groups = foxyToolGroups(visualsEnabled && !!onOpenVisual);
+  const groups = foxyToolGroups({
+    diagram: !!onOpenVisual && !!state.capabilities?.diagramGeneration?.enabled, image: !!onOpenVisual && !!state.capabilities?.imageGeneration?.enabled,
+  });
   // Cada puerta (barra, bienvenida) abre la ventana de la herramienta; el quiz es su propia herramienta.
   const pickTool = (id: FoxyToolId) => (id === 'QUIZ' ? openTool('ACTIVITY', { quiz: true }) : openTool(id));
   // Las mismas herramientas, en el mismo orden, en el menú de la barra y en la bienvenida.
   const grupos: GrupoHerramientas[] = groups.map(group => ({
     titulo: group.label,
-    items: group.items.map(item => ({ id: item.value, nombre: item.label, ayuda: item.hint, icono: item.icon })),
+    items: group.items.map(item => ({ id: item.value, nombre: item.label, ayuda: item.hint, icono: item.icon, tono: item.tono })),
   }));
   const elegirHerramienta = (id: string) => {
     if (!toolsLocked) pickTool(id as FoxyToolId);
@@ -493,7 +492,7 @@ export function FoxyWorkspace({
       id={ventanaId}
       pedidoInicial={toolState.initialToolBrief}
       contexto={`Foxy trabaja con ${contextLabel} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
-      temas={draftMode ? temasBorrador! : (state.curriculum?.units.flatMap(unit => unit.topics) ?? [])}
+      temas={draftMode ? temasBorrador! : temasDelPlan(state.curriculum?.units)}
       temaIdsIniciales={
         draftMode || (toolState.repeatSelection ?? state.selection)?.mode === 'ALL_CLASSROOM'
           ? undefined

@@ -7,6 +7,8 @@ export { textSharePorts, visualSharePorts } from './publication/foxy-multi-share
 export { FoxyActivityMultiRoom } from './resources/foxy-activity-multi-room.tsx';
 export { FoxyVisualWorkspace, type PedidoVisual } from './visuals/foxy-visual-workspace.tsx';
 export { FoxyVisualTimeline } from './visuals/foxy-visual-timeline.tsx';
+export { temasDelPlan, type TemaPlan } from './tools/temas-plan.ts';
+export { nombreVisual } from './tools/foxy-tool-groups.ts';
 export { foxyToolTitle } from './tools/foxy-ventanas.ts';
 export { formatFoxyModelMarkdown } from './conversations/foxy-markdown-format.ts';
 export { FoxyVisualReaderDialog } from './visuals/foxy-visual-reader-dialog.tsx';

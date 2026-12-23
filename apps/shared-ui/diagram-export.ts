@@ -1,11 +1,10 @@
 import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { diagramTypeOf } from '../../src/core/domain/foxy/diagram-catalog.ts';
-import { createTypedDiagramSvg, diagramExportSize } from '../../src/core/domain/foxy/diagram-svg.ts';
-import { diagramPaperSvg } from './diagram-paper-svg';
+import { diagramImageSvg, diagramPaperSvg } from './diagram-paper-svg';
 import { diagramSheet } from './diagram-sheet';
 import { downloadBlob } from './text-document';
 
-/** F4 (D1): exportación de un esquema v3 desde el navegador. «Descargar imagen» da el mismo dibujo que el PNG del servidor. */
+/** F4 (D1): exportación de un esquema v3 desde el navegador. «Descargar imagen» usa el dibujo FoxMind; el PNG que guarda el servidor conserva su versión (`foxy-diagram-png-v1`). */
 async function svgToPng(svg: string, width: number, height: number): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
@@ -25,8 +24,8 @@ async function svgToPng(svg: string, width: number, height: number): Promise<Blo
 }
 
 export async function downloadDiagramPng(diagram: FoxyDiagram): Promise<void> {
-  const { width, height } = diagramExportSize(diagram);
-  downloadBlob(await svgToPng(createTypedDiagramSvg(diagram, width, height), width, height), diagram.title, 'png');
+  const { svg, width, height } = diagramImageSvg(diagram, await paperFont());
+  downloadBlob(await svgToPng(svg, width, height), diagram.title, 'png');
 }
 
 /** La Nunito de la página, para incrustarla en la figura. Sin ella la figura sale igual, con la tipografía del sistema. */

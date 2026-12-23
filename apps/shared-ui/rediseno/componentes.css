@@ -129,7 +129,7 @@
 .fmr .fmr-menu-lista, .fmr .fmr-sel-lista { position: absolute; z-index: 40; top: calc(100% + 6px); display: grid; gap: 2px; min-width: 200px; max-width: min(320px, calc(100vw - 24px)); margin: 0; padding: 6px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: var(--fmr-e2); animation: fmr-brota .14s var(--fmr-suave); }
 .fmr .fmr-menu-lista { right: 0; }
 .fmr .fmr-sel-lista { left: 0; min-width: 100%; max-height: 280px; overflow-y: auto; box-shadow: var(--fmr-e2), 0 0 0 1px var(--fmr-linea); }
-.fmr .fmr-sel-lista .fmr-sel-op { display: flex; gap: 10px; align-items: center; min-height: 38px; font-size: var(--fmr-t-sm); }
+.fmr .fmr-sel-lista .fmr-sel-op[role="option"] { display: flex; gap: 10px; align-items: center; min-height: 38px; font-size: var(--fmr-t-sm); }
 .fmr .fmr-sel-op small { margin-left: auto; padding-left: 18px; }
 .fmr .fmr-sel-op > svg { flex: none; width: 16px; height: 16px; visibility: hidden; color: var(--fmr-brasa); }
 .fmr .fmr-sel-op > svg:only-of-type:last-child { margin-left: auto; }
@@ -142,7 +142,37 @@
 .fmr .fmr-menu-lista [role="menuitem"]:hover, .fmr .fmr-menu-lista [role="menuitem"]:focus-visible, .fmr .fmr-sel-lista .fmr-activa { background: var(--fmr-hundido); }
 .fmr .fmr-menu-lista .fmr-peligro { color: var(--fmr-error); }
 .fmr .fmr-menu-lista [role="group"] { display: grid; gap: 2px; }
-.fmr .fmr-menu-lista [role="group"] + [role="group"] { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--fmr-linea); }
+.fmr .fmr-menu-lista [role="group"] + [role="group"] { margin-top: 10px; }
+.fmr .fmr-menu-lista:has(.fmr-menu-con-ficha) { width: 320px; max-height: min(620px, calc(100dvh - 140px)); overflow-y: auto; }
+.fmr .fmr-menu-lista .fmr-menu-con-ficha { grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; }
+.fmr .fmr-menu-con-ficha > span:last-child { display: grid; gap: 1px; }
+
+/* Ficha con ícono: identifica una herramienta por forma y color */
+.fmr .fmr-ficha-ic { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fmr-naranja-suave); color: var(--fmr-brasa); }
+.fmr .fmr-ficha-ic svg { width: 21px; height: 21px; }
+.fmr .fmr-ficha-ic[data-tono="lago"] { background: var(--fmr-lago); color: var(--fmr-sol); }
+.fmr .fmr-ficha-ic[data-tono="pino"] { background: var(--fmr-ok-suave); color: var(--fmr-pino); }
+.fmr .fmr-ficha-ic[data-tono="sol"] { background: var(--fmr-sol); color: var(--fmr-corteza); }
+.fmr .fmr-ficha-ic[data-tono="corteza"] { background: var(--fmr-hundido-2); color: var(--fmr-corteza); }
+.fmr .fmr-ficha-ic[data-tono="cielo"] { background: var(--fmr-cielo-1); color: var(--fmr-lago); }
+
+/* Temas para elegir: por unidad, en columnas iguales */
+.fmr .fmr-lt { display: grid; gap: 20px; }
+.fmr .fmr-lt-unidad { display: grid; gap: 10px; min-width: 0; }
+.fmr .fmr-lt-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.fmr .fmr-lt-cab strong { min-width: 0; font-weight: 900; overflow-wrap: anywhere; }
+.fmr .fmr-lt-cab span { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-lt-todos { min-height: 28px; margin-left: auto; padding: 0 6px; border: 0; background: none; color: var(--fmr-brasa); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; cursor: pointer; }
+.fmr .fmr-lt-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fmr .fmr-lt-todos:disabled { opacity: .55; cursor: not-allowed; }
+.fmr .fmr-lt-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+.fmr .fmr-lt-temas .fmr-marca { min-height: 46px; padding: 11px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); font-size: var(--fmr-t-sm); line-height: 1.35; overflow-wrap: anywhere; }
+.fmr .fmr-lt-temas .fmr-marca input { inset: 0; width: 100%; height: 100%; }
+.fmr .fmr-lt-temas .fmr-marca-caja { margin: 0; }
+.fmr .fmr-lt-temas .fmr-marca > span:last-child { min-width: 0; }
+.fmr .fmr-lt-temas .fmr-marca:hover { box-shadow: var(--fmr-e1); }
+.fmr .fmr-lt-temas .fmr-marca:has(input:checked) { background: var(--fmr-naranja-suave); }
+.fmr .fmr-lt-temas small { display: block; color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); }
 .fmr .fmr-menu-grupo { padding: 4px 12px 2px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; }
 .fmr .fmr-sel-lista [aria-selected="true"] { color: var(--fmr-brasa); font-weight: 900; }
 .fmr .fmr-sel [role="combobox"] { display: inline-flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 160px; max-width: 100%; min-height: 44px; padding: 8px 12px 8px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; cursor: pointer; }
@@ -241,9 +271,20 @@
 .fmr .fmr-suelta > div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
 
 /* Campo de texto */
-.fmr .fmr-campo { display: grid; gap: 6px; }
+.fmr .fmr-campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; } /* sin el mínimo en 0, un texto largo estira la columna y tapa el campo de al lado */
 .fmr .fmr-campo > label, .fmr .fmr-tarjetas legend { font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-entrada { width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; transition: border-color .15s; }
+/* Los textos de varias líneas crecen con lo escrito. `rows` deja de medir la caja, así que fija el alto mínimo.
+   Un navegador sin field-sizing conserva el alto por `rows` y la manija. */
+@supports (field-sizing: content) {
+  :where(.fmr) textarea { width: 100%; resize: none; field-sizing: content; }
+  .fmr :is(textarea, textarea.fmr-entrada) { min-height: calc(var(--fmr-renglones, 2) * 1lh + 23px); }
+  .fmr textarea[rows="1"] { --fmr-renglones: 1; }
+  .fmr textarea[rows="3"] { --fmr-renglones: 3; }
+  .fmr textarea[rows="4"] { --fmr-renglones: 4; }
+  .fmr textarea[rows="5"] { --fmr-renglones: 5; }
+  .fmr textarea[rows="6"] { --fmr-renglones: 6; }
+}
 .fmr .fmr-entrada::placeholder { color: var(--fmr-txt-3); font-weight: 600; }
 .fmr .fmr-entrada:focus-visible { border-color: var(--fmr-lago); }
 .fmr .fmr-entrada[aria-invalid="true"] { border-color: var(--fmr-error); }

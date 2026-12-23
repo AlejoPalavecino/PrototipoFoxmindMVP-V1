@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { MaterialMetadata as Metadata, MaterialsOperations } from '../model/materials-operations.ts';
-import { Boton, Campo, Desplegable, Marca, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Campo, Desplegable, Marca, Nota, rotuloUnidad } from '../../../../../shared-ui/rediseno/index.ts';
 import type { MaterialKind } from './material-draft.ts';
 
 const situacion = (activity: ActivitySummary) => activity.locked ? 'Ya tiene respuestas · vínculo protegido'
@@ -65,7 +65,7 @@ export function MaterialForm({ id, api, room, draft, kind, busy, blocked = false
         <div className="fmr-campo">
           <label htmlFor={`${base}-unidad-boton`}>Unidad</label>
           <Desplegable ancho id={`${base}-unidad`} botonId={`${base}-unidad-boton`} label="Unidad del material" disabled={busy} value={unitId ?? ''}
-            options={[{ value: '', label: 'Sin unidad' }, ...room.units.flatMap((unit, index) => unit.id ? [{ value: unit.id, label: `Unidad ${index + 1}: ${unit.name}` }] : [])]}
+            options={[{ value: '', label: 'Sin unidad' }, ...room.units.flatMap((unit, index) => unit.id ? [{ value: unit.id, label: rotuloUnidad(index + 1, unit.name) }] : [])]}
             onChange={value => update({ unitId: value || null, topicId: null })} />
         </div>
         <div className="fmr-campo">

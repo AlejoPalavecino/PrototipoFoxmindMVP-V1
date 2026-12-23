@@ -8,7 +8,7 @@
 /* Publicar, en línea arriba del muro. */
 .fmr .fmr-muro-composer { padding: 22px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr .fmr-muro-form { display: flex; flex-direction: column; gap: 12px; }
-.fmr .fmr-muro-area { width: 100%; min-height: 72px; resize: vertical; font: inherit; line-height: 1.5; }
+.fmr .fmr-muro-area { width: 100%; min-height: 72px; font: inherit; line-height: 1.5; }
 .fmr .fmr-muro-fila-fin { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: flex-end; }
 .fmr .fmr-muro-alcance { margin-right: auto; }
 

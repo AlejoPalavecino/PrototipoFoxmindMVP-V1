@@ -100,7 +100,7 @@ test('la bienvenida ofrece cuatro intenciones y elegir una abre su ventana (11i)
   assert.equal(ventana.props.ventana.ok,'Preparar práctica');
   assert.equal(ventana.props.ventana.inicial.cantidad,'5');
   assert.deepEqual(ventana.props.ventana.etapas[0].campos.map(campo=>campo.k),['temas','cantidad','correccion','dificultad','tipos','nota']);
-  assert.deepEqual(ventana.props.temasCarpeta.map(topic=>topic.id),units[0].topics.map(topic=>topic.id),'los temas de la carpeta son las opciones');
+  assert.deepEqual(ventana.props.unidades.flatMap(unit=>unit.topics).map(topic=>topic.id),units[0].topics.map(topic=>topic.id),'los temas de la carpeta son las opciones');
   assert.equal(descendants(view.tree,node=>node.type?.name==='Dialogo').length,0,'no abre otro cuadro además de la ventana');
  }finally{view.close();}
 });

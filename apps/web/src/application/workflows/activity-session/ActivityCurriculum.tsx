@@ -1,5 +1,6 @@
 import type { ActivitySummary } from '../../../../../../src/core/contracts/activities.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
+import { rotuloUnidad } from '../../../../../shared-ui/rediseno/texto.ts';
 import { selectedActivityTopics } from '../../../features/activity-authoring/index.ts';
 
 type Alcance = Pick<ActivitySummary, 'unitId' | 'topicId' | 'topicIds'>;
@@ -21,7 +22,7 @@ export function alcanceActividad(room: Pick<Detail, 'units'> | undefined, activi
 export function unidadesActividad(room: Pick<Detail, 'units'> | undefined, activity: Alcance) {
   const unidades = alcanceActividad(room, activity);
   if (!unidades.length) return null;
-  if (unidades.length === 1) return `Unidad ${unidades[0]!.numero}: ${unidades[0]!.nombre}`;
+  if (unidades.length === 1) return rotuloUnidad(unidades[0]!.numero, unidades[0]!.nombre);
   return `Unidades ${new Intl.ListFormat('es').format(unidades.map(unidad => String(unidad.numero)))}`;
 }
 

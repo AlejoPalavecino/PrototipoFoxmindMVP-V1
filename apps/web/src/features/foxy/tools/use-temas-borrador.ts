@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { FoxyContextPreview } from '../context/foxy-context-picker';
-
-export type TemaPlan = { id: string; name: string };
+import { temasDelPlan, type TemaPlan } from './temas-plan';
+export { temasDelPlan };
 
 /**
  * Los temas del plan para una conversación que todavía no se creó: las herramientas los ofrecen igual que en una abierta.
@@ -14,8 +14,7 @@ export function useTemasBorrador(aulaId: string | null, leer?: (id: string, sign
     if (!aulaId || !hay) return;
     const abort = new AbortController();
     const listo = (temas: TemaPlan[]) => { if (!abort.signal.aborted) setLeidos({ aulaId, temas }); };
-    void consultar(aulaId, abort.signal).then(plan => listo(plan.units.flatMap(unit => unit.topics)
-      .filter((tema): tema is TemaPlan => typeof tema.id === 'string')), () => listo([]));
+    void consultar(aulaId, abort.signal).then(plan => listo(temasDelPlan(plan.units)), () => listo([]));
     return () => abort.abort();
   }, [aulaId, hay]);
   if (!aulaId || !hay) return [];

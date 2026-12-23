@@ -42,7 +42,7 @@ test('el formulario avanza por fecha, temas y horarios y envía a Gemini los tem
    assert.match(JSON.stringify(stage().props.children),/Temas/);
    next();await view.flush();
    assert.match(JSON.stringify(stage().props.children),/Temas/,'sin temas no avanza');
-   for(let index=0;index<topics.length;index++){descendants(view.tree,node=>node.type==='input'&&node.props.type==='checkbox')[index].props.onChange({target:{checked:true}});await view.flush();}
+   descendants(view.tree,node=>node.type?.name==='ListaTemas')[0].props.onCambio(topics.map(topic=>topic.id));await view.flush();
    await next();
    assert.match(JSON.stringify(stage().props.children),/Horarios/);
    descendants(view.tree,node=>node.type==='input'&&node.props.type==='number')[0].props.onChange({target:{value:String(count)}});
@@ -74,13 +74,13 @@ test('repetir un plan recupera el pedido y permite elegir nuevas fechas y temas 
   assert.equal(inputs.filter(node=>node.props.type==='date')[1].props.value,'');
   assert.equal(inputs.find(node=>node.props.type==='time').props.value,'11:00');
   assert.equal(inputs.find(node=>node.props.type==='number').props.value,2);
-  assert.equal(inputs.find(node=>node.props.type==='checkbox').props.checked,true);
+  assert.deepEqual(descendants(view.tree,node=>node.type?.name==='ListaTemas')[0].props.elegidos,['vigente']);
  }finally{view.close();}
 });
 
 test('el primer paso del repaso no avanza sin propósito ni con una evaluación anterior al inicio',async()=>{
  const {StudyExamPlanner}=componentWithPorts('apps/web/src/features/study/practice/study-practice.tsx',{});
- const view=hookView(StudyExamPlanner,{detail:{folder:{name:'Mi repaso',units:[{topics:[{id:'t',title:'Luz'}]}]},exams:[]},busy:false,onDirtyChange(){},onGenerate:()=>assert.fail('no genera')});
+ const view=hookView(StudyExamPlanner,{detail:{folder:{name:'Mi repaso',units:[{title:'Ondas',topics:[{id:'t',title:'Luz'}]},{title:'Vida',topics:[{id:'v',title:'Célula'}]}]},exams:[]},busy:false,onDirtyChange(){},onGenerate:()=>assert.fail('no genera')});
  const current=()=>JSON.stringify(descendants(view.tree,node=>node.props?.['aria-current']==='step')[0].props.children);
  const next=async()=>{descendants(view.tree,node=>node.type==='button'&&[node.props.children].flat().includes('Siguiente '))[0].props.onClick();await view.flush();};
  const notice=()=>descendants(view.tree,node=>node.type?.name==='Nota').map(node=>node.props.children).join(' ');
@@ -96,8 +96,8 @@ test('el primer paso del repaso no avanza sin propósito ni con una evaluación 
   descendants(view.tree,node=>node.type==='input'&&node.props.type==='date')[1].props.onChange({target:{value:'2030-02-20'}});
   await view.flush();await next();
   assert.match(current(),/Temas/);
-  descendants(view.tree,node=>node.type==='button'&&node.props.children==='Elegir todos')[0].props.onClick();await view.flush();
-  assert.equal(descendants(view.tree,node=>node.type==='input'&&node.props.type==='checkbox')[0].props.checked,true);
+  descendants(view.tree,node=>node.type==='button'&&node.props.children==='Elegir toda la carpeta')[0].props.onClick();await view.flush();
+  assert.deepEqual(descendants(view.tree,node=>node.type?.name==='ListaTemas')[0].props.elegidos,['t','v']);
   descendants(view.tree,node=>node.type==='button'&&node.props['aria-label']==='Volver al paso 1: Fecha')[0].props.onClick();await view.flush();
   assert.match(current(),/Fecha/);
   assert.equal(descendants(view.tree,node=>node.type==='input'&&node.props.placeholder)[0].props.value,'Parcial','volver conserva lo elegido');

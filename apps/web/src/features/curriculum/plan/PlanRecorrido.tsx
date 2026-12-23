@@ -5,7 +5,7 @@ import type { ClassroomCreationContext } from '../../../../../../src/core/contra
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Topic, Unit } from '../../../../../../src/core/contracts/curriculum.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, EstadoVacio, Nota, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, EstadoVacio, Nota, rotuloUnidad, useConfirmacion } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ResourcePresentation, TipoRelacion } from './recorrido.ts';
 import { RelacionarConTema } from './RelacionarConTema.tsx';
 import { TemaRecorrido } from './TemaRecorrido.tsx';
@@ -90,7 +90,7 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
       <div className="fmr-plan-hoy-txt">
         <p>{actual ? (teacher ? 'Tu grupo va por' : 'Ahora están viendo') : 'Plan completo'}</p>
         <h3>{actual ? actual.topic.name : 'Ya dieron todos los temas'}</h3>
-        {actual ? <p>Unidad {room.units.indexOf(actual.unit) + 1} · {actual.unit.name}</p> : null}
+        {actual ? <p>{rotuloUnidad(room.units.indexOf(actual.unit) + 1, actual.unit.name, ' · ')}</p> : null}
       </div>
       <div className="fmr-plan-av">
         <div className="fmr-plan-seg" role="img" aria-label={`${hechos} de ${total} temas dados`}>

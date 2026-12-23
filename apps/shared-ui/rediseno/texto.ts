@@ -5,6 +5,13 @@ export const palabra = (n: number, uno: string, varios: string) => (n === 1 ? un
 /** Cantidad y palabra: «1 aula», «3 aulas». */
 export const plural = (n: number, uno: string, varios: string) => `${n} ${palabra(n, uno, varios)}`;
 
+/** «Unidad 3: La luz». Si el nombre ya trae su número («Unidad 3: La luz», «Unidad III»), no lo repite. */
+export function rotuloUnidad(numero: number, nombre?: string | null, separador = ': ') {
+  const limpio = nombre?.trim() ?? '';
+  if (!limpio) return `Unidad ${numero}`;
+  return /^unidad\s+(?:n[°º.]?\s*)?(?:\d+|[ivx]+)(?![\p{L}\d])/iu.test(limpio) ? limpio : `Unidad ${numero}${separador}${limpio}`;
+}
+
 /** Día y mes en que se renueva el saldo de IA, en la hora de Buenos Aires. */
 export { aiRenewalDay as diaRenovacion } from '../../../src/core/domain/shared/renewal-day.ts';
 

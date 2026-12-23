@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { VentanaHerramienta, type SaldoVentana } from '../../../../../shared-ui/rediseno/index.ts';
 import { foxyVentanas, pedidoVentana, temasElegidos, validaVentana, valoresIniciales, type FoxyVentanaId } from './foxy-ventanas';
+import { opcionesTemas, type TemaPlan } from './temas-plan';
 
-type Tema = { id: string; name: string };
 const fallaEnvio = 'No pudimos iniciar la propuesta. Lo que elegiste sigue acá; volvé a intentar.';
 
 /**
@@ -14,7 +14,7 @@ export function FoxyVentana({ id, contexto, temas, pedidoInicial = '', temaIdsIn
   /** El pie: con qué trabaja Foxy. */
   contexto: string;
   /** Temas del plan; sin plan, el tema se escribe. */
-  temas: readonly Tema[];
+  temas: readonly TemaPlan[];
   /** «Volver a preparar»: el pedido anterior y sus temas. */
   pedidoInicial?: string; temaIdsIniciales?: readonly string[];
   ocupado?: boolean; error?: string | null; saldo?: SaldoVentana | null;
@@ -32,6 +32,6 @@ export function FoxyVentana({ id, contexto, temas, pedidoInicial = '', temaIdsIn
     } catch { setFalla(fallaEnvio); } finally { setEnviando(false); }
   }
   return <VentanaHerramienta nombre={ventana.nombre} sub={ventana.sub} etapas={ventana.etapas} ok={ventana.ok} contexto={contexto}
-    inicial={inicial} temas={temas.map(tema => ({ valor: tema.id, label: tema.name }))} valida={validaVentana}
+    inicial={inicial} temas={opcionesTemas(temas)} valida={validaVentana}
     ocupado={ocupado || enviando} error={falla || error} saldo={saldo} onEnviar={valores => void enviar(valores)} onClose={onClose} />;
 }

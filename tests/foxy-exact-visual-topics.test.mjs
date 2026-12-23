@@ -51,7 +51,7 @@ test('narrowing full-classroom topics resolves actual sources without changing c
 test('session wires local visual topics to a resolved request and preserves the form when source loading fails', async () => {
   const topics=[{id:randomUUID(),name:'Luz'},{id:randomUUID(),name:'Sonido'}],calls=[];
   const chat={current:{id:randomUUID(),context:{kind:'CLASSROOM',classroomId:randomUUID()},revision:'0'},selection:{mode:'ALL_CLASSROOM',topicIds:[],sourceIds:[]},
-    curriculum:{canGenerate:true,classroomTitle:'Ciencias',units:[{topics}]},capabilities:{diagramGeneration:{enabled:true},imageGeneration:{enabled:true}}};
+    curriculum:{canGenerate:true,classroomTitle:'Ciencias',units:[{name:'Ondas',topics}]},capabilities:{diagramGeneration:{enabled:true},imageGeneration:{enabled:true}}};
   const state={chat,classrooms:[],visual:{jobs:[],kind:'DIAGRAM',prompt:'Comparar ideas',aspectRatio:'1:1',selectedId:null,busy:false}},selection={topicIds:[topics[0].id],sourceIds:[`material:${randomUUID()}`]};
   let fail=true;const pedido={kind:'DIAGRAM',prompt:'Comparar ideas'};
   const runtime={getState:()=>state,assetFileUrl:()=>'',chat:{resolveToolSelection:async ids=>{calls.push(['resolve',ids]);return fail?undefined:selection;}},
@@ -65,7 +65,7 @@ test('session wires local visual topics to a resolved request and preserves the 
   const panel=()=>descendants(view.tree,node=>node.type===Panel)[0]?.props;
   try{
     await view.flush();descendants(view.tree,node=>typeof node.props.onOpenVisual==='function')[0].props.onOpenVisual(undefined,{materialCount:2});await view.flush();
-    assert.deepEqual(panel().topics,topics);assert.equal(panel().contextName,'Ciencias');assert.equal(panel().materialCount,2);assert.deepEqual(calls,[]);
+    assert.deepEqual(panel().topics,topics.map(topic=>({...topic,unidad:'Unidad 1: Ondas'})));assert.equal(panel().contextName,'Ciencias');assert.equal(panel().materialCount,2);assert.deepEqual(calls,[]);
     panel().actions.start([topics[0].id],pedido);await view.flush();assert.match(panel().error,/Tu idea sigue acá/);assert.equal(panel().prompt,'Comparar ideas');assert.equal(calls.length,1);
     fail=false;panel().actions.start([topics[0].id],pedido);await view.flush();assert.deepEqual(calls.at(-1),['start',selection]);
   }finally{view.close();}

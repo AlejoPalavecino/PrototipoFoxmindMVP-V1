@@ -39,4 +39,6 @@ export { RielAsistente, TEXTOS_RIEL_AULA, type PasoAsistente, type TextosRiel } 
 export { PaginaSuelta, PaginaSesion } from './pagina-suelta';
 export { FuentePrograma } from './fuente-programa';
 export { GraficoNotas, TiraEntregas, type PuntoNota } from './grafico-notas';
-export { plural, palabra, diaRenovacion, tiempoEspera } from './texto';
+export { plural, palabra, diaRenovacion, tiempoEspera, rotuloUnidad } from './texto';
+export { ListaTemas, gruposTemas, type TemaLista } from './lista-temas';
+export { FichaIcono, type TonoIcono } from './ficha-icono';

@@ -46,7 +46,7 @@ test('visual tools open a fresh draft even when another conversation is selected
     await view.flush();
     descendants(view.tree,n=>n.type?.name==='BarraChat')[0].props.onNueva();
     await view.flush();
-    const tool = chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas'));
+    const tool = chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Crear una imagen'));
     assert.ok(tool, 'Visual tools must be offered in a new chat');
     tool.props.onClick();
     assert.equal(calls.length, 1);
@@ -65,7 +65,7 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
   try {
     await view.flush();
     const buttons = chatToolButtons(view.tree);
-    for (const label of ['Preparar un apunte', 'Imágenes y esquemas', 'Crear una actividad', 'Planificar una clase', 'Pensar una rúbrica'])
+    for (const label of ['Preparar un apunte', 'Crear un esquema', 'Crear una actividad', 'Planificar una clase', 'Pensar una rúbrica'])
       assert.ok(buttons.some(n => renderToStaticMarkup(n).includes(label)));
     buttons.find(n => renderToStaticMarkup(n).includes('Pensar una rúbrica')).props.onClick(); await view.flush();
     assert.equal(descendants(view.tree, n => n.type === 'select').length, 0);
@@ -84,12 +84,12 @@ test('diagram mode opens the visual workspace and never the text chat; without i
   const sinVisual = hookView(FoxyWorkspace, { controller, state, classrooms: [] });
   try {
     await sinVisual.flush();
-    assert.ok(!chatToolButtons(sinVisual.tree).some(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')));
+    assert.ok(!chatToolButtons(sinVisual.tree).some(n => renderToStaticMarkup(n).includes('Crear un esquema')));
   } finally { sinVisual.close(); }
   const view = hookView(FoxyWorkspace, { controller, state, classrooms: [], onOpenVisual: (...args) => opened.push(args) });
   try {
     await view.flush();
-    chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Imágenes y esquemas')).props.onClick(); await view.flush();
+    chatToolButtons(view.tree).find(n => renderToStaticMarkup(n).includes('Crear un esquema')).props.onClick(); await view.flush();
     assert.equal(opened.length, 1); assert.equal(sent.length, 0);
     assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyVentana').length, 0);
   } finally { view.close(); }

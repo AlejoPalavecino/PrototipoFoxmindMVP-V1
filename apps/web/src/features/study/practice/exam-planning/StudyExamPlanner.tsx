@@ -175,7 +175,7 @@ export function StudyExamPlanner({ detail, busy, run, onDirtyChange, examId, onC
       count,
       minutes,
       topics,
-      allTopics,
+      units: detail.folder.units,
       folderName: detail.folder.name,
       busy,
       saving,

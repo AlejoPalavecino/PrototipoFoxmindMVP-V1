@@ -227,3 +227,29 @@ export function causeFigure(diagram: FoxyDiagram): CauseFigure {
 
 /** Columnas de un proceso: hasta cuatro pasos por renglón, sin dejar uno solo en el último. */
 export const processColumns = (steps: number) => steps <= 4 ? steps : steps === 5 || steps === 6 || steps === 9 ? 3 : 4;
+
+// ---- El color de cada parte: siempre dice algo (la rama, el paso, la columna o el papel en la cadena).
+export type TonoEsquema = 'centro' | 'brasa' | 'lago' | 'pino' | 'sol' | 'cielo' | 'corteza';
+const vuelta: readonly TonoEsquema[] = ['brasa', 'cielo', 'pino', 'sol', 'corteza', 'lago'];
+
+/** El tono de cada nodo, en el orden del modelo. Lo usan la pantalla, Presentar, la imagen y la hoja. */
+export function tonosEsquema(diagram: FoxyDiagram): TonoEsquema[] {
+  const type = diagramTypeOf(diagram), centro = centralNode(diagram), tonos: TonoEsquema[] = diagram.nodes.map(() => 'brasa');
+  if (type === 'CAUSE_EFFECT') {
+    const llegan = new Set(diagram.edges.map(edge => edge.to)), salen = new Set(diagram.edges.map(edge => edge.from));
+    return diagram.nodes.map(node => !llegan.has(node.id) ? 'brasa' : salen.has(node.id) ? 'sol' : 'pino');
+  }
+  if (type === 'TREE' && centro !== undefined) {
+    // Cada rama lleva su color de punta a punta.
+    const pintar = (index: number, tono: TonoEsquema, vistos: Set<number>) => {
+      if (vistos.has(index)) return;
+      vistos.add(index); tonos[index] = tono;
+      for (const hija of childrenOf(diagram, diagram.nodes[index]!.id)) pintar(hija, tono, vistos);
+    };
+    childrenOf(diagram, diagram.nodes[centro]!.id).forEach((hija, at) => pintar(hija, vuelta[at % vuelta.length]!, new Set([centro])));
+    tonos[centro] = 'centro';
+    return tonos;
+  }
+  let at = 0;
+  return diagram.nodes.map((_, index) => index === centro ? 'centro' : vuelta[at++ % vuelta.length]!);
+}

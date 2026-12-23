@@ -2,7 +2,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import { Dialogo } from './capas';
-import { Marca } from './controles';
+import { ListaTemas } from './lista-temas';
 import { Nota } from './Nota';
 import { Boton, Campo, TarjetasOpcion } from './formulario';
 import { porcentajeUsado, type EstadoSaldo } from './saldo';
@@ -13,10 +13,10 @@ import { diaRenovacion } from './texto';
 
 export type ValorCampo = string | number | readonly string[];
 export type ValoresHerramienta = Readonly<Record<string, ValorCampo>>;
-export type OpcionCampo = { valor: string; label: string; desc?: string };
+export type OpcionCampo = { valor: string; label: string; desc?: string; /** La unidad de un tema: la lista los agrupa. */ grupo?: string };
 type Base = { k: string; rotulo: string; opcional?: boolean; ancho?: boolean; /** El campo se muestra sólo si devuelve verdadero. */ si?: (valores: ValoresHerramienta) => boolean };
 export type CampoHerramienta = Base & (
-  | { tipo: 'temas'; vacio?: string }
+  | { tipo: 'temas'; vacio?: string; /** Se elige uno solo. */ uno?: boolean }
   | { tipo: 'op'; opciones: readonly OpcionCampo[] }
   | { tipo: 'multi'; opciones: readonly OpcionCampo[] }
   | { tipo: 'num'; min: number; max: number; ayuda?: string }
@@ -76,12 +76,12 @@ export function VentanaHerramienta({ nombre, sub, etapas, inicial, contexto, ok,
   const id = useId(), cuerpo = useRef<HTMLDivElement>(null);
   const ultima = etapa === etapas.length - 1, conPlan = Boolean(temas?.length);
   const poner = (k: string, valor: ValorCampo) => { setValores(actual => ({ ...actual, [k]: valor })); setFalla(null); setAviso(''); };
-  const enfocarCampos = () => requestAnimationFrame(() => cuerpo.current?.querySelector<HTMLElement>('input, button')?.focus());
+  const enfocarCampos = () => requestAnimationFrame(() => cuerpo.current?.querySelector<HTMLElement>('input, textarea, button')?.focus());
   function avanzar() {
     const falta = faltaEnEtapa(etapas[etapa], valores, conPlan, valida, etapa);
     if (falta) {
       setFalla(falta);
-      requestAnimationFrame(() => cuerpo.current?.querySelector<HTMLElement>(falta.k ? `[data-campo="${falta.k}"] :is(input, button)` : 'input, button')?.focus());
+      requestAnimationFrame(() => cuerpo.current?.querySelector<HTMLElement>(falta.k ? `[data-campo="${falta.k}"] :is(input, textarea, button)` : 'input, textarea, button')?.focus());
       return;
     }
     if (!ultima) { setEtapa(etapa + 1); enfocarCampos(); return; }
@@ -163,20 +163,26 @@ function CampoVentana({ id, campo, valor, temas, error, onCambio, onAviso }: {
       </div>
     </div>;
   }
+  if (campo.tipo === 'texto') return <div className={`${clase} fmr-campo`} data-campo={campo.k}>
+    <label htmlFor={id}>{rotulo}</label>
+    {/* Crece con lo escrito. El pedido viaja en renglones propios: un salto de línea se guarda como espacio. */}
+    <textarea id={id} className="fmr-entrada" rows={1} value={texto(valor)} placeholder={campo.ejemplo} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
+      onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} onChange={event => onCambio(event.target.value.replace(/\s*\n\s*/gu, ' '))} />
+    {falla}
+  </div>;
   return <div className={clase} data-campo={campo.k}>
-    <Campo id={id} label={rotulo} type={campo.tipo === 'fecha' ? 'date' : 'text'} value={texto(valor)} placeholder={campo.tipo === 'texto' ? campo.ejemplo : undefined}
-      error={error} onChange={event => onCambio(event.target.value)} />
+    <Campo id={id} label={rotulo} type="date" value={texto(valor)} error={error} onChange={event => onCambio(event.target.value)} />
   </div>;
 }
 
 const FICHAS = 4;
 
-/** Los temas elegidos como fichas; «Cambiar» abre la lista del plan sin salir de la ventana. */
+/** Los temas elegidos como fichas; «Cambiar» abre la lista del plan, por unidad. Sin ninguno elegido, la lista ya está a la vista. */
 function CampoTemas({ id, rotulo, campo, temas, elegidas, falla, describe, onCambio }: {
   id: string; rotulo: string; campo: CampoHerramienta & { tipo: 'temas' }; temas: readonly OpcionCampo[]; elegidas: readonly string[]; falla: ReactNode; describe?: string;
   onCambio: (valor: ValorCampo) => void;
 }) {
-  const [abierta, setAbierta] = useState(false), marcadas = temas.filter(tema => elegidas.includes(tema.valor));
+  const [abierta, setAbierta] = useState(!campo.opcional && !elegidas.length), marcadas = temas.filter(tema => elegidas.includes(tema.valor));
   return <fieldset className="fmr-hz-campo fmr-hz-ancho" data-campo={campo.k} aria-describedby={describe}>
     <legend>{rotulo}</legend>
     <div className="fmr-hz-temas">
@@ -187,10 +193,8 @@ function CampoTemas({ id, rotulo, campo, temas, elegidas, falla, describe, onCam
         <FoxmindIcon name="list-checks" />{abierta ? 'Listo' : marcadas.length ? 'Cambiar' : 'Elegir temas'}
       </Boton>
     </div>
-    <div id={`${id}-lista`} className="fmr-hz-marcas fmr-hz-lista" hidden={!abierta}>
-      {abierta && temas.map(tema => <Marca key={tema.valor} name={id} value={tema.valor} checked={elegidas.includes(tema.valor)}
-        onChange={() => onCambio(elegidas.includes(tema.valor) ? elegidas.filter(item => item !== tema.valor) : [...elegidas, tema.valor])}>
-        {tema.label}{tema.desc && <small>{tema.desc}</small>}</Marca>)}
+    <div id={`${id}-lista`} className="fmr-hz-lista" hidden={!abierta}>
+      {abierta && <ListaTemas nombre={rotulo} temas={temas} elegidos={elegidas} uno={campo.uno} onCambio={onCambio} />}
     </div>
     {falla}
   </fieldset>;

@@ -40,7 +40,7 @@
 .fmr .fmr-cor-campo { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
 .fmr .fmr-cor-campo :is(input, textarea) { width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md);
   background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 600; }
-.fmr .fmr-cor-campo textarea { min-height: 84px; line-height: 1.55; resize: vertical; }
+.fmr .fmr-cor-campo textarea { min-height: 84px; line-height: 1.55; }
 .fmr .fmr-cor-campo[data-principal] textarea { min-height: 190px; }
 .fmr .fmr-cor-campo :is(input, textarea):focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-cor-campo :is(input, textarea):disabled { opacity: .7; }

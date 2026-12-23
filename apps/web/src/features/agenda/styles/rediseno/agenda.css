@@ -176,7 +176,7 @@
 .fmr .fmr-ag-repaso { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-ag-repaso[data-tipo="error"] { color: var(--fmr-error); }
 .fmr .fmr-ag-opcional { color: var(--fmr-txt-3); font-weight: 600; }
-.fmr .fmr-ag-form textarea.fmr-entrada { min-height: 88px; resize: vertical; }
+.fmr .fmr-ag-form textarea.fmr-entrada { min-height: 88px; }
 
 @media (max-width: 1100px) {
   .fmr .fmr-ag-dos { grid-template-columns: minmax(0, 1fr); }

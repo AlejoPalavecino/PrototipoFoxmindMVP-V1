@@ -529,7 +529,7 @@ export function StudyWorkspace({
       </ChatCascara>
       {lado && <section className="fmr-estudio-lado" aria-label="Esquema abierto">{lado}</section>}
       {toolOpen && active && (
-        <StudyToolWindow saldo={saldo} kind={kind} temasCarpeta={topics} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
+        <StudyToolWindow saldo={saldo} kind={kind} unidades={f.units} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
           ventana={ventanaEstudio(kind, { hayTemas: topics.length > 0, cantidad: count, eleccion: practiceChoice, nota: toolBrief,
             // Con toda la carpeta, una explicación, un apunte o un esquema empiezan sin tema: se elige uno. Volver a preparar conserva los del pedido.
             temasElegidos: !repeatPlan && !studyQuestionTools.includes(kind) && selected.length === topics.length ? [] : selected })}

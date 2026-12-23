@@ -333,6 +333,8 @@
       "tests/rediseno-documentos-estudio.test.mjs",
       "tests/rediseno-documentos-esquema.test.mjs",
       "tests/rediseno-documentos-esquemas.test.mjs",
+      "tests/herramientas-campos-temas.test.mjs",
+      "tests/esquemas-estilo.test.mjs",
       "tests/rediseno-documentos-color.test.mjs",
       "tests/rediseno-estudio-compartida.test.mjs",
       "tests/rediseno-estudio-aulas-listado.test.mjs",

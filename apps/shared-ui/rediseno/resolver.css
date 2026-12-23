@@ -76,7 +76,7 @@
 .fmr .fmr-res-campo { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
 .fmr .fmr-res-campo small { margin-left: 5px; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 600; }
 .fmr .fmr-res-campo textarea, .fmr .fmr-res-pregunta textarea { width: 100%; min-height: 96px; padding: 12px 14px; border: 1.5px solid var(--fmr-linea-fuerte);
-  border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 400; resize: vertical; }
+  border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 400; }
 .fmr .fmr-res-campo textarea:focus-visible, .fmr .fmr-res-pregunta textarea:focus-visible { border-color: var(--fmr-lago); box-shadow: var(--fmr-foco); }
 
 /* Cuestionario: el sendero de preguntas (.q-sendero), una pregunta por vez y la revisión. */

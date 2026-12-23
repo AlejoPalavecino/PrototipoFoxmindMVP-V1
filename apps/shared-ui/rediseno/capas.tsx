@@ -4,6 +4,8 @@ import { openDialog } from '../dialog-focus';
 import { FoxmindIcon } from '../FoxmindIcon';
 import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
 import { useAnfitrionAvisos } from './Avisos';
+import type { IconKey } from '../foxmind-assets';
+import { FichaIcono, type TonoIcono } from './ficha-icono';
 import { buscarPorLetra, moverIndice } from './teclado';
 
 type PropsCapa = { titulo: string; sub?: string; children: ReactNode; pie?: ReactNode; onClose: () => void;
@@ -57,7 +59,11 @@ function useCierreExterno(abierto: boolean, cerrar: () => void) {
 }
 
 /** `grupo` junta las opciones seguidas que lo comparten bajo un título, como las herramientas del chat. */
-export type MenuItem = { id: string; label: string; desc?: string; peligro?: boolean; grupo?: string; onSelect: () => void };
+export type MenuItem = {
+  id: string; label: string; desc?: string; peligro?: boolean; grupo?: string; onSelect: () => void;
+  /** Ficha con ícono y color antes del texto (las herramientas del chat). */
+  icono?: IconKey; tono?: TonoIcono;
+};
 
 /**
  * Menú de acciones. Se dibuja junto a su botón, no en `body`: así conserva las variables y el foco de la capa.
@@ -87,8 +93,10 @@ export function Menu({ label, items, children, clase }: { label: string; items: 
         <div ref={lista} className="fmr-menu-lista" role="menu" aria-label={label} onKeyDown={alTeclear}>
           {gruposMenu(items).map(({ grupo, items: opciones }) => {
             const botones = opciones.map(item => (
-              <button key={item.id} type="button" role="menuitem" tabIndex={-1} className={item.peligro ? 'fmr-peligro' : undefined} onClick={() => { cerrar(); item.onSelect(); }}>
-                <strong>{item.label}</strong>{item.desc && <small>{item.desc}</small>}
+              <button key={item.id} type="button" role="menuitem" tabIndex={-1}
+                className={[item.peligro && 'fmr-peligro', item.icono && 'fmr-menu-con-ficha'].filter(Boolean).join(' ') || undefined} onClick={() => { cerrar(); item.onSelect(); }}>
+                {item.icono ? <><FichaIcono icono={item.icono} tono={item.tono} /><span><strong>{item.label}</strong>{item.desc && <small>{item.desc}</small>}</span></>
+                  : <><strong>{item.label}</strong>{item.desc && <small>{item.desc}</small>}</>}
               </button>
             ));
             return grupo ? <div key={`g-${opciones[0].id}`} role="group" aria-label={grupo}><span className="fmr-menu-grupo" aria-hidden="true">{grupo}</span>{botones}</div> : botones;

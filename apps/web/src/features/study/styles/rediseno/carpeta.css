@@ -110,11 +110,10 @@
 .fmr .fmr-estudio-nota-pie { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-form { display: grid; gap: 16px; }
 .fmr .fmr-estudio-campo { display: grid; gap: 6px; min-width: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-estudio-campo textarea.fmr-entrada { min-height: 88px; resize: vertical; }
+.fmr .fmr-estudio-campo textarea.fmr-entrada { min-height: 88px; }
 .fmr .fmr-estudio-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .fmr .fmr-estudio-opciones { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-estudio-opciones legend { margin-bottom: 8px; padding: 0; font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-estudio-opciones > div { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .fmr .fmr-estudio-pie { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 4px; }
 /* Los pasos del repaso son los de las herramientas del chat; sólo el paso ya hecho es un botón. */
 .fmr .fmr-estudio-paso { display: contents; }

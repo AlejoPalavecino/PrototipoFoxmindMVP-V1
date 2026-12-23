@@ -24,7 +24,7 @@ import { FoxyWorkspace, renderFoxySourceReport } from '../../../features/foxy/in
 import { FoxyResourceWorkspace } from './FoxyResourceWorkspace';
 import { readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { foxyMaterialFormat, teacherMaterialKindLabel } from '../../../../../../src/core/domain/foxy/foxy-material.ts';
-import { FoxyVisualWorkspace, foxyToolTitle, type PedidoVisual } from '../../../features/foxy/index.ts';
+import { FoxyVisualWorkspace, foxyToolTitle, nombreVisual, temasDelPlan, type PedidoVisual, type TemaPlan } from '../../../features/foxy/index.ts';
 import { FoxyVisualPublicationPanel, FoxyVisualReaderDialog } from '../../../features/foxy/index.ts';
 
 /** La dirección sigue a la conversación abierta (FX-11): `/foxy-ai/<id>`, o `/foxy-ai` en un borrador nuevo. */
@@ -94,7 +94,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
   const [resolvingVisualSources,setResolvingVisualSources]=useState(false),[visualSetupError,setVisualSetupError]=useState('');
   const [visualRepeat, setVisualRepeat] = useState<FoxyCreation>();
   const [visualMaterialCount,setVisualMaterialCount]=useState<number|undefined>(undefined);
-  const [draftPreview,setDraftPreview]=useState<{classroomId:string;topics:{id:string;name:string}[];materialCount:number;error?:string}>();
+  const [draftPreview,setDraftPreview]=useState<{classroomId:string;topics:TemaPlan[];materialCount:number;error?:string}>();
   const [previewRetry,setPreviewRetry]=useState(0);
   const [handoffStart, setHandoffStart] = useState<{ turnId: string; mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY' } | null>(null);
   const [quizSource, setQuizSource] = useState<{ conversationId: string; turnId: string; status: 'loading' | 'ready' | 'unavailable' }>();
@@ -120,7 +120,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     const controller=new AbortController();
     void previewContext(draftClassroomId,controller.signal).then(preview=>{
       if(!controller.signal.aborted)setDraftPreview({classroomId:draftClassroomId,materialCount:preview.materials.length,
-        topics:preview.units.flatMap(unit=>unit.topics).filter((topic):topic is {id:string;name:string}=>typeof topic.id==='string')});
+        topics:temasDelPlan(preview.units)});
     }).catch(()=>{if(!controller.signal.aborted)setDraftPreview({classroomId:draftClassroomId,topics:[],materialCount:0,error:'No pudimos consultar los temas del aula.'});});
     return ()=>controller.abort();
   },[draftClassroomId,previewContext,previewRetry]);
@@ -343,7 +343,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
     }); }} controller={actions.chat} state={state.chat} classrooms={state.classrooms}
       onOpenResource={(conversationId, turnId) => { setHandoffStart(null); void actions.resource.open(conversationId, turnId); }} onPlanAgenda={planAgenda} />
     {!inlineDiagram && visualWorkspace}
-    {visualDraft && (visualDraftLoading || draftPreview?.error) && <Dialogo titulo="Imágenes y esquemas" onClose={cerrarVisual} pie={<>
+    {visualDraft && (visualDraftLoading || draftPreview?.error) && <Dialogo titulo={nombreVisual({ diagram: capabilities.DIAGRAM, image: capabilities.IMAGE })} onClose={cerrarVisual} pie={<>
       <Boton onClick={cerrarVisual}>Cerrar</Boton>
       {draftPreview?.error && !visualDraftLoading && <Boton variante="primario" onClick={()=>setPreviewRetry(value=>value+1)}>Reintentar</Boton>}
     </>}>
@@ -354,7 +354,7 @@ export function FoxyWorkspaceSession({ identity, subjectId, onIdentityRequired, 
       error={visualDraft.error} busy={chatBusy || !!ui.leave} onClose={cerrarVisual} saldo={saldo}
       actions={{ start: (topicIds,pedido) => { updateVisualDraft(pedido); generateFirstVisual({ ...visualDraft, ...pedido },topicIds); } }} />}
     {!visualDraft && activeVisual && (visualCreating||selectedVisual?.state!=='READY') && <FoxyVisualWorkspace kind={activeVisual.kind} prompt={activeVisual.prompt} capabilities={capabilities}
-      topics={state.chat.curriculum?.units.flatMap(unit=>unit.topics)??[]} initialTopicIds={(visualRepeat?.selection ?? state.chat.selection)?.mode==='ALL_CLASSROOM'?undefined:(visualRepeat?.selection ?? state.chat.selection)?.topicIds.filter(id=>state.chat?.curriculum?.units.some(unit=>unit.topics.some(topic=>topic.id===id)))}
+      topics={temasDelPlan(state.chat.curriculum?.units)} initialTopicIds={(visualRepeat?.selection ?? state.chat.selection)?.mode==='ALL_CLASSROOM'?undefined:(visualRepeat?.selection ?? state.chat.selection)?.topicIds.filter(id=>state.chat?.curriculum?.units.some(unit=>unit.topics.some(topic=>topic.id===id)))}
       contextName={state.chat.curriculum?.classroomTitle ?? undefined} materialCount={visualMaterialCount} error={visualSetupError||activeVisual.error} pending={activeVisual.pending}
       busy={activeVisual.busy || chatBusy || resolvingVisualSources || !!state.visualPublication?.busy || !!state.visualPublication?.pending || (visualChat?.context.kind === 'CLASSROOM' && !state.chat.curriculum?.canGenerate)}
       onClose={cerrarVisual} saldo={saldo} actions={{retry:()=>void runtime.visual.retry(),start:(topicIds,pedido)=>void generateVisual(topicIds,pedido)}} />}

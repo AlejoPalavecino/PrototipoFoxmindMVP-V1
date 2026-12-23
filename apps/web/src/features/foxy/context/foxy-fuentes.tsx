@@ -3,7 +3,8 @@ import type { ChatAttachment } from '../../../../../../src/core/contracts/chat-a
 import type { FoxySelection } from '../../../../../../src/core/domain/foxy/foxy-ai';
 import type { FoxySourceKind } from '../../../../../../src/core/domain/foxy/source-query';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { Boton, Dialogo, EstadoCarga, Marca, Panel, Segmentado, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, Dialogo, EstadoCarga, ListaTemas, Marca, Panel, Segmentado, ZonaSubida, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { opcionesTemas, temasDelPlan } from '../tools/temas-plan';
 import type { FoxyCurriculum, FoxySource } from '../api/foxy-client';
 import type { FoxyChatState } from '../conversations/foxy-chat-view-types';
 
@@ -158,16 +159,13 @@ export function FoxyFuentes({
                 {curriculum.units.some(unit => unit.topics.length) && (
                   <fieldset className="fmr-foxy-f-temas" disabled={!scopeEnabled}>
                     <legend>Temas del plan</legend>
-                    {curriculum.units.map(unit =>
-                      unit.topics.map(topic => {
-                        const elegido = selection.topicIds.includes(topic.id);
-                        return (
-                          <Marca key={topic.id} checked={elegido} disabled={!elegido && selection.topicIds.length >= 100} onChange={() => onTopic(topic.id)}>
-                            {topic.name}
-                          </Marca>
-                        );
-                      }),
-                    )}
+                    <div className="fmr-hz-lista">
+                      <ListaTemas nombre="Temas del plan" temas={opcionesTemas(temasDelPlan(curriculum.units))} elegidos={selection.topicIds} maximo={100} deshabilitado={!scopeEnabled}
+                        onCambio={elegidos => {
+                          const quitados = selection.topicIds.filter(item => !elegidos.includes(item)), sumados = elegidos.filter(item => !selection.topicIds.includes(item));
+                          for (const topicId of [...quitados, ...sumados]) onTopic(topicId);
+                        }} />
+                    </div>
                   </fieldset>
                 )}
                 <Segmentado etiqueta="Tipo de fuente" clase="fmr-foxy-f-tipos" valor={kind}

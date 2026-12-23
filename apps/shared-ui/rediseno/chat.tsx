@@ -4,6 +4,7 @@ import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
 import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
 import { Dialogo, Menu, type MenuItem } from './capas';
+import { FichaIcono, type TonoIcono } from './ficha-icono';
 import { Boton, claseBoton } from './formulario';
 import { nivelSaldo, porcentajeUsado, type EstadoSaldo, type SaldoSnapshot } from './saldo';
 import { diaRenovacion, tiempoEspera } from './texto';
@@ -14,12 +15,13 @@ import { diaRenovacion, tiempoEspera } from './texto';
 /** Imagen redonda de Foxy que firma sus mensajes y la cabecera. */
 export const marcaFoxy = { src: '/brand/foxy-mark-128.webp', width: 36, height: 36 };
 
-export type HerramientaChat = { id: string; nombre: string; ayuda: string; icono?: IconKey };
+export type HerramientaChat = { id: string; nombre: string; ayuda: string; icono?: IconKey; tono?: TonoIcono };
 export type GrupoHerramientas = { titulo: string; items: readonly HerramientaChat[] };
 
 /** Las herramientas del menú, con su grupo como título: el mismo orden que la bienvenida. */
 export function itemsHerramientas(grupos: readonly GrupoHerramientas[], elegir: (id: string) => void): MenuItem[] {
-  return grupos.flatMap(grupo => grupo.items.map(item => ({ id: item.id, label: item.nombre, desc: item.ayuda, grupo: grupo.titulo, onSelect: () => elegir(item.id) })));
+  return grupos.flatMap(grupo => grupo.items.map(item => ({ id: item.id, label: item.nombre, desc: item.ayuda, grupo: grupo.titulo,
+    icono: item.icono, tono: item.tono, onSelect: () => elegir(item.id) })));
 }
 
 /**
@@ -90,7 +92,7 @@ export function BienvenidaChat({ titulo, sub, imagen = 'warm', destacado, grupos
     {grupos.map(grupo => <section key={grupo.titulo} className="fmr-chat-grupo" aria-label={grupo.titulo}>
       <h3>{grupo.titulo}</h3>
       <div className="fmr-chat-herr">{grupo.items.map(item => <button key={item.id} type="button" className="fmr-chat-h" onClick={() => onHerramienta(item.id)}>
-        {item.icono && <span className="fmr-chat-h-ic" aria-hidden="true"><FoxmindIcon name={item.icono} /></span>}
+        {item.icono && <FichaIcono icono={item.icono} tono={item.tono} />}
         <span><strong>{item.nombre}</strong><small>{item.ayuda}</small></span>
       </button>)}</div>
     </section>)}
