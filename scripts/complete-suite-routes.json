@@ -30,6 +30,7 @@
       "apps/api/src/modules/files/custody/infrastructure/document-text/legacy-office.test.mjs",
       "apps/api/src/modules/files/uploads/application/file-use-cases.test.mjs",
       "apps/api/src/modules/files/uploads/application/receive-authorization.test.mjs",
+      "apps/api/src/modules/files/custody/infrastructure/tests/file-service-concurrency.test.mjs",
       "apps/api/src/modules/files/uploads/application/receive-http.test.mjs",
       "apps/api/src/modules/foxy/citations/application/citation-service-policy.test.mjs",
       "apps/api/src/modules/foxy/citations/infrastructure/tests/foxy-citation-attachment-port.test.mjs",

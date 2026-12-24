@@ -21,11 +21,14 @@ export interface FileServiceOptions {
   onReadyTransition?: (tx: FileTransaction, request: RequestContext, row: FileRow) => Promise<void>;
 }
 const digestOf = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+/** Whole files held in memory by reads at once. Same ceiling as the HTTP transfer gate, which internal readers do not cross. */
+export const MAX_CONCURRENT_READS = 8;
 /** No HTTP installation, session implementation or permissive authorization fallback. */
 export class FileService extends FileUseCases<FileStore> {
   readonly storage: ObjectStorage;
   readonly scanner: FileScanner;
-  private busy = false;
+  private receiving = false;
+  private reads = 0;
   private readonly onReadyTransition: FileServiceOptions['onReadyTransition'];
   constructor(options: FileServiceOptions) {
     if (!options?.database || typeof options.access?.authenticate !== 'function' || typeof options.access?.authorize !== 'function'
@@ -36,10 +39,15 @@ export class FileService extends FileUseCases<FileStore> {
     this.onReadyTransition = options.onReadyTransition;
     this.storage = options.storage; this.scanner = options.scanner;
   }
-  private async slot<T>(run: () => Promise<T>): Promise<T> {
-    // Do not retain an unbounded queue of up-to-50MB request bodies.
-    if (this.busy) throw new FileError('SERVICE_UNAVAILABLE');
-    this.busy = true; try { return await run(); } finally { this.busy = false; }
+  /** One upload at a time: each one copies, scans and parses up to 50 MB. A second one is refused, never queued. */
+  private async receiveSlot<T>(run: () => Promise<T>): Promise<T> {
+    if (this.receiving) throw new FileError('SERVICE_UNAVAILABLE');
+    this.receiving = true; try { return await run(); } finally { this.receiving = false; }
+  }
+  /** Reads run together, and next to an upload, up to a ceiling that bounds memory. */
+  private async readSlot<T>(run: () => Promise<T>): Promise<T> {
+    if (this.reads >= MAX_CONCURRENT_READS) throw new FileError('SERVICE_UNAVAILABLE');
+    this.reads++; try { return await run(); } finally { this.reads--; }
   }
   async beginInTransaction(tx: FileTransaction, request: RequestContext, scope: FileScope, intent: UploadIntent, targetId: string | null = null) {
     const admitted = validateUploadIntent(intent);
@@ -61,7 +69,7 @@ export class FileService extends FileUseCases<FileStore> {
   }
   async receive(request: RequestContext, id: string, input: Buffer) {
     if (!Buffer.isBuffer(input) || input.length < 1 || input.length > 50_000_000) throw new FileError('INVALID_UPLOAD');
-    return this.slot(async () => {
+    return this.receiveSlot(async () => {
       const bytes = Buffer.from(input), digest = digestOf(bytes), operation = randomUUID();
       const row = await this.store.transaction(async tx => {
         const current = await this.store.loadAuthorized(tx, request, id, 'upload');
@@ -131,7 +139,7 @@ export class FileService extends FileUseCases<FileStore> {
   }
   async read(request: RequestContext, id: string, mode: 'download' | 'preview' = 'download') {
     if (!['download', 'preview'].includes(mode)) throw new FileError('INVALID_UPLOAD');
-    return this.slot(async () => {
+    return this.readSlot(async () => {
       const row = await this.store.transaction(tx => this.store.loadAuthorized(tx, request, id, 'read'));
       requireReady(row);
       const bytes = await this.storage.get(row.storage_key, Number(row.size_bytes));
