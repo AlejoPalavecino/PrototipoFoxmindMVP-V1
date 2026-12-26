@@ -29,6 +29,8 @@ export class ClamdScanner implements FileScanner {
         if (end !== response.length - 1) return finish(new FileError('SERVICE_UNAVAILABLE'));
         const verdict = response.subarray(0, end).toString('utf8');
         if (verdict === 'stream: OK') finish();
+        // Out of time is not a verdict: the file stays closed, but the same upload can be tried again.
+        else if (verdict === 'stream: Heuristics.Limits.Exceeded.MaxScanTime FOUND') finish(new FileError('SERVICE_UNAVAILABLE'));
         else if (/^stream: [^\r\n\u0000]+ FOUND$/.test(verdict)) finish(new FileError('FILE_REJECTED'));
         else finish(new FileError('SERVICE_UNAVAILABLE'));
       });

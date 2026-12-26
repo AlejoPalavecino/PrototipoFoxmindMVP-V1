@@ -23,6 +23,8 @@ export async function studyUploadRequest(path:string,method='GET',body?:BodyInit
     failure:(_status,code)=>{
       if(code==='CSRF_INVALID')csrf?.invalidate();
       return new Error(code==='QUOTA_EXCEEDED'
-        ?'No hay espacio disponible para este archivo.':'No pudimos validar el archivo. Revisá su formato y volvé a intentar.');
+        ?'No hay espacio disponible para este archivo.'
+        :method==='PUT'&&code==='SERVICE_UNAVAILABLE'
+          ?'No pudimos terminar de revisar el archivo. Volvé a intentar en unos minutos.':'No pudimos validar el archivo. Revisá su formato y volvé a intentar.');
     }});
 }

@@ -25,6 +25,7 @@ const messages: Record<string, string> = {
   QUOTA_EXCEEDED: 'No hay espacio disponible. Los archivos existentes siguen disponibles.',
   FILE_TOO_LARGE: 'El archivo supera el tamaño permitido.', FILE_TYPE_NOT_ALLOWED: 'El tipo de archivo no está permitido.',
   FILE_REJECTED: 'El archivo fue rechazado. Selecciona otro archivo permitido.',
+  FILE_REVIEW_UNAVAILABLE: 'No pudimos terminar de revisar el archivo. Vuelve a intentar en unos minutos.',
   FILE_NOT_READY: 'El archivo todavía no está listo.', UPLOAD_CONFLICT: 'Este archivo no se puede reemplazar. Reintenta con los mismos bytes.',
   INVALID_UPLOAD: 'No se pudo validar el archivo. Revisa su nombre y contenido.', RATE_LIMITED: 'Espera antes de volver a intentar.',
 };
@@ -69,9 +70,14 @@ export function createFileClient(fetcher: typeof fetch = fetch, csrf?: CsrfToken
   };
   return {
     begin: (context: FileContext, file: File) => mutate('/files', JSON.stringify({ scope: { kind: context.kind, id: context.id }, purpose: context.purpose, name: file.name, bytes: file.size }), 'POST', 'application/json'),
-    send: (id: string, file: File) => {
+    send: async (id: string, file: File) => {
       if (!uuid.test(id)) throw new FileClientError('INVALID_UPLOAD', 400);
-      return mutate(`/files/${id}/content`, file, 'PUT', 'application/octet-stream');
+      try {
+        return await mutate(`/files/${id}/content`, file, 'PUT', 'application/octet-stream');
+      } catch (error) {
+        const { code, status, retryAfter } = error as FileClientError;
+        throw code === 'SERVICE_UNAVAILABLE' ? new FileClientError('FILE_REVIEW_UNAVAILABLE', status, retryAfter) : error;
+      }
     },
     async upload(context: FileContext, file: File) {
       const pending = await this.begin(context, file);

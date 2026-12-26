@@ -16,6 +16,7 @@ const messages: Record<string, string> = {
   REQUEST_TOO_LARGE: 'El archivo supera el límite de 20 MB.',
   QUOTA_EXCEEDED: 'No hay espacio disponible. Podés quitar un adjunto o desmarcar la copia en carpeta.',
   FILE_REJECTED: 'El archivo no pasó la validación. Elegí otro documento.',
+  SERVICE_UNAVAILABLE: 'No pudimos terminar de revisar el archivo. Volvé a intentar en unos minutos.',
   FILE_NOT_READY: 'Foxy no pudo leer el documento. Probá con otro documento compatible.',
   FORBIDDEN: 'Este chat ya no permite el cambio. Actualizá la conversación.',
   AUTH_REQUIRED: 'Volvé a iniciar sesión para acceder a tus archivos.',
@@ -35,7 +36,7 @@ export async function requestChatAttachment<T>(path: string, method: 'GET' | 'PU
   const response = await fetch(path, { method, headers, body, signal, cache: 'no-store', credentials: 'same-origin' });
   const data = await response.json();
   if (!response.ok && data.error?.code === 'CSRF_INVALID') csrf.invalidate();
-  if (!response.ok) throw new Error(messages[data.error?.code] ?? 'No pudimos completar el cambio. Volvé a intentar.');
+  if (!response.ok) throw new Error((data.error?.code === 'SERVICE_UNAVAILABLE' && !body ? undefined : messages[data.error?.code]) ?? 'No pudimos completar el cambio. Volvé a intentar.');
   return data as T;
 }
 

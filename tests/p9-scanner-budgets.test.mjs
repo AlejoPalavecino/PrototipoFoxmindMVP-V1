@@ -52,7 +52,10 @@ test('custom scanner deadlines and the existing1..30000 constructor bounds remai
 
 test('clean, virus, limit, malformed and truncated protocol responses retain their prior outcomes', { timeout: 5000 }, async () => {
   for (const [reply, expected] of [['stream: OK\0', 'clean'], ['stream: Eicar-Signature FOUND\0', 'FILE_REJECTED'],
-    ['stream: Heuristics.Limits.Exceeded.MaxScanTime FOUND\0', 'FILE_REJECTED'],
+    ['stream: Heuristics.Limits.Exceeded.MaxScanSize FOUND\0', 'FILE_REJECTED'],
+    ['stream: Heuristics.Limits.Exceeded.MaxScanTimeout FOUND\0', 'FILE_REJECTED'],
+    // Running out of time is not a verdict: the file stays closed and the person can retry.
+    ['stream: Heuristics.Limits.Exceeded.MaxScanTime FOUND\0', 'SERVICE_UNAVAILABLE'],
     ['stream: size limit exceeded ERROR\0', 'SERVICE_UNAVAILABLE'], ['stream: OK\0junk', 'SERVICE_UNAVAILABLE'],
     ['stream: OK', 'SERVICE_UNAVAILABLE']]) {
     await withPeer(reply, 150, async scanner => {
@@ -63,14 +66,37 @@ test('clean, virus, limit, malformed and truncated protocol responses retain the
   await assert.rejects(new ClamdScanner('127.0.0.1', 3310).scan(Buffer.alloc(0)), { code: 'INVALID_UPLOAD' });
 });
 
-test('the owned scanner configuration changes only its requested25s budget and keeps every protection', () => {
+test('the owned scanner configuration uses its 25s budget with four workers and keeps every protection', () => {
   const source = readFileSync(new URL('../scripts/p4-services.mjs', import.meta.url), 'utf8');
   const block = source.match(/await writeFile\(config, \[([\s\S]*?)\]\.join/);
   assert.ok(block);
   const lines = [...block[1].matchAll(/'([^']*)'/g)].map(match => match[1]);
   assert.deepEqual(lines, ['Foreground yes', 'User clamav', 'DatabaseDirectory /var/lib/clamav', 'TCPSocket 3310', 'TCPAddr 0.0.0.0',
-    'MaxThreads 2', 'MaxQueue 4', 'ReadTimeout 15', 'CommandReadTimeout 5', 'SendBufTimeout 1000',
+    'MaxThreads 4', 'MaxQueue 8', 'ReadTimeout 15', 'CommandReadTimeout 5', 'SendBufTimeout 1000',
     'StreamMaxLength 50000000', 'MaxFileSize 100000000', 'MaxScanSize 200000000', 'MaxRecursion 8',
     'MaxFiles 1000', 'MaxScanTime 25000', 'AlertExceedsMax yes', 'AlertEncrypted yes', 'AlertOLE2Macros yes',
     'ScanArchive yes', 'ScanPDF yes', 'ScanXMLDOCS yes', 'AlertBrokenMedia yes', 'FailIfCvdOlderThan 7']);
+});
+
+const ignored = readFileSync(new URL('../config/clamav-ignored-signatures.ign2', import.meta.url), 'utf8');
+const setting = (text, name) => Number(text.match(new RegExp(name + ' (\\d+)'))[1]);
+
+test('only the 297 mail attachment phishing rules are ignored, in the exact form ClamAV matches', () => {
+  assert.equal(ignored.includes('\r'), false, 'A CR would leave every rule active');
+  const names = ignored.trimEnd().split('\n');
+  assert.equal(names.length, 297); assert.equal(new Set(names).size, 297);
+  for (const name of names) assert.match(name, /^Email\.Phishing\.VOF1-\d+-\d+$/);
+});
+
+test('every scanner starts with the ignored rules and finishes a full set of uploads before the client deadline', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  for (const path of ['scripts/p4-services.mjs', 'scripts/p5-services.mjs', 'scripts/local-app.mjs']) {
+    assert.match(read(path), /SCANNER_IGNORED_SIGNATURES\.target/, path);
+  }
+  const uploads = Number(read('apps/api/src/modules/files/custody/infrastructure/service.ts').match(/MAX_CONCURRENT_UPLOADS = (\d+);/)[1]);
+  for (const path of ['config/p4-clamd.conf', 'scripts/p4-services.mjs', 'scripts/p5-services.mjs']) {
+    const text = read(path), rounds = Math.ceil(uploads / setting(text, 'MaxThreads'));
+    assert.ok(rounds * setting(text, 'MaxScanTime') < new ClamdScanner('127.0.0.1', 3310).timeoutMs, path);
+    assert.ok(setting(text, 'MaxQueue') >= 2 * setting(text, 'MaxThreads'), path);
+  }
 });

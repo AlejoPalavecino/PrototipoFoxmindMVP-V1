@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { FileService, MAX_CONCURRENT_READS } from '../service.ts';
+import { FileService, MAX_CONCURRENT_READS, MAX_CONCURRENT_UPLOADS } from '../service.ts';
 import { TRANSFER_LIMITS } from '../../../../../platform/http/transfer-gate.ts';
 
 const bytes = Buffer.from('contenido sintetico'), digest = createHash('sha256').update(bytes).digest('hex');
@@ -61,10 +61,16 @@ test('reads keep a ceiling, release it on success or failure, and match the tran
   assert.ok((await again).every(result => result.status === 'fulfilled'));
 });
 
-test('uploads are still processed one at a time', async () => {
+test('uploads are processed together up to a ceiling, and release it on failure', async () => {
+  assert.equal(MAX_CONCURRENT_UPLOADS, 4);
   const { service, puts } = setup();
-  const first = service.receive({}, id, bytes).catch(error => error);
-  await turn();
+  const batch = () => Array.from({ length: MAX_CONCURRENT_UPLOADS }, () => service.receive({}, id, bytes).catch(error => error));
+  const first = batch();
+  await turn(); assert.equal(puts.length, MAX_CONCURRENT_UPLOADS);
   await assert.rejects(service.receive({}, id, bytes), { code: 'SERVICE_UNAVAILABLE' });
-  assert.equal(puts.length, 1); puts[0].reject(new Error('synthetic end')); await first;
+  assert.equal(puts.length, MAX_CONCURRENT_UPLOADS, 'a refused upload never reaches storage');
+  puts.forEach(put => put.reject(new Error('synthetic end'))); await Promise.all(first);
+  const again = batch();
+  await turn(); assert.equal(puts.length, MAX_CONCURRENT_UPLOADS * 2);
+  puts.slice(MAX_CONCURRENT_UPLOADS).forEach(put => put.reject(new Error('synthetic end'))); await Promise.all(again);
 });

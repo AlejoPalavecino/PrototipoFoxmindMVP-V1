@@ -6,7 +6,7 @@ import {mkdir,readFile,writeFile,unlink,open} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createServer} from 'node:net';
 import {setTimeout as delay} from 'node:timers/promises';
-import {P4_IMAGES,P4_SCANNER_START} from './p4-services.mjs';
+import {P4_IMAGES,P4_SCANNER_START,SCANNER_IGNORED_SIGNATURES} from './p4-services.mjs';
 import {MAILPIT_IMAGE} from './mailpit-test-runtime.mjs';
 import {updateEnvironment,requireLocalOwner,stopLocalContainers,verifyLocalWebDependency,localAppPorts,chooseLocalAppPorts,localDatabaseUrls,acceptLocalDatabaseUrl,applicationLoginSql} from './local-app-environment.mjs';
 import pg from 'pg';
@@ -63,13 +63,14 @@ async function up(){
   await save('s3.json',{identities:[{name:'local-backend',credentials:[{accessKey:environment.FILES_S3_ACCESS_KEY_ID,secretKey:environment.FILES_S3_SECRET_ACCESS_KEY}],actions:['Admin','Read','Write','List']}]});
   // Linux ClamAV rejects CRLF values from a Windows checkout.
   for(const name of ['clamd','freshclam'])await writeFile(file(name+'.conf'),(await readFile('config/p4-'+name+'.conf','utf8')).replace(/\r\n/g,'\n'));
+  await writeFile(file('ignored-signatures.ign2'),(await readFile(SCANNER_IGNORED_SIGNATURES.source,'utf8')).replace(/\r\n/g,'\n'));
   const label={'foxmind.local.owner':owner.project},mount=(source,target)=>({type:'bind',source:resolve(root,source),target,read_only:true});
   const published=(service,target)=>[`127.0.0.1:${owner.ports[service]}:${target}`];
   const health=(test,retries=60)=>({test,interval:'2s',timeout:'2s',retries});
   const compose={services:{
     database:{image:P4_IMAGES.database,labels:label,environment:{POSTGRES_PASSWORD:environment.LOCAL_POSTGRES_PASSWORD,POSTGRES_DB:'foxmind_local'},ports:published('database',5432),volumes:['database:/var/lib/postgresql/data'],healthcheck:health(['CMD','pg_isready','-U','postgres','-d','foxmind_local'])},
     storage:{image:P4_IMAGES.storage,labels:label,command:['mini','-dir=/data','-s3.config=/config/s3.json','-bucket=foxmind-private','-admin.ui=false','-webdav=false'],ports:published('storage',8333),volumes:['storage:/data',mount('.test-artifacts/local-app/s3.json','/config/s3.json')],healthcheck:health(['CMD','wget','-q','-O','/dev/null','http://127.0.0.1:9333/cluster/status'])},
-    scanner:{image:P4_IMAGES.scanner,labels:label,entrypoint:['/bin/sh','-c'],command:[P4_SCANNER_START],ports:published('scanner',3310),volumes:['signatures:/var/lib/clamav',mount('.test-artifacts/local-app/clamd.conf','/etc/clamav/clamd.conf'),mount('.test-artifacts/local-app/freshclam.conf','/etc/clamav/p4-freshclam.conf')],healthcheck:health(['CMD','clamdscan','--ping=1','--config-file=/etc/clamav/clamd.conf'],100),mem_limit:'4g'},
+    scanner:{image:P4_IMAGES.scanner,labels:label,entrypoint:['/bin/sh','-c'],command:[P4_SCANNER_START],ports:published('scanner',3310),volumes:['signatures:/var/lib/clamav',mount('.test-artifacts/local-app/clamd.conf','/etc/clamav/clamd.conf'),mount('.test-artifacts/local-app/freshclam.conf','/etc/clamav/p4-freshclam.conf'),mount('.test-artifacts/local-app/ignored-signatures.ign2',SCANNER_IGNORED_SIGNATURES.target)],healthcheck:health(['CMD','clamdscan','--ping=1','--config-file=/etc/clamav/clamd.conf'],100),mem_limit:'4g'},
     mail:{image:MAILPIT_IMAGE,labels:label,environment:{MP_DATABASE:'/data/mailpit.db',MP_DISABLE_VERSION_CHECK:'true'},ports:[...published('smtp',1025),...published('inbox',8025)],volumes:['mail:/data'],healthcheck:health(['CMD','/mailpit','readyz'])}
   },volumes:Object.fromEntries(['database','storage','signatures','mail'].map(name=>[name,{labels:label}]))};
   const ids=(await command('docker',['ps','-aq','--filter','label=com.docker.compose.project='+owner.project])).split(/\s+/).filter(Boolean);

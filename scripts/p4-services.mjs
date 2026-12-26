@@ -13,6 +13,10 @@ export const P4_IMAGES = {
   database: 'postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f',
 };
 export const P4_SCANNER_START = 'freshclam --stdout --config-file=/etc/clamav/p4-freshclam.conf || true; exec clamd --foreground --config-file=/etc/clamav/clamd.conf';
+/** Mail-only phishing rules that every scan would run in vain; see docs/engineering/files/README.md. */
+export const SCANNER_IGNORED_SIGNATURES = {
+  source: 'config/clamav-ignored-signatures.ign2', target: '/var/lib/clamav/foxmind.ign2',
+};
 /** Own all fixture resources. Never attach to existing development containers/volumes. */
 export async function withP4Services(run, { persistent = false, databaseName = 'p4_test' } = {}) {
   if (!/^[a-z][a-z0-9_]{0,62}$/.test(databaseName)) throw new Error('Invalid owned database name');
@@ -25,7 +29,7 @@ export async function withP4Services(run, { persistent = false, databaseName = '
     credentials: [{ accessKey: accessKeyId, secretKey: secret }], actions: ['Admin', 'Read', 'Write', 'List'] }] }));
   await writeFile(config, [
     'Foreground yes', 'User clamav', 'DatabaseDirectory /var/lib/clamav', 'TCPSocket 3310', 'TCPAddr 0.0.0.0',
-    'MaxThreads 2', 'MaxQueue 4', 'ReadTimeout 15', 'CommandReadTimeout 5', 'SendBufTimeout 1000',
+    'MaxThreads 4', 'MaxQueue 8', 'ReadTimeout 15', 'CommandReadTimeout 5', 'SendBufTimeout 1000',
     'StreamMaxLength 50000000', 'MaxFileSize 100000000', 'MaxScanSize 200000000', 'MaxRecursion 8',
     'MaxFiles 1000', 'MaxScanTime 25000', 'AlertExceedsMax yes', 'AlertEncrypted yes', 'AlertOLE2Macros yes',
     'ScanArchive yes', 'ScanPDF yes', 'ScanXMLDOCS yes', 'AlertBrokenMedia yes', 'FailIfCvdOlderThan 7',
@@ -71,7 +75,8 @@ export async function withP4Services(run, { persistent = false, databaseName = '
       ['mini', '-dir=/data', '-s3.config=/config/s3.json', '-bucket=foxmind-private', '-admin.ui=false', '-webdav=false']);
     const scanner = start('scan', P4_IMAGES.scanner, ['--memory=4g', '--cpus=1.5', '--pids-limit=256',
       '--publish', '127.0.0.1::3310', '--mount', `type=bind,source=${config},target=/etc/clamav/clamd.conf,readonly`,
-      '--mount', `type=bind,source=${resolve('config/p4-freshclam.conf')},target=/etc/clamav/p4-freshclam.conf,readonly`, '--entrypoint=/bin/sh'],
+      '--mount', `type=bind,source=${resolve('config/p4-freshclam.conf')},target=/etc/clamav/p4-freshclam.conf,readonly`,
+      '--mount', `type=bind,source=${resolve(SCANNER_IGNORED_SIGNATURES.source)},target=${SCANNER_IGNORED_SIGNATURES.target},readonly`, '--entrypoint=/bin/sh'],
       ['-c', P4_SCANNER_START]);
     const databasePort = port(db, 5432), s3Port = port(storage, 8333), scannerPort = port(scanner, 3310);
     const databaseUrl = `postgresql://postgres:${secret}@127.0.0.1:${databasePort}/${databaseName}`;

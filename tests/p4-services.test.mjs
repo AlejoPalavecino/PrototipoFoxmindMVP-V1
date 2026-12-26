@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -112,6 +112,16 @@ test('P4 real private storage, scanner and durable upload lifecycle', { timeout:
         assert.deepEqual((await service.read(actor, confirmed.id)).bytes, bytes);
         await sql.query('UPDATE classrooms SET archived_at=NULL,storage_quota_bytes=100000000 WHERE id=$1', [classroom]);
       });
+      await t.test('different uploads finish together, and the same upload sent twice is processed once', async () => {
+        const starts = [await service.begin(actor, scope, intent), await service.begin(actor, scope, intent)];
+        const ready = await Promise.all(starts.map(start => service.receive(actor, start.id, bytes)));
+        assert.deepEqual(ready.map(file => file.ready), [true, true]);
+        const same = await service.begin(actor, scope, intent);
+        const results = await Promise.allSettled([service.receive(actor, same.id, bytes), service.receive(actor, same.id, bytes)]);
+        assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+        assert.equal(results.find(result => result.status === 'rejected').reason.code, 'UPLOAD_CONFLICT');
+        assert.equal((await service.status(actor, same.id)).ready, true);
+      });
       await t.test('scanner outage keeps bytes private and same-byte retry can recover', async () => {
         const start = await service.begin(actor, scope, intent);
         const unavailable = new FileService({ ...options, scanner: { async scan() { throw new FileError('SERVICE_UNAVAILABLE'); } } });
@@ -161,6 +171,12 @@ test('P4 real private storage, scanner and durable upload lifecycle', { timeout:
         await assert.rejects(service.receive(actor, start.id, infected), { code: 'FILE_REJECTED' });
         const status = await service.status(actor, start.id);
         assert.equal(status.validation, 'APPROVED'); assert.equal(status.scan, 'REJECTED'); assert.equal(status.ready, false);
+      });
+      await t.test('a near-maximum ZIP is fully scanned in time, and malware hidden in one of its files is still found', async () => {
+        const signature = Buffer.from('WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=', 'base64');
+        const filler = Array.from({ length: 5 }, (_, n) => ({ name: `foto-${n}.bin`, bytes: randomBytes(9_500_000) }));
+        await scanner.scan(zip(filler));
+        await assert.rejects(scanner.scan(zip([...filler.slice(0, 4), { name: 'oculto.txt', bytes: signature }, filler[4]])), { code: 'FILE_REJECTED' });
       });
       await t.test('pending deletion blocks racing confirmation; failed deletion keeps quota until retry', async () => {
         const start = await service.begin(actor, scope, intent);

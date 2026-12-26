@@ -23,11 +23,17 @@ export interface FileServiceOptions {
 const digestOf = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 /** Whole files held in memory by reads at once. Same ceiling as the HTTP transfer gate, which internal readers do not cross. */
 export const MAX_CONCURRENT_READS = 8;
+/**
+ * Uploads processed at once: each one copies, parses and scans up to 50 MB. Measured on 2026-12-24: about 0.5 GB of
+ * peak memory for the worst file. The scanner has one worker per upload, so all of them end within its 25 s limit
+ * and before the 30 s client deadline; a higher ceiling would make uploads queue and miss it.
+ */
+export const MAX_CONCURRENT_UPLOADS = 4;
 /** No HTTP installation, session implementation or permissive authorization fallback. */
 export class FileService extends FileUseCases<FileStore> {
   readonly storage: ObjectStorage;
   readonly scanner: FileScanner;
-  private receiving = false;
+  private uploads = 0;
   private reads = 0;
   private readonly onReadyTransition: FileServiceOptions['onReadyTransition'];
   constructor(options: FileServiceOptions) {
@@ -39,10 +45,10 @@ export class FileService extends FileUseCases<FileStore> {
     this.onReadyTransition = options.onReadyTransition;
     this.storage = options.storage; this.scanner = options.scanner;
   }
-  /** One upload at a time: each one copies, scans and parses up to 50 MB. A second one is refused, never queued. */
+  /** Uploads run together up to their own ceiling; one more is refused, never queued. */
   private async receiveSlot<T>(run: () => Promise<T>): Promise<T> {
-    if (this.receiving) throw new FileError('SERVICE_UNAVAILABLE');
-    this.receiving = true; try { return await run(); } finally { this.receiving = false; }
+    if (this.uploads >= MAX_CONCURRENT_UPLOADS) throw new FileError('SERVICE_UNAVAILABLE');
+    this.uploads++; try { return await run(); } finally { this.uploads--; }
   }
   /** Reads run together, and next to an upload, up to a ceiling that bounds memory. */
   private async readSlot<T>(run: () => Promise<T>): Promise<T> {

@@ -6,6 +6,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { createConnection } from 'node:net';
 import { S3Client, ListBucketsCommand } from '@aws-sdk/client-s3';
 import pg from 'pg';
+import { SCANNER_IGNORED_SIGNATURES } from './p4-services.mjs';
 
 export const P4_IMAGES = {
   storage:
@@ -46,8 +47,8 @@ export async function withP5Services(run) {
       'DatabaseDirectory /var/lib/clamav',
       'TCPSocket 3310',
       'TCPAddr 0.0.0.0',
-      'MaxThreads 2',
-      'MaxQueue 4',
+      'MaxThreads 4',
+      'MaxQueue 8',
       'ReadTimeout 15',
       'CommandReadTimeout 5',
       'SendBufTimeout 1000',
@@ -56,7 +57,7 @@ export async function withP5Services(run) {
       'MaxScanSize 200000000',
       'MaxRecursion 8',
       'MaxFiles 1000',
-      'MaxScanTime 12000',
+      'MaxScanTime 25000',
       'AlertExceedsMax yes',
       'AlertEncrypted yes',
       'AlertOLE2Macros yes',
@@ -168,6 +169,8 @@ export async function withP5Services(run) {
         `type=bind,source=${config},target=/etc/clamav/clamd.conf,readonly`,
         '--mount',
         `type=bind,source=${resolve('config/p4-freshclam.conf')},target=/etc/clamav/p4-freshclam.conf,readonly`,
+        '--mount',
+        `type=bind,source=${resolve(SCANNER_IGNORED_SIGNATURES.source)},target=${SCANNER_IGNORED_SIGNATURES.target},readonly`,
         '--entrypoint=/bin/sh',
       ],
       ['-c', P4_SCANNER_START],

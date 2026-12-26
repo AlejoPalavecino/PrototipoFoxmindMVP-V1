@@ -18,6 +18,7 @@ const messages: Record<string, string> = {
     'El servicio no está disponible. Tus cambios confirmados siguen guardados. Volvé a intentar.',
   QUOTA_EXCEEDED: 'No hay espacio disponible para este archivo.',
   FILE_NOT_READY: 'El archivo todavía no está aprobado.',
+  FILE_REVIEW_UNAVAILABLE: 'No pudimos terminar de revisar el archivo. Volvé a intentar en unos minutos.',
   FILE_REJECTED: 'El archivo no superó la revisión. Elegí otro PDF, Word o PowerPoint.',
   FILE_TOO_LARGE: 'El plan puede pesar hasta 20 MB.',
   FILE_TYPE_NOT_ALLOWED: 'El plan debe ser PDF, Word o PowerPoint.',

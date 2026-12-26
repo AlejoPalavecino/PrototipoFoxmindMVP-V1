@@ -11,6 +11,14 @@ export function createClassroomClient(options: {
 }): ClassroomClient {
   const prefix = options.prefix ?? '';
   const response = createJsonRequest({ ...options, decode: decodeAcademicResponse });
+  /** A 503 here means the review did not finish, not that the file is bad: the person can send it again. */
+  const sendContent = async (id: string, file: File, editor?: Parameters<typeof response>[4]) => {
+    try { return await response<FileState>(`/files/${id}/content`, 'PUT', file, undefined, editor); }
+    catch (error) {
+      if (error instanceof ApiError && error.code === 'SERVICE_UNAVAILABLE') throw new ApiError('FILE_REVIEW_UNAVAILABLE', error.status, error.retryAfter);
+      throw error;
+    }
+  };
   return {
     attempt: (path, data, editor, signal) => response('/classrooms' + path, 'POST', data, signal, editor),
     call: (path, method, data, signal) =>
@@ -25,7 +33,7 @@ export function createClassroomClient(options: {
         name: file.name,
         bytes: file.size,
       });
-      return response<FileState>(`/files/${started.id}/content`, 'PUT', file);
+      return sendContent(started.id, file);
     },
     fileStatus: (id, signal) =>
       response<FileState>(`/files/${id}`, 'GET', undefined, signal),
@@ -38,7 +46,7 @@ export function createClassroomClient(options: {
         const started = await response<{ id: string }>('/files', 'POST', {
           scope: { kind: 'classroom', id: classroomId }, purpose, name: file.name, bytes: file.size,
         });
-        return await response<FileState>(`/files/${started.id}/content`, 'PUT', file);
+        return await sendContent(started.id, file);
       } catch (error) {
         if (material && error instanceof ApiError && ['FILE_TOO_LARGE', 'FILE_TYPE_NOT_ALLOWED', 'FILE_REJECTED'].includes(error.code))
           throw new ApiError(`MATERIAL_${error.code}`, error.status, error.retryAfter);
@@ -51,7 +59,7 @@ export function createClassroomClient(options: {
       const started = await response<{ id: string }>('/files', 'POST', {
         scope: { kind: 'classroom', id: classroomId }, purpose: 'instructions', targetId: activityId, name: file.name, bytes: file.size,
       });
-      return response<FileState>(`/files/${started.id}/content`, 'PUT', file);
+      return sendContent(started.id, file);
     },
     uploadAttachment: async (classroomId, attemptId, file, editor) => {
       if (file.size > (/\.(pdf|doc|docx|ppt|pptx)$/i.test(file.name) ? 20_000_000 : 50_000_000)) throw new ApiError('MATERIAL_FILE_TOO_LARGE');
@@ -60,7 +68,7 @@ export function createClassroomClient(options: {
       const started = await response<{ id: string }>('/files', 'POST', {
         scope: { kind: 'classroom', id: classroomId }, purpose: 'attachment', targetId: attemptId, name: file.name, bytes: file.size,
       }, undefined, editor);
-      try { return await response<FileState>(`/files/${started.id}/content`, 'PUT', file, undefined, editor); }
+      try { return await sendContent(started.id, file, editor); }
       catch (error) {
         if (error instanceof ApiError && error.code === 'FILE_REJECTED') throw new ApiError('MATERIAL_FILE_REJECTED', error.status, error.retryAfter);
         throw error;

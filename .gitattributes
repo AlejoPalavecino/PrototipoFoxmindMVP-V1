@@ -1,5 +1,7 @@
 # This file is bind-mounted into Linux FreshClam, whose numeric parser rejects CR.
 config/p4-freshclam.conf text eol=lf
+# ClamAV compares each signature name with its whole line, so a CR would leave the rule active.
+config/clamav-ignored-signatures.ign2 text eol=lf
 
 # P9 fixed SHA guards require canonical LF bytes on every checkout.
 tests/p9-journey-helpers.mjs text eol=lf

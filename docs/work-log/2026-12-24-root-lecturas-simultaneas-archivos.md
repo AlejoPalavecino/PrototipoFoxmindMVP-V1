@@ -34,4 +34,4 @@ Se comprobó con una prueba nueva, en rojo por esa causa: lectura con lectura, y
 
 ## Primer paso pendiente
 
-Decidir si se mide y amplía el tope de subidas simultáneas.
+Ninguno. El tope de subidas se midió y se amplió después: [subidas simultáneas](2026-12-24-root-subidas-simultaneas-archivos.md).
