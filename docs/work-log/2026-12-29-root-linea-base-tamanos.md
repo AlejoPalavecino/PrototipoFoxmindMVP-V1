@@ -1,8 +1,8 @@
 # Línea base de tamaños del frontend, después de las herramientas de Foxy
 
 - **Fecha:** 2026-12-29. **Rol:** coordinador, único escritor. **Rama:** `claude/lucid-ramanujan-aok5qe`, base `1c104bc6`.
-- **Pedido:** «Sí, actualizá el archivo de límites y subilo a la rama». Autoriza el commit y el push a esa rama; no concede push a main, pull request, merge ni despliegue.
-- **Alcance:** `scripts/frontend-size-baseline.json` y este registro. No cambia código de la aplicación, contratos, datos ni pruebas.
+- **Pedido:** «Sí, actualizá el archivo de límites y subilo a la rama». Autoriza el commit y el push a esa rama; no concede push a main, pull request, merge ni despliegue. Después: «Sí, actualizá esa prueba y subila a la rama», con el mismo alcance de publicación.
+- **Alcance:** `scripts/frontend-size-baseline.json`, una expectativa de `tests/frontend-study-step-views.test.mjs` y este registro. No cambia código de la aplicación, contratos ni datos.
 
 ## Por qué
 
@@ -26,14 +26,14 @@ En el contenedor de la sesión, con Node 24.24.0 y sin llamadas a proveedores de
 - `eslint` con las rutas de `lint:boundaries`, límites de arquitectura, SQL interpolado y control de tamaños: en verde.
 - `docs:check`, `api:build` y tipos de la web: en verde.
 - Suite `transport`: 154 pruebas, 0 fallas. Contrato del CI: 16, 0 fallas.
-- Suite `pure`: **1 falla**, descripta abajo. La suite se detiene en la primera, así que los 86 archivos siguientes se corrieron aparte: 581 pruebas, 0 fallas.
+- Suite `pure`: en la primera corrida, **1 falla**, descripta abajo. Con la prueba corregida, los 159 archivos en cuatro procesos a la vez: 1225 pruebas, 0 fallas.
 - Regresiones P7/P8 y corrección con IA, con PostgreSQL efímero: en verde, salvo `tests/grading-ai-files-integration.test.mjs`: falló dos veces con «P4 Docker inspect unavailable», al levantar los contenedores de archivos y antes de empezar la prueba. No se comprobó acá ni se investigó la causa.
 
-## Fallo encontrado, sin corregir
+## Fallo encontrado y corregido
 
-`tests/frontend-study-step-views.test.mjs` («practice feedback keeps deliberate emphasis, multiplication…») espera que la devolución de una práctica muestre `2 * 50`. Desde `1c104bc6`, `readablePlain` en `src/core/domain/documents/resource-markdown.ts` lo muestra como `2 × 50`, a propósito. La prueba quedó con la regla anterior. La respuesta del estudiante se sigue mostrando tal como la escribió.
+`tests/frontend-study-step-views.test.mjs` («practice feedback keeps deliberate emphasis, multiplication…») esperaba que la devolución de una práctica mostrara `2 * 50`. Desde `1c104bc6`, `readablePlain` en `src/core/domain/documents/resource-markdown.ts` lo muestra como `2 × 50`, a propósito. La prueba había quedado con la regla anterior; ahora espera `2 × 50`. La respuesta del estudiante se sigue mostrando tal como la escribió, y la prueba lo sigue exigiendo.
 
-El control de tamaños tapaba esta falla: con sólo este cambio, el CI avanza un paso y se detiene en la suite `pure`. No se tocó la prueba porque el pedido era sólo el archivo de límites.
+El control de tamaños tapaba esta falla. Quedó fuera del primer commit (`eb9934f6`), que era sólo del archivo de límites, y se corrigió en uno aparte.
 
 ## Límites
 
@@ -42,4 +42,4 @@ El control de tamaños tapaba esta falla: con sólo este cambio, el CI avanza un
 
 ## Primer paso pendiente
 
-Que el usuario decida si se actualiza esa prueba a `2 × 50` y cómo llegan los cambios a main.
+Que el usuario decida cómo llegan los dos commits a main. Ahí el CI comprobará lo que acá no se pudo.
