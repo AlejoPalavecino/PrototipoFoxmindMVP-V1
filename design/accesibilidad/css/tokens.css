@@ -180,7 +180,7 @@ html[data-fm-font="dyslexia"] .fmr {
   --fmr-p-titulo: 700;
   --fmr-letras-titulo: 0em;
   --fmr-il-titulo: 1.3;
-  --fmr-nav-w: 18rem;           /* sus letras ocupan cerca de un 30 % más de ancho: el menú se ensancha para que los nombres no se partan */
+  --fmr-nav-w: 18rem;           /* el texto ocupa cerca de un 50 % más de ancho: el menú se ensancha para que los nombres no se partan */
   --fmr-il-compacto: 1.4;
   --fmr-il-cifra: 1.5;          /* OpenDyslexic es más alta: las cifras apiladas necesitan más aire */
   --fmr-il-texto: 1.6;
@@ -199,7 +199,7 @@ html[data-fm-spacing="wide"] .fmr {
   --fmr-palabras: 0.16em;
   --fmr-parrafo: 2em;
 }
-/* OpenDyslexic ya separa mucho las letras (cada una ocupa cerca de un 30 % más que en Nunito): con ella, Amplio suma menos entre letras. */
+/* OpenDyslexic ya separa mucho las letras (el texto ocupa cerca de un 50 % más que en Nunito): con ella, Amplio suma menos entre letras. */
 html[data-fm-spacing="wide"][data-fm-font="dyslexia"] .fmr { --fmr-il-texto: 1.85; --fmr-il-titulo: 1.5; --fmr-il-compacto: 1.6; --fmr-letras: 0.05em; --fmr-letras-compacto: 0.02em; --fmr-letras-titulo: 0.02em; }
 
 /* ---------- Movimiento reducido: el del sistema o el elegido ---------- */

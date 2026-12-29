@@ -197,6 +197,8 @@ La construyó un agente aparte, que escribió sólo en `design/accesibilidad/`. 
 
 **Rutas:** las pantallas pasaron de `#/inicio` a `#inicio`, para poder publicar la maqueta como página; la forma anterior sigue funcionando. Después de estos cambios se repitieron los guiones del agente: teclado, 97 de 97; «Escuchar», 26 de 26; red, 27 pedidos y ninguno fuera de la carpeta. Y el guion del coordinador, con las dos formas de ruta: 30 corridas sin problemas.
 
+**Dato corregido:** la maqueta decía que OpenDyslexic ocupa cerca de un 30 % más de ancho. Medido en el navegador con una oración, ocupa un 54 % más que Nunito, ya con el ajuste de tamaño. Atkinson Hyperlegible Next ocupa lo mismo que Nunito. Se corrigió en el README y en los comentarios de la hoja.
+
 **Licencias de las fuentes**, leídas de los archivos de cada paquete: Atkinson Hyperlegible Next y OpenDyslexic son SIL Open Font License 1.1. OpenDyslexic tiene nombre reservado y se sirve sin modificar. Los cuatro textos de licencia están en `design/accesibilidad/fonts/`.
 
 **No probado**
