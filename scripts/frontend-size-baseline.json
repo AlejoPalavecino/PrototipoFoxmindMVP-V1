@@ -98,13 +98,13 @@
       "fileLines": 546
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace-actions.ts": {
-      "lineLength": 226
+      "lineLength": 222
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace-runtime.ts": {
-      "lineLength": 236
+      "lineLength": 225
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 863
+      "fileLines": 831
     },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336
@@ -114,9 +114,6 @@
     },
     "apps/web/src/features/grading/progress/StudentRecord.tsx": {
       "lineLength": 221
-    },
-    "apps/web/src/features/grading/results/PublishedResult.tsx": {
-      "lineLength": 233
     },
     "apps/web/src/features/home/queue/home-queue.ts": {
       "lineLength": 255
