@@ -57,3 +57,30 @@
 - Las 20 pruebas que leen esas hojas o la cascada: 146 de 146.
 
 **Límite:** no se miró la pantalla «Organizar mi repaso» en el navegador. Necesita la aplicación con datos.
+
+## TASK-003. Colores a variables
+
+**Qué cambió**
+
+- Las 21 hojas que tenían colores escritos a mano ahora usan variables. No quedó ninguno, así que la prueba no necesita línea base.
+- `tokens.css` suma 113 variables y no cambia ninguna de las que había. Los colores que ya tenían variable usan la existente; los demás conservan el valor que tenía la hoja.
+- El blanco se separó en tres variables con el mismo valor, para que un tema las pueda distinguir:
+  - `--fmr-sup`, la superficie, que ya existía;
+  - `--fmr-txt-sobre`, el texto y las marcas sobre un color fuerte;
+  - `--fmr-blanco`, para aros, bordes y trazos.
+- Las sombras difusas conservan su transparencia escrita: no llevan información. Un aro dibujado con sombra sí usa variable.
+- Dos pruebas leían el color escrito en la hoja para medir contraste (`esquemas-estilo` y `rediseno-agenda-presentacion`). Ahora lo leen a través de su variable, con `tests/helpers/rediseno/variables.mjs`. Siguen comprobando lo mismo.
+
+**Comprobación**
+
+- `tests/accesibilidad-hojas.test.mjs`: la prueba de colores falló primero con 280 usos; después pasó.
+- Las 21 hojas, con cada variable reemplazada por su valor, son idénticas a las del commit anterior. `tokens.css` sólo suma líneas.
+- Ninguna variable usada en los reemplazos se vuelve a declarar en otra hoja ni se pone en línea desde el código, así que vale lo mismo en todos lados.
+- En el navegador se comparó el estilo calculado de cada elemento de la galería, antes y después: 14 propiedades de color y el tamaño de letra, en 9 páginas y 2 anchos. Fueron 9.210 elementos y ninguna diferencia.
+- Las 58 pruebas que leen hojas de estilo: 434 pasan y 1 falla. La que falla es la línea base de tamaño, que ya fallaba antes de este trabajo (ver «Falla previa»).
+- `verificar.mjs`: 287 de 287. `tsc` de la web: sin errores. Inventario de la suite: sin archivos sin clasificar.
+
+**Límites**
+
+- La galería no cubre Agenda, Corregir, Mi estudio ni las herramientas de Foxy. Para esas hojas la prueba es la comparación de texto con las variables resueltas.
+- Quedan colores escritos en código, fuera de las hojas: 65 usos en 7 archivos. De esos, 40 son del PDF y de la imagen que se exportan, que son documentos. Los otros 25 pintan pantalla: el color de la materia, la cabecera del aula y los dibujos de Foxy. La etapa 1 tiene que decidir qué hace el tema de contraste con ellos.

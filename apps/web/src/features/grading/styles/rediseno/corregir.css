@@ -48,10 +48,10 @@
 
 /* La nota, siempre de 0 a 10 (AT-14): grande a la izquierda y el ajuste al lado (.co-nota-t). */
 .fmr .fmr-corregir .fmr-cor-nota { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
-.fmr .fmr-cor-nota-caja { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; min-height: 148px; padding: 14px; border-radius: var(--fmr-r-md); background: var(--fmr-noche); color: #fff; text-align: center; }
-.fmr .fmr-cor-nota-caja > span { color: #C9D6E2; font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-cor-nota .fmr-cor-nota-caja > p:last-child { color: #C9D6E2; font-size: var(--fmr-t-xs); font-weight: 700; }
-.fmr .fmr-cor-nota-caja .fmr-cor-nota-grande { color: #fff; font-family: var(--fmr-f-titulo); font-size: 3.2rem; font-weight: 900; line-height: 1; white-space: nowrap; }
+.fmr .fmr-cor-nota-caja { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; min-height: 148px; padding: 14px; border-radius: var(--fmr-r-md); background: var(--fmr-noche); color: var(--fmr-txt-sobre); text-align: center; }
+.fmr .fmr-cor-nota-caja > span { color: var(--fmr-cor-nota-txt); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-cor-nota .fmr-cor-nota-caja > p:last-child { color: var(--fmr-cor-nota-txt); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-cor-nota-caja .fmr-cor-nota-grande { color: var(--fmr-txt-sobre); font-family: var(--fmr-f-titulo); font-size: 3.2rem; font-weight: 900; line-height: 1; white-space: nowrap; }
 .fmr .fmr-cor-nota-grande small { font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-cor-nota-ajuste { display: flex; flex-direction: column; gap: 6px; align-items: stretch; justify-content: center; }
 .fmr .fmr-cor-nota-ajuste .fmr-enlace { align-self: flex-start; font-size: var(--fmr-t-sm); text-align: left; }
@@ -72,7 +72,7 @@
 .fmr .fmr-cor-niveles button { min-height: 40px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--fmr-txt-2);
   box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); font: inherit; font-size: var(--fmr-t-sm); font-weight: 800; cursor: pointer; }
 .fmr .fmr-cor-niveles button:hover { background: var(--fmr-hundido-2); }
-.fmr .fmr-cor-niveles button[aria-checked='true'] { background: var(--fmr-noche); color: #fff; box-shadow: none; }
+.fmr .fmr-cor-niveles button[aria-checked='true'] { background: var(--fmr-noche); color: var(--fmr-txt-sobre); box-shadow: none; }
 .fmr .fmr-cor-niveles button:focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-cor-niveles button:disabled { cursor: default; opacity: .6; }
 .fmr .fmr-cor-anterior { color: var(--fmr-aviso); font-weight: 700; }
@@ -143,6 +143,6 @@
 /* Mientras Foxy corrige, una banda recorre la entrega. */
 .fmr .fmr-cor-doc { position: relative; }
 .fmr .fmr-cor-columnas:has(.fmr-cor-foxy[data-estado='corriendo']) .fmr-cor-doc::after { content: ''; position: absolute; inset: 0 0 auto; height: 64px; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(90 159 224 / .28), transparent); animation: fmr-cor-leer 1.8s ease-in-out infinite alternate; }
+  background: linear-gradient(180deg, transparent, var(--fmr-cielo-3-a28), transparent); animation: fmr-cor-leer 1.8s ease-in-out infinite alternate; }
 @keyframes fmr-cor-leer { from { top: 0; } to { top: calc(100% - 64px); } }
 @media (prefers-reduced-motion: reduce) { .fmr .fmr-cor-columnas:has(.fmr-cor-foxy[data-estado='corriendo']) .fmr-cor-doc::after { animation: none; } }

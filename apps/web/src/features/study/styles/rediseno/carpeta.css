@@ -29,14 +29,14 @@
 
 /* D2: la sugerencia de Foxy en la bienvenida. */
 /* La sugerencia de Foxy: la banda oscura de la maqueta (`.cp-sigue`). */
-.fmr .fmr-estudio-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; border-radius: var(--fmr-r-lg); background: var(--fmr-lago); color: #fff; }
+.fmr .fmr-estudio-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; border-radius: var(--fmr-r-lg); background: var(--fmr-lago); color: var(--fmr-txt-sobre); }
 .fmr .fmr-estudio-sigue > div:first-child { flex: 1 1 280px; min-width: 0; }
-.fmr .fmr-estudio-sigue h2 { margin: 2px 0 4px; color: #fff; font-size: var(--fmr-t-lg); overflow-wrap: anywhere; }
-.fmr .fmr-estudio-sigue p { margin: 0; color: #C6D6E3; font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-estudio-sigue h2 { margin: 2px 0 4px; color: var(--fmr-txt-sobre); font-size: var(--fmr-t-lg); overflow-wrap: anywhere; }
+.fmr .fmr-estudio-sigue p { margin: 0; color: var(--fmr-oscuro-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-estudio-sigue .fmr-estudio-sigue-r { color: var(--fmr-sol); font-weight: 800; }
 .fmr .fmr-estudio-sigue-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fmr .fmr-estudio-sigue-a .fmr-btn-plano { color: #fff; }
-.fmr .fmr-estudio-sigue-a .fmr-btn-plano:hover:not(:disabled) { background: color-mix(in srgb, #fff 14%, transparent); }
+.fmr .fmr-estudio-sigue-a .fmr-btn-plano { color: var(--fmr-txt-sobre); }
+.fmr .fmr-estudio-sigue-a .fmr-btn-plano:hover:not(:disabled) { background: color-mix(in srgb, var(--fmr-sup) 14%, transparent); }
 
 /* Los momentos de un plan de repaso (`.rp`). */
 .fmr .fmr-estudio-rp { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
@@ -91,7 +91,7 @@
 .fmr .fmr-informe-tenue { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-informe-det summary { cursor: pointer; color: var(--fmr-lago); font-weight: 800; }
 .fmr .fmr-informe-rep { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
-.fmr .fmr-informe-rep > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fmr-error); color: #fff; }
+.fmr .fmr-informe-rep > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fmr-error); color: var(--fmr-txt-sobre); }
 .fmr .fmr-informe-rep > span svg { width: 14px; height: 14px; }
 .fmr .fmr-informe-rep strong { display: block; font-weight: 800; line-height: 1.35; }
 .fmr .fmr-informe-rep small { display: block; margin-top: 2px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.45; }
@@ -135,7 +135,7 @@
 .fmr .fmr-estudio-methods { border: 0; padding: 0; margin: 18px 0; }
 .fmr .fmr-estudio-methods legend { font-weight: 850; font-size: 1rem; }
 .fmr .fmr-estudio-methods>p { font-size: .8125rem; color: var(--fmr-txt-2); margin: 6px 0 13px; }
-.fmr .fmr-estudio-methods>label { display: flex; align-items: center; gap: 12px; padding: 13px; margin: 10px 0; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: white; }
+.fmr .fmr-estudio-methods>label { display: flex; align-items: center; gap: 12px; padding: 13px; margin: 10px 0; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); background: var(--fmr-sup); }
 .fmr .fmr-estudio-methods>label:has(:checked) { border-color: var(--fmr-linea-fuerte); background: var(--fmr-naranja-suave); }
 .fmr :where(.fmr-estudio-methods>label) > input { width: 17px; height: 17px; min-height: 0; accent-color: var(--fmr-brasa); flex: none; }
 .fmr .fmr-estudio-methods b { display: block; font-size: .875rem; }

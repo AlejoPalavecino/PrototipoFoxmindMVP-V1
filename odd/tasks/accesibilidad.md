@@ -45,12 +45,12 @@
 - **Blocker:** none
 
 ### TASK-003 — Colores a variables (H3)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** root
 - **Requirements:** REQ-004, REQ-002
-- **Acceptance:** Una prueba falla si aparece un color escrito a mano fuera de `tokens.css` y de la línea base, que sólo se achica. Cada hoja, con sus variables resueltas, es idéntica a la de antes.
-- **Evidence:** pendiente
+- **Acceptance:** Una prueba falla si aparece un color escrito a mano fuera de `tokens.css`. Cada hoja, con sus variables resueltas, es idéntica a la de antes. No hizo falta línea base: se convirtieron todos.
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-003-colores-a-variables): 21 hojas idénticas con las variables resueltas y 9.210 elementos de la galería con los mismos colores calculados.
 - **Blocker:** none
 
 ### TASK-004 — axe en la suite (H11)

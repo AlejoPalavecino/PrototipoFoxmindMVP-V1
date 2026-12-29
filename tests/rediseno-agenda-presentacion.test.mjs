@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants, hookView } from './agenda-ui-helpers.test.mjs';
+import { valorDeVariable } from './helpers/rediseno/variables.mjs';
 
 const { AgendaRediseno } = loadTsModule('apps/web/src/features/agenda/calendar/AgendaRediseno.tsx');
 const modelo = loadTsModule('apps/web/src/features/agenda/model/modelo.ts');
@@ -302,8 +303,12 @@ test('los colores: el elegido manda; si no, el del tipo; repasos en rosa y cierr
 
 test('la hoja nueva cubre los ocho colores con su fondo, su texto y su punto', () => {
   const hoja = readFileSync('apps/web/src/features/agenda/styles/rediseno/agenda.css', 'utf8');
-  for (const tono of ['azul', 'verde', 'naranja', 'ambar', 'rojo', 'rosa', 'violeta', 'gris'])
-    assert.match(hoja, new RegExp(`\\.fmr \\.fmr-ag-${tono} \\{ --fmr-ag-bg: #[0-9A-F]{6}; --fmr-ag-fg: #[0-9A-F]{6}; --fmr-ag-pt: #[0-9A-F]{6}; \\}`));
+  // Cada color sale de tres variables de tokens.css, para que un tema de contraste las pueda pisar.
+  for (const tono of ['azul', 'verde', 'naranja', 'ambar', 'rojo', 'rosa', 'violeta', 'gris']) {
+    const regla = hoja.match(new RegExp(`\\.fmr \\.fmr-ag-${tono} \\{ --fmr-ag-bg: var\\((--fmr-[\\w-]+)\\); --fmr-ag-fg: var\\((--fmr-[\\w-]+)\\); --fmr-ag-pt: var\\((--fmr-[\\w-]+)\\); \\}`));
+    assert.ok(regla, tono);
+    for (const nombre of regla.slice(1)) assert.match(valorDeVariable(nombre), /^#[0-9A-F]{6}$/i, `${tono}: ${nombre}`);
+  }
   assert.match(hoja, /@media \(max-width: 700px\)[\s\S]*\.fmr \.fmr-ag-semana \{ grid-template-columns: minmax\(0, 1fr\); \}/, 'la semana se apila en pantallas angostas');
   // Lo mostró la captura: con el `contain: inline-size` del componente, las pestañas quedaban sin ancho junto a «Hoy».
   assert.match(hoja, /\.fmr \.fmr-ag-controles \.fmr-pestanas \{ flex: 0 0 auto; contain: none; \}/, 'las pestañas de vista conservan su ancho');

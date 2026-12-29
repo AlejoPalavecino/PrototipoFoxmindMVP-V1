@@ -36,7 +36,7 @@
 .fmr .fmr-act-hoja { display: flex; flex-direction: column; gap: 18px; padding: 28px 30px; box-shadow: var(--fmr-e1); border-radius: var(--fmr-r-lg); background: var(--fmr-sup); }
 .fmr :is(.fmr-act-hoja, .fmr-act-col) p { margin: 0; }
 .fmr .fmr-act-objetivo { max-width: 68ch; padding: 12px 16px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-size: var(--fmr-t-sm); }
-.fmr .fmr-act-lectura { max-width: 68ch; color: #2A3545; font-size: 1.02rem; line-height: 1.65; }
+.fmr .fmr-act-lectura { max-width: 68ch; color: var(--fmr-act-lectura); font-size: 1.02rem; line-height: 1.65; }
 .fmr .fmr-act-comentario { max-width: 68ch; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-act-temas ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
 .fmr .fmr-act-preguntas .fmr-pasos h4 { margin: 0; font-size: var(--fmr-t-md); }

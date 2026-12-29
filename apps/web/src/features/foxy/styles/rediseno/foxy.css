@@ -157,7 +157,7 @@
 .fmr .fmr-foxy-ctx-ic svg { width: 24px; height: 24px; }
 .fmr .fmr-foxy-ctx button > svg { flex: none; width: 18px; height: 18px; color: var(--fmr-brasa); visibility: hidden; }
 .fmr .fmr-foxy-ctx button:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); }
-.fmr .fmr-foxy-ctx button[aria-pressed="true"] { background: #FFF6EE; box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
+.fmr .fmr-foxy-ctx button[aria-pressed="true"] { background: var(--fmr-sup-elegida); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }
 .fmr .fmr-foxy-ctx button[aria-pressed="true"] > svg { visibility: visible; }
 .fmr .fmr-foxy-ctx button:disabled { cursor: default; opacity: .7; }
 

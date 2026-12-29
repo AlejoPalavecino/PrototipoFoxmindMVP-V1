@@ -64,7 +64,7 @@
 .fmr .fmr-pf-renglon .fmr-btn svg { width: 16px; height: 16px; }
 .fmr .fmr-pf-peligro { box-shadow: inset 0 0 0 1.5px var(--fmr-error); color: var(--fmr-error); }
 .fmr .fmr-pf-peligro:hover:not(:disabled) { background: var(--fmr-error-suave); }
-.fmr .fmr-capa-caja footer .fmr-pf-peligro { background: var(--fmr-error); box-shadow: none; color: #fff; }
+.fmr .fmr-capa-caja footer .fmr-pf-peligro { background: var(--fmr-error); box-shadow: none; color: var(--fmr-txt-sobre); }
 .fmr .fmr-capa-caja footer .fmr-pf-peligro:hover:not(:disabled) { background: var(--fmr-error); filter: brightness(.92); }
 .fmr .fmr-pf-borrar { display: flex; flex-direction: column; gap: 10px; }
 .fmr .fmr-pf-borrar p { margin: 0; }
