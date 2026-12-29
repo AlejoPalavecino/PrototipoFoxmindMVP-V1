@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2: las preferencias se guardan en la cuenta. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2: las preferencias se guardan en la cuenta. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
 
 ## 1. Qué se busca
 

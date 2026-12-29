@@ -56,6 +56,14 @@ Después de leer el plan, el usuario decidió que las preferencias quedan asocia
 - No se decidió la forma de la columna (una sola con las cinco preferencias o una por preferencia). Queda para la parte del contrato.
 - La decisión no autoriza implementar. Siguen abiertas A1 y A3 a A9.
 
+## Issue
+
+El usuario pidió una issue asociada a esta rama, con qué se va a hacer, cómo y los criterios de aceptación. Es la [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235), con las etiquetas `accessibility` y `type:feature` y el formato de las issues anteriores.
+
+- Cubre las etapas 0, 1 y 2. La etapa 3 queda fuera, con una issue propia para cada punto cuando se decida.
+- Describe las decisiones abiertas según su recomendación y lo dice. Si el usuario decide otra cosa, hay que actualizarla.
+- No se pudo enlazar la rama desde el panel de la issue: la sesión sólo tiene la API REST de GitHub. La issue nombra la rama y enlaza la propuesta y este registro.
+
 ## Primer paso pendiente
 
 Que el usuario decida A1 y A3 a A9 de la propuesta. Con su autorización, abrir el tablero en `odd/tasks/` y empezar por la etapa 0 y la maqueta.
