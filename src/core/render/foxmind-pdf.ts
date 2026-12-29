@@ -10,6 +10,7 @@ import {
 } from './foxmind-pdf-sheet.ts';
 import { foxMindBlockStyles, foxMindPalette } from '../domain/documents/foxmind-docx.ts';
 import { spanishHyphenationPoints } from '../domain/documents/spanish-hyphenation.ts';
+import { readableSource } from '../domain/documents/resource-markdown.ts';
 import { createTagger, type TagElement, type TagTarget } from './foxmind-pdf-tags.ts';
 import { drawSideBlock, drawSideRoute } from './foxmind-pdf-side.ts';
 import { sheetSubjectInk } from '../domain/documents/sheet-ink.ts';
@@ -478,7 +479,7 @@ export async function createFoxMindPdf(document: FoxMindSheetDocument, meta: Fox
     y += 16;
     document.sources.forEach((source, index) => {
       const sourceStyle: Style = { font: 'read', size: 9, color: foxMindPalette.muted };
-      const laid = layout(tokens(source, sourceStyle, { ...sourceStyle, font: 'readStrong' }, { ...sourceStyle, font: 'readItalic' }), contentWidth - 20, { leading: 1.45 });
+      const laid = layout(tokens(readableSource(source), sourceStyle, { ...sourceStyle, font: 'readStrong' }, { ...sourceStyle, font: 'readItalic' }), contentWidth - 20, { leading: 1.45 });
       ensure(laid.lines[0]!.height);
       text(String(index + 1), left, y + laid.lines[0]!.height * 0.72, { font: 'sansHeavy', size: 9, color: foxMindPalette.orangeInk });
       drawLines(laid, left + 20, contentWidth - 20);

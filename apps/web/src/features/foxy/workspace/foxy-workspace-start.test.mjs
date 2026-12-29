@@ -69,7 +69,7 @@ test('approved tool rail maps rubric to explicit editable text and has no redund
       assert.ok(buttons.some(n => renderToStaticMarkup(n).includes(label)));
     buttons.find(n => renderToStaticMarkup(n).includes('Pensar una rúbrica')).props.onClick(); await view.flush();
     assert.equal(descendants(view.tree, n => n.type === 'select').length, 0);
-    const setup=descendants(view.tree,n=>n.type?.name==='FoxyVentana')[0];assert.ok(setup);assert.equal(setup.props.id,'RUBRIC');assert.equal(calls.length,0);
+    const setup=descendants(view.tree,n=>n.type?.name==='FoxyHerramienta')[0];assert.ok(setup);assert.equal(setup.props.id,'RUBRIC');assert.equal(calls.length,0);
     await setup.props.onPreparar('Evaluar una exposición',[]);await view.flush();
     assert.equal(calls[0][0], 'RUBRIC'); assert.equal(calls[0][1], 'Evaluar una exposición');
   } finally { view.close(); }

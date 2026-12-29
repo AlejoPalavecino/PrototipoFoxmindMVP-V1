@@ -77,22 +77,15 @@ test('F3: sin la línea de formato, el apunte sigue en Markdown libre', async ()
 });
 
 test('F3: «Preparar un apunte» ofrece los cuatro formatos y la conversación muestra cuál se pidió', async () => {
-  const { FoxyVentana } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-ventana.tsx', {});
-  const sent = [];
-  const view = hookView(FoxyVentana, { id: 'NOTE', contexto: 'General', temas: [],
-    pedidoInicial: foxyMaterialRequest('ficha', 'Temas: Refracción.\nCon un ejemplo de la vida diaria'), onPreparar: async (...args) => { sent.push(args); return true; }, onClose() {} });
-  try {
-    await view.flush();
-    // Corte 9, 9c.2: «Volver a preparar» recupera el formato, el tema escrito y la nota.
-    const ventana = descendants(view.tree, node => node.type?.name === 'VentanaHerramienta')[0];
-    const formato = ventana.props.etapas[0].campos.find(campo => campo.k === 'formato');
-    assert.deepEqual(formato.opciones.map(opcion => opcion.valor), [...teacherMaterialFormats]);
-    assert.deepEqual(ventana.props.inicial, { temas: 'Refracción', nota: 'Con un ejemplo de la vida diaria', formato: 'ficha' });
-    ventana.props.onEnviar({ ...ventana.props.inicial, formato: 'guia-lectura', nota: '' }); await view.flush();
-    assert.equal(sent[0][0], 'Formato del material: guía de lectura.\nTemas: Refracción.');
-  } finally { view.close(); }
+  const v = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
+  assert.deepEqual(v.foxyVentanas.NOTE.como.find(campo => campo.k === 'formato').ops.map(([valor]) => valor), [...teacherMaterialFormats]);
+  // «Cambiar el pedido» recupera el formato, el tema escrito y la nota, también de un pedido anterior a las opciones nuevas.
+  const inicial = v.valoresIniciales('NOTE', foxyMaterialRequest('ficha', 'Temas: Refracción.\nCon un ejemplo de la vida diaria'), [], false);
+  assert.deepEqual([inicial.temas, inicial.nota, inicial.formato], ['Refracción', 'Con un ejemplo de la vida diaria', 'ficha']);
+  const pedido = v.pedidoVentana('NOTE', { ...inicial, formato: 'guia-lectura', nota: '' }, () => []);
+  assert.match(pedido, /^Formato del material: guía de lectura\.\n/u);
+  assert.match(pedido, /Temas: Refracción\.$/u);
   const { foxyRequestDisplay } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-request-display.ts');
   assert.deepEqual(foxyRequestDisplay(foxyMaterialRequest('guia-teorica', 'Refracción')), { label: 'Material · Material teórico por secciones', text: 'Refracción' });
-  const { foxyVentanas } = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
-  assert.ok(!foxyVentanas.PLAN.etapas[0].campos.some(campo => campo.rotulo === 'Formato del material'));
+  assert.ok(![...v.foxyVentanas.PLAN.quien, ...v.foxyVentanas.PLAN.como].some(campo => campo.rotulo === 'Formato del material'));
 });

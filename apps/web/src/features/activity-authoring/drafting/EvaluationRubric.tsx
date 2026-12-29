@@ -6,12 +6,14 @@ import { Boton } from '../../../../../shared-ui/rediseno/index.ts';
 /** La rúbrica en una tabla: criterio, qué se espera ver y cuánto pesa (.rubrica de la maqueta). */
 export function EvaluationRubric({ criteria }: { criteria?: Rubric }) {
   if (!criteria?.length) return null;
+  // Sin descripciones, la columna sería una fila de guiones.
+  const descriptos = criteria.some(criterion => criterion.description);
   return <div className="fmr-rubrica-caja" role="region" aria-label="Rúbrica de evaluación" tabIndex={0}>
     <table className="fmr-rubrica-t">
-      <thead><tr><th scope="col">Criterio</th><th scope="col">Qué se espera ver</th><th scope="col">Peso</th></tr></thead>
+      <thead><tr><th scope="col">Criterio</th>{descriptos && <th scope="col">Qué se espera ver</th>}<th scope="col">Peso</th></tr></thead>
       <tbody>{criteria.map((criterion, index) => <tr key={index}>
         <th scope="row">{criterion.name}</th>
-        <td>{criterion.description || '—'}</td>
+        {descriptos && <td>{criterion.description || '—'}</td>}
         <td><span className="fmr-peso"><span className="fmr-peso-barra" aria-hidden="true"><i style={{ width: `${criterion.weight}%` }} /></span>{criterion.weight} %</span></td>
       </tr>)}</tbody>
     </table>

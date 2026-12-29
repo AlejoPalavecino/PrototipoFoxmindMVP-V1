@@ -1,4 +1,5 @@
 'use client';
+import { readableLine } from '../../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { Boton, claseBoton } from '../../../../../../shared-ui/rediseno/formulario';
 import { DocumentDownloads } from '../../../../../../shared-ui/document-downloads';
@@ -29,7 +30,7 @@ export function ultimoIntento(practice: StudyPractice, practices: readonly Study
 export function respuestaTexto(practice: StudyPractice, id: string, respuestas: StudyPractice['answers'] = practice.answers) {
   const valor = respuestas?.[id];
   if (Array.isArray(valor) && valor.length)
-    return practice.questions.find(question => question.id === id)?.options?.filter(option => valor.includes(option.id)).map(option => option.text).join(' · ') ?? '';
+    return practice.questions.find(question => question.id === id)?.options?.filter(option => valor.includes(option.id)).map(option => readableLine(option.text)).join(' · ') ?? '';
   return typeof valor === 'string' && valor.trim() ? valor : 'Todavía sin responder';
 }
 
@@ -124,7 +125,7 @@ function InformePractica({ practice, topics, deshabilitado, onAbrir, onPracticeM
       <summary>{repasar === 1 ? 'Ver la pregunta para repasar' : `Ver las ${repasar} preguntas para repasar`}</summary>
       {informe.missed.map(item => <div key={item.question.id} className="fmr-informe-rep">
         <span aria-hidden="true"><FoxmindIcon name="close" /></span>
-        <div><strong>{item.question.prompt}</strong>
+        <div><strong>{readableLine(item.question.prompt)}</strong>
           <small>{practiceReportOutcomeLabels[item.outcome]}.{item.unsure ? ' Marcaste «no estoy seguro».' : ''} {item.evaluation?.nextTime ?? item.question.explanation ?? ''}</small></div>
       </div>)}
     </details>}

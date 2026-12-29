@@ -18,7 +18,6 @@ import type { Classroom } from '../../../../../../src/core/contracts/classrooms.
 import type { createFoxyWorkspaceRuntime } from '../../../features/foxy/index.ts';
 import type { createFoxyWorkspaceActions } from '../../../features/foxy/index.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
-import { FoxyActivityHandoffPanel } from './FoxyActivityHandoffPanel';
 import { FoxyQuizReview } from './FoxyQuizReview';
 import { FoxyLibraryPreparation } from './FoxyLibraryPreparation';
 import { FoxyResourceFooter } from './FoxyResourceFooter';
@@ -39,9 +38,9 @@ type Props = {
   panel?: boolean;
   onOpenQuizSources?: () => void;
   availableIllustrations?: readonly DocumentIllustration[];
-  initialHandoffMode?: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY';
-  handoffRuntime?: ReturnType<typeof createFoxyWorkspaceRuntime>;
-  handoffState?: RuntimeState['activityHandoff'];
+  multiShare?: ReturnType<typeof createFoxyWorkspaceRuntime>['multiShare'];
+  /** «Llevar al aula» con la versión guardada: la ventana la muestra quien arma la pantalla. */
+  onLlevar?: () => void;
   classrooms: Classroom[];
   ui: ReturnType<Actions['getState']>;
   actions: Actions;
@@ -54,8 +53,7 @@ export function FoxyResourceWorkspace(props: Props) {
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const controlsId = useId();
   const [editingOpen, setEditingOpen] = useState(false);
-  const [sharingOpen, setSharingOpen] = useState(!!props.initialHandoffMode);
-  const [handoffOpen, setHandoffOpen] = useState(!!props.initialHandoffMode && props.initialHandoffMode !== 'LIBRARY');
+  const [sharingOpen, setSharingOpen] = useState(false);
   const [discardEdit, setDiscardEdit] = useState(false);
   // F3 (D3): al actualizar, el panel de varias aulas se abre con las aulas donde ya está la creación.
   const [updateRooms, setUpdateRooms] = useState<string[] | null>(null);
@@ -74,13 +72,12 @@ export function FoxyResourceWorkspace(props: Props) {
   const conflict = !!resource.conflict || resource.errorCode === 'CONFLICT';
   const showEditor = !quiz && (editingOpen || conflict || resource.dirty);
   const resourceId = resource.resource?.id;
-  // Same order as the former effects: a new resource closes everything, then a conflict or a handoff reopens.
+  // Same order as the former effects: a new resource closes everything, then a conflict reopens the editor.
   useResetOnChange(
     [resourceId],
     () => {
       setEditingOpen(false);
       setSharingOpen(false);
-      setHandoffOpen(false);
       setUpdateRooms(null);
     },
     true,
@@ -89,16 +86,6 @@ export function FoxyResourceWorkspace(props: Props) {
     [resourceId, conflict],
     () => {
       if (conflict) setEditingOpen(true);
-    },
-    true,
-  );
-  useResetOnChange(
-    [resourceId, props.initialHandoffMode],
-    () => {
-      if (props.initialHandoffMode) {
-        setSharingOpen(true);
-        setHandoffOpen(props.initialHandoffMode !== 'LIBRARY');
-      }
     },
     true,
   );
@@ -136,8 +123,7 @@ export function FoxyResourceWorkspace(props: Props) {
       history.items.some(item => samePublication(item.id) && item.state === 'DISCARDED') ||
       (!!preparation.result && samePublication(preparation.result.id) && preparation.result.state === 'DISCARDED') ||
       (props.management?.receipt?.action === 'DISCARD' && samePublication(props.management.receipt.publicationId)));
-  const confirmLocked =
-    confirmation.busy || !!confirmation.pending || !!props.handoffState?.busy || !!props.handoffState?.pending;
+  const confirmLocked = confirmation.busy || !!confirmation.pending;
   const managementLocked = !!props.management?.busy || !!props.management?.pending;
   const mutationLocked = confirmLocked || managementLocked;
   const invalid = (value: string, max: number) =>
@@ -255,7 +241,7 @@ export function FoxyResourceWorkspace(props: Props) {
                 />
               )}
             </div>
-            {hasPublishedVersions && <SharedRoomsNote rooms={sharedRoomIds} canUpdate={!!props.handoffRuntime?.multiShare && !quiz}
+            {hasPublishedVersions && <SharedRoomsNote rooms={sharedRoomIds} canUpdate={!!props.multiShare && !quiz}
               disabled={mutationLocked || resource.dirty} onUpdate={() => { setUpdateRooms(sharedRoomIds); setEditingOpen(false); setSharingOpen(true); }} />}
             <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
           </section>
@@ -329,25 +315,8 @@ export function FoxyResourceWorkspace(props: Props) {
             </section>
           </section>
           <section className="fmr-foxy-rec-compartir" hidden={!sharingOpen || showEditor || discardEdit}>
-            {sharingOpen && handoffOpen && props.handoffRuntime && props.handoffState && (
-              <FoxyActivityHandoffPanel
-                key={resource.resource.id}
-                initialMode={
-                  props.initialHandoffMode && props.initialHandoffMode !== 'LIBRARY' ? props.initialHandoffMode
-                    : props.creationLabel === 'Pensar una rúbrica' ? 'RUBRIC' : 'ACTIVITY'
-                }
-                runtime={props.handoffRuntime}
-                state={props.handoffState}
-                resource={resource}
-                classrooms={classrooms}
-                onNavigate={href => {
-                  void actions.requestNavigate(href);
-                }}
-                locked={mutationLocked || preparation.busy || !!preparation.pending}
-              />
-            )}
-            <FoxyLibraryPreparation id={`${controlsId}-share`} hidden={!sharingOpen || handoffOpen} resource={resource} preparation={preparation}
-              history={history} confirmation={confirmation} management={props.management} multiShare={props.handoffRuntime?.multiShare}
+            <FoxyLibraryPreparation id={`${controlsId}-share`} hidden={!sharingOpen} resource={resource} preparation={preparation}
+              history={history} confirmation={confirmation} management={props.management} multiShare={props.multiShare}
               classrooms={classrooms} ui={ui} actions={actions} quiz={!!quiz} updateRooms={updateRooms} pub={pub} discardedKnown={discardedKnown}
               published={!!published} receiptRoom={receiptRoom} confirmLocked={confirmLocked} mutationLocked={mutationLocked}
               publicationFileUrl={props.publicationFileUrl} />
@@ -364,12 +333,7 @@ export function FoxyResourceWorkspace(props: Props) {
       onKeepEditing={() => setDiscardEdit(false)} onDiscarded={() => { setDiscardEdit(false); setEditingOpen(false); }}
       onCancel={cancelEdit} onSaved={() => setEditingOpen(false)} onBack={() => { setSharingOpen(false); setUpdateRooms(null); }}
       onEdit={() => { setEditingOpen(true); setSharingOpen(false); }}
-      onHandoff={props.handoffRuntime && props.handoffState ? () => {
-        props.handoffRuntime!.activityHandoff.reset();
-        setHandoffOpen(true);
-        setSharingOpen(true);
-      } : undefined}
-      onLibrary={() => { setHandoffOpen(false); setSharingOpen(true); }} />
+      onLlevar={props.onLlevar} onLibrary={() => setSharingOpen(true)} />
   );
   if (inline) {
     const tag = foxyCreationTag(props.creationLabel, !!quiz);
@@ -383,9 +347,7 @@ export function FoxyResourceWorkspace(props: Props) {
     const heading = discardEdit
       ? '¿Descartás tus cambios?'
       : sharingOpen
-        ? handoffOpen
-          ? 'Continuar en Actividades'
-          : 'Llevar a Biblioteca'
+        ? 'Guardar en la biblioteca'
         : (resource.resource?.title ?? 'Tu creación');
     const reading = !showEditor && !sharingOpen && !discardEdit;
     const closePanel = () => {
@@ -464,9 +426,7 @@ export function FoxyResourceWorkspace(props: Props) {
               : showEditor
                 ? 'Editar creación'
                 : sharingOpen
-                  ? handoffOpen
-                    ? 'Continuar en Actividades'
-                    : 'Llevar a Biblioteca'
+                  ? 'Guardar en la biblioteca'
                   : 'Tu creación'}
           </h2>
           <p>
@@ -474,7 +434,7 @@ export function FoxyResourceWorkspace(props: Props) {
               ? 'La versión guardada se conserva.'
               : showEditor
                 ? 'Los cambios quedan en tu creación privada.'
-                : sharingOpen && !handoffOpen
+                : sharingOpen
                   ? 'Elegí el destino. Revisás antes de publicar.'
                   : (props.creationLabel ?? 'Propuesta para revisar')}
           </p>

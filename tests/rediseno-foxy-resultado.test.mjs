@@ -22,19 +22,19 @@ const turno = (purpose, answer, extra = {}) => ({ id: `turn-${purpose}`, sequenc
 
 test('el texto para copiar lleva el título y el contenido; el quiz, sus respuestas marcadas y los criterios', () => {
   const { foxyResultadoTexto } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
-  assert.equal(foxyResultadoTexto('Plan de luz', plan.markdown), 'Plan de luz\n\n## Inicio · 10 minutos\n\nPreguntá qué ven.');
+  assert.equal(foxyResultadoTexto('Plan de luz', plan.markdown), 'Plan de luz\n\nInicio · 10 minutos\n\nPreguntá qué ven.');
   assert.equal(foxyResultadoTexto('Fases', encodeFoxyQuiz(quiz)), [
     'Fases', 'Objetivo: Reconocer fases.', 'Consigna: Respondé.',
-    '1. ¿Qué fase alinea los cromosomas?\n   [x] Metafase\n   [ ] Anafase',
-    '2. Explicá la anafase.\n   - Criterio: Nombra la separación.',
+    '1. ¿Qué fase alinea los cromosomas?\n   a) Metafase (correcta)\n   b) Anafase',
+    '2. Explicá la anafase.\n   • Criterio: Nombra la separación.',
   ].join('\n\n'));
 });
 
 test('la tarjeta muestra el resultado y sus acciones; copiar no crea el recurso y avisa si lo copió', async () => {
   const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
-  const abiertos = [], traspasos = [], otras = [], copiados = [];
+  const abiertos = [], otras = [], copiados = [];
   const props = { turn: turno('ACTIVITY_IDEAS', { ...plan, markdown: encodeFoxyQuiz(quiz) }), answer: { ...plan, markdown: encodeFoxyQuiz(quiz) },
-    titulo: 'Fases de la mitosis', destinos: ['3.º B'], onAbrir: () => abiertos.push(1), onHandoff: mode => traspasos.push(mode), onOtra: () => otras.push(1) };
+    titulo: 'Fases de la mitosis', destinos: ['3.º B'], onAbrir: () => abiertos.push(1), onLlevar: () => {}, onOtra: () => otras.push(1) };
   const html = renderToStaticMarkup(createElement(ResultadoFoxy, props));
   assert.match(html, /Fases de la mitosis/);
   assert.match(html, /1 pregunta de opción única y 1 de desarrollo/);
@@ -43,7 +43,7 @@ test('la tarjeta muestra el resultado y sus acciones; copiar no crea el recurso 
   assert.match(html, /Criterios de corrección/);
   assert.match(html, /Ver en grande: Fases de la mitosis/);
   assert.match(html, /Editar y guardar/);
-  assert.match(html, /Preparar en Actividades/);
+  assert.match(html, /Llevar al aula/);
   assert.match(html, /Copiar/);
   assert.match(html, /Otra versión/);
   assert.deepEqual(abiertos, []);
@@ -64,16 +64,15 @@ test('la tarjeta muestra el resultado y sus acciones; copiar no crea el recurso 
     const tarjeta = descendants(view.tree, n => n.type?.name === 'TarjetaResultado')[0];
     const botones = descendants(tarjeta.props.pie, n => n.type?.name === 'Boton');
     botones.forEach(boton => boton.props.onClick());
-    assert.deepEqual([abiertos, traspasos, otras], [[1], ['ACTIVITY'], [1]]);
   } finally {
     view.close();
     if (prior) Object.defineProperty(globalThis, 'navigator', prior); else delete globalThis.navigator;
   }
 
   const markup = renderToStaticMarkup(createElement(ResultadoFoxy, { ...props, turn: turno('RUBRIC', plan), answer: plan, titulo: 'Rúbrica', destinos: [] }));
-  assert.match(markup, /Usar rúbrica en una actividad/);
+  assert.match(markup, /Llevar al aula/);
   assert.match(markup, /Preguntá qué ven\./);
-  assert.doesNotMatch(markup, /Preparar en Actividades/);
+  assert.doesNotMatch(markup, /Convertir en actividad/);
 });
 
 test('en Foxy, el resultado va en el hilo y «Otra versión» repite el pedido con los temas y fuentes de la creación', async () => {
@@ -121,7 +120,7 @@ test('una respuesta libre de Foxy se copia y se pide de nuevo; con el saldo agot
     try {
       await view.flush();
       const acciones = descendants(view.tree, n => n.type?.name === 'AccionesRespuesta')[0];
-      assert.equal(acciones.props.texto, 'La luz viaja en **línea recta**.');
+      assert.equal(acciones.props.texto, 'La luz viaja en línea recta.');
       acciones.props.onOtra(); await view.flush();
       assert.deepEqual([sent.length, detalle], [enviados, 1 - enviados]);
       if (enviados) assert.deepEqual(sent[0], ['CHAT', 'Pedido de CHAT', selection]);
@@ -153,66 +152,50 @@ test('la tarjeta pide las citas una vez y muestra las fuentes numeradas con su e
   assert.match(html, /aria-label="Fuente 2: Fuente"/);
 });
 
-// Terminación: PDF, Word y «Convertir en actividad» en la tarjeta del resultado.
-test('el plan de clase se descarga en PDF y Word y se convierte en actividad por el traspaso de siempre', () => {
+// PDF, Word y «Llevar al aula» en la tarjeta del resultado: un solo acceso para la actividad y para la biblioteca.
+test('el plan de clase se descarga en PDF y Word y se lleva al aula; sin un aula activa no se ofrece', async () => {
   const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
-  const props = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onHandoff: () => {}, puedeActividad: true };
+  const llevados = [], props = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onLlevar: () => llevados.push(1) };
   const html = renderToStaticMarkup(createElement(ResultadoFoxy, props));
-  for (const rotulo of ['Ver el PDF', 'Descargar Word', 'Convertir en actividad', 'Editar y guardar']) assert.match(html, new RegExp(rotulo), rotulo);
-  assert.doesNotMatch(html, /Preparar en Actividades/, 'no duplica el acceso de los cuestionarios');
-});
-
-test('«Convertir en actividad» sólo la ofrece quien puede crear actividades, y quiz y rúbrica no repiten el acceso', () => {
-  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
-  const base = { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {}, onHandoff: () => {} };
-  assert.doesNotMatch(renderToStaticMarkup(createElement(ResultadoFoxy, base)), /Convertir en actividad/, 'sin permiso, no se ofrece');
-  assert.doesNotMatch(renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, onHandoff: undefined })), /Convertir en actividad/);
-  const rubrica = renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, turn: turno('RUBRIC', plan), titulo: 'Rúbrica' }));
-  assert.match(rubrica, /Ver el PDF/); assert.match(rubrica, /Usar rúbrica en una actividad/); assert.doesNotMatch(rubrica, /Convertir en actividad/);
+  for (const rotulo of ['Ver el PDF', 'Descargar Word', 'Llevar al aula', 'Editar y guardar']) assert.match(html, new RegExp(rotulo), rotulo);
+  assert.equal(html.match(/Llevar al aula/g).length, 1, 'un solo acceso');
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ResultadoFoxy, { ...props, onLlevar: undefined })), /Llevar al aula/);
   const cuestionario = { ...plan, markdown: encodeFoxyQuiz(quiz) };
-  const quizHtml = renderToStaticMarkup(createElement(ResultadoFoxy, { ...base, puedeActividad: true, turn: turno('ACTIVITY_IDEAS', cuestionario), answer: cuestionario }));
-  assert.match(quizHtml, /Preparar en Actividades/); assert.doesNotMatch(quizHtml, /Convertir en actividad|Ver el PDF/);
-});
-
-test('«Convertir en actividad» pide el traspaso a actividad; la pantalla le pasa el permiso de sus aulas', async () => {
-  const { ResultadoFoxy } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado.tsx');
-  const traspasos = [];
-  const view = hookView(ResultadoFoxy, { turn: turno('LESSON_PLAN', plan), answer: plan, titulo: 'Plan de luz', onAbrir: () => {},
-    onHandoff: mode => traspasos.push(mode), puedeActividad: true });
+  const quizHtml = renderToStaticMarkup(createElement(ResultadoFoxy, { ...props, turn: turno('ACTIVITY_IDEAS', cuestionario), answer: cuestionario }));
+  assert.match(quizHtml, /Llevar al aula/); assert.doesNotMatch(quizHtml, /Ver el PDF/);
+  const view = hookView(ResultadoFoxy, props);
   try {
     await view.flush();
-    const pie = descendants(view.tree, n => n.type?.name === 'TarjetaResultado')[0].props.pie;
-    const convertir = descendants(pie, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes('Convertir en actividad'))[0];
-    assert.ok(convertir);
-    convertir.props.onClick();
-    assert.deepEqual(traspasos, ['ACTIVITY']);
+    descendants(view.tree, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes('Llevar al aula'))[0].props.onClick();
+    assert.deepEqual(llevados, [1]);
   } finally { view.close(); }
-  const { readFileSync } = await import('node:fs');
-  const espacio = readFileSync('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', 'utf8');
-  assert.match(espacio, /puedeActividad/);
 });
 
-test('una respuesta libre se convierte en actividad o se guarda en la biblioteca por el camino de siempre, sólo si hay aula', async () => {
+test('el objetivo del plan se lee antes que los momentos de la clase', () => {
+  const { PlanCuerpo } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-resultado-cuerpo.tsx');
+  const markdown = '## Objetivo\n\nReconocer sombras.\n\n## Inicio · 10 minutos\n\nPreguntá qué ven.\n\n## Cierre · 5 minutos\n\nRepasá.\n\n## Ticket de salida\n\nUna pregunta.';
+  const html = renderToStaticMarkup(createElement(PlanCuerpo, { markdown }));
+  const orden = ['Reconocer sombras', 'Preguntá qué ven', 'Repasá', 'Una pregunta'].map(texto => html.indexOf(texto));
+  assert.ok(orden.every(lugar => lugar >= 0)); assert.deepEqual(orden, [...orden].sort((a, b) => a - b));
+});
+
+test('una respuesta libre también se lleva al aula, sólo si hay aula y contenido', async () => {
   const { renderFoxyTranscript } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-transcript.tsx');
-  const conversation = { id: 'chat', title: 'Luz', context: { kind: 'GENERAL' }, revision: '0' }, traspasos = [];
+  const conversation = { id: 'chat', title: 'Luz', context: { kind: 'GENERAL' }, revision: '0' }, llevados = [];
   const hilo = (turn, cambios = {}) => renderFoxyTranscript({ state: { current: conversation, turns: [turn], activeTurn: null, pending: null, busy: false, error: null },
     visualTimeline: undefined, welcome: null, onOpenResource: () => {}, onOtraVersion: () => {}, puedeActividad: true,
-    onActivityHandoff: (...args) => traspasos.push(args), controller: {}, ...cambios });
+    onLlevar: (...args) => llevados.push(args), controller: {}, ...cambios });
   const respuesta = turno('CHAT', { ...plan, markdown: 'Pedí que comparen dos sombras.' });
   const html = nodo => renderToStaticMarkup(createElement('div', null, nodo));
-  assert.match(html(hilo(respuesta)), /Copiar.*Otra versión.*Convertir en actividad.*Guardar en la biblioteca/s);
-  for (const cambios of [{ puedeActividad: false }, { onActivityHandoff: undefined }])
-    assert.doesNotMatch(html(hilo(respuesta, cambios)), /Convertir en actividad|Guardar en la biblioteca/);
-  const sinContenido = turno('CHAT', { ...plan, markdown: '', missingInformation: ['Falta el tema.'] });
-  assert.doesNotMatch(html(hilo(sinContenido)), /Convertir en actividad|Guardar en la biblioteca/);
-  assert.doesNotMatch(html(hilo({ ...respuesta, state: 'FAILED' })), /Convertir en actividad/);
-
+  assert.match(html(hilo(respuesta)), /Copiar.*Otra versión.*Llevar al aula/s);
+  for (const cambios of [{ puedeActividad: false }, { onLlevar: undefined }]) assert.doesNotMatch(html(hilo(respuesta, cambios)), /Llevar al aula/);
+  assert.doesNotMatch(html(hilo(turno('CHAT', { ...plan, markdown: '', missingInformation: ['Falta el tema.'] }))), /Llevar al aula/);
+  assert.doesNotMatch(html(hilo({ ...respuesta, state: 'FAILED', answer: null })), /Llevar al aula/);
   const mensaje = descendants(createElement('div', null, hilo(respuesta)), n => n.type?.name === 'RespuestaFoxy')[0];
   const view = hookView(mensaje.type, mensaje.props);
   try {
     await view.flush();
-    for (const rotulo of ['Convertir en actividad', 'Guardar en la biblioteca'])
-      descendants(view.tree, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes(rotulo))[0].props.onClick();
-    assert.deepEqual(traspasos, [['chat', respuesta.id, 'ACTIVITY'], ['chat', respuesta.id, 'LIBRARY']]);
+    descendants(view.tree, n => n.type?.name === 'Boton' && JSON.stringify(n.props.children).includes('Llevar al aula'))[0].props.onClick();
+    assert.deepEqual(llevados, [['chat', respuesta.id, 'act']]);
   } finally { view.close(); }
 });

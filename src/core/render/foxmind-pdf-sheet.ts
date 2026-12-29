@@ -40,7 +40,8 @@ export const bandTopoPaths = [
   'M282 130c10-14 30-16 46-28s40-20 82-16', 'M324 130c8-8 18-8 30-14s28-10 56-8',
 ];
 
-export const substitutes: Readonly<Record<string, string>> = { ' ': ' ', ' ': ' ', ' ': ' ', '‑': '-', '→': '->', '←': '<-', '≤': '<=', '≥': '>=', '≠': '!=', '­': '' };
+export const substitutes: Readonly<Record<string, string>> = { ' ': ' ', ' ': ' ', ' ': ' ', '‑': '-', '→': '->', '←': '<-', '≤': '<=', '≥': '>=', '≠': '!=', '↔': '<->', '≈': '~', '√': 'raíz de ', '∞': 'infinito', '∈': 'en', '∪': 'unión', '∩': 'intersección',
+  'π': 'pi', 'Δ': 'Delta ', 'α': 'alfa', 'β': 'beta', 'θ': 'theta', 'Σ': 'suma ', '₀': '0', '­': '' };
 
 export function color(value: string) {
   const channels = [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16) / 255);

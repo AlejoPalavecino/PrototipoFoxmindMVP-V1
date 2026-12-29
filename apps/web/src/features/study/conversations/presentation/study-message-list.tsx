@@ -1,3 +1,4 @@
+import { readableText } from '../../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { creationPresentation } from '../../../../../../shared-ui/creation-presentation';
 import { Fragment, type ReactNode } from 'react';
 import type { ChatIdentity } from '../../../../../../shared-ui/chat-identity.ts';
@@ -83,8 +84,8 @@ export function StudyMessageList({
           else if (result?.kind === 'exam') onExam(result.id);
           else if (result) onPractice(result.id);
         };
-        const texto = message.role === 'user' ? '' : seLee ? `${creation!.title}\n\n${creation!.markdown.trim()}`
-          : message.creationId || message.practiceId || message.examId ? '' : (message.content ?? message.text ?? '').trim();
+        const texto = message.role === 'user' ? '' : seLee ? `${creation!.title}\n\n${readableText(creation!.markdown)}`
+          : message.creationId || message.practiceId || message.examId ? '' : readableText(message.content ?? message.text ?? '');
         const acciones = <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} texto={texto} nombres={nombres} onSources={onSources}
           onGuardar={onGuardarApunte} onOtra={texto && onOtraVersion ? otraVersion(message, messages, generation.requests, onOtraVersion) : undefined}
           deshabilitado={bloqueado || generation.blocked} />;

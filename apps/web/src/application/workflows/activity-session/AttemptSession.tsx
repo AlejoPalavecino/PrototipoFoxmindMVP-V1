@@ -1,4 +1,5 @@
 'use client';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
@@ -126,8 +127,8 @@ export function AttemptSession({ api, room, initial, onClose, onChanged, onViewR
       {!attempt ? guide : null}
       {sesion}
       {!attempt ? activity.questions.map((question, index) => <article key={question.id ?? index} className="fmr-res-pregunta-previa">
-        <h4>Pregunta {index + 1} · {String(question.points).replace('.', ',')} {Number(question.points) === 1 ? 'punto' : 'puntos'}</h4><p className="fmr-multilinea">{question.prompt}</p>
-        <ul>{question.options.map(option => <li key={option.id ?? option.text}>{option.text}</li>)}</ul>
+        <h4>Pregunta {index + 1} · {String(question.points).replace('.', ',')} {Number(question.points) === 1 ? 'punto' : 'puntos'}</h4><p className="fmr-multilinea">{readableLine(question.prompt)}</p>
+        <ul>{question.options.map(option => <li key={option.id ?? option.text}>{readableLine(option.text)}</li>)}</ul>
       </article>)
         : <QuestionnaireAttempt key={`${attempt.id}:${attempt.epoch}:${ownsEditor ? 'edit' : 'view'}`} operations={attemptOperations.questionnaire} reading={readingOperations}
           data={data} editor={ownsEditor ? editor : null} refresh={refresh} exitRef={exitRef} onClose={onClose} />}

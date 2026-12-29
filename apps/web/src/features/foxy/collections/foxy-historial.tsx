@@ -3,6 +3,7 @@ import {
   Boton,
   Dialogo,
   PanelHistorial,
+  tituloDia,
   type ConversacionHistorial,
   type CreacionHistorial,
   type FiltrosHistorial,
@@ -53,8 +54,9 @@ function contexto(context: FoxyConversation['context'], classrooms: readonly Cla
   return { contexto: classrooms.find(room => room.id === id)?.name ?? 'Aula de origen no disponible', contextoId: id };
 }
 
-export function conversacionHistorial(item: FoxyConversation, classrooms: readonly Classroom[], actual?: string): ConversacionHistorial {
-  return { id: item.id, titulo: item.title, ...contexto(item.context, classrooms), fecha: '', actual: item.id === actual };
+/** Una conversación sin nombre propio se reconoce por lo que se creó en ella. */
+export function conversacionHistorial(item: FoxyConversation, classrooms: readonly Classroom[], actual?: string, creado?: string): ConversacionHistorial {
+  return { id: item.id, titulo: item.title === 'Nueva conversación' && creado ? creado : item.title, ...contexto(item.context, classrooms), fecha: '', actual: item.id === actual };
 }
 
 export function creacionHistorial(item: FoxyCreation, classrooms: readonly Classroom[]): CreacionHistorial {
@@ -69,6 +71,7 @@ export function creacionHistorial(item: FoxyCreation, classrooms: readonly Class
     estadoId: item.status,
     aulas: [...aulas].map(([id, nombre]) => ({ id, nombre })),
     fecha: dia(item.createdAt),
+    dia: tituloDia(item.createdAt),
     icono: iconos[item.kind],
   };
 }
@@ -123,8 +126,10 @@ export function FoxyHistorial({
   const creacion = (id: string) => creations.items.find(item => item.id === id);
   return (
     <PanelHistorial
+      aLaVista
       sub="Tus conversaciones y lo que creaste con Foxy."
-      conversaciones={conversations.items.map(item => conversacionHistorial(item, classrooms, currentId))}
+      conversaciones={conversations.items.map(item => conversacionHistorial(item, classrooms, currentId,
+        creations.items.find(creada => creada.conversationId === item.id)?.title))}
       creaciones={creations.items.map(item => creacionHistorial(item, classrooms))}
       contextos={[{ value: 'GENERAL', label: 'General' }, ...classrooms.map(room => ({ value: room.id, label: room.name }))]}
       tipos={opciones(tipos)}

@@ -20,6 +20,7 @@ const permitidos = new Set([
   'apps/web/src/features/notifications/inbox/Notifications.tsx',
   'apps/web/src/screens/notifications-screen.tsx',
   'apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx',
+  'apps/web/src/application/workflows/foxy-workspace/llevar/LlevarAulas.tsx',
 ]);
 
 test('ningún selector de uno entre varios se arma a mano fuera de Segmentado', () => {

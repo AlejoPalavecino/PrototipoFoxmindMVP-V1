@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
-import { FoxyMarkdown } from '../../../../../shared-ui/markdown';
+import { FoxyLinea, FoxyMarkdown } from '../../../../../shared-ui/markdown';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { FoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { readTeacherLessonPhase, readTeacherLessonTime, readTeacherRubric, teacherTextSections } from '../resources/teacher-planning-model';
 
@@ -17,20 +18,24 @@ export function PlanCuerpo({ markdown }: { markdown: string }) {
   const tiempo = readTeacherLessonTime(markdown), partes = teacherTextSections(markdown);
   if (!partes.some(parte => parte.heading)) return <FoxyMarkdown markdown={markdown} />;
   const momentos = partes.flatMap(parte => { const fase = parte.heading && readTeacherLessonPhase(parte.heading); return fase ? [{ ...fase, cuerpo: parte.body }] : []; });
-  const otras = partes.filter(parte => !parte.heading || !readTeacherLessonPhase(parte.heading));
+  const esMomento = (parte: (typeof partes)[number]) => !!parte.heading && !!readTeacherLessonPhase(parte.heading), primero = partes.findIndex(esMomento);
+  // El objetivo y lo que hace falta antes de empezar se leen antes de los momentos; la ficha y el ticket, después.
+  const antes = primero > 0 ? partes.slice(0, primero) : [], despues = partes.slice(Math.max(0, primero)).filter(parte => !esMomento(parte));
+  const secciones = (lista: typeof partes) => lista.length > 0 && <div className="fmr-foxy-plan-secciones">
+    {lista.map((parte, indice) => parte.heading
+      ? <section key={indice} className="fmr-foxy-plan-seccion"><h4><FoxyLinea texto={parte.heading} /></h4>{parte.body && <FoxyMarkdown markdown={parte.body} />}</section>
+      : parte.body ? <div key={indice} className="fmr-foxy-plan-intro"><FoxyMarkdown markdown={parte.body} /></div> : null)}
+  </div>;
   return <div className="fmr-foxy-plan">
     {tiempo && <div className="fmr-foxy-plan-barra" role="img" aria-label={`Clase de ${tiempo.total} minutos: ${tiempo.segments.map(s => `${s.label}, ${s.minutes}`).join('; ')}`}>
-      {tiempo.segments.map((segmento, indice) => <span key={indice} style={{ flexGrow: segmento.minutes }}><b>{segmento.minutes}'</b>{segmento.label}</span>)}
+      {tiempo.segments.map((segmento, indice) => <span key={indice} style={{ flexGrow: segmento.minutes }}><b>{segmento.minutes}'</b>{readableLine(segmento.label)}</span>)}
     </div>}
+    {secciones(antes)}
     {momentos.length > 0 && <ol className="fmr-foxy-plan-momentos" aria-label="Momentos de la clase">
-      {momentos.map((momento, indice) => <li key={indice}><b>{momento.minutes.replace(/\s*(?:minutos?|min\.?)$/iu, ' min')}</b><div><strong>{momento.title}</strong>
+      {momentos.map((momento, indice) => <li key={indice}><b>{momento.minutes.replace(/\s*(?:minutos?|min\.?)$/iu, ' min')}</b><div><strong><FoxyLinea texto={momento.title} /></strong>
         {momento.cuerpo && <FoxyMarkdown markdown={momento.cuerpo} />}</div></li>)}
     </ol>}
-    {otras.length > 0 && <div className="fmr-foxy-plan-secciones">
-      {otras.map((parte, indice) => parte.heading
-        ? <section key={indice} className="fmr-foxy-plan-seccion"><h4>{parte.heading}</h4>{parte.body && <FoxyMarkdown markdown={parte.body} />}</section>
-        : parte.body ? <div key={indice} className="fmr-foxy-plan-intro"><FoxyMarkdown markdown={parte.body} /></div> : null)}
-    </div>}
+    {secciones(despues)}
   </div>;
 }
 
@@ -44,9 +49,9 @@ export function RubricaCuerpo({ markdown }: { markdown: string }) {
   return <div className="fmr-foxy-rubrica">
     {rubrica.introduction && <FoxyMarkdown markdown={rubrica.introduction} />}
     <table>
-      <thead><tr><th scope="col">Criterio</th>{niveles.map(nivel => <th key={nivel} scope="col">{nivel}</th>)}</tr></thead>
+      <thead><tr><th scope="col">Criterio</th>{niveles.map(nivel => <th key={nivel} scope="col"><FoxyLinea texto={nivel} /></th>)}</tr></thead>
       <tbody>{rubrica.criteria.map((criterio, indice) => <tr key={indice}>
-        <th scope="row">{criterio.title}</th>
+        <th scope="row"><FoxyLinea texto={criterio.title} /></th>
         {criterio.levels.map((nivel, j) => <td key={j} data-nivel={nivel.label}><FoxyMarkdown markdown={nivel.description} /></td>)}
       </tr>)}</tbody>
     </table>
@@ -60,19 +65,19 @@ export function QuizCuerpo({ quiz }: { quiz: FoxyQuiz }) {
   return <>
     <Segmentado etiqueta="Cómo ver el quiz" clase="fmr-foxy-quiz-vista" valor={vista} onElegir={setVista}
       opciones={[{ valor: 'docente', contenido: 'Revisión docente' }, { valor: 'estudiante', contenido: 'Vista estudiante' }]} />
-    <p><strong>Objetivo.</strong> {quiz.objective}</p>
-    <p><strong>Consigna.</strong> {quiz.instructions}</p>
+    <p><strong>Objetivo.</strong> <FoxyLinea texto={quiz.objective} /></p>
+    <p><strong>Consigna.</strong> <FoxyLinea texto={quiz.instructions} /></p>
     <ol className="fmr-foxy-quiz" data-vista={vista}>
       {quiz.questions.map((question, index) => <li key={index}>
-        <p>{question.prompt}</p>
+        <p><FoxyLinea texto={question.prompt} /></p>
         {esDesarrollo(question)
-          ? docente ? <ul aria-label="Criterios de corrección">{question.criteria.map(item => <li key={item}>{item}</li>)}</ul>
+          ? docente ? <ul aria-label="Criterios de corrección">{question.criteria.map(item => <li key={item}><FoxyLinea texto={item} /></li>)}</ul>
             : <p className="fmr-foxy-quiz-renglon" aria-label="Espacio para responder">Respuesta de desarrollo</p>
           : <ul aria-label="Opciones">{question.options.map((option, i) => {
             const correcta = docente && option.correct;
             return <li key={option.text} data-correcta={correcta || undefined}>
               <span className="fmr-foxy-quiz-letra" aria-hidden="true">{correcta ? <FoxmindIcon name="check" /> : String.fromCharCode(65 + i)}</span>
-              {option.text}{correcta && <span className="fmr-solo-lector"> (correcta)</span>}
+              <FoxyLinea texto={option.text} />{correcta && <span className="fmr-solo-lector"> (correcta)</span>}
             </li>;
           })}</ul>}
       </li>)}

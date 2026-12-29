@@ -1,4 +1,4 @@
-import { PanelHistorial, type ConversacionHistorial, type CreacionHistorial } from '../../../../../shared-ui/rediseno/index.ts';
+import { PanelHistorial, tituloDia, type ConversacionHistorial, type CreacionHistorial } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyConversation, StudyDetail } from '../model/study-contracts.ts';
 import { studyTopicMap } from '../../../../../../src/core/domain/study/topic-map.ts';
 import { iconoHerramientaEstudio } from './study-carpeta';
@@ -13,16 +13,6 @@ const tipos: Record<string, string> = {
 const fechaDe = (iso?: string) => { const fecha = iso ? new Date(iso) : undefined; return fecha && !Number.isNaN(fecha.getTime()) ? fecha : undefined; };
 const corta = (fecha?: Date) => fecha ? new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(fecha) : '';
 
-/** «Hoy», «Ayer» o «Lunes 14 de diciembre»; lo que no guardó su fecha queda en «Antes». */
-export function tituloDia(iso: string | undefined, ahora = new Date()) {
-  const fecha = fechaDe(iso);
-  if (!fecha) return 'Antes';
-  const ayer = new Date(ahora); ayer.setDate(ahora.getDate() - 1);
-  if (fecha.toDateString() === ahora.toDateString()) return 'Hoy';
-  if (fecha.toDateString() === ayer.toDateString()) return 'Ayer';
-  const texto = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', ...(fecha.getFullYear() === ahora.getFullYear() ? {} : { year: 'numeric' }) }).format(fecha);
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 /** Lo más nuevo arriba. Lo que no tiene fecha conserva su orden y va al final; si nada la tiene, la lista no lleva días. */
 function porFecha<T extends { dia?: string }>(items: { iso?: string; valor: T }[]): T[] {
   if (!items.some(item => fechaDe(item.iso))) return items.map(item => item.valor);

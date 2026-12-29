@@ -8,6 +8,7 @@ const iconos: Record<FoxyCreation['kind'], IconKey> = {
   NOTE: creationPresentation('NOTE').icon, PLAN: creationPresentation('LESSON_PLAN').icon, RUBRIC: creationPresentation('RUBRIC').icon,
   ACTIVITY: creationPresentation('ACTIVITY_IDEAS').icon, DIAGRAM: creationPresentation('DIAGRAM').icon, IMAGE: creationPresentation('IMAGE').icon,
 };
+const tonos: Record<FoxyCreation['kind'], string> = { NOTE: 'cielo', PLAN: 'lago', ACTIVITY: 'naranja', RUBRIC: 'corteza', DIAGRAM: 'brasa', IMAGE: 'brasa' };
 const day = (iso: string) => {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(date);
@@ -17,10 +18,9 @@ const day = (iso: string) => {
 export function FoxyRetoma({ items, disabled, onOpen }: { items: readonly FoxyCreation[]; disabled?: boolean; onOpen: (item: FoxyCreation) => void }) {
   return <section className="fmr-foxy-retoma" aria-labelledby="foxy-retoma">
     <h3 id="foxy-retoma">Retomá</h3>
-    {items.map(item => <button key={item.id} type="button" className="fmr-renglon" disabled={disabled} onClick={() => onOpen(item)}>
-      <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name={iconos[item.kind]} /></span>
-      <span className="fmr-renglon-t"><strong>{item.title}</strong><small>{[kindLabels[item.kind], day(item.createdAt)].filter(Boolean).join(' · ')}</small></span>
-      <FoxmindIcon name="chevron-right" />
-    </button>)}
+    <div>{items.map(item => <button key={item.id} type="button" className="fmr-renglon" disabled={disabled} onClick={() => onOpen(item)}>
+      <span className="fmr-foxy-sello" data-tono={tonos[item.kind]} aria-hidden="true"><FoxmindIcon name={iconos[item.kind]} /></span>
+      <span className="fmr-renglon-t"><strong>{item.title}</strong><small>{[kindLabels[item.kind], day(item.createdAt)].filter(Boolean).join(', ')}</small></span>
+    </button>)}</div>
   </section>;
 }

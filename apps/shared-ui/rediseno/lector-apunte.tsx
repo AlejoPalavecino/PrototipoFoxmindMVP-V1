@@ -3,6 +3,7 @@ import {
   foxMindBlockLabels, foxMindInlineRuns, foxMindReadingMinutes,
   type FoxMindBlock, type FoxMindDocument, type FoxMindDocumentMeta,
 } from '../../../src/core/domain/documents/foxmind-document.ts';
+import { readableSource } from '../../../src/core/domain/documents/resource-markdown.ts';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
 
@@ -81,7 +82,7 @@ export function FoxMindDocumentReader({ document, meta }: { document: FoxMindDoc
     </section> : null}
     {document.sources.length ? <section className="fmr-ap-bloque fmr-ap-source" aria-label="Fuentes">
       <h2 className="fmr-ap-rotulo"><FoxmindIcon name="file"/><span>Fuentes</span></h2>
-      <ol>{document.sources.map((source, index) => <li key={index}><Inline text={source}/></li>)}</ol>
+      <ol>{document.sources.map((source, index) => <li key={index}><Inline text={readableSource(source)}/></li>)}</ol>
     </section> : null}
   </article>;
 }

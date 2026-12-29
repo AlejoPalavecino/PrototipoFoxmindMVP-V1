@@ -401,3 +401,11 @@
 .fmr .fmr-graf-rotulos { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-graf-rotulos b { color: var(--fmr-txt); }
 .fmr .fmr-graf-rotulos strong { margin-left: 4px; color: var(--fmr-txt); font-variant-numeric: tabular-nums; }
+
+/* Consignas numeradas de una actividad */
+.fmr .fmr-consignas { display: flex; flex-direction: column; gap: 14px; }
+.fmr .fmr-consignas ol { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; counter-reset: fmr-consigna; }
+.fmr .fmr-consignas li { position: relative; min-height: 30px; padding-left: 42px; counter-increment: fmr-consigna; }
+.fmr .fmr-consignas li::before { content: counter(fmr-consigna); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fmr-sol); color: var(--fmr-noche); font-size: var(--fmr-t-sm); font-weight: 900; }
+.fmr .fmr-consignas strong { display: block; font-weight: 800; }
+.fmr .fmr-consignas p { margin: 0; }

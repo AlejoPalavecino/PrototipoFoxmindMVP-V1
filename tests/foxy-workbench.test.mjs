@@ -64,7 +64,7 @@ function panelFixture(over = {}) {
   const props = { panel: true, creationLabel: over.creationLabel ?? 'Planificar una clase', resource: { status: 'editing', resource: saved, draft: { title: saved.title, markdown: saved.markdown }, dirty: false, busy: false, pending: null, conflict: null, errorCode: null },
     preparation: { destination: null, metadata: { title: '', unitId: null, topicId: null }, canPrepare: false, busy: false, pending: null },
     history: { items: [], inspection: null, loading: false }, confirmation: { review: null, reviewed: false, busy: false, pending: null, canReview: false, canConfirm: false },
-    classrooms: [], ui: { leave: null, openingResource: false }, handoffRuntime: { activityHandoff: { reset() {} } }, handoffState: {},
+    onLlevar() {}, classrooms: [], ui: { leave: null, openingResource: false }, handoffRuntime: { activityHandoff: { reset() {} } }, handoffState: {},
     actions: { resource: { updateDraft() {}, close: () => { closed.push(true); return true; } }, preparation: {}, history: {}, confirmation: {} }, publicationFileUrl: () => '' };
   const { FoxyResourceWorkspace } = componentWithPorts('apps/web/src/application/workflows/foxy-workspace/FoxyResourceWorkspace.tsx', {});
   return { closed, view: hookView(FoxyResourceWorkspace, props) };
@@ -77,7 +77,7 @@ test('the creation panel names its type, saved state and close control and keeps
     const html = renderToStaticMarkup(f.view.tree);
     assert.match(html, /fmr-foxy-rec-etiqueta[^>]*>Plan de clase</u);
     assert.match(html, /Privado · guardado/u);
-    for (const label of ['Leer', 'Editar', 'Ver el PDF', 'Descargar Word', 'Preparar en Actividades', 'Llevar a Biblioteca'])
+    for (const label of ['Leer', 'Editar', 'Ver el PDF', 'Descargar Word', 'Biblioteca y versiones', 'Llevar al aula'])
       assert.match(html, new RegExp(`>${label}<`, 'u'), label);
     assert.doesNotMatch(html, /<dialog/u, 'a creation is no longer a modal dialog');
     assert.match(html, /<button[^>]*aria-label="Cerrar panel"/u);
@@ -109,27 +109,25 @@ test('the same panel tags a rubric by what it contains', async () => {
   } finally { rubric.view.close(); }
 });
 
-const welcomeTools = view => descendants(view.tree, node => node.type?.name === 'BienvenidaChat')[0];
-const menuPick = (view, id) => descendants(view.tree, node => node.type?.name === 'BarraChat')[0].props.onHerramienta(id);
+const welcomeTools = view => descendants(view.tree, node => node.type?.name === 'FoxyBienvenida')[0];
+const menuPick = (view, id) => descendants(view.tree, node => node.type?.name === 'FoxyMenu')[0].props.onHerramienta(id);
+const abierta = view => descendants(view.tree, node => node.type?.name === 'FoxyHerramienta')[0];
 
 test('the welcome groups the tools by intent and opens each one in its window, with the composer in place', async () => {
   const view = workspace({ ...base, capabilities: { ...base.capabilities, diagramGeneration: { enabled: true } } }, { onOpenVisual() {} });
   try {
     await view.flush();
     const welcome = welcomeTools(view);
-    assert.deepEqual(welcome.props.grupos.map(group => [group.titulo, group.items.map(item => item.id)]),
-      [['Para tu clase', ['PLAN', 'ACTIVITY', 'QUIZ', 'RUBRIC']], ['Para explicar', ['NOTE', 'DIAGRAM']]]);
-    const barra = descendants(view.tree, node => node.type?.name === 'BarraChat')[0];
-    assert.deepEqual(barra.props.grupos, welcome.props.grupos, 'the menu and the welcome offer the same tools in the same order');
+    assert.deepEqual(welcome.props.grupos.map(group => [group.label, group.items.map(item => item.value)]),
+      [['Preparar la clase', ['PLAN', 'MATERIALS', 'NOTE', 'ADAPT']], ['Practicar, evaluar y mostrar', ['ACTIVITY', 'QUIZ', 'RUBRIC', 'DIAGRAM']]]);
+    assert.deepEqual(descendants(view.tree, node => node.type?.name === 'FoxyMenu')[0].props.grupos, welcome.props.grupos, 'the menu and the welcome offer the same tools in the same order');
     welcome.props.onHerramienta('PLAN'); await view.flush();
-    let dialog = descendants(view.tree, node => node.type?.name === 'FoxyVentana')[0];
-    assert.equal(dialog.props.id, 'PLAN');
+    assert.equal(abierta(view).props.id, 'PLAN');
     assert.equal(descendants(view.tree, node => node.type?.name === 'RedactorChat').length, 1, 'the window is a dialog: the composer stays');
-    dialog.props.onClose(); await view.flush();
-    assert.equal(descendants(view.tree, node => node.type?.name === 'FoxyVentana').length, 0);
+    abierta(view).props.onClose(); await view.flush();
+    assert.equal(abierta(view), undefined);
     welcomeTools(view).props.onHerramienta('QUIZ'); await view.flush();
-    dialog = descendants(view.tree, node => node.type?.name === 'FoxyVentana')[0];
-    assert.equal(dialog.props.id, 'QUIZ');
+    assert.equal(abierta(view).props.id, 'QUIZ');
   } finally { view.close(); }
 });
 
@@ -137,13 +135,11 @@ test('the Herramientas menu opens the same window, with Quiz as its own tool', a
   const view = workspace(base);
   try {
     await view.flush();
-    menuPick(view, 'NOTE'); await view.flush();
-    let dialog = descendants(view.tree, node => node.type?.name === 'FoxyVentana')[0];
-    assert.equal(dialog.props.id, 'NOTE');
-    dialog.props.onClose(); await view.flush();
-    menuPick(view, 'QUIZ'); await view.flush();
-    dialog = descendants(view.tree, node => node.type?.name === 'FoxyVentana')[0];
-    assert.equal(dialog.props.id, 'QUIZ');
+    for (const id of ['NOTE', 'QUIZ', 'ACTIVITY', 'MATERIALS', 'ADAPT']) {
+      menuPick(view, id); await view.flush();
+      assert.equal(abierta(view).props.id, id);
+      abierta(view).props.onClose(); await view.flush();
+    }
   } finally { view.close(); }
 });
 
@@ -154,33 +150,34 @@ test('Esquema appears only with visuals and «Retomá» opens the latest creatio
   try {
     await view.flush();
     const welcome = welcomeTools(view);
-    assert.deepEqual(welcome.props.grupos[1].items.map(item => item.id), ['NOTE']);
+    assert.deepEqual(welcome.props.grupos[1].items.map(item => item.value), ['ACTIVITY', 'QUIZ', 'RUBRIC', 'CHAT']);
     const recent = welcome.props.destacado;
     assert.deepEqual(recent.props.items.map(item => item.id), ['c1', 'c2', 'c3']);
     recent.props.onOpen(creations[1]);
     assert.deepEqual(opened, ['c2']);
-    const html = renderToStaticMarkup(recent);
-    assert.match(html, /Retomá[\s\S]*Apunte 1[\s\S]*Apunte · /u);
+    assert.match(renderToStaticMarkup(recent), /Retomá[\s\S]*Apunte 1/u);
   } finally { view.close(); }
 });
 
 test('the quiz window drives the quiz request with its format and question count', async () => {
   const { FoxyVentana } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-ventana.tsx', {});
-  const sent = [];
-  const view = hookView(FoxyVentana, { id: 'QUIZ', contexto: 'General', temas: [], onPreparar: async (...args) => { sent.push(args); return true; }, onClose() {} });
+  const sent = [], closed = [], prior = globalThis.requestAnimationFrame; globalThis.requestAnimationFrame = () => 0;
+  const view = hookView(FoxyVentana, { id: 'QUIZ', contexto: 'General', temas: [], onPreparar: async (...args) => { sent.push(args); return true; }, onClose() { closed.push(1); } });
+  const press = async label => { descendants(view.tree, node => node.type?.name === 'Boton' && node.props.children === label)[0].props.onClick(); await view.flush(); };
   try {
     await view.flush();
-    const ventana = descendants(view.tree, node => node.type?.name === 'VentanaHerramienta')[0];
-    // F3: opción única, selección múltiple, verdadero o falso, desarrollo con criterios y mixto.
-    assert.equal(ventana.props.etapas[0].campos.find(campo => campo.k === 'formato').opciones.length, 5);
-    assert.equal(renderToStaticMarkup(view.tree).includes('Trabajo práctico'), false, 'the quiz no longer asks for the activity kind');
-    ventana.props.onEnviar({ ...ventana.props.inicial, temas: 'Fotosíntesis', formato: 'TRUE_FALSE', cantidad: 4 }); await view.flush();
+    descendants(view.tree, node => node.type === 'input')[0].props.onChange({ target: { value: 'Fotosíntesis' } }); await view.flush();
+    await press('Seguir'); await press('Seguir');
+    const field = k => descendants(view.tree, node => node.type?.name === 'CampoFoxyControl' && node.props.campo.k === k)[0];
+    assert.equal(field('preguntas').props.campo.ops.length, 5);
+    field('preguntas').props.onCambio({ preguntas: 'TRUE_FALSE', cantidad: 4 }); await view.flush();
+    await press('Crear el quiz');
     assert.equal(foxyQuizQuestionCount(sent[0][0]), 4);
     assert.equal(foxyQuizFormat(sent[0][0]), 'TRUE_FALSE');
     assert.match(sent[0][0], /^Temas: Fotosíntesis\.$/mu);
-  } finally { view.close(); }
+    assert.deepEqual(closed, [1]);
+  } finally { globalThis.requestAnimationFrame = prior; view.close(); }
 });
-
 
 test('a generated creation waits through real stages only and never shows a percentage', () => {
   const { FoxyEspera } = componentWithPorts('apps/web/src/features/foxy/conversations/foxy-transcript.tsx', {});

@@ -1,4 +1,5 @@
 'use client';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { useState } from 'react';
 import { Boton, Dialogo, FilaArchivo, seVeEnPantalla } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
@@ -14,9 +15,9 @@ export function AttemptAnswers({ operations, data, teacher = false }: { operatio
     {data.activity.type==='ASSIGNMENT'&&data.attempt?.practicalResponse?<section><h4>Respuesta escrita</h4><p className="fmr-multilinea">{data.attempt.practicalResponse}</p></section>:null}
     {data.activity.questions.map((question, index) => {
       const answer = data.attempt?.answers.find(item => item.questionId === question.id);
-      return <article key={question.id}><h4>Pregunta {index + 1}</h4><p className="fmr-multilinea">{question.prompt}</p>
+      return <article key={question.id}><h4>Pregunta {index + 1}</h4><p className="fmr-multilinea">{readableLine(question.prompt)}</p>
         {question.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{answer?.text || 'Sin respuesta'}</p>
-          : <ul>{question.options.filter(option => answer?.optionIds.includes(option.id!)).map(option => <li key={option.id}>{option.text}</li>)}</ul>}
+          : <ul>{question.options.filter(option => answer?.optionIds.includes(option.id!)).map(option => <li key={option.id}>{readableLine(option.text)}</li>)}</ul>}
       </article>;
     })}
     {data.attempt?.attachments?.length ? <ul className="fmr-archivos">{data.attempt.attachments.map(file => <FilaArchivo key={file.id} nombre={file.name} extension={file.extension}

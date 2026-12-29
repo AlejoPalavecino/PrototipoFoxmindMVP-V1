@@ -64,6 +64,8 @@ export function createFoxyChatController(options: Options) {
         const rateLimited = failure?.status === 429 || failure?.code === 'RATE_LIMITED';
         const transient = rateLimited || failure?.status === undefined || failure.status >= 500;
         const attempt = ++pollAttempts;
+// Un corte suelto se vuelve a consultar sin avisar; la espera sigue a la vista.
+        if (transient && !rateLimited && attempt === 1) return poll(conversationId, turnId, version, QUEUED_POLL_MS);
         update({ pollError: rateLimited ? 'Hay muchas consultas en este momento. Volvé a consultar el estado en unos segundos.' : 'No pudimos actualizar la respuesta. Podés volver a consultar el estado.' });
         if (transient && attempt <= 3) poll(conversationId, turnId, version, (rateLimited ? 15000 : 4000) * 2 ** (attempt - 1));
       }

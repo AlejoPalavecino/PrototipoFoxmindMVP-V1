@@ -88,7 +88,7 @@ export function descendants(node, predicate) {
   // The chat composer keeps its own state: stand in its form, textarea and send button, wired to the same props.
   if (node.type?.name === 'RedactorChat') return [...(predicate(node) ? [node] : []), ...descendants(redactor(node.props), predicate)];
   // The redesign's dialogs and panels draw their actions from `pie`, outside children.
-  const pie = ['Dialogo', 'Panel', 'TarjetaResultado'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
+  const pie = ['Dialogo', 'Panel', 'TarjetaResultado', 'FoxyCapa'].includes(node.type?.name) ? descendants(node.props.pie, predicate) : [];
   return [...(predicate(node) ? [node] : []), ...descendants(node.props.children, predicate), ...pie];
 }
 export function deferred() {
@@ -99,8 +99,10 @@ export function deferred() {
 
 // Las herramientas del menú del chat (BarraChat) como botones con su nombre: el menú abre en el navegador, no acá.
 export function chatToolButtons(tree) {
+  const boton = (id, nombre, abrir) => React.createElement('button', { type: 'button', key: id, onClick: () => abrir(id) }, nombre);
+  const menu = descendants(tree, node => node.type?.name === 'FoxyMenu')[0];
+  if (menu) return menu.props.grupos.flatMap(grupo => grupo.items).map(item => boton(item.value, item.label, menu.props.onHerramienta));
   const barra = descendants(tree, node => node.type?.name === 'BarraChat')[0];
   if (!barra) return [];
-  return barra.props.grupos.flatMap(grupo => grupo.items).map(item =>
-    React.createElement('button', { type: 'button', key: item.id, onClick: () => barra.props.onHerramienta(item.id) }, item.nombre));
+  return barra.props.grupos.flatMap(grupo => grupo.items).map(item => boton(item.id, item.nombre, barra.props.onHerramienta));
 }

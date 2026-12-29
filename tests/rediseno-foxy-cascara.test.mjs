@@ -45,8 +45,8 @@ test('la cáscara lleva título, contexto, barra con Herramientas, Historial y N
     assert.deepEqual(vistos, ['saldo']);
     assert.equal(typeof redactor.props.fuentes.onAbrir, 'function');
     assert.equal(redactor.props.fuentes.cantidad, 0);
-    const barra = descendants(view.tree, n => n.type?.name === 'BarraChat')[0];
-    assert.deepEqual(barra.props.grupos.map(g => g.titulo), ['Para tu clase', 'Para explicar']);
+    const menu = descendants(view.tree, n => n.type?.name === 'FoxyMenu')[0];
+    assert.deepEqual(menu.props.grupos.map(g => [g.label, g.items.length]), [['Preparar la clase', 4], ['Practicar y evaluar', 4]]);
   } finally { view.close(); }
 });
 
@@ -65,9 +65,9 @@ test('la bienvenida pregunta qué preparamos y el Historial reúne conversacione
   const view = espacio({ ...base, current: null });
   try {
     await view.flush();
-    const bienvenida = descendants(view.tree, n => n.type?.name === 'BienvenidaChat')[0];
+    const bienvenida = descendants(view.tree, n => n.type?.name === 'FoxyBienvenida')[0];
     assert.equal(bienvenida.props.titulo, '¿Qué preparamos hoy?');
-    assert.equal(bienvenida.props.imagen, 'pizarron');
+    assert.match(renderToStaticMarkup(bienvenida), /foxy-pizarron|pizarron/);
     assert.match(bienvenida.props.sub, /^Trabajo con el contexto general\. Elegí/);
     // La bienvenida se lee desde arriba: el hilo no la desplaza hasta el final.
     assert.equal(descendants(view.tree, n => n.type?.name === 'ChatCascara')[0].props.desplazamiento, undefined);
@@ -113,10 +113,9 @@ const flujo = 'apps/web/src/application/workflows/foxy-workspace';
 
 test('la creación abierta, el traspaso a actividades y el compartir en varias aulas usan el diseño nuevo', () => {
   sinTemaAnterior([
-    `${flujo}/FoxyResourceWorkspace.tsx`, `${flujo}/FoxyActivityHandoffPanel.tsx`, `${flujo}/FoxyQuizReview.tsx`, `${flujo}/foxy-quiz-preview.tsx`,
+    `${flujo}/FoxyResourceWorkspace.tsx`, ...['LlevarAula', 'LlevarAulas', 'LlevarConsigna', 'LlevarAlumno', 'LlevarFinal'].map(pieza => `${flujo}/llevar/${pieza}.tsx`), `${flujo}/FoxyQuizReview.tsx`, `${flujo}/foxy-quiz-preview.tsx`,
     `${flujo}/foxy-resource-multi-share.tsx`, 'apps/web/src/features/foxy/workspace/foxy-creation-panel.tsx',
     'apps/web/src/features/foxy/publication/foxy-multi-share-panel.tsx', 'apps/web/src/features/foxy/publication/foxy-publication-management-panel.tsx',
-    'apps/web/src/features/foxy/resources/foxy-activity-multi-room.tsx',
   ]);
 });
 

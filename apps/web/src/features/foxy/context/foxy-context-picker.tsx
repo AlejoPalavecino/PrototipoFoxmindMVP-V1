@@ -26,7 +26,7 @@ export function FoxyContextPicker({ classrooms, current, conMensajes = false, bu
 }) {
   const [elegido, setElegido] = useState(current);
   const opciones = [
-    { id: 'GENERAL', nombre: 'Contexto general', desc: 'Tu biblioteca privada como referencia. Sin plan de aula.', portada: null },
+    { id: 'GENERAL', nombre: 'Contexto general', desc: 'Ideas generales y los archivos que adjuntes. Sin plan de aula.', portada: null },
     ...classrooms.filter(aula => !aula.archived).map(aula => ({ id: aula.id, nombre: aula.name,
       desc: [aula.division, 'su plan, materiales y actividades.'].filter(Boolean).join(' · '), portada: learningCover(aula.coverKey) })),
   ];

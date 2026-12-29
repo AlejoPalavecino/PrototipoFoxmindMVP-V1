@@ -10,7 +10,18 @@
 .markdown p { margin: 8px 0; white-space: pre-wrap; }
 .markdown hr { margin: 14px 0; border: 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .markdown code { padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, currentColor 8%, transparent); font-size: .94em; }
+.markdown li { white-space: pre-line; }
+.markdown li > :is(ul, ol) { margin: 4px 0 0; white-space: normal; }
+.markdown blockquote { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.tabla { margin: 10px 0; overflow-x: auto; }
+.tabla table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: .95em; }
+.tabla :is(th, td) { padding: 8px 11px; border-radius: 8px; background: color-mix(in srgb, currentColor 5%, transparent); text-align: left; vertical-align: top; }
+.tabla thead th { background: color-mix(in srgb, currentColor 11%, transparent); font-weight: 700; }
 .editorial { display: grid; gap: 16px; min-width: 0; }
 .editorial > section { padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, currentColor 5%, transparent); }
 .editorial > section > :is(h3, h4):first-child { margin: 0 0 5px; }
 .editorial p { max-width: 72ch; margin: 0; }
+
+/* El lugar para responder que deja una ficha. */
+.espacio { height: 3.2em; }
+.renglon { height: 2.2em; border-bottom: 1.5px dotted currentColor; opacity: .45; }

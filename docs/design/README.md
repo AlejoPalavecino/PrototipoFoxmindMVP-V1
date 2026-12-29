@@ -55,6 +55,8 @@ Crear actividad abre «Nueva actividad», que ofrece crear con Foxy o a mano. A 
 
 ## Foxy y Carpetas de estudio
 
+Las herramientas docentes de Foxy, su menú, sus resultados y «Llevar al aula» siguen la [maqueta aprobada el 2026-12-28](../../design/foxy-herramientas/README.md): opciones a la vista con dibujos propios, partes que se tocan en cualquier orden y la hoja que se arma al costado. Sus estilos están en `features/foxy/styles/rediseno/`. Mi estudio conserva su ventana.
+
 El chat ocupa el espacio disponible y reúne contexto, historial, herramientas, creaciones y biblioteca en una barra compacta. Nuevo chat tiene etiqueta visible. Los paneles conservan el borrador. Los mensajes muestran el avatar o las iniciales de la cuenta y el avatar de Foxy. La espera distingue envío, cola y procesamiento. En el chat general docente sin fuentes, el texto de una respuesta compatible aparece por partes. Detener conserva el foco mientras crece el texto. Cuando se cancela una operación, el chat retira el parcial y muestra el estado confirmado.
 
 | Superficie | Docente | Estudiante |
@@ -70,7 +72,7 @@ Mi estudio abre con el banner clay de Foxy leyendo sobre sus libros y «Seguí d
 
 En la carpeta, «Herramientas» abre un menú en la cabecera con el mismo catálogo que la bienvenida: «Para estudiar» y «Más herramientas». Se usa con flechas y Escape y sigue disponible después de enviar un mensaje. El riel (temas, materiales y próximo repaso) se pliega a una tira de 76 px y la elección se recuerda en el dispositivo. El formulario de una herramienta se monta sobre el composer y comparte su cuadro de texto. El botón dice la acción («Preparar práctica») y, si el cuadro queda vacío, se envía la idea de partida. Los temas elegidos aparecen como fichas en el composer, y el aviso de material legible aparece antes de escribir. La práctica presenta una pregunta por pantalla con un sendero de paradas: pino si salió bien, sendero si hay que repasarla, celeste si está respondida y anillo lago en la actual. Al finalizar, «¿Y ahora?» ofrece «Practicar lo que falló» y «Organizar mi repaso» con esos temas. El repaso va en tres pasos (Fecha, Temas, Horarios) que validan antes de avanzar, y las sesiones se revisan antes de agregarlas a Agenda. El historial permite renombrar conversaciones sin alterar sus mensajes.
 
-Foxy dice con qué trabaja: «Trabajando con» y el aula (aula completa o los temas elegidos), o «Ideas generales · tu biblioteca». La bienvenida y el menú agrupan las herramientas en «Para tu clase» (plan, actividad, quiz y rúbrica) y «Para explicar» (apunte y esquemas), y «Retomá» lista las tres últimas creaciones. El formulario ocupa el lugar del composer mientras está abierto, salvo debajo de 720 px, donde se abre como diálogo. El quiz es una herramienta propia, con «Formato de preguntas» (opción múltiple, verdadero o falso o mixto) y cantidad.
+Foxy dice con qué trabaja: «Trabajando con» y el aula (aula completa o los temas elegidos), o «Ideas generales · tus adjuntos». La bienvenida y el menú agrupan las herramientas en «Para tu clase» (plan, actividad, quiz y rúbrica) y «Para explicar» (apunte y esquemas), y «Retomá» lista las tres últimas creaciones. El formulario ocupa el lugar del composer mientras está abierto, salvo debajo de 720 px, donde se abre como diálogo. El quiz es una herramienta propia, con «Formato de preguntas» (opción múltiple, verdadero o falso o mixto) y cantidad.
 
 ## Agenda
 

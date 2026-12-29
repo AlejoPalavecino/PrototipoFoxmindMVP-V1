@@ -99,7 +99,7 @@ test('F3: la revisión muestra el tipo y los criterios; la vista estudiante usa 
   assert.match(review, /Los estudiantes no los ven/);
   // Corte 9, 9c.2: la ventana «Crear un quiz» ofrece los cinco formatos.
   const { foxyVentanas } = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
-  const formato = foxyVentanas.QUIZ.etapas[0].campos.find(campo => campo.k === 'formato');
-  const dialog = formato.opciones.map(opcion => `${opcion.label} ${opcion.desc ?? ''}`).join(' · ');
-  for (const label of ['Opción única', 'Selección múltiple', 'Verdadero o falso', 'Desarrollo Con criterios', 'Mixto']) assert.match(dialog, new RegExp(label));
+  const formato = foxyVentanas.QUIZ.como.find(campo => campo.k === 'preguntas');
+  const dialog = formato.ops.map(([, label, desc]) => `${label} ${desc ?? ''}`).join(' · ');
+  for (const label of ['Opción única', 'Selección múltiple', 'Verdadero o falso', 'Desarrollo Con qué esperar', 'Mixto']) assert.match(dialog, new RegExp(label));
 });

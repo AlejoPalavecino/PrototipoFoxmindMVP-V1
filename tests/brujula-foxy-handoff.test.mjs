@@ -1,40 +1,64 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { enviarActividad, filasEnvio } from '../apps/web/src/application/workflows/foxy-workspace/llevar/llevar-envio.ts';
 
-const resource = { id: 'a1111111-1111-4111-8111-111111111111', revision: '2', title: 'Recurso', markdown: 'Consigna revisable.' };
-const room = { id: 'b1111111-1111-4111-8111-111111111111', role: 'teacher', archived: false, revision: '4', units: [{ id: 'c1111111-1111-4111-8111-111111111111', topics: [{ id: 'd1111111-1111-4111-8111-111111111111' }] }] };
-const payload = { title: 'Actividad revisada', objective: 'Comprender.', teacherComment: '', instructions: 'Explicá el concepto.', unitId: room.units[0].id, topicIds: [room.units[0].topics[0].id], evaluationRubric: [{ name: 'Conceptos', description: 'Relaciona.', weight: 100 }] };
+// «Llevar al aula» como actividad: por aula se crea el borrador, se elige cómo se corrige, se fecha y se publica. No es atómico:
+// lo que falla queda dicho en su aula y el reintento sigue desde ahí.
+const aula = (id, extra = {}) => ({ id, nombre: `Aula ${id}`, revision: '4', unitId: 'u', topicIds: ['t'], fecha: '2026-12-30', ...extra });
+const opciones = { contenido: { title: 'Luz', objective: 'Ver.', instructions: 'Leé.', teacherComment: '', evaluationRubric: [] }, modo: 'GRADE', publicar: true, recurso: { id: 'r', revision: '2' } };
+const uuid = () => { let n = 0; return () => `pedido-${++n}`; };
+function servidor(fallas = {}) {
+  const calls = [], falla = clave => { if (fallas[clave]?.length) throw Object.assign(new Error('x'), { code: fallas[clave].shift() }); };
+  const paso = nombre => async (id, revision, ...resto) => { calls.push([nombre, id, revision, ...resto.slice(0, -1)]); falla(`${nombre}:${id}`); return { revision: String(Number(revision) + 1) }; };
+  return { calls, puertos: {
+    crear: async (recurso, input) => { calls.push(['crear', input.classroomId, input.requestId, input.classroomRevision]); falla(`crear:${input.classroomId}`);
+      return { activityId: `act-${input.classroomId}`, classroomId: input.classroomId, revision: '5' }; },
+    estado: async id => { calls.push(['estado', id]); return { revision: '9', publicada: !!fallas.publicada }; },
+    corregir: paso('corregir'), fechar: paso('fechar'), publicar: paso('publicar'),
+    resolverFecha: async (id, local) => { calls.push(['resolver', id, local]); return fallas.resolucion ?? { reason: null, choices: [{ offsetMinutes: -180 }] }; },
+  } };
+}
+const enviar = (filas, s, cambios = {}, uid = uuid()) => enviarActividad(filas, { ...opciones, ...cambios }, s.puertos, new AbortController().signal, () => {}, uid);
 
-test('Foxy handoff requires saved clean source and explicit review; retry reuses the same request', async () => {
-  const { createFoxyActivityHandoff } = await import('../apps/web/src/features/foxy/resources/foxy-activity-handoff.ts');
-  let dirty = false, attempts = 0; const calls = [];
-  const controller = createFoxyActivityHandoff({ source: () => ({ resource, dirty, busy: false, pending: null }),
-    prepare: async (id, input) => { calls.push({ id, input }); if (++attempts === 1) throw new Error('network'); return { activityId: resource.id, classroomId: room.id, revision: '5' }; },
-    onChange: () => {}, uuid: () => 'e1111111-1111-4111-8111-111111111111' });
-  dirty = true; assert.equal(controller.review(room, payload), false); assert.equal(calls.length, 0);
-  dirty = false; assert.equal(controller.review(room, payload), true); assert.equal(calls.length, 0);
-  await controller.confirm(); assert.equal(controller.getState().receipt, null); assert.equal(controller.getState().pending, true);
-  await controller.retry(); assert.equal(calls.length, 2); assert.deepEqual(calls[0], calls[1]);
-  assert.equal(controller.getState().receipt.activityId, resource.id);
+test('cada aula recibe borrador, forma de corregir, fecha y publicación, en ese orden y con la revisión que devolvió el paso anterior', async () => {
+  const s = servidor(), filas = await enviar(filasEnvio([aula('a'), aula('b', { fecha: '' })], uuid()), s);
+  assert.deepEqual(filas.map(fila => [fila.estado, fila.activityId]), [['LISTA', 'act-a'], ['LISTA', 'act-b']]);
+  assert.deepEqual(s.calls, [['crear', 'a', 'pedido-1', '4'], ['corregir', 'a', '5', 'act-a', 'GRADE'], ['resolver', 'a', '2026-12-30T23:59'], ['fechar', 'a', '6', 'act-a', { local: '2026-12-30T23:59' }],
+    ['publicar', 'a', '7', 'act-a'], ['crear', 'b', 'pedido-2', '4'], ['corregir', 'b', '5', 'act-b', 'GRADE'], ['publicar', 'b', '6', 'act-b']]);
 });
 
-test('Foxy handoff refuses invalid criteria, archived destinations and changed source after review', async () => {
-  const { createFoxyActivityHandoff } = await import('../apps/web/src/features/foxy/resources/foxy-activity-handoff.ts');
-  let current = resource; const calls = [];
-  const controller = createFoxyActivityHandoff({ source: () => ({ resource: current, dirty: false, busy: false, pending: null }),
-    prepare: async (...args) => { calls.push(args); }, onChange: () => {} });
-  assert.equal(controller.review({ ...room, archived: true }, payload), false);
-  assert.equal(controller.review(room, { ...payload, evaluationRubric: [{ ...payload.evaluationRubric[0], weight: 80 }] }), false);
-  assert.equal(controller.review(room, payload), true); current = { ...resource, revision: '3' };
-  await controller.confirm(); assert.equal(calls.length, 0);
+test('guardar como borrador no publica, y un quiz no cambia cómo se corrige', async () => {
+  const s = servidor(); await enviar(filasEnvio([aula('a')], uuid()), s, { publicar: false, modo: null });
+  assert.deepEqual(s.calls.map(([paso]) => paso), ['crear', 'resolver', 'fechar']);
 });
 
-test('Foxy handoff discard fences a late receipt from the abandoned review', async () => {
-  const { createFoxyActivityHandoff } = await import('../apps/web/src/features/foxy/resources/foxy-activity-handoff.ts');
-  let resolve;
-  const controller = createFoxyActivityHandoff({ source: () => ({ resource, dirty: false, busy: false, pending: null }),
-    prepare: () => new Promise(done => { resolve = done; }), onChange: () => {} });
-  controller.review(room, payload); const saving = controller.confirm();
-  controller.discard(); resolve({ classroomId: room.id, activityId: resource.id, revision: '5' }); await saving;
-  assert.equal(controller.getState().receipt, null); assert.equal(controller.getState().pending, false);
+test('si falla después de crear, esa aula queda como borrador; el reintento la termina sin crearla otra vez ni tocar las listas', async () => {
+  const s = servidor({ 'publicar:a': ['SERVICE_UNAVAILABLE'] });
+  const primera = await enviar(filasEnvio([aula('a'), aula('b')], uuid()), s);
+  assert.deepEqual(primera.map(fila => fila.estado), ['BORRADOR', 'LISTA']);
+  assert.match(primera[0].error, /Quedó como borrador/);
+  s.calls.length = 0;
+  assert.deepEqual((await enviar(primera, s)).map(fila => fila.estado), ['LISTA', 'LISTA']);
+  assert.deepEqual(s.calls.map(([paso, id]) => [paso, id]), [['estado', 'a'], ['corregir', 'a'], ['resolver', 'a'], ['fechar', 'a'], ['publicar', 'a']]);
+  const yaEstaba = servidor({ publicada: true });
+  assert.deepEqual((await enviar(primera, yaEstaba)).map(fila => fila.estado), ['LISTA', 'LISTA']);
+  assert.deepEqual(yaEstaba.calls, [['estado', 'a']], 'si ya se publicó, no repite nada');
+});
+
+test('sin respuesta se repite el mismo pedido; con un conflicto se usa uno nuevo', async () => {
+  const s = servidor({ 'crear:a': ['NETWORK'], 'crear:b': ['CONFLICT'] }), uid = uuid();
+  const primera = await enviar(filasEnvio([aula('a'), aula('b')], uid), s, {}, uid);
+  assert.deepEqual(primera.map(fila => [fila.estado, fila.activityId, fila.requestId]), [['FALLO', null, 'pedido-1'], ['FALLO', null, 'pedido-3']]);
+  assert.deepEqual((await enviar(primera, s)).map(fila => fila.estado), ['LISTA', 'LISTA']);
+  assert.deepEqual(s.calls.filter(([paso, id]) => paso === 'crear' && id === 'a').map(call => call[2]), ['pedido-1', 'pedido-1']);
+});
+
+test('una hora repetida por el cambio horario usa la última; al cerrar la ventana se corta', async () => {
+  const s = servidor({ resolucion: { reason: 'AMBIGUOUS', choices: [{ offsetMinutes: -120 }, { offsetMinutes: -180 }] } });
+  await enviar(filasEnvio([aula('a')], uuid()), s);
+  assert.deepEqual(s.calls.find(([paso]) => paso === 'fechar')[4], { local: '2026-12-30T23:59', offsetMinutes: -180 });
+  const corte = new AbortController(), t = servidor();
+  t.puertos.corregir = async () => { corte.abort(); throw new Error('cortado'); };
+  await assert.rejects(enviarActividad(filasEnvio([aula('a'), aula('b')], uuid()), opciones, t.puertos, corte.signal, () => {}));
+  assert.equal(t.calls.some(([, id]) => id === 'b'), false);
 });

@@ -1,8 +1,9 @@
 'use client';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { ActivityQuestion, ActivityType, GradingMode } from '../../../../../../src/core/contracts/activities.ts';
 import type { EvaluationRubric as Rubric } from '../../../../../../src/core/domain/grading/evaluation-rubric.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Boton, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, ConsignaLegible, Dialogo, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { EvaluationRubric } from './EvaluationRubric.tsx';
 
 const puntaje = (points: string) => `${points.replace('.', ',')} ${Number(points) === 1 ? 'punto' : 'puntos'}`;
@@ -17,15 +18,15 @@ export function VistaPrevia({ title, objective, instructions, teacherComment, ty
       <section className="fmr-crear-hoja" aria-label="Revisión del borrador">
         <h3>{title || 'Borrador sin título'}</h3>
         {objective ? <p className="fmr-pozo"><strong>Objetivo.</strong> {objective}</p> : null}
-        {instructions || !archivos.length ? <p className="fmr-crear-multi">{instructions || 'Sin consignas escritas.'}</p> : null}
+        {instructions ? <ConsignaLegible texto={instructions} /> : !archivos.length ? <p className="fmr-crear-multi">Sin consignas escritas.</p> : null}
         {archivos.map(archivo => <p key={archivo.id} className="fmr-pozo"><FoxmindIcon name="file-text" /> {archivo.name}</p>)}
         {teacherComment ? <><h4>Comentario para el aula</h4><p className="fmr-crear-multi">{teacherComment}</p></> : null}
         {type !== 'ASSIGNMENT' && questions.length ? (
           <><h4>Preguntas</h4><ol className="fmr-pasos">{questions.map((question, index) => (
             <li key={question.id ?? index}>
-              <p className="fmr-crear-multi">{question.prompt}</p>
+              <p className="fmr-crear-multi">{readableLine(question.prompt)}</p>
               <small>{puntaje(question.points)}</small>
-              {question.options.length ? <ul>{question.options.map((option, position) => <li key={option.id ?? position}>{option.text}</li>)}</ul> : null}
+              {question.options.length ? <ul>{question.options.map((option, position) => <li key={option.id ?? position}>{readableLine(option.text)}</li>)}</ul> : null}
             </li>
           ))}</ol></>
         ) : null}
@@ -39,9 +40,9 @@ export function VistaPrevia({ title, objective, instructions, teacherComment, ty
           <small>Las respuestas correctas solo están visibles para vos.</small>
           <ol>{questions.map((question, index) => (
             <li key={index}>
-              <strong>{question.prompt}</strong>
+              <strong>{readableLine(question.prompt)}</strong>
               <p>{puntaje(question.points)}</p>
-              <ul>{question.options.map((option, position) => <li key={position}>{option.text}{option.correct ? <b> · Correcta</b> : null}</li>)}</ul>
+              <ul>{question.options.map((option, position) => <li key={position}>{readableLine(option.text)}{option.correct ? <b> · Correcta</b> : null}</li>)}</ul>
             </li>
           ))}</ol>
         </section>

@@ -21,3 +21,14 @@ export function tiempoEspera(desde: number, ahora: number) {
   if (segundos < 5) return '';
   return segundos < 60 ? `Van ${segundos} s` : `Van ${Math.floor(segundos / 60)} min ${String(segundos % 60).padStart(2, '0')} s`;
 }
+
+/** «Hoy», «Ayer» o «Lunes 14 de diciembre»; lo que no guardó su fecha queda en «Antes». */
+export function tituloDia(iso: string | undefined, ahora = new Date()) {
+  const fecha = new Date(iso ?? '');
+  if (Number.isNaN(fecha.getTime())) return 'Antes';
+  const ayer = new Date(ahora); ayer.setDate(ahora.getDate() - 1);
+  if (fecha.toDateString() === ahora.toDateString()) return 'Hoy';
+  if (fecha.toDateString() === ayer.toDateString()) return 'Ayer';
+  const texto = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', ...(fecha.getFullYear() === ahora.getFullYear() ? {} : { year: 'numeric' }) }).format(fecha);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

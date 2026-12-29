@@ -101,3 +101,21 @@ test('resultado: la hoja define la tarjeta, las fuentes y el Historial dentro de
   for (const regla of ['.fmr .fmr-res {', '.fmr .fmr-cita {', '.fmr .fmr-extracto {', '.fmr .fmr-hist-filtros {', '.fmr .fmr-renglon {']) assert.ok(css.includes(regla), regla);
   assert.match(css, /\.fmr \.fmr-res > header \.fmr-btn:focus-visible \{[^}]*--fmr-foco-color-oscuro/, 'el foco se ve sobre el encabezado oscuro');
 });
+
+test('historial a la vista: sin listas desplegables, separa conversaciones y creaciones y suma los tipos al elegir creaciones', async () => {
+  const { hookView, descendants } = await import('./agenda-ui-helpers.test.mjs');
+  const pedidos = [], view = hookView(ui().PanelHistorial, { aLaVista: true, sub: 's', conversaciones, creaciones, estados: [{ value: 'x', label: 'Privada' }],
+    contextos: [{ value: 'general', label: 'General' }, { value: 'a1', label: '3.° A' }], tipos: [{ value: 'quiz', label: 'Quiz' }],
+    filtros: { texto: '', contexto: '', tipo: 'quiz', estado: '' }, onFiltros: filtros => pedidos.push(filtros), onAbrirConversacion: nada, onAbrirCreacion: nada, onClose: nada });
+  const secciones = () => descendants(view.tree, n => n.type === 'section').length;
+  const elegir = async nombre => { descendants(view.tree, n => n.type === 'button' && n.props.children === nombre)[0].props.onClick(); await view.flush(); };
+  const visibles = () => descendants(view.tree, n => n.type?.name === 'FiltroVisible').map(n => n.props.label);
+  try {
+    await view.flush();
+    assert.equal(descendants(view.tree, n => ['Desplegable', 'Filtro'].includes(n.type?.name)).length, 0);
+    assert.deepEqual([secciones(), visibles()], [1, ['De qué aula', 'Qué creaste']], 'un tipo elegido de antes se abre a la vista');
+    await elegir('Todo');
+    assert.deepEqual([secciones(), visibles()], [2, ['De qué aula']]);
+    assert.deepEqual(pedidos, [{ texto: '', contexto: '', tipo: '', estado: '' }], 'el tipo no queda filtrando a escondidas');
+  } finally { view.close(); }
+});

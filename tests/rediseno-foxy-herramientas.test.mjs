@@ -58,72 +58,35 @@ test('el aula pasa mode foxy a Actividades', async () => {
   }
 });
 
-test('«Crear una actividad» en Foxy pide el aula, propone la de la conversación y no ofrece archivadas', async () => {
-  const { FoxyElegirAula } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-elegir-aula.tsx', {});
-  const idas = [];
-  const aulas = [{ id: ROOM, name: 'Luz', division: '3.° A' }, { id: OTRA, name: 'Sonido' }, { id: 'arch', name: 'Vieja', archived: true }];
-  const view = hookView(FoxyElegirAula, { aulas, actual: OTRA, onIr: id => idas.push(id), onClose() {} });
-  try {
-    await view.flush();
-    const dialogo = descendants(view.tree, n => n.type?.name === 'Dialogo')[0];
-    const tarjetas = descendants(view.tree, n => n.type?.name === 'TarjetasOpcion')[0];
-    assert.deepEqual(tarjetas.props.options.map(o => o.titulo), ['Luz', 'Sonido']);
-    assert.equal(tarjetas.props.value, OTRA);
-    descendants(dialogo.props.pie, n => n.type?.name === 'Boton' && n.props.variante === 'primario')[0].props.onClick();
-    assert.deepEqual(idas, [OTRA]);
-  } finally { view.close(); }
-  const sinAula = hookView(FoxyElegirAula, { aulas: [aulas[0], aulas[1]], onIr: id => idas.push(id), onClose() {} });
-  try {
-    await sinAula.flush();
-    const dialogo = descendants(sinAula.tree, n => n.type?.name === 'Dialogo')[0];
-    descendants(dialogo.props.pie, n => n.type?.name === 'Boton' && n.props.variante === 'primario')[0].props.onClick(); await sinAula.flush();
-    assert.equal(idas.length, 1, 'sin aula elegida no navega');
-    assert.match(renderToStaticMarkup(sinAula.tree), /Elegí un aula para seguir/);
-  } finally { sinAula.close(); }
-  const vacio = hookView(FoxyElegirAula, { aulas: [aulas[2]], onIr: id => idas.push(id), onClose() {} });
-  try {
-    await vacio.flush();
-    assert.match(renderToStaticMarkup(vacio.tree), /necesitás un aula activa/);
-    const pie = descendants(vacio.tree, n => n.type?.name === 'Dialogo')[0].props.pie;
-    assert.equal(pie.props.children, 'Entendido');
-  } finally { vacio.close(); }
-});
-
-test('la herramienta «Crear una actividad» de Foxy navega a Crear con Foxy del aula elegida', async () => {
+// 2026-12-28: la herramienta vuelve a armarse en Foxy, en su ventana; «Llevar al aula» la asigna. «Crear con Foxy» en Actividades sigue igual.
+test('la herramienta «Crear una actividad» abre su ventana en Foxy, y «Volver a preparar» la recupera con su pedido', async () => {
   const { FoxyWorkspace } = componentWithPorts('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', {});
   const conversation = { id: 'chat', title: 'Luz', context: { kind: 'CLASSROOM', classroomId: ROOM }, revision: '0' };
   const state = { current: conversation, conversations: [conversation], nextConversationCursor: null, turns: [], activeTurn: null, nextAfterSequence: null, pending: null,
     busy: false, error: null, capabilities: { textGeneration: { enabled: true } }, curriculum: { canGenerate: true, units: [], classroomTitle: 'Luz' }, selection: { topicIds: [], sourceIds: [] } };
   const navegado = [];
   const view = hookView(FoxyWorkspace, { state, controller: {}, classrooms: [{ id: ROOM, name: 'Luz' }],
-    destinationHref: target => JSON.stringify(target), onNavigate: href => navegado.push(JSON.parse(href)) });
+    destinationHref: target => JSON.stringify(target), onNavigate: href => navegado.push(href) });
+  const abierta = () => descendants(view.tree, n => n.type?.name === 'FoxyHerramienta')[0];
   try {
     await view.flush();
-    const barra = descendants(view.tree, n => n.type?.name === 'BarraChat')[0];
-    barra.props.onHerramienta('ACTIVITY'); await view.flush();
-    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyToolDialog').length, 0, 'Foxy ya no arma la actividad');
-    const elegir = descendants(view.tree, n => n.type?.name === 'FoxyElegirAula')[0];
-    assert.equal(elegir.props.actual, ROOM);
-    elegir.props.onIr(ROOM); await view.flush();
-    assert.deepEqual(navegado, [{ kind: 'create-activity', classroomId: ROOM, mode: 'foxy' }]);
-    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyElegirAula').length, 0);
-
-    // «Volver a preparar» un trabajo práctico también pide el aula; un quiz vuelve a la ventana de Foxy.
-    const historial = async () => {
+    descendants(view.tree, n => n.type?.name === 'FoxyMenu')[0].props.onHerramienta('ACTIVITY'); await view.flush();
+    assert.deepEqual([abierta().props.id, abierta().props.aulaId, navegado], ['ACTIVITY', ROOM, []]);
+    abierta().props.onClose(); await view.flush();
+    const repetir = async creacion => {
       descendants(view.tree, n => n.type?.name === 'BarraChat')[0].props.onHistorial(); await view.flush();
-      return descendants(view.tree, n => n.type?.name === 'FoxyHistorial')[0];
+      descendants(view.tree, n => n.type?.name === 'FoxyHistorial')[0].props.onRepeat(creacion); await view.flush();
+      const visto = [abierta().props.id, abierta().props.pedidoInicial];
+      abierta().props.onClose(); await view.flush();
+      return visto;
     };
     const creacion = { id: 'c1', kind: 'ACTIVITY', conversationId: 'chat', title: 'Trabajo', brief: 'Un trabajo práctico sobre la luz.' };
-    (await historial()).props.onRepeat(creacion); await view.flush();
-    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyElegirAula').length, 1);
-    descendants(view.tree, n => n.type?.name === 'FoxyElegirAula')[0].props.onClose(); await view.flush();
+    assert.deepEqual(await repetir(creacion), ['ACTIVITY', creacion.brief]);
     const quiz = 'Prepará un quiz interactivo de 5 preguntas.\nFormato: verdadero o falso.\nTemas: Luz.';
-    (await historial()).props.onRepeat({ ...creacion, brief: quiz }); await view.flush();
-    assert.equal(descendants(view.tree, n => n.type?.name === 'FoxyElegirAula').length, 0);
-    const ventana = descendants(view.tree, n => n.type?.name === 'FoxyVentana')[0];
-    assert.deepEqual([ventana.props.id, ventana.props.pedidoInicial], ['QUIZ', quiz]);
+    assert.deepEqual(await repetir({ ...creacion, brief: quiz }), ['QUIZ', quiz]);
     const { valoresIniciales } = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
-    assert.deepEqual(valoresIniciales('QUIZ', quiz, [], false), { temas: 'Luz', nota: '', formato: 'TRUE_FALSE', cantidad: 5 });
+    const valores = valoresIniciales('QUIZ', quiz, [], false);
+    assert.deepEqual([valores.temas, valores.nota, valores.preguntas, valores.cantidad], ['Luz', '', 'TRUE_FALSE', 5]);
   } finally { view.close(); }
 });
 
@@ -138,7 +101,7 @@ test('la línea del plan y de la rúbrica se lee de vuelta y un pedido sin líne
   const rubrica = lines.foxyRubricRequest({ target: 'oral', levels: '3', criteria: 9 }, '');
   assert.equal(rubrica, 'Rúbrica: para exposición oral; 3 niveles de logro; 5 criterios.', 'los criterios no salen de 3 a 5');
   assert.deepEqual(lines.foxyRubricOptions(rubrica), { target: 'oral', levels: '3', criteria: 5 });
-  for (const libre of ['Prepará un plan sobre la luz', 'Plan de clase: 90 minutos; trabajo en grupos; incluye nada.']) {
+  for (const libre of ['Prepará un plan sobre la luz', 'Plan de clase: 300 minutos; trabajo en grupos.']) {
     assert.equal(lines.foxyPlanOptions(libre), null);
     assert.equal(lines.foxyToolLabel(libre), null);
   }
@@ -150,24 +113,52 @@ test('la línea del plan y de la rúbrica se lee de vuelta y un pedido sin líne
 test('las ventanas arman el pedido con los temas del plan o el tema escrito, y «Volver a preparar» las recupera', () => {
   const v = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
   const nombres = ids => ids.map(id => ({ t1: 'Luz', t2: 'Sombra' })[id]);
-  assert.deepEqual(Object.keys(v.foxyVentanas), ['NOTE', 'PLAN', 'RUBRIC', 'QUIZ']);
-  assert.deepEqual(v.foxyVentanas.PLAN.etapas[0].campos.map(campo => campo.k), ['temas', 'dur', 'modo', 'incluye', 'nota']);
-  assert.deepEqual(v.foxyVentanas.RUBRIC.etapas[0].campos.map(campo => campo.k), ['temas', 'para', 'niveles', 'criterios', 'nota']);
+  assert.deepEqual(Object.keys(v.foxyVentanas), ['PLAN', 'MATERIALS', 'NOTE', 'ADAPT', 'ACTIVITY', 'QUIZ', 'RUBRIC']);
   const inicial = v.valoresIniciales('PLAN', '', ['t1'], true);
-  assert.deepEqual(inicial, { temas: ['t1'], nota: '', dur: '80', modo: 'parejas', incluye: ['act', 'exp', 'din'] });
-  const pedido = v.pedidoVentana('PLAN', { ...inicial, temas: ['t1', 't2'], dur: '40', modo: 'individual', incluye: ['exp'] }, nombres);
-  assert.equal(pedido, 'Plan de clase: 40 minutos; trabajo individual; incluye formas de explicar el tema.\nTemas: Luz, Sombra.');
+  assert.deepEqual([inicial.temas, inicial.dur, inicial.modo, inicial.incluye], [['t1'], 80, 'parejas', ['ficha', 'ticket']]);
+  const pedido = v.pedidoVentana('PLAN', { ...inicial, temas: ['t1', 't2'], dur: 45, modo: 'individual', incluye: ['ticket'], nota: 'Vienen de una evaluación floja' }, nombres);
+  assert.match(pedido, /^Plan de clase: 45 minutos; trabajo individual; incluye un ticket de salida con dos preguntas\.\n/u);
+  assert.match(pedido, /\nTemas: Luz, Sombra\.\nVienen de una evaluación floja$/u);
   assert.deepEqual(v.temasElegidos({ temas: ['t1', 't2'] }), ['t1', 't2']);
   assert.equal(v.foxyToolTitle(pedido), 'Luz, Sombra');
-  // Sin plan, el tema se escribe y vuelve al campo de texto.
-  const escrito = v.pedidoVentana('RUBRIC', { temas: 'Refracción', nota: 'Que valore el procedimiento', para: 'ev', niveles: '4', criterios: 3 }, nombres);
-  assert.equal(escrito, 'Rúbrica: para evaluación escrita; 4 niveles de logro; 3 criterios.\nTemas: Refracción.\nQue valore el procedimiento');
-  assert.deepEqual(v.valoresIniciales('RUBRIC', escrito, [], false), { temas: 'Refracción', nota: 'Que valore el procedimiento', para: 'ev', niveles: '4', criterios: 3 });
-  assert.deepEqual(v.temasElegidos({ temas: 'Refracción' }), []);
+  const { foxyPedido } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-request-display.ts');
+  assert.deepEqual([foxyPedido(pedido).titulo, foxyPedido(pedido).nota], ['Luz, Sombra', 'Vienen de una evaluación floja'], 'las líneas de la herramienta no se muestran');
+  assert.equal(foxyPedido('Contame algo de la luz'), null);
   // Un pedido anterior, sin línea, abre con los valores de siempre y su texto como nota.
-  assert.deepEqual(v.valoresIniciales('PLAN', 'Una clase sobre la luz', [], false), { temas: '', nota: 'Una clase sobre la luz', dur: '80', modo: 'parejas', incluye: ['act', 'exp', 'din'] });
+  const libre = v.valoresIniciales('PLAN', 'Una clase sobre la luz', [], false);
+  assert.deepEqual([libre.temas, libre.nota, libre.dur], ['', 'Una clase sobre la luz', 80]);
   assert.equal(v.validaVentana({ nota: 'a'.repeat(1500) }), null);
   assert.match(v.validaVentana({ nota: 'a'.repeat(1501) }), /hasta 1500 caracteres/);
+});
+
+test('cada herramienta vuelve de su pedido con lo mismo que se eligió', () => {
+  const v = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
+  const elegido = {
+    PLAN: { momento: 'repasar', grupo: 'cuesta', dur: 95, modo: 'grupos', incluye: ['puesta', 'adaptacion'], recursos: ['proyector'], reparto: ['20', '60', '15'] },
+    MATERIALS: { grupo: 'adelante', piezas: ['ficha', 'tarjetas'], tarjetas: 8 }, NOTE: { grupo: 'cuesta', formato: 'guia-teorica', extension: '3', contenido: ['glosario'] },
+    ADAPT: { versiones: ['guiada', 'desafio'] }, ACTIVITY: { grupo: 'bien', dificultad: 'alto', minutos: 25, corr: 'sin' },
+    QUIZ: { grupo: 'bien', uso: 'evaluacion', preguntas: 'MULTIPLE', cantidad: 7, dificultad: 'facil' }, RUBRIC: { para: 'oral', niveles: '4', criterios: 5 },
+  };
+  for (const [id, valores] of Object.entries(elegido)) {
+    const pedido = v.pedidoVentana(id, { ...valores, temas: 'Refracción', nota: 'Con dibujos' }, () => []);
+    assert.equal(v.herramientaDePedido(pedido), id);
+    assert.deepEqual(v.valoresIniciales(id, pedido, [], false), { temas: 'Refracción', nota: 'Con dibujos', ...valores }, id);
+    for (const ajuste of v.ajustesPedido(pedido)) assert.equal(v.herramientaDePedido(ajuste.pedido), id, ajuste.texto);
+  }
+  assert.deepEqual(v.repartoDe({ dur: 80, momento: 'presentar', reparto: ['20', '60', '15'] }), v.repartoInicial(80, 'presentar'), 'si ya no suma, vuelve al sugerido');
+  assert.deepEqual(v.faltasVentana('MATERIALS', { temas: ['t1'], nota: '', piezas: [] }).map(({ campo }) => campo), ['piezas']);
+  assert.deepEqual(v.faltasVentana('PLAN', { temas: '', nota: '' }).map(({ campo }) => campo), ['temas']);
+});
+
+test('las fuentes del pedido: general, toda el aula, elegidas o sin lugar para todas', async () => {
+  const { seleccionPedido } = loadTsModule('apps/web/src/features/foxy/workspace/foxy-herramienta.tsx');
+  const pedidas = [], resolver = async (...args) => { pedidas.push(args); return undefined; }, toda = { mode: 'ALL_CLASSROOM', topicIds: [], sourceIds: [] };
+  const base = { enAula: true, borrador: false, conTemas: true, temaIds: ['t1'], resolver };
+  assert.deepEqual(await seleccionPedido({ ...base, enAula: false }), { topicIds: [], sourceIds: [] });
+  assert.deepEqual(await seleccionPedido({ ...base, fuentes: 'AULA' }), toda, 'si no entran todas, lee el aula completa');
+  assert.deepEqual(await seleccionPedido({ ...base, conTemas: false, fuentes: ['m1'] }), { topicIds: [], sourceIds: ['m1'] });
+  await seleccionPedido({ ...base, fuentes: ['m1'] });
+  assert.deepEqual(pedidas.at(-1), [['t1'], { topicIds: [], sourceIds: ['m1'] }]);
 });
 
 test('la ventana no envía dos veces ni se cierra mientras envía, y muestra la falla del envío', async () => {
@@ -200,19 +191,18 @@ test('Foxy abre plan, rúbrica, apunte y quiz en la ventana y envía el pedido c
   const view = hookView(FoxyWorkspace, { state, controller, classrooms: [{ id: ROOM, name: 'Luz' }] });
   try {
     await view.flush();
-    const barra = () => descendants(view.tree, n => n.type?.name === 'BarraChat')[0];
-    const ventana = () => descendants(view.tree, n => n.type?.name === 'FoxyVentana')[0];
-    for (const [herramienta, id] of [['PLAN', 'PLAN'], ['RUBRIC', 'RUBRIC'], ['NOTE', 'NOTE'], ['QUIZ', 'QUIZ']]) {
-      barra().props.onHerramienta(herramienta); await view.flush();
+    const elegir = id => descendants(view.tree, n => n.type?.name === 'FoxyMenu')[0].props.onHerramienta(id);
+    const ventana = () => descendants(view.tree, n => n.type?.name === 'FoxyHerramienta')[0];
+    for (const id of ['PLAN', 'RUBRIC', 'NOTE', 'QUIZ']) {
+      elegir(id); await view.flush();
       assert.equal(ventana().props.id, id);
-      assert.deepEqual(ventana().props.temas.map(tema => tema.name), ['Luz', 'Sombra']);
-      assert.match(ventana().props.contexto, /^Foxy trabaja con Luz · aula completa · 0 fuentes$/);
+      assert.equal(ventana().props.contexto, 'Para Luz');
       ventana().props.onClose(); await view.flush();
     }
-    barra().props.onHerramienta('PLAN'); await view.flush();
+    elegir('PLAN'); await view.flush();
     const pedido = 'Plan de clase: 40 minutos; trabajo individual; incluye actividades para el grupo.\nTemas: Sombra.';
     assert.equal(await ventana().props.onPreparar(pedido, ['t2']), true);
     assert.deepEqual(sent, [['LESSON_PLAN', pedido, { topicIds: ['t2'], sourceIds: [] }]]);
-    assert.deepEqual(resolved, [[['t2'], undefined]]);
+    assert.deepEqual(resolved.map(([ids]) => ids), [['t2']]);
   } finally { view.close(); }
 });

@@ -15,11 +15,6 @@
 .fmr .fmr-foxy-error { padding-bottom: 0; }
 
 /* Bienvenida: «Retomá» con lo último que creaste. */
-.fmr .fmr-foxy-retoma { display: grid; gap: 6px; }
-.fmr .fmr-foxy-retoma h3 { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
-.fmr .fmr-foxy-retoma .fmr-renglon { align-items: center; border: 1px solid var(--fmr-linea); background: var(--fmr-sup); }
-.fmr .fmr-foxy-retoma .fmr-renglon:disabled { cursor: default; opacity: .6; }
-.fmr .fmr-foxy-retoma .fmr-renglon > svg { flex: none; width: 16px; height: 16px; color: var(--fmr-txt-3); }
 
 /* «Ver mensajes nuevos» queda al pie del hilo mientras se lee más arriba. */
 .fmr .fmr-foxy-nuevos { position: sticky; bottom: 8px; display: flex; justify-content: center; }
@@ -96,10 +91,12 @@
 .fmr .fmr-foxy-rec-nota { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); }
 .fmr .fmr-foxy-campos label { font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-foxy-campos-tit { font-size: var(--fmr-t-sm); }
-.fmr .fmr-foxy-campos small { color: var(--fmr-error); font-weight: 700; }
+.fmr .fmr-foxy-campos small, .fmr .fmr-foxy-campos .fmr-ayuda[data-error] { color: var(--fmr-error); font-weight: 700; }
 
 /* Controles de adentro: los propios y los de documentos, rúbricas y paneles de otros módulos. */
 .fmr .fmr-foxy-rec-raiz :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 700; }
+/* La unidad va adentro del campo: sin este espacio, el número queda debajo del «%». */
+.fmr .fmr-foxy-rec-raiz .fmr-con-sufijo > .fmr-entrada { padding-right: 38px; }
 .fmr .fmr-foxy-rec-raiz :is(input, select, textarea):disabled { opacity: .6; }
 .fmr .fmr-foxy-rec-raiz :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--fmr-error); }
 .fmr .fmr-foxy-rec-raiz :is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; accent-color: var(--fmr-brasa); }

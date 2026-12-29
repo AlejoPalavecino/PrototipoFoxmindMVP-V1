@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {componentWithPorts} from './foxmind-3d-flows-loader.test.mjs';
 import {hookView,descendants} from './agenda-ui-helpers.test.mjs';
-import { resourceInlineRuns, resourcePlainText } from '../src/core/domain/documents/resource-markdown.ts';
+import { readableLine, readableSource, resourceInlineRuns, resourcePlainText } from '../src/core/domain/documents/resource-markdown.ts';
 import { createResourceDocument } from '../src/core/domain/documents/text-document.ts';
 
 test('a saved document color renders with emphasis and downloads without exposing formatting syntax', () => {
@@ -82,4 +83,25 @@ test('a bold label with an italic aside renders without stray asterisks', () => 
     { text: ' crece verde.', style: 'plain' },
   ]);
   assert.equal(runs.some(run => run.text.includes('*')), false);
+});
+
+test('nadie lee símbolos: la notación matemática, las etiquetas sueltas y los renglones se escriben como en un libro', async () => {
+  for (const [crudo, leido] of [
+    ['a) $4x + 8 = 2x - 12 \\implies x = -10$', 'a) 4x + 8 = 2x - 12 → x = -10'], ['$x = -\\frac{1}{11}$', 'x = -1/11'], ['menos en $-(x - 5)$, no', 'menos en -(x - 5), no'],
+    ['\\(\\sqrt{x+1} \\geq 2\\)', '√(x+1) ≥ 2'], ['$30\\%$ de $\\text{H}_2\\text{O}$', '30% de H₂O'], ['$\\comandoRaro{v}$', 'comandoRarov'],
+    ['Cuesta $300 y después $400 más', 'Cuesta $300 y después $400 más'], ['de $3.000 a $4.000', 'de $3.000 a $4.000'], ['**Ojo** con *esto*', 'Ojo con esto'],
+  ]) assert.equal(readableLine(crudo), leido);
+  assert.doesNotMatch(readableLine('Resolvé<br>acá <u>abajo</u> \\vspace{2cm}'), /<|\\|vspace/);
+  assert.doesNotMatch(readableSource('Guía de membrana (d2)'), /d2/);
+  const { FoxyMarkdown } = componentWithPorts('apps/shared-ui/markdown.tsx', {});
+  const html = renderToStaticMarkup(React.createElement(FoxyMarkdown, { markdown: '| Mecanismo | Energía |\n| --- | --- |\n| **Difusión** | No |\n\nNombre: ____________________________________________' }));
+  assert.match(html, /<table[\s\S]*<strong>Difusión<\/strong>/);
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ''), /\||\*\*|---|_{30}/);
+});
+
+test('una consigna guardada con números se lee como lista; un texto corrido queda igual', async () => {
+  const { ConsignaLegible } = componentWithPorts('apps/shared-ui/rediseno/consigna.tsx', {});
+  const ver = texto => renderToStaticMarkup(React.createElement(ConsignaLegible, { texto }));
+  assert.match(ver('Leé.\n\n1. Uno\nHacé **esto**.\n\n2. Pensá.'), /Leé\.<\/p><ol><li><strong>Uno<\/strong><p[^>]*>Hacé esto\.<\/p><\/li><li><p[^>]*>Pensá\./);
+  assert.match(ver('1. Una sola cosa'), /^<p[^>]*>1\. Una sola cosa<\/p>$/);
 });

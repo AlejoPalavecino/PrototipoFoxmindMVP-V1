@@ -1,4 +1,5 @@
 'use client';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { GradingResultsOperations } from '../model/grading-operations.ts';
 import type { PublishedResultData } from '../../../../../../src/core/contracts/grading.ts';
@@ -35,7 +36,8 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
             <h2>{audience === 'teacher' ? 'Calificación y devolución del estudiante' : data.grade.finalGrade === null ? 'Ya tenés tu devolución' : 'Ya tenés tu nota'}</h2>
             <p className="fmr-cor-nota-final">{data.grade.finalGrade === null ? <strong>Sin nota</strong> : <><strong>{data.grade.finalGrade.replace('.', ',')}</strong> / 10</>}</p>
             <p>{data.grade.isEffective ? 'Calificación vigente de esta actividad.' : 'Resultado histórico: no es la calificación vigente.'}</p>
-            <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium', timeStyle: 'short' })}</time></small>
+            <small>Publicada el <time dateTime={data.grade.publishedAt}>{new Date(data.grade.publishedAt).toLocaleString('es-AR', { timeZone: zone, hourCycle: 'h23', dateStyle: 'medium',
+              timeStyle: 'short' })}</time></small>
           </div>
         </header>
         <section className="fmr-act-tarjeta" aria-label="Devolución del docente"><h2>{audience === 'teacher' ? 'Devolución del docente' : 'Lo que te escribió tu docente'}</h2>
@@ -48,12 +50,14 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
           {data.questions.length ? <Boton aria-haspopup="dialog" onClick={() => setPanel('answers')}>Ver respuestas y orientación por pregunta</Boton> : null}
           {receipt ? <Boton variante="plano" aria-haspopup="dialog" onClick={() => setPanel('receipt')}>Consultar comprobante de entrega</Boton> : null}
         </div> : null}
-        {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" ancho onClose={() => setPanel(null)} pie={<Boton variante="primario" onClick={() => setPanel(null)}>Listo</Boton>}>
+        {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" ancho onClose={() => setPanel(null)} pie={<Boton variante="primario"
+          onClick={() => setPanel(null)}>Listo</Boton>}>
           {data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><strong>Pregunta {index + 1}</strong>
-          <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header><p className="fmr-multilinea">{q.prompt}</p>
+          <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header>
+            <p className="fmr-multilinea">{readableLine(q.prompt)}</p>
           <div className="fmr-cor-respuesta"><small>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</small>
           {q.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{q.answer.text || 'Sin respuesta'}</p>
-            : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{option.text}</li>)}</ul>}</div>
+            : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{readableLine(option.text)}</li>)}</ul>}</div>
           {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</Dialogo> : null}
         {panel === 'receipt' && receipt ? <Dialogo titulo="Comprobante de entrega" onClose={() => setPanel(null)}>{receipt}</Dialogo> : null}
       </>}

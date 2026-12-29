@@ -29,7 +29,7 @@ type Props = {
   onSaved: () => void;
   onBack: () => void;
   onEdit: () => void;
-  onHandoff?: () => void;
+  onLlevar?: () => void;
   onLibrary: () => void;
 };
 
@@ -110,26 +110,16 @@ export function FoxyResourceFooter(props: Props) {
             />
           </>
         )}
-        {props.onHandoff && (
-          <button
-            type="button"
-            className={claseBoton(inline && quiz ? { variante: 'primario' } : {})}
-            disabled={quiz ? resource.dirty || resource.busy || !!resource.pending : undefined}
-            onClick={props.onHandoff}
-          >
-            {props.creationLabel === 'Pensar una rúbrica'
-              ? 'Usar rúbrica en una actividad'
-              : 'Preparar en Actividades'}
+        {!quiz && (
+          <button type="button" className={claseBoton()} onClick={props.onLibrary}>
+            <FoxmindIcon name="book" />
+            Biblioteca y versiones
           </button>
         )}
-        {!quiz && (
-          <button
-            type="button"
-            className={claseBoton({ variante: 'primario' })}
-            onClick={props.onLibrary}
-          >
-            <FoxmindIcon name="book" />
-            Llevar a Biblioteca
+        {props.onLlevar && (
+          <button type="button" className={claseBoton({ variante: 'primario' })} disabled={resource.dirty || resource.busy || !!resource.pending} onClick={props.onLlevar}>
+            <FoxmindIcon name="school" />
+            Llevar al aula
           </button>
         )}
       </>

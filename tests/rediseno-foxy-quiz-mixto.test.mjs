@@ -53,14 +53,15 @@ test('el esquema de «Mixto» admite las tres formas de pregunta y la instrucci�
 
 test('la ventana del quiz propone «Mixto» y un quiz con el mixto anterior vuelve como «Mixto»', () => {
   const v = loadTsModule('apps/web/src/features/foxy/tools/foxy-ventanas.ts');
-  const formatos = v.foxyVentanas.QUIZ.etapas[0].campos.find(campo => campo.k === 'formato').opciones;
-  assert.deepEqual(formatos.map(opcion => opcion.valor), ['ALL_FORMATS', 'CHOICE', 'MULTIPLE', 'TRUE_FALSE', 'DEVELOPMENT']);
-  assert.deepEqual(formatos[0], { valor: 'ALL_FORMATS', label: 'Mixto', desc: 'Combina los cuatro formatos' });
-  assert.equal(v.foxyVentanas.QUIZ.etapas[0].campos.find(campo => campo.k === 'nota').opcional, true, 'el texto libre es opcional');
-  assert.equal(v.valoresIniciales('QUIZ', '', [], false).formato, 'ALL_FORMATS');
+  const formatos = v.foxyVentanas.QUIZ.como.find(campo => campo.k === 'preguntas').ops;
+  assert.deepEqual(formatos.map(([valor]) => valor), ['ALL_FORMATS', 'CHOICE', 'MULTIPLE', 'TRUE_FALSE', 'DEVELOPMENT']);
+  assert.deepEqual(formatos[0], ['ALL_FORMATS', 'Mixto', 'Combina los cuatro tipos']);
+  assert.equal(v.foxyVentanas.QUIZ.como.find(campo => campo.k === 'nota').opcional, true, 'el texto libre es opcional');
+  assert.equal(v.valoresIniciales('QUIZ', '', [], false).preguntas, 'ALL_FORMATS');
   const anterior = 'Prepará un quiz interactivo de 3 preguntas.\nFormato: mixto, opción múltiple y verdadero o falso.\nMitosis';
-  assert.deepEqual(v.valoresIniciales('QUIZ', anterior, [], false), { temas: '', nota: 'Mitosis', formato: 'ALL_FORMATS', cantidad: 3 });
-  const pedido = v.pedidoVentana('QUIZ', { temas: 'Mitosis', nota: '', formato: 'ALL_FORMATS', cantidad: 4 }, () => []);
+  const vuelto = v.valoresIniciales('QUIZ', anterior, [], false);
+  assert.deepEqual([vuelto.temas, vuelto.nota, vuelto.preguntas, vuelto.cantidad], ['', 'Mitosis', 'ALL_FORMATS', 3]);
+  const pedido = v.pedidoVentana('QUIZ', { temas: 'Mitosis', nota: '', preguntas: 'ALL_FORMATS', cantidad: 4 }, () => []);
   assert.equal(foxyQuizFormat(pedido), 'ALL_FORMATS');
   const { foxyRequestDisplay } = loadTsModule('apps/web/src/features/foxy/conversations/foxy-request-display.ts');
   assert.deepEqual(foxyRequestDisplay(pedido), { label: 'Quiz · 4 preguntas · Mixto, cuatro formatos', text: 'Temas: Mitosis.' });

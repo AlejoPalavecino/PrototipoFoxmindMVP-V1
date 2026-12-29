@@ -135,11 +135,16 @@ test('newer discarded history row never exposes an older selected READY preview 
  }finally{f.view.close();}
 });
 
-test('handoff opens sharing directly for a saved resource while a conflict prioritizes the local editor', async () => {
- const clean=fixture({initialHandoffMode:'RUBRIC',resource:{...resource,dirty:false,draft:{title:resource.resource.title,markdown:resource.resource.markdown}}});
- try{await clean.view.flush();assert.equal(descendants(clean.view.tree,n=>n.props.className==='fmr-foxy-rec-compartir')[0].props.hidden,false);assert.deepEqual(clean.calls,[]);}finally{clean.view.close();}
- const conflict=fixture({initialHandoffMode:'RUBRIC',resource:{...resource,errorCode:'CONFLICT'}});
- try{await conflict.view.flush();const editor=descendants(conflict.view.tree,n=>n.props.className==='fmr-foxy-rec-editor')[0];assert.equal(editor.props.hidden,false);assert.ok(descendants(editor,n=>n.type?.name==='DocumentEditor'&&n.props.value===resource.draft.markdown).length);assert.equal(descendants(conflict.view.tree,n=>n.props.className==='fmr-foxy-rec-compartir')[0].props.hidden,true);assert.deepEqual(conflict.calls,[]);}finally{conflict.view.close();}
+test('«Biblioteca y versiones» abre lo compartido; con un conflicto se sigue viendo el editor local', async () => {
+ const clean=fixture({resource:{...resource,dirty:false,draft:{title:resource.resource.title,markdown:resource.resource.markdown}}});
+ const parte=(f,clase)=>descendants(f.view.tree,n=>n.props.className===clase)[0];
+ try{await clean.view.flush();assert.equal(parte(clean,'fmr-foxy-rec-compartir').props.hidden,true);
+  descendants(clean.view.tree,n=>n.type==='button'&&renderToStaticMarkup(n).includes('Biblioteca y versiones'))[0].props.onClick();await clean.view.flush();
+  assert.equal(parte(clean,'fmr-foxy-rec-compartir').props.hidden,false);assert.deepEqual(clean.calls,[]);}finally{clean.view.close();}
+ const conflict=fixture({resource:{...resource,errorCode:'CONFLICT'}});
+ try{await conflict.view.flush();const editor=parte(conflict,'fmr-foxy-rec-editor');assert.equal(editor.props.hidden,false);
+  assert.ok(descendants(editor,n=>n.type?.name==='DocumentEditor'&&n.props.value===resource.draft.markdown).length);
+  assert.equal(parte(conflict,'fmr-foxy-rec-compartir').props.hidden,true);assert.deepEqual(conflict.calls,[]);}finally{conflict.view.close();}
 });
 
 test('history identifies a previously shared version before selecting a destination again', async () => {
@@ -197,24 +202,15 @@ test('teacher and student readers use the same saved Word and PDF inputs', async
  assert.deepEqual(await blobs[0].arrayBuffer(),await blobs[1].arrayBuffer());
 });
 
-test('«Guardar en la biblioteca» abre la preparación para Biblioteca; al volver, Actividades sigue disponible',async()=>{
- const limpio={...resource,dirty:false,draft:{title:'Resumen',markdown:'Texto'}};
- for(const [initialHandoffMode,titulo] of [['LIBRARY','Llevar a Biblioteca'],['ACTIVITY','Continuar en Actividades']]){
-  const f=fixture({panel:true,resource:limpio,initialHandoffMode,creationLabel:'Respuesta de Foxy',handoffRuntime:{activityHandoff:{reset(){}}},handoffState:{}});
-  const deMarco=()=>descendants(f.view.tree,n=>n.type?.name==='FoxyCreationPanelFrame')[0].props;
-  const pie=()=>deMarco().footer.props;
-  try{await f.view.flush();
-   const panel=()=>descendants(deMarco().children,n=>n.props?.id==='foxy-resource-title')[0].props.children;
-   assert.equal(panel(),titulo);
-   const biblioteca=descendants(deMarco().children,n=>n.props?.['aria-labelledby']==='foxy-publish-title')[0];
-   assert.equal(biblioteca.props.hidden,initialHandoffMode!=='LIBRARY');
-   pie().onBack();await f.view.flush();
-   assert.equal(pie().mode,'reading');
-   pie().onHandoff();await f.view.flush();
-   assert.equal(panel(),'Continuar en Actividades');
-   const traspaso=descendants(deMarco().children,n=>n.type?.name==='FoxyActivityHandoffPanel')[0];
-   assert.equal(traspaso.props.initialMode,'ACTIVITY');
-   assert.deepEqual(f.calls,[],'abrir el panel no prepara ni publica nada');
-  }finally{f.view.close();}
- }
+test('en el panel, «Biblioteca y versiones» y «Llevar al aula» son dos accesos y abrirlos no publica nada',async()=>{
+ const llevados=[],limpio={...resource,dirty:false,draft:{title:'Resumen',markdown:'Texto'}};
+ const f=fixture({panel:true,resource:limpio,creationLabel:'Respuesta de Foxy',onLlevar:()=>llevados.push(1)});
+ const pie=()=>descendants(f.view.tree,n=>n.type?.name==='FoxyCreationPanelFrame')[0].props.footer.props;
+ try{await f.view.flush();
+  assert.equal(pie().mode,'reading');
+  pie().onLibrary();await f.view.flush();assert.equal(pie().mode,'sharing');
+  pie().onBack();await f.view.flush();assert.equal(pie().mode,'reading');
+  pie().onLlevar();assert.deepEqual(llevados,[1]);
+  assert.deepEqual(f.calls,[],'abrir el panel no prepara ni publica nada');
+ }finally{f.view.close();}
 });

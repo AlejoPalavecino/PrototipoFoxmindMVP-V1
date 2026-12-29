@@ -1,4 +1,5 @@
 'use client';
+import { readableLine } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptReadingOperations, QuestionnaireAttemptOperations } from '../model/participation-operations.ts';
@@ -119,7 +120,7 @@ export function QuestionnaireAttempt({
   const submitted = attempt.status === 'SUBMITTED' || receipt !== null;
   const respuesta = (item: (typeof questions)[number]) => {
     const { text, optionIds } = draft.get(item.id!).value;
-    return item.type === 'DEVELOPMENT' ? text.trim() : item.options.filter(option => optionIds.includes(option.id!)).map(option => option.text).join(' · ');
+    return item.type === 'DEVELOPMENT' ? text.trim() : item.options.filter(option => optionIds.includes(option.id!)).map(option => readableLine(option.text)).join(' · ');
   };
   if (submitted)
     return (
@@ -216,7 +217,7 @@ export function QuestionnaireAttempt({
           <li key={item.id}>
             <button type="button" disabled={busy} data-answered={answered(item) || undefined} aria-label={`Editar la respuesta de la pregunta ${position + 1}`} onClick={() => goTo(position)}>
               <span aria-hidden="true">{position + 1}</span>
-              <span><strong>{item.prompt}</strong><small className="fmr-multilinea">{respuesta(item) || 'Sin responder'}</small></span>
+              <span><strong>{readableLine(item.prompt)}</strong><small className="fmr-multilinea">{respuesta(item) || 'Sin responder'}</small></span>
               <FoxmindIcon name="edit" />
             </button>
           </li>
@@ -263,7 +264,7 @@ export function QuestionnaireAttempt({
             </small>
           </div>
           <h3 ref={questionHeading} tabIndex={-1}>
-            {question.prompt}
+            {readableLine(question.prompt)}
           </h3>
           <fieldset disabled={!editable || busy}>
             <legend className="fmr-solo-lector">Respuesta a la pregunta {index + 1}</legend>
@@ -308,7 +309,7 @@ export function QuestionnaireAttempt({
                       }}
                     />
                     <b aria-hidden="true">{String.fromCharCode(65 + position)}</b>
-                    <span>{option.text}</span>
+                    <span>{readableLine(option.text)}</span>
                   </label>
                 ))}</div>
                 {editable && entry.value.optionIds.length ? (

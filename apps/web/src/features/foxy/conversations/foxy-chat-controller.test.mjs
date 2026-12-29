@@ -230,3 +230,13 @@ test('a transient rate limit retries the same turn without a second send and cle
   assert.equal(f.calls.filter(event => event.name === 'send').length, 1);
   c.dispose();
 });
+
+test('un corte suelto se reintenta sin asustar; si sigue, se avisa y no se manda de nuevo', async () => {
+  const f = fixture(), c = create(f);
+  f.client.getTurn = async () => { throw Object.assign(new Error('x'), { code: 'SERVICE_UNAVAILABLE', status: 503 }); };
+  await c.init(); await c.select(f.a.id); await c.send('CHAT', 'Hola', { topicIds: [], sourceIds: [] });
+  await f.timers.at(-1).fn();
+  assert.equal(c.getState().pollError, null); assert.ok(!f.timers.at(-1).cleared);
+  await f.timers.at(-1).fn();
+  assert.ok(c.getState().pollError); assert.equal(f.calls.filter(x => x.name === 'send').length, 1); c.dispose();
+});

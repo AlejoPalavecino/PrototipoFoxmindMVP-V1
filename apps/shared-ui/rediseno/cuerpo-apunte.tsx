@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { foxMindBlockLabels, isFoxMindMarkdown, markdownToFoxMindDocument, type FoxMindBlock } from '../../../src/core/domain/documents/foxmind-document.ts';
+import { readableSource } from '../../../src/core/domain/documents/resource-markdown.ts';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
 import { FoxyMarkdown } from '../markdown';
@@ -43,7 +44,7 @@ export function CuerpoApunte({ markdown }: { markdown: string }) {
         {seccion.notes.map((nota, j) => <FoxyMarkdown key={`n${j}`} markdown={`**${nota.term}:** ${nota.text}`} />)}
       </section>)}
       {apunte.checks.map((check, i) => <Bloque key={`c${i}`} bloque={{ type: 'check', ...check }} />)}
-      {apunte.sources.length > 0 && <Ficha tipo="source" rotulo="Fuentes"><FoxyMarkdown markdown={apunte.sources.map(item => `- ${item}`).join('\n')} /></Ficha>}
+      {apunte.sources.length > 0 && <Ficha tipo="source" rotulo="Fuentes"><FoxyMarkdown markdown={apunte.sources.map(item => `- ${readableSource(item)}`).join('\n')} /></Ficha>}
     </div>;
   }
   const partes = seccionesMarkdown(markdown);

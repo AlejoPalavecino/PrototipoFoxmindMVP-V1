@@ -126,7 +126,9 @@ export function MensajeFoxy({ children }: { children: ReactNode }) {
  * Espera de Foxy (FX-5): lista sólo las etapas que el servidor confirma, sin porcentajes ni pasos inventados.
  * `actual` es la etapa en curso; las anteriores quedan hechas y las que faltan aparecen recién cuando llegan. Sin etapas, muestra sólo el título.
  */
-export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, deteniendo = false }: {
+export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, deteniendo = false, lado, tono }: {
+  /** Al lado de las etapas, un dibujo de lo que se está preparando, con el color de su herramienta. */
+  lado?: ReactNode; tono?: string;
   titulo: string; etapas?: readonly string[]; actual?: number; desde?: number; onDetener?: () => void; deteniendo?: boolean;
 }) {
   const [inicio] = useState(() => desde ?? Date.now()), [ahora, setAhora] = useState(() => Date.now()), [demora, setDemora] = useState(false);
@@ -134,7 +136,8 @@ export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, 
   useEffect(() => { const espera = setTimeout(() => setDemora(true), 12000); return () => clearTimeout(espera); }, []);
   const tiempo = tiempoEspera(desde ?? inicio, ahora);
   return <MensajeFoxy>
-    <div className="fmr-chat-espera">
+    <div className="fmr-chat-espera" data-tono={tono}>
+      {lado}
       <div role="status" aria-live="polite">
         <p className="fmr-chat-piensa"><span className="fmr-chat-puntos" aria-hidden="true"><i /><i /><i /></span><span>{titulo}</span></p>
         {etapas.length > 0 && <ol className="fmr-chat-etapas" aria-label="Etapas">

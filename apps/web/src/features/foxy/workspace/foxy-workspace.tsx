@@ -1,8 +1,7 @@
 import { FoxyRenameDialog } from '../conversations/foxy-rename-dialog.tsx';
-import { FoxyEspera, renderFoxyTranscript } from '../conversations/foxy-transcript.tsx';
+import { FoxyEspera, Pedido, renderFoxyTranscript } from '../conversations/foxy-transcript.tsx';
 import { renderFoxySourceReport } from '../context/foxy-source-report.tsx';
 import { tools, type ToolMode } from '../tools/foxy-tool-options.ts';
-import { foxyQuizQuestionCount } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { useChatFollow } from '../../../../../shared-ui/use-chat-follow';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CreateFoxyConversation, FoxyContext } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
@@ -23,19 +22,17 @@ import {
 } from '../collections/foxy-collection-panel';
 
 import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
-import { BarraChat, BienvenidaChat, Boton, ChatCascara, ContextoChat, Dialogo, EstadoCarga, MensajePropio, Nota, RedactorChat,
-  type EstadoSaldo, type GrupoHerramientas } from '../../../../../shared-ui/rediseno/index.ts';
-import { temasDelPlan, useTemasBorrador } from '../tools/use-temas-borrador.ts';
-import { foxyVentanas } from '../tools/foxy-ventanas.ts';
+import { BarraChat, Boton, ChatCascara, ContextoChat, Nota, RedactorChat, type EstadoSaldo } from '../../../../../shared-ui/rediseno/index.ts';
+import { FoxyBienvenida } from './foxy-bienvenida.tsx';
+import { FoxyMenu } from './foxy-menu.tsx';
+import { FoxyHerramienta, seleccionPedido } from './foxy-herramienta.tsx';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
 import { commitChatTiming } from '../../../shared/chat-timing';
 import { teacherAttachmentPath, teacherAttachmentFilePath } from '../../../shared/chat-attachments';
 import { FoxyContextPicker, type FoxyContextPreview } from '../context/foxy-context-picker';
 import { FoxyFuentes, conFuentes } from '../context/foxy-fuentes';
-import { FoxyVentana } from '../tools/foxy-ventana';
-import { foxyToolTitle } from '../tools/foxy-ventanas';
-import { FoxyElegirAula } from '../tools/foxy-elegir-aula';
+import { foxyToolTitle, foxyVentanas, herramientaDePedido, type FoxyVentanaId } from '../tools/foxy-ventanas';
 import { foxyToolGroups, type FoxyToolId } from '../tools/foxy-tool-groups';
 import type { FoxyVisualTranscript } from '../visuals/foxy-visual-timeline';
 
@@ -63,7 +60,8 @@ export function FoxyWorkspace({
   creationBlocked = false,
   onNavigate,
   destinationHref,
-  onActivityHandoff,
+  onLlevar,
+  llevar,
   catalog,
   onConversationQuery,
   onCreationQuery,
@@ -93,7 +91,9 @@ export function FoxyWorkspace({
   state: State;
   classrooms: Classroom[];
   contextClassrooms?: Classroom[];
-  onActivityHandoff?: (conversationId: string, turnId: string, mode: 'ACTIVITY' | 'RUBRIC' | 'LIBRARY') => void;
+  onLlevar?: (conversationId: string, turnId: string, destino: 'act' | 'mat') => void;
+  /** La ventana «Llevar al aula», que puede volver a una herramienta con un pedido armado. */
+  llevar?: (pedir: (id: FoxyVentanaId, brief?: string, selection?: FoxyCreation['selection']) => void) => ReactNode;
   onOpenResource?: (conversationId: string, turnId: string) => void;
   /** «Sumar a la agenda» del plan (FX-8): lo provee la capa de aplicación con el alta de Agenda. */
   onPlanAgenda?: SumarPlanAgenda;
@@ -133,7 +133,6 @@ export function FoxyWorkspace({
   // Historial reúne conversaciones y creaciones (FX-7). La creación abierta lo cierra.
   const [historial, setHistorial] = useState(false);
   const [borrando, setBorrando] = useState<FoxyConversation | null>(null);
-  const [eligiendoAula, setEligiendoAula] = useState(false); // FX-2: el aula de «Crear una actividad».
   const showingReader = !!panel;
   useEffect(() => {
     if (showingReader) setHistorial(false);
@@ -320,7 +319,7 @@ export function FoxyWorkspace({
           .map(topic => topic.name) ?? [])
       : [];
   const contextLabel = generalContext
-    ? 'Ideas generales · tu biblioteca'
+    ? 'Ideas generales · tus adjuntos'
     : [
         contextName,
         scopedTopics.length
@@ -395,37 +394,24 @@ export function FoxyWorkspace({
     })();
   };
   const toolsLocked = preparingContext || !!starting || state.busy || !!state.activeTurn || !!state.pending;
-  const openTool = (value: ToolMode, options: { quiz?: boolean } = {}) => {
-    setHistorial(false);
-    toolState.setRepeatSelection(undefined);
-    toolState.setInitialToolBrief('');
-    if (value === 'ACTIVITY' && !options.quiz) setEligiendoAula(true);
-    else if (value === 'DIAGRAM' && onOpenVisual)
-      onOpenVisual(draftMode ? { context: draftContext, onCreated: () => setNewChat(false) } : undefined, {
-        materialCount,
-      });
-    else {
-      toolState.setToolQuiz(!!options.quiz);
-      toolState.setToolDialog(value);
-    }
-  };
-  const closeTool = () => {
-    toolState.setToolDialog(null);
-    toolState.setToolQuiz(false);
-  };
   // Imágenes y esquemas se arman en su propio espacio: sin él, la herramienta no se ofrece.
   const groups = foxyToolGroups({
     diagram: !!onOpenVisual && !!state.capabilities?.diagramGeneration?.enabled, image: !!onOpenVisual && !!state.capabilities?.imageGeneration?.enabled,
   });
-  // Cada puerta (barra, bienvenida) abre la ventana de la herramienta; el quiz es su propia herramienta.
-  const pickTool = (id: FoxyToolId) => (id === 'QUIZ' ? openTool('ACTIVITY', { quiz: true }) : openTool(id));
+  const abrirVentana = (id: FoxyVentanaId, brief = '', selection?: FoxyCreation['selection']) => {
+    setHistorial(false);
+    toolState.setRepeatSelection(selection);
+    toolState.setInitialToolBrief(brief);
+    toolState.setToolDialog(id);
+  };
+  const closeTool = () => toolState.setToolDialog(null);
   // Las mismas herramientas, en el mismo orden, en el menú de la barra y en la bienvenida.
-  const grupos: GrupoHerramientas[] = groups.map(group => ({
-    titulo: group.label,
-    items: group.items.map(item => ({ id: item.value, nombre: item.label, ayuda: item.hint, icono: item.icon, tono: item.tono })),
-  }));
-  const elegirHerramienta = (id: string) => {
-    if (!toolsLocked) pickTool(id as FoxyToolId);
+  const elegirHerramienta = (id: FoxyToolId) => {
+    if (toolsLocked) return;
+    if (id === 'CHAT') return document.querySelector<HTMLElement>('.fmr-foxy .fmr-chat-redactor textarea')?.focus();
+    if (id !== 'DIAGRAM') return abrirVentana(id);
+    setHistorial(false);
+    onOpenVisual?.(draftMode ? { context: draftContext, onCreated: () => setNewChat(false) } : undefined, { materialCount });
   };
   const repeatCreation = async (item: FoxyCreation) => {
     if (!leaveReader()) {
@@ -440,18 +426,13 @@ export function FoxyWorkspace({
       onOpenVisual?.(undefined, { materialCount: 0, repeat: item });
       return;
     }
-    if (item.kind === 'ACTIVITY' && !foxyQuizQuestionCount(item.brief ?? '')) return setEligiendoAula(true); // Un trabajo práctico va a Actividades.
-    toolState.setRepeatSelection(item.selection);
-    toolState.setInitialToolBrief(item.brief ?? item.title);
-    toolState.setToolQuiz(item.kind === 'ACTIVITY'); // Lo que queda de ACTIVITY es un quiz: el trabajo práctico ya fue a Actividades.
-    toolState.setToolDialog(item.kind);
+    abrirVentana(herramientaDePedido(item.brief ?? '', item.kind) ?? 'NOTE', item.brief ?? item.title, item.selection);
   };
   const welcome = (
-    <BienvenidaChat
+    <FoxyBienvenida
       titulo="¿Qué preparamos hoy?"
       sub={`Trabajo con ${generalContext ? 'el contexto general' : contextName}${conFuentes(materialCount)}. Elegí una herramienta o escribime.`}
-      imagen="pizarron"
-      grupos={grupos}
+      grupos={groups}
       onHerramienta={elegirHerramienta}
       destacado={
         onOpenCreation && (catalog?.creations.items.length ?? 0) > 0 ? (
@@ -481,59 +462,47 @@ export function FoxyWorkspace({
       }
     });
   };
-  const temasBorrador = useTemasBorrador(draftMode && context !== 'GENERAL' ? context : null, previewContext);
-  const ventanaId = toolState.toolQuiz ? 'QUIZ' : toolState.toolDialog === 'NOTE' || toolState.toolDialog === 'PLAN' || toolState.toolDialog === 'RUBRIC' ? toolState.toolDialog : null;
-  const toolDialogElement = ventanaId && (draftMode && !temasBorrador ? (
-    <Dialogo titulo={foxyVentanas[ventanaId].nombre} onClose={closeTool}><EstadoCarga texto="Consultando los temas del aula" /></Dialogo>
-  ) : (
-    <FoxyVentana
-      key={ventanaId}
+  const enAula = draftMode ? (context === 'GENERAL' ? null : context) : state.current?.context.kind === 'CLASSROOM' ? state.current.context.classroomId : null;
+  const toolDialogElement = toolState.toolDialog && (
+    <FoxyHerramienta
+      key={toolState.toolDialog}
+      id={toolState.toolDialog}
       saldo={saldo}
-      id={ventanaId}
       pedidoInicial={toolState.initialToolBrief}
-      contexto={`Foxy trabaja con ${contextLabel} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
-      temas={draftMode ? temasBorrador! : temasDelPlan(state.curriculum?.units)}
-      temaIdsIniciales={
-        draftMode || (toolState.repeatSelection ?? state.selection)?.mode === 'ALL_CLASSROOM'
-          ? undefined
-          : (toolState.repeatSelection ?? state.selection)?.topicIds.filter(id =>
-              state.curriculum?.units.some(unit => unit.topics.some(topic => topic.id === id)),
-            )
-      }
-      ocupado={state.busy}
-      error={state.error}
+      repetida={toolState.repeatSelection}
+      borrador={draftMode}
+      aulaId={enAula}
+      contexto={enAula ? `Para ${contextName}` : 'Sin un aula elegida'}
+      state={state}
+      adjuntos={attachments.items}
+      previewContext={previewContext}
+      cargarFuentes={() => controller.loadSources?.('MATERIAL')}
+      onSubir={attach}
       onClose={closeTool}
-      onPreparar={async (message, topicIds) => {
-        const chosen = tools.find(item => item.mode === toolState.toolDialog)!;
+      onPreparar={async (message, topicIds, fuentes) => {
         let id = state.current?.id;
         if (draftMode) {
           const created = await controller.create({ requestId: crypto.randomUUID(), title: foxyToolTitle(message), context: draftContext });
           if (typeof created !== 'string') return false;
           id = created;
           setNewChat(false);
-        }
-        const targetContext = draftMode ? draftContext : state.current?.context;
-        const emptySelection = { topicIds: [], sourceIds: [] };
-        const selection =
-          targetContext?.kind !== 'CLASSROOM'
-            ? emptySelection
-            : draftMode
-              ? temasBorrador?.length
-                ? await controller.resolveToolSelection(topicIds, { ...emptySelection, mode: 'ALL_CLASSROOM' })
-                : { ...emptySelection, mode: 'ALL_CLASSROOM' as const }
-              : await controller.resolveToolSelection(topicIds, toolState.repeatSelection);
+        } else if (state.current?.title === 'Nueva conversación' && !state.turns.length && !(await controller.rename(foxyToolTitle(message)))) return false;
+        const selection = await seleccionPedido({ enAula: !!enAula, borrador: draftMode, conTemas: topicIds.length > 0, temaIds: topicIds, fuentes,
+          repetida: toolState.repeatSelection, resolver: async (ids, base) => controller.resolveToolSelection(ids, base) });
         if (!selection) return false;
         setSubmittedMessage({
           text: message,
           after: draftMode ? 0 : Math.max(0, ...state.turns.map(turn => turn.sequence)),
           conversationId: id ?? null,
         });
-        const result = await controller.send(chosen.purpose, message, selection);
+        const result = await controller.send(foxyVentanas[toolState.toolDialog!].purpose, message, selection);
         if (result !== 'accepted' && result !== 'uncertain') setSubmittedMessage(null);
         return result === 'accepted' || result === 'uncertain';
       }}
     />
-  ));
+  );
+  const otraVersion = (turn: Parameters<typeof pedirOtraVersion>[0]) => void pedirOtraVersion(turn, { saldo, locked: toolsLocked, conversationId: state.current?.id,
+    selection: state.selection, turns: state.turns, items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage });
   const contextLocked =
     attachments.busy || preparingContext || !!starting || state.busy || !!state.pending || !!state.activeTurn;
   const newLocked = attachments.busy || preparingContext || !!starting || state.busy;
@@ -553,9 +522,9 @@ export function FoxyWorkspace({
         setText,
         enabled,
         mode,
-        onActivityHandoff, puedeActividad: classrooms.some(room => room.role === 'teacher' && !room.archived),
-        onOtraVersion: turn => void pedirOtraVersion(turn, { saldo, locked: toolsLocked, conversationId: state.current?.id, selection: state.selection,
-          turns: state.turns, items: catalog?.creations.items, controller, repetir: item => void repeatCreation(item), enviado: setSubmittedMessage }),
+        onLlevar, puedeActividad: classrooms.some(room => room.role === 'teacher' && !room.archived),
+        onOtraVersion: otraVersion, onAjuste: (turn, message) => otraVersion({ ...turn, message }),
+        onCambiar: turn => abrirVentana(herramientaDePedido(turn.message) ?? 'NOTE', turn.message, catalog?.creations.items.find(item => item.turnId === turn.id)?.selection),
         unread: chatFollow.unread,
         onJump: chatFollow.jump,
         onSources: turn => {
@@ -566,8 +535,8 @@ export function FoxyWorkspace({
       })
     ) : submittedMessage ? (
       <>
-        <MensajePropio texto={submittedMessage.text} />
-        <FoxyEspera titulo="Preparando tu conversación" />
+        <Pedido texto={submittedMessage.text} />
+        <FoxyEspera titulo="Preparando tu conversación" pedido={submittedMessage.text} />
       </>
     ) : (
       welcome
@@ -601,8 +570,9 @@ export function FoxyWorkspace({
         }
         barra={
           <BarraChat
-            grupos={grupos}
-            onHerramienta={elegirHerramienta}
+            grupos={[]}
+            onHerramienta={id => elegirHerramienta(id as FoxyToolId)}
+            antes={<FoxyMenu grupos={groups} onHerramienta={elegirHerramienta} />}
             onHistorial={() => setHistorial(true)}
             onNueva={() => {
               if (newLocked) return;
@@ -765,9 +735,6 @@ export function FoxyWorkspace({
           onClose={() => setHistorial(false)}
         />
       )}
-      {eligiendoAula && <FoxyElegirAula aulas={contextClassrooms} onClose={() => setEligiendoAula(false)}
-        actual={!draftMode && state.current?.context.kind === 'CLASSROOM' ? state.current.context.classroomId : undefined}
-        onIr={classroomId => { setEligiendoAula(false); const href = destinationHref?.({ kind: 'create-activity', classroomId, mode: 'foxy' }); if (href) onNavigate?.(href); }} />}
       {borrando && (
         <FoxyBorrarConversacion
           item={borrando}
@@ -846,6 +813,7 @@ export function FoxyWorkspace({
         />
       )}
       {toolDialogElement}
+      {llevar?.(abrirVentana)}
       {panels.renameOpen && (
         <FoxyRenameDialog
           initialTitle={panels.renameTitle}

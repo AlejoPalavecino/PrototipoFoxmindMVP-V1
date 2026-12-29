@@ -169,3 +169,28 @@ test('el Historial pone un encabezado por día y no repite la fecha en cada fila
   assert.deepEqual([...vista.matchAll(/fmr-hist-dia">([^<]+)/g)].map(match => match[1]), ['Hoy', 'Ayer']);
   assert.equal(vista.match(/12 dic/g).length, 1, 'sólo la que no tiene día muestra su fecha');
 });
+
+test('una conversación sin nombre se reconoce por lo que se creó en ella', () => {
+  const { conversacionHistorial } = loadTsModule('apps/web/src/features/foxy/collections/foxy-historial.tsx');
+  assert.equal(conversacionHistorial(conv('Nueva conversación'), [], undefined, 'Plan de luz').titulo, 'Plan de luz');
+  assert.equal(conversacionHistorial(conv('Mi chat'), [], undefined, 'Plan de luz').titulo, 'Mi chat');
+});
+
+test('una herramienta le pone nombre a la conversación vacía antes de enviar; si no puede, no envía', async () => {
+  const { FoxyWorkspace } = componentWithPorts('apps/web/src/features/foxy/workspace/foxy-workspace.tsx', {});
+  const current = conv('Nueva conversación'), pasos = [];
+  let puede = false;
+  const state = { capabilities: capability, conversations: [current], current, turns: [], activeTurn: null, nextAfterSequence: null, pending: null, error: null, busy: false };
+  const view = hookView(FoxyWorkspace, { state, classrooms: [], controller: {
+    rename: async titulo => { pasos.push(['nombre', titulo]); return puede; }, send: async proposito => { pasos.push(['envío', proposito]); return 'accepted'; } } });
+  try {
+    await view.flush();
+    descendants(view.tree, n => n.type?.name === 'FoxyMenu')[0].props.onHerramienta('PLAN'); await view.flush();
+    const preparar = () => descendants(view.tree, n => n.type?.name === 'FoxyHerramienta')[0].props.onPreparar('Plan de clase: 40 minutos.\nTemas: Luz.', []);
+    assert.equal(await preparar(), false);
+    assert.deepEqual(pasos, [['nombre', 'Luz']]);
+    puede = true;
+    assert.equal(await preparar(), true);
+    assert.deepEqual(pasos.slice(1), [['nombre', 'Luz'], ['envío', 'LESSON_PLAN']]);
+  } finally { view.close(); }
+});

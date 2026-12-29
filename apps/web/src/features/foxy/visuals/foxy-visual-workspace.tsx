@@ -69,7 +69,7 @@ export function FoxyVisualWorkspace({ capabilities, topics = [], initialTopicIds
   const ninguno = !capabilities.DIAGRAM && !capabilities.IMAGE;
   return <VentanaHerramienta nombre={nombreDe(capabilities)} sub="Una explicación que se pueda ver, explorar y proyectar." etapas={etapasVisual(capabilities)}
     ok={pending ? 'Reintentar solicitud' : 'Preparar propuesta'} inicial={inicial} valida={validaVentana}
-    contexto={`Foxy trabaja con ${contextName ?? 'Ideas generales · tu biblioteca'} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
+    contexto={`Foxy trabaja con ${contextName ?? 'Ideas generales · tus adjuntos'} · ${materialCount} ${materialCount === 1 ? 'fuente' : 'fuentes'}`}
     temas={opcionesTemas(topics)} ocupado={busy} saldo={pending ? null : saldo}
     error={error ?? (ninguno ? 'Las imágenes y los esquemas no están disponibles en este momento.' : null)} onEnviar={enviar} onClose={onClose} />;
 }

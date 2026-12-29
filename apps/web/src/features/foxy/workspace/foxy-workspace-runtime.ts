@@ -1,5 +1,4 @@
 import type { FoxyClassroomReadPort } from '../model/classroom-port.ts';
-import { createFoxyActivityHandoff } from '../resources/foxy-activity-handoff.ts';
 import type { Classroom, Detail } from '../model/classroom-port.ts';
 import type { WebFoxyClient } from '../api/foxy-client.ts';
 import { createFoxyChatController } from '../conversations/foxy-chat-controller.ts';
@@ -12,7 +11,7 @@ import { createFoxyPublicationHistoryController } from '../publication/foxy-publ
 import { createFoxyPublicationConfirmationController } from '../publication/foxy-publication-confirmation-controller.ts';
 import { createFoxyPublicationManagementController } from '../publication/foxy-publication-management-controller.ts';
 
-type Snapshot = { activityHandoff: ReturnType<ReturnType<typeof createFoxyActivityHandoff>['getState']> | null; subjectId: string; closed: boolean; classrooms: Classroom[]; contextClassrooms: Classroom[]; classroomsError: string | null;
+type Snapshot = { subjectId: string; closed: boolean; classrooms: Classroom[]; contextClassrooms: Classroom[]; classroomsError: string | null;
   chat: ReturnType<ReturnType<typeof createFoxyChatController>['getState']> | null;
   resource: ReturnType<ReturnType<typeof createFoxyResourceController>['getState']> | null;
   preparation: ReturnType<ReturnType<typeof createFoxyPreparationController>['getState']> | null;
@@ -35,7 +34,7 @@ export function createFoxyWorkspaceRuntime(options: Options) {
   const client = options.createFoxyClient(identity), classroomClient = options.createClassroomClient(identity);
   let visual: ReturnType<typeof createFoxyVisualController> | undefined, visualAssetKey = '';
   function snapshot(): Snapshot {
-    return structuredClone({ activityHandoff: closed ? null : activityHandoff.getState(), subjectId, closed, classrooms: structuredClone(classrooms), contextClassrooms: structuredClone(contextClassrooms), classroomsError,
+    return structuredClone({ subjectId, closed, classrooms: structuredClone(classrooms), contextClassrooms: structuredClone(contextClassrooms), classroomsError,
       chat: closed ? null : chat.getState(), resource: closed ? null : resource.getState(), preparation: closed ? null : preparation.getState(),
       history: closed ? null : history.getState(), confirmation: closed ? null : confirmation.getState(), management: closed ? null : management.getState(), visual: closed ? null : visual?.getState() ?? null,
       visualEditor: closed ? null : visualEditor.getState(), visualPublication: closed ? null : visualPublication.getState() });
@@ -136,8 +135,6 @@ export function createFoxyWorkspaceRuntime(options: Options) {
     }
     return result;
   } };
-  const activityHandoff = createFoxyActivityHandoff({ source: () => resourceBase.getState(),
-    prepare: (id, input, signal) => client.prepareActivity(id, input, signal), onChange: () => batch(() => {}) });
   async function reloadClassrooms() {
     if (closed) return;
     const version = ++classroomEpoch;
@@ -148,14 +145,14 @@ export function createFoxyWorkspaceRuntime(options: Options) {
   }
   function dispose() {
     if (closed) return; closed = true; abort.abort(); classrooms = []; contextClassrooms = []; classroomsError = null;
-    activityHandoff.dispose(); chat.dispose(); visual?.dispose(); visualEditor.dispose(); visualPublication.dispose(); resourceBase.dispose(); preparation.dispose(); history.dispose(); confirmation.dispose(); management.dispose();
+    chat.dispose(); visual?.dispose(); visualEditor.dispose(); visualPublication.dispose(); resourceBase.dispose(); preparation.dispose(); history.dispose(); confirmation.dispose(); management.dispose();
   }
   // F3 (D3): los mismos pedidos de preparación y confirmación, aula por aula.
   const multiShare = { loadClassroom: loadDetail, inspect: client.inspectPublication, confirm: client.confirmPublication,
     prepareText: client.preparePublication, prepareVisual: client.prepareVisualPublication, prepareActivity: client.prepareActivity };
   const publicationFileUrl = (id: string, mode: 'preview' | 'download') => closed ? '' : client.publicationFileUrl(id, mode);
   return { multiShare,
-    getState: snapshot, activityHandoff, chat, visual: visual!, visualEditor, visualPublication,
+    getState: snapshot, chat, visual: visual!, visualEditor, visualPublication,
     assetFileUrl: client.assetFileUrl, inspectAsset: client.inspectAsset, resource, preparation, history, confirmation, management, loadClassroom, reloadClassrooms, publicationFileUrl,
     init() { if (closed) return Promise.resolve(); if (!initialized) initialized = Promise.resolve().then(async () => { if (!closed) await Promise.all([chat.init(), reloadClassrooms()]); }); return initialized; }, dispose };
 }

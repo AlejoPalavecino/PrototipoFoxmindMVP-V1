@@ -1,3 +1,4 @@
+import { readableLine } from '../../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { RefObject } from 'react';
 import type { StudyPractice } from '../../model/study-contracts.ts';
 
@@ -108,11 +109,11 @@ export function renderStudyPracticeFeedback({ practice, attempts, onSelectAttemp
         const label = (level ?? (score === 1 ? 'Correcta' : score === undefined ? 'Desarrollo' : score === 0 ? 'Para repasar' : 'Parcialmente correcta'))
           + (unsure.has(question.id) ? ' · Marcaste «no estoy seguro»' : '');
         const justification = question.type === 'TRUE_FALSE' ? practice.justifications?.[question.id] : undefined;
-        const expected = question.options?.filter((option) => question.correctOptionIds?.includes(option.id)).map((option) => option.text);
+        const expected = question.options?.filter((option) => question.correctOptionIds?.includes(option.id)).map(option => readableLine(option.text));
         return <li key={question.id} className={score === 1 ? 'fmr-es-bien' : score === undefined ? undefined : 'fmr-es-mal'}>
           <span className="fmr-practica-marca" aria-hidden="true"><FoxmindIcon name={score === 1 ? 'check' : score === undefined ? 'edit' : 'help'} /></span>
           <div>
-            <h3>{question.prompt}</h3>
+            <h3>{readableLine(question.prompt)}</h3>
             <FoxyMarkdown markdown={`**Pregunta ${index + 1}: ${label}**`} />
             <p>Tu respuesta: {answerText(question.id)}</p>
             {justification && <p>Tu justificación: {justification}</p>}

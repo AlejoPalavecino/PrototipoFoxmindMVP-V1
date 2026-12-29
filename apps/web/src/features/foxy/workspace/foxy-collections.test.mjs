@@ -155,7 +155,7 @@ test('partial chat text is readable while running and disappears on failure, can
  function render(patch={},pollError=null) {
    return renderToStaticMarkup(renderFoxyTranscript({state:{...chatState,pollError,turns:[{...turn,...patch}],activeTurn:{id:'turn',state:patch.state??'RUNNING'}},chatFollow:{},controller:{},enabled:true}));
  }
- assert.match(render(),/Primer fragmento &lt;b&gt;sin interpretar&lt;\/b&gt;/);
+ assert.match(render(),/Primer fragmento sin interpretar/);assert.doesNotMatch(render(),/<b>sin interpretar|&lt;b/);
  assert.match(render(),/Detener/);
  for(const state of ['CANCELLED','FAILED','STALE','QUEUED']) assert.doesNotMatch(render({state}),/Primer fragmento/);
  assert.doesNotMatch(render({purpose:'RUBRIC'}),/Primer fragmento/);

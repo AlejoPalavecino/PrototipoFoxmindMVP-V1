@@ -1,3 +1,4 @@
+import { readableLine } from '../../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { RefObject } from 'react';
 import type { StudyPractice } from '../../model/study-contracts.ts';
 
@@ -41,7 +42,7 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
     </p>
     <fieldset disabled={busy || checked}>
       <legend ref={heading as RefObject<HTMLLegendElement>} tabIndex={-1}>
-        {question.prompt}
+        {readableLine(question.prompt)}
       </legend>
       {question.type === 'DEVELOPMENT' ? (<label className="fmr-estudio-campo">
         Tu respuesta
@@ -62,7 +63,7 @@ export function renderStudyPracticeQuestion({ question, index, total, busy, chec
         <span className="fmr-practica-letra" aria-hidden="true">
           {question.type === 'TRUE_FALSE' ? <FoxmindIcon name={/^verdader/iu.test(option.text) ? 'check' : 'close'} /> : String.fromCharCode(65 + optionIndex)}
         </span>
-        <span className="fmr-practica-texto">{option.text}</span>
+        <span className="fmr-practica-texto">{readableLine(option.text)}</span>
         {checked && question.correctOptionIds?.includes(option.id) && <strong className="fmr-etq" data-tipo="dado">Correcta</strong>}
       </label>))}
       </div>)}

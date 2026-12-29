@@ -1,3 +1,4 @@
+import { readableLine } from '../../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { RefObject } from 'react';
 import type { StudyPractice } from '../../model/study-contracts.ts';
 import { Boton } from '../../../../../../shared-ui/rediseno/index.ts';
@@ -27,7 +28,7 @@ export function renderStudyPracticeReview({ practice, heading, empty, unchecked,
     <ol>
       {practice.questions.map((q, i) => (<li key={q.id}>
         <div>
-          <h3>{q.prompt}</h3>
+          <h3>{readableLine(q.prompt)}</h3>
           <p>{answerText(q.id)}</p>
         </div>
         <Boton tamano="ch" disabled={busy} aria-label={`${locked.has(q.id) ? 'Ver' : 'Editar'} respuesta ${i + 1}`} onClick={() => {

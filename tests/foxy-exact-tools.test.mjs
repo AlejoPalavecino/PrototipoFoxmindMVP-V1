@@ -6,19 +6,22 @@ import { hookView, descendants, chatToolButtons } from './agenda-ui-helpers.test
 
 test('tool setup does not send without a topic and keeps the choices after a rejected start',async()=>{
   const {FoxyVentana}=componentWithPorts('apps/web/src/features/foxy/tools/foxy-ventana.tsx',{});
-  const {faltaEnEtapa}=componentWithPorts('apps/shared-ui/rediseno/chat-herramienta.tsx',{});
-  const sent=[],closed=[];
+  const sent=[],closed=[],previo=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=()=>0;
   const view=hookView(FoxyVentana,{id:'NOTE',contexto:'General',temas:[{id:'topic',name:'Luz'}],onPreparar:async(...args)=>{sent.push(args);return false;},onClose:()=>closed.push(true)});
   try{
     await view.flush();
-    const ventana=()=>descendants(view.tree,n=>n.type?.name==='VentanaHerramienta')[0];
-    // Corte 9, 9c.2: la ventana pide al menos un tema del plan antes de enviar.
-    assert.equal(faltaEnEtapa(ventana().props.etapas[0],{...ventana().props.inicial,temas:[]},true,ventana().props.valida).mensaje,'Elegí al menos un tema');
-    ventana().props.onEnviar({...ventana().props.inicial,temas:['topic'],nota:'Explicar la luz'});await view.flush();
-    // F3: el apunte lleva el formato elegido (por defecto, apunte); 9c.2 suma los temas.
-    assert.deepEqual(sent,[['Formato del material: apunte.\nTemas: Luz.\nExplicar la luz',['topic']]]);assert.deepEqual(closed,[]);
-    assert.match(ventana().props.error,/No pudimos iniciar la propuesta/);
-  }finally{view.close();}
+    const enviar=async()=>{descendants(view.tree,n=>n.type?.name==='Boton'&&n.props.children==='Preparar el apunte')[0].props.onClick();await view.flush();};
+    await enviar();
+    assert.deepEqual(sent,[]);
+    const tema=()=>descendants(view.tree,n=>n.type?.name==='CampoCaja'&&n.props.k==='temas')[0];
+    assert.equal(tema().props.falta,'Elegí al menos un tema.');
+    descendants(view.tree,n=>n.type?.name==='ListaTemas')[0].props.onCambio(['topic']);await view.flush();
+    assert.equal(tema().props.falta,undefined,'al elegir se va el aviso');
+    await enviar();
+    assert.equal(sent.length,1);assert.match(sent[0][0],/^Formato del material: apunte\.\n[\s\S]*Temas: Luz\.$/u);assert.deepEqual(sent[0][1],['topic']);assert.deepEqual(closed,[]);
+    assert.match(renderToStaticMarkup(descendants(view.tree,n=>n.type?.name==='Nota')[0]),/No pudimos iniciar/);
+    assert.deepEqual(descendants(view.tree,n=>n.type?.name==='ListaTemas')[0].props.elegidos,['topic']);
+  }finally{globalThis.requestAnimationFrame=previo;view.close();}
 });
 
 test('new chat keeps its selected classroom while starting with an empty draft',async()=>{
@@ -38,7 +41,7 @@ test('tool generation sends the actual brief with its purpose without adding vis
   const view=hookView(FoxyWorkspace,{state,controller:{send:async(...args)=>{sent.push(args);return 'accepted';}},classrooms:[]});
   try{await view.flush();
     chatToolButtons(view.tree).filter(n=>renderToStaticMarkup(n).includes('Preparar un apunte'))[0].props.onClick();await view.flush();
-    const dialog=descendants(view.tree,n=>n.type?.name==='FoxyVentana')[0];assert.ok(dialog);
+    const dialog=descendants(view.tree,n=>n.type?.name==='FoxyHerramienta')[0];assert.ok(dialog);
     assert.equal(await dialog.props.onPreparar('Una explicación sobre la luz',[]),true);
     assert.deepEqual(sent,[['STUDY_MATERIAL','Una explicación sobre la luz',{topicIds:[],sourceIds:[]}]]);
   }finally{view.close();}
