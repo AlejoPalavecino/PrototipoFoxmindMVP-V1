@@ -36,12 +36,12 @@
 - **Blocker:** none
 
 ### TASK-002 — Tamaños de letra relativos (H4)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** root
 - **Requirements:** REQ-003, REQ-002
 - **Acceptance:** Una prueba falla si aparece un `font-size` en píxeles fuera de la lista de excepciones. A 16 px de raíz, cada tamaño convertido mide lo mismo que antes.
-- **Evidence:** pendiente
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-002-tamaños-de-letra-relativos): `tests/accesibilidad-hojas.test.mjs` y las 24 líneas cambiadas, idénticas a 16 px de raíz.
 - **Blocker:** none
 
 ### TASK-003 — Colores a variables (H3)

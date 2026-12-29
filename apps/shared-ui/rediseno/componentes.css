@@ -323,8 +323,8 @@
 /* Corte 10, parte 10b: «Así queda el PDF», el mismo archivo que se descarga. */
 .fmr .fmr-pdf-hojas { display: block; width: 100%; height: min(68vh, 720px); border: 1px solid var(--fmr-linea); border-radius: 12px; background: var(--fmr-hundido); }
 .fmr .fmr-pdf-estado { margin: 0; padding: 48px 0; text-align: center; }
-.fmr .fmr-pdf-nota { margin: 0; font-size: 13px; color: var(--fmr-txt-2); }
-.fmr .fmr-pdf-aviso { margin: 0 auto 0 0; font-size: 13px; }
+.fmr .fmr-pdf-nota { margin: 0; font-size: .8125rem; color: var(--fmr-txt-2); }
+.fmr .fmr-pdf-aviso { margin: 0 auto 0 0; font-size: .8125rem; }
 
 /* Estados sin pantalla propia: plazo cerrado, reentrega, sólo consulta, aula archivada y sin entrega. */
 .fmr .fmr-situacion { display: inline-flex; gap: 8px; align-items: center; margin: 0; padding: 8px 12px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido);

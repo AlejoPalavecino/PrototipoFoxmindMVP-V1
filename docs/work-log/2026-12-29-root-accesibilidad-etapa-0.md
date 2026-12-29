@@ -41,3 +41,19 @@
 - La galería no usa `_document.tsx`. Que el script corra antes del primer dibujado en la aplicación real se comprueba en la etapa 1, con la aplicación levantada.
 - `PlanRecorrido.tsx` decide por código si el desplazamiento es suave, mirando sólo el pedido del sistema. Hay que sumarle la preferencia en la etapa 1.
 - Los esquemas a 375 px siguen desbordando con el texto ampliado (H5). La comprobación nueva no los incluye; se arreglan en la etapa 1.
+
+## TASK-002. Tamaños de letra relativos
+
+**Qué cambió**
+
+- 24 declaraciones pasaron de píxeles a `rem`: 19 en «Organizar mi repaso» de Mi estudio (`carpeta.css`), 3 en la base de la página (`base.css`) y 2 en la vista previa del PDF (`componentes.css`).
+- El relevamiento había contado 27 declaraciones `font-size`. La prueba nueva mira también el atajo `font`, y encontró dos más en `carpeta.css`.
+- Quedan 6 en píxeles, como excepciones escritas en la prueba: cuatro miniaturas de hoja de Foxy, que son dibujos ocultos al lector de pantalla, y dos rótulos del gráfico de notas, que están dentro de un SVG.
+
+**Comprobación**
+
+- `tests/accesibilidad-hojas.test.mjs`: falló primero listando las 24 declaraciones; después pasó. Lee la cascada real y los módulos de estilos, y compara lo que encuentra con la lista de excepciones, así que una excepción vieja tampoco puede quedar.
+- Las 24 líneas cambiadas, con cada `rem` multiplicado por 16, son idénticas a las de antes. Se comparó línea por línea contra `git diff`.
+- Las 20 pruebas que leen esas hojas o la cascada: 146 de 146.
+
+**Límite:** no se miró la pantalla «Organizar mi repaso» en el navegador. Necesita la aplicación con datos.
