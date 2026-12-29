@@ -14,4 +14,6 @@ Las [herramientas de Foxy y Mi Estudio](foxy-estudio-herramientas-propuesta.md) 
 
 El [semáforo de acompañamiento docente](acompanamiento-docente-propuesta.md) incluye el recorrido docente, los criterios de privacidad y un prototipo navegable con datos ficticios.
 
+La [accesibilidad](accesibilidad-propuesta.md) reúne el relevamiento de lo que ya hay, lo que falta y un plan por etapas: opciones de contraste, tamaño y fuente a la vista, y la aplicación lista para lectores de pantalla. Tiene decisiones abiertas y no autoriza implementación.
+
 La [política de privacidad](politica-de-privacidad.md) describe qué datos de estudio puede compartir un estudiante con su docente.
