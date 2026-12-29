@@ -1,5 +1,7 @@
 import type { ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { plural } from '../../../../../shared-ui/rediseno/texto.ts';
+import { repartoDe } from '../../../../../shared-ui/rediseno/herramientas/reparto.ts';
+import type { CampoFoxy, FoxyTono } from '../../../../../shared-ui/rediseno/herramientas/tipos.ts';
 import type { IconKey } from '../../../../../shared-ui/index.ts';
 import type { FoxyPurpose } from '../../../../../../src/core/domain/foxy/foxy-ai.ts';
 import {
@@ -15,14 +17,8 @@ import {
 // Las ventanas de las herramientas de Foxy, tomadas de FH.H en design/foxy-herramientas/js/herramientas.js.
 // Cada una arma el pedido con la línea de su herramienta (FX-1), «Cómo tiene que quedar», los temas y lo que escribió el docente.
 
+export { repartoDe, repartoInicial } from '../../../../../shared-ui/rediseno/herramientas/reparto.ts';
 export type FoxyVentanaId = 'NOTE' | 'PLAN' | 'RUBRIC' | 'QUIZ' | 'ACTIVITY' | 'MATERIALS' | 'ADAPT';
-export type FoxyTono = 'lago' | 'sol' | 'cielo' | 'violeta' | 'naranja' | 'pino' | 'corteza' | 'brasa';
-export type OpcionFoxy = readonly [valor: string, label: string, desc?: string];
-export type CampoFoxy = { k: string; rotulo: string; opcional?: boolean } & (
-  | { tipo: 'una' | 'varias'; ops: readonly OpcionFoxy[]; falta?: string }
-  | { tipo: 'num'; min: number; max: number; paso?: number; ayuda?: string }
-  | { tipo: 'minutos'; min: number; max: number; atajos: readonly number[]; reparto?: boolean }
-  | { tipo: 'nota'; ejemplo: string });
 type Ventana = {
   nombre: string; corto: string; sub: string; icono: IconKey; tono: FoxyTono; parte: string; ok: string; purpose: FoxyPurpose;
   /** Con el tema: para quién es. */
@@ -112,18 +108,6 @@ const temasLinea = /^Temas: (.+)\.(?:\n|$)/mu;
 const texto = (valor: ValoresHerramienta[string] | undefined) => (typeof valor === 'string' ? valor.trim() : '');
 const lista = (valor: ValoresHerramienta[string] | undefined) => (Array.isArray(valor) ? valor : []);
 const numero = (valor: ValoresHerramienta[string] | undefined) => Number(valor) || 0;
-
-/** Los minutos de cada momento, en pasos de 5 y con 5 como mínimo; el desarrollo se queda con lo que sobra. */
-export function repartoInicial(dur: number, momento: string): number[] {
-  const [a, c] = ({ presentar: [.2, .15], practicar: [.12, .18], repasar: [.15, .2], cerrar: [.15, .3] } as Record<string, number[]>)[momento] ?? [.2, .15];
-  const cinco = (parte: number) => Math.max(5, Math.round(dur * parte / 5) * 5);
-  return [cinco(a), dur - cinco(a) - cinco(c), cinco(c)];
-}
-/** El reparto elegido, si todavía suma lo que dura la clase. */
-export function repartoDe(v: ValoresHerramienta): number[] {
-  const elegido = lista(v.reparto).map(Number), dur = numero(v.dur);
-  return elegido.length === 3 && elegido.reduce((a, b) => a + b, 0) === dur ? elegido : repartoInicial(dur, texto(v.momento));
-}
 
 /** De qué herramienta es un pedido guardado; sin línea, por lo que creó. */
 export function herramientaDePedido(pedido: string, kind?: string): FoxyVentanaId | null {

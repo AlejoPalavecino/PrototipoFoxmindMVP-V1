@@ -52,7 +52,7 @@ export function FuentesChat({ fuentes }: { fuentes: readonly FuenteChat[] }) {
       aria-label={`Fuente ${indice + 1}: ${nombreFuente(item.nombre)}`} onClick={() => setAbierta(indice)}>
       <b aria-hidden="true">{indice + 1}</b><span aria-hidden="true">{nombreFuente(item.nombre)}</span>
     </button>)}
-    {fuente && <Dialogo titulo={`Fuente ${abierta! + 1}`} sub={fuente.donde ? `${fuente.nombre} · ${fuente.donde}` : fuente.nombre} onClose={() => setAbierta(null)}>
+    {fuente && <Dialogo titulo={`Fuente ${abierta! + 1}`} sub={fuente.donde ? `${fuente.nombre}, ${fuente.donde}` : fuente.nombre} onClose={() => setAbierta(null)}>
       <blockquote className="fmr-extracto">{fuente.extracto}</blockquote>
     </Dialogo>}
   </div>;
@@ -184,7 +184,7 @@ export function PanelHistorial({ sub, conversaciones, creaciones, contextos = []
               {vista.conversaciones.length ? <PorDia items={vista.conversaciones}>{item => <>
                 <button type="button" className="fmr-renglon" disabled={deshabilitado} aria-current={item.actual ? 'true' : undefined} onClick={() => onAbrirConversacion(item.id)}>
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="chat" /></span>
-                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{[item.contexto, !item.dia && item.fecha].filter(Boolean).join(' · ')}</small></span>
+                  <span className="fmr-renglon-t"><strong>{item.titulo}</strong><small>{[item.contexto, !item.dia && item.fecha].filter(Boolean).join(', ')}</small></span>
                 </button>
                 {accionesConversacion && !deshabilitado && <Menu label={`Más acciones de «${item.titulo}»`} items={accionesConversacion(item)}><FoxmindIcon name="more" /></Menu>}
               </>}</PorDia> : <p className="fmr-hist-vacio">{filtrado ? 'Ninguna conversación coincide con la búsqueda.' : 'Todavía no hay conversaciones.'}</p>}
@@ -197,7 +197,7 @@ export function PanelHistorial({ sub, conversaciones, creaciones, contextos = []
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name={item.icono ?? 'file-text'} /></span>
                   <span className="fmr-renglon-t">
                     <strong>{item.titulo}</strong>
-                    <small>{[item.tipo, item.estado, item.contexto, !item.dia && item.fecha].filter(Boolean).join(' · ')}</small>
+                    <small>{[item.tipo, item.estado, item.contexto, !item.dia && item.fecha].filter(Boolean).join(', ')}</small>
                     {item.aulas.length > 0 && <small>{`En ${item.aulas.map(aula => aula.nombre).join(', ')}`}</small>}
                   </span>
                   {item.etiqueta && <span className="fmr-etq" data-tipo={item.etiqueta.tipo}>{item.etiqueta.texto}</span>}

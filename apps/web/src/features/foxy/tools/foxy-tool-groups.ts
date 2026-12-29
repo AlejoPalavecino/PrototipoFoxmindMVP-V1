@@ -1,10 +1,9 @@
-import type { IconKey } from '../../../../../shared-ui/index.ts';
-import type { FoxyDibujoId } from './foxy-dibujos.tsx';
-import { foxyVentanas, type FoxyTono, type FoxyVentanaId } from './foxy-ventanas.ts';
+import type { HerramientaItem } from '../../../../../shared-ui/rediseno/herramientas/tipos.ts';
+import { foxyVentanas, type FoxyVentanaId } from './foxy-ventanas.ts';
 
 /** Una herramienta docente, como se ve en la bienvenida y en el menú Herramientas. */
 export type FoxyToolId = FoxyVentanaId | 'DIAGRAM' | 'CHAT';
-export type FoxyToolItem = { value: FoxyToolId; label: string; hint: string; icon: IconKey; tono: FoxyTono; dibujo: FoxyDibujoId };
+export type FoxyToolItem = HerramientaItem<FoxyToolId>;
 
 /** What the server can draw today. */
 export type FoxyVisualTools = { diagram: boolean; image: boolean };

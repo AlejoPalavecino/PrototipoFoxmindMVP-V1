@@ -9,8 +9,6 @@ export { FoxyVisualTimeline } from './visuals/foxy-visual-timeline.tsx';
 export { temasDelPlan, type TemaPlan } from './tools/temas-plan.ts';
 export { nombreVisual } from './tools/foxy-tool-groups.ts';
 export { foxyToolTitle, foxyVentanas, herramientaDePedido, type FoxyVentanaId } from './tools/foxy-ventanas.ts';
-export { FoxyCapa } from './tools/foxy-capa.tsx';
-export { CampoCaja, OpcionDibujada } from './tools/foxy-campos.tsx';
 export { criteriosDelRecurso, partesParaAlumnos, repartirIgual, textoDeConsignas, type CriterioPeso, type ParteParaAlumnos, type TextoConsigna } from './resources/consignas-para-alumnos.ts';
 export { confirmShareRows, prepareShareRows, shareRows, type ShareRow } from './publication/foxy-multi-share.ts';
 export { formatFoxyModelMarkdown } from './conversations/foxy-markdown-format.ts';

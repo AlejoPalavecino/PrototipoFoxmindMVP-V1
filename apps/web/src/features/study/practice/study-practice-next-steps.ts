@@ -22,7 +22,8 @@ export function studyPracticeNextSteps({ known, settings, close, select, chooseT
   close: (despues: () => void) => boolean;
   select: (topicIds: string[]) => void;
   chooseTool: (tool: { kind: string; title: string }) => void;
-  choose: (update: (current: StudyPracticeChoice) => StudyPracticeChoice) => void;
+  /** Deja la próxima práctica con la configuración de ésta. */
+  choose: (settings: Partial<StudyPracticeChoice>) => void;
   plan: (topicIds: string[]) => void;
 }) {
   const cerrando = (paso: () => void) => { if (close(paso)) paso(); };
@@ -35,15 +36,15 @@ export function studyPracticeNextSteps({ known, settings, close, select, chooseT
         chooseTool({ kind: 'EXPLANATION', title: 'Entender un tema' });
       });
     },
-    /** Practicar sólo lo que fallé: una práctica nueva con esos temas y la misma configuración. */
+    /** Practicar lo que falló: una práctica nueva con esos temas y la misma configuración. */
     onPracticeMissed: (topicIds: string[]) => {
       cerrando(() => {
         select(present(topicIds));
-        if (settings) choose((current) => ({ ...current, ...settings }));
+        if (settings) choose(settings);
         chooseTool({ kind: 'QUIZ', title: 'Practicar' });
       });
     },
-    /** Agendar un repaso: el plan de repaso con esos temas; fechas y horarios los elige el estudiante. */
+    /** Organizar mi repaso: el plan de repaso con esos temas; fechas y horarios los elige el estudiante. */
     onPlanReview: (topicIds: string[]) => {
       cerrando(() => plan(present(topicIds)));
     },

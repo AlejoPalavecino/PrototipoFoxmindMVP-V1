@@ -1,7 +1,11 @@
-import { StudyToolWindow, generacionDesdeVentana, ventanaEstudio } from '../tools/study-tool-window';
-import { studyQuestionTools, studyTool } from '../tools/study-tool-catalog.ts';
+import { StudyVentana } from '../tools/study-ventana.tsx';
+import { fuentesEstudio } from '../tools/study-fuentes.ts';
+import { useStudyVentana } from '../tools/use-study-ventana.ts';
+import { studyToolGroups } from '../tools/study-tool-catalog.ts';
+import { FoxyMenu } from '../../../../../shared-ui/rediseno/herramientas/index.ts';
 import { StudyMaterialAlert } from '../workspace/study-material-alert';
-import { TarjetaPractica, nombrePractica, ultimoIntento } from '../practice/presentation/study-practice-card.tsx';
+import { TarjetaPractica } from '../practice/presentation/study-practice-card.tsx';
+import { ultimoIntento } from '../practice/presentation/study-practice-nombres.ts';
 import { StudySourcesDialog } from '../conversations/presentation/study-sources-dialog';
 import { guardarApunte, repetirConSaldo } from '../conversations/presentation/study-turn-actions';
 import { StudyRenameDialog } from '../conversations/presentation/study-rename-dialog';
@@ -12,7 +16,7 @@ import { StudyLibraryDialog } from '../workspace/study-library-dialog';
 import { StudyFolderOptions } from '../workspace/study-folder-options';
 import { StudyRail } from '../workspace/study-rail';
 import { StudyTemasPanel } from '../workspace/study-temas-panel';
-import { BotonTemas, EstadoCompartida, gruposEstudio, textoTemas } from '../workspace/study-carpeta';
+import { EstadoCompartida, textoTemas } from '../workspace/study-carpeta';
 import { StudyHistorial } from '../workspace/study-historial';
 import { StudySharedStrategyDialog } from '../workspace/StudySharedStrategyDialog.tsx';
 import { StudyProgressSharingDialog } from '../workspace/StudyProgressSharingDialog.tsx';
@@ -23,7 +27,7 @@ import { useStudyCreations } from '../creations/use-study-creations.ts';
 import { StudyCreationEditor } from '../creations/study-creation-editor.tsx';
 import { StudyImagePreview } from '../creations/study-image-preview.tsx';
 import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
-import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, useConfirmar, type EstadoSaldo, type ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraChat, ChatCascara, ContextoChat, Dialogo, Nota, RedactorChat, claseBoton, useConfirmar, type EstadoSaldo } from '../../../../../shared-ui/rediseno/index.ts';
 import { ChatAttachmentButton } from '../../../../../shared-ui/ChatAttachmentControls';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -46,7 +50,8 @@ import type { StudyRun } from '../model/study-commands.ts';
 import { useStudyPractice } from '../practice/use-study-practice.ts';
 import { fetchStudyChatPreview } from '../api/study-chat-preview.ts';
 import { studyCsrf } from '../model/study-csrf.ts';
-import { type StudyPracticeChoice } from '../model/study-practice-options.ts';
+import type { BorradorVentana } from '../tools/study-ventana.tsx';
+import { studyTopicMap } from '../../../../../../src/core/domain/study/topic-map.ts';
 /** El redactor del chat o, con una herramienta abierta, el pedido de la herramienta (`#study-message`). */
 function enfocarRedactor() {
   document.querySelector<HTMLTextAreaElement>('#study-message, .fmr-estudio .fmr-chat-caja textarea')?.focus();
@@ -124,12 +129,9 @@ export function StudyWorkspace({
     matchingPlans,
   } = useStudyCreations(detail);
   const [selected, Selected] = useState<string[]>(initialPreferences.topicIds);
-  const [kind, Kind] = useState(initialPreferences.lastTool);
-  const [count, Count] = useState(initialPreferences.questionCount);
-  const [practiceChoice, PracticeChoice] = useState<StudyPracticeChoice>(() => ({ difficulty: initialPreferences.difficulty,
-    questionTypes: initialPreferences.questionTypes, correctionMode: initialPreferences.correctionMode })), difficulty = practiceChoice.difficulty;
   const [archived, setArchived] = useState(f.status === 'ARCHIVED');
   const topics = f.units.flatMap((u) => u.topics);
+  const herramienta = useStudyVentana({ memoria: detail.memory, elegidos: selected, todos: topics.map(topic => topic.id) });
   const active = !archived;
   const strategyRoom = active ? catalog.classrooms.find(room => room.id===f.linkedClassroomId && !room.archived) : undefined;
   const strategyClient = useMemo(() => createStudyClient(fetch, studyCsrf),[]);
@@ -164,15 +166,6 @@ export function StudyWorkspace({
 
   const [selectedExam, setSelectedExam] = useState(examId);
   const [repeatPlan, setRepeatPlan] = useState<StudyGenerationInput>();
-  const [repeatSources, setRepeatSources] = useState<string[]>();
-  // The open tool is docked on the composer; it stays open while a dialog (library, context) is on top.
-  const [toolOpen, setToolOpen] = useState(false);
-  const [toolBriefs, setToolBriefs] = useState<Record<string, string>>({});
-  const toolBrief = toolBriefs[kind] ?? '';
-  // Each tool keeps its own draft: a failed request must not leak into another tool.
-  const setToolBrief = (value: string | ((current: string) => string), target: string = kind) =>
-    setToolBriefs((all) => ({ ...all, [target]: typeof value === 'function' ? value(all[target] ?? '') : value }));
-  const [toolError, setToolError] = useState('');
 
   const [citedSources, setCitedSources] = useState<
     NonNullable<(typeof messages)[number]['sourceRefs']>
@@ -219,7 +212,9 @@ export function StudyWorkspace({
     practice,
     setPractice: Practice,
     newAttempt,
-  } = useStudyPractice(command, () => PanelDirty(false));
+    leyendo,
+    devolucion,
+  } = useStudyPractice(command, () => PanelDirty(false), run);
   useEffect(() => {
     const answer = messages.at(-1);
     if (!practice && !pending && answer?.id && answer.role === 'assistant'
@@ -274,40 +269,21 @@ export function StudyWorkspace({
       chooseChat(chat.id);
       break;
     }
-    setRepeatPlan(original);
-    if (resourceKind === 'REVIEW_PLAN') {
-      setSelectedExam(undefined);
-      Panel('exam');
-      return;
-    }
-    Kind(resourceKind);
-    setToolBrief(original?.message ?? title, resourceKind);
-    setToolError('');
-    setRepeatSources(original?.sourceIds);
-    if (original) {
-      Selected(original.topicIds.filter(id => topics.some(topic => topic.id === id)));
-      Count(original.questionCount);
-      PracticeChoice({ difficulty: original.difficulty, questionTypes: original.questionTypes, correctionMode: original.correctionMode, diagramType: original.diagramType,
-        explanationStyle: original.explanationStyle, imageTopicId: original.kind === 'IMAGE' ? original.topicIds[0] : undefined });
-    }
-    openTool();
+    revisarPedido(original ?? { kind: resourceKind, message: title, topicIds: [] } as unknown as StudyGenerationInput, !original);
+  }
+  /** «Volver a preparar», «Cambiar el pedido» y «Revisar el pedido»: la herramienta como quedó aquella vez. */
+  function revisarPedido(pedido: StudyGenerationInput, sinOriginal = false) {
+    setRepeatPlan(sinOriginal ? undefined : pedido);
+    if (pedido.kind !== 'REVIEW_PLAN') return herramienta.abrir(pedido.kind, pedido);
+    setSelectedExam(undefined);
+    Panel('exam');
   }
   function focusComposer() {
     if (typeof requestAnimationFrame === 'function')
       requestAnimationFrame(() => enfocarRedactor());
   }
-  function openTool() {
-    setToolOpen(true);
-    focusComposer();
-  }
-  function closeTool() {
-    setToolOpen(false);
-    setToolError('');
-    focusComposer();
-  }
   function chooseTool(tool: { kind: string; title: string }) {
     setRepeatPlan(undefined);
-    setRepeatSources(undefined);
     if (tool.kind === 'PLAN') {
       setSelectedExam(undefined);
       // The plan starts from the topics already chosen in the rail; the student can change them in its second step.
@@ -316,33 +292,22 @@ export function StudyWorkspace({
       Panel('exam');
       return;
     }
-    Kind(tool.kind);
-    setToolError('');
-    openTool();
+    herramienta.abrir(tool.kind);
   }
-  /** 11i: la ventana entrega sus valores; se recuerdan para la próxima vez y salen como el GENERATE de siempre. */
-  function enviarVentana(valores: ValoresHerramienta) {
-    if (toolNeedsMaterial) return;
-    const pedido = generacionDesdeVentana(kind, valores, topics), submittedKind = kind;
-    // Lo escrito queda como borrador de esta herramienta hasta que el pedido sale bien.
-    setToolBrief(String((kind === 'IMAGE' ? valores.desc : valores.nota) ?? ''), kind);
-    if (kind !== 'IMAGE' && pedido.topicIds.length) Selected(pedido.topicIds);
-    if (studyQuestionTools.includes(kind)) Count(pedido.count);
-    PracticeChoice(choice => ({ ...choice, ...pedido.practice, ...(studyQuestionTools.includes(kind) ? { difficulty: pedido.difficulty } : {}) } as StudyPracticeChoice));
-    const data = studyGenerationData(kind, pedido.message, pedido.topicIds, pedido.count, pedido.difficulty, pedido.practice) as StudyGenerationInput;
-    setToolOpen(false);
-    setToolError('');
-    void generation.submit(repeatSources ? { ...data, sourceIds: repeatSources } : data).then((ok) => {
-      if (ok) setToolBrief('', submittedKind);
-    });
+  /** La ventana entrega el GENERATE de siempre; sus temas pasan a ser los de la carpeta, salvo los de una imagen. */
+  function enviarVentana(pedido: StudyGenerationInput, borrador: BorradorVentana) {
+    const { id } = herramienta.abierta!, propios = id === 'IMAGE' ? [] : pedido.topicIds;
+    if (propios.length) Selected(propios);
+    herramienta.cerrar(borrador, propios);
+    focusComposer();
+    // Lo escrito queda en su herramienta hasta que el pedido sale bien.
+    void generation.submit(pedido).then(ok => { if (ok) herramienta.olvidarNota(id); });
   }
   function toggleTopic(id: string) {
     Selected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   }
   const selectedTopics = topics.filter((topic) => selected.includes(topic.id));
   const toolSourceCount = detail.sources.filter((source) => source.available && source.readable !== false).length + attachments.items.length;
-  // Study answers are grounded in folder materials; only images and review plans work without them.
-  const toolNeedsMaterial = !['IMAGE', 'REVIEW_PLAN', 'PLAN'].includes(kind) && toolSourceCount === 0;
   const openedPractice = detail.practices.find((item) => item.id === practice);
   const practiceSources = openedPractice ? detail.sources.filter(source => source.available &&
     openedPractice.questions.some(question => question.sourceRefs?.some(ref => ref.id === source.id && ref.version === source.version))) : [];
@@ -389,21 +354,29 @@ export function StudyWorkspace({
     if (panelDirty) { descartar('¿Cerrás la práctica?', 'Hay respuestas sin guardar. ¿Querés cerrar?', () => { cerrar(); despues?.(); }); return false; }
     cerrar(); return true;
   }
-  const pasos = (settings?: StudyPractice['settings']) => active ? studyPracticeNextSteps({ known: topics, settings, close: closePractice, select: Selected, chooseTool, choose: PracticeChoice,
+  const pasos = (settings?: StudyPractice['settings']) => active ? studyPracticeNextSteps({ known: topics, settings, close: closePractice, select: Selected, chooseTool,
+    choose: eleccion => herramienta.preferir('QUIZ', eleccion),
     plan: (chosen) => { setSelectedExam(undefined); Panel('exam');
       setRepeatPlan({ kind: 'REVIEW_PLAN', message: '', topicIds: chosen.length ? chosen : selected, questionCount: 5, difficulty: 'MEDIUM' } as StudyGenerationInput); } }) : undefined;
   const nextSteps = pasos(openedPractice?.settings);
-  // 11j: la práctica se resuelve en una ventana; el informe queda en el chat, en su tarjeta.
+  /** Pide que Foxy lea lo escrito en un intento; si no puede, la carpeta lo avisa. */
+  const pedirLectura = (id: string) => void devolucion(id).then(error => { if (error) NoticeText(error); });
+  /** Terminó de resolverla: si su tarjeta está en el chat, el informe se lee ahí; si no, en la ventana. */
+  function practicaTerminada(id: string) {
+    const tarjeta = document.querySelector<HTMLElement>(`[data-practica="${CSS.escape(id)}"]`);
+    if (!tarjeta) return;
+    PanelDirty(false);
+    Practice('');
+    requestAnimationFrame(() => { follow.mostrar(tarjeta); tarjeta.focus({ preventScroll: true }); });
+  }
   const practiceReader = openedPractice && (
-    <Dialogo ancho titulo={openedPractice.title ?? nombrePractica(openedPractice.kind).tipo}
-      sub={`${nombrePractica(openedPractice.kind).tipo} · Sólo para vos · Sin nota académica`} onClose={() => void closePractice()}>
     <StudyPracticeView
       key={openedPractice.id}
       sources={practiceSources.length ? { folderId: f.id, items: practiceSources } : undefined}
-      closeLabel="Cerrar práctica"
-      onClose={() => void closePractice()}
+      onClose={(leyendo) => { if (!leyendo) return closePractice(); Practice(''); practicaTerminada(openedPractice.id); }}
+      onTerminada={practicaTerminada}
+      onDevolucion={devolucion}
       onNewAttempt={newAttempt}
-      onSelectAttempt={Practice}
       practices={detail.practices}
       onDirtyChange={PanelDirty}
       practice={openedPractice}
@@ -412,10 +385,10 @@ export function StudyWorkspace({
       topics={topics}
       {...nextSteps}
     />
-    </Dialogo>
   );
-  const tarjetaPractica = (item: StudyPractice) => <TarjetaPractica practice={item} practices={detail.practices} topics={topics}
-    deshabilitado={busy || !active} onAbrir={abrirPractica} {...pasos(ultimoIntento(item, detail.practices).settings)} />;
+  const tarjetaPractica = (item: StudyPractice, onCambiar?: () => void) => <TarjetaPractica practice={item} practices={detail.practices} topics={topics}
+    deshabilitado={busy || !active} onAbrir={abrirPractica} onCambiar={onCambiar} leyendo={leyendo} onDevolucion={pedirLectura}
+    onNewAttempt={active ? newAttempt : undefined} {...pasos(ultimoIntento(item, detail.practices).settings)} />;
   function abrirPractica(id: string) {
     if (inlineDiagram) Creation(undefined);
     Practice(id);
@@ -433,6 +406,7 @@ export function StudyWorkspace({
   );
   const materiales = detail.sources.length + attachments.items.length;
   // Igual que la tarjeta de la colección: un tema cuenta como practicado con respuestas ya corregidas.
+  const estados = new Map(studyTopicMap(topics, detail.practices).topics.map(entry => [entry.topicId, entry.state]));
   const practicados = topics.filter(topic => studyTopicMastery(detail.practices, topic.id).evidence > 0).length;
   const bloqueado = busy || !active || generation.blocked;
   // Con todos los temas elegidos, Foxy trabaja con toda la carpeta.
@@ -472,7 +446,7 @@ export function StudyWorkspace({
   );
   const lado = inlineDiagram ? creationReader : undefined;
   return (
-    <section className="fmr-estudio" data-lado={lado ? 'abierto' : undefined} aria-label="Tu carpeta de estudio">
+    <section className="fmr-estudio fmr-foxy" data-lado={lado ? 'abierto' : undefined} aria-label="Tu carpeta de estudio">
       <ChatCascara
         titulo={f.name}
         volver={
@@ -489,12 +463,10 @@ export function StudyWorkspace({
         }
         barra={
           <BarraChat
-            grupos={active ? gruposEstudio(detail.imageGenerationAvailable) : []}
-            // Con un pedido en curso la herramienta se abre igual: su envío queda bloqueado hasta que termine.
-            onHerramienta={(id) => { if (!busy) chooseTool({ kind: id, title: studyTool(id).title }); }}
             onHistorial={() => setHistorial(true)}
             onNueva={() => { if (!busy && !attachments.busy && active) openChat('new'); }}
-            antes={<BotonTemas practicados={practicados} total={topics.length} deshabilitado={busy} onAbrir={(launcher) => openPanelFrom('topics', launcher)} />}
+            // Con un pedido en curso la herramienta se abre igual: su envío queda bloqueado hasta que termine.
+            antes={active && <FoxyMenu grupos={studyToolGroups(detail.imageGenerationAvailable)} onHerramienta={(kind) => { if (!busy) chooseTool({ kind, title: '' }); }} />}
             despues={
               <StudyFolderOptions
                 folderName={f.name} busy={busy} archived={archived} deleteConfirmation={deleteConfirmation}
@@ -517,7 +489,8 @@ export function StudyWorkspace({
         <StudyHilo
           identity={identity} current={current} detail={detail} messages={messages} generation={generation}
           chat={{ pending, partial, operation, cancelling, canStop, send, stop }}
-          busy={busy} active={active} follow={follow} temas={temas} materiales={materiales}
+          busy={busy} active={active} follow={follow} practicados={practicados} materiales={materiales} nombre={identity?.nombre}
+          onRetomar={abrirCreacionDelHistorial} onRevisar={revisarPedido}
           onTool={chooseTool} onCreation={openCreation} onPractice={abrirPractica} practiceCard={tarjetaPractica}
           onExam={(id) => { setSelectedExam(id); Panel('exam'); }}
           onSources={setCitedSources}
@@ -528,12 +501,13 @@ export function StudyWorkspace({
         />
       </ChatCascara>
       {lado && <section className="fmr-estudio-lado" aria-label="Esquema abierto">{lado}</section>}
-      {toolOpen && active && (
-        <StudyToolWindow saldo={saldo} kind={kind} unidades={f.units} contexto={`Foxy trabaja con ${f.name}`} sinMateriales={toolNeedsMaterial}
-          ventana={ventanaEstudio(kind, { hayTemas: topics.length > 0, cantidad: count, eleccion: practiceChoice, nota: toolBrief,
-            // Con toda la carpeta, una explicación, un apunte o un esquema empiezan sin tema: se elige uno. Volver a preparar conserva los del pedido.
-            temasElegidos: !repeatPlan && !studyQuestionTools.includes(kind) && selected.length === topics.length ? [] : selected })}
-          ocupado={false} error={toolError || null} onEnviar={enviarVentana} onClose={closeTool} />
+      {herramienta.abierta && active && (
+        <StudyVentana key={herramienta.abierta.turno} id={herramienta.abierta.id} carpeta={f.name} unidades={f.units} estados={estados}
+          fuentes={fuentesEstudio(detail, attachments.items)} inicial={herramienta.inicial()} sourceIds={herramienta.abierta.pedido?.sourceIds}
+          saldo={saldo} ocupado={attachments.busy}
+          espera={generation.blocked || pending ? 'Foxy todavía está preparando lo anterior. Podés dejar listo este pedido y enviarlo cuando termine.' : undefined}
+          onSubir={(id, archivo) => attach(id, archivo, true)} onEnviar={enviarVentana}
+          onClose={borrador => { herramienta.cerrar(borrador); focusComposer(); }} />
       )}
       {historial && (
         <StudyHistorial
@@ -603,7 +577,7 @@ export function StudyWorkspace({
             Selected([topic.id]);
             Text('Ayudame a estudiar ' + topic.title + '.');
             dismissPanel(false);
-                    requestAnimationFrame(() => enfocarRedactor());
+            requestAnimationFrame(() => enfocarRedactor());
           }}
         />
       )}
@@ -632,7 +606,7 @@ export function StudyWorkspace({
             onClose={closePanel}
             onGenerate={(data) => {
               dismissPanel(false);
-                        void generation.submit(data);
+              void generation.submit(data);
             }}
             examId={selectedExam}
             onDirtyChange={PanelDirty}

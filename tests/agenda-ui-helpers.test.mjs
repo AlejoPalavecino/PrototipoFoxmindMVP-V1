@@ -72,7 +72,7 @@ export function descendants(node, predicate) {
   if (!React.isValidElement(node)) return [];
   // Expand shared, stateless presentation just as the DOM renderer does.
   if ([
-    'StudyMaterialAlert', 'TarjetaPractica', 'SesionPractica', 'InformePractica', 'AccionesTurno',
+    'StudyMaterialAlert', 'TarjetaPractica', 'AccionesInforme', 'AccionesTurno',
     'StudyMessageList', 'Segmentado', 'CampoPlazo', 'OcurrenciaPlazo',
     'StudyChatProgress', 'StudySourcesDialog', 'StudyRenameDialog',
     'StudyContextDialog', 'StudyLibraryDialog', 'StudyFolderOptions', 'StudyTemasPanel',
@@ -80,8 +80,8 @@ export function descendants(node, predicate) {
     'FoxyLibraryPreparation', 'FoxyResourceFooter', 'StudySharingReminder',
   ].includes(node.type?.name)) return descendants(node.type(node.props), predicate);
   // The chat shell is expanded too, but stays findable by name so tests can read the props it was given.
-  if (['ChatCascara', 'BarraChat', 'BienvenidaChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo', 'ResultadoEstudio',
-    'SesionesRepaso', 'NotaInforme'].includes(node.type?.name))
+  if (['ChatCascara', 'BarraChat', 'MensajeFoxy', 'RespuestaFoxy', 'PanelSaldo', 'StudyHilo', 'ResultadoEstudio',
+    'SesionesRepaso'].includes(node.type?.name))
     return [...(predicate(node) ? [node] : []), ...descendants(node.type(node.props), predicate)];
   // A shared control is found either by its own name or by the native element it draws, never twice.
   if (['Boton', 'Marca', 'Interruptor'].includes(node.type?.name)) return predicate(node) ? [node] : descendants(node.type(node.props), predicate);
@@ -97,12 +97,9 @@ export function deferred() {
   return { promise, resolve, reject };
 }
 
-// Las herramientas del menú del chat (BarraChat) como botones con su nombre: el menú abre en el navegador, no acá.
+// Las herramientas del menú del chat (FoxyMenu) como botones con su nombre: el menú abre en el navegador, no acá.
 export function chatToolButtons(tree) {
   const boton = (id, nombre, abrir) => React.createElement('button', { type: 'button', key: id, onClick: () => abrir(id) }, nombre);
   const menu = descendants(tree, node => node.type?.name === 'FoxyMenu')[0];
-  if (menu) return menu.props.grupos.flatMap(grupo => grupo.items).map(item => boton(item.value, item.label, menu.props.onHerramienta));
-  const barra = descendants(tree, node => node.type?.name === 'BarraChat')[0];
-  if (!barra) return [];
-  return barra.props.grupos.flatMap(grupo => grupo.items).map(item => boton(item.id, item.nombre, barra.props.onHerramienta));
+  return menu ? menu.props.grupos.flatMap(grupo => grupo.items).map(item => boton(item.value, item.label, menu.props.onHerramienta)) : [];
 }

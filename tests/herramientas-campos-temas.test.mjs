@@ -13,7 +13,7 @@ const { ListaTemas, gruposTemas } = componentWithPorts('apps/shared-ui/rediseno/
 const { foxyToolGroups } = componentWithPorts('apps/web/src/features/foxy/tools/foxy-tool-groups.ts', {});
 const { temasDelPlan, opcionesTemas } = componentWithPorts('apps/web/src/features/foxy/tools/temas-plan.ts', {});
 const { opcionesCarpeta } = componentWithPorts('apps/web/src/features/study/tools/temas-carpeta.ts', {});
-const { gruposEstudio } = componentWithPorts('apps/web/src/features/study/workspace/study-carpeta.tsx', {});
+const { studyToolGroups } = componentWithPorts('apps/web/src/features/study/tools/study-tool-catalog.ts', {});
 
 test('la unidad se rotula una sola vez aunque su nombre ya traiga el número', () => {
   assert.equal(rotuloUnidad(3, 'Unidad 3: La célula'), 'Unidad 3: La célula');
@@ -36,9 +36,11 @@ test('cada herramienta tiene su ícono y su color, en Foxy y en Mi estudio', () 
   const docente = foxyToolGroups({ diagram: true, image: true }).flatMap(grupo => grupo.items);
   assert.equal(new Set(docente.map(item => item.icon)).size, docente.length);
   assert.equal(new Set(docente.map(item => item.tono)).size, docente.length);
-  const estudio = gruposEstudio(true).flatMap(grupo => grupo.items ?? grupo.herramientas);
-  assert.ok(estudio.length >= 6 && estudio.every(item => item.icono && item.tono));
-  assert.equal(new Set(estudio.map(item => item.icono)).size, estudio.length);
+  const grupos = studyToolGroups(true), estudio = grupos.flatMap(grupo => grupo.items);
+  assert.equal(estudio.length, 8);
+  assert.equal(new Set(estudio.map(item => item.icon)).size, estudio.length);
+  for (const grupo of grupos) assert.equal(new Set(grupo.items.map(item => item.tono)).size, grupo.items.length, 'dentro de un grupo ningún color se repite');
+  assert.ok([...docente, ...estudio].every(item => item.dibujo), 'cada herramienta se presenta con su dibujo');
 });
 
 test('la herramienta visual del docente dice lo que puede hacer', () => {

@@ -1,9 +1,10 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import type { ValorCampo, ValoresHerramienta } from '../../../../../shared-ui/rediseno/chat-herramienta';
-import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { Segmentado } from '../../../../../shared-ui/rediseno/index.ts';
-import { dibujoDe, FoxyDibujo } from './foxy-dibujos.tsx';
-import { repartoDe, type CampoFoxy } from './foxy-ventanas.ts';
+import { FoxmindIcon } from '../../FoxmindIcon';
+import type { ValorCampo, ValoresHerramienta } from '../chat-herramienta';
+import { Boton, Segmentado } from '../index.ts';
+import { dibujoDe, FoxyDibujo } from './dibujo.tsx';
+import { repartoDe } from './reparto.ts';
+import type { CampoFoxy } from './tipos.ts';
 
 /** Un campo con su título y, si falta, qué hay que elegir. `data-campo` permite llevar el foco ahí. */
 export function CampoCaja({ k, rotulo, opcional, falta, children }: { k: string; rotulo: string; opcional?: boolean; falta?: string; children: ReactNode }) {
@@ -81,7 +82,8 @@ export function CampoFoxyControl({ campo, valores, name, falta, onCambio }: {
   const caja = (children: ReactNode) => <CampoCaja k={campo.k} rotulo={campo.rotulo} opcional={campo.opcional} falta={falta}>{children}</CampoCaja>;
   if (campo.tipo === 'una' || campo.tipo === 'varias') {
     const varias = campo.tipo === 'varias', elegidas = Array.isArray(valor) ? valor : [String(valor ?? '')], valoresCampo = campo.ops.map(([v]) => v);
-    return caja(<div className="fmr-foxy-ops" data-n={campo.ops.length} data-desc={campo.ops.some(op => op[2]) ? '' : undefined}>
+    return caja(<div className="fmr-foxy-ops" data-n={campo.ops.length} data-desc={campo.ops.some(op => op[2]) ? '' : undefined}
+      data-primero={campo.primero ? '' : undefined}>
       {campo.ops.map(([v, label, desc]) => <OpcionDibujada key={v} tipo={varias ? 'checkbox' : 'radio'} name={`${name}-${campo.k}`} campo={campo.k} valor={v} label={label} desc={desc}
         elegida={elegidas.includes(v)} onChange={() => onCambio({ [campo.k]: varias
           ? valoresCampo.filter(item => (item === v ? !elegidas.includes(v) : elegidas.includes(item))) : v })} />)}
@@ -104,6 +106,11 @@ export function CampoFoxyControl({ campo, valores, name, falta, onCambio }: {
       {campo.reparto && <><Reparto t={repartoDe(valores)} onChange={t => onCambio({ reparto: t.map(String) })} /><p className="fmr-foxy-ayuda">Arrastrá los bordes para repartir el tiempo.</p></>}
     </>);
   }
-  return caja(<textarea className="fmr-entrada" rows={2} maxLength={1500} value={String(valor ?? '')} aria-label={campo.rotulo} placeholder={campo.tipo === 'nota' ? campo.ejemplo : undefined}
-    onChange={event => onCambio({ [campo.k]: event.target.value })} />);
+  const ideas = campo.ideas ?? [];
+  return caja(<>
+    <textarea className="fmr-entrada" rows={2} maxLength={campo.maximo ?? 1500} value={String(valor ?? '')} aria-label={campo.rotulo} placeholder={campo.ejemplo}
+      onChange={event => onCambio({ [campo.k]: event.target.value })} />
+    {ideas.length > 0 && <div className="fmr-foxy-ideas"><span>Una idea:</span>{ideas.map(idea =>
+      <Boton key={idea} tamano="ch" onClick={() => onCambio({ [campo.k]: idea })}>{idea}</Boton>)}</div>}
+  </>);
 }

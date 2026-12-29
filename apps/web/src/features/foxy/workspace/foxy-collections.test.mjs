@@ -81,7 +81,7 @@ test('Historial creations show type, state and destination classrooms and open t
  const catalog={conversations:{items:[],next:null,loading:false,error:null},creations:{items:[item],next:'cursor',loading:false,error:null},conversationQuery:{q:'',context:'ALL'},creationQuery:{q:'',context:'ALL',type:'ALL',status:'ALL'}};
  const panel=FoxyHistorial({catalog,loaded:{items:[],next:null},classrooms:[{id:'a',name:'Física'}],onMoreCreations:()=>calls.push('more'),onSelect:()=>{},onOpen:value=>calls.push(value),onRename:()=>{},onRemove:()=>{},onClose:()=>calls.push('close')});
  const html=renderToStaticMarkup(React.createElement(PanelHistorial,panel.props));
- assert.match(html,/Plan de clase · Borrador de actividad · Física/);assert.match(html,/En Química</);assert.doesNotMatch(html,/Origen:|Abrir borrador|Asignado|<a /);
+ assert.match(html,/Plan de clase, Borrador de actividad, Física/);assert.match(html,/En Química</);assert.doesNotMatch(html,/Origen:|Abrir borrador|Asignado|<a /);
  panel.props.mas.creaciones.onMas();panel.props.onAbrirCreacion('one');
  assert.deepEqual(calls,['more','close',item],'the creation opens beside the chat, never as a destination link');
 });

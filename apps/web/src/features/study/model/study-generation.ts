@@ -1,3 +1,4 @@
+import { studyRequestBrief } from '../../../../../../src/core/domain/study/study-tool-lines.ts';
 import type { StudyRun } from './study-commands.ts';
 import type {StudyConversation,StudyDetail,StudyGeneration,StudyTurn} from './study-contracts.ts';
 
@@ -31,7 +32,7 @@ export function studyGenerationRetryData(request:StudyGenerationRequest):StudyGe
 export async function requestStudyGeneration({conversationId,data,requestId,run,onConversation}:{conversationId?:string;data:StudyGenerationInput;requestId:string;run:StudyGenerationRun;onConversation:(id:string)=>void}){
  let id=conversationId;
  if(!id){
-  const response=await run('NEW_CONVERSATION',{title:data.message.slice(0,80)}) as {result?:{conversation?:{id?:unknown}}};
+  const response=await run('NEW_CONVERSATION',{title:studyRequestBrief(data.message).slice(0,80)}) as {result?:{conversation?:{id?:unknown}}};
   if(typeof response?.result?.conversation?.id!=='string'||!response.result.conversation.id)throw new Error('No pudimos seleccionar el nuevo chat. Tu indicación se conserva.');
   id=response.result.conversation.id;onConversation(id);
  }

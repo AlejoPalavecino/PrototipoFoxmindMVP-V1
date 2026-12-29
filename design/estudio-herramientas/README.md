@@ -1,6 +1,6 @@
 # Maqueta: herramientas de Mi estudio
 
-Maqueta navegable de una carpeta de Mi estudio con sus ocho herramientas. Lleva al estudiante el diseño y los flujos de las [herramientas docentes de Foxy](../foxy-herramientas/README.md). Es la fase 1 de la issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233) y **está pendiente de aprobación**. No cambia la aplicación, no usa IA y todos los datos son ficticios.
+Maqueta navegable de una carpeta de Mi estudio con sus ocho herramientas. Lleva al estudiante el diseño y los flujos de las [herramientas docentes de Foxy](../foxy-herramientas/README.md). Es la fase 1 de la issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233) y **está aprobada**: el 2026-12-29 el usuario pidió pasarla a la aplicación (`odd/tasks/estudio-herramientas-app.md`). La maqueta no cambia la aplicación, no usa IA y todos los datos son ficticios.
 
 ## Cómo abrirla
 
@@ -66,6 +66,6 @@ El 2026-12-29 decidió:
 - La corrección de los desarrollos es una regla simple de la maqueta, no una lectura real. El estado de cada tema se calcula sólo con la última práctica y su estado anterior; la aplicación mira las dos últimas y el tiempo que pasó.
 - Las respuestas del chat, las imágenes, los archivos sumados, el gasto de saldo y la agenda son simulados. Nada se guarda al recargar.
 - Editar un apunte, presentar, descargar y ver la agenda sólo avisan qué pasaría.
-- La pantalla del repaso difiere de la aplicación en tres detalles: escribe «17:00, 25 min» sin el punto del medio, el texto de los pasos pendientes es más oscuro para que se lea y «Elegir toda la carpeta» va en el renglón del título. Con los estilos de la aplicación, ese botón se superpone con el «Elegir todos» de la primera unidad.
+- La pantalla del repaso difiere de la aplicación en tres detalles: escribe «17:00, 25 min» sin el punto del medio, el texto de los pasos pendientes es más oscuro para que se lea y «Elegir toda la carpeta» va en el renglón del título. En la aplicación, ese botón se superponía con el «Elegir todos» de la primera unidad; se corrigió al pasar la maqueta.
 - En celular, algunos esquemas se desplazan de costado dentro de su recuadro. La aplicación los apila.
 - No incluye la lista de carpetas, crear una carpeta, «Estudiar esta aula» ni la edición del plan de temas.

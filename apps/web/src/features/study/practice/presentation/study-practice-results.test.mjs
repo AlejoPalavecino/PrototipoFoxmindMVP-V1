@@ -26,7 +26,8 @@ test('the trail marks confirmed answers as correct or to review and leaves the r
   const essay = { id: 'q3', type: 'DEVELOPMENT' };
   const answers = { q1: ['a'], q2: ['a'], q3: '  ' };
   assert.equal(practiceStep(single, answers, true, true), 'correct');
-  assert.equal(practiceStep(multiple, answers, true, true), 'review', 'a partial choice is not correct');
+  assert.equal(practiceStep(multiple, answers, true, true), 'partial', 'a partial choice is not correct');
+  assert.equal(practiceStep(multiple, { q2: ['a', 'c'] }, true, true), 'review', 'a wrong choice is not partial');
   assert.equal(practiceStep(single, answers, false, true), 'pending', 'an unconfirmed answer does not reveal its outcome');
   assert.equal(practiceStep(essay, answers, false, true), 'pending', 'blank development stays pending');
   assert.equal(practiceStep(essay, { q3: 'Mi respuesta' }, false, true), 'answered');

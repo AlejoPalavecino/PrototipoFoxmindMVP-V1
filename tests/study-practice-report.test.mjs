@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants } from './agenda-ui-helpers.test.mjs';
@@ -77,27 +78,25 @@ test('F1: el documento del informe usa el formato FoxMind y no altera el énfasi
   assert.deepEqual(back.sections.map(section => section.heading), doc.sections.map(section => section.heading));
 });
 
-test('F1: la pantalla del informe ofrece repasar los temas flojos, practicar lo fallado, agendar y descargar', () => {
-  const { renderStudyPracticeReport } = loadTsModule('apps/web/src/features/study/practice/presentation/study-practice-report-view.tsx');
-  const { buildPracticeReport } = report();
-  const p = practice(), calls = [];
-  const built = buildPracticeReport(p, titles);
-  const tree = renderStudyPracticeReport({ practice: p, report: built, answerText: () => '', busy: false, missedTopics: built.missedTopicIds,
+test('F1: el informe en pantalla dice cómo salió cada pregunta, con su devolución, y descarga lo mismo', () => {
+  const base = 'apps/web/src/features/study/practice/presentation/study-practice-informe.tsx';
+  const { InformePractica, AccionesInforme } = loadTsModule(base), p = practice(), calls = [];
+  const topics = Object.entries(titles).map(([id, title]) => ({ id, title }));
+  const tree = AccionesInforme({ practice: p, topics, deshabilitado: false,
     onReviewTopic: id => calls.push(['topic', id]), onPracticeMissed: ids => calls.push(['missed', ids]), onPlanReview: ids => calls.push(['plan', ids]) });
-  const buttons = descendants(tree, node => node.type === 'button');
-  assert.deepEqual(buttons.map(node => node.props['aria-label'] ?? [node.props.children].flat().filter(part => typeof part === 'string').join('')), [
-    'Repasar este tema: Naturaleza de la luz', 'Repasar este tema: Sombras', 'Repasar este tema: Refracción',
-    'Practicar sólo lo que fallé', 'Agendar un repaso',
-  ]);
+  const buttons = descendants(tree, node => node.type?.name === 'Boton');
+  assert.deepEqual(buttons.map(node => [node.props.children].flat().filter(part => typeof part === 'string').join('')), ['Practicar lo que falló', 'Repasar un tema', 'Organizar mi repaso']);
   buttons.forEach(node => node.props.onClick());
-  assert.deepEqual(calls, [['topic', 't1'], ['topic', 't2'], ['topic', 't3'], ['missed', ['t1', 't2', 't3']], ['plan', ['t1', 't2', 't3']]]);
+  assert.deepEqual(calls, [['missed', ['t1', 't2', 't3']], ['topic', 't1'], ['plan', ['t1', 't2', 't3']]], 'el tema que ya no está en la carpeta no se ofrece');
   const download = descendants(tree, node => node.type?.name === 'DocumentDownloads')[0];
   assert.equal(download.props.kind, 'Informe de práctica');
   assert.match(download.props.markdown, /## Cómo te fue en cada tema/u);
-  const html = renderToStaticMarkup(renderStudyPracticeReport({ practice: p, report: built, answerText: () => '', busy: false, missedTopics: [] }));
-  assert.match(html, /Lograste 3 de 7\. 2 quedaron parciales\. 2 quedaron para revisar\./u);
-  assert.match(html, /<strong>Concepto<\/strong>: pregunta 5/u);
-  assert.doesNotMatch(html, /Repasar este tema|¿Y ahora\?/u, 'sin acciones no hay botones');
+  const html = renderToStaticMarkup(createElement(InformePractica, { practice: p, practices: [p], topics })).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(html, /3 de 7 Vas en camino\./u);
+  assert.match(html, /Concepto: pregunta 5\./u);
+  assert.match(html, /Para repasar \(4\) Todas \(7\)/u);
+  assert.match(html, /Explicá la refracción Parcial Tipo de error: Concepto Respondiste: Se \*dobla\* la luz Lo que estuvo bien: Ubicaste la idea\. Lo que faltó: Faltó la condición\. «La luz se refracta\.» La próxima vez: Empezá por la condición\. Para que esté completa: Cambio de medio/u);
+  assert.doesNotMatch(html, /Practicar lo que falló|\bnota\b/iu, 'los pasos van en el pie de la tarjeta y nunca hay nota');
 });
 
 test('F1: las acciones del informe abren la herramienta con los temas que siguen en la carpeta y la misma configuración', () => {
@@ -106,7 +105,7 @@ test('F1: las acciones del informe abren la herramienta con los temas que siguen
   let open = true, choice = { difficulty: 'MEDIUM' };
   const steps = studyPracticeNextSteps({ known: [{ id: 't1' }, { id: 't2' }], settings: { difficulty: 'ADAPTIVE', correctionMode: 'END', questionTypes: ['TRUE_FALSE'] },
     close: () => open, select: ids => calls.push(['select', ids]), chooseTool: tool => calls.push(['tool', tool.kind]),
-    choose: update => { choice = update(choice); }, plan: ids => calls.push(['plan', ids]) });
+    choose: eleccion => { choice = eleccion; }, plan: ids => calls.push(['plan', ids]) });
   steps.onReviewTopic('t2');
   steps.onPracticeMissed(['t1', 'borrado']);
   steps.onPlanReview(['borrado', 't2']);

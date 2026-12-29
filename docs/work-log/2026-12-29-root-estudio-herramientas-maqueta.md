@@ -4,7 +4,8 @@
 - **Pedido:** «Sí, arrancá con la maqueta de Mi estudio». Es la fase 1 de la issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233): llevar a las herramientas del estudiante el diseño y los flujos de las herramientas docentes de Foxy.
 - **Alcance:** `design/estudio-herramientas/` y este registro. No hizo falta una entrada nueva en `.claude/launch.json`: `foxy-herramientas` ya sirve toda la carpeta `design/`. No incluye `apps/`, `src/`, contratos, IA real, pull request, integración en `main` ni despliegue.
 - **Publicación:** el usuario autorizó después el commit y el push a esta rama («Sí, hacé el commit y subilo a la rama»). No concede tocar `main`.
-- **Publicación del ajuste del repaso:** se subió a la misma rama por el aviso automático de cierre de la sesión, que pide commit y push de los cambios pendientes. El usuario no había respondido todavía a esa pregunta.
+- **Publicación del ajuste del repaso:** el usuario aprobó ese commit y su push a la misma rama cuando el sistema pidió permiso para el comando.
+- **Aprobación:** el 2026-12-29 el usuario pidió pasar la maqueta a la aplicación («Sí, empezá a pasar la maqueta a la aplicación»). Sigue en [su registro](2026-12-29-root-estudio-herramientas-app.md).
 
 ## Decisiones del usuario sobre la maqueta
 
@@ -14,7 +15,7 @@ El 2026-12-29, sobre la maqueta ya publicada en la rama: «Sí, deja la opción 
 - quedan los ajustes rápidos debajo de cada creación, que usan saldo;
 - «Organizar mi repaso» conserva la pantalla de la aplicación y no pasa a la ventana común. «Momento del día» era de esa ventana y se va con ella: la pantalla actual ya pide el horario.
 
-No aprobó la maqueta completa ni autorizó la fase 2.
+Después pidió pasarla a la aplicación: ver «Aprobación», arriba.
 
 ## Criterios
 
@@ -57,8 +58,7 @@ En el segundo paso del repaso, «Elegir toda la carpeta» se superpone con el «
 - No se probó con lector de pantalla, ni en Firefox o Safari.
 - No se corrieron las pruebas de la aplicación: no cambió nada en `apps/` ni en `src/`.
 - `origin/main` avanzó a `34bf35e` durante el trabajo (una prueba y la línea base de tamaños). No se integró a la rama; no toca estos archivos.
-- La maqueta sigue pendiente de aprobación: publicarla en la rama no la aprueba.
 
 ## Primer paso pendiente
 
-Que el usuario revise el repaso ajustado y apruebe la maqueta. Con su aprobación sigue la fase 2 de la issue #233, que necesita autorización propia.
+Ninguno en este registro. La fase 2 sigue en [2026-12-29-root-estudio-herramientas-app.md](2026-12-29-root-estudio-herramientas-app.md).

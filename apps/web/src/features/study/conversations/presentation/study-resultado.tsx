@@ -5,6 +5,7 @@ import { FoxmindIcon } from '../../../../../../shared-ui/FoxmindIcon';
 import { InteractiveDiagram } from '../../../../../../shared-ui/interactive-diagram';
 import { Boton, CuerpoApunte, Nota, TarjetaResultado, claseBoton } from '../../../../../../shared-ui/rediseno/index.ts';
 import type { StudyCreation, StudyDetail, StudyExam } from '../../model/study-contracts.ts';
+import { fichaEstudio } from '../../tools/study-tool-catalog.ts';
 import { SesionesRepaso } from '../../practice/exam-planning/study-sesiones.tsx';
 
 type Carpeta = Pick<StudyDetail['folder'], 'id' | 'name' | 'subject'>;
@@ -23,11 +24,19 @@ export function ImagenEstudio({ folderId, creation }: { folderId: string; creati
   return <figure className="fmr-res-img"><img src={rutaImagen(folderId, creation.id)} alt={creation.title} onError={() => setFallo(true)} /><figcaption>{creation.title}</figcaption></figure>;
 }
 
-/** Lo que preparó una herramienta, a la vista dentro de su tarjeta: el apunte en bloques, el esquema, la imagen o los momentos del repaso. */
-export function ResultadoEstudio({ id, titulo, creation, exam, carpeta, temas, onAbrir, children }: {
-  id: string; titulo: string; creation?: StudyCreation; exam?: StudyExam; carpeta?: Carpeta; temas: ReadonlyMap<string, string>; onAbrir: () => void; children?: ReactNode;
+/**
+ * Lo que preparó una herramienta, a la vista dentro de su tarjeta y con su color: el apunte en bloques, el esquema, la imagen o los
+ * momentos del repaso. Debajo van las fuentes y las acciones (`children`) y los ajustes de un toque.
+ */
+export function ResultadoEstudio({ id, titulo, creation, exam, carpeta, temas, onAbrir, onPracticar, onCambiar, ajustes = [], deshabilitado, frenado, children }: {
+  id: string; titulo: string; creation?: StudyCreation; exam?: StudyExam; carpeta?: Carpeta; temas: ReadonlyMap<string, string>; onAbrir: () => void;
+  /** «Practicar este tema», al pie de una explicación. */ onPracticar?: () => void;
+  /** «Cambiar el pedido»: la herramienta como quedó. */ onCambiar?: () => void;
+  /** El mismo pedido con un cambio: cada uno usa saldo. */ ajustes?: readonly { texto: string; onPedir: () => void }[];
+  deshabilitado?: boolean; /** Hay otro pedido en curso: no se puede pedir otro. */ frenado?: boolean; children?: ReactNode;
 }) {
-  const card = creationPresentation(creation?.kind ?? (exam ? 'REVIEW_PLAN' : 'QUIZ')), entera = seLeeEntera(creation), chico = claseBoton({ tamano: 'ch' });
+  const kind = creation?.kind ?? (exam ? 'REVIEW_PLAN' : 'QUIZ'), ficha = fichaEstudio(kind);
+  const card = creationPresentation(kind), entera = seLeeEntera(creation), chico = claseBoton({ tamano: 'ch' });
   const imagen = creation?.kind === 'IMAGE' && carpeta && !creation.sourceUnavailable;
   const dibujado = entera ? <CuerpoApunte markdown={creation!.markdown} />
     : creation?.kind === 'OUTLINE' && creation.diagram ? <InteractiveDiagram diagram={creation.diagram} />
@@ -37,16 +46,23 @@ export function ResultadoEstudio({ id, titulo, creation, exam, carpeta, temas, o
           : undefined;
   const extracto = !dibujado && creation && !creation.sourceUnavailable ? creationExcerpt(creation.markdown) : '';
   const ruta = [carpeta?.subject, carpeta?.name].filter((paso): paso is string => Boolean(paso?.trim()));
-  return <TarjetaResultado icono={card.icon} tipo={card.label} titulo={titulo}
+  return <div className="fmr-foxy-creacion" data-tono={ficha?.tono ?? 'cielo'}><TarjetaResultado icono={ficha?.icono ?? card.icon} tipo={ficha?.corto ?? card.label} titulo={titulo}
     meta={exam ? [`${exam.sessions.length} ${exam.sessions.length === 1 ? 'momento' : 'momentos'}`, `${exam.sessions.reduce((total, item) => total + item.minutes, 0)} min en total`] : []}
     pie={<>
-      <Boton tamano="ch" data-resultado={id} onClick={onAbrir}>
-        <FoxmindIcon name={entera ? 'edit' : card.icon} />{entera ? 'Abrir y editar' : card.action}
+      {onPracticar && <Boton tamano="ch" variante="primario" disabled={deshabilitado} onClick={onPracticar}><FoxmindIcon name="pencil" />Practicar este tema</Boton>}
+      <Boton tamano="ch" variante={onPracticar ? undefined : 'primario'} data-resultado={id} onClick={onAbrir}>
+        <FoxmindIcon name={entera ? 'edit' : ficha?.icono ?? card.icon} />{entera ? 'Abrir y editar' : card.action}
       </Boton>
       {entera && <DocumentDownloads title={creation!.title} markdown={creation!.markdown} kind={card.label} meta={{ trail: ruta }} botonClase={chico} />}
       {imagen && <a className={chico} href={`${rutaImagen(carpeta.id, creation.id)}?mode=download`} download><FoxmindIcon name="download" />Descargar imagen</a>}
-      {children}
+      {onCambiar && <Boton tamano="ch" disabled={deshabilitado} onClick={onCambiar}><FoxmindIcon name="sliders-horizontal" />Cambiar el pedido</Boton>}
     </>}>
     {dibujado ?? (extracto ? <p>{extracto}</p> : null)}
-  </TarjetaResultado>;
+  </TarjetaResultado>
+    {children}
+    {ajustes.length > 0 && <div className="fmr-foxy-ajustes" role="group" aria-label="Pedile un ajuste">
+      <span>Pedile un ajuste. Cada uno usa saldo de IA.</span>
+      {ajustes.map(({ texto, onPedir }) => <Boton key={texto} tamano="ch" disabled={frenado} onClick={onPedir}>{texto}</Boton>)}
+    </div>}
+  </div>;
 }

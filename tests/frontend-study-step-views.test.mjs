@@ -1,19 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
 import { descendants } from './agenda-ui-helpers.test.mjs';
 
+const presentation = 'apps/web/src/features/study/practice/presentation/';
+/** El informe de una práctica anterior a las evaluaciones por pregunta: la devolución es un solo texto. */
+const legacyReport = (feedback, answer) => {
+  const { InformePractica } = loadTsModule(`${presentation}study-practice-informe.tsx`);
+  const practice = { id: 'p', kind: 'QUIZ', status: 'FINALIZED', questions: [{ id: 'q', type: 'DEVELOPMENT', prompt: 'Calculá' }], answers: { q: answer }, feedback };
+  return renderToStaticMarkup(createElement(InformePractica, { practice, practices: [practice], topics: [] }));
+};
+
 test('practice feedback renders legacy model line breaks without leaking an orphan emphasis marker', () => {
-  const { renderStudyPracticeFeedback } = loadTsModule('apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx');
   for (const feedback of [
     String.raw`Buen comienzo.\n\n Acierto: Multiplicaste por 50.\n Mejora prioritaria: Revisá la unidad.\n Próximo paso:* Deducí la medida del plano.`,
     { status: 'COMPLETE', markdown: String.raw`Buen comienzo.\n\n Acierto: Multiplicaste por 50.\n Mejora prioritaria: Revisá la unidad.\n Próximo paso:* Deducí la medida del plano.` },
   ]) {
-    const html = renderToStaticMarkup(renderStudyPracticeFeedback({
-      practice: { questions: [], feedback }, heading: { current: null }, hasDevelopmentAnswers: true,
-      answerText: () => '', feedbackComplete: true, busy: false, onRetryFeedback() {},
-    }));
+    const html = legacyReport(feedback, 'x');
     assert.match(html, /<p>Buen comienzo\.<\/p>/);
     assert.match(html, /Próximo paso: Deducí la medida del plano\./);
     assert.doesNotMatch(html, /\\n|paso:\*/);
@@ -21,16 +26,10 @@ test('practice feedback renders legacy model line breaks without leaking an orph
 });
 
 test('practice feedback keeps deliberate emphasis, multiplication, inline literals and learner answers', () => {
-  const { renderStudyPracticeFeedback } = loadTsModule('apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx');
-  const html = renderToStaticMarkup(renderStudyPracticeFeedback({
-    practice: { questions: [{ id: 'q', prompt: 'Calculá' }], feedback: { status: 'COMPLETE',
-      markdown: '**Próximo paso:** Compará 2 * 50.\n\nMostrá `\\n` y escribí *metro*.' } },
-    heading: { current: null }, hasDevelopmentAnswers: true, answerText: () => String.raw`2 * 50\n100`,
-    feedbackComplete: true, busy: false, onRetryFeedback() {},
-  }));
+  const html = legacyReport({ status: 'COMPLETE', markdown: '**Próximo paso:** Compará 2 * 50.\n\nMostrá `\\n` y escribí *metro*.' }, String.raw`2 * 50\n100`);
   assert.match(html, /<strong>Próximo paso:<\/strong> Compará 2 × 50\./);
   assert.match(html, /<code>\\n<\/code> y escribí <em>metro<\/em>/);
-  assert.match(html, /Tu respuesta: 2 \* 50\\n100/);
+  assert.match(html, /Respondiste:<\/b> 2 \* 50\\n100/);
 });
 
 test('practice question presenter preserves selected answers and emits the existing answer value', () => {
@@ -97,27 +96,35 @@ test('wizard origin is one question: by hand needs no file and the classroom opt
 });
 
 test('practice result offers next steps: missed topics first, review plan always', () => {
-  const { renderStudyPracticeFeedback } = loadTsModule('apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx');
-  const base = { practice: { questions: [] }, heading: { current: null }, hasDevelopmentAnswers: false, answerText: () => '', feedbackComplete: true, busy: false, onRetryFeedback() {} };
-  const chosen = [];
-  const tree = renderStudyPracticeFeedback({ ...base, missedTopics: ['t2'], onPracticeMissed: ids => chosen.push(['missed', ids]), onPlanReview: ids => chosen.push(['plan', ids]) });
-  const buttons = descendants(tree, node => node.type === 'button');
-  const labels = buttons.map(node => [node.props.children].flat().filter(part => typeof part === 'string').join(''));
-  assert.deepEqual(labels, ['Practicar sólo lo que fallé', 'Agendar un repaso']);
-  buttons.forEach(node => node.props.onClick());
+  const { AccionesInforme } = loadTsModule(`${presentation}study-practice-informe.tsx`);
+  const question = { id: 'q', topicId: 't2', type: 'SINGLE', prompt: 'P', options: [{ id: 'a', text: 'A' }] };
+  const withScore = score => ({ id: 'p', kind: 'QUIZ', status: 'FINALIZED', questions: [question], answers: { q: ['a'] }, result: { questions: [{ id: 'q', topicId: 't2', score }] } });
+  const chosen = [], base = { topics: [{ id: 't2', title: 'Fracciones' }], deshabilitado: false };
+  const buttons = tree => descendants(tree, node => node.type?.name === 'Boton');
+  const labels = tree => buttons(tree).map(node => [node.props.children].flat().filter(part => typeof part === 'string').join(''));
+  const missed = AccionesInforme({ ...base, practice: withScore(0), onPracticeMissed: ids => chosen.push(['missed', ids]), onPlanReview: ids => chosen.push(['plan', ids]) });
+  assert.deepEqual(labels(missed), ['Practicar lo que falló', 'Organizar mi repaso']);
+  buttons(missed).forEach(node => node.props.onClick());
   assert.deepEqual(chosen, [['missed', ['t2']], ['plan', ['t2']]]);
-  const allRight = renderToStaticMarkup(renderStudyPracticeFeedback({ ...base, missedTopics: [], onPracticeMissed() {}, onPlanReview() {} }));
-  assert.doesNotMatch(allRight, /Practicar sólo lo que fallé/);
-  assert.match(allRight, /Respondiste todo bien/);
-  assert.doesNotMatch(renderToStaticMarkup(renderStudyPracticeFeedback(base)), /¿Y ahora\?/, 'sin acciones no promete pasos');
+  assert.deepEqual(labels(AccionesInforme({ ...base, practice: withScore(1), onPracticeMissed() {}, onPlanReview() {} })), ['Organizar mi repaso']);
+  assert.deepEqual(labels(AccionesInforme({ ...base, practice: withScore(0) })), [], 'sin acciones no promete pasos');
 });
 
-test('practice trail names each stop by how it went', () => {
-  const { renderStudyPracticeProgress } = loadTsModule('apps/web/src/features/study/practice/presentation/study-practice-progress.tsx');
-  const questions = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-  const states = { a: 'correct', b: 'review', c: 'pending' };
-  const html = renderToStaticMarkup(renderStudyPracticeProgress({ practice: { questions }, empty: 1, index: 2, step: q => states[q.id], guided: true, setIndex() {} }));
-  assert.match(html, /aria-label="Pregunta 1, correcta" class="fmr-es-correct  fmr-es-answered"/);
-  assert.match(html, /aria-label="Pregunta 2, para repasar" class="fmr-es-review  fmr-es-answered"/);
-  assert.match(html, /aria-label="Pregunta 3" aria-current="step"/);
+test('the practice sheet names each stop by how it went and takes the student there', () => {
+  const { HojaDePractica } = loadTsModule(`${presentation}study-practice-hoja.tsx`);
+  const options = [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }];
+  const question = (id, extra) => ({ id, type: 'SINGLE', prompt: id, options, correctOptionIds: ['a'], ...extra });
+  const questions = [question('a'), question('b'), question('c', { type: 'MULTIPLE', correctOptionIds: ['a', 'b'] }), question('d'), question('e')];
+  const visited = [], props = { practice: { questions }, answers: { a: ['a'], b: ['b'], c: ['a'], d: ['b'] }, confirmadas: new Set(['a', 'b', 'c']), alMomento: true };
+  const sheet = createElement(HojaDePractica, { ...props, ir: { actual: 4, dudas: ['b'], unidad: 'Pregunta', onIr: i => visited.push(i) } });
+  const html = renderToStaticMarkup(sheet);
+  assert.deepEqual([...html.matchAll(/aria-label="([^"]+)"/g)].map(([, label]) => label), ['Pregunta 1, correcta', 'Pregunta 2, para repasar, no estás seguro',
+    'Pregunta 3, parcialmente correcta', 'Pregunta 4, respondida', 'Pregunta 5, sin responder'], 'elegida sin confirmar no adelanta si está bien');
+  assert.match(html, /aria-current="step" aria-label="Pregunta 5, sin responder"/);
+  const grid = HojaDePractica(sheet.props);
+  descendants(grid.type(grid.props), node => node.type === 'button')[1].props.onClick();
+  assert.deepEqual(visited, [1]);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(HojaDePractica, props)), /<button/, 'en la tarjeta es sólo un dibujo');
+  const atTheEnd = renderToStaticMarkup(createElement(HojaDePractica, { ...props, alMomento: false, ir: { actual: 0, dudas: [], unidad: 'Pregunta', onIr() {} } }));
+  assert.doesNotMatch(atTheEnd, /correcta|para repasar/, 'con la corrección al final no se adelanta nada');
 });

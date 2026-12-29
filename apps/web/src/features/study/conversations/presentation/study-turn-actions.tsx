@@ -80,7 +80,7 @@ export function AccionesTurno({ turn, explicacion = false, texto = '', nombres, 
       <FoxmindIcon name="notebook-pen" />Guardar como apunte</Boton>;
   return <div className="fmr-estudio-acciones">
     {citas ? <FuentesChat fuentes={citas} /> : refs.length ? <div className="fmr-fuentes">
-      <button type="button" className="fmr-cita" aria-haspopup="dialog" onClick={() => onSources(refs)}>{`Fuentes consultadas · ${refs.length}`}</button>
+      <button type="button" className="fmr-cita" aria-haspopup="dialog" onClick={() => onSources(refs)}>{`Fuentes consultadas (${refs.length})`}</button>
     </div> : null}
     {texto ? <AccionesRespuesta texto={texto} onOtra={onOtra} otraDeshabilitada={deshabilitado}>{apunte}</AccionesRespuesta>
       : apunte && <AccionesMensaje>{apunte}</AccionesMensaje>}

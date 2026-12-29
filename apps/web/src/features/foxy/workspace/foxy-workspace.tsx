@@ -23,8 +23,7 @@ import {
 
 import type { ChatIdentity } from '../../../../../shared-ui/chat-identity.ts';
 import { BarraChat, Boton, ChatCascara, ContextoChat, Nota, RedactorChat, type EstadoSaldo } from '../../../../../shared-ui/rediseno/index.ts';
-import { FoxyBienvenida } from './foxy-bienvenida.tsx';
-import { FoxyMenu } from './foxy-menu.tsx';
+import { FoxyBienvenida, FoxyMenu } from '../../../../../shared-ui/rediseno/herramientas/index.ts';
 import { FoxyHerramienta, seleccionPedido } from './foxy-herramienta.tsx';
 import { FoxyRetoma } from './foxy-retoma.tsx';
 import { useChatAttachments } from '../../../shared/use-chat-attachments';
@@ -570,8 +569,6 @@ export function FoxyWorkspace({
         }
         barra={
           <BarraChat
-            grupos={[]}
-            onHerramienta={id => elegirHerramienta(id as FoxyToolId)}
             antes={<FoxyMenu grupos={groups} onHerramienta={elegirHerramienta} />}
             onHistorial={() => setHistorial(true)}
             onNueva={() => {
