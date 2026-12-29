@@ -1,6 +1,43 @@
 // Preferencias de accesibilidad en el navegador real (odd/tasks/accesibilidad.md): el script que corre antes de dibujar
 // la página, lo que cada atributo le hace a la capa, y que el texto ampliado no desborde las páginas de la galería.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { ACCESSIBILITY_STORAGE_KEY, accessibilityScript } from '../../../apps/web/src/application/server/accessibility-script.ts';
+
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+/** Violaciones conocidas, por página de la galería y regla: cuántos elementos. Sólo puede achicarse. */
+export const LINEA_BASE_AXE = new URL('./axe-linea-base.json', import.meta.url);
+// El idioma y el título los pone _document.tsx y cada página de la aplicación; la galería no los tiene.
+const REGLAS_DE_LA_APLICACION = ['html-has-lang', 'document-title'];
+const NIVEL = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** Corre axe con las reglas de WCAG 2.2 AA sobre cada página de la galería, a dos anchos, y compara con la línea base. */
+async function verificarAxe(page, url, check) {
+  const base = JSON.parse(readFileSync(LINEA_BASE_AXE, 'utf8')).paginas;
+  const encontrado = {};
+  for (const ruta of ['', 'armazon', 'inicio', 'inicio-estudiante', 'chat', 'esquemas']) {
+    const pagina = `/${ruta}`, cuenta = {}, donde = {};
+    for (const ancho of [375, 1280]) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.goto(url + ruta, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(axe);
+      const violaciones = await page.evaluate(([nivel, fuera]) => window.axe.run(document, { runOnly: { type: 'tag', values: nivel }, rules: Object.fromEntries(fuera.map(regla => [regla, { enabled: false }])) })
+        .then(resultado => resultado.violations.map(violacion => ({ regla: violacion.id, elementos: violacion.nodes.map(nodo => nodo.target.join(' ')) }))), [NIVEL, REGLAS_DE_LA_APLICACION]);
+      // Un mismo elemento puede fallar en los dos anchos: cuenta el peor.
+      for (const { regla, elementos } of violaciones) if (elementos.length > (cuenta[regla] ?? 0)) { cuenta[regla] = elementos.length; donde[regla] = elementos; }
+    }
+    encontrado[pagina] = cuenta;
+    const esperado = base[pagina] ?? {};
+    const de_mas = Object.keys(cuenta).filter(regla => cuenta[regla] > (esperado[regla] ?? 0));
+    const de_menos = Object.keys(esperado).filter(regla => (cuenta[regla] ?? 0) < esperado[regla]);
+    check(`accesibilidad: axe no encuentra violaciones nuevas de WCAG 2.2 AA en ${pagina}`, de_mas.length === 0,
+      de_mas.map(regla => `${regla}: ${cuenta[regla]} (línea base ${esperado[regla] ?? 0}) → ${donde[regla].slice(0, 4).join(' · ')}`).join(' | '));
+    check(`accesibilidad: la línea base de axe de ${pagina} está al día`, de_menos.length === 0,
+      de_menos.map(regla => `${regla}: ${cuenta[regla] ?? 0}, la línea base dice ${esperado[regla]}; achicala`).join(' | '));
+  }
+  return encontrado;
+}
 
 // La galería no usa _document.tsx: se guarda la elección y se corre el mismo script que la aplicación pone en <head>.
 async function elegir(page, preferencias) {
@@ -43,4 +80,6 @@ export async function verificarAccesibilidad(page, url, check) {
   }
   await page.goto(url, { waitUntil: 'networkidle' });
   await elegir(page, null);
+  const encontrado = await verificarAxe(page, url, check);
+  if (process.env.AXE_MOSTRAR) console.log(`AXE ${JSON.stringify(encontrado)}`);
 }

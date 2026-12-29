@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
+import { fallasDeContraste, temasDeContraste } from './helpers/rediseno/contraste.mjs';
 
 // Hojas del producto listas para las preferencias de accesibilidad (TASK-002 de odd/tasks/accesibilidad.md):
 // el texto crece con el tamaño elegido, que escala la raíz, sólo si su tamaño está en unidades relativas.
@@ -62,4 +63,33 @@ test('accesibilidad: cada variable de color nueva está declarada una sola vez, 
   // El texto sobre un color fuerte y el blanco de la paleta son variables distintas de la superficie: un tema puede separarlas.
   for (const [nombre, valor] of [['--fmr-blanco', '#FFFFFF'], ['--fmr-txt-sobre', 'var(--fmr-blanco)'], ['--fmr-sup', '#FFFFFF']])
     assert.match(tokens, new RegExp(`${nombre}:\\s*${valor.replace(/[()]/g, '\\$&')};`), nombre);
+});
+
+// Contraste por tema (TASK-005). Hoy sólo existe el de fábrica; el de contraste alto llega en la etapa 1 y entra solo en esta medición.
+const tokensConComentarios = readFileSync('apps/shared-ui/rediseno/tokens.css', 'utf8');
+
+test('accesibilidad: cada tema declarado en tokens.css llega a sus mínimos de contraste', () => {
+  const temas = temasDeContraste(tokensConComentarios);
+  assert.equal(temas[0].nombre, 'fábrica');
+  assert.deepEqual(temas.flatMap(fallasDeContraste), []);
+});
+
+test('accesibilidad: la medición encuentra un tema que no llega y lee los tres modos de declararlo', () => {
+  const con = regla => temasDeContraste(`${tokensConComentarios}\n${regla}\n`);
+  // Un tema «alto» que deja los colores de fábrica no llega a 7:1 en el texto: lo tiene que decir.
+  const tibio = con('.fmr:is([data-fm-contrast="high"] *) { --fmr-linea: #8F7A62; }');
+  assert.deepEqual(tibio.map(tema => [tema.nombre, tema.texto]), [['fábrica', 4.5], ['contraste high', 7]]);
+  const fallas = fallasDeContraste(tibio[1]);
+  assert.ok(fallas.includes('contraste high: --fmr-txt-3 sobre --fmr-sup da 5.00:1 y necesita 7:1'), fallas.join('\n'));
+  assert.ok(fallas.every(falla => falla.startsWith('contraste high: ')));
+  // Un tema que oscurece el texto y los colores de acento pasa.
+  const fuerte = con(`.fmr:is([data-fm-contrast="high"] *) { --fmr-txt-2: #1F2937; --fmr-txt-3: #2B3441; --fmr-brasa: #7A2B05; --fmr-aviso: #5C3B00; --fmr-error: #7A1710; --fmr-pino: #124C3D;
+    --fmr-nav-txt: #FFFFFF; --fmr-nav-icono: #FFFFFF; --fmr-nav-buscar: #FFFFFF; }`);
+  assert.deepEqual(fallasDeContraste(fuerte[1]), []);
+  // Un borde demasiado claro falla en cualquier tema, también en el que pide el sistema.
+  const sistema = con('@media (prefers-contrast: more) { .fmr:is(:root:not([data-fm-contrast]) *) { --fmr-linea-fuerte: #E6D9C8; } }');
+  assert.equal(sistema[1].nombre, 'el sistema pide más contraste');
+  assert.ok(fallasDeContraste(sistema[1]).some(falla => /--fmr-linea-fuerte sobre --fmr-sup da 1\.\d+:1 y necesita 3:1/.test(falla)));
+  // Un valor que no es un color no se da por bueno.
+  assert.deepEqual(fallasDeContraste({ nombre: 'roto', texto: 4.5, variables: { ...tibio[0].variables, '--fmr-txt-3': 'rgba(0, 0, 0, .5)' } }).slice(0, 1), ['roto: --fmr-txt-3 no es un color de seis cifras']);
 });

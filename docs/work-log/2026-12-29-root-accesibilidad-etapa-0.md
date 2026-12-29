@@ -63,7 +63,7 @@
 **Qué cambió**
 
 - Las 21 hojas que tenían colores escritos a mano ahora usan variables. No quedó ninguno, así que la prueba no necesita línea base.
-- `tokens.css` suma 113 variables y no cambia ninguna de las que había. Los colores que ya tenían variable usan la existente; los demás conservan el valor que tenía la hoja.
+- `tokens.css` suma 106 variables y no cambia ninguna de las que había. Los colores que ya tenían variable usan la existente; los demás conservan el valor que tenía la hoja.
 - El blanco se separó en tres variables con el mismo valor, para que un tema las pueda distinguir:
   - `--fmr-sup`, la superficie, que ya existía;
   - `--fmr-txt-sobre`, el texto y las marcas sobre un color fuerte;
@@ -84,3 +84,51 @@
 
 - La galería no cubre Agenda, Corregir, Mi estudio ni las herramientas de Foxy. Para esas hojas la prueba es la comparación de texto con las variables resueltas.
 - Quedan colores escritos en código, fuera de las hojas: 65 usos en 7 archivos. De esos, 40 son del PDF y de la imagen que se exportan, que son documentos. Los otros 25 pintan pantalla: el color de la materia, la cabecera del aula y los dibujos de Foxy. La etapa 1 tiene que decidir qué hace el tema de contraste con ellos.
+
+## TASK-004. axe en la suite
+
+**Qué cambió**
+
+- `axe-core` 4.14.1 entra como dependencia de desarrollo, con la versión fija. Su licencia es MPL-2.0 y sólo la usan las pruebas. `npm install` con npm 10 quitaba además 26 campos `libc` del archivo de versiones; se dejó sólo la entrada de axe.
+- `verificar.mjs` corre axe con las reglas de WCAG 2.2 AA en las seis páginas de la galería, a 375 y 1280 px.
+- Las violaciones conocidas quedan en `tests/helpers/rediseno/axe-linea-base.json`. La comprobación falla si aparece una nueva, y también si se arregla una y la línea base no se achica.
+- Quedan fuera dos reglas, el idioma y el título de la página, porque los pone la aplicación y la galería no los tiene. El idioma de la aplicación está en `_document.tsx`.
+
+**La línea base: 20 elementos**
+
+| Página | Regla | Elementos |
+| --- | --- | --- |
+| Componentes | texto con poco contraste | 1 |
+| Componentes | el nombre accesible no contiene el texto visible | 2 |
+| Armazón | el nombre accesible no contiene el texto visible | 3 |
+| Inicio docente | el nombre accesible no contiene el texto visible | 10 |
+| Inicio estudiante | texto con poco contraste | 2 |
+| Chat | zona con desplazamiento que no se alcanza con el teclado | 1 |
+| Esquemas | control de menos de 24 px | 1 |
+
+Las dos últimas no estaban en el relevamiento: salieron con las reglas de WCAG 2.2, que el relevamiento no había pedido todas. Se arreglan en la etapa 1.
+
+**Comprobación**
+
+- Con la línea base vacía, `verificar.mjs` falló en las seis páginas, con esas 20 violaciones.
+- Con la línea base, 299 de 299.
+- `tests/accesibilidad-preferencias.test.mjs` comprueba que la línea base sólo nombra páginas que axe revisa y que suma 20: agregarle una violación se ve en la revisión.
+- `tests/dependency-security.test.mjs`: pasa.
+
+**Límite:** axe encuentra una parte de los problemas. No reemplaza recorrer la aplicación con un lector de pantalla, y la galería no es la aplicación con datos.
+
+## TASK-005. Contraste por tema
+
+**Qué cambió**
+
+- `tests/helpers/rediseno/contraste.mjs` lee de `tokens.css` el tema de fábrica y cada tema de contraste: el que elige la persona y el que pide el sistema. Mide 35 pares de color por tema.
+- El mínimo del texto es 4,5:1, o 7:1 con contraste alto. Los bordes de controles y el aro de foco necesitan 3:1 en cualquier tema.
+- Hoy sólo existe el tema de fábrica, y pasa. El de contraste alto llega en la etapa 1 y entra solo en la medición.
+
+**Comprobación**
+
+- Una prueba le da a la medición un tema «alto» que deja los colores de fábrica: informa 15 pares que no llegan a 7:1. Esa es la lista de lo que el tema alto tiene que resolver.
+- La misma prueba comprueba que un tema que oscurece esos colores pasa, que un borde claro falla con 3:1 y que un valor que no es un color no se da por bueno.
+- `tests/accesibilidad-hojas.test.mjs`: 5 de 5.
+
+**Límite:** la medición cubre los pares de texto, borde y foco de la capa, no cada combinación que arma cada pantalla. Para eso está axe.

@@ -94,3 +94,17 @@ test('accesibilidad: las hojas sólo usan atributos y valores que existen en el 
     if (valor !== undefined) assert.ok(ACCESSIBILITY_PREFERENCES[clave].slice(1).includes(valor), `${atributo}="${valor}" en ${file} no está en el catálogo`);
   }
 });
+
+test('accesibilidad: la línea base de axe sólo nombra páginas de la galería y cantidades', () => {
+  const base = JSON.parse(readFileSync('tests/helpers/rediseno/axe-linea-base.json', 'utf8'));
+  const verificador = readFileSync('tests/helpers/rediseno/verificar-accesibilidad.mjs', 'utf8');
+  assert.match(verificador, /values: nivel/, 'axe corre sólo las reglas del nivel elegido');
+  assert.match(verificador, /const NIVEL = \['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'\];/, 'el nivel es WCAG 2.2 AA');
+  const paginas = verificador.match(/for \(const ruta of \[([^\]]+)\]\) \{\n    const pagina/)[1].split(',').map(ruta => `/${ruta.trim().slice(1, -1)}`);
+  for (const [pagina, reglas] of Object.entries(base.paginas)) {
+    assert.ok(paginas.includes(pagina), `${pagina} es una página que axe revisa`);
+    for (const [regla, elementos] of Object.entries(reglas)) assert.ok(Number.isInteger(elementos) && elementos > 0, `${pagina} ${regla}`);
+  }
+  // El tope de la línea base: sumar una violación acá es una decisión que se ve en la revisión.
+  assert.equal(Object.values(base.paginas).flatMap(Object.values).reduce((suma, n) => suma + n, 0), 20);
+});

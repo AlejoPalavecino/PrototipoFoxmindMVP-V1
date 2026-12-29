@@ -54,21 +54,21 @@
 - **Blocker:** none
 
 ### TASK-004 — axe en la suite (H11)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** root
 - **Requirements:** REQ-005
 - **Acceptance:** La comprobación de la galería corre axe con las reglas de WCAG 2.2 AA y falla si aparece una violación fuera de la línea base.
-- **Evidence:** pendiente
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-004-axe-en-la-suite): falló primero con las 20 violaciones conocidas; con la línea base, 299 de 299.
 - **Blocker:** none
 
 ### TASK-005 — Contraste por tema
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-001
 - **Owner:** root
 - **Requirements:** REQ-006
 - **Acceptance:** La prueba de contraste recorre cada tema declarado en `tokens.css` y falla si un tema nuevo no llega a los mínimos.
-- **Evidence:** pendiente
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-005-contraste-por-tema): `tests/helpers/rediseno/contraste.mjs` y dos pruebas; una le da a la medición temas que no llegan y comprueba que lo dice.
 - **Blocker:** none
 
 ### TASK-006 — Maqueta del panel y del contraste alto
