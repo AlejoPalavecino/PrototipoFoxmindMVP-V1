@@ -13,7 +13,6 @@
   /* Una bolsa con una caja (la x) y una pesa: la idea que se repite en toda la carpeta. */
   const bolsa = (x, y, f = S) => `<path d="M${x} ${y + 5}h13l1.500 13a2 2 0 0 1-2 2H${x + .5}a2 2 0 0 1-2-2z" fill="${f}"/>${l(`M${x + 3.5} ${y + 5}v-2a3 3 0 0 1 6 0v2`, A, 1.5)}${txt(x + 6.5, y + 15.5, 'x', 8, T)}`;
   const puntos = (n) => { const co = n / 5, x0 = 32 - (co * 9 - 3) / 2; return Array.from({ length: n }, (_, i) => r(x0 + Math.floor(i / 5) * 9, 3.5 + (i % 5) * 7.6, 6, 6, A, 2)).join(''); };
-  const reloj = (min) => { const a = min / 60 * 2 * Math.PI, x = 32 + 15 * Math.sin(a), y = 22 - 15 * Math.cos(a); return c(32, 22, 18, W) + `<path d="M32 22V7A15 15 0 ${min > 30 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}z" fill="${S}"/>` + l(`M32 22V9.5M32 22 ${(32 + 12 * Math.sin(a)).toFixed(2)} ${(22 - 12 * Math.cos(a)).toFixed(2)}`, A, 2.4) + c(32, 22, 2, A); };
   const loma = '<path d="M0 36C14 27 26 27 38 32s18 3 26-1v13H0z" fill="#A9CFBD"/>';
   const nodo = (x, y, w, h, f, o = '') => r(x, y, w, h, f, 3, o);
 
@@ -44,9 +43,6 @@
     'dif.adaptativa': [30, 21, 26, 13, 8].map((y, i) => r(8 + i * 10, y, 7, 39 - y, i === 4 ? A : G, 2.5)).join('') + l('M10 23 21 13l10 5 10-12', N, 2.6) + l('m35 5.500 6 .5-.5 6', N, 2.6),
     'corr.momento': hoja(7, 6, 29, 32, ren(12, 12, [19, 14]) + [24, 31].map((y, i) => c(14, y, 2.8, i ? A : W, i ? '' : `stroke="${G}" stroke-width="1.600"`) + r(20, y - 1.2, 11, 2.4, i ? A : G, 1.2)).join('')) + `<path d="M39 12h17a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H46l-6 5v-5h-1z" fill="${V}"/>` + tilde(49.5, 21, W, 3),
     'corr.final': hoja(6, 8, 20, 27, ren(10, 14, [12, 9, 12]), -6) + hoja(18, 7, 20, 27, ren(22, 13, [12, 9, 12])) + `${l('M41 21h5m-2.500-3 3 3-3 3', A, 2.2)}<path d="M50 9v27" stroke="${A}" stroke-width="2.600" stroke-linecap="round"/><path d="M50 9h11l-3 4.500 3 4.500H50z" fill="${N}"/>`,
-    'min.15': reloj(15), 'min.25': reloj(25), 'min.40': reloj(40),
-    'hora.manana': r(0, 0, 64, 44, C, 0) + c(22, 25, 6.5, S) + l('M22 15.500v-2.500M15.300 18.300l-1.800-1.800M28.700 18.300l1.800-1.800M12.500 25h-2.500M31.500 25h2.500', S, 2) + '<path d="M0 29C14 23 26 25 38 28s18 1 26-3v20H0z" fill="#7CC5AC"/>',
-    'hora.tarde': r(0, 0, 64, 44, '#FFE0B8', 0) + c(28, 18, 8, N) + loma, 'hora.noche': r(0, 0, 64, 44, '#24485F', 0) + '<path d="M40 6a10 10 0 1 0 9 14.500A8.500 8.500 0 0 1 40 6z" fill="#FFC94D"/>' + c(16, 11, 1.3, W) + c(26, 20, 1, W) + c(55, 8, 1.2, W) + '<path d="M0 36C14 27 26 27 38 32s18 3 26-1v13H0z" fill="#1B3A52"/>',
     'estilo.dibujo': hoja(8, 4, 48, 36, `<path d="M8 32C20 24 32 24 40 29s10 3 16 0v8a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="${V}"/>` + c(44, 14, 5, S) + r(18, 18, 12, 12, N, 2) + `<path d="m16 19 8-8 8 8z" fill="${A}"/>`),
     'estilo.pizarron': r(7, 5, 50, 31, '#B07A45', 3) + r(10, 8, 44, 25, '#1D6B57', 1.5) + l('M20 27V18l7-6 7 6v9zM42 15a3 3 0 1 0 .1 0M16 28h32', '#E9F3EC', 1.7) + r(38, 35, 9, 3, W, 1),
     'estilo.cuaderno': hoja(10, 3, 44, 38, [10, 17, 24, 31].map((y) => l(`M10 ${y}h44`, '#CFE0EF', .8)).join('') + [18, 26, 34, 42, 50].map((x) => l(`M${x} 3v38`, '#CFE0EF', .8)).join('') + l('M22 31V20l8-7 8 7v11zM44 14a3 3 0 1 0 .1 0', '#1F5E96', 1.8)),

@@ -4,11 +4,12 @@
   FH.res = {};
   let cuantas = 0;
   FH.crear = (id, v) => {
+    if (id === 'repaso' && !v.hasta) v = FH.repasoDeEjemplo();
     const r = { id, v, n: ++cuantas, titulo: FH.tituloDe(id, v), mats: Object.fromEntries(FH.materiales().map((m) => [m.id, m])), uni: FH.unidad(id) }, h = FH.H[id];
     if (h.resuelve) r.qs = FH.armarPreguntas(v);
     if (id === 'entender' || id === 'apunte') r.bloques = FH.bloques(id, v);
     if (id === 'esquema') r.tipo = v.tipo === 'auto' ? 'cuadro' : v.tipo;
-    if (id === 'repaso') { r.ses = FH.sesiones(v); r.van = new Set(r.ses.keys()); }
+    if (id === 'repaso') r.ses = FH.sesiones(v);
     return (FH.res[r.n] = r);
   };
 
@@ -46,19 +47,12 @@
     return `${cab(r)}<div class="empezar"><div class="inf-hoja chica" aria-hidden="true">${FH.hojaPreguntas(n, (i) => r.qs[i].tipo, { estados, r: r.it?.r })}</div><div><p><b>${n} ${r.uni[1]}</b></p><p>${FH.mayus(FH.listaTipos(r.v))}.</p><p>${r.v.corr === 'momento' ? 'Después de cada una ves si está bien y por qué.' : r.id === 'simulacro' ? 'Respondés todo y al final ves cómo te fue. No lleva nota.' : 'Respondés todo y al final ves cómo te fue.'}</p>${k ? `<p class="van"><b>Respondiste ${k} de ${n}.</b></p>` : ''}</div></div>${r.leyendo ? pie(`<p role="status" class="lee"><span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span><b>Foxy está leyendo tus respuestas</b></p>`) : pie(`<button type="button" class="b fuerte" data-resolver="${r.n}">${icon('play')}${k ? 'Seguir' : 'Empezar'}</button>`, cambiar(r))}`;
   }
 
-  /* ---------- Plan de repaso ---------- */
-  FH.sesion = (r) => { const n = r.van.size, ya = r.agenda; return `${cab(r)}<div class="hoja-cab"><p>${FH.plural(r.ses.length, 'sesión', 'sesiones')} hasta el ${FH.larga(r.v.hasta)}. ${ya ? 'Podés moverlas o borrarlas desde Agenda.' : 'Sacá las que no te sirvan.'}</p></div>
-    <ol class="ses">${r.ses.map((s, i) => { const d = FH.dia(s.dia), on = r.van.has(i); return `<li class="${on ? '' : 'no'}"><time datetime="${s.dia}"><small>${d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</small></time><div><b>${s.tema}</b><p>${s.que}</p><small>De ${s.hora} a ${fin(s)}</small></div>${ya ? (on ? `<span class="etq e-firme">En tu agenda</span>` : '') : `<label class="llave"><input type="checkbox" name="ses" value="${i}" data-n="${r.n}"${on ? ' checked' : ''}><i aria-hidden="true"></i><span class="sr">Incluir ${FH.larga(s.dia)}</span></label>`}</li>`; }).join('')}<li class="meta"><time datetime="${r.v.hasta}"><small>${FH.dia(r.v.hasta).toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '')}</small><b>${FH.dia(r.v.hasta).getDate()}</b><small>${FH.dia(r.v.hasta).toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</small></time><div><b>${esc(r.v.nota)}</b><p>Llegás con todos los temas repasados.</p></div>${icon('flag')}</li></ol>
-    ${ya ? `<div class="en-aula">${icon('check')}<div><b>Ya están en tu agenda</b><p>${FH.plural(n, 'sesión', 'sesiones')} de ${r.v.min} minutos, como eventos de estudio.</p></div></div>` : ''}
-    ${pie(ya ? sim('calendar', 'Ver en Agenda', 'En la aplicación, acá se abre Agenda en esa semana.') : `<button type="button" class="b fuerte" data-agenda="${r.n}"${n ? '' : ' disabled'}>${icon('calendar')}${n ? `Sumar ${FH.plural(n, 'sesión', 'sesiones')} a mi agenda` : 'Elegí al menos una sesión'}</button>`, cambiar(r))}`; };
-  const fin = (s) => { const [h, m] = s.hora.split(':').map(Number), t = h * 60 + m + s.min; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-
   const arma = {
     entender: (r) => `${cab(r)}${apoyo(r)}${bloques(r)}<div data-prueba-de>${prueba(r)}</div>${pie(`<button type="button" class="b fuerte" data-seguir-con="practicar" data-n="${r.n}" data-temas="${r.v.temas}">${icon('edit')}Practicar este tema</button>`, `<button type="button" class="b chico" data-apunte="${r.n}"${r.guardado ? ' disabled' : ''}>${icon(r.guardado ? 'check' : 'book')}${r.guardado ? 'Guardado como apunte' : 'Guardar como apunte'}</button>`, cambiar(r))}`,
     apunte: (r) => `${cab(r)}${apoyo(r)}${bloques(r)}${pie(`<button type="button" class="b fuerte" data-acc="simulado" data-t="En la aplicación, acá se abre el editor de apuntes.">${icon('edit')}Abrir y editar</button>`, sim('download', 'Descargar en PDF', 'En la aplicación, acá se descarga el apunte en PDF.'), sim('file', 'Descargar en Word', 'En la aplicación, acá se descarga el apunte en Word.'), cambiar(r))}`,
     esquema: (r) => `${cab(r)}<div class="hoja-cab"><p>${r.v.tipo === 'auto' ? 'Foxy eligió un cuadro comparativo, porque este tema se resuelve por dos caminos.' : `${FH.ESQ[r.tipo]}. Se apoya en ${FH.plural(r.v.fuentes.length, 'material', 'materiales')}.`}</p></div><div class="esq-caja">${FM.esquemaHtml(r.tipo, esc(r.titulo))}</div>${pie(sim('presentation', 'Presentar', 'En la aplicación, el esquema se abre a pantalla completa, paso a paso.'), sim('download', 'Descargar', 'En la aplicación, el esquema se descarga como imagen o PDF.'), cambiar(r))}`,
     imagen: (r) => `${cab(r)}<figure class="imagen">${FH.balanza(r.v.estilo)}<figcaption>Los dos lados pesan lo mismo. Lo que le hacés a uno, se lo hacés al otro.</figcaption></figure>${pie(sim('download', 'Descargar', 'En la aplicación, acá se descarga la imagen.'), cambiar(r))}`,
-    repaso: FH.sesion,
+    repaso: (r) => `${cab(r)}${FH.momentos(r)}${pie(`<button type="button" class="b fuerte" data-mis-sesiones="${r.n}">${icon('calendar')}Ver mis sesiones</button>`, cambiar(r))}`,
   };
   FH.dentro = (r) => FH.H[r.id].resuelve ? (r.fin ? informe(r) : porEmpezar(r)) : arma[r.id](r);
   FH.ajustes = {

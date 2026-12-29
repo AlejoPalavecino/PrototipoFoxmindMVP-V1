@@ -91,10 +91,10 @@
     const s = b.width / desde.width, x = b.left - desde.left, y = b.top - desde.top;
     w.animate([{ transform: 'none' }, { transform: `translate(${x * .45}px, ${y * .45 - 70}px) scale(${(1 + s) / 2}) rotate(-7deg)`, offset: .5 }, { transform: `translate(${x}px, ${y}px) scale(${s})` }], { duration: 720, easing: 'cubic-bezier(.45,.05,.25,1)' }).onfinish = () => { w.remove(); destino.style.opacity = ''; };
   }
-  const aparece = (k, mas = []) => { if (FH.anima()) [...$$('.hoja-cab, .bloques > section, .esq-caja, .imagen, .empezar > *, .inf-cab, .inf-hoja, .inf-s, .ses > li, .prueba, .hoja-pie', k), ...mas].slice(0, 16).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 140 + i * 60, easing: LLEGA, fill: 'backwards' })); };
+  const aparece = (k, mas = []) => { if (FH.anima()) [...$$('.hoja-cab, .bloques > section, .esq-caja, .imagen, .empezar > *, .inf-cab, .inf-hoja, .inf-s, .rp > li, .prueba, .hoja-pie', k), ...mas].slice(0, 16).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 140 + i * 60, easing: LLEGA, fill: 'backwards' })); };
   async function generar(id, v, texto, papel, desde) {
     const yo = ++S.vuelta, h = FH.H[id], copia = structuredClone(v), titulo = FH.tituloDe(id, copia), n = copia.fuentes.length, usa = h.partes.some(([, cs]) => cs.some((c) => c.k === 'fuentes')); if (!S.titulo) S.titulo = titulo;
-    ocupar(true); const t = turno(globo(id, texto || `${titulo}. ${FH.partes(id, copia).at(-1)[1]}`));
+    ocupar(true); const t = turno(globo(id, texto || [titulo, FH.partes(id, copia).at(-1)?.[1]].filter(Boolean).join('. ')));
     const m = foxy(`<div class="trabajo tono-${h.tono}"><div class="mesa-hojas hojita" aria-hidden="true" style="margin:0;padding:0">${FH.papel(id, copia)}</div><div><h3>${h.corto}</h3><ol role="status"><li data-paso-e>Pedido en espera</li></ol><p>${usa ? `Con ${FH.plural(n, 'material', 'materiales')}.` : id === 'repaso' ? 'Con tus fechas y tus temas.' : 'Con lo que escribiste.'}</p><button type="button" class="b chico" data-acc="detener" style="margin-top:12px">Detener</button></div></div>`, 'piensa'); t.append(m);
     volar(papel, desde, $('.papel', m));
     await pausa(1100); if (yo !== S.vuelta) return; const ol = $('ol', m); ol.firstElementChild.removeAttribute('data-paso-e'); ol.firstElementChild.innerHTML = `${icon('check', 's')}Pedido recibido`; ol.append(el('<li class="cambia"><span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span><b>Foxy está preparándolo</b></li>'));
@@ -103,6 +103,7 @@
     const hoja = $('.trabajo', c).getBoundingClientRect(), r = FH.crear(id, copia); c.innerHTML = `<span class="sr">Foxy:</span>${FH.creacion(r)}`; m.className = 'msj listo'; FH.historial.unshift({ n: Date.now(), dia: 'Hoy', t: r.titulo, id, res: r.n }); saldo(2); decir(`${h.corto}: ya está listo.`);
     const k = $('.creacion', c); if (FH.anima()) { const q = k.getBoundingClientRect(); k.animate([{ clipPath: `inset(0 ${Math.max(0, q.width - hoja.width)}px ${Math.max(0, q.height - hoja.height)}px 0 round 22px)` }, { clipPath: 'inset(0 0 0 0 round 20px)' }], { duration: 620, easing: LLEGA }); aparece(k, $$('.ajustes', c)); }
   }
+  FH.pedir = (id, v, texto) => { if (S.ocupado) return ocupada(); FH.cerrar(); generar(id, v, texto); };
   /* La práctica terminada vuelve al chat: la tarjeta pasa a ser el informe. */
   FH.informar = (r, papel, desde) => {
     let k = FH.repintarCreacion(r); if (!k) { mostrar(r); k = $('.creacion'); } S.sug = FH.sugerido in r.fin.despues ? FH.flojo(FH.estado(FH.sugerido)) : S.sug;
@@ -122,19 +123,20 @@
 
   /* ---------- Ventana ---------- */
   let desdeId = null;
-  FH.cerrar = () => { const v = $('#ventana'); if (v.open) v.close(); };
-  const abrir = (id, parte = 0) => { desdeId = document.activeElement?.closest('.menu') ? 'menu' : document.activeElement?.dataset?.abrir; FH.menu(false); FH.cerrarPanel(); const v = $('#ventana'); v.innerHTML = FH.ventana(id); if (!v.open) v.showModal(); if (parte) FH.irParte($('form', v), parte); $$('textarea', v).forEach(FH.crecer); const t = $('#v-titulo', v); t.tabIndex = -1; t.focus({ preventScroll: true }); };
+  FH.cerrar = () => ['#ventana', '#capa', '#plan'].forEach((x) => { if ($(x).open) $(x).close(); });
+  const abrir = (id, parte = 0) => { desdeId = document.activeElement?.closest('.menu') ? 'menu' : document.activeElement?.dataset?.abrir; FH.menu(false); FH.cerrarPanel(); if (FH.H[id].propia) return FH.abrirRepaso(parte + 1); const v = $('#ventana'); v.innerHTML = FH.ventana(id); if (!v.open) v.showModal(); if (parte) FH.irParte($('form', v), parte); $$('textarea', v).forEach(FH.crecer); const t = $('#v-titulo', v); t.tabIndex = -1; t.focus({ preventScroll: true }); };
+  const volver = (sel) => { const x = desdeId === 'menu' ? $('[data-acc="menu"]') : desdeId && $(`.foxy [data-abrir="${desdeId}"]`); ((sel && $(sel)) || x || $('[name="msj"]')).focus({ preventScroll: true }); desdeId = null; }, sinVentana = () => { if (/#\/(ventana|resolver)/.test(location.hash)) history.replaceState(null, '', '#/'); };
+  FH.alCerrarRepaso = (r) => { sinVentana(); volver(r && `[data-mis-sesiones="${r.n}"]`); };
   $('#ventana').addEventListener('close', () => {
-    if ($('#ventana').open) return;
-    if (/#\/(ventana|resolver)/.test(location.hash)) history.replaceState(null, '', '#/');
+    if ($('#ventana').open) return; sinVentana();
     const f = $('#ventana .resolver'); if (f) { const n = +f.dataset.n, r = FH.res[n]; if (r && !r.fin) { FH.repintarCreacion(r); if (r.it && !r.leyendo && FH.respondidas(r)) FH.aviso('Guardamos lo que respondiste. Seguís cuando quieras.'); } $('#ventana').innerHTML = ''; return $(`[data-resolver="${n}"]`)?.focus({ preventScroll: true }); }
-    const x = desdeId === 'menu' ? $('[data-acc="menu"]') : desdeId && $(`.foxy [data-abrir="${desdeId}"]`); (x || $('[name="msj"]')).focus({ preventScroll: true }); desdeId = null;
+    volver();
   });
   const conTemas = (id, temas) => { const v = FH.valores(id); v.temas = [...temas]; v.unidad = temas[0].split('.')[0]; v.quitadas = []; FH.recalcular(v); return v; };
 
   function ruta() {
-    const [, r, id, n] = location.hash.split('/'), h = FH.H[id]; FH.cerrarPanel();
-    if (r === 'ventana' && h) { if (!$('.hilo-in').firstChild) inicio(); return abrir(id, Math.min(h.partes.length - 1, Math.max(0, (+n || 1) - 1))); }
+    const [, r, id, n] = location.hash.split('/'), h = FH.H[id]; FH.cerrarPanel(); if (h?.propia && n > 1) FH.repasoDeEjemplo();
+    if (r === 'ventana' && h) { if (!$('.hilo-in').firstChild) inicio(); return abrir(id, Math.min((h.partes.length || 3) - 1, Math.max(0, (+n || 1) - 1))); }
     if (/^(creacion|resolver|informe)$/.test(r) && h) {
       FH.cerrar(); S.vuelta++; ocupar(false); const x = FH.crear(id, structuredClone(FH.valores(id)));
       if (r === 'informe' && h.resuelve) { responder(x); mostrar(x); return FH.finDeEjemplo(x); }
@@ -162,7 +164,7 @@
     if (d.ver) { r.fin.ver = d.ver; const a = b.closest('.creacion'); $$('[data-ver]', a).forEach((x) => x.setAttribute('aria-pressed', x === b)); $('[data-lista-inf]', a).innerHTML = FH.listaInforme(r); return; }
     if (d.seguirCon) { conTemas(d.seguirCon, d.temas.split(',')); if (d.seguirCon === 'practicar' && r.qs) Object.assign(FH.valores('practicar'), { cantidad: r.v.cantidad, tipos: [...r.v.tipos], dif: r.v.dif }); return abrir(d.seguirCon); }
     if (d.apunte) { const x = FH.res[d.apunte]; x.guardado = true; b.disabled = true; b.innerHTML = `${icon('check')}Guardado como apunte`; FH.historial.unshift({ n: Date.now(), dia: 'Hoy', t: x.titulo, id: 'apunte' }); return FH.aviso('Lo guardamos como apunte. No usó saldo.'); }
-    if (d.agenda) { const x = FH.res[d.agenda]; x.agenda = true; FH.repintarCreacion(x); $(`.creacion[data-n="${x.n}"] .hoja-pie .b`).focus({ preventScroll: true }); return decir('Las sesiones ya están en tu agenda.'); }
+    if (d.misSesiones) return FH.verRepaso(FH.res[d.misSesiones]);
     if (d.volverA) { const x = FH.res[d.volverA]; Object.assign(FH.valores(x.id), structuredClone(x.v)); return abrir(x.id); }
     if (d.ajuste || d.otra) { if (S.ocupado) return ocupada(); if (d.otra) return generar(d.otra, FH.valores(d.otra)); const [t, c] = FH.ajustesDe(r)[+d.ajuste]; return generar(r.id, { ...structuredClone(r.v), ...c }, t); }
     if (d.toda !== undefined) { FH.elegir([]); return FH.repintarPanel('[data-toda]'); }
@@ -172,11 +174,7 @@
       const v = FH.valores(f.dataset.id), aca = +$('[data-parte][aria-current]', f)?.dataset.parte;
       if (d.parte) return FH.irParte(f, +d.parte); if (d.seguir !== undefined) return FH.irParte(f, aca + 1, true); if (d.atras !== undefined && !d.acc) return FH.irParte(f, aca - 1, true);
       if (d.unidad) { v.unidad = d.unidad; FH.repintar(f, ['temas']); if (FH.anima()) $$('.parada', f).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 35, easing: LLEGA, fill: 'backwards' })); return; }
-      if (d.paso) { const x = $(`[name="${d.paso}"]`, f); x.value = +x.value + +d.d; FH.cambio(f, x); x.value = v[x.name]; return; }
       if (d.idea) { const x = $('textarea[name="nota"]', f); x.value = d.idea; FH.crecer(x); return FH.cambio(f, x); }
-      if (d.fija) { v.fija = d.fija; v.mes = v[d.fija].slice(0, 7); return FH.repintar(f, []); }
-      if (d.dia) return FH.elegirDia(f, d.dia);
-      if (d.mes) { const [y, m] = v.mes.split('-').map(Number); v.mes = FH.iso(new Date(y, m - 1 + +d.mes, 1, 12)).slice(0, 7); return FH.repintar(f, []); }
       if (d.acc === 'flojos') { v.temas = FH.ids.filter((t) => FH.flojo(FH.estado(t))); v.unidad = v.temas[0].split('.')[0]; FH.recalcular(v); return FH.repintar(f, ['temas', 'fuentes']); }
       if (d.acc === 'sumar-archivo') return subir((m, ya) => { if (ya) v.sumadas.push(m.id); FH.recalcular(v); if (f.isConnected) { if (ya) $('[data-campo="fuentes"] .falta', f).hidden = true; FH.repintar(f, ['fuentes']); } });
     }
@@ -191,15 +189,14 @@
   document.addEventListener('change', (e) => {
     const x = e.target, f = x.closest('form.v');
     if (x.name === 'ctx') { FH.elegir(FH.ids.filter((t) => t === x.value ? x.checked : FH.elegidos.includes(t))); return FH.repintarPanel(`[name="ctx"][value="${x.value}"]`); }
-    if (x.name === 'ses') { const r = FH.res[x.dataset.n]; r.van[x.checked ? 'add' : 'delete'](+x.value); FH.repintarCreacion(r); return $(`.creacion[data-n="${r.n}"] [name="ses"][value="${x.value}"]`).focus({ preventScroll: true }); }
     if (x.name === 'fuente' && x.closest('#panel')) { FH.enChat = $$('#panel [name="fuente"]:checked').map((y) => y.value); return cuantos(); }
     if (f?.classList.contains('resolver')) return x.tagName === 'TEXTAREA' ? null : FH.practica.cambio(x);
-    if (f && x.tagName !== 'TEXTAREA') { FH.cambio(f, x); if (x.type === 'number') x.value = FH.valores(f.dataset.id)[x.name]; }
+    if (f && x.tagName !== 'TEXTAREA') FH.cambio(f, x);
   });
   document.addEventListener('input', (e) => {
     const x = e.target, f = x.closest('form.v'); if (x.tagName === 'TEXTAREA') FH.crecer(x); if (x.name === 'msj') return ocupar(S.ocupado);
     if (f?.classList.contains('resolver')) return x.tagName === 'TEXTAREA' ? FH.practica.cambio(x) : null;
-    if (f && (x.tagName === 'TEXTAREA' || x.classList.contains('linea'))) FH.cambio(f, x);
+    if (f && x.tagName === 'TEXTAREA') FH.cambio(f, x);
   });
   document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target;
@@ -210,8 +207,6 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.target.name === 'msj' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); return e.target.form.requestSubmit(); }
-    const x = e.target.closest?.('[data-dia]'), k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!x || !k) return; e.preventDefault();
-    const f = x.closest('form'), s = FH.en(k, x.dataset.dia), v = FH.valores(f.dataset.id); if (s.slice(0, 7) !== v.mes) { v.mes = s.slice(0, 7); FH.repintar(f, []); } $(`[data-dia="${s}"]:not(:disabled)`, f)?.focus();
   });
   window.addEventListener('hashchange', ruta);
   armazon(); ruta();

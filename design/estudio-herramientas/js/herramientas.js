@@ -45,13 +45,9 @@
     simulacro: { nombre: 'Preparar una evaluación', corto: 'Simulacro', un: 'el simulacro', sub: 'Un simulacro como en clase, sin nota', ic: 'quiz', tono: 'corteza', ok: 'Preparar el simulacro', resuelve: true,
       def: { cantidad: 10, tipos: ['unica', 'multiple', 'vf', 'corto'], dif: 'intermedia', corr: 'final' },
       partes: [['Temas', [temas('Qué temas entran', { sugiere: true })]], ['Materiales', [fuentes]], ['El simulacro', [{ k: 'aviso', tipo: 'aviso', t: 'Como el día de la evaluación', d: 'Respondés todo y al final ves cómo te fue. No lleva nota y tu docente no ve tus respuestas.' }, cantidad('Cuántas preguntas'), tipos, dif, nota('Ej.: parecida a la guía de la unidad 2')]]] },
-    repaso: { nombre: 'Organizar mi repaso', corto: 'Plan de repaso', sub: 'Las sesiones repartidas hasta tu evaluación', ic: 'calendar', tono: 'lago', ok: 'Preparar mi plan',
-      def: { nota: 'Evaluación de ecuaciones', desde: FH.en(1), hasta: FH.habil(FH.en(11)), fija: 'hasta', min: 25, ses: 4, hora: 'tarde' },
-      partes: [['Fecha', [{ k: 'nota', tipo: 'texto', linea: true, rot: 'Para qué te preparás', ej: 'Ej.: evaluación de ecuaciones', falta: 'Escribí para qué te preparás.' }, { k: 'fechas', tipo: 'fechas', rot: 'Desde cuándo y hasta cuándo' }]],
-        ['Temas', [temas('Qué temas entran', { sugiere: true })]],
-        ['Horarios', [{ k: 'min', tipo: 'una', num: true, rot: 'Cuánto dura cada sesión', ops: [[15, '15 minutos', 'Un repaso corto'], [25, '25 minutos', 'Tema y práctica'], [40, '40 minutos', 'Para temas largos']] },
-          { k: 'ses', tipo: 'num', rot: 'Cuántas sesiones', min: 2, max: 5 },
-          { k: 'hora', tipo: 'una', rot: 'En qué momento del día', ops: Object.entries(FH.HORA).map(([k, [t, h]]) => [k, t, h]) }]]] },
+    /* Conserva su pantalla de hoy: la arma repaso.js, no la ventana común. */
+    repaso: { nombre: 'Organizar mi repaso', corto: 'Plan de repaso', sub: 'Las sesiones repartidas hasta tu evaluación', ic: 'calendar', tono: 'lago', propia: true, partes: [],
+      def: { desde: FH.en(new Date().getHours() < 17 ? 0 : 1), hasta: '', hora: '17:00', min: 25, ses: 3 } },
   };
   FH.grupos = [['Entender el tema', ['entender', 'apunte', 'esquema', 'imagen']], ['Practicar y prepararte', ['practicar', 'ejercicios', 'simulacro', 'repaso']]];
   const campos = (id) => FH.H[id].partes.flatMap(([, cs]) => cs), tiene = (id, k) => campos(id).some((c) => c.k === k);
@@ -64,7 +60,7 @@
   FH.olvidar = () => { guardados = {}; };
   FH.valores = (id) => {
     if (!guardados[id]) {
-      const h = FH.H[id], v = { nota: '', temas: FH.elegidos.length ? [...FH.elegidos] : [FH.sugerido], quitadas: [], sumadas: [], fuentes: [], ...structuredClone(h.def) };
+      const h = FH.H[id], v = { nota: '', temas: FH.elegidos.length ? [...FH.elegidos] : h.propia ? [] : [FH.sugerido], quitadas: [], sumadas: [], fuentes: [], ...structuredClone(h.def) };
       v.unidad = (v.temas[0] || FH.sugerido).split('.')[0]; guardados[id] = v; FH.recalcular(v);
     }
     return guardados[id];
@@ -76,17 +72,14 @@
 
   /* ---------- Controles ---------- */
   const op = (tipo, name, val, t, d, on) => { const dib = FH.dib(name, val); return `<label class="op${dib ? ' con-dib' : ''}"><input type="${tipo}" name="${name}" value="${val}"${on ? ' checked' : ''}>${dib ? `<i class="lam">${dib}</i>` : ''}<span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em aria-hidden="true">${icon('check', 's')}</em></label>`; };
-  const fichitas = (c, n) => Array.from({ length: c.max }, (_, i) => `<i${i < n ? ' class="si"' : ''}></i>`).join('');
   const caja = (c, dentro, cls = '') => `<fieldset class="campo ${cls}" data-campo="${c.k}"><legend>${c.rot}${c.opcional ? '<small>Opcional</small>' : ''}</legend>${dentro}<p class="falta" hidden></p></fieldset>`;
   const pinta = {
     una: (c, v) => caja(c, `<div class="ops n${c.ops.length}${c.primero ? ' primero' : ''}">${c.ops.map(([k, l, d]) => op('radio', c.k, k, l, d, v[c.k] === k)).join('')}</div>`),
     varias: (c, v) => caja(c, `<div class="ops n${c.ops.length}">${c.ops.map(([k, l, d]) => op('checkbox', c.k, k, l, d, v[c.k].includes(k))).join('')}</div>`),
-    num: (c, v) => caja(c, `<div class="cuantas"><div class="contador"><button type="button" data-paso="${c.k}" data-d="-1" aria-label="Menos">−</button><input type="number" inputmode="numeric" name="${c.k}" value="${v[c.k]}" min="${c.min}" max="${c.max}" aria-label="${c.rot}"><button type="button" data-paso="${c.k}" data-d="1" aria-label="Más">+</button></div><div class="fichitas" data-fichas="${c.k}" aria-hidden="true">${fichitas(c, v[c.k])}</div></div>`),
-    texto: (c, v) => caja(c, `${c.linea ? `<input class="linea" name="${c.k}" value="${esc(v[c.k])}" maxlength="120" aria-label="${c.rot}" placeholder="${c.ej}">` : `<textarea name="${c.k}" rows="2" maxlength="1500" aria-label="${c.rot}" placeholder="${c.ej}">${esc(v[c.k])}</textarea>`}${c.ideas ? `<div class="ideas"><span>Una idea:</span>${c.ideas.map((t) => `<button type="button" class="b chico" data-idea="${t}">${t}</button>`).join('')}</div>` : ''}`),
+    texto: (c, v) => caja(c, `<textarea name="${c.k}" rows="2" maxlength="1500" aria-label="${c.rot}" placeholder="${c.ej}">${esc(v[c.k])}</textarea>${c.ideas ? `<div class="ideas"><span>Una idea:</span>${c.ideas.map((t) => `<button type="button" class="b chico" data-idea="${t}">${t}</button>`).join('')}</div>` : ''}`),
     aviso: (c) => `<div class="aviso-caja"><b>${c.t}</b><p>${c.d}</p></div>`,
     temas: (c, v) => `<div data-zona="temas">${listaTemas(c, v)}</div>`,
     fuentes: (c, v) => `<div data-zona="fuentes" class="zona">${listaFuentes(v)}</div>`,
-    fechas: (c, v) => `<div data-zona="fechas">${calendario(c, v)}</div>`,
   };
 
   /* ---------- Temas: unidades y sendero, con el estado de cada uno ---------- */
@@ -112,16 +105,6 @@
       <p class="ayuda">${v.fuentes.length ? `Foxy va a leer ${FH.plural(v.fuentes.length, 'material', 'materiales')} y te va a decir de dónde sacó cada parte.` : 'Todavía no elegiste ningún material.'}</p>`);
   }
 
-  /* ---------- Fechas ---------- */
-  function calendario(c, v) {
-    const mes = (v.mes ||= v.hasta.slice(0, 7)), [y, m] = mes.split('-').map(Number), n = new Date(y, m, 0).getDate(), hueco = (new Date(y, m - 1, 1).getDay() + 6) % 7, fin = v.fija === 'hasta', min = fin ? FH.en(1, v.desde) : FH.en(0), max = fin ? FH.en(120) : FH.en(-1, v.hasta), ses = new Set(FH.sesiones(v).map((s) => s.dia));
-    const boton = (k, t, i) => `<button type="button" class="dato" data-fija="${k}" aria-pressed="${v.fija === k}">${icon(i)}<span><small>${t}</small><b>${FH.mayus(FH.larga(v[k]))}</b></span></button>`;
-    const celdas = Array.from({ length: n }, (_, i) => { const s = `${mes}-${String(i + 1).padStart(2, '0')}`, cls = s === v.hasta ? 'fin' : s === v.desde ? 'ini' : s > v.desde && s < v.hasta ? 'medio' : ''; return `<button type="button" class="${cls}" data-dia="${s}" aria-pressed="${s === v[v.fija]}" aria-label="${FH.larga(s)}${s === v.hasta ? ', la evaluación' : s === v.desde ? ', empezás' : ses.has(s) ? ', con sesión' : ''}"${s < min || s > max ? ' disabled' : ''}${i || !hueco ? '' : ` style="grid-column-start:${hueco + 1}"`}>${i + 1}${ses.has(s) ? '<i></i>' : ''}</button>`; }).join('');
-    return caja(c, `<div class="datos">${boton('desde', 'Empezás el', 'play')}${boton('hasta', 'La evaluación es el', 'flag')}</div>
-      <div class="cal"><div class="cal-cab"><button type="button" data-mes="-1" aria-label="Mes anterior"${mes <= FH.en(0).slice(0, 7) ? ' disabled' : ''}>${icon('chevL')}</button><b>${new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}</b><button type="button" data-mes="1" aria-label="Mes siguiente"${mes >= FH.en(120).slice(0, 7) ? ' disabled' : ''}>${icon('chevR')}</button></div><div class="cal-dias"><span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span>${celdas}</div><p class="cal-pie"><i></i>Días con sesión de repaso</p></div>`);
-  }
-  FH.elegirDia = (f, s) => { const v = FH.valores(f.dataset.id); v[v.fija] = s; v.mes = s.slice(0, 7); FH.repintar(f, ['fechas']); $(`[data-dia="${s}"]`, f)?.focus({ preventScroll: true }); };
-
   /* ---------- Así va a quedar ---------- */
   const rl = (...ws) => ws.map((w) => `<i class="rl" style="width:${w}%"></i>`).join('');
   const marcas = (t, x) => { const on = (j) => Array.isArray(x) && x.includes(j) ? ' x' : ''; return t === 'vf' ? `<em class="${on(0)}">V</em><em class="${on(1)}">F</em>` : t === 'unica' || t === 'multiple' ? [0, 1, 2].map((j) => `<s class="${t === 'unica' ? 'o' : ''}${on(j)}"></s>`).join('') : `<u class="${String(x || '').trim() ? 'x' : ''}"></u>${t === 'largo' ? `<u class="${String(x || '').trim().length > 40 ? 'x' : ''}"></u>` : ''}`; };
@@ -135,8 +118,7 @@
     imagen: (v) => `<div class="ilu cuadro">${FH.dib('estilo', v.estilo)}</div>${v.temas.length ? `<div class="gl">${esc(FH.tema(v.temas[0]))}</div>` : ''}`,
     practicar: preguntas, ejercicios: preguntas,
     simulacro: (v) => `<div class="nombre"><span>Nombre</span><u></u><span>Fecha</span><u></u></div>${preguntas(v)}`,
-    repaso: (v) => { const ss = FH.sesiones(v), a = FH.dia(v.desde), ini = new Date(a); ini.setDate(a.getDate() - (a.getDay() + 6) % 7); const total = Math.ceil(((FH.dia(v.hasta) - ini) / 864e5 + 1) / 7) * 7, sem = Math.min(total, 35), dd = new Map(ss.map((s, i) => [s.dia, i + 1]));
-      return `<div class="mes">${['l', 'm', 'm', 'j', 'v', 's', 'd'].map((x) => `<b>${x}</b>`).join('')}${Array.from({ length: sem }, (_, i) => { const s = FH.en(i, FH.iso(ini)); return `<span class="${s === v.hasta ? 'fin' : dd.has(s) ? 'si' : s < v.desde || s > v.hasta ? 'no' : ''}">${s === v.hasta ? icon('flag', 's') : FH.dia(s).getDate()}</span>`; }).join('')}</div>${ss.map((s, i) => `<div class="pre"><b>${i + 1}</b><span class="ses-m">${FH.corta(s.dia)}, ${s.hora}</span></div>`).join('')}`; },
+    repaso: (v) => `<div class="rp-mini">${FH.sesiones(v).map((s) => `<b>${FH.corta(s.dia)}</b><span>${rl(92, 60)}</span>`).join('')}</div>`,
   };
   const listaTipos = (v) => FH.lista(FH.H.practicar.partes[2][1][1].ops.map(([k]) => k).filter((k) => v.tipos.slice(0, v.cantidad).includes(k)).map((k) => FH.TIPOS[k].toLowerCase()));
   FH.listaTipos = listaTipos;
@@ -147,19 +129,18 @@
     esquema: (v) => v.tipo === 'auto' ? 'Foxy elige la forma que mejor le queda al tema.' : `${FH.ESQ[v.tipo]}, para tocar y explorar.`,
     imagen: (v) => v.nota.trim() ? esc(v.nota.trim()) : 'Contale a Foxy qué tiene que mostrar.',
     practicar: deLas('practicar'), ejercicios: deLas('ejercicios'), simulacro: deLas('simulacro'),
-    repaso: (v) => `${FH.plural(FH.sesiones(v).length, 'sesión', 'sesiones')} de ${v.min} minutos hasta el ${FH.larga(v.hasta)}.`,
   };
   const matices = {
     entender: (v) => ({ nuevo: 'Arranca de cero.', cuesta: 'Despacio y con más pasos.', hondo: 'Suma un caso difícil.' })[v.venis],
     practicar: (v) => v.corr === 'momento' ? 'Ves cómo te fue después de cada una.' : 'Ves cómo te fue al terminar.', ejercicios: (v) => v.corr === 'momento' ? 'Ves cómo te fue después de cada uno.' : 'Ves cómo te fue al terminar.',
-    simulacro: () => 'Ves cómo te fue al terminar, sin nota.', repaso: () => 'Nada va a tu agenda hasta que lo confirmes.', imagen: () => 'No lee tus materiales.', esquema: () => '', apunte: () => '',
+    simulacro: () => 'Ves cómo te fue al terminar, sin nota.', imagen: () => 'No lee tus materiales.', esquema: () => '', apunte: () => '',
   };
+  FH.papel = (id, v) => `<div class="papel"><div class="franja"><span>FoxMind</span><span>${FH.H[id].corto}</span></div><h4>${esc(id === 'imagen' ? 'Tu imagen' : FH.tituloDe(id, v))}</h4>${mini[id](v)}</div>`;
   FH.previa = (id, v) => {
-    const h = FH.H[id], n = v.fuentes.length, usa = tiene(id, 'fuentes'), dos = id === 'apunte' && v.extension === '2';
-    return `<div class="mesa-hojas" aria-hidden="true">${dos ? '<div class="papel detras d1"><span>Hoja 2</span></div>' : ''}<div class="papel"><div class="franja"><span>FoxMind</span><span>${h.corto}</span></div><h4>${esc(id === 'imagen' ? 'Tu imagen' : FH.tituloDe(id, v))}</h4>${mini[id](v)}</div></div>
+    const n = v.fuentes.length, usa = tiene(id, 'fuentes'), dos = id === 'apunte' && v.extension === '2';
+    return `<div class="mesa-hojas" aria-hidden="true">${dos ? '<div class="papel detras d1"><span>Hoja 2</span></div>' : ''}${FH.papel(id, v)}</div>
       <div class="mesa-pie" aria-live="polite"><p><b>${resumen[id](v)}</b></p>${usa ? `<p>${n ? `Se apoya en ${FH.plural(n, 'material', 'materiales')}.` : 'Falta elegir un material.'}</p>` : ''}${matices[id](v) ? `<p>${matices[id](v)}</p>` : ''}</div>`;
   };
-  FH.papel = (id, v) => $('.papel:not(.detras)', Object.assign(document.createElement('div'), { innerHTML: FH.previa(id, v) })).outerHTML;
 
   /* ---------- Ventana ---------- */
   const nT = (v) => { const ns = FH.nombresTemas(v); return ns.length > 1 ? `${ns.length} temas` : ns[0]; };
@@ -169,7 +150,6 @@
     entender: [(v) => nT(v) || 'Falta elegirlo', nF, (v) => ({ ejemplo: 'Con un ejemplo', pasos: 'Paso a paso', analogia: 'Con una analogía' })[v.como]], apunte: [(v) => nT(v) || 'Falta elegirlo', nF, (v) => FH.plural(+v.extension, 'hoja', 'hojas')],
     esquema: [(v) => nT(v) || 'Falta elegirlo', nF, (v) => FH.ESQ[v.tipo]], imagen: [(v) => v.nota.trim() ? { dibujo: 'Dibujo', pizarron: 'En el pizarrón', cuaderno: 'En el cuaderno' }[v.estilo] : 'Falta describirla', (v) => nT(v) || 'Sin tema'],
     practicar: [(v) => nT(v) || 'Falta elegirlos', nF, cuantas('practicar')], ejercicios: [(v) => nT(v) || 'Falta elegirlos', nF, cuantas('ejercicios')], simulacro: [(v) => nT(v) || 'Falta elegirlos', nF, cuantas('simulacro')],
-    repaso: [(v) => `Hasta el ${FH.corta(v.hasta)}`, (v) => nT(v) || 'Falta elegirlos', (v) => `${v.ses} sesiones de ${v.min} min`],
   };
   FH.partes = (id, v) => FH.H[id].partes.map(([t], i) => [t, frase[id][i](v)]);
   FH.ventana = (id) => {
@@ -194,14 +174,13 @@
   };
   const zona = (f, z, html) => {
     const cj = $(`[data-zona="${z}"]`, f), a = document.activeElement, d = a?.dataset || {}; if (!cj) return;
-    const marca = cj.contains(a) ? (a.name ? `[name="${a.name}"][value="${a.value}"]` : ['unidad', 'acc', 'fija', 'mes', 'dia'].filter((k) => d[k]).map((k) => `[data-${k}="${d[k]}"]`)[0]) : '';
+    const marca = cj.contains(a) ? (a.name ? `[name="${a.name}"][value="${a.value}"]` : ['unidad', 'acc'].filter((k) => d[k]).map((k) => `[data-${k}="${d[k]}"]`)[0]) : '';
     cj.innerHTML = html; if (marca) ($(marca, cj) || $('button:not(:disabled), input:not(:disabled)', cj))?.focus({ preventScroll: true });
   };
   FH.repintar = (f, zonas) => {
     const { id } = f.dataset, v = FH.valores(id), c = (k) => campos(id).find((x) => x.k === k);
     if (zonas.includes('temas')) zona(f, 'temas', listaTemas(c('temas'), v));
     if (zonas.includes('fuentes')) zona(f, 'fuentes', listaFuentes(v));
-    if (c('fechas')) zona(f, 'fechas', calendario(c('fechas'), v));
     const cj = $('[data-zona="previa"]', f), html = FH.previa(id, v);
     if (cj.dataset.html !== html) { cj.dataset.html = html; cj.innerHTML = html; if (FH.anima()) $('.papel:not(.detras)', cj).animate([{ transform: 'rotate(-.9deg) scale(.985)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' }); }
     FH.partes(id, v).forEach(([, x], i) => { const e = $(`[data-parte="${i}"] small`, f); if (e.textContent !== x) { e.textContent = x; if (FH.anima()) e.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], 200); } });
@@ -213,7 +192,6 @@
     if (n === 'tema') { if (c.uno) v.temas = el.checked ? [el.value] : []; else alternar(v.temas, el.value, el.checked); FH.recalcular(v); return FH.repintar(f, ['temas', 'fuentes']); }
     if (n === 'fuente') { alternar(v.sumadas, el.value, el.checked); alternar(v.quitadas, el.value, !el.checked); FH.recalcular(v); return FH.repintar(f, ['fuentes']); }
     if (c.tipo === 'varias') v[n] = c.ops.map((o) => o[0]).filter((k) => $(`[name="${n}"][value="${k}"]`, f).checked);
-    else if (c.tipo === 'num') { v[n] = Math.min(c.max, Math.max(c.min, Math.round(+el.value || c.min))); $(`[data-fichas="${n}"]`, f).innerHTML = fichitas(c, v[n]); }
     else v[n] = c.num ? +el.value : el.value;
     FH.repintar(f, []);
   };

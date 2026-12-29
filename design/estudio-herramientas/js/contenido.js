@@ -80,15 +80,6 @@
   /* Los umbrales son los del Mapa de temas: 80 % con tres preguntas para «Lo tenés», menos de 50 % para «Te está costando». */
   FH.estadoNuevo = (antes, promedio, n) => promedio >= .8 && n >= 3 ? (antes === 'cuesta' ? 'camino' : 'firme') : promedio < .5 && antes === 'cuesta' ? 'cuesta' : 'camino';
 
-  /* ---------- Plan de repaso ---------- */
-  const HORA = { manana: ['A la mañana', '9:00'], tarde: ['A la tarde', '17:00'], noche: ['A la noche', '20:00'] };
-  FH.HORA = HORA;
-  FH.sesiones = (v) => {
-    const dias = Math.max(1, Math.round((FH.dia(v.hasta) - FH.dia(v.desde)) / 864e5) - 1), n = Math.min(v.ses, dias + 1), temas = FH.nombresTemas(v);
-    return Array.from({ length: n }, (_, i) => { const ult = i === n - 1, t = temas[i % temas.length] || 'Tus temas';
-      return { dia: FH.en(n > 1 ? Math.round(i * dias / (n - 1)) : 0, v.desde), hora: HORA[v.hora][1], min: v.min, tema: ult ? 'Todo junto' : t, que: ult ? 'Un simulacro corto, para llegar con confianza.' : i % 2 ? 'Practicar y ver la devolución de cada una.' : 'Repasar la idea y hacer un esquema.' }; });
-  };
-
   /* ---------- Esquemas ---------- */
   Object.keys(FM.ESQUEMAS).forEach((t) => FM.esqDatos(t).partes.forEach((x) => { if (x.f) x.f = 'Ecuaciones con paréntesis, paso a paso, diapositiva 5'; if (x.ej) x.ej = x.ej.replace(/ → /g, ', después ').replace(/ · /g, ' por '); }));
 
