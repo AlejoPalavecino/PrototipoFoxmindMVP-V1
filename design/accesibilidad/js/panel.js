@@ -122,7 +122,7 @@ window.FM = window.FM || {};
       });
     }
     abrio = boton || null;
-    dlg.innerHTML = html(FMAcc.leer(), !location.hash.startsWith('#/acceso'));
+    dlg.innerHTML = html(FMAcc.leer(), !/^#\/?acceso/.test(location.hash));
     document.documentElement.classList.add('fm-panel-abierto');
     document.querySelectorAll('[data-abre-acc]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
     dlg.showModal();

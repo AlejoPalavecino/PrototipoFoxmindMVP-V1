@@ -193,6 +193,10 @@ La construyó un agente aparte, que escribió sólo en `design/accesibilidad/`. 
 
 **Corrección del coordinador:** el pie del panel, antes de iniciar sesión, decía que lo elegido «pasa a tu cuenta». Por A9 pasa sólo si la cuenta todavía no tiene preferencias. Ahora lo dice, en el panel y en el README.
 
+**Falla que encontró el coordinador:** «Saltar al contenido» cambiaba la dirección a `#contenido` y la maqueta mostraba «Esta pantalla no está en la maqueta». Las 97 comprobaciones de teclado del agente no activaban ese enlace. Ahora lleva el foco al contenido sin tocar la dirección. Se reprodujo antes y se comprobó después, con un guion de navegador.
+
+**Rutas:** las pantallas pasaron de `#/inicio` a `#inicio`, para poder publicar la maqueta como página; la forma anterior sigue funcionando. Después de estos cambios se repitieron los guiones del agente: teclado, 97 de 97; «Escuchar», 26 de 26; red, 27 pedidos y ninguno fuera de la carpeta. Y el guion del coordinador, con las dos formas de ruta: 30 corridas sin problemas.
+
 **Licencias de las fuentes**, leídas de los archivos de cada paquete: Atkinson Hyperlegible Next y OpenDyslexic son SIL Open Font License 1.1. OpenDyslexic tiene nombre reservado y se sirve sin modificar. Los cuatro textos de licencia están en `design/accesibilidad/fonts/`.
 
 **No probado**

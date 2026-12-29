@@ -16,17 +16,17 @@ window.FM = window.FM || {};
       </div>
       <button type="button" class="nav-buscar">${i('search', 's')}<span>Buscar</span></button>
       <nav aria-label="Principal">
-        <ul>${ITEMS.map(([ruta, nombre, ico, cuenta]) => `<li><a class="nav-item" href="#/${ruta}"${ruta === actual ? ' aria-current="page"' : ''}><span class="parada">${i(ico)}</span><span class="txt">${nombre}</span>${cuenta ? `<span class="cuenta" aria-label="${cuenta} sin leer">${cuenta}</span>` : ''}</a></li>`).join('')}</ul>
+        <ul>${ITEMS.map(([ruta, nombre, ico, cuenta]) => `<li><a class="nav-item" href="#${ruta}"${ruta === actual ? ' aria-current="page"' : ''}><span class="parada">${i(ico)}</span><span class="txt">${nombre}</span>${cuenta ? `<span class="cuenta" aria-label="${cuenta} sin leer">${cuenta}</span>` : ''}</a></li>`).join('')}</ul>
         <h2 class="nav-tit">Tus aulas</h2>
         <ul style="margin-top:0">
-          <li><a class="nav-aula" href="#/aula"><i style="background:#8CC2F0"></i><span class="txt">Biología · 3.º B</span></a></li>
-          <li><a class="nav-aula" href="#/aula"><i style="background:#FFC94D"></i><span class="txt">Matemática · 3.º B</span></a></li>
+          <li><a class="nav-aula" href="#aula"><i style="background:#8CC2F0"></i><span class="txt">Biología · 3.º B</span></a></li>
+          <li><a class="nav-aula" href="#aula"><i style="background:#FFC94D"></i><span class="txt">Matemática · 3.º B</span></a></li>
         </ul>
       </nav>
       <div class="nav-pie">
         ${botonAcc('nav-acc')}
         <div class="nav-cuota"><span>Saldo de IA: 18 % usado</span><div class="barra cuota" role="img" aria-label="18 por ciento del saldo de IA usado"><i style="width:18%"></i></div></div>
-        <a class="nav-yo" href="#/perfil"${actual === 'perfil' ? ' aria-current="page"' : ''}><span class="av">TE</span><span class="txt"><strong>Tomás Ejemplo</strong><small>Estudiante</small></span></a>
+        <a class="nav-yo" href="#perfil"${actual === 'perfil' ? ' aria-current="page"' : ''}><span class="av">TE</span><span class="txt"><strong>Tomás Ejemplo</strong><small>Estudiante</small></span></a>
       </div>
     </aside>`;
   const tapa = () => `
@@ -51,7 +51,7 @@ window.FM = window.FM || {};
         <p class="fecha">Martes 14 de abril</p>
         <h1 id="saludo">Hola, Tomás</h1>
         <p>Tenés dos actividades para esta semana y una devolución nueva de Biología.</p>
-        <div class="fila envuelve"><a class="btn primario gr" href="#/foxy">Repasar en Mi estudio</a><a class="btn gr" href="#/aula">Ver mis aulas</a></div>
+        <div class="fila envuelve"><a class="btn primario gr" href="#foxy">Repasar en Mi estudio</a><a class="btn gr" href="#aula">Ver mis aulas</a></div>
       </div>
     </section>
 
@@ -60,11 +60,11 @@ window.FM = window.FM || {};
     <div class="dos">
       <div class="col-a">
         <section class="tarjeta" aria-labelledby="t-abierto">
-          <div class="tarjeta-cab"><h2 id="t-abierto">Lo que tenés abierto</h2><a class="enlace" href="#/aula">Ver todas las actividades</a></div>
+          <div class="tarjeta-cab"><h2 id="t-abierto">Lo que tenés abierto</h2><a class="enlace" href="#aula">Ver todas las actividades</a></div>
           <ul>
-            ${pend(true, '15', 'abr', 'La célula por dentro', 'Biología · 3.º B', `<span class="etq aviso">${i('clock')}Vence mañana</span>`, '<a class="btn primario" href="#/aula">Seguir</a>')}
-            ${pend(false, '17', 'abr', 'Funciones lineales: problemas', 'Matemática · 3.º B', `<span class="etq info">${i('edit')}Borrador guardado</span>`, '<a class="btn" href="#/aula">Seguir</a>')}
-            ${pend(false, '10', 'abr', 'Informe del microscopio', 'Biología · 3.º B', `<span class="etq error">${i('warning')}Atrasada</span>`, '<a class="btn" href="#/aula">Empezar</a>')}
+            ${pend(true, '15', 'abr', 'La célula por dentro', 'Biología · 3.º B', `<span class="etq aviso">${i('clock')}Vence mañana</span>`, '<a class="btn primario" href="#aula">Seguir</a>')}
+            ${pend(false, '17', 'abr', 'Funciones lineales: problemas', 'Matemática · 3.º B', `<span class="etq info">${i('edit')}Borrador guardado</span>`, '<a class="btn" href="#aula">Seguir</a>')}
+            ${pend(false, '10', 'abr', 'Informe del microscopio', 'Biología · 3.º B', `<span class="etq error">${i('warning')}Atrasada</span>`, '<a class="btn" href="#aula">Empezar</a>')}
           </ul>
         </section>
         <section class="tarjeta" aria-labelledby="t-devol">
@@ -72,7 +72,7 @@ window.FM = window.FM || {};
           <ul>
             <li class="pend">
               <span class="que"><strong>Seres vivos y no vivos</strong><small>Biología · 3.º B. Tu docente la publicó ayer.</small><span class="etq ok">${i('check')}Corregida</span></span>
-              <a class="btn" href="#/aula">Ver la devolución</a>
+              <a class="btn" href="#aula">Ver la devolución</a>
             </li>
           </ul>
         </section>
@@ -84,13 +84,13 @@ window.FM = window.FM || {};
               <p class="tenue">Practicaste 12 preguntas. Foxy te propone repasar «Respiración celular».</p>
               <div class="barra" role="img" aria-label="Repasaste 3 de 5 temas"><i style="width:60%"></i></div>
             </div>
-            <a class="btn" href="#/foxy">Seguir estudiando ${i('arrowR', 's')}</a>
+            <a class="btn" href="#foxy">Seguir estudiando ${i('arrowR', 's')}</a>
           </div>
         </section>
       </div>
       <div class="col-b">
         <section class="tarjeta" aria-labelledby="t-hoy">
-          <div class="tarjeta-cab"><h2 id="t-hoy">Hoy</h2><a class="enlace" href="#/agenda">Abrir la agenda</a></div>
+          <div class="tarjeta-cab"><h2 id="t-hoy">Hoy</h2><a class="enlace" href="#agenda">Abrir la agenda</a></div>
           <ol class="tira" aria-label="Esta semana">
             <li><span>Lun</span><b>13</b></li><li aria-current="date"><span>Mar</span><b>14</b></li><li><span>Mié</span><b>15</b></li><li><span>Jue</span><b>16</b></li><li><span>Vie</span><b>17</b></li>
           </ol>
@@ -100,10 +100,10 @@ window.FM = window.FM || {};
           </ul>
         </section>
         <section class="tarjeta" aria-labelledby="t-aulas">
-          <div class="tarjeta-cab"><h2 id="t-aulas">Tus aulas</h2><a class="enlace" href="#/aula">Ver todas</a></div>
+          <div class="tarjeta-cab"><h2 id="t-aulas">Tus aulas</h2><a class="enlace" href="#aula">Ver todas</a></div>
           <ul class="pila s">
-            <li><a class="aula-fila" href="#/aula"><img src="img/science-640.webp" alt="" width="52" height="52"><span class="crece"><strong>Biología · 3.º B</strong><small>Unidad 2 de 5: la célula</small><span class="barra" role="img" aria-label="Avance del plan: 40 por ciento" style="display:block"><i style="width:40%"></i></span></span></a></li>
-            <li><a class="aula-fila" href="#/aula"><img src="img/math-640.webp" alt="" width="52" height="52"><span class="crece"><strong>Matemática · 3.º B</strong><small>Unidad 3 de 6: funciones</small><span class="barra" role="img" aria-label="Avance del plan: 50 por ciento" style="display:block"><i style="width:50%"></i></span></span></a></li>
+            <li><a class="aula-fila" href="#aula"><img src="img/science-640.webp" alt="" width="52" height="52"><span class="crece"><strong>Biología · 3.º B</strong><small>Unidad 2 de 5: la célula</small><span class="barra" role="img" aria-label="Avance del plan: 40 por ciento" style="display:block"><i style="width:40%"></i></span></span></a></li>
+            <li><a class="aula-fila" href="#aula"><img src="img/math-640.webp" alt="" width="52" height="52"><span class="crece"><strong>Matemática · 3.º B</strong><small>Unidad 3 de 6: funciones</small><span class="barra" role="img" aria-label="Avance del plan: 50 por ciento" style="display:block"><i style="width:50%"></i></span></span></a></li>
           </ul>
         </section>
       </div>
@@ -114,7 +114,7 @@ window.FM = window.FM || {};
   const filaAct = (titulo, tipo, vence, etq, nota, accion) => `
     <tr><th scope="row">${titulo}<small>${tipo}</small></th><td data-rotulo="Vence">${vence}</td><td data-rotulo="Estado">${etq}</td><td data-rotulo="Nota">${nota}</td><td>${accion}</td></tr>`;
   FM.aula = () => marco('aula', `
-    <a class="btn ch volver" href="#/inicio">${i('arrowL', 's')}Volver a Mis aulas</a>
+    <a class="btn ch volver" href="#inicio">${i('arrowL', 's')}Volver a Mis aulas</a>
     <header class="aula-cab oscuro">
       <div class="datos">
         <p class="linea">Biología · 3.º B · Turno mañana</p>
@@ -127,7 +127,7 @@ window.FM = window.FM || {};
       </div>
       <div class="portada"><img src="img/science-640.webp" alt="" width="208" height="139"></div>
     </header>
-    <nav class="pest" aria-label="Secciones del aula">${PEST.map((p) => `<a class="pest-item" href="#/aula"${p === 'Actividades' ? ' aria-current="page"' : ''}>${p}${p === 'Actividades' ? '<span class="cuenta" aria-label="2 para entregar">2</span>' : ''}</a>`).join('')}</nav>
+    <nav class="pest" aria-label="Secciones del aula">${PEST.map((p) => `<a class="pest-item" href="#aula"${p === 'Actividades' ? ' aria-current="page"' : ''}>${p}${p === 'Actividades' ? '<span class="cuenta" aria-label="2 para entregar">2</span>' : ''}</a>`).join('')}</nav>
 
     <div class="nota ok" role="note">${i('check')}<p><strong>Devolución publicada:</strong> tu docente corrigió «Seres vivos y no vivos». Te fue muy bien en clasificación.</p></div>
 
@@ -143,10 +143,10 @@ window.FM = window.FM || {};
               <caption id="t-acts">Actividades de la unidad 2</caption>
               <thead><tr><th scope="col">Actividad</th><th scope="col">Vence</th><th scope="col">Estado</th><th scope="col">Nota</th><th scope="col"><span class="sr">Acción</span></th></tr></thead>
               <tbody>
-                ${filaAct('La célula por dentro', 'Cuestionario de 8 preguntas', '15 de abril', `<span class="etq aviso">${i('clock')}Vence mañana</span>`, '<span class="tenue">Todavía no</span>', '<a class="btn primario ch" href="#/aula">Seguir</a>')}
-                ${filaAct('Informe del microscopio', 'Entrega con archivo', '10 de abril', `<span class="etq error">${i('warning')}Atrasada</span>`, '<span class="tenue">Todavía no</span>', '<a class="btn ch" href="#/aula">Empezar</a>')}
-                ${filaAct('Seres vivos y no vivos', 'Cuestionario de 10 preguntas', '3 de abril', `<span class="etq ok">${i('check')}Corregida</span>`, '<span class="nota-celda">9</span>', '<a class="btn ch" href="#/aula">Ver la devolución</a>')}
-                ${filaAct('Niveles de organización', 'Texto de desarrollo', '27 de marzo', `<span class="etq info">${i('info')}Entregada</span>`, '<span class="tenue">Sin corregir</span>', '<a class="btn ch" href="#/aula">Ver mi entrega</a>')}
+                ${filaAct('La célula por dentro', 'Cuestionario de 8 preguntas', '15 de abril', `<span class="etq aviso">${i('clock')}Vence mañana</span>`, '<span class="tenue">Todavía no</span>', '<a class="btn primario ch" href="#aula">Seguir</a>')}
+                ${filaAct('Informe del microscopio', 'Entrega con archivo', '10 de abril', `<span class="etq error">${i('warning')}Atrasada</span>`, '<span class="tenue">Todavía no</span>', '<a class="btn ch" href="#aula">Empezar</a>')}
+                ${filaAct('Seres vivos y no vivos', 'Cuestionario de 10 preguntas', '3 de abril', `<span class="etq ok">${i('check')}Corregida</span>`, '<span class="nota-celda">9</span>', '<a class="btn ch" href="#aula">Ver la devolución</a>')}
+                ${filaAct('Niveles de organización', 'Texto de desarrollo', '27 de marzo', `<span class="etq info">${i('info')}Entregada</span>`, '<span class="tenue">Sin corregir</span>', '<a class="btn ch" href="#aula">Ver mi entrega</a>')}
                 ${filaAct('Glosario de la unidad', 'Sin nota', 'Sin fecha', '<span class="etq">Sin entrega</span>', '<span class="tenue">No lleva</span>', '<button type="button" class="btn ch" disabled>Cerrada</button>')}
               </tbody>
             </table>
@@ -160,7 +160,7 @@ window.FM = window.FM || {};
             <h3>Respiración celular</h3>
             <p class="tenue">Cómo la célula saca energía de la glucosa. Sigue «Fotosíntesis».</p>
           </div>
-          <a class="btn ancho" style="margin-top:.875rem" href="#/foxy">${i('folder', 's')}Estudiar esta aula</a>
+          <a class="btn ancho" style="margin-top:.875rem" href="#foxy">${i('folder', 's')}Estudiar esta aula</a>
         </section>
         <section class="tarjeta" aria-labelledby="t-reforzar">
           <div class="tarjeta-cab"><h2 id="t-reforzar">Para reforzar</h2><p class="tenue">Sale sólo de correcciones publicadas.</p></div>
@@ -248,7 +248,7 @@ window.FM = window.FM || {};
           <div class="campo"><label for="correo">Correo</label><input class="entrada" id="correo" type="email" autocomplete="username" placeholder="nombre@ejemplo.com"></div>
           <div class="campo"><label for="clave">Contraseña</label><input class="entrada" id="clave" type="password" autocomplete="current-password" aria-describedby="clave-ayuda"><p class="ayuda" id="clave-ayuda">Tiene entre 16 y 128 caracteres.</p></div>
           <button type="submit" class="btn primario gr ancho">Ingresar</button>
-          <p class="fila envuelve sep"><a class="enlace" href="#/acceso">Olvidé mi contraseña</a><a class="enlace" href="#/acceso">Crear una cuenta</a></p>
+          <p class="fila envuelve sep"><a class="enlace" href="#acceso">Olvidé mi contraseña</a><a class="enlace" href="#acceso">Crear una cuenta</a></p>
         </form>
       </main>
     </div>`;
@@ -279,5 +279,5 @@ window.FM = window.FM || {};
     </section>`, 'angosta');
 
   FM.fuera = (ruta) => marco(ruta, `
-    <section class="tarjeta pila"><h1>Esta pantalla no está en la maqueta</h1><p>La maqueta muestra Inicio, un aula, Foxy, el acceso y Mi perfil. Alcanzan para ver cómo cambia FoxMind con cada opción de accesibilidad.</p><a class="btn primario" style="align-self:flex-start" href="#/inicio">Volver a Inicio</a></section>`, 'angosta');
+    <section class="tarjeta pila"><h1>Esta pantalla no está en la maqueta</h1><p>La maqueta muestra Inicio, un aula, Foxy, el acceso y Mi perfil. Alcanzan para ver cómo cambia FoxMind con cada opción de accesibilidad.</p><a class="btn primario" style="align-self:flex-start" href="#inicio">Volver a Inicio</a></section>`, 'angosta');
 })();

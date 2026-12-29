@@ -20,11 +20,11 @@ La barra oscura de abajo es de la maqueta, no de FoxMind: cambia de pantalla y n
 
 | Pantalla | Dirección | Qué muestra |
 | --- | --- | --- |
-| Acceso | `#/acceso` | «Accesibilidad» en la esquina, antes de iniciar sesión. Si enviás el formulario vacío, aparece un aviso de error. |
-| Inicio del estudiante | `#/inicio` | Saludo sobre la ilustración, aviso, tarjetas, botones primario y secundario, fichas de estado, tira de la semana. |
-| Un aula | `#/aula` | Cabecera de color, pestañas, campo de búsqueda, segmentado, tabla de actividades con los cinco estados, botón deshabilitado. |
-| Foxy en Mi estudio | `#/foxy` | Una respuesta larga con títulos, lista y cita, «Copiar», «Escuchar» y el redactor. |
-| Mi perfil | `#/perfil` | La tarjeta «Accesibilidad», con lo que tenés elegido y un botón que abre el mismo panel. |
+| Acceso | `#acceso` | «Accesibilidad» en la esquina, antes de iniciar sesión. Si enviás el formulario vacío, aparece un aviso de error. |
+| Inicio del estudiante | `#inicio` | Saludo sobre la ilustración, aviso, tarjetas, botones primario y secundario, fichas de estado, tira de la semana. |
+| Un aula | `#aula` | Cabecera de color, pestañas, campo de búsqueda, segmentado, tabla de actividades con los cinco estados, botón deshabilitado. |
+| Foxy en Mi estudio | `#foxy` | Una respuesta larga con títulos, lista y cita, «Copiar», «Escuchar» y el redactor. |
+| Mi perfil | `#perfil` | La tarjeta «Accesibilidad», con lo que tenés elegido y un botón que abre el mismo panel. |
 
 Para probarlo con teclado: Tab hasta «Accesibilidad», Enter, Tab entre los grupos, flechas para cambiar la opción y Escape para cerrar.
 

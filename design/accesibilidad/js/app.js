@@ -10,13 +10,19 @@
     FM.cerrarAcc(); FM.detenerLectura();
     raiz.innerHTML = (RUTAS[r] || (() => FM.fuera(r)))();
     document.title = `${TITULOS[r] || 'Fuera de la maqueta'} · Accesibilidad · FoxMind (maqueta)`;
-    document.querySelectorAll('.maq a').forEach((a) => (a.getAttribute('href') === `#/${r}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('.maq a').forEach((a) => (a.getAttribute('href') === `#${r}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     FM.prepararEscuchar();
     scrollTo(0, 0);
     if (!primera) { const c = document.getElementById('contenido'); if (c) c.focus({ preventScroll: true }); }
     primera = false;
   };
   addEventListener('hashchange', dibujar);
+  /* «Saltar al contenido» no es una pantalla: lleva el foco al contenido sin tocar la dirección. */
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.saltar')) return;
+    e.preventDefault();
+    const c = document.getElementById('contenido'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView(); }
+  });
 
   const menu = (abrir) => {
     const app = document.querySelector('.app'); if (!app) return;
@@ -48,7 +54,7 @@
       const correo = e.target.querySelector('#correo'), clave = e.target.querySelector('#clave'), falta = !correo.value.trim() || !clave.value;
       e.target.querySelector('[data-error-acceso]').hidden = !falta;
       [correo, clave].forEach((c) => (falta && !c.value.trim() ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid')));
-      if (falta) (correo.value.trim() ? clave : correo).focus(); else location.hash = '#/inicio';
+      if (falta) (correo.value.trim() ? clave : correo).focus(); else location.hash = '#inicio';
     }
   });
   dibujar();
