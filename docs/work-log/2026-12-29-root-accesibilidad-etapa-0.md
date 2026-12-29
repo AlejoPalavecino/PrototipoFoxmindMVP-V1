@@ -158,3 +158,56 @@ Cómo se corrió:
 
 - axe en los recorridos con navegador de la aplicación, que necesitan base de datos. Hoy corre sólo sobre la galería.
 - La maqueta (TASK-006) y su aprobación.
+
+## TASK-006. Maqueta
+
+La construyó un agente aparte, que escribió sólo en `design/accesibilidad/`. El coordinador revisó su informe, repitió parte de las comprobaciones y corrigió un texto.
+
+**Qué tiene**
+
+- Cinco pantallas navegables: Acceso, Inicio del estudiante, un aula, Foxy en Mi estudio y Mi perfil.
+- El panel «Accesibilidad» con vista previa, tamaño, contraste, fuente, espaciado, movimiento, velocidad de lectura y «Restablecer».
+- El tema de contraste alto sobre fondo claro.
+- «Escuchar» en la respuesta de Foxy, con pausa, detener, velocidad y la oración resaltada.
+- Usa la clave y los atributos del mecanismo de TASK-001.
+- Se abre con doble clic en `index.html` o con un servidor estático. No pide nada a la red. Pesa 580 kB.
+
+**Lo que informó el agente** (detalle en el [README](../../design/accesibilidad/README.md#verificación))
+
+| Prueba | Alcance | Resultado |
+| --- | --- | --- |
+| Desborde, recorte y superposición | 144 estados, a 375 y 1280 px | 0 con problemas |
+| Palabras partidas | 192 estados | sólo el correo del perfil, a propósito |
+| Teclado | 97 comprobaciones | 0 fallas |
+| axe, WCAG 2.2 AA | 54 corridas | 0 violaciones |
+| axe, texto a 7:1 con contraste alto | 26 corridas, 1.266 textos | 0 por debajo |
+| Pares de color del tema alto | 45 pares | mínimo 7,20:1 en texto y 5,49:1 en bordes |
+| «Escuchar» | 26 comprobaciones con una voz simulada | 0 fallas |
+| Red | 27 pedidos | 0 fuera de la carpeta |
+
+**Lo que repitió el coordinador**
+
+- `node design/accesibilidad/contraste.mjs`: 45 pares, 0 fallas.
+- Un guion propio con Chromium: 5 pantallas, a 375 y 1280 px, de fábrica, con contraste alto y con todo junto (150 %, alto, dislexia y amplio). Fueron 30 corridas, con 0 violaciones de axe, 0 desbordes horizontales, 0 pedidos fuera de la carpeta y 0 errores de consola.
+- Miró cinco capturas: Foxy con el panel, Inicio con contraste alto, Acceso con el panel, y Foxy en celular a 150 % con el reproductor.
+
+**Corrección del coordinador:** el pie del panel, antes de iniciar sesión, decía que lo elegido «pasa a tu cuenta». Por A9 pasa sólo si la cuenta todavía no tiene preferencias. Ahora lo dice, en el panel y en el README.
+
+**Licencias de las fuentes**, leídas de los archivos de cada paquete: Atkinson Hyperlegible Next y OpenDyslexic son SIL Open Font License 1.1. OpenDyslexic tiene nombre reservado y se sirve sin modificar. Los cuatro textos de licencia están en `design/accesibilidad/fonts/`.
+
+**No probado**
+
+- «Escuchar» con una voz real: el Chromium del contenedor no tiene voces.
+- Lectores de pantalla (NVDA, VoiceOver, TalkBack).
+- Safari y Firefox.
+- Anchos entre 375 y 1280 px.
+- Nadie con baja visión o con dislexia la usó.
+
+**Para la etapa 1, salió de la maqueta**
+
+- El script de la aplicación no pone ningún atributo para contraste «Automático». Hay que resolverlo ahí o repetir el tema dentro de `@media (prefers-contrast: more)`. La medición de TASK-005 ya lee las dos formas.
+- La velocidad de lectura no está en el catálogo de preferencias de la cuenta. La maqueta la guarda aparte.
+- La maqueta usa variables que la aplicación no tiene: pesos por familia, ritmo de lectura, bordes de control y de estado, subrayado y resalte. El README las lista.
+- En el tema normal, los bordes de tarjeta y de botón secundario tienen entre 1,19 y 1,87:1. Se distinguen por la sombra. Queda fuera de este alcance.
+
+**Estado:** la maqueta espera la aprobación del usuario y sus respuestas a las siete preguntas del README. La etapa 1 no empieza sin eso.

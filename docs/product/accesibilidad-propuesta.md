@@ -157,7 +157,7 @@ En el orden sugerido, cada una con su decisión:
 | A4 | Fuentes | Atkinson Hyperlegible Next y OpenDyslexic. |
 | A5 | Contraste | Sólo el tema Alto sobre fondo claro por ahora. El oscuro es un rediseño aparte. |
 | A6 | Dónde va el acceso | Menú, pantallas de acceso y Mi perfil. |
-| A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. |
+| A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. La maqueta está en [design/accesibilidad](../../design/accesibilidad/README.md) y espera aprobación. |
 | A8 | Por dónde empezar | Etapa 0 y la maqueta en paralelo; después la etapa 1. |
 | A10 | Voz de leer en voz alta | La del navegador, sólo con voces instaladas en el dispositivo. Una voz de proveedor pago queda para después, con su propia autorización. |
 | A11 | Dónde aparece «Escuchar» | En los textos largos (apuntes, respuestas de Foxy, consignas, devoluciones y materiales de texto), no en toda la interfaz. |

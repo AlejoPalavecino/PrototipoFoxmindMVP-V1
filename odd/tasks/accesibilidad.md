@@ -72,10 +72,10 @@
 - **Blocker:** none
 
 ### TASK-006 — Maqueta del panel y del contraste alto
-- **State:** IN_PROGRESS
+- **State:** VERIFYING
 - **Depends on:** none
 - **Owner:** fork de sólo `design/accesibilidad/`; el coordinador revisa y reconcilia
 - **Requirements:** REQ-007
 - **Acceptance:** La maqueta se abre sola, muestra el panel y cada opción sobre las tres pantallas a 375 y 1280 px sin desbordes ni recortes, se usa con teclado y axe no marca violaciones. El usuario la aprueba.
-- **Evidence:** pendiente
-- **Blocker:** none
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-006-maqueta) y [README de la maqueta](../../design/accesibilidad/README.md). Construida y verificada en Chromium; falta la aprobación.
+- **Blocker:** la aprobación del usuario, con las siete preguntas del README. Sin ella no empieza la etapa 1.
