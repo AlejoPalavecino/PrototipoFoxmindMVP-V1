@@ -46,6 +46,16 @@
 - La licencia de Atkinson Hyperlegible Next y de OpenDyslexic se citó de memoria. Hay que confirmarla con el archivo de cada fuente antes de sumarlas.
 - La nota sobre la Ley 26.653 no es una opinión legal.
 
+## Decisión del usuario sobre A2
+
+Después de leer el plan, el usuario decidió que las preferencias quedan asociadas a la cuenta: «cuando el usuario inicia sesión, si en algún momento realizó la configuración de accesibilidad […] las mismas deben persistir en el tiempo y no cada vez que inicie esa sesión tenga que realizar la configuración».
+
+- La propuesta suma la sección 3.1, con datos, contrato, copia en el navegador, cierre de sesión, pantallas de acceso, borrado de cuenta y privacidad.
+- Para escribirla se leyó cómo se guarda hoy el avatar: columna `avatar_key` de la cuenta, `PATCH /account`, el contrato OpenAPI y el borrado de cuenta, que la restablece.
+- Las páginas no conocen la cuenta al dibujarse en el servidor (`apps/web/src/application/server/account-page.ts` devuelve propiedades vacías). De ahí sale la copia en el navegador para evitar el parpadeo.
+- No se decidió la forma de la columna (una sola con las cinco preferencias o una por preferencia). Queda para la parte del contrato.
+- La decisión no autoriza implementar. Siguen abiertas A1 y A3 a A9.
+
 ## Primer paso pendiente
 
-Que el usuario decida A1 a A8 de la propuesta. Con su autorización, abrir el tablero en `odd/tasks/` y empezar por la etapa 0 y la maqueta.
+Que el usuario decida A1 y A3 a A9 de la propuesta. Con su autorización, abrir el tablero en `odd/tasks/` y empezar por la etapa 0 y la maqueta.

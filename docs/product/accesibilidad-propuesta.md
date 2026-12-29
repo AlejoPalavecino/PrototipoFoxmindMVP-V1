@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026, pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2: las preferencias se guardan en la cuenta. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md).
 
 ## 1. Qué se busca
 
@@ -56,7 +56,7 @@ Cada etapa se parte en cortes de unas 400 líneas, con sus pruebas, como el rest
 
 ### Etapa 0. Cimientos (no cambia lo que se ve)
 
-1. **Mecanismo de preferencias.** Cinco atributos en `<html>` (contraste, tamaño, fuente, espaciado y movimiento) que pisan las variables `--fmr-*`. Se leen del navegador y se aplican antes de dibujar la página, con un script con nonce como el que ya existe, para que no parpadee.
+1. **Mecanismo de preferencias.** Cinco atributos en `<html>` (contraste, tamaño, fuente, espaciado y movimiento) que pisan las variables `--fmr-*`. Se aplican antes de dibujar la página, con un script con nonce como el que ya existe, para que no parpadee. De dónde salen los valores está en la sección 3.1.
 2. **Colores sueltos a variables** (H3), hoja por hoja, sin cambiar ningún color.
 3. **Tamaños en píxeles a relativos** (H4).
 4. **axe en la suite** (H11): sobre la galería y sobre los recorridos con navegador, con una línea base congelada que no puede crecer, como el tope de complejidad.
@@ -74,11 +74,30 @@ Un botón con ícono y la palabra «Accesibilidad», siempre visible en tres lug
 | Espaciado | Normal y Amplio | Interlineado 1,5, más aire entre letras, palabras y párrafos (valores de WCAG 1.4.12). |
 | Movimiento | Automático y Reducido | Automático sigue al sistema. |
 
-El panel trae «Restablecer». Las preferencias no dicen nada sobre un diagnóstico, no se muestran al docente y no se usan para otra cosa.
+El panel trae «Restablecer». Los cambios se guardan solos en la cuenta, sin botón de guardar. Las preferencias no dicen nada sobre un diagnóstico, no se muestran al docente y no se usan para otra cosa.
 
 Sobre la fuente para dislexia: los estudios publicados no encuentran que mejore la velocidad ni la precisión de lectura; lo que sí ayuda de forma medible es el espaciado. Se ofrece igual porque hay personas que la prefieren y la piden, y por eso el espaciado va como opción aparte.
 
 En este mismo corte se arreglan H5, H6, H7 y H9, que son los que rompen las opciones nuevas.
+
+### 3.1 Preferencias guardadas en la cuenta (decisión A2)
+
+Quien configuró la accesibilidad una vez la encuentra igual cada vez que inicia sesión, en cualquier dispositivo.
+
+| Tema | Propuesta |
+|---|---|
+| Datos | Una columna nueva en la cuenta, con una migración que sólo suma. Guarda las cinco preferencias; una cuenta sin elegir nada queda con los valores de fábrica. |
+| Contrato | La cuenta devuelve las preferencias junto con el nombre y el avatar, y se cambian por el mismo pedido que hoy cambia el avatar. La API valida cada valor contra un catálogo cerrado. Se actualiza el contrato de identidad en la misma parte. |
+| Sin parpadeo | Hoy la página se dibuja antes de saber quién es la cuenta. Por eso el navegador guarda una copia de las preferencias de la sesión abierta, que se aplica antes de dibujar. La cuenta manda: la copia se renueva al iniciar sesión y con cada cambio. |
+| Cerrar sesión | La copia se borra y el dispositivo vuelve a los valores de fábrica. En una computadora compartida, la siguiente persona no hereda nada, y al entrar recibe las suyas. |
+| Antes de iniciar sesión | El panel funciona igual en las pantallas de acceso, y lo elegido vale mientras dure esa visita. Al entrar, si la cuenta ya tiene preferencias, se usan las de la cuenta. Si no tiene ninguna, se le guarda lo que la persona acaba de elegir. |
+| Si falla el guardado | El cambio queda aplicado en pantalla, se avisa y se reintenta. No se pierde lo elegido. |
+| Borrado de cuenta | Las preferencias se borran con los demás datos personales. |
+| Privacidad | No se muestran al docente, no entran en reportes ni en registros, y la [política de privacidad](politica-de-privacidad.md) las nombra cuando se implementen. |
+
+Cambia el contrato y suma una migración, así que va en su propia parte, como en el resto del proyecto. La migración llega al entorno local del usuario cuando corre `local:up`.
+
+Orden de las partes de la etapa 1: el mecanismo con su copia en el navegador, el contrato con su migración, el panel y, al final, los arreglos H5, H6, H7 y H9.
 
 ### Etapa 2. Lector de pantalla y teclado, recorrido por recorrido
 
@@ -98,24 +117,27 @@ En este mismo corte se arreglan H5, H6, H7 y H9, que son los que rompen las opci
 
 En el orden sugerido, cada una con su decisión:
 
-- preferencias guardadas en la cuenta, para que sigan a la persona entre dispositivos (cambia el contrato y suma una migración);
 - descripción de las imágenes generadas por IA, pedida al generarlas (H10; cambia el pedido a la IA y el contrato);
 - tema oscuro;
 - leer en voz alta con la voz del navegador, con el texto resaltado, y una regla de lectura;
 - declaración de accesibilidad pública con un canal para reportar barreras;
 - prueba con personas que usan estas ayudas, dentro del [piloto](../verification/piloto-con-participantes.md) ya previsto.
 
-## 4. Decisiones abiertas
+## 4. Decisiones
+
+**Tomada el 2026-12-29.** A2: las preferencias se guardan en la cuenta y persisten entre sesiones. Reemplaza la recomendación original, que era guardarlas en el dispositivo y pasarlas a la cuenta más adelante.
+
+**Abiertas:**
 
 | # | Decisión | Recomendación |
 |---|---|---|
 | A1 | Nivel de referencia | WCAG 2.2 AA. |
-| A2 | Dónde se guardan las preferencias | En el dispositivo al principio: funciona antes de iniciar sesión y no toca el contrato. En la cuenta, en la etapa 3. |
-| A3 | Computadoras compartidas | Al cerrar sesión, las preferencias vuelven a los valores de fábrica. En una escuela, el siguiente estudiante no debería heredar las del anterior. |
+| A3 | Computadoras compartidas | Al cerrar sesión, el dispositivo vuelve a los valores de fábrica. En una escuela, el siguiente estudiante no debería heredar las del anterior. Con A2, cada persona recupera las suyas al entrar. |
 | A4 | Fuentes | Atkinson Hyperlegible Next y OpenDyslexic. |
 | A5 | Contraste | Sólo el tema Alto sobre fondo claro por ahora. El oscuro es un rediseño aparte. |
 | A6 | Dónde va el acceso | Menú, pantallas de acceso y Mi perfil. |
 | A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. |
 | A8 | Por dónde empezar | Etapa 0 y la maqueta en paralelo; después la etapa 1. |
+| A9 | Antes de iniciar sesión | El panel funciona en las pantallas de acceso y lo elegido se guarda en la cuenta al entrar, sólo si la cuenta todavía no tiene preferencias. |
 
 Queda por confirmar en la revisión legal si a FoxMind le alcanza la Ley 26.653 de accesibilidad web, que rige para el Estado y para quienes reciben fondos o contratos públicos. Importa si se ofrece a escuelas de gestión estatal.
