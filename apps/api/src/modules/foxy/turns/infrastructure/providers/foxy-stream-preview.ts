@@ -1,4 +1,4 @@
-// Gemini orders these fields before markdown using the response schema. Require
+// Gemini and Claude write these required fields in response-schema order, before markdown. Require
 // that header before decoding any text, and keep the complete JSON on the final path.
 const header = /^\s*\{\s*"schemaVersion"\s*:\s*"foxy-text-response-v1"\s*,\s*"status"\s*:\s*"READY"\s*,\s*"title"\s*:\s*"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"\s*,\s*"markdown"\s*:\s*"/u;
 

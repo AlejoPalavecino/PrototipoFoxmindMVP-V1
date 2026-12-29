@@ -16,7 +16,7 @@ Desde F4 (3 de diciembre de 2026), Conectar ideas ofrece **Tipo de esquema**: «
 
 El chat adapta la intervención al pedido. Una duda conceptual recibe una explicación directa. Ante un intento, Foxy puede dar una pista gradual y retomar el razonamiento del alumno. Los ejercicios y quizzes piden aplicar el tema a un caso respaldado por las fuentes; el simulacro se prepara para resolución autónoma. La devolución de desarrollo parte de la respuesta entregada y sugiere una revisión concreta. Las instrucciones aprovechan únicamente la evidencia disponible en la carpeta.
 
-La ejecución nueva usa instrucciones `study-v8` y respuesta `study-v1`. Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V8 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
+La ejecución nueva usa instrucciones `study-v9` y respuesta `study-v1`. Desde `study-v9` se pide citar cada material una sola vez; si el modelo repite uno autorizado, queda la primera cita con pasaje comprobado. El chat puede usar un modelo distinto del de las creaciones ([perfiles](../ai/README.md#modelo-de-cada-tarea)). Analizar un programa conserva la jerarquía y el orden presentes en el archivo. El repaso usa su propio planificador determinista. Al iniciar, la política actualiza el perfil activo y conserva el histórico. Si una solicitud preparada con V8 recibe un perfil anterior en admisión, falla antes de contactar al proveedor.
 
 ### Práctica con tipos de pregunta y corrección por niveles (F1)
 

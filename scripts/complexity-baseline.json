@@ -95,11 +95,6 @@
     "complexity": 58
   },
   {
-    "file": "apps/api/src/modules/study/generation/infrastructure/providers/study-adapter.ts",
-    "name": "generate",
-    "complexity": 32
-  },
-  {
     "file": "src/core/domain/classrooms/policy.ts",
     "name": "draftPayload",
     "complexity": 38

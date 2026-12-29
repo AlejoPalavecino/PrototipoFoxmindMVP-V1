@@ -31,6 +31,9 @@ export async function executeStudyAiText(input: {
 }) {
   const { configuration, database, ownerId, requestId, authorize, transport, request } = input;
   const timing = input.timing ?? createAiChatTimings('study', input.waitForAdmission ? 'feedback' : 'chat');
+  const capability = input.capability ?? (input.waitForAdmission ? 'study_feedback' : 'study_chat');
+  // El chat puede tener su propio modelo; las creaciones y las devoluciones usan el de `study`.
+  const profileName = capability === 'study_chat' ? 'study_chat' : 'study';
   const id = randomUUID(), started = performance.now();
   const admit = (remaining = 8000) => database.$transaction(async raw => {
     const tx = sqlTransaction(raw);
@@ -39,16 +42,16 @@ export async function executeStudyAiText(input: {
     const [{ owned }] = await tx.query<{ owned: boolean }>(`SELECT EXISTS(SELECT 1 FROM (${activeAiOwnersSql}) q WHERE owner_id=$1::uuid) AS owned`, ownerId);
     if (Number(running) >= configuration.maxConcurrency || owned) return null;
     const rows = await tx.query<{ execution_profile?: unknown }>(`INSERT INTO study_ai_dispatches(id,owner_id,request_id,lease_until,execution_profile)
-      VALUES($1::uuid,$2::uuid,$3::uuid,clock_timestamp()+((COALESCE((SELECT (active_profiles->'study'->>'deadlineMs')::int FROM ai_execution_policy WHERE singleton),$4::int)+30000) * interval '1 millisecond'),
-        (SELECT active_profiles->'study' FROM ai_execution_policy WHERE singleton))
-      ON CONFLICT(owner_id,request_id) DO NOTHING RETURNING id,execution_profile`, id, ownerId, requestId, configuration.deadlineMs);
+      VALUES($1::uuid,$2::uuid,$3::uuid,clock_timestamp()+((COALESCE((SELECT (COALESCE(active_profiles->$5::text,active_profiles->'study')->>'deadlineMs')::int FROM ai_execution_policy WHERE singleton),$4::int)+30000) * interval '1 millisecond'),
+        (SELECT COALESCE(active_profiles->$5::text,active_profiles->'study') FROM ai_execution_policy WHERE singleton))
+      ON CONFLICT(owner_id,request_id) DO NOTHING RETURNING id,execution_profile`, id, ownerId, requestId, configuration.deadlineMs, profileName);
     if (!rows.length) fail('CONFLICT');
     return rows[0];
   }, {
     maxWait: Math.max(1, Math.min(2000, Math.floor(remaining / 4))),
     timeout: Math.max(1, Math.min(6000, Math.floor(remaining * 3 / 4))),
   });
-  const admissionDeadline = started + (configuration.executionProfiles?.study?.deadlineMs ?? configuration.deadlineMs);
+  const admissionDeadline = started + ((configuration.executionProfiles?.[profileName] ?? configuration.executionProfiles?.study)?.deadlineMs ?? configuration.deadlineMs);
   const timeLeft = () => Math.floor(admissionDeadline - performance.now());
   const admitted = await timing.measure('admission', async () => {
     let row = await admit(input.waitForAdmission ? timeLeft() : undefined);
@@ -101,9 +104,7 @@ export async function executeStudyAiText(input: {
       async reserve(tokens) {
         await database.$transaction(async raw => {
           const tx = sqlTransaction(raw);
-          if (!await reserveAiTextBudget(tx, { id, owner_id: ownerId }, tokens, effective, 'study_ai_dispatches', {
-            capability: input.capability ?? (input.waitForAdmission ? 'study_feedback' : 'study_chat'),
-          })) fail('CONFLICT');
+          if (!await reserveAiTextBudget(tx, { id, owner_id: ownerId }, tokens, effective, 'study_ai_dispatches', { capability })) fail('CONFLICT');
         }, { maxWait: 2000, timeout: 6000 });
       },
       onDispatch() { dispatched = true; },

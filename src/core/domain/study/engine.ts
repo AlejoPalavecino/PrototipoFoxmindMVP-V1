@@ -107,10 +107,11 @@ function list(value: unknown, max: number): unknown[] {
   return value;
 }
 const key = (ref: SourceRef) => JSON.stringify([ref.id, ref.version]);
+/** Citar dos pasajes del mismo material es válido: la fuente queda una sola vez. Una fuente ajena sigue rechazando la respuesta. */
 function references(value: unknown, allowed: Set<string>): SourceRef[] {
   const refs = list(value, 20).map(item => { const r = record(item); return { id: text(r.id, 120), version: text(r.version, 120) }; });
-  if (new Set(refs.map(key)).size !== refs.length || refs.some(ref => !allowed.has(key(ref)))) return invalid('INVALID_STUDY_SOURCE');
-  return refs;
+  if (refs.some(ref => !allowed.has(key(ref)))) return invalid('INVALID_STUDY_SOURCE');
+  return [...new Map(refs.map(ref => [key(ref), ref])).values()];
 }
 type ParsedQuestionType = StudyQuestion['type'];
 function questionOptions(q: Record<string, unknown>, type: string) {

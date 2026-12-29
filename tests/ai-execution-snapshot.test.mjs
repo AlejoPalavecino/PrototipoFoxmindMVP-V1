@@ -45,3 +45,17 @@ test('configuration keeps Gemini by default and requires explicit provider crede
     assert.throws(() => readExecutionConfiguration(base(), { AI_TEXT_PROFILES_JSON: JSON.stringify(input) }));
   assert.throws(() => readExecutionConfiguration(base(), { AI_ANTHROPIC_ENABLED: '1' }));
 });
+test('enabling Claude without own profiles applies the measured model of each task', async () => {
+  const { readExecutionConfiguration } = await import('../apps/api/src/platform/ai/execution-configuration.ts');
+  const env = { AI_ANTHROPIC_ENABLED: 'true', AI_ANTHROPIC_API_KEY: 'PRIVATE_MARKER' };
+  const configured = readExecutionConfiguration({ ...base(), maxInputTokens: 300_000 }, env);
+  assert.deepEqual(Object.fromEntries(Object.entries(configuredExecutionProfiles(configured)).map(([name, item]) => [name, item.model])), {
+    curriculum: 'claude-haiku-5-5', activities: 'claude-sonnet-5-6', analysis: 'claude-haiku-5-5', grading: 'claude-sonnet-5-6',
+    foxy: 'claude-sonnet-5-6', study: 'claude-sonnet-5-6', study_chat: 'claude-haiku-5-5' });
+  const { study, study_chat: chat } = configured.executionProfiles;
+  assert.deepEqual([chat.task, chat.profileId, chat.maxInputTokens, chat.inputUsdPerMillion], ['study', 'study-chat-configured', 100_000, 0.1]);
+  assert.deepEqual([study.maxInputTokens, study.inputUsdPerMillion, study.outputUsdPerMillion], [300_000, 2, 10]);
+  assert.equal(readExecutionConfiguration(base(), env).executionProfiles.study_chat.maxInputTokens, 1000, 'never raises the configured limit');
+  assert.deepEqual(readExecutionConfiguration(base(), { ...env, AI_TEXT_PROFILES_JSON: '{}' }).executionProfiles, {}, 'own profiles replace the whole table');
+  assert.equal(readExecutionConfiguration(base(), { AI_ANTHROPIC_API_KEY: 'PRIVATE_MARKER' }).executionProfiles, undefined, 'a key alone does not enable Claude');
+});

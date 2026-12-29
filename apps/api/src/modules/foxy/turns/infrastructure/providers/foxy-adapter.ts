@@ -54,17 +54,15 @@ export function createGeminiFoxyTextAdapter(configuration: AiConfiguration): Gem
 }
 export class GeminiFoxyTextAdapter {
  private readonly execution: AiTextClient;
- private readonly executionProvider: 'gemini' | 'anthropic';
  private readonly promptVersion: string;
  private readonly options: { client: GeminiClient; configuration: Configuration };
  constructor(options: { client: GeminiClient | AiTextClient; configuration: Configuration }) {
   this.execution = injectedTextClient(options.client, options.configuration, 'foxy', true);
-  this.executionProvider = options.configuration.executionProfile?.provider ?? 'gemini';
   this.promptVersion = options.configuration.executionProfile?.promptVersion ?? foxyPromptVersion;
   this.options = { client: textClientCompatibilityView(this.execution, options.configuration, 'foxy'), configuration: options.configuration };
  }
  private call(input: FoxyTextInput, publish?: (markdown: string | undefined) => void) {
-  const streaming = eligible(input) && this.executionProvider === 'gemini';
+  const streaming = eligible(input);
   const quizCount = input.purpose === 'ACTIVITY_IDEAS' ? foxyQuizQuestionCount(input.message) : null;
   const quizFormat = foxyQuizFormat(input.message);
   const material = input.purpose === 'STUDY_MATERIAL' ? foxyMaterialFormat(input.message) : null;

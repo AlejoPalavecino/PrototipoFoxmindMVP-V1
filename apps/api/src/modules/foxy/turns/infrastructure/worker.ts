@@ -61,8 +61,8 @@ async function reserve(options: Options, lease: FoxyTurnLease, prepared: Prepare
   }, { maxWait: 2000, timeout: 6000 });
 }
 async function generate(options: Options, prepared: Prepared, lease: FoxyTurnLease, controller: AbortController, timing: AiChatTimings) {
-  const { input, scope, provider, configuration } = prepared;
-  const eligible = input.mode === 'GENERAL' && input.purpose === 'CHAT' && configuration.executionProfile?.provider !== 'anthropic'
+  const { input, scope, provider } = prepared;
+  const eligible = input.mode === 'GENERAL' && input.purpose === 'CHAT'
     && !scope.snapshot.attachments?.length && !input.sources.length && !input.documents.length;
   const preview = eligible ? options.previews?.open(lease, controller,
     tx => options.authority.revalidateGrounding(scope.capability, controller.signal, tx)) : undefined;

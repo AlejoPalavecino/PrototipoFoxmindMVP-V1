@@ -1,4 +1,4 @@
-// Gemini emits fields in response-schema order: status, title, then markdown.
+// Gemini and Claude emit required fields in response-schema order: status, title, then markdown.
 // Decode the markdown string only after a COMPLETE header; the final answer is
 // still parsed and validated in full before it is saved.
 const header = /^\s*\{\s*"status"\s*:\s*"COMPLETE"\s*,\s*"title"\s*:\s*"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"\s*,\s*"markdown"\s*:\s*"/u;

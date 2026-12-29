@@ -97,6 +97,34 @@ test('Study persists selected Gemini/Claude profiles and prices through real SQL
       const baseline = (await pool.query('SELECT baseline_profiles FROM ai_execution_policy WHERE singleton')).rows[0].baseline_profiles;
       assert.equal(baseline.study.provider, 'gemini'); assert.equal(baseline.study.model, 'synthetic-gemini-study');
     });
+    await t.test('the chat uses its own profile and creations keep the study one', async () => {
+      live = configuration(); selected = 'anthropic';
+      const study = { ...snapshotForTask(live, 'study'), provider: 'anthropic', model: 'synthetic-claude-study',
+        profileId: 'study-anthropic-test', inputUsdPerMillion: 3, outputUsdPerMillion: 5 };
+      const chat = { ...study, model: 'synthetic-claude-chat', profileId: 'study-chat-test', inputUsdPerMillion: 1, outputUsdPerMillion: 1 };
+      live.executionProfiles = { study, study_chat: chat }; live.anthropicApiKey = 'synthetic-only-anthropic';
+      await initializeAiExecutionPolicy(db, live);
+      await exercise(chat, 50);
+      const profileOf = async (action, options) => {
+        const request = randomUUID(), context = { action, topics: [{ id: 'topic' }], sources: [sourceRef], questionCount: 1, reviewCount: 1 };
+        // El perfil queda guardado al admitir el pedido, aunque la respuesta sintética no sirva para esa herramienta.
+        await createGeminiStudyProvider(live, db, owner, request, async () => {}, undefined, options).generate({ ...input, context }).catch(() => {});
+        return (await dispatch(request)).execution_profile.model;
+      };
+      assert.equal(await profileOf('CHAT'), chat.model);
+      for (const action of ['NOTE', 'EXPLANATION', 'OUTLINE', 'PLAN', 'QUIZ', 'EXERCISE', 'MOCK_EXAM', 'REVIEW_PLAN'])
+        assert.equal(await profileOf(action, { flow: 'tool' }), study.model, action);
+      assert.equal(await profileOf('CHAT', { flow: 'feedback', waitForAdmission: true }), study.model, 'la devolución de desarrollo');
+      const insert = profile => pool.query(`INSERT INTO study_ai_dispatches(id,owner_id,request_id,lease_until,state,execution_profile)
+        VALUES($1,$2,$3,now(),'FAILED',$4::jsonb)`, [randomUUID(), owner, randomUUID(), JSON.stringify(profile)]);
+      await assert.rejects(insert({ ...chat, model: 'not-active' }), /AI_EXECUTION_PROFILE_CONFLICT/u);
+      const valid = async profiles => (await pool.query('SELECT foxmind_valid_ai_profiles($1::jsonb) AS ok', [JSON.stringify(profiles)])).rows[0].ok;
+      const active = (await pool.query('SELECT active_profiles FROM ai_execution_policy WHERE singleton')).rows[0].active_profiles;
+      assert.deepEqual([await valid(active), await valid({ ...active, study_chat: { ...chat, task: 'foxy' } }), await valid({ ...active, other: chat })], [true, false, false]);
+      delete live.executionProfiles.study_chat; live.executionProfiles = { study };
+      await initializeAiExecutionPolicy(db, live);
+      await exercise(study, 170);
+    });
     await t.test('missing Claude credential fails before fetch or budget without Gemini fallback', async () => {
       const before = await usage(), start = calls.length, request = randomUUID();
       let authorizations = 0;

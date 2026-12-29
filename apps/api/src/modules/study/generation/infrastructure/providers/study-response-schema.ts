@@ -31,7 +31,9 @@ export function studySchemaFor(context: Partial<StudySchemaContext> = {}) {
    const items=schema.properties.sourceRefs.items as Record<string,unknown>;
    Object.assign(schema.properties,{sourceRefs:{type:'array',items:Array.isArray(items.anyOf)?{anyOf:(items.anyOf as Record<string,unknown>[]).map(cited)}:cited(items)}});
   }
-  if(Number.isInteger(context.questionCount)&&context.questionCount!>=1&&context.questionCount!<=30)Object.assign(schema.properties.practice.properties.questions,{minItems:context.questionCount,maxItems:context.questionCount});
+  if(Number.isInteger(context.questionCount)&&context.questionCount!>=1&&context.questionCount!<=30)
+   // La cantidad va en la descripción y la exige el validador: Gemini rechaza un tope alto con listas adentro.
+   Object.assign(schema.properties.practice.properties.questions,{description:`Exactamente ${context.questionCount} ${context.questionCount===1?'pregunta':'preguntas'}.`});
   if (context.action === 'QUIZ') {
     const item = schema.properties.practice.properties.questions.items;
     item.required.push('optionFeedback');

@@ -66,3 +66,21 @@ test('11k: la ventana de fuentes muestra la página y el pasaje citados', () => 
   assert.match(html, /Biología<\/strong><small> · pág\. 3<\/small><\/p><blockquote class="fmr-extracto">«regula el paso de sustancias»<\/blockquote>/u);
   assert.match(html, /<li><p><strong>Guía<\/strong><\/p><\/li>/u);
 });
+
+test('citar dos pasajes del mismo material no rechaza la respuesta y conserva la primera cita comprobada', async () => {
+  const answer = refs => ({ status: 'COMPLETE', title: 'La membrana', markdown: 'La membrana regula el paso.', missingInformation: [], sourceRefs: refs });
+  const ask = refs => executeStudy({ action: 'CHAT', message: '¿Qué hace la membrana?', topics, sources: [sources[0]] }, { async generate() { return answer(refs); } });
+  const mala = { id: 's1', version: 'v1', locator: 'pág. 1', quote: 'Un pasaje que no está' };
+  const buena = { id: 's1', version: 'v1', locator: 'pág. 3', quote: 'regula el paso de sustancias' };
+  assert.deepEqual((await ask([buena, buena])).sourceRefs, [buena]);
+  assert.deepEqual((await ask([mala, buena])).sourceRefs, [buena], 'la página acompaña a su propio pasaje');
+  assert.deepEqual((await ask([mala, mala])).sourceRefs, [{ id: 's1', version: 'v1', locator: 'pág. 1' }]);
+  await assert.rejects(ask([buena, { ...buena, id: 'ajena' }]), /INVALID_STUDY_SOURCE/u, 'una fuente ajena sigue rechazada');
+});
+
+test('si falta material, un título vacío no rechaza el aviso; en una respuesta completa sí', async () => {
+  const ask = answer => executeStudy({ action: 'CHAT', message: '¿Y la mitosis?', topics, sources: [sources[0]] }, { async generate() { return answer; } });
+  const falta = { status: 'INSUFFICIENT', title: '', markdown: '', sourceRefs: [], missingInformation: ['Un apunte sobre mitosis.'] };
+  assert.deepEqual([(await ask(falta)).title, (await ask({ ...falta, title: 'Mitosis' })).title], ['Falta material', 'Mitosis']);
+  await assert.rejects(ask({ status: 'COMPLETE', title: '', markdown: 'Texto', sourceRefs: [{ id: 's1', version: 'v1' }], missingInformation: [] }));
+});

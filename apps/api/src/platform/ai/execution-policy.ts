@@ -20,7 +20,8 @@ export async function initializeAiExecutionPolicy(database: SqlDatabase, configu
     if (pending?.pending && !existing) throw executionFailure('AI_LEGACY_PENDING');
     if (pending?.pending) {
       const canonical = (p: unknown) => JSON.stringify(Object.entries(p as object).sort(([a], [b]) => a.localeCompare(b)));
-      if (aiTasks.some(task => canonical(profiles[task]) !== canonical(active[task]))) throw executionFailure('AI_LEGACY_PENDING');
+      if (aiTasks.some(task => canonical(profiles[task]) !== canonical(active[task]))
+        || (active.study_chat && canonical(profiles.study) !== canonical(active.study_chat))) throw executionFailure('AI_LEGACY_PENDING');
     }
     await query(`INSERT INTO ai_execution_policy(singleton,baseline_profiles,active_profiles) VALUES(true,$1::jsonb,$2::jsonb)
       ON CONFLICT(singleton) DO UPDATE SET active_profiles=EXCLUDED.active_profiles,updated_at=clock_timestamp() RETURNING singleton`, JSON.stringify(profiles), JSON.stringify(active));

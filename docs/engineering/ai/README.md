@@ -61,9 +61,17 @@ Fuentes: [extracción](../../../apps/api/src/modules/curriculum/generation/infra
 
 ## Ejecución con SDK oficiales
 
-La implementación de la [propuesta aprobada](runtime-proposal.md) conecta las seis tareas textuales a perfiles por trabajo mediante SDK oficiales. Sin configuración adicional, todas conservan Gemini, `AI_MODEL` y los límites y tarifas existentes. Claude queda disponible mediante configuración explícita de backend; esta entrega no acredita su activación real. No hay selección de proveedor en UI ni cambio automático ante un error.
+La implementación de la [propuesta aprobada](runtime-proposal.md) conecta las seis tareas textuales a perfiles por trabajo mediante SDK oficiales. Sin configuración adicional, todas conservan Gemini, `AI_MODEL` y los límites y tarifas existentes. Con Claude habilitado, cada tarea usa el modelo de la [tabla medida](#modelo-de-cada-tarea). No hay selección de proveedor en UI ni cambio automático ante un error.
 
-Un pedido textual puede incluir `tuning` opcional con `thinking` (`minimal`, `low`, `medium` o `high`) y `temperature` (0 a 2). El transporte de Gemini aplica `thinkingLevel` sólo a modelos Gemini 3 y conserva temperatura 0 si no se indica otra. Hoy sólo los chats de Foxy y de Estudio piden razonamiento bajo. El texto progresivo es opcional por llamada: lo recibe únicamente quien pasa una vista previa privada (chat general docente y chat de Estudio).
+Un pedido textual puede incluir `tuning` opcional con `thinking` (`minimal`, `low`, `medium` o `high`) y `temperature` (0 a 2). El transporte de Gemini aplica `thinkingLevel` sólo a modelos Gemini 3 y conserva temperatura 0 si no se indica otra. El de Claude traduce `thinking` a `effort` (`minimal` pasa a `low`) en los modelos que lo aceptan y nunca manda temperatura, que los modelos actuales rechazan. Hoy sólo los chats de Foxy y de Estudio piden razonamiento bajo. El texto progresivo es opcional por llamada: lo recibe únicamente quien pasa una vista previa privada (chat general docente y chat de Estudio). Funciona igual con los dos proveedores.
+
+### Diferencias de Claude que resuelve el transporte
+
+- **Formatos.** Claude rechaza límites que Gemini acepta, como cantidad de elementos o rangos numéricos. [`anthropic-schema.ts`](../../../apps/api/src/platform/ai/anthropic-schema.ts) los pasa a la descripción con el transformador del SDK oficial, sin tocar el formato que recibe Gemini. Ahí sólo orientan al modelo: **toda cantidad o rango tiene que validarse también en el dominio**. Al agregar un formato, sumalo a [su prueba](../../../tests/ai-anthropic-schema.test.mjs), que controla las reglas documentadas y los límites de Haiku 5.5 (24 campos opcionales y 16 uniones).
+- **Orden de los campos.** El texto progresivo depende de que `status` y `title` lleguen antes que `markdown`. Claude respeta el orden del formato para los campos obligatorios; no volver opcionales esos campos.
+- **Sin modelo de reemplazo.** No se usa el parámetro `fallbacks` de Claude: respondería un modelo distinto del guardado en el trabajo, con otras tarifas.
+
+Medido con la API real el 2026-12-28: Claude acepta el formato de actividades, que tiene dos alternativas en la raíz, y los formatos de Mi estudio, que cambian en cada pedido. Su razonamiento gasta del mismo límite de salida, así que una creación larga puede cortarse. Haiku 5.5 cobra cinco veces más cuando la entrada pasa los 100.000 tokens: su perfil no debe superar ese `maxInputTokens`, porque FoxMind guarda una sola tarifa.
 
 | Superficie | Responsabilidad actual |
 |---|---|
@@ -74,9 +82,26 @@ Un pedido textual puede incluir `tuning` opcional con `thinking` (`minimal`, `lo
 | Foxy | Preflight revalida también materiales de aula sin adjuntos de chat; contexto largo usa búsqueda acotada de un sufijo contado. |
 | Visuales | Imágenes y diagramas mantienen su configuración, proveedores y límites específicos; los perfiles textuales no los reemplazan. |
 
+## Modelo de cada tarea
+
+Con `AI_ANTHROPIC_ENABLED=true`, `AI_ANTHROPIC_API_KEY` y sin `AI_TEXT_PROFILES_JSON`, la API aplica la tabla de [`recommended-profiles.ts`](../../../apps/api/src/platform/ai/recommended-profiles.ts). Sin la habilitación, todo sigue con Gemini aunque la clave esté cargada.
+
+| Tarea | Perfil | Modelo |
+|---|---|---|
+| Foxy docente: chat, plan, rúbrica, apunte y quiz | `foxy` | Claude Sonnet 5.6 |
+| Actividades | `activities` | Claude Sonnet 5.6 |
+| Corrección | `grading` | Claude Sonnet 5.6 |
+| Mi estudio: creaciones y devolución de desarrollo | `study` | Claude Sonnet 5.6 |
+| Mi estudio: chat | `study_chat` | Claude Haiku 5.5 |
+| Lectura del programa | `curriculum` | Claude Haiku 5.5 |
+| Análisis del estudiante | `analysis` | Claude Haiku 5.5 |
+| Imágenes y visuales | configuración propia | Gemini |
+
+Los motivos y los límites de la medición están en [su registro](../../work-log/2026-12-28-root-comparacion-modelos-ia.md). Las tarifas están en el mismo archivo: al cambiar un modelo o un precio, volvé a medir y subí `recommendedProfileVersion`. Habilitar Claude hace que Anthropic reciba los textos y archivos de docentes y estudiantes de esas tareas.
+
 ## Configurar perfiles textuales
 
-`AI_TEXT_PROFILES_JSON` es un objeto JSON opcional de backend, de hasta 20.000 bytes. Sus claves son `curriculum`, `activities`, `analysis`, `grading`, `foxy` y `study`. Cada entrada sobrescribe el perfil Gemini base de esa tarea; las tareas omitidas mantienen el default. Los únicos campos admitidos por entrada son:
+`AI_TEXT_PROFILES_JSON` es un objeto JSON opcional de backend, de hasta 20.000 bytes. Sus claves son `curriculum`, `activities`, `analysis`, `grading`, `foxy`, `study` y la opcional `study_chat`, que da un modelo propio al chat de Mi estudio; sin ella, el chat usa `study`. Si la variable existe, reemplaza entera la tabla medida: cada entrada sobrescribe el perfil Gemini base de esa tarea y las tareas omitidas quedan en Gemini. Los únicos campos admitidos por entrada son:
 
 | Campos | Regla |
 |---|---|
@@ -84,9 +109,25 @@ Un pedido textual puede incluir `tuning` opcional con `thinking` (`minimal`, `lo
 | `maxInputTokens`, `maxOutputTokens`, `deadlineMs` | Enteros positivos validados; aplican al trabajo guardado. Concurrencia, edad máxima y cuotas diarias siguen siendo controles operacionales. |
 | `inputUsdPerMillion`, `outputUsdPerMillion` | Tarifas positivas explícitas por millón de tokens. Cambiar proveedor **o modelo** exige informar ambas: no se deducen precios del nombre del modelo. |
 
-La base sigue requiriendo la configuración Gemini existente, incluido `AI_BACKEND=gemini-developer`. Para seleccionar Anthropic en una tarea hacen falta `AI_ANTHROPIC_ENABLED=true`, `AI_ANTHROPIC_API_KEY` válida y su entrada de perfil `provider: "anthropic"` con modelo y ambas tarifas. Una clave sola no activa Claude; omitir su configuración permite seguir con Gemini. Campos desconocidos, perfil inválido o proveedor sin credencial habilitada rechazan la configuración; no se redirige el trabajo a otro proveedor.
+La base sigue requiriendo la configuración Gemini existente, incluido `AI_BACKEND=gemini-developer`. Para seleccionar Anthropic en una tarea hacen falta `AI_ANTHROPIC_ENABLED=true`, `AI_ANTHROPIC_API_KEY` válida y su entrada de perfil `provider: "anthropic"` con modelo y ambas tarifas. Una clave sola no activa Claude; omitir la habilitación permite seguir con Gemini. Campos desconocidos, perfil inválido o proveedor sin credencial habilitada rechazan la configuración; no se redirige el trabajo a otro proveedor.
 
 Las credenciales se resuelven sólo en backend y quedan fuera del perfil persistido. La configuración de un proveedor no autoriza por sí sola nuevas llamadas reales, cambios de tratamiento de datos ni acceso a datos retenidos. Ver [operación local y transición](../local-development/README.md#perfiles-ia-y-transición-de-pendientes).
+
+## Comparar modelos por caso
+
+`npm run ai:compare` arma once casos sintéticos que cubren las seis tareas y muestra cuántos pedidos serían y cuánto podrían costar como máximo. No llama a ningún proveedor ni necesita claves. Los pedidos salen de los adaptadores reales, y cada respuesta pasa por la misma validación que su cola, así que se mide FoxMind y no sólo al modelo. No cubre PDF ni aulas con materiales.
+
+La corrida real gasta API y necesita autorización expresa del usuario. Lee `AI_API_KEY` y `AI_ANTHROPIC_API_KEY` del entorno y exige un tope en dólares:
+
+```powershell
+node --env-file=.env --experimental-transform-types scripts/compare-ai-models.mjs --live --max-usd 1
+```
+
+- **Gasto:** manda un pedido por vez, sin reintentos. Antes de cada uno calcula su costo máximo con el conteo real y no lo manda si pasaría el tope. Si el proveedor no informa el consumo, cuenta el máximo. Este gasto no pasa por la cuota de las cuentas ni por el tope diario.
+- **Opciones:** `--repeats` (3), `--cases` (lista separada por comas), `--candidates` (JSON con modelos y tarifas), `--max-output` y `--deadline-ms`. Revisá las tarifas de `defaultCandidates` antes de gastar.
+- **Resultados:** en `.test-artifacts/comparacion-ia/`, ignorado por Git: tiempos, costo y validez en `resumen.json`; las respuestas sin nombre de modelo en `muestras.md`, y quién escribió cada una en `clave.json`. Conviene puntuar las muestras con la [rúbrica de pilotos](../../verification/pedagogical-pilots.md) antes de abrir los otros archivos.
+
+Con tres repeticiones se ven diferencias grandes; no alcanza para afirmar una mejora chica. La [medición del 2026-12-28](../../work-log/2026-12-28-root-comparacion-modelos-ia.md) tiene los resultados. También mostró que Gemini rechaza con 400 («too many states for serving») los formatos con topes de listas anidadas: en esos casos, el tope va en la descripción y lo hace cumplir el validador.
 
 ## Tope diario global
 
@@ -108,7 +149,7 @@ El trabajo de presupuesto se serializa por dueño con `pg_advisory_xact_lock(781
 
 Los seis tipos de trabajo guardan `execution_profile` con formato/tarea, proveedor/modelo, ID/versión de perfil, versiones de prompt/respuesta, límites de entrada/salida/documentos/plazo y tarifas. No guarda claves, prompts, documentos ni respuestas. El worker resuelve esa instantánea al ejecutar; un cambio posterior de perfiles activos no reasigna el trabajo. Los límites y las tarifas guardadas gobiernan preflight, generación y reserva/liquidación; permisos, leases, cuotas y publicación siguen bajo el dominio correspondiente.
 
-La política singleton `ai_execution_policy` conserva `baseline_profiles` inmutable y `active_profiles`. El arranque normal la inicializa antes de iniciar workers. PostgreSQL valida tarea/estructura, impide modificar la instantánea y exige que los nuevos trabajos coincidan con el perfil activo.
+La política singleton `ai_execution_policy` conserva `baseline_profiles` inmutable y `active_profiles`. El arranque normal la inicializa antes de iniciar workers. PostgreSQL valida tarea/estructura, impide modificar la instantánea y exige que los nuevos trabajos coincidan con el perfil activo. Un trabajo de Mi estudio puede llevar el perfil `study` o el `study_chat` activo ([migración 202612280001](../../../prisma/migrations/202612280001_ai_study_chat_profile/migration.sql)); en los dos casos su tarea es `study`.
 
 Los trabajos antiguos con `execution_profile IS NULL` no contienen identidad suficiente para reconstruir su configuración histórica. Deben terminar con la versión y configuración Gemini anterior **antes del primer arranque que inicializa la nueva política**. Si quedan `QUEUED`/`RUNNING`, ese arranque falla con `AI_LEGACY_PENDING`; no se completa el snapshot desde un entorno recién editado. Una política ya creada conserva su baseline para compatibilidad y bloquea perfiles distintos mientras exista trabajo legacy. La [guía de transición](../local-development/README.md#perfiles-ia-y-transición-de-pendientes) detalla el orden.
 
@@ -140,7 +181,7 @@ En fixtures sintéticos de Foxy con diez pares, un contexto base excesivo se rec
 
 Fuentes: [ejecutor](../../../apps/api/src/platform/ai/text-execution.ts), [Gemini](../../../apps/api/src/platform/ai/gemini-text-transport.ts), [Claude](../../../apps/api/src/platform/ai/anthropic-text-transport.ts), [perfiles](../../../apps/api/src/platform/ai/text-profiles.ts), [registro/evidencia](../../work-log/2026-11-16-root-ai-runtime-design.md) y [tablero](../../../odd/tasks/ai-runtime.md).
 
-Los ensayos sintéticos de ambos SDK verifican solicitudes, conteo, finalización y consumo, no calidad educativa, compatibilidad de cualquier modelo ni acceso real a Claude. La implementación y la migración versionada no acreditan aplicación sobre datos retenidos. Fuentes de configuración y persistencia: [lector](../../../apps/api/src/platform/ai/execution-configuration.ts), [snapshot](../../../apps/api/src/platform/ai/execution-snapshot.ts), [política](../../../apps/api/src/platform/ai/execution-policy.ts), [cliente por perfil](../../../apps/api/src/platform/ai/profile-client.ts), [migración](../../../prisma/migrations/202611160001_ai_execution_profiles/migration.sql).
+Los ensayos sintéticos de ambos SDK verifican solicitudes, conteo, finalización y consumo, no calidad educativa, compatibilidad de cualquier modelo ni acceso real a Claude. La medición del 2026-12-28 comprobó que la API de Claude acepta los formatos de los once casos sintéticos; los demás sólo se contrastaron con sus reglas documentadas. La implementación y la migración versionada no acreditan aplicación sobre datos retenidos. Fuentes de configuración y persistencia: [lector](../../../apps/api/src/platform/ai/execution-configuration.ts), [snapshot](../../../apps/api/src/platform/ai/execution-snapshot.ts), [política](../../../apps/api/src/platform/ai/execution-policy.ts), [cliente por perfil](../../../apps/api/src/platform/ai/profile-client.ts), [migración](../../../prisma/migrations/202611160001_ai_execution_profiles/migration.sql).
 
 ## Dueño neutral de la ejecución textual
 

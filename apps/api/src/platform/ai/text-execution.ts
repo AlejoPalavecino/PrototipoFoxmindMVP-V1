@@ -70,7 +70,7 @@ export async function executeAiText(options: Options): Promise<AiTextResult> {
     check(); options.onDispatch?.(); dispatched = true;
     return await measure('generate', async () => {
       // Streaming is opt-in: only callers that publish a private preview pass one.
-      const preview = profile.provider === 'gemini' ? options.preview?.() : undefined;
+      const preview = options.preview?.();
       const result = preview && options.transport.stream
         ? await options.transport.stream(input(), text => { check(); preview(text); })
         : await options.transport.generate(input());

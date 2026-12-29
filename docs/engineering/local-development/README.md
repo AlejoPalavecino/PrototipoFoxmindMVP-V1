@@ -54,7 +54,7 @@ El comportamiento habitual conserva Gemini y las variables `AI_MODEL`, límites 
 
 No hay tope diario por usuario: cada cuenta se limita con su saldo mensual. `AI_DAILY_BUDGET_USD` y `AI_DAILY_GLOBAL_REQUESTS` fijan el tope diario global de la instalación. `AI_DAILY_ACTOR_REQUESTS` y `AI_DAILY_ACTOR_BUDGET_USD` ya no se leen; un `.env` anterior que las tenga sigue arrancando. Detalles en la [guía de IA](../ai/README.md#tope-diario-global).
 
-Claude es opt-in: requiere `AI_ANTHROPIC_ENABLED=true`, `AI_ANTHROPIC_API_KEY` y un perfil `provider: "anthropic"` con modelo y tarifas. Una clave sin habilitación no se usa. La base Gemini sigue siendo obligatoria; omitir Anthropic no impide trabajar con Gemini. Guardar claves sólo en la configuración privada existente, nunca en JSON de perfiles, registros o variables públicas. Configurar estos valores no autoriza una prueba paga por sí mismo.
+Claude es opt-in: requiere `AI_ANTHROPIC_ENABLED=true` y `AI_ANTHROPIC_API_KEY`. Con eso, y sin `AI_TEXT_PROFILES_JSON`, cada tarea usa el [modelo medido](../ai/README.md#modelo-de-cada-tarea). Primero tiene que estar aplicada la migración `202612280001`; si no, la base rechaza la política y la API no arranca. `local:up` y `local:restart` migran antes de iniciar la API. Una clave sin habilitación no se usa. La base Gemini sigue siendo obligatoria; omitir Anthropic no impide trabajar con Gemini. Guardar claves sólo en la configuración privada existente, nunca en JSON de perfiles, registros o variables públicas. Configurar estos valores no autoriza una prueba paga por sí mismo.
 
 Antes de actualizar un destino autorizado a la versión con política persistente:
 

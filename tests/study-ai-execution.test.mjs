@@ -219,7 +219,7 @@ test('Study adapter preserves SDK override, source markers, PDF bytes and academ
     { kind: 'text', text: 'Synthetic material' },
   ]);
   assert.deepEqual(execution.request.schema.properties.practice.properties.questions.items.properties.topicId.enum, ['topic-a']);
-  assert.equal(execution.request.schema.properties.practice.properties.questions.minItems, 3);
+  assert.equal(execution.request.schema.properties.practice.properties.questions.description, 'Exactamente 3 preguntas.');
 });
 
 test('document and diagram requests keep their tool instructions free of quiz formatting', async () => {

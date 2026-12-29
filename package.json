@@ -51,6 +51,7 @@
     "test:complete": "node scripts/run-complete-suite.mjs",
     "ci:local": "node scripts/ci-local.mjs",
     "docs:check": "node scripts/check-documentation.mjs",
+    "ai:compare": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/compare-ai-models.mjs",
     "test:study": "npm run api:build && node scripts/run-ci-suite.mjs --suite study"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-import type { AiExecutionSnapshot, AiExecutionSettings, AiExecutionTask } from '../../../../../src/core/contracts/ai-execution.ts';
+import type { AiExecutionSnapshot, AiExecutionSettings, AiExecutionTask, AiProfileName } from '../../../../../src/core/contracts/ai-execution.ts';
 import { executionFailure, aiTasks } from './text-profiles.ts';
 import { isRecord } from '../../../../../src/core/domain/shared/record.ts';
 
@@ -11,7 +11,7 @@ export function executionConfigurationSource<T extends object>(configuration: T)
 export const legacyActivityPromptVersion = 'activity-proposal-v1';
 export const previousActivityPromptVersion = 'activity-proposal-v2';
 export const activityPromptVersion = 'activity-proposal-v3';
-export const studyPromptVersion = 'study-v8';
+export const studyPromptVersion = 'study-v9';
 export const studentAnalysisPromptVersion = 'student-report-v2';
 const legacyFoxyPromptVersion = 'foxy-chat-v2';
 export const previousFoxyPromptVersion = 'foxy-chat-v3';
@@ -41,7 +41,7 @@ const historicalPrompts: Partial<Record<AiExecutionTask, readonly string[]>> = {
   // 14b: el prompt v2 pide un nivel por criterio; la respuesta sigue el contrato v1 ampliado y los trabajos v1 en cola siguen válidos.
   grading: ['grading-proposal-v1'],
   activities: [legacyActivityPromptVersion, previousActivityPromptVersion],
-  study: ['study-v1', 'study-v2', 'study-v3', 'study-v4', 'study-v5', 'study-v6', 'study-v7'],
+  study: ['study-v1', 'study-v2', 'study-v3', 'study-v4', 'study-v5', 'study-v6', 'study-v7', 'study-v8'],
   foxy: foxyHistoricalPromptVersions,
 };
 const keys = ['format', 'task', 'provider', 'model', 'profileId', 'profileVersion', 'promptVersion', 'responseVersion',
@@ -73,8 +73,10 @@ export function defaultExecutionSnapshot(configuration: Base, task: AiExecutionT
 export function snapshotForTask(configuration: Base, task: AiExecutionTask): AiExecutionSnapshot {
   return parseExecutionSnapshot(configuration.executionProfiles?.[task] ?? defaultExecutionSnapshot(configuration, task), task);
 }
-export function configuredExecutionProfiles(configuration: Base): Record<AiExecutionTask, AiExecutionSnapshot> {
-  return Object.fromEntries(aiTasks.map(task => [task, snapshotForTask(configuration, task)])) as Record<AiExecutionTask, AiExecutionSnapshot>;
+export function configuredExecutionProfiles(configuration: Base): Record<AiExecutionTask, AiExecutionSnapshot> & Partial<Record<AiProfileName, AiExecutionSnapshot>> {
+  const chat = configuration.executionProfiles?.study_chat;
+  return { ...Object.fromEntries(aiTasks.map(task => [task, snapshotForTask(configuration, task)])) as Record<AiExecutionTask, AiExecutionSnapshot>,
+    ...(chat ? { study_chat: parseExecutionSnapshot(chat, 'study') } : {}) };
 }
 export function configurationForJob<T extends Base>(configuration: T, input: unknown, task: AiExecutionTask): T & { executionProfile: AiExecutionSnapshot } {
   const snapshot = parseExecutionSnapshot(input ?? configuration.legacyExecutionProfiles?.[task] ?? defaultExecutionSnapshot(configuration, task), task);

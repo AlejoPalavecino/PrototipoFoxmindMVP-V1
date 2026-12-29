@@ -12,7 +12,7 @@ export const studyCitedActions: readonly string[] = ['CHAT', 'EXPLANATION', 'NOT
 /** Instrucción que se suma al pedido: dónde está y qué dice el pasaje usado de cada fuente. */
 export const studyCitationGuidance = ' En cada elemento de sourceRefs del nivel superior incluí locator, la página o sección del material donde está lo que usaste'
   + ` (por ejemplo «pág. 3» o «Unidad 2»), de hasta ${studyLocatorMax} caracteres, y quote, el pasaje exacto del material en que te apoyaste, copiado tal cual,`
-  + ` de hasta ${studyQuoteMax} caracteres. Si no podés indicar alguno, dejalo vacío; nunca lo inventes.`;
+  + ` de hasta ${studyQuoteMax} caracteres. Si no podés indicar alguno, dejalo vacío; nunca lo inventes. Citá cada material una sola vez, con su pasaje más importante.`;
 
 const normal = (value: string) => value.normalize('NFC').toLocaleLowerCase('es').replace(/\s+/gu, ' ').trim();
 const control = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
@@ -38,10 +38,14 @@ export function citedReferences(raw: unknown, refs: SourceRef[], sources: readon
   const read = new Map<string, string>();
   for (const source of sources) read.set(key(source), source.text);
   for (const entry of documents) if (entry.document.kind === 'text') read.set(key(entry.sourceRef), `${read.get(key(entry.sourceRef)) ?? ''}\n${entry.document.text}`);
-  return refs.map((ref, index) => {
-    const item = items[index] && typeof items[index] === 'object' ? items[index] as Record<string, unknown> : {};
-    const locator = clean(item.locator, studyLocatorMax), candidate = clean(item.quote, studyQuoteMax);
-    const quote = candidate && (pdf.has(key(ref)) || normal(read.get(key(ref)) ?? '').includes(normal(candidate))) ? candidate : undefined;
-    return { id: ref.id, version: ref.version, ...(locator ? { locator } : {}), ...(quote ? { quote } : {}) };
+  return refs.map(ref => {
+    // Un material puede venir citado más de una vez: se conserva la primera cita con pasaje comprobado, con su propia página.
+    const cited = items.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && item.id === ref.id && item.version === ref.version)
+      .map(item => {
+        const locator = clean(item.locator, studyLocatorMax), candidate = clean(item.quote, studyQuoteMax);
+        const quote = candidate && (pdf.has(key(ref)) || normal(read.get(key(ref)) ?? '').includes(normal(candidate))) ? candidate : undefined;
+        return { ...(locator ? { locator } : {}), ...(quote ? { quote } : {}) };
+      });
+    return { id: ref.id, version: ref.version, ...(cited.find(item => item.quote) ?? cited.find(item => item.locator)) };
   });
 }

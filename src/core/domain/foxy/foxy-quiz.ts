@@ -107,6 +107,8 @@ function parseQuestion(item: unknown): FoxyQuizQuestion {
 function fitsFormat(question: FoxyQuizQuestion, format: FoxyQuizFormat) {
   if (format === 'ALL_FORMATS') return true;
   const kind = foxyQuizQuestionKind(question);
+  // Not every provider can enforce list sizes through the response schema.
+  if (format === 'TRUE_FALSE' && question.options.length !== 2) return false;
   return format === 'MULTIPLE' || format === 'DEVELOPMENT' ? kind === format : kind === 'SINGLE';
 }
 

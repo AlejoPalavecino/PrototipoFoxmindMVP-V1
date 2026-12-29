@@ -195,7 +195,7 @@ function completeStudyAnswer(r: Record<string, unknown>, input: StudyInput, { al
 function parseStudyAnswer(raw:unknown,input:StudyInput,checked:CheckedSources,feedbackQuestions?:StudyPractice['questions']):StudyResult & { evaluations?: ReturnType<typeof parseDevelopmentEvaluations> } {
   const { allowed, reviewMinutes } = checked;
   const r = readStudyAnswer(raw), status = answerStatus(r, input, Boolean(feedbackQuestions));
-  const result:StudyResult = {status,title:text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:citedReferences(r.sourceRefs,references(r.sourceRefs,allowed),checked.sources,checked.documents),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
+  const result:StudyResult = {status,title:status === 'INSUFFICIENT' && (r.title === undefined || r.title === '') ? 'Falta material' : text(r.title,200),markdown:input.action === 'NOTE' && r.markdown === undefined && r.document !== undefined ? '' : text(r.markdown,80000,true),sourceRefs:citedReferences(r.sourceRefs,references(r.sourceRefs,allowed),checked.sources,checked.documents),missingInformation:list(r.missingInformation,20).map(v=>text(v,1000))};
   if (status === 'INSUFFICIENT') {
     if (result.markdown || hasDocument(r) || result.sourceRefs.length || !result.missingInformation.length || r.practice || r.units || r.reviewSessions) return invalid('INVALID_STUDY_OUTPUT');
     return result;

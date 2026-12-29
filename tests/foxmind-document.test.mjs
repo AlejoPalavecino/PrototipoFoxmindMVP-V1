@@ -71,6 +71,29 @@ test('the response schema is a closed JSON schema the providers accept', () => {
   assert.deepEqual(blockTypes.sort(), ['check', 'connection', 'definition', 'example', 'key', 'list', 'paragraph', 'source', 'warning']);
 });
 
+test('the response schema leaves size limits to the parser: Gemini rejects them as too many states', () => {
+  const limits = [];
+  (function walk(value, path) {
+    if (!value || typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+      if (['maxItems', 'maxLength'].includes(key) && typeof item === 'number') limits.push(`${path}.${key}`);
+      walk(item, `${path}.${key}`);
+    }
+  })(foxMindDocumentSchemaV1, 'document');
+  assert.deepEqual(limits, []);
+  assert.match(foxMindDocumentSchemaV1.properties.sections.description, /12/u);
+  const over = (change) => { const document = sample(); change(document); return parseFoxMindDocument(document).ok; };
+  assert.equal(over(() => {}), true);
+  assert.equal(over(document => { document.sections = Array(13).fill(document.sections[0]); }), false);
+  assert.equal(over(document => { document.sections[0].blocks = Array(31).fill({ type: 'paragraph', text: 'Texto.' }); }), false);
+  assert.equal(over(document => { document.sections[0].blocks = [{ type: 'list', ordered: false, items: Array(13).fill('Paso') }]; }), false);
+  assert.equal(over(document => { document.sections[0].blocks = [{ type: 'paragraph', text: 'a'.repeat(2401) }]; }), false);
+  assert.equal(over(document => { document.sections[0].notes = Array(5).fill({ term: 'Célula', text: 'Unidad.' }); }), false);
+  assert.equal(over(document => { document.checks = Array(7).fill({ question: '¿Qué es?', answer: 'Una célula.' }); }), false);
+  assert.equal(over(document => { document.sources = Array(13).fill('Libro'); }), false);
+  assert.equal(over(document => { document.objectives = Array(6).fill('Explicar.'); }), false);
+});
+
 test('reading time counts words at a school pace', () => {
   const document = parseFoxMindDocument(sample()).document;
   assert.equal(foxMindReadingMinutes(document), 1);

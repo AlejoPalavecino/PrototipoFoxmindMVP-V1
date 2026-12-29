@@ -187,26 +187,30 @@ export function parseFoxMindDocument(value: unknown): FoxMindParseResult {
 // ---------------------------------------------------------------------------
 // JSON Schema para pedir la estructura al proveedor (salida estructurada)
 
-const s = (maxLength: number) => ({ type: 'string', maxLength });
+// Los topes van como indicación: Gemini rechaza este esquema con maxItems y maxLength anidados («too many states for
+// serving», comprobado el 2026-12-28). parseFoxMindDocument los hace cumplir con todos los proveedores.
+const s = (max: number) => ({ type: 'string', description: `Hasta ${max} caracteres` });
+const many = <T>(max: number, items: T, minItems = 0) =>
+  ({ type: 'array', description: `Hasta ${max} elementos`, ...(minItems ? { minItems } : {}), items });
 const obj = (properties: Record<string, unknown>, required = Object.keys(properties)) => ({ type: 'object', properties, required, additionalProperties: false });
 const textBlock = (type: string) => obj({ type: { type: 'string', enum: [type] }, text: s(foxMindLimits.text) });
 
 export const foxMindDocumentSchemaV1 = obj({
   title: s(foxMindLimits.title),
   dek: s(foxMindLimits.dek),
-  objectives: { type: 'array', minItems: 1, maxItems: foxMindLimits.objectivesMax, items: s(foxMindLimits.objective) },
-  sections: { type: 'array', minItems: 1, maxItems: foxMindLimits.sections, items: obj({
+  objectives: many(foxMindLimits.objectivesMax, s(foxMindLimits.objective), 1),
+  sections: many(foxMindLimits.sections, obj({
     heading: s(foxMindLimits.heading),
-    blocks: { type: 'array', minItems: 1, maxItems: foxMindLimits.blocksPerSection, items: { anyOf: [
+    blocks: many(foxMindLimits.blocksPerSection, { anyOf: [
       ...(['paragraph', 'key', 'example', 'warning', 'connection', 'source'] as const).map(textBlock),
       obj({ type: { type: 'string', enum: ['definition'] }, term: s(foxMindLimits.term), text: s(foxMindLimits.text) }),
       obj({ type: { type: 'string', enum: ['check'] }, question: s(foxMindLimits.question), answer: s(foxMindLimits.answer) }),
-      obj({ type: { type: 'string', enum: ['list'] }, ordered: { type: 'boolean' }, items: { type: 'array', minItems: 2, maxItems: foxMindLimits.listItems, items: s(foxMindLimits.item) } }),
-    ] } },
-    notes: { type: 'array', maxItems: foxMindLimits.notes, items: obj({ term: s(foxMindLimits.term), text: s(foxMindLimits.noteText) }) },
-  }) },
-  checks: { type: 'array', maxItems: foxMindLimits.checks, items: obj({ question: s(foxMindLimits.question), answer: s(foxMindLimits.answer) }) },
-  sources: { type: 'array', maxItems: foxMindLimits.sources, items: s(foxMindLimits.source) },
+      obj({ type: { type: 'string', enum: ['list'] }, ordered: { type: 'boolean' }, items: many(foxMindLimits.listItems, s(foxMindLimits.item), 2) }),
+    ] }, 1),
+    notes: many(foxMindLimits.notes, obj({ term: s(foxMindLimits.term), text: s(foxMindLimits.noteText) })),
+  }), 1),
+  checks: many(foxMindLimits.checks, obj({ question: s(foxMindLimits.question), answer: s(foxMindLimits.answer) })),
+  sources: many(foxMindLimits.sources, s(foxMindLimits.source)),
 });
 
 /** Instrucciones de forma para el proveedor. El contenido y las fuentes los pide cada herramienta. */

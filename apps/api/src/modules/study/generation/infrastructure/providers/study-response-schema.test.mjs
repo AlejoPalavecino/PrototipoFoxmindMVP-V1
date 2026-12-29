@@ -10,8 +10,9 @@ test('schema identifiers and quantity come from structured authorized context', 
   const schema = studySchemaFor(context);
   const questions = schema.properties.practice.properties.questions;
   assert.deepEqual(questions.items.properties.topicId.enum, ['topic']);
-  assert.equal(questions.minItems, 3);
-  assert.equal(questions.maxItems, 3);
+  // La cantidad la exige el motor; en el formato va como descripción.
+  assert.equal(questions.description, 'Exactamente 3 preguntas.');
+  assert.deepEqual([questions.minItems, questions.maxItems], [undefined, undefined]);
   assert.deepEqual(schema.properties.sourceRefs.items.anyOf[0].properties.version.enum, ['v1']);
 });
 
