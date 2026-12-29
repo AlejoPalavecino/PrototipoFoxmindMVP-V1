@@ -7,6 +7,11 @@
   --font-sans: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
 }
 :root { color-scheme: light; font-family: var(--font-sans); color: var(--color-foreground); background: var(--color-background); }
+/* Tamaño elegido en Accesibilidad: escala la raíz y, con ella, todo lo que está en rem. Es la única regla de las preferencias
+   que no cuelga de .fmr, porque rem se mide contra la raíz. Los valores son los del catálogo (accessibility-preferences.ts). */
+:root[data-fm-text-size="115"] { font-size: 115%; }
+:root[data-fm-text-size="130"] { font-size: 130%; }
+:root[data-fm-text-size="150"] { font-size: 150%; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: #9a3e00; text-underline-offset: 4px; }

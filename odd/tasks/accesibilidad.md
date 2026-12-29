@@ -1,0 +1,81 @@
+# Feature: accesibilidad, cimientos y maqueta (etapa 0)
+
+- **Spec:** #especificacion
+- **Design:** ../../docs/product/accesibilidad-propuesta.md
+- **Approval:** approved
+- Decisión: el 2026-12-29 el usuario autorizó la etapa 0 y la maqueta («Sí, arrancá con la etapa 0 y la maqueta»), con las recomendaciones de la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235). Antes había decidido que las preferencias se guardan en la cuenta (A2) y que leer en voz alta entra en el plan. Autoriza `apps/web`, `apps/shared-ui`, `src/core`, `tests`, `scripts`, `design/` y la documentación, con commit y push a la rama `claude/funny-meitner-0p3wvc`. No autoriza la etapa 1, contratos, migraciones, pull request, push a `main` ni despliegue.
+- La etapa 0 no cambia lo que se ve: nada escribe todavía las preferencias.
+
+## Especificacion
+
+- **REQ-001:** Cinco preferencias con catálogo cerrado (tamaño, contraste, fuente, espaciado y movimiento). Se aplican como atributos de `<html>` antes de dibujar la página. Un valor desconocido o un dato roto se ignora sin romper la página.
+- **REQ-002:** Con las preferencias en sus valores de fábrica, la página se ve igual que antes de este trabajo.
+- **REQ-003:** Ningún tamaño de letra del producto está en píxeles, salvo excepciones justificadas por escrito.
+- **REQ-004:** Ningún color del producto está escrito a mano fuera de `tokens.css`, salvo excepciones justificadas. Pasarlos a variables no cambia ningún color.
+- **REQ-005:** axe corre en la suite y su línea base no puede crecer.
+- **REQ-006:** La prueba de contraste corre por cada tema declarado.
+- **REQ-007:** Una maqueta navegable muestra el panel «Accesibilidad» y cada opción sobre Inicio, un aula y Foxy, para que el usuario la apruebe antes de la etapa 1.
+
+## Diseño técnico
+
+- El catálogo vive en `src/core/domain/identity/accessibility-preferences.ts`, junto al de avatares, porque la API lo va a validar en la etapa 1.
+- Claves y valores en inglés, como el contrato de identidad. Los atributos son `data-fm-text-size`, `data-fm-contrast`, `data-fm-font`, `data-fm-spacing` y `data-fm-motion`. El valor de fábrica no pone atributo.
+- El script previo al dibujado va en `_document.tsx`, en su propia etiqueta con nonce, y lee la copia del navegador (`foxmind.accessibility`).
+- Las reglas de la capa siguen empezando por `.fmr`: un tema se escribe `.fmr:is([data-fm-contrast="high"] *)`. El tamaño de la raíz es la única regla sobre `:root` y va en `base.css`, la hoja de la página.
+- En la etapa 0 sólo tienen efecto el tamaño y el movimiento, que no dependen de la maqueta. Contraste, fuente y espaciado reciben su atributo, pero sus estilos llegan en la etapa 1, con la maqueta aprobada.
+
+## Tasks
+
+### TASK-001 — Mecanismo de preferencias
+- **State:** DONE
+- **Depends on:** none
+- **Owner:** root
+- **Requirements:** REQ-001, REQ-002
+- **Acceptance:** El script pone los atributos de los valores válidos y nada más; el tamaño escala la raíz y «reducido» apaga el movimiento; sin copia guardada no hay ningún atributo.
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-001-mecanismo-de-preferencias): `tests/accesibilidad-preferencias.test.mjs` 9 de 9 y la galería en el navegador, 287 de 287.
+- **Blocker:** none
+
+### TASK-002 — Tamaños de letra relativos (H4)
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** root
+- **Requirements:** REQ-003, REQ-002
+- **Acceptance:** Una prueba falla si aparece un `font-size` en píxeles fuera de la lista de excepciones. A 16 px de raíz, cada tamaño convertido mide lo mismo que antes.
+- **Evidence:** pendiente
+- **Blocker:** none
+
+### TASK-003 — Colores a variables (H3)
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** root
+- **Requirements:** REQ-004, REQ-002
+- **Acceptance:** Una prueba falla si aparece un color escrito a mano fuera de `tokens.css` y de la línea base, que sólo se achica. Cada hoja, con sus variables resueltas, es idéntica a la de antes.
+- **Evidence:** pendiente
+- **Blocker:** none
+
+### TASK-004 — axe en la suite (H11)
+- **State:** TODO
+- **Depends on:** none
+- **Owner:** root
+- **Requirements:** REQ-005
+- **Acceptance:** La comprobación de la galería corre axe con las reglas de WCAG 2.2 AA y falla si aparece una violación fuera de la línea base.
+- **Evidence:** pendiente
+- **Blocker:** none
+
+### TASK-005 — Contraste por tema
+- **State:** TODO
+- **Depends on:** TASK-001
+- **Owner:** root
+- **Requirements:** REQ-006
+- **Acceptance:** La prueba de contraste recorre cada tema declarado en `tokens.css` y falla si un tema nuevo no llega a los mínimos.
+- **Evidence:** pendiente
+- **Blocker:** none
+
+### TASK-006 — Maqueta del panel y del contraste alto
+- **State:** IN_PROGRESS
+- **Depends on:** none
+- **Owner:** fork de sólo `design/accesibilidad/`; el coordinador revisa y reconcilia
+- **Requirements:** REQ-007
+- **Acceptance:** La maqueta se abre sola, muestra el panel y cada opción sobre las tres pantallas a 375 y 1280 px sin desbordes ni recortes, se usa con teclado y axe no marca violaciones. El usuario la aprueba.
+- **Evidence:** pendiente
+- **Blocker:** none

@@ -434,6 +434,7 @@
     "tests/rediseno-inicio-estudiante.test.mjs",
     "tests/home-study-module.test.mjs",
     "tests/rediseno-foundation.test.mjs",
+    "tests/accesibilidad-preferencias.test.mjs",
     "tests/rediseno-overlays.test.mjs",
     "tests/rediseno-chat-cascara.test.mjs",
     "tests/rediseno-utilidades.test.mjs",

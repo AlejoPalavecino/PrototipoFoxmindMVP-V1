@@ -110,3 +110,8 @@
 @media (prefers-reduced-motion: reduce) {
   .fmr *, .fmr *::before, .fmr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Preferencias de accesibilidad. Llegan como atributos data-fm-* de <html>, puestos antes de dibujar la página
+   (apps/web/src/application/server/accessibility-script.ts). Cada regla sigue empezando por .fmr: `.fmr:is([data-fm-x="y"] *)`
+   es «la capa, cuando la página tiene esa preferencia». «Reducido» hace lo mismo que el pedido del sistema. */
+.fmr:is([data-fm-motion="reduced"] *) *, .fmr:is([data-fm-motion="reduced"] *) *::before, .fmr:is([data-fm-motion="reduced"] *) *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

@@ -1,0 +1,43 @@
+# Accesibilidad: etapa 0 y maqueta
+
+- **Fecha:** 2026-12-29. **Rol:** coordinador, único escritor del tablero y de este registro. **Rama:** `claude/funny-meitner-0p3wvc`, base `d8bcad9`. Sesión en la nube, con un contenedor descartable.
+- **Pedido:** «Sí, arrancá con la etapa 0 y la maqueta», después del [plan](2026-12-29-root-accesibilidad-plan.md) y de la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
+- **Alcance:** los cimientos (mecanismo de preferencias, tamaños relativos, colores a variables, axe en la suite y contraste por tema) y la maqueta en `design/accesibilidad/`. No incluye la etapa 1, contratos, migraciones, pull request, push a `main` ni despliegue.
+- **Tablero:** [odd/tasks/accesibilidad.md](../../odd/tasks/accesibilidad.md).
+- **Delegación:** la maqueta la arma un fork que sólo escribe en `design/accesibilidad/`, sin commits. El coordinador revisa su informe y sus capturas antes de darla por hecha.
+
+## Entorno de esta sesión
+
+- Sin Docker: no se pueden correr las suites que necesitan base (`integration-owned` y los grupos con base de `test:complete`).
+- El CI del repositorio corre en pull requests y en push a `main`. Un push a esta rama no lo dispara.
+- Playwright está fijado en una versión que espera otra revisión de Chromium que la instalada en el contenedor. Para correr las comprobaciones con navegador se apuntó `PLAYWRIGHT_BROWSERS_PATH` a una carpeta fuera del repositorio con enlaces al navegador instalado. No se cambió ningún archivo del proyecto por esto.
+
+## Falla previa, ajena a este trabajo
+
+`npm run lint:boundaries` termina en error en la base `d8bcad9`, antes de cualquier cambio de esta sesión: la línea base de tamaño del frontend quedó desactualizada («size baseline can shrink») en `foxy-workspace-actions.ts`, `foxy-workspace-runtime.ts`, `foxy-workspace.tsx` y `PublishedResult.tsx`. Se comprobó guardando los cambios y corriendo `node scripts/check-frontend-architecture.mjs` sobre la base. No se corrigió: no es de este alcance. Las otras dos partes del comando (límites de arquitectura e interpolación de SQL) pasan.
+
+## TASK-001. Mecanismo de preferencias
+
+**Qué cambió**
+
+- `src/core/domain/identity/accessibility-preferences.ts`: el catálogo cerrado de las cinco preferencias. El primer valor de cada una es el de fábrica.
+- `apps/web/src/application/server/accessibility-script.ts`: el script que corre antes de dibujar. Lee la copia del navegador (`foxmind.accessibility`) y pone en `<html>` un atributo `data-fm-*` por cada valor válido que no sea el de fábrica.
+- `apps/web/pages/_document.tsx`: el script va en su propia etiqueta, con el nonce de la página, después de la captura del token.
+- `apps/shared-ui/rediseno/base.css`: el tamaño (115, 130 y 150 %) escala la raíz.
+- `apps/shared-ui/rediseno/tokens.css`: «reducido» apaga el movimiento con las mismas declaraciones que el pedido del sistema.
+- Contraste, fuente y espaciado ya reciben su atributo, pero no tienen estilos: llegan en la etapa 1, con la maqueta aprobada.
+- Nada escribe todavía la copia del navegador, así que la aplicación se ve igual.
+
+**Comprobación**
+
+- `tests/accesibilidad-preferencias.test.mjs`: falló primero porque el catálogo no existía; después, 9 de 9. Cubre el catálogo, los valores de fábrica, cada atributo, datos rotos o de otro tipo, un navegador que bloquea el almacenamiento, que el script no salga a la red, su lugar en el documento y las reglas de tamaño y movimiento.
+- Pruebas vecinas (`rediseno-foundation`, `rediseno-retiro-tema`, `brand-foundation`, `identity-composition` y `p3-web-proxy`): 38 de 38.
+- `node tests/helpers/rediseno/verificar.mjs`, con Chromium: 287 de 287. Las 14 nuevas corren el mismo script en el navegador y miden que al 130 % la raíz pasa de 16 a 20,8 px y los títulos crecen 1,3 veces, que «reducido» deja la animación de Foxy en 0,00001 s, y que al 150 % no hay desborde horizontal a 375 ni a 1280 px en componentes, armazón, los dos Inicio y el chat.
+- `npx tsc --noEmit -p apps/web/tsconfig.json`: sin errores.
+- `node scripts/run-ci-suite.mjs --check`: el inventario reconoce la prueba nueva (902 entradas).
+
+**Límites**
+
+- La galería no usa `_document.tsx`. Que el script corra antes del primer dibujado en la aplicación real se comprueba en la etapa 1, con la aplicación levantada.
+- `PlanRecorrido.tsx` decide por código si el desplazamiento es suave, mirando sólo el pedido del sistema. Hay que sumarle la preferencia en la etapa 1.
+- Los esquemas a 375 px siguen desbordando con el texto ampliado (H5). La comprobación nueva no los incluye; se arreglan en la etapa 1.
