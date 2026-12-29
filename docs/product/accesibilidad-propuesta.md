@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2: las preferencias se guardan en la cuenta. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta) y que leer en voz alta entra en este plan. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
 
 ## 1. Qué se busca
 
@@ -102,7 +102,7 @@ Orden de las partes de la etapa 1: el mecanismo con su copia en el navegador, el
 ### Etapa 2. Lector de pantalla y teclado, recorrido por recorrido
 
 1. Arreglar lo que ya encontró axe (H8).
-2. Recorrer la aplicación con NVDA en Windows, VoiceOver en iPhone y TalkBack en Android, en este orden: Acceso; menú e Inicio; Aula (muro, plan y biblioteca); resolver y entregar una actividad; Corregir; Foxy; Mi estudio (práctica y esquemas); Agenda; Notificaciones y perfil. Cada recorrido deja un registro con lo que se oyó y un corte con sus arreglos.
+2. Recorrer la aplicación con NVDA en Windows, VoiceOver en iPhone y TalkBack en Android. El agente escribe el guion de cada recorrido y comprueba en el navegador lo que la página le expone al lector; escuchar con el lector real lo hace una persona. El orden: Acceso; menú e Inicio; Aula (muro, plan y biblioteca); resolver y entregar una actividad; Corregir; Foxy; Mi estudio (práctica y esquemas); Agenda; Notificaciones y perfil. Cada recorrido deja un registro con lo que se oyó y un corte con sus arreglos.
 3. Puntos a mirar en cada uno, además de lo que aparezca:
    - **Chat:** que la respuesta progresiva no se lea de a pedazos y que se avise cuando Foxy termina.
    - **Esquemas:** orden de lectura y una versión en lista.
@@ -113,19 +113,40 @@ Orden de las partes de la etapa 1: el mecanismo con su copia en el navegador, el
    - **Tablas:** título y encabezados.
 4. **PDF:** ensayo con lector real, que el estado de la aplicación ya anota como pendiente.
 
-### Etapa 3. Escalar
+### Etapa 3. Leer en voz alta
+
+Un botón «Escuchar» en los textos largos, para quien lee con dificultad, se cansa de leer en pantalla o entiende mejor escuchando. No reemplaza al lector de pantalla, que lee la interfaz entera: esto lee el contenido.
+
+| Tema | Propuesta |
+|---|---|
+| Dónde aparece | Apuntes y documentos, respuestas de Foxy (junto a «Copiar»), consignas de actividades, devoluciones y materiales de texto de la biblioteca. Está a la vista para todas las cuentas, sin activarlo antes. |
+| Voz | La del navegador, en español. No cuesta y no necesita proveedor. Se usan sólo las voces instaladas en el dispositivo, para que el texto no salga de él: algunas voces de Chrome mandan el texto a los servidores de Google, y ésas se descartan. |
+| Controles | Pausar, seguir, detener y velocidad (de 0,75 a 1,5). La oración que se lee va resaltada y la página la acompaña. |
+| Qué se lee | El texto limpio, sin signos de formato. Una imagen se lee por su descripción; un esquema, por su versión en lista. |
+| Preferencias | La velocidad se guarda en la cuenta, con las demás. La voz elegida se guarda en el dispositivo, porque cada uno tiene las suyas. |
+| Si no hay voz en español | El botón no aparece y el panel de Accesibilidad explica cómo instalar una. |
+| Convivencia | La lectura se detiene al cambiar de pantalla. No dispara anuncios para el lector de pantalla mientras suena. |
+
+No cambia contratos de contenido: lee lo que ya está en pantalla. Usa el mecanismo de preferencias de la etapa 1 y no depende de la etapa 2, así que puede ir antes o en paralelo.
+
+Límite conocido: la calidad de la voz depende del dispositivo. En un celular reciente suena bien; en una computadora vieja puede sonar robótica. Una voz de un proveedor pago sonaría igual en todos lados, pero cuesta, manda el texto a un tercero y necesita su propia autorización.
+
+### Después
 
 En el orden sugerido, cada una con su decisión:
 
 - descripción de las imágenes generadas por IA, pedida al generarlas (H10; cambia el pedido a la IA y el contrato);
 - tema oscuro;
-- leer en voz alta con la voz del navegador, con el texto resaltado, y una regla de lectura;
+- regla de lectura, que resalta el renglón que se está leyendo;
 - declaración de accesibilidad pública con un canal para reportar barreras;
 - prueba con personas que usan estas ayudas, dentro del [piloto](../verification/piloto-con-participantes.md) ya previsto.
 
 ## 4. Decisiones
 
-**Tomada el 2026-12-29.** A2: las preferencias se guardan en la cuenta y persisten entre sesiones. Reemplaza la recomendación original, que era guardarlas en el dispositivo y pasarlas a la cuenta más adelante.
+**Tomadas el 2026-12-29.**
+
+- A2: las preferencias se guardan en la cuenta y persisten entre sesiones. Reemplaza la recomendación original, que era guardarlas en el dispositivo y pasarlas a la cuenta más adelante.
+- Leer en voz alta entra en este plan, como etapa 3. Estaba en la lista de lo que venía después.
 
 **Abiertas:**
 
@@ -138,6 +159,8 @@ En el orden sugerido, cada una con su decisión:
 | A6 | Dónde va el acceso | Menú, pantallas de acceso y Mi perfil. |
 | A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. |
 | A8 | Por dónde empezar | Etapa 0 y la maqueta en paralelo; después la etapa 1. |
+| A10 | Voz de leer en voz alta | La del navegador, sólo con voces instaladas en el dispositivo. Una voz de proveedor pago queda para después, con su propia autorización. |
+| A11 | Dónde aparece «Escuchar» | En los textos largos (apuntes, respuestas de Foxy, consignas, devoluciones y materiales de texto), no en toda la interfaz. |
 | A9 | Antes de iniciar sesión | El panel funciona en las pantallas de acceso y lo elegido se guarda en la cuenta al entrar, sólo si la cuenta todavía no tiene preferencias. |
 
 Queda por confirmar en la revisión legal si a FoxMind le alcanza la Ley 26.653 de accesibilidad web, que rige para el Estado y para quienes reciben fondos o contratos públicos. Importa si se ofrece a escuelas de gestión estatal.

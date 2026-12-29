@@ -54,16 +54,27 @@ Después de leer el plan, el usuario decidió que las preferencias quedan asocia
 - Para escribirla se leyó cómo se guarda hoy el avatar: columna `avatar_key` de la cuenta, `PATCH /account`, el contrato OpenAPI y el borrado de cuenta, que la restablece.
 - Las páginas no conocen la cuenta al dibujarse en el servidor (`apps/web/src/application/server/account-page.ts` devuelve propiedades vacías). De ahí sale la copia en el navegador para evitar el parpadeo.
 - No se decidió la forma de la columna (una sola con las cinco preferencias o una por preferencia). Queda para la parte del contrato.
-- La decisión no autoriza implementar. Siguen abiertas A1 y A3 a A9.
+- La decisión no autoriza implementar. Siguen abiertas A1 y A3 a A11.
+
+## Leer en voz alta entra en el plan
+
+El usuario pidió sumarlo: «La parte de leer en voz alta, creo que sí lo tendríamos que incluir en esta planificación también».
+
+- La propuesta lo pasa de la lista de después a una etapa 3 propia, con las decisiones A10 (voz) y A11 (dónde aparece) abiertas.
+- No hay lectura en voz alta en el código hoy: ningún uso de `speechSynthesis` en `apps/`.
+- La política de seguridad de contenido (`default-src 'self'`, `connect-src 'self'`) no cambia con la voz del navegador. Una voz de proveedor necesitaría pasar por la API.
+- Lo que se afirma sobre las voces de Chrome que mandan el texto a Google y sobre la calidad según el dispositivo no se ensayó en esta sesión. Hay que comprobarlo al implementar.
+- La etapa 2 aclara ahora quién hace cada cosa: el agente escribe el guion y comprueba lo que la página expone; escuchar con un lector real lo hace una persona. Esta sesión no puede correr NVDA, VoiceOver ni TalkBack.
+- La issue #235 se actualizó con la etapa 3 y sus criterios.
 
 ## Issue
 
 El usuario pidió una issue asociada a esta rama, con qué se va a hacer, cómo y los criterios de aceptación. Es la [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235), con las etiquetas `accessibility` y `type:feature` y el formato de las issues anteriores.
 
-- Cubre las etapas 0, 1 y 2. La etapa 3 queda fuera, con una issue propia para cada punto cuando se decida.
+- Cubre las etapas 0 a 3. Lo que viene después queda fuera, con una issue propia para cada punto cuando se decida.
 - Describe las decisiones abiertas según su recomendación y lo dice. Si el usuario decide otra cosa, hay que actualizarla.
 - No se pudo enlazar la rama desde el panel de la issue: la sesión sólo tiene la API REST de GitHub. La issue nombra la rama y enlaza la propuesta y este registro.
 
 ## Primer paso pendiente
 
-Que el usuario decida A1 y A3 a A9 de la propuesta. Con su autorización, abrir el tablero en `odd/tasks/` y empezar por la etapa 0 y la maqueta.
+Que el usuario decida A1 y A3 a A11 de la propuesta. Con su autorización, abrir el tablero en `odd/tasks/` y empezar por la etapa 0 y la maqueta.
