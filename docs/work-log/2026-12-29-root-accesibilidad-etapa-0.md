@@ -132,3 +132,29 @@ Las dos últimas no estaban en el relevamiento: salieron con las reglas de WCAG 
 - `tests/accesibilidad-hojas.test.mjs`: 5 de 5.
 
 **Límite:** la medición cubre los pares de texto, borde y foco de la capa, no cada combinación que arma cada pantalla. Para eso está axe.
+
+## Cierre de las partes de código (TASK-001 a TASK-005)
+
+**La etapa entera no cambia lo que se ve.** Se comparó la galería en el commit anterior a la etapa (`d8bcad9`) y en `55207fb`: el estilo calculado de cada elemento, con 14 propiedades de color y el tamaño de letra, en 9 páginas y 2 anchos. Fueron 9.210 elementos y ninguna diferencia.
+
+**Grupo completo sin base de datos** (`npm run test:complete -- --group fast`, sobre `55207fb`, con Node 24): 638 de 640 archivos pasan. Los dos que fallan ya fallaban igual en `d8bcad9`, antes de este trabajo, y no se corrigieron porque no son de este alcance:
+
+- `tests/frontend-boundaries.test.mjs`: la línea base de tamaño del frontend (ver «Falla previa»).
+- `tests/frontend-study-step-views.test.mjs`: la devolución de la práctica no muestra «Próximo paso» en negrita como espera la prueba.
+
+Cómo se corrió:
+
+- El corredor se detiene en el primer archivo que falla. Corrió 460 archivos y paró en `frontend-boundaries`; los 180 que seguían se corrieron uno por uno con la misma línea de comando.
+- El contenedor trae Node 22 por defecto y el proyecto pide Node 24. La primera corrida salió con Node 22 y dio 7 archivos en rojo, más uno intermitente (`tests/ai-text-execution.test.mjs`). Los 7 fallaban igual en `d8bcad9` con Node 22, y 5 de ellos pasan con Node 24. Vale la corrida con Node 24.
+- Con Node 24 se repitieron también `verificar.mjs` (299 de 299), `tsc` de la web y `docs:check`.
+
+**No se corrió**
+
+- Las suites con base de datos (`owned-db`, `integration-owned` y los wrappers): este entorno no tiene Docker.
+- `web:build`.
+- El CI: corre con un pull request o con un push a main, y ninguno de los dos está autorizado.
+
+**Pendiente de la etapa 0**
+
+- axe en los recorridos con navegador de la aplicación, que necesitan base de datos. Hoy corre sólo sobre la galería.
+- La maqueta (TASK-006) y su aprobación.
