@@ -75,3 +75,43 @@ Van juntas: los arreglos H5, H6, H7 y H9 son los que hacían falta para que la g
 - Con los valores de fábrica se compararon los estilos calculados y la caja de cada elemento de la galería contra el commit anterior: sólo cambia lo de H6, H7 y H9, la zona de clic de la casilla (de 20 a 24 px) y el desplazamiento del menú.
 
 **Límite:** la galería no tiene todas las pantallas. Agenda, Foxy, Corregir y Mi estudio reciben los temas por las mismas variables, pero esta medición no las recorre.
+
+
+## TASK-010: el panel y sus accesos
+
+**Qué cambió**
+
+- `PanelAccesibilidad` y `BotonAccesibilidad` en `apps/shared-ui/rediseno/accesibilidad.tsx`, sin red ni cuenta. `apps/web/src/application/accesibilidad/panel.tsx` los conecta; el panel se dibuja una sola vez, en la raíz.
+- Accesos con la palabra escrita: pie del menú (arriba del saldo), barra superior del celular, esquina de las pantallas de acceso y una tarjeta en Mi perfil.
+- Cada cambio se aplica y se anuncia («Tamaño: 130 %»). «Restablecer» vuelve a los valores de fábrica y lleva el foco al primer grupo. Al cerrar se guarda sin esperar la pausa.
+- Si el guardado falla, el panel lo dice y aclara que quedó en el navegador.
+
+**Diferencias con la maqueta**
+
+- La pantalla se corre desde 1600 px y con letra de hasta 115 %. La maqueta la corría desde 1100 px, pero a 1280 px el texto de Inicio quedaba encima de la ilustración y el Semáforo se aplastaba. En los demás casos el panel va encima, sin velo en escritorio, y muestra «Así se ve».
+- No aparece la velocidad de lectura: llega con «Escuchar», en la etapa 3.
+
+**Pruebas**
+
+- `tests/accesibilidad-panel.test.mjs`: 7 de 7, después de fallar las 7 antes de escribir los componentes.
+- `tests/helpers/rediseno/verificar-panel.mjs`, en navegador real sobre la galería: botón a la vista a 375, 1000 y 1280 px, recorrido con teclado, anuncios, Escape y foco, recarga, falla de guardado, y el panel de fábrica y con todo elegido a 375 y 1280 px sin desborde y sin fallas de axe. El guardado lo simula la prueba.
+- `tests/helpers/rediseno/acceso.mjs`: 51 de 51, con «Accesibilidad» entre el logo y el correo.
+
+## Recorrido con la aplicación real
+
+`tests/accesibilidad-browser.test.mjs` usa la web y la API compiladas y una base propia. Comprueba:
+
+- lo elegido se guarda en la cuenta y aparece en otro dispositivo sin parpadeo;
+- una respuesta de la API para el docente no trae las preferencias del estudiante;
+- con el texto al 150 %, OpenDyslexic, espaciado amplio y contraste alto, las pantallas de docente y estudiante a 375 y 1280 px no desbordan, no cortan texto y no lo dejan de a una o dos letras por renglón;
+- al cerrar sesión el dispositivo vuelve a los valores de fábrica, y al entrar de nuevo la cuenta recupera los suyos;
+- de fábrica, el chat entra debajo de la barra del celular sin desplazar la página.
+
+Fallas que encontró y que la galería no mostraba, ya corregidas:
+
+- la barra del celular pasó de 52 a 64 px con el botón nuevo, y Foxy y Mi estudio se desplazaban 12 px **aun de fábrica**: la altura del chat estaba calculada con 52 px fijos y ahora toma lo que queda;
+- Agenda: selector y nombres de los días fuera de su caja, y el círculo de «hoy» corrido;
+- cabecera del aula, pestañas, plan, Biblioteca, bienvenida y redactor de Foxy, y estados vacíos;
+- Progreso del docente: el nombre del estudiante quedaba de a dos letras por renglón. El medidor no lo detectaba, así que se le agregó esa comprobación, que falló antes del arreglo.
+
+**Límite del entorno:** el antivirus de las pruebas descarga firmas al arrancar y su contenedor no confiaba en el proxy de esta máquina. Se resolvió con un envoltorio de `docker` fuera del repositorio, que sólo agrega el certificado. No se cambió ningún archivo del proyecto por eso.

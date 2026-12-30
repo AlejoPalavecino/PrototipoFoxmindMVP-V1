@@ -10,8 +10,9 @@ function Logo({ wordmark, movil = false }: { wordmark: string; movil?: boolean }
 }
 
 /** Marco de las pantallas de acceso: la columna de Foxy a la izquierda y el formulario a la derecha. En pantallas angostas queda sólo el formulario. */
-export function AccessFrame({ view, welcome = false, title, description, busy, children }: {
+export function AccessFrame({ view, welcome = false, title, description, busy, accesibilidad, children }: {
   view: AccountEntryView; welcome?: boolean; title: string; description: string; busy: boolean; children: ReactNode;
+  /** El acceso a «Accesibilidad», en la esquina: se puede elegir antes de tener una cuenta. */ accesibilidad?: ReactNode;
 }) {
   const side = accountSide[welcome ? 'welcome' : view], foxy = rediseñoFoxy[side.foxy];
   return <div className="fmr-acceso">
@@ -21,7 +22,7 @@ export function AccessFrame({ view, welcome = false, title, description, busy, c
       <img className="fmr-acceso-foxy" src={foxy.src} alt="" width={foxy.width} height={foxy.height} />
     </aside>
     <main id="main" className="fmr-acceso-main">
-      <Logo wordmark="wordmark" movil />
+      <div className="fmr-acceso-arriba"><Logo wordmark="wordmark" movil />{accesibilidad}</div>
       <section className="fmr-acceso-caja" aria-label={title} aria-busy={busy}>
         {welcome ? <img className="fmr-acceso-fin" src={rediseñoFoxy.exito.src} alt="" width={rediseñoFoxy.exito.width} height={rediseñoFoxy.exito.height} /> : null}
         <h1>{title}</h1><p className="fmr-acceso-sub">{description}</p>{children}</section>

@@ -114,7 +114,7 @@
 - **Blocker:** none
 
 ### TASK-010 — El panel y sus accesos
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-008, TASK-009
 - **Owner:** root
 - **Requirements:** REQ-011
@@ -132,7 +132,7 @@
 - **Blocker:** none
 
 ### TASK-012 — Cierre de la etapa
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-007 a TASK-011
 - **Owner:** root
 - **Requirements:** REQ-008 a REQ-012

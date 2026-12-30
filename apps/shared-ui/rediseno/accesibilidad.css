@@ -164,3 +164,38 @@
 @media (max-width: 480px) {
   .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-esq-modo { grid-auto-flow: row; border-radius: var(--fmr-r-lg); }
 }
+/* Las pantallas: lo que iba en columnas fijas pasa a tantas como entren (prueba tests/accesibilidad-browser.test.mjs). */
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) { overflow-wrap: break-word; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) :is(h1, h2, h3) { hyphens: auto; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-aula-datos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-foxy .fmr-foxy-herrs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-chat-fila { flex-wrap: wrap; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-unidad-cab { flex-wrap: wrap; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-unidad-txt { flex: 1 1 8rem; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-chat-ctx b { text-align: left; }
+/* `anywhere` deja que una columna se achique hasta una letra: en una tabla el mínimo es la palabra, y si no entra se desplaza. */
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-prog-tabla :is(th, td, b, strong, span) { overflow-wrap: break-word; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-prog-tabla .fmr-prog-der { white-space: normal; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-prog-panel:has(> .fmr-prog-tabla) { overflow-x: auto; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-num { width: 2em; height: 2em; letter-spacing: 0; line-height: 1; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-chat-enviar { margin-left: auto; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-bib-herr > * { min-width: 0; max-width: 100%; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-paso-botones { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-paso-cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+@media (max-width: 1500px) {
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  /* La cabecera y el redactor ocupan más: la página se desplaza en vez de dejar la conversación en dos renglones. */
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-app:has(.fmr-chat) { height: auto; }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-chat-scroll { min-height: 60dvh; }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-estado { grid-template-columns: minmax(0, 1fr); }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-chat-bienvenida { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-aula-pestanas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-controles { width: 100%; }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-controles .fmr-pestanas { flex: 1 1 100%; grid-auto-flow: row; border-radius: var(--fmr-r-lg); }
+  /* Siete columnas no crecen: los días de la semana quedan del tamaño que entra. */
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-dn { padding-inline: 0; font-size: min(var(--fmr-t-xs), 3.2vw); letter-spacing: 0; }
+}

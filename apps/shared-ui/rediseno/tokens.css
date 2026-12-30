@@ -177,6 +177,12 @@
   --fmr-il-titulo: 0;
   --fmr-letras-titulo: 0em; /* Se suma a lo que ya separa cada título. */
   --fmr-p-texto: 600;
+  /* Muestras del panel «Accesibilidad»: no cambian con el tema. */
+  --fmr-acc-crema: #FDF6EE;
+  --fmr-acc-noche: #202C3D;
+  --fmr-acc-linea: #E6D9C8;
+  --fmr-acc-tinta: #0F1722;
+  --fmr-panel-w: clamp(380px, 26rem, 34vw);
   --fmr-nav-w: 15.5rem; /* En rem: el menú crece con el tamaño del texto. */
   --fmr-t-xs: 0.78rem;
   --fmr-t-sm: 0.875rem;

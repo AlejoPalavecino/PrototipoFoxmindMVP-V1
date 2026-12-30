@@ -31,6 +31,7 @@ No hay una instalación productiva. Antes de usar FoxMind con docentes y estudia
 ## Qué falta validar o decidir
 
 - **Resultado pedagógico.** El piloto con participantes todavía debe medir transferencia, retención y tiempo docente. Las métricas semanales describen uso. [Guion del piloto](verification/piloto-con-participantes.md)
+- **Accesibilidad de la aplicación.** El panel «Accesibilidad» (tamaño, contraste, fuente, espaciado y movimiento, guardados en la cuenta) está en la rama `claude/funny-meitner-0p3wvc`, sin integrar. Faltan el recorrido con lectores de pantalla y leer en voz alta, sin autorizar. [Plan por etapas](product/accesibilidad-propuesta.md)
 - **Accesibilidad de exportaciones.** Hay comprobaciones técnicas de estructura y orden de lectura de PDF. Queda por evaluar la experiencia de usuarios de lectores de pantalla. [Registro de lectura y precisión](work-log/2026-11-17-root-precision-y-lectura.md)
 - **Costo real de IA.** La aceptación de cuotas se comprobó con datos controlados. Quedan la conciliación con una factura real y la calibración con `scripts/consumo-cuota-por-capacidad.sql`. [Registro de la cuota mensual](work-log/2026-11-18-root-monthly-ai-quota.md)
 

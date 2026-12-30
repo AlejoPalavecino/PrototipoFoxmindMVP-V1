@@ -42,4 +42,5 @@ export { FuentePrograma } from './fuente-programa';
 export { GraficoNotas, TiraEntregas, type PuntoNota } from './grafico-notas';
 export { plural, palabra, diaRenovacion, tiempoEspera, rotuloUnidad, tituloDia } from './texto';
 export { ListaTemas, gruposTemas, type TemaLista } from './lista-temas';
+export { PanelAccesibilidad, BotonAccesibilidad, resumenAccesibilidad } from './accesibilidad';
 export { FichaIcono, type TonoIcono } from './ficha-icono';

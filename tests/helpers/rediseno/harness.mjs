@@ -17,7 +17,7 @@ export function prepare(root = process.cwd()) {
   const galeria = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'index.tsx'), galeria.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
   const armazon = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/armazon-galeria.tsx'), 'utf8');
-  fs.writeFileSync(path.join(pages, 'armazon.tsx'), armazon.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'"));
+  fs.writeFileSync(path.join(pages, 'armazon.tsx'), armazon.replace("'../../../apps/shared-ui/rediseno'", "'../../shared-ui/rediseno'").replaceAll("'../../../apps/web/src/", "'../src/"));
   const inicio = fs.readFileSync(path.join(root, 'tests/helpers/rediseno/inicio-galeria.tsx'), 'utf8');
   fs.writeFileSync(path.join(pages, 'inicio.tsx'), inicio.replace("'../../../apps/web/src/features/home/inicio/index.ts'", "'../src/features/home/inicio/index.ts'")
     .replace("'../../../apps/web/src/features/teacher-support/SemaforoDocente.tsx'", "'../src/features/teacher-support/SemaforoDocente.tsx'")

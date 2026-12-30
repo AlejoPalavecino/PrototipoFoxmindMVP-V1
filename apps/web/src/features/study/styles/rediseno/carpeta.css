@@ -63,7 +63,10 @@
   .fmr .fmr-estudio-lado { position: absolute; inset: 0; z-index: 5; border-left: 0; }
 }
 @media (max-width: 1000px) {
-  .fmr .fmr-estudio-principal { height: calc(100dvh - 52px); }
+  /* La barra de arriba mide lo que ocupen sus accesos: el chat toma lo que queda. */
+  .fmr .fmr-app:has(.fmr-estudio-principal) { height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .fmr .fmr-app-principal:has(.fmr-estudio-principal), .fmr .fmr-estudio-isla:has(> .fmr-estudio-principal) { height: 100%; min-height: 0; }
+  .fmr .fmr-estudio-principal { height: 100%; }
 }
 
 /* 11j: la práctica en el chat (FM.practicar y FM.informe). Antes de terminar, la tarjeta que la abre; después, el informe. */

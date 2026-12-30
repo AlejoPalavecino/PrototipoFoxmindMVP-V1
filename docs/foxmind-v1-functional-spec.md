@@ -20,6 +20,8 @@ Mi perfil permite editar nombres y seleccionar Foxy clásico, lector, explorador
 
 La navegación privada muestra una barra lateral plegable por encima de 1000 px y un menú compacto en anchos menores. El plegado se guarda en el navegador; los accesos rápidos a aulas sólo se muestran al expandir. Ambos roles tienen Inicio, Mis aulas, Agenda, Notificaciones, búsqueda y acceso directo a Mi perfil. Foxy AI es el espacio privado docente y Mi estudio, el del estudiante. Los contadores de las colecciones reflejan sus recursos autorizados.
 
+«Accesibilidad» está siempre a la vista con su palabra escrita: en el pie del menú, en la barra superior del celular, en la esquina de las pantallas de acceso y en Mi perfil. Abre un panel con tamaño del texto (100, 115, 130 y 150 %), contraste (automático, normal o alto), fuente (FoxMind, Alta legibilidad o Para dislexia), espaciado (normal o amplio) y movimiento (automático o reducido). Cada cambio se aplica al instante y se anuncia al lector de pantalla. Lo elegido se guarda en la cuenta y vuelve en cada sesión y dispositivo; cerrar la sesión deja el equipo con los valores de fábrica. Sin sesión queda en el navegador y pasa a la cuenta al entrar, salvo que la cuenta ya tenga una elección. Si no se puede guardar, el panel lo dice y FoxMind reintenta. El docente no ve lo que elige un estudiante.
+
 El estudiante dispone además de Carpetas de estudio: espacios privados propios con plan, materiales, Foxy estudiantil, prácticas y repasos. No concede acceso al espacio Foxy del docente.
 
 Docente dentro del aula: Plan, Muro, Biblioteca, Actividades, Progreso, Estudiantes, Historial, Ajustes. Estudiante: Plan, Muro, Biblioteca, Actividades, Mi progreso, Compañeros.

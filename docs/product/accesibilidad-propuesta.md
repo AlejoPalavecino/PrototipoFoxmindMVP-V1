@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta) y que leer en voz alta entra en este plan. El resto sigue pendiente de aprobación. No autoriza implementar, cambiar contratos ni desplegar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta), que leer en voz alta entra en este plan, y autorizó la etapa 0. El 30 de diciembre aprobó la maqueta y autorizó la etapa 1. Las dos están en la rama `claude/funny-meitner-0p3wvc`, sin integrar en `main`. Las etapas 2 y 3 siguen sin autorizar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
 
 ## 1. Qué se busca
 
@@ -31,6 +31,8 @@ Se revisó el código de `apps/web` y `apps/shared-ui` sobre `1c104bc` y se midi
 | Los PDF salen con etiquetas de estructura y orden de lectura. | [estado de la aplicación](../implementation-roadmap.md) |
 
 ### 2.2 Lo que falta
+
+Es el relevamiento del 29 de diciembre. Las etapas 0 y 1 ya resolvieron H1 a H7, H9 y H11; quedan H8, H10, H12 y H13. [Registro de la etapa 0](../work-log/2026-12-29-root-accesibilidad-etapa-0.md) · [Registro de la etapa 1](../work-log/2026-12-30-root-accesibilidad-etapa-1.md)
 
 | # | Hallazgo | Evidencia |
 |---|---|---|
@@ -148,7 +150,13 @@ En el orden sugerido, cada una con su decisión:
 - A2: las preferencias se guardan en la cuenta y persisten entre sesiones. Reemplaza la recomendación original, que era guardarlas en el dispositivo y pasarlas a la cuenta más adelante.
 - Leer en voz alta entra en este plan, como etapa 3. Estaba en la lista de lo que venía después.
 
-**Abiertas:**
+**Tomadas el 2026-12-30**, al aprobar la maqueta y la etapa 1 con las recomendaciones de su [README](../../design/accesibilidad/README.md): A1 y A3 a A11, como las recomienda la tabla. Se suman estas:
+
+- los títulos también cambian con la fuente elegida;
+- OpenDyslexic se queda, aunque ensancha el texto cerca de un 54 %;
+- hay cuatro tamaños, hasta 150 %;
+- la velocidad de lectura va a la cuenta y «Escuchar» empieza por las respuestas de Foxy, las dos en la etapa 3;
+- con contraste alto, la ilustración de Inicio va al costado.
 
 | # | Decisión | Recomendación |
 |---|---|---|
@@ -157,7 +165,7 @@ En el orden sugerido, cada una con su decisión:
 | A4 | Fuentes | Atkinson Hyperlegible Next y OpenDyslexic. |
 | A5 | Contraste | Sólo el tema Alto sobre fondo claro por ahora. El oscuro es un rediseño aparte. |
 | A6 | Dónde va el acceso | Menú, pantallas de acceso y Mi perfil. |
-| A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. La maqueta está en [design/accesibilidad](../../design/accesibilidad/README.md) y espera aprobación. |
+| A7 | Maqueta antes del código | Sí: el panel y el contraste alto sobre tres pantallas (Inicio, un aula y Foxy), en `design/`, para aprobar antes de tocar `apps/`. La maqueta está en [design/accesibilidad](../../design/accesibilidad/README.md) y está aprobada. |
 | A8 | Por dónde empezar | Etapa 0 y la maqueta en paralelo; después la etapa 1. |
 | A10 | Voz de leer en voz alta | La del navegador, sólo con voces instaladas en el dispositivo. Una voz de proveedor pago queda para después, con su propia autorización. |
 | A11 | Dónde aparece «Escuchar» | En los textos largos (apuntes, respuestas de Foxy, consignas, devoluciones y materiales de texto), no en toda la interfaz. |

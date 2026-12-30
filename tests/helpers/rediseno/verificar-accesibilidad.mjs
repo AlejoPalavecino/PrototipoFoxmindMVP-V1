@@ -2,6 +2,7 @@
 // la página, lo que cada atributo le hace a la capa, y que el texto ampliado no desborde las páginas de la galería.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { verificarPanel } from './verificar-panel.mjs';
 import { ACCESSIBILITY_STORAGE_KEY, accessibilityScript } from '../../../apps/web/src/application/server/accessibility-script.ts';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -56,15 +57,17 @@ const COMBINACIONES = {
 };
 const PAGINAS = ['', 'armazon', 'inicio', 'inicio-estudiante', 'chat', 'esquemas'];
 
-/** Qué desborda la página, qué texto se corta, qué texto se sale de su control y qué control mide menos de 24 px. */
-const medirPagina = () => {
+/** Qué desborda la página, qué texto se corta, cuál queda de a una o dos letras por renglón, cuál se sale de su control y qué control mide menos de 24 px. */
+export const medirPagina = () => {
   const nombre = e => `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ').slice(0, 2).join('.')} «${(e.textContent || '').trim().slice(0, 28)}»`;
-  const cortado = new Set(), afuera = new Set(), chico = new Set();
+  const cortado = new Set(), afuera = new Set(), chico = new Set(), apilado = new Set();
   for (const e of document.querySelectorAll('.fmr *')) {
     const estilo = getComputedStyle(e), caja = e.getBoundingClientRect();
     if (!caja.width || estilo.visibility === 'hidden' || e.closest('svg, .fmr-solo-lector, [aria-hidden="true"], details:not([open]) > :not(summary)')) continue;
     if (e.matches('button, a, input, select, textarea, [role="tab"], summary') && estilo.display !== 'inline' && (caja.width < 24 || caja.height < 24)) chico.add(`${nombre(e)} ${Math.floor(caja.width)}×${Math.floor(caja.height)}`);
     if (![...e.childNodes].some(nodo => nodo.nodeType === 3 && nodo.textContent.trim())) continue;
+    const renglones = document.createRange(); renglones.selectNodeContents(e);
+    if (e.textContent.trim().length > 8 && renglones.getBoundingClientRect().width < parseFloat(estilo.fontSize) * 2.2 && caja.height > parseFloat(estilo.fontSize) * 5) apilado.add(nombre(e));
     if (['hidden', 'clip'].includes(estilo.overflowX)) { if (estilo.position !== 'absolute' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) cortado.add(nombre(e)); continue; }
     const control = e.closest('button, a, [class*="ficha"]');
     if (!control || getComputedStyle(control).display === 'inline') continue;
@@ -72,7 +75,7 @@ const medirPagina = () => {
     const texto = rango.getBoundingClientRect(), marco = control.getBoundingClientRect();
     if (texto.right > marco.right + 2 || texto.left < marco.left - 2 || texto.bottom > marco.bottom + 3) afuera.add(nombre(e));
   }
-  return { sobra: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth), cortado: [...cortado], afuera: [...afuera], chico: [...chico] };
+  return { sobra: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth), cortado: [...cortado], afuera: [...afuera], chico: [...chico], apilado: [...apilado] };
 };
 
 async function verificarCombinaciones(page, url, check) {
@@ -122,6 +125,7 @@ export async function verificarAccesibilidad(page, url, check) {
   check('accesibilidad: al 130 % crecen la raíz y los títulos', Math.abs(elegido.raiz - 20.8) < 0.01 && Math.abs(elegido.titulo / fabrica.titulo - 1.3) < 0.01, JSON.stringify(elegido));
   check('accesibilidad: «reducido» apaga la animación de Foxy', elegido.foxy < 0.001, String(elegido.foxy));
   await verificarCombinaciones(page, url, check);
+  await verificarPanel(page, url, check, axe);
   await page.goto(url, { waitUntil: 'networkidle' });
   await elegir(page, null);
   const encontrado = await verificarAxe(page, url, check);

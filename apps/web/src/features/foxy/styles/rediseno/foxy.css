@@ -23,7 +23,10 @@
   .fmr .fmr-foxy-lado { position: absolute; inset: 0; z-index: 5; border-left: 0; }
 }
 @media (max-width: 1000px) {
-  .fmr .fmr-foxy-principal { height: calc(100dvh - 52px); }
+  /* La barra de arriba mide lo que ocupen sus accesos: el chat toma lo que queda. */
+  .fmr .fmr-app:has(.fmr-foxy-principal) { height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .fmr .fmr-app-principal:has(.fmr-foxy-principal), .fmr .fmr-foxy-isla:has(> .fmr-foxy-principal) { height: 100%; min-height: 0; }
+  .fmr .fmr-foxy-principal { height: 100%; }
 }
 
 /* «Fuentes de Foxy»: el contexto, el alcance del aula con sus fuentes y los archivos de esta conversación. */

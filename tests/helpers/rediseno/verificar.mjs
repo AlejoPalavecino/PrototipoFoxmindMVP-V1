@@ -572,7 +572,7 @@ try {
   await verificarEsquemas(page, url, check);
   await verificarAccesibilidad(page, url, check);
   check('sin errores en la consola', errors.length === 0, errors.join(' | ').slice(0, 300));
-  if (process.argv[2]) { await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
+  if (process.argv[2]) { await page.goto(url, { waitUntil: 'networkidle' }); await page.setViewportSize({ width: 1024, height: 900 }); await page.locator('[data-qa=abrir-panel]').click(); await page.locator('.fmr-panel [role=combobox]').click(); await page.waitForTimeout(400); await page.screenshot({ path: process.argv[2] }); }
 } finally {
   await browser?.close();
   // En Windows kill() sólo termina el proceso padre; next dev deja el servidor en un hijo.

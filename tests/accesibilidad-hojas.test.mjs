@@ -28,6 +28,13 @@ const TAMANOS_EN_PIXELES = [
   // Rótulos dentro de un SVG: son unidades del dibujo, que crece con el ancho del gráfico.
   'componentes.css | .fmr .fmr-graf-notas text | 11px',
   'componentes.css | .fmr .fmr-graf-notas text.fmr-graf-valor | 12px',
+  // Muestras del panel «Accesibilidad», ocultas al lector: comparan una opción con otra, así que no cambian con lo elegido.
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-textSize[data-valor="100"] | 16px',
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-textSize[data-valor="115"] | 19px',
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-textSize[data-valor="130"] | 22px',
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-textSize[data-valor="150"] | 26px',
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-font | 19px',
+  'panel-accesibilidad.css | .fmr .fmr-acc-dib-contrast | 14px',
 ];
 
 test('accesibilidad: ningún tamaño de letra está en píxeles, salvo los dibujos', () => {
@@ -124,7 +131,7 @@ test('accesibilidad: la fuente y el espaciado elegidos llegan a todo el texto', 
   // El texto con formato trae un módulo sin variables de la capa: accesibilidad.css lo alcanza por su clase.
   assert.match(readFileSync('apps/shared-ui/markdown.tsx', 'utf8'), /styles\.markdown\} fmr-md`/);
   assert.match(preferencias, /\.fmr-md \{ line-height/);
-  const sueltos = hojas.filter(({ nombre }) => ![...FUERA_DE_LA_CAPA, 'markdown.module.css'].includes(nombre)).flatMap(({ nombre, css }) => bloques(css).flatMap(({ selector, cuerpo }) => [
+  const sueltos = hojas.filter(({ nombre }) => ![...FUERA_DE_LA_CAPA, 'markdown.module.css'].includes(nombre)).flatMap(({ nombre, css }) => bloques(css).filter(({ selector }) => !selector.includes('.fmr-acc-dib')).flatMap(({ selector, cuerpo }) => [
     ...[...cuerpo.matchAll(/font-family\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:inherit|var\(--fmr-f-(?:texto|titulo|lectura)\))$/.test(valor.trim())),
     // El interlineado de fábrica queda escrito, con la variable como piso. 1 es una cifra o un ícono suelto.
     ...[...cuerpo.matchAll(/line-height\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:1|0|inherit|normal|max\([\d.]+, var\(--fmr-il-(?:texto|compacto|titulo)\)\))$/.test(valor.trim())),

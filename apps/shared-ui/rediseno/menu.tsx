@@ -15,6 +15,8 @@ export type PropsMenu = {
   persona: { nombre: string; rol: string; avatarKey?: string };
   /** La búsqueda y el saldo llegan armados: el menú no conoce clientes ni la red. */
   buscar?: ReactNode; saldo?: ReactNode;
+  /** El acceso a «Accesibilidad»: siempre a la vista, en el pie del menú y en la barra del celular. */
+  accesibilidad?: (lugar: 'menu' | 'barra') => ReactNode;
   onNavigate?: (href: string) => void; onCerrarSesion?: () => void; cerrando?: boolean;
   plegado?: boolean; onPlegar?: () => void;
 };
@@ -47,7 +49,7 @@ const esEscritorio = () => window.matchMedia?.(ESCRITORIO).matches ?? true;
 
 
 /** Contenido del menú. Sin estado propio: el plegado y el ancho los decide `Armazon`. */
-export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, persona, buscar, saldo, onNavigate, onCerrarSesion, cerrando, plegado = false, onPlegar }: PropsMenu) {
+export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, persona, buscar, saldo, accesibilidad, onNavigate, onCerrarSesion, cerrando, plegado = false, onPlegar }: PropsMenu) {
   const { mark, wordmark } = foxmindAssets.sidebarBrand;
   const seguir = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!onNavigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -81,7 +83,7 @@ export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, person
       </li>)}</ul>
     </nav> : null}
     <div className="fmr-nav-pie">
-      {saldo}
+      {accesibilidad?.('menu')}{saldo}
       <div className="fmr-nav-cuenta-fila">
         <a className="fmr-nav-yo" href="/profile" aria-label={`Mi perfil de ${persona.nombre}`} title="Mi perfil" onClick={event => seguir(event, '/profile')}>
           <AccountAvatar className="fmr-nav-av" avatarKey={persona.avatarKey} initials={iniciales(persona.nombre) || 'F'} />
@@ -113,7 +115,7 @@ export function Armazon({ menu, principalId, avisosSaldo, children }: { menu: Pr
       : <header className="fmr-tapa fmr-oscuro">
         <button type="button" className="fmr-tapa-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}><Icono name="menu" /></button>
         <img src={wordmark.src} width={wordmark.width} height={wordmark.height} alt="FoxMind" />
-        {avisosSaldo}
+        {avisosSaldo}{menu.accesibilidad?.('barra')}
       </header>}
     {!escritorio && abierto && <MenuMovil menu={{ ...menu, onNavigate: href => { setAbierto(false); menu.onNavigate?.(href); } }} onClose={() => setAbierto(false)} />}
     <div className="fmr-app-principal">{children}</div>
