@@ -4,14 +4,14 @@
 .fmr .fmr-estudio-u-cab { display: flex; align-items: center; gap: 12px; padding: 0 10px 8px; }
 .fmr .fmr-estudio-u-cab > b { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fmr-hundido-2); font-size: var(--fmr-t-sm); font-weight: 900; }
 .fmr .fmr-estudio-u-cab > div { min-width: 0; }
-.fmr .fmr-estudio-u-cab h3 { margin: 0; font-family: var(--fmr-f-texto); font-size: var(--fmr-t-sm); font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-u-cab h3 { margin: 0; font-family: var(--fmr-f-texto); font-size: var(--fmr-t-sm); font-weight: 800; line-height: max(1.35, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-estudio-u-cab small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-s-rail-topic { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px 8px 16px; border: 0; border-radius: 10px; background: none; color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-sm); font-weight: 700; text-align: left; cursor: pointer; }
 .fmr .fmr-estudio-s-rail-topic:hover:not(:disabled) { background: var(--fmr-hundido); }
 .fmr .fmr-estudio-s-rail-topic[aria-pressed="true"] { background: var(--fmr-naranja-suave); color: var(--fmr-txt); font-weight: 800; }
 .fmr .fmr-estudio-s-rail-topic:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
 .fmr .fmr-estudio-s-rail-topic:disabled { cursor: default; }
-.fmr .fmr-estudio-s-rail-topic-title { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-s-rail-topic-title { flex: 1; min-width: 0; line-height: max(1.35, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-estudio-s-rail-topic small { flex: none; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-s-rail-state.fmr-es-mastered { color: var(--fmr-ok); }
 .fmr .fmr-estudio-s-rail-state.fmr-es-struggling { color: var(--fmr-brasa); }
@@ -85,7 +85,7 @@
 .fmr .fmr-estudio-seg button[aria-pressed="true"] { background: var(--fmr-sup); box-shadow: var(--fmr-e1); color: var(--fmr-txt); }
 .fmr .fmr-estudio-seg button:focus-visible { outline: 3px solid var(--fmr-foco-color); outline-offset: 2px; }
 .fmr .fmr-estudio-visor { display: block; width: 100%; height: 60dvh; border: 1px solid var(--fmr-linea); border-radius: var(--fmr-r-md); }
-.fmr .fmr-estudio-docx { line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fmr .fmr-estudio-docx { line-height: max(1.65, var(--fmr-il-texto)); white-space: pre-wrap; overflow-wrap: anywhere; }
 .fmr .fmr-estudio-ctx-aulas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .fmr .fmr-estudio-ctx-aulas button { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 14px; border: 0; border-radius: var(--fmr-r-md); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-fuerte); color: var(--fmr-txt); font: inherit; text-align: left; cursor: pointer; }
 .fmr .fmr-estudio-ctx-aulas button[aria-pressed="true"] { background: var(--fmr-sup-elegida); box-shadow: inset 0 0 0 2px var(--fmr-brasa); }

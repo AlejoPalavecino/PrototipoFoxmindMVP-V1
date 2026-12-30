@@ -127,5 +127,5 @@ test('accesibilidad: la línea base de axe sólo nombra páginas de la galería 
     for (const [regla, elementos] of Object.entries(reglas)) assert.ok(Number.isInteger(elementos) && elementos > 0, `${pagina} ${regla}`);
   }
   // El tope de la línea base: sumar una violación acá es una decisión que se ve en la revisión.
-  assert.equal(Object.values(base.paginas).flatMap(Object.values).reduce((suma, n) => suma + n, 0), 20);
+  assert.equal(Object.values(base.paginas).flatMap(Object.values).reduce((suma, n) => suma + n, 0), 16);
 });

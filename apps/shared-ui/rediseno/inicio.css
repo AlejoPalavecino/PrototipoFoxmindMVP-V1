@@ -12,8 +12,8 @@
   background-color: var(--fmr-naranja-suave); background-position: right 58%; background-size: cover; background-repeat: no-repeat; box-shadow: var(--fmr-e1); }
 .fmr .fmr-inicio-banda-txt { position: relative; z-index: 2; max-width: 560px; }
 .fmr .fmr-inicio-sobre { color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
-.fmr .fmr-inicio-banda h1 { margin: 2px 0 8px; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: 1.1; }
-.fmr .fmr-inicio-saludo { margin: 0; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.1; }
+.fmr .fmr-inicio-banda h1 { margin: 2px 0 8px; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); line-height: max(1.1, var(--fmr-il-titulo)); }
+.fmr .fmr-inicio-saludo { margin: 0; color: var(--fmr-noche); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: max(1.1, var(--fmr-il-titulo)); }
 .fmr .fmr-inicio-rec { max-width: 50ch; margin: 0 0 18px; color: var(--fmr-txt); font-size: 1.06rem; }
 .fmr .fmr-inicio-rec strong { font-weight: 900; }
 .fmr .fmr-inicio-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -42,7 +42,7 @@
 .fmr .fmr-inicio-aula:hover { background: var(--fmr-hundido); }
 .fmr .fmr-inicio-renglon:disabled { cursor: progress; opacity: .6; }
 .fmr .fmr-inicio-crece { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.fmr .fmr-inicio-crece strong { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.fmr .fmr-inicio-crece strong { font-weight: 800; line-height: max(1.3, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-inicio-crece small,
 .fmr .fmr-inicio-grupo header small { color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; overflow-wrap: anywhere; }
 .fmr .fmr-inicio-avatar { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fmr-info-suave); color: var(--fmr-lago); font-weight: 900; }
@@ -149,9 +149,9 @@
 .fmr .fmr-inicio-pend strong { font-size: 1.06rem; }
 @media (pointer: coarse) { .fmr :is(.fmr-inicio-pend, .fmr-inicio-estudio) .fmr-btn { min-height: 44px; } }
 .fmr .fmr-inicio-fecha { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 58px; height: 62px; border-radius: 14px;
-  background: var(--fmr-hundido); line-height: 1.1; }
+  background: var(--fmr-hundido); line-height: max(1.1, var(--fmr-il-titulo)); }
 .fmr .fmr-inicio-fecha b { font-size: var(--fmr-t-xl); font-weight: 900; }
-.fmr .fmr-inicio-fecha span { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 800; }
+.fmr .fmr-inicio-fecha span { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 800; }
 .fmr .fmr-inicio-pend-cerca .fmr-inicio-fecha { background: var(--fmr-naranja-suave); }
 .fmr .fmr-inicio-pend-cerca .fmr-inicio-fecha :is(b, span) { color: var(--fmr-brasa); }
 .fmr .fmr-inicio-progreso { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }

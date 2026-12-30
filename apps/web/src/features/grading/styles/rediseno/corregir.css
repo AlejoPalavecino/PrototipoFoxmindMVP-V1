@@ -8,7 +8,7 @@
 .fmr :is(.fmr-corregir, .fmr-cor-resultado) .fmr-act-tarjeta h2 { font-size: var(--fmr-t-md); }
 .fmr .fmr-cor-cab { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
 .fmr .fmr-cor-persona { display: flex; gap: 14px; align-items: center; min-width: 0; }
-.fmr .fmr-cor-cab h1 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
+.fmr .fmr-cor-cab h1 { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: max(1.15, var(--fmr-il-titulo)); }
 .fmr .fmr-cor-persona p { color: var(--fmr-txt-2); }
 .fmr .fmr-cor-pasar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fmr .fmr-cor-contador { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; white-space: nowrap; }
@@ -40,7 +40,7 @@
 .fmr .fmr-cor-campo { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
 .fmr .fmr-cor-campo :is(input, textarea) { width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--fmr-linea-fuerte); border-radius: var(--fmr-r-md);
   background: var(--fmr-sup); color: var(--fmr-txt); font: inherit; font-weight: 600; }
-.fmr .fmr-cor-campo textarea { min-height: 84px; line-height: 1.55; }
+.fmr .fmr-cor-campo textarea { min-height: 84px; line-height: max(1.55, var(--fmr-il-texto)); }
 .fmr .fmr-cor-campo[data-principal] textarea { min-height: 190px; }
 .fmr .fmr-cor-campo :is(input, textarea):focus-visible { box-shadow: var(--fmr-foco); }
 .fmr .fmr-cor-campo :is(input, textarea):disabled { opacity: .7; }
@@ -66,7 +66,7 @@
 .fmr .fmr-cor-criterio { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
 .fmr :is(.fmr-cor-criterio-cab, .fmr-cor-criterio dt) { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; }
 .fmr .fmr-cor-criterio dt small { flex-basis: 100%; color: var(--fmr-txt-2); }
-.fmr .fmr-cor-criterio p { font-size: var(--fmr-t-sm); line-height: 1.45; }
+.fmr .fmr-cor-criterio p { font-size: var(--fmr-t-sm); line-height: max(1.45, var(--fmr-il-texto)); }
 .fmr .fmr-cor-criterio :is(.fmr-cor-criterio-cab, dt) span { color: var(--fmr-txt-2); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-cor-niveles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
 .fmr .fmr-cor-niveles button { min-height: 40px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--fmr-txt-2);

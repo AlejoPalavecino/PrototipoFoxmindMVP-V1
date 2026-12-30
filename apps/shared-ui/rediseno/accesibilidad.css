@@ -1,0 +1,166 @@
+/* FoxMind · preferencias de accesibilidad: contraste alto, fuentes y espaciado (issue #235, etapa 1; maqueta en design/accesibilidad).
+   Llegan como atributos data-fm-* de <html>. Cada una pisa variables de tokens.css; las reglas de abajo son lo que una variable no
+   alcanza. Esta hoja va última: a igual peso, gana. El tamaño está en base.css y el movimiento, en tokens.css. */
+
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); font-weight: 200 800; font-style: italic; font-display: swap; }
+/* OpenDyslexic trae dos pesos y las hojas piden seis: cada archivo declara cuáles cubre, y el texto común (600) queda en el fino.
+   Dibuja las letras más grandes que Nunito: size-adjust las acerca, para que el tamaño lo decida «Tamaño». */
+@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/opendyslexic-latin-400-normal.woff2') format('woff2'); font-weight: 1 650; font-style: normal; font-display: swap; size-adjust: 88%; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/opendyslexic-latin-700-normal.woff2') format('woff2'); font-weight: 651 1000; font-style: normal; font-display: swap; size-adjust: 88%; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/opendyslexic-latin-400-italic.woff2') format('woff2'); font-weight: 1 1000; font-style: italic; font-display: swap; size-adjust: 88%; }
+
+/* ---------- Contraste alto, sobre fondo claro ----------
+   Texto a 7:1 y bordes a 3:1 o más. Las sombras pasan a ser contornos: una tarjeta se distingue por su borde. */
+.fmr:is([data-fm-contrast="high"] *) {
+  --fmr-naranja: #B8420A;
+  --fmr-brasa: #8A2F06;
+  --fmr-brasa-hover: #6F2504;
+  --fmr-brasa-borde: #4B1803;
+  --fmr-noche: #0F1722;
+  --fmr-lago: #0F2536;
+  --fmr-lago-2: #17344A;
+  --fmr-pino: #0E4A3A;
+  --fmr-sendero: #7A5019;
+
+  --fmr-fondo: #FFFFFF;
+  --fmr-hundido: #F4EEE6;
+  --fmr-hundido-2: #E9DFD2;
+  --fmr-linea: #3F4A5A;
+  --fmr-linea-fuerte: #0F1722;
+  --fmr-linea-boton: #0F1722;
+  --fmr-linea-hover: #0F1722;
+  --fmr-txt-2: #2B3544;
+  --fmr-txt-3: #3D4757;
+
+  --fmr-aviso: #5C3B00;
+  --fmr-error: #7A140C;
+  --fmr-info: #12293B;
+
+  --fmr-papel-linea: #3F4A5A;
+  --fmr-papel-trazo: #3F4A5A;
+  --fmr-paradas-linea: #3F4A5A;
+
+  --fmr-nav-txt: #FFFFFF;
+  --fmr-nav-icono: #E6EEF5;
+  --fmr-nav-buscar: #E6EEF5;
+  --fmr-nav-titulo: #E6EEF5;
+  --fmr-nav-detalle: #E6EEF5;
+  --fmr-oscuro-txt-2: #E6EEF5;
+  --fmr-asist-paso-txt: #E6EEF5;
+  --fmr-asist-priv-txt: #FFFFFF;
+  --fmr-plan-hoy-txt: #E6EEF5;
+  --fmr-plan-av-txt: #FFFFFF;
+  --fmr-cor-nota-txt: #FFFFFF;
+  --fmr-toast-txt: #FFFFFF;
+  --fmr-act-lectura: #0F1722;
+
+  --fmr-ambar: #5C3B00;
+  --fmr-violeta: #43277A;
+  --fmr-rojo-vivo: #A8261B;
+  --fmr-tipo-word: #1B437E;
+  --fmr-inicio-ev-rosa: #A32A4C;
+  --fmr-inicio-ev-violeta: #54358F;
+  --fmr-esq-cielo: #12406A;
+  --fmr-esq-sol: #5C3B00;
+  --fmr-esq-corteza: #4B2417;
+  --fmr-esq-centro: #17344A;
+  --fmr-esq-flecha: #6B3F17;
+  --fmr-foxy-cielo: #12406A;
+  --fmr-foxy-falta: #543600;
+  --fmr-ag-verde: #0E4A3A;
+  --fmr-ag-verde-punto: #0E4A3A;
+  --fmr-ag-ambar-punto: #8A5A00;
+  --fmr-ag-rosa: #74123F;
+  --fmr-ag-rosa-punto: #A32A6A;
+  --fmr-ag-violeta-punto: #54358F;
+  --fmr-ag-gris: #2B3544;
+  --fmr-ag-gris-punto: #4D5868;
+
+  --fmr-e1: 0 0 0 1.5px var(--fmr-linea);
+  --fmr-e2: 0 0 0 2px var(--fmr-noche), 0 12px 28px rgba(15, 23, 34, .28);
+  --fmr-e3: 0 0 0 2px var(--fmr-noche), 0 28px 64px rgba(15, 23, 34, .4);
+  --fmr-foco-color: #0B1D2B;
+  --fmr-foco: 0 0 0 3px var(--fmr-blanco), 0 0 0 7px var(--fmr-foco-color);
+}
+
+/* ---------- Fuente: cambia el texto, los títulos y los apuntes ---------- */
+.fmr:is([data-fm-font="legible"] *) {
+  --fmr-f-texto: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --fmr-f-titulo: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --fmr-f-lectura: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --fmr-p-texto: 500;
+  --fmr-letras-titulo: .02em;
+}
+.fmr:is([data-fm-font="dyslexia"] *) {
+  --fmr-f-texto: 'OpenDyslexic', 'Nunito', system-ui, sans-serif;
+  --fmr-f-titulo: 'OpenDyslexic', 'Nunito', system-ui, sans-serif;
+  --fmr-f-lectura: 'OpenDyslexic', 'Nunito', system-ui, sans-serif;
+  --fmr-letras-titulo: .02em;
+  --fmr-il-compacto: 1.4;
+  --fmr-il-titulo: 1.3;
+  --fmr-nav-w: 18rem; /* El texto ocupa cerca de un 50 % más de ancho: así los nombres del menú no se parten. */
+}
+
+/* ---------- Espaciado amplio ----------
+   Los valores de WCAG 1.4.12 son el piso: interlineado 1,5, letras 0,12em, palabras 0,16em, párrafos 2em. En las piezas de una
+   línea (menú, botones, fichas, pestañas) las letras suman menos, para que no se partan. */
+.fmr:is([data-fm-spacing="wide"] *) { --fmr-il-texto: 1.75; --fmr-il-compacto: 1.5; --fmr-il-titulo: 1.4; --fmr-letras: .12em; --fmr-letras-piezas: .06em; }
+.fmr:is([data-fm-spacing="wide"] *):is([data-fm-font="dyslexia"] *) { --fmr-il-texto: 1.85; --fmr-il-compacto: 1.6; --fmr-il-titulo: 1.5; --fmr-letras: .05em; --fmr-letras-piezas: .02em; }
+.fmr:is([data-fm-spacing="wide"] *) :where(*) { letter-spacing: var(--fmr-letras); word-spacing: .16em; }
+.fmr:is([data-fm-spacing="wide"] *) :where(h1, h2, h3, h4, button, summary, nav, [role="tab"], [class*="fmr-ficha"], [class*="fmr-boton"], [class*="fmr-nav"]),
+.fmr:is([data-fm-spacing="wide"] *) :where(h1, h2, h3, h4, button, summary, nav, [role="tab"], [class*="fmr-boton"], [class*="fmr-nav"]) :where(*) { letter-spacing: var(--fmr-letras-piezas); }
+
+/* El texto con formato (respuestas de Foxy, materiales) trae su hoja propia, sin variables de la capa. */
+.fmr:is([data-fm-spacing="wide"] *) .fmr-md { line-height: max(1.65, var(--fmr-il-texto)); }
+.fmr:is([data-fm-spacing="wide"] *) .fmr-md :is(p, blockquote) { margin-block: 1em 2em; }
+.fmr:is([data-fm-spacing="wide"] *, [data-fm-font="dyslexia"] *) .fmr-md :is(h3, h4) { line-height: max(1.3, var(--fmr-il-compacto)); }
+
+/* ---------- Contraste alto: lo que no es una variable ---------- */
+/* Ningún texto encima de un dibujo: la escena de Inicio va a su lado y la cabecera del aula pierde la textura. */
+@media (min-width: 701px) {
+  .fmr:is([data-fm-contrast="high"] *) .fmr-inicio-banda::before { content: ''; position: absolute; inset: 0 42% 0 0; border-right: 2px solid var(--fmr-linea); background: var(--fmr-sup); }
+  .fmr:is([data-fm-contrast="high"] *) .fmr-inicio-banda-txt { max-width: calc(58% - 20px); }
+  .fmr:is([data-fm-contrast="high"] *) .fmr-inicio-foxy { right: 24%; }
+}
+.fmr:is([data-fm-contrast="high"] *) .fmr-inicio-banda { background-color: var(--fmr-sup); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-aula-fx { display: none; }
+/* Su color llega en línea desde la portada: sólo !important lo pisa. La foto sigue diciendo qué materia es. */
+.fmr:is([data-fm-contrast="high"] *) :is(.fmr-aula-cab, .fmr-foxy-c-cab) { background: var(--fmr-lago) !important; color: var(--fmr-blanco) !important; }
+
+/* Un pozo, un aviso o un selector se distinguía sólo por su fondo pastel: suma un borde. */
+.fmr:is([data-fm-contrast="high"] *) :is(.fmr-inicio-pozo, .fmr-saldo-pozo, .fmr-foxy-trabajando, .fmr-error, .fmr-acceso-nota, .fmr-esq-detalle, .fmr-esq-pregunta, .fmr-esq-modo,
+  .fmr-mat-seg, .fmr-estudio-seg, .fmr-estudio-ctx-incluye, .fmr-prog-ficha, .fmr-etq) { box-shadow: inset 0 0 0 1.5px var(--fmr-linea); }
+.fmr:is([data-fm-contrast="high"] *) :is(.fmr-buscar, .fmr-hist-chips button, .fmr-foxy-c-boton):not(:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-nav .fmr-buscar:not(:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--fmr-nav-icono); }
+.fmr:is([data-fm-contrast="high"] *) :is(button, [role="tab"], [role="radio"]):is([aria-pressed="true"], [aria-checked="true"]):not(:focus-visible):not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--fmr-noche); }
+.fmr:is([data-fm-contrast="high"] *) :is(.fmr-nav-aula small, .fmr-ag-ficha small) { opacity: 1; }
+
+/* Lo deshabilitado se atenuaba con transparencia, que se come el contraste: pasa a borde punteado. */
+.fmr:is([data-fm-contrast="high"] *) :disabled:disabled:disabled:not(fieldset, option, [type="checkbox"], [type="radio"], [type="file"]) { opacity: 1; }
+.fmr:is([data-fm-contrast="high"] *) :disabled:disabled:disabled:not(fieldset, option, [type="checkbox"], [type="radio"], [type="file"]):not([aria-pressed="true"], .fmr-asist-pasos *) {
+  background: var(--fmr-sup); color: var(--fmr-txt-3); box-shadow: none; outline: 2px dashed var(--fmr-txt-3); outline-offset: -2px; }
+.fmr:is([data-fm-contrast="high"] *) .fmr-btn[aria-disabled="true"] { opacity: 1; background: var(--fmr-sup); color: var(--fmr-txt-3); box-shadow: none; outline: 2px dashed var(--fmr-txt-3); outline-offset: -2px; }
+.fmr:is([data-fm-contrast="high"] *) :is(.fmr-opcion, .fmr-inter, .fmr-subida, .fmr-asist-metodo, .fmr-fuente):has(input:disabled) { opacity: 1; outline: 2px dashed var(--fmr-txt-3); outline-offset: -2px; }
+.fmr:is([data-fm-contrast="high"] *) .fmr-marca input:disabled ~ * { opacity: 1; color: var(--fmr-txt-3); border-style: dashed; }
+
+/* Esquemas: el fondo liso y el borde del tono entero. Lo que no se relaciona con lo elegido queda punteado, no transparente. */
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq-dibujo { background: var(--fmr-sup); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq-lienzo:not(:focus-visible) { outline: 1.5px solid var(--fmr-linea); outline-offset: -1.5px; }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq-n:not(.fmr-esq-on, .fmr-esq-centro, .fmr-esq-espera, :focus-visible, :hover) { box-shadow: inset 0 0 0 2px var(--fmr-t); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq-celda:not(.fmr-esq-on, :focus-visible) { box-shadow: inset 0 0 0 2px var(--fmr-t); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq .fmr-esq-t strong { color: var(--fmr-noche); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq .fmr-esq-n:is(.fmr-esq-centro, .fmr-esq-columna, .fmr-esq-final) { background: var(--fmr-lago); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq .fmr-esq-n:is(.fmr-esq-centro, .fmr-esq-columna, .fmr-esq-final) strong { color: var(--fmr-txt-sobre); }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq .fmr-esq-espera strong { color: transparent; }
+.fmr:is([data-fm-contrast="high"] *) .fmr-esq :is(.fmr-esq-n, .fmr-esq-rel, .fmr-esq-flecha, .fmr-esq-celda).fmr-esq-lejos:not(:focus-visible) { opacity: 1; box-shadow: none; outline: 1.5px dashed var(--fmr-txt-3); outline-offset: -1.5px; }
+
+/* ---------- Cuando el texto ocupa más ----------
+   Con letra grande, otra fuente o más espacio, lo que iba en un renglón baja al siguiente en vez de cortarse. */
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-btn { max-width: 100%; padding-block: 6px; white-space: normal; text-align: center; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) :is(.fmr-sel [role="combobox"] span, .fmr-chat-tit, .fmr-chat-ctx b, .fmr-hz-etapas span, .fmr-hz-ctx span,
+  .fmr-cita span, .fmr-renglon-t strong, .fmr-fuente-t, .fmr-foxy-retoma strong, .fmr-foxy-partes b, .fmr-foxy-partes small, .fmr-informe-tema > span, .fmr-paleta-op small, .fmr-saldo-num, .fmr-etq, .fmr-esq-modo button) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-esq-t small { display: block; }
+@media (max-width: 480px) {
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-esq-modo { grid-auto-flow: row; border-radius: var(--fmr-r-lg); }
+}

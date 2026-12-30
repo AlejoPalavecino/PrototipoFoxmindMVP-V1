@@ -13,7 +13,7 @@
 .fmr .fmr-acceso-logo img:last-child { width: auto; height: 26px; }
 .fmr .fmr-acceso-logo-movil { display: none; }
 .fmr .fmr-acceso-msj { position: relative; z-index: 1; max-width: 420px; margin-top: 12vh; }
-.fmr .fmr-acceso-msj p:first-child { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.fmr .fmr-acceso-msj p:first-child { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); font-weight: 800; line-height: max(1.12, var(--fmr-il-titulo)); letter-spacing: calc(-0.02em + var(--fmr-letras-titulo)); text-wrap: balance; }
 .fmr .fmr-acceso-msj p:last-child { margin-top: 12px; color: var(--fmr-cielo-1); font-weight: 700; }
 .fmr .fmr-acceso-foxy { position: relative; z-index: 1; width: min(340px, 70%); height: auto; margin: auto auto 0; filter: drop-shadow(0 18px 18px rgba(18, 35, 52, .28)); }
 

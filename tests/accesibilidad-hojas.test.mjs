@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
+import { ACCESSIBILITY_PREFERENCES } from '../src/core/domain/identity/accessibility-preferences.ts';
 import { fallasDeContraste, temasDeContraste } from './helpers/rediseno/contraste.mjs';
 
 // Hojas del producto listas para las preferencias de accesibilidad (TASK-002 de odd/tasks/accesibilidad.md):
@@ -40,7 +41,8 @@ test('accesibilidad: ningún tamaño de letra está en píxeles, salvo los dibuj
 
 // Colores (TASK-003): un tema de contraste repinta la aplicación pisando variables. Un color escrito a mano en una hoja
 // queda fuera de su alcance, así que todos se declaran en tokens.css. La base de la página es la única hoja exceptuada.
-const FUERA_DE_LA_CAPA = ['tokens.css', 'base.css'];
+// accesibilidad.css es la hoja de los temas: declara los colores del contraste alto.
+const FUERA_DE_LA_CAPA = ['tokens.css', 'base.css', 'accesibilidad.css'];
 // Una sombra difusa no lleva información: puede quedar con su transparencia escrita. Un aro dibujado con sombra sí usa variable.
 const ES_SOMBRA = /^(?:box-shadow|text-shadow|filter|-webkit-filter|backdrop-filter)$/;
 
@@ -65,12 +67,13 @@ test('accesibilidad: cada variable de color nueva está declarada una sola vez, 
     assert.match(tokens, new RegExp(`${nombre}:\\s*${valor.replace(/[()]/g, '\\$&')};`), nombre);
 });
 
-// Contraste por tema (TASK-005). Hoy sólo existe el de fábrica; el de contraste alto llega en la etapa 1 y entra solo en esta medición.
+// Contraste por tema (TASK-005 y TASK-009): el de fábrica está en tokens.css y el alto, en accesibilidad.css.
 const tokensConComentarios = readFileSync('apps/shared-ui/rediseno/tokens.css', 'utf8');
+const preferencias = readFileSync('apps/shared-ui/rediseno/accesibilidad.css', 'utf8');
 
-test('accesibilidad: cada tema declarado en tokens.css llega a sus mínimos de contraste', () => {
-  const temas = temasDeContraste(tokensConComentarios);
-  assert.equal(temas[0].nombre, 'fábrica');
+test('accesibilidad: cada tema declarado llega a sus mínimos de contraste', () => {
+  const temas = temasDeContraste(`${tokensConComentarios}\n${preferencias}`);
+  assert.deepEqual(temas.map(tema => [tema.nombre, tema.texto]), [['fábrica', 4.5], ['contraste high', 7]]);
   assert.deepEqual(temas.flatMap(fallasDeContraste), []);
 });
 
@@ -83,7 +86,7 @@ test('accesibilidad: la medición encuentra un tema que no llega y lee los tres 
   assert.ok(fallas.includes('contraste high: --fmr-txt-3 sobre --fmr-sup da 5.00:1 y necesita 7:1'), fallas.join('\n'));
   assert.ok(fallas.every(falla => falla.startsWith('contraste high: ')));
   // Un tema que oscurece el texto y los colores de acento pasa.
-  const fuerte = con(`.fmr:is([data-fm-contrast="high"] *) { --fmr-txt-2: #1F2937; --fmr-txt-3: #2B3441; --fmr-brasa: #7A2B05; --fmr-aviso: #5C3B00; --fmr-error: #7A1710; --fmr-pino: #124C3D;
+  const fuerte = con(`.fmr:is([data-fm-contrast="high"] *) { --fmr-linea: #3F4A5A; --fmr-linea-boton: #0F1722; --fmr-txt-2: #1F2937; --fmr-txt-3: #2B3441; --fmr-brasa: #7A2B05; --fmr-aviso: #5C3B00; --fmr-error: #7A1710; --fmr-pino: #124C3D;
     --fmr-nav-txt: #FFFFFF; --fmr-nav-icono: #FFFFFF; --fmr-nav-buscar: #FFFFFF; }`);
   assert.deepEqual(fallasDeContraste(fuerte[1]), []);
   // Un borde demasiado claro falla en cualquier tema, también en el que pide el sistema.
@@ -92,4 +95,39 @@ test('accesibilidad: la medición encuentra un tema que no llega y lee los tres 
   assert.ok(fallasDeContraste(sistema[1]).some(falla => /--fmr-linea-fuerte sobre --fmr-sup da 1\.\d+:1 y necesita 3:1/.test(falla)));
   // Un valor que no es un color no se da por bueno.
   assert.deepEqual(fallasDeContraste({ nombre: 'roto', texto: 4.5, variables: { ...tibio[0].variables, '--fmr-txt-3': 'rgba(0, 0, 0, .5)' } }).slice(0, 1), ['roto: --fmr-txt-3 no es un color de seis cifras']);
+});
+
+// Preferencias con estilos (TASK-009).
+test('accesibilidad: cada opción del catálogo tiene estilos, y la hoja de preferencias va última', () => {
+  assert.equal(basename(appStylesheets().filter(file => !file.endsWith('product.css')).at(-1)), 'accesibilidad.css');
+  const todo = hojas.map(({ css }) => css).join('\n');
+  for (const [clave, atributo] of [['textSize', 'text-size'], ['contrast', 'contrast'], ['font', 'font'], ['spacing', 'spacing'], ['motion', 'motion']])
+    // El primer valor es el de fábrica, que no pone atributo. «Automático» y «Normal» del contraste y el movimiento los resuelve el script.
+    for (const valor of ACCESSIBILITY_PREFERENCES[clave].slice(1).filter(opcion => !['normal', 'full'].includes(opcion)))
+      assert.ok(todo.includes(`[data-fm-${atributo}="${valor}"]`), `${clave}: ${valor} no tiene estilos`);
+});
+
+test('accesibilidad: las fuentes salen de FoxMind, con su licencia', () => {
+  const caras = [...preferencias.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, cuerpo]) => cuerpo);
+  assert.equal(caras.length, 5);
+  for (const cara of caras) {
+    const [, ruta] = cara.match(/src:\s*url\('(\/fonts\/[\w-]+\.woff2)'\)/) ?? assert.fail(`una fuente no es propia: ${cara}`);
+    assert.equal(readFileSync(`apps/web/public${ruta}`).subarray(0, 4).toString('latin1'), 'wOF2', ruta);
+    assert.match(cara, /font-display:\s*swap/);
+  }
+  for (const licencia of ['OFL-Atkinson-Hyperlegible-Next.txt', 'OFL-OpenDyslexic.txt'])
+    assert.match(readFileSync(`apps/web/public/fonts/${licencia}`, 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/i, licencia);
+  assert.doesNotMatch(hojas.map(({ css }) => css).join('\n'), /url\(\s*['"]?https?:/, 'ninguna hoja pide algo a otro servidor');
+});
+
+test('accesibilidad: la fuente y el espaciado elegidos llegan a todo el texto', () => {
+  // El texto con formato trae un módulo sin variables de la capa: accesibilidad.css lo alcanza por su clase.
+  assert.match(readFileSync('apps/shared-ui/markdown.tsx', 'utf8'), /styles\.markdown\} fmr-md`/);
+  assert.match(preferencias, /\.fmr-md \{ line-height/);
+  const sueltos = hojas.filter(({ nombre }) => ![...FUERA_DE_LA_CAPA, 'markdown.module.css'].includes(nombre)).flatMap(({ nombre, css }) => bloques(css).flatMap(({ selector, cuerpo }) => [
+    ...[...cuerpo.matchAll(/font-family\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:inherit|var\(--fmr-f-(?:texto|titulo|lectura)\))$/.test(valor.trim())),
+    // El interlineado de fábrica queda escrito, con la variable como piso. 1 es una cifra o un ícono suelto.
+    ...[...cuerpo.matchAll(/line-height\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:1|0|inherit|normal|max\([\d.]+, var\(--fmr-il-(?:texto|compacto|titulo)\)\))$/.test(valor.trim())),
+  ].map(([declaracion]) => `${nombre} | ${selector} | ${declaracion.trim()}`)));
+  assert.deepEqual(sueltos, []);
 });

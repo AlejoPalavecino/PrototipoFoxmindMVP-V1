@@ -170,6 +170,14 @@
   /* Tipografía: escala 1,2 */
   --fmr-f-texto: 'Nunito', system-ui, sans-serif;
   --fmr-f-titulo: 'Bricolage Grotesque', 'Nunito', system-ui, sans-serif;
+  --fmr-f-lectura: 'Literata', Georgia, serif; /* Apuntes y documentos en pantalla. */
+  /* Ritmo de lectura. Cada pieza conserva su interlineado y estos son su piso: 0 no cambia nada, «Amplio» los sube (accesibilidad.css). */
+  --fmr-il-texto: 0;
+  --fmr-il-compacto: 0;
+  --fmr-il-titulo: 0;
+  --fmr-letras-titulo: 0em; /* Se suma a lo que ya separa cada título. */
+  --fmr-p-texto: 600;
+  --fmr-nav-w: 15.5rem; /* En rem: el menú crece con el tamaño del texto. */
   --fmr-t-xs: 0.78rem;
   --fmr-t-sm: 0.875rem;
   --fmr-t-md: 1rem;
@@ -190,24 +198,23 @@
   /* Foco: aro lago con separación blanca en claro; aro sol sobre el lago */
   --fmr-foco-color: #1B3A52;
   --fmr-foco-color-oscuro: #FFC94D;
-  --fmr-foco: 0 0 0 3px #fff, 0 0 0 5px var(--fmr-foco-color);
+  --fmr-foco: 0 0 0 3px var(--fmr-blanco), 0 0 0 5px var(--fmr-foco-color);
 
-  --fmr-nav-w: 248px;
   --fmr-suave: cubic-bezier(.2, .7, .2, 1);
 
   background: var(--fmr-fondo);
   color: var(--fmr-txt);
   font-family: var(--fmr-f-texto);
   font-size: var(--fmr-t-md);
-  font-weight: 600;
-  line-height: 1.5;
+  font-weight: var(--fmr-p-texto);
+  line-height: max(1.5, var(--fmr-il-texto));
 }
 
 /* Base. Neutraliza las reglas de elemento de globals.css dentro de la capa. */
 :where(.fmr) :is(h1, h2, h3, h4, p, ul, ol, figure, dl, dd) { margin: 0; }
 :where(.fmr) :is(ul, ol) { padding: 0; list-style: none; }
-:where(.fmr) :is(h1, h2, h3, h4) { font-family: var(--fmr-f-titulo); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
-:where(.fmr) h1 { font-size: var(--fmr-t-2xl); letter-spacing: -0.02em; }
+:where(.fmr) :is(h1, h2, h3, h4) { font-family: var(--fmr-f-titulo); font-weight: 800; line-height: max(1.15, var(--fmr-il-titulo)); letter-spacing: calc(-0.01em + var(--fmr-letras-titulo)); text-wrap: balance; overflow-wrap: anywhere; }
+:where(.fmr) h1 { font-size: var(--fmr-t-2xl); letter-spacing: calc(-0.02em + var(--fmr-letras-titulo)); }
 :where(.fmr) h2 { font-size: var(--fmr-t-lg); }
 :where(.fmr) h3 { font-size: var(--fmr-t-md); }
 :where(.fmr) h4 { font-size: var(--fmr-t-sm); }
@@ -220,7 +227,7 @@
 :where(.fmr) :focus-visible { border-radius: var(--fmr-r-sm); }
 .fmr :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
 .fmr .fmr-oscuro :focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
-.fmr ::selection { background: #FFD9BF; }
+.fmr ::selection { background: var(--fmr-av-2); }
 
 @media (prefers-reduced-motion: reduce) {
   .fmr *, .fmr *::before, .fmr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

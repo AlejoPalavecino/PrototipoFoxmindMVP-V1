@@ -1,5 +1,5 @@
 /* «Llevar al aula», tomado de design/foxy-herramientas/css/ventana.css y hojas.css. La ventana común está en herramientas.css. */
-.fmr .fmr-foxy .fmr-foxy-llevar .fmr-foxy-partes small { line-height: 1.25; white-space: normal; }
+.fmr .fmr-foxy .fmr-foxy-llevar .fmr-foxy-partes small { line-height: max(1.25, var(--fmr-il-compacto)); white-space: normal; }
 .fmr .fmr-foxy .fmr-foxy-dos { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 10px; }
 .fmr .fmr-foxy .fmr-foxy-grandes .fmr-foxy-op[data-dibujo] { padding: 10px 38px 10px 10px; }
 .fmr .fmr-foxy .fmr-foxy-grandes .fmr-foxy-op .fmr-foxy-lam { width: 104px; height: 84px; }
@@ -28,7 +28,7 @@
 .fmr .fmr-foxy .fmr-foxy-fila-c img { flex: none; width: 92px; height: 56px; border-radius: 13px; object-fit: cover; transition: transform .3s var(--fmr-suave); }
 .fmr .fmr-foxy .fmr-foxy-fila-c:hover img { transform: scale(1.04); }
 .fmr .fmr-foxy .fmr-foxy-fila-c span { flex: 1; min-width: 0; }
-.fmr .fmr-foxy .fmr-foxy-fila-c b { display: block; font-family: var(--fmr-f-titulo); font-size: 1.08rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.fmr .fmr-foxy .fmr-foxy-fila-c b { display: block; font-family: var(--fmr-f-titulo); font-size: 1.08rem; font-weight: 800; line-height: max(1.25, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-foxy .fmr-foxy-fila-c small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-foxy .fmr-foxy-fila-c em { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); color: transparent; transition: transform .3s var(--fmr-suave); }
 .fmr .fmr-foxy .fmr-foxy-fila-c em svg { width: 15px; height: 15px; }
@@ -40,7 +40,7 @@
 .fmr .fmr-foxy .fmr-foxy-dato:hover, .fmr .fmr-foxy .fmr-foxy-dato[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--fmr-lago); }
 .fmr .fmr-foxy .fmr-foxy-dato > svg { flex: none; width: 20px; height: 20px; color: var(--fmr-brasa); }
 .fmr .fmr-foxy .fmr-foxy-dato span { min-width: 0; }
-.fmr .fmr-foxy .fmr-foxy-dato small, .fmr .fmr-foxy .fmr-foxy-dato b { display: block; line-height: 1.25; }
+.fmr .fmr-foxy .fmr-foxy-dato small, .fmr .fmr-foxy .fmr-foxy-dato b { display: block; line-height: max(1.25, var(--fmr-il-compacto)); }
 .fmr .fmr-foxy .fmr-foxy-dato small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-foxy .fmr-foxy-dato b { font-weight: 800; overflow-wrap: anywhere; }
 .fmr .fmr-foxy .fmr-foxy-dato[data-falta] { background: var(--fmr-aviso-suave); }
@@ -50,7 +50,7 @@
 .fmr .fmr-foxy .fmr-foxy-fila > .fmr-foxy-falta, .fmr .fmr-foxy .fmr-foxy-fila > .fmr-foxy-ayuda { margin: 8px 8px 4px; }
 .fmr .fmr-foxy .fmr-foxy-abre { margin-top: 8px; padding: 14px; border-radius: 14px; background: var(--fmr-sup); animation: fmr-foxy-llega .26s var(--fmr-suave); }
 .fmr .fmr-foxy .fmr-foxy-unidades { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.fmr .fmr-foxy .fmr-foxy-unidades button { flex: 1 1 150px; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 13px; background: var(--fmr-crema); color: inherit; font: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
+.fmr .fmr-foxy .fmr-foxy-unidades button { flex: 1 1 150px; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 13px; background: var(--fmr-crema); color: inherit; font: inherit; line-height: max(1.25, var(--fmr-il-compacto)); text-align: left; cursor: pointer; }
 .fmr .fmr-foxy .fmr-foxy-unidades button:hover { background: var(--fmr-hundido); }
 .fmr .fmr-foxy .fmr-foxy-unidades [aria-pressed="true"], .fmr .fmr-foxy .fmr-foxy-unidades [aria-pressed="true"]:hover { background: var(--fmr-lago); color: var(--fmr-txt-sobre); }
 .fmr .fmr-foxy .fmr-foxy-unidades small, .fmr .fmr-foxy .fmr-foxy-unidades b { display: block; overflow-wrap: anywhere; }
@@ -94,7 +94,7 @@
 .fmr .fmr-foxy .fmr-foxy-consignas { display: grid; gap: 10px; margin-block: 10px; }
 .fmr .fmr-foxy .fmr-foxy-cons { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) 34px; gap: 12px; padding: 12px; border-radius: 18px; background: var(--fmr-crema); }
 .fmr .fmr-foxy .fmr-foxy-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fmr-sol); font-weight: 800; }
-.fmr .fmr-foxy .fmr-foxy-cons :is(input, textarea) { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; line-height: 1.5; field-sizing: content; resize: none; }
+.fmr .fmr-foxy .fmr-foxy-cons :is(input, textarea) { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; line-height: max(1.5, var(--fmr-il-texto)); field-sizing: content; resize: none; }
 .fmr .fmr-foxy .fmr-foxy-cons input { font-weight: 800; }
 .fmr .fmr-foxy .fmr-foxy-cons :is(input, textarea)::placeholder { color: var(--fmr-txt-2); font-weight: 600; }
 .fmr .fmr-foxy .fmr-foxy-cons :is(input, textarea):hover { background: var(--fmr-hundido); }
@@ -137,13 +137,13 @@
 
 /* Lo que ve el alumno */
 .fmr .fmr-foxy .fmr-foxy-mira { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 14px; background: var(--fmr-sup); }
-.fmr .fmr-foxy .fmr-foxy-mira button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 800; line-height: 1.15; cursor: pointer; }
+.fmr .fmr-foxy .fmr-foxy-mira button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 800; line-height: max(1.15, var(--fmr-il-titulo)); cursor: pointer; }
 .fmr .fmr-foxy .fmr-foxy-mira [aria-pressed="true"] { background: var(--fmr-lago); color: var(--fmr-txt-sobre); }
 .fmr .fmr-foxy .fmr-foxy-celu { flex: none; width: min(100%, 372px); margin: 14px auto 0; border: 9px solid var(--fmr-noche); border-radius: 30px; overflow: hidden; background: var(--fmr-sup); animation: fmr-foxy-llega .3s var(--fmr-suave); }
 .fmr .fmr-foxy .fmr-foxy-c-cab { padding: 22px 18px 16px; }
 .fmr .fmr-foxy .fmr-foxy-c-cab small { font-size: var(--fmr-t-sm); }
-.fmr .fmr-foxy .fmr-foxy-c-cab b { display: block; margin-top: 3px; font-family: var(--fmr-f-titulo); font-size: 1.2rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.fmr .fmr-foxy .fmr-foxy-c-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 18px 20px; font-size: .94rem; line-height: 1.45; overflow-wrap: anywhere; }
+.fmr .fmr-foxy .fmr-foxy-c-cab b { display: block; margin-top: 3px; font-family: var(--fmr-f-titulo); font-size: 1.2rem; font-weight: 800; line-height: max(1.2, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
+.fmr .fmr-foxy .fmr-foxy-c-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 18px 20px; font-size: .94rem; line-height: max(1.45, var(--fmr-il-texto)); overflow-wrap: anywhere; }
 .fmr .fmr-foxy .fmr-foxy-c-cuerpo h4 { margin: 6px 0 0; font-family: var(--fmr-f-texto); font-size: 1rem; font-weight: 800; }
 .fmr .fmr-foxy .fmr-foxy-c-cuerpo p { margin: 0; }
 .fmr .fmr-foxy .fmr-foxy-c-va { display: block; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; white-space: pre-wrap; cursor: pointer; transition: box-shadow .16s; }
@@ -163,19 +163,19 @@
 
 /* Confirmar y cierre */
 .fmr .fmr-foxy .fmr-foxy-llevar .fmr-foxy-v-pie:has(.fmr-foxy-conf) { margin: 0 16px 14px; padding: 12px 12px 12px 20px; border-radius: 20px; background: var(--fmr-foxy-pie-aviso); animation: fmr-foxy-llega .3s var(--fmr-suave); }
-.fmr .fmr-foxy .fmr-foxy-v-pie p.fmr-foxy-conf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--fmr-noche); font-size: 1rem; line-height: 1.35; }
+.fmr .fmr-foxy .fmr-foxy-v-pie p.fmr-foxy-conf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--fmr-noche); font-size: 1rem; line-height: max(1.35, var(--fmr-il-compacto)); }
 .fmr .fmr-foxy .fmr-foxy-conf b { font-weight: 800; }
 .fmr .fmr-foxy .fmr-foxy-final { display: grid; align-content: center; justify-items: center; gap: 10px; min-height: 100%; text-align: center; }
 .fmr .fmr-foxy .fmr-foxy-final > img { width: 172px; height: auto; }
-.fmr .fmr-foxy .fmr-foxy-final h3 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
+.fmr .fmr-foxy .fmr-foxy-final h3 { margin: 0; font-size: 1.7rem; letter-spacing: calc(-.02em + var(--fmr-letras-titulo)); }
 .fmr .fmr-foxy .fmr-foxy-final h3:focus { outline: 2px solid transparent; }
 .fmr .fmr-foxy .fmr-foxy-final > p { max-width: 46ch; margin: 0; color: var(--fmr-txt-2); }
 .fmr .fmr-foxy .fmr-foxy-final > .fmr-foxy-dos { width: min(480px, 100%); margin-top: 16px; }
 .fmr .fmr-foxy .fmr-foxy-llegadas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 0; list-style: none; }
 .fmr .fmr-foxy .fmr-foxy-llegadas li { flex: 0 1 200px; padding: 8px 8px 12px; border-radius: 20px; background: var(--fmr-crema); animation: fmr-foxy-llega .4s var(--fmr-suave) backwards; }
-.fmr .fmr-foxy .fmr-foxy-llegadas b, .fmr .fmr-foxy .fmr-foxy-llegadas small { display: block; font-weight: 800; line-height: 1.3; }
+.fmr .fmr-foxy .fmr-foxy-llegadas b, .fmr .fmr-foxy .fmr-foxy-llegadas small { display: block; font-weight: 800; line-height: max(1.3, var(--fmr-il-compacto)); }
 .fmr .fmr-foxy .fmr-foxy-llegadas small { color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
-.fmr .fmr-foxy .fmr-foxy-llegadas p { margin: 6px 0 0; font-size: var(--fmr-t-sm); line-height: 1.35; }
+.fmr .fmr-foxy .fmr-foxy-llegadas p { margin: 6px 0 0; font-size: var(--fmr-t-sm); line-height: max(1.35, var(--fmr-il-compacto)); }
 .fmr .fmr-foxy .fmr-foxy-llegadas [data-estado="bien"] small { color: var(--fmr-pino); }
 .fmr .fmr-foxy .fmr-foxy-buzon { position: relative; display: block; margin-bottom: 18px; }
 .fmr .fmr-foxy .fmr-foxy-buzon img { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; object-fit: cover; }

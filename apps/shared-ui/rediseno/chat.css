@@ -9,7 +9,7 @@
 .fmr .fmr-chat-cab-a > img { flex: none; width: 36px; height: 36px; }
 .fmr .fmr-chat-cab-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .fmr .fmr-chat-tit-f { display: flex; align-items: center; gap: 10px; max-width: 100%; min-width: 0; }
-.fmr .fmr-chat-tit { overflow: hidden; margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 900; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+.fmr .fmr-chat-tit { overflow: hidden; margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); font-weight: 900; line-height: max(1.1, var(--fmr-il-titulo)); text-overflow: ellipsis; white-space: nowrap; }
 .fmr .fmr-chat-ctx { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 28px; margin-left: -4px; padding: 2px 8px 2px 4px; border: 0; border-radius: var(--fmr-r-pill); background: none; color: var(--fmr-txt-2); font: inherit; font-size: var(--fmr-t-xs); cursor: pointer; }
 .fmr .fmr-chat-ctx:hover:not(:disabled) { background: var(--fmr-hundido); }
 .fmr .fmr-chat-ctx:disabled { cursor: default; opacity: .6; }
@@ -24,7 +24,7 @@
 .fmr .fmr-chat-hilo { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; }
 .fmr .fmr-chat-msg { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; align-items: start; animation: fmr-sube .3s var(--fmr-suave); }
 .fmr .fmr-chat-yo { display: flex; justify-content: flex-end; min-width: 0; }
-.fmr .fmr-chat-burbuja { max-width: 78%; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: var(--fmr-lago); color: var(--fmr-txt-sobre); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.fmr .fmr-chat-burbuja { max-width: 78%; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: var(--fmr-lago); color: var(--fmr-txt-sobre); font-weight: 700; line-height: max(1.5, var(--fmr-il-texto)); overflow-wrap: anywhere; white-space: pre-wrap; }
 .fmr .fmr-chat-una { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: min(100%, 660px); padding: 8px 18px 8px 8px; white-space: nowrap; }
 .fmr .fmr-chat-b-h { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--fmr-r-pill); background: var(--fmr-velo-claro-16); font-size: var(--fmr-t-xs); font-weight: 900; }
 .fmr .fmr-chat-b-h svg { width: 14px; height: 14px; }
@@ -45,7 +45,7 @@
 .fmr .fmr-chat-h:hover { box-shadow: var(--fmr-e2); }
 .fmr .fmr-chat-h > span:last-child { min-width: 0; }
 .fmr .fmr-chat-h strong { display: block; font-weight: 800; }
-.fmr .fmr-chat-h small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.35; }
+.fmr .fmr-chat-h small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); font-weight: 700; line-height: max(1.35, var(--fmr-il-compacto)); }
 .fmr .fmr-chat-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fmr-t-sm); }
 .fmr .fmr-chat-sug > span { color: var(--fmr-txt-3); font-weight: 700; }
 .fmr .fmr-chat-sug .fmr-btn { height: auto; padding-block: 6px; text-align: left; white-space: normal; }
@@ -145,14 +145,14 @@
 .fmr .fmr-res-ic svg { width: 20px; height: 20px; }
 .fmr .fmr-res-cab { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .fmr .fmr-res-t { color: var(--fmr-sol); font-size: var(--fmr-t-xs); font-weight: 900; }
-.fmr .fmr-res > header h3 { color: var(--fmr-txt-sobre); font-size: var(--fmr-t-xl); line-height: 1.2; }
+.fmr .fmr-res > header h3 { color: var(--fmr-txt-sobre); font-size: var(--fmr-t-xl); line-height: max(1.2, var(--fmr-il-compacto)); }
 .fmr .fmr-res-m { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; color: var(--fmr-oscuro-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; }
 .fmr .fmr-res > header .fmr-btn { flex: none; align-self: flex-start; color: var(--fmr-txt-sobre); }
 .fmr .fmr-res > header .fmr-btn:hover { background: var(--fmr-velo-claro-14); color: var(--fmr-txt-sobre); }
 .fmr .fmr-res > header .fmr-btn:focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
-.fmr .fmr-res-c { display: flex; flex-direction: column; gap: 18px; padding: 20px; line-height: 1.55; }
+.fmr .fmr-res-c { display: flex; flex-direction: column; gap: 18px; padding: 20px; line-height: max(1.55, var(--fmr-il-texto)); }
 .fmr .fmr-res > footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; background: var(--fmr-hundido); }
-.fmr .fmr-res-grande { font-size: 1.08rem; line-height: 1.6; }
+.fmr .fmr-res-grande { font-size: 1.08rem; line-height: max(1.6, var(--fmr-il-texto)); }
 .fmr .fmr-fuentes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fmr-t-xs); }
 .fmr .fmr-fuentes > span { color: var(--fmr-txt-3); font-weight: 700; }
 .fmr .fmr-cita { display: inline-flex; align-items: center; gap: 7px; max-width: 250px; padding: 4px 12px 4px 4px; border: 0; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); color: var(--fmr-txt-2); font: inherit; font-weight: 800; cursor: pointer; }
@@ -161,7 +161,7 @@
 .fmr .fmr-cita:hover { box-shadow: inset 0 0 0 1.5px var(--fmr-lago); color: var(--fmr-txt); }
 .fmr .fmr-cita b { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fmr-lago); color: var(--fmr-txt-sobre); font-size: .7rem; }
 .fmr .fmr-cita span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
-.fmr .fmr-extracto { margin: 0; padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-size: 1.02rem; font-weight: 600; line-height: 1.6; }
+.fmr .fmr-extracto { margin: 0; padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); font-size: 1.02rem; font-weight: 600; line-height: max(1.6, var(--fmr-il-texto)); }
 .fmr .fmr-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: -10px; }
 /* Compensa el margen de la fila: un botón con borde empieza donde el texto, también si baja de línea. */
 .fmr .fmr-acc > .fmr-btn:not(.fmr-btn-plano) { margin-left: 10px; }

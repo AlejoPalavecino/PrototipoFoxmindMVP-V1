@@ -66,7 +66,7 @@
 .fmr .fmr-fic-prioridad[data-prioridad='medium'] { color: var(--fmr-aviso); }
 .fmr .fmr-fic-prioridad[data-prioridad='low'] { color: var(--fmr-ok); }
 .fmr .fmr-fic-senal ul { margin: 0; padding-left: 1.2em; font-size: var(--fmr-t-sm); }
-.fmr .fmr-fic-prioridad { display: inline-flex; gap: 6px; align-items: center; width: fit-content; padding: 4px 10px; border-radius: var(--fmr-r-pill); font-size: var(--fmr-t-xs); font-weight: 800; line-height: 1.3; }
+.fmr .fmr-fic-prioridad { display: inline-flex; gap: 6px; align-items: center; width: fit-content; padding: 4px 10px; border-radius: var(--fmr-r-pill); font-size: var(--fmr-t-xs); font-weight: 800; line-height: max(1.3, var(--fmr-il-compacto)); }
 .fmr .fmr-fic-prioridad > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .fmr .fmr-fic-senal .fmr-fic-prioridad { padding: 0; }
 
@@ -86,7 +86,7 @@
 .fmr .fmr-fic-lector > header { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .fmr .fmr-fic-iniciales { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fmr-info-suave); color: var(--fmr-info); font-weight: 800; }
 .fmr .fmr-fic-lector small { display: block; color: var(--fmr-txt-3); font-size: var(--fmr-t-sm); }
-.fmr .fmr-fic-lector p { margin-top: 4px; line-height: 1.55; white-space: pre-wrap; }
+.fmr .fmr-fic-lector p { margin-top: 4px; line-height: max(1.55, var(--fmr-il-texto)); white-space: pre-wrap; }
 .fmr .fmr-fic-lector h4 { font-size: var(--fmr-t-sm); }
 .fmr .fmr-fic-lector .fmr-fic-nota { margin: 0; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; text-align: right; }
 .fmr .fmr-fic-nota b { display: block; color: var(--fmr-pino); font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-lg); }

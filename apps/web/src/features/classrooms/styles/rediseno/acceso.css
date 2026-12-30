@@ -4,7 +4,7 @@
  */
 .fmr .fmr-codigo { display: inline-flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; max-width: 100%; padding: 12px 14px 12px 22px; border: 2px dashed var(--fmr-sendero);
   border-radius: var(--fmr-r-md); background: var(--fmr-hundido); color: var(--fmr-txt); font: inherit; cursor: pointer; }
-.fmr .fmr-codigo b { font-size: var(--fmr-t-xl); font-weight: 900; line-height: 1.2; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.fmr .fmr-codigo b { font-size: var(--fmr-t-xl); font-weight: 900; line-height: max(1.2, var(--fmr-il-compacto)); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 .fmr .fmr-codigo span { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: var(--fmr-r-pill); background: var(--fmr-sup); color: var(--fmr-brasa); font-size: var(--fmr-t-sm); font-weight: 800; }
 .fmr .fmr-codigo svg { width: 16px; height: 16px; }
 .fmr .fmr-codigo:hover { background: var(--fmr-naranja-suave); }

@@ -54,3 +54,24 @@
 
 **Pruebas:** `tests/accesibilidad-copia.test.mjs` 16 de 16 y `accesibilidad-preferencias` con el caso de «Automático».
 
+
+## TASK-009 y TASK-011: contraste alto, fuentes, espaciado y los cuatro arreglos
+
+Van juntas: los arreglos H5, H6, H7 y H9 son los que hacían falta para que la galería aguante las preferencias.
+
+**Qué cambió**
+
+- Hoja nueva `apps/shared-ui/rediseno/accesibilidad.css`, la última de la cascada. Cada preferencia pisa variables; las reglas sueltas son lo que una variable no alcanza.
+- **Contraste alto:** los valores de la maqueta. Las sombras de las tarjetas pasan a borde, lo deshabilitado pasa de transparente a punteado, la escena de Inicio va al costado y la cabecera del aula pierde la textura y el color de la portada (queda la foto).
+- **Fuentes:** Atkinson Hyperlegible Next y OpenDyslexic salen de `apps/web/public/fonts/`, cada una con su licencia OFL. Alcanzan también a los títulos y a los apuntes.
+- **Espaciado:** 122 interlineados escritos a mano pasaron a `max(valor, var(--fmr-il-…))`. Con la variable en 0 valen lo mismo que antes.
+- **H5:** los esquemas no desbordan la página; sus anchos crecen con el texto y el dibujo se desplaza dentro de su marco. **H6:** los rótulos de los esquemas miden 24 px. **H7:** el ancho del menú crece con el texto, hasta un tercio de la pantalla, y si no entra a lo alto se desplaza. **H9:** los dos textos pálidos usan el gris siguiente.
+- La línea base de axe baja de 20 a 16. Lo que queda son nombres para el lector y una zona que se desplaza, de la etapa 2.
+
+**Pruebas**
+
+- Contraste medido por tema: el alto llega a 7:1 en el texto, también sobre los fondos suaves, y a 3:1 en los bordes. Fuentes propias con licencia, cada opción con estilos y ningún interlineado fuera del alcance de la preferencia.
+- La galería se recorre con ocho combinaciones en seis páginas a 375 y 1280 px: sin desborde, sin texto cortado, sin controles de menos de 24 px y, en contraste alto, sin texto a menos de 7:1 (axe).
+- Con los valores de fábrica se compararon los estilos calculados y la caja de cada elemento de la galería contra el commit anterior: sólo cambia lo de H6, H7 y H9, la zona de clic de la casilla (de 20 a 24 px) y el desplazamiento del menú.
+
+**Límite:** la galería no tiene todas las pantallas. Agenda, Foxy, Corregir y Mi estudio reciben los temas por las mismas variables, pero esta medición no las recorre.

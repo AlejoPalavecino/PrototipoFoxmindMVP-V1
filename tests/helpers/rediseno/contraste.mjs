@@ -44,6 +44,8 @@ const NO_TEXTO = [
   ['--fmr-foco-color-oscuro', '--fmr-lago'],
 ];
 
+const SUAVES = ['--fmr-hundido', '--fmr-naranja-suave', '--fmr-ok-suave', '--fmr-error-suave', '--fmr-info-suave', '--fmr-aviso-suave'];
+
 /** Los pares de un tema que no llegan a su mínimo. Una variable que no termina en un color se informa: no se puede medir. */
 export function fallasDeContraste({ nombre, texto, variables }) {
   const color = variable => {
@@ -55,7 +57,10 @@ export function fallasDeContraste({ nombre, texto, variables }) {
     }
     return /^#[0-9a-f]{6}$/i.test(valor ?? '') ? valor : null;
   };
-  const pares = [...SUPERFICIES.flatMap(fondo => TEXTOS.map(tinta => [tinta, fondo, texto])), ...TEXTO_SOBRE_COLOR.map(par => [...par, texto]), ...NO_TEXTO.map(par => [...par, 3])];
+  // Con contraste alto, el texto también llega sobre los fondos suaves y los bordes de las tarjetas se distinguen.
+  const suaves = texto >= 7 ? [...SUAVES.flatMap(fondo => ['--fmr-txt', '--fmr-txt-2', '--fmr-txt-3', '--fmr-brasa'].map(tinta => [tinta, fondo, texto])),
+    ...['--fmr-linea', '--fmr-linea-boton'].flatMap(tinta => [...SUPERFICIES, '--fmr-hundido'].map(fondo => [tinta, fondo, 3]))] : [];
+  const pares = [...suaves, ...SUPERFICIES.flatMap(fondo => TEXTOS.map(tinta => [tinta, fondo, texto])), ...TEXTO_SOBRE_COLOR.map(par => [...par, texto]), ...NO_TEXTO.map(par => [...par, 3])];
   return pares.flatMap(([tinta, fondo, minimo]) => {
     const [a, b] = [color(tinta), color(fondo)];
     if (!a || !b) return [`${nombre}: ${a ? fondo : tinta} no es un color de seis cifras`];

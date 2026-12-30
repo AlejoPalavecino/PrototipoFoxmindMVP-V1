@@ -31,7 +31,7 @@
 .fmr .fmr-saldo { display: block; width: 100%; padding: 10px 10px 12px; border: 0; border-radius: var(--fmr-r-md); background: none; color: var(--fmr-nav-txt); font: inherit; font-size: var(--fmr-t-xs); font-weight: 800; text-align: left; cursor: pointer; }
 .fmr .fmr-saldo:hover { background: var(--fmr-velo-claro-06); color: var(--fmr-txt-sobre); }
 .fmr .fmr-saldo:focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
-.fmr .fmr-saldo-fila { display: flex; justify-content: space-between; gap: 8px; }
+.fmr .fmr-saldo-fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .fmr .fmr-saldo-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fmr .fmr-saldo-barra { display: block; height: 8px; border-radius: 4px; background: var(--fmr-hundido-2); overflow: hidden; }
 .fmr .fmr-saldo .fmr-saldo-barra { margin-top: 7px; background: var(--fmr-velo-oscuro-28); }
@@ -53,12 +53,15 @@
 .fmr .fmr-saldo-tope-cuerpo { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .fmr .fmr-saldo-tope-cuerpo img { width: 140px; height: auto; }
 /* Armazón: menú al costado sobre el lago y contenido a la derecha. */
-.fmr .fmr-app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.fmr .fmr-app { display: grid; grid-template-columns: min(var(--fmr-nav-w), 32vw) minmax(0, 1fr); min-height: 100vh; }
 .fmr .fmr-app[data-plegado="true"] { grid-template-columns: 76px minmax(0, 1fr); }
 .fmr .fmr-app-principal { min-width: 0; }
 .fmr .fmr-saltar { position: absolute; z-index: 120; top: 8px; left: 8px; padding: 10px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-sup); color: var(--fmr-txt); transform: translateY(-200%); }
 .fmr .fmr-saltar:focus-visible { transform: none; }
-.fmr .fmr-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; height: 100vh; height: 100dvh; padding: 18px 14px 14px; background: var(--fmr-lago); color: var(--fmr-crema); }
+.fmr .fmr-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; height: 100vh; height: 100dvh; padding: 18px 14px 14px; overflow: hidden auto; scrollbar-width: thin; background: var(--fmr-lago); color: var(--fmr-crema); }
+.fmr .fmr-nav > * { flex-shrink: 0; }
+.fmr .fmr-nav > .fmr-nav-aulas { flex-shrink: 1; }
+.fmr .fmr-nav-item .fmr-nav-txt { min-width: 0; overflow-wrap: anywhere; }
 .fmr :where(.fmr-nav) button { border: 0; background: none; font: inherit; cursor: pointer; }
 .fmr .fmr-nav-marca { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
 .fmr .fmr-nav-logo { display: flex; align-items: center; gap: 10px; border-radius: var(--fmr-r-md); }
@@ -81,10 +84,10 @@
 .fmr .fmr-nav-item[aria-current="page"] { color: var(--fmr-txt-sobre); font-weight: 900; }
 .fmr .fmr-nav-item[aria-current="page"] .fmr-nav-parada { background: var(--fmr-sol); color: var(--fmr-noche); box-shadow: 0 0 0 4px rgba(255, 201, 77, .2); }
 .fmr .fmr-nav-cuenta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: auto; padding: 0 6px; border-radius: 11px; background: var(--fmr-sol); color: var(--fmr-noche); font-size: .75rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-.fmr .fmr-nav-aulas { display: flex; flex-direction: column; min-height: 0; }
+.fmr .fmr-nav-aulas { display: flex; flex-direction: column; min-height: min(7rem, 20vh); }
 .fmr .fmr-nav-aulas h2 { margin: 16px 8px 4px; color: var(--fmr-nav-titulo); font-family: inherit; font-size: var(--fmr-t-xs); font-weight: 800; }
 .fmr .fmr-nav-aulas ul { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.fmr .fmr-nav-aula { display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 19px; border-radius: var(--fmr-r-md); color: var(--fmr-nav-txt); font-size: var(--fmr-t-sm); font-weight: 700; line-height: 1.25; text-decoration: none; }
+.fmr .fmr-nav-aula { display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 19px; border-radius: var(--fmr-r-md); color: var(--fmr-nav-txt); font-size: var(--fmr-t-sm); font-weight: 700; line-height: max(1.25, var(--fmr-il-compacto)); text-decoration: none; }
 .fmr .fmr-nav-aula small { display: block; opacity: .7; font-weight: 700; }
 .fmr .fmr-nav-aula:hover { background: var(--fmr-velo-claro-06); color: var(--fmr-txt-sobre); }
 .fmr .fmr-nav-aula[aria-current="page"] { background: var(--fmr-velo-claro-09); color: var(--fmr-txt-sobre); font-weight: 900; }

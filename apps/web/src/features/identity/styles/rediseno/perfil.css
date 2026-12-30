@@ -5,7 +5,7 @@
  */
 .fmr .fmr-pf-pantalla { display: flex; flex-direction: column; gap: 24px; max-width: 856px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 72px;
   outline-offset: -3px; }
-.fmr .fmr-pf-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: 1.15; }
+.fmr .fmr-pf-cab h1 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: max(1.15, var(--fmr-il-titulo)); }
 .fmr .fmr-pf-cab p { margin: 6px 0 0; color: var(--fmr-txt-2); }
 .fmr .fmr-pf-tenue { margin: 0; color: var(--fmr-txt-2); }
 
@@ -23,7 +23,7 @@
 .fmr .fmr-pf-datos > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-pf-tarjeta { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup);
   box-shadow: var(--fmr-e1); }
-.fmr .fmr-pf-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); line-height: 1.2; }
+.fmr .fmr-pf-tarjeta h2 { margin: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); line-height: max(1.2, var(--fmr-il-compacto)); }
 .fmr .fmr-pf-tarjeta fieldset { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
 
 /* Cómo te ven en las aulas. */

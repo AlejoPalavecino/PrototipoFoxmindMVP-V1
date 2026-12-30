@@ -49,6 +49,59 @@ async function elegir(page, preferencias) {
   await page.waitForTimeout(150);
 }
 
+// Lo que puede elegirse, de a una y todo junto, que es el caso más exigente.
+const COMBINACIONES = {
+  'de fábrica': {}, 'texto al 130 %': { textSize: '130' }, 'texto al 150 %': { textSize: '150' }, 'contraste alto': { contrast: 'high' }, 'fuente legible': { font: 'legible' },
+  'fuente para dislexia': { font: 'dyslexia' }, 'espaciado amplio': { spacing: 'wide' }, 'todo junto': { textSize: '150', contrast: 'high', font: 'dyslexia', spacing: 'wide' },
+};
+const PAGINAS = ['', 'armazon', 'inicio', 'inicio-estudiante', 'chat', 'esquemas'];
+
+/** Qué desborda la página, qué texto se corta, qué texto se sale de su control y qué control mide menos de 24 px. */
+const medirPagina = () => {
+  const nombre = e => `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ').slice(0, 2).join('.')} «${(e.textContent || '').trim().slice(0, 28)}»`;
+  const cortado = new Set(), afuera = new Set(), chico = new Set();
+  for (const e of document.querySelectorAll('.fmr *')) {
+    const estilo = getComputedStyle(e), caja = e.getBoundingClientRect();
+    if (!caja.width || estilo.visibility === 'hidden' || e.closest('svg, .fmr-solo-lector, [aria-hidden="true"], details:not([open]) > :not(summary)')) continue;
+    if (e.matches('button, a, input, select, textarea, [role="tab"], summary') && estilo.display !== 'inline' && (caja.width < 24 || caja.height < 24)) chico.add(`${nombre(e)} ${Math.floor(caja.width)}×${Math.floor(caja.height)}`);
+    if (![...e.childNodes].some(nodo => nodo.nodeType === 3 && nodo.textContent.trim())) continue;
+    if (['hidden', 'clip'].includes(estilo.overflowX)) { if (estilo.position !== 'absolute' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) cortado.add(nombre(e)); continue; }
+    const control = e.closest('button, a, [class*="ficha"]');
+    if (!control || getComputedStyle(control).display === 'inline') continue;
+    const rango = document.createRange(); rango.selectNodeContents(e);
+    const texto = rango.getBoundingClientRect(), marco = control.getBoundingClientRect();
+    if (texto.right > marco.right + 2 || texto.left < marco.left - 2 || texto.bottom > marco.bottom + 3) afuera.add(nombre(e));
+  }
+  return { sobra: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth), cortado: [...cortado], afuera: [...afuera], chico: [...chico] };
+};
+
+async function verificarCombinaciones(page, url, check) {
+  const tareas = PAGINAS.flatMap(ruta => [375, 1280].map(ancho => ({ ruta, ancho }))), fallas = Object.fromEntries(Object.keys(COMBINACIONES).map(nombre => [nombre, []]));
+  // Cuatro páginas a la vez, cada una con su contexto: la elección guardada de una no llega a la otra.
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    const contexto = await page.context().browser().newContext(), propia = await contexto.newPage();
+    for (let tarea; (tarea = tareas.shift());) {
+      await propia.setViewportSize({ width: tarea.ancho, height: 900 });
+      await propia.goto(url + tarea.ruta, { waitUntil: 'networkidle' });
+      await propia.evaluate(axe);
+      for (const [nombre, preferencias] of Object.entries(COMBINACIONES)) {
+        await elegir(propia, preferencias);
+        await propia.evaluate(() => Promise.all([...document.fonts].filter(fuente => fuente.status === 'loading').map(fuente => fuente.loaded)).then(() => document.fonts.ready));
+        await propia.waitForTimeout(250);
+        const { sobra, ...listas } = await propia.evaluate(medirPagina);
+        // Los nombres largos con puntos suspensivos son del diseño de fábrica; cuando el texto ocupa más, bajan de renglón.
+        const problemas = [...(sobra ? [`desborda ${sobra}px`] : []), ...Object.entries(listas).flatMap(([que, donde]) => donde.length ? [`${que}: ${donde.slice(0, 4).join(', ')}`] : [])];
+        if (preferencias.contrast === 'high') problemas.push(...await propia.evaluate(() => window.axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast-enhanced'] }, rules: { 'color-contrast-enhanced': { enabled: true } } })
+          .then(({ violations }) => violations.flatMap(({ nodes }) => nodes.map(nodo => `texto a menos de 7:1: ${nodo.target.join(' ')}`)))));
+        if (problemas.length) fallas[nombre].push(`/${tarea.ruta} a ${tarea.ancho} px → ${problemas.slice(0, 4).join(' | ')}`);
+      }
+    }
+    await contexto.close();
+  }));
+  for (const [nombre, donde] of Object.entries(fallas))
+    check(`accesibilidad: con ${nombre}, ninguna página desborda, corta texto ni tiene controles de menos de 24 px`, donde.length === 0, donde.join(' ;; '));
+}
+
 export async function verificarAccesibilidad(page, url, check) {
   const medir = () => page.evaluate(() => ({
     raiz: parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -68,16 +121,7 @@ export async function verificarAccesibilidad(page, url, check) {
     elegido.atributos.join(' ') === 'data-fm-text-size=130 data-fm-motion=reduced', elegido.atributos.join(' '));
   check('accesibilidad: al 130 % crecen la raíz y los títulos', Math.abs(elegido.raiz - 20.8) < 0.01 && Math.abs(elegido.titulo / fabrica.titulo - 1.3) < 0.01, JSON.stringify(elegido));
   check('accesibilidad: «reducido» apaga la animación de Foxy', elegido.foxy < 0.001, String(elegido.foxy));
-  // Los esquemas a 375 px todavía desbordan con el texto ampliado (H5 de la propuesta): se arreglan en la etapa 1.
-  for (const ruta of ['', 'armazon', 'inicio', 'inicio-estudiante', 'chat']) {
-    for (const ancho of [375, 1280]) {
-      await page.setViewportSize({ width: ancho, height: 900 });
-      await page.goto(url + ruta, { waitUntil: 'networkidle' });
-      await elegir(page, { textSize: '150' });
-      const { sobra } = await medir().catch(() => page.evaluate(() => ({ sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth })));
-      check(`accesibilidad: /${ruta} al 150 % a ${ancho} px sin desborde horizontal`, sobra <= 0, `sobra ${sobra}px`);
-    }
-  }
+  await verificarCombinaciones(page, url, check);
   await page.goto(url, { waitUntil: 'networkidle' });
   await elegir(page, null);
   const encontrado = await verificarAxe(page, url, check);
