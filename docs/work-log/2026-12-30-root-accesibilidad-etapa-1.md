@@ -115,3 +115,34 @@ Fallas que encontró y que la galería no mostraba, ya corregidas:
 - Progreso del docente: el nombre del estudiante quedaba de a dos letras por renglón. El medidor no lo detectaba, así que se le agregó esa comprobación, que falló antes del arreglo.
 
 **Límite del entorno:** el antivirus de las pruebas descarga firmas al arrancar y su contenedor no confiaba en el proxy de esta máquina. Se resolvió con un envoltorio de `docker` fuera del repositorio, que sólo agrega el certificado. No se cambió ningún archivo del proyecto por eso.
+
+## TASK-012: cierre de la etapa
+
+**Suites** (30 de diciembre, en el contenedor de la sesión, repartidas en copias del repositorio para que no se pisen)
+
+| Grupo | Resultado |
+|---|---|
+| fast | 4057 de 4057, sobre el código final |
+| owned-services | salida 0 |
+| wrappers | salida 0, con los grupos de perfil y registro, `lifecycle` incluido |
+| owned-db | los 189 archivos pasan |
+| owned-browser | los 55 archivos pasan, con una repetición |
+| critical | no se corrió aparte: es un subconjunto de owned-db y wrappers |
+
+`accesibilidad-browser` y la galería (323 comprobaciones) se repitieron al final, sobre el código que se publica.
+
+**Lo que falló y qué se hizo**
+
+- Tres pruebas del rediseño describían lo anterior. `rediseno-foxy-cascara` tenía razón: la altura del chat tocaba el armazón desde la hoja de Foxy, y la regla pasó a `armazon.css`. `platform-glass` (la casilla mide 24 px por H6), `rediseno-estudio-carpeta` e `identity-composition` (el panel vive en la raíz) se pusieron al día.
+- `p9-practical-journey-integration` recibió un 503 al leer un archivo mientras corrían tres carriles a la vez. Sola pasó dos de dos. Esta etapa no toca archivos y no se investigó la causa más allá de eso.
+- Las pruebas con Postgres nativo no arrancan como root. Seis archivos (cuatro de owned-db y dos de owned-browser) corrieron con el usuario `postgres`, sin cambiar código.
+
+**Límites**
+
+- Las tandas de owned-db y parte de owned-browser corrieron antes de mover la regla de altura entre hojas de estilo y de ajustar esas pruebas. No tocan esas hojas o miden otras pantallas; las dos pruebas que sí las miden se repitieron.
+- Nadie recorrió la aplicación con un lector de pantalla real ni en un teléfono: es la etapa 2.
+- El recorrido real no abre Corregir, resolver una actividad ni una carpeta de Mi estudio con datos.
+- `axe` corre sobre la galería, no sobre los recorridos de la aplicación.
+- El CI de GitHub corre con pull request o con push a `main`; esta rama todavía no lo tuvo.
+
+**Pendiente:** la autorización del usuario para el pull request, y las etapas 2 y 3. La migración llega a su entorno local cuando corra `local:up`.

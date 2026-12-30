@@ -104,6 +104,20 @@ Pestañas, calendarios y diálogos ajustan los controles compartidos a cada fluj
 
 Los estados de carga y guardado indican la operación. Un vacío explica qué falta y ofrece la acción permitida. Los errores recuperables conservan los datos ingresados. Para verificar un cambio, comprobá foco, teclado, contraste, tamaño de controles, movimiento reducido y ajuste al ancho real. [Evidencia](../verification/README.md) · [Política documental](../documentation-policy.md)
 
+## Accesibilidad
+
+Cada persona elige tamaño (100, 115, 130 o 150 %), contraste, fuente, espaciado y movimiento en el panel «Accesibilidad». El botón va siempre con la palabra escrita: en el pie del menú, en la barra de arriba del celular, en las pantallas de acceso y en Mi perfil. De fábrica la aplicación se ve igual que sin el panel.
+
+Al construir o cambiar una pantalla:
+
+- **Medidas.** La letra va en unidades relativas, con las variables `--fmr-t-*`. Una altura fija en píxeles deja de servir cuando el texto crece.
+- **Colores.** Salen de `tokens.css`. El contraste alto pisa esas variables, así que un color escrito a mano no cambia de tema.
+- **Interlineado.** Se escribe `max(valor, var(--fmr-il-…))`, para que «Espaciado amplio» lo alcance.
+- **Columnas.** Con texto grande tienen que poder bajar de renglón. Las reglas para esos casos están en [`accesibilidad.css`](../../apps/shared-ui/rediseno/accesibilidad.css).
+- **Comprobación.** Con todo al máximo, a 375 y 1280 px, nada desborda, se corta ni mide menos de 24 px. Lo miden la galería (`node tests/helpers/rediseno/verificar.mjs`) y [`accesibilidad-browser`](../../tests/accesibilidad-browser.test.mjs), que recorre la aplicación real.
+
+Cómo se guardan está en la [guía de identidad](../engineering/identity/README.md).
+
 ## Saldo mensual de IA
 
 El [saldo de IA](../../apps/shared-ui/rediseno/saldo.tsx) va al pie del menú. Muestra el porcentaje usado (consumido más reservado sobre el límite), sin montos en dólares, y llega a 100 % sólo cuando no queda saldo. Al abrirlo se ve un panel con el uso por herramienta y la renovación en hora de Buenos Aires. Al 80 % aparece un aviso y al 100 % una ventana, una vez por mes y por cuenta; el navegador recuerda que ya se mostraron (AR-6). Cada cuenta tiene un único límite, el saldo mensual: el tope diario por usuario se quitó en el corte 15 y sólo queda el tope diario global. [Reglas del saldo](../engineering/ai/README.md) · [Capturas](current/README.md#inicio-avisos-y-perfil)
