@@ -115,7 +115,7 @@ async function session(id, { absolute = 43200, idle = 0 } = {}) {
 async function unchanged(subject, mailCount = 0) {
   const current = await state(subject.cookie);
   assert.deepEqual(current, { authenticated: true, user: { id: subject.id, email: subject.email,
-    firstName: 'Original', lastName: 'Learner', emailVerified: subject.verified, accountRole: 'student', avatarKey: 'initials' } });
+    firstName: 'Original', lastName: 'Learner', emailVerified: subject.verified, accountRole: 'student', avatarKey: 'initials', accessibility: null } });
   assert.ok(await csrf(subject.cookie) === subject.csrf, 'binding unchanged');
   assert.equal((await messages(subject.email)).length, mailCount, 'rejection issued no mail');
 }

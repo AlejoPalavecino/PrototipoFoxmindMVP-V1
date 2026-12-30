@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { appStylesheets } from './helpers/global-style-fixture.mjs';
-import { ACCESSIBILITY_PREFERENCES } from '../src/core/domain/identity/accessibility-preferences.ts';
+import { ACCESSIBILITY_PREFERENCES, FACTORY_ACCESSIBILITY, isAccessibilityPreferences } from '../src/core/domain/identity/accessibility-preferences.ts';
 import { ACCESSIBILITY_STORAGE_KEY, accessibilityScript } from '../apps/web/src/application/server/accessibility-script.ts';
 
 // Mecanismo de preferencias de accesibilidad (TASK-001 de odd/tasks/accesibilidad.md): catálogo cerrado, atributos en <html>
@@ -28,8 +28,20 @@ test('accesibilidad: el catálogo es cerrado y el primer valor de cada preferenc
     font: ['default', 'legible', 'dyslexia'],
     spacing: ['normal', 'wide'],
     motion: ['auto', 'reduced'],
+    readingSpeed: ['1', '0.75', '1.25', '1.5'],
   });
-  assert.deepEqual(Object.keys(ACCESSIBILITY_PREFERENCES), Object.keys(ATRIBUTO));
+  // La velocidad de lectura se guarda con las demás, pero no cambia lo que se ve.
+  assert.deepEqual(Object.keys(ACCESSIBILITY_PREFERENCES).filter(clave => clave !== 'readingSpeed'), Object.keys(ATRIBUTO));
+  assert.deepEqual(correr(JSON.stringify({ readingSpeed: '1.5' })), {});
+});
+
+test('accesibilidad: el conjunto se acepta entero y del catálogo, o se rechaza', () => {
+  assert.ok(isAccessibilityPreferences(FACTORY_ACCESSIBILITY));
+  assert.ok(isAccessibilityPreferences({ ...FACTORY_ACCESSIBILITY, textSize: '150', readingSpeed: '0.75' }));
+  const { font, ...incompleto } = FACTORY_ACCESSIBILITY;
+  for (const valor of [null, undefined, 'high', 1, [], {}, incompleto, { ...FACTORY_ACCESSIBILITY, textSize: '200' }, { ...FACTORY_ACCESSIBILITY, textSize: 100 },
+    { ...FACTORY_ACCESSIBILITY, contrast: ['high'] }, { ...FACTORY_ACCESSIBILITY, theme: 'dark' }, { ...incompleto, theme: 'dark' }])
+    assert.equal(isAccessibilityPreferences(valor), false, JSON.stringify(valor));
 });
 
 test('accesibilidad: sin nada guardado, o con los valores de fábrica, <html> no recibe ningún atributo', () => {

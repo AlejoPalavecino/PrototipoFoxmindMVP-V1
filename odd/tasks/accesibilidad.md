@@ -1,10 +1,11 @@
-# Feature: accesibilidad, cimientos y maqueta (etapa 0)
+# Feature: accesibilidad (etapas 0 y 1)
 
 - **Spec:** #especificacion
 - **Design:** ../../docs/product/accesibilidad-propuesta.md
 - **Approval:** approved
 - Decisión: el 2026-12-29 el usuario autorizó la etapa 0 y la maqueta («Sí, arrancá con la etapa 0 y la maqueta»), con las recomendaciones de la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235). Antes había decidido que las preferencias se guardan en la cuenta (A2) y que leer en voz alta entra en el plan. Autoriza `apps/web`, `apps/shared-ui`, `src/core`, `tests`, `scripts`, `design/` y la documentación, con commit y push a la rama `claude/funny-meitner-0p3wvc`. No autoriza la etapa 1, contratos, migraciones, pull request, push a `main` ni despliegue.
 - La etapa 0 no cambia lo que se ve: nada escribe todavía las preferencias.
+- Decisión: el 2026-12-30 el usuario aprobó la maqueta con las siete recomendaciones de su [README](../../design/accesibilidad/README.md) y autorizó la etapa 1 («Si comencemos con la etapa 1»). No autorizó las etapas 2 y 3.
 
 ## Especificacion
 
@@ -15,6 +16,11 @@
 - **REQ-005:** axe corre en la suite y su línea base no puede crecer.
 - **REQ-006:** La prueba de contraste corre por cada tema declarado.
 - **REQ-007:** Una maqueta navegable muestra el panel «Accesibilidad» y cada opción sobre Inicio, un aula y Foxy, para que el usuario la apruebe antes de la etapa 1.
+- **REQ-008:** Las preferencias se guardan en la cuenta: se leen con el nombre y el avatar, y cambian por el mismo pedido. La API rechaza lo que está fuera del catálogo. El borrado de la cuenta las elimina.
+- **REQ-009:** La cuenta manda sobre la copia del navegador. La copia se renueva al entrar y con cada cambio, y al cerrar la sesión el dispositivo vuelve a los valores de fábrica. Lo elegido antes de entrar pasa a la cuenta sólo si ella todavía no eligió. Si falla el guardado, el cambio sigue aplicado, se avisa y se reintenta.
+- **REQ-010:** Contraste alto con texto 7:1 y bordes 3:1, dos fuentes de lectura servidas desde FoxMind con su licencia, y espaciado amplio. «Automático» sigue al sistema.
+- **REQ-011:** El panel «Accesibilidad» se abre desde un botón a la vista en escritorio, en el celular y en las pantallas de acceso. Cada opción se aplica al instante y se anuncia.
+- **REQ-012:** A 150 %, con cada fuente, con espaciado amplio y con contraste alto, a 375 y 1280 px no hay texto cortado ni desborde horizontal en la galería, y ningún control mide menos de 24 px.
 
 ## Diseño técnico
 
@@ -72,10 +78,64 @@
 - **Blocker:** none
 
 ### TASK-006 — Maqueta del panel y del contraste alto
-- **State:** VERIFYING
+- **State:** DONE
 - **Depends on:** none
 - **Owner:** fork de sólo `design/accesibilidad/`; el coordinador revisa y reconcilia
 - **Requirements:** REQ-007
 - **Acceptance:** La maqueta se abre sola, muestra el panel y cada opción sobre las tres pantallas a 375 y 1280 px sin desbordes ni recortes, se usa con teclado y axe no marca violaciones. El usuario la aprueba.
-- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-006-maqueta) y [README de la maqueta](../../design/accesibilidad/README.md). Construida y verificada en Chromium; falta la aprobación.
-- **Blocker:** la aprobación del usuario, con las siete preguntas del README. Sin ella no empieza la etapa 1.
+- **Evidence:** [registro](../../docs/work-log/2026-12-29-root-accesibilidad-etapa-0.md#task-006-maqueta) y [README de la maqueta](../../design/accesibilidad/README.md). Construida y verificada en Chromium. El usuario la aprobó el 2026-12-30.
+- **Blocker:** none
+
+### TASK-007 — Preferencias en la cuenta
+- **State:** DONE
+- **Depends on:** TASK-006
+- **Owner:** root
+- **Requirements:** REQ-008
+- **Acceptance:** `PATCH /account` guarda las preferencias y otra sesión las recibe; un valor fuera del catálogo da `422`; una cuenta sin elegir devuelve `null`; el borrado las elimina. Prueba con base real.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-008 — La copia del navegador sigue a la cuenta
+- **State:** IN_PROGRESS
+- **Depends on:** TASK-007
+- **Owner:** root
+- **Requirements:** REQ-009
+- **Acceptance:** Pruebas de entrar, cambiar, fallar, reintentar, salir y elegir antes de entrar.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-009 — Contraste alto, fuentes y espaciado
+- **State:** TODO
+- **Depends on:** TASK-006
+- **Owner:** root
+- **Requirements:** REQ-010
+- **Acceptance:** La prueba de contraste mide el tema alto con 7:1 y 3:1; las fuentes salen de FoxMind con su licencia; con los valores de fábrica no cambia nada.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-010 — El panel y sus accesos
+- **State:** TODO
+- **Depends on:** TASK-008, TASK-009
+- **Owner:** root
+- **Requirements:** REQ-011
+- **Acceptance:** El botón se ve sin abrir ningún menú, se llega con teclado y el lector lo nombra; cada cambio se aplica y se anuncia.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-011 — Arreglos H5, H6, H7 y H9
+- **State:** TODO
+- **Depends on:** TASK-009
+- **Owner:** root
+- **Requirements:** REQ-012
+- **Acceptance:** La galería no desborda ni recorta con ninguna combinación pedida; ningún control mide menos de 24 px; la línea base de axe baja.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-012 — Cierre de la etapa
+- **State:** TODO
+- **Depends on:** TASK-007 a TASK-011
+- **Owner:** root
+- **Requirements:** REQ-008 a REQ-012
+- **Acceptance:** Suites corridas y anotadas, documentación canónica, política de privacidad e issue al día.
+- **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none

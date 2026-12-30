@@ -3,10 +3,10 @@ import { pathToFileURL } from 'node:url';
 
 // Duplicate-registration coverage depends on the registration case, so keep this group indivisible.
 const groups = {
-  registration: { range: '2–8 (7)', pattern: '^D2 (?:registration|raw Unicode|validates|duplicate|concurrent|default shared|registration IP)' },
-  account: { range: '1, 9–13 (6)', pattern: '^D2 (?:rollback|profile|patch|mutations|media)' },
-  sessions: { range: '14–15 (2)', pattern: '^D2 (?:authorized|persisted)' },
-  lifecycle: { range: '16–18 (3)', pattern: '^D2 (?:SMTP|shutdown|real counter)' },
+  registration: { range: '3–9 (7)', pattern: '^D2 (?:registration|raw Unicode|validates|duplicate|concurrent|default shared|registration IP)' },
+  account: { range: '1–2, 10–14 (7)', pattern: '^D2 (?:rollback|profile|patch|mutations|media)' },
+  sessions: { range: '15–16 (2)', pattern: '^D2 (?:authorized|persisted)' },
+  lifecycle: { range: '17–19 (3)', pattern: '^D2 (?:SMTP|shutdown|real counter)' },
 };
 const usage = 'Usage: node scripts/test-p33-registration-profile.mjs --group=<registration|account|sessions|lifecycle>';
 

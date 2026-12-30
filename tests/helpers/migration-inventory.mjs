@@ -69,4 +69,5 @@ export const migrationInventory = Object.freeze([
   '202612140003_classroom_scoped_references',
   '202612140004_integrity_invariants',
   '202612280001_ai_study_chat_profile',
+  '202612300001_account_accessibility',
 ]);

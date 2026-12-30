@@ -1007,6 +1007,7 @@ export interface UsersRow {
   avatar_key: string;
   deletion_requested_at: Date | null;
   deleted_at: Date | null;
+  accessibility: unknown | null;
 }
 export interface WallPostsRow {
   id: string;

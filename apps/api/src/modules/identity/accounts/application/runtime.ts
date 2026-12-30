@@ -1,4 +1,5 @@
 import { isAccountAvatarKey, type AccountAvatarKey } from '../../../../../../../src/core/domain/identity/account-avatar.ts';
+import { isAccessibilityPreferences, type AccessibilityPreferences } from '../../../../../../../src/core/domain/identity/accessibility-preferences.ts';
 import { validateBodyShape, validatePassword, validateName } from '../../domain/security/inputs.ts';
 import { newSessionWindow, IDENTITY_POLICY } from '../../domain/session-policy.ts';
 import { IdentityHttpError } from '../../domain/errors.ts';
@@ -25,7 +26,9 @@ function identifierBuckets(action: 'login' | 'recovery-request' | 'verification-
   return buckets;
 }
 export function publicUser(user: User) {
-  return { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, avatarKey: user.avatar_key, emailVerified: user.email_verified_at !== null, accountRole: user.account_role as 'teacher' | 'student' };
+  return { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, avatarKey: user.avatar_key, emailVerified: user.email_verified_at !== null, accountRole: user.account_role as 'teacher' | 'student',
+    // null: this account never chose, so the browser may hand over what was chosen before signing in.
+    accessibility: user.accessibility ?? null };
 }
 export class IdentityRuntime {
   constructor(
@@ -286,13 +289,18 @@ export class IdentityRuntime {
     if (!context.user.email_verified_at) throw new IdentityHttpError('EMAIL_VERIFICATION_REQUIRED');
     let firstName: string | undefined, lastName: string | undefined;
     let avatarKey: AccountAvatarKey | undefined;
+    let accessibility: AccessibilityPreferences | undefined;
     if (body !== undefined) {
-      const input = validateBodyShape(body, ['firstName', 'lastName', 'avatarKey'], [], true);
+      const input = validateBodyShape(body, ['firstName', 'lastName', 'avatarKey', 'accessibility'], [], true);
       if (Object.hasOwn(input, 'firstName')) firstName = validateName(input.firstName);
       if (Object.hasOwn(input, 'lastName')) lastName = validateName(input.lastName);
       if (Object.hasOwn(input, 'avatarKey')) {
         if (!isAccountAvatarKey(input.avatarKey)) throw new IdentityHttpError('VALIDATION_ERROR');
         avatarKey = input.avatarKey;
+      }
+      if (Object.hasOwn(input, 'accessibility')) {
+        if (!isAccessibilityPreferences(input.accessibility)) throw new IdentityHttpError('VALIDATION_ERROR');
+        accessibility = input.accessibility;
       }
       const rule = this.configuration.security.rateLimits['profile-update'];
       const buckets: AdmissionBucket[] = [{ action: 'profile-update', namespace: 'ip', subject: ip, budget: rule.ip }];
@@ -308,7 +316,7 @@ export class IdentityRuntime {
       if (!user.email_verified_at) throw new IdentityHttpError('EMAIL_VERIFICATION_REQUIRED');
       if (body !== undefined) user = await tx.updateUser(user.id, {
         ...(firstName === undefined ? {} : { first_name: firstName }), ...(lastName === undefined ? {} : { last_name: lastName }),
-        ...(avatarKey === undefined ? {} : { avatar_key: avatarKey }),
+        ...(avatarKey === undefined ? {} : { avatar_key: avatarKey }), ...(accessibility === undefined ? {} : { accessibility }),
       });
       // Genuine authorized account activity only; absolute expires_at is deliberately untouched.
       await tx.touchSession(context.sessionId, await this.store.now(tx));

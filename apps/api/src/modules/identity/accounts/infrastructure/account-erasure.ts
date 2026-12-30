@@ -31,7 +31,7 @@ export const identityErasureStep: AccountErasureStep = {
     await tx.query('DELETE FROM sessions WHERE user_id=$1::uuid', account.id);
     await tx.query('DELETE FROM account_tokens WHERE user_id=$1::uuid', account.id);
     await tx.query(`UPDATE users SET email=$2,email_normalized=$2,first_name=$3,last_name=$4,password_hash='!erased',
-      avatar_key='initials',email_verified_at=NULL,deleted_at=clock_timestamp(),updated_at=clock_timestamp()
+      avatar_key='initials',accessibility=NULL,email_verified_at=NULL,deleted_at=clock_timestamp(),updated_at=clock_timestamp()
       WHERE id=$1::uuid AND deleted_at IS NULL`, account.id, erasedEmail(account.id), ERASED_ACCOUNT.firstName, ERASED_ACCOUNT.lastName);
     return 'DONE';
   },

@@ -71,6 +71,7 @@ Es un subconjunto conceptual de cardinalidades físicas, no un esquema de migrac
 ## Invariantes que importan al modificarlo
 
 - `User.avatar_key` conserva una elección del catálogo fijo Foxy o `initials` (default de cuentas nuevas/existentes), protegida por CHECK SQL. Es personalización de cuenta propia; no guarda URLs ni imágenes subidas.
+- `User.accessibility` guarda las preferencias de accesibilidad, siempre completas y del catálogo cerrado, o `NULL` si la persona nunca eligió. Pueden revelar una discapacidad: sólo las lee su dueño, no van a reportes ni registros y el borrado de la cuenta las vacía.
 
 - `User.account_role` identifica docente o estudiante; propiedad del aula y membresía siguen siendo condiciones adicionales. Una relación histórica no habilita acceso actual.
 - ClassroomDraft conserva trabajo incompleto; publicar requiere construir un agregado válido. La existencia de un borrador no prueba un aula creada.
@@ -170,6 +171,7 @@ Las migraciones siguientes incorporan cambios de UX, ejecución IA y cuota. El o
 | [20261214-003 · Claves por aula](../../prisma/migrations/202612140003_classroom_scoped_references/migration.sql) | Aditiva. Agrega claves compuestas con el aula para el material y el archivo de `foxy_publications` y para la inscripción y el período de los informes de análisis. La unidad y el tema de una publicación se verifican contra su aula al escribirlos, sin clave, porque deben poder retirarse. |
 | [20261214-004 · Índices e invariantes](../../prisma/migrations/202612140004_integrity_invariants/migration.sql) | Aditiva. Indexa las claves hijas que recorre la purga de Foxy. Agrega cuatro restricciones: una respuesta del muro no se contesta a sí misma, una publicación fijada no está retirada, los días elegidos de la agenda no se repiten y una actividad publicada con rúbrica tiene rúbrica. |
 | [20261228-001 · Perfil del chat de Mi estudio](../../prisma/migrations/202612280001_ai_study_chat_profile/migration.sql) | Aditiva, sin tocar datos. La política de IA acepta la entrada opcional `study_chat` y un trabajo de Mi estudio puede llevar ese perfil o el de `study`. |
+| [20261230-001 · Preferencias de accesibilidad](../../prisma/migrations/202612300001_account_accessibility/migration.sql) | Aditiva, sin tocar datos. `users.accessibility` empieza en `NULL` y un CHECK repite el catálogo cerrado. |
 | [20261118-003 · Rechazos de cuota](../../prisma/migrations/202611180003_monthly_quota_rejections/migration.sql) | Admite el motivo de cuota mensual en los estados de trabajo que informan el rechazo. |
 | [20261118-004 · Imágenes privadas](../../prisma/migrations/202611180004_study_image_assets/migration.sql) | Guarda el activo aprobado con custodia de carpeta y creación. |
 | [20261118-010 · Contabilidad mensual](../../prisma/migrations/202611180010_ai_monthly_budget/migration.sql) | Agrega reservas, movimientos y comprobantes por operación. |

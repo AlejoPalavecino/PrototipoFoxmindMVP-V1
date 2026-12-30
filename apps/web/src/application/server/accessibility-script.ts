@@ -3,8 +3,9 @@ import { ACCESSIBILITY_PREFERENCES } from '../../../../../src/core/domain/identi
 /** Browser copy of the preferences of the open session; the page is drawn before the account is known. */
 export const ACCESSIBILITY_STORAGE_KEY = 'foxmind.accessibility';
 
-// A factory default sets no attribute, so only the other values of each preference are accepted.
-const choices = Object.fromEntries(Object.entries(ACCESSIBILITY_PREFERENCES).map(([key, values]) => [key, values.slice(1)]));
+// A factory default sets no attribute, so only the other values of each preference are accepted. The reading speed is not visual.
+const { readingSpeed, ...visual } = ACCESSIBILITY_PREFERENCES;
+const choices = Object.fromEntries(Object.entries(visual).map(([key, values]) => [key, values.slice(1)]));
 
 /** Synchronous, before first paint: copies each stored and still valid choice to <html> as data-fm-<preference>. */
 export const accessibilityScript = [
