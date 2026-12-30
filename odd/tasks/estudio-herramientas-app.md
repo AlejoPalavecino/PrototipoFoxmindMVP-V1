@@ -5,7 +5,7 @@
 - **Approval:** approved
 - Decisión: el 2026-12-29 el usuario pidió pasar la maqueta a la aplicación («Sí, empezá a pasar la maqueta a la aplicación»), en la rama `claude/upbeat-turing-ww41nt`, incluida la corrección de los botones superpuestos de «Organizar mi repaso». Es la fase 2 y 3 de la issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233).
 - Rigen sus decisiones sobre la maqueta: se quedan las opciones nuevas (cómo venís con el tema, extensión y contenido del apunte, estilo de la imagen) y los ajustes rápidos debajo de cada creación, y «Organizar mi repaso» conserva su pantalla actual.
-- No autoriza pull request, push a main, merge, despliegue, gastar IA real, cambiar contratos ni datos.
+- El 2026-12-30 autorizó abrir el pull request hacia main («Si abri el pull»). No autoriza push a main, merge, despliegue, gastar IA real, cambiar contratos ni datos.
 
 ## Especificacion
 

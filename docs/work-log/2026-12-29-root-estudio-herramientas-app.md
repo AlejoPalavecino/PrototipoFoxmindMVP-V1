@@ -4,7 +4,7 @@
 - **Rol:** root, coordinador y único escritor
 - **Rama:** `claude/upbeat-turing-ww41nt`, desde `3de66f3` con `origin/main` (`34bf35e`) integrado
 - **Pedido:** «Sí, empezá a pasar la maqueta a la aplicación», en respuesta a la propuesta de hacerlo en esa rama, con la corrección de los botones superpuestos de «Organizar mi repaso».
-- **Alcance:** `apps/web`, `apps/shared-ui`, `src/core`, el título de la imagen en `apps/api`, pruebas y documentación. Sin contratos, migraciones, datos, IA real, pull request, main ni despliegue.
+- **Alcance:** `apps/web`, `apps/shared-ui`, `src/core`, el título de la imagen en `apps/api`, pruebas y documentación. Sin contratos, migraciones, datos, IA real, main ni despliegue. El 2026-12-30 el usuario autorizó abrir el pull request hacia `main` («Si abri el pull»), sin integrarlo.
 - **Tablero:** [odd/tasks/estudio-herramientas-app.md](../../odd/tasks/estudio-herramientas-app.md)
 
 ## Qué cambió
@@ -53,9 +53,9 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 - No se probó con IA real: ese gasto se autoriza aparte. Falta ver cómo responde Foxy a las opciones nuevas y a los ajustes rápidos.
 - La comparación en el navegador usa una API de mentira. No acredita permisos ni persistencia.
 - `rediseno-estudio-coleccion-browser` no se pudo correr: su antivirus no arranca con firmas de más de siete días y el sitio que las actualiza responde 403 en este entorno. La lista de carpetas que cubre no cambió.
-- No se corrió el resto de `owned-db`, de navegador ni `wrappers`: el único cambio en la API es el título de la imagen. El CI completo corre con el pull request.
+- No se corrió acá el resto de `owned-db`, de navegador ni `wrappers`: el único cambio en la API es el título de la imagen. El CI del pull request cubre `verify`, `integration-owned`, `fast`, `owned-services` y `critical`, que incluye `wrappers`. El resto de `owned-db` y `owned-browser` se lanza a mano con el trabajo `full-suite` de «FoxMind checks».
 - No se probó con lector de pantalla, ni en Firefox o Safari.
 
 ## Primer paso pendiente
 
-Probar las siete herramientas con IA real en la app local, si el usuario lo autoriza.
+Revisar el CI del pull request y, si el usuario lo autoriza, lanzar `full-suite` y probar las siete herramientas con IA real en la app local.
