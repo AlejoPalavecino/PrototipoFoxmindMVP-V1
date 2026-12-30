@@ -28,7 +28,7 @@ test('practice feedback keeps deliberate emphasis, multiplication, inline litera
     heading: { current: null }, hasDevelopmentAnswers: true, answerText: () => String.raw`2 * 50\n100`,
     feedbackComplete: true, busy: false, onRetryFeedback() {},
   }));
-  assert.match(html, /<strong>Próximo paso:<\/strong> Compará 2 \* 50\./);
+  assert.match(html, /<strong>Próximo paso:<\/strong> Compará 2 × 50\./);
   assert.match(html, /<code>\\n<\/code> y escribí <em>metro<\/em>/);
   assert.match(html, /Tu respuesta: 2 \* 50\\n100/);
 });
