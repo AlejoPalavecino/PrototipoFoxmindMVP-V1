@@ -14,10 +14,11 @@ const hojas = appStylesheets().map(file => ({ file: file.replaceAll('\\', '/'), 
 const hoja = nombre => hojas.find(({ file }) => file.endsWith(nombre))?.css ?? '';
 
 /** Corre el script como lo haría el navegador y devuelve los atributos data-* que dejó en <html>. */
-function correr(guardado, { falla = false } = {}) {
+function correr(guardado, { falla = false, sistema } = {}) {
   const dataset = {};
   const localStorage = { getItem(clave) { if (falla) throw new Error('SecurityError'); assert.equal(clave, ACCESSIBILITY_STORAGE_KEY); return guardado; } };
-  vm.runInNewContext(accessibilityScript, { localStorage, document: { documentElement: { dataset } }, JSON });
+  vm.runInNewContext(accessibilityScript, { localStorage, document: { documentElement: { dataset } }, JSON,
+    ...(sistema === undefined ? {} : { matchMedia: consulta => { assert.equal(consulta, '(prefers-contrast: more)'); return { matches: sistema }; } }) });
   return dataset;
 }
 
@@ -58,6 +59,14 @@ test('accesibilidad: cada valor elegido llega a <html> con su atributo', () => {
   // dataset.fmTextSize es el atributo data-fm-text-size: los nombres que usan las hojas salen de las claves del catálogo.
   for (const [clave, atributo] of Object.entries(ATRIBUTO))
     assert.equal(atributo, `data-fm-${clave.replace(/[A-Z]/g, letra => `-${letra.toLowerCase()}`)}`);
+});
+
+test('accesibilidad: «Automático» se dibuja en alto si el sistema pide más contraste, y una elección lo reemplaza', () => {
+  assert.deepEqual(correr(null, { sistema: true }), { fmContrast: 'high' });
+  assert.deepEqual(correr(null, { sistema: false }), {});
+  assert.deepEqual(correr(JSON.stringify({ contrast: 'auto', textSize: '130' }), { sistema: true }), { fmContrast: 'high', fmTextSize: '130' });
+  assert.deepEqual(correr(JSON.stringify({ contrast: 'normal' }), { sistema: true }), { fmContrast: 'normal' });
+  assert.deepEqual(correr(null, { falla: true, sistema: true }), { fmContrast: 'high' }, 'sin almacenamiento también sigue al sistema');
 });
 
 test('accesibilidad: un dato roto, desconocido o de otro tipo se ignora sin romper la página', () => {

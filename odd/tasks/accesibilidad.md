@@ -96,7 +96,7 @@
 - **Blocker:** none
 
 ### TASK-008 — La copia del navegador sigue a la cuenta
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-007
 - **Owner:** root
 - **Requirements:** REQ-009
@@ -105,7 +105,7 @@
 - **Blocker:** none
 
 ### TASK-009 — Contraste alto, fuentes y espaciado
-- **State:** TODO
+- **State:** IN_PROGRESS
 - **Depends on:** TASK-006
 - **Owner:** root
 - **Requirements:** REQ-010

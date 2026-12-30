@@ -1,8 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
+import { useSincronizarPreferencias } from '../accesibilidad/usar-preferencias.ts';
 
 export function ApplicationShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  useSincronizarPreferencias();
   useEffect(() => {
     const focusHeading = () => requestAnimationFrame(() => {
       const heading = document.querySelector<HTMLElement>('main h1');

@@ -1,7 +1,12 @@
 import type { AccountAvatarKey } from '../../../../../../src/core/domain/identity/account-avatar.ts';
 import { ClientError } from '../../../../../../src/core/contracts/client-error.ts';
+import type { AccessibilityPreferences } from '../../../../../../src/core/domain/identity/accessibility-preferences.ts';
+import { accountSeenEvent, type AccountSeen } from '../../../../../../src/core/contracts/account-events.ts';
 import { sessionChangedEvent } from '../../../../../../src/core/contracts/csrf.ts';
-export interface AccountUser { id: string; firstName: string; lastName: string; email: string; emailVerified: boolean; accountRole: 'teacher' | 'student'; avatarKey?: AccountAvatarKey }
+export interface AccountUser {
+  id: string; firstName: string; lastName: string; email: string; emailVerified: boolean; accountRole: 'teacher' | 'student';
+  avatarKey?: AccountAvatarKey; accessibility?: AccessibilityPreferences | null;
+}
 export type AccountSession = { authenticated: false } | { authenticated: true; user: AccountUser };
 const messages: Record<string, string> = {
   AUTH_REQUIRED: 'Tu sesión finalizó. Iniciá sesión para continuar.',
@@ -21,6 +26,14 @@ export class AccountError extends ClientError {
   constructor(code: string, status: number, retryAfter = 0) {
     super(code, status, messages[code] ?? 'No pudimos conectar con FoxMind. Volvé a intentar en unos momentos.', retryAfter);
   }
+}
+/** Tells this tab what the session says about the account: only what the accessibility preferences need. */
+function announce(current: AccountSession, since: number) {
+  if (typeof CustomEvent !== 'function') return;
+  const account = current.authenticated ? current.user : null;
+  if (account === undefined) return; // An incomplete answer says nothing about who is signed in.
+  const user = account && { id: account.id, emailVerified: account.emailVerified, accessibility: account.accessibility };
+  globalThis.dispatchEvent?.(new CustomEvent<AccountSeen>(accountSeenEvent, { detail: { user, since } }));
 }
 export function createAccountClient(fetcher: typeof fetch = fetch) {
   async function read<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -43,8 +56,12 @@ export function createAccountClient(fetcher: typeof fetch = fetch) {
     }
     return data as T;
   }
-  async function session(signal?: AbortSignal): Promise<AccountSession> { return read<AccountSession>('/auth/session', { signal }); }
-  async function mutate<T>(path: string, data: Record<string, string> = {}, method = 'POST') {
+  async function session(signal?: AbortSignal): Promise<AccountSession> {
+    const since = Date.now(), current = await read<AccountSession>('/auth/session', { signal });
+    announce(current, since);
+    return current;
+  }
+  async function mutate<T>(path: string, data: Record<string, unknown> = {}, method = 'POST') {
     const current = await session();
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (current.authenticated) headers['X-CSRF-Token'] = (await read<{ csrfToken: string }>('/auth/csrf')).csrfToken;
@@ -59,6 +76,8 @@ export function createAccountClient(fetcher: typeof fetch = fetch) {
       refreshed = await session();
       if (refreshed.authenticated) await read('/auth/csrf');
     } catch { /* The next mutation always reacquires both before sending. */ }
+    // A sign-out is final even when the session could not be read again: the device must not keep this person's preferences.
+    if (path === '/auth/logout' && !refreshed) announce({ authenticated: false }, Date.now());
     return { result, session: refreshed };
   }
   return { read, session, mutate };

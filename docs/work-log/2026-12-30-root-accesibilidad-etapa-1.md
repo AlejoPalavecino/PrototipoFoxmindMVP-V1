@@ -32,3 +32,25 @@
 - Borrado de cuenta, permisos del rol, tipos generados y SQL preparado: 11 de 11, con el cargador de la suite.
 - Catálogo, contrato y servicio sin base: 29 de 29. `tsc` de la web, compilación de la API, límites y `docs:check`: sin errores.
 
+## TASK-008: la copia del navegador sigue a la cuenta
+
+**Qué cambió**
+
+- `apps/web/src/application/accesibilidad/preferencias.ts` guarda las reglas, sin React: recibe el almacén, el reloj y el guardado, y por eso se prueba sin navegador. `usar-preferencias.ts` lo conecta a la aplicación.
+- El cliente de la cuenta avisa cada sesión que lee, con el id, si el correo está verificado y las preferencias. Así ninguna pantalla tuvo que cambiar.
+- La copia anota de qué cuenta es y si le falta guardarse.
+- «Automático» de contraste lo resuelve el script previo al dibujo: si el sistema pide más contraste, pone `data-fm-contrast="high"`. El tema queda escrito una sola vez.
+
+**Decisiones**
+
+- Se guarda 1,5 segundos después del último cambio, o al cerrar el panel. La API admite 30 cambios de perfil cada 15 minutos y cada guardado son cinco pedidos.
+- Un guardado que falla se reintenta a los 30 segundos, o cuando lo pide la API, y también al volver la conexión o en la página siguiente. Un `422` no se repite.
+- Con el correo sin verificar la API no admite cambios: quedan en el navegador y se guardan al verificarlo.
+
+**Fallas encontradas en el camino**
+
+- Cerrar la sesión con un guardado en camino no limpiaba el dispositivo. La prueba falló primero y ahora pasa.
+- El aviso nuevo rompía la lectura de una sesión sin datos de usuario. Lo encontró `folder-platform`; ahora esa respuesta se ignora.
+
+**Pruebas:** `tests/accesibilidad-copia.test.mjs` 16 de 16 y `accesibilidad-preferencias` con el caso de «Automático».
+
