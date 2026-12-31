@@ -130,17 +130,15 @@ export function AnuncioRespuesta({ conversacion, trabajando, escribiendo = false
   /** Lo último del hilo es una respuesta de Foxy completa: ni detenida ni fallida. */
   lista: boolean;
 }) {
-  const [texto, setTexto] = useState(''), previo = useRef<{ conversacion?: string; trabajando: boolean }>({ conversacion, trabajando: false });
-  useEffect(() => {
+  // `debe`: hubo un trabajo y todavía no se avisó cómo terminó.
+  const [previo, setPrevio] = useState({ conversacion, trabajando: false, escribiendo: false, lista, debe: false, texto: '' });
+  if (previo.conversacion !== conversacion || previo.trabajando !== trabajando || previo.escribiendo !== escribiendo || previo.lista !== lista) {
     // Abrir otra conversación no es terminar una respuesta; que la nueva reciba su identificador, sí es la misma.
-    const otra = previo.current.conversacion !== undefined && previo.current.conversacion !== conversacion;
-    const venia = previo.current.trabajando && !otra;
-    previo.current = { conversacion, trabajando };
-    if (trabajando) setTexto(escribiendo ? 'Foxy está escribiendo…' : '');
-    else if (venia) setTexto(lista ? 'Respuesta de Foxy lista para leer.' : '');
-    else if (otra) setTexto('');
-  }, [conversacion, trabajando, escribiendo, lista]);
-  return <p className="fmr-solo-lector" role="status">{texto}</p>;
+    const otra = previo.conversacion !== undefined && previo.conversacion !== conversacion, debe = previo.debe && !otra;
+    const texto = trabajando ? (escribiendo ? 'Foxy está escribiendo…' : '') : debe && lista ? 'Respuesta de Foxy lista para leer.' : debe || otra ? '' : previo.texto;
+    setPrevio({ conversacion, trabajando, escribiendo, lista, debe: trabajando || (debe && !lista), texto });
+  }
+  return <p className="fmr-solo-lector" role="status">{previo.texto}</p>;
 }
 
 /** Qué hace el redactor al enviar: nada si está vacío, avisa si no queda saldo y, si no, envía. Sin saldo conocido envía: el servidor decide. */

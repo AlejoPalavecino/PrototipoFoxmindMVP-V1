@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
+import { hookView } from './agenda-ui-helpers.test.mjs';
 import { diagramSamples, largeDiagramSamples } from './helpers/diagram-samples.mjs';
 
 const plano = html => html.replaceAll(/<[^>]+>/gu, ' ').replaceAll(/\s+/gu, ' ');
@@ -43,4 +44,29 @@ test('lector: cada pregunta de la práctica dice cómo va, y ningún estado depe
     const encontradas = formas(css, clase, estados);
     assert.equal(new Set(encontradas).size, estados.length, `${clase}: ${encontradas.join(' | ')}`);
   }
+});
+
+test('lector: el chat avisa una vez que Foxy escribe y una vez que terminó', async () => {
+  const { AnuncioRespuesta } = loadTsModule('apps/shared-ui/rediseno/chat.tsx');
+  const pasos = async (...lista) => {
+    let cambiar;
+    const view = hookView(() => { const [props, setProps] = React.useState(lista[0]); cambiar = setProps; return AnuncioRespuesta(props); });
+    const oido = [];
+    for (const props of lista) {
+      await view.flush(); cambiar(props); await view.flush();
+      const texto = view.tree.props.children;
+      if (texto && texto !== oido.at(-1)) oido.push(texto);
+    }
+    view.close();
+    return oido;
+  };
+  const quieta = { conversacion: 'a', trabajando: false, escribiendo: false, lista: true }, pensando = { ...quieta, trabajando: true, lista: false }, escribe = { ...pensando, escribiendo: true };
+  const listo = 'Respuesta de Foxy lista para leer.', escribiendo = 'Foxy está escribiendo…';
+  assert.deepEqual(await pasos(quieta, quieta), [], 'abrir una conversación terminada no anuncia nada');
+  assert.deepEqual(await pasos(quieta, pensando, escribe, { ...escribe }, { ...escribe }, quieta, { ...quieta }), [escribiendo, listo]);
+  assert.deepEqual(await pasos(quieta, pensando, quieta), [listo], 'una respuesta que llega entera también avisa');
+  assert.deepEqual(await pasos(quieta, pensando, { ...quieta, lista: false }, quieta), [listo], 'el mensaje puede llegar un instante después');
+  assert.deepEqual(await pasos(quieta, pensando, { ...quieta, lista: false }), [], 'detenida o fallida no dice que está lista');
+  assert.deepEqual(await pasos(quieta, escribe, { ...quieta, conversacion: 'b' }), [escribiendo], 'pasar a otra conversación no es terminar');
+  assert.deepEqual(await pasos({ ...quieta, conversacion: undefined, lista: false }, { ...pensando, conversacion: undefined }, pensando, quieta), [listo], 'la primera pregunta estrena su conversación');
 });
