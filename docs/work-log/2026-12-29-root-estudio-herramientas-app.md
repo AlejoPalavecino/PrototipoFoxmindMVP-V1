@@ -5,7 +5,7 @@
 - **Rama:** `claude/upbeat-turing-ww41nt`, desde `3de66f3` con `origin/main` (`34bf35e`) integrado
 - **Pedido:** «Sí, empezá a pasar la maqueta a la aplicación», en respuesta a la propuesta de hacerlo en esa rama, con la corrección de los botones superpuestos de «Organizar mi repaso».
 - **Alcance:** `apps/web`, `apps/shared-ui`, `src/core`, el título de la imagen en `apps/api`, pruebas y documentación. Sin contratos, migraciones, datos, IA real ni despliegue.
-- **Autorizaciones posteriores:** el 2026-12-30 el usuario autorizó abrir el pull request hacia `main` («Si abri el pull»), seguirlo y lanzar a mano las pruebas que faltaban («Sí, seguí el pull request y lanzá las pruebas»). El 2026-12-31 autorizó integrarlo («Sí, integrá el pull request en main»).
+- **Autorizaciones posteriores:** el 2026-12-30 el usuario autorizó abrir el pull request hacia `main` («Si abri el pull»), seguirlo y lanzar a mano las pruebas que faltaban («Sí, seguí el pull request y lanzá las pruebas»). El 2026-12-31 autorizó integrarlo («Sí, integrá el pull request en main») y pidió cerrar la issue («Cerrá la issue #233»).
 - **Tablero:** [odd/tasks/estudio-herramientas-app.md](../../odd/tasks/estudio-herramientas-app.md)
 
 ## Qué cambió
@@ -49,7 +49,8 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 - **Antes de integrar, sobre `cbd5d21`:** el CI del pull request y la [corrida manual con `full-suite`](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/actions/runs/52848037154), en verde. `fast`, 4.028 pruebas; `owned-db`, 1.011; `owned-browser`, 220; `wrappers`, `critical`, `owned-services`, `integration-owned`, `verify` y el escaneo de secretos, sin fallas.
 - **Después de integrar, sobre `01f153f`:** «FoxMind checks» (`verify`) y «Secret scan», en verde.
 - Las corridas del 30 de diciembre esperaron unas dos horas en cola por un incidente de GitHub Actions.
-- No hay despliegue. La issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233) sigue abierta, porque falta la prueba con IA real.
+- No hay despliegue.
+- **Issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233):** cerrada como completada el 2026-12-31, a pedido del usuario. Quedan marcadas once de sus doce tareas, revisadas contra el código. La que falta es la prueba con IA real.
 
 ## Fallos encontrados
 
@@ -67,4 +68,4 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 
 ## Primer paso pendiente
 
-Probar las siete herramientas con IA real en la app local, si el usuario lo autoriza. Con ese resultado se puede cerrar la issue #233.
+Probar las siete herramientas con IA real en la app local, si el usuario lo autoriza. Es la única tarea sin marcar de la issue #233, que ya está cerrada: si algo falla, se reabre o se abre una nueva.
