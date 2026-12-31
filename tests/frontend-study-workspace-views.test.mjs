@@ -14,9 +14,11 @@ test('saved generation card opens its exact resource and forwards the cited sour
  const chosen = [], sources = [], first = { id: 'exact', title: 'Exact', markdown: 'saved' }, last = { id: 'last', title: 'Unrelated' };
  const refs = [{ id: 'source', version: '1' }];
  const tree = StudyMessageList({ detail: { creations: [first, last], practices: [] }, messages: [{ id: 'message', role: 'assistant', creationId: 'exact', sourceRefs: refs }], generation: generation(), busy: false, active: true, onCreation: value => chosen.push(value), onPractice() {}, onSources: value => sources.push(value), onReload() {} });
- descendants(tree, node => node.props['data-resultado'] === 'exact')[0].props.onClick();
+ const [card] = descendants(tree, node => node.type?.name === 'ResultadoEstudio');
+ assert.deepEqual([card.props.id, card.props.titulo, card.props.creation], ['exact', 'Exact', first]);
+ card.props.onAbrir();
  assert.deepEqual(chosen, [first]);
- button(tree, 'Fuentes consultadas · 1').props.onClick(); assert.deepEqual(sources, [refs]);
+ button(tree, 'Fuentes consultadas (1)').props.onClick(); assert.deepEqual(sources, [refs]);
  assert.equal(text(tree).includes('Unrelated'), false);
 });
 
@@ -34,5 +36,5 @@ test('pending generation cancellation forwards the persisted request identity', 
  const tree = StudyChatProgress({ generation: generation({ local: { requestId: 'saved-request', conversationId: 'chat', phase: 'SENDING', data: { message: 'My instruction' } }, stop: async id => stops.push(id) }), chat, current: { id: 'chat' }, busy: false, active: true });
  descendants(tree, node => node.type?.name === 'EsperaChat')[0].props.onDetener(); await Promise.resolve();
  assert.deepEqual(stops, ['saved-request']);
- assert.ok(descendants(tree, node => node.type?.name === 'MensajePropio' && node.props.texto === 'My instruction').length);
+ assert.equal(descendants(tree, node => node.type?.name === 'PedidoEstudio')[0].props.pedido.message, 'My instruction');
 });

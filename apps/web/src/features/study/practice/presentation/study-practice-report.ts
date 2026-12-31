@@ -122,7 +122,7 @@ export function practiceReportDocument(practice: StudyPractice, report: Practice
       blocks.push({ type: 'paragraph', text: `Pregunta ${item.number} (${practiceReportOutcomeLabels[item.outcome]}). ${plain(question.prompt)}` });
       blocks.push({ type: 'paragraph', text: `Tu respuesta: ${plain(answerText(question.id)) || 'sin respuesta'}.` });
       const expected = question.options?.filter(option => question.correctOptionIds?.includes(option.id)).map(option => plain(option.text));
-      if (expected?.length) blocks.push({ type: 'paragraph', text: `Respuesta esperada: ${expected.join(' · ')}.` });
+      if (expected?.length) blocks.push({ type: 'paragraph', text: `Respuesta esperada: ${expected.join(', ')}.` });
       if (question.explanation) blocks.push({ type: 'paragraph', text: plain(question.explanation) });
       if (evaluation?.missing) blocks.push({ type: 'paragraph', text: `Lo que faltó: ${plain(evaluation.missing)}` });
       if (evaluation?.nextTime) blocks.push({ type: 'warning', text: plain(evaluation.nextTime) });

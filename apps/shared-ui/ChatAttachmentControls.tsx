@@ -44,7 +44,7 @@ function AttachmentDialog({ folderName, onUpload, onClose }: {
     cerrarAfuera={false} onClose={() => { if (!busy) onClose(); }}
     pie={<><Boton disabled={busy} onClick={onClose}>Cancelar</Boton><Boton variante="primario" ocupado={busy} disabled={!file} onClick={() => void upload()}>Agregar material</Boton></>}>
     <div className="fmr-adj-cuerpo">
-      <ZonaSubida {...reglas} id={campo} titulo={file?.name ?? 'Arrastrá tu material acá'} ayuda="PDF, Word o PowerPoint · hasta 20 MB" etiqueta="Elegir archivo" disabled={busy} alta
+      <ZonaSubida {...reglas} id={campo} titulo={file?.name ?? 'Arrastrá tu material acá'} ayuda="PDF, Word o PowerPoint, hasta 20 MB" etiqueta="Elegir archivo" disabled={busy} alta
         onArchivos={archivos => { id.current = undefined; setFile(archivos[0]); setError(''); }} onRechazo={() => setError(rechazo)} />
       {folderName && <Interruptor titulo="Guardar también en esta carpeta" desc={`El archivo quedará disponible en ${folderName}.`} checked={copy} disabled={busy}
         onChange={event => { id.current = undefined; setCopy(event.target.checked); }} />}
@@ -61,7 +61,7 @@ export function ChatAttachmentList({ items, disabled, error, onRemove }: {
   return <>{error && <Nota tono="error" rol="alert">{error}</Nota>}{items.length > 0 && <ul className="fmr-adj-lista" aria-label="Adjuntos de este chat">
     {items.map(item => <li key={item.id}>
       <FoxmindIcon name="attach" /><span><strong>{item.name}</strong>
-        <small>{item.savedToFolder ? 'Privado · También en carpeta' : 'Privado del chat'}</small></span>
+        <small>{item.savedToFolder ? 'Privado, también en la carpeta' : 'Privado del chat'}</small></span>
       {!disabled && <button type="button" className="fmr-icono" aria-label={`Quitar ${item.name} del chat`} onClick={() => onRemove(item.id)}><FoxmindIcon name="close" /></button>}
     </li>)}
   </ul>}</>;

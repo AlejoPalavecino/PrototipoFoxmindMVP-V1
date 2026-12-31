@@ -68,6 +68,10 @@
   --fmr-esq-flecha: #6B3F17;
   --fmr-foxy-cielo: #12406A;
   --fmr-foxy-falta: #543600;
+  --fmr-es-bien: #0E4A3A;
+  --fmr-es-mal-borde: #8A2F06;
+  --fmr-es-cielo: #12406A;
+  --fmr-es-brasa: #6F2504;
   --fmr-ag-verde: #0E4A3A;
   --fmr-ag-verde-punto: #0E4A3A;
   --fmr-ag-ambar-punto: #8A5A00;
@@ -183,6 +187,8 @@
 .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-paso-botones { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
 .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-paso-cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 @media (max-width: 1500px) {
+  /* La práctica de Mi estudio: la hoja pasa abajo de la pregunta. */
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-estudio :is(.fmr-es-resolver .fmr-foxy-v-cuerpo, .fmr-es-empezar) { grid-template-columns: minmax(0, 1fr); }
   .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *, [data-fm-font="dyslexia"] *, [data-fm-spacing="wide"] *) .fmr-ag-dos { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {

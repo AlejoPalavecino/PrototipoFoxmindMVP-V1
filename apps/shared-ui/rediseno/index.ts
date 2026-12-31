@@ -22,8 +22,8 @@ export {
   type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta,
 } from './saldo';
 export {
-  ChatCascara, ContextoChat, BarraChat, BienvenidaChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
-  itemsHerramientas, decidirEnvio, enviaConTecla, marcaFoxy, type HerramientaChat, type GrupoHerramientas,
+  ChatCascara, ContextoChat, BarraChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
+  decidirEnvio, enviaConTecla, marcaFoxy,
 } from './chat';
 export {
   VentanaHerramienta, faltaEnEtapa, alternarOpcion, ajustarNumero, camposVisibles,

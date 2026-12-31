@@ -145,4 +145,15 @@ Fallas que encontró y que la galería no mostraba, ya corregidas:
 - `axe` corre sobre la galería, no sobre los recorridos de la aplicación.
 - El CI de GitHub corre con pull request o con push a `main`; esta rama todavía no lo tuvo.
 
-**Pendiente:** la autorización del usuario para el pull request, y las etapas 2 y 3. La migración llega a su entorno local cuando corra `local:up`.
+**Pendiente:** las etapas 2 y 3, sin autorizar. La migración llega a su entorno local cuando corra `local:up`.
+
+## Pull request (31 de diciembre)
+
+El usuario autorizó abrir el pull request contra `main`. `main` había sumado las herramientas nuevas de Mi estudio (#236), con conflictos en `chat.css`, `carpeta.css` y `practica.css`. Se trajo con un merge:
+
+- se conserva la versión de `main` en los tres;
+- la práctica nueva cumple las reglas de accesibilidad: colores a variables con el mismo valor, interlineado con su piso y la hoja para tocar en unidades relativas. Las tres medidas en píxeles que quedan son miniaturas ocultas al lector;
+- la prueba del interlineado ahora mira también la forma corta `font:`, que se le escapaba;
+- con texto grande, la hoja de la práctica pasa abajo de la pregunta.
+
+Sobre el código unido: `fast` 4072 de 4072, galería 323 de 323 y `accesibilidad-browser` en verde. **Límite:** la práctica nueva con texto grande no se miró en pantalla ni la mide la galería.

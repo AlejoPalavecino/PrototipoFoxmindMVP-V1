@@ -333,6 +333,8 @@
   .fmr .fmr-foxy .fmr-foxy-v-pie { flex-wrap: wrap; padding: 10px 16px 14px; }
   .fmr .fmr-foxy .fmr-foxy-v-pie p { flex: 1 0 100%; }
   .fmr .fmr-foxy .fmr-foxy-v-pie .fmr-btn, .fmr .fmr-foxy .fmr-foxy-v-pie .fmr-btn:last-child { flex: 1; min-width: 0; padding-inline: 10px; }
+  /* Con tres botones, el que envía va debajo a todo el ancho: así su nombre entra entero. */
+  .fmr .fmr-foxy .fmr-foxy-v-pie > .fmr-btn:first-of-type:nth-last-of-type(3) ~ .fmr-btn:last-child { flex: 1 0 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fmr .fmr-foxy .fmr-foxy-inicio *, .fmr .fmr-foxy .fmr-foxy-menu-caja, .fmr .fmr-foxy .fmr-foxy-menu-caja *, .fmr .fmr-foxy .fmr-foxy-v, .fmr .fmr-foxy .fmr-foxy-v *, .fmr .fmr-foxy .fmr-foxy-hojita *, .fmr .fmr-foxy .fmr-foxy-fallo, .fmr .fmr-foxy .fmr-chat-msg * { animation: none; transition: none; }

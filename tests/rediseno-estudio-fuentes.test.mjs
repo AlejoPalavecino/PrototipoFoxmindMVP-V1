@@ -63,7 +63,7 @@ test('11k: la ventana de fuentes muestra la página y el pasaje citados', () => 
   const { StudySourcesDialog } = loadTsModule('apps/web/src/features/study/conversations/presentation/study-sources-dialog.tsx');
   const html = renderToStaticMarkup(StudySourcesDialog({ citedSources: [{ id: 's1', version: 'v1', locator: 'pág. 3', quote: 'regula el paso de sustancias' }, { id: 's2', version: 'v1' }],
     sources: [{ id: 's1', version: 'v1', title: 'Biología' }, { id: 's2', version: 'v1', title: 'Guía' }], attachments: [], onClose() {} }).props.children);
-  assert.match(html, /Biología<\/strong><small> · pág\. 3<\/small><\/p><blockquote class="fmr-extracto">«regula el paso de sustancias»<\/blockquote>/u);
+  assert.match(html, /Biología<\/strong><small>, pág\. 3<\/small><\/p><blockquote class="fmr-extracto">«regula el paso de sustancias»<\/blockquote>/u);
   assert.match(html, /<li><p><strong>Guía<\/strong><\/p><\/li>/u);
 });
 

@@ -23,14 +23,16 @@ export function practiceAnswerIsCorrect(question: Pick<Question, 'correctOptionI
     && given.every((id) => question.correctOptionIds?.includes(id));
 }
 
-export type PracticeStep = 'correct' | 'review' | 'answered' | 'pending';
+export type PracticeStep = 'correct' | 'partial' | 'review' | 'answered' | 'pending';
 
 /** State of each stop on the practice trail: confirmed questions show their outcome, the rest whether they have an answer. */
 export function practiceStep(question: Question, answers: Record<string, unknown>, confirmed: boolean, guided: boolean): PracticeStep {
   const given = answers[question.id];
   if (guided && question.type !== 'DEVELOPMENT') {
     if (!confirmed) return 'pending';
-    return practiceAnswerIsCorrect(question, given) ? 'correct' : 'review';
+    if (practiceAnswerIsCorrect(question, given)) return 'correct';
+    // Todo lo que marcó está bien, pero falta marcar otra.
+    return Array.isArray(given) && given.length && given.every((id) => question.correctOptionIds?.includes(id)) ? 'partial' : 'review';
   }
   const answered = Array.isArray(given) ? given.length > 0 : typeof given === 'string' && !!given.trim();
   return answered ? 'answered' : 'pending';

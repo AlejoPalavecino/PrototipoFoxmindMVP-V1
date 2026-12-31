@@ -53,7 +53,7 @@ test('historial: el panel tiene búsqueda, filtros con opciones y las dos seccio
   assert.match(vista, /Conversaciones <span class="fmr-hist-n">2<\/span>/);
   assert.match(vista, /Creaciones <span class="fmr-hist-n">3<\/span>/);
   assert.match(vista, /aria-current="true"[^>]*>.*?Ecuaciones con paréntesis/, 'la conversación abierta se marca');
-  assert.match(vista, /<small>Plan de clase · Guardado · Matemática · 3.° A · 1 dic<\/small><small>En 3.° A<\/small>/);
+  assert.match(vista, /<small>Plan de clase, Guardado, Matemática · 3.° A, 1 dic<\/small><small>En 3.° A<\/small>/);
   assert.match(vista, /role="status">2 conversaciones y 3 creaciones</);
 });
 

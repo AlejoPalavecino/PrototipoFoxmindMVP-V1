@@ -162,7 +162,7 @@ test('«Agregar material» usa la zona común, avisa al elegir y carga sólo cua
     await view.flush();
     assert.equal(cargar().props.disabled, true, 'sin archivo no hay nada que cargar');
     zona().props.onArchivos([{ name: 'Guía.pdf', size: 1_500_000 }]); await view.flush();
-    assert.match(renderToStaticMarkup(view.tree), /Guía\.pdf<\/strong>1,5 MB · todavía no cargado/);
+    assert.match(renderToStaticMarkup(view.tree), /Guía\.pdf<\/strong>1,5 MB, todavía no cargado/);
     assert.equal(pedidos.length, 0, 'elegir no carga');
     zona().props.onRechazo([{ motivo: 'tipo', archivo: { name: 'video.mp4', size: 10 } }]); await view.flush();
     assert.match(renderToStaticMarkup(view.tree), /Ese formato de material no está permitido/);

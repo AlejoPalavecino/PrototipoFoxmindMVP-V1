@@ -25,7 +25,7 @@ function carpeta(detail = base, props = {}) {
   return { view, by, named: name => by(node => node.type?.name === name) };
 }
 
-test('la cabecera lleva volver, el nombre, «Sólo vos», los temas como contexto y Temas 1/2 con Herramientas, Historial, Nueva y ⋯', async () => {
+test('la cabecera lleva volver, el nombre, «Sólo vos», los temas como contexto, Herramientas, Historial, Nueva y ⋯', async () => {
   const { view, by, named } = carpeta();
   try {
     await view.flush();
@@ -35,28 +35,28 @@ test('la cabecera lleva volver, el nombre, «Sólo vos», los temas como context
     assert.equal(cascara.props.volver.props['aria-label'], 'Volver a Mi estudio');
     assert.match(renderToStaticMarkup(cascara.props.junto), /Sólo vos/);
     assert.equal(cascara.props.junto.props.onAbrir, undefined, 'sin aula vinculada no hay docente con quien compartir');
-    const temas = named('BotonTemas');
-    assert.deepEqual([temas.props.practicados, temas.props.total], [1, 2]);
-    assert.match(renderToStaticMarkup(temas.type(temas.props)), /Temas.*1\/2/s);
-    const barra = named('BarraChat');
-    assert.deepEqual(barra.props.grupos.map(grupo => grupo.titulo), ['Para estudiar', 'Más herramientas']);
-    assert.deepEqual(barra.props.grupos[0].items.map(item => item.nombre), ['Entender un tema', 'Practicar', 'Preparar una evaluación', 'Organizar mi repaso']);
+    const { grupos } = named('FoxyMenu').props;
+    assert.deepEqual(grupos.map(grupo => grupo.label), ['Entender el tema', 'Practicar y prepararte']);
+    assert.deepEqual(grupos[0].items.map(item => item.label), ['Entender un tema', 'Preparar un apunte', 'Conectar ideas'], 'la imagen, sólo si el servidor la ofrece');
+    assert.deepEqual(grupos[1].items.map(item => item.label), ['Practicar', 'Crear ejercicios', 'Preparar una evaluación', 'Organizar mi repaso']);
     assert.deepEqual(by(node => node.type?.name === 'Menu' && node.props.label === 'Opciones de la carpeta').props.items.map(item => item.id), ['archivar', 'eliminar']);
     assert.equal(descendants(view.tree, node => node.type?.name === 'FoxyChatLayout').length, 0, 'ya no usa el armazón anterior del chat');
   } finally { view.close(); }
 });
 
-test('el contexto dice con qué temas trabaja Foxy y abre los temas; la bienvenida cuenta los materiales', async () => {
+test('el contexto dice con qué temas trabaja Foxy y abre los temas; la bienvenida cuenta lo practicado', async () => {
   const { textoTemas } = loadTsModule('apps/web/src/features/study/workspace/study-carpeta.tsx');
   assert.equal(textoTemas([]), 'Toda la carpeta');
   assert.equal(textoTemas([{ title: 'Exposición' }]), 'Exposición');
   assert.equal(textoTemas([{ title: 'A' }, { title: 'B' }]), 'A y 1 más');
-  const { view, named } = carpeta();
+  const { view, by, named } = carpeta();
   try {
     await view.flush();
-    assert.match(named('BienvenidaChat').props.sub, /^Trabajo con .+ y tus 1 material\. Elegí una herramienta o escribime\.$/);
+    assert.equal(named('FoxyBienvenida').props.titulo, '¿Qué hacemos hoy?', 'sin nombre no inventa uno');
+    assert.equal(named('FoxyBienvenida').props.sub, 'Practicaste 1 de 2 temas. Elegí una herramienta o preguntame algo.');
     named('ContextoChat').props.onClick();
     await view.flush();
+    assert.match(by(node => node.type?.name === 'Panel' && node.props.titulo === 'Temas de la carpeta').props.sub, /^1 de 2 practicados\./);
     assert.ok(descendants(view.tree, node => node.type?.name === 'StudyRail').length, 'los temas de la carpeta, con su dominio, se abren desde el contexto');
   } finally { view.close(); }
 });
@@ -192,7 +192,7 @@ test('Organizar mi repaso: el plan abre en una ventana del rediseño con pasos, 
   const { view, named } = carpeta();
   try {
     await view.flush();
-    named('BarraChat').props.onHerramienta('PLAN'); await view.flush();
+    named('FoxyMenu').props.onHerramienta('PLAN'); await view.flush();
     const ventana = named('Dialogo');
     assert.equal(ventana.props.titulo, 'Un plan para llegar con calma');
     assert.equal(ventana.props.ancho, true);

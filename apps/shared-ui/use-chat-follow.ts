@@ -34,6 +34,13 @@ export function useChatFollow(conversationId: string | undefined, contentStamp: 
   const [unread, setUnread] = useState(false);
   useResetOnChange([conversationId, enviando], () => setUnread(false));
   const jump = () => { if (ref.current) ref.current.scrollTop = destino(ref.current, desdeInicio.current); following.current = true; setUnread(false); };
+  /** Lleva la vista al inicio de algo que ya está en el hilo y la deja ahí, aunque eso crezca. */
+  const mostrar = (el: Element) => {
+    const node = ref.current;
+    if (!node) return;
+    following.current = false;
+    node.scrollTop += el.getBoundingClientRect().top - node.getBoundingClientRect().top - AIRE;
+  };
   useEffect(() => { desdeInicio.current = envio.current; following.current = true; }, [conversationId]);
   useEffect(() => {
     if (enviando) { desdeInicio.current = true; following.current = true; }
@@ -52,7 +59,7 @@ export function useChatFollow(conversationId: string | undefined, contentStamp: 
     for (const child of Array.from(node.children)) observer.observe(child);
     return () => observer.disconnect();
   }, [conversationId, contentStamp]);
-  return { ref, unread, jump, onScroll: () => {
+  return { ref, unread, jump, mostrar, onScroll: () => {
     const node = ref.current;
     if (!node) return;
     following.current = desdeInicio.current ? node.scrollTop >= destino(node, desdeInicio.current) - 80 : shouldFollowChat(node);

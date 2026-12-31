@@ -87,7 +87,7 @@ export function StudyUpload({
           <p role="status">
             <strong>{file.name}</strong>
             {!status
-              ? `${peso(file.size)} · ${busy ? 'cargando' : 'todavía no cargado'}`
+              ? `${peso(file.size)}, ${busy ? 'cargando' : 'todavía no cargado'}`
               : status.ready
                 ? 'Archivo listo'
                 : status.rejectionCode

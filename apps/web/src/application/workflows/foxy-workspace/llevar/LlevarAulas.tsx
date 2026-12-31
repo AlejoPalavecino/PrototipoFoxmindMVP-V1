@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { FoxmindIcon, type IconKey } from '../../../../../../shared-ui/index.ts';
 import { learningCover } from '../../../../../../shared-ui/covers.ts';
 import { Nota, plural, Segmentado } from '../../../../../../shared-ui/rediseno/index.ts';
-import { CampoCaja, type Classroom } from '../../../../features/foxy/index.ts';
+import { CampoCaja } from '../../../../../../shared-ui/rediseno/herramientas/index.ts';
+import type { Classroom } from '../../../../features/foxy/index.ts';
 import { fechaCorta, fechaDe, fechaLarga, isoEn, mesDe, otroMes, temasDelAula, type AulaCargada, type Falta, type Llevar } from './llevar-modelo.ts';
 
 type Ayuda = { l: Llevar; cambiar: (cambio: Partial<Llevar>) => void };

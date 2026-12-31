@@ -1,3 +1,4 @@
+import { studyRequestBrief } from '../../../../../../../src/core/domain/study/study-tool-lines.ts';
 import { studyFail, studyId, studyText } from '../../../../../../../src/core/domain/study/folders.ts';
 import type { FolderRow, StudyQuery, StudyImageRaster } from '../../application/contracts.ts';
 import type { StudyCommandPorts } from '../../application/ports.ts';
@@ -39,7 +40,7 @@ export async function applyStudyImage(tx: StudyQuery, row: FolderRow, plan: Prep
     ports: Pick<StudyCommandPorts, 'newId' | 'images'>) {
     if (!ports.images) studyFail('AI_UNAVAILABLE');
     const conversation = row.state.conversations.find(item => item.id === plan.conversationId)!;
-    const brief = plan.input.message.replace(/\s+/gu, ' ');
+    const brief = studyRequestBrief(plan.input.message).replace(/\s+/gu, ' ');
     const title = [...brief].length > 80 ? `${[...brief].slice(0, 79).join('')}…` : brief;
     const creation = { id: ports.newId(), createdAt: studyStamp(), kind: 'IMAGE', title, markdown: '', sourceRefs: [],
         revision: 1, conversationId: conversation.id };

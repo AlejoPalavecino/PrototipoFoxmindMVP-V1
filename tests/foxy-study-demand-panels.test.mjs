@@ -26,13 +26,13 @@ test('Study chat sources open in a dismissible dialog while the draft stays in t
     const composer = () => descendants(view.tree, node => node.type === 'textarea')[0];
     composer().props.onChange({ target: { value: 'Mi pregunta' } });
     await view.flush();
-    button(view.tree, 'Fuentes consultadas · 2').props.onClick();
+    button(view.tree, 'Fuentes consultadas (2)').props.onClick();
     await view.flush();
     const dialog = descendants(view.tree, node => node.type?.name === 'Dialogo' && node.props.titulo === 'Fuentes consultadas')[0];
     assert.deepEqual(descendants(dialog, node => node.type === 'li').map(node => descendants(node, item => item.type === 'strong')[0].props.children), ['Apunte', 'Fuente no disponible']);
     dialog.props.onClose();
     await view.flush();
-    assert.ok(button(view.tree, 'Fuentes consultadas · 2'));
+    assert.ok(button(view.tree, 'Fuentes consultadas (2)'));
     assert.equal(composer().props.value, 'Mi pregunta');
   } finally { view.close(); }
 });

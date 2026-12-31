@@ -42,10 +42,9 @@
 .fmr .fmr-estudio-s-struggles p { margin: 0; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 600; }
 .fmr .fmr-estudio-s-struggles .fmr-estudio-s-struggles-recovered { display: flex; align-items: center; gap: 8px; color: var(--fmr-ok); font-weight: 800; }
 .fmr .fmr-estudio-s-struggles-recovered svg { flex: none; width: 16px; height: 16px; }
-.fmr .fmr-estudio-s-struggles details { font-size: var(--fmr-t-sm); }
-.fmr .fmr-estudio-s-struggles summary { color: var(--fmr-lago); font-weight: 800; cursor: pointer; }
-.fmr .fmr-estudio-s-struggles details ul { gap: 6px; margin: 6px 0 0; padding-left: 18px; list-style: disc; }
-.fmr .fmr-estudio-s-struggles details small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
+.fmr .fmr-estudio-s-struggles .fmr-estudio-s-struggles-misses { gap: 6px; margin: 6px 0 0; font-size: var(--fmr-t-sm); padding-left: 18px; list-style: disc; }
+.fmr .fmr-estudio-s-struggles-ver { justify-self: start; margin-left: -10px; }
+.fmr .fmr-estudio-s-struggles-misses small { color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-s-struggles-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
 
 /* Compartir con el docente: el avance (D5) y la estrategia. */

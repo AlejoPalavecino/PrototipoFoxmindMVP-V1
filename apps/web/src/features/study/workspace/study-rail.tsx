@@ -90,12 +90,12 @@ export function StudyRail({
           <FoxmindIcon name="calendar" />
           <p>
             <b>{`Próximo repaso: ${studyReviewWhen(next.startAt, next.timeZone)}`}</b>
-            <span>{[nextTopic ?? next.title, `${next.minutes} min`].join(' · ')}</span>
+            <span>{`${nextTopic ?? next.title}, ${next.minutes} min`}</span>
           </p>
         </section>
       )}
       <section className="fmr-estudio-materiales" aria-label="Materiales">
-        <h3>{`Materiales · ${sourceCount}`}</h3>
+        <h3>{`Materiales (${sourceCount})`}</h3>
         <button type="button" className={`${claseBoton({ tamano: 'ch' })} fmr-estudio-s-rail-add`} disabled={disabled} onClick={(event) => onAddMaterial(event.currentTarget)}>
           <FoxmindIcon name="plus" />
           Agregar material

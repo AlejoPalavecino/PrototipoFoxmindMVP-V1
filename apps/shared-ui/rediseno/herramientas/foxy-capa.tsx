@@ -1,15 +1,16 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { FoxmindIcon, type IconKey } from '../../../../../shared-ui/index.ts';
-import { openDialog } from '../../../../../shared-ui/dialog-focus';
-import { useAnfitrionAvisos } from '../../../../../shared-ui/rediseno/Avisos';
-import type { FoxyTono } from './foxy-ventanas.ts';
+import { FoxmindIcon } from '../../FoxmindIcon';
+import type { IconKey } from '../../foxmind-assets.ts';
+import { openDialog } from '../../dialog-focus';
+import { useAnfitrionAvisos } from '../Avisos';
+import type { FoxyTono } from './tipos.ts';
 
-/** Una de las tres partes de la ventana: se toca para ir y muestra lo elegido. */
+/** Una de las partes de la ventana: se toca para ir y muestra lo elegido. */
 export type ParteFoxy = { titulo: string; resumen: string };
 
 /**
- * La ventana grande de Foxy (design/foxy-herramientas/css/ventana.css): a la izquierda lo que se pide, en tres partes; a la
- * derecha, en la mesa, cómo va a quedar. La usan las herramientas y «Llevar al aula».
+ * La ventana grande de Foxy (design/foxy-herramientas/css/ventana.css): a la izquierda lo que se pide, en partes; a la
+ * derecha, en la mesa, cómo va a quedar. La usan las herramientas docentes, «Llevar al aula» y las de Mi estudio.
  */
 export function FoxyCapa({ titulo, sub, icono, tono, partes, parte, onParte, mesa, mesaTitulo, pie, bloqueada = false, clase, children, onClose }: {
   titulo: string; sub: string; icono: IconKey; tono: FoxyTono;
@@ -21,7 +22,8 @@ export function FoxyCapa({ titulo, sub, icono, tono, partes, parte, onParte, mes
   const ref = useRef<HTMLDialogElement>(null), cuerpo = useRef<HTMLDivElement>(null), tituloId = useId(), recibirAvisos = useAnfitrionAvisos();
   useEffect(() => (ref.current ? openDialog(ref.current) : undefined), []);
   useEffect(() => (ref.current ? recibirAvisos?.(ref.current) : undefined), [recibirAvisos]);
-  useEffect(() => { if (cuerpo.current) cuerpo.current.scrollTop = 0; }, [parte]);
+  // En pantallas chicas se desplaza la ventana entera y no sólo el pedido.
+  useEffect(() => { for (const caja of [cuerpo.current, cuerpo.current?.closest('.fmr-foxy-v-cuerpo')]) if (caja) caja.scrollTop = 0; }, [parte]);
   const cerrar = () => { if (!bloqueada) onClose(); };
   return <dialog ref={ref} className={`fmr-foxy-v${clase ? ` ${clase}` : ''}`} data-tono={tono} aria-labelledby={tituloId}
     onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); cerrar(); }}>
@@ -33,7 +35,7 @@ export function FoxyCapa({ titulo, sub, icono, tono, partes, parte, onParte, mes
       </header>
       <div className="fmr-foxy-v-cuerpo" data-sola={mesa ? undefined : ''}>
         <div className="fmr-foxy-v-lado">
-          {partes && <div className="fmr-foxy-partes" role="group" aria-label="Partes del pedido">
+          {partes && <div className="fmr-foxy-partes" data-n={partes.length} role="group" aria-label="Partes del pedido">
             {partes.map((item, i) => <button key={item.titulo} type="button" aria-current={i === parte ? 'step' : undefined} disabled={bloqueada} onClick={() => onParte?.(i)}>
               <i aria-hidden="true">{i + 1}</i><span><b>{item.titulo}</b><small key={item.resumen}>{item.resumen}</small></span>
             </button>)}

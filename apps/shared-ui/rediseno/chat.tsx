@@ -2,10 +2,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { FoxmindIcon } from '../FoxmindIcon';
 import type { IconKey } from '../foxmind-assets';
-import { rediseñoFoxy, type RediseñoFoxyKey } from './assets';
-import { Dialogo, Menu, type MenuItem } from './capas';
-import { FichaIcono, type TonoIcono } from './ficha-icono';
-import { Boton, claseBoton } from './formulario';
+import { rediseñoFoxy } from './assets';
+import { Dialogo } from './capas';
+import { Boton } from './formulario';
 import { nivelSaldo, porcentajeUsado, type EstadoSaldo, type SaldoSnapshot } from './saldo';
 import { diaRenovacion, tiempoEspera } from './texto';
 
@@ -14,15 +13,6 @@ import { diaRenovacion, tiempoEspera } from './texto';
 
 /** Imagen redonda de Foxy que firma sus mensajes y la cabecera. */
 export const marcaFoxy = { src: '/brand/foxy-mark-128.webp', width: 36, height: 36 };
-
-export type HerramientaChat = { id: string; nombre: string; ayuda: string; icono?: IconKey; tono?: TonoIcono };
-export type GrupoHerramientas = { titulo: string; items: readonly HerramientaChat[] };
-
-/** Las herramientas del menú, con su grupo como título: el mismo orden que la bienvenida. */
-export function itemsHerramientas(grupos: readonly GrupoHerramientas[], elegir: (id: string) => void): MenuItem[] {
-  return grupos.flatMap(grupo => grupo.items.map(item => ({ id: item.id, label: item.nombre, desc: item.ayuda, grupo: grupo.titulo,
-    icono: item.icono, tono: item.tono, onSelect: () => elegir(item.id) })));
-}
 
 /**
  * Cáscara del chat: cabecera con el título, el contexto y la barra; el hilo con su propio desplazamiento; el redactor al pie.
@@ -58,17 +48,12 @@ export function ContextoChat({ texto, ayuda, onClick, deshabilitado = false }: {
 }
 
 /**
- * Barra del chat (FX-7): Herramientas, Historial y Nueva conversación. Las creaciones viven en el Historial y las fuentes, en el redactor.
- * `antes` y `despues` dejan lugar a lo propio de cada pantalla, sin otros botones fijos.
+ * Barra del chat (FX-7): Historial y Nueva conversación. Las creaciones viven en el Historial y las fuentes, en el redactor.
+ * `antes` lleva el menú Herramientas de cada pantalla (`FoxyMenu`) y `despues`, lo propio, sin otros botones fijos.
  */
-export function BarraChat({ grupos, onHerramienta, onHistorial, onNueva, antes, despues }: {
-  grupos: readonly GrupoHerramientas[]; onHerramienta: (id: string) => void; onHistorial: () => void; onNueva: () => void; antes?: ReactNode; despues?: ReactNode;
-}) {
+export function BarraChat({ onHistorial, onNueva, antes, despues }: { onHistorial: () => void; onNueva: () => void; antes?: ReactNode; despues?: ReactNode }) {
   return <>
     {antes}
-    {grupos.length > 0 && <Menu label="Herramientas" clase={claseBoton({ tamano: 'ch' })} items={itemsHerramientas(grupos, onHerramienta)}>
-      <FoxmindIcon name="wand-sparkles" /><span>Herramientas</span><FoxmindIcon name="chevron-down" />
-    </Menu>}
     <BotonBarra texto="Historial" icono="history" onClick={onHistorial} />
     <BotonBarra texto="Nueva conversación" icono="plus" onClick={onNueva} />
     {despues}
@@ -78,28 +63,6 @@ export function BarraChat({ grupos, onHerramienta, onHistorial, onNueva, antes, 
 /** En pantallas angostas el texto se oculta y queda el ícono: el nombre sigue en `aria-label`. */
 function BotonBarra({ texto, icono, onClick }: { texto: string; icono: IconKey; onClick: () => void }) {
   return <Boton tamano="ch" aria-label={texto} title={texto} onClick={onClick}><FoxmindIcon name={icono} /><span className="fmr-chat-o" aria-hidden="true">{texto}</span></Boton>;
-}
-
-/** Bienvenida: las herramientas a la vista, en los mismos grupos que el menú, y preguntas para empezar. */
-export function BienvenidaChat({ titulo, sub, imagen = 'warm', destacado, grupos, onHerramienta, sugerencias = [], onSugerencia }: {
-  titulo: string; sub: string; imagen?: RediseñoFoxyKey; destacado?: ReactNode; grupos: readonly GrupoHerramientas[]; onHerramienta: (id: string) => void;
-  sugerencias?: readonly string[]; onSugerencia?: (texto: string) => void;
-}) {
-  const foto = rediseñoFoxy[imagen];
-  return <div className="fmr-chat-inicio">
-    <div className="fmr-chat-bienvenida"><img src={foto.src} width={foto.width} height={foto.height} alt="" /><div><h2>{titulo}</h2><p>{sub}</p></div></div>
-    {destacado}
-    {grupos.map(grupo => <section key={grupo.titulo} className="fmr-chat-grupo" aria-label={grupo.titulo}>
-      <h3>{grupo.titulo}</h3>
-      <div className="fmr-chat-herr">{grupo.items.map(item => <button key={item.id} type="button" className="fmr-chat-h" onClick={() => onHerramienta(item.id)}>
-        {item.icono && <FichaIcono icono={item.icono} tono={item.tono} />}
-        <span><strong>{item.nombre}</strong><small>{item.ayuda}</small></span>
-      </button>)}</div>
-    </section>)}
-    {sugerencias.length > 0 && onSugerencia && <div className="fmr-chat-sug"><span>O preguntale directo:</span>
-      {sugerencias.map(texto => <Boton key={texto} tamano="ch" onClick={() => onSugerencia(texto)}>{texto}</Boton>)}
-    </div>}
-  </div>;
 }
 
 /** Mensaje de quien escribe. El de una herramienta ocupa una línea: su nombre y lo elegido. */
@@ -215,7 +178,7 @@ export function RedactorChat({
       <div className="fmr-chat-fila">
         {fuentes && <Boton tamano="ch" variante="plano" aria-haspopup="dialog" aria-label={fuentes.cantidad > 0 ? `Fuentes: ${fuentes.cantidad} elegidas` : 'Fuentes'}
           onClick={event => fuentes.onAbrir(event.currentTarget)}>
-          <FoxmindIcon name="book" /><span>{fuentes.cantidad > 0 ? `Fuentes · ${fuentes.cantidad}` : 'Fuentes'}</span>
+          <FoxmindIcon name="book" /><span>{fuentes.cantidad > 0 ? `Fuentes (${fuentes.cantidad})` : 'Fuentes'}</span>
         </Boton>}
         {izquierda}
         <span className="fmr-chat-crece" />

@@ -1,7 +1,7 @@
 import { PanelHistorial, tituloDia, type ConversacionHistorial, type CreacionHistorial } from '../../../../../shared-ui/rediseno/index.ts';
 import type { StudyConversation, StudyDetail } from '../model/study-contracts.ts';
 import { studyTopicMap } from '../../../../../../src/core/domain/study/topic-map.ts';
-import { iconoHerramientaEstudio } from './study-carpeta';
+import { fichaEstudio } from '../tools/study-tool-catalog.ts';
 
 // Historial de la carpeta con el chat común (corte 11, parte 11g, FX-7): conversaciones y creaciones en un solo panel.
 // La carpeta no tiene contextos para filtrar; el tipo sí. Las prácticas y los planes de repaso son creaciones como las otras.
@@ -20,7 +20,7 @@ function porFecha<T extends { dia?: string }>(items: { iso?: string; valor: T }[
 }
 const fila = (id: string, titulo: string, kind: string, estado: string, iso?: string): { iso?: string; valor: CreacionHistorial } => ({ iso, valor: {
   id, titulo, tipo: tipos[kind] ?? 'Creación', tipoId: kind, contexto: '', contextoId: '', estado, estadoId: estado, aulas: [], fecha: corta(fechaDe(iso)),
-  icono: iconoHerramientaEstudio(kind === 'REVIEW_PLAN' ? 'PLAN' : kind),
+  icono: fichaEstudio(kind)?.icono ?? 'file-text',
 } });
 const estadoPractica = (practice: StudyDetail['practices'][number]) =>
   practice.status === 'FINALIZED' ? 'Finalizada' : Object.keys(practice.answers ?? {}).length ? 'En curso' : 'Sin empezar';
@@ -61,6 +61,7 @@ export function StudyHistorial({ detail, actual, deshabilitado, onConversacion, 
       valor: { id: chat.id, titulo: chat.title, contexto: 'En esta carpeta', contextoId: '', fecha: '', actual: chat.id === actual } })));
   const buscar = (id: string) => creaciones.find(item => item.id === id);
   return <PanelHistorial
+    aLaVista
     sub="Lo que estudiaste en esta carpeta y tus creaciones."
     conversaciones={conversaciones}
     creaciones={creaciones}

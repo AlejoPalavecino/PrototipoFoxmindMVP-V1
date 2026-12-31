@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { claseBoton, moverIndice } from '../../../../../shared-ui/rediseno/index.ts';
-import type { FoxyToolId, FoxyToolItem } from '../tools/foxy-tool-groups.ts';
+import { FoxmindIcon } from '../../FoxmindIcon';
+import { claseBoton, moverIndice } from '../index.ts';
 import { orden } from './foxy-bienvenida.tsx';
+import type { GrupoHerramientas } from './tipos.ts';
 
 /** «Herramientas» en la barra: las mismas de la bienvenida, con el mismo orden y color (design/foxy-herramientas). */
-export function FoxyMenu({ grupos, onHerramienta }: { grupos: readonly { id: string; label: string; items: readonly FoxyToolItem[] }[]; onHerramienta: (id: FoxyToolId) => void }) {
+export function FoxyMenu<Id extends string>({ grupos, etiqueta = 'Herramientas de Foxy', onHerramienta }: {
+  grupos: readonly GrupoHerramientas<Id>[]; etiqueta?: string; onHerramienta: (id: Id) => void;
+}) {
   const [abierto, setAbierto] = useState(false), id = useId();
   const raiz = useRef<HTMLDivElement>(null), boton = useRef<HTMLButtonElement>(null);
   const items = () => [...raiz.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []];
@@ -27,7 +29,7 @@ export function FoxyMenu({ grupos, onHerramienta }: { grupos: readonly { id: str
     <button ref={boton} type="button" className={claseBoton({ tamano: 'ch' })} aria-haspopup="menu" aria-expanded={abierto} aria-controls={abierto ? id : undefined}
       onClick={() => setAbierto(!abierto)} onKeyDown={event => { if (event.key === 'ArrowDown' && !abierto) { event.preventDefault(); setAbierto(true); } }}>
       <FoxmindIcon name="wand-sparkles" />Herramientas<FoxmindIcon name="chevron-down" /></button>
-    {abierto && <div id={id} className="fmr-foxy-menu-caja" role="menu" aria-label="Herramientas de Foxy" onKeyDown={teclear}>
+    {abierto && <div id={id} className="fmr-foxy-menu-caja" role="menu" aria-label={etiqueta} onKeyDown={teclear}>
       {grupos.map((grupo, g) => <div key={grupo.id} role="group" aria-label={grupo.label}>
         <span className="fmr-foxy-menu-t" aria-hidden="true">{grupo.label}</span>
         <div>{grupo.items.map((item, i) => <button key={item.value} type="button" role="menuitem" tabIndex={-1} className="fmr-foxy-mh" data-tono={item.tono} style={orden(i + g * 4, 28)}

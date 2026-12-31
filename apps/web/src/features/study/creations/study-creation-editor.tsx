@@ -71,7 +71,7 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
   return (
     <Dialogo
       titulo={editing ? 'Editar creación' : creation.title}
-      sub={editing ? 'Los cambios quedan en tu creación privada.' : `${label} · Creación privada`}
+      sub={editing ? 'Los cambios quedan en tu creación privada.' : `${label}. Es una creación privada.`}
       ancho
       cerrarAfuera={!editing}
       onClose={() => (editing ? cancel() : onClose())}

@@ -25,6 +25,9 @@ const TAMANOS_EN_PIXELES = [
   'herramientas.css | .fmr .fmr-foxy .fmr-foxy-hojita | 4.5px',
   'herramientas.css | .fmr .fmr-foxy .fmr-foxy-hojas | 12.8px',
   'llevar.css | .fmr .fmr-foxy .fmr-foxy-c-doc | 11px',
+  'practica.css | .fmr .fmr-estudio .fmr-es-inf-hoja | 12px',
+  'practica.css | .fmr .fmr-estudio .fmr-es-empezar .fmr-es-inf-hoja | 11px',
+  'practica.css | .fmr .fmr-estudio .fmr-es-informe .fmr-es-inf-hoja | 9.5px',
   // Rótulos dentro de un SVG: son unidades del dibujo, que crece con el ancho del gráfico.
   'componentes.css | .fmr .fmr-graf-notas text | 11px',
   'componentes.css | .fmr .fmr-graf-notas text.fmr-graf-valor | 12px',
@@ -135,6 +138,7 @@ test('accesibilidad: la fuente y el espaciado elegidos llegan a todo el texto', 
     ...[...cuerpo.matchAll(/font-family\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:inherit|var\(--fmr-f-(?:texto|titulo|lectura)\))$/.test(valor.trim())),
     // El interlineado de fábrica queda escrito, con la variable como piso. 1 es una cifra o un ícono suelto.
     ...[...cuerpo.matchAll(/line-height\s*:\s*([^;]+)/g)].filter(([, valor]) => !/^(?:1|0|inherit|normal|max\([\d.]+, var\(--fmr-il-(?:texto|compacto|titulo)\)\))$/.test(valor.trim())),
+    ...[...cuerpo.matchAll(/(?:^|[;\s])font\s*:\s*[^;/]+\/([^;]+)/g)].filter(([, valor]) => !/^(?:1 |max\([\d.]+, var\(--fmr-il-(?:texto|compacto|titulo)\)\) )/.test(valor.trim())),
   ].map(([declaracion]) => `${nombre} | ${selector} | ${declaracion.trim()}`)));
   assert.deepEqual(sueltos, []);
 });

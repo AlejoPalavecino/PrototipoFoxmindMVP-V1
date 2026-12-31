@@ -153,6 +153,15 @@
   --fmr-foxy-parte-4: #A9D2F5;
   --fmr-foxy-falta: #6E4700;
   --fmr-foxy-pie-aviso: #FFE3A3;
+  /* La práctica de Mi estudio: su hoja, la corrección y el estado de cada tema. */
+  --fmr-es-celda: #FBF7F0;
+  --fmr-es-devolucion: #FFF1E0;
+  --fmr-es-bien: #17594A;
+  --fmr-es-mal-suave: #FFF1E6;
+  --fmr-es-mal-borde: #C4652F;
+  --fmr-es-cielo: #1A5285;
+  --fmr-es-brasa: #8F3206;
+  --fmr-es-brasa-suave: #FFE0CC;
   /* Agenda: colores de los tipos de evento */
   --fmr-ag-verde: #185A49;
   --fmr-ag-verde-punto: #2E9C7F;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {componentWithPorts} from './foxmind-3d-flows-loader.test.mjs';
 import {descendants,hookView} from './agenda-ui-helpers.test.mjs';
+import {loadTsModule} from './helpers/load-ts-module.mjs';
 
 const input={requestId:'request',kind:'NOTE',topicIds:['topic'],questionCount:5,difficulty:'MEDIUM',status:'COMPLETE'};
 const base={folder:{id:'folder',name:'Mi estudio',status:'ACTIVE',units:[]},sources:[],exams:[],memory:{},practices:[]};
@@ -13,7 +14,7 @@ test('recarga completa muestra tarjeta del ID guardado y abre esa creación, no 
  const first={id:'first',title:'Mi propuesta guardada',markdown:'Contenido real',kind:'NOTE'},other={id:'last',title:'Otra creación',markdown:'Otro contenido',kind:'NOTE'};
  const detail={...base,creations:[first,other],conversations:[{id:'chat',title:'Mi idea',turns:[{id:'u',role:'user',text:'Mi indicación',generation:input},{id:'a',role:'assistant',generationRequestId:'request',creationId:'first'}]},{id:'newer-chat',title:'Chat posterior',turns:[]}]};
  const view=hookView(StudyWorkspace,{detail,selectedConversationId:'chat',catalog:{classrooms:[]},onReload:async()=>{},run:async()=>assert.fail('leer no genera otra propuesta')});
- try{await view.flush();const cards=descendants(view.tree,node=>node.type==='button'&&node.props['data-resultado']);assert.equal(cards.length,1);assert.equal(cards[0].props['data-resultado'],first.id);assert.ok(descendants(view.tree,node=>node.type?.name==='TarjetaResultado'&&node.props.titulo===first.title).length);cards[0].props.onClick();await view.flush();assert.equal(descendants(view.tree,node=>node.type?.name==='StudyCreationEditor')[0].props.creation.id,'first');}finally{view.close();}
+ try{await view.flush();const cards=descendants(view.tree,node=>node.type?.name==='ResultadoEstudio');assert.equal(cards.length,1);assert.equal(cards[0].props.id,first.id);assert.ok(descendants(view.tree,node=>node.type?.name==='TarjetaResultado'&&node.props.titulo===first.title).length);cards[0].props.onAbrir();await view.flush();assert.equal(descendants(view.tree,node=>node.type?.name==='StudyCreationEditor')[0].props.creation.id,'first');}finally{view.close();}
 });
 
 test('tarjeta de práctica no filtra consignas, respuestas ni soluciones en el chat',async()=>{
@@ -43,16 +44,16 @@ test('Herramientas envía la descripción de la imagen y Creaciones abre el viso
  const barra = () => by(node => node.type?.name === 'BarraChat');
  try {
   await view.flush();
-  // 11g: Herramientas es el menú de la barra del chat común.
-  assert.ok(barra().props.grupos.flatMap(grupo => grupo.items).some(item => item.id === 'IMAGE' && item.nombre === 'Crear una imagen'));
-  barra().props.onHerramienta('IMAGE');
+  const menu = by(node => node.type?.name === 'FoxyMenu');
+  assert.ok(menu.props.grupos.flatMap(grupo => grupo.items).some(item => item.value === 'IMAGE' && item.label === 'Crear una imagen'));
+  menu.props.onHerramienta('IMAGE');
   await view.flush();
-  // 11i: la herramienta se abre en la ventana común y entrega lo que se eligió.
-  const ventana = by(node => node.type?.name === 'StudyToolWindow');
-  assert.deepEqual(ventana.props.ventana.etapas[0].campos.map(campo => campo.k), ['desc'], 'sin plan, la imagen sólo pide la descripción');
-  ventana.props.onEnviar({ ...ventana.props.ventana.inicial, desc: 'Célula vegetal ilustrada' });
+  // La herramienta se abre en su ventana y entrega el pedido armado.
+  const ventana = by(node => node.type?.name === 'StudyVentana');
+  assert.equal(ventana.props.id, 'IMAGE');
+  ventana.props.onEnviar({ kind: 'IMAGE', message: 'Célula vegetal ilustrada', topicIds: [], questionCount: 5, difficulty: 'MEDIUM' }, ventana.props.inicial);
   await view.flush();
-  assert.equal(descendants(view.tree, node => node.type?.name === 'StudyToolWindow').length, 0, 'la ventana se cierra al enviar');
+  assert.equal(descendants(view.tree, node => node.type?.name === 'StudyVentana').length, 0, 'la ventana se cierra al enviar');
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'GENERATE');
   assert.deepEqual(calls[0][1], { kind: 'IMAGE', message: 'Célula vegetal ilustrada', topicIds: [], questionCount: 5, difficulty: 'MEDIUM', conversationId: 'chat' });
@@ -90,13 +91,19 @@ test('volver a preparar recupera el pedido y sus opciones sin generar ni sobresc
    await view.flush();
    descendants(view.tree, node => node.type?.name === 'StudyHistorial')[0].props.onRepetir('explain', 'EXPLANATION', 'Las dos copias');
    await view.flush();
-   const { inicial } = descendants(view.tree, n => n.type?.name === 'StudyToolWindow')[0].props.ventana;
-   assert.equal(inicial.nota, 'Explicá la separación');
-   assert.deepEqual(inicial.temas, ['topic'], 'el tema original vuelve a quedar elegido');
-   assert.equal(inicial.cantidad, '7');
-   assert.equal(inicial.dificultad, 'HARD');
+   const { id, inicial, sourceIds } = descendants(view.tree, n => n.type?.name === 'StudyVentana')[0].props;
+   assert.equal(id, 'EXPLANATION');
+   assert.equal(inicial.valores.nota, 'Explicá la separación');
+   assert.deepEqual(inicial.valores.temas, ['topic'], 'el tema original vuelve a quedar elegido');
+   assert.deepEqual(sourceIds, ['s'], 'y los materiales de aquella vez');
    assert.equal(detail.creations.length, 1);
  } finally { view.close(); }
+});
+
+test('volver a preparar una práctica trae su cantidad, sus tipos y su dificultad', async () => {
+ const { valoresDelPedido } = loadTsModule('apps/web/src/features/study/tools/study-ventanas.ts');
+ const valores = valoresDelPedido('QUIZ', { ...input, kind: 'QUIZ', message: 'Con gráficos', questionCount: 7, difficulty: 'HARD', questionTypes: ['TRUE_FALSE'], correctionMode: 'END' });
+ assert.deepEqual([valores.nota, valores.cantidad, valores.dif, valores.tipos, valores.corr], ['Con gráficos', '7', 'HARD', ['TRUE_FALSE'], 'END']);
 });
 
 test('un esquema guardado abre su chat original y ocupa el espacio de lectura', async () => {

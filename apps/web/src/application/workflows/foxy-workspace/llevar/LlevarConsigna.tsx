@@ -1,6 +1,7 @@
 import { FoxmindIcon, type IconKey } from '../../../../../../shared-ui/index.ts';
 import { Boton, plural, rediseñoFoxy } from '../../../../../../shared-ui/rediseno/index.ts';
-import { CampoCaja, OpcionDibujada, repartirIgual } from '../../../../features/foxy/index.ts';
+import { CampoCaja, OpcionDibujada } from '../../../../../../shared-ui/rediseno/herramientas/index.ts';
+import { repartirIgual } from '../../../../features/foxy/index.ts';
 import { consignaNueva, pesoTotal, textoDe, type ConsignaEditable, type Correccion, type Creacion, type Falta, type Llevar, type Texto } from './llevar-modelo.ts';
 
 const formas: [Correccion, string, string][] = [['rubrica', 'Con rúbrica', 'Criterios y pesos'], ['nota', 'Con nota', 'De 0 a 10'], ['sin', 'Sin nota', 'Sólo devolución']];

@@ -904,6 +904,7 @@
     "tests/foxy-diagram-catalog.test.mjs",
     "tests/foxy-diagram-reader.test.mjs",
     "tests/study-topic-map.test.mjs",
+    "tests/estudio-herramientas-app.test.mjs",
     "tests/teacher-support-shared-study.test.mjs",
     "tests/study-folder-sharing-wizard.test.mjs"
   ],
