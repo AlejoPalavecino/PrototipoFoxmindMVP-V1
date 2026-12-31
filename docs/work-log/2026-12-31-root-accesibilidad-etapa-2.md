@@ -137,4 +137,8 @@ Las conversaciones de Foxy y la carpeta de estudio son respuestas de prueba de l
 - H10 sigue abierto: las imágenes generadas por IA usan el título como texto alternativo. Resolverlo cambia el contrato.
 - En la vista Mes, el tipo de evento se ve sólo por el color; la excepción está justificada arriba.
 
-**Primer paso pendiente:** la autorización del usuario para integrar esta etapa en `main`.
+## Pull request
+
+El usuario autorizó abrirlo contra `main` e integrarlo si los controles quedan en verde.
+
+**Primer paso pendiente:** que una persona pruebe los guiones con un lector real.
