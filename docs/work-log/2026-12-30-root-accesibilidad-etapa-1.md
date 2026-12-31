@@ -157,3 +157,5 @@ El usuario autorizó abrir el pull request contra `main`. `main` había sumado l
 - con texto grande, la hoja de la práctica pasa abajo de la pregunta.
 
 Sobre el código unido: `fast` 4072 de 4072, galería 323 de 323 y `accesibilidad-browser` en verde. **Límite:** la práctica nueva con texto grande no se miró en pantalla ni la mide la galería.
+
+Se integró en `main` el 31 de diciembre (`d28799e`), con la corrida completa en verde. El detalle está en el [registro de la etapa 2](2026-12-31-root-accesibilidad-etapa-2.md).

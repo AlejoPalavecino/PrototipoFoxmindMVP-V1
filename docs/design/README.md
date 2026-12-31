@@ -118,6 +118,17 @@ Al construir o cambiar una pantalla:
 - **Columnas.** Con texto grande tienen que poder bajar de renglón. Las reglas para esos casos están en [`accesibilidad.css`](../../apps/shared-ui/rediseno/accesibilidad.css).
 - **Comprobación.** Con todo al máximo, a 375 y 1280 px, nada desborda, se corta ni mide menos de 24 px. Lo miden la galería (`node tests/helpers/rediseno/verificar.mjs`) y [`accesibilidad-browser`](../../tests/accesibilidad-browser.test.mjs), que recorre la aplicación real.
 
+Para lector de pantalla y teclado:
+
+- **Nombres.** El nombre de un control contiene el texto que se ve. Si `aria-label` diría otra cosa, no va; lo que falte se agrega con `.fmr-solo-lector`.
+- **Títulos.** Un `h1` por pantalla y ningún salto de nivel. La página dice en su título la sección y el aula.
+- **Color.** Un estado tiene además texto o forma.
+- **Errores.** El campo lleva `aria-invalid` y `aria-describedby` hacia su texto. Si el foco no va al campo, el error se anuncia (`anunciar` en `Campo`).
+- **Avisos.** Lo que cambia solo se dice una vez, en una zona que ya está en la página. El chat usa `AnuncioRespuesta`; el texto que se va escribiendo no se lee en vivo.
+- **Ventanas.** El foco entra al abrir, Escape cierra y el foco vuelve a quien la abrió.
+- **Esquemas.** `DiagramList` da la versión en lista.
+- **Comprobación.** [`lector-browser`](../../tests/lector-browser.test.mjs) recorre las pantallas, y [`lector-recorridos-browser`](../../tests/lector-recorridos-browser.test.mjs), las tareas completas sin mouse. Escuchar con un lector real lo hace una persona, con los [guiones](../verification/accesibilidad-guiones-lector.md).
+
 Cómo se guardan está en la [guía de identidad](../engineering/identity/README.md).
 
 ## Saldo mensual de IA

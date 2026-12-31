@@ -165,7 +165,7 @@
 - **Blocker:** none
 
 ### TASK-015 — Ventanas, menús y lo que se arrastra, con teclado (H12)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-013
 - **Owner:** root
 - **Requirements:** REQ-014
@@ -183,7 +183,7 @@
 - **Blocker:** none
 
 ### TASK-017 — Recorridos con contenido
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-014, TASK-015, TASK-016
 - **Owner:** root
 - **Requirements:** REQ-013, REQ-014
@@ -192,7 +192,7 @@
 - **Blocker:** none
 
 ### TASK-018 — Guiones y cierre
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-017
 - **Owner:** root
 - **Requirements:** REQ-017
