@@ -164,6 +164,8 @@ Después pidió la etapa 2 de la issue #235, lector de pantalla y teclado («Cua
 
 Ese mismo día, el 2026-12-31, con la etapa 2 terminada en su rama, autorizó abrir su pull request contra main e integrarlo si los controles quedan en verde («Sí, abrí el pull request e integralo si queda en verde»). No concede la etapa 3 ni despliegue.
 
+Ese mismo día, el 2026-12-31, pidió la etapa 3 de la issue #235, leer en voz alta, para después de integrar el #240 («Cuando esté integrado, arrancá con la etapa 3»), y su pull request contra main («Cuando termines la etapa 3, abrí el pull request»). El tablero es odd/tasks/accesibilidad.md (TASK-019 en adelante) y el registro, docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md. Autoriza commit, push a la rama `claude/funny-meitner-0p3wvc` y abrir ese pull request. No concede integrarlo en main, contratos, migraciones, un proveedor de voz pago ni despliegue.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

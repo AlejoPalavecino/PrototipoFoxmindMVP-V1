@@ -1,0 +1,51 @@
+# Accesibilidad, etapa 3: leer en voz alta
+
+- **Fecha:** 2026-12-31
+- **Agente:** root
+- **Rama:** `claude/funny-meitner-0p3wvc`
+- **Autorización:** «Cuando esté integrado, arrancá con la etapa 3» y «Cuando termines la etapa 3, abrí el pull request». Autoriza commit, push a la rama y abrir ese pull request. No concede integrarlo, contratos, migraciones, un proveedor de voz pago ni despliegue.
+- **Tablero:** [odd/tasks/accesibilidad.md](../../odd/tasks/accesibilidad.md), TASK-019 a TASK-022.
+
+## Qué se puede hacer ahora
+
+Un botón «Escuchar», a la vista para todas las cuentas, lee en voz alta:
+
+- las respuestas de Foxy, junto a «Copiar», y las creaciones que quedan en la conversación;
+- los apuntes, documentos y esquemas, también en «Ver en grande»;
+- la consigna de una actividad y cada pregunta con sus opciones;
+- la devolución publicada, y las respuestas con su orientación;
+- los materiales de texto de la biblioteca.
+
+Mientras lee, el botón pasa a ser un reproductor: pausar, seguir, detener y velocidad (0,75, 1, 1,25 y 1,5). La oración que suena queda marcada y la página la acompaña. En el panel Accesibilidad, «Leer en voz alta» tiene la velocidad y la voz.
+
+## Decisiones
+
+- **Voz.** Sólo voces en español con `localService`, el dato con el que el navegador declara que están en el dispositivo. Las que mandan el texto a un servidor se descartan, y si el navegador no lo asegura, también. En Android la voz la pone el motor del sistema: el navegador la informa como local y FoxMind no puede ver qué hace por dentro. Quedó dicho en la política de privacidad.
+- **Qué se lee.** Lo que está dibujado en la página, no el texto original. Así no hay signos de formato que limpiar uno por uno y la marca cae justo sobre lo que suena.
+- **La marca.** Usa la marca de texto del navegador (`CSS.highlights`), que no toca lo que dibujó la aplicación. Donde no existe, se recuadra el bloque.
+- **Una frase por vez.** Algunos navegadores cortan las lecturas largas. También permite cambiar la velocidad en el momento, que vuelve a empezar la oración.
+- **Pausar.** Corta la voz y al seguir repite la oración desde el principio, porque la pausa propia del navegador no funciona igual en todos.
+- **Guía sin camino exacto.** Los menús para instalar una voz cambian con cada versión del sistema, así que el panel dice dónde buscar.
+
+No cambió ningún contrato ni la base: `readingSpeed` está en la cuenta desde la etapa 1. Tampoco la política de seguridad de contenido. No se agregó ninguna dependencia ni se gastó IA.
+
+## Encontrado y corregido
+
+| Encontrado | Arreglo |
+|---|---|
+| El panel Accesibilidad y la fila de acciones de los mensajes compartían la clase `fmr-acc`. Desde la etapa 1, «Copiar» y «Otra versión» tenían el ancho del panel | El panel tiene su propia clase |
+| Al aparecer el reproductor, el chat bajaba solo hasta el final y tapaba la oración | Mientras lee, el chat no se mueve por su cuenta |
+| La oración podía quedar debajo de la barra de arriba | Al acompañar se descuentan las barras fijas |
+| En el celular, el reproductor con las demás acciones tapaba más de la mitad del texto | Mientras lee quedan sólo sus controles |
+| Una respuesta con un título propio saltaba del primer nivel al tercero | Cada respuesta empieza con el título «Foxy», para el lector |
+
+## Pruebas
+
+En curso: faltan el resultado final del grupo rápido y el de los recorridos con la aplicación real. Se anotan acá al terminar.
+
+## Límites
+
+- **Nadie oyó una voz real.** Este entorno no tiene voces instaladas: las pruebas usan una simulada, que comprueba qué se manda a decir, con qué voz y a qué velocidad. Falta el ensayo en Chrome, Firefox, Safari, Android y iPhone que pide la issue; el [guion 11](../verification/accesibilidad-guiones-lector.md) es para eso. Hasta entonces ese criterio de aceptación no está cumplido.
+- La calidad y la pronunciación dependen del dispositivo. Las fórmulas y los signos matemáticos se dicen como los diga esa voz.
+- No tienen «Escuchar» las preguntas de la práctica de Mi estudio, el muro ni la revisión de un quiz docente: no estaban en el alcance de la issue.
+- Los archivos (PDF, Word) no se leen: sólo el texto que está en la página.

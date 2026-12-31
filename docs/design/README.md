@@ -129,7 +129,15 @@ Para lector de pantalla y teclado:
 - **Esquemas.** `DiagramList` da la versión en lista.
 - **Comprobación.** [`lector-browser`](../../tests/lector-browser.test.mjs) recorre las pantallas, y [`lector-recorridos-browser`](../../tests/lector-recorridos-browser.test.mjs), las tareas completas sin mouse. Escuchar con un lector real lo hace una persona, con los [guiones](../verification/accesibilidad-guiones-lector.md).
 
-Cómo se guardan está en la [guía de identidad](../engineering/identity/README.md).
+Para «Escuchar», que lee el contenido en voz alta y no reemplaza al lector de pantalla:
+
+- **Dónde va.** En textos largos. `ConEscuchar` envuelve lo que lee; si el botón va en otro lado, la zona lleva `data-lectura` y cada parte que se lee, `data-leer`. En una respuesta de Foxy lo agrega `AccionesMensaje`.
+- **Qué lee.** Lo que se ve en la página: no lee botones, campos, dibujos ni `.fmr-solo-lector`. Una imagen se lee por su descripción, un esquema por su lista y una celda con el nombre de su columna. Lo que haga falta excluir lleva `data-no-leer`.
+- **Voz.** Sólo voces en español que el navegador declara instaladas en el dispositivo. Todo pasa por [`lector.ts`](../../apps/shared-ui/lectura/lector.ts); ninguna pantalla llama al sintetizador por su cuenta. Sin una voz así el botón no aparece y el panel explica cómo sumarla.
+- **Mientras suena.** No anuncia nada, para no tapar la voz. La oración queda marcada con `--fmr-resalte` y la página la acompaña, salvo que la persona se haya ido a mirar otra parte. Se corta al cambiar de pantalla.
+- **Comprobación.** [`lectura`](../../tests/lectura.test.mjs) y [`lectura-browser`](../../tests/lectura-browser.test.mjs), con una voz simulada. Oír una voz real lo hace una persona, con los [guiones](../verification/accesibilidad-guiones-lector.md).
+
+Cómo se guardan las preferencias está en la [guía de identidad](../engineering/identity/README.md).
 
 ## Saldo mensual de IA
 

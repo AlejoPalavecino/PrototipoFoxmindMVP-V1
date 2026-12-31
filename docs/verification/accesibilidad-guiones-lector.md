@@ -81,6 +81,19 @@ Estos guiones son para una persona. Las pruebas automáticas comprueban qué nom
 1. Descargá un apunte o una rúbrica y abrilo con el lector en Adobe Reader o en Vista Previa.
 2. Comprobá el orden de lectura, los títulos y las tablas.
 
+## 11. «Escuchar»
+
+Este recorrido es sin lector de pantalla, con el sonido encendido. Hay que hacerlo en Chrome, Firefox y Safari de escritorio, en un Android y en un iPhone.
+
+1. Abrí Accesibilidad y mirá «Leer en voz alta»: anotá qué voces ofrece. Si dice que no hay ninguna, seguí sus pasos y anotá si alcanzaron.
+2. En una respuesta de Foxy, tocá «Escuchar». La oración marcada tiene que ser la que suena, y la página tiene que acompañarla.
+3. Pausá, seguí, cambiá la velocidad a mitad de una oración y detené.
+4. Dejá que lea un texto largo hasta el final. Anotá si se corta, si saltea algo o si lee signos que no son parte del texto.
+5. Repetí con un apunte, un esquema, una consigna, una devolución y un material de texto.
+6. Mientras lee, cambiá de pantalla: se tiene que callar. En el teléfono, probá también bloquear la pantalla.
+7. Desconectá internet y volvé a escuchar un texto ya abierto. Si funciona, la voz es del dispositivo.
+8. Con el lector de pantalla encendido, comprobá que las dos voces no se pisen más de lo inevitable.
+
 ## Qué anotar
 
 Copiá una fila por cada recorrido que pruebes.

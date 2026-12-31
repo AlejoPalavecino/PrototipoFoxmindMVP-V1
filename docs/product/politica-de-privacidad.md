@@ -55,11 +55,12 @@ No se usa para notas, para el acceso al aula ni para nada fuera de FoxMind. No c
 - **Para qué se usa:** sólo para mostrarle FoxMind a esa persona como lo eligió. No se usa para notas, para el semáforo ni para la IA.
 - **Quién lo ve:** sólo la propia persona. No aparece en las pantallas del docente ni en los registros del servidor.
 - **Dónde queda:** en la cuenta y, mientras la sesión está abierta, en una copia del navegador. Al cerrar la sesión esa copia se borra. Sin sesión, queda sólo en el navegador.
+- **Leer en voz alta:** «Escuchar» usa sólo voces que el navegador informa como instaladas en el dispositivo. FoxMind no manda el texto a ningún servicio de voz y no registra qué se escuchó. La voz elegida queda en el navegador, no en la cuenta. Cómo trabaja esa voz por dentro depende del sistema de cada dispositivo.
 - **Retiro y borrado:** «Restablecer» vuelve a los valores de fábrica. Al eliminar la cuenta se borran con ella.
 
 ## Dónde está en el código
 
-- **Preferencias de accesibilidad:** `users.accessibility`, en la migración `202612300001_account_accessibility`, y `apps/web/src/application/accesibilidad/`.
+- **Preferencias de accesibilidad:** `users.accessibility`, en la migración `202612300001_account_accessibility`, y `apps/web/src/application/accesibilidad/`. Leer en voz alta, en `apps/shared-ui/lectura/`.
 - **Consentimiento:** `src/core/domain/study/progress-sharing.ts`.
 - **Tabla de permisos:** `study_progress_shares`, en la migración `202612030001_study_progress_sharing`.
 - **Lo que ve el docente:** `sharedStudyProgress` en `apps/api/src/modules/study/sharing/application/service.ts`.
