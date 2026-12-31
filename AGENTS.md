@@ -164,7 +164,7 @@ Después pidió la etapa 2 de la issue #235, lector de pantalla y teclado («Cua
 
 Ese mismo día, el 2026-12-31, con la etapa 2 terminada en su rama, autorizó abrir su pull request contra main e integrarlo si los controles quedan en verde («Sí, abrí el pull request e integralo si queda en verde»). No concede la etapa 3 ni despliegue.
 
-Ese mismo día, el 2026-12-31, pidió la etapa 3 de la issue #235, leer en voz alta, para después de integrar el #240 («Cuando esté integrado, arrancá con la etapa 3»), y su pull request contra main («Cuando termines la etapa 3, abrí el pull request»). El tablero es odd/tasks/accesibilidad.md (TASK-019 en adelante) y el registro, docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md. Autoriza commit, push a la rama `claude/funny-meitner-0p3wvc` y abrir ese pull request. No concede integrarlo en main, contratos, migraciones, un proveedor de voz pago ni despliegue.
+Ese mismo día, el 2026-12-31, pidió la etapa 3 de la issue #235, leer en voz alta, para después de integrar el #240 («Cuando esté integrado, arrancá con la etapa 3»), y su pull request contra main («Cuando termines la etapa 3, abrí el pull request»). El tablero es odd/tasks/accesibilidad.md (TASK-019 en adelante) y el registro, docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md. Autoriza commit, push a la rama `claude/funny-meitner-0p3wvc` y abrir ese pull request. Después autorizó integrarlo en main si queda todo en verde («Si queda todo en verde, integrá también la etapa 3»). No concede contratos, migraciones, un proveedor de voz pago ni despliegue.
 
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 

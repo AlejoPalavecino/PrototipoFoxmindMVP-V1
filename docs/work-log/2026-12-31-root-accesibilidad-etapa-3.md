@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-31
 - **Agente:** root
 - **Rama:** `claude/funny-meitner-0p3wvc`
-- **Autorización:** «Cuando esté integrado, arrancá con la etapa 3» y «Cuando termines la etapa 3, abrí el pull request». Autoriza commit, push a la rama y abrir ese pull request. No concede integrarlo, contratos, migraciones, un proveedor de voz pago ni despliegue.
+- **Autorización:** «Cuando esté integrado, arrancá con la etapa 3» y «Cuando termines la etapa 3, abrí el pull request». Después, «Si queda todo en verde, integrá también la etapa 3». Autoriza commit, push a la rama, abrir ese pull request e integrarlo en `main` con los controles en verde. No concede contratos, migraciones, un proveedor de voz pago ni despliegue.
 - **Tablero:** [odd/tasks/accesibilidad.md](../../odd/tasks/accesibilidad.md), TASK-019 a TASK-022.
 
 ## Qué se puede hacer ahora
@@ -41,7 +41,9 @@ No cambió ningún contrato ni la base: `readingSpeed` está en la cuenta desde 
 
 ## Pruebas
 
-En curso: faltan el resultado final del grupo rápido y el de los recorridos con la aplicación real. Se anotan acá al terminar.
+- Grupo rápido entero: 4.088 en verde, 0 fallas. Galería, 325 de 325. `tsc`, límites, `docs:check` y registro de la suite, sin errores.
+- `tests/lectura.test.mjs` es nueva: cortes, voces aceptadas y motor. Comprueba también que un solo archivo habla y que pide las voces por el filtro.
+- En curso: los recorridos con la aplicación real. Se anotan acá al terminar.
 
 ## Límites
 

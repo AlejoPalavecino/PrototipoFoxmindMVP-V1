@@ -7,7 +7,7 @@
 - La etapa 0 no cambia lo que se ve: nada escribe todavía las preferencias.
 - Decisión: el 2026-12-30 el usuario aprobó la maqueta con las siete recomendaciones de su [README](../../design/accesibilidad/README.md) y autorizó la etapa 1 («Si comencemos con la etapa 1»). No autorizó las etapas 2 y 3.
 - Decisión: el 2026-12-31, con el pull request #237 integrado en `main`, el usuario autorizó la etapa 2 («Cuando esté integrado, arrancá con la etapa 2»), con commit y push a la rama. No autorizó la etapa 3, contratos, migraciones, pull request ni push a `main`.
-- Decisión: ese mismo día pidió la etapa 3 («Cuando esté integrado, arrancá con la etapa 3») y su pull request («Cuando termines la etapa 3, abrí el pull request»). No autorizó integrarla, contratos, migraciones, un proveedor de voz ni despliegue.
+- Decisión: ese mismo día pidió la etapa 3 («Cuando esté integrado, arrancá con la etapa 3») y su pull request («Cuando termines la etapa 3, abrí el pull request»). Después autorizó integrarla en `main` si queda todo en verde («Si queda todo en verde, integrá también la etapa 3»). No autorizó contratos, migraciones, un proveedor de voz ni despliegue.
 
 ## Especificacion
 
