@@ -139,6 +139,10 @@ Las conversaciones de Foxy y la carpeta de estudio son respuestas de prueba de l
 
 ## Pull request
 
-El usuario autorizó abrirlo contra `main` e integrarlo si los controles quedan en verde.
+El usuario autorizó abrirlo contra `main` e integrarlo si los controles quedan en verde. Es el #240.
+
+- El control del pull request quedó en verde. La corrida completa a mano (53010423390) falló en `owned-browser`, 211 de 212: `student-summary-scroll`. Dos pruebas quedaron sin correr por esa falla.
+- **Causa:** se repite siempre y la trajo esta etapa. La página de esa prueba envolvía la pantalla en `fm3d-theme`, la clase del tema retirado, y por eso se dibujaba sin los estilos del producto. Ahí el título y el nombre de la tabla que son sólo para el lector se veían, el alto dejaba de ser entero y «Ver ficha» quedaba 0,4 px fuera del borde. En la aplicación esos textos no ocupan lugar.
+- **Arreglo:** la página de la prueba usa `fmr`, como la aplicación. No se cambió ninguna comprobación, y ahora mide la pantalla con los estilos reales. Antes: 3 fallas de 3. Después: 3 de 3 en verde.
 
 **Primer paso pendiente:** que una persona pruebe los guiones con un lector real.
