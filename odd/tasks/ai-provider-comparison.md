@@ -87,4 +87,4 @@ Hecha: 99 pedidos, USD 1,318 contabilizados. Los resultados y sus límites está
 2. Los formatos de Mi estudio cambian en cada pedido; medir si Claude demora en prepararlos.
 3. El razonamiento de Claude gasta del límite de salida; revisar respuestas cortadas en herramientas largas.
 4. Haiku 5.5 puede cambiar mayúsculas en valores cerrados y encarece las entradas de más de 100.000 tokens.
-5. Tarifas de `gemini-3.8-flash` y Haiku 5.5 confirmadas el 2026-12-28 en las páginas oficiales. La de Gemini es promocional: desde el 2027-01-01 pasa de 0,75/3,75 a 1,50/7,50 USD por millón. Comparar costos con ambas y actualizar `defaultCandidates` y la configuración de la app en esa fecha.
+5. Tarifas de `gemini-3.8-flash` y Haiku 5.5 confirmadas el 2026-12-28 en las páginas oficiales. La de Gemini es promocional: desde el 2027-01-01 pasa de 0,75/3,75 a 1,50/7,50 USD por millón. `defaultCandidates` se actualizó el 2026-12-31; falta la configuración de la app, que está en el `.env` del usuario ([registro](../../docs/work-log/2026-12-31-root-tarifas-gemini.md)).
