@@ -20,9 +20,9 @@ import { validateStudentAiReport } from '../src/core/domain/grading/student-ai.t
 import { foxyMaterialRequest } from '../src/core/domain/foxy/foxy-material.ts';
 import { foxyQuizRequest } from '../src/core/domain/foxy/foxy-quiz.ts';
 
-/** Tarifas en USD por millón. Las de Gemini son las del registro del 17/11/2026; las de Claude, las publicadas al 28/12/2026. */
+/** Tarifas en USD por millón. Las de Gemini rigen desde el 1/1/2027; las de Claude son las publicadas al 28/12/2026. */
 export const defaultCandidates = [
-  { label: 'gemini-flash', provider: 'gemini', model: 'gemini-3.8-flash', inputUsdPerMillion: 0.75, outputUsdPerMillion: 3.75 },
+  { label: 'gemini-flash', provider: 'gemini', model: 'gemini-3.8-flash', inputUsdPerMillion: 1.5, outputUsdPerMillion: 7.5 },
   { label: 'claude-haiku', provider: 'anthropic', model: 'claude-haiku-5-5', inputUsdPerMillion: 0.1, outputUsdPerMillion: 0.5 },
   { label: 'claude-sonnet', provider: 'anthropic', model: 'claude-sonnet-5-6', inputUsdPerMillion: 2, outputUsdPerMillion: 10 },
 ];
