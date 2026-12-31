@@ -43,7 +43,8 @@ No cambió ningún contrato ni la base: `readingSpeed` está en la cuenta desde 
 
 - Grupo rápido entero: 4.088 en verde, 0 fallas. Galería, 325 de 325. `tsc`, límites, `docs:check` y registro de la suite, sin errores.
 - `tests/lectura.test.mjs` es nueva: cortes, voces aceptadas y motor. Comprueba también que un solo archivo habla y que pide las voces por el filtro.
-- En curso: los recorridos con la aplicación real. Se anotan acá al terminar.
+- `tests/lectura-browser.test.mjs` es nueva y pasa: recorre la aplicación real con una voz simulada, cuentas propias y sin proveedor de IA. Cubre los textos de la lista, el teclado, la marca, la velocidad que vuelve en otro equipo, el celular con la letra al máximo, la falla de la voz, el cambio de pantalla y el caso sin voz.
+- Con la aplicación real, en verde: `lector`, `lector-recorridos`, `accesibilidad` y `brujula-complete`.
 
 ## Límites
 
