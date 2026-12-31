@@ -21,7 +21,7 @@ export function StudySourcesDialog({
           const nombre = source?.title ?? attachment?.name ?? 'Fuente no disponible';
           return (
             <li key={`${ref.id}:${ref.version}`}>
-              <p><strong>{nombre}</strong>{ref.locator && <small> · {ref.locator}</small>}</p>
+              <p><strong>{nombre}</strong>{ref.locator && <small>, {ref.locator}</small>}</p>
               {ref.quote && <blockquote className="fmr-extracto">«{ref.quote}»</blockquote>}
             </li>
           );

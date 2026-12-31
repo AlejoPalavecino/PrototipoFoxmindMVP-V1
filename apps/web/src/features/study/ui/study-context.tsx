@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { learningCover } from '../../../../../shared-ui/covers';
 import { Nota, Segmentado, TarjetasOpcion } from '../../../../../shared-ui/rediseno/index.ts';
+import { listaTexto } from '../tools/study-ventanas.ts';
 import type { StudyCollection, StudyDetail } from '../model/study-contracts.ts';
 
 export function StudyContext({
@@ -89,7 +90,7 @@ export function StudyContext({
           {catalog.classrooms.map(item => (
             <button type="button" key={item.id} disabled={busy || saving} aria-pressed={link === item.id} onClick={() => setLink(item.id)}>
               <img src={learningCover(item.bannerKey)} alt="" width="52" height="52" />
-              <span><strong>{item.name}</strong><small>{[item.academicYear, item.archived && 'Archivada'].filter(Boolean).join(' · ')}</small></span>
+              <span><strong>{item.name}</strong><small>{[item.academicYear, item.archived && 'archivada'].filter(Boolean).join(', ')}</small></span>
               {link === item.id && <FoxmindIcon name="check" />}
             </button>
           ))}
@@ -102,10 +103,10 @@ export function StudyContext({
           <p><strong>{room ? `Incluye el contexto vigente de ${room.name}.` : 'Tus temas, materiales y creaciones personales.'}</strong></p>
           {!unchanged && room && <p className="fmr-ayuda">Al guardar se consultarán los materiales disponibles del aula elegida.</p>}
           <Segmentado etiqueta="Información incluida" clase="fmr-estudio-seg" valor={section} onElegir={setSection}
-            opciones={groups.map(group => ({ valor: group.key as string, contenido: `${group.title} · ${group.count}` }))} />
+            opciones={groups.map(group => ({ valor: group.key as string, contenido: `${group.title} (${group.count})` }))} />
           <ul>
             {section === 'plan'
-              ? folder.units.map(unit => <li key={unit.id}><b>{unit.title}</b><span>{unit.topics.map(topic => topic.title).join(' · ')}</span></li>)
+              ? folder.units.map(unit => <li key={unit.id}><b>{unit.title}</b><span>{listaTexto(unit.topics.map(topic => topic.title))}</span></li>)
               : section === 'materials'
                 ? sources.map(source => <li key={source.id}><b>{source.title}</b><span>
                   {source.origin === 'OWN' ? 'Propio' : (catalog.classrooms.find(item => item.id === folder.linkedClassroomId)?.name ?? 'Aula vinculada')}</span></li>)

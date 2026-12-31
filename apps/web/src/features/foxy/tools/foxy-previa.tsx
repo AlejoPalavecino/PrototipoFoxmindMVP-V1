@@ -1,16 +1,12 @@
 import type { ReactNode } from 'react';
+import { Consignas, Glosa, PapelFoxy, PreviaFoxy, repartoDe, Rl } from '../../../../../shared-ui/rediseno/herramientas/index.ts';
 import type { ValoresHerramienta } from '../../../../../shared-ui/rediseno/index.ts';
 import { plural } from '../../../../../shared-ui/rediseno/index.ts';
-import { foxyVentanas, quizFormats, repartoDe, type FoxyVentanaId } from './foxy-ventanas.ts';
+import { foxyVentanas, quizFormats, type FoxyVentanaId } from './foxy-ventanas.ts';
 
-// «Así va a quedar»: una hoja en miniatura con la forma de lo que va a armar Foxy. No adelanta contenido: sólo muestra lo elegido.
-// Tomado de `mini` en design/foxy-herramientas/js/herramientas.js.
+// «Así va a quedar»: qué lleva la hoja de cada herramienta docente. Las piezas son las comunes de apps/shared-ui/rediseno/herramientas.
 
 const lista = (v: ValoresHerramienta[string] | undefined) => (Array.isArray(v) ? v : []);
-const Rl = ({ ws }: { ws: readonly number[] }) => <>{ws.map((w, i) => <i key={i} className="fmr-foxy-rl" style={{ width: `${w}%` }} />)}</>;
-const Glosa = ({ tono, children }: { tono?: 'ojo' | 'palabra'; children: ReactNode }) => <div className="fmr-foxy-glosa" data-tono-glosa={tono}>{children}</div>;
-const Consignas = ({ n, guiada, ws = [92, 60] }: { n: number; guiada?: boolean; ws?: readonly number[] }) => <>{Array.from({ length: n }, (_, i) =>
-  <div key={i} className="fmr-foxy-pre"><b>{i + 1}</b><span>{guiada && <u />}<Rl ws={ws} /></span></div>)}</>;
 
 const lineasPlan = [[94, 70], [96, 88, 92, 56], [90, 48]];
 const momentos = ['Inicio', 'Desarrollo', 'Cierre'];
@@ -86,17 +82,12 @@ function resumen(id: FoxyVentanaId, v: ValoresHerramienta): string {
 /** La hoja sola: también la usa la espera, mientras Foxy trabaja. */
 export function HojaPrevia({ id, valores, titulo }: { id: FoxyVentanaId; valores: ValoresHerramienta; titulo: string }) {
   const Cuerpo = Mini[id];
-  return <div className="fmr-foxy-papel"><div className="fmr-foxy-franja"><span>FoxMind</span><span>{foxyVentanas[id].corto}</span></div><h4>{titulo || 'Tu tema'}</h4><Cuerpo v={valores} /></div>;
+  return <PapelFoxy tipo={foxyVentanas[id].corto} titulo={titulo}><Cuerpo v={valores} /></PapelFoxy>;
 }
 
+const ritmo: Readonly<Record<string, string>> = { cuesta: 'Con más pasos y apoyo.', bien: 'Al ritmo habitual del grupo.', adelante: 'Con menos ayuda y más desafío.' };
 export function FoxyPrevia({ id, valores, titulo, apoyo }: { id: FoxyVentanaId; valores: ValoresHerramienta; titulo: string; apoyo: string }) {
-  const atras = detras(id, valores).slice(0, 2), clave = JSON.stringify(valores, (k, v) => (k === 'nota' ? undefined : v));
-  return <div className="fmr-foxy-previa">
-    <div key={clave} className="fmr-foxy-hojas" data-atras={atras.length} aria-hidden="true">
-      {atras.map((nombre, i) => <div key={nombre} className="fmr-foxy-detras" data-i={i + 1}><span>{nombre}</span></div>).reverse()}
-      <HojaPrevia id={id} valores={valores} titulo={titulo} />
-    </div>
-    <div className="fmr-foxy-mesa-pie" aria-live="polite"><p><b>{resumen(id, valores)}</b></p><p>{apoyo}</p>
-      {typeof valores.grupo === 'string' && <p>{{ cuesta: 'Con más pasos y apoyo.', bien: 'Al ritmo habitual del grupo.', adelante: 'Con menos ayuda y más desafío.' }[valores.grupo]}</p>}</div>
-  </div>;
+  return <PreviaFoxy clave={JSON.stringify(valores, (k, v) => (k === 'nota' ? undefined : v))} atras={detras(id, valores).slice(0, 2)}
+    hoja={<HojaPrevia id={id} valores={valores} titulo={titulo} />} resumen={resumen(id, valores)}
+    notas={[apoyo, typeof valores.grupo === 'string' && ritmo[valores.grupo]]} />;
 }

@@ -1,0 +1,10 @@
+export { FoxyBienvenida, orden } from './foxy-bienvenida.tsx';
+export { FoxyMenu } from './foxy-menu.tsx';
+export { FoxyCapa, type ParteFoxy } from './foxy-capa.tsx';
+export { CampoCaja, CampoFoxyControl, Contador, moverReparto, OpcionDibujada } from './foxy-campos.tsx';
+export { dibujoDe, FoxyDibujo, type FoxyDibujoId } from './dibujo.tsx';
+export { Consignas, Glosa, PapelFoxy, PreviaFoxy, Rl } from './foxy-hoja.tsx';
+export { SUBIDA, SubidaFuente, TarjetaFuente } from './fuentes.tsx';
+export { repartoDe, repartoInicial } from './reparto.ts';
+export { useVentanaPartes } from './use-ventana.tsx';
+export type { CampoFoxy, FaltaCampo, FoxyTono, GrupoHerramientas, HerramientaItem, OpcionFoxy } from './tipos.ts';

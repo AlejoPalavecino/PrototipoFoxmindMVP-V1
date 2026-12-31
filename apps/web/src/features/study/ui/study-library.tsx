@@ -77,7 +77,7 @@ export function StudyLibrary({
         <Boton tamano="ch" onClick={onContext}>{room ? 'Cambiar' : 'Vincular aula'}</Boton>
       </div>
       <Segmentado como="nav" etiqueta="Contenido de la biblioteca" clase="fmr-estudio-seg" valor={tab} onElegir={setTab}
-        opciones={[{ valor: 'materials', contenido: `Materiales · ${materials.length}` }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
+        opciones={[{ valor: 'materials', contenido: `Materiales (${materials.length})` }, { valor: 'plan', contenido: 'Plan de estudio' }]} />
       {error && !upload && <Nota tono="error">{error}</Nota>}
       {tab === 'materials' ? (
         <>
@@ -98,10 +98,10 @@ export function StudyLibrary({
                   <span className="fmr-renglon-ic" aria-hidden="true"><FoxmindIcon name="file-text" /></span>
                   <span className="fmr-renglon-t">
                     <strong>{source.title}</strong>
-                    <small>{[source.extension?.toUpperCase() ?? 'Archivo', source.origin === 'OWN' ? 'Propio · Esta carpeta' : `Del aula · ${room?.name ?? 'Aula vinculada'}`].join(' · ')}</small>
+                    <small>{`${source.extension?.toUpperCase() ?? 'Archivo'} ${source.origin === 'OWN' ? 'tuyo, de esta carpeta' : `del aula ${room?.name ?? 'vinculada'}`}`}</small>
                   </span>
                   <span className="fmr-etq" data-tipo={!source.available ? 'ahora' : source.readable === false ? undefined : 'dado'}>
-                    {!source.available ? 'Sin acceso' : source.readable === false ? 'Guardado · sin lectura IA' : 'En contexto'}
+                    {!source.available ? 'Sin acceso' : source.readable === false ? 'Foxy no lo puede leer' : 'En contexto'}
                   </span>
                 </button>
                 {canManageStudyMaterial(folder, source) && (
@@ -187,7 +187,7 @@ export function StudyLibrary({
           />
         ) : (
           <Dialogo titulo={reading.title} ancho onClose={() => setReading(undefined)}
-            sub={reading.origin === 'OWN' ? 'Material privado · Esta carpeta' : `Del aula · ${room?.name ?? 'Aula vinculada'}`}
+            sub={reading.origin === 'OWN' ? 'Material privado de esta carpeta' : `Del aula ${room?.name ?? 'vinculada'}`}
             pie={<>
               <Boton onClick={() => setReading(undefined)}><FoxmindIcon name="arrow-left" />Volver a la biblioteca</Boton>
               <a className={claseBoton()} href={href(reading) + '?mode=download'}><FoxmindIcon name="download" />Descargar</a>

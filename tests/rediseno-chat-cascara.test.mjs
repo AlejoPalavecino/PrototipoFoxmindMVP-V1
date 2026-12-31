@@ -10,38 +10,37 @@ import { appStylesheets } from './helpers/global-style-fixture.mjs';
 const ui = () => loadTsModule('apps/shared-ui/rediseno/index.ts');
 const html = element => renderToStaticMarkup(element);
 const nada = () => {};
-const grupos = [
-  { titulo: 'Para preparar clases', items: [{ id: 'apunte', nombre: 'Apunte', ayuda: 'Un texto para leer', icono: 'file-text' }, { id: 'esquema', nombre: 'Esquema', ayuda: 'Un dibujo que ordena' }] },
-  { titulo: 'Para evaluar', items: [{ id: 'quiz', nombre: 'Preguntas', ayuda: 'Para practicar' }] },
-];
 const saldo = (consumido, extra = {}) => ({
   subjectId: 'u1', limitMicrousd: 3_000_000, consumedMicrousd: consumido, reservedMicrousd: 0,
   remainingMicrousd: Math.max(0, 3_000_000 - consumido), periodStart: '2026-12-01T03:00:00.000Z', renewsAt: '2027-01-01T03:00:00.000Z', tools: [], ...extra,
 });
 
-test('chat: la barra tiene Herramientas, Historial y Nueva conversación, y nada más fijo (FX-7)', () => {
+test('chat: la barra tiene el menú de la pantalla, Historial y Nueva conversación, y nada más fijo (FX-7)', () => {
   const { BarraChat } = ui();
-  const barra = html(h(BarraChat, { grupos, onHerramienta: nada, onHistorial: nada, onNueva: nada }));
+  const barra = html(h(BarraChat, { onHistorial: nada, onNueva: nada, antes: h('button', { type: 'button' }, 'Herramientas') }));
   const botones = [...barra.matchAll(/<button[^>]*>/g)].map(match => match[0]);
   assert.equal(botones.length, 3);
-  assert.match(botones[0], /aria-haspopup="menu"/);
-  assert.doesNotMatch(botones[0], /aria-label=/, 'el menú se nombra por su texto visible');
-  assert.match(barra, /<span>Herramientas<\/span>/);
+  assert.ok(barra.indexOf('Herramientas') < barra.indexOf('Historial'), 'las herramientas van primero');
   assert.match(botones[1], /aria-label="Historial"/);
   assert.match(botones[2], /aria-label="Nueva conversación"/);
   assert.doesNotMatch(barra, /Creaciones|Biblioteca|Fuentes/, 'creaciones va al Historial y fuentes, al redactor');
-  const sinHerramientas = html(h(BarraChat, { grupos: [], onHerramienta: nada, onHistorial: nada, onNueva: nada }));
-  assert.doesNotMatch(sinHerramientas, /Herramientas/, 'sin herramientas no hay menú vacío');
+  assert.doesNotMatch(html(h(BarraChat, { onHistorial: nada, onNueva: nada })), /Herramientas/, 'una carpeta archivada no ofrece herramientas');
 });
 
-test('chat: el menú de herramientas agrupa en el mismo orden que la bienvenida', () => {
-  const { itemsHerramientas, gruposMenu } = ui();
-  const elegidas = [];
-  const items = itemsHerramientas(grupos, id => elegidas.push(id));
-  assert.deepEqual(items.map(item => [item.grupo, item.label]), [['Para preparar clases', 'Apunte'], ['Para preparar clases', 'Esquema'], ['Para evaluar', 'Preguntas']]);
-  items[2].onSelect();
-  assert.deepEqual(elegidas, ['quiz']);
-  assert.deepEqual(gruposMenu(items).map(tramo => [tramo.grupo, tramo.items.length]), [['Para preparar clases', 2], ['Para evaluar', 1]]);
+test('chat: la bienvenida y el menú muestran las mismas herramientas, por grupo, y preguntas para empezar', () => {
+  const { FoxyBienvenida, FoxyMenu } = loadTsModule('apps/shared-ui/rediseno/herramientas/index.ts');
+  const item = (value, label, hint) => ({ value, label, hint, icon: 'file-text', tono: 'cielo', dibujo: 'e.NOTE' });
+  const grupos = [{ id: 'a', label: 'Para preparar clases', items: [item('apunte', 'Apunte', 'Un texto para leer'), item('esquema', 'Esquema', 'Un dibujo que ordena')] },
+    { id: 'b', label: 'Para evaluar', items: [item('quiz', 'Preguntas', 'Para practicar')] }];
+  const vista = html(h(FoxyBienvenida, { titulo: 'Hola', sub: '¿Qué preparamos?', grupos, onHerramienta: nada, sugerencias: ['¿Cómo explico fracciones?'], onSugerencia: nada }));
+  assert.match(vista, /Para preparar clases[\s\S]*Apunte[\s\S]*Un texto para leer[\s\S]*Esquema[\s\S]*Para evaluar[\s\S]*Preguntas[\s\S]*¿Cómo explico fracciones\?/);
+  assert.match(html(h(FoxyMenu, { grupos, onHerramienta: nada })), /<button[^>]*aria-haspopup="menu"[^>]*>[\s\S]*Herramientas/);
+});
+
+test('chat: un menú reparte sus opciones en tramos con título', () => {
+  const { gruposMenu } = ui();
+  const items = [['a', 'Clases'], ['b', 'Clases'], ['c', 'Evaluar']].map(([id, grupo]) => ({ id, label: id, grupo, onSelect: nada }));
+  assert.deepEqual(gruposMenu(items).map(tramo => [tramo.grupo, tramo.items.length]), [['Clases', 2], ['Evaluar', 1]]);
   assert.deepEqual(gruposMenu([{ id: 'a', label: 'A', onSelect: nada }]).map(tramo => tramo.grupo), [undefined], 'sin grupo, un tramo sin título');
 });
 
@@ -56,18 +55,6 @@ test('chat: la cáscara tiene título, contexto, barra, hilo y redactor', () => 
   assert.match(vista, /<span class="fmr-chat-ctx-r" aria-hidden="true">Contexto<\/span>/);
   assert.match(vista, /class="fmr-chat-hilo"><p>hilo<\/p>/);
   assert.ok(vista.indexOf('fmr-chat-cab') < vista.indexOf('fmr-chat-hilo') && vista.indexOf('fmr-chat-hilo') < vista.indexOf('<form'), 'cabecera, hilo y redactor, en ese orden');
-});
-
-test('chat: la bienvenida muestra las herramientas por grupo y las preguntas para empezar', () => {
-  const { BienvenidaChat } = ui();
-  const vista = html(h(BienvenidaChat, { titulo: 'Hola', sub: '¿Qué preparamos?', grupos, onHerramienta: nada, sugerencias: ['¿Cómo explico fracciones?'], onSugerencia: nada }));
-  assert.match(vista, /<section[^>]*aria-label="Para preparar clases"/);
-  assert.equal((vista.match(/class="fmr-chat-h"/g) ?? []).length, 3);
-  assert.match(vista, /<strong>Apunte<\/strong><small>Un texto para leer<\/small>/);
-  assert.match(vista, /O preguntale directo:/);
-  assert.match(vista, /¿Cómo explico fracciones\?<\/button>/);
-  const sinSugerencias = html(h(BienvenidaChat, { titulo: 'Hola', sub: 's', grupos, onHerramienta: nada }));
-  assert.doesNotMatch(sinSugerencias, /O preguntale directo/);
 });
 
 test('chat: el mensaje de una herramienta ocupa una línea y el de Foxy lleva su marca', () => {

@@ -200,6 +200,7 @@ export function StudyScreen() {
                   identity={{
                     avatarKey: session.user.avatarKey,
                     initials: iniciales(session.user.firstName, session.user.lastName),
+                    nombre: session.user.firstName,
                   }}
                   key={detail.folder.id}
                   detail={detail}

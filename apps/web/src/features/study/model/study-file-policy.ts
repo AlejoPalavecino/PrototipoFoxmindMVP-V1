@@ -11,8 +11,8 @@ export function studyUploadPolicy(purpose: StudyUploadPurpose) {
     extensions,
     accept: extensions.map(extension => '.' + extension).join(','),
     maxBytes: plan ? DOCUMENT_MAX_BYTES : 50_000_000,
-    label: plan ? 'PDF, Word o PowerPoint · hasta 20 MB · sólo para vos'
-      : 'PDF, Word, PowerPoint, XLSX, JPG, JPEG, PNG o ZIP · hasta 20 MB para documentos y 50 MB para otros formatos · sólo para vos',
+    label: plan ? 'PDF, Word o PowerPoint, hasta 20 MB. Sólo para vos.'
+      : 'PDF, Word, PowerPoint, XLSX, JPG, JPEG, PNG o ZIP. Hasta 20 MB para documentos y 50 MB para otros formatos. Sólo para vos.',
   };
 }
 

@@ -104,7 +104,7 @@
       "lineLength": 225
     },
     "apps/web/src/features/foxy/workspace/foxy-workspace.tsx": {
-      "fileLines": 831
+      "fileLines": 828
     },
     "apps/web/src/features/grading/api.ts": {
       "lineLength": 336
@@ -154,15 +154,9 @@
     "apps/web/src/features/study/practice/exam-planning/study-exam-setup.tsx": {
       "lineLength": 249
     },
-    "apps/web/src/features/study/practice/presentation/study-practice-feedback.tsx": {
-      "lineLength": 218
-    },
-    "apps/web/src/features/study/practice/presentation/study-practice-footer.tsx": {
-      "lineLength": 245
-    },
     "apps/web/src/features/study/ui/study-workspace.tsx": {
-      "fileLines": 647,
-      "useState": 18
+      "fileLines": 621,
+      "useState": 11
     },
     "apps/web/src/screens/identity-screen.tsx": {
       "useState": 11

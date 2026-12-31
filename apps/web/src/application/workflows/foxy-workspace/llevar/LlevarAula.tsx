@@ -3,7 +3,8 @@ import type { ClassroomClient } from '../../../../../../../src/core/contracts/ac
 import { foxyToolDetails } from '../../../../../../../src/core/domain/foxy/foxy-tool-lines.ts';
 import { FoxmindIcon } from '../../../../../../shared-ui/index.ts';
 import { Boton, claseBoton, Nota, plural } from '../../../../../../shared-ui/rediseno/index.ts';
-import { CampoCaja, FoxyCapa, foxyVentanas, OpcionDibujada, type Classroom, type createFoxyWorkspaceRuntime } from '../../../../features/foxy/index.ts';
+import { CampoCaja, FoxyCapa, OpcionDibujada } from '../../../../../../shared-ui/rediseno/herramientas/index.ts';
+import { foxyVentanas, type Classroom, type createFoxyWorkspaceRuntime } from '../../../../features/foxy/index.ts';
 import { actividadDesdeFoxyHref, classroomHomeHref } from '../../../navigation/destinations.ts';
 import { aulaHref } from '../../../navigation/aula-rutas.ts';
 import { rutaFoxy } from '../../../navigation/foxy-rutas.ts';

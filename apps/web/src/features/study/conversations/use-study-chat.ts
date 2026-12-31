@@ -78,11 +78,8 @@ export function useStudyChat({
         return false;
       }
       NoticeText(
-        action === 'GENERATE'
-          ? 'Tu creación está lista.'
-          : action === 'CHAT'
-            ? 'Respuesta recibida.'
-            : 'Cambios guardados.',
+        // El intento nuevo se abre solo: no hace falta avisarlo.
+        action === 'NEW_ATTEMPT' ? '' : action === 'GENERATE' ? 'Tu creación está lista.' : action === 'CHAT' ? 'Respuesta recibida.' : 'Cambios guardados.',
       );
       return response || false;
     } catch (error) {
