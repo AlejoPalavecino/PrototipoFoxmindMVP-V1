@@ -23,7 +23,7 @@ import { FoxyLibraryPreparation } from './FoxyLibraryPreparation';
 import { FoxyResourceFooter } from './FoxyResourceFooter';
 import { encodeFoxyQuiz, parseFoxyQuiz, readFoxyQuiz } from '../../../../../../src/core/domain/foxy/foxy-quiz.ts';
 import { SharedRoomsNote, sharedClassroomIds } from './foxy-resource-multi-share';
-import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { ConEscuchar, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 type RuntimeState = ReturnType<ReturnType<typeof createFoxyWorkspaceRuntime>['getState']>;
 type Actions = ReturnType<typeof createFoxyWorkspaceActions>;
@@ -229,16 +229,16 @@ export function FoxyResourceWorkspace(props: Props) {
                   )}
                 </>
               ) : purpose ? (
-                <TeacherPlanningReader
+                <ConEscuchar><TeacherPlanningReader
                   purpose={purpose}
                   markdown={resourceBodyWithoutRepeatedTitle(resource.resource.title, markdown)}
-                />
+                /></ConEscuchar>
               ) : (
-                <DocumentReader
+                <ConEscuchar><DocumentReader
                   title={resource.resource.title} {...(props.documentKind ? { meta: { kindLabel: props.documentKind } } : {})}
                   markdown={markdown}
                   illustrations={props.illustrations}
-                />
+                /></ConEscuchar>
               )}
             </div>
             {hasPublishedVersions && <SharedRoomsNote rooms={sharedRoomIds} canUpdate={!!props.multiShare && !quiz}

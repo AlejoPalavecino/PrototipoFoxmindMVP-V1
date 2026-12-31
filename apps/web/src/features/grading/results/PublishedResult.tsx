@@ -5,7 +5,7 @@ import type { GradingResultsOperations } from '../model/grading-operations.ts';
 import type { PublishedResultData } from '../../../../../../src/core/contracts/grading.ts';
 import { BrujulaPublishedRubric } from '../ui/brujula-grading-rubric.tsx';
 import { FeedbackSections, QuestionFeedback } from '../ui/FeedbackDisplay.tsx';
-import { Boton, Dialogo, FilaArchivo, Nota, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, ConEscuchar, Dialogo, FilaArchivo, Nota, rediseñoFoxy } from '../../../../../shared-ui/rediseno/index.ts';
 
 const coma = (valor: string) => valor.replace('.', ',');
 const aviso = (texto: ReactNode, error = false) => <Nota tono={error ? 'error' : 'neutro'}>{texto}</Nota>;
@@ -52,13 +52,13 @@ export function PublishedResult({ operations, roomId, attemptId, zone, pendingCo
         </div> : null}
         {panel === 'answers' ? <Dialogo titulo="Respuestas y orientación por pregunta" ancho onClose={() => setPanel(null)} pie={<Boton variante="primario"
           onClick={() => setPanel(null)}>Listo</Boton>}>
-          {data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><strong>Pregunta {index + 1}</strong>
+          <ConEscuchar>{data.questions.map((q, index) => <article className="fmr-cor-pregunta" key={q.id}><header><strong>Pregunta {index + 1}</strong>
           <span className="fmr-act-etq">{coma(q.earned.denominator === '1' ? q.earned.numerator : `${q.earned.numerator}/${q.earned.denominator}`)} / {coma(q.points)} puntos</span></header>
             <p className="fmr-multilinea">{readableLine(q.prompt)}</p>
           <div className="fmr-cor-respuesta"><small>{audience === 'teacher' ? 'Respuesta del estudiante' : 'Tu respuesta'}</small>
           {q.type === 'DEVELOPMENT' ? <p className="fmr-multilinea">{q.answer.text || 'Sin respuesta'}</p>
             : <ul>{q.answer.selectedOptions.map(option => <li key={option.id}>{readableLine(option.text)}</li>)}</ul>}</div>
-          {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</Dialogo> : null}
+          {q.feedback ? <QuestionFeedback feedback={q.feedback} /> : null}</article>)}</ConEscuchar></Dialogo> : null}
         {panel === 'receipt' && receipt ? <Dialogo titulo="Comprobante de entrega" onClose={() => setPanel(null)}>{receipt}</Dialogo> : null}
       </>}
     <Boton variante="plano" tamano="ch" onClick={() => setRefresh(value => value + 1)}>Actualizar resultado</Boton>

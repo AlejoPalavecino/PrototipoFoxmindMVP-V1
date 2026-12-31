@@ -2,7 +2,7 @@
 import { FoxyLinea } from '../../../../../shared-ui/markdown';
 import { readableText } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import { useState, type ReactNode } from 'react';
-import { Boton, ConsignaLegible, Dialogo, FilaArchivo, seVeEnPantalla } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraEscuchar, Boton, ConsignaLegible, Dialogo, FilaArchivo, seVeEnPantalla } from '../../../../../shared-ui/rediseno/index.ts';
 import type { ClassroomClient } from '../../../../../../src/core/contracts/academic-client.ts';
 import type { ActivityDetail } from '../../../../../../src/core/contracts/activities.ts';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
@@ -42,14 +42,16 @@ export function ActivityPreview({ api, activity, teacher, room, effectiveDeadlin
 }
 
 export function HojaConsigna({ activity, teacher = false, instructionsLocked = false }: { activity: ActivityDetail; teacher?: boolean; instructionsLocked?: boolean }) {
-  return <section className="fmr-act-hoja" aria-label="Consigna">
+  const hayTexto = Boolean(activity.objective || activity.instructions?.trim() || activity.teacherComment);
+  return <section className="fmr-act-hoja" aria-label="Consigna" data-lectura="">
     <h2 className="fmr-solo-lector">Consigna</h2>
     <small className="fmr-solo-lector">{activityTypeLabels[activity.type]}</small>
-    {activity.objective ? <p className="fmr-act-objetivo fmr-multilinea"><strong>{teacher ? 'Objetivo.' : 'Qué vas a lograr.'}</strong> {readableText(activity.objective)}</p> : null}
+    {hayTexto ? <BarraEscuchar que="la consigna" /> : null}
+    {activity.objective ? <p className="fmr-act-objetivo fmr-multilinea" data-leer=""><strong>{teacher ? 'Objetivo.' : 'Qué vas a lograr.'}</strong> {readableText(activity.objective)}</p> : null}
     {activity.instructions?.trim() ? <ConsignaLegible clase="fmr-act-lectura" texto={activity.instructions} /> : <p className="fmr-act-lectura">{instructionsLocked
       ? 'Al abrir la consigna completa se inicia tu borrador. Podés volver más tarde y confirmar la entrega cuando esté lista.'
       : 'Sin consigna adicional.'}</p>}
-    {activity.teacherComment ? <p className="fmr-act-comentario fmr-multilinea"><strong>Comentario para el aula.</strong> {activity.teacherComment}</p> : null}
+    {activity.teacherComment ? <p className="fmr-act-comentario fmr-multilinea" data-leer=""><strong>Comentario para el aula.</strong> {activity.teacherComment}</p> : null}
   </section>;
 }
 

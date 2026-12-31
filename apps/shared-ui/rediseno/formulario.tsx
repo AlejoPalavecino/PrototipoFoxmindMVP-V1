@@ -11,7 +11,7 @@ export function claseBoton({ variante, tamano, ancho }: AspectoBoton = {}) {
 
 /** Botón del rediseño. Es `type="button"` salvo que se pida otra cosa; `ocupado` lo bloquea y lo anuncia. */
 export function Boton({ variante, tamano, ancho, ocupado = false, type = 'button', disabled, className, children, ...resto }: AspectoBoton & {
-  ocupado?: boolean; children: ReactNode;
+  ocupado?: boolean; children: ReactNode; ref?: Ref<HTMLButtonElement>;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const clase = claseBoton({ variante, tamano, ancho });
   return <button {...resto} type={type} className={className ? `${clase} ${className}` : clase} disabled={disabled || ocupado} aria-busy={ocupado || undefined}>{children}</button>;

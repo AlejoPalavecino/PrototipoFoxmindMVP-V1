@@ -86,6 +86,7 @@ export function StudyMessageList({
         const texto = message.role === 'user' ? '' : seLee ? `${creation!.title}\n\n${readableText(creation!.markdown)}`
           : message.creationId || message.practiceId || message.examId ? '' : readableText(message.content ?? message.text ?? '');
         const acciones = <AccionesTurno turn={message} explicacion={creation?.kind === 'EXPLANATION'} texto={texto} nombres={nombres} onSources={onSources}
+          esquema={creation?.kind === 'OUTLINE' && !!creation.diagram}
           onGuardar={onGuardarApunte} onOtra={texto && onOtraVersion ? otraVersion(message, messages, generation.requests, onOtraVersion) : undefined}
           deshabilitado={bloqueado || generation.blocked} />;
         return (

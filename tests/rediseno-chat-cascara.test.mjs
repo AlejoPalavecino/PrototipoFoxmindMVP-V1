@@ -65,7 +65,7 @@ test('chat: el mensaje de una herramienta ocupa una línea y el de Foxy lleva su
   assert.match(herramienta, /<span class="fmr-chat-b-h">Preguntas<\/span><span class="fmr-chat-corta">Ecuaciones, 10 preguntas<\/span>/);
   const foxy = html(h(MensajeFoxy, null, h('p', null, 'Respuesta')));
   assert.match(foxy, /<img class="fmr-chat-marca"[^>]*alt=""/);
-  assert.match(foxy, /<span class="fmr-solo-lector">Foxy:<\/span><p>Respuesta<\/p>/);
+  assert.match(foxy, /<h2 class="fmr-solo-lector">Foxy:<\/h2><p>Respuesta<\/p>/);
 });
 
 test('chat: la espera lista sólo las etapas dadas, sin porcentajes, y ofrece Detener (FX-5)', () => {

@@ -58,12 +58,14 @@ export function otraVersion(turn: StudyTurn, messages: readonly StudyTurn[], req
 }
 
 /** Debajo de una respuesta de Foxy: sus fuentes, «Copiar», «Otra versión» y «Guardar como apunte» (`SAVE_TURN_AS_NOTE`). */
-export function AccionesTurno({ turn, explicacion = false, texto = '', nombres, onSources, onGuardar, onOtra, deshabilitado }: {
+export function AccionesTurno({ turn, explicacion = false, texto = '', esquema = false, nombres, onSources, onGuardar, onOtra, deshabilitado }: {
   turn: StudyTurn;
   /** El turno trae una explicación (`EXPLANATION`). */
   explicacion?: boolean;
   /** Lo que se lee en el hilo, para «Copiar». Sin texto (una práctica, un esquema) no hay acciones de respuesta. */
   texto?: string;
+  /** El turno trae un esquema a la vista: no se copia, pero se puede escuchar como lista. */
+  esquema?: boolean;
   nombres?: NombresFuentes;
   onSources: (refs: Ref[]) => void;
   /** Sin él (carpeta archivada o ajena) no se ofrece guardar. */
@@ -74,7 +76,7 @@ export function AccionesTurno({ turn, explicacion = false, texto = '', nombres, 
   const refs = turn.role !== 'user' ? turn.sourceRefs ?? [] : [];
   const citas = nombres ? citasTurno(refs, nombres) : null;
   const guardar = onGuardar && turnoGuardable(turn, explicacion);
-  if (!refs.length && !guardar && !texto) return null;
+  if (!refs.length && !guardar && !texto && !esquema) return null;
   const apunte = !guardar ? null : turn.noteId ? <span className="fmr-estudio-guardado"><FoxmindIcon name="check" />Guardado como apunte</span>
     : <Boton tamano="ch" variante="plano" disabled={deshabilitado} onClick={() => onGuardar(turn.id!)}>
       <FoxmindIcon name="notebook-pen" />Guardar como apunte</Boton>;
@@ -83,6 +85,6 @@ export function AccionesTurno({ turn, explicacion = false, texto = '', nombres, 
       <button type="button" className="fmr-cita" aria-haspopup="dialog" onClick={() => onSources(refs)}>{`Fuentes consultadas (${refs.length})`}</button>
     </div> : null}
     {texto ? <AccionesRespuesta texto={texto} onOtra={onOtra} otraDeshabilitada={deshabilitado}>{apunte}</AccionesRespuesta>
-      : apunte && <AccionesMensaje>{apunte}</AccionesMensaje>}
+      : (apunte || esquema) && <AccionesMensaje escuchar={esquema}>{apunte}</AccionesMensaje>}
   </div>;
 }

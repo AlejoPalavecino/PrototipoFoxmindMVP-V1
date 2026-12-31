@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Boton, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, ConEscuchar, Dialogo, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { DocumentEditor } from '../../../../../shared-ui/document-editor';
@@ -120,7 +120,8 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
           {error && <div id={`${editorId}-error`}><Notice error>{error}</Notice></div>}
         </form>
       ) : (
-        <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>
+        <ConEscuchar><DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations}
+          {...(documentMeta ? { meta: documentMeta } : {})}/></ConEscuchar>
       )}
       {discard && (
         <Dialogo titulo="¿Descartás tus cambios?" onClose={() => setDiscard(false)} pie={<>

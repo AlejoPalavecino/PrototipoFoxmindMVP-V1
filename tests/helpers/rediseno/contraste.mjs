@@ -36,7 +36,7 @@ export const contraste = (a, b) => { const [alto, bajo] = [luminancia(a), lumina
 // Texto sobre su fondo. El mínimo lo pone el tema: 4,5:1, o 7:1 con contraste alto.
 const SUPERFICIES = ['--fmr-sup', '--fmr-crema'];
 const TEXTOS = ['--fmr-txt', '--fmr-txt-2', '--fmr-txt-3', '--fmr-brasa', '--fmr-ok', '--fmr-aviso', '--fmr-error', '--fmr-info', '--fmr-pino', '--fmr-lago', '--fmr-noche'];
-const TEXTO_SOBRE_COLOR = [['--fmr-txt-sobre', '--fmr-brasa'], ['--fmr-crema', '--fmr-lago'], ['--fmr-nav-txt', '--fmr-lago'], ['--fmr-nav-icono', '--fmr-lago'], ['--fmr-nav-buscar', '--fmr-lago']];
+const TEXTO_SOBRE_COLOR = [['--fmr-txt', '--fmr-resalte'], ['--fmr-txt-sobre', '--fmr-brasa'], ['--fmr-crema', '--fmr-lago'], ['--fmr-nav-txt', '--fmr-lago'], ['--fmr-nav-icono', '--fmr-lago'], ['--fmr-nav-buscar', '--fmr-lago']];
 // Lo que no es texto se distingue con 3:1 en cualquier tema (WCAG 1.4.11): bordes de controles y aro de foco.
 const NO_TEXTO = [
   ...['--fmr-sup', '--fmr-crema', '--fmr-hundido', '--fmr-hundido-2'].map(fondo => ['--fmr-linea-fuerte', fondo]),

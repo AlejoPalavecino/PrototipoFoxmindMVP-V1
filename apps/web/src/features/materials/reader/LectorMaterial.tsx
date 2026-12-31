@@ -4,7 +4,7 @@ import type { ActivitySummary } from '../../../../../../src/core/contracts/activ
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import type { Material } from '../../../../../../src/core/contracts/materials.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon.tsx';
-import { Boton, HojaTipo, Panel, VistaArchivo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, ConEscuchar, HojaTipo, Panel, VistaArchivo, claseBoton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { canPreviewMaterial } from '../api/material-preview.ts';
 import { materialSize } from '../model/material-presentation.ts';
 import type { MaterialsOperations } from '../model/materials-operations.ts';
@@ -50,7 +50,8 @@ export function LectorMaterial({ api, room, material, onClose, onRelate, onRetir
   </> : undefined}>
     <section className="fmr-bib-lector" aria-label={`Lectura de ${material.title}`}>
       {visible ? <VistaArchivo clase="fmr-bib-hojas" titulo={material.title} extension={material.extension} href={api.fileUrl(material.fileId, true)} />
-        : textual && material.body ? <article className="fmr-bib-vista"><h3 className="fmr-solo-lector">Vista previa</h3><p>{material.body}</p></article>
+        : textual && material.body ? <ConEscuchar que="el material">
+          <article className="fmr-bib-vista"><h3 className="fmr-solo-lector">Vista previa</h3><p>{material.body}</p></article></ConEscuchar>
           : <div className="fmr-bib-archivo"><HojaTipo extension={tipoMaterial(material)} />
             <span className="fmr-mini-txt"><strong>{material.fileName || material.title}</strong><small>Este formato se lee después de descargarlo.</small></span></div>}
       {descripcion ? <p>{descripcion}</p> : null}

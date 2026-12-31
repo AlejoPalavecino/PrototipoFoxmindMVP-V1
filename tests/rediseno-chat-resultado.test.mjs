@@ -73,10 +73,10 @@ test('resultado: la tarjeta tiene tipo, título, datos, «Ver en grande» y el p
   const { TarjetaResultado, Boton } = ui();
   const vista = html(h(TarjetaResultado, { icono: 'file-text', tipo: 'Apunte', titulo: 'Ecuaciones', meta: ['5 secciones', '3 fuentes'], pie: h(Boton, { tamano: 'ch' }, 'Guardar en el aula') }, h('p', null, 'Cuerpo')));
   assert.match(vista, /^<article class="fmr-res" aria-labelledby="([^"]+)">/);
-  assert.match(vista, /<span class="fmr-res-t">Apunte<\/span><h3 id="[^"]+">Ecuaciones<\/h3>/);
+  assert.match(vista, /<span class="fmr-res-t">Apunte<\/span><h3 id="[^"]+" data-leer="">Ecuaciones<\/h3>/);
   assert.match(vista, /<p class="fmr-res-m"><span>5 secciones<\/span><span>3 fuentes<\/span><\/p>/);
   assert.match(vista, /aria-label="Ver en grande: Ecuaciones" aria-haspopup="dialog"/);
-  assert.match(vista, /<div class="fmr-res-c"><p>Cuerpo<\/p><\/div><footer>.*Guardar en el aula/);
+  assert.match(vista, /<div class="fmr-res-c" data-leer=""><p>Cuerpo<\/p><\/div><footer>.*Guardar en el aula/);
   assert.doesNotMatch(vista, /<dialog/, 'la vista grande se abre a pedido');
 });
 

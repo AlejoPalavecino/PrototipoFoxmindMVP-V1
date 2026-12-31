@@ -36,5 +36,6 @@
 @import "../../../features/study/styles/rediseno/ventanas.css";
 @import "../../../features/foxy/styles/rediseno/llevar.css";
 @import "../../../../../shared-ui/rediseno/panel-accesibilidad.css";
+@import "../../../../../shared-ui/rediseno/escuchar.css";
 /* Preferencias de accesibilidad: última, para que lo que pisa gane. */
 @import "../../../../../shared-ui/rediseno/accesibilidad.css";

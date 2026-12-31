@@ -44,3 +44,4 @@ export { plural, palabra, diaRenovacion, tiempoEspera, rotuloUnidad, tituloDia }
 export { ListaTemas, gruposTemas, type TemaLista } from './lista-temas';
 export { PanelAccesibilidad, BotonAccesibilidad, resumenAccesibilidad } from './accesibilidad';
 export { FichaIcono, type TonoIcono } from './ficha-icono';
+export { Escuchar, BarraEscuchar, ConEscuchar, ProveedorLectura, lector } from '../lectura/escuchar';
