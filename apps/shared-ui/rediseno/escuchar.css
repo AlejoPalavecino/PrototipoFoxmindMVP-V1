@@ -1,0 +1,42 @@
+/* «Escuchar» (etapa 3 de la issue #235): el botón, el reproductor en que se convierte y la oración que suena. */
+.fmr .fmr-voz { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; max-width: 100%; }
+.fmr .fmr-voz[data-activa] { padding: 4px 6px; border-radius: var(--fmr-r-lg); background: var(--fmr-info-suave); box-shadow: inset 0 0 0 1.5px var(--fmr-info); }
+.fmr .fmr-voz[data-activa] .fmr-btn { color: var(--fmr-info); }
+.fmr .fmr-voz-vel { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; padding-left: 6px; color: var(--fmr-info); font-size: var(--fmr-t-sm); font-weight: 800; }
+.fmr .fmr-voz-vel > span { margin-right: 6px; }
+.fmr .fmr-voz-vel label { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 36px; padding: 0 8px; border-radius: var(--fmr-r-pill); cursor: pointer; font-variant-numeric: tabular-nums; }
+.fmr .fmr-voz-vel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fmr .fmr-voz-vel label:hover { background: var(--fmr-sup); }
+.fmr .fmr-voz-vel label:has(input:checked) { background: var(--fmr-info); color: var(--fmr-txt-sobre); }
+.fmr .fmr-voz-vel label:has(input:focus-visible) { box-shadow: var(--fmr-foco); }
+.fmr .fmr-voz-va { padding: 0 8px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fmr .fmr-voz-fallo { color: var(--fmr-error); font-size: var(--fmr-t-sm); font-weight: 700; }
+.fmr .fmr-voz-fallo:empty { position: absolute; }
+
+/* Arriba de un texto largo. Si no hay una voz instalada no ocupa lugar. */
+.fmr .fmr-voz-barra { margin: 0 0 12px -10px; }
+.fmr .fmr-voz-barra:empty { display: none; }
+.fmr :is(.fmr-act-hoja, .fmr-res-pregunta) > .fmr-voz-barra { margin-bottom: 0; }
+
+/* Mientras suena, el reproductor sigue a la vista: arriba del texto o, en una respuesta, abajo. Con la letra muy grande se suelta,
+   como el resto de las barras pegadas: en un celular taparía lo que se lee. */
+.fmr .fmr-voz-barra:has([data-activa]) { position: sticky; top: 8px; z-index: 5; margin-left: 0; }
+.fmr .fmr-chat-cuerpo :is(.fmr-acc, .fmr-estudio-acciones):has([data-activa]) { position: sticky; bottom: 0; z-index: 5; }
+.fmr .fmr-chat-cuerpo .fmr-acc:has([data-activa]) { margin-left: 0; padding: 6px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e2); }
+@media (max-width: 1000px) { .fmr main .fmr-voz-barra:not(dialog *):has([data-activa]) { top: 76px; } }
+@media (max-width: 720px) {
+  .fmr .fmr-voz[data-activa] .fmr-voz-va, .fmr .fmr-chat-cuerpo :is(.fmr-acc, .fmr-estudio-acciones):has([data-activa]) > :not(:has([data-activa]), [data-activa]) { display: none; }
+  .fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) :is(.fmr-voz-barra, .fmr-acc, .fmr-estudio-acciones):has([data-activa]) { position: static; }
+}
+
+/* La oración que suena. La marca del navegador no toca el texto; donde no existe, se marca el bloque. */
+.fmr ::highlight(fmr-oracion) { background-color: var(--fmr-resalte); color: var(--fmr-txt); }
+.fmr:is([data-fm-contrast="high"] *) ::highlight(fmr-oracion) { text-decoration: underline 2px; }
+.fmr [data-sonando] { outline: 3px solid var(--fmr-resalte-borde); outline-offset: 4px; border-radius: 4px; }
+
+/* «Leer en voz alta» en el panel. */
+.fmr .fmr-acc-op-baja { min-height: 60px; justify-content: center; }
+.fmr .fmr-acc-voz { display: grid; gap: 6px; margin-top: 12px; font-weight: 800; }
+.fmr .fmr-acc-panel fieldset > .fmr-acc-pie { margin: 10px 0 0; }
+.fmr .fmr-acc-panel fieldset .fmr-nota :is(p, ul) { margin: 4px 0 0; }
+.fmr .fmr-acc-panel fieldset .fmr-nota ul { display: grid; gap: 6px; padding-left: 18px; list-style: disc; }
