@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FoxyDiagram } from '../../src/core/domain/foxy/visual.ts';
 import { FoxmindIcon } from './FoxmindIcon';
 import { DiagramChallenge, TypedDiagram } from './typed-diagram';
+import { DiagramList } from './typed-diagram-list';
 
 type Selection = { kind: 'node' | 'edge'; index: number };
 
@@ -126,6 +127,7 @@ export function ClassicDiagram({ diagram, teacher = false }: {
   }
   return <div className="fmr-esq">
     {atlas()}
+    <DiagramList diagram={diagram} />
     {diagram.challenge && <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)} />}
     {projected && <Dialogo muy clase="fmr-esq-presenta" titulo={diagram.title} onClose={() => setProjected(false)}
       pie={<Boton variante="primario" onClick={() => setProjected(false)}>Terminar la proyección</Boton>}>

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 
 test('el armazón envuelve toda página en el rediseño y ya no hay lista de rutas migradas', () => {
   const shell = fs.readFileSync('apps/web/src/application/shell/ApplicationShell.tsx', 'utf8');
-  assert.match(shell, /return <div className="fmr">\{children\}<PanelDeAccesibilidad \/><\/div>;/);
+  assert.match(shell, /return <div className="fmr"><ProveedorLectura [^>]+>\{children\}<PanelDeAccesibilidad \/><\/ProveedorLectura><\/div>;/);
   assert.doesNotMatch(shell, /foxmind-product|fm3d-theme|usaRediseno/);
   assert.equal(fs.existsSync('apps/web/src/application/shell/rediseno-routes.ts'), false);
 });

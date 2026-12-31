@@ -5,7 +5,7 @@ import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import type { ReactNode } from 'react';
 import { InteractiveDiagram, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
 import { FoxyCreationPanelFrame } from '../workspace/foxy-creation-panel';
-import { Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
+import { ConEscuchar, Nota, claseBoton } from '../../../../../shared-ui/rediseno/index.ts';
 
 export type FoxyVisualReaderProps = {
   assetId: string;
@@ -55,9 +55,11 @@ export function FoxyVisualReader(props: FoxyVisualReaderProps) {
         <button type="button" className={claseBoton()} onClick={props.onRetry}>Reintentar</button>
       </Nota> : <article className="fmr-foxy-rec-lectura">
         <div className="fmr-foxy-vis-titulo"><h3>{title}</h3>{props.sourceAction}</div>
-        {diagram ? <InteractiveDiagram diagram={diagram} teacher /> :
-          <figure className="fmr-foxy-vis-imagen"><img src={preview} alt={title} /></figure>}
-        {description && <p className="fmr-foxy-rec-cuerpo fmr-foxy-vis-texto">{description}</p>}
+        <ConEscuchar className="fmr-voz-caja">
+          {diagram ? <InteractiveDiagram diagram={diagram} teacher /> :
+            <figure className="fmr-foxy-vis-imagen"><img src={preview} alt={title} /></figure>}
+          {description && <p className="fmr-foxy-rec-cuerpo fmr-foxy-vis-texto">{description}</p>}
+        </ConEscuchar>
         {props.published && <Nota tono="info" rol="note">Editar esta creación no modifica lo que ya compartiste.</Nota>}
         <p className="fmr-foxy-rec-nota">Revisá los conceptos y fuentes antes de usarlo.</p>
       </article>;

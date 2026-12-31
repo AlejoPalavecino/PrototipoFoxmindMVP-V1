@@ -16,10 +16,12 @@ const panel = (extra = {}) => html(h(ui.PanelAccesibilidad, { preferencias: FACT
 
 test('panel: ofrece todo el catálogo, en grupos con título, y marca lo elegido', () => {
   const salida = panel({ preferencias: { ...FACTORY_ACCESSIBILITY, textSize: '130', font: 'dyslexia' } });
-  assert.deepEqual([...salida.matchAll(/<legend>([^<]+)<\/legend>/g)].map(([, titulo]) => titulo), ['Tamaño', 'Contraste', 'Fuente', 'Espaciado', 'Movimiento']);
+  assert.deepEqual([...salida.matchAll(/<legend>([^<]+)<\/legend>/g)].map(([, titulo]) => titulo), ['Tamaño', 'Contraste', 'Fuente', 'Espaciado', 'Movimiento', 'Leer en voz alta']);
   const { readingSpeed, ...enPantalla } = ACCESSIBILITY_PREFERENCES;
-  assert.ok(readingSpeed, 'la velocidad ya está en la cuenta');
-  assert.doesNotMatch(salida, /elocidad|Escuchar/, 'hasta que exista «Escuchar», el panel no ofrece algo que no hace nada');
+  // Con voces, las velocidades y la voz se prueban en navegador: tests/lectura-browser.test.mjs.
+  assert.deepEqual([...readingSpeed], ['1', '0.75', '1.25', '1.5']);
+  assert.doesNotMatch(salida, /name="acc-readingSpeed"/, 'sin una voz del dispositivo no ofrece velocidades que no harían nada');
+  assert.match(salida, /<strong>Este navegador no tiene una voz en español instalada\.<\/strong>/);
   for (const [clave, valores] of Object.entries(enPantalla))
     assert.deepEqual([...salida.matchAll(new RegExp(`name="acc-${clave}"[^>]*value="([^"]+)"`, 'g'))].map(([, valor]) => valor), [...valores], clave);
   assert.deepEqual([...salida.matchAll(/<input[^>]*checked=""[^>]*>/g)].map(([radio]) => radio.match(/value="([^"]+)"/)[1]), ['130', 'auto', 'dyslexia', 'normal', 'auto']);
@@ -50,7 +52,7 @@ test('panel: «Restablecer» sólo cuando hay algo que restablecer', () => {
 
 test('resumen: nombra sólo lo que se cambió', () => {
   assert.deepEqual(ui.resumenAccesibilidad(FACTORY_ACCESSIBILITY), []);
-  assert.deepEqual(ui.resumenAccesibilidad({ ...FACTORY_ACCESSIBILITY, textSize: '150', contrast: 'high', readingSpeed: '1.5' }), ['Tamaño: 150 %', 'Contraste: Alto']);
+  assert.deepEqual(ui.resumenAccesibilidad({ ...FACTORY_ACCESSIBILITY, textSize: '150', contrast: 'high', readingSpeed: '1.5' }), ['Tamaño: 150 %', 'Contraste: Alto', 'Velocidad de lectura: 1,5']);
 });
 
 test('accesos: con la palabra escrita en el menú, en la barra del celular y en las pantallas de acceso', () => {

@@ -53,6 +53,9 @@
   --fmr-info: var(--fmr-lago);
   --fmr-info-suave: #E3F0FB;
   --fmr-naranja-suave: #FFE9DA;
+  /* La oración que suena en «Escuchar» */
+  --fmr-resalte: #FFE08A;
+  --fmr-resalte-borde: #B8420A;
 
   /* Colores de pieza. Antes estaban escritos en cada hoja; acá un tema de contraste los puede pisar (odd/tasks/accesibilidad.md).
      Cada valor es el que tenía la hoja: pasarlos a variables no cambió ningún color. */

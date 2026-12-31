@@ -89,7 +89,7 @@ function RespuestaFoxy({ turn, conversationId, catalogItems, onOpenResource, onL
       </>}
     {answer.warnings?.map((warning, index) => <Nota key={index} tono="aviso">{avisosFuentes[warning] ?? <FoxyLinea texto={warning} />}</Nota>)}
     {!!faltan.length && <Nota tono="info" como="div" titulo="Con estas fuentes no me alcanza">
-      {faltan.map((missing, index) => <p key={index}><FoxyLinea texto={missing} /></p>)}
+      {faltan.map((missing, index) => <p key={index} data-leer=""><FoxyLinea texto={missing} /></p>)}
       {onCambiar && foxyPedido(turn.message) && <Boton tamano="ch" disabled={otraDeshabilitada} onClick={() => onCambiar(turn)}>
         <FoxmindIcon name="book" />Cambiar las fuentes o el pedido</Boton>}
     </Nota>}

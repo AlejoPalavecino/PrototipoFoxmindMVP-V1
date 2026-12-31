@@ -6,6 +6,7 @@ import { Desplegable, Dialogo, Menu, Panel, type MenuItem, type Opcion } from '.
 import { EstadoCarga, EstadoError } from './controles';
 import { Boton } from './formulario';
 import { Segmentado } from './segmentado';
+import { Escuchar } from '../lectura/escuchar';
 
 // Tarjeta de resultado, fuentes, acciones e Historial del chat común (corte 8, parte 8c), tomados de FM.resultado,
 // FM.fuentesHtml, FM.accionesMsg y los paneles de Historial de design/foxmind-rediseno/js/{chat,foxy,estudio}.js.
@@ -23,14 +24,14 @@ export function TarjetaResultado({ icono, tipo, titulo, meta = [], pie, grande, 
       <span className="fmr-res-ic" aria-hidden="true"><FoxmindIcon name={icono} /></span>
       <div className="fmr-res-cab">
         <span className="fmr-res-t">{tipo}</span>
-        <h3 id={tituloId}>{titulo}</h3>
+        <h3 id={tituloId} data-leer="">{titulo}</h3>
         {meta.length > 0 && <p className="fmr-res-m">{meta.map(dato => <span key={dato}>{dato}</span>)}</p>}
       </div>
       <Boton tamano="ch" variante="plano" aria-label={`Ver en grande: ${titulo}`} aria-haspopup="dialog" onClick={() => setAmpliado(true)}>
         <FoxmindIcon name="eye" /><span className="fmr-chat-o" aria-hidden="true">Ver en grande</span>
       </Boton>
     </header>
-    <div className="fmr-res-c">{children}</div>
+    <div className="fmr-res-c" data-leer="">{children}</div>
     {pie && <footer>{pie}</footer>}
     {ampliado && <Dialogo muy titulo={titulo} sub={tipo} onClose={() => setAmpliado(false)}><div className="fmr-res-grande">{grande ?? children}</div></Dialogo>}
   </article>;
@@ -58,12 +59,13 @@ export function FuentesChat({ fuentes }: { fuentes: readonly FuenteChat[] }) {
   </div>;
 }
 
-/** Acciones de una respuesta de Foxy: Copiar y Otra versión, que avisa que usa saldo de IA, más las propias de cada pantalla. */
-export function AccionesMensaje({ onCopiar, onOtra, otraDeshabilitada = false, children }: {
-  onCopiar?: () => void; onOtra?: () => void; otraDeshabilitada?: boolean; children?: ReactNode;
+/** Acciones de una respuesta de Foxy: Copiar, Escuchar y Otra versión, que avisa que usa saldo de IA, más las propias de cada pantalla. */
+export function AccionesMensaje({ onCopiar, escuchar = false, onOtra, otraDeshabilitada = false, children }: {
+  onCopiar?: () => void; /** Hay algo para leer en voz alta en el mensaje. */ escuchar?: boolean; onOtra?: () => void; otraDeshabilitada?: boolean; children?: ReactNode;
 }) {
   return <div className="fmr-acc">
     {onCopiar && <Boton tamano="ch" variante="plano" onClick={onCopiar}><FoxmindIcon name="copy" />Copiar</Boton>}
+    {escuchar && <Escuchar />}
     {onOtra && <Boton tamano="ch" variante="plano" disabled={otraDeshabilitada} onClick={onOtra}><FoxmindIcon name="refresh" />Otra versión</Boton>}
     {onOtra && <small className="fmr-acc-nota">Usa saldo de IA</small>}
     {children}

@@ -144,5 +144,6 @@ El usuario autorizó abrirlo contra `main` e integrarlo si los controles quedan 
 - El control del pull request quedó en verde. La corrida completa a mano (53010423390) falló en `owned-browser`, 211 de 212: `student-summary-scroll`. Dos pruebas quedaron sin correr por esa falla.
 - **Causa:** se repite siempre y la trajo esta etapa. La página de esa prueba envolvía la pantalla en `fm3d-theme`, la clase del tema retirado, y por eso se dibujaba sin los estilos del producto. Ahí el título y el nombre de la tabla que son sólo para el lector se veían, el alto dejaba de ser entero y «Ver ficha» quedaba 0,4 px fuera del borde. En la aplicación esos textos no ocupan lugar.
 - **Arreglo:** la página de la prueba usa `fmr`, como la aplicación. No se cambió ninguna comprobación, y ahora mide la pantalla con los estilos reales. Antes: 3 fallas de 3. Después: 3 de 3 en verde.
+- La corrida completa siguiente (53019458604) terminó con sus ocho grupos en verde sobre `c27ef0e`. Se integró en `main` con un merge commit (`a0d1750`). Mientras tanto `main` había sumado documentos y un script de comparación de modelos, sin archivos en común.
 
 **Primer paso pendiente:** que una persona pruebe los guiones con un lector real.

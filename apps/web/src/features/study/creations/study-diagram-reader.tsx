@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FoxyDiagram } from '../../../../../../src/core/domain/foxy/visual.ts';
-import { Boton, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
+import { Boton, ConEscuchar, Dialogo } from '../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../ui/estudio-nota.tsx';
 import { FoxmindIcon } from '../../../../../shared-ui/FoxmindIcon';
 import { InteractiveDiagram, VisualFocusPage } from '../../../../../shared-ui/interactive-diagram';
@@ -24,7 +24,7 @@ export function StudyDiagramReader({ diagram, title, sourceUnavailable, sources,
   </>;
   const body = <>
     {sourceUnavailable && <Notice>Una fuente ya no está disponible. Esta creación se conserva como historial.</Notice>}
-    <InteractiveDiagram diagram={diagram} />
+    <ConEscuchar que="el esquema"><InteractiveDiagram diagram={diagram} /></ConEscuchar>
     {showSources && sources && <StudyReferencedMaterialsDialog {...sources} onClose={() => setShowSources(false)} />}
   </>;
   if (!inline) return <Dialogo titulo={title} sub="Esquema interactivo" ancho onClose={onClose} pie={<><Boton onClick={onClose}>Volver al chat</Boton>{acciones}</>}>{body}</Dialogo>;

@@ -1,4 +1,4 @@
-# Feature: accesibilidad (etapas 0, 1 y 2)
+# Feature: accesibilidad (etapas 0 a 3)
 
 - **Spec:** #especificacion
 - **Design:** ../../docs/product/accesibilidad-propuesta.md
@@ -7,6 +7,7 @@
 - La etapa 0 no cambia lo que se ve: nada escribe todavía las preferencias.
 - Decisión: el 2026-12-30 el usuario aprobó la maqueta con las siete recomendaciones de su [README](../../design/accesibilidad/README.md) y autorizó la etapa 1 («Si comencemos con la etapa 1»). No autorizó las etapas 2 y 3.
 - Decisión: el 2026-12-31, con el pull request #237 integrado en `main`, el usuario autorizó la etapa 2 («Cuando esté integrado, arrancá con la etapa 2»), con commit y push a la rama. No autorizó la etapa 3, contratos, migraciones, pull request ni push a `main`.
+- Decisión: ese mismo día pidió la etapa 3 («Cuando esté integrado, arrancá con la etapa 3») y su pull request («Cuando termines la etapa 3, abrí el pull request»). Después autorizó integrarla en `main` si queda todo en verde («Si queda todo en verde, integrá también la etapa 3»). No autorizó contratos, migraciones, un proveedor de voz ni despliegue.
 
 ## Especificacion
 
@@ -27,6 +28,11 @@
 - **REQ-015:** La respuesta progresiva de Foxy no se lee de a pedazos, y el lector avisa cuando Foxy termina.
 - **REQ-016:** Ningún estado se distingue sólo por color, y el texto sobre un color elegido por la persona se lee.
 - **REQ-017:** Cada recorrido tiene un guion para que una persona lo escuche con NVDA, VoiceOver y TalkBack. Lo que se oyó lo anota esa persona; el agente no lo completa.
+- **REQ-018:** «Escuchar» está a la vista, sin activarlo, en respuestas de Foxy, apuntes y documentos, consignas y preguntas, devoluciones y materiales de texto. Se alcanza con el teclado y tiene nombre.
+- **REQ-019:** Sólo habla con voces en español que el navegador declara instaladas en el dispositivo. Sin una, el botón no aparece y el panel explica cómo sumarla. La política de seguridad de contenido no cambia.
+- **REQ-020:** Se pausa, se sigue, se detiene y cambia de velocidad en el momento. La velocidad se guarda en la cuenta; la voz, en el navegador.
+- **REQ-021:** La oración marcada es la que suena, y la página la acompaña sin pelear con la persona; con movimiento reducido, sin animación. Lo que suena no incluye signos de formato ni textos ocultos.
+- **REQ-022:** Mientras suena no se dispara ningún anuncio, y al cambiar de pantalla se corta.
 
 ## Diseño técnico
 
@@ -198,4 +204,40 @@
 - **Requirements:** REQ-017
 - **Acceptance:** Un guion por recorrido, documentación canónica, issue al día y suites corridas y anotadas.
 - **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-019 — El motor de lectura
+- **State:** DONE
+- **Depends on:** TASK-018
+- **Owner:** root
+- **Requirements:** REQ-019 a REQ-022
+- **Acceptance:** Corta por oraciones, usa sólo voces del dispositivo y se puede pausar, seguir, detener y acelerar; con pruebas sin navegador.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md).
+- **Blocker:** none
+
+### TASK-020 — «Escuchar» en cada texto largo
+- **State:** DONE
+- **Depends on:** TASK-019
+- **Owner:** root
+- **Requirements:** REQ-018, REQ-021
+- **Acceptance:** Lee respuestas de Foxy, apuntes, esquemas, consignas, preguntas, devoluciones y materiales de texto en la aplicación real.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md).
+- **Blocker:** none
+
+### TASK-021 — Leer en voz alta en el panel
+- **State:** DONE
+- **Depends on:** TASK-019
+- **Owner:** root
+- **Requirements:** REQ-019, REQ-020
+- **Acceptance:** Velocidad guardada en la cuenta, voz del navegador y explicación cuando no hay voz.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md).
+- **Blocker:** none
+
+### TASK-022 — Cierre de la etapa
+- **State:** IN_PROGRESS
+- **Depends on:** TASK-020, TASK-021
+- **Owner:** root
+- **Requirements:** REQ-018 a REQ-022
+- **Acceptance:** Suites corridas y anotadas, documentación canónica, guion para una persona, issue al día y pull request abierto.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md).
 - **Blocker:** none

@@ -15,8 +15,8 @@ export function leerConsignasGuardadas(texto: string): { intro: string; items: C
 /** La consigna de una actividad para leer: numerada si trae varias, corrida si es un solo texto. Nunca muestra símbolos de formato. */
 export function ConsignaLegible({ texto, clase = '' }: { texto: string; clase?: string }) {
   const limpio = readableText(texto), leida = leerConsignasGuardadas(limpio), clases = `${clase} fmr-multilinea`.trim();
-  if (!leida) return <p className={clases}>{limpio}</p>;
-  return <div className={`fmr-consignas ${clase}`.trim()}>
+  if (!leida) return <p className={clases} data-leer="">{limpio}</p>;
+  return <div className={`fmr-consignas ${clase}`.trim()} data-leer="">
     {leida.intro && <p className="fmr-multilinea">{leida.intro}</p>}
     <ol>{leida.items.map(({ titulo, cuerpo }, i) => <li key={i}>{titulo && <strong>{titulo}</strong>}<p className="fmr-multilinea">{cuerpo}</p></li>)}</ol>
   </div>;

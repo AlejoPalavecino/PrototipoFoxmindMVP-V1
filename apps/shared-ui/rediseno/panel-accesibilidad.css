@@ -18,20 +18,20 @@
 .fmr .fmr-tapa .fmr-acc-boton { margin-left: auto; padding-inline: 6px 10px; }
 
 /* El panel */
-.fmr .fmr-acc .fmr-capa-cuerpo { display: flex; flex-direction: column; gap: 22px; }
-.fmr .fmr-acc header h2 { font-size: min(var(--fmr-t-xl), 7.4vw); }
-.fmr .fmr-acc footer { align-items: center; }
+.fmr .fmr-acc-panel .fmr-capa-cuerpo { display: flex; flex-direction: column; gap: 22px; }
+.fmr .fmr-acc-panel header h2 { font-size: min(var(--fmr-t-xl), 7.4vw); }
+.fmr .fmr-acc-panel footer { align-items: center; }
 @media (min-width: 1100px) {
   /* Al costado y sin velo: lo que se está cambiando queda a la vista. */
-  .fmr .fmr-acc { width: var(--fmr-panel-w); }
-  .fmr .fmr-acc::backdrop { background: transparent; }
+  .fmr .fmr-acc-panel { width: var(--fmr-panel-w); }
+  .fmr .fmr-acc-panel::backdrop { background: transparent; }
 }
 @media (min-width: 1600px) {
   /* Con lugar, la pantalla se corre y ella misma es la muestra. Más angosta o con letra grande, correrla la rompería: el panel va encima. */
   .fmr:is([data-fmr-panel="accesibilidad"] *):not([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) :is(.fmr-app, .fmr-acceso) { padding-right: var(--fmr-panel-w); }
   .fmr:not([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc-muestra { display: none; }
 }
-@media (max-width: 560px) { .fmr .fmr-acc { width: 100vw; } }
+@media (max-width: 560px) { .fmr .fmr-acc-panel { width: 100vw; } }
 
 /* Un pedazo de pantalla para ver el cambio cuando el panel la tapa. */
 .fmr .fmr-acc-muestra { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--fmr-r-lg); background: var(--fmr-fondo); box-shadow: inset 0 0 0 1.5px var(--fmr-linea); }
@@ -40,9 +40,9 @@
 .fmr .fmr-acc-muestra u { color: var(--fmr-brasa); font-weight: 800; }
 
 .fmr .fmr-acc-grupos { display: flex; flex-direction: column; gap: 22px; }
-.fmr .fmr-acc fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.fmr .fmr-acc legend { padding: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); font-weight: 800; }
-.fmr .fmr-acc fieldset > p { margin: 2px 0 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); line-height: max(1.35, var(--fmr-il-compacto)); }
+.fmr .fmr-acc-panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fmr .fmr-acc-panel legend { padding: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); font-weight: 800; }
+.fmr .fmr-acc-panel fieldset > p { margin: 2px 0 10px; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); line-height: max(1.35, var(--fmr-il-compacto)); }
 .fmr .fmr-acc-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.9rem), 1fr)); gap: 8px; }
 .fmr .fmr-acc-ops[data-opciones="4"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); }
 .fmr .fmr-acc-ops[data-opciones="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
@@ -85,6 +85,6 @@
 .fmr .fmr-acc-dib svg { width: 46px; height: 30px; }
 
 /* Con letra grande, el pie pegado se comía el lugar de las opciones: se desplaza todo y la cabecera, con «Cerrar», queda a la vista. */
-.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc .fmr-capa-caja { display: block; overflow: hidden auto; }
-.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc header { position: sticky; top: 0; z-index: 1; background: var(--fmr-sup); }
-.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc .fmr-capa-cuerpo { overflow: visible; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc-panel .fmr-capa-caja { display: block; overflow: hidden auto; }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc-panel header { position: sticky; top: 0; z-index: 1; background: var(--fmr-sup); }
+.fmr:is([data-fm-text-size="130"] *, [data-fm-text-size="150"] *) .fmr-acc-panel .fmr-capa-cuerpo { overflow: visible; }

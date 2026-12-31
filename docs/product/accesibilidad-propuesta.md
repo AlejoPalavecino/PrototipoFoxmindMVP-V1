@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta), que leer en voz alta entra en este plan, y autorizó la etapa 0. El 30 de diciembre aprobó la maqueta y autorizó la etapa 1. Las dos se integraron en `main` el 31 de diciembre, y ese día autorizó la etapa 2, que está en la rama `claude/funny-meitner-0p3wvc`, sin integrar. La etapa 3 sigue sin autorizar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta), que leer en voz alta entra en este plan, y autorizó la etapa 0. El 30 de diciembre aprobó la maqueta y autorizó la etapa 1. Las dos se integraron en `main` el 31 de diciembre, y ese día autorizó las etapas 2 y 3. La 2 está en `main` (#240) y la 3, en la rama `claude/funny-meitner-0p3wvc`, sin integrar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
 
 ## 1. Qué se busca
 
@@ -128,6 +128,8 @@ Un botón «Escuchar» en los textos largos, para quien lee con dificultad, se c
 | Preferencias | La velocidad se guarda en la cuenta, con las demás. La voz elegida se guarda en el dispositivo, porque cada uno tiene las suyas. |
 | Si no hay voz en español | El botón no aparece y el panel de Accesibilidad explica cómo instalar una. |
 | Convivencia | La lectura se detiene al cambiar de pantalla. No dispara anuncios para el lector de pantalla mientras suena. |
+
+**Implementada el 31 de diciembre**, con una voz simulada en las pruebas. Falta que una persona la escuche en cada navegador y dispositivo. [Registro](../work-log/2026-12-31-root-accesibilidad-etapa-3.md)
 
 No cambia contratos de contenido: lee lo que ya está en pantalla. Usa el mecanismo de preferencias de la etapa 1 y no depende de la etapa 2, así que puede ir antes o en paralelo.
 

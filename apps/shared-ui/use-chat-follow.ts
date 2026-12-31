@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { shouldFollowChat } from './chat-follow';
+import { lector } from './lectura/escuchar';
 import { useResetOnChange } from './use-reset-on-change';
 
 /** Aire entre el borde de arriba y el inicio del intercambio, como la maqueta. */
@@ -16,6 +17,9 @@ function destino(node: HTMLDivElement, desdeInicio: boolean) {
   const arriba = node.scrollTop + propio.getBoundingClientRect().top - corrimiento(propio) - node.getBoundingClientRect().top - AIRE;
   return Math.max(0, Math.min(node.scrollHeight - node.clientHeight, arriba));
 }
+
+/** Mientras «Escuchar» lee, la vista acompaña a la voz: que aparezca el reproductor no la lleva al final. */
+const leyendo = () => lector.leer().quien !== null;
 
 /** Con la vista en el inicio del intercambio sólo se baja: seguir leyendo más abajo no devuelve arriba. */
 function seguir(node: HTMLDivElement, desdeInicio: boolean) {
@@ -48,13 +52,13 @@ export function useChatFollow(conversationId: string | undefined, contentStamp: 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    if (following.current) seguir(node, desdeInicio.current);
+    if (following.current && !leyendo()) seguir(node, desdeInicio.current);
     else setUnread(true);
   }, [conversationId, contentStamp, enviando]);
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => { if (following.current) seguir(node, desdeInicio.current); });
+    const observer = new ResizeObserver(() => { if (following.current && !leyendo()) seguir(node, desdeInicio.current); });
     observer.observe(node);
     for (const child of Array.from(node.children)) observer.observe(child);
     return () => observer.disconnect();

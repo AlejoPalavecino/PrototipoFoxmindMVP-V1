@@ -32,7 +32,7 @@ export function AccionesRespuesta({ texto, textos = TEXTOS, onOtra, otraDeshabil
 }) {
   const { aviso, copiar } = useCopiar(texto, textos);
   return <>
-    <AccionesMensaje onCopiar={copiar} onOtra={onOtra} otraDeshabilitada={otraDeshabilitada}>{children}</AccionesMensaje>
+    <AccionesMensaje onCopiar={copiar} escuchar onOtra={onOtra} otraDeshabilitada={otraDeshabilitada}>{children}</AccionesMensaje>
     <p className="fmr-acc-aviso" role="status" aria-live="polite">{aviso}</p>
   </>;
 }

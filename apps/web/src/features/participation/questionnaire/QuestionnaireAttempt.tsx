@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AttemptEditor, AttemptSessionData } from '../../../../../../src/core/contracts/participation.ts';
 import type { AttemptReadingOperations, QuestionnaireAttemptOperations } from '../model/participation-operations.ts';
 import { QuestionnaireDraft } from './questionnaire-draft.ts';
-import { Boton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { BarraEscuchar, Boton, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import type { AttemptExitRef } from '../model/AttemptExitRef.ts';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
 import { AttemptAnswers } from '../review/AttemptAnswers.tsx';
@@ -252,7 +252,7 @@ export function QuestionnaireAttempt({
     if (!question || !entry) return <Nota tono="neutro">Esta actividad todavía no tiene preguntas.</Nota>;
     const ultima = index === questions.length - 1;
     return (
-      <article className="fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`}>
+      <article className="fmr-res-pregunta" aria-label={`Pregunta ${index + 1}`} data-lectura="">
           <div className="fmr-res-posicion">
             <span>
               Pregunta {index + 1} de {questions.length}
@@ -267,9 +267,10 @@ export function QuestionnaireAttempt({
               }
             </small>
           </div>
-          <h2 ref={questionHeading} tabIndex={-1}>
+          <h2 ref={questionHeading} tabIndex={-1} data-leer="">
             {readableLine(question.prompt)}
           </h2>
+          <BarraEscuchar key={question.id ?? index} que="la pregunta" />
           <fieldset disabled={!editable || busy}>
             <legend className="fmr-solo-lector">Respuesta a la pregunta {index + 1}</legend>
             {question.type === 'DEVELOPMENT' ? (
@@ -294,7 +295,7 @@ export function QuestionnaireAttempt({
               </label>
             ) : (
               <>
-                <div className="fmr-res-opciones">{question.options.map((option, position) => (
+                <div className="fmr-res-opciones" data-leer="">{question.options.map((option, position) => (
                   <label key={option.id} className="fmr-res-opcion">
                     <input
                       type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'}

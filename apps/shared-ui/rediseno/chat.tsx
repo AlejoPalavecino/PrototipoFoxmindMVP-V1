@@ -83,7 +83,7 @@ export function MensajePropio({ texto, herramienta }: { texto: string; herramien
 export function MensajeFoxy({ children }: { children: ReactNode }) {
   return <div className="fmr-chat-msg">
     <img className="fmr-chat-marca" src={marcaFoxy.src} width={marcaFoxy.width} height={marcaFoxy.height} alt="" />
-    <div className="fmr-chat-cuerpo"><span className="fmr-solo-lector">Foxy:</span>{children}</div>
+    <div className="fmr-chat-cuerpo" data-lectura=""><h2 className="fmr-solo-lector">Foxy:</h2>{children}</div>
   </div>;
 }
 
