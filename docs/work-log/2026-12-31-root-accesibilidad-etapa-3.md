@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-31
 - **Agente:** root
-- **Rama:** `claude/funny-meitner-0p3wvc`
+- **Rama:** `claude/funny-meitner-0p3wvc`, sobre `main` en `a0d1750`
 - **Autorización:** «Cuando esté integrado, arrancá con la etapa 3» y «Cuando termines la etapa 3, abrí el pull request». Después, «Si queda todo en verde, integrá también la etapa 3». Autoriza commit, push a la rama, abrir ese pull request e integrarlo en `main` con los controles en verde. No concede contratos, migraciones, un proveedor de voz pago ni despliegue.
 - **Tablero:** [odd/tasks/accesibilidad.md](../../odd/tasks/accesibilidad.md), TASK-019 a TASK-022.
 
@@ -44,7 +44,8 @@ No cambió ningún contrato ni la base: `readingSpeed` está en la cuenta desde 
 - Grupo rápido entero: 4.088 en verde, 0 fallas. Galería, 325 de 325. `tsc`, límites, `docs:check` y registro de la suite, sin errores.
 - `tests/lectura.test.mjs` es nueva: cortes, voces aceptadas y motor. Comprueba también que un solo archivo habla y que pide las voces por el filtro.
 - `tests/lectura-browser.test.mjs` es nueva y pasa: recorre la aplicación real con una voz simulada, cuentas propias y sin proveedor de IA. Cubre los textos de la lista, el teclado, la marca, la velocidad que vuelve en otro equipo, el celular con la letra al máximo, la falla de la voz, el cambio de pantalla y el caso sin voz.
-- Con la aplicación real, en verde: `lector`, `lector-recorridos`, `accesibilidad` y `brujula-complete`.
+- Con la aplicación real, en verde: `lector`, `lector-recorridos`, `accesibilidad` y `brujula-complete`; también el resumen de estudiantes, perfil, corrección con IA, biblioteca (`p6`), participación, cuestionario e historial (`p7`), corrección y publicación (`p8`) y los tres recorridos de `p9`.
+- Esas pruebas se corrieron antes de sumar lo último de `main`, que no tiene archivos en común. La corrida completa de GitHub es sobre el resultado.
 
 ## Límites
 
