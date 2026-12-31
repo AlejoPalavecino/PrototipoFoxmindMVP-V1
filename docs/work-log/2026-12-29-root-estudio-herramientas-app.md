@@ -50,7 +50,8 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 - **Después de integrar, sobre `01f153f`:** «FoxMind checks» (`verify`) y «Secret scan», en verde.
 - Las corridas del 30 de diciembre esperaron unas dos horas en cola por un incidente de GitHub Actions.
 - No hay despliegue.
-- **Issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233):** cerrada como completada el 2026-12-31, a pedido del usuario. Quedan marcadas once de sus doce tareas, revisadas contra el código. La que falta es la prueba con IA real.
+- **Issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233):** cerrada como completada el 2026-12-31, a pedido del usuario. Tiene marcadas sus doce tareas: once se revisaron contra el código y la última, la prueba con IA real, se marcó por lo que informó el usuario.
+- **Prueba con IA real:** la hizo el usuario, que lo informó el 2026-12-31 («Ya probé con IA real, marcá la última casilla»). No detalló qué herramientas probó ni informó fallas. El agente no la presenció y no tiene evidencia propia.
 
 ## Fallos encontrados
 
@@ -60,7 +61,7 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 
 ## Límites
 
-- No se probó con IA real: ese gasto se autoriza aparte. Falta ver cómo responde Foxy a las opciones nuevas y a los ajustes rápidos.
+- El agente no probó con IA real: ese gasto se autoriza aparte. La prueba la hizo el usuario, sin resultados por herramienta en este registro.
 - La comparación en el navegador usa una API de mentira. No acredita permisos ni persistencia.
 - `rediseno-estudio-coleccion-browser` no se pudo correr en este entorno: su antivirus no arranca con firmas de más de siete días y el sitio que las actualiza responde 403. Pasó en GitHub, dentro de `owned-browser`.
 - El resto de `owned-db`, de navegador y `wrappers` no se corrió en este entorno. Pasó en GitHub.
@@ -68,4 +69,4 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 
 ## Primer paso pendiente
 
-Probar las siete herramientas con IA real en la app local, si el usuario lo autoriza. Es la única tarea sin marcar de la issue #233, que ya está cerrada: si algo falla, se reabre o se abre una nueva.
+Ninguno en este registro. Si aparece una falla al usar las herramientas con IA, va en una issue nueva.
