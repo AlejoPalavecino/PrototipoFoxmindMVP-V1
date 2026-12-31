@@ -22,7 +22,7 @@ export {
   type EstadoSaldo, type SaldoSnapshot, type UsoHerramienta,
 } from './saldo';
 export {
-  ChatCascara, ContextoChat, BarraChat, MensajePropio, MensajeFoxy, EsperaChat, RedactorChat, SaldoChat,
+  ChatCascara, ContextoChat, BarraChat, MensajePropio, MensajeFoxy, EsperaChat, AnuncioRespuesta, RedactorChat, SaldoChat,
   decidirEnvio, enviaConTecla, marcaFoxy,
 } from './chat';
 export {

@@ -156,7 +156,7 @@
 - **Blocker:** none
 
 ### TASK-014 — El chat con lector
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-013
 - **Owner:** root
 - **Requirements:** REQ-015
@@ -174,7 +174,7 @@
 - **Blocker:** none
 
 ### TASK-016 — Estados que no dependen del color (H13)
-- **State:** TODO
+- **State:** DONE
 - **Depends on:** TASK-013
 - **Owner:** root
 - **Requirements:** REQ-016

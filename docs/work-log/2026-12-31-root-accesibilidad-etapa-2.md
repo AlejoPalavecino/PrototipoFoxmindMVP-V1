@@ -48,3 +48,31 @@ El recorrido con Tab no encontró fallas en esas pantallas.
 - No se repitieron en este corte los demás recorridos con navegador, ni las pruebas de base de datos y servicios.
 
 **Límite:** la medición dice qué recibe el lector, no cómo suena. Todavía no se midieron las ventanas abiertas ni las pantallas con contenido (TASK-015 y TASK-017).
+
+## TASK-014: el chat con lector
+
+- Los dos chats usan un mismo aviso (`AnuncioRespuesta`): «Foxy está escribiendo…» cuando empieza a llegar el texto y «Respuesta de Foxy lista para leer.» cuando termina, una vez cada uno. La zona está siempre en la página; antes aparecía junto con su texto, y así muchos lectores no la anuncian.
+- En Mi estudio, la respuesta que se va escribiendo estaba marcada para leerse en vivo. Ya no: se lee completa cuando la persona la recorre.
+- Abrir otra conversación no se anuncia como una respuesta terminada.
+- La galería registra lo que se anuncia mientras una respuesta crece en trece pasos: sólo esos dos avisos, a 375 y a 1440 px.
+
+## TASK-016: estados que no dependen del color
+
+| Estado | Antes | Ahora |
+|---|---|---|
+| Preguntas de la práctica en el celular | El lector decía «respondida» para todas | Dice correcta, parcialmente correcta, para repasar, respondida o sin responder, y si se marcó con duda |
+| Pregunta parcial y para repasar | Color y número | La parcial va subrayada; la de repasar, cuadrada |
+| Opción equivocada | Color y borde | Además, «Tu respuesta» |
+| Punto de cada tema en el riel | «Te cuesta» y «Dominado» eran dos círculos llenos | «Te cuesta» es un rombo; «Para repasar» tiene un centro |
+| Eventos de Agenda en Semana y Día | El tipo se veía sólo por el color | El tipo está escrito |
+
+- El semáforo ya tenía cantidad y nombre en su leyenda, y los temas de la ventana de práctica ya tenían su estado escrito.
+- Los colores que elige cada persona en Agenda y en los documentos salen de listas propias. El texto de los tres colores de documento se lee sobre blanco.
+- **Excepción:** en la vista Mes, el tipo de cada evento se ve sólo por el color. Entran dos títulos cortos por día y en el celular son barras de 6 px. Tocar el día muestra el tipo escrito, y el lector recibe la fecha y la cantidad de eventos.
+
+## Esquemas como lista
+
+- Cada esquema interactivo tiene debajo «Leer como lista», cerrado y a la vista de todos. Dice lo que el dibujo muestra con posición y flechas. Una prueba comprueba que no falte ninguna parte en los siete tipos y en los casos grandes.
+- No se ofrece en «Ponete a prueba», porque daría las respuestas.
+
+**Pruebas:** 189 archivos de la suite rápida relacionados, 1.242 en verde, incluida `tests/accesibilidad-lector.test.mjs`, que es nueva. Galería, 325 de 325. `tsc` y compilación de la web, sin errores.

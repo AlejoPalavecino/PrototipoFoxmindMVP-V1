@@ -549,12 +549,18 @@ try {
     const arribaDe = () => hilo.evaluate(nodo => [...nodo.querySelectorAll('.fmr-chat-yo')].at(-1).getBoundingClientRect().top - nodo.getBoundingClientRect().top);
     const falta = () => hilo.evaluate(nodo => nodo.scrollHeight - nodo.clientHeight - nodo.scrollTop);
     check(`chat: a ${width} px una conversación se abre en el final`, await falta() <= 1);
+    // Lo que oiría un lector: cada cambio de las zonas en vivo que están en el hilo.
+    await hilo.evaluate(nodo => { window.oido = []; const zona = e => e.nodeType === 1 ? e.closest('[role=status],[aria-live]') : e.parentElement?.closest('[role=status],[aria-live]');
+      new MutationObserver(cambios => cambios.forEach(c => { const z = zona(c.target); if (z?.textContent && window.oido.at(-1) !== z.textContent) window.oido.push(z.textContent); }))
+        .observe(nodo, { subtree: true, childList: true, characterData: true }); });
     await pulsar('Enviar');
     await page.waitForTimeout(400); // termina la entrada del mensaje
     for (let i = 0; i < 12; i++) await pulsar('Crecer');
     const quieta = await arribaDe();
     check(`chat: a ${width} px la pregunta queda arriba y la respuesta sigue hacia abajo`, quieta >= 0 && quieta <= 24 && await falta() > 100, `a ${quieta} px, faltan ${await falta()}`);
     await pulsar('Crecer'); await pulsar('Terminar');
+    const oido = await page.evaluate(() => window.oido);
+    check(`chat: a ${width} px el lector oye que Foxy escribe y que terminó, sin la respuesta de a pedazos`, JSON.stringify(oido) === JSON.stringify(['Foxy está escribiendo…', 'Respuesta de Foxy lista para leer.']), oido.join(' | ').slice(0, 300));
     check(`chat: a ${width} px la vista no se mueve mientras llega el resto`, await arribaDe() === quieta && await page.getByRole('button', { name: 'Ver mensajes nuevos' }).count() === 0);
     await hilo.evaluate(nodo => { nodo.scrollTop += 60; }); await page.waitForTimeout(60);
     const leyendo = await hilo.evaluate(nodo => nodo.scrollTop); await pulsar('Crecer');

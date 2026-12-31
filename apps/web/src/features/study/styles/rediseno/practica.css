@@ -42,6 +42,7 @@
 .fmr .fmr-estudio .fmr-es-rta[data-estado="bien"] input ~ i { background: var(--fmr-pino); box-shadow: none; color: var(--fmr-txt-sobre); }
 .fmr .fmr-estudio .fmr-es-rta[data-estado="mal"] { background: var(--fmr-es-mal-suave); box-shadow: inset 0 0 0 2px var(--fmr-es-mal-borde); }
 .fmr .fmr-estudio .fmr-es-rta[data-estado="mal"] input ~ i { background: var(--fmr-brasa-hover); }
+.fmr .fmr-estudio .fmr-es-rta[data-estado="mal"] small { color: inherit; }
 .fmr .fmr-estudio .fmr-es-rta[data-estado="fuera"] { color: var(--fmr-txt-2); }
 .fmr .fmr-estudio .fmr-es-duda { position: relative; display: flex; align-items: center; justify-self: start; gap: 12px; min-height: 44px; padding-right: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
 .fmr .fmr-estudio .fmr-es-duda i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--fmr-sup); box-shadow: inset 0 0 0 1.5px var(--fmr-linea-boton); color: transparent; }
@@ -136,7 +137,9 @@
   .fmr .fmr-estudio .fmr-es-tira [data-estado="res"] { background: var(--fmr-ac); color: var(--fmr-txt-sobre); }
   .fmr .fmr-estudio .fmr-es-tira [data-estado="bien"] { background: var(--fmr-pino); color: var(--fmr-txt-sobre); }
   .fmr .fmr-estudio .fmr-es-tira [data-estado="parcial"] { background: var(--fmr-sol); }
-  .fmr .fmr-estudio .fmr-es-tira [data-estado="mal"] { background: var(--fmr-brasa-hover); color: var(--fmr-txt-sobre); }
+  /* «Por completar» y «para repasar» se distinguen también por la forma: subrayada y de esquinas rectas. */
+  .fmr .fmr-estudio .fmr-es-tira [data-estado="parcial"] { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .fmr .fmr-estudio .fmr-es-tira [data-estado="mal"] { border-radius: 3px; background: var(--fmr-brasa-hover); color: var(--fmr-txt-sobre); }
   .fmr .fmr-estudio .fmr-es-tira [aria-current] { box-shadow: 0 0 0 2px var(--fmr-blanco), 0 0 0 4px var(--fmr-noche); }
   .fmr .fmr-estudio .fmr-es-tira [data-duda]::after { font-size: .7rem; }
 }

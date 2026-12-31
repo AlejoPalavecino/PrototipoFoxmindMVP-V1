@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { FoxmindIcon } from '../../../../../shared-ui/index.ts';
-import { AccionesRespuesta, Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
+import { AccionesRespuesta, AnuncioRespuesta, Boton, EsperaChat, EstadoCarga, MensajeFoxy, MensajePropio, Nota } from '../../../../../shared-ui/rediseno/index.ts';
 import { FoxyLinea, FoxyMarkdown } from '../../../../../shared-ui/markdown';
 import { readableText } from '../../../../../../src/core/domain/documents/resource-markdown.ts';
 import type { FoxyCitation, FoxyTurn } from '../api/foxy-client.ts';
@@ -52,7 +52,6 @@ export function FoxyEspera({ titulo, generando = false, enCola = false, enviando
   titulo: string; generando?: boolean; enCola?: boolean; enviando?: boolean; since?: string; parcial?: string; onDetener?: () => void;
 }) {
   if (parcial) return <MensajeFoxy>
-    <p className="fmr-solo-lector" role="status" aria-live="polite">Foxy está escribiendo…</p>
     <div className="fmr-chat-parcial"><FoxyMarkdown markdown={formatFoxyModelMarkdown(parcial)} parcial /></div>
     {onDetener && <div className="fmr-acc"><Boton tamano="ch" variante="plano" onClick={onDetener}>Detener</Boton></div>}
   </MensajeFoxy>;
@@ -178,7 +177,9 @@ export function renderFoxyTranscript({ state, pendingVisible, visualTimeline, we
   });
   const vacio = !entries.length && !state.activeTurn && !pendingVisible && !visualTimeline?.pending && !visualTimeline?.error;
   return <>
-    <p className="fmr-solo-lector" role="status">{!state.activeTurn && !state.pending && state.turns.at(-1)?.state === 'READY' ? 'Respuesta de Foxy lista para leer.' : ''}</p>
+    <AnuncioRespuesta conversacion={state.current?.id} trabajando={!!state.activeTurn || !!state.pending}
+      escribiendo={state.turns.some(turn => turn.state === 'RUNNING' && turn.purpose === 'CHAT' && !!turn.partialMarkdown)}
+      lista={state.turns.at(-1)?.state === 'READY'} />
     {state.nextAfterSequence !== null && <div className="fmr-acc"><Boton tamano="ch" ocupado={state.busy} onClick={() => void controller.loadMore()}>Más mensajes</Boton></div>}
     {vacio && welcome}
     {entries.map(({ key, body }) => <Fragment key={key}>{body}</Fragment>)}

@@ -1,5 +1,5 @@
 import { FoxyBienvenida } from '../../../../../../shared-ui/rediseno/herramientas/index.ts';
-import { Boton, plural } from '../../../../../../shared-ui/rediseno/index.ts';
+import { AnuncioRespuesta, Boton, plural } from '../../../../../../shared-ui/rediseno/index.ts';
 import { Notice } from '../../ui/estudio-nota.tsx';
 import type { ChatIdentity } from '../../../../../../shared-ui/chat-identity.ts';
 import type { useChatFollow } from '../../../../../../shared-ui/use-chat-follow';
@@ -69,11 +69,14 @@ export function StudyHilo({ nombre, identity, current, detail, messages, generat
   const bloqueado = busy || !active || generation.blocked;
   const grupos = active ? studyToolGroups(detail.imageGenerationAvailable) : [];
   const sugerencia = sugerenciaCarpeta(detail, onRecover);
+  const enviando = !!generation.local && ['SENDING', 'SYNCING'].includes(generation.local.phase);
   const enBienvenida = !messages.length && !chat.pending && !generation.local;
   const nombresTemas = new Map((detail.folder?.units ?? []).flatMap(unit => unit.topics.map(topic => [topic.id, topic.title] as const)));
   const total = nombresTemas.size, creaciones = enBienvenida ? creacionesCarpeta({ ...detail, exams: detail.exams ?? [] }).slice(0, 3) : [];
   const practicarTema = onRecover ? (topicId: string) => onRecover('PRACTICE', topicId) : undefined;
   return <>
+    <AnuncioRespuesta conversacion={current?.id} escribiendo={!!chat.partial} lista={!!messages.length && messages.at(-1)!.role !== 'user'}
+      trabajando={!!chat.pending || enviando || generation.requests.some(request => request.status === 'PENDING')} />
     {current?.sourceUnavailable && <Notice>Una fuente de esta conversación ya no está disponible. El historial se conserva.</Notice>}
     {enBienvenida ? <FoxyBienvenida
       titulo={nombre ? `¿Qué hacemos hoy, ${nombre}?` : '¿Qué hacemos hoy?'}

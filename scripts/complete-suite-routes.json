@@ -316,6 +316,7 @@
       "tests/home-study-module.test.mjs",
       "tests/rediseno-foundation.test.mjs",
       "tests/accesibilidad-preferencias.test.mjs",
+      "tests/accesibilidad-lector.test.mjs",
       "tests/accesibilidad-copia.test.mjs",
       "tests/accesibilidad-hojas.test.mjs",
       "tests/accesibilidad-panel.test.mjs",

@@ -121,6 +121,28 @@ export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, 
   </MensajeFoxy>;
 }
 
+/**
+ * Lo que el lector de pantalla oye de una respuesta: que Foxy empezó a escribir y que terminó, una vez cada uno. El texto
+ * que llega de a poco no se anuncia. La zona está siempre en la página, vacía: un aviso que nace con su texto suele perderse.
+ */
+export function AnuncioRespuesta({ conversacion, trabajando, escribiendo = false, lista }: {
+  conversacion?: string; trabajando: boolean; escribiendo?: boolean;
+  /** Lo último del hilo es una respuesta de Foxy completa: ni detenida ni fallida. */
+  lista: boolean;
+}) {
+  const [texto, setTexto] = useState(''), previo = useRef<{ conversacion?: string; trabajando: boolean }>({ conversacion, trabajando: false });
+  useEffect(() => {
+    // Abrir otra conversación no es terminar una respuesta; que la nueva reciba su identificador, sí es la misma.
+    const otra = previo.current.conversacion !== undefined && previo.current.conversacion !== conversacion;
+    const venia = previo.current.trabajando && !otra;
+    previo.current = { conversacion, trabajando };
+    if (trabajando) setTexto(escribiendo ? 'Foxy está escribiendo…' : '');
+    else if (venia) setTexto(lista ? 'Respuesta de Foxy lista para leer.' : '');
+    else if (otra) setTexto('');
+  }, [conversacion, trabajando, escribiendo, lista]);
+  return <p className="fmr-solo-lector" role="status">{texto}</p>;
+}
+
 /** Qué hace el redactor al enviar: nada si está vacío, avisa si no queda saldo y, si no, envía. Sin saldo conocido envía: el servidor decide. */
 export function decidirEnvio(texto: string, saldo: SaldoSnapshot | null | undefined): 'vacio' | 'sin-saldo' | 'enviar' {
   if (!texto.trim()) return 'vacio';

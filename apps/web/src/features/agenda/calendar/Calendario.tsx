@@ -83,7 +83,7 @@ function Ficha({ item, onClick, ancha = false, disabled }: { item: AgendaItem; o
   const colores = useColoresTipo();
   const detalle = item.kind === 'ACADEMIC_DEADLINE' ? item.classroomName : item.event.description.trim();
   return <button type="button" className={`fmr-ag-ficha fmr-ag-${tonoItem(item, colores)}`} data-ancha={ancha || undefined} disabled={disabled}
-    aria-label={`${titulo(item)}, ${tipoItem(item)}, ${rango(item)}`} onClick={onClick}>
-    <small>{rango(item)}</small><span>{titulo(item)}</span>{ancha && detalle ? <small>{detalle}</small> : null}
+    onClick={onClick}>
+    <small>{rango(item)}</small><span>{titulo(item)}</span><small>{tipoItem(item)}</small>{ancha && detalle ? <small>{detalle}</small> : null}
   </button>;
 }

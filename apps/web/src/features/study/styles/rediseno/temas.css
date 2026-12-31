@@ -22,8 +22,9 @@
 .fmr .fmr-estudio-punto { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--fmr-linea-fuerte); }
 .fmr .fmr-estudio-punto[data-estado="ON_TRACK"] { background: linear-gradient(90deg, var(--fmr-pino) 50%, transparent 50%); box-shadow: inset 0 0 0 2.5px var(--fmr-pino); }
 .fmr .fmr-estudio-punto[data-estado="MASTERED"] { background: var(--fmr-pino); box-shadow: none; }
-.fmr .fmr-estudio-punto[data-estado="TO_REVIEW"] { background: var(--fmr-sol); box-shadow: inset 0 0 0 2.5px var(--fmr-linea-fuerte); }
-.fmr .fmr-estudio-punto[data-estado="STRUGGLING"] { background: var(--fmr-brasa); box-shadow: none; }
+.fmr .fmr-estudio-punto[data-estado="TO_REVIEW"] { background: radial-gradient(circle, var(--fmr-linea-fuerte) 28%, var(--fmr-sol) 32%); box-shadow: inset 0 0 0 2.5px var(--fmr-linea-fuerte); }
+/* Un rombo: «te cuesta» y «dominado» no se distinguen sólo por el color. */
+.fmr .fmr-estudio-punto[data-estado="STRUGGLING"] { border-radius: 2px; background: var(--fmr-brasa); box-shadow: none; transform: rotate(45deg) scale(.85); }
 .fmr .fmr-estudio-s-rail .fmr-estudio-leyenda { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--fmr-txt-3); font-size: var(--fmr-t-xs); font-weight: 700; }
 .fmr .fmr-estudio-leyenda li { display: inline-flex; align-items: center; gap: 6px; }
 .fmr .fmr-estudio-proximo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--fmr-r-md); background: var(--fmr-hundido); }
