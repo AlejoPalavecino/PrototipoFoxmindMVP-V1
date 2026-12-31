@@ -11,11 +11,13 @@ test('application shell preserves theme and owns route-heading focus with cleanu
   globalThis.requestAnimationFrame=callback=>callback();
   try {
     const events={on(name,handler){listeners.set(name,handler);},off(name,handler){assert.equal(listeners.get(name),handler);listeners.delete(name);}};
+    const PanelDeAccesibilidad=()=>null;
     const {ApplicationShell}=loadTsModule('apps/web/src/application/shell/ApplicationShell.tsx',{stubs:{
       react:{useEffect(callback){cleanup=callback();}},'next/router':{useRouter:()=>({events})},
+      '../accesibilidad/panel.tsx':{PanelDeAccesibilidad},'../accesibilidad/usar-preferencias.ts':{useSincronizarPreferencias(){}},
     }});
     const child={synthetic:true};const tree=ApplicationShell({children:child});
-    assert.equal(tree.props.className,'fmr');assert.equal(tree.props.children,child);
+    assert.equal(tree.props.className,'fmr');const [pagina,panel]=tree.props.children;assert.equal(pagina,child);assert.equal(panel.type,PanelDeAccesibilidad);
     listeners.get('routeChangeComplete')();assert.equal(heading.tabIndex,-1);assert.equal(heading.focused,true);
     cleanup();assert.equal(listeners.size,0);
   } finally {Object.assign(globalThis,previous);}

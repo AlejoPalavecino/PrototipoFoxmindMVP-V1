@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { componentWithPorts } from './foxmind-3d-flows-loader.test.mjs';
 import { diagramSamples } from './helpers/diagram-samples.mjs';
+import { valorDeVariable } from './helpers/rediseno/variables.mjs';
 
 const { tonosEsquema } = componentWithPorts('apps/shared-ui/diagram-figure.ts', {});
 const { DiagramCanvas } = componentWithPorts('apps/shared-ui/rediseno/esquema-figuras.tsx', {});
@@ -46,7 +47,8 @@ const luz = hex => { const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at
 const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 test('cada tono se lee sobre su fondo suave y con texto blanco', () => {
   const css = readFileSync('apps/shared-ui/rediseno/esquemas.css', 'utf8');
-  const pares = [...css.matchAll(/--fmr-t: (#[0-9A-F]{6}); --fmr-ts: (#[0-9A-F]{6});/g)];
+  // Cada tono usa dos variables de tokens.css; el contraste se mide con el color que valen.
+  const pares = [...css.matchAll(/--fmr-t: var\((--fmr-[\w-]+)\); --fmr-ts: var\((--fmr-[\w-]+)\);/g)].map(par => par.map((nombre, i) => i ? valorDeVariable(nombre) : nombre));
   assert.equal(pares.length, 6);
   for (const [, fuerte, suave] of pares) { assert.ok(contraste(fuerte, suave) >= 4.5, `${fuerte} sobre ${suave}`); assert.ok(contraste(fuerte, '#FFFFFF') >= 4.5, fuerte); }
 });

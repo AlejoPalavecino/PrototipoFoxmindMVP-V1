@@ -135,6 +135,7 @@ model User {
   first_name            String
   last_name             String
   avatar_key            String             @default("initials")
+  accessibility         Json?
   password_hash         String
   email_verified_at     DateTime?          @db.Timestamptz(6)
   deletion_requested_at DateTime?          @db.Timestamptz(6)

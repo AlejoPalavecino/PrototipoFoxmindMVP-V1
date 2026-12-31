@@ -10,6 +10,7 @@ import { communicationErasureStep } from '../apps/api/src/modules/communication/
 import { foxyErasureStep } from '../apps/api/src/modules/foxy/conversations/infrastructure/account-erasure.ts';
 import { purgeDeletedFoxyConversations } from '../apps/api/src/modules/foxy/conversations/infrastructure/conversation-retention.ts';
 import { PrismaService } from '../apps/api/src/platform/database/prisma.service.ts';
+import { FACTORY_ACCESSIBILITY } from '../src/core/domain/identity/accessibility-preferences.ts';
 
 // Account erasure when the 14-day grace ends (S8, C; TASK-002 of odd/tasks/audit-closure.md).
 const steps = [classroomsErasureStep, studyErasureStep, agendaErasureStep, communicationErasureStep, foxyErasureStep];
@@ -30,9 +31,9 @@ test('PostgreSQL: an account whose grace ended is erased table by table; academi
     };
     const user = async (role, days) => {
       const id = randomUUID();
-      await sql(`INSERT INTO users(id,updated_at,email,email_normalized,first_name,last_name,password_hash,email_verified_at,account_role,deletion_requested_at)
-        VALUES($1,now(),$2,$2,'Ana','Pérez','hash',now(),$3,$4::timestamptz)`, id, `${id}@example.test`, role,
-      days === null ? null : new Date(Date.now() - days * 86400000));
+      await sql(`INSERT INTO users(id,updated_at,email,email_normalized,first_name,last_name,password_hash,email_verified_at,account_role,deletion_requested_at,accessibility)
+        VALUES($1,now(),$2,$2,'Ana','Pérez','hash',now(),$3,$4::timestamptz,$5)`, id, `${id}@example.test`, role,
+      days === null ? null : new Date(Date.now() - days * 86400000), JSON.stringify({ ...FACTORY_ACCESSIBILITY, font: 'dyslexia' }));
       return id;
     };
     const room = async (teacher, archived = true) => {
@@ -93,10 +94,11 @@ test('PostgreSQL: an account whose grace ended is erased table by table; academi
     finally { await database.$disconnect(); }
     assert.equal(await eraseDueAccounts(transaction, steps, 10), 0, 'idempotent: nothing left to erase');
 
-    const [erased] = await sql('SELECT email,email_normalized,first_name,last_name,email_verified_at,deleted_at FROM users WHERE id=$1', student);
+    const [erased] = await sql('SELECT email,email_normalized,first_name,last_name,email_verified_at,deleted_at,accessibility FROM users WHERE id=$1', student);
     assert.equal(erased.email, erasedEmail(student)); assert.equal(erased.email_normalized, erasedEmail(student));
     assert.equal(`${erased.first_name} ${erased.last_name}`, 'Cuenta eliminada');
     assert.equal(erased.email_verified_at, null); assert.notEqual(erased.deleted_at, null);
+    assert.equal(erased.accessibility, null, 'accessibility preferences can reveal a disability: they go with the rest of the personal data');
     for (const [table, column] of [['sessions', 'user_id'], ['account_tokens', 'user_id'], ['notifications', 'recipient_id'], ['agenda_events', 'owner_id']])
       assert.equal((await sql(`SELECT 1 FROM ${table} WHERE ${column}=$1`, student)).length, 0, `${table} emptied`);
     assert.deepEqual(await sql('SELECT status,state FROM study_folders WHERE id=$1', folder), [{ status: 'DELETED', state: { version: '1' } }]);

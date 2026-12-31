@@ -17,7 +17,9 @@ type PropsDialogo = PropsCapa & { /** Más ancho, para formularios con dos colum
   /** Una decisión corta: centrada, con una escena de Foxy arriba. */ alerta?: RediseñoFoxyKey };
 
 /** Panel lateral: para trabajar sin perder de vista la pantalla de atrás. */
-export function Panel(props: PropsCapa) { return <Capa {...props} clase="fmr-panel" cerrar="Cerrar panel" />; }
+export function Panel({ clase, ...props }: PropsCapa & { /** Clase propia: suma a la base. */ clase?: string }) {
+  return <Capa {...props} clase={clase ? `fmr-panel ${clase}` : 'fmr-panel'} cerrar="Cerrar panel" />;
+}
 /** Diálogo centrado: para una decisión o un formulario corto. */
 export function Dialogo({ ancho, muy, clase, alerta, ...props }: PropsDialogo) {
   const tamano = muy ? 'fmr-dialogo-muy' : ancho && 'fmr-dialogo-ancho';

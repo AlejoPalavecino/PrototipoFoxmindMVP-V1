@@ -13,12 +13,15 @@
 .fmr .fmr-acceso-logo img:last-child { width: auto; height: 26px; }
 .fmr .fmr-acceso-logo-movil { display: none; }
 .fmr .fmr-acceso-msj { position: relative; z-index: 1; max-width: 420px; margin-top: 12vh; }
-.fmr .fmr-acceso-msj p:first-child { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.fmr .fmr-acceso-msj p:first-child { font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-3xl); font-weight: 800; line-height: max(1.12, var(--fmr-il-titulo)); letter-spacing: calc(-0.02em + var(--fmr-letras-titulo)); text-wrap: balance; }
 .fmr .fmr-acceso-msj p:last-child { margin-top: 12px; color: var(--fmr-cielo-1); font-weight: 700; }
 .fmr .fmr-acceso-foxy { position: relative; z-index: 1; width: min(340px, 70%); height: auto; margin: auto auto 0; filter: drop-shadow(0 18px 18px rgba(18, 35, 52, .28)); }
 
 /* Formulario */
-.fmr .fmr-acceso-main { display: grid; place-items: center; padding: 40px 24px 96px; }
+.fmr .fmr-acceso-main { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); gap: 20px; place-items: center; padding: 20px 24px 96px; }
+/* Arriba: el logo (sólo en angosto) y «Accesibilidad» en la esquina, antes de tener una cuenta. */
+.fmr .fmr-acceso-arriba { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; width: 100%; }
+.fmr .fmr-acceso-arriba .fmr-acc-boton { margin-left: auto; }
 .fmr .fmr-acceso-caja { display: flex; flex-direction: column; gap: 16px; width: min(440px, 100%); }
 .fmr .fmr-acceso-sub { margin-top: -8px; color: var(--fmr-txt-2); }
 .fmr .fmr-acceso-caja strong { overflow-wrap: anywhere; }
@@ -47,8 +50,8 @@
 @media (max-width: 900px) {
   .fmr .fmr-acceso { grid-template-columns: 1fr; }
   .fmr .fmr-acceso-lado { display: none; }
-  .fmr .fmr-acceso-logo-movil { display: inline-flex; align-self: start; justify-self: start; margin-bottom: 20px; }
-  .fmr .fmr-acceso-main { grid-template-rows: auto 1fr; place-items: start center; padding-top: 24px; }
+  .fmr .fmr-acceso-logo-movil { display: inline-flex; align-self: center; }
+  .fmr .fmr-acceso-main { place-items: start center; }
 }
 @media (max-width: 420px) {
   .fmr .fmr-acceso-dos { grid-template-columns: 1fr; }

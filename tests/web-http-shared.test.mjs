@@ -120,7 +120,8 @@ test('account mutations announce that the session may have changed', async () =>
       return Response.json({ ok: true });
     });
     await client.mutate('/auth/login', { email: 'a@example.test', password: 'x'.repeat(16) });
-    assert.deepEqual(events, [sessionChangedEvent]);
+    // Each session read also announces the account it saw (accessibility preferences); this one marks the rotation, once.
+    assert.deepEqual(events.filter(type => type === sessionChangedEvent), [sessionChangedEvent]);
   } finally { globalThis.dispatchEvent = original; }
 });
 

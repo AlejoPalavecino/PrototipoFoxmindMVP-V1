@@ -1,6 +1,7 @@
 import Document, { Html, Head, Main, NextScript, type DocumentContext, type DocumentInitialProps } from 'next/document';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { tokenCaptureScript } from '../src/application/server/token-capture';
+import { accessibilityScript } from '../src/application/server/accessibility-script';
 import { readNonce } from '../src/application/server/content-security-policy';
 
 /** React hoists resource hints even above ordinary head children. Emit this head atomically. */
@@ -9,8 +10,10 @@ class TokenSafeHead extends Head {
     const head = super.render();
     const { children, ...attributes } = head.props;
     const nonce = readNonce(this.props.nonce);
+    const atributo = nonce ? ` nonce="${nonce}"` : '';
     // Preserve Next's generated metadata/styles/scripts; only the trusted static prefix is added.
-    const markup = `<script${nonce ? ` nonce="${nonce}"` : ''}>${tokenCaptureScript}</script>${renderToStaticMarkup(<>{children}</>)}`;
+    // The accessibility preferences go in their own tag, so neither script depends on the other.
+    const markup = `<script${atributo}>${tokenCaptureScript}</script><script${atributo}>${accessibilityScript}</script>${renderToStaticMarkup(<>{children}</>)}`;
     return <head {...attributes} dangerouslySetInnerHTML={{ __html: markup }} />;
   }
 }

@@ -1,0 +1,102 @@
+/* FoxMind · maqueta de accesibilidad. El panel «Accesibilidad», y la barra de la maqueta (que no es parte del producto). */
+
+.fmr { --fmr-panel-w: clamp(380px, 26rem, 34vw); }
+
+/* En escritorio el panel se acomoda al costado y la pantalla se corre: lo que se está cambiando queda a la vista, sin velo. */
+dialog.panel-acc { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(100vw, var(--fmr-panel-w)); max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; overflow: hidden;
+  background: var(--fmr-sup); color: var(--fmr-txt); box-shadow: var(--fmr-e3); }
+dialog.panel-acc[open] { display: flex; flex-direction: column; animation: fm-desliza .26s var(--fmr-suave); }
+dialog.panel-acc::backdrop { background: transparent; }
+@keyframes fm-desliza { from { transform: translateX(32px); opacity: 0; } }
+@media (min-width: 1100px) {
+  html.fm-panel-abierto .app, html.fm-panel-abierto .acceso { padding-right: var(--fmr-panel-w); }
+  html.fm-panel-abierto .maq { left: calc((100vw - var(--fmr-panel-w)) / 2); max-width: calc(100vw - var(--fmr-panel-w) - 16px); }
+}
+@media (max-width: 1099px) {
+  dialog.panel-acc { width: min(100vw, 30rem); }
+  dialog.panel-acc::backdrop { background: rgba(15, 23, 34, .5); }
+}
+html[data-fm-motion="reduced"] dialog.panel-acc[open] { animation: none; }
+@media (prefers-reduced-motion: reduce) { dialog.panel-acc[open] { animation: none; } }
+
+.panel-acc > header { display: flex; align-items: flex-start; gap: .75rem; padding: 1.125rem 1.125rem .875rem; border-bottom: 1.5px solid var(--fmr-linea); }
+.panel-acc > header .sello { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--fmr-lago); color: #fff; }
+.panel-acc > header > div { flex: 1; min-width: 0; }
+.panel-acc > header h2 { font-size: min(var(--fmr-t-xl), 6.2vw, calc(var(--fmr-panel-w) * .065)); overflow-wrap: break-word; }
+/* El sello es un adorno: se va cuando el título necesita el lugar. */
+@media (max-width: 480px) { .panel-acc > header .sello { display: none; } }
+html:is([data-fm-text-size="130"], [data-fm-text-size="150"], [data-fm-font="dyslexia"]) .panel-acc > header .sello { display: none; }
+.panel-acc > header .tenue { margin-top: .15rem; line-height: var(--fmr-il-compacto); }
+.panel-acc > header .btn { margin-left: auto; flex: none; }
+.panel-acc .cuerpo { flex: 1; overflow-y: auto; padding: 1.125rem; display: flex; flex-direction: column; gap: 1.375rem; overscroll-behavior: contain; }
+.panel-acc > footer { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1rem; padding: .875rem 1.125rem; border-top: 1.5px solid var(--fmr-linea); background: var(--fmr-hundido); }
+.panel-acc > footer .guarda { flex: 1 1 13rem; display: flex; gap: .5rem; align-items: flex-start; font-size: var(--fmr-t-sm); color: var(--fmr-txt); line-height: var(--fmr-il-compacto); }
+.panel-acc > footer .guarda .ico { color: var(--fmr-ok); margin-top: .1em; }
+
+/* Vista previa: un pedazo de pantalla con título, texto, enlace, estado y botón. */
+.muestra { padding: 1rem; border-radius: var(--fmr-r-lg); background: var(--fmr-fondo); box-shadow: inset 0 0 0 1.5px var(--fmr-linea); display: flex; flex-direction: column; gap: .5rem; }
+.muestra .rot { font-size: var(--fmr-t-xs); font-weight: var(--fmr-p-fuerte); color: var(--fmr-txt-2); }
+.muestra h3 { font-size: var(--fmr-t-lg); }
+.muestra .pie { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .25rem; }
+
+.grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.grupo legend { padding: 0; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-md); font-weight: var(--fmr-p-titulo); letter-spacing: var(--fmr-letras-titulo); }
+.grupo .ayuda { font-size: var(--fmr-t-sm); color: var(--fmr-txt-2); line-height: var(--fmr-il-compacto); margin: .15rem 0 .625rem; }
+.ops { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr)); }
+.ops.cuatro { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6rem), 1fr)); }
+.ops.dos-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+/* Cada opción es un radio de verdad: flechas dentro del grupo, Tab entre grupos. La elegida suma borde, fondo y tilde. */
+.op { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .4rem; min-height: 5.25rem; padding: .625rem .5rem .55rem; border-radius: var(--fmr-r-md); background: var(--fmr-sup); cursor: pointer; text-align: center;
+  box-shadow: inset 0 0 0 var(--fmr-borde-control) var(--fmr-linea-boton); line-height: var(--fmr-il-compacto); transition: background-color .15s; }
+.op:hover { background: var(--fmr-hundido); }
+.op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.op .nom { font-size: var(--fmr-t-sm); font-weight: var(--fmr-p-fuerte); }
+.op .det { font-size: var(--fmr-t-xs); color: var(--fmr-txt-2); font-weight: var(--fmr-p-medio); margin-top: -.3rem; }
+.op .tilde { position: absolute; top: .35rem; right: .35rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: none; place-items: center; background: var(--fmr-brasa); color: #fff; }
+.op .tilde .ico { width: .8rem; height: .8rem; stroke-width: 3; }
+.op:has(input:checked) { background: var(--fmr-naranja-suave); box-shadow: inset 0 0 0 2.5px var(--fmr-brasa); }
+.op:has(input:checked) .tilde { display: grid; }
+.op:has(input:focus-visible) { box-shadow: inset 0 0 0 2.5px var(--fmr-brasa), var(--fmr-foco); }
+html[data-fm-contrast="high"] .op:has(input:checked) { background: var(--fmr-sup); box-shadow: inset 0 0 0 4px var(--fmr-noche); }
+html[data-fm-contrast="high"] .op:has(input:checked) .tilde { background: var(--fmr-noche); }
+html[data-fm-contrast="high"] .op:has(input:focus-visible) { box-shadow: inset 0 0 0 4px var(--fmr-noche), var(--fmr-foco); }
+
+/* Dibujos de las opciones: miden en píxeles a propósito, para mostrar la diferencia entre ellas sin moverse con lo elegido. */
+.op .dib { display: grid; place-items: center; min-height: 34px; color: var(--fmr-txt); letter-spacing: 0; word-spacing: 0; line-height: 1; }
+.op .aa { font-weight: 800; font-family: 'Nunito', system-ui, sans-serif; }
+.op .aa.t100 { font-size: 16px; } .op .aa.t115 { font-size: 19px; } .op .aa.t130 { font-size: 22px; } .op .aa.t150 { font-size: 26px; }
+.op .muestra-letra { font-size: 19px; }
+.op .muestra-letra.f-default { font-family: 'Nunito', sans-serif; font-weight: 700; }
+.op .muestra-letra.f-legible { font-family: 'Atkinson Hyperlegible Next', sans-serif; font-weight: 600; }
+.op .muestra-letra.f-dyslexia { font-family: 'OpenDyslexic', sans-serif; font-weight: 400; font-size: 17px; }
+.op .ctr { width: 46px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 800 14px/1 'Nunito', sans-serif; }
+.op .ctr.normal { background: #FDF6EE; color: #202C3D; box-shadow: inset 0 0 0 1.5px #E6D9C8; }
+.op .ctr.high { background: #FFFFFF; color: #0F1722; box-shadow: inset 0 0 0 2.5px #0F1722; }
+.op .ctr.auto { background: linear-gradient(105deg, #FDF6EE 0 50%, #FFFFFF 50%); color: #0F1722; box-shadow: inset 0 0 0 1.5px #8F7A62; }
+.op .renglones { display: flex; flex-direction: column; width: 44px; }
+.op .renglones i { height: 3px; border-radius: 2px; background: currentColor; } .op .renglones i:last-child { width: 62%; }
+.op .renglones.normal { gap: 4px; } .op .renglones.wide { gap: 9px; }
+.op .mov { width: 46px; height: 30px; }
+
+.voz-vel { display: flex; flex-wrap: wrap; gap: .375rem; }
+.voz-vel label { position: relative; display: grid; place-items: center; min-width: 3.4rem; min-height: 2.5rem; padding: 0 .6rem; border-radius: var(--fmr-r-pill); font-size: var(--fmr-t-sm); font-weight: var(--fmr-p-fuerte); cursor: pointer; letter-spacing: 0; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 var(--fmr-borde-control) var(--fmr-linea-boton); }
+.voz-vel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.voz-vel label:has(input:checked) { background: var(--fmr-noche); color: #fff; box-shadow: none; }
+.voz-vel label:has(input:focus-visible) { box-shadow: var(--fmr-foco); }
+.voz-estado { margin-top: .625rem; font-size: var(--fmr-t-sm); line-height: var(--fmr-il-compacto); }
+
+/* ---------- Barra de la maqueta: no es FoxMind, no cambia con las preferencias ---------- */
+.maq { position: fixed; z-index: 90; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; display: flex; align-items: center; gap: 4px; padding: 5px; background: #202C3D; color: #FDF6EE; border-radius: 999px; box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 12px 28px rgba(0,0,0,.28); font: 800 12.5px/1.2 'Nunito', system-ui, sans-serif; letter-spacing: 0; word-spacing: 0; }
+.maq .rot { padding: 0 8px 0 10px; color: #D7DEE8; white-space: nowrap; }
+.maq a, .maq button { padding: 7px 12px; border-radius: 999px; color: #E6ECF3; white-space: nowrap; text-decoration: none; border: 0; background: none; font: inherit; cursor: pointer; }
+.maq a:hover, .maq button:hover { background: rgba(255,255,255,.12); }
+.maq a[aria-current="page"], .maq button[aria-pressed="true"] { background: #FDF6EE; color: #202C3D; }
+.maq :focus-visible { outline: 3px solid #FFC94D; outline-offset: 1px; }
+.maq .div { width: 1px; height: 18px; background: rgba(255,255,255,.25); flex: none; }
+@media (max-width: 560px) { .maq .rot { display: none; } }
+
+/* Con el texto a 130 % o 150 %, el pie del panel deja de quedar pegado: si no, se come el lugar de las opciones.
+   El panel entero se desplaza y la cabecera, con el botón de cerrar, sigue a la vista. */
+html:is([data-fm-text-size="130"], [data-fm-text-size="150"]) dialog.panel-acc[open] { display: block; overflow: hidden auto; overscroll-behavior: contain; }
+html:is([data-fm-text-size="130"], [data-fm-text-size="150"]) .panel-acc > header { position: sticky; top: 0; z-index: 1; background: var(--fmr-sup); }
+html:is([data-fm-text-size="130"], [data-fm-text-size="150"]) .panel-acc .cuerpo { overflow: visible; }

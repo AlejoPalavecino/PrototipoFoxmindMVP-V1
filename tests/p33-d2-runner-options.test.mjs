@@ -13,8 +13,8 @@ function fixture() {
   // Resource imports must be lazy: neither helper exists in this project.
   return root;
 }
-const groups = { registration: [2, 3, 4, 5, 6, 7, 8], account: [1, 9, 10, 11, 12, 13], sessions: [14, 15], lifecycle: [16, 17, 18] };
-const ranges = { registration: '2–8 (7)', account: '1, 9–13 (6)', sessions: '14–15 (2)', lifecycle: '16–18 (3)' };
+const groups = { registration: [3, 4, 5, 6, 7, 8, 9], account: [1, 2, 10, 11, 12, 13, 14], sessions: [15, 16], lifecycle: [17, 18, 19] };
+const ranges = { registration: '3–9 (7)', account: '1–2, 10–14 (7)', sessions: '15–16 (2)', lifecycle: '17–19 (3)' };
 const names = () => [...readFileSync('tests/p33-registration-profile.test.mjs', 'utf8').matchAll(/test\('(D2 [^']+)'/g)].map(match => match[1]);
 test('public help and invalid closed-group options exit before resource imports', () => {
   const cwd = fixture();
@@ -28,8 +28,8 @@ test('public help and invalid closed-group options exit before resource imports'
 });
 test('closed selection covers every original behavior exactly once and preserves registration dependency', () => {
   const cases = names();
-  assert.equal(cases.length, 18); assert.equal(new Set(cases).size, 18);
-  assert.deepEqual(Object.values(groups).flat().sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  assert.equal(cases.length, 19); assert.equal(new Set(cases).size, 19);
+  assert.deepEqual(Object.values(groups).flat().sort((a, b) => a - b), Array.from({ length: 19 }, (_, i) => i + 1));
   const runner = readFileSync('scripts/test-p33-registration-profile.mjs', 'utf8');
   assert.match(runner, /--test-name-pattern/); assert.doesNotMatch(runner, /for\s*\([^)]*(?:groups|GROUPS)/);
 });

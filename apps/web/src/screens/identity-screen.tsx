@@ -8,6 +8,7 @@ import { dejarPedido } from '../application/navigation/pedido-coleccion.ts';
 import { createWebClassroomClient } from '../application/clients/classroom-client.ts';
 import { createClassroomCollectionOperations } from '../features/classrooms/index.ts';
 import { FoxmindIcon } from '../../../shared-ui/index.ts';
+import { AccesoAccesibilidad, TarjetaAccesibilidad } from '../application/accesibilidad/panel.tsx';
 import { ArmazonRediseno, useSaldoArmazon } from '../application/navigation/armazon-rediseno.tsx';
 import { aiCapabilityLabel } from '../application/navigation/ai-quota-labels.ts';
 import { useSaldoCompartido } from '../application/navigation/saldo-compartido.ts';
@@ -239,7 +240,8 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
   return <>
     {head}
     <a className="skip-link" href="#main">Saltar al contenido</a>
-    <AccessFrame view={view} welcome={welcome} title={texts.title} description={texts.description} busy={loading || busy}>{flow}</AccessFrame>
+    <AccessFrame view={view} welcome={welcome} title={texts.title} description={texts.description} busy={loading || busy}
+      accesibilidad={<AccesoAccesibilidad lugar="esquina" />}>{flow}</AccessFrame>
   </>;
 
   /** Mi perfil y lo que era Configuración, en una sola pantalla dentro del armazón (PE-3). */
@@ -264,6 +266,7 @@ export function AccountScreen({ view, accountDeletion = false }: { view: Account
         <AccountProfile profile={profile} firstName={names.firstName} lastName={names.lastName} locked={locked} busy={busy}
           onFirstName={firstName => setNames(current => ({ ...current, firstName }))} onLastName={lastName => setNames(current => ({ ...current, lastName }))} submit={submit} />
         <SaldoDelArmazon />
+        <TarjetaAccesibilidad />
         <AccountSettings user={user!} locked={locked} busy={busy} submit={submit} signOut={signOut} accountDeletion={accountDeletion}
           deletionOpen={deletionOpen} onDeletionOpen={open => { setDeletion(open ? 'open' : 'closed'); setMessage(undefined); }} aviso={deletionOpen ? answer : undefined} />
       </> : null}

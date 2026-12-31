@@ -72,7 +72,9 @@ try {
   await page.keyboard.press('Tab');
   check('el primer Tab llega a «Saltar al contenido»', await foco() === 'Saltar al contenido');
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
-  check('después del logo llega al correo', await foco() === 'email');
+  check('después del logo llega a «Accesibilidad»', await foco() === 'Accesibilidad');
+  await page.keyboard.press('Tab');
+  check('y después al correo', await foco() === 'email');
   check('el campo enfocado muestra el aro', (await css('input[name=email]', 'box-shadow')).includes('rgb(27, 58, 82)'));
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   check('después de la contraseña va el botón para mostrarla', (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Mostrar contraseña');

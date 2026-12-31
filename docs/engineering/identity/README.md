@@ -12,6 +12,14 @@ Mi perfil muestra nombre y apellido editables y el correo de solo lectura; el ro
 
 `PATCH /account` admite `avatarKey` opcional: `initials`, `foxy-classic`, `foxy-reader`, `foxy-explorer`, `foxy-creative`. Omitirlo conserva el valor. No admite null, URL, ruta libre ni upload. Perfil e identidad de sesión devuelven la elección. La migración aditiva `202611080001_account_foxy_avatar` agrega `User.avatar_key` con default `initials` y CHECK del catálogo. Mantiene autorización de cuenta propia/verificada bajo lock, sesión vigente, Origin, CSRF y límites de frecuencia. Los recursos transparentes son locales; usar el selector no llama al proveedor IA.
 
+## Preferencias de accesibilidad
+
+El tamaño del texto, el contraste, la fuente, el espaciado, el movimiento y la velocidad de lectura se guardan en la cuenta (`users.accessibility`, migración `202612300001_account_accessibility`) y cambian con `PATCH /account`, con las mismas reglas de sesión, Origin, CSRF y límites que el avatar. El catálogo cerrado vive en `src/core/domain/identity/accessibility-preferences.ts`; la API, el CHECK de la base y OpenAPI lo repiten, y las pruebas comparan los tres.
+
+- Van siempre completas. Así una preferencia que falta es un error y no una vuelta silenciosa al valor de fábrica.
+- `null` significa «nunca eligió», que no es lo mismo que elegir los valores de fábrica: sólo una cuenta en `null` adopta lo elegido en el navegador antes de entrar.
+- Pueden revelar una discapacidad. Las devuelven sólo `/account`, `/auth/session` y el inicio de sesión de su dueño; ninguna consulta de aulas o del docente las lee. El borrado de la cuenta las vacía.
+
 ## Políticas que se conservan
 
 - Contraseña: 16–128 puntos de código Unicode; nombres: 1–80 cada uno, sin caracteres de control (`p{Cc}`) ni de control bidireccional (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069); preservar espacios y escritura admitida, sin truncar ni normalizar silenciosamente.

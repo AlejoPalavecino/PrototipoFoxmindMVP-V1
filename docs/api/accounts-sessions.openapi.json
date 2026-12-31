@@ -82,7 +82,8 @@
                         "lastName": "Learner",
                         "emailVerified": false,
                         "accountRole": "student",
-                        "avatarKey": "initials"
+                        "avatarKey": "initials",
+                        "accessibility": null
                       }
                     }
                   }
@@ -425,7 +426,8 @@
                         "lastName": "Learner",
                         "emailVerified": false,
                         "accountRole": "student",
-                        "avatarKey": "initials"
+                        "avatarKey": "initials",
+                        "accessibility": null
                       }
                     }
                   },
@@ -439,7 +441,8 @@
                         "lastName": "Learner",
                         "emailVerified": true,
                         "accountRole": "student",
-                        "avatarKey": "initials"
+                        "avatarKey": "initials",
+                        "accessibility": null
                       }
                     }
                   }
@@ -1945,6 +1948,9 @@
           },
           "avatarKey": {
             "$ref": "#/components/schemas/AccountAvatarKey"
+          },
+          "accessibility": {
+            "$ref": "#/components/schemas/AccessibilityPreferences"
           }
         },
         "required": [],
@@ -1986,6 +1992,17 @@
           },
           "avatarKey": {
             "$ref": "#/components/schemas/AccountAvatarKey"
+          },
+          "accessibility": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccessibilityPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: la cuenta todavía no eligió preferencias."
           }
         },
         "required": [
@@ -1995,7 +2012,8 @@
           "lastName",
           "emailVerified",
           "accountRole",
-          "avatarKey"
+          "avatarKey",
+          "accessibility"
         ],
         "additionalProperties": false
       },
@@ -2247,6 +2265,69 @@
             "const": "cancelled"
           }
         }
+      },
+      "AccessibilityPreferences": {
+        "type": "object",
+        "properties": {
+          "textSize": {
+            "type": "string",
+            "enum": [
+              "100",
+              "115",
+              "130",
+              "150"
+            ]
+          },
+          "contrast": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "normal",
+              "high"
+            ]
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "default",
+              "legible",
+              "dyslexia"
+            ]
+          },
+          "spacing": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "wide"
+            ]
+          },
+          "motion": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "reduced"
+            ]
+          },
+          "readingSpeed": {
+            "type": "string",
+            "enum": [
+              "1",
+              "0.75",
+              "1.25",
+              "1.5"
+            ]
+          }
+        },
+        "required": [
+          "textSize",
+          "contrast",
+          "font",
+          "spacing",
+          "motion",
+          "readingSpeed"
+        ],
+        "additionalProperties": false,
+        "description": "Preferencias de accesibilidad de la cuenta. Van siempre completas; el primer valor de cada lista es el de fábrica y auto sigue al sistema. Sólo las ve su dueño."
       }
     },
     "responses": {

@@ -107,7 +107,7 @@ export function FoxyMarkdown({ markdown, editorial = false, parcial = false }: {
   // Una raya al final no separa nada.
   const ultimo = blocks.at(-1);
   if (isValidElement(ultimo) && ultimo.type === 'hr') blocks.pop();
-  if (!editorial) return <div className={styles.markdown}>{blocks}</div>;
+  if (!editorial) return <div className={`${styles.markdown} fmr-md`}>{blocks}</div>;
   const headingTag = blocks.some(block => block && typeof block === 'object' && 'type' in block && block.type === 'h3')
     ? 'h3' : 'h4';
   const sections: ReactNode[][] = [[]];

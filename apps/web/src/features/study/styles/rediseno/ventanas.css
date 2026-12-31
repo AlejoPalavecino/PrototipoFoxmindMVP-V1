@@ -2,9 +2,9 @@
    Las piezas comunes con Foxy docente están en apps/shared-ui/rediseno/herramientas/herramientas.css. */
 
 /* La sugerencia de Foxy en la bienvenida */
-.fmr .fmr-estudio .fmr-es-sugiere { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 14px 14px 14px 22px; border-radius: 20px; background: #FFEDBE; }
+.fmr .fmr-estudio .fmr-es-sugiere { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 14px 14px 14px 22px; border-radius: 20px; background: var(--fmr-foxy-sol-suave); }
 .fmr .fmr-estudio .fmr-es-sugiere > :first-child { min-width: 0; }
-.fmr .fmr-estudio .fmr-es-sugiere h3 { font-size: 1.12rem; line-height: 1.25; overflow-wrap: anywhere; }
+.fmr .fmr-estudio .fmr-es-sugiere h3 { font-size: 1.12rem; line-height: max(1.25, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-estudio .fmr-es-sugiere p { margin: 2px 0 0; }
 .fmr .fmr-estudio .fmr-es-sugiere > :last-child { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -31,7 +31,7 @@
 
 /* Los temas del plan: las unidades y, debajo, el recorrido con cómo venís en cada uno */
 .fmr .fmr-estudio .fmr-es-unidades { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 6px; margin-bottom: 14px; padding: 0; background: none; box-shadow: none; }
-.fmr .fmr-estudio .fmr-es-unidades button { display: block; min-width: 0; min-height: 52px; padding: 8px 14px; border: 0; border-radius: 14px; background: none; box-shadow: none; color: inherit; font: inherit; line-height: 1.25; text-align: left; white-space: normal; cursor: pointer; transition: background .16s; }
+.fmr .fmr-estudio .fmr-es-unidades button { display: block; min-width: 0; min-height: 52px; padding: 8px 14px; border: 0; border-radius: 14px; background: none; box-shadow: none; color: inherit; font: inherit; line-height: max(1.25, var(--fmr-il-compacto)); text-align: left; white-space: normal; cursor: pointer; transition: background .16s; }
 .fmr .fmr-estudio .fmr-es-unidades button:hover { background: var(--fmr-crema); }
 .fmr .fmr-estudio .fmr-es-unidades [aria-pressed="true"] { background: var(--fmr-hundido); }
 .fmr .fmr-estudio .fmr-es-unidades :is(b, small) { display: block; overflow-wrap: anywhere; }
@@ -45,17 +45,17 @@
 .fmr .fmr-estudio .fmr-es-parada > i { display: grid; flex: none; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--fmr-sup); box-shadow: inset 0 0 0 2px var(--fmr-sendero); color: transparent; transition: background .16s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
 .fmr .fmr-estudio .fmr-es-parada > i svg { width: 15px; height: 15px; }
 .fmr .fmr-estudio .fmr-es-parada:has(:checked) { background: var(--fmr-naranja-suave); }
-.fmr .fmr-estudio .fmr-es-parada > :checked + i { background: var(--fmr-brasa); box-shadow: none; color: #fff; transform: scale(1.08); }
+.fmr .fmr-estudio .fmr-es-parada > :checked + i { background: var(--fmr-brasa); box-shadow: none; color: var(--fmr-txt-sobre); transform: scale(1.08); }
 .fmr .fmr-estudio .fmr-es-parada:has(:focus-visible) { box-shadow: var(--fmr-foco); }
 .fmr .fmr-estudio .fmr-es-parada > span { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; min-width: 0; }
 .fmr .fmr-estudio .fmr-es-parada b { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .fmr .fmr-estudio .fmr-es-parada small { color: var(--fmr-txt-2); font-size: .84rem; }
 .fmr .fmr-estudio .fmr-es-parada[data-estado="MASTERED"] small { color: var(--fmr-pino); font-weight: 800; }
-.fmr .fmr-estudio .fmr-es-parada[data-estado="ON_TRACK"] small { color: #1A5285; font-weight: 800; }
-.fmr .fmr-estudio .fmr-es-parada:is([data-estado="TO_REVIEW"], [data-estado="STRUGGLING"]) small { padding: 3px 10px; border-radius: var(--fmr-r-pill); background: #FFEDBE; color: #6E4700; font-weight: 800; }
-.fmr .fmr-estudio .fmr-es-parada[data-estado="STRUGGLING"] small { background: #FFE0CC; color: #8F3206; }
+.fmr .fmr-estudio .fmr-es-parada[data-estado="ON_TRACK"] small { color: var(--fmr-es-cielo); font-weight: 800; }
+.fmr .fmr-estudio .fmr-es-parada:is([data-estado="TO_REVIEW"], [data-estado="STRUGGLING"]) small { padding: 3px 10px; border-radius: var(--fmr-r-pill); background: var(--fmr-foxy-sol-suave); color: var(--fmr-foxy-falta); font-weight: 800; }
+.fmr .fmr-estudio .fmr-es-parada[data-estado="STRUGGLING"] small { background: var(--fmr-es-brasa-suave); color: var(--fmr-es-brasa); }
 .fmr .fmr-estudio .fmr-es-toda { margin-top: 10px; }
-.fmr .fmr-estudio .fmr-es-conviene { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 14px; padding: 12px 12px 12px 18px; border-radius: 16px; background: #FFF1CC; }
+.fmr .fmr-estudio .fmr-es-conviene { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 14px; padding: 12px 12px 12px 18px; border-radius: 16px; background: var(--fmr-aviso-suave); }
 .fmr .fmr-estudio .fmr-es-conviene p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .fmr .fmr-estudio .fmr-es-conviene .fmr-btn { flex: none; }
 
@@ -80,21 +80,21 @@
 .fmr .fmr-estudio .fmr-hq-p > b svg { width: 1em; height: 1em; }
 .fmr .fmr-estudio .fmr-hq-p > span { flex: 1; min-width: 0; overflow: hidden; }
 .fmr .fmr-estudio .fmr-hq-p .fmr-foxy-rl { height: .42em; margin-block: .3em; }
-.fmr .fmr-estudio .fmr-hq-p :is(s, em) { display: inline-block; width: .8em; height: .8em; margin: .15em .8em 0 0; border-radius: .22em; box-shadow: inset 0 0 0 .12em #A89B8A; }
+.fmr .fmr-estudio .fmr-hq-p :is(s, em) { display: inline-block; width: .8em; height: .8em; margin: .15em .8em 0 0; border-radius: .22em; box-shadow: inset 0 0 0 .12em var(--fmr-papel-trazo); }
 .fmr .fmr-estudio .fmr-hq-p s[data-redonda] { border-radius: 50%; }
-.fmr .fmr-estudio .fmr-hq-p :is(s, em)[data-x] { background: var(--fmr-ac); box-shadow: none; color: #fff; }
-.fmr .fmr-estudio .fmr-hq-p em { width: 1.7em; height: 1.35em; margin: .1em .3em 0 0; font-size: .75em; font-style: normal; font-weight: 800; line-height: 1.8; text-align: center; }
-.fmr .fmr-estudio .fmr-hq-p u { display: block; height: .75em; border-bottom: .12em dotted #A89B8A; }
+.fmr .fmr-estudio .fmr-hq-p :is(s, em)[data-x] { background: var(--fmr-ac); box-shadow: none; color: var(--fmr-txt-sobre); }
+.fmr .fmr-estudio .fmr-hq-p em { width: 1.7em; height: 1.35em; margin: .1em .3em 0 0; font-size: .75em; font-style: normal; font-weight: 800; line-height: max(1.8, var(--fmr-il-texto)); text-align: center; }
+.fmr .fmr-estudio .fmr-hq-p u { display: block; height: .75em; border-bottom: .12em dotted var(--fmr-papel-trazo); }
 .fmr .fmr-estudio .fmr-hq-p u[data-x] { border-bottom: .22em solid var(--fmr-ac); }
 .fmr .fmr-estudio .fmr-hq:is([data-columnas="3"], [data-columnas="4"]) .fmr-hq-p { gap: .35em; padding: .35em .25em; }
 .fmr .fmr-estudio .fmr-hq[data-columnas="4"] .fmr-hq-p s { margin-right: .3em; }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="res"] > b { background: var(--fmr-ac); color: #fff; }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="bien"] { background: #D8ECE4; }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="bien"] > b { background: var(--fmr-pino); color: #fff; }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="parcial"] { background: #FFEDBE; }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="res"] > b { background: var(--fmr-ac); color: var(--fmr-txt-sobre); }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="bien"] { background: var(--fmr-foxy-pino-suave); }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="bien"] > b { background: var(--fmr-pino); color: var(--fmr-txt-sobre); }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="parcial"] { background: var(--fmr-foxy-sol-suave); }
 .fmr .fmr-estudio .fmr-hq-p[data-estado="parcial"] > b { background: var(--fmr-sol); color: var(--fmr-noche); }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="mal"] { background: #FFE0CC; }
-.fmr .fmr-estudio .fmr-hq-p[data-estado="mal"] > b { background: #A23808; color: #fff; }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="mal"] { background: var(--fmr-es-brasa-suave); }
+.fmr .fmr-estudio .fmr-hq-p[data-estado="mal"] > b { background: var(--fmr-brasa-hover); color: var(--fmr-txt-sobre); }
 
 @media (max-width: 1160px) {
   .fmr .fmr-estudio .fmr-foxy-ops[data-n="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }

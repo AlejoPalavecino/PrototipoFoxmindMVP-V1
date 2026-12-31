@@ -31,6 +31,7 @@
 
   /* Superficies y texto */
   --fmr-fondo: var(--fmr-crema);
+  --fmr-blanco: #FFFFFF; /* El blanco de la paleta: aros, bordes y trazos. La superficie es --fmr-sup. */
   --fmr-sup: #FFFFFF;
   --fmr-hundido: #F6ECDF;
   --fmr-hundido-2: #EFE2D2;
@@ -40,6 +41,7 @@
   --fmr-txt: var(--fmr-noche);
   --fmr-txt-2: #4D5868;
   --fmr-txt-3: #68707C;
+  --fmr-txt-sobre: var(--fmr-blanco); /* Texto y marcas sobre un color fuerte: botón primario, menú, sellos. */
 
   /* Estados */
   --fmr-ok: var(--fmr-pino);
@@ -52,9 +54,145 @@
   --fmr-info-suave: #E3F0FB;
   --fmr-naranja-suave: #FFE9DA;
 
+  /* Colores de pieza. Antes estaban escritos en cada hoja; acá un tema de contraste los puede pisar (odd/tasks/accesibilidad.md).
+     Cada valor es el que tenía la hoja: pasarlos a variables no cambió ningún color. */
+  /* Superficies de apoyo */
+  --fmr-sup-elegida: #FFF6EE;
+  --fmr-sup-pie: #FFFCF8;
+  --fmr-neutro-suave: #EEF0F3;
+  --fmr-linea-hover: #B39F87;
+  --fmr-papel: #FFFEFB;
+  --fmr-papel-2: #FBF5EC;
+  --fmr-papel-celda: #F7F2EA;
+  --fmr-papel-linea: #E3DBCF;
+  --fmr-papel-trazo: #A89B8A;
+  /* Texto y velos sobre fondo oscuro (menú, banners lago y noche) */
+  --fmr-nav-txt: #C3D2DE;
+  --fmr-nav-icono: #A9BDCD;
+  --fmr-nav-buscar: #B7C8D6;
+  --fmr-nav-titulo: #8FA6B8;
+  --fmr-nav-detalle: #9DB2C3;
+  --fmr-oscuro-txt-2: #C6D6E3;
+  --fmr-asist-paso-txt: #BFD0DE;
+  --fmr-asist-priv-txt: #D4E0EA;
+  --fmr-plan-hoy-txt: #B3C6D6;
+  --fmr-plan-av-txt: #DCE7F0;
+  --fmr-cor-nota-txt: #C9D6E2;
+  --fmr-toast-txt: #C6CFDB;
+  --fmr-foxy-creacion-titulo: #FFE2A0;
+  --fmr-noche-hover: #2B3A50;
+  --fmr-noche-borde: #121A26;
+  --fmr-act-lectura: #2A3545;
+  --fmr-velo-claro-06: rgba(255, 255, 255, .06);
+  --fmr-velo-claro-08: rgba(255, 255, 255, .08);
+  --fmr-velo-claro-09: rgba(255, 255, 255, .09);
+  --fmr-velo-claro-10: rgba(255, 255, 255, .1);
+  --fmr-velo-claro-14: rgba(255, 255, 255, .14);
+  --fmr-velo-claro-16: rgba(255, 255, 255, .16);
+  --fmr-velo-claro-20: rgba(255, 255, 255, .2);
+  --fmr-velo-claro-22: rgba(255, 255, 255, .22);
+  --fmr-velo-claro-30: rgba(255, 255, 255, .3);
+  --fmr-velo-claro-40: rgb(255 255 255 / .4);
+  --fmr-velo-claro-60: rgb(255 255 255 / .6);
+  --fmr-velo-claro-72: rgb(255 255 255 / .72);
+  --fmr-velo-claro-94: rgba(255, 255, 255, .94);
+  --fmr-velo-oscuro-18: rgba(0, 0, 0, .18);
+  --fmr-velo-oscuro-28: rgba(0, 0, 0, .28);
+  --fmr-telon: rgba(32, 44, 61, .45);
+  --fmr-telon-foxy: rgba(27, 42, 58, .55);
+  --fmr-lago-a96: rgba(27, 58, 82, .96);
+  --fmr-lago-a90: rgba(27, 58, 82, .9);
+  --fmr-lago-a70: rgba(27, 58, 82, .7);
+  --fmr-lago-a35: rgba(27, 58, 82, .35);
+  --fmr-cielo-3-a28: rgb(90 159 224 / .28);
+  /* Tonos de apoyo: texto fuerte y fondo suave de cada familia */
+  --fmr-ambar: #7A4F00;
+  --fmr-violeta: #54358F;
+  --fmr-rojo-vivo: #D9483B;
+  --fmr-tipo-word: #2B5FA8;
+  --fmr-espera-1: #EAF4FD;
+  --fmr-espera-2: #DCECF9;
+  --fmr-paradas-linea: #B9D2E8;
+  --fmr-av-2: #FFD9BF;
+  --fmr-av-3: #CDE7DD;
+  --fmr-av-4: #F3DDB5;
+  --fmr-portada-math: #739AC4;
+  --fmr-portada-literature: #E0814A;
+  --fmr-portada-biology: #70A486;
+  --fmr-portada-science: #6FB3C8;
+  --fmr-portada-creative: #C487B0;
+  --fmr-inicio-ev-rosa: #D9577A;
+  --fmr-inicio-ev-violeta: #7B5EA7;
+  /* Esquemas */
+  --fmr-esq-suave: #FFE4D1;
+  --fmr-esq-cielo: #1F5F94;
+  --fmr-esq-cielo-suave: #D6EAFB;
+  --fmr-esq-pino-suave: #D5ECE2;
+  --fmr-esq-sol: #7D5200;
+  --fmr-esq-sol-suave: #FFEBB0;
+  --fmr-esq-corteza: #6B3A22;
+  --fmr-esq-corteza-suave: #F0DCC9;
+  --fmr-esq-lago-suave: #D5E2EC;
+  --fmr-esq-centro: #2F5E7C;
+  --fmr-esq-huella: #FFF7EC;
+  --fmr-esq-flecha: #9A6430;
+  --fmr-esq-brillo: rgb(255 220 140 / .5);
+  --fmr-esq-brillo-fin: rgb(255 231 168 / 0);
+  /* Herramientas de Foxy y «Llevar al aula» */
+  --fmr-foxy-lago-suave: #DCEBF8;
+  --fmr-foxy-sol-suave: #FFEDBE;
+  --fmr-foxy-brasa-suave: #FFE7D7;
+  --fmr-foxy-cielo: #1F5E96;
+  --fmr-foxy-cielo-suave: #D6E9FA;
+  --fmr-foxy-violeta-suave: #EAE0F8;
+  --fmr-foxy-corteza-suave: #EFDFD0;
+  --fmr-foxy-pino-suave: #D8ECE4;
+  --fmr-foxy-parte-1: #FFD467;
+  --fmr-foxy-parte-2: #FFAA78;
+  --fmr-foxy-parte-3: #9AD5C1;
+  --fmr-foxy-parte-4: #A9D2F5;
+  --fmr-foxy-falta: #6E4700;
+  --fmr-foxy-pie-aviso: #FFE3A3;
+  /* La práctica de Mi estudio: su hoja, la corrección y el estado de cada tema. */
+  --fmr-es-celda: #FBF7F0;
+  --fmr-es-devolucion: #FFF1E0;
+  --fmr-es-bien: #17594A;
+  --fmr-es-mal-suave: #FFF1E6;
+  --fmr-es-mal-borde: #C4652F;
+  --fmr-es-cielo: #1A5285;
+  --fmr-es-brasa: #8F3206;
+  --fmr-es-brasa-suave: #FFE0CC;
+  /* Agenda: colores de los tipos de evento */
+  --fmr-ag-verde: #185A49;
+  --fmr-ag-verde-punto: #2E9C7F;
+  --fmr-ag-ambar-punto: #E0A100;
+  --fmr-ag-rosa: #8F1F57;
+  --fmr-ag-rosa-suave: #FBE4EE;
+  --fmr-ag-rosa-punto: #D6478A;
+  --fmr-ag-violeta-suave: #EEE6F9;
+  --fmr-ag-violeta-punto: #8A63D2;
+  --fmr-ag-gris: #3A4352;
+  --fmr-ag-gris-punto: #8B8073;
+  --fmr-ag-celda-hover: #FFFAF4;
+  --fmr-ag-celda-fuera: #FBF4EA;
+
   /* Tipografía: escala 1,2 */
   --fmr-f-texto: 'Nunito', system-ui, sans-serif;
   --fmr-f-titulo: 'Bricolage Grotesque', 'Nunito', system-ui, sans-serif;
+  --fmr-f-lectura: 'Literata', Georgia, serif; /* Apuntes y documentos en pantalla. */
+  /* Ritmo de lectura. Cada pieza conserva su interlineado y estos son su piso: 0 no cambia nada, «Amplio» los sube (accesibilidad.css). */
+  --fmr-il-texto: 0;
+  --fmr-il-compacto: 0;
+  --fmr-il-titulo: 0;
+  --fmr-letras-titulo: 0em; /* Se suma a lo que ya separa cada título. */
+  --fmr-p-texto: 600;
+  /* Muestras del panel «Accesibilidad»: no cambian con el tema. */
+  --fmr-acc-crema: #FDF6EE;
+  --fmr-acc-noche: #202C3D;
+  --fmr-acc-linea: #E6D9C8;
+  --fmr-acc-tinta: #0F1722;
+  --fmr-panel-w: clamp(380px, 26rem, 34vw);
+  --fmr-nav-w: 15.5rem; /* En rem: el menú crece con el tamaño del texto. */
   --fmr-t-xs: 0.78rem;
   --fmr-t-sm: 0.875rem;
   --fmr-t-md: 1rem;
@@ -75,24 +213,23 @@
   /* Foco: aro lago con separación blanca en claro; aro sol sobre el lago */
   --fmr-foco-color: #1B3A52;
   --fmr-foco-color-oscuro: #FFC94D;
-  --fmr-foco: 0 0 0 3px #fff, 0 0 0 5px var(--fmr-foco-color);
+  --fmr-foco: 0 0 0 3px var(--fmr-blanco), 0 0 0 5px var(--fmr-foco-color);
 
-  --fmr-nav-w: 248px;
   --fmr-suave: cubic-bezier(.2, .7, .2, 1);
 
   background: var(--fmr-fondo);
   color: var(--fmr-txt);
   font-family: var(--fmr-f-texto);
   font-size: var(--fmr-t-md);
-  font-weight: 600;
-  line-height: 1.5;
+  font-weight: var(--fmr-p-texto);
+  line-height: max(1.5, var(--fmr-il-texto));
 }
 
 /* Base. Neutraliza las reglas de elemento de globals.css dentro de la capa. */
 :where(.fmr) :is(h1, h2, h3, h4, p, ul, ol, figure, dl, dd) { margin: 0; }
 :where(.fmr) :is(ul, ol) { padding: 0; list-style: none; }
-:where(.fmr) :is(h1, h2, h3, h4) { font-family: var(--fmr-f-titulo); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
-:where(.fmr) h1 { font-size: var(--fmr-t-2xl); letter-spacing: -0.02em; }
+:where(.fmr) :is(h1, h2, h3, h4) { font-family: var(--fmr-f-titulo); font-weight: 800; line-height: max(1.15, var(--fmr-il-titulo)); letter-spacing: calc(-0.01em + var(--fmr-letras-titulo)); text-wrap: balance; overflow-wrap: anywhere; }
+:where(.fmr) h1 { font-size: var(--fmr-t-2xl); letter-spacing: calc(-0.02em + var(--fmr-letras-titulo)); }
 :where(.fmr) h2 { font-size: var(--fmr-t-lg); }
 :where(.fmr) h3 { font-size: var(--fmr-t-md); }
 :where(.fmr) h4 { font-size: var(--fmr-t-sm); }
@@ -105,8 +242,13 @@
 :where(.fmr) :focus-visible { border-radius: var(--fmr-r-sm); }
 .fmr :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--fmr-foco); }
 .fmr .fmr-oscuro :focus-visible { box-shadow: 0 0 0 3px var(--fmr-foco-color-oscuro); }
-.fmr ::selection { background: #FFD9BF; }
+.fmr ::selection { background: var(--fmr-av-2); }
 
 @media (prefers-reduced-motion: reduce) {
   .fmr *, .fmr *::before, .fmr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Preferencias de accesibilidad. Llegan como atributos data-fm-* de <html>, puestos antes de dibujar la página
+   (apps/web/src/application/server/accessibility-script.ts). Cada regla sigue empezando por .fmr: `.fmr:is([data-fm-x="y"] *)`
+   es «la capa, cuando la página tiene esa preferencia». «Reducido» hace lo mismo que el pedido del sistema. */
+.fmr:is([data-fm-motion="reduced"] *) *, .fmr:is([data-fm-motion="reduced"] *) *::before, .fmr:is([data-fm-motion="reduced"] *) *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

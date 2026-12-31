@@ -7,6 +7,11 @@
   --font-sans: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
 }
 :root { color-scheme: light; font-family: var(--font-sans); color: var(--color-foreground); background: var(--color-background); }
+/* Tamaño elegido en Accesibilidad: escala la raíz y, con ella, todo lo que está en rem. Es la única regla de las preferencias
+   que no cuelga de .fmr, porque rem se mide contra la raíz. Los valores son los del catálogo (accessibility-preferences.ts). */
+:root[data-fm-text-size="115"] { font-size: 115%; }
+:root[data-fm-text-size="130"] { font-size: 130%; }
+:root[data-fm-text-size="150"] { font-size: 150%; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: #9a3e00; text-underline-offset: 4px; }
@@ -16,12 +21,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid #214fbd; outline-offset: 4px; }
 .skip-link { position: absolute; top: -100px; left: 20px; z-index: 20; padding: 12px 20px; background: white; }
 .skip-link:focus { top: 10px; }
-h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.12; letter-spacing: -1.2px; margin: 0 0 8px; }
-h2 { font-size: 22px; font-weight: 750; margin: 0 0 8px; line-height: 1.3; overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -1.2px; margin: 0 0 8px; }
+h2 { font-size: 1.375rem; font-weight: 750; margin: 0 0 8px; line-height: 1.3; overflow-wrap: anywhere; }
 p { margin: 0 0 18px; color: #56615c; line-height: 1.6; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 @media (max-width: 600px) {
-  h2 { font-size: 20px; }
+  h2 { font-size: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

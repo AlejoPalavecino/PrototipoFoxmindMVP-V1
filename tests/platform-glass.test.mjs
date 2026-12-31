@@ -33,7 +33,7 @@ test('el renderizador independiente usa la misma cascada que Next', () => {
 });
 
 test('las casillas y los radios no heredan el ancho de los campos de texto', () => {
-  rule('.fmr-marca input', 'width', '20px');
+  rule('.fmr-marca input', 'width', '24px');
   rule('.fmr-marca-caja', 'width', '20px');
   rule('.fmr-entrada', 'width', '100%');
   rule('.fmr-entrada', 'min-height', '44px');

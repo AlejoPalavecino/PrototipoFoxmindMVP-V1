@@ -99,6 +99,41 @@ test('D2 profile avatar catalogue persists per account for both roles and reject
   const pending = await session(unverified);
   await error(await send('/account', { method: 'PATCH', cookie: pending, csrf: await csrf(pending), body: { avatarKey: 'foxy-reader' } }), 403, 'EMAIL_VERIFICATION_REQUIRED');
 });
+test('D2 profile accessibility preferences start unset, persist per account and reject anything outside the catalogue', async () => {
+  const chosen = { textSize: '130', contrast: 'high', font: 'dyslexia', spacing: 'wide', motion: 'reduced', readingSpeed: '1.25' };
+  const factory = { textSize: '100', contrast: 'auto', font: 'default', spacing: 'normal', motion: 'auto', readingSpeed: '1' };
+  for (const role of ['student', 'teacher']) {
+    const id = await seed(`Accessibility-${role}@example.test`, true, role);
+    const cookie = await session(id), token = await csrf(cookie);
+    const patch = accessibility => send('/account', { method: 'PATCH', cookie, csrf: token, body: { accessibility } });
+    // Unset is not the same as factory values: it lets the browser hand over what was chosen before signing in.
+    assert.equal((await (await send('/account', { cookie })).json()).accessibility, null);
+    for (const value of [chosen, factory]) {
+      const response = await patch(value);
+      assert.equal(response.status, 200);
+      const profile = await response.json();
+      assert.deepEqual(profile.accessibility, value); assert.equal(profile.firstName, 'Original'); assert.equal(profile.avatarKey, 'initials');
+      // Another browser signed in to the same account receives them.
+      assert.deepEqual((await (await send('/auth/session', { cookie: await session(id) })).json()).user.accessibility, value);
+    }
+    const { motion, ...incomplete } = chosen;
+    for (const value of [null, 'high', [], {}, incomplete, { ...chosen, textSize: '200' }, { ...chosen, textSize: 130 }, { ...chosen, contrast: ['high'] }, { ...chosen, theme: 'dark' }]) {
+      await error(await patch(value), 422, 'VALIDATION_ERROR');
+    }
+    await error(await send('/account', { method: 'PATCH', cookie, body: { accessibility: chosen } }), 403, 'CSRF_INVALID');
+    assert.deepEqual((await (await send('/account', { cookie })).json()).accessibility, factory);
+    // The name change keeps them.
+    const renamed = await (await send('/account', { method: 'PATCH', cookie, csrf: token, body: { firstName: 'Renamed' } })).json();
+    assert.equal(renamed.firstName, 'Renamed'); assert.deepEqual(renamed.accessibility, factory);
+    // The database enforces the same catalogue on its own.
+    for (const value of [incomplete, { ...chosen, font: 'comic' }, { ...chosen, theme: 'dark' }, []]) {
+      await assert.rejects(db.query('UPDATE users SET accessibility=$2 WHERE id=$1', [id, JSON.stringify(value)]), { constraint: 'users_accessibility_check' });
+    }
+  }
+  assert.equal((await (await send('/account', { cookie: await session(verified) })).json()).accessibility, null);
+  const pending = await session(unverified);
+  await error(await send('/account', { method: 'PATCH', cookie: pending, csrf: await csrf(pending), body: { accessibility: chosen } }), 403, 'EMAIL_VERIFICATION_REQUIRED');
+});
 async function inbox() {
   const response = await fetch(`${process.env.P33_OWNED_INBOX}/api/v1/messages`, { signal: AbortSignal.timeout(1000) });
   assert.equal(response.status, 200); return (await response.json()).messages;
@@ -134,7 +169,7 @@ test('D2 registration accepts durably, sends actual Spanish verification asynchr
   }
   const response = await login(email); assert.equal(response.status, 200);
   const state = await response.json(); assert.ok(state.user.email === email, 'original delivery spelling'); assert.equal(state.user.emailVerified, false);
-  assert.deepEqual(Object.keys(state.user).sort(), ['accountRole', 'avatarKey', 'email', 'emailVerified', 'firstName', 'id', 'lastName']);
+  assert.deepEqual(Object.keys(state.user).sort(), ['accessibility', 'accountRole', 'avatarKey', 'email', 'emailVerified', 'firstName', 'id', 'lastName']);
   const cookie = response.headers.get('set-cookie').split(';')[0];
   await error(await send('/account', { cookie }), 403, 'EMAIL_VERIFICATION_REQUIRED');
   await status(await send('/classrooms', { cookie }), 404);
@@ -226,7 +261,7 @@ test('D2 profile GET/PATCH require verified persisted session and whitelist own 
   const changed = await send('/account', { method: 'PATCH', cookie, csrf: token, body: { firstName: '😀'.repeat(80) } });
   assert.equal(changed.status, 200); security(changed);
   const user = await changed.json(); assert.equal(user.lastName, original.lastName); assert.ok(user.email === original.email, 'email remains read-only');
-  assert.deepEqual(Object.keys(user).sort(), ['accountRole', 'avatarKey', 'email', 'emailVerified', 'firstName', 'id', 'lastName']);
+  assert.deepEqual(Object.keys(user).sort(), ['accessibility', 'accountRole', 'avatarKey', 'email', 'emailVerified', 'firstName', 'id', 'lastName']);
   assert.ok(user.firstName === '😀'.repeat(80));
   const second = await send('/account', { method: 'PATCH', cookie, csrf: token, body: { firstName: original.firstName, lastName: 'Family' } });
   assert.equal(second.status, 200); assert.equal((await second.json()).lastName, 'Family');

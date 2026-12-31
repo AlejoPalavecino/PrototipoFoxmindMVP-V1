@@ -1,7 +1,9 @@
+import type { AccessibilityPreferences } from '../../../../../../../src/core/domain/identity/accessibility-preferences.ts';
+
 /** Session/account projection consumed by authorization, independent of the persistence driver. */
 export interface IdentityUserRecord {
   id: string; email: string; email_normalized: string; account_role: string;
-  first_name: string; last_name: string; avatar_key: string; password_hash: string;
+  first_name: string; last_name: string; avatar_key: string; accessibility: AccessibilityPreferences | null; password_hash: string;
   email_verified_at: Date | null; created_at: Date; updated_at: Date;
 }
 export interface AuthenticatedContext {

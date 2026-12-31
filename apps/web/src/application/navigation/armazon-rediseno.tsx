@@ -7,6 +7,7 @@ import type { NotificationPage } from '../../../../../src/core/contracts/notific
 import type { AccountUser } from '../../features/identity/index.ts';
 import { createWebClassroomClient } from '../clients/classroom-client.ts';
 import { subscribeAiQuota } from '../clients/ai-quota-client.ts';
+import { AccesoAccesibilidad } from '../accesibilidad/panel.tsx';
 import { aiCapabilityLabel } from './ai-quota-labels.ts';
 import { ContextoSaldo } from './saldo-compartido.ts';
 import { aulasMenu, destinosMenu, itemsMenu } from './menu-rediseno-datos.ts';
@@ -60,6 +61,7 @@ function Conectado({ user, actual, aulaActual, principalId, onCerrarSesion, cerr
     aulas: aulas?.de === user.id ? aulasMenu(aulas.items) : null,
     persona: { nombre: `${user.firstName} ${user.lastName}`, rol: user.accountRole === 'teacher' ? 'Docente' : 'Estudiante', avatarKey: user.avatarKey },
     buscar: <BotonBuscar search={search} destinos={destinosMenu(user.accountRole)} onNavigate={ir} />,
+    accesibilidad: lugar => <AccesoAccesibilidad lugar={lugar} />,
     saldo: conSaldo(true), onNavigate: ir, onCerrarSesion, cerrando,
   }}>
     <ContextoSaldo.Provider value={compartido}>{children}</ContextoSaldo.Provider>

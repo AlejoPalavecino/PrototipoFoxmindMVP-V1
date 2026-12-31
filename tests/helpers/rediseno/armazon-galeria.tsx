@@ -1,7 +1,9 @@
 // Página de prueba del armazón del rediseño. tests/helpers/rediseno/harness.mjs la copia como /armazon.
-// Sin red ni sesión: datos ficticios, búsqueda local y saldo al 82 %. ?rol=student muestra el menú de estudiante.
+// Sin sesión: datos ficticios, el panel «Accesibilidad» real (su guardado lo atiende la prueba), búsqueda local y saldo al 82 %. ?rol=student muestra el menú de estudiante.
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import { AccesoAccesibilidad, PanelDeAccesibilidad } from '../../../apps/web/src/application/accesibilidad/panel.tsx';
+import { useSincronizarPreferencias } from '../../../apps/web/src/application/accesibilidad/usar-preferencias.ts';
 import { Armazon, BotonBuscar, ProveedorAvisos, SaldoIA, useAvisos } from '../../../apps/shared-ui/rediseno';
 
 const memoria = (() => { const datos = new Map<string, string>(); return { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => { datos.set(k, v); } }; })();
@@ -22,6 +24,7 @@ function Pantalla() {
   return <Armazon principalId="principal" avisosSaldo={<SaldoIA estado={saldo} avisar={avisar} memoria={memoria} boton={false} />} menu={{
     items, actual: '/notificaciones', inicio: '/inicio', aulas, persona: { nombre: 'Ana Pérez', rol: rol === 'student' ? 'Estudiante' : 'Docente' },
     buscar: <BotonBuscar search={async () => ({ items: [], nextCursor: null })} destinos={items.map(({ href, label }) => ({ href, label }))} onNavigate={ir} />,
+    accesibilidad: lugar => <AccesoAccesibilidad lugar={lugar} />,
     saldo: <SaldoIA estado={saldo} avisar={avisar} memoria={memoria} />, onNavigate: ir, onCerrarSesion: () => setRegistro('salir'),
   }}>
     <div id="foxmind-product" className="fm3d-theme"><div className="fmr-h-app">
@@ -32,5 +35,6 @@ function Pantalla() {
 }
 
 export default function ArmazonGaleria() {
-  return <div className="fmr"><ProveedorAvisos><Pantalla /></ProveedorAvisos></div>;
+  useSincronizarPreferencias();
+  return <div className="fmr"><ProveedorAvisos><Pantalla /></ProveedorAvisos><PanelDeAccesibilidad /></div>;
 }

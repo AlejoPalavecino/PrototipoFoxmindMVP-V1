@@ -31,7 +31,7 @@ export type AccountTokenPurpose = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'ACC
 export interface TokenCodec { generateVerifier(): string; randomUUID(): string; sessionTokenDigest(raw: unknown): string; accountTokenDigest(purpose: AccountTokenPurpose, raw: unknown): string }
 export interface AccountTokenRecord { id: string; user_id: string; purpose: AccountTokenPurpose; token_hash: string; created_at: Date; expires_at: Date; consumed_at: Date | null; invalidated_at: Date | null }
 export interface IdentitySessionRecord { id: string; user_id: string; token_hash: string; created_at: Date; last_seen_at: Date; expires_at: Date; revoked_at: Date | null }
-export type UserChange = Partial<Pick<IdentityUserRecord, 'first_name' | 'last_name' | 'avatar_key' | 'password_hash' | 'email_verified_at'>>;
+export type UserChange = Partial<Pick<IdentityUserRecord, 'first_name' | 'last_name' | 'avatar_key' | 'accessibility' | 'password_hash' | 'email_verified_at'>>;
 /**
  * Operations available inside the exact transaction admitted by the store, named for what identity does (D5 of the
  * 2026-11-26 audit): no driver, model API or SQL escapes. Implemented in SQL over the generated row types.

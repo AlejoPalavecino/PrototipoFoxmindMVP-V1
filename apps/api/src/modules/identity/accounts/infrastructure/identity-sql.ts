@@ -10,17 +10,17 @@ import { sqlTransaction } from '../../../../../../../src/core/contracts/sql.ts';
  */
 type Tx = Pick<Prisma.TransactionClient, '$queryRawUnsafe'>;
 type UserRow = Pick<UsersRow, 'id' | 'email' | 'email_normalized' | 'account_role' | 'first_name' | 'last_name' | 'avatar_key'
-  | 'password_hash' | 'email_verified_at' | 'created_at' | 'updated_at'>;
+  | 'accessibility' | 'password_hash' | 'email_verified_at' | 'created_at' | 'updated_at'>;
 type SessionRow = Pick<SessionsRow, 'id' | 'user_id' | 'token_hash' | 'created_at' | 'last_seen_at' | 'expires_at' | 'revoked_at'>;
 type TokenRow = Pick<AccountTokensRow, 'id' | 'user_id' | 'purpose' | 'token_hash' | 'created_at' | 'expires_at' | 'consumed_at' | 'invalidated_at'>;
-const user = (row: UserRow): IdentityUserRecord => ({ ...row });
+const user = (row: UserRow): IdentityUserRecord => ({ ...row, accessibility: row.accessibility as IdentityUserRecord['accessibility'] });
 const session = (row: SessionRow): IdentitySessionRecord => ({ ...row });
 const token = (row: TokenRow): AccountTokenRecord => ({ ...row });
 
-const USER = 'id,email,email_normalized,account_role,first_name,last_name,avatar_key,password_hash,email_verified_at,created_at,updated_at';
+const USER = 'id,email,email_normalized,account_role,first_name,last_name,avatar_key,accessibility,password_hash,email_verified_at,created_at,updated_at';
 const SESSION = 'id,user_id,token_hash,created_at,last_seen_at,expires_at,revoked_at';
 const TOKEN = 'id,user_id,purpose,token_hash,created_at,expires_at,consumed_at,invalidated_at';
-const CHANGEABLE = ['first_name', 'last_name', 'avatar_key', 'password_hash', 'email_verified_at'] as const satisfies readonly (keyof UsersRow)[];
+const CHANGEABLE = ['first_name', 'last_name', 'avatar_key', 'accessibility', 'password_hash', 'email_verified_at'] as const satisfies readonly (keyof UsersRow)[];
 
 export function identityTransaction(tx: Tx): IdentityTransactionPort {
   const db = sqlTransaction(tx);
@@ -38,8 +38,9 @@ export function identityTransaction(tx: Tx): IdentityTransactionPort {
       const values = columns.map(column => change[column]);
       const [row] = await db.query<UserRow>(`UPDATE users SET
         first_name=CASE WHEN $2 THEN $3 ELSE first_name END, last_name=CASE WHEN $4 THEN $5 ELSE last_name END,
-        avatar_key=CASE WHEN $6 THEN $7 ELSE avatar_key END, password_hash=CASE WHEN $8 THEN $9 ELSE password_hash END,
-        email_verified_at=CASE WHEN $10 THEN $11::timestamptz ELSE email_verified_at END, updated_at=clock_timestamp()
+        avatar_key=CASE WHEN $6 THEN $7 ELSE avatar_key END, accessibility=CASE WHEN $8 THEN $9::jsonb ELSE accessibility END,
+        password_hash=CASE WHEN $10 THEN $11 ELSE password_hash END,
+        email_verified_at=CASE WHEN $12 THEN $13::timestamptz ELSE email_verified_at END, updated_at=clock_timestamp()
         WHERE id=$1::uuid RETURNING ${USER}`, id,
       ...CHANGEABLE.flatMap(column => [columns.includes(column), columns.includes(column) ? values[columns.indexOf(column)] : null]));
       if (!row) throw new Error('Identity user unavailable.');

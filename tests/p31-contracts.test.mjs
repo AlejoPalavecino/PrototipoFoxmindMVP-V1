@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { ACCESSIBILITY_PREFERENCES, FACTORY_ACCESSIBILITY } from "../src/core/domain/identity/accessibility-preferences.ts";
 
 // Offline structural/example checks, not a complete OpenAPI validator or authentication tests.
 const contract = JSON.parse(readFileSync(new URL("../docs/api/accounts-sessions.openapi.json", import.meta.url), "utf8"));
@@ -101,6 +102,14 @@ test("registration requires an exclusive role and profile rejects identity scope
   assert.ok(!accepts({}, schema("ProfilePatch")));
   for (const key of ["email", "role", "accountRole", "avatar", "password"]) assert.ok(!accepts({firstName:"Example",[key]:"unexpected"}, schema("ProfilePatch")));
   assert.equal(schema("UserIdentity").properties.email.readOnly, true);
+});
+test("accessibility preferences travel whole and with the closed catalogue the API validates", () => {
+  const { properties, required } = schema("AccessibilityPreferences");
+  assert.deepEqual(Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, value.enum])), ACCESSIBILITY_PREFERENCES);
+  assert.deepEqual(required, Object.keys(ACCESSIBILITY_PREFERENCES));
+  assert.ok(accepts({ accessibility: FACTORY_ACCESSIBILITY }, schema("ProfilePatch")));
+  for (const accessibility of [null, {}, { ...FACTORY_ACCESSIBILITY, theme: "dark" }, { ...FACTORY_ACCESSIBILITY, textSize: "200" }]) assert.ok(!accepts({ accessibility }, schema("ProfilePatch")));
+  assert.ok(schema("UserIdentity").required.includes("accessibility"));
 });
 test("email contract declares international mailboxes and rejects uppercase Unicode domains", () => {
   assert.equal(schema("Email").format, "idn-email");

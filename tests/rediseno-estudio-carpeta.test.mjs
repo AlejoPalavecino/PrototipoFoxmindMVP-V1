@@ -151,7 +151,7 @@ test('la carpeta no renderiza el tema anterior ni su envoltorio', () => {
   assert.doesNotMatch(screen, /fm3d-theme|foxmind-product/u, 'ni el tema ni el id del producto anterior');
   assert.match(screen, /<div className="fmr-estudio-isla">/u);
   assert.match(screen, /: <PaginaSesion principalId="study-main"/u, 'sin sesión usa la página común');
-  assert.match(read('apps/web/src/application/shell/ApplicationShell.tsx'), /<div className="fmr">\{children\}<\/div>/u, 'que igual lleva las variables del rediseño');
+  assert.match(read('apps/web/src/application/shell/ApplicationShell.tsx'), /<div className="fmr">\{children\}<PanelDeAccesibilidad \/><\/div>/u, 'que igual lleva las variables del rediseño');
   assert.match(screen, /id="study-main"/u);
 });
 

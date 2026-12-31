@@ -1,0 +1,211 @@
+/* FoxMind · maqueta de accesibilidad. Variables del producto y los valores que cada preferencia pisa.
+   Las variables llevan el prefijo --fmr- y cuelgan de .fmr, igual que apps/shared-ui/rediseno/tokens.css:
+   lo que cada preferencia cambia acá es lo que después se lleva a esa hoja.
+   Las preferencias llegan como atributos en <html>, puestos antes de dibujar (js/pref-inicial.js), con los nombres de la aplicación:
+     data-fm-text-size="115|130|150"   data-fm-contrast="high"   data-fm-font="legible|dyslexia"
+     data-fm-spacing="wide"            data-fm-motion="reduced"
+   Sin atributo rige el valor de fábrica. «Automático» de contraste lo resuelve el script: mira el sistema y pone "high". */
+@font-face { font-family: 'Nunito'; src: url('../fonts/nunito-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('../fonts/nunito-latin-wght-italic.woff2') format('woff2-variations'); font-weight: 200 1000; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations'); font-weight: 200 800; font-style: italic; font-display: swap; }
+/* OpenDyslexic dibuja las letras más grandes que Nunito al mismo cuerpo: size-adjust las acerca para que el tamaño lo decida «Tamaño». */
+@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; size-adjust: 88%; }
+@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; size-adjust: 88%; }
+@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; size-adjust: 88%; }
+
+.fmr {
+  /* Marca */
+  --fmr-naranja: #FF782D;
+  --fmr-brasa: #B8420A;
+  --fmr-brasa-hover: #A23808;
+  --fmr-brasa-borde: #8A2F06;
+  --fmr-noche: #202C3D;
+  --fmr-crema: #FDF6EE;
+  --fmr-lago: #1B3A52;
+  --fmr-lago-2: #24485F;
+  --fmr-pino: #1D6B57;
+  --fmr-sol: #FFC94D;
+  --fmr-sendero: #D9A66B;
+
+  /* Superficies y texto */
+  --fmr-fondo: var(--fmr-crema);
+  --fmr-sup: #FFFFFF;
+  --fmr-hundido: #F6ECDF;
+  --fmr-hundido-2: #EFE2D2;
+  --fmr-linea: #E6D9C8;
+  --fmr-linea-fuerte: #8F7A62;
+  --fmr-linea-boton: #CDBBA5;
+  --fmr-txt: var(--fmr-noche);
+  --fmr-txt-2: #4D5868;
+  --fmr-txt-3: #68707C;
+  --fmr-sobre-primario: #FFFFFF;
+
+  /* Estados */
+  --fmr-ok: var(--fmr-pino);
+  --fmr-ok-suave: #E2F0EA;
+  --fmr-aviso: #8A5A00;
+  --fmr-aviso-suave: #FFF1CC;
+  --fmr-error: #A8261B;
+  --fmr-error-suave: #FBE7E3;
+  --fmr-info: var(--fmr-lago);
+  --fmr-info-suave: #E3F0FB;
+  --fmr-naranja-suave: #FFE9DA;
+  --fmr-acento: var(--fmr-naranja);       /* trazos sin texto: pestaña activa, parada del sendero */
+  --fmr-resalte: #FFF1CC;                 /* la oración que suena en «Escuchar» */
+
+  /* Menú (superficie oscura) */
+  --fmr-nav-fondo: var(--fmr-lago);
+  --fmr-nav-txt: #C3D2DE;
+  --fmr-nav-txt-2: #AEC1D0;
+  --fmr-nav-txt-fuerte: #FFFFFF;
+  --fmr-nav-pozo: rgba(0, 0, 0, .18);
+  --fmr-nav-borde: transparent;
+
+  /* Tipografía: escala 1,2. Los pesos son variables porque cada familia trae los suyos. */
+  --fmr-f-texto: 'Nunito', system-ui, sans-serif;
+  --fmr-f-titulo: 'Bricolage Grotesque', 'Nunito', system-ui, sans-serif;
+  --fmr-p-texto: 600;
+  --fmr-p-medio: 700;
+  --fmr-p-fuerte: 800;
+  --fmr-p-titulo: 800;
+  --fmr-t-xs: 0.78rem;
+  --fmr-t-sm: 0.875rem;
+  --fmr-t-md: 1rem;
+  --fmr-t-lg: 1.2rem;
+  --fmr-t-xl: 1.44rem;
+  --fmr-t-2xl: 1.73rem;
+  --fmr-t-3xl: 2.3rem;
+
+  /* Ritmo de lectura */
+  --fmr-il-texto: 1.5;          /* interlineado del texto corrido */
+  --fmr-il-titulo: 1.15;
+  --fmr-il-compacto: 1.3;       /* rótulos de dos renglones: tarjetas, renglones de lista */
+  --fmr-il-cifra: 1.15;         /* cifras grandes apiladas: el día de una fecha */
+  --fmr-letras: normal;
+  --fmr-letras-compacto: normal;  /* menú, botones, fichas y pestañas: piezas de una línea */
+  --fmr-letras-titulo: -0.01em;
+  --fmr-palabras: normal;
+  --fmr-parrafo: 0.75em;        /* separación entre párrafos de un texto largo */
+
+  /* Forma */
+  --fmr-r-sm: 10px;
+  --fmr-r-md: 14px;
+  --fmr-r-lg: 20px;
+  --fmr-r-pill: 999px;
+  --fmr-e1: 0 1px 1px rgba(75, 36, 23, .05), 0 3px 10px rgba(75, 36, 23, .06);
+  --fmr-e2: 0 2px 4px rgba(75, 36, 23, .06), 0 12px 28px rgba(75, 36, 23, .13);
+  --fmr-e3: 0 4px 10px rgba(32, 44, 61, .10), 0 28px 64px rgba(32, 44, 61, .26);
+  --fmr-borde-control: 1.5px;
+  --fmr-borde-estado: 0px;      /* las fichas de estado se distinguen por su fondo; con contraste alto suman borde */
+  --fmr-subrayado: none;        /* enlaces de navegación y «ver todas»; los enlaces dentro de un texto siempre van subrayados */
+
+  /* Foco */
+  --fmr-foco: 0 0 0 3px #fff, 0 0 0 5px #1B3A52;
+  --fmr-foco-oscuro: 0 0 0 3px #FFC94D;
+
+  --fmr-nav-w: 15.5rem;
+  --fmr-suave: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- Tamaño: escala la raíz. Todo lo que mide en rem crece con ella, también los controles. ---------- */
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+html[data-fm-text-size="115"] { font-size: 115%; }
+html[data-fm-text-size="130"] { font-size: 130%; }
+html[data-fm-text-size="150"] { font-size: 150%; }
+
+/* ---------- Contraste alto, sobre fondo claro ----------
+   Texto a 7:1 o más sobre su fondo, bordes de controles y tarjetas bien por encima de 3:1.
+   Las sombras pasan a ser contornos: una tarjeta se distingue por su borde, no por un gris suave. */
+html[data-fm-contrast="high"] .fmr {
+  --fmr-brasa: #8A2F06;
+  --fmr-brasa-hover: #6F2504;
+  --fmr-brasa-borde: #4B1803;
+  --fmr-noche: #0F1722;
+  --fmr-lago: #0F2536;
+  --fmr-lago-2: #17344A;
+  --fmr-pino: #0E4A3A;
+
+  --fmr-fondo: #FFFFFF;
+  --fmr-sup: #FFFFFF;
+  --fmr-hundido: #F4EEE6;
+  --fmr-hundido-2: #E9DFD2;
+  --fmr-linea: #3F4A5A;
+  --fmr-linea-fuerte: #0F1722;
+  --fmr-linea-boton: #0F1722;
+  --fmr-txt: #0F1722;
+  --fmr-txt-2: #2B3544;
+  --fmr-txt-3: #3D4757;
+
+  --fmr-ok: #0E4A3A;
+  --fmr-aviso: #5C3B00;
+  --fmr-error: #7A140C;
+  --fmr-info: #12293B;
+  --fmr-acento: #B8420A;
+  --fmr-resalte: #FFE08A;
+
+  --fmr-nav-txt: #FFFFFF;
+  --fmr-nav-txt-2: #E6EEF5;
+  --fmr-nav-pozo: rgba(0, 0, 0, .35);
+  --fmr-nav-borde: #E6EEF5;
+
+  --fmr-e1: 0 0 0 1.5px #3F4A5A;
+  --fmr-e2: 0 0 0 2px #0F1722, 0 12px 28px rgba(15, 23, 34, .28);
+  --fmr-e3: 0 0 0 2px #0F1722, 0 28px 64px rgba(15, 23, 34, .4);
+  --fmr-borde-control: 2px;
+  --fmr-borde-estado: 1.5px;
+  --fmr-subrayado: underline;
+
+  --fmr-foco: 0 0 0 3px #fff, 0 0 0 7px #0B1D2B;
+  --fmr-foco-oscuro: 0 0 0 3px #0F2536, 0 0 0 7px #FFC94D;
+}
+
+/* ---------- Fuente ---------- */
+html[data-fm-font="legible"] .fmr {
+  --fmr-f-texto: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --fmr-f-titulo: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --fmr-p-texto: 500;
+  --fmr-p-medio: 600;
+  --fmr-p-fuerte: 700;
+  --fmr-p-titulo: 800;
+  --fmr-letras-titulo: 0em;
+}
+html[data-fm-font="dyslexia"] .fmr {
+  --fmr-f-texto: 'OpenDyslexic', 'Nunito', system-ui, sans-serif;
+  --fmr-f-titulo: 'OpenDyslexic', 'Nunito', system-ui, sans-serif;
+  --fmr-p-texto: 400;
+  --fmr-p-medio: 400;
+  --fmr-p-fuerte: 700;
+  --fmr-p-titulo: 700;
+  --fmr-letras-titulo: 0em;
+  --fmr-il-titulo: 1.3;
+  --fmr-nav-w: 18rem;           /* el texto ocupa cerca de un 50 % más de ancho: el menú se ensancha para que los nombres no se partan */
+  --fmr-il-compacto: 1.4;
+  --fmr-il-cifra: 1.5;          /* OpenDyslexic es más alta: las cifras apiladas necesitan más aire */
+  --fmr-il-texto: 1.6;
+}
+
+/* ---------- Espaciado amplio ----------
+   Los valores de WCAG 1.4.12 (interlineado 1,5, letras 0,12em, palabras 0,16em, párrafos 2em) son el piso.
+   El texto corrido ya iba a 1,5: sube a 1,75 para que el cambio se note. Los títulos, de una o dos líneas, suben a 1,4. */
+html[data-fm-spacing="wide"] .fmr {
+  --fmr-il-texto: 1.75;
+  --fmr-il-titulo: 1.4;
+  --fmr-il-compacto: 1.5;
+  --fmr-letras: 0.12em;
+  --fmr-letras-compacto: 0.06em;
+  --fmr-letras-titulo: 0.06em;
+  --fmr-palabras: 0.16em;
+  --fmr-parrafo: 2em;
+}
+/* OpenDyslexic ya separa mucho las letras (el texto ocupa cerca de un 50 % más que en Nunito): con ella, Amplio suma menos entre letras. */
+html[data-fm-spacing="wide"][data-fm-font="dyslexia"] .fmr { --fmr-il-texto: 1.85; --fmr-il-titulo: 1.5; --fmr-il-compacto: 1.6; --fmr-letras: 0.05em; --fmr-letras-compacto: 0.02em; --fmr-letras-titulo: 0.02em; }
+
+/* ---------- Movimiento reducido: el del sistema o el elegido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fmr *, .fmr *::before, .fmr *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+html[data-fm-motion="reduced"] .fmr *, html[data-fm-motion="reduced"] .fmr *::before, html[data-fm-motion="reduced"] .fmr *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important;
+}
