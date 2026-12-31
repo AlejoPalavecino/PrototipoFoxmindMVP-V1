@@ -4,7 +4,8 @@
 - **Rol:** root, coordinador y único escritor
 - **Rama:** `claude/upbeat-turing-ww41nt`, desde `3de66f3` con `origin/main` (`34bf35e`) integrado
 - **Pedido:** «Sí, empezá a pasar la maqueta a la aplicación», en respuesta a la propuesta de hacerlo en esa rama, con la corrección de los botones superpuestos de «Organizar mi repaso».
-- **Alcance:** `apps/web`, `apps/shared-ui`, `src/core`, el título de la imagen en `apps/api`, pruebas y documentación. Sin contratos, migraciones, datos, IA real, main ni despliegue. El 2026-12-30 el usuario autorizó abrir el pull request hacia `main` («Si abri el pull»), sin integrarlo.
+- **Alcance:** `apps/web`, `apps/shared-ui`, `src/core`, el título de la imagen en `apps/api`, pruebas y documentación. Sin contratos, migraciones, datos, IA real ni despliegue.
+- **Autorizaciones posteriores:** el 2026-12-30 el usuario autorizó abrir el pull request hacia `main` («Si abri el pull»), seguirlo y lanzar a mano las pruebas que faltaban («Sí, seguí el pull request y lanzá las pruebas»). El 2026-12-31 autorizó integrarlo («Sí, integrá el pull request en main»).
 - **Tablero:** [odd/tasks/estudio-herramientas-app.md](../../odd/tasks/estudio-herramientas-app.md)
 
 ## Qué cambió
@@ -42,6 +43,14 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 
 - En el navegador, con datos inventados y sin IA: bienvenida, menú, las siete ventanas, pedido, espera, fallo, resultados, práctica, informe, historial, temas y el paso Temas del repaso, a 1440, 1024 y 375 px. Sin errores de página ni desborde horizontal.
 
+## Integración en main
+
+- **Pull request:** [#236](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/pull/236), integrado el 2026-12-31 a las 03:05 UTC con el merge commit `01f153f`. El contenido es el mismo que se probó en `cbd5d21`.
+- **Antes de integrar, sobre `cbd5d21`:** el CI del pull request y la [corrida manual con `full-suite`](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/actions/runs/52848037154), en verde. `fast`, 4.028 pruebas; `owned-db`, 1.011; `owned-browser`, 220; `wrappers`, `critical`, `owned-services`, `integration-owned`, `verify` y el escaneo de secretos, sin fallas.
+- **Después de integrar, sobre `01f153f`:** «FoxMind checks» (`verify`) y «Secret scan», en verde.
+- Las corridas del 30 de diciembre esperaron unas dos horas en cola por un incidente de GitHub Actions.
+- No hay despliegue. La issue [#233](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/233) sigue abierta, porque falta la prueba con IA real.
+
 ## Fallos encontrados
 
 - Con la API sin compilar, 169 pruebas fallan. No es una falla del código: `npm run api:build` las deja en verde. Tres pruebas del correo piden además `tsc -p apps/api/tsconfig.p33-security.json` y `tsconfig.p33-mail.json`.
@@ -52,10 +61,10 @@ Se compararon 36 pantallas de Foxy docente con la versión anterior, a 1440 y 37
 
 - No se probó con IA real: ese gasto se autoriza aparte. Falta ver cómo responde Foxy a las opciones nuevas y a los ajustes rápidos.
 - La comparación en el navegador usa una API de mentira. No acredita permisos ni persistencia.
-- `rediseno-estudio-coleccion-browser` no se pudo correr: su antivirus no arranca con firmas de más de siete días y el sitio que las actualiza responde 403 en este entorno. La lista de carpetas que cubre no cambió.
-- No se corrió acá el resto de `owned-db`, de navegador ni `wrappers`: el único cambio en la API es el título de la imagen. El CI del pull request cubre `verify`, `integration-owned`, `fast`, `owned-services` y `critical`, que incluye `wrappers`. El resto de `owned-db` y `owned-browser` se lanza a mano con el trabajo `full-suite` de «FoxMind checks».
+- `rediseno-estudio-coleccion-browser` no se pudo correr en este entorno: su antivirus no arranca con firmas de más de siete días y el sitio que las actualiza responde 403. Pasó en GitHub, dentro de `owned-browser`.
+- El resto de `owned-db`, de navegador y `wrappers` no se corrió en este entorno. Pasó en GitHub.
 - No se probó con lector de pantalla, ni en Firefox o Safari.
 
 ## Primer paso pendiente
 
-Revisar el CI del pull request y, si el usuario lo autoriza, lanzar `full-suite` y probar las siete herramientas con IA real en la app local.
+Probar las siete herramientas con IA real en la app local, si el usuario lo autoriza. Con ese resultado se puede cerrar la issue #233.
