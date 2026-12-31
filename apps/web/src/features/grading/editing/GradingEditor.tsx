@@ -121,12 +121,12 @@ export function GradingEditor({ operations, publication, aiReview, aiAvailable =
             {camposDevolucion.map(([key, label]) => <label key={key} className="fmr-cor-campo" data-principal={key === 'general' || undefined}>
               {key === 'general' ? general : label}
               <textarea rows={2} aria-label={key === 'general' ? general : label} placeholder={key === 'general' ? 'Qué hizo bien y qué puede mejorar.' : undefined}
-                value={feedback[key]} disabled={!writable} aria-describedby="grading-feedback-limit"
+                value={feedback[key]} disabled={!writable} aria-describedby={feedbackLength > 5000 ? 'grading-feedback-limit grading-feedback-error' : 'grading-feedback-limit'}
                 aria-invalid={feedbackLength > 5000 || undefined}
                 onChange={e => { setFeedback(previous => ({ ...previous, [key]: e.target.value })); change(); }} />
             </label>)}
             <small id="grading-feedback-limit" className="fmr-ayuda">{feedbackLength} de 5000 caracteres, con las secciones</small>
-            {feedbackLength > 5000 ? aviso('Acortá la devolución antes de guardar. Se cuentan los títulos de las secciones.', 'error') : null}
+            {feedbackLength > 5000 ? <Nota tono="error" id="grading-feedback-error">Acortá la devolución antes de guardar. Se cuentan los títulos de las secciones.</Nota> : null}
           </>}
         </section>
         </div>

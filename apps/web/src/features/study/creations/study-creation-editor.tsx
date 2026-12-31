@@ -50,9 +50,10 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
     if (dirty) setDiscard(true);
     else setEditing(false);
   }
+  const tituloMal = !title.trim(), textoMal = !body.trim() || [...body].length > 80000;
   async function save() {
     if (!dirty || saving || disabled) return;
-    if (!title.trim() || !body.trim() || [...body].length > 80000) {
+    if (tituloMal || textoMal) {
       setError('Escribí un título y contenido válido de hasta 80000 caracteres.');
       return;
     }
@@ -106,14 +107,17 @@ export function StudyDocumentEditor({ creation, onClose, onSave, disabled, illus
               maxLength={120}
               value={title}
               disabled={saving}
+              aria-invalid={(error && tituloMal) || undefined}
+              aria-describedby={error && tituloMal ? `${editorId}-error` : undefined}
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
           <div className="fmr-estudio-campo">
             <strong>Contenido</strong>
-            <DocumentEditor id={editorId} value={body} onChange={setBody} disabled={saving || disabled}/>
+            <DocumentEditor id={editorId} value={body} onChange={setBody} disabled={saving || disabled}
+              invalid={Boolean(error) && textoMal} {...(error && textoMal ? { descriptionId: `${editorId}-error` } : {})}/>
           </div>
-          {error && <Notice error>{error}</Notice>}
+          {error && <div id={`${editorId}-error`}><Notice error>{error}</Notice></div>}
         </form>
       ) : (
         <DocumentReader title={creation.title} markdown={savedBody} explanation={explanation} illustrations={illustrations} {...(documentMeta ? { meta: documentMeta } : {})}/>

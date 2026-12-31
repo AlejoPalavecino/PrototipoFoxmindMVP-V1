@@ -32,6 +32,7 @@ export function EstudiantesRediseno({ aula, filas, cargando, error, onReintentar
 }) {
   const cantidad = `${filas.length} ${filas.length === 1 ? 'estudiante' : 'estudiantes'}`;
   return <section className="fmr-est" aria-label="Estudiantes del aula">
+    <h2 className="fmr-solo-lector">Estudiantes</h2>
     <div className="fmr-est-herr">
       <p className="fmr-est-sub">{cargando ? 'Estamos buscando a tu grupo' : `${cantidad} en ${aula}`}</p>
       {codigo ? <CodigoAula codigo={codigo} chico /> : null}
@@ -43,6 +44,7 @@ export function EstudiantesRediseno({ aula, filas, cargando, error, onReintentar
         {!onInvitar ? 'En un aula archivada no se suman estudiantes.' : codigo ? `Compartí el código ${formatAccessCode(codigo)} o invitá por correo.`
           : 'Compartí el código del aula o invitá por correo.'}</EstadoVacio></div>
       : <div className="fmr-est-tarjeta" ref={contenedor}><table className="fmr-est-tabla">
+        <caption className="fmr-solo-lector">Estudiantes del aula</caption>
         <thead><tr><th scope="col">Estudiante</th><th scope="col">Acompañamiento</th><th scope="col" className="fmr-est-der">Promedio</th>
           <th scope="col">Entregas a término</th><th scope="col"><span className="fmr-solo-lector">Abrir</span></th></tr></thead>
         <tbody>{filas.map(fila => <tr key={fila.studentId}>

@@ -11,6 +11,7 @@
 | Seguridad, acoplamiento y cohesión de frontend, backend y base de datos | [Auditoría estática del 26 de noviembre](../work-log/2026-11-26-root-full-stack-audit.md), sobre `c5298e77`, sin pruebas ejecutadas. Remediación de B1, B2, S10, S11, D13 y F10 en [arreglos acotados](../work-log/2026-11-26-root-audit-bounded-fixes.md) y de S2–S5 en [cupos compartidos](../work-log/2026-11-26-root-audit-shared-limits.md); S1 en [rol de base](../work-log/2026-11-26-root-audit-database-role.md) |
 | Backend y base de datos: cifrado, relaciones, contratos y organización, después del rediseño | [Auditoría estática del 13 de diciembre](../work-log/2026-12-13-root-backend-database-audit.md), sobre `15f1e0fd`, sin pruebas ejecutadas. Hallazgos y propuestas sin implementar |
 | Migración del rediseño: pantallas, contratos, retiros, decisiones y cortes | [Mapa de migración](rediseno-migracion-mapa.md), sobre `e93df133`, sin pruebas ejecutadas; aprobado el 2026-12-07, con decisiones abiertas |
+| Prueba con lector de pantalla | [Guiones por recorrido](accesibilidad-guiones-lector.md), pendientes de una persona |
 | Piloto educativo con personas | [Guion preparado para coordinación](piloto-con-participantes.md), pendiente de ejecución |
 
 La [galería de la aplicación](../design/current/README.md) identifica su candidato, roles y anchos. Una captura muestra la presentación y los estados visibles. Los ensayos de API, base de datos y recorrido autenticado acreditan los resultados que ejercitaron.

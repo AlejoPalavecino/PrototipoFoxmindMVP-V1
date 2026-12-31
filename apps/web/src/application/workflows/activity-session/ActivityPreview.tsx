@@ -43,6 +43,7 @@ export function ActivityPreview({ api, activity, teacher, room, effectiveDeadlin
 
 export function HojaConsigna({ activity, teacher = false, instructionsLocked = false }: { activity: ActivityDetail; teacher?: boolean; instructionsLocked?: boolean }) {
   return <section className="fmr-act-hoja" aria-label="Consigna">
+    <h2 className="fmr-solo-lector">Consigna</h2>
     <small className="fmr-solo-lector">{activityTypeLabels[activity.type]}</small>
     {activity.objective ? <p className="fmr-act-objetivo fmr-multilinea"><strong>{teacher ? 'Objetivo.' : 'Qué vas a lograr.'}</strong> {readableText(activity.objective)}</p> : null}
     {activity.instructions?.trim() ? <ConsignaLegible clase="fmr-act-lectura" texto={activity.instructions} /> : <p className="fmr-act-lectura">{instructionsLocked

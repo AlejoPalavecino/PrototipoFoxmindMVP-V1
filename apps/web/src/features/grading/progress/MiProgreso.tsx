@@ -108,6 +108,7 @@ export function StudentOverview({
           {puntos.length ? <GraficoNotas puntos={puntos} titulo="Tus notas publicadas" /> : null}
           {published.length ? (
             <table className="fmr-prog-tabla">
+              <caption className="fmr-solo-lector">Tus notas y devoluciones publicadas</caption>
               <thead className="fmr-solo-lector">
                 <tr><th scope="col">Actividad</th><th scope="col">Tipo</th><th scope="col">Nota</th><th scope="col">Devolución</th></tr>
               </thead>

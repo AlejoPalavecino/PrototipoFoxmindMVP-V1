@@ -241,6 +241,7 @@ export function TeacherOverview({
         </header>
         {data.students.length ? (
           <table className="fmr-prog-tabla fmr-prog-personas">
+            <caption className="fmr-solo-lector">Entregas y promedio de cada estudiante</caption>
             <thead>
               <tr>
                 <th scope="col">Estudiante</th>

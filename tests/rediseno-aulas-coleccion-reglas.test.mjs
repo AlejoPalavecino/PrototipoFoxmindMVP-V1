@@ -308,9 +308,14 @@ test('una búsqueda sin resultados no dice que no hay aulas, y en Borradores fil
   assert.doesNotMatch(vacia, /Tu primera aula|Todavía no estás/);
   const drafts = [{ id: 'd1', revision: '1', publishedClassroomId: null, payload: { name: 'Química orgánica' } },
     { id: 'd2', revision: '1', publishedClassroomId: null, payload: { name: 'Física' } }];
+  // Se llega a Borradores al salir del asistente: el foco, que quedó en la página, pasa a esa pestaña.
+  const enfocados = [], cuerpo = {}, previo = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { body: cuerpo, activeElement: cuerpo, getElementById: id => ({ focus: () => enfocados.push(id) }) } });
   const view = hookView(Coleccion, { ...base, accountRole: 'teacher', study: [], teach: [], drafts, search: 'quím', initialState: 'pending' });
   try {
     await view.flush();
+    assert.equal(enfocados.length, 1);
+    assert.match(enfocados[0], /-tab-pending$/);
     assert.deepEqual(descendants(view.tree, node => node.type?.name === 'FilaBorrador').map(node => node.props.borrador.id), ['d1']);
-  } finally { view.close(); }
+  } finally { view.close(); if (previo) Object.defineProperty(globalThis, 'document', previo); else delete globalThis.document; }
 });

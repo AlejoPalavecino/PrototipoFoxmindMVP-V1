@@ -190,6 +190,12 @@
 .fmr .fmr-esq-pregunta > div { gap: 3px; }
 .fmr .fmr-esq-pregunta b { color: var(--fmr-brasa); font-size: var(--fmr-t-xs); font-weight: 900; }
 .fmr .fmr-esq-pregunta img { object-fit: contain; }
+/* El esquema como lista: cerrado ocupa un renglón; abierto se lee como texto corrido. */
+.fmr .fmr-esq-lista { font-size: var(--fmr-t-sm); overflow-wrap: anywhere; }
+.fmr .fmr-esq-lista > summary { width: fit-content; padding: 6px 4px; border-radius: 8px; color: var(--fmr-txt-2); font-weight: 700; cursor: pointer; }
+.fmr .fmr-esq-lista > summary:focus-visible { outline: 2px solid transparent; box-shadow: var(--fmr-foco); }
+.fmr .fmr-esq-lista p { margin: 6px 0; }
+.fmr .fmr-esq-lista :is(ul, ol) { display: grid; gap: 6px; margin: 6px 0; padding-left: 1.6em; }
 .fmr .fmr-esq-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .fmr .fmr-esq-error { flex-basis: 100%; color: var(--fmr-error); font-size: var(--fmr-t-sm); font-weight: 700; }
 

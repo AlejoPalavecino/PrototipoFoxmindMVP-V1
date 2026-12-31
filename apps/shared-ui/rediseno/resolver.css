@@ -95,7 +95,7 @@
 .fmr .fmr-res-posicion { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-res-posicion span { font-weight: 800; }
 .fmr .fmr-res-posicion small { font-size: inherit; }
-.fmr .fmr-res-pregunta h3 { max-width: 30ch; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: max(1.25, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
+.fmr .fmr-res-pregunta h2 { max-width: 30ch; font-family: var(--fmr-f-titulo); font-size: var(--fmr-t-2xl); line-height: max(1.25, var(--fmr-il-compacto)); overflow-wrap: anywhere; }
 .fmr .fmr-res-pregunta fieldset { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fmr .fmr-res-pregunta fieldset > label { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
 .fmr .fmr-res-opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

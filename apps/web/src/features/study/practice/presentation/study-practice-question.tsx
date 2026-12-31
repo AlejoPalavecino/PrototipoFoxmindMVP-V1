@@ -67,7 +67,7 @@ export function renderStudyPracticeQuestion({ question, index, total, unidad = '
           <i aria-hidden="true">{estado(option.id) === 'bien' ? <FoxmindIcon name="check" />
             : question.type === 'TRUE_FALSE' ? readableLine(option.text).charAt(0).toUpperCase() : String.fromCharCode(65 + optionIndex)}</i>
           <span>{readableLine(option.text)}</span>
-          {estado(option.id) === 'bien' && <small>Correcta</small>}
+          {estado(option.id) === 'bien' ? <small>Correcta</small> : estado(option.id) === 'mal' && <small>Tu respuesta</small>}
         </label>)}
       </div>}
     </fieldset>

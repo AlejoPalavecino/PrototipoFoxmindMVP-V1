@@ -35,7 +35,10 @@ export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, 
       </div>
       <div className="fmr-chat-cab-b">{barra}</div>
     </header>
-    <div className="fmr-chat-scroll" ref={desplazamiento?.ref} onScroll={desplazamiento?.onScroll}><div className="fmr-chat-hilo">{children}</div></div>
+    {/* Recibe el foco para desplazarse con las flechas aunque no haya nada que tocar adentro. */}
+    <div className="fmr-chat-scroll" role="region" aria-label="Conversación" tabIndex={0} ref={desplazamiento?.ref} onScroll={desplazamiento?.onScroll}>
+      <div className="fmr-chat-hilo">{children}</div>
+    </div>
     {redactor}
   </div>;
 }
@@ -116,6 +119,26 @@ export function EsperaChat({ titulo, etapas = [], actual = 0, desde, onDetener, 
       </div>
     </div>
   </MensajeFoxy>;
+}
+
+/**
+ * Lo que el lector de pantalla oye de una respuesta: que Foxy empezó a escribir y que terminó, una vez cada uno. El texto
+ * que llega de a poco no se anuncia. La zona está siempre en la página, vacía: un aviso que nace con su texto suele perderse.
+ */
+export function AnuncioRespuesta({ conversacion, trabajando, escribiendo = false, lista }: {
+  conversacion?: string; trabajando: boolean; escribiendo?: boolean;
+  /** Lo último del hilo es una respuesta de Foxy completa: ni detenida ni fallida. */
+  lista: boolean;
+}) {
+  // `debe`: hubo un trabajo y todavía no se avisó cómo terminó.
+  const [previo, setPrevio] = useState({ conversacion, trabajando: false, escribiendo: false, lista, debe: false, texto: '' });
+  if (previo.conversacion !== conversacion || previo.trabajando !== trabajando || previo.escribiendo !== escribiendo || previo.lista !== lista) {
+    // Abrir otra conversación no es terminar una respuesta; que la nueva reciba su identificador, sí es la misma.
+    const otra = previo.conversacion !== undefined && previo.conversacion !== conversacion, debe = previo.debe && !otra;
+    const texto = trabajando ? (escribiendo ? 'Foxy está escribiendo…' : '') : debe && lista ? 'Respuesta de Foxy lista para leer.' : debe || otra ? '' : previo.texto;
+    setPrevio({ conversacion, trabajando, escribiendo, lista, debe: trabajando || (debe && !lista), texto });
+  }
+  return <p className="fmr-solo-lector" role="status">{previo.texto}</p>;
 }
 
 /** Qué hace el redactor al enviar: nada si está vacío, avisa si no queda saldo y, si no, envía. Sin saldo conocido envía: el servidor decide. */

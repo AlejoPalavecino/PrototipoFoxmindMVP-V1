@@ -78,7 +78,7 @@ test('P8 authorized E-only notification-result, persisted restart and current-ac
         await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Original E answer remains unchanged 😀');
         await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         const submitResponse = student.waitForResponse(response => response.url().endsWith('/submit-answers') && response.request().method() === 'POST');
-        await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();
+        await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click();
         assert.equal((await submitResponse).status(), 200);
         await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
           .getByText('Entrega confirmada', { exact: true }).waitFor();

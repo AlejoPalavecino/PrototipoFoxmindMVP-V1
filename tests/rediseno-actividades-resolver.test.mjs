@@ -31,10 +31,10 @@ test('el cuestionario usa la navegación, las opciones y el pie del rediseño', 
     const repaso = descendants(view.tree, node => node.type === 'section' && node.props['aria-label'] === 'Confirmar entrega de respuestas')[0];
     assert.match(text(repaso), /Revisá antes de entregar/);
     assert.ok(descendants(repaso, node => node.type?.name === 'Nota' || /Quedan 2 preguntas sin responder/.test(text(node))).length);
-    const entregar = descendants(repaso, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar entrega incompleta')[0];
+    const entregar = descendants(repaso, node => node.type === 'button' && /^Entregar .*con preguntas sin responder$/.test(text(node)))[0];
     assert.ok(clases(entregar).includes('fmr-btn-primario'));
     // Cada renglón del repaso vuelve a su pregunta.
-    descendants(repaso, node => node.type === 'button' && node.props['aria-label'] === 'Editar la respuesta de la pregunta 2')[0].props.onClick(); await view.flush();
+    descendants(repaso, node => node.type === 'button' && /Editar la respuesta de la pregunta 2: /.test(text(node)))[0].props.onClick(); await view.flush();
     assert.equal(descendants(view.tree, node => node.type === 'article')[0].props['aria-label'], 'Pregunta 2');
   } finally { view.close(); }
 });
@@ -53,7 +53,7 @@ test('el trabajo práctico ofrece subir archivos y revisar la entrega con el di�
     await view.flush();
     const dialogo = descendants(view.tree, node => node.type?.name === 'Dialogo')[0];
     assert.equal(dialogo.props.titulo, 'Revisá antes de entregar');
-    assert.ok(descendants(dialogo, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío del trabajo').length);
+    assert.ok(descendants(dialogo, node => node.type === 'button' && text(node) === 'Confirmar entrega').length);
   } finally { view.close(); }
 });
 

@@ -109,7 +109,7 @@ test('typed questionnaire saves the draft before review and submits only on expl
   assert.deepEqual(calls.map(call => call.route), ['/room/attempts/attempt/answer']);
   assert.equal(calls[0].input.revision, '0'); assert.equal(calls[0].input.text, 'Borrador local');
   button('Revisar respuestas').props.onClick(); await view.flush(); assert.equal(calls.length, 1);
-  const entregar = descendants(view.tree, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío de respuestas')[0];
+  const entregar = descendants(view.tree, node => node.type === 'button' && [node.props.children].flat(9).filter(Boolean).join('').trim() === 'Entregar cuestionario')[0];
   assert.ok(entregar, 'el repaso pide confirmar antes de entregar');
   entregar.props.onClick(); await view.flush();
   assert.equal(calls[1].route, '/room/attempts/attempt/submit-answers');

@@ -74,7 +74,7 @@ export function CentroAvisos(props: PropsCentro) {
         {vacio ? <div className="fmr-estado">
           <img src={foxy.src} width={foxy.width} height={foxy.height} alt="" />
           <div>
-            <h3>{!total ? 'Las próximas novedades llegan acá' : onlyUnread ? 'No te queda nada por leer' : 'No hay avisos de este tipo'}</h3>
+            <h2>{!total ? 'Las próximas novedades llegan acá' : onlyUnread ? 'No te queda nada por leer' : 'No hay avisos de este tipo'}</h2>
             <p>{!total ? 'Cuando haya una entrega, una devolución, una invitación o un evento, aparece acá.'
               : onlyUnread ? kind !== 'all' && unread ? 'No te quedan avisos de este tipo sin leer.' : 'Podés volver a ver todos tus avisos cuando quieras.'
                 : 'Elegí otro tipo para seguir revisando tu bandeja.'}</p>

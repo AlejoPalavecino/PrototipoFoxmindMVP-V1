@@ -22,7 +22,7 @@ export function tarjetaNota({ data, supportsFinal, hasRubric, override, overall,
         : trabajo ? <label className="fmr-cor-campo fmr-cor-final">Calificación general
           <input aria-label="Calificación general" inputMode="decimal" placeholder="Pendiente" value={coma(overall)} aria-describedby="nota-ayuda"
             disabled={!writable} onChange={event => onOverall(event.target.value.replace(',', '.'))} /></label> : null}
-      {invalida ? <p className="fmr-falla" role="alert">Ingresá una nota de 0 a 10, con hasta dos decimales.</p>
+      {invalida ? <p className="fmr-falla" id="nota-ayuda" role="alert">Ingresá una nota de 0 a 10, con hasta dos decimales.</p>
         : <p className="fmr-ayuda" id="nota-ayuda">{!hasRubric && !trabajo
           ? `${calculated ? `Por puntos da ${coma(calculated)}.` : 'La nota por puntos aparece cuando completás los puntajes.'}${dirty ? ' Guardá para actualizar el cálculo.' : ''}`
           : 'De 0 a 10.'}{data.grade.finalGrade === null ? null : <> <span>{`Nota guardada: ${coma(data.grade.finalGrade)}`}</span></>}</p>}

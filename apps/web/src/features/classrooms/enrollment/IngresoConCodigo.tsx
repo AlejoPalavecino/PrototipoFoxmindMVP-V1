@@ -24,7 +24,7 @@ export function IngresoConCodigo({ code, onCode, preview, error, busy, onSubmit,
         <VistaPrevia aula={preview.classroom} />
         {error ? <p className="fmr-invitacion-error" role="alert">{error}</p> : null}
       </> : <Campo id="codigo-aula" label="Código del aula" required autoFocus placeholder="XXXX-XXXX" value={code} maxLength={9}
-        autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" error={error || undefined}
+        autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" error={error || undefined} anunciar
         ayuda="Los códigos anteriores de 6 dígitos también funcionan." onChange={event => onCode(agruparCodigo(event.target.value))} />}
     </form>
   </Dialogo>;

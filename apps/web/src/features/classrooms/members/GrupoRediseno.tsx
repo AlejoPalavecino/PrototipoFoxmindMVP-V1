@@ -25,6 +25,7 @@ export function GrupoRediseno({ modo, aula, personas, estado, error, onReintenta
     <EstadoCarga texto={historial ? 'Estamos buscando los movimientos del aula' : 'Estamos buscando a tu grupo'} />
   </section>;
   return <section className="fmr-grupo" aria-label={etiqueta}>
+    <h2 className="fmr-solo-lector">{etiqueta}</h2>
     <p className="fmr-grupo-sub">{historial
       ? 'Estudiantes que dejaron el aula. Sus registros académicos se conservan.'
       : `${cantidad(personas.length)} en ${aula}.`}</p>

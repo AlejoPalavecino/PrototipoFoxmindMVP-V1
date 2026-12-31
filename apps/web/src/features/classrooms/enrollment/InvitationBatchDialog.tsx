@@ -10,7 +10,7 @@ const labels: Record<InvitationBatchRecipient['status'], string> = {
   pending: 'Sin procesar', created: 'Invitación en cola', already_member: 'Ya integra el aula',
   already_invited: 'Ya tiene invitación', failed: 'No se pudo invitar',
 };
-const aviso = (texto: ReactNode) => <Nota tono="error">{texto}</Nota>;
+const aviso = (texto: ReactNode, id?: string) => <Nota tono="error" {...(id ? { id } : {})}>{texto}</Nota>;
 const FORMULARIO = 'invitar-por-correo';
 
 /**
@@ -83,6 +83,7 @@ export function InvitationBatchDialog({ api, classroomId, aula, codigo, onClose,
   }
   const pending = receipt?.recipients.filter(item => item.status === 'pending').length ?? 0;
   const failed = receipt?.recipients.filter(item => item.status === 'failed') ?? [];
+  const correosMal = parsed.invalid.length > 0 || parsed.emails.length > 50;
   const processed = receipt ? receipt.recipients.length - pending : 0;
   const cerrar = () => { stopped.current = true; onClose(); };
   const boton = busy ? 'Preparando invitaciones…' : reservation.current ? 'Reintentar preparación' : 'Enviar invitaciones';
@@ -104,13 +105,14 @@ export function InvitationBatchDialog({ api, classroomId, aula, codigo, onClose,
         <div className="fmr-campo">
           <label htmlFor="invitar-correos">{codigo ? 'O invitá por correo' : 'Invitá por correo'}</label>
           <textarea id="invitar-correos" className="fmr-entrada fmr-invitar-area" autoFocus value={text} disabled={busy || !!reservation.current}
-            placeholder="Pegá los correos separados por coma o uno por renglón" aria-describedby="invitar-correos-ayuda" onChange={event => setText(event.target.value)} />
+            placeholder="Pegá los correos separados por coma o uno por renglón" aria-invalid={correosMal || undefined}
+            aria-describedby={correosMal ? 'invitar-correos-ayuda invitar-correos-error' : 'invitar-correos-ayuda'} onChange={event => setText(event.target.value)} />
           <p className="fmr-ayuda" id="invitar-correos-ayuda">Les llega un enlace para sumarse con su propio correo. Hasta 50 por vez.</p>
         </div>
         {parsed.emails.length ? <p className="fmr-invitar-cuenta" role="status"><strong>{parsed.emails.length} {parsed.emails.length === 1 ? 'persona' : 'personas'}</strong>
           {parsed.duplicates ? ` · ${parsed.duplicates} ${parsed.duplicates === 1 ? 'repetido se omitirá' : 'repetidos se omitirán'}` : ''}</p> : null}
-        {parsed.invalid.length ? aviso(`Revisá estos correos: ${parsed.invalid.join(', ')}`) : null}
-        {parsed.emails.length > 50 ? aviso('El máximo es 50 personas por vez. Dividí la lista para continuar.') : null}
+        {parsed.invalid.length ? aviso(`Revisá estos correos: ${parsed.invalid.join(', ')}`, 'invitar-correos-error') : null}
+        {parsed.emails.length > 50 ? aviso('El máximo es 50 personas por vez. Dividí la lista para continuar.', parsed.invalid.length ? undefined : 'invitar-correos-error') : null}
       </form> : receipt ? <>
         <div className="fmr-invitar-avance" role="status"><strong>{busy ? 'Estamos enviando las invitaciones' : pending ? 'Envío en pausa' : 'Invitaciones listas'}</strong>
           <span>{processed} de {receipt.recipients.length} procesadas</span>

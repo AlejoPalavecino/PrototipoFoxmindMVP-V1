@@ -1,4 +1,4 @@
-# Feature: accesibilidad (etapas 0 y 1)
+# Feature: accesibilidad (etapas 0, 1 y 2)
 
 - **Spec:** #especificacion
 - **Design:** ../../docs/product/accesibilidad-propuesta.md
@@ -6,6 +6,7 @@
 - Decisión: el 2026-12-29 el usuario autorizó la etapa 0 y la maqueta («Sí, arrancá con la etapa 0 y la maqueta»), con las recomendaciones de la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235). Antes había decidido que las preferencias se guardan en la cuenta (A2) y que leer en voz alta entra en el plan. Autoriza `apps/web`, `apps/shared-ui`, `src/core`, `tests`, `scripts`, `design/` y la documentación, con commit y push a la rama `claude/funny-meitner-0p3wvc`. No autoriza la etapa 1, contratos, migraciones, pull request, push a `main` ni despliegue.
 - La etapa 0 no cambia lo que se ve: nada escribe todavía las preferencias.
 - Decisión: el 2026-12-30 el usuario aprobó la maqueta con las siete recomendaciones de su [README](../../design/accesibilidad/README.md) y autorizó la etapa 1 («Si comencemos con la etapa 1»). No autorizó las etapas 2 y 3.
+- Decisión: el 2026-12-31, con el pull request #237 integrado en `main`, el usuario autorizó la etapa 2 («Cuando esté integrado, arrancá con la etapa 2»), con commit y push a la rama. No autorizó la etapa 3, contratos, migraciones, pull request ni push a `main`.
 
 ## Especificacion
 
@@ -21,6 +22,11 @@
 - **REQ-010:** Contraste alto con texto 7:1 y bordes 3:1, dos fuentes de lectura servidas desde FoxMind con su licencia, y espaciado amplio. «Automático» sigue al sistema.
 - **REQ-011:** El panel «Accesibilidad» se abre desde un botón a la vista en escritorio, en el celular y en las pantallas de acceso. Cada opción se aplica al instante y se anuncia.
 - **REQ-012:** A 150 %, con cada fuente, con espaciado amplio y con contraste alto, a 375 y 1280 px no hay texto cortado ni desborde horizontal en la galería, y ningún control mide menos de 24 px.
+- **REQ-013:** Cada pantalla real tiene nombres que contienen lo que se ve, un título de página propio, títulos en orden, tablas con nombre y encabezados, y texto con el contraste de WCAG 2.2 AA.
+- **REQ-014:** Cada recorrido se completa sólo con el teclado: todo lo que se usa recibe el foco, se ve cuál lo tiene, no queda atrapado y vuelve a su lugar al cerrar una ventana. Lo que se arrastra tiene otra forma de hacerse.
+- **REQ-015:** La respuesta progresiva de Foxy no se lee de a pedazos, y el lector avisa cuando Foxy termina.
+- **REQ-016:** Ningún estado se distingue sólo por color, y el texto sobre un color elegido por la persona se lee.
+- **REQ-017:** Cada recorrido tiene un guion para que una persona lo escuche con NVDA, VoiceOver y TalkBack. Lo que se oyó lo anota esa persona; el agente no lo completa.
 
 ## Diseño técnico
 
@@ -138,4 +144,58 @@
 - **Requirements:** REQ-008 a REQ-012
 - **Acceptance:** Suites corridas y anotadas, documentación canónica, política de privacidad e issue al día.
 - **Evidence:** [registro](../../docs/work-log/2026-12-30-root-accesibilidad-etapa-1.md).
+- **Blocker:** none
+
+### TASK-013 — Nombres, títulos, tablas y contraste (H8, H12)
+- **State:** DONE
+- **Depends on:** TASK-012
+- **Owner:** root
+- **Requirements:** REQ-013
+- **Acceptance:** La línea base de axe de la galería queda en cero y la prueba nueva no encuentra fallas en las pantallas reales a 375 y 1280 px.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-014 — El chat con lector
+- **State:** DONE
+- **Depends on:** TASK-013
+- **Owner:** root
+- **Requirements:** REQ-015
+- **Acceptance:** En Foxy docente y en Mi estudio la respuesta progresiva no se anuncia de a pedazos, y al terminar hay un solo aviso.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-015 — Ventanas, menús y lo que se arrastra, con teclado (H12)
+- **State:** DONE
+- **Depends on:** TASK-013
+- **Owner:** root
+- **Requirements:** REQ-014
+- **Acceptance:** Diálogos, paneles, menús y selectores se abren, se usan y se cierran con el teclado; la agenda se recorre con flechas.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-016 — Estados que no dependen del color (H13)
+- **State:** DONE
+- **Depends on:** TASK-013
+- **Owner:** root
+- **Requirements:** REQ-016
+- **Acceptance:** Semáforo, sendero de la práctica, eventos de Agenda y entregas tienen texto o forma además del color.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-017 — Recorridos con contenido
+- **State:** DONE
+- **Depends on:** TASK-014, TASK-015, TASK-016
+- **Owner:** root
+- **Requirements:** REQ-013, REQ-014
+- **Acceptance:** La prueba cubre resolver y entregar, corregir, una conversación de Foxy, la práctica y los esquemas.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
+- **Blocker:** none
+
+### TASK-018 — Guiones y cierre
+- **State:** DONE
+- **Depends on:** TASK-017
+- **Owner:** root
+- **Requirements:** REQ-017
+- **Acceptance:** Un guion por recorrido, documentación canónica, issue al día y suites corridas y anotadas.
+- **Evidence:** [registro](../../docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md).
 - **Blocker:** none

@@ -10,7 +10,7 @@ const tres = [0, 1, 2];
 /** Las marcas de una pregunta según su tipo; `marcadas` son las posiciones elegidas o, en el desarrollo, los renglones escritos. */
 function Marcas({ tipo, marcadas }: { tipo: TipoPregunta; marcadas: readonly number[] }) {
   const si = (n: number) => (marcadas.includes(n) ? '' : undefined);
-  if (tipo === 'TRUE_FALSE') return <><em data-x={si(0)}>V</em><em data-x={si(1)}>F</em></>;
+  if (tipo === 'TRUE_FALSE') return <><em data-letra="V" data-x={si(0)} /><em data-letra="F" data-x={si(1)} /></>;
   if (tipo === 'SINGLE' || tipo === 'MULTIPLE') return <>{tres.map(n => <s key={n} data-redonda={tipo === 'SINGLE' ? '' : undefined} data-x={si(n)} />)}</>;
   return <><u data-x={si(0)} />{tipo === 'DEVELOPMENT_LONG' && <u data-x={si(1)} />}</>;
 }
@@ -27,7 +27,7 @@ export function HojaPreguntas({ cuantas, tipoDe, estadoDe = () => '', marcasDe =
 }) {
   const cuadro = (n: number): ReactNode => {
     const estado = estadoDe(n), tipo = tipoDe(n);
-    return <><b>{estado === 'bien' ? <FoxmindIcon name="check" /> : n + 1}</b><span><Rl ws={[88, 54]} />{tipo && <Marcas tipo={tipo} marcadas={marcasDe(n)} />}</span></>;
+    return <><b>{estado === 'bien' ? <FoxmindIcon name="check" /> : n + 1}</b><span aria-hidden="true"><Rl ws={[88, 54]} />{tipo && <Marcas tipo={tipo} marcadas={marcasDe(n)} />}</span></>;
   };
   return <div className="fmr-hq" data-columnas={Math.min(4, Math.ceil(cuantas / 5))} data-fila={fila ? '' : undefined}>
     {Array.from({ length: cuantas }, (_, n) => (boton

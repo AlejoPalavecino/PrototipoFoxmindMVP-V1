@@ -25,14 +25,16 @@ export function FormularioPublicacion({ id, inicial, placeholder, pie, accion, o
     {conTitulo ? <div className="fmr-campo">
       <label htmlFor={`${id}-titulo`}>Título</label>
       <input ref={tituloRef} id={`${id}-titulo`} className="fmr-entrada" name="title" required value={titulo} disabled={ocupado}
-        aria-invalid={largoTitulo > 120 || undefined} onChange={event => setTitulo(event.target.value)} />
-      {largoTitulo > 120 ? <p className="fmr-falla" role="alert">El título admite hasta 120 caracteres.</p> : null}
+        aria-invalid={largoTitulo > 120 || undefined} aria-describedby={largoTitulo > 120 ? `${id}-titulo-error` : undefined}
+        onChange={event => setTitulo(event.target.value)} />
+      {largoTitulo > 120 ? <p id={`${id}-titulo-error`} className="fmr-falla" role="alert">El título admite hasta 120 caracteres.</p> : null}
     </div> : null}
     <div className="fmr-campo">
       <label htmlFor={`${id}-cuerpo`}>{conTitulo ? 'Tu mensaje' : 'Tu respuesta'}</label>
       <textarea id={`${id}-cuerpo`} className="fmr-entrada fmr-muro-area" required rows={3} value={cuerpo} placeholder={placeholder} disabled={ocupado}
-        aria-invalid={largo > 5000 || undefined} onChange={event => setCuerpo(event.target.value)} />
-      {largo > 5000 ? <p className="fmr-falla" role="alert">El mensaje admite hasta 5.000 caracteres.</p> : null}
+        aria-invalid={largo > 5000 || undefined} aria-describedby={largo > 5000 ? `${id}-cuerpo-error` : undefined}
+        onChange={event => setCuerpo(event.target.value)} />
+      {largo > 5000 ? <p id={`${id}-cuerpo-error`} className="fmr-falla" role="alert">El mensaje admite hasta 5.000 caracteres.</p> : null}
     </div>
     {falta && vacio ? <p className="fmr-falla" role="alert">{conTitulo ? 'Escribí el título y el mensaje.' : 'Escribí tu respuesta.'}</p> : null}
     <div className="fmr-muro-fila-fin">

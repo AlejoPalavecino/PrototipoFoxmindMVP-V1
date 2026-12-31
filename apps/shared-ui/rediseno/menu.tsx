@@ -85,9 +85,9 @@ export function MenuPrincipal({ items, actual, aulas, aulaActual, inicio, person
     <div className="fmr-nav-pie">
       {accesibilidad?.('menu')}{saldo}
       <div className="fmr-nav-cuenta-fila">
-        <a className="fmr-nav-yo" href="/profile" aria-label={`Mi perfil de ${persona.nombre}`} title="Mi perfil" onClick={event => seguir(event, '/profile')}>
+        <a className="fmr-nav-yo" href="/profile" aria-label={`Mi perfil de ${persona.nombre}`} aria-describedby="fmr-nav-rol" title="Mi perfil" onClick={event => seguir(event, '/profile')}>
           <AccountAvatar className="fmr-nav-av" avatarKey={persona.avatarKey} initials={iniciales(persona.nombre) || 'F'} />
-          <span className="fmr-nav-txt">{persona.nombre}<small>{persona.rol}</small></span>
+          <span className="fmr-nav-txt">{persona.nombre}<small id="fmr-nav-rol">{persona.rol}</small></span>
         </a>
         {onCerrarSesion && <button type="button" className="fmr-nav-salir" aria-label="Cerrar sesión" title="Cerrar sesión" disabled={cerrando} onClick={onCerrarSesion}>
           <FoxmindIcon name="logout" />

@@ -47,7 +47,9 @@ function lista(items: Item[], key: number | string): ReactNode {
 
 function tabla(filas: string[][], conCabecera: boolean, key: number): ReactNode {
   const [cabecera, ...resto] = conCabecera ? filas : [null, ...filas];
-  return <div key={key} className={styles.tabla}><table>
+  const nombre = cabecera ? `Tabla: ${cabecera.map(celda => celda.replace(/[*_`]/g, '')).join(', ')}` : 'Tabla';
+  // Una tabla ancha se desplaza de costado: la caja recibe el foco para poder hacerlo con las flechas.
+  return <div key={key} className={styles.tabla} role="region" aria-label={nombre} tabIndex={0}><table>
     {cabecera && <thead><tr>{cabecera.map((celda, i) => <th key={i} scope="col">{inline(celda)}</th>)}</tr></thead>}
     <tbody>{resto.map((fila, f) => <tr key={f}>{fila!.map((celda, i) => <td key={i}>{inline(celda)}</td>)}</tr>)}</tbody>
   </table></div>;

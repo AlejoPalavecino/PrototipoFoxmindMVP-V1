@@ -99,7 +99,7 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         page.on('request', observe);
         try {
           await page.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
-          await page.getByRole('button', { name: 'Cancelar entrega', exact: true }).click();
+          await page.getByRole('button', { name: 'Volver a editar', exact: true }).click();
           assert.equal(submissions, 0, 'Reviewing and cancelling flushes drafts without submitting');
         } finally { page.off('request', observe); }
         await page.getByRole('navigation', { name: 'Preguntas', exact: true })
@@ -212,12 +212,12 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
       await check('incomplete count/zero warning/cancel preserve draft; explicit confirmation creates a frozen receipt and no grade', async () => {
         const before = await fullSnapshot(); await device.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         await device.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true }).getByText('Quedan 1 pregunta sin responder. Las respuestas vacías recibirán cero puntos.', { exact: false }).waitFor();
-        await device.getByRole('button', { name: 'Cancelar entrega', exact: true }).click(); assert.equal(await fullSnapshot(), before); assert.equal(await input(device).isEnabled(), true);
+        await device.getByRole('button', { name: 'Volver a editar', exact: true }).click(); assert.equal(await fullSnapshot(), before); assert.equal(await input(device).isEnabled(), true);
         const current = await session(), deniedBefore = await fullSnapshot();
         const denied = await request(device, 'POST', `/classrooms/${room.id}/attempts/${attempt.id}/submit-answers`, { revision: current.attempt.revision, confirm: true, confirmIncomplete: false }, headers(movedEditor));
         assert.equal(denied.status, 409); assert.equal(await fullSnapshot(), deniedBefore);
         await device.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
-        const submitted = device.waitForResponse(r => r.url().endsWith('/submit-answers')); await device.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).click();
+        const submitted = device.waitForResponse(r => r.url().endsWith('/submit-answers')); await device.getByRole('button', { name: /^Entregar (cuestionario|evaluación) con preguntas sin responder$/ }).click();
         assert.equal((await submitted).status(), 200);
         await device.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
         for (const role of ['textbox', 'radio', 'checkbox']) assert.equal(await device.getByRole(role).count(), 0, 'Confirmed receipt has no editable answers');
@@ -234,9 +234,9 @@ test('P7 actual questionnaire/evaluation UI, confirmed drafts, editor transfer a
         await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
         const completeConfirmation = student.getByRole('region', { name: 'Confirmar entrega de respuestas', exact: true });
         await completeConfirmation.getByText('Respondiste todas las preguntas.', { exact: false }).waitFor();
-        assert.equal(await student.getByRole('button', { name: 'Confirmar entrega incompleta', exact: true }).count(), 0);
-        await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).waitFor();
-        const response = student.waitForResponse(r => r.url().endsWith('/submit-answers')); await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();
+        assert.equal(await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación) con preguntas sin responder$/ }).count(), 0);
+        await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).waitFor();
+        const response = student.waitForResponse(r => r.url().endsWith('/submit-answers')); await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click();
         const sent = await response; assert.equal(sent.status(), 200); assert.equal((await sent.json()).unansweredCount, 0);
         const attemptsBeforeReload = (await runtime.db.query('SELECT count(*)::int n FROM attempts')).rows[0].n;
         let startsAfterSubmission = 0;

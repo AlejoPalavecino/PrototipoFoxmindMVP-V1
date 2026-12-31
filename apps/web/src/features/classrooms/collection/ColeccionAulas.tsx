@@ -47,8 +47,13 @@ export function ColeccionAulas({ accountRole, teach, study, drafts = [], search,
     : archivadas ? [{ id: 'active', label: <>Activas {cuenta(todas.length - archivadas)}</> }, { id: 'archived', label: <>Archivadas {cuenta(archivadas)}</> }] : [];
   const actual: Estado = pestanas.some(pestana => pestana.id === estado) ? estado : 'active';
   // Al eliminar un borrador, el foco vuelve a su pestaña en vez de perderse con la fila.
-  const antes = useRef(pendientes.length);
+  // Y al salir del asistente, que deja abierta esa misma pestaña, el foco también queda ahí.
+  const antes = useRef(pendientes.length), vuelve = useRef(docente && initialState === 'pending');
   useEffect(() => {
+    if (vuelve.current && pendientes.length) {
+      vuelve.current = false;
+      if (document.activeElement === document.body) document.getElementById(`${ID}-tab-pending`)?.focus();
+    }
     if (actual === 'pending' && pendientes.length < antes.current) document.getElementById(`${ID}-tab-pending`)?.focus();
     antes.current = pendientes.length;
   }, [pendientes.length, actual]);
@@ -72,6 +77,7 @@ export function ColeccionAulas({ accountRole, teach, study, drafts = [], search,
             Pedile a tu docente el código de 8 caracteres y entrá con el botón de arriba. Mientras tanto podés estudiar por tu cuenta en una carpeta.</EstadoVacio>;
 
   const contenido = <>
+    <h2 className="fmr-coleccion-oculto">{enBorradores ? 'Aulas a medio crear' : actual === 'archived' ? 'Aulas archivadas' : 'Tus aulas'}</h2>
     {visibles ? enBorradores
       ? <ul className="fmr-coleccion-borradores">{borradores.map(item => <FilaBorrador key={item.id} borrador={item} busy={busy} onContinue={onContinue} onDelete={onDelete} />)}</ul>
       : <div className="fmr-coleccion-grilla">{aulas.map(aula => <TarjetaAula key={aula.id} aula={aula} onEnter={onEnter} />)}</div>
@@ -101,10 +107,10 @@ function TarjetaAula({ aula, onEnter }: { aula: Classroom; onEnter: (id: string)
   const temas = avance ? avance.total ? `${avance.taught} de ${avance.total} ${avance.total === 1 ? 'tema dado' : 'temas dados'}` : 'Sin temas' : 'Plan no disponible';
   const gente = aula.role === 'student' ? aula.teacher
     : aula.studentCount === undefined ? '' : `${aula.studentCount} ${aula.studentCount === 1 ? 'estudiante' : 'estudiantes'}`;
-  return <a className="fmr-aula-t" href={`/aulas/${encodeURIComponent(aula.id)}/plan`} aria-label={`Entrar al aula ${aula.name}${docente}`}
+  return <a className="fmr-aula-t" href={`/aulas/${encodeURIComponent(aula.id)}/plan`} aria-label={`Entrar al aula ${aula.name}${docente}`} aria-describedby={`aula-${aula.id}`}
     onClick={event => { if (!clicSimple(event)) return; event.preventDefault(); onEnter(aula.id); }}>
     <img src={learningCover(aula.coverKey)} alt="" width="640" height="320" />
-    <span className="fmr-aula-t-cuerpo">
+    <span className="fmr-aula-t-cuerpo" id={`aula-${aula.id}`}>
       <small>{[aula.subject, aula.division].filter(Boolean).join(' · ')}{aula.archived ? ' · Archivada' : ''}</small>
       <h3>{aula.name}</h3>
       <span className="fmr-aula-t-datos"><span>{temas}</span>{gente ? <span>{gente}</span> : null}</span>

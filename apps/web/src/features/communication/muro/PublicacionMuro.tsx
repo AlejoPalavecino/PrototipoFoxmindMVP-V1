@@ -54,9 +54,10 @@ export function FormularioRespuesta({ nombre, ocupado, onCancelar, onEnviar }: {
   return <form className="fmr-muro-resp-form" aria-busy={ocupado} onSubmit={event => { event.preventDefault(); if (!ocupado && !invalido) void onEnviar(texto); }}>
     <label className="fmr-solo-lector" htmlFor="muro-respuesta">Tu respuesta a {nombre}</label>
     <textarea id="muro-respuesta" className="fmr-entrada fmr-muro-area" autoFocus required rows={2} value={texto} disabled={ocupado}
-      placeholder={`Responderle a ${primerNombre(nombre)}…`} aria-invalid={largo > 5000 || undefined} onChange={event => setTexto(event.target.value)}
+      placeholder={`Responderle a ${primerNombre(nombre)}…`} aria-invalid={largo > 5000 || undefined}
+      aria-describedby={largo > 5000 ? 'muro-respuesta-error' : undefined} onChange={event => setTexto(event.target.value)}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); onCancelar(); } }} />
-    {largo > 5000 ? <p className="fmr-falla" role="alert">La respuesta admite hasta 5.000 caracteres.</p> : null}
+    {largo > 5000 ? <p id="muro-respuesta-error" className="fmr-falla" role="alert">La respuesta admite hasta 5.000 caracteres.</p> : null}
     <div className="fmr-muro-fila-fin">
       <Boton tamano="ch" variante="plano" disabled={ocupado} onClick={onCancelar}>Cancelar</Boton>
       <Boton tamano="ch" type="submit" variante="oscuro" ocupado={ocupado} disabled={largo > 5000}>Responder</Boton>

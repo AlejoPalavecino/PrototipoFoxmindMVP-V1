@@ -219,13 +219,14 @@ export function PracticalAttempt({
           value={response}
           aria-label={etiquetaRespuesta}
           aria-invalid={invalidResponse || undefined}
+          aria-describedby={invalidResponse ? 'entrega-respuesta-error' : undefined}
           onChange={event => {
             setResponse(event.target.value);
             setConfirm(false);
           }}
         />
       </label>
-      {invalidResponse ? <Nota tono="error">La respuesta puede tener hasta 5.000 caracteres.</Nota> : null}
+      {invalidResponse ? <Nota tono="error" id="entrega-respuesta-error">La respuesta puede tener hasta 5.000 caracteres.</Nota> : null}
       {editable ? (
         <footer className="fmr-res-pie">
           <Boton variante="primario" tamano="gr" ancho disabled={busy || !canSubmit}
@@ -262,7 +263,7 @@ export function PracticalAttempt({
           }}
           pie={
             <>
-              <Boton aria-label="Cancelar entrega" disabled={busy} onClick={() => setConfirm(false)}>Volver a editar</Boton>
+              <Boton disabled={busy} onClick={() => setConfirm(false)}>Volver a editar</Boton>
               <Boton variante="primario" disabled={busy || !canSubmit}
                 onClick={() =>
                   void run(async () => {
@@ -272,7 +273,6 @@ export function PracticalAttempt({
                     setConfirm(false);
                   })
                 }
-                aria-label="Confirmar envío del trabajo"
               >
                 Confirmar entrega
               </Boton>

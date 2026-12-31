@@ -52,7 +52,7 @@ test('menú: plegar se anuncia, el pie lleva búsqueda, saldo, perfil y cerrar s
   assert.match(salida, /<button type="button" class="fmr-nav-plegar" aria-label="Plegar menú" aria-expanded="true">/);
   assert.match(html(h(MenuPrincipal, menu({ plegado: true, onPlegar() {} }))), /aria-label="Expandir menú" aria-expanded="false"/);
   assert.match(salida, /<i id="buscar"><\/i>[\s\S]*<i id="saldo"><\/i>/);
-  assert.match(salida, /<a class="fmr-nav-yo" href="\/profile" aria-label="Mi perfil de Ana Pérez" title="Mi perfil">[\s\S]*Ana Pérez<small>Docente<\/small>/);
+  assert.match(salida, /<a class="fmr-nav-yo" href="\/profile" aria-label="Mi perfil de Ana Pérez" aria-describedby="fmr-nav-rol" title="Mi perfil">[\s\S]*Ana Pérez<small id="fmr-nav-rol">Docente<\/small>/);
   descendants(vista, node => node.props?.className === 'fmr-nav-plegar')[0].props.onClick();
   descendants(vista, node => node.props?.['aria-label'] === 'Cerrar sesión')[0].props.onClick();
   assert.deepEqual([plegado, salio], [1, 1]);

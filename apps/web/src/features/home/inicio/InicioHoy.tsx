@@ -9,6 +9,7 @@ import { readHomeDay } from '../dashboard/home-daily-agenda.ts';
 import { homeAgendaTime, homeCalendarWeek, homeEventDuration, homeGreetingDate } from '../model/home-presentation.ts';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+const mesDe = (fecha: string) => new Date(`${fecha}T12:00Z`).toLocaleDateString('es-AR', { month: 'long', timeZone: 'UTC' });
 const COLOR: Record<EventColor, string> = {
   BLUE: 'blue', GREEN: 'green', YELLOW: 'yellow', ORANGE: 'orange', RED: 'red', PINK: 'pink', PURPLE: 'purple', GRAPHITE: 'graphite',
 };
@@ -69,19 +70,21 @@ export function InicioHoy({ data, agendaClient, ocupado = false, onAction, onAge
     </header>
     <nav aria-label="Abrir un día en la agenda"><ol className="fmr-inicio-semana">
       {homeCalendarWeek(data.generatedAt, data.timeZone).map((d, indice) => <li key={d.date}>
-        <a href={`/agenda?date=${d.date}&view=day`} aria-label={`Ver agenda del ${d.date}`} aria-current={d.today ? 'date' : undefined}>
-          <span>{DIAS[indice]}</span><b>{d.day}</b>{dia?.dates.has(d.date) ? <i className="fmr-inicio-dia-punto" aria-hidden="true" /> : null}
+        <a href={`/agenda?date=${d.date}&view=day`} aria-current={d.today ? 'date' : undefined}>
+          <span>{DIAS[indice]}</span>{' '}<b>{d.day}</b>
+          <span className="fmr-solo-lector">{` de ${mesDe(d.date)}, ver agenda${dia?.dates.has(d.date) ? ', con eventos' : ''}`}</span>
+          {dia?.dates.has(d.date) ? <i className="fmr-inicio-dia-punto" aria-hidden="true" /> : null}
         </a>
       </li>)}
     </ol></nav>
     {fallo ? <EstadoError titulo="No pudimos cargar tu agenda." onReintentar={() => setRevision(valor => valor + 1)} />
       : !dia ? <EstadoCarga texto="Cargando tu día…" filas={2} />
         : !dia.events.length ? <p className="fmr-inicio-pozo">No tenés nada agendado para hoy.</p>
-          : <ol className="fmr-inicio-horario">{dia.events.map(item => <li key={item.id}>
+          : <ol className="fmr-inicio-horario">{dia.events.map((item, indice) => <li key={item.id}>
             <button type="button" className={`fmr-inicio-evento fmr-inicio-ev-${color(item, colores)}`} disabled={ocupado}
-              onClick={() => onAction(item.target)} aria-label={`Ver evento ${item.title}`}>
-              <time>{homeAgendaTime(item, data.timeZone)}</time>
-              <span className="fmr-inicio-crece"><strong>{item.title}</strong><small>{detalle(item, data.timeZone)}</small></span>
+              onClick={() => onAction(item.target)} aria-label={`Ver evento ${item.title}`} aria-describedby={`hoy-${indice}-hora hoy-${indice}-detalle`}>
+              <time id={`hoy-${indice}-hora`}>{homeAgendaTime(item, data.timeZone)}</time>
+              <span className="fmr-inicio-crece"><strong>{item.title}</strong><small id={`hoy-${indice}-detalle`}>{detalle(item, data.timeZone)}</small></span>
             </button>
           </li>)}</ol>}
     <a className={claseBoton({ tamano: 'ch', ancho: true })} href="/agenda?create=1"><FoxmindIcon name="plus" />Crear evento</a>

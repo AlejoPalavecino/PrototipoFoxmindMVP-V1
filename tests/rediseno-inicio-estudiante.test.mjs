@@ -156,7 +156,7 @@ test('«Devoluciones nuevas»: nota, aula y devolución escrita; no aparece vac�
   const salida = html(vista);
   assert.match(salida, /<h2 id="inicio-devoluciones-titulo">Devoluciones nuevas<\/h2>/);
   assert.match(salida, /Lo que tu docente ya te corrigió/);
-  assert.match(salida, /<span class="fmr-inicio-nota" aria-label="Nota 8,5">8,5<\/span>/);
+  assert.match(salida, /<span class="fmr-inicio-nota"><span class="fmr-solo-lector">Nota <\/span>8,5<\/span>/);
   assert.match(salida, /Cuestionario · Matemática a · con devolución escrita/);
   assert.match(salida, /Trabajo práctico · Matemática a<\/small>/);
   descendants(vista, node => node.type === 'button')[0].props.onClick();

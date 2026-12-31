@@ -1,6 +1,6 @@
 # Accesibilidad en FoxMind: relevamiento y plan por etapas
 
-**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta), que leer en voz alta entra en este plan, y autorizó la etapa 0. El 30 de diciembre aprobó la maqueta y autorizó la etapa 1. Las dos están en la rama `claude/funny-meitner-0p3wvc`, sin integrar en `main`. Las etapas 2 y 3 siguen sin autorizar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
+**Estado:** propuesta del 29 de diciembre de 2026. Ese mismo día el usuario decidió A2 (las preferencias se guardan en la cuenta), que leer en voz alta entra en este plan, y autorizó la etapa 0. El 30 de diciembre aprobó la maqueta y autorizó la etapa 1. Las dos se integraron en `main` el 31 de diciembre, y ese día autorizó la etapa 2, que está en la rama `claude/funny-meitner-0p3wvc`, sin integrar. La etapa 3 sigue sin autorizar. Las reglas vigentes siguen en la [especificación](../foxmind-v1-functional-spec.md) y la presentación actual, en la [guía de diseño](../design/README.md). El relevamiento y sus límites están en el [registro](../work-log/2026-12-29-root-accesibilidad-plan.md). El alcance y los criterios de aceptación están en la issue [#235](https://github.com/AlejoPalavecino/PrototipoFoxmindMVP-V1/issues/235).
 
 ## 1. Qué se busca
 
@@ -32,7 +32,7 @@ Se revisó el código de `apps/web` y `apps/shared-ui` sobre `1c104bc` y se midi
 
 ### 2.2 Lo que falta
 
-Es el relevamiento del 29 de diciembre. Las etapas 0 y 1 ya resolvieron H1 a H7, H9 y H11; quedan H8, H10, H12 y H13. [Registro de la etapa 0](../work-log/2026-12-29-root-accesibilidad-etapa-0.md) · [Registro de la etapa 1](../work-log/2026-12-30-root-accesibilidad-etapa-1.md)
+Es el relevamiento del 29 de diciembre. Las etapas 0 y 1 resolvieron H1 a H7, H9 y H11. La etapa 2 resolvió H8 y H13 y, de H12, todo menos escuchar con un lector real, que [queda para una persona](../verification/accesibilidad-guiones-lector.md). Queda H10. [Registro de la etapa 0](../work-log/2026-12-29-root-accesibilidad-etapa-0.md) · [Registro de la etapa 1](../work-log/2026-12-30-root-accesibilidad-etapa-1.md) · [Registro de la etapa 2](../work-log/2026-12-31-root-accesibilidad-etapa-2.md)
 
 | # | Hallazgo | Evidencia |
 |---|---|---|

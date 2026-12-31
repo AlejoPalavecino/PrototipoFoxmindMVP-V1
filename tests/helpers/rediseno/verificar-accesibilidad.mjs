@@ -2,6 +2,7 @@
 // la página, lo que cada atributo le hace a la capa, y que el texto ampliado no desborde las páginas de la galería.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { conAxe } from '../lector.mjs';
 import { verificarPanel } from './verificar-panel.mjs';
 import { ACCESSIBILITY_STORAGE_KEY, accessibilityScript } from '../../../apps/web/src/application/server/accessibility-script.ts';
 
@@ -9,8 +10,8 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 /** Violaciones conocidas, por página de la galería y regla: cuántos elementos. Sólo puede achicarse. */
 export const LINEA_BASE_AXE = new URL('./axe-linea-base.json', import.meta.url);
 // El idioma y el título los pone _document.tsx y cada página de la aplicación; la galería no los tiene.
-const REGLAS_DE_LA_APLICACION = ['html-has-lang', 'document-title'];
-const NIVEL = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+// Y cada página suya es un muestrario: los títulos y las zonas se miran en las pantallas reales (lector-browser.test.mjs).
+const FUERA_DE_LA_GALERIA = ['html-has-lang', 'document-title', 'heading-order', 'page-has-heading-one', 'landmark-one-main', 'landmark-unique', 'region'];
 
 /** Corre axe con las reglas de WCAG 2.2 AA sobre cada página de la galería, a dos anchos, y compara con la línea base. */
 async function verificarAxe(page, url, check) {
@@ -22,9 +23,8 @@ async function verificarAxe(page, url, check) {
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto(url + ruta, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(axe);
-      const violaciones = await page.evaluate(([nivel, fuera]) => window.axe.run(document, { runOnly: { type: 'tag', values: nivel }, rules: Object.fromEntries(fuera.map(regla => [regla, { enabled: false }])) })
-        .then(resultado => resultado.violations.map(violacion => ({ regla: violacion.id, elementos: violacion.nodes.map(nodo => nodo.target.join(' ')) }))), [NIVEL, REGLAS_DE_LA_APLICACION]);
+      const violaciones = Object.entries(Object.groupBy(await conAxe(page, { sin: FUERA_DE_LA_GALERIA }), falla => falla.split(':')[0]))
+        .map(([regla, elementos]) => ({ regla, elementos }));
       // Un mismo elemento puede fallar en los dos anchos: cuenta el peor.
       for (const { regla, elementos } of violaciones) if (elementos.length > (cuenta[regla] ?? 0)) { cuenta[regla] = elementos.length; donde[regla] = elementos; }
     }

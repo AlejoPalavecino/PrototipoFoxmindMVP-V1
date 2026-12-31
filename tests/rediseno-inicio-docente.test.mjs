@@ -290,7 +290,7 @@ test('hoy: tira de cinco días, eventos del día con horario, duración y color,
     assert.equal((salida.match(/href="\/agenda\?date=2026-1[12]-\d\d&amp;view=day"/g) ?? []).length, 5);
     assert.match(salida, /aria-current="date"[^>]*>[\s\S]*?<b>4<\/b>/);
     assert.equal((salida.match(/fmr-inicio-dia-punto/g) ?? []).length, 2, 'el lunes y el viernes tienen eventos');
-    assert.match(salida, /<time>08:00<\/time>/);
+    assert.match(salida, /<time id="hoy-0-hora">08:00<\/time>/);
     assert.match(salida, /Evento clase/);
     assert.match(salida, /Clase · 1 h 20 min · hasta las 09:20/);
     assert.match(salida, /fmr-inicio-ev-green/);

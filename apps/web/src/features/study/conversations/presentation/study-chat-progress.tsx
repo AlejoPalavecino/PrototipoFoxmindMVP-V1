@@ -66,7 +66,7 @@ export function StudyChatProgress({
       {pending && <>
         <MensajePropio texto={pending} />
         {partial ? <MensajeFoxy>
-          <div aria-live="polite" aria-busy="true"><FoxyMarkdown markdown={partial} /></div>
+          <FoxyMarkdown markdown={partial} />
           <div className="fmr-chat-espera-pie">
             <Boton tamano="ch" variante="plano" disabled={cancelling || !canStop} onClick={() => void stop()}>Detener</Boton>
           </div>

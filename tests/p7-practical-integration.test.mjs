@@ -79,7 +79,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
    });
    await check('canceling explicit confirmation preserves draft; remove/add replacement conserves bytes/quota and refreshes revision',async()=>{
     const before=await domainSnapshot(runtime.db);await student.getByRole('button',{name:'Entregar trabajo',exact:true}).click();
-    await student.getByRole('button',{name:'Cancelar entrega',exact:true}).click();assert.equal(await domainSnapshot(runtime.db),before);
+    await student.getByRole('button',{name:'Volver a editar',exact:true}).click();assert.equal(await domainSnapshot(runtime.db),before);
     const usage=await ok(teacher,'GET',`/files/usage?kind=classroom&id=${room.id}`);
     const removal=student.waitForResponse(r=>r.url().endsWith(`/attempts/${attempt.id}/attachments-remove`));await student.getByRole('button',{name:'Quitar first-work.pdf',exact:true}).click();assert.equal((await removal).status(),200);
     await student.getByRole('button',{name:'Quitar first-work.pdf',exact:true}).waitFor({state:'detached'});assert.equal((await runtime.privateFileBytes(first.id)).length,bytes.length);
@@ -157,7 +157,7 @@ test('P7 TP actual P3/browser/private storage/ClamAV persistence and confirmed r
     console.log('TP confirmed review readiness',JSON.stringify({status:beforeReview.attempt.status,attachments:beforeReview.attempt.attachments.map(file=>({id:file.id,ready:file.ready,selected:file.selected,upload:file.upload})),canTransfer:beforeReview.canTransfer,epoch:beforeReview.attempt.epoch,ui:await device.getByRole('region',{name:'Archivos y entrega del trabajo práctico',exact:true}).innerText()}));
     await device.getByRole('button',{name:'Entregar trabajo',exact:true}).click();
     const sent=device.waitForResponse(r=>r.url().endsWith(`/attempts/${attempt.id}/submit-practical`));
-    await device.getByRole('button',{name:'Confirmar envío del trabajo',exact:true}).click();const response=await sent;assert.equal(response.status(),200);
+    await device.getByRole('button',{name:'Confirmar entrega',exact:true}).click();const response=await sent;assert.equal(response.status(),200);
     const receipt=device.getByRole('region',{name:'Comprobante de entrega',exact:true});
     await receipt.getByRole('heading',{name:'Listo, tu trabajo llegó.',exact:true}).waitFor();await receipt.getByText('Entrega confirmada',{exact:true}).waitFor();
     const persisted=await session(device);assert.equal(persisted.attempt.status,'SUBMITTED');assert.equal(persisted.attempt.attachments.length,1);assert.equal(persisted.canTransfer,false);

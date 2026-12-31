@@ -30,6 +30,7 @@ export function tablaEntregas({ teacher, conIntento, zone, filas, pendientes = [
   filas: FilaEntrega[]; pendientes?: readonly { studentId: string; firstName: string; lastName: string }[];
 }) {
   return <table className="fmr-h-history-list fmr-act-tabla">
+    <caption className="fmr-solo-lector">{teacher ? 'Entregas de la actividad' : 'Tus intentos'}</caption>
     <thead><tr><th scope="col">{teacher ? 'Estudiante' : 'Intento'}</th><th scope="col">Entrega</th><th scope="col">Estado</th>
       <th scope="col"><span className="fmr-solo-lector">Acciones</span></th></tr></thead>
     <tbody>

@@ -12,7 +12,7 @@ import { fichaEstudio } from '../../tools/study-tool-catalog.ts';
 import { StudyReferencedMaterialsDialog } from '../../ui/study-referenced-materials-dialog';
 import { pedirDevolucion } from '../study-practice-devolucion.ts';
 import { renderStudyPracticeFooter } from './study-practice-footer.tsx';
-import { estadoDePregunta, HojaDePractica } from './study-practice-hoja.tsx';
+import { estadoDePregunta, etiquetaDePregunta, HojaDePractica } from './study-practice-hoja.tsx';
 import { AccionesInforme, InformePractica, type AccionesPractica } from './study-practice-informe.tsx';
 import { conMayuscula, nombrePractica } from './study-practice-nombres.ts';
 import { renderStudyPracticeQuestion } from './study-practice-question.tsx';
@@ -209,8 +209,8 @@ export function StudyPracticeView({ practice, practices = [], busy, run, onDirty
       <p>Tus respuestas ya están guardadas.</p>
     </div> : <>
       <nav className="fmr-es-tira" aria-label={conMayuscula(nombre.unidades)}>
-        {practice.questions.map((item, i) => { const como = estadoDePregunta(hoja, i); return <button key={item.id} type="button" data-estado={como || undefined}
-          data-duda={marks.unsure.includes(item.id) ? '' : undefined} aria-label={`${unidad} ${i + 1}${como ? ', respondida' : ''}`} aria-current={!review && i === index ? 'step' : undefined}
+        {practice.questions.map((item, i) => { const como = estadoDePregunta(hoja, i), duda = marks.unsure.includes(item.id); return <button key={item.id} type="button"
+          data-estado={como || undefined} data-duda={duda ? '' : undefined} aria-label={etiquetaDePregunta(unidad, i, como, duda)} aria-current={!review && i === index ? 'step' : undefined}
           onClick={() => irA(i)}>{como === 'bien' ? <FoxmindIcon name="check" /> : i + 1}</button>; })}
       </nav>
       {notas}

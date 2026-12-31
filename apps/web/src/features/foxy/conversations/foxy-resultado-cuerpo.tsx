@@ -49,6 +49,7 @@ export function RubricaCuerpo({ markdown }: { markdown: string }) {
   return <div className="fmr-foxy-rubrica">
     {rubrica.introduction && <FoxyMarkdown markdown={rubrica.introduction} />}
     <table>
+      <caption className="fmr-solo-lector">Rúbrica: criterios y niveles</caption>
       <thead><tr><th scope="col">Criterio</th>{niveles.map(nivel => <th key={nivel} scope="col"><FoxyLinea texto={nivel} /></th>)}</tr></thead>
       <tbody>{rubrica.criteria.map((criterio, indice) => <tr key={indice}>
         <th scope="row"><FoxyLinea texto={criterio.title} /></th>

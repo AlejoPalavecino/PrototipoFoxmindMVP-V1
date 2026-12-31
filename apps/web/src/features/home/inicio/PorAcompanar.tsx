@@ -63,13 +63,13 @@ function entregas(data: HomeResponse, items: ReviewItem[], ocupado: boolean, onA
     return <section key={primera.id} className="fmr-inicio-grupo" aria-label={primera.title}>
       <header>
         <span><strong>{primera.title}</strong><small>{TIPO[primera.activityType]} · {primera.classroom.division || primera.classroom.name}</small></span>
-        <span className="fmr-inicio-cuenta" data-neutra="" aria-label={`${pendientes} ${pendientes === 1 ? 'entrega' : 'entregas'}`}>{pendientes}</span>
+        <span className="fmr-inicio-cuenta" data-neutra="">{pendientes}<span className="fmr-solo-lector"> {pendientes === 1 ? 'entrega' : 'entregas'}</span></span>
       </header>
       {filas.map(fila => <button key={fila.id} type="button" className="fmr-inicio-renglon" disabled={ocupado} onClick={() => onAction(fila.target)}
-        aria-label={`Revisar ${fila.studentName ?? fila.title}`}>
+        aria-label={`Revisar ${fila.studentName ?? `entregas de esta actividad: ${fila.title}`}`} aria-describedby={`entrega-${fila.id}`}>
         {fila.studentName ? <Avatar nombres={[fila.studentName]} /> : <span className="fmr-inicio-avatar" aria-hidden="true"><FoxmindIcon name="file" /></span>}
         <span className="fmr-inicio-crece"><strong>{fila.studentName ?? 'Entregas de esta actividad'}</strong>
-          <small>Llegó el {homeTime(fila.oldestSubmittedAt, data.timeZone)}{fila.readyToPublish > 0 ? ' · Devolución guardada · privada' : ''}</small></span>
+          <small id={`entrega-${fila.id}`}>Llegó el {homeTime(fila.oldestSubmittedAt, data.timeZone)}{fila.readyToPublish > 0 ? ' · Devolución guardada · privada' : ''}</small></span>
         <span className="fmr-inicio-ir" aria-hidden="true">Revisar<FoxmindIcon name="chevron-right" /></span>
       </button>)}
     </section>;

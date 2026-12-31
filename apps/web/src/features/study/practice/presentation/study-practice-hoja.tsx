@@ -28,6 +28,9 @@ export const estadoDePregunta = ({ practice, answers, confirmadas, alMomento = f
   return estados[paso] || (marcas(pregunta, answers[pregunta.id]).length ? 'res' : '');
 };
 
+/** Cómo se nombra una pregunta: su número, cómo va y si se marcó con duda. */
+export const etiquetaDePregunta = (unidad: string, i: number, estado: EstadoPregunta, duda: boolean) => `${unidad} ${i + 1}, ${dichos[estado]}${duda ? ', no estás seguro' : ''}`;
+
 /** La hoja de la práctica con lo respondido: la misma en la tarjeta, al resolver y en el informe. */
 export function HojaDePractica({ resultado, fila, ir, ...hoja }: HojaPractica & {
   /** En el informe, cómo salió cada una. */ resultado?: readonly EstadoPregunta[]; fila?: boolean;
@@ -37,5 +40,5 @@ export function HojaDePractica({ resultado, fila, ir, ...hoja }: HojaPractica & 
   return <HojaPreguntas cuantas={questions.length} tipoDe={i => tipoDePregunta(questions[i]!)} estadoDe={estadoDe} fila={fila}
     marcasDe={i => marcas(questions[i]!, hoja.answers[questions[i]!.id])}
     boton={ir && { actual: ir.actual, onIr: ir.onIr, duda: i => ir.dudas.includes(questions[i]!.id),
-      etiqueta: i => `${ir.unidad} ${i + 1}, ${dichos[estadoDe(i)]}${ir.dudas.includes(questions[i]!.id) ? ', no estás seguro' : ''}` }} />;
+      etiqueta: i => etiquetaDePregunta(ir.unidad, i, estadoDe(i), ir.dudas.includes(questions[i]!.id)) }} />;
 }

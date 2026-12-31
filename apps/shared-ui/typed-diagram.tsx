@@ -6,6 +6,7 @@ import { FoxmindIcon } from './FoxmindIcon';
 import { branches, cellKey, nodeKey, type DiagramSelection } from './diagram-figure.ts';
 import { DiagramCanvas, type MaskedSlot } from './rediseno/esquema-figuras';
 import { DiagramDetail } from './typed-diagram-detail';
+import { DiagramList } from './typed-diagram-list';
 import { ExportButtons } from './typed-diagram-export';
 import { DiagramPresentation } from './typed-diagram-presentation';
 import { Boton } from './rediseno/formulario';
@@ -161,6 +162,7 @@ export function TypedDiagram({ diagram, teacher = false }: { diagram: FoxyDiagra
         onCheck={() => { setAnswers(current => ({ ...current, checked: true })); llevar('[data-ronda]'); }}
         onAgain={() => { setRound(value => value + 1); setAnswers(sinResponder); llevar('[data-h="1"]'); }} />}
     </section>
+    {explorando && <DiagramList diagram={diagram} />}
     {diagram.challenge && <DiagramChallenge challenge={diagram.challenge} teacher={teacher} revealed={revealed} onToggle={() => setRevealed(value => !value)} />}
     <div className="fmr-esq-acciones">
       {teacher && <Boton variante="primario" onClick={() => setPresenting(true)}><FoxmindIcon name="presentation" />Presentar</Boton>}
