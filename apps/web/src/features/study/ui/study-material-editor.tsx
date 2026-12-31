@@ -4,6 +4,8 @@ import { opcionesCarpeta } from '../tools/temas-carpeta.ts';
 import type { StudyFolder, StudyUnit } from '../model/study-contracts';
 import { StudyConfirmation } from './study-confirmation';
 
+const tituloValido = (title: string) => { const largo = [...title.trim()].length; return largo > 0 && largo <= 120; };
+
 export function StudyMaterialEditor({ material, units, busy, onClose, onSave, onDirtyChange }: {
   material: NonNullable<StudyFolder['materials']>[number];
   units: StudyUnit[];
@@ -19,7 +21,7 @@ export function StudyMaterialEditor({ material, units, busy, onClose, onSave, on
   const [discard, setDiscard] = useState(false);
   const locked = useRef(false);
   const dirty = title !== material.title || JSON.stringify(topicIds) !== JSON.stringify(material.topicIds);
-  const disabled = busy || saving;
+  const disabled = busy || saving, sinTitulo = Boolean(error) && !tituloValido(title);
 
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
@@ -37,7 +39,7 @@ export function StudyMaterialEditor({ material, units, busy, onClose, onSave, on
   async function save() {
     const normalized = title.trim();
     if (locked.current || disabled || !dirty) return;
-    if (!normalized || [...normalized].length > 120) {
+    if (!tituloValido(title)) {
       setError('Escribí un título de entre 1 y 120 caracteres.');
       return;
     }
@@ -62,12 +64,13 @@ export function StudyMaterialEditor({ material, units, busy, onClose, onSave, on
       event.preventDefault();
       void save();
     }}>
-      <Campo id="estudio-material-titulo" label="Título del material" disabled={disabled} value={title} onChange={event => setTitle(event.target.value)} />
+      <Campo id="estudio-material-titulo" label="Título del material" disabled={disabled} value={title}
+        aria-invalid={sinTitulo || undefined} aria-describedby={sinTitulo ? 'estudio-material-error' : undefined} onChange={event => setTitle(event.target.value)} />
       <fieldset disabled={disabled} className="fmr-estudio-opciones">
         <legend>Temas relacionados</legend>
         <div className="fmr-hz-lista"><ListaTemas nombre="Temas relacionados" temas={opcionesCarpeta(units)} elegidos={topicIds} deshabilitado={disabled} onCambio={setTopicIds} /></div>
       </fieldset>
-      {error && <Nota tono="error">{error}</Nota>}
+      {error && <Nota tono="error" id="estudio-material-error">{error}</Nota>}
     </form>
     {discard && <StudyConfirmation title="¿Descartás los cambios del material?"
       description="El material conservará el título y los temas guardados."

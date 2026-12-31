@@ -45,7 +45,7 @@ test('P8 targeted TP private editor reload confirms actual 200 before restoring 
       await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await uploaded).status(), 200);
       await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
       const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
-      await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
+      await student.getByRole('button', { name: 'Confirmar entrega', exact: true }).click(); assert.equal((await submitted).status(), 200);
       await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
         .getByText('Entrega confirmada', { exact: true }).waitFor();
       const state = await ok(student, 'GET', `/classrooms/${room.id}/activities/${id}/session`), attemptId = state.attempt.id;

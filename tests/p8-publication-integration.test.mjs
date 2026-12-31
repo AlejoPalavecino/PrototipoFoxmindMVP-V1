@@ -231,7 +231,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
               }, 12000),
               action: async () => {
                 requestsBeforeGesture = submitRequests.length;
-                await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click();
+                await student.getByRole('button', { name: 'Confirmar entrega', exact: true }).click();
               },
               wait: delay,
               onLimited: async (_response, phase) => {
@@ -269,7 +269,7 @@ test('P8 actual all-type delivery -> saved private correction -> cancel -> expli
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Actual preserved answer 😀');
           await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
-          await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
+          await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
         }
         activity.attempt = actualAttemptId; assert.ok(activity.attempt);

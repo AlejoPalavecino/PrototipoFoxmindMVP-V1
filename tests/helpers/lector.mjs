@@ -21,7 +21,9 @@ const nombreContieneLoVisible = selector => {
   const trozos = [], paseo = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
   while (paseo.nextNode()) if (!paseo.currentNode.parentElement.closest('kbd, .fmr-solo-lector, .fmr-av, [class*="avatar"]') && limpio(paseo.currentNode.data)) trozos.push(limpio(paseo.currentNode.data));
   // Algo de lo visible tiene que estar en el nombre: una descripción sola no alcanza para nombrarlo por voz.
-  return trozos.some(trozo => nombre.includes(` ${trozo} `)) && trozos.every(trozo => nombre.includes(` ${trozo} `) || descrito.includes(` ${trozo} `));
+  // Una abreviatura («Lun») vale si el nombre dice la palabra entera («lunes»).
+  const dice = trozo => nombre.includes(` ${trozo} `) || (/^\p{L}{3}$/u.test(trozo) && nombre.includes(` ${trozo}`));
+  return trozos.some(dice) && trozos.every(trozo => dice(trozo) || descrito.includes(` ${trozo} `));
 };
 
 /** Violaciones de axe: WCAG 2.2 A y AA, y las buenas prácticas de arriba. */
@@ -73,12 +75,13 @@ export async function recorrerConTab(page, { maximo = 400 } = {}) {
     const paso = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return { fuera: true };
-      const repetido = window.__anterior === e; window.__anterior = e;
+      // Un campo de fecha recibe varios Tab seguidos: día, mes, año y su botón, cuyo foco dibuja el navegador.
+      const fecha = ['date', 'time', 'datetime-local', 'month'].includes(e.type), repetido = window.__anterior === e; window.__anterior = e;
       window.__porVisitar.delete(e);
       // La marca puede estar en el propio elemento, en su etiqueta o en la caja que lo rodea.
       const cadena = [e, e.nextElementSibling, e.closest('label'), e.parentElement, e.parentElement?.parentElement].filter(Boolean);
       const marca = cadena.some(nodo => { const s = getComputedStyle(nodo); return (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (nodo !== e.parentElement?.parentElement && s.boxShadow !== 'none' && nodo.matches(':focus-visible, :focus-within')); });
-      return { repetido, marca, que: `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} «${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}»` };
+      return { repetido: repetido && !fecha, marca: marca || (fecha && !e.matches(':focus')), que: `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} «${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}»` };
     });
     if (paso.repetido) quieto++; else quieto = 0;
     if (!paso.fuera && !paso.marca) sinMarca.add(paso.que);
@@ -88,5 +91,51 @@ export async function recorrerConTab(page, { maximo = 400 } = {}) {
   return [...(quieto >= 3 ? ['el foco queda atrapado'] : []), ...faltan.map(que => `no llega con Tab: ${que}`), ...[...sinMarca].map(que => `foco sin marca: ${que}`)];
 }
 
+/** Espera a que termine lo que está entrando: a mitad de una transición, el contraste no es el que se lee. */
+const quieta = page => page.evaluate(() => Promise.race([new Promise(listo => { setTimeout(listo, 1500); }),
+  Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished))]).then(() => undefined));
+
 /** Todo junto, para una pantalla ya cargada. */
-export const revisarPantalla = async (page, opciones) => [...await conAxe(page, opciones), ...await page.evaluate(medirLector), ...await recorrerConTab(page, opciones)];
+export const revisarPantalla = async (page, opciones) => [...await quieta(page) ?? [], ...await conAxe(page, opciones), ...await page.evaluate(medirLector), ...await recorrerConTab(page, opciones)];
+
+/** Llega con Tab hasta un control, como quien no usa el mouse, y devuelve si llegó. */
+export async function llegarConTab(page, control, maximo = 250) {
+  await control.waitFor();
+  for (let i = 0; i <= maximo; i++) {
+    if (await control.evaluate(e => e === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  throw new Error(`No se llega con Tab a ${control}`);
+}
+/** Llega con Tab y lo activa con el teclado. */
+export async function usar(page, control, tecla = 'Enter') { await llegarConTab(page, control); await page.keyboard.press(tecla); }
+
+/**
+ * Una ventana o un menú: se abre con Enter, recibe el foco, se cierra con Escape y devuelve el foco a quien la abrió.
+ * Después se vuelve a abrir y se mide lo que muestra; un menú no, porque se cierra al salir con Tab.
+ */
+export async function revisarVentana(page, boton) {
+  const capas = page.locator('dialog[open], [role=menu], [role=listbox], [popover]:popover-open'), fallas = [], habia = await capas.count();
+  const abrir = async () => { await boton.focus(); await page.keyboard.press('Enter'); await capas.nth(habia).waitFor({ timeout: 8000 }); await page.waitForTimeout(350); };
+  await abrir();
+  if (!await capas.last().evaluate(capa => { const a = document.activeElement; return capa.contains(a) || a?.getAttribute('aria-expanded') === 'true'; })) fallas.push('el foco no entra');
+  const menu = await capas.last().evaluate(capa => capa.matches('[role=menu], [role=listbox]'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(350);
+  if (await capas.count() > habia) return [...fallas, 'Escape no la cierra'];
+  if (!await boton.evaluate(e => e === document.activeElement)) fallas.push('el foco no vuelve al botón');
+  if (menu) return fallas;
+  await abrir(); fallas.push(...await revisarPantalla(page));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(350);
+  return fallas;
+}
+
+/** Desde acá, guarda en `window.oido` lo que un lector anunciaría: cada texto nuevo de una zona en vivo. */
+export const escuchar = page => page.evaluate(() => {
+  window.oido = [];
+  const zona = nodo => (nodo.nodeType === 1 ? nodo : nodo.parentElement)?.closest('[role=status], [role=alert], [aria-live]:not([aria-live=off])');
+  new MutationObserver(cambios => { for (const cambio of cambios) {
+    // Un aviso urgente se dice aunque llegue ya escrito; una zona tranquila, sólo si ya estaba en la página.
+    const urgentes = [...cambio.addedNodes].flatMap(nodo => nodo.nodeType === 1 ? [...(nodo.matches('[role=alert]') ? [nodo] : []), ...nodo.querySelectorAll('[role=alert]')] : []);
+    for (const texto of [zona(cambio.target), ...urgentes].map(nodo => nodo?.textContent.trim())) if (texto && window.oido.at(-1) !== texto) window.oido.push(texto);
+  } }).observe(document.body, { subtree: true, childList: true, characterData: true });
+});

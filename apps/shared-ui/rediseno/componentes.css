@@ -37,7 +37,8 @@
 /* Vacío, carga y error */
 .fmr .fmr-estado { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: center; padding: 8px 4px; }
 .fmr .fmr-estado img { width: 110px; height: auto; }
-.fmr .fmr-estado h3 { margin-bottom: 4px; }
+.fmr .fmr-estado :is(h2, h3) { margin-bottom: 4px; }
+.fmr .fmr-estado h2 { font-size: var(--fmr-t-md); }
 .fmr .fmr-estado p { max-width: 46ch; color: var(--fmr-txt-2); font-size: var(--fmr-t-sm); }
 .fmr .fmr-estado p + * { margin-top: 12px; }
 .fmr .fmr-estado-error { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; border-radius: var(--fmr-r-md); background: var(--fmr-error-suave); }

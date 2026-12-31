@@ -6,6 +6,8 @@ import { useColoresTipo } from '../../../shared/colores-tipo-agenda.ts';
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const PASOS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const cuantos = (n: number) => `${n} ${n === 1 ? 'evento' : 'eventos'}`;
+/** Lo que la celda muestra: hasta dos títulos y cuántos más hay. */
+const avance = (del: AgendaItem[]) => `${del.slice(0, 2).map(titulo).join(', ')}${del.length > 2 ? ` y ${del.length - 2} más` : ''}`;
 
 type PropsVista = { day: string; zone: string; items: AgendaItem[]; onDia: (day: string) => void };
 
@@ -32,7 +34,7 @@ export function MesAgenda({ month, ...props }: PropsVista & { month: string }) {
       const del = ordenar(porDia.get(valor) ?? []), fuera = !valor.startsWith(month);
       return <button key={valor} type="button" data-dia={valor} className="fmr-ag-celda" data-otro-mes={fuera || undefined} data-hoy={valor === hoy || undefined}
         aria-pressed={valor === day} aria-current={valor === hoy ? 'date' : undefined} tabIndex={valor === conTab ? 0 : -1}
-        aria-label={`${dayLabel(valor)}${valor === hoy ? ', hoy' : ''}${del.length ? `, ${cuantos(del.length)}` : ''}. Ver el día`}
+        aria-label={`${dayLabel(valor)}${valor === hoy ? ', hoy' : ''}${del.length ? `, ${cuantos(del.length)}: ${avance(del)}` : ''}. Ver el día`}
         onFocus={() => setEnfocado(valor)} onKeyDown={event => mover(event, indice)} onClick={() => onDia(valor)}>
         <b className="fmr-ag-num">{Number(valor.slice(8))}</b>
         {del.slice(0, 2).map(item => <span key={claveItem(item)} className={`fmr-ag-ev fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true">{titulo(item)}</span>)}

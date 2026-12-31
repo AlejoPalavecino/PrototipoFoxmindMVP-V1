@@ -88,7 +88,8 @@ export function StudyHilo({ nombre, identity, current, detail, messages, generat
       onHerramienta={kind => { if (!busy) onTool({ kind, title: grupos.flatMap(grupo => grupo.items).find(item => item.value === kind)?.label ?? '' }); }}
       sugerencias={bloqueado ? [] : ['¿Me explicás un tema con un ejemplo?', '¿Qué me conviene repasar primero?']} onSugerencia={texto => void chat.send(texto)}
       destacado={creaciones.length > 0 && <StudyRetoma items={creaciones} deshabilitado={busy} onAbrir={onRetomar} />}
-    /> : <div className="fmr-estudio-anterior" aria-label="Mensajes con Foxy">
+    /> : <div className="fmr-estudio-anterior">
+      <h2 className="fmr-solo-lector">Mensajes con Foxy</h2>
       <StudyMessageList identity={identity} detail={detail} messages={messages} generation={generation} busy={busy} active={active}
         onCreation={onCreation} onPractice={onPractice} onExam={onExam} onSources={onSources} onReload={onReload}
         sourceCount={materiales} onAddMaterial={onLibrary} practiceCard={practiceCard} onRevisar={active ? onRevisar : undefined}

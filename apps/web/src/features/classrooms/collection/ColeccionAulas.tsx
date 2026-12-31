@@ -47,8 +47,13 @@ export function ColeccionAulas({ accountRole, teach, study, drafts = [], search,
     : archivadas ? [{ id: 'active', label: <>Activas {cuenta(todas.length - archivadas)}</> }, { id: 'archived', label: <>Archivadas {cuenta(archivadas)}</> }] : [];
   const actual: Estado = pestanas.some(pestana => pestana.id === estado) ? estado : 'active';
   // Al eliminar un borrador, el foco vuelve a su pestaña en vez de perderse con la fila.
-  const antes = useRef(pendientes.length);
+  // Y al salir del asistente, que deja abierta esa misma pestaña, el foco también queda ahí.
+  const antes = useRef(pendientes.length), vuelve = useRef(docente && initialState === 'pending');
   useEffect(() => {
+    if (vuelve.current && pendientes.length) {
+      vuelve.current = false;
+      if (document.activeElement === document.body) document.getElementById(`${ID}-tab-pending`)?.focus();
+    }
     if (actual === 'pending' && pendientes.length < antes.current) document.getElementById(`${ID}-tab-pending`)?.focus();
     antes.current = pendientes.length;
   }, [pendientes.length, actual]);

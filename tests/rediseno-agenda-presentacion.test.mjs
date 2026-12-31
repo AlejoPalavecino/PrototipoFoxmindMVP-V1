@@ -68,7 +68,7 @@ test('mes: cabecera por rol, pestañas, leyenda, laterales y hasta dos eventos p
     assert.deepEqual(m.pieza('MesAgenda').props.items.length, 4);
     // El 14 tiene tres: se ven dos y «y 1 más».
     const celda = html.match(/<button[^>]*data-dia="2026-12-14"[\s\S]*?<\/button>/)[0];
-    assert.match(celda, /aria-label="lunes, 14 de diciembre, 3 eventos\. Ver el día"/);
+    assert.match(celda, /aria-label="lunes, 14 de diciembre, 3 eventos: [^"]+ y 1 más\. Ver el día"/);
     assert.equal((celda.match(/fmr-ag-ev /g) ?? []).length, 2);
     assert.match(celda, /y 1 más/);
     assert.match(celda, /fmr-ag-ev fmr-ag-verde/, 'Tarea sin color propio va en verde');
@@ -78,7 +78,7 @@ test('mes: cabecera por rol, pestañas, leyenda, laterales y hasta dos eventos p
     // Laterales: el repaso de hoy y los próximos, con su fecha.
     assert.match(html, /<p class="fmr-ag-sobre">Hoy<\/p><h2 id="ag-hoy-titulo">Jueves, 10 de diciembre<\/h2>/);
     assert.match(html, /Repaso de fracciones/);
-    assert.match(html, /aria-label="Informe del ecosistema, Lunes, 14 de diciembre, 18:00\. Ver el día"/);
+    assert.match(html, /aria-label="Informe del ecosistema, Lunes, 14 de diciembre, 18:00, [^,"]+\. Ver el día"/);
     assert.match(html, /Ver el día completo/);
   } finally { m.close(); }
 });

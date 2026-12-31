@@ -84,6 +84,7 @@
 .fmr .fmr-estudio .fmr-hq-p s[data-redonda] { border-radius: 50%; }
 .fmr .fmr-estudio .fmr-hq-p :is(s, em)[data-x] { background: var(--fmr-ac); box-shadow: none; color: var(--fmr-txt-sobre); }
 .fmr .fmr-estudio .fmr-hq-p em { width: 1.7em; height: 1.35em; margin: .1em .3em 0 0; font-size: .75em; font-style: normal; font-weight: 800; line-height: max(1.8, var(--fmr-il-texto)); text-align: center; }
+.fmr .fmr-estudio .fmr-hq-p em::before { content: attr(data-letra); }
 .fmr .fmr-estudio .fmr-hq-p u { display: block; height: .75em; border-bottom: .12em dotted var(--fmr-papel-trazo); }
 .fmr .fmr-estudio .fmr-hq-p u[data-x] { border-bottom: .22em solid var(--fmr-ac); }
 .fmr .fmr-estudio .fmr-hq:is([data-columnas="3"], [data-columnas="4"]) .fmr-hq-p { gap: .35em; padding: .35em .25em; }

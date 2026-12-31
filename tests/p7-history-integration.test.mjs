@@ -182,7 +182,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
           await student.getByRole('button', { name: 'Quitar revised-work.pdf', exact: true }).waitFor();
           await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const confirmation = student.getByRole('region', { name: 'Confirmar entrega del trabajo práctico', exact: true });
-          const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
+          const submit = student.getByRole('dialog').getByRole('button', { name: 'Confirmar entrega', exact: true });
           const mutationPath = `${attemptPath}/submit-practical`;
           const isSubmission = request => request.method() === 'POST' && new URL(request.url()).pathname === mutationPath;
           let submissions = 0;
@@ -257,7 +257,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             assert.equal(sentAnswer.questionId === activity.questionId && ack.answer.questionId === activity.questionId, true);
             assert.ok(BigInt(ack.revision) > BigInt(sentAnswer.revision));
             const submitted = watchResponse(student, response => response.request().method() === 'POST' && new URL(response.url()).pathname === `${attemptPath}/submit-answers`, 30000); watches.push(submitted);
-            await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click();
+            await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click();
             const receipt = await submitted.value(); assert.equal(receipt.status(), 200);
             const sent = receipt.request().postDataJSON();
             assert.equal(sent.confirm, true); assert.equal(sent.confirmIncomplete, false); assert.equal(sent.revision, ack.revision);
@@ -272,7 +272,7 @@ test('P7 actual teacher reopen/student prefill-transfer-revise-submit preserve o
             });
             console.error('P7 history answer diagnostic', JSON.stringify({ type: activity.type,
               alerts: await student.getByRole('alert').count(), confirmationVisible: await confirmation.isVisible(),
-              buttons: buttons.filter(label => ['Confirmar envío de respuestas', 'Confirmar entrega incompleta', 'Cancelar entrega'].includes(label)),
+              buttons: buttons.filter(label => /^(Entregar |Volver a editar)/.test(label)),
               errorFlags, responses: await Promise.all(answerResponses) }));
             throw error;
           } finally { for (const watch of watches) watch.dispose(); student.off('response', observe); student.off('request', observeRequest); }

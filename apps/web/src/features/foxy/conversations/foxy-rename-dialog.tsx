@@ -26,7 +26,9 @@ export function FoxyRenameDialog({ initialTitle, busy = false, error, onSave, on
       <button type="submit" form="foxy-rename-form" className={claseBoton({ variante: 'primario' })} disabled={locked || !valid}>{locked ? 'Guardando…' : 'Guardar nombre'}</button>
     </>}>
     <form id="foxy-rename-form" className="fmr-foxy-form" onSubmit={event => { event.preventDefault(); return save(); }}>
-      <label>Nombre de la conversación<input className="fmr-entrada" autoFocus value={title} maxLength={120} aria-invalid={!valid} onChange={event => setTitle(event.target.value)} /></label>
+      <label>Nombre de la conversación<input className="fmr-entrada" autoFocus value={title} maxLength={120} aria-invalid={!valid || undefined}
+        aria-describedby={valid ? undefined : 'foxy-rename-falta'} onChange={event => setTitle(event.target.value)} /></label>
+      {valid ? null : <p id="foxy-rename-falta" className="fmr-falla" role="alert">Escribí un nombre de hasta 120 caracteres.</p>}
       {error && <Nota tono="error">{error}</Nota>}
     </form>
   </Dialogo>;

@@ -18,8 +18,9 @@ export function Boton({ variante, tamano, ancho, ocupado = false, type = 'button
 }
 
 /** Campo de texto con su etiqueta, su ayuda y su error enlazados. Con `password`, suma el botón para mostrarla. */
-export function Campo({ id, label, ayuda, error, password = false, type = 'text', ...input }: {
+export function Campo({ id, label, ayuda, error, anunciar = false, password = false, type = 'text', ...input }: {
   id: string; label: string; ayuda?: ReactNode; error?: string; password?: boolean;
+  /** El error se dice en el momento. Hace falta cuando aparece y el foco no va al campo. */ anunciar?: boolean;
   /** React 19 lo pasa como una prop más: llega al campo junto con el resto. */
   ref?: Ref<HTMLInputElement>;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>) {
@@ -40,7 +41,7 @@ export function Campo({ id, label, ayuda, error, password = false, type = 'text'
         </div>
       ) : control}
       {ayuda && <p className="fmr-ayuda" id={`${id}-ayuda`}>{ayuda}</p>}
-      {error && <p className="fmr-falla" id={`${id}-error`}>{error}</p>}
+      {error && <p className="fmr-falla" id={`${id}-error`} role={anunciar ? 'alert' : undefined}>{error}</p>}
     </div>
   );
 }

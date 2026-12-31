@@ -156,7 +156,7 @@ test('Brújula completa real: aula manual obligatoria, autoría privada, criteri
       assert.equal((await ok(S.page,'GET',`${root}/activities/${activity.id}/session`)).attempt.practicalResponse,practicalText);
       await S.page.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
       const submission = S.page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1${root}/attempts/${attemptId}/submit-practical` && response.request().method() === 'POST');
-      await S.page.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click();
+      await S.page.getByRole('button', { name: 'Confirmar entrega', exact: true }).click();
       assert.equal((await submission).status(), 200);
       assert.equal((await ok(T.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id).pendingReviewCount,1);
       assert.equal('pendingReviewCount' in (await ok(S.page,'GET',`${root}/activities`)).activities.find(item=>item.id===activity.id),false);

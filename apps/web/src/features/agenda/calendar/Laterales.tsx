@@ -50,7 +50,7 @@ export function Laterales({ hoy, zone, items, cargando, error, ocupado, onReinte
       {estado(() => proximos.length ? <ul className="fmr-ag-renglones">{proximos.map(item => {
         const dia = inicioEn(item, zone);
         return <li key={claveItem(item)}>
-          <button type="button" className="fmr-ag-renglon" aria-label={`${titulo(item)}, ${fechaLarga(dia)}, ${rango(item)}. Ver el día`} onClick={() => onDia(dia)}>
+          <button type="button" className="fmr-ag-renglon" aria-label={`${titulo(item)}, ${fechaLarga(dia)}, ${rango(item)}, ${tipoItem(item)}. Ver el día`} onClick={() => onDia(dia)}>
             <b className="fmr-ag-fecha" aria-hidden="true">{Number(dia.slice(8))}<small>{mesCorto(dia)}</small></b>
             <span className="fmr-ag-crece">
               <strong><i className={`fmr-ag-pt fmr-ag-${tonoItem(item, colores)}`} aria-hidden="true" />{titulo(item)}</strong>

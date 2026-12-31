@@ -177,7 +177,7 @@ test('P7 T2 actual sessions, membership events, single editor and explicit UI pa
           await consultation.getByText(/^Cierra .*1 ene · 12:00$/).waitFor();
           await consultation.getByText('Después del cierre no se aceptan entregas.',{exact:true}).waitFor();
           assert.equal(await consultation.locator('input, textarea').count(),0);
-          for(const name of ['Subir archivo privado','Guardar borrador','Entregar trabajo','Confirmar envío del trabajo','Confirmar entrega','Continuar en esta pestaña','Confirmar transferencia'])assert.equal(await device.getByRole('button',{name,exact:true}).count(),0,`Closed consultation exposes no ${name}`);
+          for(const name of ['Subir archivo privado','Guardar borrador','Entregar trabajo','Confirmar entrega','Continuar en esta pestaña','Confirmar transferencia'])assert.equal(await device.getByRole('button',{name,exact:true}).count(),0,`Closed consultation exposes no ${name}`);
           assert.deepEqual(consultationMutations,[{path:`/api/v1/classrooms/${room.id}/activities/${absenceOpen}/start`,method:'POST'}],'The explicit start is the only mutation through the read-only consultation');
         } finally { device.off('response',recordOpening);device.off('request',recordMutation);console.log('Closed participation opening response headers',JSON.stringify(openingResponses)); }
         const archivedUnread=await create('Archived never-opened assignment');

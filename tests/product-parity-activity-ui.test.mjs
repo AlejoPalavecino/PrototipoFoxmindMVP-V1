@@ -143,7 +143,7 @@ test('E04 mantiene la respuesta recuperada al navegar y confirma un solo envío 
     assert.match(text(view.tree), /Respondiste todas las preguntas/);
     assert.match(text(view.tree), /Respuesta recuperada.*Ejemplo A/, 'el repaso muestra lo que se respondió');
     assert.equal(calls.length, 1);
-    const confirm = select(view, node => node.type === 'button' && node.props['aria-label'] === 'Confirmar envío de respuestas');
+    const confirm = select(view, node => node.type === 'button' && text(node) === 'Entregar cuestionario');
     confirm.props.onClick();
     confirm.props.onClick();
     await view.flush();

@@ -30,7 +30,7 @@ async function confirmPracticalSubmission(page, classroomId, attemptId) {
   };
   page.on('request', capture);
   try {
-    const button = page.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true });
+    const button = page.getByRole('button', { name: 'Confirmar entrega', exact: true });
     return await runAdmittedAction({ mutationPath,
       observe: () => watchActionResponse(page, response => {
         const path = new URL(response.url()).pathname, method = response.request().method();
@@ -146,7 +146,7 @@ test('P8 actual all-type student delivery -> teacher private correction -> reloa
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Actual preserved answer 😀');
           await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
-          await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
+          await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true }).getByText('Entrega confirmada', { exact: true }).waitFor();
         }
         const submittedAttempt = (await ok(student, 'GET', `/classrooms/${room.id}/activities/${activity.id}/session`)).attempt.id;

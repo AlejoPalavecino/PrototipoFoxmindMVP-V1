@@ -207,7 +207,7 @@ export function QuestionnaireAttempt({
   function revision(faltan: number) {
     return (
       <section className="fmr-res-pregunta" aria-label="Confirmar entrega de respuestas">
-        <h3 ref={questionHeading} tabIndex={-1}>Revisá antes de entregar</h3>
+        <h2 ref={questionHeading} tabIndex={-1}>Revisá antes de entregar</h2>
         {faltan > 0 ? (
           <Nota tono="aviso">
             {`Quedan ${faltan} ${faltan === 1 ? 'pregunta sin responder' : 'preguntas sin responder'}. Las respuestas vacías recibirán cero puntos.`}
@@ -215,16 +215,20 @@ export function QuestionnaireAttempt({
         ) : <p>Respondiste todas las preguntas. Después de entregar no vas a poder cambiarlas.</p>}
         <ol className="fmr-res-repaso">{questions.map((item, position) => (
           <li key={item.id}>
-            <button type="button" disabled={busy} data-answered={answered(item) || undefined} aria-label={`Editar la respuesta de la pregunta ${position + 1}`} onClick={() => goTo(position)}>
+            <button type="button" disabled={busy} data-answered={answered(item) || undefined}
+              onClick={() => goTo(position)}>
               <span aria-hidden="true">{position + 1}</span>
-              <span><strong>{readableLine(item.prompt)}</strong><small className="fmr-multilinea">{respuesta(item) || 'Sin responder'}</small></span>
+              <span>
+                <span className="fmr-solo-lector">{`Editar la respuesta de la pregunta ${position + 1}: `}</span>
+                <strong>{readableLine(item.prompt)}</strong><small className="fmr-multilinea">{respuesta(item) || 'Sin responder'}</small>
+              </span>
               <FoxmindIcon name="edit" />
             </button>
           </li>
         ))}</ol>
         <p className="fmr-ayuda">Al confirmar, tu docente recibe las respuestas y el intento queda para consultar.</p>
         <footer className="fmr-res-pie">
-          <Boton aria-label="Cancelar entrega" disabled={busy} onClick={() => goTo(index)}>Volver a editar</Boton>
+          <Boton disabled={busy} onClick={() => goTo(index)}>Volver a editar</Boton>
           <Boton variante="primario" tamano="gr" disabled={busy || draft.dirty || draft.saving}
             onClick={() =>
               void run(async () => {
@@ -236,9 +240,9 @@ export function QuestionnaireAttempt({
                 await refresh();
               })
             }
-            aria-label={faltan > 0 ? 'Confirmar entrega incompleta' : 'Confirmar envío de respuestas'}
           >
             Entregar {data.activity.type === 'EVALUATION' ? 'evaluación' : 'cuestionario'}
+            {faltan > 0 ? <span className="fmr-solo-lector"> con preguntas sin responder</span> : null}
           </Boton>
         </footer>
       </section>
@@ -263,9 +267,9 @@ export function QuestionnaireAttempt({
               }
             </small>
           </div>
-          <h3 ref={questionHeading} tabIndex={-1}>
+          <h2 ref={questionHeading} tabIndex={-1}>
             {readableLine(question.prompt)}
-          </h3>
+          </h2>
           <fieldset disabled={!editable || busy}>
             <legend className="fmr-solo-lector">Respuesta a la pregunta {index + 1}</legend>
             {question.type === 'DEVELOPMENT' ? (

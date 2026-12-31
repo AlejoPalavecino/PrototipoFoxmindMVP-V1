@@ -22,9 +22,11 @@ export function CodigoAula({ codigo, chico = false, accion = 'Copiar' }: { codig
       avisar?.({ tipo: 'error', titulo: 'No pudimos copiar el código', texto: `Copialo a mano: ${visible}` });
     }
   };
+  const dicho = estado === 'copiado' ? 'Copiado' : estado === 'error' ? 'Copialo a mano' : accion;
+  const nombre = `${dicho === 'Copiar' ? 'Copiar el código' : `${dicho}, código`} de acceso ${visible.replace('-', ' ')}`;
   return <button type="button" className={`fmr-codigo${chico ? ' fmr-codigo-ch' : ''}`} onClick={() => void copiar()}
-    aria-label={`Copiar el código de acceso ${visible.replace('-', ' ')}`}>
+    aria-label={nombre}>
     <b>{visible}</b>
-    <span><FoxmindIcon name={estado === 'copiado' ? 'check' : 'copy'} />{estado === 'copiado' ? 'Copiado' : estado === 'error' ? 'Copialo a mano' : accion}</span>
+    <span><FoxmindIcon name={estado === 'copiado' ? 'check' : 'copy'} />{dicho}</span>
   </button>;
 }

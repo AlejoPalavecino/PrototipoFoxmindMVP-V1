@@ -83,7 +83,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           await student.getByRole('button', { name: 'Subir archivo privado', exact: true }).click(); assert.equal((await uploaded).status(), 200);
           await student.getByRole('button', { name: 'Entregar trabajo', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-practical'));
-          await student.getByRole('button', { name: 'Confirmar envío del trabajo', exact: true }).click(); assert.equal((await submitted).status(), 200);
+          await student.getByRole('button', { name: 'Confirmar entrega', exact: true }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
             .getByText('Entrega confirmada', { exact: true }).waitFor();
         } else {
@@ -91,7 +91,7 @@ test('P8 FIRST remaining Q/E correction, admitted clean reload, safe student not
           await student.getByRole('textbox', { name: 'Respuesta a la pregunta 1', exact: true }).fill('Original answer remains unchanged 😀');
           await student.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
           const submitted = student.waitForResponse(r => r.url().endsWith('/submit-answers'));
-          await student.getByRole('button', { name: 'Confirmar envío de respuestas', exact: true }).click(); assert.equal((await submitted).status(), 200);
+          await student.getByRole('button', { name: /^Entregar (cuestionario|evaluación)$/ }).click(); assert.equal((await submitted).status(), 200);
           await student.getByRole('region', { name: 'Comprobante de entrega', exact: true })
             .getByText('Entrega confirmada', { exact: true }).waitFor();
         }

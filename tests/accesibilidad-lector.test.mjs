@@ -1,7 +1,7 @@
 // Issue #235, etapa 2: lo que se lee sin ver el dibujo ni distinguir los colores.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadTsModule } from './helpers/load-ts-module.mjs';
@@ -69,4 +69,22 @@ test('lector: el chat avisa una vez que Foxy escribe y una vez que terminó', as
   assert.deepEqual(await pasos(quieta, pensando, { ...quieta, lista: false }), [], 'detenida o fallida no dice que está lista');
   assert.deepEqual(await pasos(quieta, escribe, { ...quieta, conversacion: 'b' }), [escribiendo], 'pasar a otra conversación no es terminar');
   assert.deepEqual(await pasos({ ...quieta, conversacion: undefined, lista: false }, { ...pensando, conversacion: undefined }, pensando, quieta), [listo], 'la primera pregunta estrena su conversación');
+});
+
+test('lector: todo campo con error dice cuál es', () => {
+  const pantallas = ['apps/web/src', 'apps/shared-ui'].flatMap(base => readdirSync(base, { recursive: true }).filter(f => f.endsWith('.tsx')).map(f => `${base}/${f}`));
+  let revisados = 0;
+  for (const archivo of pantallas) {
+    const fuente = readFileSync(archivo, 'utf8');
+    for (const { index } of fuente.matchAll(/\baria-invalid=\{/gu)) {
+      revisados++;
+      // La etiqueta entera: desde su «<» hasta el cierre, sin confundirlo con una flecha.
+      const abre = fuente.slice(0, index).search(/<[A-Za-z][\w.]*\s[^<]*$/u), cierra = index + fuente.slice(index).search(/(?<!=)>\s*(?:$|<|\{)|\/>/mu);
+      const etiqueta = fuente.slice(abre, cierra), linea = fuente.slice(0, index).split('\n').length;
+      assert.match(etiqueta, /aria-describedby=/u, `${archivo}:${linea} marca un error y no lo une con su texto`);
+      for (const [, id] of etiqueta.slice(etiqueta.indexOf('aria-describedby=')).matchAll(/'([a-z][\w-]*(?: [a-z][\w-]*)*)'/gu))
+        for (const cada of id.split(' ')) if (cada.includes('-')) assert.ok(fuente.split(cada).length > 2, `${archivo}:${linea} nombra «${cada}», que no existe`);
+    }
+  }
+  assert.ok(revisados >= 15, `sólo encontró ${revisados}`);
 });
