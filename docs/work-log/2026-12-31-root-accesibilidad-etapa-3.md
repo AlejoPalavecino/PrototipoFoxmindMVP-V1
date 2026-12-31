@@ -47,6 +47,16 @@ No cambió ningún contrato ni la base: `readingSpeed` está en la cuenta desde 
 - Con la aplicación real, en verde: `lector`, `lector-recorridos`, `accesibilidad` y `brujula-complete`; también el resumen de estudiantes, perfil, corrección con IA, biblioteca (`p6`), participación, cuestionario e historial (`p7`), corrección y publicación (`p8`) y los tres recorridos de `p9`.
 - Esas pruebas se corrieron antes de sumar lo último de `main`, que no tiene archivos en común. La corrida completa de GitHub es sobre el resultado.
 
+## Integración
+
+- Pull request #243 contra `main`. Sus controles y la corrida completa (53028602149) terminaron en verde sobre `023133f`. Se integró con un merge commit (`bc52afc`), y el control de `main` sobre ese commit también pasó (53035987720). No está desplegado.
+- **Una falla en `main` antes de integrar.** El control de `main` con la etapa 2 (`a0d1750`, corrida 53028521350) falló en «F4: el PNG del servidor dibuja cada tipo de forma determinista», de `tests/foxy-diagram-catalog.test.mjs`. El dibujo de esquemas en el servidor tiene un plazo fijo de 3 s y la prueba cortó a los 3,3 s; en otras diez corridas tardó entre 0,8 y 1,5 s. La causa se dedujo de esos tiempos y del punto donde salió el error, porque el hilo que dibuja descarta el mensaje original. Las etapas 2 y 3 no tocan ese código. Se repitió una vez y pasó.
+- Ese plazo sigue igual: corregirlo queda como tarea aparte, sin autorizar.
+
+## Primer paso pendiente
+
+Que una persona siga los [guiones](../verification/accesibilidad-guiones-lector.md) con un lector de pantalla real y con la voz de cada navegador y dispositivo.
+
 ## Límites
 
 - **Nadie oyó una voz real.** Este entorno no tiene voces instaladas: las pruebas usan una simulada, que comprueba qué se manda a decir, con qué voz y a qué velocidad. Falta el ensayo en Chrome, Firefox, Safari, Android y iPhone que pide la issue; el [guion 11](../verification/accesibilidad-guiones-lector.md) es para eso. Hasta entonces ese criterio de aceptación no está cumplido.
