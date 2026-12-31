@@ -88,7 +88,7 @@
 .fmr .fmr-est-vacio { padding: 22px 24px; border-radius: var(--fmr-r-lg); background: var(--fmr-sup); box-shadow: var(--fmr-e1); }
 .fmr .fmr-est-tenue { color: var(--fmr-txt-3); }
 @media (max-width: 720px) {
-  .fmr .fmr-est-tabla thead { display: none; }
+  .fmr .fmr-est-tabla thead { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
   .fmr .fmr-est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-radius: var(--fmr-r-md); }
   .fmr .fmr-est-tabla tbody tr:nth-child(odd) { background: var(--fmr-hundido); }
   .fmr .fmr-est-tabla tbody tr > * { background: none; }

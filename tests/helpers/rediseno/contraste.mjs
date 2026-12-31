@@ -59,7 +59,9 @@ export function fallasDeContraste({ nombre, texto, variables }) {
   };
   // Con contraste alto, el texto también llega sobre los fondos suaves y los bordes de las tarjetas se distinguen.
   const suaves = texto >= 7 ? [...SUAVES.flatMap(fondo => ['--fmr-txt', '--fmr-txt-2', '--fmr-txt-3', '--fmr-brasa'].map(tinta => [tinta, fondo, texto])),
-    ...['--fmr-linea', '--fmr-linea-boton'].flatMap(tinta => [...SUPERFICIES, '--fmr-hundido'].map(fondo => [tinta, fondo, 3]))] : [];
+    ...['--fmr-linea', '--fmr-linea-boton'].flatMap(tinta => [...SUPERFICIES, '--fmr-hundido'].map(fondo => [tinta, fondo, 3]))]
+    // De fábrica, los textos comunes también caen sobre tarjetas hundidas y fondos suaves.
+    : [...SUAVES, '--fmr-hundido-2'].flatMap(fondo => ['--fmr-txt', '--fmr-txt-2', '--fmr-txt-3'].map(tinta => [tinta, fondo, texto]));
   const pares = [...suaves, ...SUPERFICIES.flatMap(fondo => TEXTOS.map(tinta => [tinta, fondo, texto])), ...TEXTO_SOBRE_COLOR.map(par => [...par, texto]), ...NO_TEXTO.map(par => [...par, 3])];
   return pares.flatMap(([tinta, fondo, minimo]) => {
     const [a, b] = [color(tinta), color(fondo)];

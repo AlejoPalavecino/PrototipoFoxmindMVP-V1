@@ -46,7 +46,7 @@
 .fmr .fmr-prog-tabla .fmr-prog-der { text-align: right; white-space: nowrap; }
 .fmr .fmr-prog-tabla td strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) {
-  .fmr .fmr-prog-tabla thead { display: none; }
+  .fmr .fmr-prog-tabla thead { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
   .fmr .fmr-prog-tabla tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: var(--fmr-r-md); }
   .fmr .fmr-prog-tabla tbody tr:nth-child(odd) { background: var(--fmr-hundido); }
   .fmr .fmr-prog-tabla tbody tr > * { padding: 0; background: none; }

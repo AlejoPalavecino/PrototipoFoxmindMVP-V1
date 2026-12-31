@@ -82,10 +82,12 @@ export function PlanRecorrido({ api, room, reload, onOpenActivity, onOpenMateria
   const plegar = (clave: string) => setTocadas(actuales => new Map(actuales).set(clave, !unidadVisible(clave)));
 
   if (!total) return <section className="fmr-plan" aria-label="Plan de estudio">
+    <h2 className="fmr-solo-lector">Plan de estudio</h2>
     <EstadoVacio foxy="libros" titulo="El aula todavía no tiene temas">Cuando se agreguen unidades y temas, vas a verlos acá.</EstadoVacio>
   </section>;
   const lugarActual = lugares.find(lugar => lugar.topic === actual?.topic);
   return <section className="fmr-plan" aria-label="Plan de estudio">
+    <h2 className="fmr-solo-lector">Plan de estudio</h2>
     <div className="fmr-plan-hoy fmr-oscuro">
       <div className="fmr-plan-hoy-txt">
         <p>{actual ? (teacher ? 'Tu grupo va por' : 'Ahora están viendo') : 'Plan completo'}</p>

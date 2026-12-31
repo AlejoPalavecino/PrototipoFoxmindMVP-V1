@@ -158,6 +158,10 @@ El 2026-12-30 el usuario aprobó la maqueta con las siete recomendaciones de su 
 
 El 2026-12-31 el usuario autorizó abrir el pull request de esa rama contra main («Sí, abrí el pull request contra main»). No concede merge, push a main ni despliegue.
 
+Ese mismo día, el 2026-12-31, autorizó seguir el pull request #237 y corregir lo que fallara («Sí, seguí el pull request y corregí lo que falle»), lanzar la corrida completa de GitHub e integrarlo en main si quedaba todo en verde («Si queda todo en verde, integralo en main»). Se integró con un merge commit (`d28799e`).
+
+Después pidió la etapa 2 de la issue #235, lector de pantalla y teclado («Cuando esté integrado, arrancá con la etapa 2»). El tablero es odd/tasks/accesibilidad.md (TASK-013 en adelante) y el registro, docs/work-log/2026-12-31-root-accesibilidad-etapa-2.md. Autoriza commit y push a la rama `claude/funny-meitner-0p3wvc`. No concede la etapa 3, contratos, migraciones, pull request, merge, push a main ni despliegue.
+
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
 El 2026-11-08 el usuario pidió conservar y reutilizar la API key que cargó en `.env` de raíz para nuevas funcionalidades y cuando solicite levantar la app para probar. Usar `npm run local:up` (o `local:restart`): lee ese archivo, prepara sólo el entorno propio registrado en `.test-artifacts/local-app/owner.json` y ejecuta API/web con Gemini real. No reemplazar la clave ni cambiar a mocks sin avisar; si falta, detener la configuración del proveedor y solicitar restaurarla, sin buscar secretos históricos. No escribir la clave en memoria, documentación, código o Git. Las pruebas automatizadas aisladas conservan sus proveedores sintéticos por defecto y no deben gastar API por esta preferencia.

@@ -1,11 +1,11 @@
 {
-  "nota": "Violaciones de WCAG 2.2 AA que axe encuentra hoy en la galería: elementos por regla, el peor de los dos anchos. Sólo puede achicarse; los nombres y la zona que se desplaza se arreglan en la etapa 2 (odd/tasks/accesibilidad.md).",
+  "nota": "Violaciones de WCAG 2.2 AA que axe encuentra en la galería: elementos por regla, el peor de los dos anchos. Quedó en cero en la etapa 2 y no puede crecer (odd/tasks/accesibilidad.md).",
   "paginas": {
-    "/": { "label-content-name-mismatch": 2 },
-    "/armazon": { "label-content-name-mismatch": 3 },
-    "/inicio": { "label-content-name-mismatch": 10 },
+    "/": {},
+    "/armazon": {},
+    "/inicio": {},
     "/inicio-estudiante": {},
-    "/chat": { "scrollable-region-focusable": 1 },
+    "/chat": {},
     "/esquemas": {}
   }
 }

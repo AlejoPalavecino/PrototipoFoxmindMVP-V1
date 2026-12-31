@@ -40,7 +40,7 @@
   --fmr-linea-boton: #CDBBA5; /* Botones, tarjetas de opción y zonas de subida, como la maqueta: los identifica su texto. */
   --fmr-txt: var(--fmr-noche);
   --fmr-txt-2: #4D5868;
-  --fmr-txt-3: #68707C;
+  --fmr-txt-3: #5E6672; /* 4,5:1 también sobre los fondos suaves y los hundidos. */
   --fmr-txt-sobre: var(--fmr-blanco); /* Texto y marcas sobre un color fuerte: botón primario, menú, sellos. */
 
   /* Estados */

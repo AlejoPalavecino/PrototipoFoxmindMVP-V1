@@ -110,6 +110,7 @@ export function BibliotecaRediseno({ api, room, reload, active = true, targetMat
     {!cargado && !error ? <EstadoCarga texto="Cargando materiales" filas={3} /> : null}
     {cargado ? <p className="fmr-solo-lector" role="status">{visibles.length} {visibles.length === 1 ? 'material' : 'materiales'}</p> : null}
     {cargado ? <section className="fmr-tarjeta fmr-bib-tarjeta" aria-label="Materiales">
+      <h2 className="fmr-solo-lector">Materiales</h2>
       {!visibles.length ? <EstadoVacio foxy="libros" titulo={filtrando ? 'Ningún material coincide' : 'La biblioteca está vacía'}
         accion={filtrando ? <Boton tamano="ch" onClick={() => { setBusqueda(''); setUbicacion('all'); }}>Ver todos los materiales</Boton> : undefined}>
         {filtrando ? 'Probá con otra palabra o mirá todas las unidades.'

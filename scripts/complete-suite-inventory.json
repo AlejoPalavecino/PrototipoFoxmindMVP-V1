@@ -740,6 +740,7 @@
     "tests/rediseno-notificaciones-browser.test.mjs",
     "tests/rediseno-perfil-browser.test.mjs",
     "tests/accesibilidad-browser.test.mjs",
+    "tests/lector-browser.test.mjs",
     "tests/rediseno-correccion-ia-browser.test.mjs",
     "tests/p6-wall.test.mjs",
     "tests/p7-authoring-client.test.mjs",

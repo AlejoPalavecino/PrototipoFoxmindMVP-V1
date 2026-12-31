@@ -68,20 +68,20 @@ function filaMaterial(api: ClassroomClient, material: Material, canPreview: Reso
   const tipo = material.extension?.toUpperCase() || 'Archivo';
   const contenido = <>
     <span className="fmr-tipo" data-ext={material.extension?.toLowerCase()}>{tipo}</span>
-    <strong>{material.title}</strong><small>{material.topicId ? pesoArchivo(material.sizeBytes) : 'De la unidad'}</small>
+    <strong>{material.title}</strong><small id={`mini-${material.id}`}>{material.topicId ? pesoArchivo(material.sizeBytes) : 'De la unidad'}</small>
   </>;
-  const etiqueta = `Abrir material: ${material.title}`;
+  const nombre = { 'aria-label': `Abrir material: ${material.title}`, 'aria-describedby': `mini-${material.id}` };
   return onOpen
-    ? <button type="button" className="fmr-mini" aria-label={etiqueta} onClick={() => onOpen(material.id)}>{contenido}</button>
-    : <a className="fmr-mini" aria-label={etiqueta} href={api.fileUrl(material.fileId, canPreview(material) && material.previewable)} target="_blank" rel="noreferrer">{contenido}</a>;
+    ? <button type="button" className="fmr-mini" {...nombre} onClick={() => onOpen(material.id)}>{contenido}</button>
+    : <a className="fmr-mini" {...nombre} href={api.fileUrl(material.fileId, canPreview(material) && material.previewable)} target="_blank" rel="noreferrer">{contenido}</a>;
 }
 
 function filaActividad(activity: ActivitySummary, labels: ResourcePresentation['activityTypeLabels'], onOpen: (id: string) => void) {
   const titulo = activity.title ?? 'Borrador sin título';
   const fecha = activity.deadlineAt ? new Date(activity.deadlineAt).toLocaleDateString('es-AR', { timeZone: activity.zone, day: 'numeric', month: 'short' }) : '';
   const estado = activity.status === 'DRAFT' ? 'Borrador' : activity.status === 'WITHDRAWN' ? 'Retirada' : '';
-  return <button type="button" className="fmr-mini" aria-label={`Abrir actividad: ${titulo}`} onClick={() => onOpen(activity.id)}>
+  return <button type="button" className="fmr-mini" aria-label={`Abrir actividad: ${titulo}`} aria-describedby={`mini-${activity.id}`} onClick={() => onOpen(activity.id)}>
     <FoxmindIcon name="clipboard" />
-    <strong>{titulo}</strong><small>{[estado || labels[activity.type], fecha].filter(Boolean).join(' · ')}</small>
+    <strong>{titulo}</strong><small id={`mini-${activity.id}`}>{[estado || labels[activity.type], fecha].filter(Boolean).join(' · ')}</small>
   </button>;
 }

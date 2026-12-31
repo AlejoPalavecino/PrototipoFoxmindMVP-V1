@@ -35,7 +35,10 @@ export function ChatCascara({ titulo, volver, junto, contexto, barra, redactor, 
       </div>
       <div className="fmr-chat-cab-b">{barra}</div>
     </header>
-    <div className="fmr-chat-scroll" ref={desplazamiento?.ref} onScroll={desplazamiento?.onScroll}><div className="fmr-chat-hilo">{children}</div></div>
+    {/* Recibe el foco para desplazarse con las flechas aunque no haya nada que tocar adentro. */}
+    <div className="fmr-chat-scroll" role="region" aria-label="Conversación" tabIndex={0} ref={desplazamiento?.ref} onScroll={desplazamiento?.onScroll}>
+      <div className="fmr-chat-hilo">{children}</div>
+    </div>
     {redactor}
   </div>;
 }

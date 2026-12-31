@@ -407,7 +407,7 @@ try {
     check(`inicio: a ${width} px se leen las dos pestañas enteras`, await page.locator('.fmr-inicio-cabeza [role=tab]').evaluateAll(tabs => tabs.every(tab => tab.scrollWidth <= tab.clientWidth && tab.getBoundingClientRect().right <= tab.parentElement.getBoundingClientRect().right + 0.5)));
     await page.locator('.fmr-inicio-sem-barra').waitFor();
     check(`inicio: a ${width} px el semáforo dibuja tres niveles y «Hoy» cinco días con el de hoy marcado`, await page.locator('.fmr-inicio-sem-seg').count() === 3
-      && await page.locator('.fmr-inicio-semana a').count() === 5 && await page.locator('.fmr-inicio-semana a[aria-current=date]').textContent() === 'Vie4');
+      && await page.locator('.fmr-inicio-semana a').count() === 5 && await page.locator('.fmr-inicio-semana a[aria-current=date]').textContent() === 'Vie 4 de diciembre, ver agenda, con eventos');
     check(`inicio: a ${width} px las filas del semáforo y los eventos no se salen de su tarjeta`, await page.locator('#inicio-semaforo-lista li, .fmr-inicio-evento').evaluateAll(filas =>
       filas.every(fila => fila.scrollWidth <= fila.clientWidth + 1 && fila.getBoundingClientRect().right <= fila.closest('.fmr-inicio-tarjeta').getBoundingClientRect().right + 0.5)));
     check(`inicio: a ${width} px el texto de cada fila tiene lugar para leerse`, await page.locator('.fmr-inicio-tarjeta .fmr-inicio-crece').evaluateAll(textos => textos.every(t => t.getBoundingClientRect().width >= 150)));
@@ -526,7 +526,7 @@ try {
     && !/acert|correct|puntaje/i.test(await texto('[aria-labelledby=inicio-estudio-titulo]')));
   check('estudiante: sin devoluciones nuevas no aparece la tarjeta', await page.locator('#inicio-devoluciones-titulo').count() === 0);
   await page.goto(`${url}inicio-estudiante?estado=dia`, { waitUntil: 'networkidle' });
-  check('estudiante: al día lo dice y muestra la devolución con su nota', /^Estás al día:/.test(await texto('.fmr-inicio-rec')) && await page.getByLabel('Nota 8,5').isVisible());
+  check('estudiante: al día lo dice y muestra la devolución con su nota', /^Estás al día:/.test(await texto('.fmr-inicio-rec')) && await page.locator('.fmr-inicio-nota').textContent() === 'Nota 8,5');
   await page.getByRole('button', { name: /TP 1: Números enteros/ }).click();
   check('estudiante: una devolución se abre por su destino', await texto('[data-qa=registro]') === 'abrir:grade');
   await page.goto(`${url}inicio-estudiante?estado=error`, { waitUntil: 'networkidle' });

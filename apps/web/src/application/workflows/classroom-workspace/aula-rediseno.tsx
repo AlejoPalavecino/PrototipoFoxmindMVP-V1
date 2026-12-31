@@ -1,7 +1,8 @@
 import type { RefObject } from 'react';
+import Head from 'next/head';
 import type { Detail } from '../../../../../../src/core/contracts/classrooms.ts';
 import { Boton, EstadoCarga, Nota } from '../../../../../shared-ui/rediseno/index.ts';
-import { CabeceraAula, PestanasAula, type CarpetaDelAula } from '../../../features/classrooms/index.ts';
+import { CabeceraAula, PestanasAula, classroomSections, type CarpetaDelAula } from '../../../features/classrooms/index.ts';
 
 /** Aviso de que el aula no se pudo leer, con «Actualizar aula» como hasta ahora. */
 function ErrorAula({ error, onReload }: { error: string; onReload: () => void }) {
@@ -19,7 +20,9 @@ export function EncabezadoAula({ room, error, notice, pendingCount, tab, tabsRef
   room: Detail; error?: string; notice: string; pendingCount?: number; tab: string; tabsRef: RefObject<HTMLElement | null>; carpeta?: CarpetaDelAula;
   onExit: () => void; onInvite: () => void; onSelect: (tab: string) => void; onReload: () => void; onLeave?: () => void;
 }) {
+  const seccion = classroomSections(room.role === 'teacher').find(({ key }) => key === tab)?.label;
   return <>
+    <Head><title>{`${[seccion, room.name].filter(Boolean).join(' · ')} · FoxMind`}</title></Head>
     <CabeceraAula room={room} pendingCount={pendingCount} onExit={onExit} onInvite={onInvite} carpeta={carpeta} onLeave={onLeave} />
     {error ? <ErrorAula error={error} onReload={onReload} /> : null}
     {room.archived ? <Nota>Aula archivada · Podés consultar el contenido. No se pueden publicar ni editar materiales o actividades.</Nota> : null}

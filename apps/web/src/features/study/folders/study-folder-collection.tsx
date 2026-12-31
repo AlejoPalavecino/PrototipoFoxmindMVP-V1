@@ -71,6 +71,7 @@ export function StudyCollectionView({ catalog, onCreate, onEnter, onStudyClassro
     </header>
     {hay ? <label className="fmr-coleccion-buscar"><span className="fmr-coleccion-oculto">Buscar carpeta</span><FoxmindIcon name="search" />
       <input type="search" className="fmr-entrada" placeholder="Nombre o materia" value={busqueda} onChange={event => setBusqueda(event.target.value)} /></label> : null}
+    <h2 className="fmr-coleccion-oculto">Tus carpetas</h2>
     {sinResultados ? <div className="fmr-coleccion-vacio"><EstadoVacio foxy="pensando" titulo="No encontramos esa carpeta"
       accion={<Boton tamano="ch" onClick={() => setBusqueda('')}>Limpiar búsqueda</Boton>}>Probá con el nombre o la materia.</EstadoVacio></div> : null}
     {!hay ? <div className="fmr-coleccion-vacio"><EstadoVacio foxy="libros" titulo="Todavía no tenés carpetas">

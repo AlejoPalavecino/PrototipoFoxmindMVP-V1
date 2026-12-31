@@ -93,7 +93,7 @@ test('accesibilidad: la medición encuentra un tema que no llega y lee los tres 
   const tibio = con('.fmr:is([data-fm-contrast="high"] *) { --fmr-linea: #8F7A62; }');
   assert.deepEqual(tibio.map(tema => [tema.nombre, tema.texto]), [['fábrica', 4.5], ['contraste high', 7]]);
   const fallas = fallasDeContraste(tibio[1]);
-  assert.ok(fallas.includes('contraste high: --fmr-txt-3 sobre --fmr-sup da 5.00:1 y necesita 7:1'), fallas.join('\n'));
+  assert.ok(fallas.includes('contraste high: --fmr-txt-3 sobre --fmr-sup da 5.80:1 y necesita 7:1'), fallas.join('\n'));
   assert.ok(fallas.every(falla => falla.startsWith('contraste high: ')));
   // Un tema que oscurece el texto y los colores de acento pasa.
   const fuerte = con(`.fmr:is([data-fm-contrast="high"] *) { --fmr-linea: #3F4A5A; --fmr-linea-boton: #0F1722; --fmr-txt-2: #1F2937; --fmr-txt-3: #2B3441; --fmr-brasa: #7A2B05; --fmr-aviso: #5C3B00; --fmr-error: #7A1710; --fmr-pino: #124C3D;
