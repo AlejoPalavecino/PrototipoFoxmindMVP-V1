@@ -31,14 +31,14 @@ export function createFoxyDiagramRenderer(options: Options = {}) {
     signal.throwIfAborted();
     const diagram = parseFoxyDiagram(input.diagram);
     if (!diagram.nodes.length || !Object.hasOwn(dimensions, input.aspectRatio)) throw failure('INVALID_INPUT');
-    const [width, height] = dimensions[input.aspectRatio];
+    const [width, height] = dimensions[input.aspectRatio], timeoutMs = options.timeoutMs ?? 10000;
     let worker: WorkerPort;
     try { worker = (options.workerFactory ?? createWorker)(); } catch { throw failure(); }
     let timer: ReturnType<typeof setTimeout> | undefined; let abort: (() => void) | undefined;
     try {
       return await new Promise<Result>((resolve, reject) => {
         abort = () => reject(failure()); signal.addEventListener('abort', abort, { once: true });
-        timer = setTimeout(() => reject(failure()), options.timeoutMs ?? 3000);
+        timer = setTimeout(() => reject(failure()), timeoutMs);
         worker.once('message', value => {
           try {
             if (!value || value.ok !== true) throw failure(value?.code === 'AI_INPUT_LIMIT' ? 'AI_INPUT_LIMIT' : 'SERVICE_UNAVAILABLE');
@@ -47,7 +47,7 @@ export function createFoxyDiagramRenderer(options: Options = {}) {
         });
         worker.once('error', () => reject(failure())); worker.once('exit', () => reject(failure()));
         if (signal.aborted) { abort(); return; }
-        try { worker.postMessage({ diagram, width, height }); } catch { reject(failure()); }
+        try { worker.postMessage({ diagram, width, height, timeoutMs }); } catch { reject(failure()); }
       });
     } finally {
       if (timer) clearTimeout(timer); if (abort) signal.removeEventListener('abort', abort);

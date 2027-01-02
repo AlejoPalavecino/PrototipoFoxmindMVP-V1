@@ -107,3 +107,20 @@ for(const cause of ['factory','postMessage','terminate'])test(`worker setup, dis
   });
   assert.equal(terminated,cause==='factory'?0:1,cause);
 });
+
+test('a slow drawing gets the whole requested deadline inside the worker, ten seconds by default',async t=>{
+ const {EventEmitter}=await import('node:events'),threads=await import('node:worker_threads');
+ // El hilo real con un dibujo que necesita cinco segundos: falla si el plazo que le llega es menor.
+ const port=new EventEmitter(),png=await sharp({create:{width:1600,height:1600,channels:3,background:'white'}}).png().toBuffer();let limit;
+ const slow={png:()=>slow,timeout:({seconds})=>{limit=seconds;return slow;},toBuffer:async()=>{if(limit<5)throw Error('timeout: 2% complete');return png;}};
+ t.mock.module('node:worker_threads',{namedExports:{...threads,parentPort:port}});t.mock.module('sharp',{defaultExport:()=>slow});
+ await import('../diagram-renderer-entry.ts');const [entry]=port.listeners('message');assert.equal(typeof entry,'function');
+ const attempt=async options=>{
+  const worker=new EventEmitter();worker.terminate=()=>Promise.resolve(0);
+  worker.postMessage=value=>{port.postMessage=answer=>worker.emit('message',answer);void entry(structuredClone(value));};
+  return (await renderer({workerFactory:()=>worker,...options})).render({diagram:diagram(),aspectRatio:'1:1',signal:new AbortController().signal});
+ };
+ assert.equal((await attempt({timeoutMs:15000})).digest,sha(png));assert.equal(limit,15);
+ assert.equal((await attempt()).digest,sha(png));assert.equal(limit,10);
+ await assert.rejects(()=>attempt({timeoutMs:2500}),error=>error?.code==='SERVICE_UNAVAILABLE');assert.equal(limit,3);
+});
