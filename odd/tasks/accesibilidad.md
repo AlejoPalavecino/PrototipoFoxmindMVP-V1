@@ -234,7 +234,7 @@
 - **Blocker:** none
 
 ### TASK-022 — Cierre de la etapa
-- **State:** IN_PROGRESS
+- **State:** DONE
 - **Depends on:** TASK-020, TASK-021
 - **Owner:** root
 - **Requirements:** REQ-018 a REQ-022
