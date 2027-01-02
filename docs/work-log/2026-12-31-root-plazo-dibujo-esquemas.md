@@ -43,6 +43,16 @@ El 2027-01-02 el usuario eligió subir `renderTimeoutMs` de 3 a 10 s, como el ge
 - `lint:boundaries`, inventario de la suite y `docs:check`: en verde.
 - No se corrieron el resto de `owned-db`, `owned-services`, `owned-browser` ni `wrappers`.
 
+## Pull request y corrida completa
+
+El 2027-01-02 el usuario pidió seguir el pull request #245, integrarlo si queda todo en verde («Si queda todo en verde, integralo en main») y lanzar antes `full-suite` («Lanzá también full-suite antes de integrar»).
+
+- Sobre `9059dc3`, los controles del pull request quedaron en verde. En la corrida completa 53309156139 falló `owned-browser`, en `tests/lector-recorridos-browser.test.mjs`, y 35 archivos quedaron sin correr.
+- **Causa:** es ajena al plazo de dibujo. La prueba aprieta «flecha arriba» sobre el día de hoy y espera la semana anterior. Las flechas no salen de la grilla del mes, y el 2 de enero cae en la primera fila. La prueba y Agenda son iguales en `main`, y la versión de `main` se reprodujo en rojo con el mismo error. Vuelve a fallar cada vez que hoy cae en la primera fila.
+- **Arreglo:** la prueba va a la semana anterior si la grilla la muestra, o a la siguiente si no, y después vuelve a hoy. Ahora comprueba las dos flechas, no una. No cambia la aplicación.
+- La reproducción local usó una copia descartable: la red del entorno bloquea `database.clamav.net` y el antivirus no arranca con firmas de más de 7 días, así que la copia no exige esa antigüedad. El repositorio no cambia en eso.
+- El pull request #246, de otra sesión, resuelve el mismo plazo y choca con este. Falta que el usuario decida cuál se integra.
+
 ## Primer paso pendiente
 
-Revisar el CI del pull request contra `main`, que el usuario autorizó abrir («Abrir pull request»), y que decida si se integra. La autorización no concede merge, push a `main` ni despliegue.
+Que el usuario elija entre #245 y #246. Después, repetir la corrida completa sobre el último commit e integrar sólo si queda en verde. No concede despliegue.

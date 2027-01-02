@@ -87,9 +87,13 @@ test('recorridos: entregar, corregir, conversar con Foxy y practicar, sin mouse'
     await hoyCelda.getByText('Clase de Historia').waitFor();
     assert.match(await hoyCelda.getAttribute('aria-label'), /, hoy, 3 eventos: Clase de Historia, Parcial y 1 más\. Ver el día$/u);
     await llegarConTab(page, hoyCelda);
-    await page.keyboard.press('ArrowUp');
-    const semanaAntes = new Date(Date.parse(hoy) - 7 * 86400000).toISOString().slice(0, 10);
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.dia), semanaAntes);
+    // Las flechas no salen de la grilla: en la primera semana visible no hay una anterior, así que se va a la siguiente. Después se vuelve a hoy.
+    const semana = pasos => new Date(Date.parse(hoy) + pasos * 7 * 86400000).toISOString().slice(0, 10), enfocado = () => page.evaluate(() => document.activeElement.dataset.dia);
+    const hayAnterior = await page.locator(`.fmr-ag-celda[data-dia="${semana(-1)}"]`).count() === 1, [ida, vuelta] = hayAnterior ? ['ArrowUp', 'ArrowDown'] : ['ArrowDown', 'ArrowUp'];
+    await page.keyboard.press(ida);
+    assert.equal(await enfocado(), semana(hayAnterior ? -1 : 1));
+    await page.keyboard.press(vuelta);
+    assert.equal(await enfocado(), hoy);
     for (const vista of ['Mes', 'Semana', 'Día']) { await page.getByRole('tab', { name: vista, exact: true }).click(); await page.waitForTimeout(300); anotar(`agenda ${vista}`, await revisarPantalla(page)); }
     await page.locator('.fmr-ag-ficha').first().getByText('Clase', { exact: true }).waitFor();
 
