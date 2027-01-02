@@ -45,4 +45,4 @@ El 2027-01-02 el usuario eligió subir `renderTimeoutMs` de 3 a 10 s, como el ge
 
 ## Primer paso pendiente
 
-Que el usuario decida si abre el pull request contra `main`. La autorización no concede pull request, merge, push a `main` ni despliegue.
+Revisar el CI del pull request contra `main`, que el usuario autorizó abrir («Abrir pull request»), y que decida si se integra. La autorización no concede merge, push a `main` ni despliegue.

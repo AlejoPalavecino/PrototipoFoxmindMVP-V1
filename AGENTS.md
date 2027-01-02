@@ -166,7 +166,7 @@ Ese mismo día, el 2026-12-31, con la etapa 2 terminada en su rama, autorizó ab
 
 Ese mismo día, el 2026-12-31, pidió la etapa 3 de la issue #235, leer en voz alta, para después de integrar el #240 («Cuando esté integrado, arrancá con la etapa 3»), y su pull request contra main («Cuando termines la etapa 3, abrí el pull request»). El tablero es odd/tasks/accesibilidad.md (TASK-019 en adelante) y el registro, docs/work-log/2026-12-31-root-accesibilidad-etapa-3.md. Autoriza commit, push a la rama `claude/funny-meitner-0p3wvc` y abrir ese pull request. Después autorizó integrarlo en main si queda todo en verde («Si queda todo en verde, integrá también la etapa 3»). No concede contratos, migraciones, un proveedor de voz pago ni despliegue.
 
-El 2027-01-02 el usuario decidió subir de 3 a 10 s el plazo para dibujar en el servidor los PNG de Foxy, el esquema y la comparación de aperturas, y autorizó commit y push a la rama `claude/dreamy-hopper-m48jvq` («10 s, commit y push»). El registro es docs/work-log/2026-12-31-root-plazo-dibujo-esquemas.md. No concede pull request, merge, push a main ni despliegue.
+El 2027-01-02 el usuario decidió subir de 3 a 10 s el plazo para dibujar en el servidor los PNG de Foxy, el esquema y la comparación de aperturas, y autorizó commit y push a la rama `claude/dreamy-hopper-m48jvq` («10 s, commit y push»). El registro es docs/work-log/2026-12-31-root-plazo-dibujo-esquemas.md. Después autorizó abrir su pull request contra main («Abrir pull request»). No concede merge, push a main ni despliegue.
 
 ## Pruebas locales con Gemini (preferencia vigente del usuario)
 
