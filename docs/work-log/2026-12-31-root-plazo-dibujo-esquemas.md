@@ -51,8 +51,8 @@ El 2027-01-02 el usuario pidió seguir el pull request #245, integrarlo si queda
 - **Causa:** es ajena al plazo de dibujo. La prueba aprieta «flecha arriba» sobre el día de hoy y espera la semana anterior. Las flechas no salen de la grilla del mes, y el 2 de enero cae en la primera fila. La prueba y Agenda son iguales en `main`, y la versión de `main` se reprodujo en rojo con el mismo error. Vuelve a fallar cada vez que hoy cae en la primera fila.
 - **Arreglo:** la prueba va a la semana anterior si la grilla la muestra, o a la siguiente si no, y después vuelve a hoy. Ahora comprueba las dos flechas, no una. No cambia la aplicación.
 - La reproducción local usó una copia descartable: la red del entorno bloquea `database.clamav.net` y el antivirus no arranca con firmas de más de 7 días, así que la copia no exige esa antigüedad. El repositorio no cambia en eso.
-- El pull request #246, de otra sesión, resuelve el mismo plazo y choca con este. Falta que el usuario decida cuál se integra.
+- El pull request #246, de otra sesión, resolvía el mismo plazo y chocaba con este. El usuario eligió este («Integrar 245, cerrar 246») y el #246 se cerró sin borrar su rama.
 
 ## Primer paso pendiente
 
-Que el usuario elija entre #245 y #246. Después, repetir la corrida completa sobre el último commit e integrar sólo si queda en verde. No concede despliegue.
+Repetir la corrida completa sobre el último commit e integrar con un merge commit sólo si queda en verde. No concede despliegue.
