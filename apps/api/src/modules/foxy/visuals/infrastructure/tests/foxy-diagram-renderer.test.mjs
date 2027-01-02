@@ -107,3 +107,24 @@ for(const cause of ['factory','postMessage','terminate'])test(`worker setup, dis
   });
   assert.equal(terminated,cause==='factory'?0:1,cause);
 });
+
+// Hilo real con un sharp que simula un dibujo de 4 s: como sharp, corta si el plazo recibido es menor o igual a lo que tarda.
+async function slowDrawingWorker(){
+ const {Worker}=await import('node:worker_threads');
+ const slowSharp=`import sharp from ${JSON.stringify(import.meta.resolve('sharp'))};
+  export default (...args)=>{const image=sharp(...args),timeout=image.timeout,toBuffer=image.toBuffer;let seconds=0;
+   image.timeout=options=>{seconds=options.seconds;return timeout.call(image,options);};
+   image.toBuffer=(...rest)=>seconds>0&&seconds<=4?Promise.reject(Error('timeout: 0% complete')):toBuffer.apply(image,rest);
+   return image;};`;
+ const asModule=source=>`data:text/javascript,${encodeURIComponent(source)}`;
+ const hook=`import {registerHooks} from 'node:module';
+  registerHooks({resolve:(specifier,context,next)=>specifier==='sharp'?{url:${JSON.stringify(asModule(slowSharp))},shortCircuit:true}:next(specifier,context)});`;
+ return new Worker(new URL(import.meta.resolve('../diagram-renderer-entry.ts')),{execArgv:['--import',asModule(hook)]});
+}
+test('the renderer deadline reaches the drawing thread: a slow drawing finishes within it and is cut beyond it',async()=>{
+ const worker=await slowDrawingWorker(),request={diagram:diagram(),aspectRatio:'4:3',signal:new AbortController().signal};
+ const result=await (await renderer({workerFactory:()=>worker,timeoutMs:15000})).render(request);
+ assert.equal(result.width,1600);assert.equal(result.digest,sha(result.bytes));
+ const strict=await slowDrawingWorker();
+ await assert.rejects(()=>renderer({workerFactory:()=>strict,timeoutMs:3500}).then(instance=>instance.render(request)),error=>error?.code==='SERVICE_UNAVAILABLE');
+});

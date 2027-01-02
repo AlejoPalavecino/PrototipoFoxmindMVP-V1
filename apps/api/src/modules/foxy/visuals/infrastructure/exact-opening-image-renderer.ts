@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import type { FoxyAspectRatio } from '../../../../../../../src/core/domain/foxy/visual.ts';
 import type { ExactOpeningImage } from '../../domain/exact-opening-image.ts';
+import { renderTimeoutMs, sharpDeadline } from './render-deadline.ts';
 
 const dimensions: Record<FoxyAspectRatio, readonly [number, number]> = {
   '1:1': [1600, 1600], '4:3': [1600, 1200], '3:4': [1200, 1600], '16:9': [1920, 1080],
@@ -32,7 +33,7 @@ export async function renderExactOpeningImage(layout: ExactOpeningImage, aspectR
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="100%" height="100%" fill="white"/>${cases.join('')}</svg>`;
   try {
-    const bytes = await sharp(Buffer.from(svg), { limitInputPixels: 4_000_000 }).png().timeout({ seconds: 3 }).toBuffer();
+    const bytes = await sharp(Buffer.from(svg), { limitInputPixels: 4_000_000 }).png().timeout(sharpDeadline(renderTimeoutMs)).toBuffer();
     signal.throwIfAborted();
     return bytes;
   } catch (error) {

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { parseFoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual-validation.ts';
 import { type FoxyAspectRatio, type FoxyDiagram } from '../../../../../../../src/core/domain/foxy/visual.ts';
+import { renderTimeoutMs } from './render-deadline.ts';
 
 type WorkerPort = Pick<Worker, 'postMessage' | 'terminate' | 'once' | 'removeListener'>;
 type Options = { workerFactory?: () => WorkerPort; timeoutMs?: number };
@@ -26,6 +27,7 @@ function resultOf(value: unknown, width: number, height: number): Result {
   return { bytes, width, height, mimeType: 'image/png', digest: result.digest, rendererVersion: 'foxy-diagram-png-v1' };
 }
 export function createFoxyDiagramRenderer(options: Options = {}) {
+  const timeoutMs = options.timeoutMs ?? renderTimeoutMs;
   return { async render(input: { diagram: FoxyDiagram; aspectRatio: FoxyAspectRatio; signal: AbortSignal }): Promise<Result> {
     const signal = input?.signal; if (!signal || typeof signal.throwIfAborted !== 'function') throw failure('INVALID_INPUT');
     signal.throwIfAborted();
@@ -38,7 +40,7 @@ export function createFoxyDiagramRenderer(options: Options = {}) {
     try {
       return await new Promise<Result>((resolve, reject) => {
         abort = () => reject(failure()); signal.addEventListener('abort', abort, { once: true });
-        timer = setTimeout(() => reject(failure()), options.timeoutMs ?? 3000);
+        timer = setTimeout(() => reject(failure()), timeoutMs);
         worker.once('message', value => {
           try {
             if (!value || value.ok !== true) throw failure(value?.code === 'AI_INPUT_LIMIT' ? 'AI_INPUT_LIMIT' : 'SERVICE_UNAVAILABLE');
@@ -47,7 +49,7 @@ export function createFoxyDiagramRenderer(options: Options = {}) {
         });
         worker.once('error', () => reject(failure())); worker.once('exit', () => reject(failure()));
         if (signal.aborted) { abort(); return; }
-        try { worker.postMessage({ diagram, width, height }); } catch { reject(failure()); }
+        try { worker.postMessage({ diagram, width, height, timeoutMs }); } catch { reject(failure()); }
       });
     } finally {
       if (timer) clearTimeout(timer); if (abort) signal.removeEventListener('abort', abort);
